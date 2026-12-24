@@ -59,6 +59,7 @@ import {
   DEMO_SYSTEM_HEALTH_NO_BACKUP,
   DEMO_INSTANCE_SETTINGS,
   DEMO_NOTIFICATION_SETTINGS,
+  DEMO_CALENDAR_TOKEN,
   DEMO_REPORTS,
   DEMO_REPORT_STATES,
   DEMO_PERIOD_SUMMARY_OVERSPENT,
@@ -92,6 +93,12 @@ import {
 import { ASSET_API } from '../fixtures/asset-api.generated.js';
 import { type AdviceMode, demoAdvice } from '../fixtures/advice.js';
 import { DEMO_CASH_BACK, DEMO_CASH_BACK_REPORT } from '../fixtures/cash-back.js';
+import {
+  DEMO_BILL_SUGGESTIONS,
+  DEMO_IMPORT_RULED,
+  DEMO_RULES,
+  DEMO_RULE_APPLY_PREVIEW,
+} from '../fixtures/rules.js';
 import { INVESTMENT_API } from '../fixtures/investment-api.generated.js';
 import { demoAssetSales, demoSoldAssets } from '../fixtures/asset-sales.js';
 import { DEMO_HOME, demoAssetValues } from '../fixtures/asset-values.js';
@@ -492,6 +499,8 @@ export type AdminSettingsState = {
   notificationsLanHosts: string[];
   /** Whether the instance key is set. Never the key. */
   notificationsConfigured: boolean;
+  /** Calendar links (ADR-0075). Off ends every member's link. */
+  calendarFeedsEnabled: boolean;
   /** The zone "today" is read in; null until the administrator's browser or they choose one. */
   timeZone: string | null;
   updatedAt: string;
@@ -635,6 +644,13 @@ export type MockOptions = {
    */
   cashBack?: 'demo' | 'unsupported';
   /**
+   * Rules (#97) and "Looks like a bill" (#98). `unsupported` (default) answers their routes with
+   * 404, as a server a release behind does, so every other capture is what it was; `demo` has
+   * three rules, two steady charges and an import preview with two rows a rule files
+   * (`fixtures/rules.ts`), stateful per page.
+   */
+  rules?: 'demo' | 'unsupported';
+  /**
    * Credit limits and usage (#64, #31). `unsupported` (default) sends no `usage` on the card's
    * page and answers `/api/card-usage` with 404, as a server a release behind does, so every other
    * capture is what it was; `demo` has the Travel Card's usage and the default thresholds, kept per
@@ -669,6 +685,13 @@ export type MockOptions = {
   incomeWithoutAccount?: boolean;
   /** Where the admin console's settings start. Merged over `DEMO_INSTANCE_SETTINGS`. */
   adminSettings?: Partial<AdminSettingsState>;
+  /** A calendar link the member already has (ADR-0075); none unless given. */
+  calendarFeed?: {
+    id: string;
+    createdAt: string;
+    lastUsedAt: string | null;
+    includeAmounts: boolean;
+  };
   /** What Admin → System health answers: healthy (default), something to look at, no backup, or a failed one. */
   health?: 'healthy' | 'attention' | 'no-backup' | 'failed';
   /**
@@ -839,8 +862,7 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
       ? DEMO_DEBT_SPLIT_ANSWERED
       : (DEMO_DEBT_DETAIL[id as keyof typeof DEMO_DEBT_DETAIL] ??
         DEMO_DEBT_STATE_DETAIL[id as keyof typeof DEMO_DEBT_STATE_DETAIL])) as
-      | { debt: Record<string, unknown> }
-      | undefined;
+      { debt: Record<string, unknown> } | undefined;
   /** A bill as the list reads it: today's row in force, and the next change already scheduled. */
   const billAsOfToday = <T extends { id: string }>(bill: T): T => {
     const rows = billTerms.get(bill.id);
@@ -961,6 +983,13 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
    * `passwordLoginLocked` is absent on purpose and derived below — see DEMO_INSTANCE_SETTINGS.
    */
   const adminSettings: AdminSettingsState = { ...DEMO_INSTANCE_SETTINGS, ...options.adminSettings };
+  /** The member's calendar link, if made in this run: never a real token. */
+  let calendarFeed: {
+    id: string;
+    createdAt: string;
+    lastUsedAt: string | null;
+    includeAmounts: boolean;
+  } | null = options.calendarFeed ?? null;
 
   /** What another administrator saved first, held until the next PATCH asks for it. */
   let foreignChange: Partial<AdminSettingsState> | null = options.adminConflict ?? null;
@@ -969,6 +998,16 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
   const card = structuredClone(DEMO_CARD);
   /** The Travel Card's cash back, moved by Record cash back, Undo and the rate. */
   const cashBackMode = options.cashBack ?? 'unsupported';
+  const rulesMode = options.rules ?? 'unsupported';
+  let rules = structuredClone(DEMO_RULES) as Record<string, unknown>[];
+  let billSuggestions = structuredClone(DEMO_BILL_SUGGESTIONS) as Record<string, unknown>[];
+  const rulesPage = () => ({
+    content: rules,
+    page: 0,
+    size: Math.max(rules.length, 1),
+    totalElements: rules.length,
+    totalPages: 1,
+  });
   const cashBack = structuredClone(DEMO_CASH_BACK) as {
     thisYear: string;
     rate: string | null;
@@ -1112,6 +1151,7 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
       'housePriceIndexEnabled',
       'vinLookupEnabled',
       'notificationsEnabled',
+      'calendarFeedsEnabled',
     ] as const) {
       if (typeof sent[flag] === 'boolean') adminSettings[flag] = sent[flag];
     }
@@ -1120,6 +1160,8 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
         .map((entry) => String(entry).trim().toLowerCase())
         .filter((entry, index, all) => entry !== '' && all.indexOf(entry) === index);
     }
+    // Off ends every link, as `AdminService` does (ADR-0075).
+    if (sent['calendarFeedsEnabled'] === false) calendarFeed = null;
     for (const text of ['oidcIssuerUri', 'oidcClientId', 'timeZone'] as const) {
       if (typeof sent[text] === 'string') adminSettings[text] = sent[text];
     }
@@ -1262,6 +1304,106 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
       return json(route, 200, { delivered: true, failure: null, status: null });
     }
 
+    // ---- rules (#97) and "Looks like a bill" (#98) --------------------------------------------
+    if (/^\/api\/(rules|rule-runs|bill-suggestions)(\/|$)/.test(url.pathname)) {
+      if (rulesMode === 'unsupported') {
+        return json(
+          route,
+          404,
+          { status: 404, code: 'request-rejected', title: 'Request rejected' },
+          'application/problem+json',
+        );
+      }
+      if (session === 'viewer' && method !== 'GET') {
+        return json(
+          route,
+          403,
+          { status: 403, code: 'read-only-role', title: 'Read-only role' },
+          'application/problem+json',
+        );
+      }
+      if (at === 'GET /api/rules') return json(route, 200, rulesPage());
+      if (at === 'PUT /api/rules/order') {
+        const ids = (field('ids') as string[] | undefined) ?? [];
+        rules = ids.map((id, position) => ({
+          ...(rules.find((one) => one['id'] === id) ?? {}),
+          position,
+        }));
+        return json(route, 200, rulesPage());
+      }
+      if (at === 'POST /api/rules') {
+        const created = {
+          ...DEMO_RULES[0],
+          id: `rule-new-${rules.length + 1}`,
+          position: -1,
+          matchKind: field('matchKind'),
+          matchText: field('matchText'),
+          categoryId: field('categoryId') ?? null,
+          categoryName: field('categoryId') ? 'Groceries' : null,
+          renameTo: field('renameTo') ?? null,
+          accountId: field('accountId') ?? null,
+          amountMin: field('amountMin') ?? null,
+          amountMax: field('amountMax') ?? null,
+        };
+        rules = [created, ...rules];
+        return json(route, 201, created);
+      }
+      const ruleAction = /^\/api\/rules\/([^/]+)(?:\/(apply-preview|apply))?$/.exec(url.pathname);
+      if (ruleAction && ruleAction[2] === 'apply-preview') {
+        return json(route, 200, DEMO_RULE_APPLY_PREVIEW);
+      }
+      if (ruleAction && ruleAction[2] === 'apply') {
+        const run = {
+          id: 'run-0001',
+          filed: DEMO_RULE_APPLY_PREVIEW.count,
+          createdAt: '2026-08-20T12:00:00Z',
+        };
+        rules = rules.map((one) => (one['id'] === ruleAction[1] ? { ...one, lastRun: run } : one));
+        return json(route, 200, run);
+      }
+      if (ruleAction && method === 'DELETE') {
+        rules = rules.filter((one) => one['id'] !== ruleAction[1]);
+        return route.fulfill({ status: 204 });
+      }
+      if (ruleAction && method === 'PATCH') {
+        const edited = {
+          ...(rules.find((one) => one['id'] === ruleAction[1]) ?? {}),
+          ...(body as object),
+        };
+        rules = rules.map((one) => (one['id'] === ruleAction[1] ? edited : one));
+        return json(route, 200, edited);
+      }
+      if (/^\/api\/rule-runs\/[^/]+\/undo$/.test(url.pathname)) {
+        rules = rules.map((one) => ({ ...one, lastRun: null }));
+        return json(route, 200, { restored: DEMO_RULE_APPLY_PREVIEW.count, leftAlone: 0 });
+      }
+      if (at === 'GET /api/bill-suggestions') {
+        return json(route, 200, {
+          content: billSuggestions,
+          page: 0,
+          size: Math.max(billSuggestions.length, 1),
+          totalElements: billSuggestions.length,
+          totalPages: 1,
+        });
+      }
+      if (
+        at === 'POST /api/bill-suggestions/dismissals' ||
+        at === 'POST /api/bill-suggestions/links'
+      ) {
+        billSuggestions = billSuggestions.filter((one) => one['payeeId'] !== field('payeeId'));
+        return route.fulfill({ status: 204 });
+      }
+      const undismissed = /^\/api\/bill-suggestions\/dismissals\/([^/]+)$/.exec(url.pathname);
+      if (undismissed && method === 'DELETE') {
+        const back = DEMO_BILL_SUGGESTIONS.find((one) => one.payeeId === undismissed[1]);
+        if (back && !billSuggestions.some((one) => one['payeeId'] === back.payeeId)) {
+          billSuggestions = [structuredClone(back), ...billSuggestions];
+        }
+        return route.fulfill({ status: 204 });
+      }
+      return problem(route, DEMO_PROBLEMS.notFound);
+    }
+
     // ---- the Planner (#54, ADR-0061) --------------------------------------------------------
     // Registered first, ahead of the real bills, income and envelopes it also reads, so a write
     // changes what the screen reads back.
@@ -1310,6 +1452,42 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
       return was === 'anonymous'
         ? problem(route, DEMO_PROBLEMS.notAuthenticated)
         : route.fulfill({ status: 204 });
+    }
+
+    // ---- the member's own calendar link (ADR-0075) ----------------------------------------
+    // Any role may use these. The link is answered once, at creation, as the server does.
+    if (url.pathname === '/api/calendar-feeds' || url.pathname.startsWith('/api/calendar-feeds/')) {
+      if (session === 'anonymous') {
+        return problem(route, DEMO_PROBLEMS.notAuthenticated);
+      }
+      if (at === 'GET /api/calendar-feeds') {
+        return json(route, 200, {
+          available: adminSettings.calendarFeedsEnabled,
+          feeds: calendarFeed ? [calendarFeed] : [],
+        });
+      }
+      if (at === 'POST /api/calendar-feeds') {
+        if (!adminSettings.calendarFeedsEnabled) {
+          return json(route, 409, {
+            status: 409,
+            code: 'calendar-feeds-off',
+            title: 'Calendar links are not turned on for this server',
+            correlationId: 'demo-correlation',
+          });
+        }
+        calendarFeed = {
+          id: 'cal-0001',
+          createdAt: '2026-08-14T09:12:00Z',
+          lastUsedAt: null,
+          includeAmounts: field('includeAmounts') === true,
+        };
+        return json(route, 201, { ...calendarFeed, path: `/cal/${DEMO_CALENDAR_TOKEN}.ics` });
+      }
+      if (method === 'DELETE' && calendarFeed && url.pathname.endsWith(`/${calendarFeed.id}`)) {
+        calendarFeed = null;
+        return route.fulfill({ status: 204 });
+      }
+      return problem(route, DEMO_PROBLEMS.notFound);
     }
 
     // ---- the instance an operator runs ----------------------------------------------------
@@ -2352,7 +2530,11 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
           options['columns'] === undefined ? DEMO_IMPORT_CSV_ASKING : DEMO_IMPORT_CSV_PREVIEW,
         );
       }
-      return json(route, 200, { ...DEMO_IMPORT_PREVIEW, format: field('format') ?? 'OFX' });
+      return json(route, 200, {
+        ...DEMO_IMPORT_PREVIEW,
+        format: field('format') ?? 'OFX',
+        ...(rulesMode === 'demo' ? { rules: DEMO_IMPORT_RULED, rulesTruncated: false } : {}),
+      });
     }
     if (at === 'POST /api/imports') {
       // What the decisions sent would write: the new rows, plus each suspected one included.

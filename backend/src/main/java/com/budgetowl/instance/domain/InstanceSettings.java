@@ -87,6 +87,10 @@ public class InstanceSettings {
     @Column(name = "vin_lookup_enabled", nullable = false)
     private boolean vinLookupEnabled;
 
+    /** Calendar links (V80, ADR-0075). Off until the administrator turns them on. */
+    @Column(name = "calendar_feeds_enabled", nullable = false)
+    private boolean calendarFeedsEnabled;
+
     /**
      * Notifications to members' own ntfy topics and webhooks (V79, ADR-0074). Off until turned on.
      */
@@ -325,6 +329,18 @@ public class InstanceSettings {
         this.notificationsLanHosts = hosts.toArray(String[]::new);
     }
 
+    public boolean isCalendarFeedsEnabled() {
+        return calendarFeedsEnabled;
+    }
+
+    /**
+     * Whether members may make calendar links and {@code /cal/{token}.ics} answers. Turning it off
+     * also deletes every link, which is the caller's to do in the same transaction (ADR-0075).
+     */
+    public void allowCalendarFeeds(boolean allowed) {
+        this.calendarFeedsEnabled = allowed;
+    }
+
     public String timeZone() {
         return timeZone;
     }
@@ -388,6 +404,8 @@ public class InstanceSettings {
                 + notificationsEnabled
                 + ", notificationsLanHosts="
                 + notificationsLanHosts.length
+                + ", calendarFeedsEnabled="
+                + calendarFeedsEnabled
                 + "]";
     }
 }

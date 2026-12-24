@@ -188,7 +188,12 @@ public final class ImportRequests {
             SuspectedChoice suspectedDuplicates,
             @Size(max = 10_000) List<@Valid @NotNull OverrideRequest> overrides,
             @Size(max = 10_000) List<@Valid @NotNull AnswerRequest> answers,
-            @Size(max = 10_000) List<@Valid @NotNull CardPaymentRequest> cardPayments) {
+            @Size(max = 10_000) List<@Valid @NotNull CardPaymentRequest> cardPayments,
+            /**
+             * Rows to save as the file has them, with no rule applied (#97, transaction-rules.md
+             * rule 6). Optional: absent, every rule applies.
+             */
+            @Size(max = 10_000) List<@NotNull @Min(1) Integer> skipRules) {
 
         @Override
         public String toString() {

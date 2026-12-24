@@ -27,9 +27,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Payee rules: listed and removed from the categories page, and <b>written only by completing a
- * check-in</b> (ADR-0041). There is no create or edit endpoint; a rule is replaced by answering
- * differently.
+ * Payee rules as the check-in and a phone a release behind see them: the rules that name a payee
+ * and file it under a category. Written here only by completing a check-in; the Rules screen
+ * ({@code RuleService}, #97) writes and edits every kind. Since #97 they also act on new imported
+ * and synced rows (ADR-0076).
  *
  * <p>The role is checked before the rule is looked up, so a {@code VIEWER} sending an unknown id
  * gets {@code 403} and learns nothing about which exist.
@@ -138,6 +139,9 @@ public class PayeeRuleService {
                         "a household is limited to " + MAXIMUM_PER_HOUSEHOLD + " payee rules");
             }
             rule = PayeeRule.of(householdId, payeeId, categoryId, actorId);
+            // First in the order, as every new rule is (#97, transaction-rules.md rule 3).
+            Integer top = rules.topPosition(householdId);
+            rule.moveTo(top == null ? 0 : top - 1);
         } else {
             rule = existing.getFirst();
             rule.fileUnder(categoryId, actorId);

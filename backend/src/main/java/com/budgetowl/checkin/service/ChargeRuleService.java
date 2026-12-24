@@ -28,8 +28,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Charge rules: listed and removed (<em>Unmap</em>) on Bills &amp; Income, and <b>written only by
- * completing a check-in</b> (ADR-0041). Nothing matches at import or sync.
+ * Charge rules: listed and removed (<em>Unmap</em>) on Bills &amp; Income. Written by completing a
+ * check-in (ADR-0041) and by answering "Looks like a bill" with <em>Add it</em> or <em>Already have
+ * it</em> (#98, {@code BillSuggestionService}).
  */
 @Service
 public class ChargeRuleService {
@@ -106,9 +107,9 @@ public class ChargeRuleService {
     }
 
     /**
-     * "This charge pays that bill", from a check-in being completed. One rule per {@code (payee,
-     * account)}; a different mapping replaces it. Called only by {@code CheckInCompletion}, with
-     * ids already resolved through the household.
+     * "This charge pays that bill". One rule per {@code (payee, account)}; a different mapping
+     * replaces it. Called by {@code CheckInCompletion} and {@code BillSuggestionService}, each with
+     * ids it has already resolved through the household.
      *
      * @throws ConflictException {@code charge-rule-limit-reached} for a new rule past the cap
      */

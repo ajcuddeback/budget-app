@@ -25,4 +25,5 @@ public record SettingsChanges(
         Boolean housePriceIndexEnabled,
         Boolean vinLookupEnabled,
         Boolean notificationsEnabled,
-        List<String> notificationsLanHosts) {}
+        List<String> notificationsLanHosts,
+        Boolean calendarFeedsEnabled) {}

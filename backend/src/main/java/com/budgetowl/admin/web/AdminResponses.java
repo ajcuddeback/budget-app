@@ -53,6 +53,7 @@ public final class AdminResponses {
      * @param housePriceIndexLoadedAt when the index was last stored; null for never
      * @param vinLookupSource the host a VIN is sent to while the lookup is on
      * @param notificationsConfigured the instance key that seals destinations is set (ADR-0074)
+     * @param calendarFeedsEnabled members may make calendar links (ADR-0075)
      */
     public record SettingsResponse(
             boolean registrationOpen,
@@ -79,7 +80,8 @@ public final class AdminResponses {
             String vinLookupSource,
             boolean notificationsEnabled,
             List<String> notificationsLanHosts,
-            boolean notificationsConfigured) {
+            boolean notificationsConfigured,
+            boolean calendarFeedsEnabled) {
 
         static SettingsResponse of(SettingsView view) {
             return new SettingsResponse(
@@ -107,7 +109,8 @@ public final class AdminResponses {
                     view.vinLookupSource(),
                     view.notificationsEnabled(),
                     view.notificationsLanHosts(),
-                    view.notificationsConfigured());
+                    view.notificationsConfigured(),
+                    view.calendarFeedsEnabled());
         }
     }
 

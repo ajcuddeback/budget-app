@@ -115,6 +115,20 @@
               />
             </section>
           }
+          @if (current.calendarFeedsEnabled !== undefined) {
+            <section class="subsection" aria-labelledby="admin-calendar-feeds-heading">
+              <h3 class="subsection-title" id="admin-calendar-feeds-heading">
+                {{ 'admin.calendarFeeds.heading' | t }}
+              </h3>
+              <app-calendar-feeds-switch
+                [enabled]="current.calendarFeedsEnabled === true"
+                [busy]="calendarSaving()"
+                [error]="calendarError()"
+                [savedOn]="calendarSavedOn()"
+                (toggled)="setCalendarFeeds($event)"
+              />
+            </section>
+          }
         }
       </section>
     }

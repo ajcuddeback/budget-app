@@ -65,6 +65,11 @@ public final class AdminRequests {
         @Size(max = 10)
         private List<@NotNull @Size(max = 260) String> notificationsLanHosts;
 
+        /**
+         * Optional; absent leaves calendar links as they are. Off deletes every link (ADR-0075).
+         */
+        private Boolean calendarFeedsEnabled;
+
         /** Optional; absent leaves the time zone as it is. Checked against the tz database. */
         @Size(max = 64)
         private String timeZone;
@@ -144,6 +149,14 @@ public final class AdminRequests {
 
         public List<String> notificationsLanHosts() {
             return notificationsLanHosts;
+        }
+
+        public void setCalendarFeedsEnabled(Boolean calendarFeedsEnabled) {
+            this.calendarFeedsEnabled = calendarFeedsEnabled;
+        }
+
+        public Boolean calendarFeedsEnabled() {
+            return calendarFeedsEnabled;
         }
 
         public void setTimeZone(String timeZone) {

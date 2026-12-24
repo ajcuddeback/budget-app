@@ -17,12 +17,13 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 - **Record cash back from your credit cards**, as a credit on the card or money into an account, and see what each card earned this year and last.
 - **Track your investments.** Add the funds and shares an investment holds and its value follows their prices, or let your linked bank keep it up to date.
 - **Bills can end on a date**, like a gym that stops in June, and the Planner can try a bill that changes or stops from a date.
-- **Card limits.** A card or line of credit with a limit shows how much you've used and what's left, with a short note as it fills up. (#64, #31)
+- **Card limits and interest tips.** A card shows how much of its limit you've used, and Budget suggests paying before the due date to avoid interest. (#64, #31)
 - **Where you went over.** When a month goes over, Budget and Home say which account the extra came out of, and which card it sits on. (#30)
-- **Tips to avoid card interest.** Budget, Home and a card's page suggest paying a card before its due date, show the sums, and can be dismissed. (#31)
+- **Bills and paydays in your calendar.** Make a private calendar link in Preferences, on the web or your phone, once your administrator turns calendar links on. (#153)
 - Admin has a new System health page: your last backup and whether it failed, how full your disks are, and whether background tasks ran.
-- **Your home's value can follow house prices in your area**, once your administrator turns it on. A value you type always wins. (#150, #63)
-- **Your car's value can keep itself up to date**, estimated on your own server from what you paid and when. Its details can be filled in from its VIN. (#151)
+- **Home and car values that keep up.** A home can follow local house prices and a car can be estimated from what you paid. A value you type always wins. (#150, #151, #63)
+- **Rules file and rename new rows** from your bank or an imported file, so they arrive in the right category with a cleaner name. Check-in "always file here" choices count too. (#97)
+- **Looks like a bill.** Bills & Income points out charges that come regularly with no bill, and lets you add one, link it to a bill you have, or say it isn't a bill. (#98)
 - **Reminders on your phone.** Get a nudge before a bill or debt payment is due, or when bank sync needs you, through your own ntfy server or a webhook. Names and amounts stay out unless asked. (#152)
 
 ### Fixed

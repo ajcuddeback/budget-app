@@ -9,6 +9,7 @@ import { NoHouseholdComponent } from '../../../shared/components/no-household.co
 import { OwnPreferences } from '../../household/data/household.models';
 import { HouseholdService } from '../../household/data/household.service';
 import { NotificationSettingsComponent } from '../components/notification-settings.component';
+import { CalendarLinkCardComponent } from '../../calendar/components/calendar-link-card.component';
 import { PreferencesFormComponent } from '../components/preferences-form.component';
 import {
   NotificationSettings,
@@ -26,6 +27,7 @@ import { NotificationsService } from '../data/notifications.service';
     NoHouseholdComponent,
     PreferencesFormComponent,
     NotificationSettingsComponent,
+    CalendarLinkCardComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './preferences.page.html',

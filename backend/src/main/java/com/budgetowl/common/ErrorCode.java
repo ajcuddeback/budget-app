@@ -635,6 +635,12 @@ public enum ErrorCode {
 
     /** The decoder could not be reached, was slow, or answered with something unreadable. */
     VIN_LOOKUP_UNAVAILABLE("vin-lookup-unavailable", 502, "The VIN lookup service is unavailable"),
+    /**
+     * The instance administrator has not turned calendar links on, so none can be made (ADR-0075).
+     * The feed route itself never says this: it answers a plain {@code 404}.
+     */
+    CALENDAR_FEEDS_OFF(
+            "calendar-feeds-off", 409, "Calendar links are not turned on for this server"),
 
     /** Notifications need the instance key that seals each destination (ADR-0074). */
     NOTIFICATIONS_NO_KEY(
@@ -828,6 +834,8 @@ public enum ErrorCode {
 
     PAYEE_RULE_LIMIT_REACHED(
             "payee-rule-limit-reached", 409, "This household has too many payee rules"),
+    /** #97: the payee rules and the rules are one list, with one cap. */
+    RULE_LIMIT_REACHED("rule-limit-reached", 409, "This household has too many rules"),
     CHARGE_RULE_LIMIT_REACHED(
             "charge-rule-limit-reached", 409, "This household has too many charge rules"),
 

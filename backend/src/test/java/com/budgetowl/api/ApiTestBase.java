@@ -2,6 +2,7 @@ package com.budgetowl.api;
 
 import com.budgetowl.asset.service.VinLookupRateLimiter;
 import com.budgetowl.auth.service.AuthRateLimiter;
+import com.budgetowl.calendar.service.CalendarFeedRateLimiter;
 import com.budgetowl.debt.service.TermsSolveRateLimiter;
 import com.budgetowl.imports.service.ImportRateLimiter;
 import com.budgetowl.instance.service.MetaRateLimiter;
@@ -77,6 +78,9 @@ public abstract class ApiTestBase extends PostgresTestBase {
     /** The VIN lookup's per-member limit, for the same reason: {@code VehicleIT} fills it. */
     @Autowired private VinLookupRateLimiter vinLookupRateLimiter;
 
+    /** The calendar feed's limiter, for the same reason: {@code CalendarFeedIT} fills it. */
+    @Autowired private CalendarFeedRateLimiter calendarFeedRateLimiter;
+
     protected JdbcTemplate jdbc;
 
     @BeforeEach
@@ -88,6 +92,7 @@ public abstract class ApiTestBase extends PostgresTestBase {
         metaRateLimiter.clearAll();
         comparisonRateLimiter.clearAll();
         vinLookupRateLimiter.clearAll();
+        calendarFeedRateLimiter.clearAll();
         jdbc.execute(
                 """
                 TRUNCATE debt_payments, debts, payoff_plan_snapshots, payoff_plans,
@@ -123,6 +128,7 @@ public abstract class ApiTestBase extends PostgresTestBase {
                        vin_lookup_enabled = false,
                        notifications_enabled = false,
                        notifications_lan_hosts = '{}',
+                       calendar_feeds_enabled = false,
                        time_zone = NULL,
                        version = 0
                  WHERE id = 1

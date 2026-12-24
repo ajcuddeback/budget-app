@@ -185,6 +185,7 @@ ImportRequest commitRequestFor(
   String previewDigest,
   Decisions decisions, {
   required bool saveMapping,
+  Set<int> skipRules = const {},
 }) {
   final options = previewed['options'] as Map<String, Object?>?;
   final withSave =
@@ -205,6 +206,8 @@ ImportRequest commitRequestFor(
     // Only what was asked: a server a release behind is never sent a field it does not know.
     if (decisions.answers.isNotEmpty) 'answers': decisions.answers,
     if (decisions.cardPayments.isNotEmpty) 'cardPayments': decisions.cardPayments,
+    // #97: rows saved as the file has them, with no rule applied.
+    if (skipRules.isNotEmpty) 'skipRules': (skipRules.toList()..sort()),
   };
 }
 
@@ -391,6 +394,37 @@ final class SampleRow {
   final String? note;
 }
 
+/// A row one of the household's rules will file or rename if saved as a plain row (#97,
+/// transaction-rules.md rule 6).
+final class RuledRow {
+  const RuledRow({
+    required this.row,
+    required this.date,
+    required this.amount,
+    this.payeeName,
+    this.categoryName,
+    this.renameTo,
+  });
+
+  factory RuledRow.fromJson(JsonMap json, String currency) => RuledRow(
+    row: json.integer('row'),
+    date: _dateOrNull(json, 'date') ?? (throw const UnexpectedJson('date is missing')),
+    amount: _money(json, 'amount', currency),
+    payeeName: json.stringOrNull('payeeName'),
+    categoryName: json.stringOrNull('categoryName'),
+    renameTo: json.stringOrNull('renameTo'),
+  );
+
+  final int row;
+  final CalendarDate date;
+  final Money amount;
+  final String? payeeName;
+
+  /// Null when the rule only renames.
+  final String? categoryName;
+  final String? renameTo;
+}
+
 /// A CSV's settings as the server suggests or the account saved them.
 final class CsvSettings {
   const CsvSettings({
@@ -530,6 +564,8 @@ final class ImportPreview {
     this.csv,
     this.cardPayments = const [],
     this.cardPaymentsTruncated = false,
+    this.rules = const [],
+    this.rulesTruncated = false,
   });
 
   factory ImportPreview.fromJson(JsonMap json) {
@@ -584,6 +620,12 @@ final class ImportPreview {
           for (final row in json.objects('cardPayments')) CardPaymentRow.fromJson(row, currency),
       ],
       cardPaymentsTruncated: json.booleanOr('cardPaymentsTruncated', fallback: false),
+      // #97, absent from a server a release behind: no rule is shown.
+      rules: [
+        if (json['rules'] != null)
+          for (final row in json.objects('rules')) RuledRow.fromJson(row, currency),
+      ],
+      rulesTruncated: json.booleanOr('rulesTruncated', fallback: false),
     );
   }
 
@@ -621,6 +663,10 @@ final class ImportPreview {
   /// #65: every row asked a card question (at most 500), new rows included.
   final List<CardPaymentRow> cardPayments;
   final bool cardPaymentsTruncated;
+
+  /// #97: what the household's rules will do, at most 500.
+  final List<RuledRow> rules;
+  final bool rulesTruncated;
 
   /// Whether the bank's balance and ours after the import are the same figure.
   bool? get balancesMatch {

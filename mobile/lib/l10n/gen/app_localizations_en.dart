@@ -380,6 +380,45 @@ class AppLocalizationsEn extends AppLocalizations {
   String get admin_administratorTag => 'Administrator';
 
   @override
+  String get admin_calendarFeeds_heading => 'Calendar links';
+
+  @override
+  String get admin_calendarFeeds_off => 'Off. No calendar link works.';
+
+  @override
+  String get admin_calendarFeeds_on => 'On. Members can make a private calendar link.';
+
+  @override
+  String get admin_calendarFeeds_savedOff =>
+      'Calendar links are off. Every link has stopped working.';
+
+  @override
+  String get admin_calendarFeeds_savedOn =>
+      'Calendar links are on. Members make theirs in Preferences.';
+
+  @override
+  String get admin_calendarFeeds_turnOff => 'Turn off calendar links';
+
+  @override
+  String get admin_calendarFeeds_turnOn => 'Turn on calendar links';
+
+  @override
+  String get admin_calendarFeeds_what_anyone =>
+      'Anyone who has a link can read it, with no sign-in. Each member makes their own.';
+
+  @override
+  String get admin_calendarFeeds_what_content =>
+      'Names and dates only, and amounts if a member asks. Never accounts or balances.';
+
+  @override
+  String get admin_calendarFeeds_what_link =>
+      'A link lets a calendar app read the household’s bills, debt payments and paydays.';
+
+  @override
+  String get admin_calendarFeeds_what_off =>
+      'This server sends nothing. Turning this off ends every link for good.';
+
+  @override
   String get admin_conflictChanged => 'What changed:';
 
   @override
@@ -4000,6 +4039,61 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get bills_suggest_add => 'Add it';
+
+  @override
+  String get bills_suggest_cadence_FORTNIGHTLY => 'every two weeks';
+
+  @override
+  String get bills_suggest_cadence_MONTHLY => 'monthly';
+
+  @override
+  String get bills_suggest_cadence_WEEKLY => 'weekly';
+
+  @override
+  String get bills_suggest_cadence_YEARLY => 'yearly';
+
+  @override
+  String bills_suggest_dismissed(String payee) {
+    return '$payee won\'t be suggested again.';
+  }
+
+  @override
+  String get bills_suggest_have => 'Already have it';
+
+  @override
+  String get bills_suggest_heading => 'Looks like a bill';
+
+  @override
+  String get bills_suggest_intro =>
+      'These charges come regularly and no bill covers them. Nothing is added unless you add it.';
+
+  @override
+  String get bills_suggest_link => 'Link it';
+
+  @override
+  String get bills_suggest_linked => 'Linked. Its charges now count toward that bill.';
+
+  @override
+  String get bills_suggest_notABill => 'Not a bill';
+
+  @override
+  String bills_suggest_seen(String count, String account) {
+    return 'Seen $count times in $account';
+  }
+
+  @override
+  String bills_suggest_summary(String amount, String cadence, String date) {
+    return '$amount $cadence, next about $date';
+  }
+
+  @override
+  String get bills_suggest_undo => 'Undo';
+
+  @override
+  String get bills_suggest_whichBill => 'Which bill is it?';
+
+  @override
   String get bills_surprising => 'Not what was budgeted';
 
   @override
@@ -4074,6 +4168,128 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bills_variesBy => 'Varies by up to';
+
+  @override
+  String get calendar_amounts => 'Amounts';
+
+  @override
+  String get calendar_amountsHidden => 'Left out';
+
+  @override
+  String get calendar_amountsShown => 'Shown in titles';
+
+  @override
+  String get calendar_copied => 'Copied.';
+
+  @override
+  String get calendar_copy => 'Copy link';
+
+  @override
+  String get calendar_copyManual => 'Selected. Copy it with your keyboard.';
+
+  @override
+  String get calendar_create => 'Make a calendar link';
+
+  @override
+  String get calendar_endsWhen =>
+      'Changing your password or leaving the household turns your link off.';
+
+  @override
+  String get calendar_heading => 'Calendar link';
+
+  @override
+  String get calendar_howApple =>
+      'Apple Calendar: File, then New Calendar Subscription. Paste the link.';
+
+  @override
+  String get calendar_howGoogle =>
+      'Google Calendar: Other calendars, then +, then From URL. Paste the link.';
+
+  @override
+  String get calendar_howHeading => 'Add it to your calendar';
+
+  @override
+  String get calendar_howIphone =>
+      'iPhone: Settings, Calendar, Accounts, Add Account, Other, Add Subscribed Calendar.';
+
+  @override
+  String get calendar_howOutlook =>
+      'Outlook: Add calendar, then Subscribe from web. Paste the link.';
+
+  @override
+  String get calendar_includeAmounts => 'Include amounts in event titles';
+
+  @override
+  String get calendar_includeAmountsHint => 'Off, titles say only what is due, like “Rent due”.';
+
+  @override
+  String get calendar_lastRead => 'Last read by a calendar';
+
+  @override
+  String get calendar_lede =>
+      'See your household’s bills, debt payments and paydays in your calendar app.';
+
+  @override
+  String get calendar_linkLabel => 'Your calendar link';
+
+  @override
+  String get calendar_made =>
+      'Here is your link. It’s shown only now, so copy it before you leave.';
+
+  @override
+  String get calendar_madeOn => 'Made';
+
+  @override
+  String get calendar_neverRead => 'Not yet';
+
+  @override
+  String get calendar_none => 'You don’t have a calendar link.';
+
+  @override
+  String get calendar_off => 'Your server’s administrator hasn’t turned calendar links on.';
+
+  @override
+  String get calendar_plainHttp =>
+      'This server isn’t using https, so your calendar app will fetch this link unencrypted.';
+
+  @override
+  String get calendar_privacyAnyone =>
+      'Anyone who has the link can see what it shows, with no sign-in. Keep it to yourself.';
+
+  @override
+  String get calendar_privacyContents =>
+      'It shows last month to a year ahead. Never accounts, numbers or balances.';
+
+  @override
+  String get calendar_privacyProvider =>
+      'Google, Apple or Microsoft keep a copy of what it shows if you add it there.';
+
+  @override
+  String get calendar_reachable =>
+      'Google and Outlook read it from the internet, so your server must be reachable.';
+
+  @override
+  String get calendar_replace => 'Make a new link';
+
+  @override
+  String get calendar_replaceHeading => 'Make a new link?';
+
+  @override
+  String get calendar_replaceMessage =>
+      'Your current link stops working, and calendars using it stop updating.';
+
+  @override
+  String get calendar_turnOff => 'Turn off link';
+
+  @override
+  String get calendar_turnOffHeading => 'Turn off your calendar link?';
+
+  @override
+  String get calendar_turnOffMessage =>
+      'Calendars using it stop updating. You can make a new link at any time.';
+
+  @override
+  String get calendar_turnedOffNotice => 'Your calendar link is off.';
 
   @override
   String get card_addToPlan => 'Add to debt plan';
@@ -7974,6 +8190,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'This payment is matched to your bank, so it can\'t be undone here.';
 
   @override
+  String get error_calendar_feeds_off => 'Calendar links aren’t turned on for this server.';
+
+  @override
   String get error_card_has_debt =>
       'A debt in your plan already tracks this card. Remove it first to avoid double counting.';
 
@@ -8438,6 +8657,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String error_report_range_too_long(String maximumMonths) {
     return 'Insights can show at most $maximumMonths months at a time.';
   }
+
+  @override
+  String get error_rule_limit_reached =>
+      'This household has as many rules as it can hold. Delete one first.';
 
   @override
   String get error_scenario_change_exists => 'This item already has a change. Edit that one.';
@@ -10245,6 +10468,31 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get import_row_unknown => 'It can\'t be read.';
+
+  @override
+  String import_rules_files(String category) {
+    return '→ $category';
+  }
+
+  @override
+  String import_rules_filesAndRenames(String category, String name) {
+    return '→ $category, renamed $name';
+  }
+
+  @override
+  String get import_rules_heading => 'Filed by your rules';
+
+  @override
+  String get import_rules_intro =>
+      'Your rules will file or rename these rows. Untick a row to save it as the file has it.';
+
+  @override
+  String import_rules_renames(String name) {
+    return '→ renamed $name';
+  }
+
+  @override
+  String get import_rules_truncated => 'More rows are filed by your rules than are listed here.';
 
   @override
   String get import_same_NEW => 'New one';
@@ -12442,6 +12690,218 @@ class AppLocalizationsEn extends AppLocalizations {
   String get role_VIEWER_description => 'can see the household\'s money, but not change it';
 
   @override
+  String get rules_add => 'Add a rule';
+
+  @override
+  String get rules_addTitle => 'Add a rule';
+
+  @override
+  String get rules_amountFrom => 'Amount from';
+
+  @override
+  String get rules_amountTo => 'Amount to';
+
+  @override
+  String get rules_anyAccount => 'Any account';
+
+  @override
+  String rules_applied(String count) {
+    return 'Past rows filed: $count.';
+  }
+
+  @override
+  String get rules_apply => 'Apply to past rows';
+
+  @override
+  String rules_applyAndMore(String count) {
+    return 'And $count more.';
+  }
+
+  @override
+  String get rules_applyConfirm => 'File them';
+
+  @override
+  String get rules_applyHeading => 'Apply to past rows?';
+
+  @override
+  String get rules_applyHint => 'Rows you already filed are never changed. You can undo this.';
+
+  @override
+  String rules_applyMessage(String count) {
+    return 'Rows that still need a category and match this rule: $count.';
+  }
+
+  @override
+  String rules_applyMore(String limit) {
+    return 'Up to $limit are filed at a time. Run it again for the rest.';
+  }
+
+  @override
+  String get rules_applyNone => 'No past rows that still need a category match this rule.';
+
+  @override
+  String rules_atLeast(String amount) {
+    return 'Amounts of $amount or more';
+  }
+
+  @override
+  String rules_atMost(String amount) {
+    return 'Amounts up to $amount';
+  }
+
+  @override
+  String get rules_back => 'Back';
+
+  @override
+  String get rules_backToCategories => 'Back to Categories';
+
+  @override
+  String rules_between(String from, String to) {
+    return 'Amounts from $from to $to';
+  }
+
+  @override
+  String get rules_categoriesNote =>
+      'Rules file and rename new rows from your bank and imported files.';
+
+  @override
+  String get rules_categoryArchived =>
+      'Its category is archived, so it files nothing until you restore it.';
+
+  @override
+  String get rules_created => 'Rule added. It\'s tried first.';
+
+  @override
+  String get rules_edit => 'Edit';
+
+  @override
+  String get rules_editTitle => 'Edit rule';
+
+  @override
+  String get rules_empty =>
+      'No rules yet. A rule files rows like \"KROGER #123\" under Groceries as they arrive.';
+
+  @override
+  String get rules_emptyReadOnly => 'Ask an owner or member of your household to add one.';
+
+  @override
+  String get rules_fileUnder => 'File under';
+
+  @override
+  String rules_filesUnder(String category) {
+    return 'Files under $category';
+  }
+
+  @override
+  String get rules_formLede =>
+      'Rules act on new rows from your bank and imported files. New rules are tried first.';
+
+  @override
+  String get rules_fromRow => 'Create a rule';
+
+  @override
+  String get rules_heading => 'Your rules';
+
+  @override
+  String get rules_kind_CONTAINS => 'Payee contains';
+
+  @override
+  String get rules_kind_EXACT => 'Payee is exactly';
+
+  @override
+  String get rules_kind_STARTS_WITH => 'Payee starts with';
+
+  @override
+  String rules_lastRun(String date, String count) {
+    return 'Filed past rows on $date: $count';
+  }
+
+  @override
+  String get rules_lede => 'Rules file and rename new rows from your bank and from imported files.';
+
+  @override
+  String get rules_manage => 'Manage rules';
+
+  @override
+  String get rules_matchLegend => 'Which rows';
+
+  @override
+  String get rules_matchText => 'Payee text';
+
+  @override
+  String get rules_matchTextHint => 'Capital letters don\'t matter.';
+
+  @override
+  String get rules_moveDown => 'Move down';
+
+  @override
+  String get rules_moveUp => 'Move up';
+
+  @override
+  String get rules_noCategory => 'Don\'t change the category';
+
+  @override
+  String get rules_nothingToDo => 'Choose a category, a new payee name, or both.';
+
+  @override
+  String get rules_onlyIn => 'Only in this account';
+
+  @override
+  String rules_onlyInAccount(String account) {
+    return 'Only in $account';
+  }
+
+  @override
+  String get rules_orderNote =>
+      'Rules are tried from the top. The first one that matches a row is used.';
+
+  @override
+  String get rules_rangeHint =>
+      'Optional. The size of the amount, so a charge and its refund both count.';
+
+  @override
+  String get rules_remove => 'Delete';
+
+  @override
+  String get rules_removeHeading => 'Delete this rule?';
+
+  @override
+  String get rules_removeMessage =>
+      'Rows it already filed keep their category. New rows won\'t be filed by it.';
+
+  @override
+  String get rules_removed => 'Rule deleted.';
+
+  @override
+  String get rules_renameHint =>
+      'Optional. For example, \"SQ *BLUE BOTTLE 0412\" becomes \"Blue Bottle\".';
+
+  @override
+  String get rules_renameTo => 'Rename the payee to';
+
+  @override
+  String get rules_renamesTo => 'Renames it to';
+
+  @override
+  String get rules_title => 'Rules';
+
+  @override
+  String get rules_undo => 'Undo';
+
+  @override
+  String rules_undone(String count) {
+    return 'Put back: $count.';
+  }
+
+  @override
+  String rules_undoneSome(String restored, String left) {
+    return 'Put back: $restored. Left as you changed them since: $left.';
+  }
+
+  @override
+  String get rules_updated => 'Rule saved.';
+
+  @override
   String get setup_accountHeading => 'Your account';
 
   @override
@@ -12721,6 +13181,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get title_preferences => 'Preferences';
+
+  @override
+  String get title_rules => 'Rules';
 
   @override
   String get title_scenario => 'Scenario';

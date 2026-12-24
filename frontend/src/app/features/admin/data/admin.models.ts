@@ -74,6 +74,8 @@ export interface InstanceSettings {
   notificationsLanHosts?: string[];
   /** Whether the instance key that seals destinations is set. Never the key itself. */
   notificationsConfigured?: boolean;
+  /** Calendar links (ADR-0075). Optional: absent from a server a release behind, and no switch. */
+  calendarFeedsEnabled?: boolean;
   /**
    * The IANA zone "today" is read in (ADR-0053). `null` until one is chosen, and then the server
    * reads UTC. Absent from a server a release behind.
@@ -140,6 +142,8 @@ export interface UpdateSettingsRequest {
   notificationsEnabled?: boolean;
   /** Replaces the whole list. */
   notificationsLanHosts?: string[];
+  /** Off ends every calendar link. */
+  calendarFeedsEnabled?: boolean;
   timeZone?: string;
   version: number;
 }

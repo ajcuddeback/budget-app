@@ -70,3 +70,7 @@ follow-house-prices-for-your-home phone-form asset-edit-home-index Edit asset in
 follow-house-prices-for-your-home phone-following assets-home-index The Property tab in the mobile app: the Maple Street house at $388,686.18, estimated from the FHFA house price index for Ohio, through 2026 Q3.
 estimate-your-cars-value phone vehicle-card About this car in the app: 2021 Subaru Outback Premium, the end of its VIN, what was paid, the estimate, and Edit details.
 estimate-your-cars-value phone-estimate vehicle-sheet-estimate The details sheet in the app, scrolled to the estimate: Estimate its value for me ticked, Yearly drop 15, Start from What I paid, and Save details.
+file-new-rows-with-rules phone rules The Rules screen in the mobile app: Payee contains KROGER files under Groceries, renames it to Kroger, for amounts of $10.00 or more; and Payee starts with SQ *BLUE files under Groceries.
+turn-regular-charges-into-bills phone bills-suggestions Looks like a bill in the mobile app: NETFLIX.COM, $15.49 monthly, next about Sep 3, 2026, seen 3 times in Checking, with Add it, Already have it and Not a bill.
+add-your-bills-to-your-calendar phone-none calendar-link-none The Calendar link part of Preferences on the phone, before a link is made, with the Make a calendar link button.
+add-your-bills-to-your-calendar phone-made calendar-link-made A new calendar link on the phone, with Copy link and how to add it to an iPhone, Google, Apple or Outlook.

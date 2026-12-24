@@ -1708,3 +1708,11 @@ bank AAD and one purpose's ciphertext never opens as another's. Add a purpose th
 A worktree can borrow the main checkout's `node_modules` with a symlink. `frontend/`'s is ignored,
 but `tools/ui/`'s shows as untracked, because a pattern ending in `/` matches only a directory.
 Exclude it when adding (`git add -A -- . ':!tools/ui/node_modules'`), and never commit the link.
+
+## The gate never tests "whatever answers on :4200"
+
+`tools/verify.sh` used to run the live UI checks against any app already answering on port 4200.
+With several worktrees on one machine, that was often another checkout's build — the gate then
+passed or failed on code it was not checking. It now uses a running app only when `UI_BASE_URL`
+names it, and otherwise starts this checkout's own server under `flock /tmp/budgetowl-ui.lock`
+(override with `UI_LOCK`), so it waits its turn instead of borrowing someone else's.

@@ -27,6 +27,7 @@ import java.util.List;
  * @param notificationsEnabled whether members may send notifications (ADR-0074)
  * @param notificationsLanHosts the home-network hosts a destination may name (ADR-0074)
  * @param notificationsConfigured whether the instance key that seals destinations is set
+ * @param calendarFeedsEnabled whether members may make calendar links (ADR-0075)
  */
 public record SettingsView(
         boolean registrationOpen,
@@ -53,4 +54,5 @@ public record SettingsView(
         String vinLookupSource,
         boolean notificationsEnabled,
         List<String> notificationsLanHosts,
-        boolean notificationsConfigured) {}
+        boolean notificationsConfigured,
+        boolean calendarFeedsEnabled) {}

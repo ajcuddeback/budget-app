@@ -734,6 +734,72 @@ abstract class AppLocalizations {
   /// **'Administrator'**
   String get admin_administratorTag;
 
+  /// Web en.json "admin.calendarFeeds.heading".
+  ///
+  /// In en, this message translates to:
+  /// **'Calendar links'**
+  String get admin_calendarFeeds_heading;
+
+  /// Web en.json "admin.calendarFeeds.off".
+  ///
+  /// In en, this message translates to:
+  /// **'Off. No calendar link works.'**
+  String get admin_calendarFeeds_off;
+
+  /// Web en.json "admin.calendarFeeds.on".
+  ///
+  /// In en, this message translates to:
+  /// **'On. Members can make a private calendar link.'**
+  String get admin_calendarFeeds_on;
+
+  /// Web en.json "admin.calendarFeeds.savedOff".
+  ///
+  /// In en, this message translates to:
+  /// **'Calendar links are off. Every link has stopped working.'**
+  String get admin_calendarFeeds_savedOff;
+
+  /// Web en.json "admin.calendarFeeds.savedOn".
+  ///
+  /// In en, this message translates to:
+  /// **'Calendar links are on. Members make theirs in Preferences.'**
+  String get admin_calendarFeeds_savedOn;
+
+  /// Web en.json "admin.calendarFeeds.turnOff".
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off calendar links'**
+  String get admin_calendarFeeds_turnOff;
+
+  /// Web en.json "admin.calendarFeeds.turnOn".
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on calendar links'**
+  String get admin_calendarFeeds_turnOn;
+
+  /// Web en.json "admin.calendarFeeds.what.anyone".
+  ///
+  /// In en, this message translates to:
+  /// **'Anyone who has a link can read it, with no sign-in. Each member makes their own.'**
+  String get admin_calendarFeeds_what_anyone;
+
+  /// Web en.json "admin.calendarFeeds.what.content".
+  ///
+  /// In en, this message translates to:
+  /// **'Names and dates only, and amounts if a member asks. Never accounts or balances.'**
+  String get admin_calendarFeeds_what_content;
+
+  /// Web en.json "admin.calendarFeeds.what.link".
+  ///
+  /// In en, this message translates to:
+  /// **'A link lets a calendar app read the household’s bills, debt payments and paydays.'**
+  String get admin_calendarFeeds_what_link;
+
+  /// Web en.json "admin.calendarFeeds.what.off".
+  ///
+  /// In en, this message translates to:
+  /// **'This server sends nothing. Turning this off ends every link for good.'**
+  String get admin_calendarFeeds_what_off;
+
   /// Web en.json "admin.conflictChanged".
   ///
   /// In en, this message translates to:
@@ -6824,6 +6890,102 @@ abstract class AppLocalizations {
   /// **'{outstanding} of {total} still to pay'**
   String bills_stillToPayOf(String outstanding, String total);
 
+  /// Web en.json "bills.suggest.add".
+  ///
+  /// In en, this message translates to:
+  /// **'Add it'**
+  String get bills_suggest_add;
+
+  /// Web en.json "bills.suggest.cadence.FORTNIGHTLY".
+  ///
+  /// In en, this message translates to:
+  /// **'every two weeks'**
+  String get bills_suggest_cadence_FORTNIGHTLY;
+
+  /// Web en.json "bills.suggest.cadence.MONTHLY".
+  ///
+  /// In en, this message translates to:
+  /// **'monthly'**
+  String get bills_suggest_cadence_MONTHLY;
+
+  /// Web en.json "bills.suggest.cadence.WEEKLY".
+  ///
+  /// In en, this message translates to:
+  /// **'weekly'**
+  String get bills_suggest_cadence_WEEKLY;
+
+  /// Web en.json "bills.suggest.cadence.YEARLY".
+  ///
+  /// In en, this message translates to:
+  /// **'yearly'**
+  String get bills_suggest_cadence_YEARLY;
+
+  /// Web en.json "bills.suggest.dismissed".
+  ///
+  /// In en, this message translates to:
+  /// **'{payee} won\'t be suggested again.'**
+  String bills_suggest_dismissed(String payee);
+
+  /// Web en.json "bills.suggest.have".
+  ///
+  /// In en, this message translates to:
+  /// **'Already have it'**
+  String get bills_suggest_have;
+
+  /// Web en.json "bills.suggest.heading".
+  ///
+  /// In en, this message translates to:
+  /// **'Looks like a bill'**
+  String get bills_suggest_heading;
+
+  /// Web en.json "bills.suggest.intro".
+  ///
+  /// In en, this message translates to:
+  /// **'These charges come regularly and no bill covers them. Nothing is added unless you add it.'**
+  String get bills_suggest_intro;
+
+  /// Web en.json "bills.suggest.link".
+  ///
+  /// In en, this message translates to:
+  /// **'Link it'**
+  String get bills_suggest_link;
+
+  /// Web en.json "bills.suggest.linked".
+  ///
+  /// In en, this message translates to:
+  /// **'Linked. Its charges now count toward that bill.'**
+  String get bills_suggest_linked;
+
+  /// Web en.json "bills.suggest.notABill".
+  ///
+  /// In en, this message translates to:
+  /// **'Not a bill'**
+  String get bills_suggest_notABill;
+
+  /// Web en.json "bills.suggest.seen".
+  ///
+  /// In en, this message translates to:
+  /// **'Seen {count} times in {account}'**
+  String bills_suggest_seen(String count, String account);
+
+  /// Web en.json "bills.suggest.summary".
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} {cadence}, next about {date}'**
+  String bills_suggest_summary(String amount, String cadence, String date);
+
+  /// Web en.json "bills.suggest.undo".
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get bills_suggest_undo;
+
+  /// Web en.json "bills.suggest.whichBill".
+  ///
+  /// In en, this message translates to:
+  /// **'Which bill is it?'**
+  String get bills_suggest_whichBill;
+
   /// Web en.json "bills.surprising".
   ///
   /// In en, this message translates to:
@@ -6961,6 +7123,222 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Varies by up to'**
   String get bills_variesBy;
+
+  /// Web en.json "calendar.amounts".
+  ///
+  /// In en, this message translates to:
+  /// **'Amounts'**
+  String get calendar_amounts;
+
+  /// Web en.json "calendar.amountsHidden".
+  ///
+  /// In en, this message translates to:
+  /// **'Left out'**
+  String get calendar_amountsHidden;
+
+  /// Web en.json "calendar.amountsShown".
+  ///
+  /// In en, this message translates to:
+  /// **'Shown in titles'**
+  String get calendar_amountsShown;
+
+  /// Web en.json "calendar.copied".
+  ///
+  /// In en, this message translates to:
+  /// **'Copied.'**
+  String get calendar_copied;
+
+  /// Web en.json "calendar.copy".
+  ///
+  /// In en, this message translates to:
+  /// **'Copy link'**
+  String get calendar_copy;
+
+  /// Web en.json "calendar.copyManual".
+  ///
+  /// In en, this message translates to:
+  /// **'Selected. Copy it with your keyboard.'**
+  String get calendar_copyManual;
+
+  /// Web en.json "calendar.create".
+  ///
+  /// In en, this message translates to:
+  /// **'Make a calendar link'**
+  String get calendar_create;
+
+  /// Web en.json "calendar.endsWhen".
+  ///
+  /// In en, this message translates to:
+  /// **'Changing your password or leaving the household turns your link off.'**
+  String get calendar_endsWhen;
+
+  /// Web en.json "calendar.heading".
+  ///
+  /// In en, this message translates to:
+  /// **'Calendar link'**
+  String get calendar_heading;
+
+  /// Web en.json "calendar.howApple".
+  ///
+  /// In en, this message translates to:
+  /// **'Apple Calendar: File, then New Calendar Subscription. Paste the link.'**
+  String get calendar_howApple;
+
+  /// Web en.json "calendar.howGoogle".
+  ///
+  /// In en, this message translates to:
+  /// **'Google Calendar: Other calendars, then +, then From URL. Paste the link.'**
+  String get calendar_howGoogle;
+
+  /// Web en.json "calendar.howHeading".
+  ///
+  /// In en, this message translates to:
+  /// **'Add it to your calendar'**
+  String get calendar_howHeading;
+
+  /// Web en.json "calendar.howIphone".
+  ///
+  /// In en, this message translates to:
+  /// **'iPhone: Settings, Calendar, Accounts, Add Account, Other, Add Subscribed Calendar.'**
+  String get calendar_howIphone;
+
+  /// Web en.json "calendar.howOutlook".
+  ///
+  /// In en, this message translates to:
+  /// **'Outlook: Add calendar, then Subscribe from web. Paste the link.'**
+  String get calendar_howOutlook;
+
+  /// Web en.json "calendar.includeAmounts".
+  ///
+  /// In en, this message translates to:
+  /// **'Include amounts in event titles'**
+  String get calendar_includeAmounts;
+
+  /// Web en.json "calendar.includeAmountsHint".
+  ///
+  /// In en, this message translates to:
+  /// **'Off, titles say only what is due, like “Rent due”.'**
+  String get calendar_includeAmountsHint;
+
+  /// Web en.json "calendar.lastRead".
+  ///
+  /// In en, this message translates to:
+  /// **'Last read by a calendar'**
+  String get calendar_lastRead;
+
+  /// Web en.json "calendar.lede".
+  ///
+  /// In en, this message translates to:
+  /// **'See your household’s bills, debt payments and paydays in your calendar app.'**
+  String get calendar_lede;
+
+  /// Web en.json "calendar.linkLabel".
+  ///
+  /// In en, this message translates to:
+  /// **'Your calendar link'**
+  String get calendar_linkLabel;
+
+  /// Web en.json "calendar.made".
+  ///
+  /// In en, this message translates to:
+  /// **'Here is your link. It’s shown only now, so copy it before you leave.'**
+  String get calendar_made;
+
+  /// Web en.json "calendar.madeOn".
+  ///
+  /// In en, this message translates to:
+  /// **'Made'**
+  String get calendar_madeOn;
+
+  /// Web en.json "calendar.neverRead".
+  ///
+  /// In en, this message translates to:
+  /// **'Not yet'**
+  String get calendar_neverRead;
+
+  /// Web en.json "calendar.none".
+  ///
+  /// In en, this message translates to:
+  /// **'You don’t have a calendar link.'**
+  String get calendar_none;
+
+  /// Web en.json "calendar.off".
+  ///
+  /// In en, this message translates to:
+  /// **'Your server’s administrator hasn’t turned calendar links on.'**
+  String get calendar_off;
+
+  /// Web en.json "calendar.plainHttp".
+  ///
+  /// In en, this message translates to:
+  /// **'This server isn’t using https, so your calendar app will fetch this link unencrypted.'**
+  String get calendar_plainHttp;
+
+  /// Web en.json "calendar.privacyAnyone".
+  ///
+  /// In en, this message translates to:
+  /// **'Anyone who has the link can see what it shows, with no sign-in. Keep it to yourself.'**
+  String get calendar_privacyAnyone;
+
+  /// Web en.json "calendar.privacyContents".
+  ///
+  /// In en, this message translates to:
+  /// **'It shows last month to a year ahead. Never accounts, numbers or balances.'**
+  String get calendar_privacyContents;
+
+  /// Web en.json "calendar.privacyProvider".
+  ///
+  /// In en, this message translates to:
+  /// **'Google, Apple or Microsoft keep a copy of what it shows if you add it there.'**
+  String get calendar_privacyProvider;
+
+  /// Web en.json "calendar.reachable".
+  ///
+  /// In en, this message translates to:
+  /// **'Google and Outlook read it from the internet, so your server must be reachable.'**
+  String get calendar_reachable;
+
+  /// Web en.json "calendar.replace".
+  ///
+  /// In en, this message translates to:
+  /// **'Make a new link'**
+  String get calendar_replace;
+
+  /// Web en.json "calendar.replaceHeading".
+  ///
+  /// In en, this message translates to:
+  /// **'Make a new link?'**
+  String get calendar_replaceHeading;
+
+  /// Web en.json "calendar.replaceMessage".
+  ///
+  /// In en, this message translates to:
+  /// **'Your current link stops working, and calendars using it stop updating.'**
+  String get calendar_replaceMessage;
+
+  /// Web en.json "calendar.turnOff".
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off link'**
+  String get calendar_turnOff;
+
+  /// Web en.json "calendar.turnOffHeading".
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off your calendar link?'**
+  String get calendar_turnOffHeading;
+
+  /// Web en.json "calendar.turnOffMessage".
+  ///
+  /// In en, this message translates to:
+  /// **'Calendars using it stop updating. You can make a new link at any time.'**
+  String get calendar_turnOffMessage;
+
+  /// Web en.json "calendar.turnedOffNotice".
+  ///
+  /// In en, this message translates to:
+  /// **'Your calendar link is off.'**
+  String get calendar_turnedOffNotice;
 
   /// Web en.json "card.addToPlan".
   ///
@@ -13202,6 +13580,12 @@ abstract class AppLocalizations {
   /// **'This payment is matched to your bank, so it can\'t be undone here.'**
   String get error_bill_payment_transaction_linked;
 
+  /// Web en.json "error.calendar-feeds-off".
+  ///
+  /// In en, this message translates to:
+  /// **'Calendar links aren’t turned on for this server.'**
+  String get error_calendar_feeds_off;
+
   /// Web en.json "error.card-has-debt".
   ///
   /// In en, this message translates to:
@@ -13921,6 +14305,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Insights can show at most {maximumMonths} months at a time.'**
   String error_report_range_too_long(String maximumMonths);
+
+  /// Web en.json "error.rule-limit-reached".
+  ///
+  /// In en, this message translates to:
+  /// **'This household has as many rules as it can hold. Delete one first.'**
+  String get error_rule_limit_reached;
 
   /// Web en.json "error.scenario-change-exists".
   ///
@@ -16884,6 +17274,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'It can\'t be read.'**
   String get import_row_unknown;
+
+  /// Web en.json "import.rules.files".
+  ///
+  /// In en, this message translates to:
+  /// **'→ {category}'**
+  String import_rules_files(String category);
+
+  /// Web en.json "import.rules.filesAndRenames".
+  ///
+  /// In en, this message translates to:
+  /// **'→ {category}, renamed {name}'**
+  String import_rules_filesAndRenames(String category, String name);
+
+  /// Web en.json "import.rules.heading".
+  ///
+  /// In en, this message translates to:
+  /// **'Filed by your rules'**
+  String get import_rules_heading;
+
+  /// Web en.json "import.rules.intro".
+  ///
+  /// In en, this message translates to:
+  /// **'Your rules will file or rename these rows. Untick a row to save it as the file has it.'**
+  String get import_rules_intro;
+
+  /// Web en.json "import.rules.renames".
+  ///
+  /// In en, this message translates to:
+  /// **'→ renamed {name}'**
+  String import_rules_renames(String name);
+
+  /// Web en.json "import.rules.truncated".
+  ///
+  /// In en, this message translates to:
+  /// **'More rows are filed by your rules than are listed here.'**
+  String get import_rules_truncated;
 
   /// Web en.json "import.same.NEW".
   ///
@@ -20521,6 +20947,366 @@ abstract class AppLocalizations {
   /// **'can see the household\'s money, but not change it'**
   String get role_VIEWER_description;
 
+  /// Web en.json "rules.add".
+  ///
+  /// In en, this message translates to:
+  /// **'Add a rule'**
+  String get rules_add;
+
+  /// Web en.json "rules.addTitle".
+  ///
+  /// In en, this message translates to:
+  /// **'Add a rule'**
+  String get rules_addTitle;
+
+  /// Web en.json "rules.amountFrom".
+  ///
+  /// In en, this message translates to:
+  /// **'Amount from'**
+  String get rules_amountFrom;
+
+  /// Web en.json "rules.amountTo".
+  ///
+  /// In en, this message translates to:
+  /// **'Amount to'**
+  String get rules_amountTo;
+
+  /// Web en.json "rules.anyAccount".
+  ///
+  /// In en, this message translates to:
+  /// **'Any account'**
+  String get rules_anyAccount;
+
+  /// Web en.json "rules.applied".
+  ///
+  /// In en, this message translates to:
+  /// **'Past rows filed: {count}.'**
+  String rules_applied(String count);
+
+  /// Web en.json "rules.apply".
+  ///
+  /// In en, this message translates to:
+  /// **'Apply to past rows'**
+  String get rules_apply;
+
+  /// Web en.json "rules.applyAndMore".
+  ///
+  /// In en, this message translates to:
+  /// **'And {count} more.'**
+  String rules_applyAndMore(String count);
+
+  /// Web en.json "rules.applyConfirm".
+  ///
+  /// In en, this message translates to:
+  /// **'File them'**
+  String get rules_applyConfirm;
+
+  /// Web en.json "rules.applyHeading".
+  ///
+  /// In en, this message translates to:
+  /// **'Apply to past rows?'**
+  String get rules_applyHeading;
+
+  /// Web en.json "rules.applyHint".
+  ///
+  /// In en, this message translates to:
+  /// **'Rows you already filed are never changed. You can undo this.'**
+  String get rules_applyHint;
+
+  /// Web en.json "rules.applyMessage".
+  ///
+  /// In en, this message translates to:
+  /// **'Rows that still need a category and match this rule: {count}.'**
+  String rules_applyMessage(String count);
+
+  /// Web en.json "rules.applyMore".
+  ///
+  /// In en, this message translates to:
+  /// **'Up to {limit} are filed at a time. Run it again for the rest.'**
+  String rules_applyMore(String limit);
+
+  /// Web en.json "rules.applyNone".
+  ///
+  /// In en, this message translates to:
+  /// **'No past rows that still need a category match this rule.'**
+  String get rules_applyNone;
+
+  /// Web en.json "rules.atLeast".
+  ///
+  /// In en, this message translates to:
+  /// **'Amounts of {amount} or more'**
+  String rules_atLeast(String amount);
+
+  /// Web en.json "rules.atMost".
+  ///
+  /// In en, this message translates to:
+  /// **'Amounts up to {amount}'**
+  String rules_atMost(String amount);
+
+  /// Web en.json "rules.back".
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get rules_back;
+
+  /// Web en.json "rules.backToCategories".
+  ///
+  /// In en, this message translates to:
+  /// **'Back to Categories'**
+  String get rules_backToCategories;
+
+  /// Web en.json "rules.between".
+  ///
+  /// In en, this message translates to:
+  /// **'Amounts from {from} to {to}'**
+  String rules_between(String from, String to);
+
+  /// Web en.json "rules.categoriesNote".
+  ///
+  /// In en, this message translates to:
+  /// **'Rules file and rename new rows from your bank and imported files.'**
+  String get rules_categoriesNote;
+
+  /// Web en.json "rules.categoryArchived".
+  ///
+  /// In en, this message translates to:
+  /// **'Its category is archived, so it files nothing until you restore it.'**
+  String get rules_categoryArchived;
+
+  /// Web en.json "rules.created".
+  ///
+  /// In en, this message translates to:
+  /// **'Rule added. It\'s tried first.'**
+  String get rules_created;
+
+  /// Web en.json "rules.edit".
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get rules_edit;
+
+  /// Web en.json "rules.editTitle".
+  ///
+  /// In en, this message translates to:
+  /// **'Edit rule'**
+  String get rules_editTitle;
+
+  /// Web en.json "rules.empty".
+  ///
+  /// In en, this message translates to:
+  /// **'No rules yet. A rule files rows like \"KROGER #123\" under Groceries as they arrive.'**
+  String get rules_empty;
+
+  /// Web en.json "rules.emptyReadOnly".
+  ///
+  /// In en, this message translates to:
+  /// **'Ask an owner or member of your household to add one.'**
+  String get rules_emptyReadOnly;
+
+  /// Web en.json "rules.fileUnder".
+  ///
+  /// In en, this message translates to:
+  /// **'File under'**
+  String get rules_fileUnder;
+
+  /// Web en.json "rules.filesUnder".
+  ///
+  /// In en, this message translates to:
+  /// **'Files under {category}'**
+  String rules_filesUnder(String category);
+
+  /// Web en.json "rules.formLede".
+  ///
+  /// In en, this message translates to:
+  /// **'Rules act on new rows from your bank and imported files. New rules are tried first.'**
+  String get rules_formLede;
+
+  /// Web en.json "rules.fromRow".
+  ///
+  /// In en, this message translates to:
+  /// **'Create a rule'**
+  String get rules_fromRow;
+
+  /// Web en.json "rules.heading".
+  ///
+  /// In en, this message translates to:
+  /// **'Your rules'**
+  String get rules_heading;
+
+  /// Web en.json "rules.kind.CONTAINS".
+  ///
+  /// In en, this message translates to:
+  /// **'Payee contains'**
+  String get rules_kind_CONTAINS;
+
+  /// Web en.json "rules.kind.EXACT".
+  ///
+  /// In en, this message translates to:
+  /// **'Payee is exactly'**
+  String get rules_kind_EXACT;
+
+  /// Web en.json "rules.kind.STARTS_WITH".
+  ///
+  /// In en, this message translates to:
+  /// **'Payee starts with'**
+  String get rules_kind_STARTS_WITH;
+
+  /// Web en.json "rules.lastRun".
+  ///
+  /// In en, this message translates to:
+  /// **'Filed past rows on {date}: {count}'**
+  String rules_lastRun(String date, String count);
+
+  /// Web en.json "rules.lede".
+  ///
+  /// In en, this message translates to:
+  /// **'Rules file and rename new rows from your bank and from imported files.'**
+  String get rules_lede;
+
+  /// Web en.json "rules.manage".
+  ///
+  /// In en, this message translates to:
+  /// **'Manage rules'**
+  String get rules_manage;
+
+  /// Web en.json "rules.matchLegend".
+  ///
+  /// In en, this message translates to:
+  /// **'Which rows'**
+  String get rules_matchLegend;
+
+  /// Web en.json "rules.matchText".
+  ///
+  /// In en, this message translates to:
+  /// **'Payee text'**
+  String get rules_matchText;
+
+  /// Web en.json "rules.matchTextHint".
+  ///
+  /// In en, this message translates to:
+  /// **'Capital letters don\'t matter.'**
+  String get rules_matchTextHint;
+
+  /// Web en.json "rules.moveDown".
+  ///
+  /// In en, this message translates to:
+  /// **'Move down'**
+  String get rules_moveDown;
+
+  /// Web en.json "rules.moveUp".
+  ///
+  /// In en, this message translates to:
+  /// **'Move up'**
+  String get rules_moveUp;
+
+  /// Web en.json "rules.noCategory".
+  ///
+  /// In en, this message translates to:
+  /// **'Don\'t change the category'**
+  String get rules_noCategory;
+
+  /// Web en.json "rules.nothingToDo".
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a category, a new payee name, or both.'**
+  String get rules_nothingToDo;
+
+  /// Web en.json "rules.onlyIn".
+  ///
+  /// In en, this message translates to:
+  /// **'Only in this account'**
+  String get rules_onlyIn;
+
+  /// Web en.json "rules.onlyInAccount".
+  ///
+  /// In en, this message translates to:
+  /// **'Only in {account}'**
+  String rules_onlyInAccount(String account);
+
+  /// Web en.json "rules.orderNote".
+  ///
+  /// In en, this message translates to:
+  /// **'Rules are tried from the top. The first one that matches a row is used.'**
+  String get rules_orderNote;
+
+  /// Web en.json "rules.rangeHint".
+  ///
+  /// In en, this message translates to:
+  /// **'Optional. The size of the amount, so a charge and its refund both count.'**
+  String get rules_rangeHint;
+
+  /// Web en.json "rules.remove".
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get rules_remove;
+
+  /// Web en.json "rules.removeHeading".
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this rule?'**
+  String get rules_removeHeading;
+
+  /// Web en.json "rules.removeMessage".
+  ///
+  /// In en, this message translates to:
+  /// **'Rows it already filed keep their category. New rows won\'t be filed by it.'**
+  String get rules_removeMessage;
+
+  /// Web en.json "rules.removed".
+  ///
+  /// In en, this message translates to:
+  /// **'Rule deleted.'**
+  String get rules_removed;
+
+  /// Web en.json "rules.renameHint".
+  ///
+  /// In en, this message translates to:
+  /// **'Optional. For example, \"SQ *BLUE BOTTLE 0412\" becomes \"Blue Bottle\".'**
+  String get rules_renameHint;
+
+  /// Web en.json "rules.renameTo".
+  ///
+  /// In en, this message translates to:
+  /// **'Rename the payee to'**
+  String get rules_renameTo;
+
+  /// Web en.json "rules.renamesTo".
+  ///
+  /// In en, this message translates to:
+  /// **'Renames it to'**
+  String get rules_renamesTo;
+
+  /// Web en.json "rules.title".
+  ///
+  /// In en, this message translates to:
+  /// **'Rules'**
+  String get rules_title;
+
+  /// Web en.json "rules.undo".
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get rules_undo;
+
+  /// Web en.json "rules.undone".
+  ///
+  /// In en, this message translates to:
+  /// **'Put back: {count}.'**
+  String rules_undone(String count);
+
+  /// Web en.json "rules.undoneSome".
+  ///
+  /// In en, this message translates to:
+  /// **'Put back: {restored}. Left as you changed them since: {left}.'**
+  String rules_undoneSome(String restored, String left);
+
+  /// Web en.json "rules.updated".
+  ///
+  /// In en, this message translates to:
+  /// **'Rule saved.'**
+  String get rules_updated;
+
   /// Web en.json "setup.accountHeading".
   ///
   /// In en, this message translates to:
@@ -21018,6 +21804,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Preferences'**
   String get title_preferences;
+
+  /// Web en.json "title.rules".
+  ///
+  /// In en, this message translates to:
+  /// **'Rules'**
+  String get title_rules;
 
   /// Web en.json "title.scenario".
   ///

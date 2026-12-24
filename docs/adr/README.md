@@ -95,3 +95,5 @@ in `memory/gotchas.md`. Reach for an ADR when the _reasoning_ is what needs pres
 | [0072](0072-a-home-follows-a-public-house-price-index-from-its-newest-typed-value.md) | A home follows a public house price index from its newest typed value, and the estimates are value entries | Accepted | 2026-12-24 |
 | [0073](0073-a-vehicles-value-is-estimated-locally-and-a-vin-is-decoded-only-on-a-tap.md) | A vehicle's value is estimated locally, and a VIN is decoded only on a tap | Accepted | 2026-12-24 |
 | [0074](0074-notifications-go-to-a-member-chosen-ntfy-or-webhook-sealed-and-address-checked.md) | Notifications go to a member-chosen ntfy topic or webhook, sealed, address-checked at every send, and claimed before they are sent | Accepted | 2026-12-24 |
+| [0075](0075-a-calendar-feed-is-a-public-route-behind-a-hashed-per-member-token.md) | A calendar feed is a public, read-only route behind a hashed per-member token, off by default | Accepted | 2026-12-24 |
+| [0076](0076-rules-label-new-imported-and-synced-rows.md) | Rules label new imported and synced rows, and touch past rows only when asked | Accepted | 2026-12-24 |

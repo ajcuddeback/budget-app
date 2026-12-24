@@ -36,6 +36,7 @@ A feature doc is the answer to "what is this supposed to do, and what did we alr
 | Transfers | In progress — slice 8 | [transfers.md](transfers.md) |
 | Household management (invites, roles) | Shipped with authentication & households | [authentication-and-households.md](authentication-and-households.md) |
 | File import (CSV/OFX/QIF) | Shipped — API, web UI and user guide (slice 12) | [file-import.md](file-import.md) |
+| Rules: file and rename new rows (#97) | Shipped in 0.7.0 — API, web, phone and user guide | [transaction-rules.md](transaction-rules.md) |
 | Bank connections | Planned — specced (slice 16), nothing built | [bank-connections.md](bank-connections.md) |
 | Admin console (instance operation) | In progress — slice 9 | [admin-console.md](admin-console.md) |
 | System health: storage, backups and background jobs, read-only (Admin) | Shipped — API, web, phone, deploy script and user guide (#70, 0.7.0) | [system-health.md](system-health.md) |
@@ -52,6 +53,7 @@ A feature doc is the answer to "what is this supposed to do, and what did we alr
 | Net worth history: a daily line rebuilt from the data | Shipped — API, web, phone and user guide (#69, 0.6.0) | [net-worth-history.md](net-worth-history.md) |
 | What's new (release notes from `CHANGELOG.md`), web and phone | Shipped — API, web, phone and user guide | [whats-new.md](whats-new.md) |
 | Planner: what-if scenarios over the real plan, web and phone | Backend and web built (#54, 0.6.0): scenarios, one-month comparison, apply-back, `/planner`. Phone not built | [planner.md](planner.md) |
+| Calendar feed: a private link calendar apps subscribe to (#153) | Built — API, web, phone and user guide (0.7.0) | [calendar-feed.md](calendar-feed.md) |
 | Owl chat (AI insights) | Planned | _not written_ |
 
 Keep this table current — it is the index an agent scans first.

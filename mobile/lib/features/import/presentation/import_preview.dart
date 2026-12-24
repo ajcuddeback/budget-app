@@ -33,8 +33,14 @@ class ImportPreviewView extends StatelessWidget {
     this.unresolved = 0,
     this.onAnswer,
     this.onCardChosen,
+    this.ruleSkipped = const {},
+    this.onRuleToggle,
     super.key,
   });
+
+  /// #97: rows the person chose to save as the file has them, with no rule applied.
+  final Set<int> ruleSkipped;
+  final ValueChanged<int>? onRuleToggle;
 
   final ImportPreview preview;
   final Set<int> included;
@@ -237,6 +243,35 @@ class ImportPreviewView extends StatelessWidget {
               ),
             ),
         ],
+        if (preview.rules.isNotEmpty) ...[
+          gap,
+          _Heading(l.import_rules_heading),
+          _Muted(l.import_rules_intro),
+          for (final row in preview.rules)
+            CheckboxListTile(
+              value: !ruleSkipped.contains(row.row),
+              onChanged: onRuleToggle == null ? null : (_) => onRuleToggle!(row.row),
+              contentPadding: EdgeInsetsDirectional.zero,
+              controlAffinity: ListTileControlAffinity.leading,
+              title: Text(row.payeeName ?? l.transactions_noPayee),
+              subtitle: Wrap(
+                spacing: SpaceTokens.s2,
+                children: [
+                  Text(context.date(row.date)),
+                  _Amount(row.amount),
+                  Text(switch ((row.categoryName, row.renameTo)) {
+                    (final String category, final String name) => l.import_rules_filesAndRenames(
+                      category,
+                      name,
+                    ),
+                    (final String category, null) => l.import_rules_files(category),
+                    (_, final name) => l.import_rules_renames(name ?? ''),
+                  }),
+                ],
+              ),
+            ),
+          if (preview.rulesTruncated) _Muted(l.import_rules_truncated),
+        ],
         gap,
         if (preview.sample.isNotEmpty) ...[
           _Heading(l.import_sample),
@@ -260,10 +295,15 @@ class ImportPreviewView extends StatelessWidget {
                           children: [
                             Text(context.date(row.date), style: text.bodySmall),
                             Text('·', style: text.bodySmall),
-                            Text(
-                              l.transactions_needsCategory,
-                              style: text.bodySmall?.copyWith(color: context.palette.needsCategory),
-                            ),
+                            if (_ruleCategory(row.row) case final category?)
+                              Text(category, style: text.bodySmall)
+                            else
+                              Text(
+                                l.transactions_needsCategory,
+                                style: text.bodySmall?.copyWith(
+                                  color: context.palette.needsCategory,
+                                ),
+                              ),
                           ],
                         ),
                         if (row.note != null) Text(row.note!, style: text.bodySmall),
@@ -279,6 +319,17 @@ class ImportPreviewView extends StatelessWidget {
           _Muted(l.import_nothingNew),
       ],
     );
+  }
+}
+
+/// The rule's category for a sample row, unless the person left the row out.
+extension on ImportPreviewView {
+  String? _ruleCategory(int row) {
+    if (ruleSkipped.contains(row)) return null;
+    for (final ruled in preview.rules) {
+      if (ruled.row == row) return ruled.categoryName;
+    }
+    return null;
   }
 }
 

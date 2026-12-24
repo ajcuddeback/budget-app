@@ -18,6 +18,7 @@ import {
   NotificationsSwitchComponent,
 } from '../components/notifications-switch.component';
 import { VinLookupSwitchComponent } from '../components/vin-lookup-switch.component';
+import { CalendarFeedsSwitchComponent } from '../components/calendar-feeds-switch.component';
 import { TimeZonePickerComponent } from '../components/time-zone-picker.component';
 import { SigningInFormComponent } from '../components/signing-in-form.component';
 import { AdminAccount, InstanceInfo, InstanceSettings } from '../data/admin.models';
@@ -71,6 +72,7 @@ const FIELD_LABEL_KEY: Readonly<Record<SettingsField, MessageKey>> = {
     NotificationsSwitchComponent,
     HousePriceIndexSwitchComponent,
     VinLookupSwitchComponent,
+    CalendarFeedsSwitchComponent,
     TimeZonePickerComponent,
     SigningInFormComponent,
     AdminAccountListComponent,
@@ -140,6 +142,9 @@ export class AdminPage {
   protected readonly vinSaving = signal(false);
   protected readonly vinError = signal<ApiError | null>(null);
   protected readonly vinSavedOn = signal<boolean | null>(null);
+  protected readonly calendarSaving = signal(false);
+  protected readonly calendarError = signal<ApiError | null>(null);
+  protected readonly calendarSavedOn = signal<boolean | null>(null);
 
   protected readonly zoneNames = signal<readonly string[]>([]);
   protected readonly zoneSaving = signal(false);
@@ -458,6 +463,33 @@ export class AdminPage {
       }
     } finally {
       this.notificationsSaving.set(false);
+    }
+  }
+
+  /** Calendar links on or off (ADR-0075). Off ends every member's link, so it has its own save. */
+  protected async setCalendarFeeds(on: boolean): Promise<void> {
+    const current = this.settings();
+    if (!current || this.calendarSaving()) {
+      return;
+    }
+    this.calendarSaving.set(true);
+    this.calendarError.set(null);
+    this.calendarSavedOn.set(null);
+    try {
+      const saved = await firstValueFrom(
+        this.service.updateSettings({ calendarFeedsEnabled: on, version: current.version }),
+      );
+      this.settings.set(saved);
+      this.calendarSavedOn.set(saved.calendarFeedsEnabled === true);
+    } catch (thrown) {
+      this.calendarError.set(asApiError(thrown));
+      try {
+        this.settings.set(await firstValueFrom(this.service.settings()));
+      } catch {
+        // The alert already says the save failed; a second one adds nothing to act on.
+      }
+    } finally {
+      this.calendarSaving.set(false);
     }
   }
 

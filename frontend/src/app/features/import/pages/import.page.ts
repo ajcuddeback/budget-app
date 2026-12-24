@@ -150,6 +150,8 @@ export class ImportPage {
   private readonly includeAllByDefault = signal(false);
   /** #57: what the person answered per likely match. A row not here is Skip. */
   protected readonly answers = signal<ReadonlyMap<number, SameOne>>(new Map());
+  /** #97: rows to save as the file has them, with no rule applied. */
+  protected readonly ruleSkipped = signal<ReadonlySet<number>>(new Set());
   /** #65: what the person chose per card question. Beyond it, the server's suggestion stands. */
   private readonly cardOverrides = signal<ReadonlyMap<number, CardChoice>>(new Map());
   /** A card's own statement, answered No: nothing is sent for it. */
@@ -500,8 +502,19 @@ export class ImportPage {
     this.cardCleared.set(cleared);
   }
 
+  protected toggleRule(row: number): void {
+    this.ruleSkipped.update((skipped) => {
+      const next = new Set(skipped);
+      if (!next.delete(row)) {
+        next.add(row);
+      }
+      return next;
+    });
+  }
+
   private clearAnswers(): void {
     this.answers.set(new Map());
+    this.ruleSkipped.set(new Set());
     this.cardOverrides.set(new Map());
     this.cardCleared.set(new Set());
   }
@@ -535,6 +548,7 @@ export class ImportPage {
         // Only what was asked: a server a release behind is never sent a field it does not know.
         ...(answers.length > 0 ? { answers } : {}),
         ...(cardPayments.length > 0 ? { cardPayments } : {}),
+        ...(this.ruleSkipped().size > 0 ? { skipRules: [...this.ruleSkipped()] } : {}),
       },
       this.saveMapping(),
     );

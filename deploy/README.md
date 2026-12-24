@@ -104,6 +104,15 @@ What correct forwarding needs, end to end:
 Until all three hold, leave the API on the socket address. A shared limit is an inconvenience; a
 limit a caller can choose for themselves is no limit.
 
+## Calendar links and access logs
+
+A member's calendar link (ADR-0075) carries its credential in the path: `/cal/<token>.ics`.
+The stack keeps it out of logs: the frontend's nginx has no access log for `/cal/`, and the API
+drops any log line that carries one. **Turning on Tomcat's access log**
+(`SERVER_TOMCAT_ACCESSLOG_ENABLED`, or `server.tomcat.accesslog.enabled`) **would write every
+link to disk**, and so would an access log on a reverse proxy in front of the stack. Leave
+Tomcat's off, and exclude `/cal/` from any proxy's access log you keep.
+
 ## `restore-password-login.sh`
 
 **Use this when nobody can sign in.**

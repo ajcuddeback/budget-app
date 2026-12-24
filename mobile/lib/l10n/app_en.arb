@@ -523,6 +523,50 @@
   "@admin_administratorTag": {
     "description": "Web en.json \"admin.administratorTag\"."
   },
+  "admin_calendarFeeds_heading": "Calendar links",
+  "@admin_calendarFeeds_heading": {
+    "description": "Web en.json \"admin.calendarFeeds.heading\"."
+  },
+  "admin_calendarFeeds_off": "Off. No calendar link works.",
+  "@admin_calendarFeeds_off": {
+    "description": "Web en.json \"admin.calendarFeeds.off\"."
+  },
+  "admin_calendarFeeds_on": "On. Members can make a private calendar link.",
+  "@admin_calendarFeeds_on": {
+    "description": "Web en.json \"admin.calendarFeeds.on\"."
+  },
+  "admin_calendarFeeds_savedOff": "Calendar links are off. Every link has stopped working.",
+  "@admin_calendarFeeds_savedOff": {
+    "description": "Web en.json \"admin.calendarFeeds.savedOff\"."
+  },
+  "admin_calendarFeeds_savedOn": "Calendar links are on. Members make theirs in Preferences.",
+  "@admin_calendarFeeds_savedOn": {
+    "description": "Web en.json \"admin.calendarFeeds.savedOn\"."
+  },
+  "admin_calendarFeeds_turnOff": "Turn off calendar links",
+  "@admin_calendarFeeds_turnOff": {
+    "description": "Web en.json \"admin.calendarFeeds.turnOff\"."
+  },
+  "admin_calendarFeeds_turnOn": "Turn on calendar links",
+  "@admin_calendarFeeds_turnOn": {
+    "description": "Web en.json \"admin.calendarFeeds.turnOn\"."
+  },
+  "admin_calendarFeeds_what_anyone": "Anyone who has a link can read it, with no sign-in. Each member makes their own.",
+  "@admin_calendarFeeds_what_anyone": {
+    "description": "Web en.json \"admin.calendarFeeds.what.anyone\"."
+  },
+  "admin_calendarFeeds_what_content": "Names and dates only, and amounts if a member asks. Never accounts or balances.",
+  "@admin_calendarFeeds_what_content": {
+    "description": "Web en.json \"admin.calendarFeeds.what.content\"."
+  },
+  "admin_calendarFeeds_what_link": "A link lets a calendar app read the household’s bills, debt payments and paydays.",
+  "@admin_calendarFeeds_what_link": {
+    "description": "Web en.json \"admin.calendarFeeds.what.link\"."
+  },
+  "admin_calendarFeeds_what_off": "This server sends nothing. Turning this off ends every link for good.",
+  "@admin_calendarFeeds_what_off": {
+    "description": "Web en.json \"admin.calendarFeeds.what.off\"."
+  },
   "admin_conflictChanged": "What changed:",
   "@admin_conflictChanged": {
     "description": "Web en.json \"admin.conflictChanged\"."
@@ -5934,6 +5978,94 @@
       }
     }
   },
+  "bills_suggest_add": "Add it",
+  "@bills_suggest_add": {
+    "description": "Web en.json \"bills.suggest.add\"."
+  },
+  "bills_suggest_cadence_FORTNIGHTLY": "every two weeks",
+  "@bills_suggest_cadence_FORTNIGHTLY": {
+    "description": "Web en.json \"bills.suggest.cadence.FORTNIGHTLY\"."
+  },
+  "bills_suggest_cadence_MONTHLY": "monthly",
+  "@bills_suggest_cadence_MONTHLY": {
+    "description": "Web en.json \"bills.suggest.cadence.MONTHLY\"."
+  },
+  "bills_suggest_cadence_WEEKLY": "weekly",
+  "@bills_suggest_cadence_WEEKLY": {
+    "description": "Web en.json \"bills.suggest.cadence.WEEKLY\"."
+  },
+  "bills_suggest_cadence_YEARLY": "yearly",
+  "@bills_suggest_cadence_YEARLY": {
+    "description": "Web en.json \"bills.suggest.cadence.YEARLY\"."
+  },
+  "bills_suggest_dismissed": "{payee} won't be suggested again.",
+  "@bills_suggest_dismissed": {
+    "description": "Web en.json \"bills.suggest.dismissed\".",
+    "placeholders": {
+      "payee": {
+        "type": "String"
+      }
+    }
+  },
+  "bills_suggest_have": "Already have it",
+  "@bills_suggest_have": {
+    "description": "Web en.json \"bills.suggest.have\"."
+  },
+  "bills_suggest_heading": "Looks like a bill",
+  "@bills_suggest_heading": {
+    "description": "Web en.json \"bills.suggest.heading\"."
+  },
+  "bills_suggest_intro": "These charges come regularly and no bill covers them. Nothing is added unless you add it.",
+  "@bills_suggest_intro": {
+    "description": "Web en.json \"bills.suggest.intro\"."
+  },
+  "bills_suggest_link": "Link it",
+  "@bills_suggest_link": {
+    "description": "Web en.json \"bills.suggest.link\"."
+  },
+  "bills_suggest_linked": "Linked. Its charges now count toward that bill.",
+  "@bills_suggest_linked": {
+    "description": "Web en.json \"bills.suggest.linked\"."
+  },
+  "bills_suggest_notABill": "Not a bill",
+  "@bills_suggest_notABill": {
+    "description": "Web en.json \"bills.suggest.notABill\"."
+  },
+  "bills_suggest_seen": "Seen {count} times in {account}",
+  "@bills_suggest_seen": {
+    "description": "Web en.json \"bills.suggest.seen\".",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      },
+      "account": {
+        "type": "String"
+      }
+    }
+  },
+  "bills_suggest_summary": "{amount} {cadence}, next about {date}",
+  "@bills_suggest_summary": {
+    "description": "Web en.json \"bills.suggest.summary\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "cadence": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "bills_suggest_undo": "Undo",
+  "@bills_suggest_undo": {
+    "description": "Web en.json \"bills.suggest.undo\"."
+  },
+  "bills_suggest_whichBill": "Which bill is it?",
+  "@bills_suggest_whichBill": {
+    "description": "Web en.json \"bills.suggest.whichBill\"."
+  },
   "bills_surprising": "Not what was budgeted",
   "@bills_surprising": {
     "description": "Web en.json \"bills.surprising\"."
@@ -6046,6 +6178,150 @@
   "bills_variesBy": "Varies by up to",
   "@bills_variesBy": {
     "description": "Web en.json \"bills.variesBy\"."
+  },
+  "calendar_amounts": "Amounts",
+  "@calendar_amounts": {
+    "description": "Web en.json \"calendar.amounts\"."
+  },
+  "calendar_amountsHidden": "Left out",
+  "@calendar_amountsHidden": {
+    "description": "Web en.json \"calendar.amountsHidden\"."
+  },
+  "calendar_amountsShown": "Shown in titles",
+  "@calendar_amountsShown": {
+    "description": "Web en.json \"calendar.amountsShown\"."
+  },
+  "calendar_copied": "Copied.",
+  "@calendar_copied": {
+    "description": "Web en.json \"calendar.copied\"."
+  },
+  "calendar_copy": "Copy link",
+  "@calendar_copy": {
+    "description": "Web en.json \"calendar.copy\"."
+  },
+  "calendar_copyManual": "Selected. Copy it with your keyboard.",
+  "@calendar_copyManual": {
+    "description": "Web en.json \"calendar.copyManual\"."
+  },
+  "calendar_create": "Make a calendar link",
+  "@calendar_create": {
+    "description": "Web en.json \"calendar.create\"."
+  },
+  "calendar_endsWhen": "Changing your password or leaving the household turns your link off.",
+  "@calendar_endsWhen": {
+    "description": "Web en.json \"calendar.endsWhen\"."
+  },
+  "calendar_heading": "Calendar link",
+  "@calendar_heading": {
+    "description": "Web en.json \"calendar.heading\"."
+  },
+  "calendar_howApple": "Apple Calendar: File, then New Calendar Subscription. Paste the link.",
+  "@calendar_howApple": {
+    "description": "Web en.json \"calendar.howApple\"."
+  },
+  "calendar_howGoogle": "Google Calendar: Other calendars, then +, then From URL. Paste the link.",
+  "@calendar_howGoogle": {
+    "description": "Web en.json \"calendar.howGoogle\"."
+  },
+  "calendar_howHeading": "Add it to your calendar",
+  "@calendar_howHeading": {
+    "description": "Web en.json \"calendar.howHeading\"."
+  },
+  "calendar_howIphone": "iPhone: Settings, Calendar, Accounts, Add Account, Other, Add Subscribed Calendar.",
+  "@calendar_howIphone": {
+    "description": "Web en.json \"calendar.howIphone\"."
+  },
+  "calendar_howOutlook": "Outlook: Add calendar, then Subscribe from web. Paste the link.",
+  "@calendar_howOutlook": {
+    "description": "Web en.json \"calendar.howOutlook\"."
+  },
+  "calendar_includeAmounts": "Include amounts in event titles",
+  "@calendar_includeAmounts": {
+    "description": "Web en.json \"calendar.includeAmounts\"."
+  },
+  "calendar_includeAmountsHint": "Off, titles say only what is due, like “Rent due”.",
+  "@calendar_includeAmountsHint": {
+    "description": "Web en.json \"calendar.includeAmountsHint\"."
+  },
+  "calendar_lastRead": "Last read by a calendar",
+  "@calendar_lastRead": {
+    "description": "Web en.json \"calendar.lastRead\"."
+  },
+  "calendar_lede": "See your household’s bills, debt payments and paydays in your calendar app.",
+  "@calendar_lede": {
+    "description": "Web en.json \"calendar.lede\"."
+  },
+  "calendar_linkLabel": "Your calendar link",
+  "@calendar_linkLabel": {
+    "description": "Web en.json \"calendar.linkLabel\"."
+  },
+  "calendar_made": "Here is your link. It’s shown only now, so copy it before you leave.",
+  "@calendar_made": {
+    "description": "Web en.json \"calendar.made\"."
+  },
+  "calendar_madeOn": "Made",
+  "@calendar_madeOn": {
+    "description": "Web en.json \"calendar.madeOn\"."
+  },
+  "calendar_neverRead": "Not yet",
+  "@calendar_neverRead": {
+    "description": "Web en.json \"calendar.neverRead\"."
+  },
+  "calendar_none": "You don’t have a calendar link.",
+  "@calendar_none": {
+    "description": "Web en.json \"calendar.none\"."
+  },
+  "calendar_off": "Your server’s administrator hasn’t turned calendar links on.",
+  "@calendar_off": {
+    "description": "Web en.json \"calendar.off\"."
+  },
+  "calendar_plainHttp": "This server isn’t using https, so your calendar app will fetch this link unencrypted.",
+  "@calendar_plainHttp": {
+    "description": "Web en.json \"calendar.plainHttp\"."
+  },
+  "calendar_privacyAnyone": "Anyone who has the link can see what it shows, with no sign-in. Keep it to yourself.",
+  "@calendar_privacyAnyone": {
+    "description": "Web en.json \"calendar.privacyAnyone\"."
+  },
+  "calendar_privacyContents": "It shows last month to a year ahead. Never accounts, numbers or balances.",
+  "@calendar_privacyContents": {
+    "description": "Web en.json \"calendar.privacyContents\"."
+  },
+  "calendar_privacyProvider": "Google, Apple or Microsoft keep a copy of what it shows if you add it there.",
+  "@calendar_privacyProvider": {
+    "description": "Web en.json \"calendar.privacyProvider\"."
+  },
+  "calendar_reachable": "Google and Outlook read it from the internet, so your server must be reachable.",
+  "@calendar_reachable": {
+    "description": "Web en.json \"calendar.reachable\"."
+  },
+  "calendar_replace": "Make a new link",
+  "@calendar_replace": {
+    "description": "Web en.json \"calendar.replace\"."
+  },
+  "calendar_replaceHeading": "Make a new link?",
+  "@calendar_replaceHeading": {
+    "description": "Web en.json \"calendar.replaceHeading\"."
+  },
+  "calendar_replaceMessage": "Your current link stops working, and calendars using it stop updating.",
+  "@calendar_replaceMessage": {
+    "description": "Web en.json \"calendar.replaceMessage\"."
+  },
+  "calendar_turnOff": "Turn off link",
+  "@calendar_turnOff": {
+    "description": "Web en.json \"calendar.turnOff\"."
+  },
+  "calendar_turnOffHeading": "Turn off your calendar link?",
+  "@calendar_turnOffHeading": {
+    "description": "Web en.json \"calendar.turnOffHeading\"."
+  },
+  "calendar_turnOffMessage": "Calendars using it stop updating. You can make a new link at any time.",
+  "@calendar_turnOffMessage": {
+    "description": "Web en.json \"calendar.turnOffMessage\"."
+  },
+  "calendar_turnedOffNotice": "Your calendar link is off.",
+  "@calendar_turnedOffNotice": {
+    "description": "Web en.json \"calendar.turnedOffNotice\"."
   },
   "card_addToPlan": "Add to debt plan",
   "@card_addToPlan": {
@@ -12324,6 +12600,10 @@
   "@error_bill_payment_transaction_linked": {
     "description": "Web en.json \"error.bill-payment-transaction-linked\"."
   },
+  "error_calendar_feeds_off": "Calendar links aren’t turned on for this server.",
+  "@error_calendar_feeds_off": {
+    "description": "Web en.json \"error.calendar-feeds-off\"."
+  },
   "error_card_has_debt": "A debt in your plan already tracks this card. Remove it first to avoid double counting.",
   "@error_card_has_debt": {
     "description": "Web en.json \"error.card-has-debt\"."
@@ -12846,6 +13126,10 @@
         "type": "String"
       }
     }
+  },
+  "error_rule_limit_reached": "This household has as many rules as it can hold. Delete one first.",
+  "@error_rule_limit_reached": {
+    "description": "Web en.json \"error.rule-limit-reached\"."
   },
   "error_scenario_change_exists": "This item already has a change. Edit that one.",
   "@error_scenario_change_exists": {
@@ -15564,6 +15848,48 @@
   "import_row_unknown": "It can't be read.",
   "@import_row_unknown": {
     "description": "Web en.json \"import.row.unknown\"."
+  },
+  "import_rules_files": "→ {category}",
+  "@import_rules_files": {
+    "description": "Web en.json \"import.rules.files\".",
+    "placeholders": {
+      "category": {
+        "type": "String"
+      }
+    }
+  },
+  "import_rules_filesAndRenames": "→ {category}, renamed {name}",
+  "@import_rules_filesAndRenames": {
+    "description": "Web en.json \"import.rules.filesAndRenames\".",
+    "placeholders": {
+      "category": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "import_rules_heading": "Filed by your rules",
+  "@import_rules_heading": {
+    "description": "Web en.json \"import.rules.heading\"."
+  },
+  "import_rules_intro": "Your rules will file or rename these rows. Untick a row to save it as the file has it.",
+  "@import_rules_intro": {
+    "description": "Web en.json \"import.rules.intro\"."
+  },
+  "import_rules_renames": "→ renamed {name}",
+  "@import_rules_renames": {
+    "description": "Web en.json \"import.rules.renames\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "import_rules_truncated": "More rows are filed by your rules than are listed here.",
+  "@import_rules_truncated": {
+    "description": "Web en.json \"import.rules.truncated\"."
   },
   "import_same_NEW": "New one",
   "@import_same_NEW": {
@@ -18953,6 +19279,315 @@
   "@role_VIEWER_description": {
     "description": "Web en.json \"role.VIEWER.description\"."
   },
+  "rules_add": "Add a rule",
+  "@rules_add": {
+    "description": "Web en.json \"rules.add\"."
+  },
+  "rules_addTitle": "Add a rule",
+  "@rules_addTitle": {
+    "description": "Web en.json \"rules.addTitle\"."
+  },
+  "rules_amountFrom": "Amount from",
+  "@rules_amountFrom": {
+    "description": "Web en.json \"rules.amountFrom\"."
+  },
+  "rules_amountTo": "Amount to",
+  "@rules_amountTo": {
+    "description": "Web en.json \"rules.amountTo\"."
+  },
+  "rules_anyAccount": "Any account",
+  "@rules_anyAccount": {
+    "description": "Web en.json \"rules.anyAccount\"."
+  },
+  "rules_applied": "Past rows filed: {count}.",
+  "@rules_applied": {
+    "description": "Web en.json \"rules.applied\".",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "rules_apply": "Apply to past rows",
+  "@rules_apply": {
+    "description": "Web en.json \"rules.apply\"."
+  },
+  "rules_applyAndMore": "And {count} more.",
+  "@rules_applyAndMore": {
+    "description": "Web en.json \"rules.applyAndMore\".",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "rules_applyConfirm": "File them",
+  "@rules_applyConfirm": {
+    "description": "Web en.json \"rules.applyConfirm\"."
+  },
+  "rules_applyHeading": "Apply to past rows?",
+  "@rules_applyHeading": {
+    "description": "Web en.json \"rules.applyHeading\"."
+  },
+  "rules_applyHint": "Rows you already filed are never changed. You can undo this.",
+  "@rules_applyHint": {
+    "description": "Web en.json \"rules.applyHint\"."
+  },
+  "rules_applyMessage": "Rows that still need a category and match this rule: {count}.",
+  "@rules_applyMessage": {
+    "description": "Web en.json \"rules.applyMessage\".",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "rules_applyMore": "Up to {limit} are filed at a time. Run it again for the rest.",
+  "@rules_applyMore": {
+    "description": "Web en.json \"rules.applyMore\".",
+    "placeholders": {
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "rules_applyNone": "No past rows that still need a category match this rule.",
+  "@rules_applyNone": {
+    "description": "Web en.json \"rules.applyNone\"."
+  },
+  "rules_atLeast": "Amounts of {amount} or more",
+  "@rules_atLeast": {
+    "description": "Web en.json \"rules.atLeast\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "rules_atMost": "Amounts up to {amount}",
+  "@rules_atMost": {
+    "description": "Web en.json \"rules.atMost\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "rules_back": "Back",
+  "@rules_back": {
+    "description": "Web en.json \"rules.back\"."
+  },
+  "rules_backToCategories": "Back to Categories",
+  "@rules_backToCategories": {
+    "description": "Web en.json \"rules.backToCategories\"."
+  },
+  "rules_between": "Amounts from {from} to {to}",
+  "@rules_between": {
+    "description": "Web en.json \"rules.between\".",
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "rules_categoriesNote": "Rules file and rename new rows from your bank and imported files.",
+  "@rules_categoriesNote": {
+    "description": "Web en.json \"rules.categoriesNote\"."
+  },
+  "rules_categoryArchived": "Its category is archived, so it files nothing until you restore it.",
+  "@rules_categoryArchived": {
+    "description": "Web en.json \"rules.categoryArchived\"."
+  },
+  "rules_created": "Rule added. It's tried first.",
+  "@rules_created": {
+    "description": "Web en.json \"rules.created\"."
+  },
+  "rules_edit": "Edit",
+  "@rules_edit": {
+    "description": "Web en.json \"rules.edit\"."
+  },
+  "rules_editTitle": "Edit rule",
+  "@rules_editTitle": {
+    "description": "Web en.json \"rules.editTitle\"."
+  },
+  "rules_empty": "No rules yet. A rule files rows like \"KROGER #123\" under Groceries as they arrive.",
+  "@rules_empty": {
+    "description": "Web en.json \"rules.empty\"."
+  },
+  "rules_emptyReadOnly": "Ask an owner or member of your household to add one.",
+  "@rules_emptyReadOnly": {
+    "description": "Web en.json \"rules.emptyReadOnly\"."
+  },
+  "rules_fileUnder": "File under",
+  "@rules_fileUnder": {
+    "description": "Web en.json \"rules.fileUnder\"."
+  },
+  "rules_filesUnder": "Files under {category}",
+  "@rules_filesUnder": {
+    "description": "Web en.json \"rules.filesUnder\".",
+    "placeholders": {
+      "category": {
+        "type": "String"
+      }
+    }
+  },
+  "rules_formLede": "Rules act on new rows from your bank and imported files. New rules are tried first.",
+  "@rules_formLede": {
+    "description": "Web en.json \"rules.formLede\"."
+  },
+  "rules_fromRow": "Create a rule",
+  "@rules_fromRow": {
+    "description": "Web en.json \"rules.fromRow\"."
+  },
+  "rules_heading": "Your rules",
+  "@rules_heading": {
+    "description": "Web en.json \"rules.heading\"."
+  },
+  "rules_kind_CONTAINS": "Payee contains",
+  "@rules_kind_CONTAINS": {
+    "description": "Web en.json \"rules.kind.CONTAINS\"."
+  },
+  "rules_kind_EXACT": "Payee is exactly",
+  "@rules_kind_EXACT": {
+    "description": "Web en.json \"rules.kind.EXACT\"."
+  },
+  "rules_kind_STARTS_WITH": "Payee starts with",
+  "@rules_kind_STARTS_WITH": {
+    "description": "Web en.json \"rules.kind.STARTS_WITH\"."
+  },
+  "rules_lastRun": "Filed past rows on {date}: {count}",
+  "@rules_lastRun": {
+    "description": "Web en.json \"rules.lastRun\".",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "rules_lede": "Rules file and rename new rows from your bank and from imported files.",
+  "@rules_lede": {
+    "description": "Web en.json \"rules.lede\"."
+  },
+  "rules_manage": "Manage rules",
+  "@rules_manage": {
+    "description": "Web en.json \"rules.manage\"."
+  },
+  "rules_matchLegend": "Which rows",
+  "@rules_matchLegend": {
+    "description": "Web en.json \"rules.matchLegend\"."
+  },
+  "rules_matchText": "Payee text",
+  "@rules_matchText": {
+    "description": "Web en.json \"rules.matchText\"."
+  },
+  "rules_matchTextHint": "Capital letters don't matter.",
+  "@rules_matchTextHint": {
+    "description": "Web en.json \"rules.matchTextHint\"."
+  },
+  "rules_moveDown": "Move down",
+  "@rules_moveDown": {
+    "description": "Web en.json \"rules.moveDown\"."
+  },
+  "rules_moveUp": "Move up",
+  "@rules_moveUp": {
+    "description": "Web en.json \"rules.moveUp\"."
+  },
+  "rules_noCategory": "Don't change the category",
+  "@rules_noCategory": {
+    "description": "Web en.json \"rules.noCategory\"."
+  },
+  "rules_nothingToDo": "Choose a category, a new payee name, or both.",
+  "@rules_nothingToDo": {
+    "description": "Web en.json \"rules.nothingToDo\"."
+  },
+  "rules_onlyIn": "Only in this account",
+  "@rules_onlyIn": {
+    "description": "Web en.json \"rules.onlyIn\"."
+  },
+  "rules_onlyInAccount": "Only in {account}",
+  "@rules_onlyInAccount": {
+    "description": "Web en.json \"rules.onlyInAccount\".",
+    "placeholders": {
+      "account": {
+        "type": "String"
+      }
+    }
+  },
+  "rules_orderNote": "Rules are tried from the top. The first one that matches a row is used.",
+  "@rules_orderNote": {
+    "description": "Web en.json \"rules.orderNote\"."
+  },
+  "rules_rangeHint": "Optional. The size of the amount, so a charge and its refund both count.",
+  "@rules_rangeHint": {
+    "description": "Web en.json \"rules.rangeHint\"."
+  },
+  "rules_remove": "Delete",
+  "@rules_remove": {
+    "description": "Web en.json \"rules.remove\"."
+  },
+  "rules_removeHeading": "Delete this rule?",
+  "@rules_removeHeading": {
+    "description": "Web en.json \"rules.removeHeading\"."
+  },
+  "rules_removeMessage": "Rows it already filed keep their category. New rows won't be filed by it.",
+  "@rules_removeMessage": {
+    "description": "Web en.json \"rules.removeMessage\"."
+  },
+  "rules_removed": "Rule deleted.",
+  "@rules_removed": {
+    "description": "Web en.json \"rules.removed\"."
+  },
+  "rules_renameHint": "Optional. For example, \"SQ *BLUE BOTTLE 0412\" becomes \"Blue Bottle\".",
+  "@rules_renameHint": {
+    "description": "Web en.json \"rules.renameHint\"."
+  },
+  "rules_renameTo": "Rename the payee to",
+  "@rules_renameTo": {
+    "description": "Web en.json \"rules.renameTo\"."
+  },
+  "rules_renamesTo": "Renames it to",
+  "@rules_renamesTo": {
+    "description": "Web en.json \"rules.renamesTo\"."
+  },
+  "rules_title": "Rules",
+  "@rules_title": {
+    "description": "Web en.json \"rules.title\"."
+  },
+  "rules_undo": "Undo",
+  "@rules_undo": {
+    "description": "Web en.json \"rules.undo\"."
+  },
+  "rules_undone": "Put back: {count}.",
+  "@rules_undone": {
+    "description": "Web en.json \"rules.undone\".",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "rules_undoneSome": "Put back: {restored}. Left as you changed them since: {left}.",
+  "@rules_undoneSome": {
+    "description": "Web en.json \"rules.undoneSome\".",
+    "placeholders": {
+      "restored": {
+        "type": "String"
+      },
+      "left": {
+        "type": "String"
+      }
+    }
+  },
+  "rules_updated": "Rule saved.",
+  "@rules_updated": {
+    "description": "Web en.json \"rules.updated\"."
+  },
   "setup_accountHeading": "Your account",
   "@setup_accountHeading": {
     "description": "Web en.json \"setup.accountHeading\"."
@@ -19345,6 +19980,10 @@
   "title_preferences": "Preferences",
   "@title_preferences": {
     "description": "Web en.json \"title.preferences\"."
+  },
+  "title_rules": "Rules",
+  "@title_rules": {
+    "description": "Web en.json \"title.rules\"."
   },
   "title_scenario": "Scenario",
   "@title_scenario": {
