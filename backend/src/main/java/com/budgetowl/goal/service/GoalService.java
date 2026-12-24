@@ -42,6 +42,7 @@ import com.budgetowl.transaction.persistence.TransactionRepository;
 import com.budgetowl.transaction.service.PlannedDeposit;
 import com.budgetowl.transaction.service.RecordedTransactionGuard;
 import com.budgetowl.transaction.service.SettledTransactionGuard;
+import com.budgetowl.transaction.service.TransactionLocks;
 import com.budgetowl.transaction.service.TransactionService;
 import com.budgetowl.transfer.service.NewTransfer;
 import com.budgetowl.transfer.service.TransferService;
@@ -1431,32 +1432,31 @@ public class GoalService {
      *
      * <p><b>One movement, recorded once</b> (money-flow.md): a transfer's two legs are one
      * movement, so a leg whose other leg already carries a contribution is refused too. Both legs
-     * are locked before the check, in the order pairing locks its rows ({@link TransferLegLocks}),
+     * are locked before the check, in the order pairing locks its rows ({@link TransactionLocks}),
      * so a link to the other leg or a pairing racing this one waits and is then seen.
      *
      * @param self the contribution being corrected, which may keep its own link; null on create
      */
     private UUID requireUnattachedTransaction(UUID transactionId, UUID householdId, UUID self) {
         // Both legs locked in the shared UUID order, as pairing locks them (#149).
-        TransferLegLocks.Movement locked =
-                TransferLegLocks.lock(transactions, householdId, transactionId);
-        Transaction named = locked.named();
-        if (incomeReceipts.existsRecordedBy(householdId, named.id())) {
+        List<UUID> movement =
+                TransactionLocks.lockMovement(transactions, householdId, transactionId);
+        UUID named = movement.get(0);
+        if (incomeReceipts.existsRecordedBy(householdId, named)) {
             throw new ConflictException(
                     ErrorCode.TRANSACTION_RECORDED_BY_INCOME,
                     "a paycheck recorded this transaction");
         }
-        recordedElsewhere.requireNotRecordedByDebtPayment(householdId, named.id());
+        recordedElsewhere.requireNotRecordedByDebtPayment(householdId, named);
         // Locked above, so an attach to a bill or paycheck racing this one waits and is seen
         // (#112).
-        recordedElsewhere.requireNotLinkedToBillOrPaycheck(householdId, named.id());
-        for (GoalContribution existing :
-                contributions.findByTransactions(householdId, locked.rowIds())) {
+        recordedElsewhere.requireNotLinkedToBillOrPaycheck(householdId, named);
+        for (GoalContribution existing : contributions.findByTransactions(householdId, movement)) {
             if (!existing.id().equals(self)) {
                 throw alreadyAttached();
             }
         }
-        return named.id();
+        return named;
     }
 
     private static ConflictException alreadyAttached() {
