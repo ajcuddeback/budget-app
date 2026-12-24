@@ -17,7 +17,7 @@ set -uo pipefail
 cd "$(dirname "$0")/.." || exit 1
 ROOT="$PWD"
 
-PINNED=8.24.3 # the version .github/workflows/ci.yml installs; keep the two in step
+PINNED=8.24.3 # GITLEAKS_VERSION and the go install in .github/workflows/ci.yml; keep all three in step
 
 if [ "${1:-}" != "--selfcheck" ]; then
   sed -n '2,4p' "$0" | sed 's/^# \{0,1\}//'
@@ -30,9 +30,21 @@ if [ -z "$GITLEAKS" ]; then
   exit 1
 fi
 command -v python3 >/dev/null || { echo "the self-check needs python3" >&2; exit 1; }
-version=$("$GITLEAKS" version 2>/dev/null | tr -d 'v[:space:]')
+# The module version the binary was built from, as Go recorded it; a binary built by hand from
+# a checkout says "(devel)". `gitleaks version` prints whatever the build stamped, so it is used
+# only when Go is not here to ask.
+if command -v go >/dev/null; then
+  version=$(go version -m "$GITLEAKS" 2>/dev/null | awk '$1 == "mod" { print $3; exit }')
+else
+  version=$("$GITLEAKS" version 2>/dev/null | tr -d '[:space:]')
+fi
+version=${version#v}
 if [ "$version" != "$PINNED" ]; then
-  echo "note: gitleaks $version, not the pinned $PINNED; the result may not be CI's." >&2
+  if [ -n "${CI:-}" ]; then
+    echo "FAIL: gitleaks ${version:-of unknown version}, not the pinned $PINNED." >&2
+    exit 1
+  fi
+  echo "note: gitleaks ${version:-of unknown version}, not the pinned $PINNED; CI's may differ." >&2
 fi
 
 work=$(mktemp -d)
