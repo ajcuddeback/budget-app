@@ -94,6 +94,7 @@ import { DEMO_CASH_BACK, DEMO_CASH_BACK_REPORT } from '../fixtures/cash-back.js'
 import { INVESTMENT_API } from '../fixtures/investment-api.generated.js';
 import { demoAssetSales, demoSoldAssets } from '../fixtures/asset-sales.js';
 import { DEMO_HOME, demoAssetValues } from '../fixtures/asset-values.js';
+import { DEMO_CAR_ID, DEMO_VIN_DECODED, demoVehicle } from '../fixtures/vehicle-value.js';
 import { demoMetalEntries, demoMetalHistory, MetalHistoryMode } from '../fixtures/metal-history.js';
 import { demoNetWorthHistory } from '../fixtures/net-worth-history.js';
 import {
@@ -475,6 +476,9 @@ export type AdminSettingsState = {
   /** Whether the server has a key. Never the key: there is no field for it anywhere. */
   securityPricesConfigured: boolean;
   securityPricesSource: string;
+  vinLookupEnabled: boolean;
+  /** The host a VIN would be sent to; from the server's environment, never settable. */
+  vinLookupSource: string;
   /** The zone "today" is read in; null until the administrator's browser or they choose one. */
   timeZone: string | null;
   updatedAt: string;
@@ -533,6 +537,11 @@ export type MockOptions = {
    * release behind does (no chart is drawn).
    */
   assetValues?: 'demo' | 'unsupported';
+  /**
+   * The car's details and estimate (#151): `filled` has a year, make, model, the end of a VIN, what
+   * was paid and the estimate on; without it the car is the generated one, with none of them.
+   */
+  vehicle?: 'filled';
   /**
    * `GET /api/debt-plan/history` and a debt's kept balances (#73): `demo` (default) has a line, a
    * plan change and a paid-off debt; `empty` has no history yet; `unsupported` answers 404, as a
@@ -754,6 +763,7 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
   // A non-metal asset's whole sale (#103), kept per page so a sale or an undo shows on read-back.
   const assetSales = demoAssetSales(options.withSold === true);
   const assetValues = demoAssetValues(new Date(), (id) => assetSales.get(id)?.soldOn ?? null);
+  const vehicle = demoVehicle(options.vehicle ?? 'empty');
   const billTerms = new Map<string, BillTermsFixture[]>();
   const debtTerms = new Map<string, DebtTermsFixture[]>();
   if (termsOn) {
@@ -937,7 +947,9 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
       thresholds,
       cards,
       totals:
-        cards.length === 0 ? [] : [{ usage: usageOf(owed, limit, thresholds), cardCount: cards.length }],
+        cards.length === 0
+          ? []
+          : [{ usage: usageOf(owed, limit, thresholds), cardCount: cards.length }],
     };
   };
   /** Correct balance: the rows recorded in this run, newest first, and each account's balance. */
@@ -1041,6 +1053,7 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
       'oidcProvisioningEnabled',
       'metalPricesEnabled',
       'securityPricesEnabled',
+      'vinLookupEnabled',
     ] as const) {
       if (typeof sent[flag] === 'boolean') adminSettings[flag] = sent[flag];
     }
@@ -2474,7 +2487,9 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
         return problem(route, DEMO_PROBLEMS.notAMember);
       }
       const key = String(field('key') ?? '');
-      const offered = demoAdvice(mode, '2026-08', dismissedTips).tips.some((tip) => tip.key === key);
+      const offered = demoAdvice(mode, '2026-08', dismissedTips).tips.some(
+        (tip) => tip.key === key,
+      );
       if (!offered) {
         return problem(route, DEMO_PROBLEMS.notFound);
       }
@@ -2483,7 +2498,12 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
     }
 
     const summaryRoute = /^\/api\/periods\/([^/]+)\/summary$/.exec(url.pathname);
-    if (summaryRoute && method === 'GET' && options.advice === 'over' && summaryRoute[1] === '2026-08') {
+    if (
+      summaryRoute &&
+      method === 'GET' &&
+      options.advice === 'over' &&
+      summaryRoute[1] === '2026-08'
+    ) {
       return json(route, 200, DEMO_PERIOD_SUMMARY_OVERSPENT);
     }
     if (summaryRoute && method === 'GET') {
@@ -3677,6 +3697,25 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
       return json(route, 200, answer);
     }
 
+    // ---- a car's details and the VIN lookup (#151) ---------------------------------------
+    // Hand-written in vehicle-value.ts. The lookup answers here: nothing reaches NHTSA.
+    if (at === `PUT /api/assets/${DEMO_CAR_ID}/vehicle`) {
+      const sent = readBody(route);
+      vehicle.save(
+        typeof sent === 'object' && sent !== null ? (sent as Record<string, unknown>) : {},
+      );
+      return json(route, 200, {});
+    }
+    if (at === 'GET /api/vin-lookup') {
+      return json(route, 200, {
+        enabled: adminSettings.vinLookupEnabled,
+        source: adminSettings.vinLookupSource,
+      });
+    }
+    if (at === 'POST /api/vin-lookup') {
+      return json(route, 200, DEMO_VIN_DECODED);
+    }
+
     // ---- assets and net worth (#36) -------------------------------------------------------
     // Served from asset-api.generated.ts, which `DemoFixtureIT` GENERATES from the real
     // application. Nothing here computes a value, an equity or a net worth. A debt no generated
@@ -3734,7 +3773,8 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
             };
           }
           // A value added or deleted on the Value history page is the asset's value now.
-          return latest ? { ...asset, value: latest.value, valueAsOf: latest.date } : asset;
+          const valued = latest ? { ...asset, value: latest.value, valueAsOf: latest.date } : asset;
+          return vehicle.decorate(valued);
         });
         const gold = list.content.find((asset) => asset.id === 'ast-0002')!;
         const silver = list.content.find((asset) => asset.id === 'ast-0003')!;

@@ -73,6 +73,7 @@ account to seeing your first month's budget.
 | [Track what you own](features/track-what-you-own.md)                            | Add your home, car, gold or silver at a value, link it to its loan, and see your equity                          |
 | [See your metals over time](features/see-your-metals-over-time.md) | The Metals tab: a chart for each metal in its own colour, each metal folded into one row, and the range and table |
 | [Keep the value of your home or car over time](features/keep-the-value-of-your-home-or-car-over-time.md) | The tabs on Assets, Value over time, and a Value history page to add a past value or delete one |
+| [Estimate your car's value](features/estimate-your-cars-value.md) | Fill in your car's details, look up its VIN, and let Budget Owl estimate what it's worth now |
 | [Sell an asset or part of a holding](features/sell-an-asset-or-part-of-a-holding.md) | Sell some or all of a metal, or a whole home or car, into an account or not; add more; say what you paid; undo |
 | [Track your investments](features/track-your-investments.md) | A brokerage or retirement account by what it holds: each fund or share, buying and selling, prices, and its split by type |
 | [See your net worth](features/see-your-net-worth.md)                            | What you own minus what you owe, each thing counted once, and how it has changed over time                       |

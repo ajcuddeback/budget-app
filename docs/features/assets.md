@@ -1501,8 +1501,9 @@ needs the VIN, and the lookup never touches the value.
 - **The job** (`VehicleEstimates.refreshAll`, every 6 hours from 15 minutes after start-up, off in the
   test suite by `budgetowl.vehicle-values.scheduler-enabled`) brings every estimated vehicle up to date,
   each in a short transaction of its own with the asset's row locked, so a new monthly point appears on
-  its day. It makes no outbound call and is idempotent. *It is registered with the System health job
-  registry (#70) once that merges.*
+  its day. It makes no outbound call and is idempotent. It is the System health job
+  `VEHICLE_ESTIMATES` (ADR-0070): never off, *Car value estimates* on both clients; a run where every
+  car failed is `FAILED`, some `PARTLY_FAILED`.
 - **What a household sees:** *Estimated: bought for $32,000 in Mar 2023, about 15% a year* (or *Estimated
   from $18,500 in Jun 2026, about 15% a year* from a typed value), in place of *Updated …*. The history
   lists each point as *Estimated*.
@@ -1647,6 +1648,29 @@ demo-shaped data (V76 → V78).
   refusals, limit and admin switch.
 - `VehicleEstimateUpgradeIT`: V76 → V78 against demo-shaped data, and every value the recreated checks
   allow.
+
+### As built (web and phone)
+
+- **Web.** The car's **Value history** page (`/assets/:id/values`) gains **About this car**
+  (`vehicle-card.component.ts`) under **Value now**: the car's name from its year, make, model and
+  trim, *VIN ends in …*, *Bought for … on …* with new or used, and the estimate line (or *Not
+  estimated. Its value is what you enter.*). **Edit details** opens the form in place: VIN (empty,
+  saying how the saved one ends, with *Forget the saved VIN*), **Look up** only while VIN lookup is
+  on, with the sentence naming the host; model year, make, model, trim; price paid, date bought,
+  new or used; **Estimate its value for me**, and while ticked **Yearly drop (%)** and **Start
+  from** (*What I paid* / *My latest value*). One `PUT …/vehicle` saves it all
+  (`vehicle-form.ts` builds it). A curve point in the list reads *Estimated* and has no Delete while
+  the estimate is on. The Assets list says the estimate line in place of *Updated …*. Admin → This
+  instance gains **VIN lookup** (`vin-lookup-switch.component.ts`); System health names the job
+  *Car value estimates*. Specs: `vehicle-form.spec.ts`, `vehicle-card.component.spec.ts`, the value
+  page and admin specs; UI spec `tools/ui/specs/app/vehicle.spec.ts` (both viewports, dark, viewer).
+- **Phone.** The same card on the car's value screen (`vehicle_card.dart`), with a details sheet
+  (`VehicleSheet`) holding the same fields and Look up; Admin gains the switch; System health names
+  the job. A server a release behind sends no `vehicle`, and the card is simply not there. An unknown
+  value source or start from a newer server is read as none, never refused. Tests:
+  `vehicle_test.dart`, `admin_test.dart`; goldens `vehicle-card` (light, dark, text 2×) and
+  `vehicle-sheet`, `vehicle-sheet-estimate` (light, dark).
+- **User guide:** `userguide/features/estimate-your-cars-value.md`.
 
 ### Out of scope
 

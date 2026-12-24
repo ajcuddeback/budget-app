@@ -135,6 +135,7 @@ instead.
 
 ## Related
 
+- [Estimate your car's value](estimate-your-cars-value.md)
 - [Track what you own](track-what-you-own.md)
 - [Sell an asset or part of a holding](sell-an-asset-or-part-of-a-holding.md)
 - [See your net worth](see-your-net-worth.md)

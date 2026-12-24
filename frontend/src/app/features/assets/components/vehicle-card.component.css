@@ -50,3 +50,8 @@ p {
   padding-inline-start: var(--space-4);
   border-inline-start: 2px solid var(--color-divider);
 }
+
+.vin-row > .btn {
+  flex: none;
+  white-space: nowrap;
+}

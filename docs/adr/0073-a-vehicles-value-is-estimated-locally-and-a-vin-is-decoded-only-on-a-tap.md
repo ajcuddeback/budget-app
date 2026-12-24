@@ -109,5 +109,6 @@ used-car price spike); the screen says *Estimated* and *about 15% a year*, and a
 The curve adds up to about 540 rows per car over its life. vPIC knows vehicles sold in the US; elsewhere a
 lookup may decode nothing. NHTSA learns the server's IP address and the VIN asked about.
 
-**Follow-ups:** an opt-in keyed market-value provider; mileage-aware curves; register the curve job with the
-System health job registry (#70, ADR-0070) once it merges.
+**Follow-ups:** an opt-in keyed market-value provider (MarketCheck, VinAudit), behind the same
+`estimate` column, with its key from the environment; mileage-aware curves. The curve job is the
+System health job `VEHICLE_ESTIMATES` (ADR-0070).
