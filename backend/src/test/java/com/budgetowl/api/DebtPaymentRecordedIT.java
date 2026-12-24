@@ -57,7 +57,7 @@ class DebtPaymentRecordedIT extends ImportApiTestBase {
         assertThat(logged.status()).as(logged.body()).isEqualTo(201);
         assertThat(logged.body()).contains("\"recordedTransaction\":true");
         UUID transaction = UUID.fromString(logged.stringField("transactionId"));
-        assertThat(balanceOf(household.owner(), checking)).isEqualTo("50.0000");
+        assertThat(accountBalance(household.owner(), checking)).isEqualByComparingTo("50.0000");
         var row =
                 jdbc.queryForMap(
                         """
@@ -127,7 +127,7 @@ class DebtPaymentRecordedIT extends ImportApiTestBase {
 
         assertThat(pay(phone, visa, checking, "50.00", "true").status()).isEqualTo(201);
 
-        assertThat(balanceOf(household.owner(), checking)).isEqualTo("50.0000");
+        assertThat(accountBalance(household.owner(), checking)).isEqualByComparingTo("50.0000");
     }
 
     // --------------------------------------------------------------------------------- undo
@@ -145,7 +145,7 @@ class DebtPaymentRecordedIT extends ImportApiTestBase {
                         .delete("/api/debts/" + visa + "/payments/" + logged.stringField("id"));
 
         assertThat(undone.status()).isEqualTo(204);
-        assertThat(balanceOf(household.owner(), checking)).isEqualTo("100.0000");
+        assertThat(accountBalance(household.owner(), checking)).isEqualByComparingTo("100.0000");
         assertThat(count("transactions")).isZero();
         assertThat(count("debt_payments")).isZero();
         assertThat(household.owner().get("/api/debts/" + visa).stringField("balance"))
@@ -182,7 +182,7 @@ class DebtPaymentRecordedIT extends ImportApiTestBase {
                 .isEqualTo(204);
 
         assertThat(count("transactions")).isEqualTo(1);
-        assertThat(balanceOf(household.owner(), checking)).isEqualTo("50.0000");
+        assertThat(accountBalance(household.owner(), checking)).isEqualByComparingTo("50.0000");
     }
 
     @Test
@@ -226,7 +226,7 @@ class DebtPaymentRecordedIT extends ImportApiTestBase {
         assertThat(older.body()).contains("\"transactionId\":null");
         assertThat(explicitlyOff.status()).isEqualTo(201);
         assertThat(count("transactions")).isZero();
-        assertThat(balanceOf(household.owner(), checking)).isEqualTo("100.0000");
+        assertThat(accountBalance(household.owner(), checking)).isEqualByComparingTo("100.0000");
         assertThat(older.stringField("paidFromAccountId")).isEqualTo(checking.toString());
     }
 
@@ -250,7 +250,7 @@ class DebtPaymentRecordedIT extends ImportApiTestBase {
                                         .formatted(earlier, logged.numberField("version")));
 
         assertThat(edited.status()).as(edited.body()).isEqualTo(200);
-        assertThat(balanceOf(household.owner(), checking)).isEqualTo("20.0000");
+        assertThat(accountBalance(household.owner(), checking)).isEqualByComparingTo("20.0000");
         assertThat(
                         jdbc.queryForObject(
                                 "SELECT date::text FROM transactions WHERE id = ?",
@@ -286,7 +286,7 @@ class DebtPaymentRecordedIT extends ImportApiTestBase {
         assertThat(adopted.stringField("code")).isEqualTo("debt-payment-transaction-linked");
 
         // Neither the payment nor the transaction moved.
-        assertThat(balanceOf(household.owner(), checking)).isEqualTo("50.0000");
+        assertThat(accountBalance(household.owner(), checking)).isEqualByComparingTo("50.0000");
         assertThat(jdbc.queryForObject("SELECT amount FROM debt_payments", BigDecimal.class))
                 .isEqualByComparingTo("50.00");
         // A note-only edit is fine.
@@ -595,7 +595,7 @@ class DebtPaymentRecordedIT extends ImportApiTestBase {
                                 "SELECT count(DISTINCT transaction_id) FROM debt_payments",
                                 Long.class))
                 .isEqualTo(2L);
-        assertThat(balanceOf(household.owner(), checking)).isEqualTo("40.0000");
+        assertThat(accountBalance(household.owner(), checking)).isEqualByComparingTo("40.0000");
     }
 
     @Test
@@ -634,7 +634,8 @@ class DebtPaymentRecordedIT extends ImportApiTestBase {
             pool.shutdown();
 
             assertThat(count("transactions")).isEqualTo(count("debt_payments"));
-            assertThat(balanceOf(household.owner(), checking)).isIn("100.0000", "20.0000");
+            assertThat(accountBalance(household.owner(), checking))
+                    .isIn(new BigDecimal("100.0000"), new BigDecimal("20.0000"));
             // Clear the round.
             household.owner().delete(path);
             assertThat(count("transactions")).isZero();
@@ -727,10 +728,6 @@ class DebtPaymentRecordedIT extends ImportApiTestBase {
 
     private static String balanceAfter(ApiResponse logged) {
         return logged.stringField("balanceAfter");
-    }
-
-    private static String balanceOf(ApiClient client, UUID accountId) {
-        return client.get("/api/accounts/" + accountId).stringField("balance");
     }
 
     private UUID createAccountOfType(ApiClient client, String name, String type) {

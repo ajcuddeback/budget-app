@@ -48,8 +48,8 @@ class MoneyLockOrderRaceIT extends ApiTestBase {
                     .containsExactly(201, 201);
         }
 
-        assertThat(balanceOf(household.owner(), current)).isEqualTo("65.0000");
-        assertThat(balanceOf(household.owner(), savings)).isEqualTo("135.0000");
+        assertThat(accountBalance(household.owner(), current)).isEqualByComparingTo("65.0000");
+        assertThat(accountBalance(household.owner(), savings)).isEqualByComparingTo("135.0000");
     }
 
     /**
@@ -87,8 +87,8 @@ class MoneyLockOrderRaceIT extends ApiTestBase {
                     .containsExactly(201, 201);
         }
 
-        assertThat(balanceOf(household.owner(), current)).isEqualTo("25.0000");
-        assertThat(balanceOf(household.owner(), savings)).isEqualTo("175.0000");
+        assertThat(accountBalance(household.owner(), current)).isEqualByComparingTo("25.0000");
+        assertThat(accountBalance(household.owner(), savings)).isEqualByComparingTo("175.0000");
         assertThat(household.owner().get("/api/goals/" + goal).stringField("saved"))
                 .isEqualTo("75.0000");
     }
@@ -114,8 +114,9 @@ class MoneyLockOrderRaceIT extends ApiTestBase {
 
         assertThat(race.paid().status()).as(race.paid().body()).isEqualTo(201);
         assertThat(race.cashBack().status()).as(race.cashBack().body()).isEqualTo(201);
-        assertThat(balanceOf(household.owner(), race.current())).isEqualTo("465.0000");
-        assertThat(balanceOf(household.owner(), race.card())).isEqualTo("0.0000");
+        assertThat(accountBalance(household.owner(), race.current()))
+                .isEqualByComparingTo("465.0000");
+        assertThat(accountBalance(household.owner(), race.card())).isEqualByComparingTo("0.0000");
     }
 
     // ------------------------------------------------------------------------------- helpers
@@ -199,9 +200,5 @@ class MoneyLockOrderRaceIT extends ApiTestBase {
                                 .formatted(name, type, opening));
         assertThat(created.status()).as(created.body()).isEqualTo(201);
         return UUID.fromString(created.stringField("id"));
-    }
-
-    private static String balanceOf(ApiClient client, UUID account) {
-        return client.get("/api/accounts/" + account).stringField("balance");
     }
 }

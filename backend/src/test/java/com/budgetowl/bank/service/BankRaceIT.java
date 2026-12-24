@@ -43,7 +43,8 @@ class BankRaceIT extends BankTestBase {
     private void assertNothingWritten(Race race) {
         assertThat(rows(race.account())).isZero();
         assertThat(rows(race.other())).isZero();
-        assertThat(balance(race.home().owner(), race.account())).isEqualByComparingTo("100.00");
+        assertThat(accountBalance(race.home().owner(), race.account()))
+                .isEqualByComparingTo("100.00");
     }
 
     @Test
@@ -142,7 +143,8 @@ class BankRaceIT extends BankTestBase {
         assertThat(second[0].stringField("code")).isEqualTo("sync-in-progress");
         assertThat(first.status()).isEqualTo(200);
         assertThat(rows(race.account())).isEqualTo(1);
-        assertThat(balance(race.home().owner(), race.account())).isEqualByComparingTo("91.00");
+        assertThat(accountBalance(race.home().owner(), race.account()))
+                .isEqualByComparingTo("91.00");
     }
 
     @Test
@@ -165,7 +167,8 @@ class BankRaceIT extends BankTestBase {
         assertThat(synced.status()).as(synced.body()).isEqualTo(200);
         assertThat(count("bank_pending_matches")).as("nothing left to ask about").isZero();
         assertThat(rows(race.account())).isEqualTo(1);
-        assertThat(balance(race.home().owner(), race.account())).isEqualByComparingTo("91.00");
+        assertThat(accountBalance(race.home().owner(), race.account()))
+                .isEqualByComparingTo("91.00");
     }
 
     @Test
@@ -186,6 +189,7 @@ class BankRaceIT extends BankTestBase {
         assertThat(synced.status()).as(synced.body()).isEqualTo(200);
         assertThat(count("bank_pending_matches")).as("Same one? is asked").isEqualTo(1);
         assertThat(rows(race.account())).as("only the hand-entered row").isEqualTo(1);
-        assertThat(balance(race.home().owner(), race.account())).isEqualByComparingTo("91.00");
+        assertThat(accountBalance(race.home().owner(), race.account()))
+                .isEqualByComparingTo("91.00");
     }
 }

@@ -46,7 +46,7 @@ class CashBackIT extends ApiTestBase {
                 .endsWith("/api/accounts/" + card + "/cash-back/" + recorded.stringField("id"));
         assertThat(recorded.body()).contains("\"statementCredit\":true");
         assertThat(recorded.body()).contains("\"recordedTransaction\":true");
-        assertThat(balance(owner, card)).isEqualTo("-474.5000");
+        assertThat(accountBalance(owner, card)).isEqualByComparingTo("-474.5000");
         assertThat(owed(owner, card)).isEqualTo("474.5000");
         UUID row = UUID.fromString(recorded.stringField("transactionId"));
         JsonNode ledgerRow = read(owner.get("/api/transactions/" + row));
@@ -57,7 +57,7 @@ class CashBackIT extends ApiTestBase {
         ApiResponse undone = undo(owner, card, recorded.stringField("id"));
 
         assertThat(undone.status()).as(undone.body()).isEqualTo(204);
-        assertThat(balance(owner, card)).isEqualTo("-500.0000");
+        assertThat(accountBalance(owner, card)).isEqualByComparingTo("-500.0000");
         assertThat(rows()).isZero();
         assertThat(count("card_cash_backs")).isZero();
     }
@@ -74,12 +74,14 @@ class CashBackIT extends ApiTestBase {
         assertThat(recorded.status()).as(recorded.body()).isEqualTo(201);
         assertThat(recorded.body()).contains("\"statementCredit\":false");
         assertThat(recorded.stringField("accountName")).isEqualTo("Checking");
-        assertThat(balance(owner, checking)).isEqualTo("136.0000");
-        assertThat(balance(owner, card)).as("the card owes what it did").isEqualTo("-500.0000");
+        assertThat(accountBalance(owner, checking)).isEqualByComparingTo("136.0000");
+        assertThat(accountBalance(owner, card))
+                .as("the card owes what it did")
+                .isEqualByComparingTo("-500.0000");
 
         assertThat(undo(owner, card, recorded.stringField("id")).status()).isEqualTo(204);
 
-        assertThat(balance(owner, checking)).isEqualTo("96.0000");
+        assertThat(accountBalance(owner, checking)).isEqualByComparingTo("96.0000");
         assertThat(owner.get("/api/transactions/" + coffee).status()).isEqualTo(200);
         assertThat(rows()).isEqualTo(1);
     }
@@ -191,7 +193,7 @@ class CashBackIT extends ApiTestBase {
                 .isEqualTo(201);
         createTransaction(
                 owner, card, TODAY.withDayOfMonth(1).minusDays(1).toString(), "-1000.00", null);
-        String before = balance(owner, card);
+        BigDecimal before = accountBalance(owner, card);
 
         ApiResponse rated = rate(owner, card, "1.5");
 
@@ -201,7 +203,7 @@ class CashBackIT extends ApiTestBase {
         assertThat(summary.get("purchasesThisMonth").asString()).isEqualTo("200.3300");
         assertThat(summary.get("estimateThisMonth").asString()).isEqualTo("3.0000");
         assertThat(summary.get("month").asString()).isEqualTo(MONTH.toString());
-        assertThat(balance(owner, card)).isEqualTo(before);
+        assertThat(accountBalance(owner, card)).isEqualByComparingTo(before);
         assertThat(count("card_cash_backs")).isZero();
 
         JsonNode cleared = JSON.readTree(rate(owner, card, null).body());
@@ -276,7 +278,7 @@ class CashBackIT extends ApiTestBase {
         assertThat(refused.status()).as(refused.body()).isEqualTo(409);
         assertThat(refused.stringField("code")).isEqualTo("cash-back-transaction-linked");
         assertThat(count("card_cash_backs")).isEqualTo(1);
-        assertThat(balance(owner, card)).isEqualTo("25.0000");
+        assertThat(accountBalance(owner, card)).isEqualByComparingTo("25.0000");
         assertThat(categoryOf(row)).isEqualTo("Cash back");
 
         // Deleting the row from the ledger is the way out, and takes the cash back with it.
@@ -297,7 +299,7 @@ class CashBackIT extends ApiTestBase {
 
         assertThat(refused.status()).as(refused.body()).isEqualTo(409);
         assertThat(refused.stringField("code")).isEqualTo("cash-back-transaction-linked");
-        assertThat(balance(owner, card)).isEqualTo("25.0000");
+        assertThat(accountBalance(owner, card)).isEqualByComparingTo("25.0000");
     }
 
     @Test
@@ -335,7 +337,7 @@ class CashBackIT extends ApiTestBase {
             pool.shutdown();
         }
         assertThat(rows()).isZero();
-        assertThat(balance(owner, card)).isEqualTo("0.0000");
+        assertThat(accountBalance(owner, card)).isEqualByComparingTo("0.0000");
     }
 
     // -------------------------------------------------------------------------- validation
@@ -430,7 +432,7 @@ class CashBackIT extends ApiTestBase {
         assertThat(undo(household.viewer(), card, recorded.stringField("id")).status())
                 .isEqualTo(403);
         assertThat(rate(household.viewer(), card, "1.5").status()).isEqualTo(403);
-        assertThat(balance(household.owner(), card)).isEqualTo("5.0000");
+        assertThat(accountBalance(household.owner(), card)).isEqualByComparingTo("5.0000");
         assertThat(count("card_cash_backs")).isEqualTo(1);
     }
 
@@ -456,7 +458,7 @@ class CashBackIT extends ApiTestBase {
         assertThat(record(viewerPhone, card, "5.00", TODAY, null).status()).isEqualTo(403);
         assertThat(record(phone, card, "5.00", TODAY, null).status()).isEqualTo(201);
         assertThat(phone.get("/api/accounts/" + card + "/cash-back").status()).isEqualTo(200);
-        assertThat(balance(household.owner(), card)).isEqualTo("5.0000");
+        assertThat(accountBalance(household.owner(), card)).isEqualByComparingTo("5.0000");
     }
 
     @Test
@@ -567,7 +569,7 @@ class CashBackIT extends ApiTestBase {
                         "/api/bills/" + bill + "/occurrences/" + TODAY,
                         "{\"status\":\"PAID\",\"transactionId\":\"%s\"}".formatted(row));
         assertThat(linked.status()).as(linked.body()).isEqualTo(409);
-        assertThat(balance(owner, card)).isEqualTo("22.0000");
+        assertThat(accountBalance(owner, card)).isEqualByComparingTo("22.0000");
     }
 
     @Test
@@ -616,7 +618,7 @@ class CashBackIT extends ApiTestBase {
                 "{\"amount\":\"5.00\",\"date\":\"%s\"}".formatted(TODAY));
 
         assertThat(rows()).isEqualTo(1);
-        assertThat(balance(owner, card)).isEqualTo("5.0000");
+        assertThat(accountBalance(owner, card)).isEqualByComparingTo("5.0000");
     }
 
     @Test
@@ -632,8 +634,10 @@ class CashBackIT extends ApiTestBase {
                 "{\"amount\":\"40.00\",\"date\":\"%s\",\"depositAccountId\":\"%s\"}"
                         .formatted(TODAY, checking));
 
-        assertThat(balance(owner, checking)).isEqualTo("140.0000");
-        assertThat(balance(owner, card)).as("the card owes what it did").isEqualTo("-500.0000");
+        assertThat(accountBalance(owner, checking)).isEqualByComparingTo("140.0000");
+        assertThat(accountBalance(owner, card))
+                .as("the card owes what it did")
+                .isEqualByComparingTo("-500.0000");
         assertThat(count("card_cash_backs")).isEqualTo(1);
     }
 
@@ -644,7 +648,7 @@ class CashBackIT extends ApiTestBase {
         ApiClient owner = seedHousehold().owner();
         UUID card = card(owner, "Travel Card", "-100.00");
         UUID row = bankRow(owner, card, TODAY.minusDays(1), "15.00");
-        String before = balance(owner, card);
+        BigDecimal before = accountBalance(owner, card);
         String token = token(owner, card, "15.00");
 
         ApiResponse used = recordWith(owner, card, "15.00", null, token);
@@ -654,7 +658,9 @@ class CashBackIT extends ApiTestBase {
         assertThat(used.body()).contains("\"recordedTransaction\":false");
         assertThat(used.body()).contains("\"fromBank\":true");
         assertThat(used.stringField("date")).isEqualTo(TODAY.minusDays(1).toString());
-        assertThat(balance(owner, card)).as("nothing new was recorded").isEqualTo(before);
+        assertThat(accountBalance(owner, card))
+                .as("nothing new was recorded")
+                .isEqualByComparingTo(before);
         assertThat(rows()).isEqualTo(1);
         assertThat(categoryOf(row)).isEqualTo("Cash back");
         assertThat(candidates(owner, card, "15.00")).as("used, so not offered again").isEmpty();
@@ -662,7 +668,7 @@ class CashBackIT extends ApiTestBase {
         assertThat(undo(owner, card, used.stringField("id")).status()).isEqualTo(204);
 
         assertThat(rows()).isEqualTo(1);
-        assertThat(balance(owner, card)).isEqualTo(before);
+        assertThat(accountBalance(owner, card)).isEqualByComparingTo(before);
         assertThat(categoryOf(row)).as("the category it gave the row goes again").isNull();
         assertThat(candidates(owner, card, "15.00")).hasSize(1);
     }
@@ -679,7 +685,7 @@ class CashBackIT extends ApiTestBase {
 
         assertThat(used.status()).as(used.body()).isEqualTo(201);
         assertThat(used.stringField("transactionId")).isEqualTo(row.toString());
-        assertThat(balance(owner, checking)).isEqualTo("130.0000");
+        assertThat(accountBalance(owner, checking)).isEqualByComparingTo("130.0000");
         assertThat(summary(owner, card).get("thisYear").asString()).isEqualTo("30.0000");
     }
 
@@ -767,7 +773,7 @@ class CashBackIT extends ApiTestBase {
         assertThat(recorded.status()).as(recorded.body()).isEqualTo(201);
         assertThat(rows()).isEqualTo(2);
         assertThat(count("bank_pending_matches")).isZero();
-        assertThat(balance(owner, card)).isEqualTo("30.0000");
+        assertThat(accountBalance(owner, card)).isEqualByComparingTo("30.0000");
     }
 
     @Test
@@ -901,11 +907,6 @@ class CashBackIT extends ApiTestBase {
     private static JsonNode month(JsonNode report) {
         JsonNode currencies = report.get("currencies");
         return currencies.get(0).get("months").get(currencies.get(0).get("months").size() - 1);
-    }
-
-    private static String balance(ApiClient client, UUID account) {
-        String text = client.get("/api/accounts/" + account).stringField("balance");
-        return new BigDecimal(text).setScale(4).toPlainString();
     }
 
     private static String owed(ApiClient client, UUID card) {

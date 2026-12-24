@@ -23,7 +23,7 @@ class IdempotencyCheckInIT extends CheckInTestBase {
         ApiClient owner = canvas.household().owner();
         answerTheCanvas(canvas, owner);
         UUID chase = canvas.id("chase");
-        BigDecimal before = balance(owner, chase);
+        BigDecimal before = accountBalance(owner, chase);
         answer(
                 owner,
                 "alloc",
@@ -37,7 +37,7 @@ class IdempotencyCheckInIT extends CheckInTestBase {
         ApiResponse first = Retry.twice(owner, "POST", W34 + "/complete", body);
 
         assertThat(first.status()).as(first.body()).isEqualTo(200);
-        assertThat(balance(owner, chase))
+        assertThat(accountBalance(owner, chase))
                 .isEqualByComparingTo(before.subtract(new BigDecimal("63")));
         assertThat(
                         jdbc.queryForObject(
@@ -62,7 +62,7 @@ class IdempotencyCheckInIT extends CheckInTestBase {
                                                         .formatted(savings)),
                                         201)
                                 .stringField("id"));
-        BigDecimal before = balance(owner, chase);
+        BigDecimal before = accountBalance(owner, chase);
         answer(
                 owner,
                 "alloc",
@@ -77,9 +77,9 @@ class IdempotencyCheckInIT extends CheckInTestBase {
                 "{\"version\":%d,\"basis\":\"%s\"}"
                         .formatted(week.get("version").asLong(), week.get("basis").asString()));
 
-        assertThat(balance(owner, chase))
+        assertThat(accountBalance(owner, chase))
                 .isEqualByComparingTo(before.subtract(new BigDecimal("63")));
-        assertThat(balance(owner, savings)).isEqualByComparingTo("163.00");
+        assertThat(accountBalance(owner, savings)).isEqualByComparingTo("163.00");
         assertThat(
                         jdbc.queryForObject(
                                 "SELECT count(*) FROM goal_contributions WHERE provenance = 'CHECK_IN'",
@@ -93,7 +93,7 @@ class IdempotencyCheckInIT extends CheckInTestBase {
         ApiClient owner = canvas.household().owner();
         answerTheCanvas(canvas, owner);
         UUID chase = canvas.id("chase");
-        BigDecimal before = balance(owner, chase);
+        BigDecimal before = accountBalance(owner, chase);
         answer(
                 owner,
                 "alloc",
@@ -112,11 +112,7 @@ class IdempotencyCheckInIT extends CheckInTestBase {
                 "{\"version\":%d,\"basis\":\"%s\"}"
                         .formatted(week.get("version").asLong(), week.get("basis").asString()));
 
-        assertThat(balance(owner, chase))
+        assertThat(accountBalance(owner, chase))
                 .isEqualByComparingTo(before.subtract(new BigDecimal("63")));
-    }
-
-    private static BigDecimal balance(ApiClient client, UUID accountId) {
-        return new BigDecimal(client.get("/api/accounts/" + accountId).stringField("balance"));
     }
 }

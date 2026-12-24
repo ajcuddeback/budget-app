@@ -166,7 +166,7 @@ class BankAccessIT extends BankTestBase {
 
         UUID connection = connectAndLink(phone, "b1", account);
 
-        assertThat(balance(phone, account)).isEqualByComparingTo("99.00");
+        assertThat(accountBalance(phone, account)).isEqualByComparingTo("99.00");
         assertThat(syncNow(viewerPhone, connection).status()).isEqualTo(403);
         ok(syncNow(phone, connection));
         ok(viewerPhone.get("/api/bank-matches"));

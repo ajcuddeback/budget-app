@@ -51,7 +51,7 @@ class IdempotencyFamiliesIT extends ApiTestBase {
                                 .formatted(current, envelope));
 
         assertThat(first.status()).isEqualTo(201);
-        assertThat(balanceOf(household.owner(), current)).isEqualTo("87.5000");
+        assertThat(accountBalance(household.owner(), current)).isEqualByComparingTo("87.5000");
         assertThat(count("envelope_entries")).isEqualTo(1);
     }
 
@@ -70,8 +70,8 @@ class IdempotencyFamiliesIT extends ApiTestBase {
                                 .formatted(current, savings));
 
         assertThat(first.status()).isEqualTo(201);
-        assertThat(balanceOf(household.owner(), current)).isEqualTo("70.0000");
-        assertThat(balanceOf(household.owner(), savings)).isEqualTo("130.0000");
+        assertThat(accountBalance(household.owner(), current)).isEqualByComparingTo("70.0000");
+        assertThat(accountBalance(household.owner(), savings)).isEqualByComparingTo("130.0000");
         assertThat(count("transactions")).isEqualTo(2);
     }
 
@@ -89,7 +89,7 @@ class IdempotencyFamiliesIT extends ApiTestBase {
                 "{\"fromAccountId\":\"%s\",\"toAccountId\":\"%s\",\"date\":\"2026-08-03\",\"amount\":\"30.00\",\"goalId\":\"%s\"}"
                         .formatted(current, savings, goal));
 
-        assertThat(balanceOf(household.owner(), current)).isEqualTo("70.0000");
+        assertThat(accountBalance(household.owner(), current)).isEqualByComparingTo("70.0000");
         assertThat(count("goal_contributions")).isEqualTo(1);
     }
 
@@ -110,7 +110,7 @@ class IdempotencyFamiliesIT extends ApiTestBase {
                                 .formatted(current));
 
         assertThat(first.status()).isEqualTo(201);
-        assertThat(balanceOf(household.owner(), current)).isEqualTo("13.6000");
+        assertThat(accountBalance(household.owner(), current)).isEqualByComparingTo("13.6000");
         assertThat(household.owner().get("/api/envelopes/" + groceries).stringField("spent"))
                 .isEqualTo("86.4000");
     }
@@ -133,8 +133,8 @@ class IdempotencyFamiliesIT extends ApiTestBase {
                                 .formatted(TODAY, current));
 
         assertThat(first.status()).isEqualTo(201);
-        assertThat(balanceOf(household.owner(), current)).isEqualTo("75.0000");
-        assertThat(balanceOf(household.owner(), savings)).isEqualTo("125.0000");
+        assertThat(accountBalance(household.owner(), current)).isEqualByComparingTo("75.0000");
+        assertThat(accountBalance(household.owner(), savings)).isEqualByComparingTo("125.0000");
         assertThat(household.owner().get("/api/goals/" + goal).stringField("saved"))
                 .isEqualTo("25.0000");
     }
@@ -160,8 +160,8 @@ class IdempotencyFamiliesIT extends ApiTestBase {
                                 .formatted(TODAY, current));
 
         assertThat(first.status()).isEqualTo(201);
-        assertThat(balanceOf(household.owner(), current)).isEqualTo("200.0000");
-        assertThat(balanceOf(household.owner(), savings)).isEqualTo("0.0000");
+        assertThat(accountBalance(household.owner(), current)).isEqualByComparingTo("200.0000");
+        assertThat(accountBalance(household.owner(), savings)).isEqualByComparingTo("0.0000");
         assertThat(household.owner().get("/api/goals/" + goal).stringField("saved"))
                 .isEqualTo("200.0000");
     }
@@ -182,7 +182,7 @@ class IdempotencyFamiliesIT extends ApiTestBase {
                         "{\"recordDeposit\":true}");
 
         assertThat(first.status()).isEqualTo(200);
-        assertThat(balanceOf(household.owner(), sofi)).isEqualTo("2720.0000");
+        assertThat(accountBalance(household.owner(), sofi)).isEqualByComparingTo("2720.0000");
         assertThat(count("transactions")).isEqualTo(1);
     }
 
@@ -198,7 +198,7 @@ class IdempotencyFamiliesIT extends ApiTestBase {
                 "/api/income/" + bonus + "/paychecks/" + ONE_TIME_DAY,
                 "{\"recordDeposit\":true}");
 
-        assertThat(balanceOf(household.owner(), sofi)).isEqualTo("1600.0000");
+        assertThat(accountBalance(household.owner(), sofi)).isEqualByComparingTo("1600.0000");
     }
 
     @Test
@@ -220,7 +220,7 @@ class IdempotencyFamiliesIT extends ApiTestBase {
                         "{\"status\":\"PAID\",\"paidFromAccountId\":\"%s\"}".formatted(current));
 
         assertThat(first.status()).isEqualTo(200);
-        assertThat(balanceOf(household.owner(), current)).isEqualTo("13.6000");
+        assertThat(accountBalance(household.owner(), current)).isEqualByComparingTo("13.6000");
         assertThat(count("transactions")).isEqualTo(1);
     }
 
@@ -236,7 +236,7 @@ class IdempotencyFamiliesIT extends ApiTestBase {
                 "/api/bills/" + repair + "/occurrences/" + ONE_TIME_DAY,
                 "{\"status\":\"PAID\",\"paidFromAccountId\":\"%s\"}".formatted(current));
 
-        assertThat(balanceOf(household.owner(), current)).isEqualTo("60.0000");
+        assertThat(accountBalance(household.owner(), current)).isEqualByComparingTo("60.0000");
     }
 
     // ------------------------------------------------------------------------------ debts, cards
@@ -256,7 +256,7 @@ class IdempotencyFamiliesIT extends ApiTestBase {
                                 .formatted(TODAY, current));
 
         assertThat(first.status()).isEqualTo(201);
-        assertThat(balanceOf(household.owner(), current)).isEqualTo("50.0000");
+        assertThat(accountBalance(household.owner(), current)).isEqualByComparingTo("50.0000");
         assertThat(count("debt_payments")).isEqualTo(1);
     }
 
@@ -276,8 +276,8 @@ class IdempotencyFamiliesIT extends ApiTestBase {
                                 .formatted(current, older));
 
         assertThat(first.status()).isEqualTo(201);
-        assertThat(balanceOf(household.owner(), current)).isEqualTo("60.0000");
-        assertThat(balanceOf(household.owner(), card)).isEqualTo("0.0000");
+        assertThat(accountBalance(household.owner(), current)).isEqualByComparingTo("60.0000");
+        assertThat(accountBalance(household.owner(), card)).isEqualByComparingTo("0.0000");
     }
 
     @Test
@@ -298,9 +298,9 @@ class IdempotencyFamiliesIT extends ApiTestBase {
                                 .formatted(current, visa, amex));
 
         assertThat(first.status()).isEqualTo(201);
-        assertThat(balanceOf(household.owner(), current)).isEqualTo("40.0000");
-        assertThat(balanceOf(household.owner(), visa)).isEqualTo("0.0000");
-        assertThat(balanceOf(household.owner(), amex)).isEqualTo("0.0000");
+        assertThat(accountBalance(household.owner(), current)).isEqualByComparingTo("40.0000");
+        assertThat(accountBalance(household.owner(), visa)).isEqualByComparingTo("0.0000");
+        assertThat(accountBalance(household.owner(), amex)).isEqualByComparingTo("0.0000");
     }
 
     @Test
@@ -316,7 +316,7 @@ class IdempotencyFamiliesIT extends ApiTestBase {
                         "{\"kind\":\"INTEREST\",\"amount\":\"18.27\",\"date\":\"2026-08-05\"}");
 
         assertThat(first.status()).isEqualTo(201);
-        assertThat(balanceOf(household.owner(), card)).isEqualTo("-18.2700");
+        assertThat(accountBalance(household.owner(), card)).isEqualByComparingTo("-18.2700");
         assertThat(count("transactions")).isEqualTo(1);
     }
 
@@ -335,8 +335,8 @@ class IdempotencyFamiliesIT extends ApiTestBase {
 
         assertThat(first.status()).isEqualTo(201);
         assertThat(count("accounts")).isEqualTo(1);
-        assertThat(balanceOf(household.owner(), UUID.fromString(first.stringField("id"))))
-                .isEqualTo("250.0000");
+        assertThat(accountBalance(household.owner(), UUID.fromString(first.stringField("id"))))
+                .isEqualByComparingTo("250.0000");
     }
 
     @Test
@@ -406,7 +406,7 @@ class IdempotencyFamiliesIT extends ApiTestBase {
                                 .formatted(TODAY, sofi));
 
         assertThat(first.status()).isEqualTo(200);
-        assertThat(balanceOf(household.owner(), sofi)).isEqualTo("600.0000");
+        assertThat(accountBalance(household.owner(), sofi)).isEqualByComparingTo("600.0000");
         assertThat(count("transactions")).isEqualTo(1);
     }
 
@@ -425,7 +425,7 @@ class IdempotencyFamiliesIT extends ApiTestBase {
                                 .formatted(TODAY, sofi));
 
         assertThat(first.status()).isEqualTo(201);
-        assertThat(balanceOf(household.owner(), sofi)).isEqualTo("40.0000");
+        assertThat(accountBalance(household.owner(), sofi)).isEqualByComparingTo("40.0000");
         assertThat(count("transactions")).isEqualTo(1);
     }
 
@@ -445,7 +445,7 @@ class IdempotencyFamiliesIT extends ApiTestBase {
                                         .formatted(sofi)));
 
         assertThat(first.status()).isEqualTo(201);
-        assertThat(balanceOf(household.owner(), sofi)).isEqualTo("30.0000");
+        assertThat(accountBalance(household.owner(), sofi)).isEqualByComparingTo("30.0000");
         assertThat(count("assets")).isEqualTo(1);
         assertThat(count("transactions")).isEqualTo(1);
     }
@@ -512,9 +512,5 @@ class IdempotencyFamiliesIT extends ApiTestBase {
 
     private long count(String table) {
         return jdbc.queryForObject("SELECT count(*) FROM " + table, Long.class);
-    }
-
-    private static String balanceOf(ApiClient client, UUID account) {
-        return client.get("/api/accounts/" + account).stringField("balance");
     }
 }

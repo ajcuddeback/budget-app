@@ -7,7 +7,6 @@ import com.budgetowl.bank.domain.BankKeys;
 import com.budgetowl.transaction.service.TransactionsCreated;
 import java.io.IOException;
 import java.io.UncheckedIOException;
-import java.math.BigDecimal;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Clock;
@@ -315,10 +314,6 @@ abstract class BankTestBase extends ApiTestBase {
     UUID linkOf(UUID account) {
         return jdbc.queryForObject(
                 "SELECT id FROM bank_account_links WHERE account_id = ?", UUID.class, account);
-    }
-
-    BigDecimal balance(ApiClient client, UUID account) {
-        return new BigDecimal(ok(client.get("/api/accounts/" + account)).stringField("balance"));
     }
 
     long rows(UUID account) {
