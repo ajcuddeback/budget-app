@@ -1093,6 +1093,29 @@ class PlanLinkAtSaveIT extends ImportApiTestBase {
         assertThat(summaryField(household.owner(), "income"))
                 .isEqualByComparingTo(incomeBefore.add(new BigDecimal("10.00")));
 
+        // Unlinking puts it back as it was: received, no deposit, at 2000 (ADR-0045, V83).
+        ApiResponse unlinked =
+                household.owner().delete("/api/transactions/" + deposit + "/plan-link");
+        assertThat(unlinked.status()).as(unlinked.body()).isIn(200, 204);
+        JsonNode putBack = paycheck(household.owner(), payDay);
+        assertThat(putBack.get("received").asBoolean()).isTrue();
+        assertThat(putBack.get("receivedWithoutDeposit").asBoolean()).isTrue();
+        assertThat(putBack.get("receivedAmount").asString()).isEqualTo("2000.0000");
+        assertThat(count("income_receipts")).isEqualTo(1);
+        assertThat(count("transactions")).as("the deposit stays").isEqualTo(1);
+        assertThat(balance(household.owner(), checking)).isEqualByComparingTo(balanceBefore);
+        assertThat(summaryField(household.owner(), "income")).isEqualByComparingTo(incomeBefore);
+        // And it can be filled again.
+        assertThat(
+                        household
+                                .owner()
+                                .post(
+                                        "/api/transactions/" + deposit + "/plan-link",
+                                        "{\"incomeSourceId\":\"%s\",\"payDate\":\"%s\"}"
+                                                .formatted(salary, payDay))
+                                .status())
+                .isEqualTo(200);
+
         // A paycheck that already has its deposit is still not offered or attachable.
         UUID another = charge(household.owner(), checking, payDay, "2000.00", "Somebody Else");
         JsonNode again =

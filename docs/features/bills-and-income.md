@@ -750,10 +750,14 @@ and an older server refuses fields it does not know, so **upgrade the server fir
   hand attach or at save, **fills** it: the same receipt gains the deposit, `receivedAmount` becomes
   the deposit's, and no second receipt is written, so the paycheck is counted once (a test asserts
   `income` moves by only the difference and the account balance not at all: the deposit was already
-  there). A paycheck that already has a deposit stays `409 conflict`. Unlinking the deposit deletes
-  the receipt, as it does for any linked deposit, and the paycheck counts its plan again; that is
-  also what unlinking a filled bill does (it returns to due). Money in has no charge rules, so there
-  is no auto-attach for paychecks. Clients tag the row *"No deposit"* on Bills & Income and the
+  there). A paycheck that already has a deposit stays `409 conflict`. The fill remembers the amount
+  the paycheck was received at (`income_receipts.received_before_fill`, V83), and **unlinking the
+  deposit puts it back**: received, no deposit, at that amount (ADR-0045: undo removes only what it
+  recorded). The deposit stays, and so do the account balance and the income total from before
+  the fill. Deleting the deposit from the ledger does the same, in the database (V83 extends V54's
+  trigger). A re-statement (`PUT` of the paycheck) clears the memory: what it says replaces what
+  the fill did. Receipts from before V83 have none, so unlinking one still deletes it, as before.
+  Money in has no charge rules, so there is no auto-attach for paychecks. Clients tag the row *"No deposit"* on Bills & Income and the
   candidate *"Received, no deposit"* in both pickers; a server without the field reads as `false`.
 - **Paid, no transaction.** An occurrence with `paidWithoutTransaction: true` shows that tag and a
   **Link a transaction** action (on the row and under *Correct this*): the same picker, through the

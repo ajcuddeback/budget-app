@@ -795,17 +795,32 @@ public class IncomeService {
         UUID householdId = memberships.requireWriteAccess(actorId).household().id();
         CalendarRange.within(payDate, "payDate");
         requireLocked(sourceId, householdId);
-        if (receipts.findOne(householdId, sourceId, payDate)
-                .filter(receipt -> receipt.transactionId().isPresent())
-                .isPresent()) {
+        IncomeReceipt bare = receipts.findOne(householdId, sourceId, payDate).orElse(null);
+        if (bare != null && bare.transactionId().isPresent()) {
             throw new ConflictException(
                     ErrorCode.CONFLICT, "this paycheck is already marked received");
         }
+        // A fill: remember what it was received at, so unlinking puts it back (#116, V83).
+        BigDecimal before = bare == null ? null : bare.receivedAmount();
         Transaction deposit =
                 deposits.findByIdAndHouseholdId(transactionId, householdId)
                         .orElseThrow(() -> new NotFoundException("no such transaction"));
-        return receive(
-                actorId, sourceId, payDate, deposit.amount().toPlainString(), deposit.id(), null);
+        PaycheckView received =
+                receive(
+                        actorId,
+                        sourceId,
+                        payDate,
+                        deposit.amount().toPlainString(),
+                        deposit.id(),
+                        null);
+        if (before != null) {
+            IncomeReceipt filled =
+                    receipts.findOne(householdId, sourceId, payDate)
+                            .orElseThrow(() -> new IllegalStateException("the fill was not saved"));
+            filled.filledFrom(before);
+            saveReceiptDistinctly(filled);
+        }
+        return received;
     }
 
     /** A paycheck returned to expected by detaching its deposit. */
@@ -813,8 +828,10 @@ public class IncomeService {
 
     /**
      * Detach: the paycheck this deposit was received as counts its plan figure again, and the
-     * deposit stays in the ledger. A deposit the receipt <em>recorded</em> is the receipt's, and
-     * undoing it deletes it, so it is refused: undo the paycheck instead.
+     * deposit stays in the ledger. A deposit that filled a paycheck already received with none
+     * (#116) puts that paycheck back as it was instead: received, no deposit, at the amount it was
+     * received at. A deposit the receipt <em>recorded</em> is the receipt's, and undoing it deletes
+     * it, so it is refused: undo the paycheck instead.
      *
      * @return what was released, or empty when no paycheck of this household was received as it
      * @throws ConflictException {@code transaction-recorded-by-income}
@@ -836,7 +853,13 @@ public class IncomeService {
                     ErrorCode.TRANSACTION_RECORDED_BY_INCOME,
                     "a paycheck recorded this deposit; undo the paycheck instead");
         }
-        receipts.delete(receipt);
+        if (receipt.isFill()) {
+            // It was received before the deposit filled it: put it back as it was (#116).
+            receipt.unfill();
+            saveReceiptDistinctly(receipt);
+        } else {
+            receipts.delete(receipt);
+        }
         log.info(
                 "paycheck receipt released from its deposit householdId={} incomeSourceId={}"
                         + " payDate={} byUserId={}",
