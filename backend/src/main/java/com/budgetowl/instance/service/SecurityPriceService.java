@@ -248,8 +248,8 @@ public class SecurityPriceService {
         LocalDate day = LocalDate.ofInstant(quote.takenAt(), ZoneOffset.UTC);
         Band band = band(ticker, now);
         Optional<String> refusal = judge(quote.price(), band.prices());
-        if (refusal.isPresent() && band.anchored() && "implausible-move".equals(refusal.get())) {
-            refusal = overrideAnchor(ticker, day, quote.price(), now);
+        if (refusal.isPresent() && band.overridable() && "implausible-move".equals(refusal.get())) {
+            refusal = overrideReference(ticker, day, quote.price(), now);
         }
         if (refusal.isPresent()) {
             log.warn("investment price refused reason={}", refusal.get());
@@ -267,14 +267,16 @@ public class SecurityPriceService {
     }
 
     /**
-     * A first price the anchor refused: kept as a candidate, and accepted once the feed has said
-     * much the same on {@link #OVERRIDE_DAYS} different days of the past {@link #OVERRIDE_WINDOW}
-     * (each within ×{@link #OVERRIDE_SPREAD} of the others). A wrong typed price, or a wrong bank
-     * price refreshed daily, then cannot block the feed for ever. Logged without the ticker.
+     * A price refused by a reference that may be wrong (a typed or bank price standing in for a
+     * first price, or the latest stored one after a gap): kept as a candidate, and accepted once
+     * the feed has said much the same on {@link #OVERRIDE_DAYS} different days of the past {@link
+     * #OVERRIDE_WINDOW} (each within ×{@link #OVERRIDE_SPREAD} of the others). A wrong typed price,
+     * or a wrong bank price refreshed daily, then cannot block the feed for ever. Logged without
+     * the ticker.
      *
      * @return empty to accept it; the refusal otherwise
      */
-    private Optional<String> overrideAnchor(
+    private Optional<String> overrideReference(
             String ticker, LocalDate day, BigDecimal price, Instant now) {
         BigDecimal stored = price.setScale(4, RoundingMode.HALF_EVEN);
         candidates.keep(ticker, day, stored, now);
@@ -282,14 +284,18 @@ public class SecurityPriceService {
         if (said.size() >= OVERRIDE_DAYS
                 && Collections.max(said).compareTo(Collections.min(said).multiply(OVERRIDE_SPREAD))
                         <= 0) {
-            log.warn("investment price accepted reason=anchor-overridden days={}", said.size());
+            log.warn("investment price accepted reason=reference-overridden days={}", said.size());
             return Optional.empty();
         }
         return Optional.of("implausible-move");
     }
 
-    /** What a price is judged against, and whether that is a typed or bank price standing in. */
-    private record Band(List<BigDecimal> prices, boolean anchored) {}
+    /**
+     * What a price is judged against, and whether agreeing prices may override it: they may when it
+     * is not this week's closing prices, but a typed or bank price standing in, or the latest
+     * stored one after a gap, either of which can be wrong or out of date for good.
+     */
+    private record Band(List<BigDecimal> prices, boolean overridable) {}
 
     /**
      * The prices a new one for this ticker is judged against: every stored closing price dated in
@@ -311,8 +317,10 @@ public class SecurityPriceService {
         }
         Optional<SecurityPrice> latest = prices.findFirstByKeySymbolOrderByKeyDayDesc(ticker);
         if (latest.isPresent()) {
-            // After a gap (the feed was off, say), the latest stored price is the reference.
-            return new Band(List.of(latest.get().price()), false);
+            // After a gap (the feed was off, say), the latest stored price is the reference. A real
+            // move past ×10 meanwhile (a reverse split), or one bad price kept, must not freeze
+            // the ticker: agreeing prices may override it.
+            return new Band(List.of(latest.get().price()), true);
         }
         return held.latestTypedOrBankPrice(ticker, today.minusDays(ANCHOR_WINDOW.toDays()))
                 .map(anchor -> new Band(List.of(anchor), true))

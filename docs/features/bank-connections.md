@@ -605,7 +605,8 @@ Web and phone ship every screen, with existing components and tokens.
 - A sync records investments **first**, before it locks any account, each in its own transaction with
   lock waits bounded at 2 s. One that fails (a member's write held its row too long, say) keeps nothing
   for that sync, flags the link `NOT_RECORDED` (*This sync couldn't record the value. The next one tries
-  again.*) and counts its holdings as skipped; every account still syncs.
+  again.*) and counts its holdings as skipped; every account still syncs. The next sync that records
+  anything, a value or holdings alone, clears the flag.
 - Tests: `BankInvestmentIT` (a sale and an undo into the linked account during a sync both finish; link
   new and existing, a sync records a `BANK` value and fills
   positions, a repeat sync changes nothing, a dropped holding is sold, a bad list fails nothing,

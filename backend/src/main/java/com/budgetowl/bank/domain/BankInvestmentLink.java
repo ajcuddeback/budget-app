@@ -110,10 +110,14 @@ public class BankInvestmentLink implements HouseholdOwned {
         this.flag = null;
     }
 
-    /** Holdings only, when the bank gave no usable balance. */
+    /**
+     * Holdings only, when the bank gave no usable balance. Clears the last sync's flag: a caller
+     * that has a reason for this one (a balance below zero, nothing recorded) flags it after.
+     */
     public void holdingsSeen(int read, int skipped) {
         this.holdingsRead = Math.clamp(read, 0, 1000);
         this.holdingsSkipped = Math.clamp(skipped, 0, 1000);
+        this.flag = null;
     }
 
     public void flagged(InvestmentLinkFlag as) {

@@ -248,6 +248,7 @@ CREATE TABLE security_price_candidates (
 );
 
 COMMENT ON TABLE security_price_candidates IS
-    'A ticker''s first closing prices that a typed or bank price refused (ADR-0071). Three that agree '
-    'on three days override that price, so a wrong typed price cannot block the feed for ever. Public '
-    'market data, not household data; never used to value anything.';
+    'Closing prices refused against a reference that may be wrong (ADR-0071): a typed or bank price '
+    'standing in for a ticker''s first price, or the latest stored one after a gap. Three that agree '
+    'on three days override it, so neither can block the feed for ever. Public market data, not '
+    'household data; never used to value anything.';

@@ -76,8 +76,10 @@ and names are never sent.
 that ticker with a day in the past 7 days, so steps each under ×10 cannot walk past ×10 within a
 week; after a gap, the latest stored price is the reference. A ticker's first closing price, with
 none stored, is judged against the latest typed or bank price for it (USD, dated in the past 30
-days) when there is one. That anchor can be wrong, so it may refuse but not block: refused first
-prices are kept, and three that agree (within ×1.5) on three days of a fortnight override it.
+days) when there is one. That anchor can be wrong, and so can the latest stored price after a gap
+(a reverse split during an outage, or one bad price kept), so either may refuse but not block:
+refused prices are kept, and three that agree (within ×1.5) on three days of a fortnight override
+it.
 
 **The sync and the investment's rows.** A sync records each tracked investment in its own
 transaction so one cannot fail the rest, and does so before it locks any account, with lock waits

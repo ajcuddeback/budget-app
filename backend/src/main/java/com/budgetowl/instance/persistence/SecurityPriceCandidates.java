@@ -10,9 +10,10 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
 
 /**
- * A ticker's first closing prices that the latest typed or bank price refused (ADR-0071), kept so
- * the feed can show the refusal was the typed price's mistake: three that agree, on three days,
- * override it. Instance data with no household; nothing here values anything.
+ * Closing prices refused against a reference that may be wrong (ADR-0071): a typed or bank price
+ * standing in for a ticker's first price, or the latest stored one after a gap. Kept so the feed
+ * can show the reference was the mistake: three that agree, on three days, override it. Instance
+ * data with no household; nothing here values anything.
  */
 @Component
 public class SecurityPriceCandidates {

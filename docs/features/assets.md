@@ -1258,10 +1258,11 @@ both would count the brokerage twice).
   that parses and lies within [received − 10 days, received + 1 day]; any other is refused. **A price must lie within ×10 of the lowest
   and of the highest closing price stored for that ticker with a day in the past 7 days** (by
   `price_day`, not arrival), so a run of steps each under ×10 cannot walk past ×10 within the week.
-  After a gap (prices stored, none in the week) the latest stored one is the reference. A ticker with no
+  After a gap (prices stored, none in the week) the latest stored one is the reference, however old. A ticker with no
   closing price ever stored is judged instead against the latest typed or bank price for it in a USD
-  investment dated in the past 30 days, if there is one. **That anchor may refuse a first price, but not
-  for ever:** each refused one is kept (`security_price_candidates`, public market data), and once the
+  investment dated in the past 30 days, if there is one. **That anchor, and the latest stored price after a
+  gap, may refuse a price, but not for ever** (a wrong typed price, a reverse split during an outage,
+  or one bad price kept would otherwise freeze the ticker): each refused one is kept (`security_price_candidates`, public market data), and once the
   feed has said much the same on 3 different days of the past 14 (the highest at most ×1.5 the lowest)
   the newest is accepted, the candidates are dropped and the override is logged without the ticker. A
   split larger than ×10 waits a week, or a typed price. Tested by `SecurityPriceRefreshIT` (stepwise

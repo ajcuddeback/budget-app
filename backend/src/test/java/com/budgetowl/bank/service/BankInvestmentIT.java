@@ -528,6 +528,28 @@ class BankInvestmentIT extends BankTestBase {
     }
 
     @Test
+    void a_later_sync_that_records_holdings_without_a_balance_clears_not_recorded() {
+        Household household = seedHousehold();
+        Bank bank = brokerage();
+        UUID connection = connect(household.owner());
+        listBankAccounts(household.owner(), connection);
+        ok(save(household.owner(), connection, invest("b1", "Brokerage")));
+        // As a sync that could not get the investment's rows left it.
+        jdbc.update("UPDATE bank_investment_links SET flag = 'NOT_RECORDED'");
+        assertThat(connection(household.owner()).path("investments").get(0).path("flag").asString())
+                .isEqualTo("NOT_RECORDED");
+
+        // The bank sends holdings and no usable balance.
+        bank.balance = "n/a";
+        forgetQuota();
+        ok(syncNow(household.owner(), connection));
+
+        JsonNode link = connection(household.owner()).path("investments").get(0);
+        assertThat(link.path("flag").isNull()).isTrue();
+        assertThat(link.path("holdingsRead").asInt()).isEqualTo(2);
+    }
+
+    @Test
     void linking_an_investment_valued_from_its_holdings_hands_its_value_to_the_bank() {
         Household household = seedHousehold();
         brokerage();

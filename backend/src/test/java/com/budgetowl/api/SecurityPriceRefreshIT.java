@@ -262,6 +262,35 @@ class SecurityPriceRefreshIT extends ApiTestBase {
         assertThat(priceToday(scattered)).isEmpty();
     }
 
+    @Test
+    void after_a_gap_a_move_past_ten_times_is_accepted_once_the_feed_agrees_on_three_days() {
+        Household household = seedHousehold();
+        String firstDay = uniqueTicker("RSPLITA");
+        String thirdDay = uniqueTicker("RSPLITB");
+        holding(household, firstDay, "USD", "HOLDINGS");
+        holding(household, thirdDay, "USD", "HOLDINGS");
+        // The last prices before the feed went quiet; a 1-for-15 reverse split happened meanwhile.
+        stored(firstDay, 30, "100");
+        stored(thirdDay, 30, "100");
+        // For this one, the feed already said the same on the two days before today.
+        candidate(thirdDay, 2, "1490");
+        candidate(thirdDay, 1, "1520");
+        switchOn();
+        source.answers.put(firstDay, "1500");
+        source.answers.put(thirdDay, "1500");
+
+        assertThat(feed.refreshIfDue()).isEqualTo(1);
+
+        // The first day back: refused against the old price, and kept.
+        assertThat(priceToday(firstDay)).isEmpty();
+        assertThat(candidates(firstDay)).isEqualTo(1);
+        // The third day in agreement: accepted, and the kept ones go.
+        assertThat(priceToday(thirdDay))
+                .singleElement()
+                .satisfies(price -> assertThat(price).isEqualByComparingTo("1500"));
+        assertThat(candidates(thirdDay)).isZero();
+    }
+
     private void candidate(String ticker, int daysAgo, String price) {
         jdbc.update(
                 "INSERT INTO security_price_candidates (symbol, price_day, price, fetched_at)"
