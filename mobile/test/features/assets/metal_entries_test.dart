@@ -298,7 +298,7 @@ void main() {
       expect(row('Bought 40 g'), findsOneWidget);
     });
 
-    testWidgets('says the shortfall in the holding\'s unit when the server names it (#90)', (
+    testWidgets("says the shortfall in the holding's unit when the server names it (#90)", (
       tester,
     ) async {
       await open(tester);

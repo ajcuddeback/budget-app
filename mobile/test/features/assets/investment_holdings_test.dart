@@ -183,7 +183,7 @@ void main() {
       );
     });
 
-    testWidgets('says a cash shortfall as an amount, and an older server\'s refusal as before', (
+    testWidgets("says a cash shortfall as an amount, and an older server's refusal as before", (
       tester,
     ) async {
       await open(tester);
