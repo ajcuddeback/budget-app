@@ -7,6 +7,7 @@ import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.Repository;
 import org.springframework.data.repository.query.Param;
@@ -31,7 +32,6 @@ public interface CardItemPaymentRepository extends Repository<CardItemPayment, U
     List<UUID> allocationIdsOf(
             @Param("householdId") UUID householdId, @Param("paymentId") UUID paymentId);
 
-    /** These allocations, gone: the items they paid return to unpaid. */
     /** The items one payment paid any of. */
     @Query(
             """
@@ -49,7 +49,8 @@ public interface CardItemPaymentRepository extends Repository<CardItemPayment, U
             """)
     Instant firstPaidAt(@Param("householdId") UUID householdId, @Param("paymentId") UUID paymentId);
 
-    @org.springframework.data.jpa.repository.Modifying(flushAutomatically = true)
+    /** These allocations, gone: the items they paid return to unpaid. */
+    @Modifying(flushAutomatically = true)
     @Query(
             """
             delete from CardItemPayment a
