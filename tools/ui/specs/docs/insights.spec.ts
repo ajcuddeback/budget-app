@@ -32,7 +32,7 @@ test('@doc insights, end to end', async ({ page, doc }) => {
 
   await doc.capture(
     'page',
-    'The Insights page: the Income vs spending card on the left and the Where July 2026 went card on the right.',
+    'The Insights page: the Tag list at the top, then the Income vs spending card on the left and the Where July 2026 went card on the right.',
     { fullPage: true },
   );
 

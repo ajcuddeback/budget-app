@@ -33,7 +33,9 @@ account to seeing your first month's budget.
 | [Archive or delete an account](features/archive-or-delete-an-account.md)        | Put away an account you have closed, bring it back, or remove one for good                                       |
 | [Record a transaction](features/record-a-transaction.md)                        | Write down what you spent or received, and fix it if you get it wrong                                            |
 | [Give a transaction a category](features/give-a-transaction-a-category.md)      | Work through everything you left unfiled                                                                         |
-| [Organise your categories](features/organise-your-categories.md)                | Rename, group and retire the categories you file things under                                                    |
+| [Split a transaction across categories](features/split-a-transaction-across-categories.md) | One payment for two things: give each part its own category, Left to split and Adds up, undo a split, and what can't be split |
+| [Tag your transactions](features/tag-your-transactions.md) | Label transactions across categories, see everything with a tag and its total, and rename, merge or delete a tag |
+| [Organise your categories](features/organise-your-categories.md)                | Rename, group and retire the categories you file things under, and find your tags                                                   |
 | [Set up an envelope](features/set-up-an-envelope.md)                            | Set money aside for the spending that changes week to week                                                       |
 | [Log spend in an envelope](features/log-spend-in-an-envelope.md)                | Write down what you spent and see what's left, straight away                                                     |
 | [See what's left this month](features/see-whats-left-this-month.md)             | The one figure the Budget page is for, why paying a bill doesn't change it, and why it drops when you overspend                         |

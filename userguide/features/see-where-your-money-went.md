@@ -22,7 +22,7 @@ Everyone in your household can read this page, whatever their role.
 
 1. Select **Insights** in the menu across the top.
 
-   ![The Insights page: the Income vs spending card on the left and the Where July 2026 went card on the right.](../images/see-where-your-money-went--page.png)
+   ![The Insights page: the Tag list at the top, then the Income vs spending card on the left and the Where July 2026 went card on the right.](../images/see-where-your-money-went--page.png)
 
    The page has two cards. On a phone they sit one under the other.
 
@@ -128,6 +128,23 @@ Recording the payment as spending as well counts the same money twice. See
 The average and the best month only use months that are over. In your first month, or when you
 choose a range that only covers this month, there isn't one to show.
 
+## Look at one tag
+
+If you [tag your transactions](tag-your-transactions.md), a **Tag** list appears above the two
+cards. It starts on **All transactions**.
+
+![The Tag list above the two Insights cards, set to All transactions.](../images/see-where-your-money-went--tag.png)
+
+1. Choose a tag in **Tag**.
+
+   Both cards count only the transactions with that tag: the income and spending months, and
+   where a month went. A transaction split across categories counts each part in its own
+   category.
+
+2. To go back to everything, choose **All transactions**.
+
+Nothing is saved: the next time you open the page, it counts everything again.
+
 ## If you have accounts in more than one currency
 
 ![The Currency buttons, USD and EUR, above the two cards, with the note that each currency is reported on its own.](../images/see-where-your-money-went--currency.png)
@@ -140,5 +157,6 @@ haven't agreed to.
 
 - [Give a transaction a category](give-a-transaction-a-category.md)
 - [Record a transaction](record-a-transaction.md)
+- [Tag your transactions](tag-your-transactions.md)
 - [See what's left this month](see-whats-left-this-month.md): the plan for this month, where
   Insights is what actually happened

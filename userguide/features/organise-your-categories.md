@@ -20,7 +20,7 @@ them, delete the ones you'd never use, and add your own.
 
 1. Select **Categories** in the menu across the top.
 
-   ![The Categories screen: Income and Spending groups, with sub-categories indented under their parent.](../images/organise-your-categories--tree.png)
+   ![The Categories screen: Income and Spending groups, with sub-categories indented under their parent, and the Archived categories, Tags and Payee rules sections below.](../images/organise-your-categories--tree.png)
 
 2. Select **Add a category**.
 
@@ -75,6 +75,12 @@ Two levels, no more. **Bills → Utilities** works; **Bills → Utilities → Wa
     [Give a transaction a category](give-a-transaction-a-category.md).
 
     If the category has sub-categories, those are deleted too, and the window says how many.
+
+### Tags
+
+Below your categories, the **Tags** section lists the labels you've put on transactions, with
+**Rename**, **Merge into…** and **Delete** beside each. Changing a tag moves no money. See
+[Tag your transactions](tag-your-transactions.md#rename-merge-or-delete-a-tag).
 
 ## Which should I use — archive or delete?
 
