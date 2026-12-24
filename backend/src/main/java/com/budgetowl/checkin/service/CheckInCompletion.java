@@ -41,6 +41,7 @@ import java.util.Set;
 import java.util.SortedSet;
 import java.util.TreeSet;
 import java.util.UUID;
+import java.util.function.Consumer;
 import org.springframework.dao.PessimisticLockingFailureException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -152,7 +153,14 @@ public class CheckInCompletion {
                 toLock.add(item.row().id());
             }
         }
-        lockRows(ledger, householdId, toLock);
+        // Accounts first, then the rows, each in UUID order: the order a transfer, a pairing and a
+        // bank match take them in, so a completion and any of those queue rather than deadlock.
+        lockAccountsThenRows(
+                account -> lockAccountFirst(actorId, account),
+                ledger,
+                householdId,
+                accountsToWrite(actorId, stored),
+                toLock);
         Picture picture =
                 pictures.derive(
                         actorId,
@@ -398,28 +406,8 @@ public class CheckInCompletion {
             if (allocating != null && allocating.choice() == AnswerChoice.DEBT) {
                 allocating.debtId().ifPresent(debtsToWrite::add);
             }
-            // Every account this completion will write to, in ONE id order, before any debt
-            // (accounts, then debts, then bills): the accounts a MARK_PAID records from (#115), and
-            // the surplus's own, with the account its goal is kept in.
-            SortedSet<UUID> accountsToLock = new TreeSet<>();
-            for (CheckInAnswer answer : byKey.values()) {
-                answer.paidFromAccountId().ifPresent(accountsToLock::add);
-            }
-            if (allocating != null && allocating.accountId().isPresent()) {
-                CheckInAnswer from = allocating;
-                accountsToLock.add(from.accountId().orElseThrow());
-                if (from.choice() == AnswerChoice.GOAL) {
-                    guarded(
-                            ItemKeys.ALLOCATION,
-                            () ->
-                                    writers.goals
-                                            .keptInAccount(actorId, from.goalId().orElseThrow())
-                                            .ifPresent(accountsToLock::add));
-                }
-            }
-            for (UUID account : accountsToLock) {
-                guarded(null, () -> writers.debtPayments.lockAccountFirst(actorId, account));
-            }
+            // Every account this completion writes to was locked before its rows, in one id order
+            // (accountsToWrite), so before any debt too: accounts, then debts, then bills.
             if (allocating != null
                     && allocating.accountId().isPresent()
                     && allocating.choice() == AnswerChoice.GOAL) {
@@ -864,6 +852,53 @@ public class CheckInCompletion {
         public String toString() {
             return "DebtPrompt[itemKey=" + itemKey + "]";
         }
+    }
+
+    /**
+     * Every account this completion will write to: the accounts a MARK_PAID records from (#115),
+     * and the surplus's own, with the account its goal is kept in.
+     */
+    private SortedSet<UUID> accountsToWrite(UUID actorId, List<CheckInAnswer> stored) {
+        SortedSet<UUID> accounts = new TreeSet<>();
+        for (CheckInAnswer answer : stored) {
+            answer.paidFromAccountId().ifPresent(accounts::add);
+            if (ItemKeys.ALLOCATION.equals(answer.itemKey()) && answer.accountId().isPresent()) {
+                accounts.add(answer.accountId().orElseThrow());
+                if (answer.choice() == AnswerChoice.GOAL) {
+                    try {
+                        writers.goals
+                                .keptInAccount(actorId, answer.goalId().orElseThrow())
+                                .ifPresent(accounts::add);
+                    } catch (DomainException refused) {
+                        throw CheckInRefusal.stale(
+                                List.of(new Stale(ItemKeys.ALLOCATION, reasonFor(refused))));
+                    }
+                }
+            }
+        }
+        return accounts;
+    }
+
+    private void lockAccountFirst(UUID actorId, UUID account) {
+        try {
+            writers.debtPayments.lockAccountFirst(actorId, account);
+        } catch (DomainException refused) {
+            throw CheckInRefusal.stale(List.of(new Stale(null, reasonFor(refused))));
+        }
+    }
+
+    /**
+     * The accounts, then the rows, each one at a time in {@link UUID}'s own order: the order a
+     * transfer's writes, a pairing and a bank match take accounts and rows in.
+     */
+    public static void lockAccountsThenRows(
+            Consumer<UUID> lockAccount,
+            CheckInLedgerRepository ledger,
+            UUID householdId,
+            Collection<UUID> accounts,
+            Collection<UUID> rows) {
+        accounts.stream().distinct().sorted().forEach(lockAccount);
+        lockRows(ledger, householdId, rows);
     }
 
     /** The rows, one at a time in {@link UUID}'s own order, which every other writer locks in. */

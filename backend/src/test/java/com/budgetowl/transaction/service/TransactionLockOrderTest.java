@@ -15,6 +15,8 @@ import com.budgetowl.bill.persistence.BillOccurrenceRepository;
 import com.budgetowl.card.persistence.CardCashBackRepository;
 import com.budgetowl.card.persistence.CardItemPaymentRepository;
 import com.budgetowl.card.service.CardPaymentEffects;
+import com.budgetowl.checkin.persistence.CheckInLedgerRepository;
+import com.budgetowl.checkin.service.CheckInCompletion;
 import com.budgetowl.common.Change;
 import com.budgetowl.common.ConflictException;
 import com.budgetowl.envelope.persistence.EnvelopeEntryRepository;
@@ -23,12 +25,14 @@ import com.budgetowl.household.domain.Household;
 import com.budgetowl.household.domain.HouseholdMember;
 import com.budgetowl.household.service.MembershipService;
 import com.budgetowl.transaction.domain.Transaction;
+import com.budgetowl.transaction.persistence.TransactionAccount;
 import com.budgetowl.transaction.persistence.TransactionRepository;
 import com.budgetowl.transfer.service.TransferChanges;
 import com.budgetowl.transfer.service.TransferService;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.function.Consumer;
 import org.junit.jupiter.api.Test;
 import org.mockito.InOrder;
 
@@ -116,7 +120,13 @@ class TransactionLockOrderTest {
     }
 
     private record Transfer(
-            TransferService service, TransactionRepository transactions, UUID household) {}
+            TransferService service,
+            TransactionRepository transactions,
+            AccountRepository accounts,
+            UUID household) {}
+
+    /** The account the arriving leg is in: a card, so it is locked before either leg. */
+    private static final UUID CARD = UUID.fromString("00000000-0000-4000-8000-0000000000ca");
 
     /** The leaving leg is LOW_BYTE and is read first, as findTransferLegs orders the legs. */
     private static Transfer transfer(UUID group) {
@@ -135,8 +145,12 @@ class TransactionLockOrderTest {
         when(transactions.findTransferLegs(household, group)).thenReturn(List.of(out, in));
         when(transactions.findByIdAndHouseholdIdForUpdate(any(), any()))
                 .thenAnswer(call -> Optional.of(call.getArgument(0).equals(LOW_BYTE) ? out : in));
-        when(accounts.findByIdAndHouseholdId(any(), any()))
-                .thenReturn(Optional.of(mock(Account.class)));
+        Account card = mock(Account.class);
+        when(card.id()).thenReturn(CARD);
+        when(card.isCard()).thenReturn(true);
+        when(accounts.findByIdAndHouseholdId(any(), any())).thenReturn(Optional.of(card));
+        when(transactions.accountsOf(any(), any()))
+                .thenReturn(List.of(new TransactionAccount(HIGH_BYTE, CARD, "Visa")));
         when(cardPayments.undo(any(), any())).thenReturn(Optional.empty());
         when(transactions.saveAndFlush(any())).thenThrow(new FirstWrite());
         doThrow(new FirstWrite()).when(transactions).delete(any());
@@ -152,12 +166,14 @@ class TransactionLockOrderTest {
                         cardPayments,
                         mock(CardItemPaymentRepository.class),
                         mock(CardCashBackRepository.class));
-        return new Transfer(service, transactions, household);
+        return new Transfer(service, transactions, accounts, household);
     }
 
-    /** Both legs locked, high byte first, and only then the first write. */
+    /** The card first, then both legs, high byte first, and only then the first write. */
     private static void lockedBothLegsBeforeWriting(Transfer transfer, Runnable write) {
-        InOrder order = inOrder(transfer.transactions());
+        InOrder order = inOrder(transfer.accounts(), transfer.transactions());
+        order.verify(transfer.accounts())
+                .findByIdAndHouseholdIdForUpdate(CARD, transfer.household());
         order.verify(transfer.transactions())
                 .findByIdAndHouseholdIdForUpdate(HIGH_BYTE, transfer.household());
         order.verify(transfer.transactions())
@@ -200,5 +216,29 @@ class TransactionLockOrderTest {
 
         lockedBothLegsBeforeWriting(
                 transfer, () -> verify(transfer.transactions()).saveAndFlush(any()));
+    }
+
+    // ------------------------------------------------------------------------- the check-in
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void aCheckInLocksItsAccountsBeforeItsRowsEachInUuidOrder() {
+        Consumer<UUID> lockAccount = mock(Consumer.class);
+        CheckInLedgerRepository ledger = mock(CheckInLedgerRepository.class);
+        UUID household = UUID.randomUUID();
+
+        CheckInCompletion.lockAccountsThenRows(
+                lockAccount,
+                ledger,
+                household,
+                List.of(LOW_BYTE, HIGH_BYTE),
+                List.of(LOW_BYTE, HIGH_BYTE, LOW_BYTE));
+
+        InOrder order = inOrder(lockAccount, ledger);
+        order.verify(lockAccount).accept(HIGH_BYTE);
+        order.verify(lockAccount).accept(LOW_BYTE);
+        order.verify(ledger).lock(household, HIGH_BYTE);
+        order.verify(ledger).lock(household, LOW_BYTE);
+        order.verifyNoMoreInteractions();
     }
 }
