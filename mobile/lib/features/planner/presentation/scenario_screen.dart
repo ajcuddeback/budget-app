@@ -406,8 +406,8 @@ class _ScenarioScreenState extends ConsumerState<ScenarioScreen> {
                 else if (stale != null)
                   Gutter(child: stale),
                 ComparisonCard(comparison: data, monthName: _chosen.long(locale)),
-                if (data.noteCode == 'future-month-counts-todays-debts')
-                  Gutter(child: CardNote(l.planner_note_future_month_counts_todays_debts)),
+                if (data.noteCode == 'paid-off-debts-left-out')
+                  Gutter(child: CardNote(l.planner_note_paid_off_debts_left_out)),
                 if (canWrite && full)
                   Gutter(child: CardNote(l.planner_changes_full(maxChanges.toString()))),
                 if (canWrite) const OfflineNote(),

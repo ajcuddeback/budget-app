@@ -4784,6 +4784,12 @@ abstract class AppLocalizations {
   /// **'in another currency'**
   String get bills_committed_reason_OTHER_CURRENCY;
 
+  /// Web en.json "bills.committed.reason.PAID_OFF_BY_PLAN".
+  ///
+  /// In en, this message translates to:
+  /// **'paid off by then in your debt plan'**
+  String get bills_committed_reason_PAID_OFF_BY_PLAN;
+
   /// Web en.json "bills.committed.repeatsFrom".
   ///
   /// In en, this message translates to:
@@ -18607,11 +18613,11 @@ abstract class AppLocalizations {
   /// **'That scenario could not be found.'**
   String get planner_notFound;
 
-  /// Web en.json "planner.note.future-month-counts-todays-debts".
+  /// Web en.json "planner.note.paid-off-debts-left-out".
   ///
   /// In en, this message translates to:
-  /// **'Later months still count today\'s unpaid debts.'**
-  String get planner_note_future_month_counts_todays_debts;
+  /// **'A debt your plan pays off before this month is left out, with its bill.'**
+  String get planner_note_paid_off_debts_left_out;
 
   /// Mobile only (l10n/mobile.en.json "planner.phone.parts").
   ///

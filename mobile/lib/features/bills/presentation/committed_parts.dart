@@ -312,6 +312,7 @@ class _CommittedPartsState extends State<CommittedParts> {
         'NOTHING_THIS_MONTH' => l.bills_committed_reason_NOTHING_THIS_MONTH,
         'OTHER_CURRENCY' => l.bills_committed_reason_OTHER_CURRENCY,
         'ARCHIVED' => l.bills_committed_reason_ARCHIVED,
+        'PAID_OFF_BY_PLAN' => l.bills_committed_reason_PAID_OFF_BY_PLAN,
         _ => '',
       };
       final path = switch (key) {

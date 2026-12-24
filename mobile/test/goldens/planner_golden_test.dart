@@ -164,13 +164,16 @@ final List<Scenario> scenarios = [
         if (path.endsWith('/comparison') && body is Map<String, Object?>) {
           return {
             ...body,
-            'note': {'code': 'future-month-counts-todays-debts', 'message': ''},
+            'note': {'code': 'paid-off-debts-left-out', 'message': ''},
           };
         }
         return null;
       },
     );
-    await scrollTo(tester, "Later months still count today's unpaid debts.");
+    await scrollTo(
+      tester,
+      "A debt your plan pays off before this month is left out, with its bill.",
+    );
     return phone;
   }),
 

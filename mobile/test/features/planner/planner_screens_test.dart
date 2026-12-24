@@ -216,14 +216,17 @@ void main() {
           if (path.endsWith('/comparison') && body is Map<String, Object?>) {
             return {
               ...body,
-              'note': {'code': 'future-month-counts-todays-debts', 'message': 'not shown'},
+              'note': {'code': 'paid-off-debts-left-out', 'message': 'not shown'},
             };
           }
           return null;
         },
       );
 
-      await revealIn(tester, find.text("Later months still count today's unpaid debts."));
+      await revealIn(
+        tester,
+        find.text("A debt your plan pays off before this month is left out, with its bill."),
+      );
       expect(find.text('not shown'), findsNothing);
     });
 

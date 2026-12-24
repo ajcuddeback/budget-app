@@ -96,12 +96,14 @@ describe('ScenarioPage', () => {
     expect(root(fixture).querySelector('.tag')?.textContent).toContain('Changed');
   });
 
-  it('says the future-month note as one line', async () => {
+  it('says the paid-off note as one line', async () => {
     const fixture = await render({
-      compared: comparison({ note: { code: 'future-month-counts-todays-debts', message: 'x' } }),
+      compared: comparison({ note: { code: 'paid-off-debts-left-out', message: 'x' } }),
     });
 
-    expect(text(fixture)).toContain("Later months still count today's unpaid debts.");
+    expect(text(fixture)).toContain(
+      'A debt your plan pays off before this month is left out, with its bill.',
+    );
   });
 
   it('gives a viewer the figures and the changes and no control that writes', async () => {

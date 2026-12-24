@@ -2793,6 +2793,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bills_committed_reason_OTHER_CURRENCY => 'in another currency';
 
   @override
+  String get bills_committed_reason_PAID_OFF_BY_PLAN => 'paid off by then in your debt plan';
+
+  @override
   String bills_committed_repeatsFrom(String name, String month) {
     return '$name repeats from $month';
   }
@@ -11312,8 +11315,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get planner_notFound => 'That scenario could not be found.';
 
   @override
-  String get planner_note_future_month_counts_todays_debts =>
-      'Later months still count today\'s unpaid debts.';
+  String get planner_note_paid_off_debts_left_out =>
+      'A debt your plan pays off before this month is left out, with its bill.';
 
   @override
   String get planner_phone_parts => 'Show what makes up Committed';

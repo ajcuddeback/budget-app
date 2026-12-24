@@ -163,7 +163,9 @@ for (const theme of ['light', 'dark'] as const) {
       ).toBeVisible();
       await expect(region(page, 'Income').getByText('Added')).toBeVisible();
       // One short line for the future-month rule.
-      await expect(page.getByText("Later months still count today's unpaid debts.")).toBeVisible();
+      await expect(
+        page.getByText('A debt your plan pays off before this month is left out, with its bill.'),
+      ).toBeVisible();
       // A change whose real item moved says so, and keeps its value.
       await expect(
         page.getByText('Rent changed in your real plan. The scenario keeps its value.'),
@@ -192,7 +194,9 @@ for (const theme of ['light', 'dark'] as const) {
         .poll(() => calls.filter((c) => c.path.endsWith('/comparison')).length)
         .toBeGreaterThan(1);
       // This month carries no note: only a later month does.
-      await expect(page.getByText("Later months still count today's unpaid debts.")).toHaveCount(0);
+      await expect(
+        page.getByText('A debt your plan pays off before this month is left out, with its bill.'),
+      ).toHaveCount(0);
       await ui.shot(`planner-this-month-${theme}`);
       ui.noErrors();
     });
@@ -435,7 +439,7 @@ for (const theme of ['light', 'dark'] as const) {
       await expect(roof).toContainText('Scenario $75.00');
       await expect(roof).not.toContainText('Paused from');
       await expect(roof).toContainText('Pauses from October 2026.');
-      await expect(page.getByText('Change Japan\'s monthly amount')).toBeVisible();
+      await expect(page.getByText("Change Japan's monthly amount")).toBeVisible();
       await expect(page.getByText('Pause goal Roof')).toBeVisible();
       await ui.shot(`planner-goal-lines-${theme}`);
       expect(await ui.a11y(`goal lines, ${theme}`)).toBe(0);
@@ -452,7 +456,9 @@ for (const theme of ['light', 'dark'] as const) {
       // A goal has no Remove: only a month and an amount, and 0 pauses it.
       await expect(goals.getByRole('button', { name: /^Remove/ })).toHaveCount(0);
       await goals.getByRole('button', { name: 'Edit Japan' }).click();
-      await expect(dialog(page).getByRole('heading', { name: "Change Japan's monthly amount" })).toBeVisible();
+      await expect(
+        dialog(page).getByRole('heading', { name: "Change Japan's monthly amount" }),
+      ).toBeVisible();
       await expect(dialog(page)).toContainText("Scenario: your real budget won't change.");
       await expect(dialog(page)).toContainText('Enter 0 to pause the goal from that month.');
       await dialog(page).getByLabel('Monthly amount').fill('0');
@@ -489,11 +495,13 @@ for (const theme of ['light', 'dark'] as const) {
         targetVersion: 2,
         today: '2026-08-20',
       });
-      await expect(page.getByText('Applied. Japan is now $60.00 a month from September 2026.')).toBeVisible();
+      await expect(
+        page.getByText('Applied. Japan is now $60.00 a month from September 2026.'),
+      ).toBeVisible();
       // The real column moved to meet the scenario's.
-      await expect(region(page, 'Goals').getByRole('listitem').filter({ hasText: 'Japan' })).toContainText(
-        'Real $60.00',
-      );
+      await expect(
+        region(page, 'Goals').getByRole('listitem').filter({ hasText: 'Japan' }),
+      ).toContainText('Real $60.00');
       ui.noErrors();
     });
 

@@ -4188,6 +4188,10 @@
   "@bills_committed_reason_OTHER_CURRENCY": {
     "description": "Web en.json \"bills.committed.reason.OTHER_CURRENCY\"."
   },
+  "bills_committed_reason_PAID_OFF_BY_PLAN": "paid off by then in your debt plan",
+  "@bills_committed_reason_PAID_OFF_BY_PLAN": {
+    "description": "Web en.json \"bills.committed.reason.PAID_OFF_BY_PLAN\"."
+  },
   "bills_committed_repeatsFrom": "{name} repeats from {month}",
   "@bills_committed_repeatsFrom": {
     "description": "Web en.json \"bills.committed.repeatsFrom\".",
@@ -17353,9 +17357,9 @@
   "@planner_notFound": {
     "description": "Web en.json \"planner.notFound\"."
   },
-  "planner_note_future_month_counts_todays_debts": "Later months still count today's unpaid debts.",
-  "@planner_note_future_month_counts_todays_debts": {
-    "description": "Web en.json \"planner.note.future-month-counts-todays-debts\"."
+  "planner_note_paid_off_debts_left_out": "A debt your plan pays off before this month is left out, with its bill.",
+  "@planner_note_paid_off_debts_left_out": {
+    "description": "Web en.json \"planner.note.paid-off-debts-left-out\"."
   },
   "planner_phone_parts": "Show what makes up Committed",
   "@planner_phone_parts": {
