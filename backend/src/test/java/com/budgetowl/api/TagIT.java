@@ -244,6 +244,63 @@ class TagIT extends ApiTestBase {
                 .isEqualTo(2);
     }
 
+    @Test
+    void two_people_each_adding_a_new_tag_at_the_cap_cannot_both_get_one() throws Exception {
+        Household household = seedHousehold();
+        UUID account = createAccount(household.owner(), "Current", null);
+        UUID first = createTransaction(household.owner(), account, DATE, "-10.00", null);
+        UUID second = createTransaction(household.owner(), account, DATE, "-20.00", null);
+        UUID householdId = jdbc.queryForObject("SELECT id FROM households", UUID.class);
+        for (int i = 0; i < 199; i++) {
+            jdbc.update(
+                    "INSERT INTO tags (id, household_id, name) VALUES (?, ?, ?)",
+                    UUID.randomUUID(),
+                    householdId,
+                    "tag " + i);
+        }
+        long firstVersion = versionOf(household.owner(), first);
+        long secondVersion = versionOf(household.owner(), second);
+        CountDownLatch go = new CountDownLatch(1);
+
+        List<ApiResponse> answers = new ArrayList<>();
+        try (ExecutorService pool = Executors.newFixedThreadPool(2)) {
+            Future<ApiResponse> a =
+                    pool.submit(
+                            () -> {
+                                go.await();
+                                return household
+                                        .owner()
+                                        .patch(
+                                                "/api/transactions/" + first,
+                                                "{\"version\":%d,\"tags\":[\"Paris\"]}"
+                                                        .formatted(firstVersion));
+                            });
+            Future<ApiResponse> b =
+                    pool.submit(
+                            () -> {
+                                go.await();
+                                return household
+                                        .member()
+                                        .patch(
+                                                "/api/transactions/" + second,
+                                                "{\"version\":%d,\"tags\":[\"Rome\"]}"
+                                                        .formatted(secondVersion));
+                            });
+            go.countDown();
+            answers.add(a.get());
+            answers.add(b.get());
+        }
+
+        assertThat(answers).extracting(ApiResponse::status).containsExactlyInAnyOrder(200, 409);
+        assertThat(answers)
+                .filteredOn(answer -> answer.status() == 409)
+                .allSatisfy(
+                        answer ->
+                                assertThat(answer.stringField("code"))
+                                        .isEqualTo("tag-limit-reached"));
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM tags", Long.class)).isEqualTo(200);
+    }
+
     // ------------------------------------------------------------- rename, merge, delete
 
     @Test
@@ -426,6 +483,18 @@ class TagIT extends ApiTestBase {
                                                 .formatted(MONTH, MONTH, theirs))
                                 .status())
                 .isEqualTo(404);
+        for (String report : List.of("spending-by-category", "income-and-spending")) {
+            assertThat(
+                            household
+                                    .owner()
+                                    .getAccepting(
+                                            "/api/reports/%s?from=%s&to=%s&tagId=%s"
+                                                    .formatted(report, MONTH, MONTH, theirs),
+                                            "text/csv")
+                                    .status())
+                    .as(report + " as CSV")
+                    .isEqualTo(404);
+        }
         assertThat(read(household.owner().get("/api/tags")).get("content")).hasSize(1);
         assertThat(jdbc.queryForObject("SELECT name FROM tags WHERE id = ?", String.class, theirs))
                 .isEqualTo("Secret");

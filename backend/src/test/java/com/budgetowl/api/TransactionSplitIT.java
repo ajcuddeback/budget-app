@@ -569,6 +569,77 @@ class TransactionSplitIT extends ApiTestBase {
     }
 
     @Test
+    void a_debt_payment_on_a_split_row_cannot_change_its_amount_without_new_lines() {
+        Household household = seedHousehold();
+        UUID account = createAccount(household.owner(), "Current", null);
+        UUID visa = createDebt(household.owner(), "Visa", "6180.00", "22.900", "118.00", null);
+        ApiResponse logged =
+                household
+                        .owner()
+                        .post(
+                                "/api/debts/" + visa + "/payments",
+                                "{\"paidDate\":\"%s\",\"amount\":\"80.00\",\"paidFromAccountId\":\"%s\",\"recordTransaction\":true}"
+                                        .formatted(DATE, account));
+        assertThat(logged.status()).as(logged.body()).isEqualTo(201);
+        UUID row = UUID.fromString(logged.stringField("transactionId"));
+        assertThat(
+                        split(
+                                        household.owner(),
+                                        row,
+                                        versionOf(household.owner(), row),
+                                        lines("-50.00", groceries(), "-30.00", home()))
+                                .status())
+                .isEqualTo(200);
+
+        ApiResponse restated =
+                household
+                        .owner()
+                        .patch(
+                                "/api/debts/" + visa + "/payments/" + logged.stringField("id"),
+                                "{\"amount\":\"85.00\",\"version\":%d}"
+                                        .formatted(logged.numberField("version")));
+
+        assertThat(restated.status()).as(restated.body()).isEqualTo(409);
+        assertThat(restated.stringField("code")).isEqualTo("transaction-split");
+        assertThat(balanceOf(household.owner(), account)).isEqualTo("20.0000");
+        assertThat(lineAmounts(read(household.owner().get("/api/transactions/" + row))))
+                .containsExactly("-50.0000", "-30.0000");
+    }
+
+    @Test
+    void a_paycheck_deposit_on_a_split_row_cannot_change_its_amount_without_new_lines() {
+        Household household = seedHousehold();
+        UUID account = createAccount(household.owner(), "Current", null);
+        ApiResponse source =
+                household
+                        .owner()
+                        .post(
+                                "/api/income",
+                                "{\"name\":\"Northwind\",\"amount\":\"2620.00\",\"schedule\":{\"kind\":\"MONTHLY\",\"dayOfMonth\":28},\"accountId\":\"%s\"}"
+                                        .formatted(account));
+        String paycheck =
+                "/api/income/" + read201(source).get("id").asString() + "/paychecks/2099-03-28";
+        ApiResponse received = household.owner().put(paycheck, "{\"recordDeposit\":true}");
+        UUID row = UUID.fromString(read(received).get("transactionId").asString());
+        assertThat(
+                        split(
+                                        household.owner(),
+                                        row,
+                                        versionOf(household.owner(), row),
+                                        lines("2000.00", null, "620.00", null))
+                                .status())
+                .isEqualTo(200);
+
+        ApiResponse restated = household.owner().put(paycheck, "{\"receivedAmount\":\"2500.00\"}");
+
+        assertThat(restated.status()).as(restated.body()).isEqualTo(409);
+        assertThat(restated.stringField("code")).isEqualTo("transaction-split");
+        assertThat(balanceOf(household.owner(), account)).isEqualTo("2720.0000");
+        assertThat(lineAmounts(read(household.owner().get("/api/transactions/" + row))))
+                .containsExactly("2000.0000", "620.0000");
+    }
+
+    @Test
     void the_database_refuses_an_amount_the_lines_no_longer_add_up_to() {
         Household household = seedHousehold();
         UUID account = createAccount(household.owner(), "Current", null);
