@@ -1397,6 +1397,13 @@ class PlanLinkIT extends ImportApiTestBase {
                 jdbc.queryForObject(
                         "SELECT account_id FROM transactions WHERE id = ?", UUID.class, theirs);
         String path = "/api/income/" + salary + "/paychecks/" + payDate + "/deposit-candidates";
+        UUID theirSource = UUID.randomUUID();
+        jdbc.update(
+                "INSERT INTO income_sources (id, household_id, name, amount, schedule,"
+                        + " day_of_month) SELECT ?, household_id, 'Their salary', 2000,"
+                        + " 'MONTHLY', 1 FROM transactions WHERE id = ?",
+                theirSource,
+                theirs);
 
         assertThat(household.viewer().get(path).status()).isEqualTo(200);
         assertThat(anonymous().get(path).status()).isEqualTo(401);
@@ -1422,6 +1429,18 @@ class PlanLinkIT extends ImportApiTestBase {
                                                 + "/paychecks/1899-06-01/deposit-candidates")
                                 .status())
                 .isEqualTo(400);
+        assertThat(
+                        household
+                                .owner()
+                                .get(
+                                        "/api/income/"
+                                                + theirSource
+                                                + "/paychecks/"
+                                                + payDate
+                                                + "/deposit-candidates")
+                                .status())
+                .as("their real source is as unknown as a made-up one")
+                .isEqualTo(404);
         assertThat(household.owner().get(path).body())
                 .as("their row is never listed")
                 .doesNotContain(theirs.toString());
