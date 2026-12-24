@@ -13,6 +13,7 @@ import com.budgetowl.card.domain.CreditUsage;
 import com.budgetowl.card.persistence.CardItemPaymentRepository;
 import com.budgetowl.card.persistence.CardItemRow;
 import com.budgetowl.card.persistence.CardPaymentRow;
+import com.budgetowl.card.persistence.CardReminderRow;
 import com.budgetowl.category.domain.Category;
 import com.budgetowl.category.domain.CategoryKind;
 import com.budgetowl.category.persistence.CategoryRepository;
@@ -78,6 +79,12 @@ public class CardService {
     /** The most unpaid items the page lists, and the most one payment may tick. */
     public static final int MAXIMUM_ITEMS = 200;
 
+    /**
+     * How far back reminders look. A reminder is due five days after an item's date; a week covers
+     * that in every time zone, and older items have had theirs.
+     */
+    static final int REMINDER_WINDOW_DAYS = 7;
+
     /** How many recent payments the page lists. */
     public static final int RECENT_PAYMENTS = 20;
 
@@ -138,6 +145,20 @@ public class CardService {
         this.debtLinks = debtLinks;
         this.usage = usage;
         this.clock = clock;
+    }
+
+    /**
+     * The household's unpaid card items from the last {@value #REMINDER_WINDOW_DAYS} days, for the
+     * phone's reminders (money-flow.md, "Card reminders"). Any member may read them: a page of this
+     * card's already shows a member every one.
+     */
+    @Transactional(readOnly = true)
+    public List<CardReminderRow> reminders(UUID actorId) {
+        UUID householdId = memberships.requireMembership(actorId).household().id();
+        return cardItems.unpaidItemsSince(
+                householdId,
+                LocalDate.now(clock).minusDays(REMINDER_WINDOW_DAYS),
+                PageRequest.of(0, MAXIMUM_ITEMS));
     }
 
     /** The card's page. Any member may read it. */

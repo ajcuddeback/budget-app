@@ -1,6 +1,7 @@
 package com.budgetowl.card.web;
 
 import com.budgetowl.bill.service.BillService;
+import com.budgetowl.card.persistence.CardReminderRow;
 import com.budgetowl.card.service.CardPaymentResult;
 import com.budgetowl.card.service.CardPaymentView;
 import com.budgetowl.card.service.CardView;
@@ -240,5 +241,16 @@ public final class CardResponses {
 
     private static BigDecimal amount(Money money) {
         return money == null ? null : money.amount();
+    }
+
+    /** The unpaid items, newest first. */
+    public record CardRemindersResponse(List<CardReminderResponse> items) {}
+
+    /** One unpaid item: which, on which card, and its date. */
+    public record CardReminderResponse(UUID transactionId, UUID accountId, LocalDate date) {
+
+        public static CardReminderResponse of(CardReminderRow row) {
+            return new CardReminderResponse(row.transactionId(), row.accountId(), row.date());
+        }
     }
 }

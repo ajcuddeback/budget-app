@@ -3,6 +3,7 @@ package com.budgetowl.card.persistence;
 import com.budgetowl.card.domain.CardItemPayment;
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
@@ -83,6 +84,34 @@ public interface CardItemPaymentRepository extends Repository<CardItemPayment, U
             @Param("householdId") UUID householdId,
             @Param("cardId") UUID cardId,
             @Param("since") Instant since,
+            Pageable pageable);
+
+    /**
+     * The household's unpaid card items dated on or after {@code from}, on its open cards, newest
+     * first: only what a reminder needs, never an amount, payee or note.
+     */
+    @Query(
+            """
+            select new com.budgetowl.card.persistence.CardReminderRow(t.id, t.accountId, t.date)
+            from Transaction t
+            join Account a on a.id = t.accountId
+            where t.householdId = :householdId
+              and a.householdId = :householdId
+              and a.type = com.budgetowl.account.domain.AccountType.CREDIT_CARD
+              and a.archived = false
+              and t.date >= :from
+              and t.amount < 0
+              and t.transferGroupId is null
+              and t.balanceCorrection = false
+              and (a.cardItemsSince is null or t.createdAt >= a.cardItemsSince)
+              and -t.amount > coalesce((select sum(p.amount) from CardItemPayment p
+                                         where p.itemId = t.id
+                                           and p.householdId = :householdId), 0)
+            order by t.date desc, t.id asc
+            """)
+    List<CardReminderRow> unpaidItemsSince(
+            @Param("householdId") UUID householdId,
+            @Param("from") LocalDate from,
             Pageable pageable);
 
     /** How many of the card's items are unpaid, all of them. */
