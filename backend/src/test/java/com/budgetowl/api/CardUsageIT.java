@@ -5,6 +5,11 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
 import java.util.UUID;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.DisplayNameGeneration;
 import org.junit.jupiter.api.DisplayNameGenerator;
 import org.junit.jupiter.api.Test;
@@ -205,6 +210,45 @@ class CardUsageIT extends ApiTestBase {
                                                 + "\"warningPercent\":20,\"highPercent\":30}")
                                 .status())
                 .isEqualTo(403);
+
+        JsonNode kept = usage(signIn(OWNER_EMAIL, OWNER_SECRET)).get("thresholds");
+        assertThat(kept.get("notePercent").asInt()).isEqualTo(30);
+        assertThat(kept.get("warningPercent").asInt()).isEqualTo(50);
+        assertThat(kept.get("highPercent").asInt()).isEqualTo(90);
+    }
+
+    @Test
+    void two_members_saving_the_first_thresholds_at_once_both_succeed_with_one_row()
+            throws Exception {
+        Household household = seedHousehold();
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM card_usage_settings", Long.class))
+                .isZero();
+        CountDownLatch start = new CountDownLatch(1);
+        ExecutorService pool = Executors.newFixedThreadPool(2);
+        try {
+            Future<ApiResponse> owner =
+                    pool.submit(
+                            () -> {
+                                start.await();
+                                return thresholds(household.owner(), true, 10, 20, 30);
+                            });
+            Future<ApiResponse> member =
+                    pool.submit(
+                            () -> {
+                                start.await();
+                                return thresholds(household.member(), true, 15, 25, 35);
+                            });
+            start.countDown();
+
+            assertThat(owner.get(30, TimeUnit.SECONDS).status()).isEqualTo(200);
+            assertThat(member.get(30, TimeUnit.SECONDS).status()).isEqualTo(200);
+        } finally {
+            pool.shutdownNow();
+        }
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM card_usage_settings", Long.class))
+                .isEqualTo(1);
+        int note = usage(household.owner()).get("thresholds").get("notePercent").asInt();
+        assertThat(note).as("one of the two, whole").isIn(10, 15);
     }
 
     // ------------------------------------------------------------------------------ debts
@@ -315,6 +359,37 @@ class CardUsageIT extends ApiTestBase {
 
         assertThat(refused.status()).isEqualTo(403);
         assertThat(debt(household, debt).get("creditLimit").asString()).isEqualTo("1000.0000");
+    }
+
+    @Test
+    void a_viewer_cannot_set_a_debts_limit_from_the_phone_or_add_a_debt_with_one() {
+        Household household = seedHousehold();
+        UUID debt = lineOfCredit(household, "1000.00");
+        long version = household.owner().get("/api/debts/" + debt).numberField("version");
+        long debtsBefore = jdbc.queryForObject("SELECT count(*) FROM debts", Long.class);
+        ApiClient phoneViewer = mobile(VIEWER_EMAIL, VIEWER_SECRET, "Viewer's phone");
+
+        ApiResponse patched =
+                phoneViewer.patch(
+                        "/api/debts/" + debt,
+                        "{\"creditLimit\":\"5\",\"version\":%d}".formatted(version));
+        ApiResponse created =
+                household
+                        .viewer()
+                        .post(
+                                "/api/debts",
+                                """
+                                {"name":"Overdraft","kind":"CREDIT_CARD","type":"LINE_OF_CREDIT",
+                                 "balance":"600.00","balanceDate":"%s","apr":"19.9",
+                                 "minimumPayment":"25.00","creditLimit":"1000.00"}
+                                """
+                                        .formatted(TODAY));
+
+        assertThat(patched.status()).isEqualTo(403);
+        assertThat(created.status()).isEqualTo(403);
+        assertThat(debt(household, debt).get("creditLimit").asString()).isEqualTo("1000.0000");
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM debts", Long.class))
+                .isEqualTo(debtsBefore);
     }
 
     // ---------------------------------------------------------------------------- helpers

@@ -74,9 +74,22 @@ public class DebtLinks {
                 .orElseThrow(() -> new NotFoundException("no such account"));
     }
 
-    /** The account a debt is held at, if it is still this household's. Never throws. */
-    public Optional<Account> findAccount(UUID accountId, UUID householdId) {
-        return accounts.findByIdAndHouseholdId(accountId, householdId);
+    /**
+     * The card accounts among [accountIds] that are this household's, by id, in one query: what the
+     * revolving debts of one request are held at (#64).
+     */
+    public java.util.Map<UUID, Account> cardsAmong(
+            UUID householdId, java.util.Collection<UUID> accountIds) {
+        java.util.Map<UUID, Account> cards = new java.util.HashMap<>();
+        if (accountIds.isEmpty()) {
+            return cards;
+        }
+        for (Account account : accounts.findAllByHouseholdIdAndIdIn(householdId, accountIds)) {
+            if (account.isCard()) {
+                cards.put(account.id(), account);
+            }
+        }
+        return cards;
     }
 
     /**
