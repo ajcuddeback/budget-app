@@ -48,8 +48,11 @@ something is due, never what or how much.
    - it may be a single-label name (`ntfy`, `db`): one that is not listed is refused at save.
 
    **Refused even when listed:** loopback, unspecified, link-local, multicast, cloud metadata
-   (`169.254.169.254`, `168.63.129.16`, `100.100.100.200`, `fd00:ec2::254`), the Docker bridge
-   gateway `172.17.0.1`, and every address of the server's own network interfaces. An entry that
+   (`169.254.169.254`, `168.63.129.16`, `100.100.100.200`, `fd00:ec2::254`, `fd20:ce::254`), the
+   Docker bridge gateway `172.17.0.1`, the server's real default gateways (from `/proc/net/route`
+   and `/proc/net/ipv6_route`; a table that cannot be read refuses every private address of its
+   family), the first host of each of the server's subnets (Compose networks' `172.18-31.x.1`), and
+   every address of the server's own network interfaces. An entry that
    is an IP address must be a private one that is not on that list; `localhost` is refused.
    Anything private and unlisted is refused, as is every port below 1024 but 80 and 443.
 4. Both are on the admin settings `PATCH` (`notificationsEnabled`, `notificationsLanHosts`, which
@@ -182,6 +185,9 @@ The admin settings `GET`/`PATCH` gain `notificationsEnabled`, `notificationsLanH
 }
 ```
 
+`lanHosts` is the administrator's home-network list, sent to the administrator only; it is empty
+for everybody else.
+
 `PUT …/destination`: `{"kind":"NTFY","serverUrl":"https://ntfy.example.org","topic":"budget","token":"tk_…","keepToken":false}`
 or `{"kind":"WEBHOOK","webhookUrl":"https://hooks.example.org/abc"}`.
 
@@ -253,7 +259,7 @@ holding a database backup.
 | A9 | A database backup or dump yields the topic, token, webhook | **Real.** AES-256-GCM under the instance key from the environment, AAD binding purpose, member and household (ADR-0074), so a ciphertext copied to another member's row does not open |
 | A10 | A secret leaks into a log or an error | **Real.** `Secret`'s `toString` is redacted; exception messages from the HTTP client are never logged (the type only); Apache HttpClient's own logging is silenced below `WARN` (as ADR-0066); a validation error names the field, never the value |
 | A11 | The token is sent to a different host, or downgraded to `http`, after the member edits the server | **Real.** `keepToken` only with the same scheme, host and port, compared on the opened saved URL (rule 8) |
-| A12 | Spam a destination through *Send a test*, or scan a LAN by timing it | **Real, bounded.** One test per 10 seconds per member; an unreachable or refused test always takes the full deadline, so its timing says nothing; codes are coarse (no "connection refused" versus "timeout"), so a scan learns little; private addresses need the administrator's switch |
+| A12 | Spam a destination through *Send a test*, or map the network by its answers or timing | **Real, bounded.** One test per 10 seconds per member; an unreachable or refused test always takes the full deadline, so its timing says nothing; codes are coarse (no "connection refused" versus "timeout"); a name that resolves to an unlisted private address reads as unreachable, the same as a name that does not resolve, so internal names cannot be mapped; private addresses need an entry on the administrator's list, which members are not shown |
 | A13 | A restart, two processes, or a retry after a late answer send the same reminder twice | **Real.** Claim committed before send, unique `(user_id, alert_key)`, a `SENDING` claim never retried, and only a send that failed before connecting is retried |
 | A14 | A message leaks names or amounts to a public ntfy server the member did not realise was public | **Real.** Off by default; the switch explains it; the server help text warns about ntfy.sh |
 | A15 | A huge message or header injection through a bill name | Ruled out for headers: the only header carrying text is the fixed `Title`. The body is plain text or JSON written by a JSON writer; names are cut to 60 characters and control characters removed |
@@ -269,7 +275,7 @@ holding a database backup.
 - `NotificationAddresses` + `NotificationDnsResolver` (service, at connection): the address rules,
   every address of the answer, no second lookup.
 - `NotificationHttpClient` (service): direct socket, no redirects, retries, cookies, compression;
-  one deadline; a 4 KB read cap; a fresh connection per send.
+  one deadline; at most 32 response headers of 1 KB and a 4 KB body read; a fresh connection per send.
 - `SecretSealer` purpose-bound sealing (ADR-0074): the URL and the token.
 - `NotificationSettingsService`: own row only; instance switch; administrator check for
   `systemHealth`; `keepToken` host check; test rate limit.
@@ -309,6 +315,9 @@ holding a database backup.
   is at most one test per 10 seconds.
 - **A listed host can receive a `POST` from any member**, to any path on it. The administrator
   lists it knowing that; nothing unlisted on the network can be reached.
+- **A name entry trusts that name's DNS.** `ntfy.lan` lets through whatever private address the
+  DNS answers for `ntfy.lan`, on that port. Where the administrator does not control the DNS, an
+  IP-literal entry (`192.168.1.20:8080`) is the one to use; the admin screen says so.
 - **A crash between claiming and sending loses that one reminder** (rule 14). Chosen over a repeat.
 - **Messages are in English** whatever the member's language: the server has no translations.
 

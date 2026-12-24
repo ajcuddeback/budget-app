@@ -1888,7 +1888,7 @@
     "guide": "get-reminders-on-your-phone",
     "caption": "Notifications under This instance on the Admin screen: off, what is sent and to whom, a Turn on notifications button, and the list of servers on your own network, with ntfy.lan on it.",
     "capturedAt": "2026-12-24",
-    "commit": "2a4ed7dd",
+    "commit": "8ad77c35",
     "viewport": "1280x720"
   },
   {

@@ -31,8 +31,11 @@ home automation or chat tool gives you). Nothing is sent until you set this up.
    one (for example `ntfy.lan` or `192.168.1.20:8080`), and select **Add**.
 
    It appears in the list with a **Remove** button. Only the addresses on this list can receive
-   notifications on your network, and only they may use `http://`. Your Budget Owl server itself and
-   cloud metadata addresses are always refused, even if listed.
+   notifications on your network, and only they may use `http://`. Your Budget Owl server itself,
+   your router and cloud metadata addresses are always refused, even if listed.
+
+   A name such as `ntfy.lan` trusts whatever your DNS says it is. If you don't control your DNS,
+   add the IP address instead. Members don't see this list.
 
 ## Set up where your reminders go
 
@@ -81,10 +84,13 @@ account numbers are never sent.
 
   ![A note saying the last try did not arrive because the server said no (HTTP 401), and when it is tried again.](../images/get-reminders-on-your-phone--failing.png)
 
-- **"That address is not allowed from this server."** The address points inside your home
-  network, or at the Budget Owl server itself. If your ntfy server is at home, ask your
-  administrator to add its exact name or address, and port, under **Servers on your own network**.
-- **"The server could not be reached."** Check the address, and that the server is running.
+- **"That address isn't allowed. Ask your administrator to allow this address."** The address
+  points at something Budget Owl never sends to, or at a home-network server that isn't on the
+  administrator's list. Ask them to add its exact name or address, and port, under **Servers on
+  your own network**.
+- **"Couldn't reach that server. If it's on your network, ask your administrator."** Check the
+  address, and that the server is running. If it's on your home network, it may need to be on the
+  administrator's list.
   If it never answered at all, Budget Owl tries that reminder again after a while, and the card
   says when. If the server answered too late, the reminder may already have arrived, so it isn't
   sent again.

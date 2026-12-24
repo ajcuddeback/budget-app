@@ -277,12 +277,16 @@ each member may name their own ntfy topic or webhook:
   instance key (`BUDGETOWL_CONNECTIONS_KEY`), bound to the member, household and purpose, and never
   returned: the API says only the kind, the host and whether a token is saved.
 - **Every send is address-checked at connection time** on the exact addresses the socket uses:
-  loopback, link-local, metadata, the Docker bridge gateway, the server's own interface addresses
-  and other non-public addresses always refused. A private address, `http://` (to private addresses
+  loopback, link-local, metadata, the Docker bridge gateway, the server's real default gateways
+  (failing closed when the routing table cannot be read), the first host of each of its subnets,
+  its own interface addresses and other non-public addresses always refused. A private address, `http://` (to private addresses
   only) or a single-label name only for a destination whose host and port are on the
-  administrator's list of at most 10 exact entries; nothing unlisted on the home network. Only a
-  send that failed before connecting is retried. Direct (no proxy), no
-  redirects, one 5-second deadline, at most 4 KB of the answer read and never shown.
+  administrator's list of at most 10 exact entries; nothing unlisted on the home network. A name
+  entry trusts that name's DNS for any private address on that port: where the administrator does
+  not control the DNS, list the IP address instead. The list is shown to the administrator only,
+  and an unlisted private address reads as unreachable, so members cannot map internal names. Only
+  a send that failed before connecting is retried. Direct (no proxy), no redirects, one 5-second
+  deadline, at most 32 response headers of 1 KB and 4 KB of the body read, and never shown.
 - **The content is minimal by default**: no names or amounts unless the member turns them on; never
   balances or account numbers. Alerts are worked out as the member, through the services their own
   screens read. A send is claimed in the database before it is made, so it is never repeated.

@@ -34,15 +34,21 @@ restart must not repeat yesterday's.
 3. **Every outbound request is address-checked at connection time**, on exactly the addresses the
    socket uses (one lookup, no second chance for a rebinding answer), and the client is ADR-0066's:
    direct (no proxy), no redirects, no retries, cookies or compression, one 5-second deadline, at
-   most 4 KB of the answer read and the connection then dropped unread. Loopback, link-local,
-   unspecified, multicast, reserved, documentation, 6to4, known metadata addresses, the Docker bridge
-   gateway `172.17.0.1` and the server's own interface addresses are always refused. **The home
+   most the status line, 32 headers of at most 1 KB each and 4 KB of the body read, and the
+   connection then dropped unread. Loopback, link-local, unspecified, multicast, reserved,
+   documentation, 6to4, known metadata addresses (AWS, Azure, Alibaba, Google Cloud), the Docker
+   bridge gateway `172.17.0.1`, the server's real default gateways (read from the kernel's routing
+   tables, failing closed when they cannot be read), the first host of each of its subnets and its
+   own interface addresses are always refused. **The home
    network is an allowlist, not a switch:** the administrator types up to 10 exact `host` or
    `host:port` entries, and only a destination whose host and port are an entry may resolve to a
    private address (RFC 1918, `100.64/10`, `fc00::/7`; every address it resolves to must then be
-   private), use `http://`, or be a single-label name. The answer is never shown to the member:
-   only delivered, or a coarse reason and an HTTP status, and an unreachable or refused test always
-   takes the full deadline.
+   private), use `http://`, or be a single-label name. A name entry trusts that name's DNS for any
+   private address on that port, so an IP-literal entry is the one to use where the administrator
+   does not control the DNS. The list is shown to the administrator only. The answer is never
+   shown to the member: only delivered, or a coarse reason and an HTTP status; a refusal for being
+   private and unlisted reads as unreachable, and an unreachable or refused test always takes the
+   full deadline, so a test cannot map the network's names.
 4. **A message says nothing identifying unless the member asks.** By default no names and no amounts;
    with *Include names and amounts* on, bill names, expected amounts, the Budget Owl names of a
    connection's accounts, a job's name. Never a balance, an account number, a payee or a bank's own
@@ -82,7 +88,7 @@ upgraded instance sends nothing.
 
 **Bad / costs:** a member can make the server `POST` Budget Owl's own text to any public HTTPS
 address, at most once per 10 seconds for a test; that is the feature. A self-hosted ntfy on the LAN
-needs the administrator's second switch, and one behind a self-signed certificate needs `http://`
+needs the administrator to list it, and one behind a self-signed certificate needs `http://`
 or a certificate the JVM trusts. Notifications need the bank connections key even on an instance with
 no bank. Messages are in English. A crash mid-send can lose one reminder.
 
