@@ -195,9 +195,12 @@ plan item's "Paid from …", opens the ledger on that transaction's account and 
 - **Pays a bill** (money out) or **Paycheck** (money in) is an optional field, collapsed on *Not
   linked*. It asks `GET /api/plan-candidates` for the form as it stands (date, direction, account,
   payee; the amount only for the informational "amount differs" tag) a moment after any of them
-  changes, and drops a choice the new list no longer offers. If the server names a `suggested`
-  candidate, one line under the field says *Looks like Electricity, due Aug 18* with a **Link**
-  button; nothing is ever chosen for the person. Opened, it lists the candidates with the same tags,
+  changes, and drops a choice the new list no longer offers. On a new transaction the server's
+  `suggested` candidate (a charge rule, or the bill's name; never the amount) **is chosen for the
+  person** (0.7.0, owner's decision 1), the reason under the collapsed field (*Suggested: the name
+  matches*). While untouched it follows each re-read (cleared, or moved to the new suggestion); once
+  the person picks anything, ticks Remember or the debt box, or uses Envelope, it is theirs. An edit
+  is never pre-filled. (0.6.4 showed a *Looks like … / Link* line instead.) The web does the same. Opened, it lists the candidates with the same tags,
   *Remember this for {payee}* and the debt option as the row's *Link to a bill* card
   (`plan_candidate_options.dart` is the one list both use).
 - It is sent as `planLink` on `POST` or `PATCH`, never with an envelope: choosing a bill hides

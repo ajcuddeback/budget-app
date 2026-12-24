@@ -719,8 +719,12 @@ half, all additive:
 **On the web (#115).** *The transaction form* (`TransactionDialogComponent`) has an optional
 "Pays a bill" (money out) or "Paycheck" (money in) select, default "Not linked", shown only when
 `GET /api/plan-candidates` lists something; the page re-asks after 300 ms when the date, direction,
-account or payee change. The server's `suggested` is one line, "Looks like X, due D", with a **Link**
-button, never selected for the person. A chosen bill offers "Remember this for <payee>" and, for a
+account or payee change. **On a new transaction the server's `suggested` is chosen for the person**
+(0.7.0, owner's decision 1: pre-filled only by a charge rule or the bill's name, never the amount),
+with the reason as the field's hint (*Suggested: you linked this payee before* / *Suggested: the name
+matches*). An untouched field follows a re-read: no suggestion now clears it, a new one replaces it.
+Any choice the person makes in it, "Not linked" included, or an envelope chosen first, stops that for
+good. An edit is never pre-filled. (0.6.4 showed a "Looks like X" line with a **Link** button instead.) A chosen bill offers "Remember this for <payee>" and, for a
 debt's bill, "Also record this against <debt>". It is sent as `planLink`; a bill and an envelope hide
 each other. A refusal keeps the form open and filled. A 404 `request-rejected` hides the field for
 the rest of the page (an older server). *"Already recorded?"* (`DuplicateWarningComponent`) is asked
@@ -728,14 +732,24 @@ before a new transaction is saved; **Save anyway** or **Cancel**; any failure ju
 *Mark paid* is one tap only when the bill names its own open account in the household currency; every
 other bill opens `MarkPaidDialogComponent` ("How was it paid?") with the account last used already
 chosen, never recording silently into an account the bill does not name (the phone does the same).
+Before any of that, Mark paid reads `transaction-candidates` for the occurrence; a row marked
+`suggestedBy` opens the dialog with **Already recorded?** at its top, *$40.00 to Cleaner on Dec 17,
+2026, already recorded* chosen and *Record a new one* beside it (the bank row offer's look, and only
+the bank's offer when it is that same row). Chosen, it hides Paid from and **Mark bill paid** links it
+through the picker's own path; it works with no account at all. No suggestion, a failed read or an
+older server: exactly as before. The row menu's "Paid from another account…" does not read it.
 It offers **Paid from** an account (then remembered for next time) or **Use a transaction already recorded**; with no
 account it says "Add an account to record this payment" and links to Accounts. A row's menu has
 "Paid from another account…". Every paid request sends `requireTransaction: true`; a chosen
 transaction goes by `PUT {transactionId}` (with a debt payment, or filling a *Paid, no transaction*
 row, by the hand attach). A *Paid, no transaction* row shows that tag and **Link a transaction**.
 A source with no account and no deposit to link disables **Received** and says "Record the deposit in
-Transactions first, then come back and link it." with an **Open Transactions** link. Receiving a paycheck offers **Add to <account>** or **Use a deposit already recorded** (the ledger
-within 14 days, money in nothing owns) and always sends `requireDeposit: true`. Plain messages
+Transactions first, then come back and link it." with an **Open Transactions** link. Receiving a paycheck offers **Add to <account>** or **Use a deposit already recorded** and always
+sends `requireDeposit: true`. The deposits come from `deposit-candidates`, read as the dialog opens
+(the check-in's Received shares it); a row marked `suggestedBy` is pre-selected, with *Use a deposit
+already recorded* chosen and the reason under the list, so one confirm links it. Against a server
+without the route (`404 request-rejected`) the web falls back to filtering the ledger, with nothing
+suggested. Plain messages
 exist for `bill-paid-needs-transaction`, `paycheck-needs-deposit`, `plan-link-not-applicable` and
 `transaction-already-planned`.
 
@@ -756,6 +770,16 @@ and an older server refuses fields it does not know, so **upgrade the server fir
   requireTransaction}` alone). *Correct this* also offers **Paid from another account…** while an
   occurrence is unpaid, so the account can be changed before it is recorded. The picker sends the
   hand attach instead when a debt payment is ticked (`recordDebtPayment` lives only there).
+- **A payment already recorded (0.7.0).** The tap reads `transaction-candidates` alongside the bank
+  check; a row marked `suggestedBy` (or a bank row) opens the sheet with what was read, so it is not
+  asked twice. The sheet opened any other way reads it itself, with *Record it* off until it answers.
+  The offer is drawn like the bank's: *$92.15 to Metro Power on Aug 19, 2026, already recorded*
+  (the reason under it) chosen, *Record a new one* below. Chosen, Paid from is hidden and **Mark
+  paid** links it (`linkRecordedPayment`, the picker's own path: the occurrence `PUT` with
+  `transactionId`, or the hand attach), with the debt box when `debtPrompt` says so. The bank's
+  offer of the same row hides ours, and ours waits while the bank's rows load. An older server's
+  `404 request-rejected` here hides *Use a transaction already recorded* for the sign-in, as that
+  404 already did.
 - **No spending account** (cash only): the sheet says *Add an account to record this payment* and
   links to Accounts. Linking a transaction already recorded still works. The *Paid a different
   amount* sheet follows the same rule: it asks for an account, sends `requireTransaction`, and is
@@ -772,6 +796,14 @@ and an older server refuses fields it does not know, so **upgrade the server fir
   source with no account can only link: **Received** stays, off, and when no deposit is there to
   link either, the picker says *Record the deposit in Transactions first, then come back and link
   it* with **Open Transactions** (#115 polish).
+- **A deposit already recorded (0.7.0).** *Received* reads `deposit-candidates` (with the source's
+  account) as the sheet opens, *Received* off until it answers; a `suggestedBy` row is offered the
+  same way, *$1,850.00 from Salary on Aug 14, 2026, already recorded*, chosen, the amount field
+  hidden, and one tap sends `{transactionId, requireDeposit: true}`; a source with no account can
+  link it too. *Use a deposit already recorded* lists `deposit-candidates` (now narrowed to the
+  source's account); the old ledger read is kept only for a server without the route (`404
+  request-rejected`, remembered for the sign-in), which suggests nothing. The check-in's *Mark
+  received* opens this sheet, so it offers the deposit too.
 - **Errors** `bill-paid-needs-transaction` and `paycheck-needs-deposit` have their own sentences;
   `plan-link-not-applicable` and `transaction-already-planned` keep the ones the link flow has.
 
