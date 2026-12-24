@@ -2942,8 +2942,6 @@
   "transactions.planIncomeOption": "{name}, {date}, {amount}",
   "transactions.planBillHint": "Optional. Marks that bill paid with this payment.",
   "transactions.planIncomeHint": "Optional. Marks that paycheck received.",
-  "transactions.planSuggestion": "Looks like {name}, due {date}.",
-  "transactions.planLinkIt": "Link",
   "transactions.duplicateTitle": "Already recorded?",
   "transactions.duplicateLede": "These look like the same payment.",
   "transactions.duplicateRow": "{date}, {payee}, {amount}",
