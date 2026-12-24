@@ -35,7 +35,7 @@ class _ComparisonCardState extends State<ComparisonCard> {
     return PlanCard(
       title: widget.monthName,
       children: [
-        _FigureBlock(
+        FigureBlock(
           label: l.planner_figures_income,
           real: c.real.income,
           scenario: c.scenario.income,
@@ -43,7 +43,7 @@ class _ComparisonCardState extends State<ComparisonCard> {
           currency: c.currency,
         ),
         const Divider(),
-        _FigureBlock(
+        FigureBlock(
           label: l.planner_figures_committed,
           real: c.real.committed,
           scenario: c.scenario.committed,
@@ -60,7 +60,7 @@ class _ComparisonCardState extends State<ComparisonCard> {
           ),
         ),
         if (_showParts) ...[
-          _FigureBlock(
+          FigureBlock(
             label: l.planner_figures_bills,
             real: c.real.billsExcludingDebts,
             scenario: c.scenario.billsExcludingDebts,
@@ -69,7 +69,7 @@ class _ComparisonCardState extends State<ComparisonCard> {
             moreIsGood: false,
             compact: true,
           ),
-          _FigureBlock(
+          FigureBlock(
             label: l.planner_figures_envelopes,
             real: c.real.envelopesAllocated,
             scenario: c.scenario.envelopesAllocated,
@@ -78,7 +78,7 @@ class _ComparisonCardState extends State<ComparisonCard> {
             moreIsGood: false,
             compact: true,
           ),
-          _FigureBlock(
+          FigureBlock(
             label: l.planner_figures_debt,
             real: c.real.debtPayments,
             scenario: c.scenario.debtPayments,
@@ -87,7 +87,7 @@ class _ComparisonCardState extends State<ComparisonCard> {
             moreIsGood: false,
             compact: true,
           ),
-          _FigureBlock(
+          FigureBlock(
             label: l.planner_figures_goals,
             real: c.real.goalsSetAside,
             scenario: c.scenario.goalsSetAside,
@@ -99,7 +99,7 @@ class _ComparisonCardState extends State<ComparisonCard> {
           if (c.real.overPlan != null &&
               c.scenario.overPlan != null &&
               c.difference.overPlan != null)
-            _FigureBlock(
+            FigureBlock(
               label: l.planner_figures_overPlan,
               real: c.real.overPlan!,
               scenario: c.scenario.overPlan!,
@@ -111,7 +111,7 @@ class _ComparisonCardState extends State<ComparisonCard> {
           if (c.real.notInPlan != null &&
               c.scenario.notInPlan != null &&
               c.difference.notInPlan != null)
-            _FigureBlock(
+            FigureBlock(
               label: l.planner_figures_notInPlan,
               real: c.real.notInPlan!,
               scenario: c.scenario.notInPlan!,
@@ -122,7 +122,7 @@ class _ComparisonCardState extends State<ComparisonCard> {
             ),
         ],
         const Divider(),
-        _FigureBlock(
+        FigureBlock(
           label: l.planner_figures_left,
           real: c.real.left,
           scenario: c.scenario.left,
@@ -155,8 +155,9 @@ String differenceSaid(
   };
 }
 
-class _FigureBlock extends StatelessWidget {
-  const _FigureBlock({
+/// One figure, real beside scenario, with the server's difference said in words under them.
+class FigureBlock extends StatelessWidget {
+  const FigureBlock({
     required this.label,
     required this.real,
     required this.scenario,
@@ -165,6 +166,7 @@ class _FigureBlock extends StatelessWidget {
     this.isLeft = false,
     this.moreIsGood = true,
     this.compact = false,
+    super.key,
   });
 
   final String label;

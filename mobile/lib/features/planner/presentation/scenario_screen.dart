@@ -17,6 +17,7 @@ import 'package:budget_owl/features/planner/presentation/change_list.dart';
 import 'package:budget_owl/features/planner/presentation/change_sheet.dart';
 import 'package:budget_owl/features/planner/presentation/comparison_card.dart';
 import 'package:budget_owl/features/planner/presentation/comparison_lines.dart';
+import 'package:budget_owl/features/planner/presentation/comparison_run.dart';
 import 'package:budget_owl/features/planner/presentation/planner_screen.dart';
 import 'package:budget_owl/shared/widgets/plan_widgets.dart';
 import 'package:budget_owl/shared/widgets/screen.dart';
@@ -29,7 +30,8 @@ import 'package:material_ui/material_ui.dart';
 /// One scenario: **Changes** and **Month** (planner.md, "Phone: More → Planner").
 ///
 /// - *Changes* is the change list with its status words. Each change can be edited, undone, or
-///   applied to the real budget (one at a time, confirmed).
+///   applied to the real budget (one at a time, confirmed). Under it, What's left for the next 12
+///   months, real beside scenario, as a chart and a block a month (#86).
 /// - *Month* is the month picker (this month to 24 months ahead, opening on next month), then one
 ///   card for income, committed and What's left, real beside scenario, and the month's items marked
 ///   *Added*, *Changed*, *Removed* or *Needs a look*.
@@ -68,6 +70,7 @@ class _ScenarioScreenState extends ConsumerState<ScenarioScreen> {
   Future<void> _refreshAll() => Future.wait([
     ref.read(scenarioProvider(widget.id).notifier).refresh(),
     ref.read(comparisonProvider(ComparisonQuery(widget.id, _chosen)).notifier).refresh(),
+    ref.read(runProvider(widget.id).notifier).refresh(),
   ]);
 
   ScenarioChange? _findChange(List<ScenarioChange> changes, TargetType type, String? id) {
@@ -316,7 +319,7 @@ class _ScenarioScreenState extends ConsumerState<ScenarioScreen> {
           ),
         ),
         const SizedBox(height: SpaceTokens.s2),
-        if (!_showMonth)
+        if (!_showMonth) ...[
           _ChangesTab(
             scenario: scenario,
             currency: comparison.data?.currency ?? baseCurrency,
@@ -325,10 +328,37 @@ class _ScenarioScreenState extends ConsumerState<ScenarioScreen> {
             onRetry: () => unawaited(ref.read(scenarioProvider(widget.id).notifier).refresh()),
             onAction: (changes, change, a) =>
                 _onChange(changes, change, comparison.data?.currency ?? baseCurrency, a),
-          )
-        else
+          ),
+          const SizedBox(height: SpaceTokens.s3),
+          _runSection(),
+        ] else
           _monthTab(context, scenario, comparison, canWrite, online),
       ],
+    );
+  }
+
+  /// The next 12 months (#86), under the changes that make them. Kept on screen with its age, or
+  /// with when to try again on a `429`, like the month.
+  Widget _runSection() {
+    final run = ref.watch(runProvider(widget.id));
+    return SnapshotView<ComparisonRun>(
+      snapshot: run,
+      onRetry: () => unawaited(ref.read(runProvider(widget.id).notifier).refresh()),
+      builder: (context, data, stale) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (run.error?.status == 429)
+            Gutter(
+              child: NoticeBanner(
+                text: context.errorMessage(run.error!),
+                icon: Icons.hourglass_empty,
+              ),
+            )
+          else if (stale != null)
+            Gutter(child: stale),
+          ComparisonRunCard(run: data),
+        ],
+      ),
     );
   }
 

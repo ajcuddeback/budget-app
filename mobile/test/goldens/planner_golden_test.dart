@@ -45,7 +45,11 @@ Future<TestPhone> scenarioPhone(
 }) async {
   final phone = await plannerPhone(tester, v, state: state, who: who, prepare: prepare);
   await tapText(tester, name);
-  if (month) await tapText(tester, 'Month');
+  if (month) {
+    // On screen at the top already: a tap that scrolled it there would scroll the page too.
+    await tester.tap(find.text('Month'));
+    await settle(tester);
+  }
   return phone;
 }
 
@@ -174,6 +178,28 @@ final List<Scenario> scenarios = [
       tester,
       "A debt your plan pays off before this month is left out, with its bill.",
     );
+    return phone;
+  }),
+
+  Scenario('scenario-run', bothThemes, (tester, v) async {
+    final phone = await scenarioPhone(
+      tester,
+      v,
+      // The recorded household has no debt; a run that clears one says both months.
+      prepare: (s) => s.transform = (path, body) {
+        if (path.endsWith('/months') && body is Map<String, Object?>) {
+          return {...body, 'realDebtFree': '2028-03', 'scenarioDebtFree': '2027-11'};
+        }
+        return null;
+      },
+    );
+    await scrollTo(tester, 'Next 12 months');
+    return phone;
+  }),
+
+  Scenario('scenario-run-months', bothThemes, (tester, v) async {
+    final phone = await scenarioPhone(tester, v);
+    await scrollTo(tester, 'January 2027');
     return phone;
   }),
 

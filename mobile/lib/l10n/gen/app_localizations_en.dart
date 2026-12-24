@@ -11362,6 +11362,38 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get planner_run_caption =>
+      'What\'s left each month for the next 12 months, real and scenario';
+
+  @override
+  String get planner_run_chart => 'What\'s left each month, real and scenario';
+
+  @override
+  String get planner_run_coincident =>
+      'Real and scenario are the same every month, so they are one line.';
+
+  @override
+  String planner_run_debtFree(String scenario, String real) {
+    return 'Debt-free in $scenario. Without these changes, $real.';
+  }
+
+  @override
+  String get planner_run_heading => 'Next 12 months';
+
+  @override
+  String get planner_run_month => 'Month';
+
+  @override
+  String planner_run_said_real(String first, String firstMonth, String last, String lastMonth) {
+    return 'Real: $first left in $firstMonth, $last in $lastMonth.';
+  }
+
+  @override
+  String planner_run_said_scenario(String first, String firstMonth, String last, String lastMonth) {
+    return 'Scenario: $first left in $firstMonth, $last in $lastMonth.';
+  }
+
+  @override
   String get planner_scenarioLede => 'Your real plan, plus the changes below.';
 
   @override

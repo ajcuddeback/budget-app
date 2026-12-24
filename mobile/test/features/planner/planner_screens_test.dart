@@ -225,7 +225,7 @@ void main() {
 
       await revealIn(
         tester,
-        find.text("A debt your plan pays off before this month is left out, with its bill."),
+        find.text('A debt your plan pays off before this month is left out, with its bill.'),
       );
       expect(find.text('not shown'), findsNothing);
     });
@@ -281,6 +281,50 @@ void main() {
       p.server.intercept = null;
       await p.tap('Try again');
       expect(find.text('Too many attempts. Wait 45 seconds and try again.'), findsNothing);
+    });
+  });
+
+  group('the next 12 months', () {
+    testWidgets('sit under the changes, and list each month in words', (tester) async {
+      final p = await openScenario(tester);
+
+      expect(p.server.served, contains('GET /api/scenarios/$scenario/months'));
+      await revealIn(tester, find.text('Next 12 months'));
+      expect(find.text('Next 12 months'), findsOneWidget);
+      await revealIn(tester, find.text('July 2027'));
+      expect(find.text('July 2027'), findsOneWidget);
+      expect(find.text(r'+$355.00 more left'), findsWidgets);
+    });
+
+    testWidgets('are not on the month view', (tester) async {
+      await openScenario(tester, month: true);
+
+      expect(find.text('Next 12 months'), findsNothing);
+    });
+
+    testWidgets('a VIEWER reads the same run', (tester) async {
+      await openScenario(tester, state: 'raise-added', who: 'viewer');
+
+      await revealIn(tester, find.text('October 2026'));
+      expect(find.text(r'+$400.00 more left'), findsWidgets);
+    });
+
+    testWidgets('a rate limit keeps the months and says when to try again', (tester) async {
+      final hand = Hand();
+      final p = await openScenario(tester);
+
+      hand
+        ..on(
+          'GET /api/scenarios/$scenario/months',
+          (_, _) => (status: 429, body: problem(429, 'rate-limited', {'retryAfterSeconds': 45})),
+        )
+        ..attach(p.server);
+      await tester.runAsync(() => p.container.read(runProvider(scenario).notifier).refresh());
+      await settle(tester);
+
+      expect(find.text('Too many attempts. Wait 45 seconds and try again.'), findsOneWidget);
+      await revealIn(tester, find.text('July 2027'));
+      expect(find.text('July 2027'), findsOneWidget, reason: 'the last months stay on screen');
     });
   });
 }

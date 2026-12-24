@@ -17430,6 +17430,74 @@
       }
     }
   },
+  "planner_run_caption": "What's left each month for the next 12 months, real and scenario",
+  "@planner_run_caption": {
+    "description": "Web en.json \"planner.run.caption\"."
+  },
+  "planner_run_chart": "What's left each month, real and scenario",
+  "@planner_run_chart": {
+    "description": "Web en.json \"planner.run.chart\"."
+  },
+  "planner_run_coincident": "Real and scenario are the same every month, so they are one line.",
+  "@planner_run_coincident": {
+    "description": "Web en.json \"planner.run.coincident\"."
+  },
+  "planner_run_debtFree": "Debt-free in {scenario}. Without these changes, {real}.",
+  "@planner_run_debtFree": {
+    "description": "Web en.json \"planner.run.debtFree\".",
+    "placeholders": {
+      "scenario": {
+        "type": "String"
+      },
+      "real": {
+        "type": "String"
+      }
+    }
+  },
+  "planner_run_heading": "Next 12 months",
+  "@planner_run_heading": {
+    "description": "Web en.json \"planner.run.heading\"."
+  },
+  "planner_run_month": "Month",
+  "@planner_run_month": {
+    "description": "Web en.json \"planner.run.month\"."
+  },
+  "planner_run_said_real": "Real: {first} left in {firstMonth}, {last} in {lastMonth}.",
+  "@planner_run_said_real": {
+    "description": "Web en.json \"planner.run.said.real\".",
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "firstMonth": {
+        "type": "String"
+      },
+      "last": {
+        "type": "String"
+      },
+      "lastMonth": {
+        "type": "String"
+      }
+    }
+  },
+  "planner_run_said_scenario": "Scenario: {first} left in {firstMonth}, {last} in {lastMonth}.",
+  "@planner_run_said_scenario": {
+    "description": "Web en.json \"planner.run.said.scenario\".",
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "firstMonth": {
+        "type": "String"
+      },
+      "last": {
+        "type": "String"
+      },
+      "lastMonth": {
+        "type": "String"
+      }
+    }
+  },
   "planner_scenarioLede": "Your real plan, plus the changes below.",
   "@planner_scenarioLede": {
     "description": "Web en.json \"planner.scenarioLede\"."

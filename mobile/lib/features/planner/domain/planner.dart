@@ -456,6 +456,55 @@ final class Comparison {
   final String? noteCode;
 }
 
+/// One month of the run: each side's figures and scenario less real, all from the server.
+final class RunMonth {
+  const RunMonth({
+    required this.month,
+    required this.real,
+    required this.scenario,
+    required this.difference,
+  });
+
+  factory RunMonth.fromJson(JsonMap json) => RunMonth(
+    month: json.month('month'),
+    real: Figures.fromJson(json.object('real')),
+    scenario: Figures.fromJson(json.object('scenario')),
+    difference: Figures.fromJson(json.object('difference')),
+  );
+
+  /// `YYYY-MM`.
+  final String month;
+  final Figures real;
+  final Figures scenario;
+  final Figures difference;
+}
+
+/// The next 12 months, real beside scenario (#86).
+final class ComparisonRun {
+  const ComparisonRun({
+    required this.currency,
+    required this.months,
+    this.realDebtFree,
+    this.scenarioDebtFree,
+  });
+
+  factory ComparisonRun.fromJson(JsonMap json) => ComparisonRun(
+    currency: json.string('currency'),
+    months: [for (final m in json.objects('months')) RunMonth.fromJson(m)],
+    realDebtFree: json.stringOrNull('realDebtFree'),
+    scenarioDebtFree: json.stringOrNull('scenarioDebtFree'),
+  );
+
+  final String currency;
+
+  /// Next month first.
+  final List<RunMonth> months;
+
+  /// `YYYY-MM`, when each side clears its last debt; null when one never clears or there is none.
+  final String? realDebtFree;
+  final String? scenarioDebtFree;
+}
+
 /// The real item a change is about, as an edit's form and the apply confirmation read it. Only
 /// what a scenario can express: the real model's other fields are never read.
 final class RealItem {

@@ -18685,6 +18685,54 @@ abstract class AppLocalizations {
   /// **'Rename {name}'**
   String planner_row_renameNamed(String name);
 
+  /// Web en.json "planner.run.caption".
+  ///
+  /// In en, this message translates to:
+  /// **'What\'s left each month for the next 12 months, real and scenario'**
+  String get planner_run_caption;
+
+  /// Web en.json "planner.run.chart".
+  ///
+  /// In en, this message translates to:
+  /// **'What\'s left each month, real and scenario'**
+  String get planner_run_chart;
+
+  /// Web en.json "planner.run.coincident".
+  ///
+  /// In en, this message translates to:
+  /// **'Real and scenario are the same every month, so they are one line.'**
+  String get planner_run_coincident;
+
+  /// Web en.json "planner.run.debtFree".
+  ///
+  /// In en, this message translates to:
+  /// **'Debt-free in {scenario}. Without these changes, {real}.'**
+  String planner_run_debtFree(String scenario, String real);
+
+  /// Web en.json "planner.run.heading".
+  ///
+  /// In en, this message translates to:
+  /// **'Next 12 months'**
+  String get planner_run_heading;
+
+  /// Web en.json "planner.run.month".
+  ///
+  /// In en, this message translates to:
+  /// **'Month'**
+  String get planner_run_month;
+
+  /// Web en.json "planner.run.said.real".
+  ///
+  /// In en, this message translates to:
+  /// **'Real: {first} left in {firstMonth}, {last} in {lastMonth}.'**
+  String planner_run_said_real(String first, String firstMonth, String last, String lastMonth);
+
+  /// Web en.json "planner.run.said.scenario".
+  ///
+  /// In en, this message translates to:
+  /// **'Scenario: {first} left in {firstMonth}, {last} in {lastMonth}.'**
+  String planner_run_said_scenario(String first, String firstMonth, String last, String lastMonth);
+
   /// Web en.json "planner.scenarioLede".
   ///
   /// In en, this message translates to:
