@@ -3766,6 +3766,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get calendar_howHeading => 'Add it to your calendar';
 
   @override
+  String get calendar_howIphone =>
+      'iPhone: Settings, Calendar, Accounts, Add Account, Other, Add Subscribed Calendar.';
+
+  @override
   String get calendar_howOutlook =>
       'Outlook: Add calendar, then Subscribe from web. Paste the link.';
 

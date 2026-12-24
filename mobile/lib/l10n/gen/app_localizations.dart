@@ -6446,6 +6446,12 @@ abstract class AppLocalizations {
   /// **'Add it to your calendar'**
   String get calendar_howHeading;
 
+  /// Web en.json "calendar.howIphone".
+  ///
+  /// In en, this message translates to:
+  /// **'iPhone: Settings, Calendar, Accounts, Add Account, Other, Add Subscribed Calendar.'**
+  String get calendar_howIphone;
+
   /// Web en.json "calendar.howOutlook".
   ///
   /// In en, this message translates to:

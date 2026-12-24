@@ -1073,6 +1073,7 @@ String? lookupMessage(
     'calendar.howApple' => l.calendar_howApple,
     'calendar.howGoogle' => l.calendar_howGoogle,
     'calendar.howHeading' => l.calendar_howHeading,
+    'calendar.howIphone' => l.calendar_howIphone,
     'calendar.howOutlook' => l.calendar_howOutlook,
     'calendar.includeAmounts' => l.calendar_includeAmounts,
     'calendar.includeAmountsHint' => l.calendar_includeAmountsHint,

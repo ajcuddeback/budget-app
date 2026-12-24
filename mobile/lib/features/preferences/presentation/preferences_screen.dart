@@ -2,6 +2,7 @@ import 'package:budget_owl/core/errors/app_error.dart';
 import 'package:budget_owl/core/l10n/l10n.dart';
 import 'package:budget_owl/core/session/session.dart';
 import 'package:budget_owl/core/theme/tokens.dart';
+import 'package:budget_owl/features/calendar/presentation/calendar_link_section.dart';
 import 'package:budget_owl/features/household/data/household_repository.dart';
 import 'package:budget_owl/features/household/domain/currencies.dart';
 import 'package:budget_owl/features/household/presentation/section_card.dart';
@@ -135,6 +136,8 @@ class _PreferencesScreenState extends ConsumerState<PreferencesScreen> {
                 const OfflineNote(),
               ],
             ),
+          // A member's own private calendar link (ADR-0075), as on the web's Preferences.
+          if (membership != null) const CalendarLinkSection(),
           SectionCard(
             title: l.preferences_themeHeading,
             children: [

@@ -235,6 +235,7 @@
   "calendar.howGoogle": "Google Calendar: Other calendars, then +, then From URL. Paste the link.",
   "calendar.howApple": "Apple Calendar: File, then New Calendar Subscription. Paste the link.",
   "calendar.howOutlook": "Outlook: Add calendar, then Subscribe from web. Paste the link.",
+  "calendar.howIphone": "iPhone: Settings, Calendar, Accounts, Add Account, Other, Add Subscribed Calendar.",
   "calendar.reachable": "Google and Outlook read it from the internet, so your server must be reachable.",
   "calendar.madeOn": "Made",
   "calendar.lastRead": "Last read by a calendar",

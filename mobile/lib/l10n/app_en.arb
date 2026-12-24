@@ -5600,6 +5600,10 @@
   "@calendar_howHeading": {
     "description": "Web en.json \"calendar.howHeading\"."
   },
+  "calendar_howIphone": "iPhone: Settings, Calendar, Accounts, Add Account, Other, Add Subscribed Calendar.",
+  "@calendar_howIphone": {
+    "description": "Web en.json \"calendar.howIphone\"."
+  },
   "calendar_howOutlook": "Outlook: Add calendar, then Subscribe from web. Paste the link.",
   "@calendar_howOutlook": {
     "description": "Web en.json \"calendar.howOutlook\"."

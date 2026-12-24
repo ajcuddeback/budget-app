@@ -80,6 +80,7 @@ class MobileHouseholdFixtureIT extends ApiTestBase {
 
     private static final String ADMIN_INSTANCE = "/api/admin/instance";
     private static final String ADMIN_SETTINGS = "/api/admin/settings";
+    private static final String CALENDAR_FEEDS = "/api/calendar-feeds";
     private static final String ADMIN_USERS = "/api/admin/users";
     private static final String ADMIN_TIME_ZONES = "/api/admin/time-zones";
     private static final String ADMIN_HEALTH = "/api/admin/health";
@@ -224,9 +225,12 @@ class MobileHouseholdFixtureIT extends ApiTestBase {
                 "{\"displayCurrency\":\"EUR\",\"locale\":\"de-DE\"}");
         record.in("prefs-saved");
         readTheShell(record, viewer);
+        record.send(viewer, "GET", CALENDAR_FEEDS, null);
         // "Follow the default" is null, which is a meaning rather than a gap.
         record.sendThen(
                 "household", viewer, "PATCH", OWN, "{\"displayCurrency\":null,\"locale\":null}");
+
+        recordTheCalendarLink(record, owner, viewer, stable);
 
         // ---- Grace made an owner. She is not the administrator: the console refuses her.
         record.in("household");
@@ -415,6 +419,52 @@ class MobileHouseholdFixtureIT extends ApiTestBase {
         record.send(who, "GET", HOUSEHOLD, null);
         record.send(who, "GET", MEMBERS, null);
         record.send(who, "GET", "/api/release-notes", null);
+        // Preferences' calendar link (ADR-0075): off on this instance, so nobody has one.
+        record.send(who, "GET", CALENDAR_FEEDS, null);
+    }
+
+    /**
+     * Calendar links (#153, ADR-0075): the administrator turns them on; Alan, a viewer, makes a
+     * link, which the file holds as a placeholder of a token's shape, reads it back in the list,
+     * and turns it off; then the administrator turns links off and the instance is as it was.
+     */
+    private void recordTheCalendarLink(
+            MobileRecorder record, Caller owner, Caller viewer, Map<UUID, String> stable) {
+        record.in("household");
+        record.sendThen(
+                "calendar-on",
+                owner,
+                "PATCH",
+                ADMIN_SETTINGS,
+                "{\"calendarFeedsEnabled\":true,\"version\":0}");
+        record.in("calendar-on");
+        afterASave(record, owner);
+        readTheShell(record, viewer);
+        record.send(viewer, "GET", CALENDAR_FEEDS, null);
+        ApiResponse made =
+                record.sendThen(
+                        "calendar-made",
+                        viewer,
+                        "POST",
+                        CALENDAR_FEEDS,
+                        "{\"includeAmounts\":false}");
+        if (made.status() != 201) {
+            throw new AssertionError("could not make the calendar link: " + made.body());
+        }
+        String path = made.stringField("path");
+        String token = path.substring("/cal/".length(), path.length() - ".ics".length());
+        // A placeholder the phone's own check accepts: 43 base64url characters.
+        record.secret(token, ("fixtureCalendarLinkAlan" + "0".repeat(43)).substring(0, 43));
+        String feedId = made.stringField("id");
+        stable.put(UUID.fromString(feedId), "cal-alan");
+        record.in("calendar-made");
+        readTheShell(record, viewer);
+        record.send(viewer, "GET", CALENDAR_FEEDS, null);
+        record.sendThen("calendar-on", viewer, "DELETE", CALENDAR_FEEDS + "/" + feedId, null);
+        jdbc.update(
+                "UPDATE instance_settings SET calendar_feeds_enabled = false, version = 0"
+                        + " WHERE id = 1");
+        jdbc.update("DELETE FROM calendar_feeds");
     }
 
     private void readTheConsole(MobileRecorder record, Caller who) {

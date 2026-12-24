@@ -66,3 +66,5 @@ see-how-much-of-your-limit-you-use phone-card card-usage The Travel Card in the 
 where-you-went-over-and-tips phone-over-by advice-over-by The phone's Budget tab: Where the $250.00 over came from, naming Everyday Checking, the Travel Card with its due date and a warning, and the part the plan needs.
 where-you-went-over-and-tips phone-tips advice-tips The phone's Tips card: pay the Travel Card from Everyday Checking with the sums under it, Pay Travel Card and Dismiss, and the card spending tip.
 check-your-servers-health phone-health system-health The System health screen in the app: nothing needs a look, then Server with the version, how long it has been running, the time zone and the database schema.
+add-your-bills-to-your-calendar phone-none calendar-link-none The Calendar link part of Preferences on the phone, before a link is made, with the Make a calendar link button.
+add-your-bills-to-your-calendar phone-made calendar-link-made A new calendar link on the phone, with Copy link and how to add it to an iPhone, Google, Apple or Outlook.
