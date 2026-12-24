@@ -183,7 +183,8 @@ public class TransactionService {
         // One query with every filter bound, including the work queue. An earlier version routed
         // "uncategorised" to a method of its own, which silently discarded the account, date and
         // search the caller had also set — a data bug on a financial screen, found in review.
-        UUID tagId = filter.tagId() == null ? null : tags.requireTag(householdId, filter.tagId());
+        UUID tagId = filter.tagId();
+        tags.requireTagIfAny(householdId, tagId);
         Page<Transaction> found =
                 transactions.findLedger(
                         householdId,
@@ -680,9 +681,7 @@ public class TransactionService {
         if (sameAmount && (settled || transaction.date().equals(date))) {
             return;
         }
-        if (!sameAmount) {
-            splits.requireNotSplit(transaction);
-        }
+        splits.requireAmountKept(transaction, corrected);
         if (!sameAmount && settled) {
             throw new ConflictException(
                     refusal,
@@ -743,9 +742,7 @@ public class TransactionService {
         if (sameAmount && (settled || transaction.date().equals(date))) {
             return;
         }
-        if (!sameAmount) {
-            splits.requireNotSplit(transaction);
-        }
+        splits.requireAmountKept(transaction, corrected);
         if (!sameAmount && settled) {
             throw new ConflictException(
                     ErrorCode.INCOME_DEPOSIT_LINKED,
@@ -798,9 +795,7 @@ public class TransactionService {
                     ErrorCode.BANK_ROW_FIXED,
                     "this transaction came from the bank; its amount and date are fixed");
         }
-        if (transaction.amount().compareTo(corrected.amount()) != 0) {
-            splits.requireNotSplit(transaction);
-        }
+        splits.requireAmountKept(transaction, corrected);
         transaction.on(date);
         transaction.correctAmount(corrected, account.currency());
         transaction.payTo(payeeId);
@@ -1018,7 +1013,6 @@ public class TransactionService {
         }
     }
 
-    /** A correction is neither income nor spending, so no category is ever filed under it. */
     /**
      * On a split row the lines say where the money went (#96, rule 16): a single category, or a new
      * amount the lines no longer add up to, is refused unless the same request replaces or removes
@@ -1045,6 +1039,7 @@ public class TransactionService {
         }
     }
 
+    /** A correction is neither income nor spending, so no category is ever filed under it. */
     private static void requireNotBalanceCorrection(Transaction transaction) {
         if (transaction.isBalanceCorrection()) {
             throw new ConflictException(
@@ -1304,13 +1299,6 @@ public class TransactionService {
             List<SplitLineRow> splits,
             List<TagView> tags) {}
 
-    /**
-     * The sum of this page, or null when the page mixes currencies.
-     *
-     * <p>Null rather than a converted figure: conversion is display-only (ADR-0022) and a
-     * server-side cross-currency total would be a number the user could not check against anything.
-     * A single-account ledger — the case the figure is actually for — always has one currency.
-     */
     /** Every row the filter matches, on any page, when they are all in one currency. */
     private Money tagTotal(UUID householdId, LedgerFilter filter, UUID tagId) {
         List<CurrencyTotal> totals =
@@ -1330,6 +1318,13 @@ public class TransactionService {
         return Money.of(only.total(), Currency.getInstance(only.currency()));
     }
 
+    /**
+     * The sum of this page, or null when the page mixes currencies.
+     *
+     * <p>Null rather than a converted figure: conversion is display-only (ADR-0022) and a
+     * server-side cross-currency total would be a number the user could not check against anything.
+     * A single-account ledger — the case the figure is actually for — always has one currency.
+     */
     private static Money pageTotal(List<TransactionView> views) {
         if (views.isEmpty()) {
             return null;

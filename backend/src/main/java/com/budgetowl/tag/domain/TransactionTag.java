@@ -11,6 +11,7 @@ import java.time.Instant;
 import java.util.Objects;
 import java.util.UUID;
 import org.hibernate.annotations.CreationTimestamp;
+import org.springframework.data.domain.Persistable;
 
 /**
  * One transaction carrying one tag. Both foreign keys are composite with {@code household_id}, so
@@ -19,7 +20,7 @@ import org.hibernate.annotations.CreationTimestamp;
 @Entity
 @Table(name = "transaction_tags")
 @IdClass(TransactionTag.Key.class)
-public class TransactionTag implements HouseholdOwned {
+public class TransactionTag implements HouseholdOwned, Persistable<TransactionTag.Key> {
 
     @Id
     @Column(name = "transaction_id", nullable = false, updatable = false)
@@ -49,12 +50,18 @@ public class TransactionTag implements HouseholdOwned {
         return link;
     }
 
-    public UUID transactionId() {
-        return transactionId;
+    @Override
+    public Key getId() {
+        return new Key(transactionId, tagId);
     }
 
-    public UUID tagId() {
-        return tagId;
+    /**
+     * A link is only ever inserted (retagging deletes and re-adds), so {@code save} persists it
+     * without first selecting the row a merge would look for.
+     */
+    @Override
+    public boolean isNew() {
+        return createdAt == null;
     }
 
     @Override

@@ -142,7 +142,13 @@ $$;
 CREATE CONSTRAINT TRIGGER tg_transactions_split_add_up
     AFTER UPDATE OF amount, category_id, transfer_group_id ON transactions
     DEFERRABLE INITIALLY DEFERRED
-    FOR EACH ROW EXECUTE FUNCTION transaction_splits_check_transaction();
+    FOR EACH ROW
+    -- Hibernate writes every column on every update, so the column list alone would queue a
+    -- check for an edit of the note; only a real change of one of the three can break a split.
+    WHEN (OLD.amount IS DISTINCT FROM NEW.amount
+          OR OLD.category_id IS DISTINCT FROM NEW.category_id
+          OR OLD.transfer_group_id IS DISTINCT FROM NEW.transfer_group_id)
+    EXECUTE FUNCTION transaction_splits_check_transaction();
 
 CREATE CONSTRAINT TRIGGER tg_envelope_entries_not_split
     AFTER INSERT OR UPDATE OF transaction_id ON envelope_entries

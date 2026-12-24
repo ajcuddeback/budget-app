@@ -1,5 +1,6 @@
 package com.budgetowl.report.persistence;
 
+import com.budgetowl.tag.persistence.TransactionTagRepository;
 import com.budgetowl.transaction.domain.Transaction;
 import java.time.LocalDate;
 import java.util.List;
@@ -45,18 +46,6 @@ import org.springframework.data.repository.query.Param;
 public interface ReportRepository extends Repository<Transaction, UUID> {
 
     /**
-     * Only the rows carrying {@code :tagId}, or every row when it is null (#96). The tag's own
-     * household is checked by the caller; the link carries its own predicate here too.
-     */
-    String TAGGED =
-            """
-            (:tagId is null
-             or exists (select 1 from TransactionTag x
-                        where x.householdId = :householdId and x.transactionId = t.id
-                          and x.tagId = :tagId))
-            """;
-
-    /**
      * Report 1: one row per (month, currency) that has at least one non-transfer transaction.
      *
      * <p>A categorised row is kept only when its category is this household's: {@code (t.categoryId
@@ -98,7 +87,7 @@ public interface ReportRepository extends Repository<Transaction, UUID> {
               and t.date < :until
               and
             """
-                    + TAGGED
+                    + TransactionTagRepository.TAGGED
                     + """
             group by extract(year from t.date), extract(month from t.date), a.currency
             """)
@@ -151,7 +140,7 @@ public interface ReportRepository extends Repository<Transaction, UUID> {
               and t.date < :until
               and
             """
-                    + TAGGED
+                    + TransactionTagRepository.TAGGED
                     + """
             group by a.currency, c.id, c.name, c.archived, c.kind, p.id, p.name, p.archived
             """)

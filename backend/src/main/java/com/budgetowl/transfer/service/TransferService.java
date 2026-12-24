@@ -545,15 +545,9 @@ public class TransferService {
         requireOpen(first);
         requireOpen(second);
 
-        // A transfer leg has no category: a split row is unsplit first (#96).
-        splits.requireNotSplit(one);
-        splits.requireNotSplit(other);
         UUID groupId = UUID.randomUUID();
-        for (Transaction leg : List.of(one, other)) {
-            leg.linkToTransfer(groupId);
-            leg.fileUnder(null);
-            leg.payTo(null);
-        }
+        asLeg(one, groupId);
+        asLeg(other, groupId);
         // Flushed so the response carries the versions the database now holds, and so a second
         // pairing racing for the same row fails here, at its UPDATE ... WHERE version = ?, rather
         // than after this method has answered (docs/memory/gotchas.md). The pair trigger is

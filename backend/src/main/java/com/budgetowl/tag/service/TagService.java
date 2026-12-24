@@ -66,13 +66,15 @@ public class TagService {
     }
 
     /**
-     * The household's tag, for a filter.
+     * Checks a filter's tag is the household's; no tag, no check.
      *
      * @throws NotFoundException if it is not this household's
      */
     @Transactional(readOnly = true)
-    public UUID requireTag(UUID householdId, UUID tagId) {
-        return require(tagId, householdId).id();
+    public void requireTagIfAny(UUID householdId, UUID tagId) {
+        if (tagId != null) {
+            require(tagId, householdId);
+        }
     }
 
     /** The tags on each transaction, by name; a transaction with none is absent from the map. */

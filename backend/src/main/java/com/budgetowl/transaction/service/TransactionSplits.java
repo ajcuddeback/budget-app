@@ -89,14 +89,26 @@ public class TransactionSplits {
 
     /**
      * Refuses an act that would treat the whole of a split transaction as one thing: putting it in
-     * an envelope, pairing it into a transfer, claiming it as cash back, or a plan item rewriting
-     * its amount.
+     * an envelope, pairing it into a transfer, or claiming it as cash back.
      *
      * @throws ConflictException {@code transaction-split}
      */
     public void requireNotSplit(Transaction transaction) {
         if (isSplit(transaction)) {
             throw split("this transaction is split across categories; unsplit it first", null);
+        }
+    }
+
+    /**
+     * Refuses a new amount on a split transaction from anything that rewrites it whole (a bill
+     * payment, a plan item, a paycheck): its lines would no longer add up, and only a person can
+     * say how to share the difference out. The same amount is no change and passes.
+     *
+     * @throws ConflictException {@code transaction-split}
+     */
+    public void requireAmountKept(Transaction transaction, Money amount) {
+        if (transaction.amount().compareTo(amount.amount()) != 0) {
+            requireNotSplit(transaction);
         }
     }
 

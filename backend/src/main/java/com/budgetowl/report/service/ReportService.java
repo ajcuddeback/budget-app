@@ -92,7 +92,7 @@ public class ReportService {
         HouseholdMember membership = memberships.requireMembership(actorId);
         ReportRange range = new ReportRange(from, to);
         Household household = membership.household();
-        UUID tag = tagId == null ? null : tags.requireTag(household.id(), tagId);
+        tags.requireTagIfAny(household.id(), tagId);
         log.debug(
                 "report read report=income-and-spending userId={} from={} to={}",
                 actorId,
@@ -101,7 +101,8 @@ public class ReportService {
 
         Map<Currency, Map<YearMonth, MonthTotals>> byCurrency = new HashMap<>();
         for (MonthTotals row :
-                reports.monthTotals(household.id(), range.firstDay(), range.endExclusive(), tag)) {
+                reports.monthTotals(
+                        household.id(), range.firstDay(), range.endExclusive(), tagId)) {
             byCurrency
                     .computeIfAbsent(Currency.getInstance(row.currency()), any -> new HashMap<>())
                     .put(YearMonth.of(row.year(), row.month()), row);
@@ -133,7 +134,7 @@ public class ReportService {
         ReportRange range = new ReportRange(from, to);
         ReportRange compared = range.preceding();
         Household household = membership.household();
-        UUID tag = tagId == null ? null : tags.requireTag(household.id(), tagId);
+        tags.requireTagIfAny(household.id(), tagId);
         log.debug(
                 "report read report=spending-by-category userId={} from={} to={}",
                 actorId,
@@ -147,7 +148,7 @@ public class ReportService {
                         compared.firstDay(),
                         range.firstDay(),
                         range.endExclusive(),
-                        tag)) {
+                        tagId)) {
             byCurrency
                     .computeIfAbsent(Currency.getInstance(row.currency()), any -> new ArrayList<>())
                     .add(row);

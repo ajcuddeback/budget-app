@@ -162,8 +162,8 @@ class TransactionSplitsUpgradeIT {
         tx.executeWithoutResult(
                 status -> {
                     jdbc.update("UPDATE transactions SET category_id = NULL WHERE id = ?", SHOP);
-                    line(jdbc, 0, GROCERIES, "-60.0000");
-                    line(jdbc, 1, HOME, "-24.1200");
+                    line(jdbc, SHOP, 0, GROCERIES, "-60.0000");
+                    line(jdbc, SHOP, 1, HOME, "-24.1200");
                 });
 
         assertThat(
@@ -208,8 +208,8 @@ class TransactionSplitsUpgradeIT {
                                                                     + " SET category_id = NULL"
                                                                     + " WHERE id = ?",
                                                             FILED);
-                                                    splitLine(jdbc, FILED, 0, "-10.0000");
-                                                    splitLine(jdbc, FILED, 1, "-20.0000");
+                                                    line(jdbc, FILED, 0, null, "-10.0000");
+                                                    line(jdbc, FILED, 1, null, "-20.0000");
                                                 }))
                 .hasMessageContaining("is not a valid split");
         assertThat(
@@ -220,25 +220,16 @@ class TransactionSplitsUpgradeIT {
                 .isEqualTo(HOME);
     }
 
-    private static void line(JdbcTemplate jdbc, int position, UUID category, String amount) {
+    private static void line(
+            JdbcTemplate jdbc, UUID row, int position, UUID category, String amount) {
         jdbc.update(
                 "INSERT INTO transaction_splits (id, household_id, transaction_id, position,"
                         + " category_id, amount) VALUES (gen_random_uuid(), ?, ?, ?, ?,"
                         + " ?::numeric)",
                 DEMO,
-                SHOP,
-                position,
-                category,
-                amount);
-    }
-
-    private static void splitLine(JdbcTemplate jdbc, UUID row, int position, String amount) {
-        jdbc.update(
-                "INSERT INTO transaction_splits (id, household_id, transaction_id, position,"
-                        + " amount) VALUES (gen_random_uuid(), ?, ?, ?, ?::numeric)",
-                DEMO,
                 row,
                 position,
+                category,
                 amount);
     }
 }

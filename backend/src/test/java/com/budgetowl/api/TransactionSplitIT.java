@@ -13,6 +13,7 @@ import java.time.YearMonth;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Collectors;
 import org.junit.jupiter.api.AfterEach;
@@ -823,19 +824,21 @@ class TransactionSplitIT extends ApiTestBase {
     }
 
     private static String spendingOf(JsonNode categories, String name) {
+        return findSpending(categories, name)
+                .orElseThrow(() -> new AssertionError("no " + name + " in " + categories));
+    }
+
+    private static Optional<String> findSpending(JsonNode categories, String name) {
         for (JsonNode category : categories) {
             if (category.get("name").asString().equals(name)) {
-                return category.get("spending").asString();
+                return Optional.of(category.get("spending").asString());
             }
-            if (!category.get("children").isEmpty()) {
-                try {
-                    return spendingOf(category.get("children"), name);
-                } catch (AssertionError notUnderThisOne) {
-                    // keep looking in the next branch
-                }
+            Optional<String> child = findSpending(category.get("children"), name);
+            if (child.isPresent()) {
+                return child;
             }
         }
-        throw new AssertionError("no " + name + " in " + categories);
+        return Optional.empty();
     }
 
     private static String monthSpending(ApiClient client) {
