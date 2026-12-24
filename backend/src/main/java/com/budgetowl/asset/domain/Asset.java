@@ -21,6 +21,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.Currency;
+import java.util.Locale;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
@@ -58,6 +59,20 @@ public class Asset implements HouseholdOwned {
 
     /** How much of a VIN is ever shown or returned. */
     public static final int VIN_SHOWN = 6;
+
+    /**
+     * How a typed VIN is read: surrounding space dropped, letters upper-cased, nothing else.
+     *
+     * @return the VIN in its stored form, or {@code null} for {@code null}
+     */
+    public static String normalizeVin(String typed) {
+        return typed == null ? null : typed.strip().toUpperCase(Locale.ROOT);
+    }
+
+    /** A normalized VIN: 17 characters, digits and capitals without I, O or Q. */
+    public static boolean isVin(String normalized) {
+        return normalized != null && VIN.matcher(normalized).matches();
+    }
 
     /** Below the {@code quantity < 1000000000} CHECK. */
     public static final BigDecimal MAXIMUM_QUANTITY = new BigDecimal("1000000000");
@@ -641,7 +656,7 @@ public class Asset implements HouseholdOwned {
      */
     public void identify(String vin) {
         requireVehicle();
-        if (vin != null && !VIN.matcher(vin).matches()) {
+        if (vin != null && !isVin(vin)) {
             throw new IllegalArgumentException("a VIN is 17 letters and digits, without I, O or Q");
         }
         this.vehicleVin = vin;

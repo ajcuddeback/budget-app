@@ -1,5 +1,6 @@
 package com.budgetowl.asset.service;
 
+import com.budgetowl.asset.domain.Asset;
 import com.budgetowl.asset.domain.VinLookupUnavailableException;
 import com.budgetowl.common.ErrorCode;
 import com.budgetowl.common.InvalidRequestException;
@@ -8,12 +9,8 @@ import com.budgetowl.household.service.MembershipService;
 import com.budgetowl.instance.persistence.InstanceSettingsRepository;
 import com.budgetowl.instance.service.VinDecoder;
 import com.budgetowl.instance.service.VinDecoder.Decoded;
-import java.time.Clock;
-import java.time.Duration;
-import java.time.Instant;
 import java.util.Map;
 import java.util.UUID;
-import java.util.concurrent.ConcurrentHashMap;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -29,36 +26,28 @@ import org.springframework.stereotype.Service;
  * <p><b>No transaction is held</b> while the decoder is asked, and the switch is read in a short
  * query of its own. A writer only ({@code OWNER} or {@code MEMBER}): a {@code VIEWER} cannot save
  * what a decode would fill in, so it has no reason to cause an outbound request. Each member may
- * ask {@link #PER_WINDOW} times an hour, so a loop cannot turn this server into a scraper of a
- * public service. <b>The VIN is never logged.</b>
+ * ask {@link VinLookupRateLimiter#PERMITTED_PER_WINDOW} times an hour. <b>The VIN is never
+ * logged.</b>
  */
 @Service
 public class VinLookupService {
-
-    /** Decodes a member may ask for per {@link #WINDOW}. Someone typing cannot reach it. */
-    public static final int PER_WINDOW = 20;
-
-    public static final Duration WINDOW = Duration.ofHours(1);
-
-    private static final int MAXIMUM_TRACKED = 10_000;
 
     private static final Logger log = LoggerFactory.getLogger(VinLookupService.class);
 
     private final MembershipService memberships;
     private final InstanceSettingsRepository settings;
     private final VinDecoder decoder;
-    private final Clock clock;
-    private final Map<UUID, Window> windows = new ConcurrentHashMap<>();
+    private final VinLookupRateLimiter limiter;
 
     public VinLookupService(
             MembershipService memberships,
             InstanceSettingsRepository settings,
             VinDecoder decoder,
-            Clock clock) {
+            VinLookupRateLimiter limiter) {
         this.memberships = memberships;
         this.settings = settings;
         this.decoder = decoder;
-        this.clock = clock;
+        this.limiter = limiter;
     }
 
     /** Whether the lookup is on, and the host a VIN would go to. */
@@ -75,13 +64,13 @@ public class VinLookupService {
      * @throws InvalidRequestException {@code validation-failed} (field {@code vin}) for anything
      *     that is not a VIN, before anything is sent; {@code vin-lookup-off} while the switch is
      *     off; {@code vin-not-decoded} when the decoder knew nothing
-     * @throws RateLimitedException past {@link #PER_WINDOW} an hour
+     * @throws RateLimitedException past {@link VinLookupRateLimiter#PERMITTED_PER_WINDOW} an hour
      * @throws VinLookupUnavailableException {@code vin-lookup-unavailable} for any failure to ask
      */
     public Decoded lookup(UUID actorId, String typed) {
         memberships.requireWriteAccess(actorId);
-        String vin = VinText.normalize(typed);
-        if (!VinText.isVin(vin)) {
+        String vin = Asset.normalizeVin(typed);
+        if (!Asset.isVin(vin)) {
             throw new InvalidRequestException(
                     ErrorCode.VALIDATION_FAILED,
                     "a VIN is 17 letters and digits, without I, O or Q",
@@ -93,7 +82,7 @@ public class VinLookupService {
                     "VIN lookup is switched off on this instance",
                     Map.of("field", "vin"));
         }
-        count(actorId);
+        limiter.requireAllowed(actorId);
         Decoded decoded;
         try {
             decoded = decoder.decode(vin);
@@ -109,31 +98,7 @@ public class VinLookupService {
         return decoded;
     }
 
-    /** Forgets every window. No HTTP route reaches this; the test suite does. */
-    public void clearLimits() {
-        windows.clear();
-    }
-
     private boolean isEnabled() {
         return settings.findVinLookupEnabled().orElse(false);
     }
-
-    private void count(UUID actorId) {
-        Instant now = clock.instant();
-        if (windows.size() >= MAXIMUM_TRACKED) {
-            windows.values().removeIf(window -> !window.endsAt().isAfter(now));
-        }
-        Window window =
-                windows.compute(
-                        actorId,
-                        (ignored, current) ->
-                                current == null || !current.endsAt().isAfter(now)
-                                        ? new Window(now.plus(WINDOW), 1)
-                                        : new Window(current.endsAt(), current.calls() + 1));
-        if (window.calls() > PER_WINDOW) {
-            throw new RateLimitedException(Duration.between(now, window.endsAt()));
-        }
-    }
-
-    private record Window(Instant endsAt, int calls) {}
 }

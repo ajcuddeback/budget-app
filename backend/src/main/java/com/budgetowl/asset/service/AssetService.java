@@ -483,7 +483,7 @@ public class AssetService {
             case Change.Cleared<String> ignored -> asset.identify(null);
             case Change.SetTo<String> given -> {
                 try {
-                    asset.identify(VinText.normalize(given.value()));
+                    asset.identify(Asset.normalizeVin(given.value()));
                 } catch (IllegalArgumentException refused) {
                     throw invalid(refused.getMessage(), "vin");
                 }

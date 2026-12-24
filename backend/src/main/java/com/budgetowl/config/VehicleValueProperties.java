@@ -2,7 +2,6 @@ package com.budgetowl.config;
 
 import java.net.URI;
 import java.time.Duration;
-import java.util.Locale;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.boot.context.properties.bind.DefaultValue;
 
@@ -29,10 +28,5 @@ public record VehicleValueProperties(
 
     public VehicleValueProperties {
         MetalPriceProperties.requireSafe(vinBaseUrl, "budgetowl.vehicle-values.vin-base-url");
-    }
-
-    /** The host the admin console names beside the switch. */
-    public String vinHost() {
-        return vinBaseUrl.getHost().toLowerCase(Locale.ROOT);
     }
 }
