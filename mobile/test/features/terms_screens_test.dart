@@ -107,6 +107,10 @@ void main() {
 
   Finder text(String value) => find.text(value, skipOffstage: false);
 
+  /// Scrolls the bill sheet down to its Amount history. The sheet is a lazily built list, and the
+  /// history sits below the form fields, so it is not built until the sheet is scrolled to it.
+  Future<void> toHistory(WidgetTester tester) => reveal(tester, find.text('Amount history'));
+
   HistoryAnswer? Function(String, Uri, Object?) acceptPatches(List<Object?> sent) =>
       (method, uri, body) {
         if (method != 'PATCH') return null;
@@ -182,6 +186,8 @@ void main() {
       await type(tester, 'Amount', '48');
       await p.tap('Save');
 
+      // The refusal scrolls the sheet to its banner; the field says why once scrolled back to.
+      await reveal(tester, find.text('From when?'));
       expect(text('Choose a date from 1900 on.'), findsOneWidget);
     });
   });
@@ -195,6 +201,7 @@ void main() {
       await editPhone(p);
 
       expect(p.server.served, contains('GET /api/bills/bil-0002/terms'));
+      await toHistory(tester);
       expect(text('Amount history'), findsOneWidget);
       final newest = tester.getTopLeft(text('From Jan 15, 2027'));
       final middle = tester.getTopLeft(text('From Mar 1, 2026'));
@@ -213,6 +220,8 @@ void main() {
     testWidgets('is absent, with no error, from a server a release behind', (tester) async {
       final p = await bills(tester);
       await editPhone(p);
+      // Down to the save button, so the place the history would be is built.
+      await reveal(tester, find.text('Save'));
 
       expect(text('Amount history'), findsNothing);
       expect(text('Save'), findsOneWidget);
@@ -225,6 +234,8 @@ void main() {
         prepare: (s) => s.billTerms = (m, id, t) => termsList([demoBillTerms().first]),
       );
       await editPhone(p);
+      // Down to the save button, so the place the history would be is built.
+      await reveal(tester, find.text('Save'));
 
       expect(text('Amount history'), findsNothing);
     });
@@ -233,6 +244,7 @@ void main() {
       final handle = tester.ensureSemantics();
       final p = await bills(tester, prepare: withBillTerms);
       await editPhone(p);
+      await toHistory(tester);
 
       await tapVisible(tester, removeOf('Remove the change — From Jan 15, 2027'));
       expect(find.text('Remove this change?'), findsOneWidget);
@@ -250,6 +262,7 @@ void main() {
       final handle = tester.ensureSemantics();
       final p = await bills(tester, prepare: withBillTerms);
       await editPhone(p);
+      await toHistory(tester);
 
       await tapVisible(tester, removeOf('Remove the change — From Jan 15, 2027'));
       await confirmRemove(tester);
@@ -268,6 +281,7 @@ void main() {
             : (status: 409, body: {'code': 'terms-first-row-required'}),
       );
       await editPhone(p);
+      await toHistory(tester);
 
       await tapVisible(tester, removeOf('Remove the change — From Mar 1, 2026'));
       await confirmRemove(tester);
