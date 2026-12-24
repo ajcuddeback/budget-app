@@ -1,0 +1,4 @@
+# What deploy/backup.sh writes here (last-backup) is this machine's, never the repository's.
+# The folder is tracked so a checkout has it before docker-compose.yml mounts it into the api.
+*
+!.gitignore

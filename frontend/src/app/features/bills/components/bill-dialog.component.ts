@@ -37,7 +37,7 @@ import {
   looksLikePayUrl,
 } from '../data/bill-patch';
 import { billPatchChangesAmount } from '../data/bill-terms';
-import { Bill } from '../data/bills.models';
+import { Bill, BillDraft } from '../data/bills.models';
 import {
   applyScheduleKind,
   buildScheduleGroup,
@@ -121,6 +121,8 @@ export class BillDialogComponent {
   private readonly fb = inject(NonNullableFormBuilder);
 
   readonly bill = input<Bill | null>(null);
+  /** #98: what "Looks like a bill → Add it" fills a new bill with. */
+  readonly draft = input<BillDraft | null>(null);
   readonly categories = input.required<readonly Category[]>();
   /** Open accounts in the household's currency: what "Paid from" may newly name. */
   readonly accounts = input<readonly Account[]>([]);
@@ -263,24 +265,35 @@ export class BillDialogComponent {
 
     effect(() => {
       const bill = this.bill();
+      const draft = bill ? null : this.draft();
+      const varies = bill?.amountVaries ?? draft?.amountVaries ?? false;
       this.form.reset(
         {
-          name: bill?.name ?? '',
-          expectedAmount: bill ? trimAmount(bill.expectedAmount) : '',
-          categoryId: bill?.categoryId ?? '',
-          amountVaries: bill?.amountVaries ?? false,
-          tolerance: bill?.tolerance ? trimAmount(bill.tolerance) : '',
+          name: bill?.name ?? draft?.name ?? '',
+          expectedAmount: bill
+            ? trimAmount(bill.expectedAmount)
+            : draft
+              ? trimAmount(draft.expectedAmount)
+              : '',
+          categoryId: bill?.categoryId ?? draft?.categoryId ?? '',
+          amountVaries: varies,
+          tolerance: bill?.tolerance
+            ? trimAmount(bill.tolerance)
+            : draft?.tolerance
+              ? trimAmount(draft.tolerance)
+              : '',
           startDate: bill?.startDate ?? '',
           endDate: bill?.endDate ?? '',
-          paidFromAccountId: bill?.paidFromAccountId ?? '',
+          paidFromAccountId: bill?.paidFromAccountId ?? draft?.paidFromAccountId ?? '',
           payUrl: bill?.payUrl ?? '',
           effectiveFrom: untracked(this.today) || localToday(),
         },
         { emitEvent: false },
       );
-      resetScheduleGroup(this.form.controls.schedule, scheduleValueOf(bill?.schedule ?? null));
-      this.kindNow.set(bill?.schedule.kind ?? 'MONTHLY');
-      this.applyVaries(bill?.amountVaries ?? false);
+      const schedule = bill?.schedule ?? draft?.schedule ?? null;
+      resetScheduleGroup(this.form.controls.schedule, scheduleValueOf(schedule));
+      this.kindNow.set(schedule?.kind ?? 'MONTHLY');
+      this.applyVaries(varies);
       this.form.controls.debt.reset(
         {
           mode: 'none',

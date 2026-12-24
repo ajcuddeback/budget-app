@@ -15,14 +15,15 @@ import org.slf4j.Marker;
  * <p>At {@code DEBUG} it writes the request line (the claim URL's path is the setup token), the
  * {@code Authorization} header and the whole response body (which, for a claim, is the access URL).
  * A level set in {@code application.yml} would be undone by one environment variable, so this is a
- * filter in front of every logger instead. Nothing else in the application uses that client.
+ * filter in front of every logger instead. The notification client (ADR-0074) installs it too: its
+ * requests carry a member's token and URL.
  */
-final class HttpClientLogSilencer extends TurboFilter {
+public final class HttpClientLogSilencer extends TurboFilter {
 
     private static final String PREFIX = "org.apache.hc.";
 
     /** Idempotent, and cheap enough to call before every exchange. */
-    static void install() {
+    public static void install() {
         if (LoggerFactory.getILoggerFactory() instanceof LoggerContext context
                 && context.getTurboFilterList().stream()
                         .noneMatch(HttpClientLogSilencer.class::isInstance)) {

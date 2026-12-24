@@ -244,6 +244,12 @@ class _PlanLinkFieldState extends ConsumerState<PlanLinkField> {
             context.date(bill.dueDate),
             context.money(bill.expectedAmount),
           )
+        : paycheck != null && paycheck.receivedWithoutDeposit
+        ? l.transactions_planIncomeOptionReceived(
+            paycheck.incomeSourceName,
+            context.date(paycheck.payDate),
+            context.money(paycheck.plannedAmount),
+          )
         : paycheck != null
         ? l.transactions_planIncomeOption(
             paycheck.incomeSourceName,

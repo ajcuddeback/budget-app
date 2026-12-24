@@ -36,7 +36,6 @@ import java.util.stream.Stream;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -105,11 +104,7 @@ public class BankMatchService {
     @Transactional(readOnly = true)
     public BankViews.Questions list(UUID actorId, int page, int size) {
         UUID householdId = memberships.requireMembership(actorId).household().id();
-        int clamped =
-                Math.clamp(
-                        size <= 0 ? PageResponse.DEFAULT_SIZE : size, 1, PageResponse.MAXIMUM_SIZE);
-        Page<PendingMatch> found =
-                matches.findPage(householdId, PageRequest.of(Math.max(page, 0), clamped));
+        Page<PendingMatch> found = matches.findPage(householdId, PageResponse.request(page, size));
         List<BankViews.Question> questions = new ArrayList<>(found.getNumberOfElements());
         for (PendingMatch match : found.getContent()) {
             BankAccountLink link = requireLink(householdId, match.linkId());

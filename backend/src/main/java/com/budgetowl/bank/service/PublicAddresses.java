@@ -11,12 +11,14 @@ import java.net.InetAddress;
  * accepted, so loopback, link-local, ULA, IPv4-mapped, IPv4-compatible, NAT64, multicast and
  * whatever is assigned next are all outside it. The special blocks inside {@code 2000::/3} are then
  * taken out.
+ *
+ * <p>Public because notification destinations (ADR-0074) are judged by the same rule first.
  */
-final class PublicAddresses {
+public final class PublicAddresses {
 
     private PublicAddresses() {}
 
-    static boolean isPublic(InetAddress address) {
+    public static boolean isPublic(InetAddress address) {
         byte[] bytes = address.getAddress();
         return address instanceof Inet4Address ? isPublicV4(bytes) : isPublicV6(bytes);
     }

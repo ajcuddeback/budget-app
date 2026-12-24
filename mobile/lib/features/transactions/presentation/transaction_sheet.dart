@@ -14,6 +14,8 @@ import 'package:budget_owl/features/accounts/data/accounts.dart';
 import 'package:budget_owl/features/categories/data/categories.dart';
 import 'package:budget_owl/features/envelopes/data/envelopes.dart';
 import 'package:budget_owl/features/envelopes/domain/envelope.dart';
+import 'package:budget_owl/features/rules/data/rules.dart';
+import 'package:budget_owl/features/rules/presentation/rules_screen.dart';
 import 'package:budget_owl/features/transactions/data/plan_link_repository.dart';
 import 'package:budget_owl/features/transactions/data/transactions_repository.dart';
 import 'package:budget_owl/features/transactions/domain/requests.dart';
@@ -496,6 +498,27 @@ class _TransactionSheetState extends ConsumerState<TransactionSheet> {
                 child: Text(_busy ? l.common_saving : l.common_save),
               ),
               const OfflineNote(),
+              // #97: a rule from this row, prefilled. The row itself is not changed.
+              if (editing case final row?
+                  when row.payeeName != null && !row.transfer && !row.balanceCorrection)
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: TextButton(
+                    onPressed: _busy
+                        ? null
+                        : () => Navigator.of(context).pushReplacement(
+                            MaterialPageRoute<void>(
+                              builder: (_) => RulesScreen(
+                                draft: RuleDraft(
+                                  matchText: row.payeeName!,
+                                  categoryId: row.categoryId,
+                                ),
+                              ),
+                            ),
+                          ),
+                    child: Text(l.rules_fromRow),
+                  ),
+                ),
             ],
           ),
         ),

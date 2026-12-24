@@ -72,6 +72,21 @@ void main() {
     });
   });
 
+  test('#97: rows left out of the rules are named in order, and nothing is sent without one', () {
+    final previewed = previewRequest(accountId: 'acc-1', format: ImportFormat.ofx, file: file);
+    const decisions = Decisions(includeAll: false);
+
+    expect(
+      commitRequestFor(previewed, 'd' * 64, decisions, saveMapping: false, skipRules: {7, 3}),
+      containsPair('skipRules', [3, 7]),
+    );
+    expect(
+      commitRequestFor(previewed, 'd' * 64, decisions, saveMapping: false).containsKey('skipRules'),
+      isFalse,
+      reason: 'a server a release behind is never sent a field it does not know',
+    );
+  });
+
   test('saveMapping rides along only on a mapped CSV', () {
     final csv = previewRequest(
       accountId: 'acc-1',

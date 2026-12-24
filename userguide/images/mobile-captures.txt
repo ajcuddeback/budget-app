@@ -65,3 +65,12 @@ record-cash-back phone-record card-cash-back-record Record cash back on Travel C
 see-how-much-of-your-limit-you-use phone-card card-usage The Travel Card in the mobile app: 6% used, $4,681.56 available, a short bar, the notes in force and Usage notes.
 where-you-went-over-and-tips phone-over-by advice-over-by The phone's Budget tab: Where the $250.00 over came from, naming Everyday Checking, the Travel Card with its due date and a warning, and the part the plan needs.
 where-you-went-over-and-tips phone-tips advice-tips The phone's Tips card: pay the Travel Card from Everyday Checking with the sums under it, Pay Travel Card and Dismiss, and the card spending tip.
+check-your-servers-health phone-health system-health The System health screen in the app: nothing needs a look, then Server with the version, how long it has been running, the time zone and the database schema.
+follow-house-prices-for-your-home phone-form asset-edit-home-index Edit asset in the mobile app: the value $372,000 on Jun 1, 2025, Follow house prices in your area ticked, State and Ohio chosen.
+follow-house-prices-for-your-home phone-following assets-home-index The Property tab in the mobile app: the Maple Street house at $388,686.18, estimated from the FHFA house price index for Ohio, through 2026 Q3.
+estimate-your-cars-value phone vehicle-card About this car in the app: 2021 Subaru Outback Premium, the end of its VIN, what was paid, the estimate, and Edit details.
+estimate-your-cars-value phone-estimate vehicle-sheet-estimate The details sheet in the app, scrolled to the estimate: Estimate its value for me ticked, Yearly drop 15, Start from What I paid, and Save details.
+file-new-rows-with-rules phone rules The Rules screen in the mobile app: Payee contains KROGER files under Groceries, renames it to Kroger, for amounts of $10.00 or more; and Payee starts with SQ *BLUE files under Groceries.
+turn-regular-charges-into-bills phone bills-suggestions Looks like a bill in the mobile app: NETFLIX.COM, $15.49 monthly, next about Sep 3, 2026, seen 3 times in Checking, with Add it, Already have it and Not a bill.
+add-your-bills-to-your-calendar phone-none calendar-link-none The Calendar link part of Preferences on the phone, before a link is made, with the Make a calendar link button.
+add-your-bills-to-your-calendar phone-made calendar-link-made A new calendar link on the phone, with Copy link and how to add it to an iPhone, Google, Apple or Outlook.

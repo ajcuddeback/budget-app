@@ -53,7 +53,13 @@ import {
   DEMO_ADMIN_ACCOUNTS,
   DEMO_TIME_ZONES,
   DEMO_INSTANCE,
+  DEMO_SYSTEM_HEALTH,
+  DEMO_SYSTEM_HEALTH_ATTENTION,
+  DEMO_SYSTEM_HEALTH_FAILED,
+  DEMO_SYSTEM_HEALTH_NO_BACKUP,
   DEMO_INSTANCE_SETTINGS,
+  DEMO_NOTIFICATION_SETTINGS,
+  DEMO_CALENDAR_TOKEN,
   DEMO_REPORTS,
   DEMO_REPORT_STATES,
   DEMO_PERIOD_SUMMARY_OVERSPENT,
@@ -87,9 +93,23 @@ import {
 import { ASSET_API } from '../fixtures/asset-api.generated.js';
 import { type AdviceMode, demoAdvice } from '../fixtures/advice.js';
 import { DEMO_CASH_BACK, DEMO_CASH_BACK_REPORT } from '../fixtures/cash-back.js';
+import {
+  DEMO_BILL_SUGGESTIONS,
+  DEMO_IMPORT_RULED,
+  DEMO_RULES,
+  DEMO_RULE_APPLY_PREVIEW,
+} from '../fixtures/rules.js';
 import { INVESTMENT_API } from '../fixtures/investment-api.generated.js';
 import { demoAssetSales, demoSoldAssets } from '../fixtures/asset-sales.js';
 import { DEMO_HOME, demoAssetValues } from '../fixtures/asset-values.js';
+import {
+  DEMO_HOUSE_PRICE_INDEX,
+  DEMO_HOUSE_PRICE_INDEX_OFF,
+  followingHome,
+  homeIndexEntries,
+  purchasedHome,
+} from '../fixtures/home-index.js';
+import { DEMO_CAR_ID, DEMO_VIN_DECODED, demoVehicle } from '../fixtures/vehicle-value.js';
 import { demoMetalEntries, demoMetalHistory, MetalHistoryMode } from '../fixtures/metal-history.js';
 import { demoNetWorthHistory } from '../fixtures/net-worth-history.js';
 import {
@@ -471,10 +491,24 @@ export type AdminSettingsState = {
   /** Whether the server has a key. Never the key: there is no field for it anywhere. */
   securityPricesConfigured: boolean;
   securityPricesSource: string;
+  vinLookupEnabled: boolean;
+  /** The host a VIN would be sent to; from the server's environment, never settable. */
+  vinLookupSource: string;
+  notificationsEnabled: boolean;
+  /** Exact host or host:port entries on the home network, at most 10. */
+  notificationsLanHosts: string[];
+  /** Whether the instance key is set. Never the key. */
+  notificationsConfigured: boolean;
+  /** Calendar links (ADR-0075). Off ends every member's link. */
+  calendarFeedsEnabled: boolean;
   /** The zone "today" is read in; null until the administrator's browser or they choose one. */
   timeZone: string | null;
   updatedAt: string;
   version: number;
+  housePriceIndexEnabled: boolean;
+  /** The host the index is downloaded from; from the server's environment, never settable. */
+  housePriceIndexSource: string;
+  housePriceIndexLoadedAt: string | null;
 };
 
 export type MockOptions = {
@@ -506,6 +540,13 @@ export type MockOptions = {
    */
   withHome?: boolean;
   /**
+   * The house price index (#150, `fixtures/home-index.ts`). `on`: the index is downloaded and the
+   * Maple Street house (added as `withHome` does) is worth what was paid, $372,000.00 on 1 June
+   * 2025, so its form offers to follow the index and a save starts it. `following`: the house
+   * already follows it for Ohio. Without it the index reads as switched off.
+   */
+  homeIndex?: 'on' | 'following';
+  /**
    * Adds the generated investment (`ast-0010`, #99) to `GET /api/assets` and serves its holdings,
    * its entries, its kind's chart and the feed's state, all from investment-api.generated.ts. Off
    * by default, as `withHome`: the demo household's own figures stay what they were. `bank` serves
@@ -529,6 +570,12 @@ export type MockOptions = {
    * release behind does (no chart is drawn).
    */
   assetValues?: 'demo' | 'unsupported';
+  /**
+   * The car's details and estimate (#151): `filled` has a year, make, model, the end of a VIN, what
+   * was paid and the estimate on; `waiting` is that just turned on, still showing the typed value
+   * and the day the estimate takes over; without it the car is the generated one, with none of them.
+   */
+  vehicle?: 'filled' | 'waiting';
   /**
    * `GET /api/debt-plan/history` and a debt's kept balances (#73): `demo` (default) has a line, a
    * plan change and a paid-off debt; `empty` has no history yet; `unsupported` answers 404, as a
@@ -597,6 +644,13 @@ export type MockOptions = {
    */
   cashBack?: 'demo' | 'unsupported';
   /**
+   * Rules (#97) and "Looks like a bill" (#98). `unsupported` (default) answers their routes with
+   * 404, as a server a release behind does, so every other capture is what it was; `demo` has
+   * three rules, two steady charges and an import preview with two rows a rule files
+   * (`fixtures/rules.ts`), stateful per page.
+   */
+  rules?: 'demo' | 'unsupported';
+  /**
    * Credit limits and usage (#64, #31). `unsupported` (default) sends no `usage` on the card's
    * page and answers `/api/card-usage` with 404, as a server a release behind does, so every other
    * capture is what it was; `demo` has the Travel Card's usage and the default thresholds, kept per
@@ -631,6 +685,21 @@ export type MockOptions = {
   incomeWithoutAccount?: boolean;
   /** Where the admin console's settings start. Merged over `DEMO_INSTANCE_SETTINGS`. */
   adminSettings?: Partial<AdminSettingsState>;
+  /** A calendar link the member already has (ADR-0075); none unless given. */
+  calendarFeed?: {
+    id: string;
+    createdAt: string;
+    lastUsedAt: string | null;
+    includeAmounts: boolean;
+  };
+  /** What Admin → System health answers: healthy (default), something to look at, no backup, or a failed one. */
+  health?: 'healthy' | 'attention' | 'no-backup' | 'failed';
+  /**
+   * A member's notifications (#152): `unset` (default) has no destination; `saved` has an ntfy
+   * one; `failing` has one whose last send failed; `off` is an instance with them switched off.
+   * Writes are kept per page, so a save shows when the screen reads it back.
+   */
+  notifications?: 'unset' | 'saved' | 'failing' | 'off';
   /**
    * What another administrator changes between this page reading the settings and saving them.
    * The next `PATCH /api/admin/settings` applies it and answers `409 stale-version`, which is the
@@ -748,6 +817,32 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
   // A non-metal asset's whole sale (#103), kept per page so a sale or an undo shows on read-back.
   const assetSales = demoAssetSales(options.withSold === true);
   const assetValues = demoAssetValues(new Date(), (id) => assetSales.get(id)?.soldOn ?? null);
+  // The Maple Street house and the house price index (#150): whether it follows, and where.
+  let homeIndexArea: { area: 'STATE' | 'METRO'; placeId: string } | null =
+    options.homeIndex === 'following' ? { area: 'STATE', placeId: 'OH' } : null;
+  let homeFollowing = options.homeIndex === 'following';
+  // Its value history matches: the typed start, and the estimates once it follows.
+  const homeEntries = () => {
+    if (options.homeIndex) {
+      assetValues.replace(DEMO_HOME.id, homeIndexEntries(homeFollowing));
+    }
+  };
+  homeEntries();
+  const indexHome = () => {
+    if (homeFollowing && homeIndexArea) {
+      return followingHome(homeIndexArea.area, homeIndexArea.placeId);
+    }
+    if (!homeIndexArea) {
+      return purchasedHome();
+    }
+    const kept = followingHome(homeIndexArea.area, homeIndexArea.placeId).homeIndex;
+    return {
+      ...followingHome(homeIndexArea.area, homeIndexArea.placeId),
+      estimate: null,
+      homeIndex: kept,
+    };
+  };
+  const vehicle = demoVehicle(options.vehicle ?? 'empty');
   const billTerms = new Map<string, BillTermsFixture[]>();
   const debtTerms = new Map<string, DebtTermsFixture[]>();
   if (termsOn) {
@@ -767,8 +862,7 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
       ? DEMO_DEBT_SPLIT_ANSWERED
       : (DEMO_DEBT_DETAIL[id as keyof typeof DEMO_DEBT_DETAIL] ??
         DEMO_DEBT_STATE_DETAIL[id as keyof typeof DEMO_DEBT_STATE_DETAIL])) as
-      | { debt: Record<string, unknown> }
-      | undefined;
+      { debt: Record<string, unknown> } | undefined;
   /** A bill as the list reads it: today's row in force, and the next change already scheduled. */
   const billAsOfToday = <T extends { id: string }>(bill: T): T => {
     const rows = billTerms.get(bill.id);
@@ -889,6 +983,13 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
    * `passwordLoginLocked` is absent on purpose and derived below — see DEMO_INSTANCE_SETTINGS.
    */
   const adminSettings: AdminSettingsState = { ...DEMO_INSTANCE_SETTINGS, ...options.adminSettings };
+  /** The member's calendar link, if made in this run: never a real token. */
+  let calendarFeed: {
+    id: string;
+    createdAt: string;
+    lastUsedAt: string | null;
+    includeAmounts: boolean;
+  } | null = options.calendarFeed ?? null;
 
   /** What another administrator saved first, held until the next PATCH asks for it. */
   let foreignChange: Partial<AdminSettingsState> | null = options.adminConflict ?? null;
@@ -897,6 +998,16 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
   const card = structuredClone(DEMO_CARD);
   /** The Travel Card's cash back, moved by Record cash back, Undo and the rate. */
   const cashBackMode = options.cashBack ?? 'unsupported';
+  const rulesMode = options.rules ?? 'unsupported';
+  let rules = structuredClone(DEMO_RULES) as Record<string, unknown>[];
+  let billSuggestions = structuredClone(DEMO_BILL_SUGGESTIONS) as Record<string, unknown>[];
+  const rulesPage = () => ({
+    content: rules,
+    page: 0,
+    size: Math.max(rules.length, 1),
+    totalElements: rules.length,
+    totalPages: 1,
+  });
   const cashBack = structuredClone(DEMO_CASH_BACK) as {
     thisYear: string;
     rate: string | null;
@@ -931,7 +1042,9 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
       thresholds,
       cards,
       totals:
-        cards.length === 0 ? [] : [{ usage: usageOf(owed, limit, thresholds), cardCount: cards.length }],
+        cards.length === 0
+          ? []
+          : [{ usage: usageOf(owed, limit, thresholds), cardCount: cards.length }],
     };
   };
   /** Correct balance: the rows recorded in this run, newest first, and each account's balance. */
@@ -1035,9 +1148,20 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
       'oidcProvisioningEnabled',
       'metalPricesEnabled',
       'securityPricesEnabled',
+      'housePriceIndexEnabled',
+      'vinLookupEnabled',
+      'notificationsEnabled',
+      'calendarFeedsEnabled',
     ] as const) {
       if (typeof sent[flag] === 'boolean') adminSettings[flag] = sent[flag];
     }
+    if (Array.isArray(sent['notificationsLanHosts'])) {
+      adminSettings.notificationsLanHosts = (sent['notificationsLanHosts'] as unknown[])
+        .map((entry) => String(entry).trim().toLowerCase())
+        .filter((entry, index, all) => entry !== '' && all.indexOf(entry) === index);
+    }
+    // Off ends every link, as `AdminService` does (ADR-0075).
+    if (sent['calendarFeedsEnabled'] === false) calendarFeed = null;
     for (const text of ['oidcIssuerUri', 'oidcClientId', 'timeZone'] as const) {
       if (typeof sent[text] === 'string') adminSettings[text] = sent[text];
     }
@@ -1075,6 +1199,32 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
     adminSettings.updatedAt = SETTINGS_SAVED_AT;
   };
 
+  // A member's notification settings (#152), per page so a write shows on read-back.
+  const notificationMode = options.notifications ?? 'unset';
+  const notificationSettings = { ...DEMO_NOTIFICATION_SETTINGS };
+  if (notificationMode === 'off') {
+    Object.assign(notificationSettings, { available: false, instanceEnabled: false });
+  }
+  if (notificationMode === 'saved' || notificationMode === 'failing') {
+    Object.assign(notificationSettings, {
+      destination: { kind: 'NTFY', host: 'ntfy.example.org', tokenSaved: true },
+      billsDue: true,
+      debtPaymentsDue: true,
+      bankSync: true,
+      systemHealth: true,
+      lastSuccessAt: '2026-06-01T08:00:00Z',
+      version: 1,
+    });
+  }
+  if (notificationMode === 'failing') {
+    Object.assign(notificationSettings, {
+      lastFailureAt: '2026-06-01T09:00:00Z',
+      lastFailure: 'REJECTED',
+      lastFailureStatus: 401,
+      retryAfter: '2026-06-01T09:15:00Z',
+    });
+  }
+
   await page.route('**/api/**', async (route: Route) => {
     const url = new URL(route.request().url());
     const method = route.request().method();
@@ -1086,6 +1236,173 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
       typeof body === 'object' && body !== null
         ? (body as Record<string, unknown>)[name]
         : undefined;
+
+    // ---- notifications (#152, ADR-0074) ------------------------------------------------------
+    // The URL, topic and token are taken in and never answered back: only the kind and the host.
+    if (at === 'GET /api/notification-settings') {
+      // The list is the administrator's: members are not shown it.
+      return json(route, 200, {
+        ...notificationSettings,
+        lanHosts: session === 'owner' ? adminSettings.notificationsLanHosts : [],
+      });
+    }
+    if (at === 'PATCH /api/notification-settings') {
+      for (const flag of [
+        'billsDue',
+        'debtPaymentsDue',
+        'bankSync',
+        'systemHealth',
+        'includeDetails',
+      ] as const) {
+        if (typeof field(flag) === 'boolean') notificationSettings[flag] = field(flag) as boolean;
+      }
+      if (typeof field('leadDays') === 'number') {
+        notificationSettings.leadDays = field('leadDays') as number;
+      }
+      notificationSettings.version += 1;
+      return json(route, 200, notificationSettings);
+    }
+    if (at === 'PUT /api/notification-settings/destination') {
+      const kind = field('kind') === 'WEBHOOK' ? 'WEBHOOK' : 'NTFY';
+      const typed = String(kind === 'NTFY' ? field('serverUrl') : field('webhookUrl'));
+      let host = 'ntfy.example.org';
+      try {
+        host = new URL(typed).host;
+      } catch {
+        // The real server would refuse it; the screen only needs a host to show.
+      }
+      const keep = field('keepToken') === true && notificationSettings.destination?.tokenSaved;
+      notificationSettings.destination = {
+        kind,
+        host,
+        tokenSaved: kind === 'NTFY' && (typeof field('token') === 'string' || keep === true),
+      };
+      if (notificationSettings.version === 0) {
+        Object.assign(notificationSettings, {
+          billsDue: true,
+          debtPaymentsDue: true,
+          bankSync: true,
+        });
+      }
+      Object.assign(notificationSettings, {
+        lastSuccessAt: null,
+        lastFailureAt: null,
+        lastFailure: null,
+        lastFailureStatus: null,
+        retryAfter: null,
+      });
+      notificationSettings.version += 1;
+      return json(route, 200, notificationSettings);
+    }
+    if (at === 'DELETE /api/notification-settings/destination') {
+      notificationSettings.destination = null;
+      notificationSettings.version += 1;
+      return json(route, 200, notificationSettings);
+    }
+    if (at === 'POST /api/notification-settings/test') {
+      Object.assign(notificationSettings, { lastSuccessAt: SETTINGS_SAVED_AT });
+      return json(route, 200, { delivered: true, failure: null, status: null });
+    }
+
+    // ---- rules (#97) and "Looks like a bill" (#98) --------------------------------------------
+    if (/^\/api\/(rules|rule-runs|bill-suggestions)(\/|$)/.test(url.pathname)) {
+      if (rulesMode === 'unsupported') {
+        return json(
+          route,
+          404,
+          { status: 404, code: 'request-rejected', title: 'Request rejected' },
+          'application/problem+json',
+        );
+      }
+      if (session === 'viewer' && method !== 'GET') {
+        return json(
+          route,
+          403,
+          { status: 403, code: 'read-only-role', title: 'Read-only role' },
+          'application/problem+json',
+        );
+      }
+      if (at === 'GET /api/rules') return json(route, 200, rulesPage());
+      if (at === 'PUT /api/rules/order') {
+        const ids = (field('ids') as string[] | undefined) ?? [];
+        rules = ids.map((id, position) => ({
+          ...(rules.find((one) => one['id'] === id) ?? {}),
+          position,
+        }));
+        return json(route, 200, rulesPage());
+      }
+      if (at === 'POST /api/rules') {
+        const created = {
+          ...DEMO_RULES[0],
+          id: `rule-new-${rules.length + 1}`,
+          position: -1,
+          matchKind: field('matchKind'),
+          matchText: field('matchText'),
+          categoryId: field('categoryId') ?? null,
+          categoryName: field('categoryId') ? 'Groceries' : null,
+          renameTo: field('renameTo') ?? null,
+          accountId: field('accountId') ?? null,
+          amountMin: field('amountMin') ?? null,
+          amountMax: field('amountMax') ?? null,
+        };
+        rules = [created, ...rules];
+        return json(route, 201, created);
+      }
+      const ruleAction = /^\/api\/rules\/([^/]+)(?:\/(apply-preview|apply))?$/.exec(url.pathname);
+      if (ruleAction && ruleAction[2] === 'apply-preview') {
+        return json(route, 200, DEMO_RULE_APPLY_PREVIEW);
+      }
+      if (ruleAction && ruleAction[2] === 'apply') {
+        const run = {
+          id: 'run-0001',
+          filed: DEMO_RULE_APPLY_PREVIEW.count,
+          createdAt: '2026-08-20T12:00:00Z',
+        };
+        rules = rules.map((one) => (one['id'] === ruleAction[1] ? { ...one, lastRun: run } : one));
+        return json(route, 200, run);
+      }
+      if (ruleAction && method === 'DELETE') {
+        rules = rules.filter((one) => one['id'] !== ruleAction[1]);
+        return route.fulfill({ status: 204 });
+      }
+      if (ruleAction && method === 'PATCH') {
+        const edited = {
+          ...(rules.find((one) => one['id'] === ruleAction[1]) ?? {}),
+          ...(body as object),
+        };
+        rules = rules.map((one) => (one['id'] === ruleAction[1] ? edited : one));
+        return json(route, 200, edited);
+      }
+      if (/^\/api\/rule-runs\/[^/]+\/undo$/.test(url.pathname)) {
+        rules = rules.map((one) => ({ ...one, lastRun: null }));
+        return json(route, 200, { restored: DEMO_RULE_APPLY_PREVIEW.count, leftAlone: 0 });
+      }
+      if (at === 'GET /api/bill-suggestions') {
+        return json(route, 200, {
+          content: billSuggestions,
+          page: 0,
+          size: Math.max(billSuggestions.length, 1),
+          totalElements: billSuggestions.length,
+          totalPages: 1,
+        });
+      }
+      if (
+        at === 'POST /api/bill-suggestions/dismissals' ||
+        at === 'POST /api/bill-suggestions/links'
+      ) {
+        billSuggestions = billSuggestions.filter((one) => one['payeeId'] !== field('payeeId'));
+        return route.fulfill({ status: 204 });
+      }
+      const undismissed = /^\/api\/bill-suggestions\/dismissals\/([^/]+)$/.exec(url.pathname);
+      if (undismissed && method === 'DELETE') {
+        const back = DEMO_BILL_SUGGESTIONS.find((one) => one.payeeId === undismissed[1]);
+        if (back && !billSuggestions.some((one) => one['payeeId'] === back.payeeId)) {
+          billSuggestions = [structuredClone(back), ...billSuggestions];
+        }
+        return route.fulfill({ status: 204 });
+      }
+      return problem(route, DEMO_PROBLEMS.notFound);
+    }
 
     // ---- the Planner (#54, ADR-0061) --------------------------------------------------------
     // Registered first, ahead of the real bills, income and envelopes it also reads, so a write
@@ -1137,6 +1454,42 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
         : route.fulfill({ status: 204 });
     }
 
+    // ---- the member's own calendar link (ADR-0075) ----------------------------------------
+    // Any role may use these. The link is answered once, at creation, as the server does.
+    if (url.pathname === '/api/calendar-feeds' || url.pathname.startsWith('/api/calendar-feeds/')) {
+      if (session === 'anonymous') {
+        return problem(route, DEMO_PROBLEMS.notAuthenticated);
+      }
+      if (at === 'GET /api/calendar-feeds') {
+        return json(route, 200, {
+          available: adminSettings.calendarFeedsEnabled,
+          feeds: calendarFeed ? [calendarFeed] : [],
+        });
+      }
+      if (at === 'POST /api/calendar-feeds') {
+        if (!adminSettings.calendarFeedsEnabled) {
+          return json(route, 409, {
+            status: 409,
+            code: 'calendar-feeds-off',
+            title: 'Calendar links are not turned on for this server',
+            correlationId: 'demo-correlation',
+          });
+        }
+        calendarFeed = {
+          id: 'cal-0001',
+          createdAt: '2026-08-14T09:12:00Z',
+          lastUsedAt: null,
+          includeAmounts: field('includeAmounts') === true,
+        };
+        return json(route, 201, { ...calendarFeed, path: `/cal/${DEMO_CALENDAR_TOKEN}.ics` });
+      }
+      if (method === 'DELETE' && calendarFeed && url.pathname.endsWith(`/${calendarFeed.id}`)) {
+        calendarFeed = null;
+        return route.fulfill({ status: 204 });
+      }
+      return problem(route, DEMO_PROBLEMS.notFound);
+    }
+
     // ---- the instance an operator runs ----------------------------------------------------
     // Administrator-only, and that is enforced here rather than assumed: the console hides its
     // link and the guard refuses the route, but `403 not-instance-admin` is the control (ADR-0029),
@@ -1159,6 +1512,17 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
       }
       if (at === 'GET /api/admin/time-zones') {
         return json(route, 200, { content: DEMO_TIME_ZONES });
+      }
+      if (at === 'GET /api/admin/health') {
+        const health =
+          options.health === 'attention'
+            ? DEMO_SYSTEM_HEALTH_ATTENTION
+            : options.health === 'no-backup'
+              ? DEMO_SYSTEM_HEALTH_NO_BACKUP
+              : options.health === 'failed'
+                ? DEMO_SYSTEM_HEALTH_FAILED
+                : DEMO_SYSTEM_HEALTH;
+        return json(route, 200, health);
       }
       if (at === 'GET /api/admin/settings') {
         return json(route, 200, settingsResponse());
@@ -2166,7 +2530,11 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
           options['columns'] === undefined ? DEMO_IMPORT_CSV_ASKING : DEMO_IMPORT_CSV_PREVIEW,
         );
       }
-      return json(route, 200, { ...DEMO_IMPORT_PREVIEW, format: field('format') ?? 'OFX' });
+      return json(route, 200, {
+        ...DEMO_IMPORT_PREVIEW,
+        format: field('format') ?? 'OFX',
+        ...(rulesMode === 'demo' ? { rules: DEMO_IMPORT_RULED, rulesTruncated: false } : {}),
+      });
     }
     if (at === 'POST /api/imports') {
       // What the decisions sent would write: the new rows, plus each suspected one included.
@@ -2457,7 +2825,9 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
         return problem(route, DEMO_PROBLEMS.notAMember);
       }
       const key = String(field('key') ?? '');
-      const offered = demoAdvice(mode, '2026-08', dismissedTips).tips.some((tip) => tip.key === key);
+      const offered = demoAdvice(mode, '2026-08', dismissedTips).tips.some(
+        (tip) => tip.key === key,
+      );
       if (!offered) {
         return problem(route, DEMO_PROBLEMS.notFound);
       }
@@ -2466,7 +2836,12 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
     }
 
     const summaryRoute = /^\/api\/periods\/([^/]+)\/summary$/.exec(url.pathname);
-    if (summaryRoute && method === 'GET' && options.advice === 'over' && summaryRoute[1] === '2026-08') {
+    if (
+      summaryRoute &&
+      method === 'GET' &&
+      options.advice === 'over' &&
+      summaryRoute[1] === '2026-08'
+    ) {
       return json(route, 200, DEMO_PERIOD_SUMMARY_OVERSPENT);
     }
     if (summaryRoute && method === 'GET') {
@@ -3661,6 +4036,25 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
       return json(route, 200, answer);
     }
 
+    // ---- a car's details and the VIN lookup (#151) ---------------------------------------
+    // Hand-written in vehicle-value.ts. The lookup answers here: nothing reaches NHTSA.
+    if (at === `PUT /api/assets/${DEMO_CAR_ID}/vehicle`) {
+      const sent = readBody(route);
+      vehicle.save(
+        typeof sent === 'object' && sent !== null ? (sent as Record<string, unknown>) : {},
+      );
+      return json(route, 200, {});
+    }
+    if (at === 'GET /api/vin-lookup') {
+      return json(route, 200, {
+        enabled: adminSettings.vinLookupEnabled,
+        source: adminSettings.vinLookupSource,
+      });
+    }
+    if (at === 'POST /api/vin-lookup') {
+      return json(route, 200, DEMO_VIN_DECODED);
+    }
+
     // ---- assets and net worth (#36) -------------------------------------------------------
     // Served from asset-api.generated.ts, which `DemoFixtureIT` GENERATES from the real
     // application. Nothing here computes a value, an equity or a net worth. A debt no generated
@@ -3718,7 +4112,8 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
             };
           }
           // A value added or deleted on the Value history page is the asset's value now.
-          return latest ? { ...asset, value: latest.value, valueAsOf: latest.date } : asset;
+          const valued = latest ? { ...asset, value: latest.value, valueAsOf: latest.date } : asset;
+          return vehicle.decorate(valued);
         });
         const gold = list.content.find((asset) => asset.id === 'ast-0002')!;
         const silver = list.content.find((asset) => asset.id === 'ast-0003')!;
@@ -3740,7 +4135,13 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
               ...more('PALLADIUM', 1),
             ]
           : [];
-        const everyone = [...base, ...extra];
+        const withIndex = options.homeIndex
+          ? [
+              ...base.filter((asset) => asset.id !== DEMO_HOME.id),
+              indexHome() as (typeof base)[number],
+            ]
+          : base;
+        const everyone = [...withIndex, ...extra];
         const status = url.searchParams.get('status');
         const content =
           status === 'SOLD'
@@ -3776,6 +4177,38 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
     }
     if (at === 'GET /api/metal-prices') {
       return json(route, 200, ASSET_API['GET /api/metal-prices']);
+    }
+    if (at === 'GET /api/house-price-index') {
+      return json(
+        route,
+        200,
+        options.homeIndex ? DEMO_HOUSE_PRICE_INDEX : DEMO_HOUSE_PRICE_INDEX_OFF,
+      );
+    }
+    if (at === `PATCH /api/assets/${DEMO_HOME.id}` && options.homeIndex) {
+      if (session === 'viewer') {
+        return problem(route, DEMO_PROBLEMS.notAMember);
+      }
+      const sent = (typeof body === 'object' && body !== null ? body : {}) as Record<
+        string,
+        unknown
+      >;
+      if ('estimate' in sent) {
+        if (sent['estimate'] === 'HOUSE_PRICE_INDEX') {
+          homeIndexArea = {
+            area: sent['indexArea'] === 'METRO' ? 'METRO' : 'STATE',
+            placeId: String(sent['indexPlaceId'] ?? 'OH'),
+          };
+          homeFollowing = true;
+        } else {
+          homeFollowing = false;
+        }
+      } else if ('value' in sent) {
+        // A typed value stops the estimate (#63).
+        homeFollowing = false;
+      }
+      homeEntries();
+      return json(route, 200, indexHome());
     }
     if (at === 'GET /api/release-notes') {
       return json(route, 200, DEMO_RELEASE_NOTES);

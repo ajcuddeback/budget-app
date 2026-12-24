@@ -1,6 +1,7 @@
 package com.budgetowl.common.web;
 
 import java.util.List;
+import org.springframework.data.domain.PageRequest;
 
 /**
  * The collection envelope every list endpoint returns, from day one — retrofitting pagination is a
@@ -16,6 +17,18 @@ public record PageResponse<T>(
 
     public PageResponse {
         content = List.copyOf(content);
+    }
+
+    /**
+     * The page a query is asked for: the size clamped to 1..{@link #MAXIMUM_SIZE} (0 or less is
+     * {@link #DEFAULT_SIZE}), a negative page read as the first, and a page so large its offset
+     * would not fit an {@code int} read as the last page that fits (#78). Every row is long before
+     * that, so the answer is an empty page, as {@link #of} gives, and never a 500.
+     */
+    public static PageRequest request(int requestedPage, int requestedSize) {
+        int size = Math.clamp(requestedSize <= 0 ? DEFAULT_SIZE : requestedSize, 1, MAXIMUM_SIZE);
+        int page = Math.clamp(requestedPage, 0, Integer.MAX_VALUE / size);
+        return PageRequest.of(page, size);
     }
 
     /**

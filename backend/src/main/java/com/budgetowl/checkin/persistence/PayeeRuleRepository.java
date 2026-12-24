@@ -30,7 +30,23 @@ public interface PayeeRuleRepository extends Repository<PayeeRule, UUID> {
     List<PayeeRule> findForPayees(
             @Param("householdId") UUID householdId, @Param("payeeIds") Collection<UUID> payeeIds);
 
-    /** The categories page's list, by payee name and then id for a stable page. */
+    /** Every rule, in the order they are tried (#97). At most the cap, so one list. */
+    @Query(
+            """
+            select r from PayeeRule r
+            where r.householdId = :householdId
+            order by r.position asc, r.createdAt asc, r.id asc
+            """)
+    List<PayeeRule> findOrdered(@Param("householdId") UUID householdId);
+
+    /** The top of the order, for a new rule to go above; null when there are none. */
+    @Query("select min(r.position) from PayeeRule r where r.householdId = :householdId")
+    Integer topPosition(@Param("householdId") UUID householdId);
+
+    /**
+     * The categories page's list, as a phone a release behind reads it: the rules that name a payee
+     * and file it under a category. By payee name and then id for a stable page.
+     */
     @Query(
             value =
                     """
@@ -38,11 +54,15 @@ public interface PayeeRuleRepository extends Repository<PayeeRule, UUID> {
                     where r.householdId = :householdId
                       and p.householdId = :householdId
                       and p.id = r.payeeId
+                      and r.categoryId is not null
                     order by lower(p.name) asc, r.id asc
                     """,
             countQuery =
                     """
-                    select count(r) from PayeeRule r where r.householdId = :householdId
+                    select count(r) from PayeeRule r
+                    where r.householdId = :householdId
+                      and r.payeeId is not null
+                      and r.categoryId is not null
                     """)
     Page<PayeeRule> findPage(@Param("householdId") UUID householdId, Pageable pageable);
 }

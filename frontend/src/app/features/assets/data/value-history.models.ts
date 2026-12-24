@@ -20,7 +20,7 @@ export interface ValueEntry {
   currency: string;
   /** `YYYY-MM-DD`. */
   date: string;
-  /** Where it came from: `MANUAL` today, a price source later. */
+  /** Where it came from: `MANUAL`, `BANK`, `INDEX` (a house price index estimate), or newer. */
   source: string;
   createdAt: string;
 }

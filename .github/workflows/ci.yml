@@ -428,6 +428,18 @@ jobs:
         uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e # v3.0.0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # The scan's version is chosen here, not by the action's default, and the self-check
+          # below is built at the same one (tools/gitleaks-check.sh PINNED).
+          GITLEAKS_VERSION: 8.24.3
+      - name: gitleaks config self-check
+        # Proves .gitleaks.toml's one exception merges with the default rule rather than replacing
+        # it (#109), and that the repository's history scans clean, with the version above. Built
+        # from its Go module at that tag, which the Go checksum database pins; the self-check reads
+        # the version back from the binary and, under CI, fails on any other. With the runner's Go,
+        # which fetches the go.mod toolchain itself when it is older.
+        run: |
+          go install github.com/zricethezav/gitleaks/v8@v8.24.3
+          GITLEAKS="$(go env GOPATH)/bin/gitleaks" tools/gitleaks-check.sh --selfcheck
 
   codeql:
     name: CodeQL

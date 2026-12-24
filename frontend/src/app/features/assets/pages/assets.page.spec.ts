@@ -838,6 +838,20 @@ describe('AssetsPage', () => {
     });
   });
 
+  it('draws Value over time again after a save, so the chart shows the new value', async () => {
+    const fixture = await render({ assets: [HOME] });
+    assetsService.update.mockReturnValue(of(HOME));
+    const before = valueService.kindHistory.mock.calls.length;
+
+    buttonNamed(root(fixture), /Edit/).click();
+    await settle(fixture);
+    type(root(fixture), '#asset-value', '415000');
+    buttonNamed(dialog(fixture), 'Save').click();
+    await settle(fixture);
+
+    expect(valueService.kindHistory.mock.calls.length).toBeGreaterThan(before);
+  });
+
   it('deletes an asset only after asking', async () => {
     const fixture = await render({ assets: [HOME] });
     assetsService.remove.mockReturnValue(of(undefined));

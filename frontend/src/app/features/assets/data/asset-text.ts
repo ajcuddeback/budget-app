@@ -6,6 +6,7 @@ import {
   AssetKind,
   AssetValuation,
   CreateAssetRequest,
+  HousePriceArea,
   MassUnit,
   Metal,
   UpdateAssetRequest,
@@ -80,8 +81,37 @@ export function shortfall(
 /** A day older than this shows its date rather than an age. */
 const DAY_SECONDS = 24 * 60 * 60;
 
+/**
+ * A car kept on its depreciation curve (#151): "Estimated: bought for $32,000.00 in Mar 2023, about
+ * 15% a year". Null when no estimate is on, or a server a release behind sent no details.
+ */
+export function estimateSaid(asset: Asset, f: Formatters): Said | null {
+  const vehicle = asset.vehicle;
+  if (
+    asset.estimate !== 'DEPRECIATION' ||
+    !vehicle ||
+    vehicle.estimateStartValue === null ||
+    vehicle.estimateStartDate === null ||
+    vehicle.estimateRate === null
+  ) {
+    return null;
+  }
+  return {
+    key: vehicle.estimateFrom === 'VALUE' ? 'assets.estimated.value' : 'assets.estimated.purchase',
+    params: {
+      price: f.money(vehicle.estimateStartValue, asset.currency),
+      month: f.month(vehicle.estimateStartDate.slice(0, 7)),
+      rate: trimDecimal(vehicle.estimateRate),
+    },
+  };
+}
+
 /** Where the value came from, and how old it is: "Updated Nov 2026", "Spot $2,341.10/oz, 2 hours ago". */
 export function valueSource(asset: Asset, f: Formatters, now: Date): Said {
+  const estimated = estimateSaid(asset, f);
+  if (estimated !== null) {
+    return estimated;
+  }
   if (asset.valuation === 'LIVE_PRICE') {
     if (asset.price === null) {
       return { key: 'assets.noPriceYet' };
@@ -108,6 +138,16 @@ export function valueSource(asset: Asset, f: Formatters, now: Date): Said {
         : { key: 'assets.invest.fromHoldings' };
     }
   }
+  if (asset.valueSource === 'INDEX' && asset.valueAsOf !== null) {
+    // An estimate, said as one, with the area and the quarter it comes from (#150).
+    const index = asset.homeIndex;
+    return index?.placeName && index.period
+      ? {
+          key: 'assets.index.estimated',
+          params: { place: index.placeName, period: quarterSaid(index.period) },
+        }
+      : { key: 'assets.index.estimatedOn', params: { date: f.date(asset.valueAsOf) } };
+  }
   if (asset.valueSource === 'BANK' && asset.valueAsOf !== null) {
     // A market value the bank reported: a valuation, never money moving (rule 32a).
     return { key: 'assets.invest.fromBank', params: { date: f.date(asset.valueAsOf) } };
@@ -115,6 +155,31 @@ export function valueSource(asset: Asset, f: Formatters, now: Date): Said {
   return asset.valueAsOf === null
     ? { key: 'assets.noValue' }
     : { key: 'assets.updated', params: { month: f.month(asset.valueAsOf.slice(0, 7)) } };
+}
+
+/** `2026-Q3` → `2026 Q3`, as the screen says a quarter. */
+export function quarterSaid(period: string): string {
+  return period.replace('-', ' ');
+}
+
+/**
+ * The line under a home that follows the house price index, when the value line does not already
+ * say it: waiting for figures newer than its start, or held back. Null otherwise.
+ */
+export function homeIndexSaid(asset: Asset): Said | null {
+  const index = asset.homeIndex;
+  if (asset.estimate !== 'HOUSE_PRICE_INDEX' || !index) {
+    return null;
+  }
+  if (index.heldBack) {
+    return { key: 'assets.index.heldBack' };
+  }
+  if (asset.valueSource !== 'INDEX') {
+    return index.placeName
+      ? { key: 'assets.index.waiting', params: { place: index.placeName } }
+      : { key: 'assets.index.waitingNoPlace' };
+  }
+  return null;
 }
 
 /** "2 troy oz of gold · purity 0.9167". Null for anything that is not a metal holding. */
@@ -186,6 +251,10 @@ export interface AssetFormValue {
   /** A new metal holding only (#103): what was paid, and the account it came From. */
   paid: string;
   paidFrom: string;
+  /** A home only (#150): whether it follows the house price index, and for which area. */
+  followIndex: boolean;
+  indexArea: HousePriceArea;
+  indexPlaceId: string;
 }
 
 function trimmed(text: string): string | undefined {
@@ -279,7 +348,36 @@ export function buildUpdateAsset(asset: Asset, form: AssetFormValue): UpdateAsse
   if (note !== asset.note) {
     request.note = note;
   }
+  if (asset.kind === 'PROPERTY') {
+    Object.assign(request, indexChange(asset, form, request.value !== undefined));
+  }
   return request;
+}
+
+/**
+ * The house price index part of the PATCH (#150): sent only when the member changed it, so a
+ * rename never mentions it. A typed value stops the estimate on the server, so following on from
+ * one, or from a new area, sends the start with it.
+ */
+function indexChange(
+  asset: Asset,
+  form: AssetFormValue,
+  typed: boolean,
+): Partial<UpdateAssetRequest> {
+  const following = asset.estimate === 'HOUSE_PRICE_INDEX';
+  if (!form.followIndex) {
+    return following && !typed ? { estimate: null } : {};
+  }
+  const sameArea =
+    asset.homeIndex?.area === form.indexArea && asset.homeIndex?.placeId === form.indexPlaceId;
+  if (following && sameArea && !typed) {
+    return {};
+  }
+  return {
+    estimate: 'HOUSE_PRICE_INDEX',
+    indexArea: form.indexArea,
+    indexPlaceId: form.indexPlaceId,
+  };
 }
 
 function optional<K extends string>(key: K, value: string | undefined): Partial<Record<K, string>> {

@@ -156,8 +156,9 @@ It uses your own SimpleFIN account, can only read, and your instance talks to Si
 
 ### What a synced row does
 
-19. **It goes straight in**, like a typed entry: it moves the account balance, has no category,
-    and is marked as synced. The date is the posted date in the instance's time zone; payee and
+19. **It goes straight in**, like a typed entry: it moves the account balance, has no category
+    unless one of the household's rules files it (#97, [transaction-rules.md](transaction-rules.md):
+    category and payee only, first match wins), and is marked as synced. The date is the posted date in the instance's time zone; payee and
     note are filled and normalised as in file import rule 8. A sync **never publishes
     `TransactionsCreated`**, so no plan link attaches itself.
 20. **Exact duplicate (tier 1): skipped silently.** A new `external_id` scheme,
@@ -186,8 +187,8 @@ It uses your own SimpleFIN account, can only read, and your instance talks to Si
 25. **Questions are counted as "needs you"** on the Connections screen and appear in the weekly
     check-in's step 1 under *Needs you*. All unanswered ones show, whatever their date. Answers
     there write at once, outside the draft, and the step is not skipped while any is open.
-26. **Uncategorised synced rows** appear in the check-in's existing Categorize step and the
-    ledger's "Needs a category" queue, with no new behavior.
+26. **Uncategorised synced rows** (no rule matched) appear in the check-in's existing Categorize
+    step and the ledger's "Needs a category" queue, with no new behavior.
 27. **Never attaches** to a bill, envelope or debt payment
     ([file-import.md rule 10](file-import.md#10-what-import-never-does)).
 28. **Never creates a transfer.** Money moved between two linked accounts arrives as two rows, and
@@ -752,7 +753,8 @@ Each fails if its control is removed.
 - Other providers (Plaid, GoCardless Bank Account Data): future, behind `BankDataProvider`.
 - Pending transactions (ADR-0066).
 - Payments or any write scope (ADR-0020).
-- Automatic categorising, bill attaching, transfer pairing or balance correction.
+- Automatic bill attaching, transfer pairing or balance correction. (Categorising is the
+  household's own rules since #97, never a guess.)
 - A sync schedule the user can configure.
 - A SimpleFIN bridge on a private address (the SSRF rule refuses it).
 

@@ -57,7 +57,33 @@ public record ImportPreview(
         CsvShape csv,
         Boolean mappingMatchesSaved,
         List<CardPaymentRow> cardPayments,
-        boolean cardPaymentsTruncated) {
+        boolean cardPaymentsTruncated,
+        List<RuledRow> rules,
+        boolean rulesTruncated) {
+
+    /**
+     * A row a rule will file or rename if it is saved as a plain row (#97,
+     * docs/features/transaction-rules.md rule 6). Bounded like {@code attention}.
+     *
+     * @param matchText the rule's text as written, so the review can say which rule
+     * @param categoryId null when the rule only renames, or its category is archived
+     */
+    public record RuledRow(
+            int row,
+            LocalDate date,
+            BigDecimal amount,
+            String payeeName,
+            UUID ruleId,
+            String matchText,
+            UUID categoryId,
+            String categoryName,
+            String renameTo) {
+
+        @Override
+        public String toString() {
+            return "RuledRow[row=" + row + "]";
+        }
+    }
 
     /** The account, as the confirm button names it. */
     public record AccountSummary(UUID id, String name, String lastFour, String currency) {
