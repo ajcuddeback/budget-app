@@ -70,6 +70,10 @@ test.describe('notifications', () => {
     await expect(
       section.getByText('On. Members can send alerts to their own ntfy server or webhook.'),
     ).toBeVisible();
+    await expect(section.getByText('None listed.')).toBeVisible();
+    await section.getByLabel('Address on your network').fill('ntfy.lan');
+    await section.getByRole('button', { name: 'Add' }).click();
+    await expect(section.getByRole('button', { name: 'Remove ntfy.lan' })).toBeVisible();
     await ui.shot('admin-notifications');
     expect(await ui.a11y('admin, notifications')).toBe(0);
     ui.noErrors();

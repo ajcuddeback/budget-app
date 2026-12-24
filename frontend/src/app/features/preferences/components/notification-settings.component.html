@@ -167,8 +167,10 @@
           />
         </div>
       }
-      @if (settings().lanAllowed) {
-        <p class="card-note">{{ 'notifications.lanAllowed' | t }}</p>
+      @if (lanHostList(); as hosts) {
+        <p class="card-note" data-testid="notifications-lan-hosts">
+          {{ 'notifications.lanAllowed' | t: { hosts } }}
+        </p>
       }
       <div class="actions">
         <button type="submit" class="btn btn-primary" [disabled]="busy()">

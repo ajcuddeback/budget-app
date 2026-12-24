@@ -2,6 +2,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { buttonNamed, settle } from '../../testing/helpers';
+import { NotificationsSwitchComponent } from '../admin/components/notifications-switch.component';
 import { NotificationSettingsComponent } from './components/notification-settings.component';
 import { NotificationSettings } from './data/notifications.models';
 import { NotificationsService } from './data/notifications.service';
@@ -10,7 +11,7 @@ const OFF: NotificationSettings = {
   available: false,
   instanceEnabled: false,
   keyConfigured: true,
-  lanAllowed: false,
+  lanHosts: [],
   destination: null,
   billsDue: false,
   debtPaymentsDue: false,
@@ -199,5 +200,59 @@ describe('NotificationsService', () => {
     });
     expect(http.expectOne('/api/notification-settings/test').request.method).toBe('POST');
     http.verify();
+  });
+});
+
+describe('NotificationsSwitchComponent (Admin)', () => {
+  async function render(lanHosts: string[]) {
+    TestBed.configureTestingModule({});
+    const fixture = TestBed.createComponent(NotificationsSwitchComponent);
+    fixture.componentRef.setInput('enabled', true);
+    fixture.componentRef.setInput('configured', true);
+    fixture.componentRef.setInput('lanHosts', lanHosts);
+    await settle(fixture);
+    return fixture;
+  }
+
+  it('says only listed addresses on your own network can receive notifications', async () => {
+    const fixture = await render([]);
+
+    expect(fixture.nativeElement.textContent).toContain(
+      'Only these addresses on your own network can receive notifications.',
+    );
+    expect(fixture.nativeElement.textContent).toContain('None listed.');
+  });
+
+  it('adds a host by sending the whole new list', async () => {
+    const fixture = await render(['ntfy.lan']);
+    const changed = vi.fn();
+    fixture.componentInstance.changed.subscribe(changed);
+    const root = fixture.nativeElement as HTMLElement;
+
+    const input = root.querySelector('#notifications-lan-entry') as HTMLInputElement;
+    input.value = ' 192.168.1.20:8080 ';
+    input.dispatchEvent(new Event('input'));
+    buttonNamed(root, 'Add').click();
+
+    expect(changed).toHaveBeenCalledWith({
+      notificationsLanHosts: ['ntfy.lan', '192.168.1.20:8080'],
+    });
+  });
+
+  it('removes a host by sending the list without it', async () => {
+    const fixture = await render(['ntfy.lan', '192.168.1.20:8080']);
+    const changed = vi.fn();
+    fixture.componentInstance.changed.subscribe(changed);
+    const root = fixture.nativeElement as HTMLElement;
+
+    (root.querySelector('[aria-label="Remove ntfy.lan"]') as HTMLButtonElement).click();
+
+    expect(changed).toHaveBeenCalledWith({ notificationsLanHosts: ['192.168.1.20:8080'] });
+  });
+
+  it('offers no box once ten are listed', async () => {
+    const fixture = await render(Array.from({ length: 10 }, (_, i) => `host${i}.lan`));
+
+    expect(fixture.nativeElement.querySelector('#notifications-lan-entry')).toBeNull();
   });
 });

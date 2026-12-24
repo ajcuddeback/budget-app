@@ -14,14 +14,17 @@ test.beforeEach(async ({ page }) => {
 
 test('@doc Notifications: the administrator turns them on', async ({ page, doc }) => {
   doc.guide('get-reminders-on-your-phone');
-  await mockApi(page, { session: 'owner', adminSettings: { notificationsEnabled: false } });
-  await page.goto('/admin');
   const section = page.locator('section[aria-labelledby="admin-notifications-heading"]');
+  await mockApi(page, {
+    session: 'owner',
+    adminSettings: { notificationsEnabled: false, notificationsLanHosts: ['ntfy.lan'] },
+  });
+  await page.goto('/admin');
   const turnOn = section.getByRole('button', { name: 'Turn on notifications' });
   await expect(turnOn).toBeVisible();
   await doc.capture(
     'admin',
-    'Notifications under This instance on the Admin screen: off, what is sent and to whom, a Turn on notifications button, and the switch for servers on this network.',
+    'Notifications under This instance on the Admin screen: off, what is sent and to whom, a Turn on notifications button, and the list of servers on your own network, with ntfy.lan on it.',
     { focus: section, highlight: turnOn },
   );
 });

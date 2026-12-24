@@ -145,6 +145,12 @@ export class NotificationSettingsComponent {
     return saved.tokenSaved ? 'notifications.sendingNtfyToken' : 'notifications.sendingNtfy';
   });
 
+  /** The listed home-network hosts as one line, or null when there are none. */
+  protected readonly lanHostList = computed(() => {
+    const hosts = this.settings().lanHosts ?? [];
+    return hosts.length === 0 ? null : hosts.join(', ');
+  });
+
   protected readonly lastFailureKey = computed(() => {
     const failure = this.settings().lastFailure;
     return failure ? failureKey(failure) : null;

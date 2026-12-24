@@ -1,13 +1,16 @@
-import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input, output, signal } from '@angular/core';
 import { ApiError } from '../../../core/api-error';
 import { TranslatePipe } from '../../../core/i18n/t.pipe';
 import { ErrorAlertComponent } from '../../../shared/components/error-alert.component';
 
-/** A change to one of the two notification switches. */
+/** A change to the notifications switch, or the whole new list of home-network hosts. */
 export interface NotificationsSwitchChange {
   notificationsEnabled?: boolean;
-  notificationsLanAllowed?: boolean;
+  notificationsLanHosts?: string[];
 }
+
+/** The most hosts the server keeps (`LanHosts.MAXIMUM`). */
+export const MAXIMUM_LAN_HOSTS = 10;
 
 /**
  * The notifications switches (ADR-0074). Presentational, as the price switches: it says what is on,
@@ -51,26 +54,61 @@ export interface NotificationsSwitchChange {
           {{ 'admin.notifications.noKey' | t }}
         </p>
       }
-      <div class="stack lan">
-        <p class="card-note" data-testid="notifications-lan-state">
-          {{ (lanAllowed() ? 'admin.notifications.lanOn' : 'admin.notifications.lanOff') | t }}
-        </p>
-        <p class="card-note">{{ 'admin.notifications.lanHint' | t }}</p>
+      <section class="stack lan" aria-labelledby="notifications-lan-heading">
+        <h4 class="lan-title" id="notifications-lan-heading">
+          {{ 'admin.notifications.lanHeading' | t }}
+        </h4>
+        <p class="card-note">{{ 'admin.notifications.lanHelp' | t }}</p>
+        @if (lanHosts().length === 0) {
+          <p class="card-note" data-testid="notifications-lan-none">
+            {{ 'admin.notifications.lanNone' | t }}
+          </p>
+        } @else {
+          <ul class="hosts" data-testid="notifications-lan-hosts">
+            @for (host of lanHosts(); track host) {
+              <li>
+                <span class="host">{{ host }}</span>
+                <button
+                  type="button"
+                  class="btn btn-secondary"
+                  [disabled]="busy()"
+                  [attr.aria-label]="'admin.notifications.lanRemove' | t: { host }"
+                  (click)="remove(host)"
+                >
+                  {{ 'notifications.remove' | t }}
+                </button>
+              </li>
+            }
+          </ul>
+        }
+        @if (lanHosts().length < maximum) {
+          <form class="add" (submit)="add($event)">
+            <div class="field">
+              <label for="notifications-lan-entry">{{ 'admin.notifications.lanEntry' | t }}</label>
+              <input
+                id="notifications-lan-entry"
+                class="input"
+                autocomplete="off"
+                spellcheck="false"
+                maxlength="260"
+                placeholder="ntfy.lan or 192.168.1.20:8080"
+                aria-describedby="notifications-lan-format"
+                [value]="typed()"
+                (input)="typed.set($any($event.target).value)"
+              />
+              <p class="field-hint" id="notifications-lan-format">
+                {{ 'admin.notifications.lanFormat' | t }}
+              </p>
+            </div>
+            <div>
+              <button type="submit" class="btn btn-secondary" [disabled]="busy()">
+                {{ 'admin.notifications.lanAdd' | t }}
+              </button>
+            </div>
+          </form>
+        }
         <p class="card-note">{{ 'admin.notifications.lanNever' | t }}</p>
-        <div>
-          <button
-            type="button"
-            class="btn btn-secondary"
-            [disabled]="busy()"
-            (click)="changed.emit({ notificationsLanAllowed: !lanAllowed() })"
-          >
-            {{
-              (lanAllowed() ? 'admin.notifications.lanTurnOff' : 'admin.notifications.lanTurnOn')
-                | t
-            }}
-          </button>
-        </div>
-      </div>
+      </section>
     </div>
   `,
   styles: `
@@ -85,6 +123,31 @@ export interface NotificationsSwitchChange {
       border-block-start: 1px solid var(--color-divider);
       padding-block-start: var(--space-4);
     }
+    .lan-title {
+      margin: 0;
+      font-size: 1rem;
+    }
+    .hosts {
+      display: grid;
+      gap: var(--space-2);
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    .hosts li {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-2);
+    }
+    .host {
+      overflow-wrap: anywhere;
+    }
+    .add {
+      display: grid;
+      gap: var(--space-2);
+    }
   `,
 })
 export class NotificationsSwitchComponent {
@@ -96,8 +159,12 @@ export class NotificationsSwitchComponent {
     'admin.notifications.sent.sealed',
   ] as const;
 
+  protected readonly maximum = MAXIMUM_LAN_HOSTS;
+  protected readonly typed = signal('');
+
   readonly enabled = input.required<boolean>();
-  readonly lanAllowed = input.required<boolean>();
+  /** The home-network hosts as the server saved them. */
+  readonly lanHosts = input.required<readonly string[]>();
   /** Whether the instance key is set on the server; without it, there is nothing to turn on. */
   readonly configured = input.required<boolean>();
   readonly busy = input(false);
@@ -105,4 +172,19 @@ export class NotificationsSwitchComponent {
   readonly saved = input(false);
 
   readonly changed = output<NotificationsSwitchChange>();
+
+  /** Sends the list with the typed host added; the server checks it and answers with its own. */
+  protected add(event: Event): void {
+    event.preventDefault();
+    const host = this.typed().trim();
+    if (!host || this.busy()) {
+      return;
+    }
+    this.changed.emit({ notificationsLanHosts: [...this.lanHosts(), host] });
+    this.typed.set('');
+  }
+
+  protected remove(host: string): void {
+    this.changed.emit({ notificationsLanHosts: this.lanHosts().filter((entry) => entry !== host) });
+  }
 }

@@ -106,7 +106,7 @@
               </h3>
               <app-notifications-switch
                 [enabled]="current.notificationsEnabled === true"
-                [lanAllowed]="current.notificationsLanAllowed === true"
+                [lanHosts]="current.notificationsLanHosts ?? []"
                 [configured]="current.notificationsConfigured === true"
                 [busy]="notificationsSaving()"
                 [error]="notificationsError()"

@@ -20,7 +20,8 @@ export interface NotificationSettings {
   available: boolean;
   instanceEnabled: boolean;
   keyConfigured: boolean;
-  lanAllowed: boolean;
+  /** The hosts on the home network a destination may name, as the administrator lists them. */
+  lanHosts: string[];
   destination: NotificationDestination | null;
   billsDue: boolean;
   debtPaymentsDue: boolean;

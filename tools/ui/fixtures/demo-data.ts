@@ -413,9 +413,9 @@ export const DEMO_INSTANCE_SETTINGS = {
   vinLookupEnabled: false as boolean,
   vinLookupSource: 'vpic.nhtsa.dot.gov',
   // Notifications (ADR-0074): on, so a member's Settings can show the section; the instance key
-  // is configured; servers on the home network are not allowed.
+  // is configured; no host on the home network is listed.
   notificationsEnabled: true as boolean,
-  notificationsLanAllowed: false as boolean,
+  notificationsLanHosts: [] as string[],
   notificationsConfigured: true as boolean,
   // Chosen, so a capture never moves the zone by itself: the console sets an unchosen one from
   // the device it is opened on.
@@ -2575,7 +2575,7 @@ export const DEMO_NOTIFICATION_SETTINGS = {
   available: true as boolean,
   instanceEnabled: true as boolean,
   keyConfigured: true,
-  lanAllowed: false,
+  lanHosts: [] as string[],
   destination: null as { kind: 'NTFY' | 'WEBHOOK'; host: string; tokenSaved: boolean } | null,
   billsDue: false,
   debtPaymentsDue: false,

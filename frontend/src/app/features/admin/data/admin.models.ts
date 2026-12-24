@@ -67,8 +67,11 @@ export interface InstanceSettings {
   vinLookupSource?: string;
   /** Notifications to members' own ntfy topics and webhooks (ADR-0074). Absent from an older server. */
   notificationsEnabled?: boolean;
-  /** Whether a destination may be on this network (private addresses, and http to them). */
-  notificationsLanAllowed?: boolean;
+  /**
+   * The hosts on the home network a destination may name, exact `host` or `host:port`, at most 10.
+   * Only these may be reached on a private address, or over http.
+   */
+  notificationsLanHosts?: string[];
   /** Whether the instance key that seals destinations is set. Never the key itself. */
   notificationsConfigured?: boolean;
   /**
@@ -135,7 +138,8 @@ export interface UpdateSettingsRequest {
   housePriceIndexEnabled?: boolean;
   vinLookupEnabled?: boolean;
   notificationsEnabled?: boolean;
-  notificationsLanAllowed?: boolean;
+  /** Replaces the whole list. */
+  notificationsLanHosts?: string[];
   timeZone?: string;
   version: number;
 }

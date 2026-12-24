@@ -488,7 +488,8 @@ export type AdminSettingsState = {
   /** The host a VIN would be sent to; from the server's environment, never settable. */
   vinLookupSource: string;
   notificationsEnabled: boolean;
-  notificationsLanAllowed: boolean;
+  /** Exact host or host:port entries on the home network, at most 10. */
+  notificationsLanHosts: string[];
   /** Whether the instance key is set. Never the key. */
   notificationsConfigured: boolean;
   /** The zone "today" is read in; null until the administrator's browser or they choose one. */
@@ -838,7 +839,8 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
       ? DEMO_DEBT_SPLIT_ANSWERED
       : (DEMO_DEBT_DETAIL[id as keyof typeof DEMO_DEBT_DETAIL] ??
         DEMO_DEBT_STATE_DETAIL[id as keyof typeof DEMO_DEBT_STATE_DETAIL])) as
-      { debt: Record<string, unknown> } | undefined;
+      | { debt: Record<string, unknown> }
+      | undefined;
   /** A bill as the list reads it: today's row in force, and the next change already scheduled. */
   const billAsOfToday = <T extends { id: string }>(bill: T): T => {
     const rows = billTerms.get(bill.id);
@@ -1110,9 +1112,13 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
       'housePriceIndexEnabled',
       'vinLookupEnabled',
       'notificationsEnabled',
-      'notificationsLanAllowed',
     ] as const) {
       if (typeof sent[flag] === 'boolean') adminSettings[flag] = sent[flag];
+    }
+    if (Array.isArray(sent['notificationsLanHosts'])) {
+      adminSettings.notificationsLanHosts = (sent['notificationsLanHosts'] as unknown[])
+        .map((entry) => String(entry).trim().toLowerCase())
+        .filter((entry, index, all) => entry !== '' && all.indexOf(entry) === index);
     }
     for (const text of ['oidcIssuerUri', 'oidcClientId', 'timeZone'] as const) {
       if (typeof sent[text] === 'string') adminSettings[text] = sent[text];
@@ -1192,7 +1198,10 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
     // ---- notifications (#152, ADR-0074) ------------------------------------------------------
     // The URL, topic and token are taken in and never answered back: only the kind and the host.
     if (at === 'GET /api/notification-settings') {
-      return json(route, 200, notificationSettings);
+      return json(route, 200, {
+        ...notificationSettings,
+        lanHosts: adminSettings.notificationsLanHosts,
+      });
     }
     if (at === 'PATCH /api/notification-settings') {
       for (const flag of [
