@@ -1,6 +1,7 @@
 package com.budgetowl.bank.service;
 
 import com.budgetowl.bank.domain.ConnectionStatus;
+import com.budgetowl.bank.domain.InvestmentLinkFlag;
 import com.budgetowl.bank.domain.LinkFlag;
 import com.budgetowl.bank.domain.SuspendReason;
 import com.budgetowl.common.Money;
@@ -28,11 +29,39 @@ public final class BankViews {
             List<Link> links,
             int openQuestions,
             Instant syncNowAllowedAt,
-            String syncNowBlockedReason) {
+            String syncNowBlockedReason,
+            List<InvestmentLink> investments) {
 
         @Override
         public String toString() {
             return "Connection[id=" + id + ", status=" + status + "]";
+        }
+    }
+
+    /**
+     * A bank account tracked as an investment (#99, rule 32a): no rows, a value each sync.
+     *
+     * @param bankValue the investment's value as the bank last gave it, in its currency
+     * @param holdingsRead how many holdings the last sync applied
+     * @param holdingsSkipped how many it could not read
+     */
+    public record InvestmentLink(
+            UUID id,
+            UUID assetId,
+            String assetName,
+            String bankName,
+            String bankAccountName,
+            boolean createdAsset,
+            InvestmentLinkFlag flag,
+            Money bankValue,
+            String currency,
+            Instant valueAsOf,
+            int holdingsRead,
+            int holdingsSkipped) {
+
+        @Override
+        public String toString() {
+            return "InvestmentLink[id=" + id + "]";
         }
     }
 
@@ -70,11 +99,22 @@ public final class BankViews {
             LocalDate syncFrom,
             UUID suggestedAccountId,
             int syncedElsewhere,
-            boolean createdAccount) {
+            boolean createdAccount,
+            UUID investmentLinkId,
+            UUID linkedAssetId) {
 
         @Override
         public String toString() {
             return "BankAccountChoice[redacted]";
+        }
+    }
+
+    /** An investment a bank account may be tracked as: not sold, not linked (#99). */
+    public record LinkableInvestment(UUID assetId, String name, String currency) {
+
+        @Override
+        public String toString() {
+            return "LinkableInvestment[assetId=" + assetId + "]";
         }
     }
 
@@ -95,7 +135,8 @@ public final class BankViews {
     public record ProviderList(
             List<BankAccountChoice> accounts,
             List<LinkableAccount> linkableAccounts,
-            List<String> messages) {
+            List<String> messages,
+            List<LinkableInvestment> linkableInvestments) {
 
         @Override
         public String toString() {

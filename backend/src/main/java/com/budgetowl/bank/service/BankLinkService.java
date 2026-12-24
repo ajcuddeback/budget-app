@@ -5,8 +5,13 @@ import com.budgetowl.account.domain.AccountType;
 import com.budgetowl.account.persistence.AccountRepository;
 import com.budgetowl.account.service.AccountService;
 import com.budgetowl.account.service.NewAccount;
+import com.budgetowl.asset.domain.Asset;
+import com.budgetowl.asset.domain.AssetKind;
+import com.budgetowl.asset.persistence.AssetRepository;
+import com.budgetowl.asset.service.InvestmentBankService;
 import com.budgetowl.bank.domain.BankAccountLink;
 import com.budgetowl.bank.domain.BankConnection;
+import com.budgetowl.bank.domain.BankInvestmentLink;
 import com.budgetowl.bank.domain.BankKeys;
 import com.budgetowl.bank.domain.CallKind;
 import com.budgetowl.bank.domain.ConnectionEvent;
@@ -20,6 +25,7 @@ import com.budgetowl.bank.domain.Secret;
 import com.budgetowl.bank.persistence.BankAccountLinkRepository;
 import com.budgetowl.bank.persistence.BankConnectionRepository;
 import com.budgetowl.bank.persistence.BankFeedStore;
+import com.budgetowl.bank.persistence.BankInvestmentLinkRepository;
 import com.budgetowl.bank.persistence.BankRecords;
 import com.budgetowl.common.AmountText;
 import com.budgetowl.common.CalendarRange;
@@ -38,12 +44,14 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
+import java.util.Currency;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.regex.Matcher;
@@ -81,6 +89,9 @@ public class BankLinkService {
     private final BankDataProvider provider;
     private final BankSyncService sync;
     private final ApplicationEventPublisher events;
+    private final BankInvestmentLinkRepository investmentLinks;
+    private final AssetRepository assets;
+    private final InvestmentBankService investments;
     private final Clock clock;
     private final TransactionTemplate transaction;
 
@@ -99,6 +110,9 @@ public class BankLinkService {
             BankDataProvider provider,
             BankSyncService sync,
             ApplicationEventPublisher events,
+            BankInvestmentLinkRepository investmentLinks,
+            AssetRepository assets,
+            InvestmentBankService investments,
             Clock clock,
             PlatformTransactionManager transactions) {
         this.memberships = memberships;
@@ -115,6 +129,9 @@ public class BankLinkService {
         this.provider = provider;
         this.sync = sync;
         this.events = events;
+        this.investmentLinks = investmentLinks;
+        this.assets = assets;
+        this.investments = investments;
         this.clock = clock;
         this.transaction = new TransactionTemplate(transactions);
     }
@@ -129,7 +146,32 @@ public class BankLinkService {
             String name,
             String type,
             String lastFour,
-            String openingBalance) {
+            String openingBalance,
+            UUID assetId) {
+
+        /** Without an investment: what every caller from before #99 builds. */
+        public Choice(
+                String accountKey,
+                Action action,
+                UUID accountId,
+                LocalDate syncFrom,
+                boolean moveSyncedRows,
+                String name,
+                String type,
+                String lastFour,
+                String openingBalance) {
+            this(
+                    accountKey,
+                    action,
+                    accountId,
+                    syncFrom,
+                    moveSyncedRows,
+                    name,
+                    type,
+                    lastFour,
+                    openingBalance,
+                    null);
+        }
 
         @Override
         public String toString() {
@@ -140,6 +182,8 @@ public class BankLinkService {
     public enum Action {
         LINK,
         CREATE,
+        /** Track it as an investment (#99, rule 32a): a value each sync, never a row. */
+        INVEST,
         SKIP
     }
 
@@ -244,6 +288,12 @@ public class BankLinkService {
             linked.put(link.providerAccountHash(), link);
             taken.add(link.accountId());
         }
+        Map<String, BankInvestmentLink> tracked = new HashMap<>();
+        Set<UUID> trackedAssets = new HashSet<>();
+        for (BankInvestmentLink link : investmentLinks.findAllByHouseholdId(householdId)) {
+            tracked.put(link.providerAccountHash(), link);
+            trackedAssets.add(link.assetId());
+        }
         List<Account> open =
                 accounts.findEveryByHouseholdId(householdId).stream()
                         .filter(account -> !account.isArchived())
@@ -266,6 +316,7 @@ public class BankLinkService {
                                             target == null ? new UUID(0, 0) : target,
                                             bank.currency())
                                     .size();
+            BankInvestmentLink investment = tracked.get(bank.accountHash());
             choices.add(
                     new BankViews.BankAccountChoice(
                             bank.accountHash(),
@@ -280,14 +331,28 @@ public class BankLinkService {
                             link == null ? null : link.syncFrom(),
                             suggestion == null ? null : suggestion.id(),
                             elsewhere,
-                            link != null && link.createdAccount()));
+                            link != null && link.createdAccount(),
+                            investment == null ? null : investment.id(),
+                            investment == null ? null : investment.assetId()));
         }
         Map<UUID, Instant> opened = feed.openedFromBank(householdId);
         List<BankViews.LinkableAccount> linkable =
                 open.stream()
                         .map(account -> linkable(householdId, account, opened.get(account.id())))
                         .toList();
-        return new BankViews.ProviderList(choices, linkable, messages);
+        List<BankViews.LinkableInvestment> investable =
+                assets.findAllForHousehold(householdId).stream()
+                        .filter(asset -> asset.kind() == AssetKind.INVESTMENT)
+                        .filter(asset -> asset.soldOn().isEmpty())
+                        .filter(asset -> !trackedAssets.contains(asset.id()))
+                        .map(
+                                asset ->
+                                        new BankViews.LinkableInvestment(
+                                                asset.id(),
+                                                asset.name(),
+                                                asset.currency().getCurrencyCode()))
+                        .toList();
+        return new BankViews.ProviderList(choices, linkable, messages, investable);
     }
 
     /** An account opened from a bank defaults to the day of that balance, and no earlier. */
@@ -308,7 +373,7 @@ public class BankLinkService {
     private static Money money(java.math.BigDecimal amount, String currency) {
         return amount == null || currency == null
                 ? null
-                : Money.of(amount, java.util.Currency.getInstance(currency));
+                : Money.of(amount, Currency.getInstance(currency));
     }
 
     /** Same currency, and the last four or else the name. Never applied without a save. */
@@ -367,8 +432,15 @@ public class BankLinkService {
     private record Applied(
             UUID householdId, boolean anyLinked, int moved, List<BankViews.NotMoved> notMoved) {}
 
+    /**
+     * @param current the bank account's account link, if it has one
+     * @param tracked its investment link, if it has one (#99)
+     */
     private record Planned(
-            Choice choice, BankFeedStore.ListedAccount bank, BankAccountLink current) {}
+            Choice choice,
+            BankFeedStore.ListedAccount bank,
+            BankAccountLink current,
+            BankInvestmentLink tracked) {}
 
     private Applied apply(UUID actorId, UUID connectionId, List<Choice> choices) {
         UUID householdId = memberships.requireOwnership(actorId).household().id();
@@ -380,10 +452,16 @@ public class BankLinkService {
         refuseMovingIntoBankOpened(householdId, plan);
         requireOneToOne(householdId, plan);
 
+        requireInvestmentsFree(householdId, plan);
+
         // Removals first, so an account or a bank account freed here can be taken again below.
         for (Planned planned : plan) {
             if (planned.current() != null && replaces(planned)) {
                 links.remove(householdId, planned.current().id());
+                event(householdId, connectionId, actorId, ConnectionEvent.UNLINKED);
+            }
+            if (planned.tracked() != null && untracks(planned)) {
+                investmentLinks.remove(householdId, planned.tracked().id());
                 event(householdId, connectionId, actorId, ConnectionEvent.UNLINKED);
             }
         }
@@ -393,6 +471,14 @@ public class BankLinkService {
         for (Planned planned : plan) {
             Choice choice = planned.choice();
             if (choice.action() == Action.SKIP) {
+                continue;
+            }
+            if (choice.action() == Action.INVEST) {
+                if (planned.tracked() == null || untracks(planned)) {
+                    investmentLinks.saveAndFlush(track(householdId, connection, planned));
+                    event(householdId, connectionId, actorId, ConnectionEvent.LINKED);
+                }
+                anyLinked = true;
                 continue;
             }
             if (planned.current() != null && !replaces(planned)) {
@@ -466,6 +552,104 @@ public class BankLinkService {
                 reason);
     }
 
+    /** Whether the investment link goes: anything but tracking it as the same investment. */
+    private static boolean untracks(Planned planned) {
+        Choice choice = planned.choice();
+        return choice.action() != Action.INVEST
+                || choice.assetId() == null
+                || !planned.tracked().assetId().equals(choice.assetId());
+    }
+
+    /**
+     * An investment is tracked by one bank account at most: one already tracked by an account this
+     * save does not name, or named twice here, is refused. Each is this household's investment, not
+     * sold, in the bank account's currency.
+     */
+    private void requireInvestmentsFree(UUID householdId, List<Planned> plan) {
+        Set<String> rechosen = new HashSet<>();
+        plan.forEach(planned -> rechosen.add(planned.bank().accountHash()));
+        Set<UUID> taken = new HashSet<>();
+        investmentLinks.findAllByHouseholdId(householdId).stream()
+                .filter(link -> !rechosen.contains(link.providerAccountHash()))
+                .forEach(link -> taken.add(link.assetId()));
+        for (Planned planned : plan) {
+            Choice choice = planned.choice();
+            if (choice.action() != Action.INVEST) {
+                continue;
+            }
+            if (choice.moveSyncedRows() || choice.syncFrom() != null) {
+                throw invalid("an investment syncs no rows", "links");
+            }
+            if (choice.assetId() == null) {
+                String name = choice.name() == null ? "" : choice.name().strip();
+                if (name.isEmpty() || name.length() > Asset.NAME_MAX_LENGTH) {
+                    throw invalid("a new investment needs a name of 1-60 characters", "name");
+                }
+                continue;
+            }
+            Asset asset =
+                    assets.findByIdAndHouseholdIdForUpdate(choice.assetId(), householdId)
+                            .filter(found -> found.kind() == AssetKind.INVESTMENT)
+                            .orElseThrow(() -> new NotFoundException("no such investment"));
+            if (asset.soldOn().isPresent()) {
+                throw new ConflictException(ErrorCode.ASSET_ALREADY_SOLD, "the asset is sold");
+            }
+            if (!asset.currency().getCurrencyCode().equals(planned.bank().currency())) {
+                throw mismatch();
+            }
+            if (!taken.add(asset.id())) {
+                throw alreadyLinked();
+            }
+        }
+    }
+
+    /**
+     * Tracks a bank account as an investment: an existing one, valued by the bank from now on, or a
+     * new one. Its first value is recorded at once from the list the owner was shown.
+     */
+    private BankInvestmentLink track(UUID householdId, BankConnection connection, Planned planned) {
+        Choice choice = planned.choice();
+        BankFeedStore.ListedAccount bank = planned.bank();
+        Currency currency = Currency.getInstance(bank.currency());
+        Money balance = money(bank.balance(), bank.currency());
+        Instant at = bank.balanceAt() == null ? connection.accountsListedAt() : bank.balanceAt();
+        LocalDate day = day(at);
+        Asset asset;
+        boolean created = choice.assetId() == null;
+        if (created) {
+            asset =
+                    investments.createFromBank(
+                            householdId, choice.name().strip(), currency, balance, day);
+        } else {
+            asset =
+                    investments
+                            .linkable(householdId, choice.assetId(), currency)
+                            .orElseThrow(() -> new NotFoundException("no such investment"));
+            investments.valueByBank(asset);
+            investments.record(
+                    householdId,
+                    asset.id(),
+                    new InvestmentBankService.BankReport(
+                            balance == null || balance.isNegative() ? null : balance,
+                            day,
+                            Optional.empty(),
+                            false));
+        }
+        BankInvestmentLink link =
+                BankInvestmentLink.of(
+                        householdId,
+                        connection.id(),
+                        asset.id(),
+                        bank.accountHash(),
+                        bank.bankName(),
+                        bank.accountName(),
+                        created);
+        if (balance != null && !balance.isNegative()) {
+            link.bankSays(balance, at, 0, 0);
+        }
+        return link;
+    }
+
     /** Whether the current link goes: unlinked, pointed elsewhere, or replaced by a new account. */
     private static boolean replaces(Planned planned) {
         Choice choice = planned.choice();
@@ -484,6 +668,10 @@ public class BankLinkService {
         Map<String, BankAccountLink> linked = new HashMap<>();
         links.findAllByHouseholdId(householdId)
                 .forEach(link -> linked.put(link.providerAccountHash(), link));
+        Map<String, BankInvestmentLink> tracked = new HashMap<>();
+        investmentLinks
+                .findAllByHouseholdId(householdId)
+                .forEach(link -> tracked.put(link.providerAccountHash(), link));
         List<Planned> plan = new ArrayList<>();
         Set<String> named = new HashSet<>();
         for (Choice choice : choices) {
@@ -495,7 +683,12 @@ public class BankLinkService {
                 throw invalid("an account is chosen for once", "links");
             }
             BankAccountLink current = linked.get(choice.accountKey());
-            if (current != null && !current.connectionId().equals(connection.id())) {
+            BankInvestmentLink investment = tracked.get(choice.accountKey());
+            boolean elsewhere =
+                    (current != null && !current.connectionId().equals(connection.id()))
+                            || (investment != null
+                                    && !investment.connectionId().equals(connection.id()));
+            if (elsewhere) {
                 if (choice.action() == Action.SKIP) {
                     continue;
                 }
@@ -511,7 +704,7 @@ public class BankLinkService {
             if (choice.action() != Action.SKIP && bank.currency() == null) {
                 throw mismatch();
             }
-            plan.add(new Planned(choice, bank, current));
+            plan.add(new Planned(choice, bank, current, investment));
         }
         return plan;
     }
@@ -635,7 +828,7 @@ public class BankLinkService {
         }
         AmountText.parse(
                 opening,
-                java.util.Currency.getInstance(bank.currency()),
+                Currency.getInstance(bank.currency()),
                 AmountText.Sign.SIGNED,
                 "openingBalance");
         UUID accountId =
@@ -703,6 +896,26 @@ public class BankLinkService {
         BankConnection connection = lockByLink(householdId, linkId);
         rules.requireConfigured();
         links.remove(householdId, requireLink(householdId, linkId).id());
+        event(householdId, connection.id(), actorId, ConnectionEvent.UNLINKED);
+    }
+
+    /**
+     * Stops tracking a bank account as an investment (rule 32a). Its values and positions stay, and
+     * it keeps the bank's last value until someone types another.
+     */
+    @Transactional
+    public void unlinkInvestment(UUID actorId, UUID linkId) {
+        UUID householdId = memberships.requireOwnership(actorId).household().id();
+        UUID connectionId =
+                investmentLinks
+                        .findConnectionId(householdId, linkId)
+                        .orElseThrow(() -> new NotFoundException("no such link"));
+        BankConnection connection = rules.lock(connectionId, householdId);
+        BankInvestmentLink link =
+                investmentLinks
+                        .findByIdAndHouseholdId(linkId, householdId)
+                        .orElseThrow(() -> new NotFoundException("no such link"));
+        investmentLinks.remove(householdId, link.id());
         event(householdId, connection.id(), actorId, ConnectionEvent.UNLINKED);
     }
 

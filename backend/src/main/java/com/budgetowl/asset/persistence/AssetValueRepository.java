@@ -29,6 +29,20 @@ public interface AssetValueRepository extends Repository<AssetValue, UUID> {
             @Param("assetId") UUID assetId,
             @Param("valueAsOf") LocalDate valueAsOf);
 
+    /**
+     * The bank's value of an investment for a day (#99): at most one, by ux_asset_values_bank_day.
+     */
+    @Query(
+            """
+            select v from AssetValue v
+            where v.householdId = :householdId and v.assetId = :assetId
+              and v.valueAsOf = :valueAsOf and v.source = com.budgetowl.asset.domain.AssetValueSource.BANK
+            """)
+    Optional<AssetValue> findBankOnDay(
+            @Param("householdId") UUID householdId,
+            @Param("assetId") UUID assetId,
+            @Param("valueAsOf") LocalDate valueAsOf);
+
     /** One entry of one asset of one household; any other combination is empty. */
     Optional<AssetValue> findByIdAndHouseholdIdAndAssetId(UUID id, UUID householdId, UUID assetId);
 

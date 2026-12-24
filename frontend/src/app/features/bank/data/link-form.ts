@@ -2,7 +2,7 @@ import { FormControl, FormGroup, ValidatorFn, Validators } from '@angular/forms'
 import { amount, lastFourDigits } from '../../../shared/forms/validators';
 import { LinkChoice, ProviderAccount } from './bank.models';
 
-export type LinkAction = 'LINK' | 'CREATE' | 'SKIP';
+export type LinkAction = 'LINK' | 'CREATE' | 'INVEST' | 'SKIP';
 
 export type LinkForm = FormGroup<{
   action: FormControl<LinkAction>;
@@ -13,6 +13,9 @@ export type LinkForm = FormGroup<{
   type: FormControl<string>;
   lastFour: FormControl<string>;
   openingBalance: FormControl<string>;
+  /** Track as an investment (#99): the investment, or `''` for a new one named below. */
+  assetId: FormControl<string>;
+  investName: FormControl<string>;
 }>;
 
 function text(value: string, validators: ValidatorFn[] = []): FormControl<string> {
@@ -27,8 +30,11 @@ export function plainAmount(value: string | null): string {
 /** A bank account's starting choice: what it has now, else "Don't sync" (rule 6). */
 export function linkForm(account: ProviderAccount): LinkForm {
   const linked = account.linkedAccountId;
+  const tracked = account.linkedAssetId ?? null;
   return new FormGroup({
-    action: new FormControl<LinkAction>(linked ? 'LINK' : 'SKIP', { nonNullable: true }),
+    action: new FormControl<LinkAction>(linked ? 'LINK' : tracked ? 'INVEST' : 'SKIP', {
+      nonNullable: true,
+    }),
     accountId: text(linked ?? account.suggestedAccountId ?? '', [Validators.required]),
     syncFrom: text(account.syncFrom ?? ''),
     move: new FormControl(false, { nonNullable: true }),
@@ -36,6 +42,8 @@ export function linkForm(account: ProviderAccount): LinkForm {
     type: text('', [Validators.required]),
     lastFour: text(account.lastFour ?? '', [lastFourDigits]),
     openingBalance: text(plainAmount(account.balance), [Validators.required, amount]),
+    assetId: text(tracked ?? ''),
+    investName: text(account.name.slice(0, 60), [Validators.required, Validators.maxLength(60)]),
   });
 }
 
@@ -50,6 +58,14 @@ export function enableFor(form: LinkForm): void {
   for (const name of ['name', 'type', 'lastFour', 'openingBalance'] as const) {
     if (action === 'CREATE') form.controls[name].enable(quiet);
     else form.controls[name].disable(quiet);
+  }
+  if (action === 'INVEST') form.controls.assetId.enable(quiet);
+  else form.controls.assetId.disable(quiet);
+  // A new investment needs a name; an existing one has its own.
+  if (action === 'INVEST' && form.controls.assetId.value === '') {
+    form.controls.investName.enable(quiet);
+  } else {
+    form.controls.investName.disable(quiet);
   }
 }
 
@@ -66,7 +82,15 @@ export function choiceFor(
   const accountKey = account.accountKey;
   switch (value.action) {
     case 'SKIP':
-      return account.linkId ? { accountKey, action: 'SKIP' } : null;
+      return account.linkId || account.investmentLinkId ? { accountKey, action: 'SKIP' } : null;
+    case 'INVEST': {
+      if (account.investmentLinkId && value.assetId === account.linkedAssetId) {
+        return null;
+      }
+      return value.assetId
+        ? { accountKey, action: 'INVEST', assetId: value.assetId }
+        : { accountKey, action: 'INVEST', name: value.investName.trim() };
+    }
     case 'CREATE':
       return {
         accountKey,

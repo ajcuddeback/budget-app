@@ -49,6 +49,12 @@ export interface InstanceSettings {
   metalPricesEnabled?: boolean;
   /** The host the server would ask for spot prices, from its environment. */
   metalPricesSource?: string;
+  /** Investment prices (ADR-0071). Optional, as the metal switch: absent from an older server. */
+  securityPricesEnabled?: boolean;
+  /** Whether the self-hoster has set a key. Never the key itself. */
+  securityPricesConfigured?: boolean;
+  /** The host the server would ask for closing prices. */
+  securityPricesSource?: string;
   /**
    * The IANA zone "today" is read in (ADR-0053). `null` until one is chosen, and then the server
    * reads UTC. Absent from a server a release behind.
@@ -109,6 +115,7 @@ export interface UpdateSettingsRequest {
   oidcClientSecret?: string;
   oidcProvisioningEnabled?: boolean;
   metalPricesEnabled?: boolean;
+  securityPricesEnabled?: boolean;
   timeZone?: string;
   version: number;
 }

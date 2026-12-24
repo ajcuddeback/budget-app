@@ -4239,7 +4239,11 @@
         "soldOn" : null,
         "soldAmount" : null,
         "soldTransactionId" : null,
-        "soldAccountId" : null
+        "soldAccountId" : null,
+        "valueSource" : "MANUAL",
+        "positionCount" : null,
+        "unpricedPositions" : null,
+        "bankLinked" : null
       }, {
         "id" : "ast-0002",
         "name" : "Gold sovereigns",
@@ -4271,7 +4275,11 @@
         "soldOn" : null,
         "soldAmount" : null,
         "soldTransactionId" : null,
-        "soldAccountId" : null
+        "soldAccountId" : null,
+        "valueSource" : null,
+        "positionCount" : null,
+        "unpricedPositions" : null,
+        "bankLinked" : null
       }, {
         "id" : "ast-0001",
         "name" : "Subaru Outback",
@@ -4299,7 +4307,11 @@
         "soldOn" : null,
         "soldAmount" : null,
         "soldTransactionId" : null,
-        "soldAccountId" : null
+        "soldAccountId" : null,
+        "valueSource" : "MANUAL",
+        "positionCount" : null,
+        "unpricedPositions" : null,
+        "bankLinked" : null
       } ],
       "page" : 0,
       "size" : 200,
@@ -9007,7 +9019,11 @@
         "soldOn" : null,
         "soldAmount" : null,
         "soldTransactionId" : null,
-        "soldAccountId" : null
+        "soldAccountId" : null,
+        "valueSource" : "MANUAL",
+        "positionCount" : null,
+        "unpricedPositions" : null,
+        "bankLinked" : null
       } ],
       "page" : 0,
       "size" : 1,
@@ -12669,7 +12685,11 @@
         "soldOn" : null,
         "soldAmount" : null,
         "soldTransactionId" : null,
-        "soldAccountId" : null
+        "soldAccountId" : null,
+        "valueSource" : "MANUAL",
+        "positionCount" : null,
+        "unpricedPositions" : null,
+        "bankLinked" : null
       }, {
         "id" : "ast-0002",
         "name" : "Gold sovereigns",
@@ -12701,7 +12721,11 @@
         "soldOn" : null,
         "soldAmount" : null,
         "soldTransactionId" : null,
-        "soldAccountId" : null
+        "soldAccountId" : null,
+        "valueSource" : null,
+        "positionCount" : null,
+        "unpricedPositions" : null,
+        "bankLinked" : null
       }, {
         "id" : "ast-0001",
         "name" : "Subaru Outback",
@@ -12729,7 +12753,11 @@
         "soldOn" : null,
         "soldAmount" : null,
         "soldTransactionId" : null,
-        "soldAccountId" : null
+        "soldAccountId" : null,
+        "valueSource" : "MANUAL",
+        "positionCount" : null,
+        "unpricedPositions" : null,
+        "bankLinked" : null
       } ],
       "page" : 0,
       "size" : 200,
@@ -13074,7 +13102,11 @@
       "soldOn" : null,
       "soldAmount" : null,
       "soldTransactionId" : null,
-      "soldAccountId" : null
+      "soldAccountId" : null,
+      "valueSource" : "MANUAL",
+      "positionCount" : null,
+      "unpricedPositions" : null,
+      "bankLinked" : null
     },
     "then" : "asset-added"
   }, {
@@ -16732,7 +16764,11 @@
         "soldOn" : null,
         "soldAmount" : null,
         "soldTransactionId" : null,
-        "soldAccountId" : null
+        "soldAccountId" : null,
+        "valueSource" : "MANUAL",
+        "positionCount" : null,
+        "unpricedPositions" : null,
+        "bankLinked" : null
       }, {
         "id" : "ast-0004",
         "name" : "Bike",
@@ -16760,7 +16796,11 @@
         "soldOn" : null,
         "soldAmount" : null,
         "soldTransactionId" : null,
-        "soldAccountId" : null
+        "soldAccountId" : null,
+        "valueSource" : "MANUAL",
+        "positionCount" : null,
+        "unpricedPositions" : null,
+        "bankLinked" : null
       }, {
         "id" : "ast-0002",
         "name" : "Gold sovereigns",
@@ -16792,7 +16832,11 @@
         "soldOn" : null,
         "soldAmount" : null,
         "soldTransactionId" : null,
-        "soldAccountId" : null
+        "soldAccountId" : null,
+        "valueSource" : null,
+        "positionCount" : null,
+        "unpricedPositions" : null,
+        "bankLinked" : null
       }, {
         "id" : "ast-0001",
         "name" : "Subaru Outback",
@@ -16820,7 +16864,11 @@
         "soldOn" : null,
         "soldAmount" : null,
         "soldTransactionId" : null,
-        "soldAccountId" : null
+        "soldAccountId" : null,
+        "valueSource" : "MANUAL",
+        "positionCount" : null,
+        "unpricedPositions" : null,
+        "bankLinked" : null
       } ],
       "page" : 0,
       "size" : 200,
@@ -20758,7 +20806,11 @@
         "soldOn" : null,
         "soldAmount" : null,
         "soldTransactionId" : null,
-        "soldAccountId" : null
+        "soldAccountId" : null,
+        "valueSource" : "MANUAL",
+        "positionCount" : null,
+        "unpricedPositions" : null,
+        "bankLinked" : null
       }, {
         "id" : "ast-0004",
         "name" : "Bike",
@@ -20786,7 +20838,11 @@
         "soldOn" : null,
         "soldAmount" : null,
         "soldTransactionId" : null,
-        "soldAccountId" : null
+        "soldAccountId" : null,
+        "valueSource" : "MANUAL",
+        "positionCount" : null,
+        "unpricedPositions" : null,
+        "bankLinked" : null
       }, {
         "id" : "ast-0002",
         "name" : "Gold sovereigns",
@@ -20818,7 +20874,11 @@
         "soldOn" : null,
         "soldAmount" : null,
         "soldTransactionId" : null,
-        "soldAccountId" : null
+        "soldAccountId" : null,
+        "valueSource" : null,
+        "positionCount" : null,
+        "unpricedPositions" : null,
+        "bankLinked" : null
       }, {
         "id" : "ast-0001",
         "name" : "Subaru Outback",
@@ -20846,7 +20906,11 @@
         "soldOn" : null,
         "soldAmount" : null,
         "soldTransactionId" : null,
-        "soldAccountId" : null
+        "soldAccountId" : null,
+        "valueSource" : "MANUAL",
+        "positionCount" : null,
+        "unpricedPositions" : null,
+        "bankLinked" : null
       } ],
       "page" : 0,
       "size" : 200,
@@ -21185,7 +21249,11 @@
       "soldOn" : null,
       "soldAmount" : null,
       "soldTransactionId" : null,
-      "soldAccountId" : null
+      "soldAccountId" : null,
+      "valueSource" : "MANUAL",
+      "positionCount" : null,
+      "unpricedPositions" : null,
+      "bankLinked" : null
     },
     "then" : "value-updated"
   }, {
@@ -24843,7 +24911,11 @@
         "soldOn" : null,
         "soldAmount" : null,
         "soldTransactionId" : null,
-        "soldAccountId" : null
+        "soldAccountId" : null,
+        "valueSource" : "MANUAL",
+        "positionCount" : null,
+        "unpricedPositions" : null,
+        "bankLinked" : null
       }, {
         "id" : "ast-0004",
         "name" : "Bike",
@@ -24871,7 +24943,11 @@
         "soldOn" : null,
         "soldAmount" : null,
         "soldTransactionId" : null,
-        "soldAccountId" : null
+        "soldAccountId" : null,
+        "valueSource" : "MANUAL",
+        "positionCount" : null,
+        "unpricedPositions" : null,
+        "bankLinked" : null
       }, {
         "id" : "ast-0002",
         "name" : "Gold sovereigns",
@@ -24903,7 +24979,11 @@
         "soldOn" : null,
         "soldAmount" : null,
         "soldTransactionId" : null,
-        "soldAccountId" : null
+        "soldAccountId" : null,
+        "valueSource" : null,
+        "positionCount" : null,
+        "unpricedPositions" : null,
+        "bankLinked" : null
       }, {
         "id" : "ast-0001",
         "name" : "Subaru Outback",
@@ -24931,7 +25011,11 @@
         "soldOn" : null,
         "soldAmount" : null,
         "soldTransactionId" : null,
-        "soldAccountId" : null
+        "soldAccountId" : null,
+        "valueSource" : "MANUAL",
+        "positionCount" : null,
+        "unpricedPositions" : null,
+        "bankLinked" : null
       } ],
       "page" : 0,
       "size" : 200,
@@ -28900,7 +28984,11 @@
         "soldOn" : null,
         "soldAmount" : null,
         "soldTransactionId" : null,
-        "soldAccountId" : null
+        "soldAccountId" : null,
+        "valueSource" : "MANUAL",
+        "positionCount" : null,
+        "unpricedPositions" : null,
+        "bankLinked" : null
       }, {
         "id" : "ast-0002",
         "name" : "Gold sovereigns",
@@ -28932,7 +29020,11 @@
         "soldOn" : null,
         "soldAmount" : null,
         "soldTransactionId" : null,
-        "soldAccountId" : null
+        "soldAccountId" : null,
+        "valueSource" : null,
+        "positionCount" : null,
+        "unpricedPositions" : null,
+        "bankLinked" : null
       }, {
         "id" : "ast-0001",
         "name" : "Subaru Outback",
@@ -28960,7 +29052,11 @@
         "soldOn" : null,
         "soldAmount" : null,
         "soldTransactionId" : null,
-        "soldAccountId" : null
+        "soldAccountId" : null,
+        "valueSource" : "MANUAL",
+        "positionCount" : null,
+        "unpricedPositions" : null,
+        "bankLinked" : null
       } ],
       "page" : 0,
       "size" : 200,

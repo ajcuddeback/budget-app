@@ -5,12 +5,19 @@
  * here: the server computes every figure, the browser states it.
  */
 
-export type AssetKind = 'PROPERTY' | 'VEHICLE' | 'PRECIOUS_METAL' | 'OTHER';
-export type AssetValuation = 'MANUAL' | 'LIVE_PRICE';
+export type AssetKind = 'PROPERTY' | 'VEHICLE' | 'PRECIOUS_METAL' | 'INVESTMENT' | 'OTHER';
+/** `HOLDINGS`: an investment valued from its positions (#99). */
+export type AssetValuation = 'MANUAL' | 'LIVE_PRICE' | 'HOLDINGS';
 export type Metal = 'GOLD' | 'SILVER' | 'PLATINUM' | 'PALLADIUM';
 export type MassUnit = 'TROY_OUNCE' | 'GRAM';
 
-export const ASSET_KINDS: readonly AssetKind[] = ['PROPERTY', 'VEHICLE', 'PRECIOUS_METAL', 'OTHER'];
+export const ASSET_KINDS: readonly AssetKind[] = [
+  'PROPERTY',
+  'VEHICLE',
+  'PRECIOUS_METAL',
+  'INVESTMENT',
+  'OTHER',
+];
 export const METALS: readonly Metal[] = ['GOLD', 'SILVER', 'PLATINUM', 'PALLADIUM'];
 export const MASS_UNITS: readonly MassUnit[] = ['TROY_OUNCE', 'GRAM'];
 
@@ -57,6 +64,17 @@ export interface Asset {
   soldAmount?: string | null;
   soldTransactionId?: string | null;
   soldAccountId?: string | null;
+  /**
+   * Where the value entry it is worth came from (#99): `BANK` for an investment a bank connection
+   * values. Absent from a server a release behind.
+   */
+  valueSource?: 'MANUAL' | 'BANK' | null;
+  /** An investment's positions, cash included; `null` for anything else. */
+  positionCount?: number | null;
+  /** An investment valued from its holdings: positions held with no price. */
+  unpricedPositions?: number | null;
+  /** An investment a bank connection values; `null` for anything else. */
+  bankLinked?: boolean | null;
 }
 
 export interface Page<T> {
@@ -175,4 +193,11 @@ export interface Sale {
   costBasis: string | null;
   gain: string | null;
   version: number;
+}
+
+/** `GET /api/security-prices`: whether investment prices follow the feed (ADR-0071). */
+export interface SecurityPrices {
+  enabled: boolean;
+  configured: boolean;
+  source: string;
 }

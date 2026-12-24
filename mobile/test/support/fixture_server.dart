@@ -160,7 +160,8 @@ final class FixtureServer implements HttpClientAdapter {
   /// the demo does not reach, never a substitute for a recording of one that it does.
   Object? Function(String path, Object? body)? transform;
 
-  /// `/api/bank-connections`, `/api/bank-account-links` and `/api/bank-matches`, **written by
+  /// `/api/bank-connections`, `/api/bank-account-links`, `/api/bank-investment-links` and
+  /// `/api/bank-matches`, **written by
   /// hand** (`bank_shape.dart`): the recordings predate them. Unset, each answers 404 as a server
   /// older than bank connections does, which is how every other test stays what it was, and is not
   /// counted as a miss.
@@ -422,7 +423,12 @@ final class FixtureServer implements HttpClientAdapter {
         segments[3] == 'metal-entries';
     if (segments.length >= 2 &&
         segments[0] == 'api' &&
-        const {'bank-connections', 'bank-account-links', 'bank-matches'}.contains(segments[1])) {
+        const {
+          'bank-connections',
+          'bank-account-links',
+          'bank-investment-links',
+          'bank-matches',
+        }.contains(segments[1])) {
       final shape = bank;
       serve = () => shape?.call(method, uri, body);
     } else if (isMetalHistory) {

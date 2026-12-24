@@ -143,6 +143,17 @@ budgetowl:
     refresh-after: 4h
     connect-timeout: 5s
     request-timeout: 10s
+  # Investment prices (docs/features/assets.md "Price feed", ADR-0071). Nothing is fetched until
+  # the self-hoster sets their own Tiingo key AND the administrator switches them on. The base URL
+  # and the key come from the environment and nothing a request can reach. The key is never logged.
+  security-prices:
+    base-url: ${BUDGETOWL_SECURITY_PRICES_BASE_URL:https://api.tiingo.com}
+    api-key: ${BUDGETOWL_SECURITY_PRICES_API_KEY:}
+    scheduler-enabled: true
+    check-interval: 15m
+    refresh-after: 12h
+    connect-timeout: 5s
+    request-timeout: 10s
   # Net worth history (docs/features/net-worth-history.md, ADR-0055). The job rebuilds the days a
   # change touched, and everything once a day. Off in the test suite.
   net-worth-history:

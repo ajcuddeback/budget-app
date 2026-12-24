@@ -15,7 +15,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
-enum _Choice { link, create, skip }
+enum _Choice { link, create, invest, skip }
 
 /// What has been chosen for one bank account. "Don't sync" is the default; a linked account starts
 /// as linked, and a suggestion is only ever preselected once "Link" is picked.
@@ -30,8 +30,16 @@ String _prefill(Money? balance) {
 
 final class _Draft {
   _Draft(BankAccountChoice bank)
-    : choice = bank.linkedAccountId == null ? _Choice.skip : _Choice.link,
+    : choice = bank.linkedAccountId != null
+          ? _Choice.link
+          : bank.linkedAssetId != null
+          ? _Choice.invest
+          : _Choice.skip,
       accountId = bank.linkedAccountId,
+      assetId = bank.linkedAssetId,
+      investName = TextEditingController(
+        text: bank.name.length > 60 ? bank.name.substring(0, 60) : bank.name,
+      ),
       name = TextEditingController(
         text: bank.name.length > 80 ? bank.name.substring(0, 80) : bank.name,
       ),
@@ -41,6 +49,10 @@ final class _Draft {
 
   _Choice choice;
   String? accountId;
+
+  /// Track as an investment (#99): the investment, or null for a new one named [investName].
+  String? assetId;
+  final TextEditingController investName;
 
   /// Picked by the person; null shows, and leaves to the server, the default.
   CalendarDate? syncFrom;
@@ -53,6 +65,7 @@ final class _Draft {
   final BalanceController opening;
 
   void dispose() {
+    investName.dispose();
     name.dispose();
     lastFour.dispose();
     opening.dispose();
@@ -159,7 +172,12 @@ class _LinkAccountsScreenState extends ConsumerState<LinkAccountsScreen> {
     final current = bank.linkedAccountId;
     switch (draft.choice) {
       case _Choice.skip:
-        return current == null ? null : DontSync(bank.accountKey);
+        return current == null && bank.investmentLinkId == null ? null : DontSync(bank.accountKey);
+      case _Choice.invest:
+        if (bank.investmentLinkId != null && draft.assetId == bank.linkedAssetId) return null;
+        return draft.assetId != null
+            ? TrackInvestment(bank.accountKey, assetId: draft.assetId)
+            : TrackInvestment(bank.accountKey, name: draft.investName.text.trim());
       case _Choice.link:
         final account = draft.accountId!;
         if (account == current) {
@@ -435,6 +453,7 @@ class _LinkAccountsScreenState extends ConsumerState<LinkAccountsScreen> {
                       (_Choice.skip, l.bank_link_SKIP),
                       (_Choice.link, l.bank_link_LINK),
                       (_Choice.create, l.bank_link_CREATE),
+                      (_Choice.invest, l.bank_link_INVEST),
                     ])
                       RadioListTile<_Choice>(
                         contentPadding: EdgeInsetsDirectional.zero,
@@ -496,6 +515,31 @@ class _LinkAccountsScreenState extends ConsumerState<LinkAccountsScreen> {
                 if (opened != null) CardNote(l.bank_link_openedFrom(context.date(opened))),
               ],
             ],
+            if (draft.choice == _Choice.invest) ...[
+              fieldGap,
+              DropdownButtonFormField<String?>(
+                key: ValueKey('${bank.accountKey}-invest-${draft.assetId}'),
+                initialValue: draft.assetId,
+                isExpanded: true,
+                decoration: InputDecoration(labelText: l.bank_link_investment),
+                items: [
+                  DropdownMenuItem(child: Text(l.bank_link_newInvestment)),
+                  for (final option in _investmentsFor(bank, list))
+                    DropdownMenuItem(value: option.assetId, child: Text(option.name)),
+                ],
+                onChanged: (value) => setState(() => draft.assetId = value),
+              ),
+              if (draft.assetId == null) ...[
+                fieldGap,
+                TextFormField(
+                  controller: draft.investName,
+                  maxLength: 60,
+                  decoration: InputDecoration(labelText: l.bank_link_investmentName),
+                  validator: (v) => (v ?? '').trim().isEmpty ? l.validation_required : null,
+                ),
+              ],
+              CardNote(l.bank_link_investHint),
+            ],
             if (draft.choice == _Choice.create) ...[
               fieldGap,
               TextFormField(
@@ -554,6 +598,28 @@ class _LinkAccountsScreenState extends ConsumerState<LinkAccountsScreen> {
         ),
       ),
     );
+  }
+
+  /// Investments in the bank account's currency not chosen on another card, and the one it already
+  /// tracks (#99).
+  List<({String assetId, String name, String currency})> _investmentsFor(
+    BankAccountChoice bank,
+    ProviderList list,
+  ) {
+    final chosen = {
+      for (final a in list.accounts)
+        if (a.accountKey != bank.accountKey && _drafts[a.accountKey]!.choice == _Choice.invest)
+          ?_drafts[a.accountKey]!.assetId,
+    };
+    final own = [for (final c in _connections) ...c.investments]
+        .where((link) => link.id == bank.investmentLinkId)
+        .firstOrNull;
+    return [
+      for (final option in list.linkableInvestments)
+        if (option.currency == bank.currency && !chosen.contains(option.assetId)) option,
+      if (own != null && !list.linkableInvestments.any((o) => o.assetId == own.assetId))
+        (assetId: own.assetId, name: own.assetName, currency: own.currency),
+    ];
   }
 
   Future<void> _pickDate(_Draft draft, CalendarDate shown, CalendarDate? earliest) async {

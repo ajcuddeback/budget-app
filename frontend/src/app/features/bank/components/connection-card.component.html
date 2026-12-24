@@ -45,9 +45,9 @@
       </p>
     }
 
-    @if (connection().links.length === 0) {
+    @if (connection().links.length === 0 && investments().length === 0) {
       <p class="card-note">{{ 'bank.noLinks' | t }}</p>
-    } @else {
+    } @else if (connection().links.length > 0) {
       <ul class="rows" [attr.aria-label]="'bank.linkedAccounts' | t">
         @for (link of connection().links; track link.id) {
           <li class="row">
@@ -97,6 +97,54 @@
           </li>
         }
       </ul>
+    }
+
+    @if (investments().length > 0) {
+      <ul class="rows" [attr.aria-label]="'bank.investments' | t">
+        @for (link of investments(); track link.id) {
+          <li class="row">
+            <div class="row-main">
+              <span class="row-title" dir="auto">{{ link.assetName }}</span>
+              <span class="row-sub">
+                <bdi>{{ link.bankName }}</bdi> · <bdi>{{ link.bankAccountName }}</bdi>
+              </span>
+              <span class="row-sub">{{ 'bank.investment.valued' | t }}</span>
+              @if (link.flag; as flag) {
+                <span class="row-sub flag">{{ investFlagKey[flag] | t }}</span>
+              }
+              @if (link.holdingsSkipped > 0) {
+                <span class="row-sub flag">
+                  {{ 'bank.investment.skipped' | t: { count: link.holdingsSkipped } }}
+                </span>
+              }
+              @if (isOwner() && configured()) {
+                <span>
+                  <button
+                    type="button"
+                    class="btn btn-secondary btn-small"
+                    [disabled]="busy()"
+                    (click)="untrackRequested.emit(link)"
+                  >
+                    {{ 'bank.investment.untrack' | t }}
+                    <span class="visually-hidden">{{ link.assetName }}</span>
+                  </button>
+                </span>
+              }
+            </div>
+            @if (link.bankValue !== null) {
+              <p class="balance">
+                <span class="amount">{{ link.bankValue | money: link.currency }}</span>
+                @if (link.valueAsOf) {
+                  <span class="small muted">
+                    {{ 'bank.atBank' | t: { date: (link.valueAsOf | dateOnly) } }}
+                  </span>
+                }
+              </p>
+            }
+          </li>
+        }
+      </ul>
+      <p class="card-note">{{ 'bank.investment.note' | t }}</p>
     }
 
     <div class="cluster">

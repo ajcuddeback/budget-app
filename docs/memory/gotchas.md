@@ -1661,3 +1661,13 @@ Closing a response reads the rest of its body, and after `request.cancel()` it t
 
 Bash keeps reading the old file after `git checkout` replaces it, so a new step in `upgrade.sh`
 first runs on the following upgrade.
+
+## Parallel branches with reserved migration numbers must merge lowest first
+
+(2026-12-23, 0.7.0.) Flyway runs in order and `outOfOrder` is off. When branches reserve version
+numbers ahead of time (bank `V68`/`V69`, investments `V74`/`V75`), an install that has already
+applied a higher version refuses a lower one it has not seen ("Detected resolved migration not
+applied to database") and the app does not start. Merge and ship them together, or renumber the
+later-merged branch above the highest released version before it reaches `main` (bank's `V80` was
+renamed `V69` for this reason). Never turn on
+`outOfOrder` to paper over it: the lower migration would run after schema it did not expect.

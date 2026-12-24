@@ -43,6 +43,7 @@ Map<String, Object?> connection({
   String? lastSuccessAt = '2026-08-20T10:00:00Z',
   String? syncNowBlockedReason,
   String? syncNowAllowedAt,
+  List<Map<String, Object?>>? investments,
 }) => {
   'id': connectionId,
   'status': status,
@@ -55,6 +56,25 @@ Map<String, Object?> connection({
   'openQuestions': 0,
   'syncNowAllowedAt': syncNowAllowedAt,
   'syncNowBlockedReason': syncNowBlockedReason,
+  'investments': ?investments,
+};
+
+const brokerageKey = 'cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc';
+
+/// A brokerage tracked as an investment (rule 32a): valued from the bank's balance, no rows.
+Map<String, Object?> investmentLink({int holdingsSkipped = 0, String? flag}) => {
+  'id': 'inv-link-1',
+  'assetId': 'ast-0201',
+  'assetName': 'Retirement brokerage',
+  'bankName': 'SoFi',
+  'bankAccountName': 'Brokerage 2231',
+  'createdAsset': false,
+  'flag': flag,
+  'bankValue': '19680.3600',
+  'currency': 'USD',
+  'valueAsOf': '2026-08-20T09:00:00Z',
+  'holdingsRead': 4,
+  'holdingsSkipped': holdingsSkipped,
 };
 
 Map<String, Object?> question({
@@ -96,6 +116,7 @@ Map<String, Object?> providerList({
   bool created = false,
   String? openedOn,
   String? savingsBalance = '900.2500',
+  bool brokerage = false,
 }) => {
   'accounts': [
     {
@@ -128,7 +149,27 @@ Map<String, Object?> providerList({
       'syncedElsewhere': 0,
       'createdAccount': false,
     },
+    if (brokerage)
+      {
+        'accountKey': brokerageKey,
+        'bankName': 'SoFi',
+        'name': 'Brokerage 2231',
+        'lastFour': '2231',
+        'currency': 'USD',
+        'balance': '19680.3600',
+        'balanceAsOf': '2026-08-20T09:00:00Z',
+        'linkId': null,
+        'linkedAccountId': null,
+        'syncFrom': null,
+        'suggestedAccountId': null,
+        'syncedElsewhere': 0,
+        'createdAccount': false,
+      },
   ],
+  if (brokerage)
+    'linkableInvestments': [
+      {'assetId': 'ast-0201', 'name': 'Retirement brokerage', 'currency': 'USD'},
+    ],
   'linkableAccounts': [
     {
       'accountId': 'acc-0001',
@@ -222,6 +263,9 @@ final class BankShape {
   bool linkedList = false;
   bool createdList = false;
 
+  /// The provider list has a brokerage, and an investment it could be tracked as.
+  bool brokerage = false;
+
   /// The day Emergency Fund was opened with the bank's balance, or null.
   String? openedOn;
 
@@ -273,6 +317,7 @@ final class BankShape {
           created: createdList,
           openedOn: openedOn,
           savingsBalance: savingsBalance,
+          brokerage: brokerage,
         ),
       );
     }

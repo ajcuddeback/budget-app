@@ -248,6 +248,28 @@ to which host before the switch is used:
   offline instance works exactly as before. Every try, failed or not, waits the full refresh
   interval, and an unforeseen error is caught and counted as a try.
 
+**Investment prices** (ADR-0071) are the second built-in outbound call, built the same way and off
+the same way, with three differences:
+
+- **It carries a ticker, and a key.** One `GET {base}/tiingo/daily/{ticker}/prices` per ticker held
+  in a USD investment valued from its holdings, at most every 12 hours per ticker, under a per-run
+  and per-day cap. The key travels with every request, so the provider can tie every ticker to this
+  instance: it learns which tickers are held here and, from when requests start and stop, roughly
+  when each starts and stops being held. Quantities, values and names are never sent; the switch
+  says all of this before it is used. The administrator's own API key, `BUDGETOWL_SECURITY_PRICES_API_KEY`, goes in the
+  `Authorization` header, never the URL, is checked against a narrow pattern at startup, and is
+  never logged, returned by the API or shown on screen: the API says only whether one is set.
+- **No key, no switch.** Turning prices on without a key is refused (`422 security-prices-no-key`),
+  and with the switch off no request is made at all.
+- **The same untrusted-response rules**, with a 64 KB body cap, a plain-decimal check before any
+  `BigDecimal`, a price no older than ten days and no later than tomorrow, and a price outside ×10
+  of the lowest or highest stored for that ticker in the past 7 days (by its day) refused, so steps
+  under ×10 cannot walk past it; after a gap the latest stored price is the reference. A ticker's
+  first price is judged against the latest typed or bank price for it in the past 30 days, which, like
+  the latest stored price after a gap, may refuse a price but cannot block the feed for ever: three
+  refused prices that agree within ×1.5 on three days of a fortnight override either.
+
+
 ## Database privileges (ADR-0030)
 
 **The application does not connect as the role that owns the schema.** Two roles: the owner runs

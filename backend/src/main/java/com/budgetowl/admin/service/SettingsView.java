@@ -16,6 +16,9 @@ import java.time.Instant;
  *     rather than offering a control that fails
  * @param metalPricesSource the host the server would ask for spot prices, which the console names
  *     beside the switch (ADR-0050). From the environment, never from a request
+ * @param securityPricesConfigured whether the self-hoster has set a key for investment prices; the
+ *     key itself is never on this record (ADR-0071)
+ * @param securityPricesSource the host the server would ask for closing prices
  */
 public record SettingsView(
         boolean registrationOpen,
@@ -31,4 +34,7 @@ public record SettingsView(
         String metalPricesSource,
         String timeZone,
         Instant updatedAt,
-        long version) {}
+        long version,
+        boolean securityPricesEnabled,
+        boolean securityPricesConfigured,
+        String securityPricesSource) {}

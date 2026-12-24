@@ -6,6 +6,7 @@ import com.budgetowl.account.service.AccountView;
 import com.budgetowl.asset.domain.Asset;
 import com.budgetowl.asset.domain.AssetKind;
 import com.budgetowl.asset.domain.AssetValue;
+import com.budgetowl.asset.domain.InvestmentBook;
 import com.budgetowl.asset.domain.MetalMovements;
 import com.budgetowl.asset.persistence.AssetRepository;
 import com.budgetowl.asset.persistence.AssetValueRepository;
@@ -68,6 +69,7 @@ public class NetWorthService {
     private final AccountService accounts;
     private final DebtBalanceService debtBalances;
     private final MetalPriceService metalPrices;
+    private final InvestmentBooks investments;
     private final Clock clock;
 
     public NetWorthService(
@@ -78,6 +80,7 @@ public class NetWorthService {
             AccountService accounts,
             DebtBalanceService debtBalances,
             MetalPriceService metalPrices,
+            InvestmentBooks investments,
             Clock clock) {
         this.memberships = memberships;
         this.assets = assets;
@@ -86,6 +89,7 @@ public class NetWorthService {
         this.accounts = accounts;
         this.debtBalances = debtBalances;
         this.metalPrices = metalPrices;
+        this.investments = investments;
         this.clock = clock;
     }
 
@@ -212,13 +216,16 @@ public class NetWorthService {
                         ? valuer.heldOverTime(householdId)
                         : Map.of();
 
+        // Investments valued from their holdings are worth what they held each month end (#99).
+        Map<UUID, InvestmentBook> books = investments.load(householdId, counted).books();
+
         List<TrendPoint> points = new ArrayList<>();
         for (YearMonth month = first; !month.isAfter(last); month = month.plusMonths(1)) {
             LocalDate asOf = month.equals(last) ? today : month.atEndOfMonth();
             Money total = Money.zero(base);
             boolean any = false;
             for (Asset asset : counted) {
-                Money value = AssetValuer.valueOn(asset, asOf, manual, spot, held);
+                Money value = AssetValuer.valueOn(asset, asOf, manual, spot, held, books);
                 if (value != null) {
                     total = total.plus(value);
                     any = true;

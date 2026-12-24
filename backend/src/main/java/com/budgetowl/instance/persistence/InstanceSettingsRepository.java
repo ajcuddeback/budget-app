@@ -35,6 +35,10 @@ public interface InstanceSettingsRepository extends Repository<InstanceSettings,
     @Query("select s.metalPricesEnabled from InstanceSettings s where s.id = 1")
     Optional<Boolean> findMetalPricesEnabled();
 
+    /** The investment prices switch, read on its own by the background check (ADR-0071). */
+    @Query("select s.securityPricesEnabled from InstanceSettings s where s.id = 1")
+    Optional<Boolean> findSecurityPricesEnabled();
+
     /**
      * Claims first-run setup, once, for the whole life of the instance.
      *

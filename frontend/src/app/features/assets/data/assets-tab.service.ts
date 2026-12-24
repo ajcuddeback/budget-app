@@ -2,14 +2,21 @@ import { Injectable, signal } from '@angular/core';
 import { AssetKind } from './asset.models';
 
 /** The tabs of `/assets` (#101), in their order: one per kind the household holds. */
-export type AssetsTab = 'metals' | 'property' | 'vehicles' | 'other';
+export type AssetsTab = 'metals' | 'property' | 'vehicles' | 'investments' | 'other';
 
-export const ASSETS_TABS: readonly AssetsTab[] = ['metals', 'property', 'vehicles', 'other'];
+export const ASSETS_TABS: readonly AssetsTab[] = [
+  'metals',
+  'property',
+  'vehicles',
+  'investments',
+  'other',
+];
 
 export const TAB_KIND: Readonly<Record<AssetsTab, AssetKind>> = {
   metals: 'PRECIOUS_METAL',
   property: 'PROPERTY',
   vehicles: 'VEHICLE',
+  investments: 'INVESTMENT',
   other: 'OTHER',
 };
 

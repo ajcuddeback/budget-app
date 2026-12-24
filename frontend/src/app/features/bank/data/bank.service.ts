@@ -99,6 +99,11 @@ export class BankService {
     return this.http.put<SavedLinks>(`${BASE}/${encodeURIComponent(id)}/links`, { links });
   }
 
+  /** Stop tracking a bank account as an investment (#99); its values and holdings stay. */
+  untrackInvestment(linkId: string): Observable<void> {
+    return this.http.delete<void>(`/api/bank-investment-links/${encodeURIComponent(linkId)}`);
+  }
+
   dismissUnreadable(linkId: string): Observable<void> {
     return this.http.delete<void>(
       `/api/bank-account-links/${encodeURIComponent(linkId)}/unreadable-rows`,

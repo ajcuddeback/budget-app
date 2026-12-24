@@ -32,6 +32,8 @@ export type BankOptions = {
   linkedList?: boolean;
   /** `DELETE` of a linked account answers `409 account-bank-linked`. */
   refuseDelete?: boolean;
+  /** A brokerage tracked as the Retirement brokerage investment (rule 32a), and one to track. */
+  investments?: boolean;
   /** *Link accounts* also lists a card the bank shows owing 523.10, as `-523.1000`. */
   cardInList?: boolean;
 };
@@ -60,6 +62,22 @@ const LINKS = [
   { ...link('lnk-1', 'acc-0001', 'Checking (4417)', '2510.1500'), unreadableRows: 1 },
   link('lnk-2', 'acc-0002', 'Share Savings', '6120.0000'),
 ];
+
+/** Rule 32a: valued from the bank's balance each sync, no rows. Matches the investment fixture. */
+const INVESTMENT_LINK = {
+  id: 'bil-1',
+  assetId: 'ast-0010',
+  assetName: 'Retirement brokerage',
+  bankName: 'Harbor Credit Union',
+  bankAccountName: 'Brokerage (2231)',
+  createdAsset: false,
+  flag: null,
+  bankValue: '19680.3600',
+  currency: 'USD',
+  valueAsOf: AT,
+  holdingsRead: 4,
+  holdingsSkipped: 1,
+};
 
 const QUESTIONS = [
   {
@@ -166,6 +184,7 @@ export async function mockBank(page: Page, options: BankOptions = {}): Promise<B
     messages: [] as string[],
     openQuestions: questions.length,
     links,
+    ...(options.investments ? { investments: links.length ? [INVESTMENT_LINK] : [] } : {}),
     syncNowAllowedAt: (options.limited ? '2026-08-20T15:30:00Z' : null) as string | null,
     syncNowBlockedReason: (over['status'] === 'SUSPENDED'
       ? 'connection-suspended'
@@ -342,7 +361,17 @@ export async function mockBank(page: Page, options: BankOptions = {}): Promise<B
           ...(options.cardInList
             ? [bankAccount('d', 'Harbor Visa (8820)', '8820', '-523.1000')]
             : []),
+          ...(options.investments
+            ? [{ ...bankAccount('e', 'Brokerage (2231)', '2231', '19680.3600') }]
+            : []),
         ],
+        ...(options.investments
+          ? {
+              linkableInvestments: [
+                { assetId: 'ast-0010', name: 'Retirement brokerage', currency: 'USD' },
+              ],
+            }
+          : {}),
         linkableAccounts: [
           ...DEMO_ACCOUNTS.filter((one) => !one.archived),
           // Somewhere free to move a link to, for the relink screen.
@@ -409,6 +438,10 @@ export async function mockBank(page: Page, options: BankOptions = {}): Promise<B
         ...one,
         links: LINKS.map((linked) => ({ ...linked, unreadableRows: 0 })),
       }));
+      return route.fulfill({ status: 204 });
+    }
+    if (at === 'DELETE /api/bank-investment-links/bil-1') {
+      connections = connections.map((one) => ({ ...one, investments: [] }));
       return route.fulfill({ status: 204 });
     }
     if (at === 'GET /api/bank-matches') return json(route, 200, paged(questions));

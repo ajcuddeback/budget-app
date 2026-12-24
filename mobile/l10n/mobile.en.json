@@ -148,5 +148,8 @@
   "plannedExtra.phone.editNamedLabel": "Edit the planned extra for {name} in {month}",
   "plannedExtra.phone.deleteNamedLabel": "Delete the planned extra for {name} in {month}",
   "planLink.phone.suggested": "Suggested",
-  "transactions.phone.planSuggestionIncome": "Looks like {name}, expected {date}."
+  "transactions.phone.planSuggestionIncome": "Looks like {name}, expected {date}.",
+  "assets.invest.detailsFor": "{name}, details",
+  "assets.invest.deleteEntryFor": "Delete {entry}",
+  "assets.phone.holdingsFor": "Holdings, {name}"
 }

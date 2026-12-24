@@ -565,6 +565,38 @@ public enum ErrorCode {
             400,
             "A metal holding has Bought and Sold entries, not value entries"),
 
+    /**
+     * A Bought or Sold entry, added or deleted, would take an investment position below zero on
+     * some date (#99), as {@link #METAL_QUANTITY_NEGATIVE} for a metal. Params: {@code field}
+     * ({@code quantity}) and {@code date}, the first date it would go negative.
+     */
+    INVESTMENT_QUANTITY_NEGATIVE(
+            "investment-quantity-negative", 400, "A position cannot go below zero on any date"),
+
+    /** An investment already holds this ticker, or already has its cash line (#99). */
+    INVESTMENT_POSITION_EXISTS(
+            "investment-position-exists", 409, "This investment already holds that"),
+
+    /**
+     * An investment linked to a bank is valued by the bank (#99, rule 32a): it cannot be switched
+     * to its holdings while the link stands. Its positions still say what it holds.
+     */
+    INVESTMENT_BANK_VALUED("investment-bank-valued", 409, "This investment is valued by its bank"),
+
+    /**
+     * A write would make one investment worth more than {@code InvestmentBook.MAXIMUM_VALUE} on
+     * some day (#99): refused so net worth cannot overflow its column.
+     */
+    INVESTMENT_VALUE_TOO_LARGE(
+            "investment-value-too-large", 400, "An investment is worth at most a trillion"),
+
+    /**
+     * Investment prices cannot be switched on without the self-hoster's own key in {@code
+     * BUDGETOWL_SECURITY_PRICES_API_KEY} (ADR-0071).
+     */
+    SECURITY_PRICES_NO_KEY(
+            "security-prices-no-key", 422, "Investment prices need an API key on the server"),
+
     /** Optimistic lock conflict: somebody else saved first and the caller's copy is stale. */
     STALE_VERSION("stale-version", 409, "This record changed while you were editing it"),
 

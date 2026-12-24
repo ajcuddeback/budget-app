@@ -40,6 +40,15 @@
           />
           {{ 'bank.link.CREATE' | t }}
         </label>
+        <label class="checkbox">
+          <input
+            type="radio"
+            formControlName="action"
+            [attr.name]="id() + '-action'"
+            value="INVEST"
+          />
+          {{ 'bank.link.INVEST' | t }}
+        </label>
       } @else {
         <p class="field-hint">{{ 'bank.link.noCurrency' | t }}</p>
       }
@@ -106,6 +115,37 @@
             {{ 'bank.link.move' | t: { account: chosenName() } }}
           </label>
         }
+      </div>
+    }
+
+    @if (action() === 'INVEST') {
+      <div class="stack">
+        <div class="field">
+          <label [for]="id() + '-asset'">{{ 'bank.link.investment' | t }}</label>
+          <select class="input" formControlName="assetId" [id]="id() + '-asset'">
+            <option value="">{{ 'bank.link.newInvestment' | t }}</option>
+            @for (option of investments(); track option.assetId) {
+              <option [value]="option.assetId">{{ option.name }}</option>
+            }
+          </select>
+        </div>
+        @if (chosenAsset() === '') {
+          <div class="field">
+            <label [for]="id() + '-invest-name'">{{ 'bank.link.investmentName' | t }}</label>
+            <input
+              class="input"
+              type="text"
+              maxlength="60"
+              formControlName="investName"
+              [id]="id() + '-invest-name'"
+            />
+            <app-field-error
+              [control]="form().controls.investName"
+              [errorId]="id() + '-invest-name-err'"
+            />
+          </div>
+        }
+        <p class="field-hint">{{ 'bank.link.investHint' | t }}</p>
       </div>
     }
 

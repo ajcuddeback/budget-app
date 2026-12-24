@@ -1,7 +1,7 @@
 # Link your bank accounts
 
 Choose what happens to each account at your bank: bring it into an account you already have, make
-a new one, or leave it out.
+a new one, track a brokerage as an investment, or leave it out.
 
 ## Before you start
 
@@ -18,9 +18,9 @@ a new one, or leave it out.
    found, with its balance at the bank. Every box starts on **Don't sync**. A line above the boxes
    says what to do about [savings vaults](#checking-savings-and-vaults).
 
-   ![Link accounts showing a checking account with three choices: Link to an existing account, Create a new account and Don't sync, which is chosen. Underneath it says Looks like Everyday Checking.](../images/link-your-bank-accounts--list.png)
+   ![Link accounts showing a checking account with four choices: Link to an existing account, Create a new account, Track as an investment and Don't sync, which is chosen. Underneath it says Looks like Everyday Checking.](../images/link-your-bank-accounts--list.png)
 
-3. For each account, pick one of the three choices below.
+3. For each account, pick one of the four choices below.
 
 ### Link to an existing account
 
@@ -67,6 +67,35 @@ Use this for a bank account that isn't in Budget Owl yet.
    **Owed**.
 
    ![A new account form for Holiday Savings with Name, Type set to Savings, Last four digits, and Opening balance 800.00 with In the black chosen beside it.](../images/link-your-bank-accounts--create.png)
+
+### Track as an investment
+
+Use this for a brokerage or retirement account. Its transactions don't come in. Instead, each sync
+records the bank's balance as what the investment is worth. That's a value, not money moving, so
+none of your accounts changes.
+
+1. Choose **Track as an investment**.
+
+   An **Investment** list appears, with the note _"No transactions sync. Each sync records the
+   bank's balance as its value."_
+
+2. In **Investment**, choose the investment you already keep, like **Retirement brokerage**. Or
+   choose **A new investment** and type its name in **Investment name**.
+
+   ![Brokerage (2231) set to Track as an investment, with Retirement brokerage chosen and the note that no transactions sync.](../images/link-your-bank-accounts--invest.png)
+
+After you save, the connection lists it under **Tracked as investments**, with _"Value from the
+bank. No transactions sync."_ If your bank also sent what the account holds, those holdings show
+on the investment's **Holdings** page. See [Track your investments](track-your-investments.md).
+
+![The connection lists Retirement brokerage as tracked: value from the bank, no transactions sync, and a Stop tracking button.](../images/link-your-bank-accounts--invested.png)
+
+To stop, select **Stop tracking** beside it. The values already recorded stay, and you can type
+the value yourself from then on.
+
+In the app on your phone, the choice is the same.
+
+![A brokerage in the app set to Track as an investment, with A new investment chosen and its name.](../images/link-your-bank-accounts--phone-invest.png)
 
 ### Don't sync
 
@@ -159,5 +188,6 @@ so avoid opening it over and over.
 
 ## Related
 
+- [Track your investments](track-your-investments.md)
 - [Sync your bank and check balances](sync-your-bank-and-check-balances.md)
 - [Answer "Same one?" questions from your bank](answer-bank-questions.md)

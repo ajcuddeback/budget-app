@@ -19,7 +19,7 @@ import { ErrorAlertComponent } from '../../../shared/components/error-alert.comp
 import { NoHouseholdComponent } from '../../../shared/components/no-household.component';
 import { BankConnectionCardComponent } from '../components/connection-card.component';
 import { BankTokenFormComponent } from '../components/token-form.component';
-import { BankConnection, BankLink, BankStatus } from '../data/bank.models';
+import { BankConnection, BankLink, InvestmentLink, BankStatus } from '../data/bank.models';
 import { BankService } from '../data/bank.service';
 
 interface Pending {
@@ -307,6 +307,20 @@ export class BankConnectionsPage {
     this.actionError.set(null);
     try {
       await firstValueFrom(this.service.dismissUnreadable(link.id));
+      await this.reread();
+    } catch (thrown) {
+      this.actionError.set({ id: connection.id, error: asApiError(thrown) });
+    } finally {
+      this.busyId.set(null);
+    }
+  }
+
+  /** Stop tracking a brokerage as an investment (#99): its values and holdings stay. */
+  protected async untrack(connection: BankConnection, link: InvestmentLink): Promise<void> {
+    this.busyId.set(connection.id);
+    this.actionError.set(null);
+    try {
+      await firstValueFrom(this.service.untrackInvestment(link.id));
       await this.reread();
     } catch (thrown) {
       this.actionError.set({ id: connection.id, error: asApiError(thrown) });

@@ -114,6 +114,10 @@ abstract class BankTestBase extends ApiTestBase {
         String currency = "GBP";
         String balance = "100.00";
         Instant balanceAt;
+
+        /** A brokerage's {@code holdings}, as raw JSON; null sends no key at all (#99). */
+        String holdings;
+
         final List<String> rows = new ArrayList<>();
 
         Bank(String id, String name) {
@@ -209,7 +213,7 @@ abstract class BankTestBase extends ApiTestBase {
             accounts.add(
                     """
                     {"org":{"name":"Fake Bank"},"id":"%s","name":"%s","currency":"%s",
-                     "balance":"%s","balance-date":%d,"transactions":[%s]}
+                     "balance":"%s","balance-date":%d,"transactions":[%s]%s}
                     """
                             .formatted(
                                     bank.id,
@@ -217,7 +221,8 @@ abstract class BankTestBase extends ApiTestBase {
                                     bank.currency,
                                     bank.balance,
                                     at.getEpochSecond(),
-                                    String.join(",", bank.rows)));
+                                    String.join(",", bank.rows),
+                                    bank.holdings == null ? "" : ",\"holdings\":" + bank.holdings));
         }
         String errors =
                 messages.stream()

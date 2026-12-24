@@ -53,6 +53,27 @@ export interface BankConnection {
   syncNowAllowedAt?: string | null;
   /** Why the server would refuse Sync now, as an error code; `null` when it would not. */
   syncNowBlockedReason?: string | null;
+  /** Bank accounts tracked as investments (#99, rule 32a). Absent from an older server. */
+  investments?: readonly InvestmentLink[];
+}
+
+/**
+ * A bank account tracked as an investment: no rows synced, its value recorded each sync from the
+ * bank's balance (rule 32a). A valuation, not money moving.
+ */
+export interface InvestmentLink {
+  id: string;
+  assetId: string;
+  assetName: string;
+  bankName: string;
+  bankAccountName: string;
+  createdAsset: boolean;
+  flag: 'MISSING' | 'CURRENCY_MISMATCH' | 'NEGATIVE_BALANCE' | 'NOT_RECORDED' | null;
+  bankValue: string | null;
+  currency: string;
+  valueAsOf: string | null;
+  holdingsRead: number;
+  holdingsSkipped: number;
 }
 
 export interface ProviderAccount {
@@ -72,6 +93,16 @@ export interface ProviderAccount {
   syncedElsewhere: number;
   /** The linked account was created by this link, so it has no sync-from date to move. */
   createdAccount: boolean;
+  /** Tracked as an investment (#99); absent from an older server. */
+  investmentLinkId?: string | null;
+  linkedAssetId?: string | null;
+}
+
+/** An investment a bank account may be tracked as: not sold, not tracked by another (#99). */
+export interface LinkableInvestment {
+  assetId: string;
+  name: string;
+  currency: string;
 }
 
 export interface LinkableAccount {
@@ -89,6 +120,7 @@ export interface ProviderList {
   accounts: readonly ProviderAccount[];
   linkableAccounts: readonly LinkableAccount[];
   messages: readonly string[];
+  linkableInvestments?: readonly LinkableInvestment[];
 }
 
 export type LinkChoice =
@@ -107,6 +139,7 @@ export type LinkChoice =
       lastFour?: string;
       openingBalance?: string;
     }
+  | { accountKey: string; action: 'INVEST'; assetId?: string; name?: string }
   | { accountKey: string; action: 'SKIP' };
 
 export interface SavedLinks {

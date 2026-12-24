@@ -578,6 +578,64 @@ class AppLocalizationsEn extends AppLocalizations {
   String get admin_secretSet => 'A secret is set.';
 
   @override
+  String get admin_securityPrices_heading => 'Investment prices';
+
+  @override
+  String get admin_securityPrices_noKey =>
+      'Needs your own free Tiingo API key in BUDGETOWL_SECURITY_PRICES_API_KEY.';
+
+  @override
+  String get admin_securityPrices_off => 'Off. This server looks nothing up.';
+
+  @override
+  String get admin_securityPrices_on => 'On. This server looks up closing prices.';
+
+  @override
+  String get admin_securityPrices_savedOff => 'Investment prices are off. Nothing more is sent.';
+
+  @override
+  String get admin_securityPrices_savedOn =>
+      'Investment prices are on. The first prices arrive within the hour.';
+
+  @override
+  String admin_securityPrices_sent_asks(String host) {
+    return 'When on, your server asks $host for each held ticker’s latest closing price.';
+  }
+
+  @override
+  String get admin_securityPrices_sent_carries =>
+      'At most every 12 hours a ticker. Each request carries the ticker and your API key.';
+
+  @override
+  String admin_securityPrices_sent_ip(String host) {
+    return '$host sees your server’s IP address. Shares, values and names are never sent.';
+  }
+
+  @override
+  String admin_securityPrices_sent_learns(String host) {
+    return 'Your key ties every ticker to this server, so $host learns which ones it holds.';
+  }
+
+  @override
+  String admin_securityPrices_sent_timing(String host) {
+    return '$host can also see roughly when a ticker starts and stops being held.';
+  }
+
+  @override
+  String get admin_securityPrices_sent_which =>
+      'Only tickers in US dollar investments valued from their holdings, one request each.';
+
+  @override
+  String get admin_securityPrices_turnOff => 'Turn off investment prices';
+
+  @override
+  String get admin_securityPrices_turnOn => 'Turn on investment prices';
+
+  @override
+  String get admin_securityPrices_whenOff =>
+      'Off, nothing is sent. Prices already stored stay, with their dates.';
+
+  @override
   String get admin_setupLabel => 'Set up';
 
   @override
@@ -1090,6 +1148,308 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get assets_invest_add => 'Add holding';
+
+  @override
+  String get assets_invest_addEntry => 'Add';
+
+  @override
+  String get assets_invest_addHeading => 'Add a holding';
+
+  @override
+  String assets_invest_added(String name) {
+    return '$name added.';
+  }
+
+  @override
+  String get assets_invest_allocation => 'By type';
+
+  @override
+  String assets_invest_allocationUnpriced(String count) {
+    return '$count without a price aren’t in this.';
+  }
+
+  @override
+  String get assets_invest_amount => 'Amount';
+
+  @override
+  String get assets_invest_amountProblem => 'Enter an amount above zero.';
+
+  @override
+  String get assets_invest_bankNote =>
+      'Your bank sets this value on every sync. The holdings show what it’s made of.';
+
+  @override
+  String get assets_invest_bankValuedHint =>
+      'Your bank sets this value, so it can’t be worked out from what it holds.';
+
+  @override
+  String get assets_invest_cash => 'Cash';
+
+  @override
+  String assets_invest_changeDown(String amount) {
+    return 'Down $amount';
+  }
+
+  @override
+  String get assets_invest_changeNone => 'No change';
+
+  @override
+  String get assets_invest_changeOver => 'Change over';
+
+  @override
+  String assets_invest_changeUp(String amount) {
+    return 'Up $amount';
+  }
+
+  @override
+  String get assets_invest_currencyHint =>
+      'Prices looked up online are in US dollars, so they only apply in USD.';
+
+  @override
+  String get assets_invest_date => 'Date';
+
+  @override
+  String get assets_invest_delete => 'Delete holding';
+
+  @override
+  String assets_invest_deleteBody(String name) {
+    return '$name and everything recorded for it will be deleted. No money moves.';
+  }
+
+  @override
+  String assets_invest_deleteEntryFor(String entry) {
+    return 'Delete $entry';
+  }
+
+  @override
+  String get assets_invest_deleteHeading => 'Delete this holding?';
+
+  @override
+  String assets_invest_deleted(String name) {
+    return '$name deleted.';
+  }
+
+  @override
+  String get assets_invest_details => 'Details';
+
+  @override
+  String assets_invest_detailsFor(String name) {
+    return '$name, details';
+  }
+
+  @override
+  String get assets_invest_entries => 'Bought and sold';
+
+  @override
+  String assets_invest_entry_added(String quantity) {
+    return 'Added $quantity';
+  }
+
+  @override
+  String assets_invest_entry_bought(String quantity) {
+    return 'Bought $quantity';
+  }
+
+  @override
+  String assets_invest_entry_fromBank(String date) {
+    return '$date · from your bank';
+  }
+
+  @override
+  String assets_invest_entry_sold(String quantity) {
+    return 'Sold $quantity';
+  }
+
+  @override
+  String assets_invest_entry_takenOut(String quantity) {
+    return 'Took out $quantity';
+  }
+
+  @override
+  String get assets_invest_entryAdded => 'Entry added.';
+
+  @override
+  String get assets_invest_entryDeleted => 'Entry deleted.';
+
+  @override
+  String get assets_invest_entryKind => 'What happened';
+
+  @override
+  String get assets_invest_feedOff =>
+      'Type a price for each holding, or ask your administrator about prices.';
+
+  @override
+  String assets_invest_feedOn(String host) {
+    return 'Closing prices come from $host, as your administrator allowed.';
+  }
+
+  @override
+  String assets_invest_fromBank(String date) {
+    return 'From your bank on $date. This is what it’s worth; no money moved.';
+  }
+
+  @override
+  String get assets_invest_fromHoldings => 'From what it holds';
+
+  @override
+  String get assets_invest_fromYourBank => 'From your bank';
+
+  @override
+  String get assets_invest_heldSince => 'Held since';
+
+  @override
+  String get assets_invest_holdings => 'What it holds';
+
+  @override
+  String get assets_invest_kind_added => 'Added';
+
+  @override
+  String get assets_invest_kind_bought => 'Bought';
+
+  @override
+  String get assets_invest_kind_sold => 'Sold';
+
+  @override
+  String get assets_invest_kind_takenOut => 'Taken out';
+
+  @override
+  String get assets_invest_link => 'Holdings';
+
+  @override
+  String get assets_invest_manualNote =>
+      'You type this value. Add a holding to work it out from what it holds.';
+
+  @override
+  String get assets_invest_name => 'Name, optional';
+
+  @override
+  String get assets_invest_noMoney =>
+      'This records what it holds. No money moves, so no account changes.';
+
+  @override
+  String get assets_invest_noPrice => 'No price yet';
+
+  @override
+  String get assets_invest_noValue => 'No price';
+
+  @override
+  String get assets_invest_none => 'Nothing yet. Add the funds, shares and cash it holds below.';
+
+  @override
+  String get assets_invest_noneYet => 'No holdings yet';
+
+  @override
+  String get assets_invest_notFound => 'That investment isn’t here.';
+
+  @override
+  String get assets_invest_price_BANK => 'from your bank';
+
+  @override
+  String get assets_invest_price_FEED => 'closing price';
+
+  @override
+  String get assets_invest_price_MANUAL => 'typed';
+
+  @override
+  String get assets_invest_priceHint => 'Leave it blank if prices arrive by themselves.';
+
+  @override
+  String assets_invest_priceLine(String price, String source, String date) {
+    return '$price a share · $source · $date';
+  }
+
+  @override
+  String assets_invest_priceOptional(String currency) {
+    return 'Price per share, optional ($currency)';
+  }
+
+  @override
+  String assets_invest_pricePer(String currency) {
+    return 'Price per share ($currency)';
+  }
+
+  @override
+  String get assets_invest_priceProblem => 'Enter a price above zero, with up to 4 decimal places.';
+
+  @override
+  String assets_invest_priceSet(String name) {
+    return 'Price set for $name.';
+  }
+
+  @override
+  String get assets_invest_quantity => 'Shares or units';
+
+  @override
+  String get assets_invest_quantityProblem =>
+      'Enter a number above zero, with up to 8 decimal places.';
+
+  @override
+  String get assets_invest_saveType => 'Save type';
+
+  @override
+  String get assets_invest_setPrice => 'Set price';
+
+  @override
+  String assets_invest_shares(String quantity) {
+    return '$quantity shares';
+  }
+
+  @override
+  String get assets_invest_ticker => 'Ticker or fund code';
+
+  @override
+  String get assets_invest_tickerHint => 'As your broker shows it: VTI, BRK.B, VFIAX';
+
+  @override
+  String get assets_invest_tickerProblem =>
+      'Enter a ticker of up to 15 letters, numbers, dots or dashes.';
+
+  @override
+  String get assets_invest_title => 'Holdings';
+
+  @override
+  String get assets_invest_type_BOND => 'Bond';
+
+  @override
+  String get assets_invest_type_CASH => 'Cash';
+
+  @override
+  String get assets_invest_type_FUND => 'Fund';
+
+  @override
+  String get assets_invest_type_OTHER => 'Other';
+
+  @override
+  String get assets_invest_type_STOCK => 'Stock';
+
+  @override
+  String get assets_invest_typeLabel => 'Type';
+
+  @override
+  String assets_invest_typeSaved(String name) {
+    return 'Type saved for $name.';
+  }
+
+  @override
+  String assets_invest_unpriced(String count) {
+    return '$count holdings have no price, so they aren’t counted';
+  }
+
+  @override
+  String get assets_invest_unpricedOne => '1 holding has no price, so it isn’t counted';
+
+  @override
+  String get assets_invest_valuationHint =>
+      'From what it holds: add each fund or share, and its value follows the prices.';
+
+  @override
+  String get assets_invest_valueHeading => 'Value';
+
+  @override
+  String get assets_kind_INVESTMENT => 'Investments';
+
+  @override
   String get assets_kind_OTHER => 'Other assets';
 
   @override
@@ -1157,6 +1517,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String assets_phone_holdingFor(String name) {
     return 'Buy and sell, $name';
+  }
+
+  @override
+  String assets_phone_holdingsFor(String name) {
+    return 'Holdings, $name';
   }
 
   @override
@@ -1310,6 +1675,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get assets_tabs_investments => 'Investments';
+
+  @override
   String get assets_tabs_label => 'Kinds of asset';
 
   @override
@@ -1345,6 +1713,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String assets_updated(String month) {
     return 'Updated $month';
   }
+
+  @override
+  String get assets_valuation_HOLDINGS => 'From what it holds';
 
   @override
   String get assets_valuation_LIVE_PRICE => 'The live spot price';
@@ -1627,6 +1998,39 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bank_flag_TOO_MANY_ROWS => 'Too many rows at once, so none were added.';
 
   @override
+  String get bank_investment_flag_CURRENCY_MISMATCH =>
+      'The bank now reports this account in another currency.';
+
+  @override
+  String get bank_investment_flag_MISSING => 'The bank didn’t send this account last time.';
+
+  @override
+  String get bank_investment_flag_NEGATIVE_BALANCE =>
+      'The bank reported a balance below zero, so it wasn’t recorded.';
+
+  @override
+  String get bank_investment_flag_NOT_RECORDED =>
+      'This sync couldn’t record the value. The next one tries again.';
+
+  @override
+  String get bank_investment_note =>
+      'A brokerage’s balance is what it’s worth. Recording it moves no money.';
+
+  @override
+  String bank_investment_skipped(String count) {
+    return '$count of the bank’s holdings couldn’t be read.';
+  }
+
+  @override
+  String get bank_investment_untrack => 'Stop tracking';
+
+  @override
+  String get bank_investment_valued => 'Value from the bank. No transactions sync.';
+
+  @override
+  String get bank_investments => 'Tracked as investments';
+
+  @override
   String bank_lastSynced(String whenValue) {
     return 'Last synced $whenValue';
   }
@@ -1636,6 +2040,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bank_link_CREATE => 'Create a new account';
+
+  @override
+  String get bank_link_INVEST => 'Track as an investment';
 
   @override
   String get bank_link_LINK => 'Link to an existing account';
@@ -1672,6 +2079,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bank_link_incomplete => 'Finish the highlighted fields.';
 
   @override
+  String get bank_link_investHint =>
+      'No transactions sync. Each sync records the bank’s balance as its value.';
+
+  @override
+  String get bank_link_investment => 'Investment';
+
+  @override
+  String get bank_link_investmentName => 'Investment name';
+
+  @override
   String get bank_link_lede => 'Choose what to do with each bank account.';
 
   @override
@@ -1686,6 +2103,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String bank_link_moved(String count) {
     return 'Moved $count synced rows.';
   }
+
+  @override
+  String get bank_link_newInvestment => 'A new investment';
 
   @override
   String get bank_link_noAnswer => 'No answer yet. Check the list before saving again.';
@@ -7140,6 +7560,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get error_internal_error => 'Something went wrong on our side. Try again in a moment.';
 
   @override
+  String get error_investment_bank_valued =>
+      'Your bank sets this investment’s value while it’s linked.';
+
+  @override
+  String get error_investment_position_exists => 'This investment already holds that.';
+
+  @override
+  String error_investment_quantity_negative(String date) {
+    return 'You’d hold less than zero on $date. Check the dates and amounts.';
+  }
+
+  @override
+  String get error_investment_value_too_large =>
+      'That would make this investment worth more than a trillion.';
+
+  @override
   String get error_invitation_refused =>
       'An invitation could not be created for that email address.';
 
@@ -7333,6 +7769,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get error_scenario_name_taken => 'You already have a scenario with that name.';
+
+  @override
+  String get error_security_prices_no_key =>
+      'Investment prices need an API key on the server first.';
 
   @override
   String get error_setup_already_complete =>

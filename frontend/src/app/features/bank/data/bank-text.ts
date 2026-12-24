@@ -56,6 +56,8 @@ export function syncBlockedBy(connection: BankConnection): MessageKey | null {
     case 'RATE_LIMITED':
       return 'bank.syncBlocked.limited';
     default:
-      return connection.links.length === 0 ? 'bank.syncBlocked.noLinks' : null;
+      return connection.links.length === 0 && (connection.investments ?? []).length === 0
+        ? 'bank.syncBlocked.noLinks'
+        : null;
   }
 }

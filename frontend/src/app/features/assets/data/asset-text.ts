@@ -29,6 +29,7 @@ export const KIND_KEY: Readonly<Record<AssetKind, MessageKey>> = {
   PROPERTY: 'assets.kind.PROPERTY',
   VEHICLE: 'assets.kind.VEHICLE',
   PRECIOUS_METAL: 'assets.kind.PRECIOUS_METAL',
+  INVESTMENT: 'assets.kind.INVESTMENT',
   OTHER: 'assets.kind.OTHER',
 };
 
@@ -80,6 +81,23 @@ export function valueSource(asset: Asset, f: Formatters, now: Date): Said {
     return seconds < DAY_SECONDS
       ? { key: 'assets.spotAgo', params: { price, age: f.duration(Math.max(seconds, 60)) } }
       : { key: 'assets.spotOn', params: { price, date: f.date(asset.price.takenAt) } };
+  }
+  if (asset.valuation === 'HOLDINGS') {
+    const unpriced = asset.unpricedPositions ?? 0;
+    if (unpriced > 0) {
+      return unpriced === 1
+        ? { key: 'assets.invest.unpricedOne' }
+        : { key: 'assets.invest.unpriced', params: { count: unpriced } };
+    }
+    if (asset.valueAsOf === null) {
+      return asset.value === null
+        ? { key: 'assets.invest.noneYet' }
+        : { key: 'assets.invest.fromHoldings' };
+    }
+  }
+  if (asset.valueSource === 'BANK' && asset.valueAsOf !== null) {
+    // A market value the bank reported: a valuation, never money moving (rule 32a).
+    return { key: 'assets.invest.fromBank', params: { date: f.date(asset.valueAsOf) } };
   }
   return asset.valueAsOf === null
     ? { key: 'assets.noValue' }
@@ -165,7 +183,19 @@ function trimmed(text: string): string | undefined {
 /** The create body. Metal facts only for a metal; a value only for a manual valuation. */
 export function buildCreateAsset(form: AssetFormValue): CreateAssetRequest {
   const metal = form.kind === 'PRECIOUS_METAL';
-  const manual = form.valuation === 'MANUAL';
+  const investment = form.kind === 'INVESTMENT';
+  if (investment && form.valuation === 'HOLDINGS') {
+    // Valued from what it holds: no value to type, and its positions come next (#99).
+    return {
+      name: form.name.trim(),
+      kind: form.kind,
+      valuation: 'HOLDINGS',
+      ...optional('currency', trimmed(form.currency)),
+      ...optional('debtId', trimmed(form.debtId)),
+      ...optional('note', trimmed(form.note)),
+    };
+  }
+  const manual = form.valuation === 'MANUAL' || investment;
   return {
     name: form.name.trim(),
     kind: form.kind,
@@ -196,14 +226,20 @@ export function buildUpdateAsset(asset: Asset, form: AssetFormValue): UpdateAsse
   if (form.name.trim() !== asset.name) {
     request.name = form.name.trim();
   }
-  const valuation = asset.kind === 'PRECIOUS_METAL' ? form.valuation : 'MANUAL';
+  const valuation =
+    asset.kind === 'PRECIOUS_METAL' || asset.kind === 'INVESTMENT' ? form.valuation : 'MANUAL';
   if (valuation !== asset.valuation) {
     request.valuation = valuation;
   }
   if (valuation === 'MANUAL') {
     const value = form.value.trim();
     const changedValue = asset.value === null || trimAmount(asset.value) !== trimAmount(value);
-    if (changedValue || form.valueAsOf !== (asset.valueAsOf ?? '')) {
+    // Leaving another valuation for a typed value always carries the value (#99).
+    if (
+      changedValue ||
+      valuation !== asset.valuation ||
+      form.valueAsOf !== (asset.valueAsOf ?? '')
+    ) {
       request.value = value;
       request.valueAsOf = form.valueAsOf;
     }

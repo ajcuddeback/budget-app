@@ -2,9 +2,10 @@ import { ChangeDetectionStrategy, Component, computed, input, output } from '@an
 import { RouterLink } from '@angular/router';
 import { ApiError } from '../../../core/api-error';
 import { DateOnlyPipe, DateTimePipe, MoneyPipe } from '../../../core/i18n/format.pipes';
+import { MessageKey } from '../../../core/i18n/messages';
 import { TranslatePipe } from '../../../core/i18n/t.pipe';
 import { ErrorAlertComponent } from '../../../shared/components/error-alert.component';
-import { BankConnection, BankLink } from '../data/bank.models';
+import { BankConnection, BankLink, InvestmentLink } from '../data/bank.models';
 import { FLAG_KEY, STATUS_KEY, statusDetail, syncBlockedBy } from '../data/bank-text';
 
 /**
@@ -35,12 +36,29 @@ export class BankConnectionCardComponent {
   readonly reconnectRequested = output<void>();
   readonly disconnectRequested = output<void>();
   readonly dismissRequested = output<BankLink>();
+  /** Stop tracking a bank account as an investment (#99). */
+  readonly untrackRequested = output<InvestmentLink>();
+
+  protected readonly investments = computed(() => this.connection().investments ?? []);
 
   protected readonly statusKey = STATUS_KEY;
   protected readonly flagKey = FLAG_KEY;
+  protected readonly investFlagKey: Readonly<
+    Record<'MISSING' | 'CURRENCY_MISMATCH' | 'NEGATIVE_BALANCE' | 'NOT_RECORDED', MessageKey>
+  > = {
+    MISSING: 'bank.investment.flag.MISSING',
+    CURRENCY_MISMATCH: 'bank.investment.flag.CURRENCY_MISMATCH',
+    NEGATIVE_BALANCE: 'bank.investment.flag.NEGATIVE_BALANCE',
+    NOT_RECORDED: 'bank.investment.flag.NOT_RECORDED',
+  };
 
   protected readonly banks = computed(() =>
-    [...new Set(this.connection().links.map((link) => link.bankName))].join(', '),
+    [
+      ...new Set([
+        ...this.connection().links.map((link) => link.bankName),
+        ...(this.connection().investments ?? []).map((link) => link.bankName),
+      ]),
+    ].join(', '),
   );
   protected readonly detail = computed(() => statusDetail(this.connection()));
   protected readonly blocked = computed(() => syncBlockedBy(this.connection()));

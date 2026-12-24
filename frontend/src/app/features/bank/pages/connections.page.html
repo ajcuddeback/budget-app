@@ -93,6 +93,7 @@
         (reconnectRequested)="toggleReconnect(connection)"
         (disconnectRequested)="ask('disconnect', connection)"
         (dismissRequested)="dismiss(connection, $event)"
+        (untrackRequested)="untrack(connection, $event)"
       >
         @if (reconnectingId() === connection.id) {
           <app-bank-token-form

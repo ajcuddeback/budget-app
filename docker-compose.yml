@@ -83,6 +83,11 @@ services:
       # Where live metal prices come from, when an administrator turns them on (ADR-0050). Unset,
       # it is https://api.gold-api.com; the app refuses anything but an https:// address.
       BUDGETOWL_METAL_PRICES_BASE_URL:
+      # Investment prices (ADR-0071): your own Tiingo API key, sent only to the host below and only
+      # once an administrator turns them on. Unset, the switch is not offered. Never commit it.
+      BUDGETOWL_SECURITY_PRICES_API_KEY:
+      # Unset, it is https://api.tiingo.com; the app refuses anything but an https:// address.
+      BUDGETOWL_SECURITY_PRICES_BASE_URL:
       # Bank connections (ADR-0066): off unless the key is set. Passed through with no default, so
       # an unset variable stays absent. deploy/upgrade.sh adds a key to .env when there is none.
       BUDGETOWL_CONNECTIONS_KEY:

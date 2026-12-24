@@ -195,4 +195,25 @@ void main() {
     }
     expect(find.text('Skip keeps the bank row out for good.'), findsNothing);
   });
+
+  testWidgets('a brokerage tracked as an investment is listed, valued and never synced', (
+    tester,
+  ) async {
+    final shape = BankShape(
+      connections: [
+        connection(investments: [investmentLink(holdingsSkipped: 1)]),
+      ],
+    );
+    await bankPhone(tester, shape);
+    await openBank(tester);
+    await revealIn(tester, find.text('Retirement brokerage'));
+    expect(find.text('Value from the bank. No transactions sync.'), findsOneWidget);
+    expect(find.text('1 of the bank’s holdings couldn’t be read.'), findsOneWidget);
+    await revealIn(
+      tester,
+      find.text('A brokerage’s balance is what it’s worth. Recording it moves no money.'),
+    );
+    await tapVisible(tester, find.text('Stop tracking'));
+    expect(shape.writes.single.$1, 'DELETE /api/bank-investment-links/inv-link-1');
+  });
 }

@@ -5,5 +5,7 @@ public enum AssetKind {
     PROPERTY,
     VEHICLE,
     PRECIOUS_METAL,
+    /** A brokerage or retirement account, held as positions (#99). */
+    INVESTMENT,
     OTHER
 }

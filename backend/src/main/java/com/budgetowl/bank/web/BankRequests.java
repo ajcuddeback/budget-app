@@ -38,19 +38,22 @@ public final class BankRequests {
      * What to do with one bank account.
      *
      * @param accountKey as the provider-accounts answer gave it
-     * @param action {@code LINK} to an existing account, {@code CREATE} one, or {@code SKIP}
-     *     ("Don't sync")
+     * @param action {@code LINK} to an existing account, {@code CREATE} one, {@code INVEST} (track
+     *     it as an investment, #99), or {@code SKIP} ("Don't sync")
+     * @param assetId with {@code INVEST}: the investment to track it as; absent to create one named
+     *     {@code name}
      */
     public record LinkChoice(
             @NotNull @Pattern(regexp = "^[0-9a-f]{64}$") String accountKey,
-            @NotNull @Pattern(regexp = "^(LINK|CREATE|SKIP)$") String action,
+            @NotNull @Pattern(regexp = "^(LINK|CREATE|INVEST|SKIP)$") String action,
             UUID accountId,
             LocalDate syncFrom,
             Boolean moveSyncedRows,
             @Size(max = 80) String name,
             @Size(max = 40) String type,
             @Pattern(regexp = "^[0-9]{4}$") String lastFour,
-            @Pattern(regexp = "^-?\\d{1,15}(\\.\\d{1,4})?$") String openingBalance) {
+            @Pattern(regexp = "^-?\\d{1,15}(\\.\\d{1,4})?$") String openingBalance,
+            UUID assetId) {
 
         @Override
         public String toString() {

@@ -72,6 +72,10 @@ public class InstanceSettings {
     @Column(name = "metal_prices_enabled", nullable = false)
     private boolean metalPricesEnabled;
 
+    /** Investment prices (V74, ADR-0071). Off until the administrator turns them on. */
+    @Column(name = "security_prices_enabled", nullable = false)
+    private boolean securityPricesEnabled;
+
     /**
      * The zone "today" is read in (V45, ADR-0053); null until chosen, and then UTC. The service
      * checks it is a real one.
@@ -241,6 +245,15 @@ public class InstanceSettings {
         this.metalPricesEnabled = allowed;
     }
 
+    public boolean isSecurityPricesEnabled() {
+        return securityPricesEnabled;
+    }
+
+    /** The administrator's switch for investment prices. Whether a key exists is the caller's. */
+    public void allowSecurityPrices(boolean allowed) {
+        this.securityPricesEnabled = allowed;
+    }
+
     public String timeZone() {
         return timeZone;
     }
@@ -294,6 +307,8 @@ public class InstanceSettings {
                 + isSetupComplete()
                 + ", metalPricesEnabled="
                 + metalPricesEnabled
+                + ", securityPricesEnabled="
+                + securityPricesEnabled
                 + "]";
     }
 }

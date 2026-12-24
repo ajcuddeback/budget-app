@@ -3,7 +3,7 @@
 - **Status:** In progress. Phases A (keys, sealing, the SimpleFIN client), B (the engine and
   API), B2 (use the bank's row) and C (the web screens) are built
 - **Owner:** Repository owner
-- **Last updated:** 2026-12-23
+- **Last updated:** 2026-12-23 (investment links, #99)
 - **Related:** [ADR-0020](../adr/0020-bank-connections-use-user-credentials.md) (your own credentials, read-only,
   opt-in), [ADR-0066](../adr/0066-bank-connections-simplefin-first-credentials-sealed-with-an-instance-key.md)
   (SimpleFIN, sealing, SSRF), [file-import.md](file-import.md) (duplicate rules reused here),
@@ -90,6 +90,10 @@ It uses your own SimpleFIN account, can only read, and your instance talks to Si
      carries the signed string. The link
      stores that instant as its **cutoff**, taken server-side, and syncs only rows posted after it,
      so nothing is counted twice;
+   - **Track as an investment** (`INVEST`, #99): for a brokerage or retirement account. It links to
+     an investment asset in the same currency, existing or new, instead of an account, and syncs no
+     transactions at all: each sync records the bank's balance as the investment's value, and its
+     holdings when the bank sends them (rule 32a, [assets.md](assets.md#investments-99-070));
    - **Don't sync** (the default).
 7. **One to one.** A bank account has at most one link, and a Budget Owl account at most one.
    An account whose currency is not an ISO 4217 code Budget Owl holds can only be "Don't sync";
@@ -326,6 +330,14 @@ on `POST /api/transfers`.
     both, the difference and the as-of time, and offers **Correct balance** prefilled with the
     bank's figure and date. **Nothing is ever corrected automatically.** While the account has
     unanswered questions, it says to answer those first.
+32a. **An investment link is valued, never corrected** (#99, ADR-0071). Rule 32 is about the ledger
+    and does not change. A bank account tracked as an investment writes **no ledger row**: each sync
+    records the bank's balance as the investment's value for the balance's day (a `BANK` value entry,
+    one per day), because a brokerage's balance is its market value and a price moving moves no money.
+    It is shown as *From your bank on {date}. This is what it's worth; no money moved.* If the account
+    carries a `holdings` list (SimpleFIN Bridge; unverified), positions are filled from it as
+    [assets.md](assets.md#the-bank-simplefin) says; anything in it that cannot be read is ignored, and
+    it never fails a sync. Only this applies automatically, and only to investment links.
 
 ### When it fails
 
@@ -360,6 +372,7 @@ Additive only. All tables carry the household and every query filters by it.
 | `bank_seen_transactions` | household, provider account id hash, provider transaction id hash (rule 21), the ledger row it became, whether the sync wrote it |
 | `bank_opened_accounts` | accounts a link created with the bank's balance, and that balance's instant; outlives the link |
 | `bank_rejected_rows` | link, provider transaction id hash, reason code, dismissed (rule 17) |
+| `bank_investment_links` | connection, provider account id hash, the bank's names, investment asset (unique), bank value `NUMERIC(19,4)`, value as-of, holdings read and skipped, flag, whether this link created the asset (V75, rule 32a) |
 | `bank_connection_events` | household, connection, actor (null for the schedule), event, time, counts; survives disconnect |
 | `connection_acknowledgements` | user, household, text version, time |
 | `instance_restore_marker` | one random id; **its data is left out of backups**, so a restore loses it |
@@ -396,6 +409,7 @@ household's id is `404`; a disallowed role is `403`.
 | `PUT` | `/api/bank-connections/{id}/links` | save the Link accounts choices; all or nothing | `OWNER` |
 | `PATCH` | `/api/bank-account-links/{id}` | change sync-from | `OWNER` |
 | `DELETE` | `/api/bank-account-links/{id}` | unlink | `OWNER` |
+| `DELETE` | `/api/bank-investment-links/{id}` | stop tracking a brokerage as an investment; its values and positions stay (rule 32a) | `OWNER` |
 | `POST` | `/api/bank-connections/{id}/sync` | Sync now | `OWNER`, `MEMBER` |
 | `DELETE` | `/api/bank-account-links/{id}/unreadable-rows` | put away "bank rows couldn't be read" (rule 17) | `OWNER`, `MEMBER` |
 | `GET` | `/api/bank-matches` | open questions | any member |
@@ -429,7 +443,11 @@ DELETE /api/bank-connections/{id}                     -> 204
 
 Connection = {id, status, suspendReason: OWNER_LOST_ROLE|RESTORED|null, mine, lastSyncAt,
               lastSuccessAt, messages: [string], openQuestions, links: [Link],
-              syncNowAllowedAt, syncNowBlockedReason}
+              syncNowAllowedAt, syncNowBlockedReason,
+              investments: [InvestmentLink]}               // #99, rule 32a
+InvestmentLink = {id, assetId, assetName, bankName, bankAccountName, createdAsset,
+              flag: MISSING|CURRENCY_MISMATCH|NEGATIVE_BALANCE|null, bankValue, currency, valueAsOf,
+              holdingsRead, holdingsSkipped}
 // syncNowBlockedReason: null (allowed), rate-limited (with syncNowAllowedAt), sync-in-progress,
 // connection-suspended or connections-not-configured (these three have no time)
 Link       = {id, accountId, accountName, bankName, bankAccountName, syncFrom, createdAccount,
@@ -439,13 +457,16 @@ Link       = {id, accountId, accountName, bankName, bankAccountName, syncFrom, c
 POST /{id}/provider-accounts (no body) ->
   {accounts: [{accountKey, bankName, name, lastFour, currency (null: only "Don't sync"), balance,
                balanceAsOf, linkId, linkedAccountId, syncFrom, suggestedAccountId,
-               syncedElsewhere, createdAccount}],
+               syncedElsewhere, createdAccount,
+               investmentLinkId, linkedAssetId}],          // #99: tracked as an investment
    linkableAccounts: [{accountId, name, currency, defaultSyncFrom, openedFromBank,
                       openedFromBankOn}],   // the date picker's minimum; null otherwise   // every unarchived account
+   linkableInvestments: [{assetId, name, currency}],   // #99: investments not sold and not linked
    messages: [string]}
 
 PUT /{id}/links
-  {links: [{accountKey, action: LINK|CREATE|SKIP,
+  {links: [{accountKey, action: LINK|CREATE|INVEST|SKIP,
+            assetId?, name?,                                       // INVEST: an investment, or a new one's name
             accountId, syncFrom?,                                  // LINK
             name, type, lastFour?, openingBalance?,                // CREATE
             moveSyncedRows?}]}        // LINK only; with CREATE: 400 move-needs-existing-account; into an
@@ -574,6 +595,27 @@ Web and phone ship every screen, with existing components and tokens.
   only in its field, which is emptied when sent.
 - Deleting a linked account that the server refuses (`409 account-bank-linked`) offers the way to
   Bank connections.
+
+### Investments, as built (#99, rule 32a)
+
+- *Link accounts* offers a fourth choice on both clients, **Track as an investment**, with an
+  **Investment** picker (the household's investments not already tracked, in the bank account's
+  currency) or **A new investment** and its name. It sends `action: INVEST` with `assetId` or `name`.
+- The connection lists **Tracked as investments**: the investment, the bank's names, *Value from the
+  bank. No transactions sync.*, the bank value and its date, a flag in words, how many holdings the
+  bank sent that could not be read, and **Stop tracking** (`DELETE /api/bank-investment-links/{id}`,
+  no confirmation: the values and positions stay). A note says recording it moves no money.
+- A sync records investments **first**, before it locks any account, each in its own transaction with
+  lock waits bounded at 2 s. One that fails (a member's write held its row too long, say) keeps nothing
+  for that sync, flags the link `NOT_RECORDED` (*This sync couldn't record the value. The next one tries
+  again.*) and counts its holdings as skipped; every account still syncs. The next sync that records
+  anything, a value or holdings alone, clears the flag.
+- Tests: `BankInvestmentIT` (a sale and an undo into the linked account during a sync both finish; link
+  new and existing, a sync records a `BANK` value and fills
+  positions, a repeat sync changes nothing, a dropped holding is sold, a bad list fails nothing,
+  unlinking keeps values, no ledger row is written), `SimpleFinHoldingsTest`, `link-form.spec.ts`,
+  `tools/ui/specs/app/investments.spec.ts`, phone `link_accounts_test.dart` and
+  `bank_screen_test.dart`.
 
 ## Security considerations
 
