@@ -1873,7 +1873,10 @@
       "version" : 0,
       "securityPricesEnabled" : false,
       "securityPricesConfigured" : false,
-      "securityPricesSource" : "security-prices.invalid"
+      "securityPricesSource" : "security-prices.invalid",
+      "housePriceIndexEnabled" : false,
+      "housePriceIndexSource" : "www.fhfa.gov",
+      "housePriceIndexLoadedAt" : null
     }
   }, {
     "state" : "household",
@@ -1995,6 +1998,15 @@
         "lastSucceededAt" : null,
         "consecutiveFailures" : 0
       }, {
+        "key" : "HOUSE_PRICE_INDEX",
+        "everySeconds" : 600,
+        "running" : false,
+        "lastStartedAt" : null,
+        "lastFinishedAt" : null,
+        "lastResult" : null,
+        "lastSucceededAt" : null,
+        "consecutiveFailures" : 0
+      }, {
         "key" : "IDEMPOTENCY_PURGE",
         "everySeconds" : 3600,
         "running" : false,
@@ -2083,7 +2095,10 @@
       "version" : 1,
       "securityPricesEnabled" : false,
       "securityPricesConfigured" : false,
-      "securityPricesSource" : "security-prices.invalid"
+      "securityPricesSource" : "security-prices.invalid",
+      "housePriceIndexEnabled" : false,
+      "housePriceIndexSource" : "www.fhfa.gov",
+      "housePriceIndexLoadedAt" : null
     },
     "then" : "zone-from-device"
   }, {
@@ -2110,7 +2125,10 @@
       "version" : 1,
       "securityPricesEnabled" : false,
       "securityPricesConfigured" : false,
-      "securityPricesSource" : "security-prices.invalid"
+      "securityPricesSource" : "security-prices.invalid",
+      "housePriceIndexEnabled" : false,
+      "housePriceIndexSource" : "www.fhfa.gov",
+      "housePriceIndexLoadedAt" : null
     }
   }, {
     "state" : "zone-from-device",
@@ -2694,7 +2712,10 @@
       "version" : 1,
       "securityPricesEnabled" : false,
       "securityPricesConfigured" : false,
-      "securityPricesSource" : "security-prices.invalid"
+      "securityPricesSource" : "security-prices.invalid",
+      "housePriceIndexEnabled" : false,
+      "housePriceIndexSource" : "www.fhfa.gov",
+      "housePriceIndexLoadedAt" : null
     }
   }, {
     "state" : "zone-from-device",
@@ -2755,7 +2776,10 @@
       "version" : 1,
       "securityPricesEnabled" : false,
       "securityPricesConfigured" : false,
-      "securityPricesSource" : "security-prices.invalid"
+      "securityPricesSource" : "security-prices.invalid",
+      "housePriceIndexEnabled" : false,
+      "housePriceIndexSource" : "www.fhfa.gov",
+      "housePriceIndexLoadedAt" : null
     },
     "then" : "zone-picked"
   }, {
@@ -2782,7 +2806,10 @@
       "version" : 1,
       "securityPricesEnabled" : false,
       "securityPricesConfigured" : false,
-      "securityPricesSource" : "security-prices.invalid"
+      "securityPricesSource" : "security-prices.invalid",
+      "housePriceIndexEnabled" : false,
+      "housePriceIndexSource" : "www.fhfa.gov",
+      "housePriceIndexLoadedAt" : null
     }
   }, {
     "state" : "zone-picked",
@@ -3366,7 +3393,10 @@
       "version" : 1,
       "securityPricesEnabled" : false,
       "securityPricesConfigured" : false,
-      "securityPricesSource" : "security-prices.invalid"
+      "securityPricesSource" : "security-prices.invalid",
+      "housePriceIndexEnabled" : false,
+      "housePriceIndexSource" : "www.fhfa.gov",
+      "housePriceIndexLoadedAt" : null
     }
   }, {
     "state" : "zone-picked",
@@ -3989,7 +4019,10 @@
       "version" : 0,
       "securityPricesEnabled" : false,
       "securityPricesConfigured" : false,
-      "securityPricesSource" : "security-prices.invalid"
+      "securityPricesSource" : "security-prices.invalid",
+      "housePriceIndexEnabled" : false,
+      "housePriceIndexSource" : "www.fhfa.gov",
+      "housePriceIndexLoadedAt" : null
     }
   }, {
     "state" : "health-attention",
@@ -4103,6 +4136,15 @@
       },
       "jobs" : [ {
         "key" : "BANK_SYNC",
+        "everySeconds" : 600,
+        "running" : false,
+        "lastStartedAt" : null,
+        "lastFinishedAt" : null,
+        "lastResult" : null,
+        "lastSucceededAt" : null,
+        "consecutiveFailures" : 0
+      }, {
+        "key" : "HOUSE_PRICE_INDEX",
         "everySeconds" : 600,
         "running" : false,
         "lastStartedAt" : null,
@@ -4737,7 +4779,10 @@
       "version" : 0,
       "securityPricesEnabled" : false,
       "securityPricesConfigured" : false,
-      "securityPricesSource" : "security-prices.invalid"
+      "securityPricesSource" : "security-prices.invalid",
+      "housePriceIndexEnabled" : false,
+      "housePriceIndexSource" : "www.fhfa.gov",
+      "housePriceIndexLoadedAt" : null
     }
   }, {
     "state" : "health-none",
@@ -4843,6 +4888,15 @@
       },
       "jobs" : [ {
         "key" : "BANK_SYNC",
+        "everySeconds" : 600,
+        "running" : false,
+        "lastStartedAt" : null,
+        "lastFinishedAt" : null,
+        "lastResult" : null,
+        "lastSucceededAt" : null,
+        "consecutiveFailures" : 0
+      }, {
+        "key" : "HOUSE_PRICE_INDEX",
         "everySeconds" : 600,
         "running" : false,
         "lastStartedAt" : null,
@@ -5473,7 +5527,10 @@
       "version" : 0,
       "securityPricesEnabled" : false,
       "securityPricesConfigured" : false,
-      "securityPricesSource" : "security-prices.invalid"
+      "securityPricesSource" : "security-prices.invalid",
+      "housePriceIndexEnabled" : false,
+      "housePriceIndexSource" : "www.fhfa.gov",
+      "housePriceIndexLoadedAt" : null
     }
   }, {
     "state" : "health-failed",
@@ -5590,6 +5647,15 @@
       },
       "jobs" : [ {
         "key" : "BANK_SYNC",
+        "everySeconds" : 600,
+        "running" : false,
+        "lastStartedAt" : null,
+        "lastFinishedAt" : null,
+        "lastResult" : null,
+        "lastSucceededAt" : null,
+        "consecutiveFailures" : 0
+      }, {
+        "key" : "HOUSE_PRICE_INDEX",
         "everySeconds" : 600,
         "running" : false,
         "lastStartedAt" : null,
@@ -8461,7 +8527,10 @@
       "version" : 1,
       "securityPricesEnabled" : false,
       "securityPricesConfigured" : false,
-      "securityPricesSource" : "security-prices.invalid"
+      "securityPricesSource" : "security-prices.invalid",
+      "housePriceIndexEnabled" : false,
+      "housePriceIndexSource" : "www.fhfa.gov",
+      "housePriceIndexLoadedAt" : null
     },
     "then" : "registration-open"
   }, {
@@ -8488,7 +8557,10 @@
       "version" : 1,
       "securityPricesEnabled" : false,
       "securityPricesConfigured" : false,
-      "securityPricesSource" : "security-prices.invalid"
+      "securityPricesSource" : "security-prices.invalid",
+      "housePriceIndexEnabled" : false,
+      "housePriceIndexSource" : "www.fhfa.gov",
+      "housePriceIndexLoadedAt" : null
     }
   }, {
     "state" : "registration-open",
@@ -8535,7 +8607,10 @@
       "version" : 2,
       "securityPricesEnabled" : false,
       "securityPricesConfigured" : false,
-      "securityPricesSource" : "security-prices.invalid"
+      "securityPricesSource" : "security-prices.invalid",
+      "housePriceIndexEnabled" : false,
+      "housePriceIndexSource" : "www.fhfa.gov",
+      "housePriceIndexLoadedAt" : null
     },
     "then" : "oidc-on"
   }, {
@@ -9105,7 +9180,10 @@
       "version" : 2,
       "securityPricesEnabled" : false,
       "securityPricesConfigured" : false,
-      "securityPricesSource" : "security-prices.invalid"
+      "securityPricesSource" : "security-prices.invalid",
+      "housePriceIndexEnabled" : false,
+      "housePriceIndexSource" : "www.fhfa.gov",
+      "housePriceIndexLoadedAt" : null
     }
   }, {
     "state" : "oidc-on",
@@ -9166,7 +9244,10 @@
       "version" : 3,
       "securityPricesEnabled" : false,
       "securityPricesConfigured" : false,
-      "securityPricesSource" : "security-prices.invalid"
+      "securityPricesSource" : "security-prices.invalid",
+      "housePriceIndexEnabled" : false,
+      "housePriceIndexSource" : "www.fhfa.gov",
+      "housePriceIndexLoadedAt" : null
     },
     "then" : "oidc-off"
   }, {
@@ -9193,7 +9274,10 @@
       "version" : 3,
       "securityPricesEnabled" : false,
       "securityPricesConfigured" : false,
-      "securityPricesSource" : "security-prices.invalid"
+      "securityPricesSource" : "security-prices.invalid",
+      "housePriceIndexEnabled" : false,
+      "housePriceIndexSource" : "www.fhfa.gov",
+      "housePriceIndexLoadedAt" : null
     }
   }, {
     "state" : "oidc-off",
@@ -9777,7 +9861,10 @@
       "version" : 3,
       "securityPricesEnabled" : false,
       "securityPricesConfigured" : false,
-      "securityPricesSource" : "security-prices.invalid"
+      "securityPricesSource" : "security-prices.invalid",
+      "housePriceIndexEnabled" : false,
+      "housePriceIndexSource" : "www.fhfa.gov",
+      "housePriceIndexLoadedAt" : null
     }
   }, {
     "state" : "admin-stale",
@@ -9856,7 +9943,10 @@
       "version" : 4,
       "securityPricesEnabled" : false,
       "securityPricesConfigured" : false,
-      "securityPricesSource" : "security-prices.invalid"
+      "securityPricesSource" : "security-prices.invalid",
+      "housePriceIndexEnabled" : false,
+      "housePriceIndexSource" : "www.fhfa.gov",
+      "housePriceIndexLoadedAt" : null
     }
   }, {
     "state" : "admin-conflict",
@@ -9887,7 +9977,10 @@
       "version" : 5,
       "securityPricesEnabled" : false,
       "securityPricesConfigured" : false,
-      "securityPricesSource" : "security-prices.invalid"
+      "securityPricesSource" : "security-prices.invalid",
+      "housePriceIndexEnabled" : false,
+      "housePriceIndexSource" : "www.fhfa.gov",
+      "housePriceIndexLoadedAt" : null
     },
     "then" : "conflict-saved"
   }, {
@@ -9914,7 +10007,10 @@
       "version" : 5,
       "securityPricesEnabled" : false,
       "securityPricesConfigured" : false,
-      "securityPricesSource" : "security-prices.invalid"
+      "securityPricesSource" : "security-prices.invalid",
+      "housePriceIndexEnabled" : false,
+      "housePriceIndexSource" : "www.fhfa.gov",
+      "housePriceIndexLoadedAt" : null
     }
   }, {
     "state" : "conflict-saved",
@@ -10498,7 +10594,10 @@
       "version" : 5,
       "securityPricesEnabled" : false,
       "securityPricesConfigured" : false,
-      "securityPricesSource" : "security-prices.invalid"
+      "securityPricesSource" : "security-prices.invalid",
+      "housePriceIndexEnabled" : false,
+      "housePriceIndexSource" : "www.fhfa.gov",
+      "housePriceIndexLoadedAt" : null
     }
   }, {
     "state" : "oidc-proven",
@@ -11099,7 +11198,10 @@
       "version" : 5,
       "securityPricesEnabled" : false,
       "securityPricesConfigured" : false,
-      "securityPricesSource" : "security-prices.invalid"
+      "securityPricesSource" : "security-prices.invalid",
+      "housePriceIndexEnabled" : false,
+      "housePriceIndexSource" : "www.fhfa.gov",
+      "housePriceIndexLoadedAt" : null
     }
   }, {
     "state" : "proof-withdrawn",
@@ -11177,7 +11279,10 @@
       "version" : 5,
       "securityPricesEnabled" : false,
       "securityPricesConfigured" : false,
-      "securityPricesSource" : "security-prices.invalid"
+      "securityPricesSource" : "security-prices.invalid",
+      "housePriceIndexEnabled" : false,
+      "housePriceIndexSource" : "www.fhfa.gov",
+      "housePriceIndexLoadedAt" : null
     }
   }, {
     "state" : "oidc-proven",
@@ -11206,7 +11311,10 @@
       "version" : 6,
       "securityPricesEnabled" : false,
       "securityPricesConfigured" : false,
-      "securityPricesSource" : "security-prices.invalid"
+      "securityPricesSource" : "security-prices.invalid",
+      "housePriceIndexEnabled" : false,
+      "housePriceIndexSource" : "www.fhfa.gov",
+      "housePriceIndexLoadedAt" : null
     },
     "then" : "password-off"
   }, {
@@ -11233,7 +11341,10 @@
       "version" : 6,
       "securityPricesEnabled" : false,
       "securityPricesConfigured" : false,
-      "securityPricesSource" : "security-prices.invalid"
+      "securityPricesSource" : "security-prices.invalid",
+      "housePriceIndexEnabled" : false,
+      "housePriceIndexSource" : "www.fhfa.gov",
+      "housePriceIndexLoadedAt" : null
     }
   }, {
     "state" : "password-off",

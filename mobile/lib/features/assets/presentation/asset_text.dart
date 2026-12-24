@@ -70,11 +70,34 @@ String valueSource(BuildContext context, Asset asset, DateTime now) {
   }
   final asOf = asset.valueAsOf;
   if (asOf == null) return l.assets_noValue;
+  if (asset.valueSource == 'INDEX') {
+    // An estimate, said as one, with the area and the quarter it comes from (#150).
+    final place = asset.homeIndex?.placeName;
+    final period = asset.homeIndex?.period;
+    return place != null && period != null
+        ? l.assets_index_estimated(place, quarterText(period))
+        : l.assets_index_estimatedOn(context.date(CalendarDate.parse(asOf)));
+  }
   if (asset.valueSource == 'BANK') {
     // A market value the bank reported: a valuation, never money moving (rule 32a).
     return l.assets_invest_fromBank(context.date(CalendarDate.parse(asOf)));
   }
   return l.assets_updated(monthText(asOf.substring(0, 7), context.localeName));
+}
+
+/// `2026-Q3` → `2026 Q3`, as the screen says a quarter.
+String quarterText(String period) => period.replaceFirst('-', ' ');
+
+/// The line under a home that follows the house price index, when the value line does not already
+/// say it: waiting for figures newer than its start, or held back. Null otherwise.
+String? homeIndexText(BuildContext context, Asset asset) {
+  final l = context.l10n;
+  final index = asset.homeIndex;
+  if (!asset.followsIndex || index == null) return null;
+  if (index.heldBack) return l.assets_index_heldBack;
+  if (asset.valueSource == 'INDEX') return null;
+  final place = index.placeName;
+  return place == null ? l.assets_index_waitingNoPlace : l.assets_index_waiting(place);
 }
 
 /// "79.88 g, purity 0.9167 · Gold", or null for anything that is not a metal holding.

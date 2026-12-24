@@ -72,6 +72,21 @@ final livePricesProvider = NotifierProvider.autoDispose<LivePricesResource, Snap
   LivePricesResource.new,
 );
 
+/// `GET /api/house-price-index` — whether a home may follow the index, and the areas it may follow
+/// (#150). A server a release behind answers `404`; the sheet then offers no index.
+final class HousePriceIndexResource extends CachedResource<HousePriceIndex> {
+  @override
+  String get path => '/api/house-price-index';
+
+  @override
+  HousePriceIndex decode(JsonMap json) => HousePriceIndex.fromJson(json);
+}
+
+final housePriceIndexProvider =
+    NotifierProvider.autoDispose<HousePriceIndexResource, Snapshot<HousePriceIndex>>(
+      HousePriceIndexResource.new,
+    );
+
 /// Every write the asset screens make, each sent only when writes are on. Nothing is queued; after
 /// a success every screen re-reads.
 final class AssetsWriter {

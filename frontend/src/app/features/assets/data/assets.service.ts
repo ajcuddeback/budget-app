@@ -5,6 +5,7 @@ import {
   Asset,
   AssetStatus,
   CreateAssetRequest,
+  HousePriceIndex,
   MetalPrices,
   NetWorth,
   Page,
@@ -73,5 +74,10 @@ export class AssetsService {
 
   metalPrices(): Observable<MetalPrices> {
     return this.http.get<MetalPrices>('/api/metal-prices');
+  }
+
+  /** Whether the house price index is on, and the areas a home may follow (#150). */
+  houseIndex(): Observable<HousePriceIndex> {
+    return this.http.get<HousePriceIndex>('/api/house-price-index');
   }
 }

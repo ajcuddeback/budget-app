@@ -22,7 +22,14 @@ import { HoldingDialogComponent } from '../components/holding-dialog.component';
 import { AssetDialogComponent } from '../components/asset-dialog.component';
 import { MetalHistoryComponent } from '../components/metal-history.component';
 import { ValueHistoryComponent } from '../components/value-history.component';
-import { ASSET_KINDS, Asset, AssetKind, METALS, Metal } from '../data/asset.models';
+import {
+  ASSET_KINDS,
+  Asset,
+  AssetKind,
+  HousePriceIndex,
+  METALS,
+  Metal,
+} from '../data/asset.models';
 import { HoldingFormValue, accountName, buildSellRequest, saleSentences } from '../data/asset-sale';
 import {
   AssetFormValue,
@@ -35,6 +42,7 @@ import {
   buildUpdateAsset,
   equitySaid,
   holdingSaid,
+  homeIndexSaid,
   valueSource,
 } from '../data/asset-text';
 import { AssetsService } from '../data/assets.service';
@@ -74,6 +82,8 @@ interface AssetRow {
   readonly holding: Said | null;
   readonly metal: MessageKey | null;
   readonly equity: Said | null;
+  /** A home following the house price index that has no newer figure yet, or was held back. */
+  readonly index: Said | null;
   /** A value in another currency: shown, and left out of the base-currency net worth. */
   readonly otherCurrency: boolean;
 }
@@ -164,6 +174,9 @@ export class AssetsPage {
   private accountsRead = false;
   protected readonly debts = signal<readonly Debt[]>([]);
   protected readonly livePrices = signal(false);
+  /** The house price index, read when a home's form first opens (#150); `null` when off. */
+  protected readonly houseIndex = signal<HousePriceIndex | null>(null);
+  private houseIndexRead = false;
 
   /** `undefined` while closed; `null` to add; an asset to edit it. */
   protected readonly editing = signal<Asset | null | undefined>(undefined);
@@ -564,6 +577,25 @@ export class AssetsPage {
   protected openEdit(asset: Asset): void {
     this.dialogError.set(null);
     this.editing.set(asset);
+    if (asset.kind === 'PROPERTY') {
+      void this.ensureHouseIndex();
+    }
+  }
+
+  /**
+   * The areas a home may follow. Read once; a server a release behind, or a failure, leaves none,
+   * and the form then offers no index.
+   */
+  private async ensureHouseIndex(): Promise<void> {
+    if (this.houseIndexRead) {
+      return;
+    }
+    this.houseIndexRead = true;
+    try {
+      this.houseIndex.set(await firstValueFrom(this.assetsService.houseIndex()));
+    } catch {
+      this.houseIndexRead = false;
+    }
   }
 
   protected closeDialog(): void {
@@ -670,6 +702,7 @@ export class AssetsPage {
       holding: holdingSaid(asset),
       metal: asset.metal === null ? null : METAL_KEY[asset.metal],
       equity: equitySaid(asset, this.formatters),
+      index: homeIndexSaid(asset),
       otherCurrency: asset.currency !== this.baseCurrency(),
     };
   }

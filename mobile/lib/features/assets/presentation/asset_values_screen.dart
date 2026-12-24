@@ -427,9 +427,11 @@ class _EntryRow extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     final amount = context.money(Money.fromWire(entry.value, entry.currency));
     final day = context.date(CalendarDate.parse(entry.date));
-    final source = entry.source == 'MANUAL'
-        ? l.assets_values_source_MANUAL
-        : l.assets_values_source_other;
+    final source = switch (entry.source) {
+      'MANUAL' => l.assets_values_source_MANUAL,
+      'INDEX' => l.assets_values_source_INDEX,
+      _ => l.assets_values_source_other,
+    };
     return Container(
       padding: const EdgeInsetsDirectional.symmetric(vertical: SpaceTokens.s2),
       decoration: BoxDecoration(

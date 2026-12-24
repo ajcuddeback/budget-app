@@ -379,7 +379,10 @@ export class ValueEntriesPage {
 
   /** Where an entry came from; a source this build does not know is said generally. */
   protected sourceKey(entry: ValueEntry): MessageKey {
-    return entry.source === 'MANUAL' ? 'assets.values.source.MANUAL' : 'assets.values.source.other';
+    if (entry.source === 'MANUAL') {
+      return 'assets.values.source.MANUAL';
+    }
+    return entry.source === 'INDEX' ? 'assets.values.source.INDEX' : 'assets.values.source.other';
   }
 
   protected dateText(iso: string): string {

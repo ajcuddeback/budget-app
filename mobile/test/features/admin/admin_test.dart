@@ -148,6 +148,29 @@ void main() {
       expect(writes(server), isEmpty);
     });
 
+    testWidgets(
+      'the house price index is off and says what is downloaded, and that nothing is sent',
+      (tester) async {
+        final (server, _) = await openConsole(tester);
+
+        await revealIn(tester, find.text('House price index'));
+        expect(find.text('Off. This server downloads nothing.'), findsOneWidget);
+        expect(
+          find.textContaining('downloads FHFA’s House Price Index from www.fhfa.gov once a month'),
+          findsOneWidget,
+        );
+        expect(
+          find.text(
+            'It is a free public file. Nothing about your household or your homes is sent.',
+          ),
+          findsOneWidget,
+        );
+        expect(find.text('www.fhfa.gov sees your server’s IP address.'), findsOneWidget);
+        expect(find.text('Turn on the house price index'), findsOneWidget);
+        expect(writes(server), isEmpty);
+      },
+    );
+
     testWidgets('opening registration says so first, then sends only it, with the version', (
       tester,
     ) async {

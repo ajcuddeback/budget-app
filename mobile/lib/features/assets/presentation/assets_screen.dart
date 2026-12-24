@@ -476,6 +476,7 @@ class _AssetRow extends StatelessWidget {
           ),
           if (holding != null) CardNote(holding),
           CardNote(valueSource(context, asset, now)),
+          if (homeIndexText(context, asset) case final index?) CardNote(index),
           if (equity != null)
             Padding(
               padding: const EdgeInsetsDirectional.only(top: SpaceTokens.s2),
