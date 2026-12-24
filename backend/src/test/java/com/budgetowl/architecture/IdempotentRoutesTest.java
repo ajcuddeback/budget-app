@@ -130,7 +130,24 @@ class IdempotentRoutesTest {
                     "POST /api/bank-connections/{id}/resume",
                     "POST /api/bank-connections/{id}/sync",
                     "PUT /api/bank-connections/{id}/credential",
-                    "PUT /api/bank-connections/{id}/links");
+                    "PUT /api/bank-connections/{id}/links",
+                    // 0.7.0. Rules file and rename rows and never move money (ADR-0076); an
+                    // apply is undone by its run, and a preview is a read.
+                    "POST /api/rules",
+                    "PUT /api/rules/order",
+                    "POST /api/rules/{id}/apply",
+                    "POST /api/rules/{id}/apply-preview",
+                    "POST /api/rule-runs/{id}/undo",
+                    // "Looks like a bill" (#98): a dismissal, and a charge rule naming a bill.
+                    "POST /api/bill-suggestions/dismissals",
+                    "POST /api/bill-suggestions/links",
+                    // A member's own settings and links (ADR-0074, ADR-0075), and a vehicle's
+                    // details and its VIN lookup (#151): no money.
+                    "POST /api/calendar-feeds",
+                    "PUT /api/notification-settings/destination",
+                    "POST /api/notification-settings/test",
+                    "PUT /api/assets/{id}/vehicle",
+                    "POST /api/vin-lookup");
 
     @Test
     void the_retry_safe_routes_are_exactly_the_ones_adr_0063_lists() {

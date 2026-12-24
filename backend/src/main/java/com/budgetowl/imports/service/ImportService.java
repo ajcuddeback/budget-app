@@ -17,6 +17,8 @@ import com.budgetowl.imports.domain.ImportRefusal;
 import com.budgetowl.imports.domain.ReadOptions;
 import com.budgetowl.imports.domain.ReadRow;
 import com.budgetowl.imports.service.Classified.Classification;
+import com.budgetowl.rule.domain.RuleMatcher;
+import com.budgetowl.rule.service.RuleBook;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.ArrayList;
@@ -25,6 +27,8 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.regex.Pattern;
 import org.slf4j.Logger;
@@ -74,9 +78,10 @@ public class ImportService {
     private final ImportMappingService mappings;
     private final ImportThrottle throttle;
     private final ImportHistoryService history;
+    private final RuleBook ruleBook;
 
     /**
-     * Eight collaborators, above the style guide's "about five". Each is one step of the pipeline
+     * Nine collaborators, above the style guide's "about five". Each is one step of the pipeline
      * the class Javadoc lists, and splitting the orchestration across two classes would hide the
      * order of those steps, which is the part a reviewer most needs to see in one place.
      */
@@ -88,7 +93,8 @@ public class ImportService {
             ImportWriter writer,
             ImportMappingService mappings,
             ImportThrottle throttle,
-            ImportHistoryService history) {
+            ImportHistoryService history,
+            RuleBook ruleBook) {
         this.memberships = memberships;
         this.accounts = accounts;
         this.reader = reader;
@@ -97,6 +103,7 @@ public class ImportService {
         this.mappings = mappings;
         this.throttle = throttle;
         this.history = history;
+        this.ruleBook = ruleBook;
     }
 
     /**
@@ -121,17 +128,19 @@ public class ImportService {
             boolean includeSuspected,
             Map<Integer, Boolean> overrides,
             List<ImportDecisions.RowAnswer> answers,
-            List<ImportDecisions.RowCard> cardPayments) {
+            List<ImportDecisions.RowCard> cardPayments,
+            Set<Integer> skipRules) {
 
         public CommitChoices {
             answers = answers == null ? List.of() : List.copyOf(answers);
             cardPayments = cardPayments == null ? List.of() : List.copyOf(cardPayments);
+            skipRules = skipRules == null ? Set.of() : Set.copyOf(skipRules);
         }
 
         /** What a client that knows only the old flags sends (it behaves exactly as before). */
         public CommitChoices(
                 String previewDigest, boolean includeSuspected, Map<Integer, Boolean> overrides) {
-            this(previewDigest, includeSuspected, overrides, List.of(), List.of());
+            this(previewDigest, includeSuspected, overrides, List.of(), List.of(), null);
         }
 
         @Override
@@ -191,7 +200,8 @@ public class ImportService {
                                 reading,
                                 result,
                                 classifier.balanceOf(householdId, account),
-                                matchesSaved);
+                                matchesSaved,
+                                ruleBook.load(householdId));
                 outcome.counts = preview.counts();
                 return preview;
             } finally {
@@ -231,7 +241,7 @@ public class ImportService {
             ImportThrottle.Permit slot = throttle.parse();
             try {
                 Account account = requireAccount(request.accountId(), householdId);
-                java.util.Optional<ImportBatchView> already =
+                Optional<ImportBatchView> already =
                         history.alreadyWritten(householdId, account, choices.previewDigest());
                 if (already.isPresent()) {
                     outcome.code = "already-imported";
@@ -267,6 +277,7 @@ public class ImportService {
                                         choices.overrides(),
                                         choices.answers(),
                                         choices.cardPayments(),
+                                        choices.skipRules(),
                                         saveMapping
                                                 ? options.mapping()
                                                         .withDateFormat(reading.dateFormat())
@@ -380,6 +391,8 @@ public class ImportService {
                 reading.csv(),
                 matchesSaved,
                 List.of(),
+                false,
+                List.of(),
                 false);
     }
 
@@ -388,7 +401,8 @@ public class ImportService {
             FileReading reading,
             ImportClassifier.Result result,
             BigDecimal balanceNow,
-            Boolean matchesSaved) {
+            Boolean matchesSaved,
+            RuleBook.Book book) {
         BigDecimal moneyIn = BigDecimal.ZERO;
         BigDecimal moneyOut = BigDecimal.ZERO;
         BigDecimal suspectedTotal = BigDecimal.ZERO;
@@ -400,6 +414,8 @@ public class ImportService {
         boolean textCut = false;
         List<ImportPreview.CardPaymentRow> cardRows = new ArrayList<>();
         int cardRowsSeen = 0;
+        List<ImportPreview.RuledRow> ruled = new ArrayList<>();
+        int ruledSeen = 0;
 
         for (Classified classified : result.rows()) {
             ReadRow row = classified.row();
@@ -414,6 +430,31 @@ public class ImportService {
                                     scaled(row.amount()),
                                     row.payee(),
                                     classified.card()));
+                }
+            }
+            if (classified.classification() == Classification.NEW
+                    || classified.classification() == Classification.SUSPECTED) {
+                // What a rule does if the row is saved as a plain row (#97, rule 6).
+                Optional<RuleMatcher.Candidate> placed =
+                        book.place(row.payee(), account.id(), row.amount());
+                if (placed.isPresent()) {
+                    ruledSeen++;
+                    if (ruled.size() < ATTENTION_LIMIT) {
+                        RuleMatcher.Candidate rule = placed.get();
+                        ruled.add(
+                                new ImportPreview.RuledRow(
+                                        row.record(),
+                                        row.date(),
+                                        scaled(row.amount()),
+                                        row.payee(),
+                                        rule.id(),
+                                        book.shown().get(rule.id()),
+                                        rule.categoryId(),
+                                        rule.categoryId() == null
+                                                ? null
+                                                : book.categoryNames().get(rule.categoryId()),
+                                        rule.renameTo()));
+                    }
                 }
             }
             switch (classified.classification()) {
@@ -521,7 +562,9 @@ public class ImportService {
                 reading.csv(),
                 matchesSaved,
                 cardRows,
-                cardRowsSeen > cardRows.size());
+                cardRowsSeen > cardRows.size(),
+                ruled,
+                ruledSeen > ruled.size());
     }
 
     private static ImportPreview.Attention attentionOf(

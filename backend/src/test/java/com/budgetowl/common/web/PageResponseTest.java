@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.util.List;
 import java.util.stream.IntStream;
 import org.junit.jupiter.api.Test;
+import org.springframework.data.domain.PageRequest;
 
 /** The collection envelope, including the rule that an oversized page is clamped, not refused. */
 class PageResponseTest {
@@ -58,5 +59,25 @@ class PageResponseTest {
 
         assertThat(page.content()).isEmpty();
         assertThat(page.totalElements()).isEqualTo(30);
+    }
+
+    @Test
+    void aQueryIsNeverAskedForAnOffsetThatOverflows() {
+        // #78: a page handed to a query as it came overflowed the offset, and was a 500.
+        for (int size : new int[] {0, 1, 7, 50, 200, 5_000}) {
+            PageRequest asked = PageResponse.request(Integer.MAX_VALUE, size);
+
+            assertThat(asked.getOffset()).isLessThanOrEqualTo(Integer.MAX_VALUE);
+            assertThat(asked.getPageNumber()).isPositive();
+        }
+    }
+
+    @Test
+    void aQueryPageIsBoundedAsTheListOneIs() {
+        assertThat(PageResponse.request(-3, 10).getPageNumber()).isZero();
+        assertThat(PageResponse.request(2, 0).getPageSize()).isEqualTo(PageResponse.DEFAULT_SIZE);
+        assertThat(PageResponse.request(2, 5_000).getPageSize())
+                .isEqualTo(PageResponse.MAXIMUM_SIZE);
+        assertThat(PageResponse.request(2, 10).getPageNumber()).isEqualTo(2);
     }
 }

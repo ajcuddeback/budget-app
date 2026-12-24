@@ -7,9 +7,13 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import com.budgetowl.common.jobs.BackgroundJobs;
+import com.budgetowl.common.jobs.JobResult;
+import com.budgetowl.config.NetWorthHistoryProperties;
 import com.budgetowl.networth.persistence.NetWorthDirtyRepository;
 import com.budgetowl.networth.persistence.NetWorthDirtyRepository.Dirty;
 import java.time.Clock;
+import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.time.ZoneOffset;
@@ -46,7 +50,14 @@ class NetWorthHistoryJobTest {
     private final NetWorthDirtyRepository dirty = mock(NetWorthDirtyRepository.class);
     private final NetWorthHistoryRebuilder rebuilder = mock(NetWorthHistoryRebuilder.class);
     private final Day clock = new Day();
-    private final NetWorthHistoryJob job = new NetWorthHistoryJob(dirty, rebuilder, clock);
+    private final BackgroundJobs jobs = new BackgroundJobs(clock);
+    private final NetWorthHistoryJob job =
+            new NetWorthHistoryJob(
+                    dirty,
+                    rebuilder,
+                    clock,
+                    jobs,
+                    new NetWorthHistoryProperties(true, Duration.ofMinutes(3)));
 
     private final Dirty broken = new Dirty(UUID.randomUUID(), null, Instant.EPOCH);
     private final Dirty healthy = new Dirty(UUID.randomUUID(), null, Instant.EPOCH.plusSeconds(1));
@@ -120,5 +131,29 @@ class NetWorthHistoryJobTest {
 
         org.assertj.core.api.Assertions.assertThatThrownBy(job::rebuildStale)
                 .isInstanceOf(OutOfMemoryError.class);
+    }
+
+    private JobResult lastResult() {
+        return jobs.statuses().getFirst().lastResult();
+    }
+
+    @Test
+    void system_health_hears_how_each_pass_went() {
+        when(dirty.findAll()).thenReturn(List.of(broken, healthy));
+        when(rebuilder.rebuild(broken)).thenThrow(new IllegalStateException("cannot rebuild"));
+
+        job.runDueWork();
+        assertThat(lastResult()).isEqualTo(JobResult.PARTLY_FAILED);
+
+        // The broken household is waiting out its backoff: not rebuilt, so not "worked".
+        when(dirty.findAll()).thenReturn(List.of(broken));
+        later(1);
+        job.runDueWork();
+        assertThat(lastResult()).isEqualTo(JobResult.FAILED);
+
+        when(dirty.findAll()).thenReturn(List.of());
+        job.runDueWork();
+        assertThat(lastResult()).isEqualTo(JobResult.SUCCEEDED);
+        assertThat(jobs.statuses().getFirst().key()).isEqualTo(NetWorthHistoryJob.JOB_KEY);
     }
 }

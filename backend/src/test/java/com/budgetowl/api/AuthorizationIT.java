@@ -83,7 +83,10 @@ class AuthorizationIT extends ApiTestBase {
                                                                                 "{week}",
                                                                                 "2026-W34"),
                                                                 r.body()))
-                                        .toList())
+                                        .toList(),
+                                // Rules (#97) and "Looks like a bill" (#98).
+                                RuleIT.everyRoute(),
+                                BillSuggestionIT.everyRoute())
                         .flatMap(List::stream)
                         .map(endpoint -> endpoint.withEveryPlaceholderAs(any));
         // One entry per route: a feature's list and the fixed list below may both name one.
@@ -235,11 +238,17 @@ class AuthorizationIT extends ApiTestBase {
                 new Endpoint(
                         "PATCH", "/api/transfers/" + any, "{\"amount\":\"1.00\",\"version\":0}"),
                 new Endpoint("DELETE", "/api/transfers/" + any, null),
+                // ADR-0075: a member's own calendar link. Any role may use these, VIEWER included;
+                // CalendarFeedIT proves that, and this proves nobody unauthenticated can.
+                new Endpoint("GET", "/api/calendar-feeds", null),
+                new Endpoint("POST", "/api/calendar-feeds", "{\"includeAmounts\":false}"),
+                new Endpoint("DELETE", "/api/calendar-feeds/" + any, null),
                 new Endpoint("GET", "/api/admin/instance", null),
                 new Endpoint("GET", "/api/admin/settings", null),
                 new Endpoint("PATCH", "/api/admin/settings", "{\"version\":0}"),
                 new Endpoint("GET", "/api/admin/users", null),
                 new Endpoint("GET", "/api/admin/time-zones", null),
+                new Endpoint("GET", "/api/admin/health", null),
                 new Endpoint(
                         "GET", "/api/reports/income-and-spending?from=2026-08&to=2026-08", null),
                 new Endpoint(
@@ -383,10 +392,30 @@ class AuthorizationIT extends ApiTestBase {
                                 + "\",\"amount\":\"-10.00\",\"date\":\"2026-08-12\"}]}"),
                 new Endpoint("GET", "/api/admin/bank-connections/events", null),
                 // What's new.
-                new Endpoint("GET", "/api/release-notes", null));
+                new Endpoint("GET", "/api/release-notes", null),
+                // Found missing by listsEveryControllerEndpoint after merging 0.7.0.
+                // Notifications (ADR-0074): the caller's own settings, any role, VIEWER included.
+                new Endpoint("GET", "/api/notification-settings", null),
+                new Endpoint(
+                        "PATCH", "/api/notification-settings", "{\"billsDue\":true,\"version\":0}"),
+                new Endpoint(
+                        "PUT",
+                        "/api/notification-settings/destination",
+                        "{\"kind\":\"WEBHOOK\",\"webhookUrl\":\"https://hooks.example.com/x\"}"),
+                new Endpoint("DELETE", "/api/notification-settings/destination", null),
+                new Endpoint("POST", "/api/notification-settings/test", null),
+                // Home and vehicle value (#150, #151): the index any member reads, a vehicle's
+                // details, and the VIN lookup a writer may make while the administrator has it on.
+                new Endpoint("GET", "/api/house-price-index", null),
+                new Endpoint(
+                        "PUT",
+                        "/api/assets/" + any + "/vehicle",
+                        "{\"make\":\"Honda\",\"version\":0}"),
+                new Endpoint("GET", "/api/vin-lookup", null),
+                new Endpoint("POST", "/api/vin-lookup", "{\"vin\":\"19XFC1F35ME000000\"}"));
     }
 
-    /** The six exceptions, listed here so that a seventh cannot appear unnoticed. */
+    /** The seven exceptions, listed here so that an eighth cannot appear unnoticed. */
     static List<Endpoint> publicEndpoints() {
         return List.of(
                 new Endpoint("GET", "/api/setup/status", null),
@@ -395,7 +424,9 @@ class AuthorizationIT extends ApiTestBase {
                 new Endpoint("POST", "/api/setup/first-user", "{}"),
                 new Endpoint("POST", "/api/auth/login", "{}"),
                 new Endpoint("POST", "/api/auth/token", "{}"),
-                new Endpoint("POST", "/api/invitations/nothing/accept", "{}"));
+                new Endpoint("POST", "/api/invitations/nothing/accept", "{}"),
+                // ADR-0075: a calendar app fetching a private link. Its refusal is a 404.
+                new Endpoint("GET", "/cal/" + "A".repeat(43) + ".ics", null));
     }
 
     @ParameterizedTest(name = "{0}")
@@ -623,15 +654,23 @@ class AuthorizationIT extends ApiTestBase {
 
     /**
      * The writes a {@code VIEWER} may make: their own session, credential, devices and display
-     * preferences (ADR-0022, ADR-0023) — never a record the household shares. Listed, so a fifth
-     * cannot join unnoticed.
+     * preferences (ADR-0022, ADR-0023), their own calendar links (ADR-0075) and their own
+     * notification settings (ADR-0074) — never a record the household shares. Listed, so a twelfth
+     * cannot join unnoticed. CalendarFeedIT and NotificationIT prove a {@code VIEWER} may make
+     * these, and that each touches only the caller's own row.
      */
     private static final Set<String> SELF_SCOPED_WRITES =
             Set.of(
                     "POST /api/auth/logout",
                     "POST /api/auth/password",
                     "DELETE /api/auth/devices/t-00000000-0000-4000-8000-00000000f00d",
-                    "PATCH /api/households/current/members/me");
+                    "PATCH /api/households/current/members/me",
+                    "POST /api/calendar-feeds",
+                    "DELETE /api/calendar-feeds/00000000-0000-4000-8000-00000000f00d",
+                    "PATCH /api/notification-settings",
+                    "PUT /api/notification-settings/destination",
+                    "DELETE /api/notification-settings/destination",
+                    "POST /api/notification-settings/test");
 
     /**
      * Questions sent as a {@code POST} because the question is a body, which record nothing: a

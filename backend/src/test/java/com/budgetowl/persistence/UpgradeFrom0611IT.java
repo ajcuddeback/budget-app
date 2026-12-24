@@ -3,6 +3,8 @@ package com.budgetowl.persistence;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.budgetowl.account.service.AccountService;
+import com.budgetowl.rule.service.RuleService;
+import com.budgetowl.rule.service.RuleViews.RuleView;
 import java.math.BigDecimal;
 import java.sql.Connection;
 import java.sql.ResultSet;
@@ -26,23 +28,24 @@ import org.springframework.test.context.DynamicPropertySource;
 import org.testcontainers.containers.PostgreSQLContainer;
 
 /**
- * The live install's upgrade, whole: 0.6.11 ({@code origin/main}, last migration {@code V67}) to
- * this release ({@code V68}–{@code V76}; there is no {@code V70}), on a household shaped like the
- * demo one (non-negotiable 11).
+ * The live install's upgrade, whole: 0.6.11 (last migration {@code V67}) through 0.7.0 ({@code
+ * V68}–{@code V83}; there is no {@code V70}) to this release, on a household shaped like the demo
+ * one (non-negotiable 11). An install that skipped 0.7.0 takes every one of them in one start-up.
  *
  * <p>The per-migration {@code *UpgradeIT}s each seed what their one migration touches. This one
  * seeds everything the previous release can hold at once — balances in two currencies, a transfer,
  * a paycheck received, bills paid with Paid from, envelope entries, a goal contribution that moved
  * money, debt payments (one through its bill, one a card payment), a card item paid by that card
- * payment, a completed check-in and a balance correction — from {@code
- * db/upgrade/demo-household-v67.sql}, and then lets the application's own start-up migrate it, as
- * {@code deploy/upgrade.sh} does.
+ * payment, a completed check-in, its "always file here" payee rules and a balance correction — from
+ * {@code db/upgrade/demo-household-v67.sql}, and then lets the application's own start-up migrate
+ * it, as {@code deploy/upgrade.sh} does.
  *
  * <p>Before the upgrade it records, with Flyway alone at {@code V67}: every account's balance by
  * the application's own formula, every table's row count, and a digest of every row over the
- * columns {@code V67} has. After it, every one of those must be what it was. None of {@code
- * V68}–{@code V76} backfills anything, so the only new data an existing install has is each
- * migration's defaults, which the remaining cases assert one migration at a time.
+ * columns {@code V67} has. After it, every one of those must be what it was. The only backfill is
+ * {@code V81}'s, which numbers the payee rules in a column of its own, so the only new data an
+ * existing install has is that order and each migration's defaults, which the remaining cases
+ * assert one migration at a time.
  */
 @SpringBootTest
 @DisplayNameGeneration(DisplayNameGenerator.ReplaceUnderscores.class)
@@ -102,6 +105,7 @@ class UpgradeFrom0611IT {
     }
 
     @Autowired private AccountService accounts;
+    @Autowired private RuleService rules;
     @Autowired private DataSource dataSource;
 
     @DynamicPropertySource
@@ -124,7 +128,10 @@ class UpgradeFrom0611IT {
                                         + " ORDER BY installed_rank",
                                 String.class);
 
-        assertThat(applied).containsExactly("68", "69", "71", "72", "73", "74", "75", "76");
+        assertThat(applied)
+                .containsExactly(
+                        "68", "69", "71", "72", "73", "74", "75", "76", "77", "78", "79", "80",
+                        "81", "82", "83");
         assertThat(
                         jdbc().queryForObject(
                                         "SELECT count(*) FROM flyway_schema_history"
@@ -365,6 +372,115 @@ class UpgradeFrom0611IT {
                                         "SELECT count(*) FROM accounts WHERE cash_back_rate IS NOT NULL",
                                         Long.class))
                 .isZero();
+    }
+
+    @Test
+    void v77_has_no_home_follow_the_house_price_index_and_leaves_it_off() {
+        assertThat(
+                        jdbc().queryForObject(
+                                        "SELECT count(*) FROM assets WHERE estimate IS NOT NULL"
+                                                + " OR index_area IS NOT NULL OR index_held_back",
+                                        Long.class))
+                .isZero();
+        assertThat(rows("house_price_index_places")).isZero();
+        assertThat(rows("house_price_index_values")).isZero();
+        assertThat(
+                        jdbc().queryForObject(
+                                        "SELECT house_price_index_enabled FROM instance_settings",
+                                        Boolean.class))
+                .isFalse();
+    }
+
+    @Test
+    void v78_gives_the_car_no_details_or_estimate_and_leaves_vin_lookup_off() {
+        assertThat(
+                        jdbc().queryForObject(
+                                        """
+                                        SELECT count(*) FROM assets
+                                         WHERE model_year IS NOT NULL OR vehicle_make IS NOT NULL
+                                            OR vehicle_vin IS NOT NULL OR purchase_price IS NOT NULL
+                                            OR estimate_rate IS NOT NULL
+                                            OR estimate_start_value IS NOT NULL
+                                        """,
+                                        Long.class))
+                .isZero();
+        assertThat(
+                        jdbc().queryForObject(
+                                        "SELECT vin_lookup_enabled FROM instance_settings",
+                                        Boolean.class))
+                .isFalse();
+        // The car's value is still the one typed, and still the only entry.
+        assertThat(
+                        jdbc().queryForList(
+                                        "SELECT value || ' ' || source FROM asset_values",
+                                        String.class))
+                .containsExactly("14200.0000 MANUAL");
+    }
+
+    @Test
+    void v79_sets_up_no_notification_for_anyone_and_leaves_them_off() {
+        assertThat(rows("notification_settings")).isZero();
+        assertThat(rows("notification_deliveries")).isZero();
+        assertThat(
+                        jdbc().queryForObject(
+                                        "SELECT notifications_enabled FROM instance_settings",
+                                        Boolean.class))
+                .isFalse();
+    }
+
+    @Test
+    void v80_makes_no_calendar_link_and_leaves_them_off() {
+        assertThat(rows("calendar_feeds")).isZero();
+        assertThat(
+                        jdbc().queryForObject(
+                                        "SELECT calendar_feeds_enabled FROM instance_settings",
+                                        Boolean.class))
+                .isFalse();
+    }
+
+    @Test
+    void v81_makes_each_always_file_here_answer_a_rule_in_the_old_lists_order() {
+        List<RuleView> carried = rules.list(ALEX);
+
+        // The categories page listed them by payee name; the ids were the other way round.
+        assertThat(carried)
+                .extracting(
+                        rule ->
+                                rule.position()
+                                        + " "
+                                        + rule.matchKind()
+                                        + " "
+                                        + rule.matchText()
+                                        + " -> "
+                                        + rule.categoryName()
+                                        + " rename "
+                                        + rule.renameTo())
+                .containsExactly(
+                        "0 EXACT Corner Market -> Groceries rename null",
+                        "1 EXACT Trattoria Roma -> Eating Out rename null");
+        assertThat(carried)
+                .extracting(RuleView::payeeId)
+                .containsExactly(
+                        UUID.fromString("b0000000-0000-4000-8000-000000000001"),
+                        UUID.fromString("b0000000-0000-4000-8000-000000000002"));
+        assertThat(rows("rule_runs")).isZero();
+        assertThat(rows("rule_run_rows")).isZero();
+    }
+
+    @Test
+    void v82_dismisses_no_recurring_charge() {
+        assertThat(rows("recurring_dismissals")).isZero();
+    }
+
+    @Test
+    void v83_marks_no_paycheck_as_a_fill_so_unlinking_its_deposit_works_as_before() {
+        assertThat(
+                        jdbc().queryForList(
+                                        "SELECT received_amount || ' ' || recorded_transaction || ' '"
+                                                + " || coalesce(received_before_fill::text, '-')"
+                                                + " FROM income_receipts",
+                                        String.class))
+                .containsExactly("2400.0000 true -");
     }
 
     // ------------------------------------------------------------------------------ helpers

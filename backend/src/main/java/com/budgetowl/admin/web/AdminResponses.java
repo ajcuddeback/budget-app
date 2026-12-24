@@ -49,6 +49,11 @@ public final class AdminResponses {
      *     the rule beside it instead of offering a control that fails
      * @param metalPricesSource the host the server asks for spot prices while they are on
      * @param securityPricesConfigured a key for investment prices is set (never the key itself)
+     * @param housePriceIndexSource the host the house price index is downloaded from
+     * @param housePriceIndexLoadedAt when the index was last stored; null for never
+     * @param vinLookupSource the host a VIN is sent to while the lookup is on
+     * @param notificationsConfigured the instance key that seals destinations is set (ADR-0074)
+     * @param calendarFeedsEnabled members may make calendar links (ADR-0075)
      */
     public record SettingsResponse(
             boolean registrationOpen,
@@ -67,7 +72,16 @@ public final class AdminResponses {
             long version,
             boolean securityPricesEnabled,
             boolean securityPricesConfigured,
-            String securityPricesSource) {
+            String securityPricesSource,
+            boolean housePriceIndexEnabled,
+            String housePriceIndexSource,
+            Instant housePriceIndexLoadedAt,
+            boolean vinLookupEnabled,
+            String vinLookupSource,
+            boolean notificationsEnabled,
+            List<String> notificationsLanHosts,
+            boolean notificationsConfigured,
+            boolean calendarFeedsEnabled) {
 
         static SettingsResponse of(SettingsView view) {
             return new SettingsResponse(
@@ -87,7 +101,16 @@ public final class AdminResponses {
                     view.version(),
                     view.securityPricesEnabled(),
                     view.securityPricesConfigured(),
-                    view.securityPricesSource());
+                    view.securityPricesSource(),
+                    view.housePriceIndexEnabled(),
+                    view.housePriceIndexSource(),
+                    view.housePriceIndexLoadedAt(),
+                    view.vinLookupEnabled(),
+                    view.vinLookupSource(),
+                    view.notificationsEnabled(),
+                    view.notificationsLanHosts(),
+                    view.notificationsConfigured(),
+                    view.calendarFeedsEnabled());
         }
     }
 

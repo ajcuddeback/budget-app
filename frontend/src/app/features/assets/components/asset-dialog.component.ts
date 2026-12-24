@@ -32,6 +32,9 @@ import {
   Asset,
   AssetKind,
   AssetValuation,
+  HousePriceArea,
+  HousePriceIndex,
+  HousePricePlace,
   MASS_UNITS,
   METALS,
   MassUnit,
@@ -54,6 +57,8 @@ const NOT_BLANK = /\S/u;
  * - **A live price is offered only for a metal**, and only while the administrator has live prices
  *   switched on; otherwise the field says why. A live holding is in USD, so no currency is asked.
  * - **The secured debt is picked from a list**, never guessed from a name or a type.
+ * - **A home may follow the house price index** for a state or a metro area (#150), from the value
+ *   and date above; typing a new value stops it until it is ticked again.
  */
 @Component({
   selector: 'app-asset-dialog',
@@ -103,6 +108,8 @@ export class AssetDialogComponent {
   /** The household's accounts, for a new metal holding's *From* (#103). */
   readonly accounts = input<readonly Account[]>([]);
   readonly livePricesEnabled = input(false);
+  /** The house price index, when the server has it switched on (#150); `null` otherwise. */
+  readonly houseIndex = input<HousePriceIndex | null>(null);
   readonly busy = input(false);
   readonly error = input<ApiError | null>(null);
 
@@ -131,6 +138,9 @@ export class AssetDialogComponent {
     note: ['', [Validators.maxLength(500)]],
     paid: ['', [positiveAmount]],
     paidFrom: [''],
+    followIndex: [false],
+    indexArea: this.fb.control<HousePriceArea>('STATE'),
+    indexPlaceId: [''],
   });
 
   /** The raw value: the kind control is disabled while editing, and still decides the fields. */
@@ -162,6 +172,34 @@ export class AssetDialogComponent {
   );
   protected readonly paidFromChosen = computed(() => this.formValue().paidFrom !== '');
 
+  /**
+   * A home may follow the house price index while the server has it on; a home already following
+   * keeps the choice, so it can be stopped, whatever the switch says. Editing only: a new home
+   * has no typed value on record yet.
+   */
+  protected readonly indexOffered = computed(
+    () =>
+      !this.adding() &&
+      this.formValue().kind === 'PROPERTY' &&
+      (this.houseIndex()?.enabled === true || this.asset()?.estimate === 'HOUSE_PRICE_INDEX'),
+  );
+  protected readonly following = computed(() => this.formValue().followIndex);
+  protected readonly indexLoaded = computed(() => {
+    const index = this.houseIndex();
+    return index !== null && index.states.length + index.metros.length > 0;
+  });
+  /** The chosen area's places, with the home's own kept even if the index no longer lists it. */
+  protected readonly places = computed<readonly HousePricePlace[]>(() => {
+    const index = this.houseIndex();
+    const area = this.formValue().indexArea;
+    const listed = index === null ? [] : area === 'STATE' ? index.states : index.metros;
+    const own = this.asset()?.homeIndex;
+    if (own && own.area === area && !listed.some((place) => place.placeId === own.placeId)) {
+      return [{ placeId: own.placeId, name: own.placeName ?? own.placeId }, ...listed];
+    }
+    return listed;
+  });
+
   protected readonly choosableDebts = computed(() => {
     const own = this.asset()?.debtId ?? null;
     const taken = new Set(this.takenDebtIds());
@@ -180,6 +218,20 @@ export class AssetDialogComponent {
       untracked(() => this.fill(asset));
     });
     // A new investment starts valued from its holdings; any other kind never is.
+    // A typed value stops the estimate (#63): the box clears to say so, and ticking it again
+    // follows on from the value just typed.
+    this.form.controls.value.valueChanges.pipe(takeUntilDestroyed()).subscribe((value) => {
+      const asset = this.asset();
+      const original =
+        asset?.value === null || asset?.value === undefined ? '' : trimAmount(asset.value);
+      if (asset?.estimate === 'HOUSE_PRICE_INDEX' && trimAmount(value.trim()) !== original) {
+        this.form.controls.followIndex.setValue(false, { emitEvent: false });
+        this.form.updateValueAndValidity();
+      }
+    });
+    this.form.controls.indexArea.valueChanges.pipe(takeUntilDestroyed()).subscribe(() => {
+      this.form.controls.indexPlaceId.setValue('');
+    });
     this.form.controls.kind.valueChanges.pipe(takeUntilDestroyed()).subscribe((kind) => {
       if (!this.adding()) {
         return;
@@ -217,6 +269,9 @@ export class AssetDialogComponent {
             note: '',
             paid: '',
             paidFrom: '',
+            followIndex: false,
+            indexArea: 'STATE',
+            indexPlaceId: '',
           }
         : {
             name: asset.name,
@@ -234,6 +289,9 @@ export class AssetDialogComponent {
             note: asset.note ?? '',
             paid: '',
             paidFrom: '',
+            followIndex: asset.estimate === 'HOUSE_PRICE_INDEX',
+            indexArea: asset.homeIndex?.area ?? 'STATE',
+            indexPlaceId: asset.homeIndex?.placeId ?? '',
           },
     );
     if (asset !== null) {
@@ -268,6 +326,14 @@ export class AssetDialogComponent {
     }
     if (this.isManual() && value.valueAsOf === '') {
       missing.push('valueAsOf');
+    }
+    if (
+      this.indexOffered() &&
+      this.indexLoaded() &&
+      value.followIndex &&
+      value.indexPlaceId === ''
+    ) {
+      missing.push('indexPlaceId');
     }
     if (value.kind === 'PRECIOUS_METAL') {
       if (value.metal === '') {

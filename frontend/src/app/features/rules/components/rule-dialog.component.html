@@ -1,0 +1,121 @@
+<dialog appModal class="dialog" aria-labelledby="rule-dialog-title" (dismissed)="closed.emit()">
+  <form [formGroup]="form" (ngSubmit)="submit()" class="stack">
+    <h2 class="card-title" id="rule-dialog-title">{{ titleKey() | t }}</h2>
+    <p class="field-hint">{{ 'rules.formLede' | t }}</p>
+
+    <app-error-alert [error]="error()" />
+
+    <fieldset class="field">
+      <legend>{{ 'rules.matchLegend' | t }}</legend>
+      <div class="cluster">
+        @for (kind of kinds; track kind) {
+          <label class="cluster">
+            <input type="radio" formControlName="matchKind" [value]="kind" />
+            {{ kindKey(kind) | t }}
+          </label>
+        }
+      </div>
+    </fieldset>
+
+    <div class="field">
+      <label for="rule-text">{{ 'rules.matchText' | t }}</label>
+      <input
+        id="rule-text"
+        class="input"
+        type="text"
+        formControlName="matchText"
+        maxlength="80"
+        autocomplete="off"
+        dir="auto"
+        aria-describedby="rule-text-hint rule-text-error"
+        [attr.aria-invalid]="
+          form.controls.matchText.invalid && form.controls.matchText.touched ? 'true' : null
+        "
+      />
+      <p class="field-hint" id="rule-text-hint">{{ 'rules.matchTextHint' | t }}</p>
+      <app-field-error [control]="form.controls.matchText" errorId="rule-text-error" />
+    </div>
+
+    <div class="field">
+      <label for="rule-category">{{ 'rules.fileUnder' | t }}</label>
+      <select id="rule-category" class="input" formControlName="categoryId">
+        <option value="">{{ 'rules.noCategory' | t }}</option>
+        @if (rule()?.categoryArchived && rule()?.categoryId) {
+          <option [value]="rule()!.categoryId">{{ rule()!.categoryName }}</option>
+        }
+        @for (category of choosableCategories(); track category.id) {
+          <option [value]="category.id">{{ category.name }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="rule-rename">{{ 'rules.renameTo' | t }}</label>
+      <input
+        id="rule-rename"
+        class="input"
+        type="text"
+        formControlName="renameTo"
+        maxlength="80"
+        autocomplete="off"
+        dir="auto"
+        aria-describedby="rule-rename-hint rule-rename-error"
+      />
+      <p class="field-hint" id="rule-rename-hint">{{ 'rules.renameHint' | t }}</p>
+      <app-field-error [control]="form.controls.renameTo" errorId="rule-rename-error" />
+    </div>
+
+    @if (nothingToDo()) {
+      <p class="field-error" role="alert">{{ 'rules.nothingToDo' | t }}</p>
+    }
+
+    <div class="field">
+      <label for="rule-account">{{ 'rules.onlyIn' | t }}</label>
+      <select id="rule-account" class="input" formControlName="accountId">
+        <option value="">{{ 'rules.anyAccount' | t }}</option>
+        @for (account of openAccounts(); track account.id) {
+          <option [value]="account.id">{{ account.name }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="cluster">
+      <div class="field">
+        <label for="rule-min">{{ 'rules.amountFrom' | t }}</label>
+        <input
+          id="rule-min"
+          class="input"
+          type="text"
+          inputmode="decimal"
+          formControlName="amountMin"
+          autocomplete="off"
+          aria-describedby="rule-range-hint rule-min-error"
+        />
+        <app-field-error [control]="form.controls.amountMin" errorId="rule-min-error" />
+      </div>
+      <div class="field">
+        <label for="rule-max">{{ 'rules.amountTo' | t }}</label>
+        <input
+          id="rule-max"
+          class="input"
+          type="text"
+          inputmode="decimal"
+          formControlName="amountMax"
+          autocomplete="off"
+          aria-describedby="rule-range-hint rule-max-error"
+        />
+        <app-field-error [control]="form.controls.amountMax" errorId="rule-max-error" />
+      </div>
+    </div>
+    <p class="field-hint" id="rule-range-hint">{{ 'rules.rangeHint' | t }}</p>
+
+    <div class="cluster dialog-actions">
+      <button type="submit" class="btn btn-primary" [disabled]="busy()">
+        {{ (busy() ? 'common.saving' : 'common.save') | t }}
+      </button>
+      <button type="button" class="btn btn-secondary" [disabled]="busy()" (click)="closed.emit()">
+        {{ 'common.cancel' | t }}
+      </button>
+    </div>
+  </form>
+</dialog>

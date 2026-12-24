@@ -1,0 +1,164 @@
+<section class="card" aria-labelledby="calendar-link-heading">
+  <h2 class="card-title" id="calendar-link-heading">{{ 'calendar.heading' | t }}</h2>
+  <div class="stack">
+    <p class="card-note">{{ 'calendar.lede' | t }}</p>
+
+    @if (loading()) {
+      <p role="status">{{ 'common.loading' | t }}</p>
+    } @else if (loadError(); as failure) {
+      <app-error-alert [error]="failure" />
+      <div>
+        <button type="button" class="btn btn-secondary" (click)="load()">
+          {{ 'common.retry' | t }}
+        </button>
+      </div>
+    } @else if (!available() && !feed()) {
+      <p class="card-note" data-testid="calendar-off">{{ 'calendar.off' | t }}</p>
+    } @else {
+      <app-error-alert [error]="actionError()" />
+      @if (turnedOff()) {
+        <div class="alert alert-success" role="status">
+          <p>{{ 'calendar.turnedOffNotice' | t }}</p>
+        </div>
+      }
+
+      @if (link(); as made) {
+        <div class="stack" data-testid="calendar-new-link">
+          <div class="alert alert-success" role="status">
+            <p>{{ 'calendar.made' | t }}</p>
+          </div>
+          <div class="field">
+            <label for="calendar-link">{{ 'calendar.linkLabel' | t }}</label>
+            <textarea
+              #linkField
+              id="calendar-link"
+              class="input link-box"
+              rows="3"
+              readonly
+              dir="ltr"
+              spellcheck="false"
+              [value]="made"
+              (focus)="selectLink($event)"
+            ></textarea>
+          </div>
+          <div class="cluster">
+            <button type="button" class="btn btn-primary" (click)="copy()">
+              {{ 'calendar.copy' | t }}
+            </button>
+            <span class="small" role="status">
+              @switch (copyState()) {
+                @case ('copied') {
+                  {{ 'calendar.copied' | t }}
+                }
+                @case ('manual') {
+                  {{ 'calendar.copyManual' | t }}
+                }
+              }
+            </span>
+          </div>
+          <div>
+            <h3 class="how-title">{{ 'calendar.howHeading' | t }}</h3>
+            <ul class="how">
+              <li>{{ 'calendar.howGoogle' | t }}</li>
+              <li>{{ 'calendar.howApple' | t }}</li>
+              <li>{{ 'calendar.howOutlook' | t }}</li>
+              <li>{{ 'calendar.howIphone' | t }}</li>
+            </ul>
+            <p class="card-note">{{ 'calendar.reachable' | t }}</p>
+          </div>
+        </div>
+      }
+
+      @if (feed(); as current) {
+        <dl class="facts" data-testid="calendar-current">
+          <div>
+            <dt>{{ 'calendar.madeOn' | t }}</dt>
+            <dd>{{ current.createdAt | dateTime }}</dd>
+          </div>
+          <div>
+            <dt>{{ 'calendar.lastRead' | t }}</dt>
+            <dd>
+              @if (current.lastUsedAt) {
+                {{ current.lastUsedAt | dateTime }}
+              } @else {
+                {{ 'calendar.neverRead' | t }}
+              }
+            </dd>
+          </div>
+          <div>
+            <dt>{{ 'calendar.amounts' | t }}</dt>
+            <dd>
+              {{
+                (current.includeAmounts ? 'calendar.amountsShown' : 'calendar.amountsHidden') | t
+              }}
+            </dd>
+          </div>
+        </dl>
+      } @else {
+        <p>{{ 'calendar.none' | t }}</p>
+      }
+
+      @if (available()) {
+        <ul class="how" data-testid="calendar-privacy">
+          <li>{{ 'calendar.privacyAnyone' | t }}</li>
+          <li>{{ 'calendar.privacyProvider' | t }}</li>
+          <li>{{ 'calendar.privacyContents' | t }}</li>
+          <li>{{ 'calendar.endsWhen' | t }}</li>
+        </ul>
+        @if (plainHttp) {
+          <div class="alert" role="note" data-testid="calendar-plain-http">
+            <p>{{ 'calendar.plainHttp' | t }}</p>
+          </div>
+        }
+        <label class="checkbox" for="calendar-amounts">
+          <input
+            id="calendar-amounts"
+            type="checkbox"
+            [checked]="includeAmounts()"
+            (change)="toggleAmounts($event)"
+            aria-describedby="calendar-amounts-hint"
+          />
+          <span>{{ 'calendar.includeAmounts' | t }}</span>
+        </label>
+        <p class="field-hint" id="calendar-amounts-hint">{{ 'calendar.includeAmountsHint' | t }}</p>
+      } @else {
+        <p class="card-note" data-testid="calendar-off">{{ 'calendar.off' | t }}</p>
+      }
+
+      <div class="cluster">
+        @if (available()) {
+          <button
+            type="button"
+            [class]="feed() ? 'btn btn-secondary' : 'btn btn-primary'"
+            [disabled]="busy()"
+            (click)="requestCreate()"
+          >
+            {{ (feed() ? 'calendar.replace' : 'calendar.create') | t }}
+          </button>
+        }
+        @if (feed()) {
+          <button
+            type="button"
+            class="btn btn-secondary"
+            [disabled]="busy()"
+            (click)="requestTurnOff()"
+          >
+            {{ 'calendar.turnOff' | t }}
+          </button>
+        }
+      </div>
+    }
+  </div>
+</section>
+
+@if (pending()) {
+  <app-confirm-dialog
+    [heading]="pendingText().heading"
+    [message]="pendingText().message"
+    [confirmLabel]="pendingText().action"
+    [busy]="busy()"
+    tone="destructive"
+    (confirmed)="confirm()"
+    (cancelled)="cancel()"
+  />
+}

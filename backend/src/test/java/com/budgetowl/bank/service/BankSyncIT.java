@@ -97,6 +97,43 @@ class BankSyncIT extends BankTestBase {
     }
 
     @Test
+    void aRuleFilesAndRenamesASyncedRowAndMovesNoMoney() {
+        // #97, transaction-rules.md rule 4: rules act on rows a sync writes.
+        Household home = seedHousehold();
+        UUID account = createAccount(home.owner(), "Checking", null);
+        UUID food = createCategory(home.owner(), "Food", "EXPENSE", null);
+        ApiResponse rule =
+                home.owner()
+                        .post(
+                                "/api/rules",
+                                "{\"matchKind\":\"STARTS_WITH\",\"matchText\":\"kroger\","
+                                        + "\"categoryId\":\""
+                                        + food
+                                        + "\",\"renameTo\":\"Kroger\"}");
+        assertThat(rule.status()).as(rule.body()).isEqualTo(201);
+        bank("b1", "Everyday")
+                .row("t1", daysAgo(2), "-10.00", "KROGER #123")
+                .row("t2", daysAgo(1), "-4.00", "Corner shop");
+
+        connectAndLink(home.owner(), "b1", account);
+
+        assertThat(accountBalance(home.owner(), account)).isEqualByComparingTo("86.00");
+        assertThat(
+                        jdbc.queryForObject(
+                                "SELECT p.name FROM transactions t JOIN payees p ON p.id = t.payee_id"
+                                        + " WHERE t.category_id = ?",
+                                String.class,
+                                food))
+                .isEqualTo("Kroger");
+        assertThat(
+                        jdbc.queryForObject(
+                                "SELECT count(*) FROM transactions WHERE category_id IS NULL",
+                                Long.class))
+                .isEqualTo(1);
+        assertThat(PUBLISHED).as("still no TransactionsCreated: a rule attaches nothing").isEmpty();
+    }
+
+    @Test
     void showsTheBankBalanceBesideOursAndCorrectsNothing() {
         Household home = seedHousehold();
         UUID account = createAccount(home.owner(), "Checking", null);

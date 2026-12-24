@@ -56,6 +56,13 @@ public class IncomeReceipt implements HouseholdOwned {
     @Column(name = "recorded_transaction", nullable = false)
     private boolean recordedTransaction;
 
+    /**
+     * While a deposit fills a paycheck that was received with none (#116): the amount it was
+     * received at, so unlinking the deposit puts it back. Null for every other receipt (V83).
+     */
+    @Column(name = "received_before_fill")
+    private BigDecimal receivedBeforeFill;
+
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
@@ -139,5 +146,37 @@ public class IncomeReceipt implements HouseholdOwned {
         this.receivedAmount = amount.amount();
         this.transactionId = transactionId;
         this.recordedTransaction = recorded;
+        // A re-statement replaces whatever a fill did, so there is nothing left to put back.
+        this.receivedBeforeFill = null;
+    }
+
+    /** Whether a deposit filled this receipt, which had none (#116), so unlinking puts it back. */
+    public boolean isFill() {
+        return receivedBeforeFill != null && transactionId != null;
+    }
+
+    /**
+     * Remembers that the deposit just linked filled a receipt received at {@code before} with no
+     * deposit (#116). Called after the link is written.
+     */
+    public void filledFrom(BigDecimal before) {
+        if (transactionId == null || recordedTransaction) {
+            throw new IllegalStateException("only a linked deposit fills a receipt");
+        }
+        this.receivedBeforeFill = Objects.requireNonNull(before, "before");
+    }
+
+    /**
+     * Unlinks the deposit that filled this receipt: it is received again, with no deposit, at the
+     * amount it was received at before (ADR-0045: undo removes only what it recorded).
+     */
+    public void unfill() {
+        if (!isFill()) {
+            throw new IllegalStateException("only a filled receipt is put back");
+        }
+        this.receivedAmount = receivedBeforeFill;
+        this.receivedBeforeFill = null;
+        this.transactionId = null;
+        this.recordedTransaction = false;
     }
 }

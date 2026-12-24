@@ -5,6 +5,7 @@ import 'package:budget_owl/core/errors/app_error.dart';
 import 'package:budget_owl/core/l10n/l10n.dart';
 import 'package:budget_owl/features/accounts/data/accounts.dart';
 import 'package:budget_owl/features/accounts/presentation/account_choice.dart';
+import 'package:budget_owl/features/bills/data/bill_suggestions.dart';
 import 'package:budget_owl/features/bills/data/bills_repository.dart';
 import 'package:budget_owl/features/bills/domain/bill.dart';
 import 'package:budget_owl/features/bills/domain/requests.dart';
@@ -37,10 +38,15 @@ class BillSheet extends ConsumerStatefulWidget {
     required this.currency,
     this.accounts = const [],
     this.bill,
+    this.suggestion,
     super.key,
   });
 
   final Bill? bill;
+
+  /// #98: the steady charge a new bill is started from. It fills the form, and once the bill is
+  /// saved the payee is linked to it, so it is not offered again.
+  final BillSuggestion? suggestion;
   final List<Category> categories;
 
   /// Every account; "Paid from" offers the open ones in [currency].
@@ -53,23 +59,39 @@ class BillSheet extends ConsumerStatefulWidget {
 
 class _BillSheetState extends ConsumerState<BillSheet> {
   final _form = GlobalKey<FormState>();
-  late final TextEditingController _name = TextEditingController(text: widget.bill?.name ?? '');
+  late final BillSuggestion? _from = widget.bill == null ? widget.suggestion : null;
+  late final TextEditingController _name = TextEditingController(
+    text: widget.bill?.name ?? _cut(_from?.payeeName ?? ''),
+  );
   late final TextEditingController _amount = TextEditingController(
-    text: widget.bill == null ? '' : trimAmount(widget.bill!.expectedAmount),
+    text: widget.bill != null
+        ? trimAmount(widget.bill!.expectedAmount)
+        : (_from == null ? '' : trimAmount(_from.amount)),
   );
   late final TextEditingController _tolerance = TextEditingController(
-    text: widget.bill?.tolerance == null ? '' : trimAmount(widget.bill!.tolerance!),
+    text: widget.bill?.tolerance != null
+        ? trimAmount(widget.bill!.tolerance!)
+        : (_from?.tolerance == null ? '' : trimAmount(_from!.tolerance!)),
   );
-  late ScheduleForm _schedule = widget.bill == null
-      ? const ScheduleForm()
-      : ScheduleForm.of(widget.bill!.schedule);
-  late String? _categoryId = widget.bill?.categoryId;
-  late bool _varies = widget.bill?.amountVaries ?? false;
+  late ScheduleForm _schedule = widget.bill != null
+      ? ScheduleForm.of(widget.bill!.schedule)
+      : (_from == null ? const ScheduleForm() : ScheduleForm.of(_from.schedule));
+  late String? _categoryId = widget.bill?.categoryId ?? _from?.categoryId;
+  late bool _varies = widget.bill?.amountVaries ?? _from?.amountVaries ?? false;
+
+  /// A payee may be longer than a bill's name.
+  static String _cut(String name) => name.length > 60 ? name.substring(0, 60) : name;
   late CalendarDate? _startDate = widget.bill?.startDate;
 
   /// "Ends on" (#85): from the bill, so an edit that leaves it sends nothing about it.
   late CalendarDate? _endDate = widget.bill?.endDate;
-  late String? _paidFrom = widget.bill?.paidFromAccountId;
+  late String? _paidFrom =
+      widget.bill?.paidFromAccountId ??
+      // A suggestion's account, when it is one "Paid from" offers.
+      payableAccounts(
+        widget.accounts,
+        widget.currency,
+      ).where((a) => a.id == _from?.accountId).firstOrNull?.id;
   late final TextEditingController _payUrl = TextEditingController(text: widget.bill?.payUrl ?? '');
 
   /// "This bill pays off a debt": null for no, else whether it creates one (true) or links one.
@@ -260,7 +282,17 @@ class _BillSheetState extends ConsumerState<BillSheet> {
       final writer = ref.read(billsWriterProvider);
       final bill = widget.bill;
       if (bill == null) {
-        await writer.createBill(form);
+        final created = await writer.createBill(form);
+        final from = _from;
+        if (from != null && created != null) {
+          // The bill exists either way; the link only stops it being offered again and lets later
+          // charges attach themselves, so a refusal here is not the save's failure.
+          try {
+            await ref.read(billSuggestionsWriterProvider).link(from, created);
+          } on AppError {
+            // Said nowhere: the suggestion simply stays until answered.
+          }
+        }
         if (mounted) Navigator.of(context).pop(l.bills_created);
       } else {
         final sent = await writer.updateBill(bill, form);

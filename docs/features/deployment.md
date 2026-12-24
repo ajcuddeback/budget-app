@@ -111,7 +111,14 @@ backups features, not afterthoughts. This is that feature.
       `.meta` and its `.sig`, renamed, can never pass for a backup and its `.sig`. Each `.meta`
       vouches for exactly one dump.
 
-    All are `0600`, written as `.partial` and renamed only once the dump succeeded and
+    Then, **outside the backup folder**, `deploy/status/last-backup` (mode `0644`): the finish
+    time, size, encrypted or not, label, and both disks' free and total bytes, for Admin → System
+    health. It holds no path, host or key, is mounted into the api read-only, and failing to write
+    it never fails the backup ([system-health.md](system-health.md), ADR-0070). A backup that does
+    not finish writes `deploy/status/last-backup-failure` instead — the time and the stage it
+    reached, one fixed word — and a good one removes it. `--label` is at most 64 characters.
+
+    The backup and the files beside it are `0600`, written as `.partial` and renamed only once the dump succeeded and
     `pg_restore --list` read it back from the same stream. **An existing backup is never
     overwritten**: two backups in the same second would share a name, so the second waits for
     the next second, and gives up rather than replacing the first.
@@ -280,7 +287,13 @@ the script, so neither command can reach the real instance.
 25. **There is no upgrade without a backup.** `--backup-dir` (or `BACKUP_DIR` in `backup.env`) is
     required. The pre-upgrade backup is encrypted and signed like the nightly one (rule 5), and a
     failed backup stops the upgrade.
-26. Refuses a checkout with local changes to tracked files. `--ref` must look like a branch, tag
+26. Stops before the backup, changing nothing, when the api would be given `BCRYPT_STRENGTH`
+    below 12, empty, or not a number (`check_bcrypt_strength`, lib.sh): the api refuses to start
+    with one ([security-model.md](../architecture/security-model.md)), so going on would leave a
+    stack that never becomes healthy. It reads `docker compose config`, so an override file
+    counts; the shipped `docker-compose.yml` does not pass `BCRYPT_STRENGTH` at all, so a line in
+    `.env` alone changes nothing. It checks again after fetching the new code, while the old
+    version is still the one running. Refuses a checkout with local changes to tracked files. `--ref` must look like a branch, tag
     or commit name: `^[A-Za-z0-9][A-Za-z0-9._/-]*$`, with no `..`. It reaches git only after
     `--end-of-options`, and is resolved to a commit before checkout.
 27. `git pull --ff-only` (or `--ref`, or `--no-pull`), then `docker compose build --pull` with

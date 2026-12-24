@@ -282,7 +282,10 @@ class MetalValueHistoryUpgradeIT {
                                 null,
                                 Change.unchanged(),
                                 Change.unchanged(),
-                                before.version()));
+                                before.version(),
+                                Change.unchanged(),
+                                null,
+                                null));
 
         assertThat(edited.quantity()).isEqualByComparingTo("7");
         List<EntryView> recorded = entries.list(OWNER, PLATINUM, 0, 50).content();

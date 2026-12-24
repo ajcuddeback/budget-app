@@ -85,10 +85,25 @@ cleanup() {
     docker rmi "ghcr.io/ajcuddeback/budget-owl-api:$version" \
                "ghcr.io/ajcuddeback/budget-owl-web:$version" >/dev/null 2>&1 || true
   fi
+  # This checkout's own System health notes go back as they were: the check's backups wrote them.
+  if [ -n "${status_kept+set}" ]; then
+    for note in last-backup last-backup-failure; do
+      if [ -f "$work/kept/$note" ]; then
+        cp -p -- "$work/kept/$note" "deploy/status/$note" 2>/dev/null || true
+      else
+        rm -f -- "deploy/status/$note"
+      fi
+    done
+  fi
   chmod -R u+w "$work" 2>/dev/null || true
   rm -rf -- "$work"
 }
 trap cleanup EXIT
+mkdir -m 700 "$work/kept"
+for note in last-backup last-backup-failure; do
+  [ ! -f "deploy/status/$note" ] || cp -p -- "deploy/status/$note" "$work/kept/$note"
+done
+status_kept=yes
 
 failed=0
 ok()   { printf '  ok   %s\n' "$1"; }
@@ -182,6 +197,30 @@ step "A connections key is added to .env once, and never shown"
 check "32 bytes, mode and last line kept, not printed, existing lines left alone ($key_ok)" \
   "$([ "$key_ok" = ok ] && echo ok)"
 
+step "An upgrade stops, changing nothing, when the api would get BCRYPT_STRENGTH below 12"
+(
+  . deploy/lib.sh
+  low() { printf '%s' "$1" | bcrypt_strength_too_low; }
+  [ "$(low '{"services":{"api":{"environment":{"BCRYPT_STRENGTH":"10"}}}}')" = 10 ] || exit 1
+  [ "$(low '{"environment":{"BCRYPT_STRENGTH": ""}}')" = "(empty)" ] || exit 2
+  [ "$(low '{"environment":{"BCRYPT_STRENGTH":"twelve"}}')" = twelve ] || exit 3
+  for fine in '{"environment":{"BCRYPT_STRENGTH":"12"}}' '{"environment":{"BCRYPT_STRENGTH":"014"}}' \
+              '{"environment":{"BCRYPT_STRENGTH":null}}' '{"environment":{"DB_HOST":"db"}}'; do
+    [ -z "$(low "$fine")" ] || exit 4
+  done
+  # The shipped compose file passes no BCRYPT_STRENGTH, whatever .env says; an override can.
+  printf 'DB_PASSWORD=x\nBCRYPT_STRENGTH=4\n' > "$work/bcrypt.env"
+  printf 'services:\n  api:\n    environment:\n      BCRYPT_STRENGTH: "${BCRYPT_STRENGTH}"\n' \
+    > "$work/bcrypt-override.yml"
+  shipped=$(COMPOSE_ENV_FILES="$work/bcrypt.env" docker compose config --format json)
+  [ -z "$(printf '%s' "$shipped" | bcrypt_strength_too_low)" ] || exit 5
+  overridden=$(COMPOSE_ENV_FILES="$work/bcrypt.env" docker compose -f docker-compose.yml \
+    -f "$work/bcrypt-override.yml" config --format json)
+  [ "$(printf '%s' "$overridden" | bcrypt_strength_too_low)" = 4 ] || exit 6
+) && bcrypt_ok=ok || bcrypt_ok="failed $?"
+check "below 12, empty or not a number refused; 12 and up, unset and the shipped file pass ($bcrypt_ok)" \
+  "$([ "$bcrypt_ok" = ok ] && echo ok)"
+
 step "Stack from nothing (project $COMPOSE_PROJECT_NAME, $base)"
 docker compose down -v --remove-orphans >/dev/null 2>&1 || true
 if docker image inspect "ghcr.io/ajcuddeback/budget-owl-api:$version" >/dev/null 2>&1 \
@@ -260,6 +299,26 @@ check "the .meta is signed in its own namespace, names its backup and carries it
   && grep -qx "sha256=$(sha256sum < "$plain" | awk '{print $1}')" "$plain.meta" && echo ok)"
 check "  ... but does hold the accounts" "$(in_toc "$plain" accounts && echo ok)"
 
+# System health's record (docs/features/system-health.md): written beside the checkout, read by
+# the api through a read-only mount, and holding nothing that names a path, a host or a key.
+status_file=deploy/status/last-backup
+check "backup.sh left a record for System health, mode 0644" \
+  "$([ -f "$status_file" ] && [ "$(stat -c %a "$status_file")" = 644 ] && echo ok)"
+check "  ... with this backup's size, not encrypted, and both disks" \
+  "$(grep -qx 'format=1' "$status_file" && grep -qx "size_bytes=$(stat -c %s "$plain")" "$status_file" \
+  && grep -qx 'encrypted=no' "$status_file" && grep -qx 'label=' "$status_file" \
+  && grep -qE '^finished_at=[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$' "$status_file" \
+  && grep -qE '^database_disk_total_bytes=[1-9][0-9]*$' "$status_file" \
+  && grep -qE '^backup_disk_free_bytes=[0-9]+$' "$status_file" && echo ok)"
+check "  ... and no path, host name or key in it" \
+  "$(grep -qiE '/|host|key|password' <<<"$(grep -v '^#' "$status_file")" && echo no || echo ok)"
+health=$(curl -fsS -H "Authorization: Bearer $tok" "$base/api/admin/health" 2>/dev/null || true)
+check "  ... which the api reads through its mount (Admin, System health)" \
+  "$(grep -qx "RECORDED $(stat -c %s "$plain")" <<<"$(printf '%s' "$health" \
+  | json 'd["backup"]["state"] + " " + str(d["backup"]["sizeBytes"])' 2>/dev/null)" && echo ok)"
+check "  ... and cannot write" \
+  "$(docker compose exec -T api sh -c 'touch /var/lib/budgetowl/status/probe 2>/dev/null && echo no || echo ok')"
+
 mkdir -m 700 "$work/keys"
 age-keygen -o "$work/keys/identity.txt" 2>/dev/null
 recipient=$(age-keygen -y "$work/keys/identity.txt")
@@ -268,13 +327,32 @@ encrypted=$(deploy/backup.sh --out "$work/backups" --age-recipient "$recipient" 
 check "age backup written and signed ($(basename "$encrypted"))" "$([ -s "$encrypted" ] && [ -s "$encrypted.sig" ] && echo ok)"
 check "  ... and it is not a readable dump without the key" \
   "$(head -c 5 "$encrypted" | grep -q PGDMP && echo no || echo ok)"
+check "  ... and System health's record says it is encrypted" \
+  "$(grep -qx 'encrypted=yes' deploy/status/last-backup && echo ok)"
 
 if expect 1 "$work/b1.log" deploy/backup.sh --out "$work/backups"; then
   check "a plaintext backup into a folder of encrypted ones is refused" \
     "$(grep -q 'already holds encrypted backups' "$work/b1.log" && echo ok)"
 else bad "a plaintext backup into a folder of encrypted ones is refused"; fi
+# A refused backup is a failed one, and System health hears so at once: when, and the stage as a
+# fixed word. The exit code above stayed 1; nothing from the error message, no path, no key.
+failure_file=deploy/status/last-backup-failure
+check "  ... and leaves a failure note for System health, mode 0644, reason=settings" \
+  "$([ -f "$failure_file" ] && [ "$(stat -c %a "$failure_file")" = 644 ] \
+  && grep -qx 'format=1' "$failure_file" && grep -qx 'reason=settings' "$failure_file" \
+  && grep -qE '^failed_at=[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$' "$failure_file" \
+  && echo ok)"
+check "  ... holding nothing from the error, no path and no key" \
+  "$(grep -qiE '/|encrypted backups|host|key|password' <<<"$(grep -v '^#' "$failure_file")" \
+  && echo no || echo ok)"
+health=$(curl -fsS -H "Authorization: Bearer $tok" "$base/api/admin/health" 2>/dev/null || true)
+check "  ... which the api turns into the BACKUP_FAILED cue" \
+  "$(grep -qx 'BACKUP_FAILED settings' <<<"$(printf '%s' "$health" \
+  | json '[w["code"] for w in d["warnings"]][0] + " " + d["backup"]["lastFailure"]["reason"]' \
+  2>/dev/null)" && echo ok)"
 mkdir -m 700 "$work/mixed"; cp "$encrypted" "$work/mixed/"
 check "  ... unless --allow-plaintext" "$(expect 0 "$work/b2.log" deploy/backup.sh --out "$work/mixed" --allow-plaintext && echo ok)"
+check "  ... and that good backup clears the failure note" "$([ ! -e "$failure_file" ] && echo ok)"
 
 cp "$work/keys/identity.txt" "$work/backups/budgetowl-backup-key.txt"
 check "backup refuses a folder holding an age key, even one named budgetowl-backup-key.txt" \

@@ -4,8 +4,10 @@ import com.budgetowl.auth.domain.AuthToken;
 import com.budgetowl.auth.domain.AuthTokenSummary;
 import com.budgetowl.auth.domain.CredentialTransport;
 import com.budgetowl.auth.persistence.AuthTokenRepository;
+import com.budgetowl.calendar.persistence.CalendarFeedRepository;
 import com.budgetowl.common.NotFoundException;
 import com.budgetowl.common.OpaqueToken;
+import com.budgetowl.household.persistence.HouseholdRepository;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.ArrayList;
@@ -46,14 +48,20 @@ public class DeviceService {
 
     private final AuthTokenRepository tokens;
     private final FindByIndexNameSessionRepository<? extends Session> sessions;
+    private final CalendarFeedRepository calendarFeeds;
+    private final HouseholdRepository households;
     private final Clock clock;
 
     public DeviceService(
             AuthTokenRepository tokens,
             FindByIndexNameSessionRepository<? extends Session> sessions,
+            CalendarFeedRepository calendarFeeds,
+            HouseholdRepository households,
             Clock clock) {
         this.tokens = tokens;
         this.sessions = sessions;
+        this.calendarFeeds = calendarFeeds;
+        this.households = households;
         this.clock = clock;
     }
 
@@ -134,10 +142,16 @@ public class DeviceService {
      * Everything this user holds, in one go: used when they are removed from the household and when
      * they change their password. Removal has to invalidate access immediately, or a removed member
      * keeps reading the household's finances from a phone nobody can see.
+     *
+     * <p>Their calendar link goes too (ADR-0075): it is a credential like the others, and a member
+     * changing a password they fear leaked expects nothing to keep working on the old one.
      */
     @Transactional
     public void revokeEverythingFor(UUID userId) {
         tokens.revokeAllForUser(userId, clock.instant());
+        households
+                .findCurrent()
+                .ifPresent(household -> calendarFeeds.deleteByMember(household.id(), userId));
         for (Session session : sessionsOf(userId)) {
             sessions.deleteById(session.getId());
         }

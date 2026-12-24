@@ -3,7 +3,7 @@ import { DateOnlyPipe, MoneyPipe } from '../../../core/i18n/format.pipes';
 import { TranslatePipe } from '../../../core/i18n/t.pipe';
 import { CardChoice, activeCardRows, likelyRows } from '../data/import-answers';
 import { rowProblemKey, sameAmount } from '../data/import-data';
-import { ImportAttention, ImportPreview, SameOne } from '../data/import.models';
+import { ImportAttention, ImportPreview, RuledRow, SameOne } from '../data/import.models';
 import { ImportCardQuestionComponent } from './import-card-question.component';
 import { ImportSameOneComponent } from './import-same-one.component';
 
@@ -49,16 +49,37 @@ export class ImportPreviewComponent {
   readonly cardChoices = input<ReadonlyMap<number, CardChoice>>(new Map());
   /** How many card questions still need an answer before the commit. */
   readonly unresolved = input(0);
+  /** #97: rows the person chose to save as the file has them, with no rule applied. */
+  readonly ruleSkipped = input<ReadonlySet<number>>(new Set());
 
   readonly toggled = output<number>();
   readonly answered = output<{ row: number; answer: SameOne }>();
   readonly cardChosen = output<{ row: number; choice: CardChoice | null }>();
   readonly includeAllRequested = output<void>();
   readonly excludeAllRequested = output<void>();
+  readonly ruleToggled = output<number>();
 
   protected readonly rowProblemKey = rowProblemKey;
 
   protected readonly currency = computed(() => this.preview().account.currency);
+
+  /** #97: what each rule will do, by row, for the review and the sample. */
+  protected readonly ruled = computed(() => this.preview().rules ?? []);
+  private readonly ruledByRow = computed(() => {
+    const byRow = new Map<number, RuledRow>();
+    for (const row of this.ruled()) {
+      byRow.set(row.row, row);
+    }
+    return byRow;
+  });
+
+  /** The rule's category for a sample row, unless the person left the row out. */
+  protected ruleCategory(row: number): string | null {
+    if (this.ruleSkipped().has(row)) {
+      return null;
+    }
+    return this.ruledByRow().get(row)?.categoryName ?? null;
+  }
 
   protected readonly suspected = computed(() =>
     this.byKind('SUSPECTED_DUPLICATE').filter((item) => (item.likelyMatch ?? null) === null),

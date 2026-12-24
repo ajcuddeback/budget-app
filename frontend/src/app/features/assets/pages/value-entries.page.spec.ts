@@ -86,7 +86,14 @@ const HISTORY = {
 };
 
 describe('ValueEntriesPage', () => {
-  const assetsService = { list: vi.fn(), sell: vi.fn(), undoSale: vi.fn() };
+  const assetsService = {
+    list: vi.fn(),
+    sell: vi.fn(),
+    undoSale: vi.fn(),
+    vinLookupStatus: vi.fn(),
+    updateVehicle: vi.fn(),
+    lookUpVin: vi.fn(),
+  };
   const accountsService = { list: vi.fn() };
   const valueService = {
     entries: vi.fn(),
@@ -139,6 +146,7 @@ describe('ValueEntriesPage', () => {
         totalPages: 1,
       }),
     );
+    assetsService.vinLookupStatus.mockReturnValue(of({ enabled: false, source: 'vpic.test' }));
     valueService.assetHistory.mockReturnValue(
       options.history instanceof Error
         ? throwError(() => options.history)
@@ -353,6 +361,68 @@ describe('ValueEntriesPage', () => {
     expect(text(fixture)).not.toContain('Value over time');
     expect(root(fixture).querySelector('[role="alert"]')).toBeNull();
     expect(text(fixture)).toContain('$395,000.00');
+  });
+
+  describe('a car (#151)', () => {
+    const CAR: Asset = {
+      ...HOME,
+      id: 'ast-0003',
+      name: 'Civic',
+      kind: 'VEHICLE',
+      estimate: 'DEPRECIATION',
+      valueSource: 'ESTIMATE',
+      vehicle: {
+        modelYear: 2021,
+        make: 'Honda',
+        model: 'Civic',
+        trim: null,
+        vinEnding: null,
+        purchasePrice: '32000.0000',
+        purchaseDate: '2023-03-15',
+        boughtNew: null,
+        newCarFirstYear: false,
+        estimateRate: '15.0',
+        estimateFrom: 'PURCHASE',
+        estimateStartValue: '32000.0000',
+        estimateStartDate: '2023-03-15',
+      },
+    };
+    const POINT: ValueEntry = { ...NEW, id: 'val-3', source: 'ESTIMATE' };
+
+    it('shows the details, says a curve point is estimated, and offers it no Delete', async () => {
+      const fixture = await render({ asset: CAR, id: CAR.id, entries: [POINT, OLD] });
+
+      expect(root(fixture).querySelector('[data-testid="vehicle-card"]')).not.toBeNull();
+      expect(text(fixture)).toContain('2021 Honda Civic');
+      const rows = Array.from(root(fixture).querySelectorAll('ul.rows .row'));
+      expect(rows[0].textContent).toContain('Estimated');
+      expect(rows[0].querySelector('.row-actions')).toBeNull();
+      expect(rows[1].querySelector('.row-actions')).not.toBeNull();
+      expect(assetsService.vinLookupStatus).toHaveBeenCalled();
+    });
+
+    it('offers a curve point Delete once the estimate is off', async () => {
+      const fixture = await render({
+        asset: { ...CAR, estimate: null },
+        id: CAR.id,
+        entries: [POINT, OLD],
+      });
+
+      expect(deleteButtons(fixture)).toHaveLength(2);
+    });
+
+    it('asks a viewer nothing about the lookup and shows no edit', async () => {
+      const fixture = await render({ asset: CAR, id: CAR.id, role: 'VIEWER' });
+
+      expect(assetsService.vinLookupStatus).not.toHaveBeenCalled();
+      expect(text(fixture)).not.toContain('Edit details');
+    });
+
+    it('shows no car details for a home', async () => {
+      const fixture = await render();
+
+      expect(root(fixture).querySelector('[data-testid="vehicle-card"]')).toBeNull();
+    });
   });
 
   it('says a metal holding has no value history here', async () => {
