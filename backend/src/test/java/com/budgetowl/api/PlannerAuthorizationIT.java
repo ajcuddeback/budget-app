@@ -36,7 +36,8 @@ class PlannerAuthorizationIT extends PlannerTestBase {
                         nobody.post("/api/scenarios/" + id + "/changes", "{}"),
                         nobody.patch("/api/scenarios/" + id + "/changes/" + id, "{}"),
                         nobody.delete("/api/scenarios/" + id + "/changes/" + id),
-                        nobody.get("/api/scenarios/" + id + "/comparison"));
+                        nobody.get("/api/scenarios/" + id + "/comparison"),
+                        nobody.get("/api/scenarios/" + id + "/months"));
 
         for (ApiResponse response : responses) {
             assertThat(response.status()).isEqualTo(401);
@@ -70,6 +71,7 @@ class PlannerAuthorizationIT extends PlannerTestBase {
         assertThat(viewer.get("/api/scenarios/" + scenario).status()).isEqualTo(200);
         assertThat(viewer.get("/api/scenarios/" + scenario + "/comparison").status())
                 .isEqualTo(200);
+        assertThat(viewer.get("/api/scenarios/" + scenario + "/months").status()).isEqualTo(200);
 
         assertThat(viewer.post("/api/scenarios", "{\"name\":\"Mine\"}").status()).isEqualTo(403);
         assertThat(
@@ -150,6 +152,7 @@ class PlannerAuthorizationIT extends PlannerTestBase {
                 .isEqualTo(404);
         assertThat(client.get("/api/scenarios/" + scenario + "/comparison").status())
                 .isEqualTo(404);
+        assertThat(client.get("/api/scenarios/" + scenario + "/months").status()).isEqualTo(404);
         assertThat(
                         client.post(
                                         "/api/scenarios",

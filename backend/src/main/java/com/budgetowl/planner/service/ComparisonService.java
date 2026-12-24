@@ -51,6 +51,9 @@ public class ComparisonService {
     /** How far ahead a month may be chosen. */
     public static final int MAXIMUM_MONTHS_AHEAD = 24;
 
+    /** How many months {@link #run} reads, from next month. */
+    public static final int RUN_MONTHS = 12;
+
     private final MembershipService memberships;
     private final ScenarioReader reader;
     private final PeriodSummaryService summaries;
@@ -88,22 +91,16 @@ public class ComparisonService {
                     Map.of("field", "month"));
         }
         ScenarioReader.Loaded loaded = reader.load(membership, scenarioId, false);
-
-        PlanInputs real = reader.real(actorId, chosen);
-        ScenarioOverlay.Result overlaid =
-                reader.overlay(actorId, membership, real, loaded.changes());
-        PlanInputs scenario = overlaid.inputs();
-        PlanPayoffs realPayoffs = summaries.payoffs(real);
-        // Always computed, even with no changes: the identity of an unedited scenario is a fact
-        // about the compute, and a shortcut here would make a test of it vacuous.
-        PlanPayoffs scenarioPayoffs = summaries.payoffs(scenario);
-        PeriodSummary realSummary = summaries.summarise(real, realPayoffs);
-        PeriodSummary scenarioSummary = summaries.summarise(scenario, scenarioPayoffs);
+        Sides sides = sides(actorId, membership, loaded, chosen);
+        PlanInputs real = sides.real();
+        PlanInputs scenario = sides.overlaid().inputs();
+        PeriodSummary realSummary = sides.realSummary();
+        PeriodSummary scenarioSummary = sides.scenarioSummary();
 
         Figures realFigures = figures(realSummary);
         Figures scenarioFigures = figures(scenarioSummary);
 
-        List<ScenarioOverlay.Resolved> resolved = overlaid.changes();
+        List<ScenarioOverlay.Resolved> resolved = sides.overlaid().changes();
         List<ChangeView> changes = new ArrayList<>(resolved.size());
         for (ScenarioOverlay.Resolved each : resolved) {
             changes.add(
@@ -116,15 +113,77 @@ public class ComparisonService {
                 scenarioFigures,
                 scenarioFigures.minus(realFigures),
                 billLines(
-                        summaries.bills(real, realPayoffs),
-                        summaries.bills(scenario, scenarioPayoffs),
+                        summaries.bills(real, sides.realPayoffs()),
+                        summaries.bills(scenario, sides.scenarioPayoffs()),
                         resolved),
                 incomeLines(real, scenario, resolved),
                 envelopeLines(real, scenario, resolved),
                 goalLines(real, scenario, resolved, chosen),
                 planLine(realSummary, scenarioSummary, resolved),
                 changes,
-                note(chosen, realPayoffs, scenarioPayoffs));
+                note(chosen, sides.realPayoffs(), sides.scenarioPayoffs()));
+    }
+
+    /**
+     * The next {@value #RUN_MONTHS} months from next month, each month's figures on both sides
+     * exactly as {@link #compare} gives them (#86). The scenario is read once; each month is loaded
+     * and computed as its own comparison would be, so a month in the run never disagrees with that
+     * month on its own. It counts as one read against the limit.
+     *
+     * @throws com.budgetowl.common.ForbiddenException if the caller is not a member. A {@code
+     *     VIEWER} may read this
+     * @throws com.budgetowl.common.RateLimitedException past 30 reads a minute
+     */
+    @Transactional(readOnly = true)
+    public ComparisonRun run(UUID actorId, UUID scenarioId) {
+        HouseholdMember membership = memberships.requireMembership(actorId);
+        limiter.requireAllowed(actorId.toString());
+        ScenarioReader.Loaded loaded = reader.load(membership, scenarioId, false);
+        YearMonth first = reader.currentMonth().plusMonths(1);
+        Sides opening = sides(actorId, membership, loaded, first);
+        List<ComparisonRun.Month> months = new ArrayList<>(RUN_MONTHS);
+        for (int i = 0; i < RUN_MONTHS; i++) {
+            YearMonth month = first.plusMonths(i);
+            Sides sides = i == 0 ? opening : sides(actorId, membership, loaded, month);
+            Figures real = figures(sides.realSummary());
+            Figures scenario = figures(sides.scenarioSummary());
+            months.add(new ComparisonRun.Month(month, real, scenario, scenario.minus(real)));
+        }
+        return new ComparisonRun(
+                opening.realSummary().left().currency(),
+                months,
+                opening.realPayoffs().debtFreeMonth(),
+                opening.scenarioPayoffs().debtFreeMonth());
+    }
+
+    /** One month's plan on both sides, each with its payoffs and its summary. */
+    private record Sides(
+            PlanInputs real,
+            ScenarioOverlay.Result overlaid,
+            PlanPayoffs realPayoffs,
+            PlanPayoffs scenarioPayoffs,
+            PeriodSummary realSummary,
+            PeriodSummary scenarioSummary) {}
+
+    private Sides sides(
+            UUID actorId,
+            HouseholdMember membership,
+            ScenarioReader.Loaded loaded,
+            YearMonth month) {
+        PlanInputs real = reader.real(actorId, month);
+        ScenarioOverlay.Result overlaid =
+                reader.overlay(actorId, membership, real, loaded.changes());
+        PlanPayoffs realPayoffs = summaries.payoffs(real);
+        // Always computed, even with no changes: the identity of an unedited scenario is a fact
+        // about the compute, and a shortcut here would make a test of it vacuous.
+        PlanPayoffs scenarioPayoffs = summaries.payoffs(overlaid.inputs());
+        return new Sides(
+                real,
+                overlaid,
+                realPayoffs,
+                scenarioPayoffs,
+                summaries.summarise(real, realPayoffs),
+                summaries.summarise(overlaid.inputs(), scenarioPayoffs));
     }
 
     private static Figures figures(PeriodSummary summary) {

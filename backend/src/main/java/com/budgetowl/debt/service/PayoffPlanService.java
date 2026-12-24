@@ -453,7 +453,7 @@ public class PayoffPlanService {
                 months.put(rung.debt().id(), rung.payoffMonth());
             }
         }
-        return new PlanPayoffs(months);
+        return new PlanPayoffs(months, ranked.debtFreeMonth());
     }
 
     /**

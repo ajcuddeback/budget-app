@@ -4,6 +4,7 @@ import com.budgetowl.common.Money;
 import com.budgetowl.planner.service.ApplyService;
 import com.budgetowl.planner.service.ChangeView;
 import com.budgetowl.planner.service.Comparison;
+import com.budgetowl.planner.service.ComparisonRun;
 import com.budgetowl.planner.service.ScenarioView;
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -155,6 +156,53 @@ public final class PlannerResponses {
         @Override
         public String toString() {
             return "ComparisonResponse[month=" + month + "]";
+        }
+    }
+
+    /**
+     * A run of months, real beside scenario (#86).
+     *
+     * @param realDebtFree when the real plan clears its last debt, as {@code 2027-03}; absent when
+     *     one never clears or there is none
+     * @param scenarioDebtFree the same with the scenario's changes
+     */
+    public record RunResponse(
+            String currency,
+            List<RunMonthResponse> months,
+            String realDebtFree,
+            String scenarioDebtFree) {
+
+        public static RunResponse of(ComparisonRun run) {
+            return new RunResponse(
+                    run.currency().getCurrencyCode(),
+                    run.months().stream().map(RunMonthResponse::of).toList(),
+                    run.realDebtFree() == null ? null : run.realDebtFree().toString(),
+                    run.scenarioDebtFree() == null ? null : run.scenarioDebtFree().toString());
+        }
+
+        @Override
+        public String toString() {
+            return "RunResponse[months=" + months.size() + "]";
+        }
+    }
+
+    public record RunMonthResponse(
+            String month,
+            FiguresResponse real,
+            FiguresResponse scenario,
+            FiguresResponse difference) {
+
+        static RunMonthResponse of(ComparisonRun.Month month) {
+            return new RunMonthResponse(
+                    month.month().toString(),
+                    FiguresResponse.of(month.real()),
+                    FiguresResponse.of(month.scenario()),
+                    FiguresResponse.of(month.difference()));
+        }
+
+        @Override
+        public String toString() {
+            return "RunMonthResponse[month=" + month + "]";
         }
     }
 

@@ -10,11 +10,13 @@ import java.util.UUID;
  * cleared in an earlier month, so What's left and the plan agree month by month.
  *
  * @param payoffMonths by debt id; a debt the plan does not clear within its cap is absent
+ * @param debtFreeMonth when the last of them clears, as {@code /debt-plan} says it; null when one
+ *     never clears or there is none
  */
-public record PlanPayoffs(Map<UUID, YearMonth> payoffMonths) {
+public record PlanPayoffs(Map<UUID, YearMonth> payoffMonths, YearMonth debtFreeMonth) {
 
     /** No debt is cleared: this month and earlier ones, or a household with no debt in a plan. */
-    public static final PlanPayoffs NONE = new PlanPayoffs(Map.of());
+    public static final PlanPayoffs NONE = new PlanPayoffs(Map.of(), null);
 
     public PlanPayoffs {
         payoffMonths = Map.copyOf(payoffMonths);

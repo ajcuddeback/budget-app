@@ -14,7 +14,8 @@ import tools.jackson.databind.JsonNode;
 /**
  * Future months leave out a debt once the payoff plan clears it (#84, ADR-0081): the month after
  * the plan's payoff month, What's left, the summary and the planner all stop counting it and its
- * bill, and what it paid rolls on to the next debt exactly as {@code /debt-plan} rolls it.
+ * bill, and what it paid rolls on to the next debt exactly as {@code /debt-plan} rolls it. The
+ * planner's 12-month run (#86) is those months one after another.
  *
  * <p>Two debts at 0%, so every month is checked by hand. A $600 phone loan paid by its $100 bill,
  * and a $4,000 card at a $200 minimum, snowball, $100 extra: $400 a month. The loan takes $200 a
@@ -129,6 +130,61 @@ class DebtPayoffMonthsIT extends PlannerTestBase {
         assertThat(month9.get("scenario").get("debtPayments").asString()).isEqualTo("0.0000");
         assertThat(month9.get("real").get("debtPayments").asString()).isEqualTo("400.0000");
         assertThat(month9.get("difference").get("left").asString()).isEqualTo("400.0000");
+    }
+
+    @Test
+    void the_twelve_month_run_is_each_months_comparison_and_names_both_debt_free_months() {
+        Household household = seedHousehold();
+        ApiClient owner = household.owner();
+        seed(owner, "100.00");
+        bill(owner, "Gym", "40.00", MONTHLY_1);
+        UUID scenario = scenario(owner, "Pay faster");
+        change(owner, scenario, "EDIT", "DEBT_PLAN", null, "{\"extraAmount\":\"300.00\"}");
+
+        JsonNode run = ok(owner.get("/api/scenarios/" + scenario + "/months"));
+
+        assertThat(run.get("currency").asString()).isEqualTo("GBP");
+        assertThat(run.get("months")).hasSize(12);
+        for (int i = 0; i < 12; i++) {
+            JsonNode month = run.get("months").get(i);
+            JsonNode compared = comparison(owner, scenario, NOW.plusMonths(i + 1));
+            assertThat(month.get("month").asString()).isEqualTo(NOW.plusMonths(i + 1).toString());
+            for (String side : new String[] {"real", "scenario", "difference"}) {
+                for (String figure : FIGURES) {
+                    assertThat(month.get(side).get(figure).asString())
+                            .as("%s %s in month %d", side, figure, i + 1)
+                            .isEqualTo(compared.get(side).get(figure).asString());
+                }
+            }
+        }
+        assertThat(run.get("realDebtFree").asString()).isEqualTo(CARD_PAYOFF);
+        assertThat(run.get("scenarioDebtFree").asString())
+                .isEqualTo(NOW.plusMonths(7).toString())
+                .isEqualTo(
+                        ok(owner.get("/api/debt-plan/projection?extraAmount=300.00"))
+                                .get("currencies")
+                                .get(0)
+                                .get("selected")
+                                .get("debtFreeMonth")
+                                .asString());
+        assertThat(run.get("months").get(8).get("difference").get("left").asString())
+                .isEqualTo("400.0000");
+    }
+
+    @Test
+    void a_run_with_no_debt_names_no_debt_free_month() {
+        ApiClient owner = seedHousehold().owner();
+        bill(owner, "Rent", "1450.00", MONTHLY_1);
+        UUID scenario = scenario(owner, "As it is");
+
+        JsonNode run = ok(owner.get("/api/scenarios/" + scenario + "/months"));
+
+        assertThat(run.get("months")).hasSize(12);
+        assertThat(run.get("realDebtFree").isNull()).isTrue();
+        assertThat(run.get("scenarioDebtFree").isNull()).isTrue();
+        for (JsonNode month : run.get("months")) {
+            assertThat(month.get("difference").get("left").asString()).isEqualTo("0.0000");
+        }
     }
 
     @Test
