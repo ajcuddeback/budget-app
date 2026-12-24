@@ -4,7 +4,6 @@ import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
-import java.net.http.HttpTimeoutException;
 import java.time.Duration;
 import java.util.Locale;
 import java.util.Objects;
@@ -110,9 +109,7 @@ public final class NhtsaVinDecoder implements VinDecoder {
             throw new Unavailable("timeout", late);
         } catch (ExecutionException failed) {
             // The cause travels no further: its message could quote the request, and so the VIN.
-            // The request's own timeout is the same deadline, and can fire first.
-            throw new Unavailable(
-                    failed.getCause() instanceof HttpTimeoutException ? "timeout" : "unreachable");
+            throw new Unavailable(OutboundFailure.reason(failed));
         } catch (InterruptedException interrupted) {
             pending.cancel(true);
             Thread.currentThread().interrupt();
