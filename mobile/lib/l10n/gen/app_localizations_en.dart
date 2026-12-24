@@ -424,6 +424,56 @@ class AppLocalizationsEn extends AppLocalizations {
   String get admin_health_open => 'Open System health';
 
   @override
+  String get admin_housePriceIndex_heading => 'House price index';
+
+  @override
+  String admin_housePriceIndex_ip(String host) {
+    return '$host sees your server’s IP address.';
+  }
+
+  @override
+  String admin_housePriceIndex_loadedAt(String date) {
+    return 'Last downloaded $date.';
+  }
+
+  @override
+  String get admin_housePriceIndex_notLoaded => 'Not downloaded yet.';
+
+  @override
+  String get admin_housePriceIndex_off => 'Off. This server downloads nothing.';
+
+  @override
+  String get admin_housePriceIndex_on =>
+      'On. This server downloads the house price index once a month.';
+
+  @override
+  String get admin_housePriceIndex_public =>
+      'It is a free public file. Nothing about your household or your homes is sent.';
+
+  @override
+  String get admin_housePriceIndex_savedOff =>
+      'The house price index is off. Nothing more is downloaded.';
+
+  @override
+  String get admin_housePriceIndex_savedOn =>
+      'The house price index is on. The first download starts within a few minutes.';
+
+  @override
+  String get admin_housePriceIndex_turnOff => 'Turn off the house price index';
+
+  @override
+  String get admin_housePriceIndex_turnOn => 'Turn on the house price index';
+
+  @override
+  String admin_housePriceIndex_whatIsSent(String host) {
+    return 'When on, your server downloads FHFA’s House Price Index from $host once a month.';
+  }
+
+  @override
+  String get admin_housePriceIndex_whenOff =>
+      'Off, nothing is downloaded. Homes keep their last estimate, with its date.';
+
+  @override
   String get admin_instanceHeading => 'This instance';
 
   @override
@@ -1326,6 +1376,65 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get assets_index_area => 'Area';
+
+  @override
+  String get assets_index_area_METRO => 'Metro area';
+
+  @override
+  String get assets_index_area_STATE => 'State';
+
+  @override
+  String get assets_index_choosePlace => 'Choose one';
+
+  @override
+  String assets_index_estimated(String place, String period) {
+    return 'Estimated from the FHFA house price index for $place, through $period';
+  }
+
+  @override
+  String assets_index_estimatedOn(String date) {
+    return 'Estimated from the house price index, $date';
+  }
+
+  @override
+  String get assets_index_follow => 'Follow house prices in your area';
+
+  @override
+  String get assets_index_fromValue =>
+      'It starts from the value and date above, such as what you paid and when.';
+
+  @override
+  String get assets_index_heldBack =>
+      'The latest figures moved this estimate more than expected, so the last one is kept.';
+
+  @override
+  String get assets_index_legend => 'House price index';
+
+  @override
+  String get assets_index_notYet =>
+      'Your server hasn’t downloaded the index yet. Try again in a few minutes.';
+
+  @override
+  String get assets_index_place => 'Place';
+
+  @override
+  String get assets_index_typedStops =>
+      'Typing a new value later stops this. Tick it again to follow from the new value.';
+
+  @override
+  String assets_index_waiting(String place) {
+    return 'Follows house prices in $place. No newer figures yet.';
+  }
+
+  @override
+  String get assets_index_waitingNoPlace => 'Follows the house price index. No newer figures yet.';
+
+  @override
+  String get assets_index_what =>
+      'Your home’s value moves with FHFA’s index for your state or metro area.';
+
+  @override
   String get assets_invest_add => 'Add holding';
 
   @override
@@ -1988,6 +2097,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get assets_values_source_ESTIMATE => 'Estimated';
+
+  @override
+  String get assets_values_source_INDEX => 'Estimated from the house price index';
 
   @override
   String get assets_values_source_MANUAL => 'Entered by you';
@@ -7731,6 +7843,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Metals have no typed values. Open the holding to sell it or add more.';
 
   @override
+  String get error_asset_value_estimated =>
+      'This is an estimate from the house price index. Stop following the index first.';
+
+  @override
   String get error_asset_value_last =>
       'An asset keeps at least one value, so this one can\'t be deleted.';
 
@@ -7889,6 +8005,18 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get error_goal_plan_period_too_far =>
       'The plan can only change up to two years ahead. Choose an earlier month.';
+
+  @override
+  String get error_house_price_index_no_data =>
+      'The index has no figures for this area that far back. Try the state, or a later value.';
+
+  @override
+  String get error_house_price_index_not_newest =>
+      'A newer value is already recorded. Start from that one, or delete it first.';
+
+  @override
+  String get error_house_price_index_off =>
+      'The house price index is switched off on this server. Ask your administrator.';
 
   @override
   String get error_idempotency_body_too_large =>
@@ -8988,6 +9116,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get health_job_BANK_SYNC => 'Bank sync';
+
+  @override
+  String get health_job_HOUSE_PRICE_INDEX => 'House price index';
 
   @override
   String get health_job_IDEMPOTENCY_PURGE => 'Retry record clean-up';

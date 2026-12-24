@@ -170,6 +170,10 @@ export function demoAssetValues(
 
   return {
     has: (id: string): boolean => store.has(id),
+    /** Replaces an asset's entries outright: a scenario with a history of its own (#150). */
+    replace: (id: string, entries: MockValueEntry[]): void => {
+      store.set(id, [...entries]);
+    },
     /** Newest first, as the server lists them. */
     list: (id: string): MockValueEntry[] => sorted(id).reverse(),
     latest: (id: string): MockValueEntry | undefined => sorted(id).pop(),

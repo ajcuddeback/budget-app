@@ -48,6 +48,9 @@ public final class AdminRequests {
         /** Optional; absent leaves investment prices as they are (ADR-0071). */
         private Boolean securityPricesEnabled;
 
+        /** Optional; absent leaves the house price index as it is (ADR-0072). */
+        private Boolean housePriceIndexEnabled;
+
         /** Optional; absent leaves VIN lookup as it is (ADR-0073). */
         private Boolean vinLookupEnabled;
 
@@ -98,6 +101,14 @@ public final class AdminRequests {
 
         public Boolean securityPricesEnabled() {
             return securityPricesEnabled;
+        }
+
+        public void setHousePriceIndexEnabled(Boolean housePriceIndexEnabled) {
+            this.housePriceIndexEnabled = housePriceIndexEnabled;
+        }
+
+        public Boolean housePriceIndexEnabled() {
+            return housePriceIndexEnabled;
         }
 
         public void setVinLookupEnabled(Boolean vinLookupEnabled) {

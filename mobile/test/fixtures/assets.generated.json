@@ -4300,7 +4300,7 @@
         "unpricedPositions" : null,
         "bankLinked" : null,
         "estimate" : null,
-        "vehicle" : null
+        "homeIndex" : null
       }, {
         "id" : "ast-0002",
         "name" : "Gold sovereigns",
@@ -4338,7 +4338,7 @@
         "unpricedPositions" : null,
         "bankLinked" : null,
         "estimate" : null,
-        "vehicle" : null
+        "homeIndex" : null
       }, {
         "id" : "ast-0001",
         "name" : "Subaru Outback",
@@ -4372,21 +4372,7 @@
         "unpricedPositions" : null,
         "bankLinked" : null,
         "estimate" : null,
-        "vehicle" : {
-          "modelYear" : null,
-          "make" : null,
-          "model" : null,
-          "trim" : null,
-          "vinEnding" : null,
-          "purchasePrice" : null,
-          "purchaseDate" : null,
-          "boughtNew" : null,
-          "newCarFirstYear" : false,
-          "estimateRate" : null,
-          "estimateFrom" : null,
-          "estimateStartValue" : null,
-          "estimateStartDate" : null
-        }
+        "homeIndex" : null
       } ],
       "page" : 0,
       "size" : 200,
@@ -9147,21 +9133,7 @@
         "unpricedPositions" : null,
         "bankLinked" : null,
         "estimate" : null,
-        "vehicle" : {
-          "modelYear" : null,
-          "make" : null,
-          "model" : null,
-          "trim" : null,
-          "vinEnding" : null,
-          "purchasePrice" : null,
-          "purchaseDate" : null,
-          "boughtNew" : null,
-          "newCarFirstYear" : false,
-          "estimateRate" : null,
-          "estimateFrom" : null,
-          "estimateStartValue" : null,
-          "estimateStartDate" : null
-        }
+        "homeIndex" : null
       } ],
       "page" : 0,
       "size" : 1,
@@ -12884,7 +12856,7 @@
         "unpricedPositions" : null,
         "bankLinked" : null,
         "estimate" : null,
-        "vehicle" : null
+        "homeIndex" : null
       }, {
         "id" : "ast-0002",
         "name" : "Gold sovereigns",
@@ -12922,7 +12894,7 @@
         "unpricedPositions" : null,
         "bankLinked" : null,
         "estimate" : null,
-        "vehicle" : null
+        "homeIndex" : null
       }, {
         "id" : "ast-0001",
         "name" : "Subaru Outback",
@@ -12956,21 +12928,7 @@
         "unpricedPositions" : null,
         "bankLinked" : null,
         "estimate" : null,
-        "vehicle" : {
-          "modelYear" : null,
-          "make" : null,
-          "model" : null,
-          "trim" : null,
-          "vinEnding" : null,
-          "purchasePrice" : null,
-          "purchaseDate" : null,
-          "boughtNew" : null,
-          "newCarFirstYear" : false,
-          "estimateRate" : null,
-          "estimateFrom" : null,
-          "estimateStartValue" : null,
-          "estimateStartDate" : null
-        }
+        "homeIndex" : null
       } ],
       "page" : 0,
       "size" : 200,
@@ -13330,7 +13288,7 @@
       "unpricedPositions" : null,
       "bankLinked" : null,
       "estimate" : null,
-      "vehicle" : null
+      "homeIndex" : null
     },
     "then" : "asset-added"
   }, {
@@ -17049,7 +17007,7 @@
         "unpricedPositions" : null,
         "bankLinked" : null,
         "estimate" : null,
-        "vehicle" : null
+        "homeIndex" : null
       }, {
         "id" : "ast-0004",
         "name" : "Bike",
@@ -17083,7 +17041,7 @@
         "unpricedPositions" : null,
         "bankLinked" : null,
         "estimate" : null,
-        "vehicle" : null
+        "homeIndex" : null
       }, {
         "id" : "ast-0002",
         "name" : "Gold sovereigns",
@@ -17121,7 +17079,7 @@
         "unpricedPositions" : null,
         "bankLinked" : null,
         "estimate" : null,
-        "vehicle" : null
+        "homeIndex" : null
       }, {
         "id" : "ast-0001",
         "name" : "Subaru Outback",
@@ -17155,21 +17113,7 @@
         "unpricedPositions" : null,
         "bankLinked" : null,
         "estimate" : null,
-        "vehicle" : {
-          "modelYear" : null,
-          "make" : null,
-          "model" : null,
-          "trim" : null,
-          "vinEnding" : null,
-          "purchasePrice" : null,
-          "purchaseDate" : null,
-          "boughtNew" : null,
-          "newCarFirstYear" : false,
-          "estimateRate" : null,
-          "estimateFrom" : null,
-          "estimateStartValue" : null,
-          "estimateStartDate" : null
-        }
+        "homeIndex" : null
       } ],
       "page" : 0,
       "size" : 200,
@@ -21177,7 +21121,7 @@
         "unpricedPositions" : null,
         "bankLinked" : null,
         "estimate" : null,
-        "vehicle" : null
+        "homeIndex" : null
       }, {
         "id" : "ast-0004",
         "name" : "Bike",
@@ -21211,7 +21155,7 @@
         "unpricedPositions" : null,
         "bankLinked" : null,
         "estimate" : null,
-        "vehicle" : null
+        "homeIndex" : null
       }, {
         "id" : "ast-0002",
         "name" : "Gold sovereigns",
@@ -21249,7 +21193,7 @@
         "unpricedPositions" : null,
         "bankLinked" : null,
         "estimate" : null,
-        "vehicle" : null
+        "homeIndex" : null
       }, {
         "id" : "ast-0001",
         "name" : "Subaru Outback",
@@ -21283,21 +21227,7 @@
         "unpricedPositions" : null,
         "bankLinked" : null,
         "estimate" : null,
-        "vehicle" : {
-          "modelYear" : null,
-          "make" : null,
-          "model" : null,
-          "trim" : null,
-          "vinEnding" : null,
-          "purchasePrice" : null,
-          "purchaseDate" : null,
-          "boughtNew" : null,
-          "newCarFirstYear" : false,
-          "estimateRate" : null,
-          "estimateFrom" : null,
-          "estimateStartValue" : null,
-          "estimateStartDate" : null
-        }
+        "homeIndex" : null
       } ],
       "page" : 0,
       "size" : 200,
@@ -21651,7 +21581,7 @@
       "unpricedPositions" : null,
       "bankLinked" : null,
       "estimate" : null,
-      "vehicle" : null
+      "homeIndex" : null
     },
     "then" : "value-updated"
   }, {
@@ -25370,7 +25300,7 @@
         "unpricedPositions" : null,
         "bankLinked" : null,
         "estimate" : null,
-        "vehicle" : null
+        "homeIndex" : null
       }, {
         "id" : "ast-0004",
         "name" : "Bike",
@@ -25404,7 +25334,7 @@
         "unpricedPositions" : null,
         "bankLinked" : null,
         "estimate" : null,
-        "vehicle" : null
+        "homeIndex" : null
       }, {
         "id" : "ast-0002",
         "name" : "Gold sovereigns",
@@ -25442,7 +25372,7 @@
         "unpricedPositions" : null,
         "bankLinked" : null,
         "estimate" : null,
-        "vehicle" : null
+        "homeIndex" : null
       }, {
         "id" : "ast-0001",
         "name" : "Subaru Outback",
@@ -25476,21 +25406,7 @@
         "unpricedPositions" : null,
         "bankLinked" : null,
         "estimate" : null,
-        "vehicle" : {
-          "modelYear" : null,
-          "make" : null,
-          "model" : null,
-          "trim" : null,
-          "vinEnding" : null,
-          "purchasePrice" : null,
-          "purchaseDate" : null,
-          "boughtNew" : null,
-          "newCarFirstYear" : false,
-          "estimateRate" : null,
-          "estimateFrom" : null,
-          "estimateStartValue" : null,
-          "estimateStartDate" : null
-        }
+        "homeIndex" : null
       } ],
       "page" : 0,
       "size" : 200,
@@ -29529,7 +29445,7 @@
         "unpricedPositions" : null,
         "bankLinked" : null,
         "estimate" : null,
-        "vehicle" : null
+        "homeIndex" : null
       }, {
         "id" : "ast-0002",
         "name" : "Gold sovereigns",
@@ -29567,7 +29483,7 @@
         "unpricedPositions" : null,
         "bankLinked" : null,
         "estimate" : null,
-        "vehicle" : null
+        "homeIndex" : null
       }, {
         "id" : "ast-0001",
         "name" : "Subaru Outback",
@@ -29601,21 +29517,7 @@
         "unpricedPositions" : null,
         "bankLinked" : null,
         "estimate" : null,
-        "vehicle" : {
-          "modelYear" : null,
-          "make" : null,
-          "model" : null,
-          "trim" : null,
-          "vinEnding" : null,
-          "purchasePrice" : null,
-          "purchaseDate" : null,
-          "boughtNew" : null,
-          "newCarFirstYear" : false,
-          "estimateRate" : null,
-          "estimateFrom" : null,
-          "estimateStartValue" : null,
-          "estimateStartDate" : null
-        }
+        "homeIndex" : null
       } ],
       "page" : 0,
       "size" : 200,

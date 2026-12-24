@@ -717,6 +717,72 @@ describe('AdminPage', () => {
     });
   });
 
+  describe('house price index', () => {
+    const OFF: InstanceSettings = {
+      ...FRESH,
+      housePriceIndexEnabled: false,
+      housePriceIndexSource: 'www.fhfa.gov',
+      housePriceIndexLoadedAt: null,
+    };
+
+    it('says what is downloaded, from whom, and that nothing is sent, before it is on', async () => {
+      const fixture = await render({ settings: OFF });
+
+      expect(text(fixture)).toContain('Off. This server downloads nothing.');
+      expect(text(fixture)).toContain(
+        'your server downloads FHFA’s House Price Index from www.fhfa.gov once a month',
+      );
+      expect(text(fixture)).toContain('Nothing about your household or your homes is sent.');
+      expect(text(fixture)).toContain('www.fhfa.gov sees your server’s IP address.');
+    });
+
+    it('turns it on with the version it read, and nothing else', async () => {
+      const fixture = await render({ settings: OFF });
+      admin.updateSettings.mockReturnValue(
+        of({ ...OFF, housePriceIndexEnabled: true, version: OFF.version + 1 }),
+      );
+
+      buttonNamed(root(fixture), 'Turn on the house price index').click();
+      await settle(fixture);
+
+      expect(admin.updateSettings).toHaveBeenCalledWith({
+        housePriceIndexEnabled: true,
+        version: OFF.version,
+      } satisfies UpdateSettingsRequest);
+      expect(text(fixture)).toContain('The house price index is on.');
+      expect(text(fixture)).toContain('Not downloaded yet.');
+      expect(buttonNamed(root(fixture), 'Turn off the house price index')).toBeTruthy();
+    });
+
+    it('says when it last downloaded', async () => {
+      const fixture = await render({
+        settings: {
+          ...OFF,
+          housePriceIndexEnabled: true,
+          housePriceIndexLoadedAt: '2026-12-01T03:00:00Z',
+        },
+      });
+
+      expect(text(fixture)).toMatch(/Last downloaded 1 Dec 2026\./);
+    });
+
+    it('re-reads the settings when the save is refused', async () => {
+      const fixture = await render({ settings: OFF });
+      admin.updateSettings.mockReturnValue(throwError(() => apiError(409, 'stale-version')));
+
+      buttonNamed(root(fixture), 'Turn on the house price index').click();
+      await settle(fixture);
+
+      expect(admin.settings).toHaveBeenCalledTimes(2);
+    });
+
+    it('offers no switch to a server that does not have one', async () => {
+      const fixture = await render();
+
+      expect(text(fixture)).not.toContain('House price index');
+    });
+  });
+
   describe('VIN lookup (#151)', () => {
     const OFF: InstanceSettings = {
       ...FRESH,

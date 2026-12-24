@@ -442,6 +442,7 @@ class _EntryRow extends StatelessWidget {
     final day = context.date(CalendarDate.parse(entry.date));
     final source = switch (entry.source) {
       'MANUAL' => l.assets_values_source_MANUAL,
+      'INDEX' => l.assets_values_source_INDEX,
       'ESTIMATE' => l.assets_values_source_ESTIMATE,
       _ => l.assets_values_source_other,
     };

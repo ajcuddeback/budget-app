@@ -415,6 +415,8 @@ export class ValueEntriesPage {
     switch (entry.source) {
       case 'MANUAL':
         return 'assets.values.source.MANUAL';
+      case 'INDEX':
+        return 'assets.values.source.INDEX';
       case 'ESTIMATE':
         return 'assets.values.source.ESTIMATE';
       default:

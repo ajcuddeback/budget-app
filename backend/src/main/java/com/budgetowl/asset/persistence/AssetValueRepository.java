@@ -87,6 +87,21 @@ public interface AssetValueRepository extends Repository<AssetValue, UUID> {
             @Param("assetId") UUID assetId,
             @Param("valueAsOf") LocalDate valueAsOf);
 
+    /**
+     * An asset's entries from one source, oldest first, ties by created. A home's typed values and
+     * its index estimates are read apart (ADR-0072).
+     */
+    @Query(
+            """
+            select v from AssetValue v
+            where v.householdId = :householdId and v.assetId = :assetId and v.source = :source
+            order by v.valueAsOf asc, v.createdAt asc
+            """)
+    List<AssetValue> findBySource(
+            @Param("householdId") UUID householdId,
+            @Param("assetId") UUID assetId,
+            @Param("source") AssetValueSource source);
+
     /** One entry of one asset of one household; any other combination is empty. */
     Optional<AssetValue> findByIdAndHouseholdIdAndAssetId(UUID id, UUID householdId, UUID assetId);
 

@@ -6,6 +6,7 @@ import com.budgetowl.asset.domain.AssetValuation;
 import com.budgetowl.asset.domain.EstimateStart;
 import com.budgetowl.asset.domain.MassUnit;
 import com.budgetowl.common.Change;
+import com.budgetowl.instance.domain.HousePriceArea;
 import com.budgetowl.instance.domain.Metal;
 import java.time.LocalDate;
 import java.util.UUID;
@@ -67,7 +68,9 @@ public final class AssetCommands {
     /**
      * A partial change. {@code value} and {@code valueAsOf} travel together and add a history row;
      * the four metal facts travel together. {@code debtId}, {@code note} and {@code estimate} are
-     * three-way: absent leaves it, null clears it (an estimate off), a value sets it.
+     * three-way: absent leaves it, null stops it, a value starts it. Starting the house price index
+     * estimate takes {@code indexArea} and {@code indexPlaceId} with it (ADR-0072); a vehicle's
+     * curve takes its settings from the asset (ADR-0073).
      */
     public record AssetChanges(
             String name,
@@ -81,7 +84,9 @@ public final class AssetCommands {
             Change<UUID> debtId,
             Change<String> note,
             long version,
-            Change<AssetEstimate> estimate) {
+            Change<AssetEstimate> estimate,
+            HousePriceArea indexArea,
+            String indexPlaceId) {
 
         /** Without an estimate: what every caller from before #150 and #151 builds. */
         public AssetChanges(
@@ -108,7 +113,9 @@ public final class AssetCommands {
                     debtId,
                     note,
                     version,
-                    Change.unchanged());
+                    Change.unchanged(),
+                    null,
+                    null);
         }
 
         @Override

@@ -10,6 +10,7 @@ import com.budgetowl.common.ForbiddenException;
 import com.budgetowl.common.InvalidRequestException;
 import com.budgetowl.instance.domain.InstanceSettings;
 import com.budgetowl.instance.persistence.InstanceSettingsRepository;
+import com.budgetowl.instance.service.HousePriceIndexService;
 import com.budgetowl.instance.service.InstanceTimeZone;
 import com.budgetowl.instance.service.MetalPriceSource;
 import com.budgetowl.instance.service.SecurityPriceSource;
@@ -57,6 +58,7 @@ public class AdminService {
     private final UserAccountRepository users;
     private final MetalPriceSource metalPrices;
     private final SecurityPriceSource securityPrices;
+    private final HousePriceIndexService housePriceIndex;
     private final VinDecoder vinDecoder;
     private final InstanceTimeZone timeZone;
     private final String version;
@@ -67,6 +69,7 @@ public class AdminService {
             UserAccountRepository users,
             MetalPriceSource metalPrices,
             SecurityPriceSource securityPrices,
+            HousePriceIndexService housePriceIndex,
             VinDecoder vinDecoder,
             InstanceTimeZone timeZone,
             @Value("${budgetowl.version}") String version) {
@@ -75,6 +78,7 @@ public class AdminService {
         this.users = users;
         this.metalPrices = metalPrices;
         this.securityPrices = securityPrices;
+        this.housePriceIndex = housePriceIndex;
         this.vinDecoder = vinDecoder;
         this.timeZone = timeZone;
         this.version = version;
@@ -153,6 +157,14 @@ public class AdminService {
                         Map.of("field", "securityPricesEnabled"));
             }
             current.allowSecurityPrices(changes.securityPricesEnabled());
+        }
+
+        if (changes.housePriceIndexEnabled() != null) {
+            if (changes.housePriceIndexEnabled() && !current.isHousePriceIndexEnabled()) {
+                // The first download follows within minutes, not a month from now.
+                housePriceIndex.switchedOn();
+            }
+            current.allowHousePriceIndex(changes.housePriceIndexEnabled());
         }
 
         if (changes.vinLookupEnabled() != null) {
@@ -368,6 +380,9 @@ public class AdminService {
         if (changes.securityPricesEnabled() != null) {
             named.add("securityPricesEnabled");
         }
+        if (changes.housePriceIndexEnabled() != null) {
+            named.add("housePriceIndexEnabled");
+        }
         if (changes.vinLookupEnabled() != null) {
             named.add("vinLookupEnabled");
         }
@@ -397,6 +412,9 @@ public class AdminService {
                 current.isSecurityPricesEnabled(),
                 securityPrices.configured(),
                 securityPrices.host(),
+                current.isHousePriceIndexEnabled(),
+                housePriceIndex.sourceHost(),
+                housePriceIndex.loadedAt(),
                 current.isVinLookupEnabled(),
                 vinDecoder.host());
     }

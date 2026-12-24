@@ -6,6 +6,7 @@ import com.budgetowl.asset.domain.AssetKind;
 import com.budgetowl.asset.domain.AssetValuation;
 import com.budgetowl.asset.domain.MassUnit;
 import com.budgetowl.common.Change;
+import com.budgetowl.instance.domain.HousePriceArea;
 import com.budgetowl.instance.domain.Metal;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -148,25 +149,20 @@ public final class AssetRequests {
 
         private boolean noteMentioned;
 
-        /**
-         * Three-way (#150, #151): absent leaves the estimate as it is, which is what every older
-         * client sends; null turns it off; a value turns it on.
-         */
+        /** Three-way, as debtId: absent leaves it, null stops it, a value starts it (ADR-0072). */
         private AssetEstimate estimate;
 
         private boolean estimateMentioned;
 
+        /** With {@code estimate} {@code HOUSE_PRICE_INDEX}: a state or a metro area. */
+        private HousePriceArea indexArea;
+
+        /** A state's postal code or a metro area's five-digit code. */
+        @Pattern(regexp = "^([A-Z]{2}|[0-9]{5})$", message = "must be a state or metro area code")
+        private String indexPlaceId;
+
         /** Required: optimistic locking only works if the caller says which version it read. */
         @NotNull private Long version;
-
-        public void setEstimate(AssetEstimate estimate) {
-            this.estimate = estimate;
-            this.estimateMentioned = true;
-        }
-
-        public Change<AssetEstimate> estimateChange() {
-            return Change.of(estimate, estimateMentioned);
-        }
 
         public void setName(String name) {
             this.name = name;
@@ -208,6 +204,31 @@ public final class AssetRequests {
         public void setNote(String note) {
             this.note = note;
             this.noteMentioned = true;
+        }
+
+        public void setEstimate(AssetEstimate estimate) {
+            this.estimate = estimate;
+            this.estimateMentioned = true;
+        }
+
+        public void setIndexArea(HousePriceArea indexArea) {
+            this.indexArea = indexArea;
+        }
+
+        public void setIndexPlaceId(String indexPlaceId) {
+            this.indexPlaceId = indexPlaceId;
+        }
+
+        public Change<AssetEstimate> estimateChange() {
+            return Change.of(estimate, estimateMentioned);
+        }
+
+        public HousePriceArea indexArea() {
+            return indexArea;
+        }
+
+        public String indexPlaceId() {
+            return indexPlaceId;
         }
 
         public void setVersion(Long version) {

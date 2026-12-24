@@ -10,6 +10,9 @@ export type AssetKind = 'PROPERTY' | 'VEHICLE' | 'PRECIOUS_METAL' | 'INVESTMENT'
 export type AssetValuation = 'MANUAL' | 'LIVE_PRICE' | 'HOLDINGS';
 export type Metal = 'GOLD' | 'SILVER' | 'PLATINUM' | 'PALLADIUM';
 export type MassUnit = 'TROY_OUNCE' | 'GRAM';
+/** An automatic estimate that adds value entries to a typed home (V77, ADR-0072). */
+export type AssetEstimate = 'HOUSE_PRICE_INDEX' | 'DEPRECIATION';
+export type HousePriceArea = 'STATE' | 'METRO';
 
 export const ASSET_KINDS: readonly AssetKind[] = [
   'PROPERTY',
@@ -76,15 +79,44 @@ export interface Asset {
   /** An investment a bank connection values; `null` for anything else. */
   bankLinked?: boolean | null;
   /**
-   * Which estimate keeps the value (#150, #151): `DEPRECIATION` for a car on its curve. Absent from
-   * a server a release behind; `null` for none.
+   * The automatic estimate adding entries to it: `HOUSE_PRICE_INDEX` for a home that follows the
+   * index (#150), `DEPRECIATION` for a car on its curve (#151). Absent from a server a release behind.
    */
   estimate?: AssetEstimate | null;
+  /** The index area a home follows or last followed; `null` for one that never has. */
+  homeIndex?: HomeIndex | null;
   /** A vehicle's details and its estimate's settings (#151); `null` for anything else. */
   vehicle?: VehicleDetails | null;
 }
 
-export type AssetEstimate = 'HOUSE_PRICE_INDEX' | 'DEPRECIATION';
+/** The house price index area of a home (ADR-0072). */
+export interface HomeIndex {
+  area: HousePriceArea;
+  placeId: string;
+  /** FHFA's name; `null` once no stored index covers the area. */
+  placeName: string | null;
+  series: 'PURCHASE_ONLY' | 'ALL_TRANSACTIONS' | null;
+  /** The quarter the current value was estimated from, `2026-Q3`; `null` when it was typed. */
+  period: string | null;
+  /** The last refresh moved too far, so the earlier estimate was kept. */
+  heldBack: boolean;
+}
+
+/** `GET /api/house-price-index`: whether it is on, and the areas a home may follow. */
+export interface HousePriceIndex {
+  enabled: boolean;
+  source: string;
+  loadedAt: string | null;
+  latest: string | null;
+  states: HousePricePlace[];
+  metros: HousePricePlace[];
+}
+
+export interface HousePricePlace {
+  placeId: string;
+  name: string;
+}
+
 export type EstimateStart = 'PURCHASE' | 'VALUE';
 
 /** What a car is, and how its value is estimated. The VIN is only ever its last six characters. */
@@ -178,6 +210,10 @@ export interface UpdateAssetRequest {
   purity?: string;
   debtId?: string | null;
   note?: string | null;
+  /** Three-way like `debtId`: absent leaves it, `null` stops it, a value starts it (#150). */
+  estimate?: AssetEstimate | null;
+  indexArea?: HousePriceArea;
+  indexPlaceId?: string;
   version: number;
 }
 

@@ -55,6 +55,12 @@ export interface InstanceSettings {
   securityPricesConfigured?: boolean;
   /** The host the server would ask for closing prices. */
   securityPricesSource?: string;
+  /** The house price index (ADR-0072). Optional: absent from an older server, which offers none. */
+  housePriceIndexEnabled?: boolean;
+  /** The host the server downloads the index from. */
+  housePriceIndexSource?: string;
+  /** When the index was last stored; `null` for never. */
+  housePriceIndexLoadedAt?: string | null;
   /** VIN lookup (ADR-0073). Optional, as the price switches: absent from an older server. */
   vinLookupEnabled?: boolean;
   /** The host a VIN would be sent to, from the server's environment. */
@@ -120,6 +126,7 @@ export interface UpdateSettingsRequest {
   oidcProvisioningEnabled?: boolean;
   metalPricesEnabled?: boolean;
   securityPricesEnabled?: boolean;
+  housePriceIndexEnabled?: boolean;
   vinLookupEnabled?: boolean;
   timeZone?: string;
   version: number;

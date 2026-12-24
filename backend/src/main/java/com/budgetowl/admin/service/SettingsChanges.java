@@ -21,9 +21,40 @@ public record SettingsChanges(
         String timeZone,
         long version,
         Boolean securityPricesEnabled,
+        Boolean housePriceIndexEnabled,
         Boolean vinLookupEnabled) {
 
     /** Without VIN lookup: what every caller from before #151 builds. */
+    public SettingsChanges(
+            Boolean registrationOpen,
+            Boolean passwordLoginEnabled,
+            Boolean oidcEnabled,
+            String oidcIssuerUri,
+            String oidcClientId,
+            Change<String> oidcClientSecret,
+            Boolean oidcProvisioningEnabled,
+            Boolean metalPricesEnabled,
+            String timeZone,
+            long version,
+            Boolean securityPricesEnabled,
+            Boolean housePriceIndexEnabled) {
+        this(
+                registrationOpen,
+                passwordLoginEnabled,
+                oidcEnabled,
+                oidcIssuerUri,
+                oidcClientId,
+                oidcClientSecret,
+                oidcProvisioningEnabled,
+                metalPricesEnabled,
+                timeZone,
+                version,
+                securityPricesEnabled,
+                housePriceIndexEnabled,
+                null);
+    }
+
+    /** Without the house price index: what every caller from before #150 builds. */
     public SettingsChanges(
             Boolean registrationOpen,
             Boolean passwordLoginEnabled,
@@ -48,6 +79,7 @@ public record SettingsChanges(
                 timeZone,
                 version,
                 securityPricesEnabled,
+                null,
                 null);
     }
 
@@ -74,6 +106,7 @@ public record SettingsChanges(
                 metalPricesEnabled,
                 timeZone,
                 version,
+                null,
                 null,
                 null);
     }

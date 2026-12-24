@@ -94,6 +94,13 @@ import { DEMO_CASH_BACK, DEMO_CASH_BACK_REPORT } from '../fixtures/cash-back.js'
 import { INVESTMENT_API } from '../fixtures/investment-api.generated.js';
 import { demoAssetSales, demoSoldAssets } from '../fixtures/asset-sales.js';
 import { DEMO_HOME, demoAssetValues } from '../fixtures/asset-values.js';
+import {
+  DEMO_HOUSE_PRICE_INDEX,
+  DEMO_HOUSE_PRICE_INDEX_OFF,
+  followingHome,
+  homeIndexEntries,
+  purchasedHome,
+} from '../fixtures/home-index.js';
 import { DEMO_CAR_ID, DEMO_VIN_DECODED, demoVehicle } from '../fixtures/vehicle-value.js';
 import { demoMetalEntries, demoMetalHistory, MetalHistoryMode } from '../fixtures/metal-history.js';
 import { demoNetWorthHistory } from '../fixtures/net-worth-history.js';
@@ -483,6 +490,10 @@ export type AdminSettingsState = {
   timeZone: string | null;
   updatedAt: string;
   version: number;
+  housePriceIndexEnabled: boolean;
+  /** The host the index is downloaded from; from the server's environment, never settable. */
+  housePriceIndexSource: string;
+  housePriceIndexLoadedAt: string | null;
 };
 
 export type MockOptions = {
@@ -513,6 +524,13 @@ export type MockOptions = {
    * the generated list has none, and the lists the user guide is captured from say what they did.
    */
   withHome?: boolean;
+  /**
+   * The house price index (#150, `fixtures/home-index.ts`). `on`: the index is downloaded and the
+   * Maple Street house (added as `withHome` does) is worth what was paid, $372,000.00 on 1 June
+   * 2025, so its form offers to follow the index and a save starts it. `following`: the house
+   * already follows it for Ohio. Without it the index reads as switched off.
+   */
+  homeIndex?: 'on' | 'following';
   /**
    * Adds the generated investment (`ast-0010`, #99) to `GET /api/assets` and serves its holdings,
    * its entries, its kind's chart and the feed's state, all from investment-api.generated.ts. Off
@@ -763,6 +781,31 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
   // A non-metal asset's whole sale (#103), kept per page so a sale or an undo shows on read-back.
   const assetSales = demoAssetSales(options.withSold === true);
   const assetValues = demoAssetValues(new Date(), (id) => assetSales.get(id)?.soldOn ?? null);
+  // The Maple Street house and the house price index (#150): whether it follows, and where.
+  let homeIndexArea: { area: 'STATE' | 'METRO'; placeId: string } | null =
+    options.homeIndex === 'following' ? { area: 'STATE', placeId: 'OH' } : null;
+  let homeFollowing = options.homeIndex === 'following';
+  // Its value history matches: the typed start, and the estimates once it follows.
+  const homeEntries = () => {
+    if (options.homeIndex) {
+      assetValues.replace(DEMO_HOME.id, homeIndexEntries(homeFollowing));
+    }
+  };
+  homeEntries();
+  const indexHome = () => {
+    if (homeFollowing && homeIndexArea) {
+      return followingHome(homeIndexArea.area, homeIndexArea.placeId);
+    }
+    if (!homeIndexArea) {
+      return purchasedHome();
+    }
+    const kept = followingHome(homeIndexArea.area, homeIndexArea.placeId).homeIndex;
+    return {
+      ...followingHome(homeIndexArea.area, homeIndexArea.placeId),
+      estimate: null,
+      homeIndex: kept,
+    };
+  };
   const vehicle = demoVehicle(options.vehicle ?? 'empty');
   const billTerms = new Map<string, BillTermsFixture[]>();
   const debtTerms = new Map<string, DebtTermsFixture[]>();
@@ -783,8 +826,7 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
       ? DEMO_DEBT_SPLIT_ANSWERED
       : (DEMO_DEBT_DETAIL[id as keyof typeof DEMO_DEBT_DETAIL] ??
         DEMO_DEBT_STATE_DETAIL[id as keyof typeof DEMO_DEBT_STATE_DETAIL])) as
-      | { debt: Record<string, unknown> }
-      | undefined;
+      { debt: Record<string, unknown> } | undefined;
   /** A bill as the list reads it: today's row in force, and the next change already scheduled. */
   const billAsOfToday = <T extends { id: string }>(bill: T): T => {
     const rows = billTerms.get(bill.id);
@@ -1053,6 +1095,7 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
       'oidcProvisioningEnabled',
       'metalPricesEnabled',
       'securityPricesEnabled',
+      'housePriceIndexEnabled',
       'vinLookupEnabled',
     ] as const) {
       if (typeof sent[flag] === 'boolean') adminSettings[flag] = sent[flag];
@@ -3796,7 +3839,13 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
               ...more('PALLADIUM', 1),
             ]
           : [];
-        const everyone = [...base, ...extra];
+        const withIndex = options.homeIndex
+          ? [
+              ...base.filter((asset) => asset.id !== DEMO_HOME.id),
+              indexHome() as (typeof base)[number],
+            ]
+          : base;
+        const everyone = [...withIndex, ...extra];
         const status = url.searchParams.get('status');
         const content =
           status === 'SOLD'
@@ -3832,6 +3881,38 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
     }
     if (at === 'GET /api/metal-prices') {
       return json(route, 200, ASSET_API['GET /api/metal-prices']);
+    }
+    if (at === 'GET /api/house-price-index') {
+      return json(
+        route,
+        200,
+        options.homeIndex ? DEMO_HOUSE_PRICE_INDEX : DEMO_HOUSE_PRICE_INDEX_OFF,
+      );
+    }
+    if (at === `PATCH /api/assets/${DEMO_HOME.id}` && options.homeIndex) {
+      if (session === 'viewer') {
+        return problem(route, DEMO_PROBLEMS.notAMember);
+      }
+      const sent = (typeof body === 'object' && body !== null ? body : {}) as Record<
+        string,
+        unknown
+      >;
+      if ('estimate' in sent) {
+        if (sent['estimate'] === 'HOUSE_PRICE_INDEX') {
+          homeIndexArea = {
+            area: sent['indexArea'] === 'METRO' ? 'METRO' : 'STATE',
+            placeId: String(sent['indexPlaceId'] ?? 'OH'),
+          };
+          homeFollowing = true;
+        } else {
+          homeFollowing = false;
+        }
+      } else if ('value' in sent) {
+        // A typed value stops the estimate (#63).
+        homeFollowing = false;
+      }
+      homeEntries();
+      return json(route, 200, indexHome());
     }
     if (at === 'GET /api/release-notes') {
       return json(route, 200, DEMO_RELEASE_NOTES);

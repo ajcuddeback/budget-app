@@ -39,6 +39,10 @@ public interface InstanceSettingsRepository extends Repository<InstanceSettings,
     @Query("select s.securityPricesEnabled from InstanceSettings s where s.id = 1")
     Optional<Boolean> findSecurityPricesEnabled();
 
+    /** The house price index switch, read on its own by the background check (ADR-0072). */
+    @Query("select s.housePriceIndexEnabled from InstanceSettings s where s.id = 1")
+    Optional<Boolean> findHousePriceIndexEnabled();
+
     /** The VIN lookup switch, read on its own before a decode (ADR-0073). */
     @Query("select s.vinLookupEnabled from InstanceSettings s where s.id = 1")
     Optional<Boolean> findVinLookupEnabled();

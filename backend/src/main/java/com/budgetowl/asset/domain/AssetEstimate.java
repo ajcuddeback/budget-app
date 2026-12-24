@@ -1,13 +1,13 @@
 package com.budgetowl.asset.domain;
 
 /**
- * Which estimate the server keeps an asset's value with, if any ({@code assets.estimate}, V77 and
- * V78). The valuation stays {@code MANUAL}: an estimate writes value entries of its own source, so
- * every reader, and a client a release behind, sees an ordinary dated value. Typing a value that
- * differs from the current one turns it off (#63).
+ * Which estimate keeps an asset's value, if any ({@code assets.estimate}, V77 and V78). The asset
+ * stays valued {@code MANUAL}, by its latest entry, typed or estimated, so a client that knows
+ * nothing of estimates reads and edits it as it always has (ADR-0072, ADR-0073). Typing a value
+ * that differs from the current one turns it off (#63).
  */
 public enum AssetEstimate {
-    /** A home followed by a house price index (#150). */
+    /** A home follows the FHFA House Price Index for its state or metro area (#150, ADR-0072). */
     HOUSE_PRICE_INDEX,
 
     /** A vehicle kept on its depreciation curve (#151, ADR-0073). */

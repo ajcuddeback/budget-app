@@ -135,6 +135,7 @@ instead.
 
 ## Related
 
+- [Follow house prices for your home](follow-house-prices-for-your-home.md)
 - [Estimate your car's value](estimate-your-cars-value.md)
 - [Track what you own](track-what-you-own.md)
 - [Sell an asset or part of a holding](sell-an-asset-or-part-of-a-holding.md)

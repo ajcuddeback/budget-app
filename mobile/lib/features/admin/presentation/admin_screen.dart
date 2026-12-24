@@ -68,6 +68,9 @@ class _AdminScreenState extends ConsumerState<AdminScreen> {
   bool _securitySaving = false;
   AppError? _securityError;
   bool? _securitySavedOn;
+  bool _indexSaving = false;
+  AppError? _indexError;
+  bool? _indexSavedOn;
   bool _vinSaving = false;
   AppError? _vinError;
   bool? _vinSavedOn;
@@ -317,6 +320,7 @@ class _AdminScreenState extends ConsumerState<AdminScreen> {
                   if (stale != null && !instance.isStale) Gutter(child: stale),
                   if (_opened?.metalPricesSource != null) _metalPrices(context, _opened!),
                   if (_opened?.securityPricesSource != null) _securityPrices(context, _opened!),
+                  if (_opened?.housePriceIndexSource != null) _houseIndex(context, _opened!),
                   if (_opened?.vinLookupSource != null) _vinLookup(context, _opened!),
                   if (_opened != null) _signingIn(context, _opened!),
                 ],
@@ -558,6 +562,92 @@ class _AdminScreenState extends ConsumerState<AdminScreen> {
       if (mounted && latest != null) setState(() => _opened = latest);
     } finally {
       if (mounted) setState(() => _securitySaving = false);
+    }
+  }
+
+  /// The house price index (ADR-0072): what is downloaded, from whom, and that nothing is sent,
+  /// said whether the switch is on or off, with its own save.
+  Widget _houseIndex(BuildContext context, InstanceSettings opened) {
+    final l = context.l10n;
+    final on = opened.housePriceIndexEnabled ?? false;
+    final host = opened.housePriceIndexSource ?? '';
+    final loaded = opened.housePriceIndexLoadedAt;
+    final online = canWriteNow(ref);
+    final error = _indexError;
+    return PlanCard(
+      title: l.admin_housePriceIndex_heading,
+      children: [
+        CardNote(on ? l.admin_housePriceIndex_on : l.admin_housePriceIndex_off),
+        const SizedBox(height: SpaceTokens.s2),
+        for (final sentence in [
+          l.admin_housePriceIndex_whatIsSent(host),
+          l.admin_housePriceIndex_public,
+          l.admin_housePriceIndex_ip(host),
+        ])
+          Sentence(sentence),
+        CardNote(l.admin_housePriceIndex_whenOff),
+        if (on)
+          CardNote(
+            loaded == null
+                ? l.admin_housePriceIndex_notLoaded
+                : l.admin_housePriceIndex_loadedAt(_dateTime(context, loaded)),
+          ),
+        if (error != null)
+          Padding(
+            padding: const EdgeInsetsDirectional.only(top: SpaceTokens.s2),
+            child: NoticeBanner(icon: Icons.error_outline, text: context.errorMessage(error)),
+          ),
+        if (_indexSavedOn != null)
+          Padding(
+            padding: const EdgeInsetsDirectional.only(top: SpaceTokens.s2),
+            child: NoticeBanner(
+              success: true,
+              text: _indexSavedOn!
+                  ? l.admin_housePriceIndex_savedOn
+                  : l.admin_housePriceIndex_savedOff,
+            ),
+          ),
+        const SizedBox(height: SpaceTokens.s3),
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: on
+              ? OutlinedButton(
+                  onPressed: _indexSaving || !online ? null : () => _setHouseIndex(opened, false),
+                  child: Text(l.admin_housePriceIndex_turnOff),
+                )
+              : FilledButton(
+                  onPressed: _indexSaving || !online ? null : () => _setHouseIndex(opened, true),
+                  child: Text(l.admin_housePriceIndex_turnOn),
+                ),
+        ),
+      ],
+    );
+  }
+
+  Future<void> _setHouseIndex(InstanceSettings opened, bool on) async {
+    setState(() {
+      _indexSaving = true;
+      _indexError = null;
+      _indexSavedOn = null;
+    });
+    try {
+      final saved = await ref.read(adminWriterProvider).saveSettings({
+        'housePriceIndexEnabled': on,
+        'version': opened.version,
+      });
+      if (!mounted) return;
+      setState(() {
+        _opened = saved;
+        _indexSavedOn = saved.housePriceIndexEnabled ?? false;
+      });
+    } on AppError catch (error) {
+      if (!mounted) return;
+      setState(() => _indexError = error);
+      await ref.read(settingsProvider.notifier).refresh();
+      final latest = ref.read(settingsProvider).data;
+      if (mounted && latest != null) setState(() => _opened = latest);
+    } finally {
+      if (mounted) setState(() => _indexSaving = false);
     }
   }
 

@@ -818,6 +818,84 @@ abstract class AppLocalizations {
   /// **'Open System health'**
   String get admin_health_open;
 
+  /// Web en.json "admin.housePriceIndex.heading".
+  ///
+  /// In en, this message translates to:
+  /// **'House price index'**
+  String get admin_housePriceIndex_heading;
+
+  /// Web en.json "admin.housePriceIndex.ip".
+  ///
+  /// In en, this message translates to:
+  /// **'{host} sees your server’s IP address.'**
+  String admin_housePriceIndex_ip(String host);
+
+  /// Web en.json "admin.housePriceIndex.loadedAt".
+  ///
+  /// In en, this message translates to:
+  /// **'Last downloaded {date}.'**
+  String admin_housePriceIndex_loadedAt(String date);
+
+  /// Web en.json "admin.housePriceIndex.notLoaded".
+  ///
+  /// In en, this message translates to:
+  /// **'Not downloaded yet.'**
+  String get admin_housePriceIndex_notLoaded;
+
+  /// Web en.json "admin.housePriceIndex.off".
+  ///
+  /// In en, this message translates to:
+  /// **'Off. This server downloads nothing.'**
+  String get admin_housePriceIndex_off;
+
+  /// Web en.json "admin.housePriceIndex.on".
+  ///
+  /// In en, this message translates to:
+  /// **'On. This server downloads the house price index once a month.'**
+  String get admin_housePriceIndex_on;
+
+  /// Web en.json "admin.housePriceIndex.public".
+  ///
+  /// In en, this message translates to:
+  /// **'It is a free public file. Nothing about your household or your homes is sent.'**
+  String get admin_housePriceIndex_public;
+
+  /// Web en.json "admin.housePriceIndex.savedOff".
+  ///
+  /// In en, this message translates to:
+  /// **'The house price index is off. Nothing more is downloaded.'**
+  String get admin_housePriceIndex_savedOff;
+
+  /// Web en.json "admin.housePriceIndex.savedOn".
+  ///
+  /// In en, this message translates to:
+  /// **'The house price index is on. The first download starts within a few minutes.'**
+  String get admin_housePriceIndex_savedOn;
+
+  /// Web en.json "admin.housePriceIndex.turnOff".
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off the house price index'**
+  String get admin_housePriceIndex_turnOff;
+
+  /// Web en.json "admin.housePriceIndex.turnOn".
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on the house price index'**
+  String get admin_housePriceIndex_turnOn;
+
+  /// Web en.json "admin.housePriceIndex.whatIsSent".
+  ///
+  /// In en, this message translates to:
+  /// **'When on, your server downloads FHFA’s House Price Index from {host} once a month.'**
+  String admin_housePriceIndex_whatIsSent(String host);
+
+  /// Web en.json "admin.housePriceIndex.whenOff".
+  ///
+  /// In en, this message translates to:
+  /// **'Off, nothing is downloaded. Homes keep their last estimate, with its date.'**
+  String get admin_housePriceIndex_whenOff;
+
   /// Web en.json "admin.instanceHeading".
   ///
   /// In en, this message translates to:
@@ -2288,6 +2366,102 @@ abstract class AppLocalizations {
   /// **'{quantity} troy oz, purity {purity}'**
   String assets_holdingOunces(String quantity, String purity);
 
+  /// Web en.json "assets.index.area".
+  ///
+  /// In en, this message translates to:
+  /// **'Area'**
+  String get assets_index_area;
+
+  /// Web en.json "assets.index.area.METRO".
+  ///
+  /// In en, this message translates to:
+  /// **'Metro area'**
+  String get assets_index_area_METRO;
+
+  /// Web en.json "assets.index.area.STATE".
+  ///
+  /// In en, this message translates to:
+  /// **'State'**
+  String get assets_index_area_STATE;
+
+  /// Web en.json "assets.index.choosePlace".
+  ///
+  /// In en, this message translates to:
+  /// **'Choose one'**
+  String get assets_index_choosePlace;
+
+  /// Web en.json "assets.index.estimated".
+  ///
+  /// In en, this message translates to:
+  /// **'Estimated from the FHFA house price index for {place}, through {period}'**
+  String assets_index_estimated(String place, String period);
+
+  /// Web en.json "assets.index.estimatedOn".
+  ///
+  /// In en, this message translates to:
+  /// **'Estimated from the house price index, {date}'**
+  String assets_index_estimatedOn(String date);
+
+  /// Web en.json "assets.index.follow".
+  ///
+  /// In en, this message translates to:
+  /// **'Follow house prices in your area'**
+  String get assets_index_follow;
+
+  /// Web en.json "assets.index.fromValue".
+  ///
+  /// In en, this message translates to:
+  /// **'It starts from the value and date above, such as what you paid and when.'**
+  String get assets_index_fromValue;
+
+  /// Web en.json "assets.index.heldBack".
+  ///
+  /// In en, this message translates to:
+  /// **'The latest figures moved this estimate more than expected, so the last one is kept.'**
+  String get assets_index_heldBack;
+
+  /// Web en.json "assets.index.legend".
+  ///
+  /// In en, this message translates to:
+  /// **'House price index'**
+  String get assets_index_legend;
+
+  /// Web en.json "assets.index.notYet".
+  ///
+  /// In en, this message translates to:
+  /// **'Your server hasn’t downloaded the index yet. Try again in a few minutes.'**
+  String get assets_index_notYet;
+
+  /// Web en.json "assets.index.place".
+  ///
+  /// In en, this message translates to:
+  /// **'Place'**
+  String get assets_index_place;
+
+  /// Web en.json "assets.index.typedStops".
+  ///
+  /// In en, this message translates to:
+  /// **'Typing a new value later stops this. Tick it again to follow from the new value.'**
+  String get assets_index_typedStops;
+
+  /// Web en.json "assets.index.waiting".
+  ///
+  /// In en, this message translates to:
+  /// **'Follows house prices in {place}. No newer figures yet.'**
+  String assets_index_waiting(String place);
+
+  /// Web en.json "assets.index.waitingNoPlace".
+  ///
+  /// In en, this message translates to:
+  /// **'Follows the house price index. No newer figures yet.'**
+  String get assets_index_waitingNoPlace;
+
+  /// Web en.json "assets.index.what".
+  ///
+  /// In en, this message translates to:
+  /// **'Your home’s value moves with FHFA’s index for your state or metro area.'**
+  String get assets_index_what;
+
   /// Web en.json "assets.invest.add".
   ///
   /// In en, this message translates to:
@@ -3367,6 +3541,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Estimated'**
   String get assets_values_source_ESTIMATE;
+
+  /// Web en.json "assets.values.source.INDEX".
+  ///
+  /// In en, this message translates to:
+  /// **'Estimated from the house price index'**
+  String get assets_values_source_INDEX;
 
   /// Web en.json "assets.values.source.MANUAL".
   ///
@@ -12806,6 +12986,12 @@ abstract class AppLocalizations {
   /// **'Metals have no typed values. Open the holding to sell it or add more.'**
   String get error_asset_value_entries_not_for_metals;
 
+  /// Web en.json "error.asset-value-estimated".
+  ///
+  /// In en, this message translates to:
+  /// **'This is an estimate from the house price index. Stop following the index first.'**
+  String get error_asset_value_estimated;
+
   /// Web en.json "error.asset-value-last".
   ///
   /// In en, this message translates to:
@@ -13057,6 +13243,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The plan can only change up to two years ahead. Choose an earlier month.'**
   String get error_goal_plan_period_too_far;
+
+  /// Web en.json "error.house-price-index-no-data".
+  ///
+  /// In en, this message translates to:
+  /// **'The index has no figures for this area that far back. Try the state, or a later value.'**
+  String get error_house_price_index_no_data;
+
+  /// Web en.json "error.house-price-index-not-newest".
+  ///
+  /// In en, this message translates to:
+  /// **'A newer value is already recorded. Start from that one, or delete it first.'**
+  String get error_house_price_index_not_newest;
+
+  /// Web en.json "error.house-price-index-off".
+  ///
+  /// In en, this message translates to:
+  /// **'The house price index is switched off on this server. Ask your administrator.'**
+  String get error_house_price_index_off;
 
   /// Web en.json "error.idempotency-body-too-large".
   ///
@@ -14791,6 +14995,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Bank sync'**
   String get health_job_BANK_SYNC;
+
+  /// Web en.json "health.job.HOUSE_PRICE_INDEX".
+  ///
+  /// In en, this message translates to:
+  /// **'House price index'**
+  String get health_job_HOUSE_PRICE_INDEX;
 
   /// Web en.json "health.job.IDEMPOTENCY_PURGE".
   ///
