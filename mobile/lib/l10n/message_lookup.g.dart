@@ -2376,6 +2376,8 @@ String? lookupMessage(
     'goals.unarchived' => l.goals_unarchived,
     'goals.updated' => l.goals_updated,
     'goals.withdraw.into' => l.goals_withdraw_into,
+    'goals.withdraw.intoDepositHint' => l.goals_withdraw_intoDepositHint(a('account')),
+    'goals.withdraw.intoHint' => l.goals_withdraw_intoHint(a('from'), a('account')),
     'goals.withdraw.intoNone' => l.goals_withdraw_intoNone,
     'health.allWell' => l.health_allWell,
     'health.back' => l.health_back,

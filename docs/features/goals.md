@@ -1024,7 +1024,11 @@ answer. Each is the smallest change that fixed it, and each is tested.
 - The withdrawal dialog has an **Into** picker (`goals.withdraw.into`): open accounts in the goal's
   currency, defaulting to the goal's own account when it has one, else *Not into an account*.
   Choosing the goal's own account records nothing on the server, and the dialog's "nothing moves"
-  note stays. It sends `intoAccountId` only on a withdrawal and only when one is chosen.
+  note stays. Choosing another account says what it records under the picker (#93,
+  `goals.withdraw.intoHint`: *"Also records the transfer from {from} into {account}, so both
+  balances move."*, or `goals.withdraw.intoDepositHint` for a goal kept in no account: *"Also
+  records the money arriving in {account}, so its balance moves."*), and the note goes. It sends
+  `intoAccountId` only on a withdrawal and only when one is chosen.
 - A withdrawal's history row shows *Into {account}* from `intoAccountName`.
 - The check-in's surplus to a goal takes an optional **From** account; see `weekly-check-in.md`.
 
@@ -1034,6 +1038,8 @@ answer. Each is the smallest change that fixed it, and each is tested.
   account* first). A goal kept in an account opens on that account; a goal kept in no account opens on *Not
   into an account*, and the picker is optional. The body carries `intoAccountId` only on a withdrawal and only
   when an account is chosen; *Set money aside* never offers it (the server refuses it, `400 not-a-withdrawal`).
+- As on the web (#93): the goal's own account or none shows *"Recorded against the goal only"*; another
+  account shows the same two hints as the picker's helper text instead.
 - The history says **Into {account}** from the response's `intoAccountName`.
 - The check-in's surplus to a goal takes an optional **From** account when the goal is kept in an account, and
   hides the picker when it is kept in none (see `weekly-check-in.md`).

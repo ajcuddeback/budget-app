@@ -80,3 +80,43 @@ describe('ContributionDialogComponent, a withdrawal (#89)', () => {
     expect(into()).toBeNull();
   });
 });
+
+describe('ContributionDialogComponent, what Into records (#93)', () => {
+  const choose = async (
+    rendered: Awaited<ReturnType<typeof render>>,
+    accountId: string,
+  ): Promise<void> => {
+    rendered.into()!.value = accountId;
+    rendered.into()!.dispatchEvent(new Event('change', { bubbles: true }));
+    rendered.fixture.detectChanges();
+    await rendered.fixture.whenStable();
+  };
+  const hint = (root: HTMLElement) => root.querySelector('#contribution-into-hint')?.textContent;
+
+  it('says the goal’s own account records the goal only, and gives no Into hint', async () => {
+    const { root } = await render('out', SAVINGS);
+
+    expect(root.textContent).toContain('Recorded against the goal only');
+    expect(hint(root)).toBeUndefined();
+  });
+
+  it('says another account records a transfer from the goal’s own account', async () => {
+    const rendered = await render('out', SAVINGS);
+    await choose(rendered, 'acc-c');
+
+    expect(hint(rendered.root)).toContain(
+      'Also records the transfer from Savings into Checking, so both balances move.',
+    );
+    expect(rendered.into()!.getAttribute('aria-describedby')).toBe('contribution-into-hint');
+    expect(rendered.root.textContent).not.toContain('Recorded against the goal only');
+  });
+
+  it('says an account records the money arriving, for a goal kept in none', async () => {
+    const rendered = await render('out', null);
+    await choose(rendered, 'acc-c');
+
+    expect(hint(rendered.root)).toContain(
+      'Also records the money arriving in Checking, so its balance moves.',
+    );
+  });
+});

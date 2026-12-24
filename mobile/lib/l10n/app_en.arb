@@ -13263,6 +13263,27 @@
   "@goals_withdraw_into": {
     "description": "Web en.json \"goals.withdraw.into\"."
   },
+  "goals_withdraw_intoDepositHint": "Also records the money arriving in {account}, so its balance moves.",
+  "@goals_withdraw_intoDepositHint": {
+    "description": "Web en.json \"goals.withdraw.intoDepositHint\".",
+    "placeholders": {
+      "account": {
+        "type": "String"
+      }
+    }
+  },
+  "goals_withdraw_intoHint": "Also records the transfer from {from} into {account}, so both balances move.",
+  "@goals_withdraw_intoHint": {
+    "description": "Web en.json \"goals.withdraw.intoHint\".",
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "account": {
+        "type": "String"
+      }
+    }
+  },
   "goals_withdraw_intoNone": "Not into an account",
   "@goals_withdraw_intoNone": {
     "description": "Web en.json \"goals.withdraw.intoNone\"."

@@ -3867,8 +3867,8 @@
     "file": "userguide/images/save-towards-a-goal--add-button.png",
     "guide": "save-towards-a-goal",
     "caption": "The Add a goal button at the top right of the Goals page.",
-    "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "capturedAt": "2026-12-24",
+    "commit": "be380aea",
     "viewport": "1280x720"
   },
   {
@@ -3876,8 +3876,8 @@
     "file": "userguide/images/save-towards-a-goal--add-dialog.png",
     "guide": "save-towards-a-goal",
     "caption": "The Add a goal window filled in for a new bike: $900 by June 2027 at $75 a month, with the answer underneath saying when that gets there and what it would take to make June.",
-    "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "capturedAt": "2026-12-24",
+    "commit": "be380aea",
     "viewport": "1280x720"
   },
   {
@@ -3885,8 +3885,8 @@
     "file": "userguide/images/save-towards-a-goal--archived.png",
     "guide": "save-towards-a-goal",
     "caption": "The Archived goals section, shown under the list, with the Wedding gift goal and the note that an archived goal is no longer part of the month’s plan.",
-    "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "capturedAt": "2026-12-24",
+    "commit": "be380aea",
     "viewport": "1280x720"
   },
   {
@@ -3894,8 +3894,8 @@
     "file": "userguide/images/save-towards-a-goal--detail.png",
     "guide": "save-towards-a-goal",
     "caption": "The Emergency fund page: how far along it is, the account it is kept in, the plan, and the history with a withdrawal for a vet bill.",
-    "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "capturedAt": "2026-12-24",
+    "commit": "be380aea",
     "viewport": "1280x720"
   },
   {
@@ -3903,8 +3903,8 @@
     "file": "userguide/images/save-towards-a-goal--history.png",
     "guide": "save-towards-a-goal",
     "caption": "The History card: what was already saved when tracking started, then each amount set aside or taken out, with the vet bill marked Withdrawal.",
-    "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "capturedAt": "2026-12-24",
+    "commit": "be380aea",
     "viewport": "1280x720"
   },
   {
@@ -3921,8 +3921,8 @@
     "file": "userguide/images/save-towards-a-goal--list.png",
     "guide": "save-towards-a-goal",
     "caption": "The Goals page: New laptop, Japan and Emergency fund, each with a bar, how much is saved of the target, and a sentence saying when it gets there.",
-    "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "capturedAt": "2026-12-24",
+    "commit": "be380aea",
     "viewport": "1280x720"
   },
   {
@@ -3930,8 +3930,8 @@
     "file": "userguide/images/save-towards-a-goal--progress.png",
     "guide": "save-towards-a-goal",
     "caption": "The How far along card: $2,340.00 of $6,000.00 with its bar, $3,660.00 to go, and the Emergency Fund account’s own balance labelled as the account’s.",
-    "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "capturedAt": "2026-12-24",
+    "commit": "be380aea",
     "viewport": "1280x720"
   },
   {
@@ -3939,8 +3939,8 @@
     "file": "userguide/images/save-towards-a-goal--set-aside-button.png",
     "guide": "save-towards-a-goal",
     "caption": "The Set money aside button under the goal’s name.",
-    "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "capturedAt": "2026-12-24",
+    "commit": "be380aea",
     "viewport": "1280x720"
   },
   {
@@ -3948,8 +3948,8 @@
     "file": "userguide/images/save-towards-a-goal--set-aside-dialog.png",
     "guide": "save-towards-a-goal",
     "caption": "The Set money aside window, filled in with the $100.00 still to come for August 2026, then Date, Note (optional), and From set to Not from an account.",
-    "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "capturedAt": "2026-12-24",
+    "commit": "be380aea",
     "viewport": "1280x720"
   },
   {
@@ -3957,8 +3957,8 @@
     "file": "userguide/images/save-towards-a-goal--set-aside-done.png",
     "guide": "save-towards-a-goal",
     "caption": "The message Money set aside. at the top of the goal page.",
-    "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "capturedAt": "2026-12-24",
+    "commit": "be380aea",
     "viewport": "1280x720"
   },
   {
@@ -3966,8 +3966,8 @@
     "file": "userguide/images/save-towards-a-goal--take-out-dialog.png",
     "guide": "save-towards-a-goal",
     "caption": "The Take money out window with $250 and the note New tyres.",
-    "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "capturedAt": "2026-12-24",
+    "commit": "be380aea",
     "viewport": "1280x720"
   },
   {
@@ -3975,8 +3975,17 @@
     "file": "userguide/images/save-towards-a-goal--take-out-into.png",
     "guide": "save-towards-a-goal",
     "caption": "The Take money out window with the Into box circled, set to the goal’s own account, Emergency Fund.",
-    "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "capturedAt": "2026-12-24",
+    "commit": "be380aea",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "save-towards-a-goal--take-out-into-other",
+    "file": "userguide/images/save-towards-a-goal--take-out-into-other.png",
+    "guide": "save-towards-a-goal",
+    "caption": "The Take money out window with Into set to Everyday Checking, and under it: Also records the transfer from Emergency Fund into Everyday Checking, so both balances move.",
+    "capturedAt": "2026-12-24",
+    "commit": "be380aea",
     "viewport": "1280x720"
   },
   {
@@ -3984,8 +3993,8 @@
     "file": "userguide/images/save-towards-a-goal--viewer.png",
     "guide": "save-towards-a-goal",
     "caption": "The Japan goal as a viewer: every figure, the plan and the history, and no buttons to change anything.",
-    "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "capturedAt": "2026-12-24",
+    "commit": "be380aea",
     "viewport": "1280x720"
   },
   {
@@ -5174,8 +5183,8 @@
     "file": "userguide/images/try-changes-in-the-planner--goal-dialog.png",
     "guide": "try-changes-in-the-planner",
     "caption": "The change window for the goal Roof, with the month November 2026 chosen under From and 0 in Monthly amount.",
-    "capturedAt": "2026-12-19",
-    "commit": "97a706b2",
+    "capturedAt": "2026-12-24",
+    "commit": "be380aea",
     "viewport": "1280x720"
   },
   {
@@ -5183,8 +5192,8 @@
     "file": "userguide/images/try-changes-in-the-planner--goal-paused.png",
     "guide": "try-changes-in-the-planner",
     "caption": "The Goals list in November 2026: Roof shows 0 in the scenario and the words Paused from November 2026.",
-    "capturedAt": "2026-12-19",
-    "commit": "97a706b2",
+    "capturedAt": "2026-12-24",
+    "commit": "be380aea",
     "viewport": "1280x720"
   },
   {
@@ -5192,8 +5201,8 @@
     "file": "userguide/images/try-changes-in-the-planner--goals.png",
     "guide": "try-changes-in-the-planner",
     "caption": "The Goals list: Japan and Roof, each with what it sets aside this month, real beside scenario. Japan is marked Changed, and Roof is marked Changed too because its pause starts in a later month.",
-    "capturedAt": "2026-12-19",
-    "commit": "97a706b2",
+    "capturedAt": "2026-12-24",
+    "commit": "be380aea",
     "viewport": "1280x720"
   },
   {
@@ -5497,8 +5506,8 @@
     "file": "userguide/images/use-the-banks-row--goal.png",
     "guide": "use-the-banks-row",
     "caption": "Setting money aside, with one bank row offered for each account.",
-    "capturedAt": "2026-12-23",
-    "commit": "6b570828",
+    "capturedAt": "2026-12-24",
+    "commit": "be380aea",
     "viewport": "1280x720"
   },
   {

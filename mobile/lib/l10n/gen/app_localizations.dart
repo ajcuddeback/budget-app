@@ -14270,6 +14270,18 @@ abstract class AppLocalizations {
   /// **'Into'**
   String get goals_withdraw_into;
 
+  /// Web en.json "goals.withdraw.intoDepositHint".
+  ///
+  /// In en, this message translates to:
+  /// **'Also records the money arriving in {account}, so its balance moves.'**
+  String goals_withdraw_intoDepositHint(String account);
+
+  /// Web en.json "goals.withdraw.intoHint".
+  ///
+  /// In en, this message translates to:
+  /// **'Also records the transfer from {from} into {account}, so both balances move.'**
+  String goals_withdraw_intoHint(String from, String account);
+
   /// Web en.json "goals.withdraw.intoNone".
   ///
   /// In en, this message translates to:

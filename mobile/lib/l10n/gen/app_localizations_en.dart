@@ -8689,6 +8689,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get goals_withdraw_into => 'Into';
 
   @override
+  String goals_withdraw_intoDepositHint(String account) {
+    return 'Also records the money arriving in $account, so its balance moves.';
+  }
+
+  @override
+  String goals_withdraw_intoHint(String from, String account) {
+    return 'Also records the transfer from $from into $account, so both balances move.';
+  }
+
+  @override
   String get goals_withdraw_intoNone => 'Not into an account';
 
   @override

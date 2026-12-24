@@ -33,6 +33,7 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 - In the month the debt plan pays off a debt, a saved "Let the plan decide" extra now names the next debt, where its money goes. (#146)
 - A paycheck marked received without its deposit can be linked to the deposit later, on the web and your phone, and is counted once. (#116)
 - A debt balance with a mistyped date can be removed from Kept balances, so your net worth history stops showing it. (#74)
+- Taking money out of a goal into another account now says it also moves that account's balance. (#93)
 
 ### Upgrading
 

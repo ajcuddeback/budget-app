@@ -232,6 +232,51 @@ void main() {
         expect(sent.single.containsKey('intoAccountId'), isFalse);
       });
 
+      testWidgets('the goal\'s own account records the goal only, and says so (#93)', (
+        tester,
+      ) async {
+        final p = await goalPage(tester, 'Emergency fund', state: 'set-aside');
+
+        await p.tap('Take money out');
+
+        expect(find.textContaining('Recorded against the goal only'), findsOneWidget);
+        expect(find.textContaining('Also records'), findsNothing);
+      });
+
+      testWidgets('another account says it records a transfer, and moves both balances (#93)', (
+        tester,
+      ) async {
+        final p = await goalPage(tester, 'Emergency fund', state: 'set-aside');
+
+        await p.tap('Take money out');
+        await tapVisible(tester, find.textContaining('Emergency Fund').first);
+        await tapVisible(tester, find.textContaining('Everyday Checking').last);
+
+        expect(
+          find.text(
+            'Also records the transfer from Emergency Fund into Everyday Checking, '
+            'so both balances move.',
+          ),
+          findsOneWidget,
+        );
+        expect(find.textContaining('Recorded against the goal only'), findsNothing);
+      });
+
+      testWidgets('a goal kept in no account says the money arrives in the one chosen (#93)', (
+        tester,
+      ) async {
+        final p = await goalPage(tester, 'Japan', state: 'set-aside');
+
+        await p.tap('Take money out');
+        await tapVisible(tester, find.text('Not into an account').first);
+        await tapVisible(tester, find.textContaining('Everyday Checking').last);
+
+        expect(
+          find.text('Also records the money arriving in Everyday Checking, so its balance moves.'),
+          findsOneWidget,
+        );
+      });
+
       testWidgets('setting money aside never offers "Into"', (tester) async {
         final p = await goalPage(tester, 'Emergency fund', state: 'set-aside');
 
