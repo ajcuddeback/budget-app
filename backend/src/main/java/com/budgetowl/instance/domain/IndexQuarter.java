@@ -45,7 +45,12 @@ public record IndexQuarter(int year, int quarter) implements Comparable<IndexQua
 
     /** Whether {@code other} is the quarter just after this one. */
     public boolean isFollowedBy(IndexQuarter other) {
-        return other.year * 4 + other.quarter == year * 4 + quarter + 1;
+        return quartersTo(other) == 1;
+    }
+
+    /** How many quarters from this one to {@code other}: 1 for the next, negative for earlier. */
+    public int quartersTo(IndexQuarter other) {
+        return (other.year * 4 + other.quarter) - (year * 4 + quarter);
     }
 
     public boolean isAfter(IndexQuarter other) {

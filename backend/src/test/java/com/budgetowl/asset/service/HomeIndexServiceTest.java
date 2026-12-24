@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.budgetowl.asset.service.HomeIndexService.Estimate;
 import com.budgetowl.common.Money;
+import com.budgetowl.common.Ratio;
 import com.budgetowl.instance.domain.IndexQuarter;
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -114,9 +115,29 @@ class HomeIndexServiceTest {
     void the_sanity_bound_is_a_quarter_either_way() {
         BigDecimal before = new BigDecimal("400000.00");
 
-        assertThat(HomeIndexService.within(new BigDecimal("500000.00"), before)).isTrue();
-        assertThat(HomeIndexService.within(new BigDecimal("500000.01"), before)).isFalse();
-        assertThat(HomeIndexService.within(new BigDecimal("320000.00"), before)).isTrue();
-        assertThat(HomeIndexService.within(new BigDecimal("319999.99"), before)).isFalse();
+        assertThat(
+                        Ratio.within(
+                                new BigDecimal("500000.00"),
+                                before,
+                                HomeIndexService.MAXIMUM_CHANGE))
+                .isTrue();
+        assertThat(
+                        Ratio.within(
+                                new BigDecimal("500000.01"),
+                                before,
+                                HomeIndexService.MAXIMUM_CHANGE))
+                .isFalse();
+        assertThat(
+                        Ratio.within(
+                                new BigDecimal("320000.00"),
+                                before,
+                                HomeIndexService.MAXIMUM_CHANGE))
+                .isTrue();
+        assertThat(
+                        Ratio.within(
+                                new BigDecimal("319999.99"),
+                                before,
+                                HomeIndexService.MAXIMUM_CHANGE))
+                .isFalse();
     }
 }

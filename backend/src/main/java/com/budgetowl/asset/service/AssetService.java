@@ -458,21 +458,26 @@ public class AssetService {
     }
 
     /**
-     * Whether a value in a {@code PATCH} only repeats what an estimated home already shows: the
-     * same amount on the same day. A client that knows nothing of estimates sends the value back
-     * with a rename, and that is not a value typed by hand, so it does not stop the estimate.
+     * Whether a value in a {@code PATCH} only repeats a home's current estimate: the same amount on
+     * the same day, where that value is an {@code INDEX} entry. A client that knows nothing of
+     * estimates sends the value back with a rename. That is not a value typed by hand, so it
+     * neither stops the estimate nor turns the estimate into a typed entry.
      */
     private boolean echoesEstimate(UUID householdId, Asset asset, AssetChanges changes) {
-        if (asset.estimate().isEmpty() || changes.value() == null || changes.valueAsOf() == null) {
+        if (asset.kind() != AssetKind.PROPERTY
+                || changes.value() == null
+                || changes.valueAsOf() == null) {
             return false;
         }
         Valued current = valuer.valueAll(householdId, List.of(asset)).get(asset.id());
-        if (current == null || current.value() == null || current.valueAsOf() == null) {
+        if (current == null
+                || current.valueSource() != AssetValueSource.INDEX
+                || current.value() == null
+                || !changes.valueAsOf().equals(current.valueAsOf())) {
             return false;
         }
         try {
-            return new BigDecimal(changes.value().strip()).compareTo(current.value().amount()) == 0
-                    && changes.valueAsOf().equals(current.valueAsOf());
+            return new BigDecimal(changes.value().strip()).compareTo(current.value().amount()) == 0;
         } catch (NumberFormatException malformed) {
             return false;
         }
