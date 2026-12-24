@@ -408,7 +408,8 @@ class SystemHealthIT extends ApiTestBase {
                         "INVESTMENT_PRICES",
                         "METAL_PRICES",
                         "METAL_PRICE_COMPRESSION",
-                        "NET_WORTH_HISTORY");
+                        "NET_WORTH_HISTORY",
+                        "VEHICLE_ESTIMATES");
         assertThat(netWorth).isNotNull();
         assertThat(netWorth.get("lastResult").asString()).isEqualTo("SUCCEEDED");
         assertThat(netWorth.get("everySeconds").asLong()).isEqualTo(180);

@@ -1,5 +1,6 @@
 package com.budgetowl.api;
 
+import com.budgetowl.asset.service.VinLookupRateLimiter;
 import com.budgetowl.auth.service.AuthRateLimiter;
 import com.budgetowl.calendar.service.CalendarFeedRateLimiter;
 import com.budgetowl.debt.service.TermsSolveRateLimiter;
@@ -74,6 +75,9 @@ public abstract class ApiTestBase extends PostgresTestBase {
     /** The planner's comparison limiter, for the same reason: {@code PlannerLimitsIT} fills it. */
     @Autowired private ComparisonRateLimiter comparisonRateLimiter;
 
+    /** The VIN lookup's per-member limit, for the same reason: {@code VehicleIT} fills it. */
+    @Autowired private VinLookupRateLimiter vinLookupRateLimiter;
+
     /** The calendar feed's limiter, for the same reason: {@code CalendarFeedIT} fills it. */
     @Autowired private CalendarFeedRateLimiter calendarFeedRateLimiter;
 
@@ -87,6 +91,7 @@ public abstract class ApiTestBase extends PostgresTestBase {
         importRateLimiter.clearAll();
         metaRateLimiter.clearAll();
         comparisonRateLimiter.clearAll();
+        vinLookupRateLimiter.clearAll();
         calendarFeedRateLimiter.clearAll();
         jdbc.execute(
                 """
@@ -95,7 +100,8 @@ public abstract class ApiTestBase extends PostgresTestBase {
                          household_invitations,
                          auth_tokens, household_members, households, users,
                          spring_session_attributes, spring_session, metal_prices, metal_price_readings,
-                         security_prices, security_price_candidates
+                         security_prices, security_price_candidates,
+                         house_price_index_values, house_price_index_places
                 RESTART IDENTITY CASCADE
                 """);
         // instance_settings is a singleton row that V6 inserts, so it survives the TRUNCATE above
@@ -118,11 +124,16 @@ public abstract class ApiTestBase extends PostgresTestBase {
                        oidc_owner_login_at = NULL,
                        metal_prices_enabled = false,
                        security_prices_enabled = false,
+                       house_price_index_enabled = false,
+                       vin_lookup_enabled = false,
                        calendar_feeds_enabled = false,
                        time_zone = NULL,
                        version = 0
                  WHERE id = 1
                 """);
+        jdbc.update(
+                "UPDATE house_price_index_refresh SET tried_at = NULL, loaded_at = NULL,"
+                        + " due_at = NULL WHERE id = 1");
     }
 
     /**

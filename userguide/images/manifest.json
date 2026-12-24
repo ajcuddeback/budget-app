@@ -265,8 +265,8 @@
     "file": "userguide/images/add-a-one-time-income-or-bill--check-in.png",
     "guide": "add-a-one-time-income-or-bill",
     "caption": "The check-in's What's new step, with a Garage sale income tagged One time under the regular paycheck from Northwind Systems.",
-    "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "capturedAt": "2026-12-24",
+    "commit": "587e83ea",
     "viewport": "1280x900"
   },
   {
@@ -751,8 +751,8 @@
     "file": "userguide/images/answer-bank-questions--checkin.png",
     "guide": "answer-bank-questions",
     "caption": "The weekly check-in, step 1, with the bank questions under Needs you.",
-    "capturedAt": "2026-12-23",
-    "commit": "b67a975c",
+    "capturedAt": "2026-12-24",
+    "commit": "587e83ea",
     "viewport": "1280x720"
   },
   {
@@ -1705,8 +1705,8 @@
     "file": "userguide/images/do-your-weekly-check-in--bills.png",
     "guide": "do-your-weekly-check-in",
     "caption": "Step 3, Bills: a repeating $71.99 from COMCAST XFINITY mapped to the Internet bill, then the table of this month’s bills and $640.99 still to leave this month.",
-    "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "capturedAt": "2026-12-24",
+    "commit": "587e83ea",
     "viewport": "1280x720"
   },
   {
@@ -1714,8 +1714,8 @@
     "file": "userguide/images/do-your-weekly-check-in--categorize.png",
     "guide": "do-your-weekly-check-in",
     "caption": "Step 2, Categorize: three charges given a category, Always file this payee here ticked for SQ *BLUE BOTTLE, and the week in one line: spent $558.99 so far, with the repeating charge still to answer.",
-    "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "capturedAt": "2026-12-24",
+    "commit": "587e83ea",
     "viewport": "1280x720"
   },
   {
@@ -1723,8 +1723,8 @@
     "file": "userguide/images/do-your-weekly-check-in--done.png",
     "guide": "do-your-weekly-check-in",
     "caption": "Check-in done: filed 3 charges, remembered 1 payee, marked Gym prepaid, marked Internet paid and remembered the mapping, recorded $63.00 to Emergency fund, and next week $480.00.",
-    "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "capturedAt": "2026-12-24",
+    "commit": "587e83ea",
     "viewport": "1280x720"
   },
   {
@@ -1732,8 +1732,8 @@
     "file": "userguide/images/do-your-weekly-check-in--finish.png",
     "guide": "do-your-weekly-check-in",
     "caption": "The Finish check-in button at the foot of Next week.",
-    "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "capturedAt": "2026-12-24",
+    "commit": "587e83ea",
     "viewport": "1280x720"
   },
   {
@@ -1741,8 +1741,8 @@
     "file": "userguide/images/do-your-weekly-check-in--mark-received.png",
     "guide": "do-your-weekly-check-in",
     "caption": "The window opened by Mark received: How did it arrive? with Add to Everyday Checking chosen and Use a deposit already recorded beside it, and the amount that arrived.",
-    "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "capturedAt": "2026-12-24",
+    "commit": "587e83ea",
     "viewport": "1280x720"
   },
   {
@@ -1750,8 +1750,8 @@
     "file": "userguide/images/do-your-weekly-check-in--next-week.png",
     "guide": "do-your-weekly-check-in",
     "caption": "Step 4, Next week: you came in $63.00 under, the surplus put towards Emergency fund ($2,340.00 → $2,403.00 of $6,000.00), and next week you can spend $480.00, about $68.57 a day.",
-    "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "capturedAt": "2026-12-24",
+    "commit": "587e83ea",
     "viewport": "1280x720"
   },
   {
@@ -1759,8 +1759,8 @@
     "file": "userguide/images/do-your-weekly-check-in--not-started.png",
     "guide": "do-your-weekly-check-in",
     "caption": "Check-in for week 34, not started yet, with the Start check-in button.",
-    "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "capturedAt": "2026-12-24",
+    "commit": "587e83ea",
     "viewport": "1280x720"
   },
   {
@@ -1768,8 +1768,8 @@
     "file": "userguide/images/do-your-weekly-check-in--overdue-mark-paid.png",
     "guide": "do-your-weekly-check-in",
     "caption": "Step 1, What’s new: the Council tax bill under Not marked paid, after Mark paid, with a Paid from list, a Record it button and a Use a transaction already recorded button.",
-    "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "capturedAt": "2026-12-24",
+    "commit": "587e83ea",
     "viewport": "1280x720"
   },
   {
@@ -1786,8 +1786,8 @@
     "file": "userguide/images/do-your-weekly-check-in--prompt.png",
     "guide": "do-your-weekly-check-in",
     "caption": "The Weekly check-in card at the top of Home: due Sunday, 3 charges waiting on a category, with a Start now button.",
-    "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "capturedAt": "2026-12-24",
+    "commit": "587e83ea",
     "viewport": "1280x720"
   },
   {
@@ -1795,8 +1795,8 @@
     "file": "userguide/images/do-your-weekly-check-in--surplus-from.png",
     "guide": "do-your-weekly-check-in",
     "caption": "Step 4, Next week, with Everyday Checking chosen in From under Emergency fund, and the line under the goal reading Records $63.00 set aside for Emergency fund today, from Everyday Checking.",
-    "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "capturedAt": "2026-12-24",
+    "commit": "587e83ea",
     "viewport": "1280x720"
   },
   {
@@ -1804,9 +1804,56 @@
     "file": "userguide/images/do-your-weekly-check-in--whats-new.png",
     "guide": "do-your-weekly-check-in",
     "caption": "Step 1, What's new: under Needs you, a $126.00 charge from Mountain Strength Co, three times the usual gym bill, answered Yes, prepaid; under For your information, the Northwind Systems paycheck due Aug 20, not marked received yet, with a Mark received button.",
-    "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "capturedAt": "2026-12-24",
+    "commit": "587e83ea",
     "viewport": "1280x720"
+  },
+  {
+    "name": "follow-house-prices-for-your-home--before",
+    "file": "userguide/images/follow-house-prices-for-your-home--before.png",
+    "guide": "follow-house-prices-for-your-home",
+    "caption": "The Property tab with the Maple Street house at $372,000.00, updated June 2025, and its Edit button.",
+    "capturedAt": "2026-12-24",
+    "commit": "c3706ab5",
+    "viewport": "1280x900"
+  },
+  {
+    "name": "follow-house-prices-for-your-home--following",
+    "file": "userguide/images/follow-house-prices-for-your-home--following.png",
+    "guide": "follow-house-prices-for-your-home",
+    "caption": "The Maple Street house now at $388,686.18, estimated from the FHFA house price index for Ohio, through 2026 Q3.",
+    "capturedAt": "2026-12-24",
+    "commit": "c3706ab5",
+    "viewport": "1280x900"
+  },
+  {
+    "name": "follow-house-prices-for-your-home--form",
+    "file": "userguide/images/follow-house-prices-for-your-home--form.png",
+    "guide": "follow-house-prices-for-your-home",
+    "caption": "Edit asset with Follow house prices in your area ticked, Area set to State and Place set to Ohio, below the value $372,000 and its date.",
+    "capturedAt": "2026-12-24",
+    "commit": "c3706ab5",
+    "viewport": "1280x900"
+  },
+  {
+    "name": "follow-house-prices-for-your-home--phone-following",
+    "file": "userguide/images/follow-house-prices-for-your-home--phone-following.png",
+    "guide": "follow-house-prices-for-your-home",
+    "caption": "The Property tab in the mobile app: the Maple Street house at $388,686.18, estimated from the FHFA house price index for Ohio, through 2026 Q3.",
+    "capturedAt": "2026-12-24",
+    "commit": "c3706ab5",
+    "viewport": "390x844",
+    "source": "mobile/test/goldens/png/assets-home-index__light.png"
+  },
+  {
+    "name": "follow-house-prices-for-your-home--phone-form",
+    "file": "userguide/images/follow-house-prices-for-your-home--phone-form.png",
+    "guide": "follow-house-prices-for-your-home",
+    "caption": "Edit asset in the mobile app: the value $372,000 on Jun 1, 2025, Follow house prices in your area ticked, State and Ohio chosen.",
+    "capturedAt": "2026-12-24",
+    "commit": "c3706ab5",
+    "viewport": "390x844",
+    "source": "mobile/test/goldens/png/asset-edit-home-index__light.png"
   },
   {
     "name": "give-a-transaction-a-category--choose",
@@ -3441,8 +3488,8 @@
     "file": "userguide/images/pay-a-card--check-in.png",
     "guide": "pay-a-card",
     "caption": "The check-in asking Did you pay Travel Card?, with Pay it now and Not yet.",
-    "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "capturedAt": "2026-12-24",
+    "commit": "587e83ea",
     "viewport": "1280x720"
   },
   {
@@ -3914,8 +3961,8 @@
     "file": "userguide/images/save-towards-a-goal--add-button.png",
     "guide": "save-towards-a-goal",
     "caption": "The Add a goal button at the top right of the Goals page.",
-    "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "capturedAt": "2026-12-24",
+    "commit": "be380aea",
     "viewport": "1280x720"
   },
   {
@@ -3923,8 +3970,8 @@
     "file": "userguide/images/save-towards-a-goal--add-dialog.png",
     "guide": "save-towards-a-goal",
     "caption": "The Add a goal window filled in for a new bike: $900 by June 2027 at $75 a month, with the answer underneath saying when that gets there and what it would take to make June.",
-    "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "capturedAt": "2026-12-24",
+    "commit": "be380aea",
     "viewport": "1280x720"
   },
   {
@@ -3932,8 +3979,8 @@
     "file": "userguide/images/save-towards-a-goal--archived.png",
     "guide": "save-towards-a-goal",
     "caption": "The Archived goals section, shown under the list, with the Wedding gift goal and the note that an archived goal is no longer part of the month’s plan.",
-    "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "capturedAt": "2026-12-24",
+    "commit": "be380aea",
     "viewport": "1280x720"
   },
   {
@@ -3941,8 +3988,8 @@
     "file": "userguide/images/save-towards-a-goal--detail.png",
     "guide": "save-towards-a-goal",
     "caption": "The Emergency fund page: how far along it is, the account it is kept in, the plan, and the history with a withdrawal for a vet bill.",
-    "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "capturedAt": "2026-12-24",
+    "commit": "be380aea",
     "viewport": "1280x720"
   },
   {
@@ -3950,8 +3997,8 @@
     "file": "userguide/images/save-towards-a-goal--history.png",
     "guide": "save-towards-a-goal",
     "caption": "The History card: what was already saved when tracking started, then each amount set aside or taken out, with the vet bill marked Withdrawal.",
-    "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "capturedAt": "2026-12-24",
+    "commit": "be380aea",
     "viewport": "1280x720"
   },
   {
@@ -3968,8 +4015,8 @@
     "file": "userguide/images/save-towards-a-goal--list.png",
     "guide": "save-towards-a-goal",
     "caption": "The Goals page: New laptop, Japan and Emergency fund, each with a bar, how much is saved of the target, and a sentence saying when it gets there.",
-    "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "capturedAt": "2026-12-24",
+    "commit": "be380aea",
     "viewport": "1280x720"
   },
   {
@@ -3977,8 +4024,8 @@
     "file": "userguide/images/save-towards-a-goal--progress.png",
     "guide": "save-towards-a-goal",
     "caption": "The How far along card: $2,340.00 of $6,000.00 with its bar, $3,660.00 to go, and the Emergency Fund account’s own balance labelled as the account’s.",
-    "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "capturedAt": "2026-12-24",
+    "commit": "be380aea",
     "viewport": "1280x720"
   },
   {
@@ -3986,8 +4033,8 @@
     "file": "userguide/images/save-towards-a-goal--set-aside-button.png",
     "guide": "save-towards-a-goal",
     "caption": "The Set money aside button under the goal’s name.",
-    "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "capturedAt": "2026-12-24",
+    "commit": "be380aea",
     "viewport": "1280x720"
   },
   {
@@ -3995,8 +4042,8 @@
     "file": "userguide/images/save-towards-a-goal--set-aside-dialog.png",
     "guide": "save-towards-a-goal",
     "caption": "The Set money aside window, filled in with the $100.00 still to come for August 2026, then Date, Note (optional), and From set to Not from an account.",
-    "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "capturedAt": "2026-12-24",
+    "commit": "be380aea",
     "viewport": "1280x720"
   },
   {
@@ -4004,8 +4051,8 @@
     "file": "userguide/images/save-towards-a-goal--set-aside-done.png",
     "guide": "save-towards-a-goal",
     "caption": "The message Money set aside. at the top of the goal page.",
-    "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "capturedAt": "2026-12-24",
+    "commit": "be380aea",
     "viewport": "1280x720"
   },
   {
@@ -4013,8 +4060,8 @@
     "file": "userguide/images/save-towards-a-goal--take-out-dialog.png",
     "guide": "save-towards-a-goal",
     "caption": "The Take money out window with $250 and the note New tyres.",
-    "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "capturedAt": "2026-12-24",
+    "commit": "be380aea",
     "viewport": "1280x720"
   },
   {
@@ -4022,8 +4069,17 @@
     "file": "userguide/images/save-towards-a-goal--take-out-into.png",
     "guide": "save-towards-a-goal",
     "caption": "The Take money out window with the Into box circled, set to the goal’s own account, Emergency Fund.",
-    "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "capturedAt": "2026-12-24",
+    "commit": "be380aea",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "save-towards-a-goal--take-out-into-other",
+    "file": "userguide/images/save-towards-a-goal--take-out-into-other.png",
+    "guide": "save-towards-a-goal",
+    "caption": "The Take money out window with Into set to Everyday Checking, and under it: Also records the transfer from Emergency Fund into Everyday Checking, so both balances move.",
+    "capturedAt": "2026-12-24",
+    "commit": "be380aea",
     "viewport": "1280x720"
   },
   {
@@ -4031,8 +4087,8 @@
     "file": "userguide/images/save-towards-a-goal--viewer.png",
     "guide": "save-towards-a-goal",
     "caption": "The Japan goal as a viewer: every figure, the plan and the history, and no buttons to change anything.",
-    "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "capturedAt": "2026-12-24",
+    "commit": "be380aea",
     "viewport": "1280x720"
   },
   {
@@ -5221,8 +5277,8 @@
     "file": "userguide/images/try-changes-in-the-planner--goal-dialog.png",
     "guide": "try-changes-in-the-planner",
     "caption": "The change window for the goal Roof, with the month November 2026 chosen under From and 0 in Monthly amount.",
-    "capturedAt": "2026-12-19",
-    "commit": "97a706b2",
+    "capturedAt": "2026-12-24",
+    "commit": "be380aea",
     "viewport": "1280x720"
   },
   {
@@ -5230,8 +5286,8 @@
     "file": "userguide/images/try-changes-in-the-planner--goal-paused.png",
     "guide": "try-changes-in-the-planner",
     "caption": "The Goals list in November 2026: Roof shows 0 in the scenario and the words Paused from November 2026.",
-    "capturedAt": "2026-12-19",
-    "commit": "97a706b2",
+    "capturedAt": "2026-12-24",
+    "commit": "be380aea",
     "viewport": "1280x720"
   },
   {
@@ -5239,8 +5295,8 @@
     "file": "userguide/images/try-changes-in-the-planner--goals.png",
     "guide": "try-changes-in-the-planner",
     "caption": "The Goals list: Japan and Roof, each with what it sets aside this month, real beside scenario. Japan is marked Changed, and Roof is marked Changed too because its pause starts in a later month.",
-    "capturedAt": "2026-12-19",
-    "commit": "97a706b2",
+    "capturedAt": "2026-12-24",
+    "commit": "be380aea",
     "viewport": "1280x720"
   },
   {
@@ -5341,6 +5397,24 @@
     "capturedAt": "2026-12-11",
     "commit": "dcb2564e",
     "viewport": "1280x720"
+  },
+  {
+    "name": "turn-on-the-house-price-index--off",
+    "file": "userguide/images/turn-on-the-house-price-index--off.png",
+    "guide": "turn-on-the-house-price-index",
+    "caption": "The House price index part of Admin, switched off, saying what the server would download, from where, and that nothing is sent.",
+    "capturedAt": "2026-12-24",
+    "commit": "c3706ab5",
+    "viewport": "1280x900"
+  },
+  {
+    "name": "turn-on-the-house-price-index--on",
+    "file": "userguide/images/turn-on-the-house-price-index--on.png",
+    "guide": "turn-on-the-house-price-index",
+    "caption": "The House price index switched on, with the confirmation, \"Not downloaded yet.\" and a button to turn it off again.",
+    "capturedAt": "2026-12-24",
+    "commit": "c3706ab5",
+    "viewport": "1280x900"
   },
   {
     "name": "use-budget-owl-on-your-phone--authority-missing",
@@ -5544,8 +5618,8 @@
     "file": "userguide/images/use-the-banks-row--goal.png",
     "guide": "use-the-banks-row",
     "caption": "Setting money aside, with one bank row offered for each account.",
-    "capturedAt": "2026-12-23",
-    "commit": "6b570828",
+    "capturedAt": "2026-12-24",
+    "commit": "be380aea",
     "viewport": "1280x720"
   },
   {
@@ -5713,5 +5787,79 @@
     "capturedAt": "2026-12-11",
     "commit": "dcb2564e",
     "viewport": "1280x720"
+  },
+  {
+    "name": "estimate-your-cars-value--admin",
+    "file": "userguide/images/estimate-your-cars-value--admin.png",
+    "guide": "estimate-your-cars-value",
+    "caption": "The VIN lookup part of Admin, switched off: it sends the VIN to vpic.nhtsa.dot.gov only when a member taps Look up, and nothing else.",
+    "capturedAt": "2026-12-24",
+    "commit": "eaf9f410",
+    "viewport": "1280x900"
+  },
+  {
+    "name": "estimate-your-cars-value--card-empty",
+    "file": "userguide/images/estimate-your-cars-value--card-empty.png",
+    "guide": "estimate-your-cars-value",
+    "caption": "About this car on the Subaru Outback’s Value history page: no details yet, not estimated, and an Edit details button.",
+    "capturedAt": "2026-12-24",
+    "commit": "eaf9f410",
+    "viewport": "1280x900"
+  },
+  {
+    "name": "estimate-your-cars-value--estimate",
+    "file": "userguide/images/estimate-your-cars-value--estimate.png",
+    "guide": "estimate-your-cars-value",
+    "caption": "Estimate its value for me ticked: a note that it is worked out on your server, Yearly drop 15, and Start from What I paid.",
+    "capturedAt": "2026-12-24",
+    "commit": "eaf9f410",
+    "viewport": "1280x900"
+  },
+  {
+    "name": "estimate-your-cars-value--list",
+    "file": "userguide/images/estimate-your-cars-value--list.png",
+    "guide": "estimate-your-cars-value",
+    "caption": "Subaru Outback on the Vehicles tab with its estimated value and the line Estimated: bought for $32,000.00 in March 2023, about 15% a year.",
+    "capturedAt": "2026-12-24",
+    "commit": "eaf9f410",
+    "viewport": "1280x900"
+  },
+  {
+    "name": "estimate-your-cars-value--lookup",
+    "file": "userguide/images/estimate-your-cars-value--lookup.png",
+    "guide": "estimate-your-cars-value",
+    "caption": "The details form after Look up: the VIN typed in, the note that only the VIN is sent to vpic.nhtsa.dot.gov, and the year, make and model filled in.",
+    "capturedAt": "2026-12-24",
+    "commit": "eaf9f410",
+    "viewport": "1280x900"
+  },
+  {
+    "name": "estimate-your-cars-value--phone",
+    "file": "userguide/images/estimate-your-cars-value--phone.png",
+    "guide": "estimate-your-cars-value",
+    "caption": "About this car in the app: 2021 Subaru Outback Premium, the end of its VIN, what was paid, the estimate, and Edit details.",
+    "capturedAt": "2026-12-24",
+    "commit": "eaf9f410",
+    "viewport": "390x844",
+    "source": "mobile/test/goldens/png/vehicle-card__light.png"
+  },
+  {
+    "name": "estimate-your-cars-value--phone-estimate",
+    "file": "userguide/images/estimate-your-cars-value--phone-estimate.png",
+    "guide": "estimate-your-cars-value",
+    "caption": "The details sheet in the app, scrolled to the estimate: Estimate its value for me ticked, Yearly drop 15, Start from What I paid, and Save details.",
+    "capturedAt": "2026-12-24",
+    "commit": "eaf9f410",
+    "viewport": "390x844",
+    "source": "mobile/test/goldens/png/vehicle-sheet-estimate__light.png"
+  },
+  {
+    "name": "estimate-your-cars-value--saved",
+    "file": "userguide/images/estimate-your-cars-value--saved.png",
+    "guide": "estimate-your-cars-value",
+    "caption": "About this car after saving: 2021 SUBARU Outback, bought for $32,000.00, and Estimated: bought for $32,000.00 in March 2023, about 15% a year.",
+    "capturedAt": "2026-12-24",
+    "commit": "eaf9f410",
+    "viewport": "1280x900"
   }
 ]

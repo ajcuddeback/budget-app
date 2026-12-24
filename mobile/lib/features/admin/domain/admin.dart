@@ -56,6 +56,11 @@ final class InstanceSettings {
     this.securityPricesEnabled,
     this.securityPricesConfigured = false,
     this.securityPricesSource,
+    this.housePriceIndexEnabled,
+    this.housePriceIndexSource,
+    this.housePriceIndexLoadedAt,
+    this.vinLookupEnabled,
+    this.vinLookupSource,
     this.calendarFeedsEnabled,
     this.hasTimeZone = false,
     this.timeZone,
@@ -73,6 +78,13 @@ final class InstanceSettings {
         : json.boolean('securityPricesEnabled'),
     securityPricesConfigured: json.booleanOr('securityPricesConfigured', fallback: false),
     securityPricesSource: json.stringOrNull('securityPricesSource'),
+    housePriceIndexEnabled: json['housePriceIndexEnabled'] == null
+        ? null
+        : json.boolean('housePriceIndexEnabled'),
+    housePriceIndexSource: json.stringOrNull('housePriceIndexSource'),
+    housePriceIndexLoadedAt: _instant(json.stringOrNull('housePriceIndexLoadedAt')),
+    vinLookupEnabled: json['vinLookupEnabled'] == null ? null : json.boolean('vinLookupEnabled'),
+    vinLookupSource: json.stringOrNull('vinLookupSource'),
     calendarFeedsEnabled: json['calendarFeedsEnabled'] == null
         ? null
         : json.boolean('calendarFeedsEnabled'),
@@ -119,6 +131,21 @@ final class InstanceSettings {
 
   /// The host the server would ask for closing prices.
   final String? securityPricesSource;
+
+  /// The house price index (ADR-0072). Null from a server a release behind, which gets no switch.
+  final bool? housePriceIndexEnabled;
+
+  /// The host the server downloads the index from.
+  final String? housePriceIndexSource;
+
+  /// When the index was last stored; null for never.
+  final DateTime? housePriceIndexLoadedAt;
+
+  /// VIN lookup (ADR-0073). Null from a server a release behind, which gets no switch.
+  final bool? vinLookupEnabled;
+
+  /// The host a VIN would be sent to, from the server's environment.
+  final String? vinLookupSource;
 
   /// Calendar links (ADR-0075). Null from a server a release behind, which gets no switch.
   final bool? calendarFeedsEnabled;

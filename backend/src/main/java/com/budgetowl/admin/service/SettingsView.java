@@ -19,6 +19,10 @@ import java.time.Instant;
  * @param securityPricesConfigured whether the self-hoster has set a key for investment prices; the
  *     key itself is never on this record (ADR-0071)
  * @param securityPricesSource the host the server would ask for closing prices
+ * @param housePriceIndexSource the host the server would download the house price index from
+ * @param housePriceIndexLoadedAt when the index was last stored; null for never (ADR-0072)
+ * @param vinLookupSource the host a VIN would be sent to, which the console names beside the switch
+ *     (ADR-0073)
  * @param calendarFeedsEnabled whether members may make calendar links (ADR-0075)
  */
 public record SettingsView(
@@ -39,4 +43,9 @@ public record SettingsView(
         boolean securityPricesEnabled,
         boolean securityPricesConfigured,
         String securityPricesSource,
+        boolean housePriceIndexEnabled,
+        String housePriceIndexSource,
+        Instant housePriceIndexLoadedAt,
+        boolean vinLookupEnabled,
+        String vinLookupSource,
         boolean calendarFeedsEnabled) {}

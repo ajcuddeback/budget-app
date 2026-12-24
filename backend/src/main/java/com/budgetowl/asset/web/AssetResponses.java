@@ -1,12 +1,15 @@
 package com.budgetowl.asset.web;
 
+import com.budgetowl.asset.domain.AssetEstimate;
 import com.budgetowl.asset.domain.AssetKind;
 import com.budgetowl.asset.domain.AssetValuation;
 import com.budgetowl.asset.domain.AssetValueSource;
+import com.budgetowl.asset.domain.EstimateStart;
 import com.budgetowl.asset.domain.MassUnit;
 import com.budgetowl.asset.service.AssetSaleService.SaleView;
 import com.budgetowl.asset.service.AssetViews.AssetView;
 import com.budgetowl.asset.service.AssetViews.EquityReason;
+import com.budgetowl.asset.service.AssetViews.HomeIndexView;
 import com.budgetowl.asset.service.AssetViews.KindTotal;
 import com.budgetowl.asset.service.AssetViews.NetWorthView;
 import com.budgetowl.asset.service.AssetViews.NotInTotal;
@@ -14,7 +17,10 @@ import com.budgetowl.asset.service.AssetViews.Part;
 import com.budgetowl.asset.service.AssetViews.SpotPrice;
 import com.budgetowl.asset.service.AssetViews.TrendPoint;
 import com.budgetowl.asset.service.AssetViews.ValueView;
+import com.budgetowl.asset.service.AssetViews.VehicleView;
 import com.budgetowl.common.Money;
+import com.budgetowl.instance.domain.HousePriceArea;
+import com.budgetowl.instance.domain.HousePriceSeries;
 import com.budgetowl.instance.domain.Metal;
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -32,6 +38,32 @@ import java.util.UUID;
 public final class AssetResponses {
 
     private AssetResponses() {}
+
+    /**
+     * The house price index area a home follows, or followed (ADR-0072). {@code period} is the
+     * quarter its current value was estimated from, {@code 2026-Q3}, or null when that value is not
+     * an estimate; {@code placeName} is null once no stored index covers the area.
+     */
+    public record HomeIndexResponse(
+            HousePriceArea area,
+            String placeId,
+            String placeName,
+            HousePriceSeries series,
+            String period,
+            boolean heldBack) {
+
+        static HomeIndexResponse of(HomeIndexView view) {
+            return view == null
+                    ? null
+                    : new HomeIndexResponse(
+                            view.area(),
+                            view.placeId(),
+                            view.placeName(),
+                            view.series(),
+                            view.period() == null ? null : view.period().toString(),
+                            view.heldBack());
+        }
+    }
 
     /** A spot price per troy ounce, and when it was true. */
     public record PriceResponse(BigDecimal price, String currency, Instant takenAt) {
@@ -78,7 +110,10 @@ public final class AssetResponses {
             AssetValueSource valueSource,
             Integer positionCount,
             Integer unpricedPositions,
-            Boolean bankLinked) {
+            Boolean bankLinked,
+            AssetEstimate estimate,
+            HomeIndexResponse homeIndex,
+            VehicleResponse vehicle) {
 
         static AssetResponse of(AssetView view) {
             return new AssetResponse(
@@ -114,12 +149,64 @@ public final class AssetResponses {
                     view.valueSource(),
                     view.positionCount(),
                     view.unpricedPositions(),
-                    view.kind() == AssetKind.INVESTMENT ? view.bankLinked() : null);
+                    view.kind() == AssetKind.INVESTMENT ? view.bankLinked() : null,
+                    view.estimate(),
+                    HomeIndexResponse.of(view.homeIndex()),
+                    VehicleResponse.of(view.vehicle()));
         }
 
         @Override
         public String toString() {
             return "AssetResponse[id=" + id + ", version=" + version + "]";
+        }
+    }
+
+    /**
+     * A vehicle's details and its estimate's settings (#151); null for anything else. {@code
+     * vinEnding} is the last six characters of a saved VIN, never the whole of it. {@code
+     * estimateRate} is a percentage a year; {@code newCarFirstYear} says whether the curve's first
+     * year is a new car's bigger drop. {@code estimateShowsFrom} is the day the estimate takes over
+     * from a typed value shown until then, while it is on; null otherwise.
+     */
+    public record VehicleResponse(
+            Integer modelYear,
+            String make,
+            String model,
+            String trim,
+            String vinEnding,
+            BigDecimal purchasePrice,
+            LocalDate purchaseDate,
+            Boolean boughtNew,
+            boolean newCarFirstYear,
+            BigDecimal estimateRate,
+            EstimateStart estimateFrom,
+            BigDecimal estimateStartValue,
+            LocalDate estimateStartDate,
+            LocalDate estimateShowsFrom) {
+
+        static VehicleResponse of(VehicleView view) {
+            return view == null
+                    ? null
+                    : new VehicleResponse(
+                            view.modelYear(),
+                            view.make(),
+                            view.model(),
+                            view.trim(),
+                            view.vinEnding(),
+                            amount(view.purchasePrice()),
+                            view.purchaseDate(),
+                            view.boughtNew(),
+                            view.newCarFirstYear(),
+                            view.estimateRate(),
+                            view.estimateFrom(),
+                            amount(view.estimateStartValue()),
+                            view.estimateStartDate(),
+                            view.estimateShowsFrom());
+        }
+
+        @Override
+        public String toString() {
+            return "VehicleResponse[redacted]";
         }
     }
 

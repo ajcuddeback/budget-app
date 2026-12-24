@@ -76,6 +76,14 @@ public class InstanceSettings {
     @Column(name = "security_prices_enabled", nullable = false)
     private boolean securityPricesEnabled;
 
+    /** The house price index (V77, ADR-0072). Off until the administrator turns it on. */
+    @Column(name = "house_price_index_enabled", nullable = false)
+    private boolean housePriceIndexEnabled;
+
+    /** VIN lookup (V78, ADR-0073). Off until the administrator turns it on. */
+    @Column(name = "vin_lookup_enabled", nullable = false)
+    private boolean vinLookupEnabled;
+
     /** Calendar links (V80, ADR-0075). Off until the administrator turns them on. */
     @Column(name = "calendar_feeds_enabled", nullable = false)
     private boolean calendarFeedsEnabled;
@@ -258,6 +266,30 @@ public class InstanceSettings {
         this.securityPricesEnabled = allowed;
     }
 
+    public boolean isHousePriceIndexEnabled() {
+        return housePriceIndexEnabled;
+    }
+
+    /**
+     * Whether this server may download the house price index, a public file. Off means no request
+     * at all; the index already stored stays, and homes keep their last estimate with its date.
+     */
+    public void allowHousePriceIndex(boolean allowed) {
+        this.housePriceIndexEnabled = allowed;
+    }
+
+    public boolean isVinLookupEnabled() {
+        return vinLookupEnabled;
+    }
+
+    /**
+     * Whether a member may ask the VIN decoder about a VIN. Off means no outbound request at all;
+     * details already saved stay.
+     */
+    public void allowVinLookup(boolean allowed) {
+        this.vinLookupEnabled = allowed;
+    }
+
     public boolean isCalendarFeedsEnabled() {
         return calendarFeedsEnabled;
     }
@@ -325,6 +357,10 @@ public class InstanceSettings {
                 + metalPricesEnabled
                 + ", securityPricesEnabled="
                 + securityPricesEnabled
+                + ", housePriceIndexEnabled="
+                + housePriceIndexEnabled
+                + ", vinLookupEnabled="
+                + vinLookupEnabled
                 + ", calendarFeedsEnabled="
                 + calendarFeedsEnabled
                 + "]";

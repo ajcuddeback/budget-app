@@ -71,6 +71,8 @@ public class AdminController {
                                 body.timeZone(),
                                 body.version(),
                                 body.securityPricesEnabled(),
+                                body.housePriceIndexEnabled(),
+                                body.vinLookupEnabled(),
                                 body.calendarFeedsEnabled())));
     }
 

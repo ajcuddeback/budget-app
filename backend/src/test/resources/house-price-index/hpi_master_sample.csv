@@ -1,0 +1,32 @@
+hpi_type,hpi_flavor,frequency,level,place_name,place_id,yr,period,index_nsa,index_sa
+traditional,purchase-only,monthly,USA or Census Division,East North Central Division,DV_ENC,2026,1,411.12,410.88
+traditional,purchase-only,monthly,USA or Census Division,East North Central Division,DV_ENC,2026,2,412.12,411.88
+traditional,purchase-only,monthly,USA or Census Division,East North Central Division,DV_ENC,2026,3,413.12,412.88
+traditional,purchase-only,quarterly,State,Ohio,OH,2015,1,220.45,219.15
+traditional,purchase-only,quarterly,State,Ohio,OH,2015,2,224.10,222.80
+traditional,purchase-only,quarterly,State,Ohio,OH,2015,3,226.80,225.50
+traditional,purchase-only,quarterly,State,Ohio,OH,2015,4,227.31,226.01
+traditional,purchase-only,quarterly,State,Ohio,OH,2025,1,405.10,403.80
+traditional,purchase-only,quarterly,State,Ohio,OH,2025,2,412.66,411.36
+traditional,purchase-only,quarterly,State,Ohio,OH,2025,3,415.02,413.72
+traditional,purchase-only,quarterly,State,Ohio,OH,2025,4,414.40,413.10
+traditional,purchase-only,quarterly,State,Ohio,OH,2026,1,418.95,417.65
+traditional,purchase-only,quarterly,State,Ohio,OH,2026,2,428.30,427.00
+traditional,purchase-only,quarterly,State,Ohio,OH,2026,3,431.17,429.87
+traditional,all-transactions,quarterly,State,Ohio,OH,1990,1,120.30,
+traditional,all-transactions,quarterly,State,Ohio,OH,1990,2,121.15,
+traditional,all-transactions,quarterly,State,Ohio,OH,2015,1,301.12,
+traditional,all-transactions,quarterly,State,Ohio,OH,2026,3,590.44,
+expanded-data,purchase-only,quarterly,State,Ohio,OH,2026,3,433.00,432.10
+traditional,purchase-only,quarterly,MSA,"Columbus, OH",18140,2015,1,190.00,190.00
+traditional,purchase-only,quarterly,MSA,"Columbus, OH",18140,2026,3,380.00,380.00
+traditional,all-transactions,quarterly,MSA,"Columbus, OH",18140,2015,1,250.00,
+traditional,all-transactions,quarterly,MSA,"Columbus, OH",18140,2026,3,495.50,
+traditional,all-transactions,quarterly,MSA,"Mansfield, OH",31900,1985,1,,
+traditional,all-transactions,quarterly,MSA,"Mansfield, OH",31900,1985,2,80.25,
+traditional,all-transactions,quarterly,MSA,"Mansfield, OH",31900,2015,1,160.75,
+traditional,all-transactions,quarterly,MSA,"Mansfield, OH",31900,2026,3,301.00,
+non-metro,all-transactions,quarterly,State,Ohio,OH,2026,3,300.00,
+distress-free,purchase-only,quarterly,MSA,"Columbus, OH",18140,2026,3,381.00,380.50
+traditional,purchase-only,quarterly,USA or Census Division,United States,USA,2026,3,440.10,439.90
+traditional,all-transactions,quarterly,Puerto Rico,Puerto Rico,PR,2026,3,250.00,

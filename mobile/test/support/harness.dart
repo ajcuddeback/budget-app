@@ -121,11 +121,9 @@ final class TestPhone {
     bool freshInstall = false,
     bool releaseNoticeSeen = true,
   }) : store = store ?? MemorySecureStore(),
-       cacheDirectory = cacheDirectory ?? Directory.systemTemp.createTempSync('budget-owl-cache'),
-       supportDirectory =
-           supportDirectory ?? Directory.systemTemp.createTempSync('budget-owl-support'),
-       temporaryDirectory =
-           temporaryDirectory ?? Directory.systemTemp.createTempSync('budget-owl-temp') {
+       cacheDirectory = cacheDirectory ?? _scratch('budget-owl-cache'),
+       supportDirectory = supportDirectory ?? _scratch('budget-owl-support'),
+       temporaryDirectory = temporaryDirectory ?? _scratch('budget-owl-temp') {
     // Every phone has run the app before, unless a test says this launch is its first.
     if (!freshInstall) File(installMarker).writeAsStringSync('');
     // And has dismissed this release's "Updated to …" notice, unless a test is about it.
@@ -133,6 +131,16 @@ final class TestPhone {
       File('${this.supportDirectory.path}/${WhatsNewDismissedNotifier.fileName}')
           .writeAsStringSync(appVersion);
     }
+  }
+
+  /// A folder of the system's temporary directory, deleted when the test ends: a full run makes
+  /// thousands of phones, and left behind they fill the disk.
+  static Directory _scratch(String prefix) {
+    final dir = Directory.systemTemp.createTempSync(prefix);
+    addTearDown(() {
+      if (dir.existsSync()) dir.deleteSync(recursive: true);
+    });
+    return dir;
   }
 
   final HttpClientAdapter server;

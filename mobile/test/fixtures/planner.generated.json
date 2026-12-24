@@ -4500,7 +4500,8 @@
         "currency" : "USD",
         "transactionId" : null,
         "received" : false,
-        "recordedTransaction" : false
+        "recordedTransaction" : false,
+        "receivedWithoutDeposit" : false
       } ],
       "expectedForPeriod" : "3200.0000",
       "createdAt" : "2026-08-20T12:00:00Z",
