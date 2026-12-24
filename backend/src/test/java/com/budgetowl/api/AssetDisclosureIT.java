@@ -6,6 +6,7 @@ import ch.qos.logback.classic.Level;
 import ch.qos.logback.classic.Logger;
 import ch.qos.logback.classic.spi.ILoggingEvent;
 import ch.qos.logback.core.read.ListAppender;
+import com.budgetowl.common.jobs.BackgroundJobs;
 import com.budgetowl.config.MetalPriceProperties;
 import com.budgetowl.household.service.MembershipService;
 import com.budgetowl.instance.domain.Metal;
@@ -111,7 +112,8 @@ class AssetDisclosureIT extends ApiTestBase {
                         properties,
                         transactionManager,
                         Clock.systemUTC(),
-                        readings)
+                        readings,
+                        new BackgroundJobs(Clock.systemUTC()))
                 .refreshIfDue();
 
         ApiResponse created =

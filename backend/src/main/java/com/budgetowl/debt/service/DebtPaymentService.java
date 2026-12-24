@@ -1,5 +1,7 @@
 package com.budgetowl.debt.service;
 
+import com.budgetowl.account.domain.Account;
+import com.budgetowl.bankmatch.service.BankRows;
 import com.budgetowl.common.AmountText;
 import com.budgetowl.common.Change;
 import com.budgetowl.common.ConflictException;
@@ -7,6 +9,7 @@ import com.budgetowl.common.ErrorCode;
 import com.budgetowl.common.InvalidRequestException;
 import com.budgetowl.common.Money;
 import com.budgetowl.common.NotFoundException;
+import com.budgetowl.common.web.PageResponse;
 import com.budgetowl.debt.domain.Debt;
 import com.budgetowl.debt.domain.DebtPayment;
 import com.budgetowl.debt.domain.DebtPlannedExtra;
@@ -18,6 +21,7 @@ import com.budgetowl.household.domain.Household;
 import com.budgetowl.household.domain.HouseholdMember;
 import com.budgetowl.household.service.MembershipService;
 import com.budgetowl.payee.service.PayeeService;
+import com.budgetowl.transaction.domain.Transaction;
 import com.budgetowl.transaction.service.PlannedSpending;
 import com.budgetowl.transaction.service.TransactionService;
 import java.math.BigDecimal;
@@ -28,12 +32,13 @@ import java.util.Collection;
 import java.util.Currency;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
 import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
@@ -95,6 +100,8 @@ public class DebtPaymentService {
     private final TransactionService transactions;
     private final PayeeService payees;
 
+    private final BankRows bankRows;
+
     public DebtPaymentService(
             MembershipService memberships,
             DebtRepository debts,
@@ -103,7 +110,9 @@ public class DebtPaymentService {
             DebtLinks links,
             DebtLocks locks,
             TransactionService transactions,
-            PayeeService payees) {
+            PayeeService payees,
+            BankRows bankRows) {
+        this.bankRows = bankRows;
         this.memberships = memberships;
         this.debts = debts;
         this.payments = payments;
@@ -176,6 +185,12 @@ public class DebtPaymentService {
             UUID actorId, UUID debtId, NewDebtPayment requested, Currency expected) {
         HouseholdMember membership = memberships.requireWriteAccess(actorId);
         Household household = membership.household();
+        if (requested.bankMatchToken() != null) {
+            DebtPaymentView repeat = alreadyLogged(household, debtId, requested);
+            if (repeat != null) {
+                return repeat;
+            }
+        }
         if (Boolean.TRUE.equals(requested.recordTransaction())
                 && requested.paidFromAccountId() != null) {
             // The documented order: accounts, then debts, then bills. The account is taken before
@@ -187,6 +202,8 @@ public class DebtPaymentService {
             // The transaction before the debt, as attaching and unlinking take them (lock order).
             links.lockTransaction(requested.transactionId(), household.id());
         }
+        Transaction bankRow =
+                requested.bankMatchToken() == null ? null : claimBankRow(household, requested);
         Debt debt = lock(debtId, household.id());
         if (expected != null && !expected.equals(debt.currency())) {
             throw new IllegalArgumentException("the amount is not in the debt's currency");
@@ -202,7 +219,10 @@ public class DebtPaymentService {
         Currency currency = debt.currency();
         Money amount =
                 AmountText.parse(requested.amount(), currency, AmountText.Sign.POSITIVE, "amount");
-        LocalDate paidDate = requireNotInTheFuture(requested.paidDate(), "paidDate");
+        // The bank's row says when the money moved, as a linked transaction does for a bill.
+        LocalDate paidDate =
+                requireNotInTheFuture(
+                        bankRow == null ? requested.paidDate() : bankRow.date(), "paidDate");
         if (expected != null && requested.billOccurrenceId() != null) {
             // What the bill carries is the debt's terms in the month the payment is dated in
             // (ADR-0056), and the bill's amount on the day.
@@ -223,6 +243,18 @@ public class DebtPaymentService {
         payment.annotate(requested.note());
         if (requested.transactionId() != null) {
             payment.settledBy(link(requested.transactionId(), household.id(), payment.id()));
+        }
+        if (bankRow != null) {
+            if (!links.requireAccount(bankRow.accountId(), household.id())
+                    .currency()
+                    .equals(currency)) {
+                throw new InvalidRequestException(
+                        ErrorCode.VALIDATION_FAILED,
+                        "this account is in a different currency",
+                        Map.of("field", "paidFromAccountId", "reason", "currency-mismatch"));
+            }
+            // Linked, not recorded: deleting the payment leaves the bank's row (rule 30).
+            payment.settledBy(bankRow.id());
         }
         if (requested.billOccurrenceId() != null) {
             payment.recordedFrom(
@@ -537,6 +569,35 @@ public class DebtPaymentService {
     }
 
     /**
+     * The payments dated by this ledger row move to the bank's date with it ("Same one",
+     * docs/features/bank-connections.md rule 28b), under the month-interest rule of {@link
+     * #correct}. A planned extra of a month left behind is let go. The row is the caller's to move.
+     */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void followBankDate(UUID householdId, UUID transactionId, LocalDate bankDate) {
+        List<DebtPayment> dated = payments.findDatedBy(householdId, transactionId);
+        // Every debt first, in the one order debts are locked in.
+        locks.lockInOrder(householdId, dated.stream().map(DebtPayment::debtId).toList());
+        for (DebtPayment found : dated) {
+            Debt debt = lock(found.debtId(), householdId);
+            YearMonth into = YearMonth.from(bankDate);
+            boolean leavesItsMonth = !into.equals(YearMonth.from(found.paidDate()));
+            if (leavesItsMonth) {
+                found.fulfils(null, null);
+            }
+            found.on(bankDate);
+            if (leavesItsMonth
+                    && found.interest().signum() != 0
+                    && MonthInterest.isBooked(
+                            debt.id(), into, rowsIn(householdId, debt.id(), into), found.id())) {
+                found.carryNoInterest(debt.currency());
+            }
+            save(found);
+            settleOrReopen(debt);
+        }
+    }
+
+    /**
      * Removes a payment.
      *
      * <p>The balance moves back, because it was derived from this row and no other. A transaction
@@ -616,23 +677,16 @@ public class DebtPaymentService {
     }
 
     /**
-     * Takes back the payment that linking {@code charge} logged for this occurrence (#112): the one
-     * naming that charge, linked to the occurrence, recording no transaction. A payment logged by
-     * hand, one a check-in's MARK_PAID logged, one that records a transaction, one another charge's
-     * linking logged, and any other occurrence's are never touched (ADR-0045). Each is removed as
-     * {@link #delete} removes it, under the debt's lock and with the debt re-settled, so the
-     * balance returns to what it was. Run before the bill is locked.
+     * Takes back the payment that names {@code charge} for this occurrence (#112): linked to the
+     * occurrence, recording no transaction. For re-stating a paid occurrence, which then logs it
+     * afresh; un-paying and deleting the charge take every payment the occurrence logged ({@link
+     * #deleteLoggedForOccurrence}). Each is removed as {@link #delete} removes it, under the debt's
+     * lock and with the debt re-settled. Run before the bill is locked.
+     *
+     * <p>The locks of the payments' debts are taken together with {@code alsoLock} (a debt the
+     * caller will write next) in one global order, so no writer locks two debts out of it.
      *
      * @return how many were removed
-     */
-    @Transactional
-    public int deleteLoggedByLinking(UUID actorId, UUID occurrenceId, UUID charge) {
-        return deleteLoggedByLinking(actorId, occurrenceId, charge, List.of());
-    }
-
-    /**
-     * As above, first taking the locks of the payments' debts together with {@code alsoLock} (a
-     * debt the caller will write next) in one global order, so no writer locks two debts out of it.
      */
     @Transactional
     public int deleteLoggedByLinking(
@@ -650,6 +704,85 @@ public class DebtPaymentService {
             removed++;
         }
         return removed;
+    }
+
+    /**
+     * Takes back whatever this occurrence itself logged, because the bill is no longer paid (#113):
+     * the payment that answers the occurrence and records no transaction of its own, whether a
+     * "Mark paid", an attach or a check-in wrote it. A payment a person added on the debt itself
+     * answers no occurrence and is never touched. Each is removed as {@link #delete} removes it, so
+     * the debt is re-settled and the balance returns. Run before the bill is locked.
+     *
+     * @param alsoLock a debt to lock with the payments' own, in one global order: the bill's, so
+     *     that a writer logging on it has committed, and is seen here, or waits
+     * @return how many were removed
+     */
+    @Transactional
+    public int deleteLoggedForOccurrence(
+            UUID actorId, UUID occurrenceId, Collection<UUID> alsoLock) {
+        UUID householdId = memberships.requireWriteAccess(actorId).household().id();
+        java.util.Set<UUID> toLock = new java.util.HashSet<>(alsoLock);
+        toLock.addAll(payments.findDebtIdsForOccurrence(householdId, occurrenceId));
+        if (!toLock.isEmpty()) {
+            locks.lockInOrder(householdId, toLock);
+        }
+        int removed = 0;
+        for (DebtPayment payment : payments.findLoggedForOccurrence(householdId, occurrenceId)) {
+            delete(actorId, payment.debtId(), payment.id());
+            removed++;
+        }
+        return removed;
+    }
+
+    /** The newest payment logged on this debt in {@code month} that answers no bill (#113). */
+    @Transactional(readOnly = true)
+    public Optional<LoggedOutsideBills> loggedOutsideBills(
+            UUID actorId, UUID debtId, Currency currency, YearMonth month) {
+        UUID householdId = memberships.requireMembership(actorId).household().id();
+        return payments
+                .findLoggedOutsideBills(householdId, debtId, month.atDay(1), month.atEndOfMonth())
+                .stream()
+                .findFirst()
+                .map(
+                        payment ->
+                                new LoggedOutsideBills(
+                                        Money.of(payment.amount(), currency), payment.paidDate()));
+    }
+
+    /** What {@link #loggedOutsideBills} answers with. Redacted: an amount is somebody's money. */
+    public record LoggedOutsideBills(Money amount, LocalDate date) {
+
+        @Override
+        public String toString() {
+            return "LoggedOutsideBills[date=" + date + "]";
+        }
+    }
+
+    /**
+     * Locks the debts of this occurrence's payments, with {@code alsoLock}, before the bill: for a
+     * writer that may {@link #nameLoggedForOccurrence name} one after it.
+     */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void lockForOccurrence(UUID actorId, UUID occurrenceId, Collection<UUID> alsoLock) {
+        UUID householdId = memberships.requireWriteAccess(actorId).household().id();
+        java.util.Set<UUID> toLock = new java.util.HashSet<>(alsoLock);
+        toLock.addAll(payments.findDebtIdsForOccurrence(householdId, occurrenceId));
+        if (!toLock.isEmpty()) {
+            locks.lockInOrder(householdId, toLock);
+        }
+    }
+
+    /**
+     * The occurrence's payment that names no transaction is now about {@code recorded}, the one the
+     * occurrence's mark wrote, so that re-stating or deleting it takes the payment along (#113).
+     */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void nameLoggedForOccurrence(UUID actorId, UUID occurrenceId, UUID recorded) {
+        UUID householdId = memberships.requireWriteAccess(actorId).household().id();
+        for (DebtPayment payment : payments.findUnnamedForOccurrence(householdId, occurrenceId)) {
+            payment.loggedByLinking(recorded);
+            payments.saveAndFlush(payment);
+        }
     }
 
     /**
@@ -882,6 +1015,107 @@ public class DebtPaymentService {
      * no category of its own). The account is re-read through the household under its row lock.
      * Links it and flags it as the payment's own.
      */
+    /** Whether a payment answers this bill occurrence, however it was logged. */
+    @Transactional(readOnly = true)
+    public boolean answersOccurrence(UUID householdId, UUID occurrenceId) {
+        return payments.existsForOccurrence(householdId, occurrenceId);
+    }
+
+    /**
+     * The payment already logged when this request is a repeat of one that succeeded: on this debt,
+     * holding the token's row, with the same amount, account, note and links. Null when not.
+     */
+    private DebtPaymentView alreadyLogged(
+            Household household, UUID debtId, NewDebtPayment requested) {
+        if (requested.transactionId() != null
+                || Boolean.TRUE.equals(requested.recordTransaction())
+                || requested.paidFromAccountId() == null) {
+            return null;
+        }
+        Account account = links.lockAccount(requested.paidFromAccountId(), household.id());
+        Transaction row =
+                bankRows.lockNamed(household.id(), List.of(requested.bankMatchToken())).getFirst();
+        Debt debt = debts.findByIdAndHouseholdId(debtId, household.id()).orElse(null);
+        DebtPayment payment =
+                payments.findByHouseholdIdAndDebtIdAndTransactionId(
+                                household.id(), debtId, row.id())
+                        .orElse(null);
+        if (debt == null || payment == null || payment.recordedTransaction()) {
+            return null;
+        }
+        BigDecimal amount =
+                AmountText.parse(
+                                requested.amount(),
+                                account.currency(),
+                                AmountText.Sign.POSITIVE,
+                                "amount")
+                        .amount();
+        if (payment.amount().compareTo(amount) != 0
+                || !payment.paidFromAccountId().equals(Optional.of(account.id()))
+                || !BankRows.sameNote(payment.note().orElse(null), requested.note())
+                || !Objects.equals(
+                        payment.plannedExtraId().orElse(null), requested.plannedExtraId())
+                || !Objects.equals(
+                        payment.billOccurrenceId().orElse(null), requested.billOccurrenceId())
+                || !samePart(household, debt, payment, requested)) {
+            return null;
+        }
+        return view(payment, debt.currency(), sourceNames(household.id(), List.of(payment)));
+    }
+
+    /** Whether the planned extra part stored is the one this request would have stored. */
+    private boolean samePart(
+            Household household, Debt debt, DebtPayment payment, NewDebtPayment requested) {
+        if (requested.plannedExtraId() == null) {
+            return requested.plannedExtraPart() == null;
+        }
+        DebtPlannedExtra extra = locks.lockPlannedExtra(requested.plannedExtraId(), household.id());
+        Currency currency = debt.currency();
+        Money wanted =
+                requireLinkable(
+                        household,
+                        debt,
+                        extra,
+                        Money.of(payment.amount(), currency),
+                        payment.paidDate(),
+                        requested.plannedExtraPart(),
+                        Money.of(
+                                othersLinkedTo(extra.id(), household.id(), payment.id()),
+                                currency));
+        return payment.plannedExtraPart()
+                .filter(part -> part.compareTo(wanted.amount()) == 0)
+                .isPresent();
+    }
+
+    /**
+     * The bank row a payment uses instead of recording one (rule 30), claimed after the account
+     * lock and before the debt's.
+     */
+    private Transaction claimBankRow(Household household, NewDebtPayment requested) {
+        if (requested.transactionId() != null
+                || Boolean.TRUE.equals(requested.recordTransaction())
+                || requested.paidFromAccountId() == null) {
+            throw new InvalidRequestException(
+                    ErrorCode.VALIDATION_FAILED,
+                    "a bank row is used with the account it is in, instead of recording or linking",
+                    Map.of("field", "bankMatchToken", "reason", "one-or-the-other"));
+        }
+        Account account = links.lockAccount(requested.paidFromAccountId(), household.id());
+        BigDecimal amount =
+                AmountText.parse(
+                                requested.amount(),
+                                account.currency(),
+                                AmountText.Sign.POSITIVE,
+                                "amount")
+                        .amount();
+        return bankRows.claimOne(
+                household.id(),
+                requested.bankMatchToken(),
+                account.id(),
+                amount.negate(),
+                requested.paidDate());
+    }
+
     private void recordSpending(Household household, Debt debt, DebtPayment payment) {
         UUID transactionId =
                 transactions
@@ -1079,12 +1313,7 @@ public class DebtPaymentService {
     }
 
     private static Pageable pageable(int page, int size) {
-        int clamped =
-                Math.clamp(
-                        size <= 0 ? com.budgetowl.common.web.PageResponse.DEFAULT_SIZE : size,
-                        1,
-                        com.budgetowl.common.web.PageResponse.MAXIMUM_SIZE);
-        return PageRequest.of(Math.max(page, 0), clamped);
+        return PageResponse.request(page, size);
     }
 
     private Debt require(UUID debtId, UUID householdId) {

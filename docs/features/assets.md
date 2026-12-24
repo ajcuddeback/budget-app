@@ -1,10 +1,13 @@
 # Feature: Assets and net worth
 
 - **Status:** Shipped — API, web, phone and user guide (#36). Value history (#80, 0.6.0): the
-  server is specified and built below; the web and the phone are built too
+  server is specified and built below; the web and the phone are built too. Investments (#99, 0.7.0):
+  built below. Home value from the house price index (#150, #63, 0.7.0): built below. Vehicle value
+  (#151, #63, 0.7.0): built below
 - **Owner:** Repository owner
-- **Last updated:** 2026-12-06
-- **Related:** ADR-0050 (live metal prices, the core's first outbound call), ADR-0016 (nothing in
+- **Last updated:** 2026-12-24
+- **Related:** ADR-0072 (a home follows the house price index), ADR-0073 (vehicle value: the depreciation curve and the VIN lookup), ADR-0071 (investments, the bank's valuation, the price feed), ADR-0050 (live metal
+  prices, the core's first outbound call), `bank-connections.md` (rule 32a), ADR-0016 (nothing in
   the core needs a service we operate), ADR-0006 (money), ADR-0017 (households), ADR-0022 (no
   cross-currency sums), ADR-0053 (today is read in the instance's time zone), `debt-plan.md` (debt
   types), `accounts.md`, `money-flow.md` (cards in the debt plan), `admin-console.md`,
@@ -16,7 +19,8 @@ A household owns things that are not cash: a home, a car, gold and silver. This 
 them, see what each is worth, see the **equity** in a home or car against the loan that secures
 it, and see **net worth**: what it owns minus what it owes, with each thing counted once. Metal
 holdings can follow the spot price, if the instance's administrator turns live prices on; nothing
-else in the app depends on that.
+else in the app depends on that. An investment holds positions by ticker and quantity, and is valued
+from them, from the bank, or by hand (#99).
 
 ## User stories
 
@@ -27,13 +31,18 @@ else in the app depends on that.
   worth at today's spot price without typing one.
 - As the administrator, I want live prices off until I choose, and to be told exactly what my
   server would send, and to whom, before I turn them on.
+- As a member, I want to record what my brokerage holds, by ticker and quantity, so its value follows
+  the prices and my net worth history shows what I held each day.
+- As an owner, I want a brokerage I linked through SimpleFIN to update its own value on every sync,
+  without the ledger saying money moved.
 - As a `VIEWER`, I want to see every asset, the equity and net worth, and change nothing.
 
 ## Rules and behavior
 
 ### An asset
 
-- **Kind:** `PROPERTY` (home or property), `VEHICLE`, `PRECIOUS_METAL`, `OTHER`. Fixed at creation.
+- **Kind:** `PROPERTY` (home or property), `VEHICLE`, `PRECIOUS_METAL`, `INVESTMENT` (#99, below),
+  `OTHER`. Fixed at creation.
 - **Name** 1–60 characters, an optional **note** up to 500.
 - **Currency:** a manual asset's own, defaulting to the household's base currency. A live-priced
   holding is in **USD**, the provider's currency, and that is not settable. Like the kind, the
@@ -1096,6 +1105,847 @@ changed (the one server check, below, found nothing to fix).
   `SaleFake(oneUsdAccount:, valueRoutes:)`; the UI harness `assets-sell.spec.ts`; the server's
   `AssetSaleValueHistoryIT`.
 
+## Investments (#99, 0.7.0)
+
+**Status:** the server, the web, the phone and the user guide are built in one change. The owner's
+decision is on issue #99 (*SimpleFIN plus price feed*); the reasoning is ADR-0071.
+
+### What it is
+
+A brokerage or retirement account kept as an asset of the new kind **`INVESTMENT`**. It holds
+**positions**: a ticker (or fund code) and a quantity, with dated **Bought** and **Sold** entries
+as metals have, plus one **cash** line. Its value is quantity × price. Prices come from a price the
+member types, from the bank (SimpleFIN), or from an opt-in price feed. The investment shows each
+holding's value and change over the range, and an **allocation by type** (stock, bond, fund, cash,
+other). Net worth and its history read what was held each day.
+
+An `INVESTMENT` **account** is untouched: it stays a ledger account. A household that tracked a
+brokerage that way can keep doing so, or add an investment asset and archive the account (counting
+both would count the brokerage twice).
+
+### Valuation
+
+- An investment is valued `MANUAL` or `HOLDINGS` (`valuation`). `LIVE_PRICE` stays metal-only.
+- **`MANUAL`**: its latest value entry, as a home is (#102). An entry is typed (`source` `MANUAL`) or
+  recorded by a bank sync (`source` `BANK`, new). This is how a bank-linked investment is valued.
+- **`HOLDINGS`**: on a day *D*, if it has any Bought or Sold entry dated on or before *D*, it is worth
+  Σ over its positions of `quantity(D) × price(D)`, each **rounded half-even to the currency's minor
+  unit once, per position**, then added; cash counts at a price of 1. A position held on *D* with no
+  price on or before *D* is **unpriced**: it adds nothing and the investment says how many are
+  unpriced. If nothing held on *D* has a price, the investment has **no value** that day (not zero).
+  On a day before its first entry it is worth its value entry in effect then, if any: **it keeps its
+  manual value until positions are added.**
+- **Adding the first Bought entry** to a `MANUAL` investment that is not linked to a bank switches it to
+  `HOLDINGS`, in the same transaction. A member may switch back and forth with `PATCH valuation`; to
+  `HOLDINGS` while it is bank-linked is `409 investment-bank-valued`. Switching relabels the whole
+  history, as a metal's valuation does.
+- **A new investment** is created `MANUAL` with a value and its date (as any asset), or `HOLDINGS`
+  with neither (it has no value until something is added). Currency: any the server knows, default
+  the household's base currency, fixed at creation.
+- **The price of a position on *D*** is the latest-dated price on or before *D* among its own typed
+  prices, its bank prices and, for an investment in **USD** only, the feed's prices for its ticker
+  (ADR-0022: the feed is in USD and is never converted). On one date a typed price wins over the
+  bank's, and the bank's over the feed's.
+
+### Positions
+
+- A position has a **ticker** (`symbol`), an optional **name** (up to 100 characters), a **type**
+  (`STOCK`, `BOND`, `FUND`, `CASH`, `OTHER`), a **source** (`MANUAL`, or `BANK` once a bank sync has set
+  its quantity), and a **quantity**, the current total of its entries, kept in step as
+  `assets.quantity` is for a metal.
+- **Ticker:** stripped and upper-cased, then `^[A-Z0-9][A-Z0-9.\-]{0,14}$` (1–15 characters: letters,
+  digits, `.` and `-`), so `VTI`, `BRK.B`, `VFIAX`, `0P0000XYZ1` fit and nothing that could change a
+  URL does. **One position per ticker per investment** (`409 investment-position-exists`).
+- **Cash** is the position of type `CASH`, at most one per investment, with no ticker. Its quantity is
+  an amount in the investment's currency (no finer than its minor unit), its price is always 1, and its
+  entries read *Added* (Bought) and *Taken out* (Sold) on screen.
+- **Quantity:** above zero when typed, at most **8 decimals** (fractional shares), below 1,000,000,000.
+  `NUMERIC(19,8)`.
+- **Entries** are metals' rules, unchanged: Bought adds, Sold subtracts, entries on one date are taken
+  together, the quantity **never goes below zero on any date** (`400 investment-quantity-negative`,
+  params `field` `quantity` and `date`), the same check refuses deleting a Bought that a later Sold
+  relies on, selling everything is allowed (the position stays at zero), dates from 1900 to tomorrow,
+  an entry is never edited (delete and enter again). **No price and no money**: an entry records
+  shares, not a purchase; moving money into or out of the brokerage is a transfer the household
+  records as it always has (CLAUDE.md #13 applies to money, and an entry moves none, which the form says).
+- **A new position** is created with its first Bought entry (quantity and date, default today) and,
+  optionally, a typed price.
+- **Typed prices:** a date (1900 to tomorrow) and a price above zero, below 1,000,000, at most 4
+  decimals (`NUMERIC(19,4)`). A second typed price for the same day replaces the first. Not for cash.
+- A position's name and type may be changed (`PATCH`); its ticker may not (delete and add it again).
+  Deleting a position deletes its entries and prices.
+- **Limits:** at most **200 positions** per investment, **1,000 entries** and **1,000 typed prices** per
+  position (`409 asset-limit-reached`). A bank sync adds at most one entry and one price per position
+  per day and is not counted against these, so a link never stops updating.
+
+### What a household sees for each holding
+
+- **Value now**, its price (with where it came from and its date: *typed*, *from your bank*, *feed*),
+  its quantity, its type, and its **change over the range**: value now less its value at the range's
+  start (`1w`, `1m` default, `3m`, `1y`, `all`), null when it had no value then.
+- **Allocation by type**: the priced value now of each type, its share of the priced total (a string
+  with 4 decimals, `0.6234`), types with nothing omitted. Unpriced positions are not in it, and the
+  count of them is.
+
+### The bank (SimpleFIN)
+
+- **Link accounts gains a fourth choice, *Track as an investment*** (`INVEST`), for a bank account in a
+  currency Budget Owl holds: link it to an investment asset of that currency that is not sold and not
+  linked, or create one (named, prefilled with the bank's account name). Owner only, under the
+  connection lock, all or nothing with the other choices, as every link (bank-connections.md rules
+  6 to 9). A bank account is linked once, to an account **or** to an investment: choosing one removes
+  the other.
+- **Each sync records the bank's balance as the investment's value** for the balance's day (instance
+  zone): a `BANK` value entry, one per day (a later sync that day replaces it), never a transaction.
+  A balance below zero is not recorded (`ck_asset_values_value`), and the link says so. The first value
+  is recorded at once from the list the owner just saw, so a new investment shows its value
+  immediately.
+- **This is a valuation, not a correction.** Rule 32 (*nothing is ever corrected automatically*) is about
+  the ledger, and is unchanged: an investment link writes no ledger row at all, and the bank's balance
+  for a brokerage is its market value. It is shown as *From your bank on {date}. This is what it's
+  worth; no money moved.* (bank-connections.md rule 32a.)
+- **Linking an investment valued from its holdings** switches it to `MANUAL`: its value comes from the
+  bank from then on. Positions already there stay and say what it holds. Unlinking keeps every value
+  and position; the investment stays `MANUAL`, worth the bank's last value until someone types another.
+- **Holdings from the bank (unverified).** SimpleFIN Bridge is reported to add a `holdings` list to an
+  account (`symbol`, `shares`, `market_value`, `description`, `currency`, and cost basis fields this
+  ignores). It is read defensively and **never fails a sync**:
+  - at most 200 holdings an account are read; an account whose `holdings` is not a list is treated as
+    having none;
+  - a holding is used only with a ticker that passes the rule above, `shares` and `market_value` as
+    plain decimal text (or a JSON number written plainly) of at most 15 whole digits and 8 decimals,
+    not negative, and a `currency`, if present, equal to the account's; anything else is skipped and
+    counted (`holdingsSkipped`, shown as *2 holdings from your bank couldn't be read*);
+  - the same ticker twice is added together;
+  - text is cleaned and cut as every bank text (100 characters for a name).
+- For each readable holding: the position with that ticker is found or created (type `OTHER` until a
+  member sets it; a name from `description` if it has none), marked `BANK`, and given **a Bought or Sold
+  entry of the difference** dated the balance's day so its quantity that day is the bank's (none if it
+  already is), and **a bank price**, `market_value ÷ shares` rounded half-even to 4 decimals, for that
+  day. A position the bank set before and no longer lists, in a list read whole, is Sold to zero on
+  that day. A difference the never-below-zero rule refuses (a typed entry dated after it) is skipped
+  for that position. When every holding was read, **cash** is set to the balance less their market
+  values, if that is not negative.
+- No `holdings` key: positions are left as they are. Hand-entered positions work on a linked investment
+  as on any other.
+- The investment link is in the connection's view (`investments`), with the bank's value, its date, how
+  many holdings came and how many were skipped. Disconnecting deletes it; deleting the investment
+  deletes its link.
+
+### Price feed (opt-in, ADR-0071)
+
+- **Off by default.** The administrator turns on **Investment prices** in Admin → This instance, which is
+  possible only when the server has a key (`BUDGETOWL_SECURITY_PRICES_API_KEY`, the self-hoster's own
+  Tiingo key; `422 security-prices-no-key` otherwise, and the switch says how to add one). The switch
+  says, with the configured host, one short sentence each (`admin.securityPrices.sent.*`): the server
+  asks the host for each held ticker's latest closing price; only tickers in USD investments valued from
+  their holdings, one request each; at most every 12 hours a ticker, carrying the ticker and the API key;
+  **the key ties every ticker to this instance**, so the provider learns which tickers it holds; it can
+  also see **roughly when a ticker starts and stops being held**; it sees the server's IP address, and
+  shares, values and names are never sent.
+- **The server calls, never the browser or the phone.** `GET {base}/tiingo/daily/{ticker}/prices`, the
+  ticker lower-cased with `.` as `-` (Tiingo's form for a share class), header `Authorization: Token
+  {key}`, `Accept: application/json`, `User-Agent: Budget-Owl`. No query, no cookie, no body.
+- **A background check every 15 minutes** calls nothing while the switch is off or there is no key.
+  Otherwise it asks for each ticker held (quantity above zero today, any household) in a `USD`
+  investment valued `HOLDINGS`, not tried in the past 12 hours, **at most 100 tickers a run and 500 a
+  day**. Every try counts, success or not. Each wake is a System health job, `INVESTMENT_PRICES`
+  (ADR-0070): **Off** while the switch is off or there is no key, failed or partly failed only for
+  tickers the provider failed or that threw; a refused price is not a failure.
+- **The base URL is an environment variable only** (`BUDGETOWL_SECURITY_PRICES_BASE_URL`, default
+  `https://api.tiingo.com`), checked at start-up as the metal one is: `https`, a host, no user info,
+  query or fragment. No redirects are followed.
+- **An answer is refused** unless it arrives whole within 10 s (cancelled on expiry), is `200`, at most
+  64 KB, a JSON array whose last object has `close` as a number written as plain decimal text
+  (`^\d{1,7}(\.\d{1,8})?$`, checked before any arithmetic), above zero and below 1,000,000, and a `date`
+  that parses and lies within [received − 10 days, received + 1 day]; any other is refused. **A price must lie within ×10 of the lowest
+  and of the highest closing price stored for that ticker with a day in the past 7 days** (by
+  `price_day`, not arrival), so a run of steps each under ×10 cannot walk past ×10 within the week.
+  After a gap (prices stored, none in the week) the latest stored one is the reference, however old. A ticker with no
+  closing price ever stored is judged instead against the latest typed or bank price for it in a USD
+  investment dated in the past 30 days, if there is one. **That anchor, and the latest stored price after a
+  gap, may refuse a price, but not for ever** (a wrong typed price, a reverse split during an outage,
+  or one bad price kept would otherwise freeze the ticker): each refused one is kept (`security_price_candidates`, public market data), and once the
+  feed has said much the same on 3 different days of the past 14 (the highest at most ×1.5 the lowest)
+  the newest is accepted, the candidates are dropped and the override is logged without the ticker. A
+  split larger than ×10 waits a week, or a typed price. Tested by `SecurityPriceRefreshIT` (stepwise
+  ×9.9, the gap, the anchor's block and its override). A refused or failed fetch keeps the last good price. Nothing logs a price.
+- Prices are stored one row per ticker per day (`security_prices`, rounded half-even to 4 decimals),
+  instance data with no household; the day's latest replaces an earlier one. A stored price is used
+  whether or not the switch is still on.
+- `GET /api/security-prices` tells any member whether the feed is on and its host, so the add form can
+  say a price will follow.
+
+### API
+
+| Method | Path | Notes | Who |
+|---|---|---|---|
+| `GET` | `/api/assets/{id}/positions?range=` | The investment's holdings: each position (`id`, `symbol`, `name`, `type`, `source`, `quantity`, `price` `{price, currency, date, source}` or null, `value`, `change`, `priced`), `cash` (the same shape, or null), `allocation` `[{type, value, share}]`, `total`, `unpriced`, `currency`, `range`. `404` unless this household's investment | any member |
+| `POST` | `/api/assets/{id}/positions` | `201`. `symbol` (not for cash), `name?`, `type`, `quantity` (string), `date?` (today), `price?` (string, not for cash). Returns the position | `OWNER`/`MEMBER` |
+| `PATCH` | `/api/assets/{id}/positions/{positionId}` | `name` (three-way) and `type`; not `CASH` either way | `OWNER`/`MEMBER` |
+| `DELETE` | `/api/assets/{id}/positions/{positionId}` | `204`, with its entries and prices | `OWNER`/`MEMBER` |
+| `GET` | `/api/assets/{id}/positions/{positionId}/entries?page=&size=` | Newest first: `id`, `kind`, `date`, `quantity`, `source`, `createdAt` | any member |
+| `POST` | `/api/assets/{id}/positions/{positionId}/entries` | `201`. `kind`, `date`, `quantity`. Returns the entry and `positionQuantity` | `OWNER`/`MEMBER` |
+| `DELETE` | `/api/assets/{id}/positions/{positionId}/entries/{entryId}` | `204`; `400 investment-quantity-negative` | `OWNER`/`MEMBER` |
+| `POST` | `/api/assets/{id}/positions/{positionId}/prices` | `201`. `date`, `price`. Replaces that day's typed price | `OWNER`/`MEMBER` |
+| `GET` | `/api/security-prices` | `enabled`, `configured` (a key is set), `source` (host) | any member |
+| `GET`/`PATCH` | `/api/admin/settings` | Gain `securityPricesEnabled` (optional on `PATCH`), `securityPricesConfigured`, `securityPricesSource` | administrator |
+
+The asset response gains, all optional (the API only grows): `positionCount` and `unpricedPositions`
+(investments only), and `valueSource` (`MANUAL` or `BANK`, the source of the value entry a `MANUAL`
+asset is worth now). `kind` gains `INVESTMENT` and `valuation` gains `HOLDINGS`; `POST`/`PATCH
+/api/assets` accept them. A `PATCH` with a `value` on a `HOLDINGS` investment records a value entry, which
+counts only for days before its positions (an older client's edit is not refused).
+`GET /api/assets/values/history?kind=INVESTMENT` and `/api/assets/{id}/value-history` work for
+investments: a `HOLDINGS` investment's line has a point on each day its value changed (an entry or a
+price), from the day its entries start, after its value entries before that. Value entries
+(`/value-entries`) work for investments as for any non-metal asset, and list the bank's with `source`
+`BANK`; a bank entry can be deleted like any (the next sync records the day again).
+
+Error codes: `investment-quantity-negative` (400), `investment-position-exists` (409),
+`investment-bank-valued` (409), `security-prices-no-key` (422), `asset-limit-reached` (409),
+`validation-failed` (400), `read-only-role` (403), `not-found` (404).
+
+### Net worth, its trend and its history
+
+`AssetValuer` (today's value, the assets trend) and the net worth history (`NetWorthHistoryEngine`) value a
+`HOLDINGS` investment by the rule above, from its entries and prices loaded once per household; a
+`MANUAL` one from its value entries as before. An investment counts in net worth when it has a value in the
+base currency, as every asset. Every add or delete of an entry or typed price, a bank sync's entries,
+prices and values, and a valuation switch marks the household's history from the day it touches
+(`NetWorthHistoryWatch`); a stored feed price marks every household holding that ticker in a `USD`
+`HOLDINGS` investment from its day.
+
+### Data model (V74, V75)
+
+All additive.
+
+- **V74** `assets`: `ck_assets_kind` gains `INVESTMENT`; `ck_assets_valuation` gains `HOLDINGS`; a new
+  check keeps `HOLDINGS` to investments. `ck_asset_values_source` gains `BANK`, with
+  `ux_asset_values_bank_day` (one bank entry per asset per day). `instance_settings` gains
+  `security_prices_enabled boolean NOT NULL DEFAULT false`. New tables:
+  - `investment_positions`: `id`, `household_id`, `asset_id`, `symbol` (null only for cash), `name`,
+    `security_type`, `source`, `quantity` `NUMERIC(19,8)` ≥ 0, `created_at`, `updated_at`, `version`;
+    composite foreign key to `assets` `ON DELETE CASCADE`; unique `(asset_id, symbol)` and one `CASH` per
+    asset; checks on every field.
+  - `investment_entries`: `id`, `household_id`, `asset_id`, `position_id`, `kind`, `entry_date`,
+    `quantity` `NUMERIC(19,8)` > 0, `source`, `created_at`; composite foreign key to the position
+    `ON DELETE CASCADE`; index `(household_id, asset_id, entry_date)`.
+  - `investment_prices`: `id`, `household_id`, `asset_id`, `position_id`, `price_date`, `price`
+    `NUMERIC(19,4)` > 0, `source`, `created_at`; unique `(position_id, price_date, source)`.
+  - `security_prices`: `symbol`, `price_day`, `price` `NUMERIC(19,4)`, `currency` (`USD`), `taken_at`,
+    `fetched_at`; primary key `(symbol, price_day)`. Instance data: no `household_id`.
+- **V75** `bank_investment_links`: `id`, `household_id`, `connection_id`, `asset_id` (unique),
+  `provider_account_hash`, `bank_name`, `account_name`, `bank_value` `NUMERIC(19,4)`, `value_at`,
+  `holdings_read`, `holdings_skipped`, `flag`, `created_asset`, `created_at`, `updated_at`; composite foreign
+  keys to `bank_connections` and `assets`, both `ON DELETE CASCADE`; unique `(household_id,
+  provider_account_hash)`. A bank account linked here is not also in `bank_account_links`; the link
+  service checks both under the connection lock.
+
+### Upgrade
+
+Nothing is backfilled and nothing an existing row means changes: every existing asset keeps its kind,
+valuation, value and history; every `INVESTMENT` account stays a ledger account; every existing value entry
+is `MANUAL`; investment prices are off. After upgrading, with nothing to do, an existing install sees the
+same Assets, Net worth and net worth history, an **Investments** choice in Add an asset, and in Admin →
+This instance an **Investment prices** switch that is off (and, without a key, says how to add one). A
+phone a release behind shows an investment as *Other* with its value, and can edit its name, note and (for
+a `MANUAL` one) value; it never sees positions. The server upgrades first; a new phone build relies on the
+position routes only once the server has them, and hides them on a `404`. Tested by
+`InvestmentUpgradeIT` against demo-shaped data.
+
+A phone a release behind knows no `HOLDINGS`: its edit of an investment sends `valuation: MANUAL` with
+the rename and no value. **Leaving `HOLDINGS` for a typed value takes that value in the same request**;
+without one the valuation is left as it is and the rest of the edit applies, so renaming on an older
+phone never silently stops an investment following its holdings. Both new clients always send the value
+when they switch.
+
+### Security considerations
+
+- **Household data.** What a household holds, how much and when, is as disclosing as metals. Positions,
+  entries and prices carry `household_id` with composite foreign keys; every repository method takes the
+  household from the caller's verified membership; a position is found by `(id, householdId, assetId)`,
+  an entry by `(id, householdId, positionId)`, so another household's id under one's own asset is `404`.
+- **Roles.** Any member reads; `OWNER` and `MEMBER` write; a `VIEWER` gets `403 read-only-role` before
+  anything is looked up. Linking a bank account as an investment is `OWNER` only, as every link.
+- **Input.** Unknown body fields are refused; tickers, quantities, prices and dates are checked at the edge
+  and by `CHECK`s. Quantities and prices are strings on the wire and `BigDecimal` throughout.
+- **Races.** The investment's asset row is locked (`SELECT … FOR UPDATE`) while the never-below-zero rule
+  is checked and a quantity is kept in step, by members and by a sync alike.
+- **The feed** sends only a ticker and the self-hoster's key, to one configured host, never on a request
+  thread, never inside a transaction. The key is read from the environment, held in memory, sent only as a
+  header, and appears in no response, log, error or `toString`. A hostile answer is bounded (size, time,
+  JSON limits, plain decimal text) and judged before it is kept.
+- **The bank's holdings** are untrusted input under the same rules as every bank row: bounded counts and
+  lengths, ids and tickers used as they are or not at all, text cleaned, amounts read from their text.
+- **Nothing here logs a ticker, a quantity, a price or a value.** Audit lines carry ids.
+- **One investment cannot fail or hang a sync.** A sync records each tracked investment in a
+  transaction of its own (`InvestmentBankService.recordFromSync`, `REQUIRES_NEW`): a failure rolls back
+  that investment's value and holdings only, counts its (distinct) holdings as skipped, flags the link
+  `NOT_RECORDED` and marks the run partial, and every other account's rows still commit. It runs
+  **before the sync locks any account**, and its lock waits are bounded (`SET LOCAL lock_timeout = '2s'`):
+  a member's sale or undo holds the investment while it waits for the account it pays into, so were the
+  sync to hold that account while its second connection waited for the investment, neither could
+  finish and Postgres would see no cycle. Tested by `BankInvestmentIT` (a sale and an undo during a
+  sync, ordered by a held account lock). A savepoint was not used: the persistence context would keep the
+  rolled-back rows and flush them at commit. The bank's holdings are also fitted before any write (a
+  name cut to 100 characters counted as the database counts them, by code point, so 51–100 emoji are
+  not refused as over 100 UTF-16 units).
+- **No overflow.** One investment is worth at most a trillion in its currency
+  (`InvestmentBook.MAXIMUM_VALUE`). A position, entry, deleted entry or price that would **raise the
+  investment's highest value past it** is refused `400 investment-value-too-large` and the whole write
+  rolls back (a sale that lowers it is allowed even if some past day is already over); a value past it (from
+  the bank, say) is held to it when valued. With at most 100 assets a household, no net worth or history
+  figure can pass `NUMERIC(19,4)`.
+
+### Testing notes
+
+- `InvestmentBookTest`: valuation by the day (quantity of the day, per-position rounding, cash, unpriced,
+  the manual value before the first entry, price precedence typed > bank > feed and by date, feed only in
+  USD), the never-below-zero rule.
+- `InvestmentIT`: create both valuations, positions, entries, prices, the switch to `HOLDINGS`, limits,
+  every refusal, `401`, `403` for a `VIEWER` on every write with real and unknown ids, CSRF, `404` across
+  households for asset, position and entry, bearer and cookie alike; net worth and its history.
+- `SimpleFinHoldingsTest`: the parser's holdings: missing, not a list, bad tickers, bad numbers, other
+  currency, duplicates, too many; none of them fail the account.
+- `BankInvestmentIT`: link (new and existing), a sync records a `BANK` value and fills positions, a second
+  sync the same day changes nothing, a dropped holding is sold, a bad list fails nothing, unlink keeps
+  values, no ledger row is ever written, account links still behave.
+- `SecurityPriceRefreshIT` with a recording provider: off or no key means no request; only tickers held in
+  a USD investment valued from its holdings are asked, once per interval; a ×10 move is refused and the last
+  good price stays. `TiingoPriceSourceTest` against a stub server: the request carries only the ticker and
+  the key header; every refusal; redirects not followed. `SecurityPricePropertiesTest`: the URL and key
+  rules.
+- `InvestmentUpgradeIT`: migrates a demo-shaped database to V75 and checks nothing changed.
+
+### As built (web and phone)
+
+- **Web.** Assets gains an **Investments** tab; each investment row has **Holdings**
+  (`/assets/:id/holdings`, `investment-holdings.page.ts`): the value and where it came from, the
+  bank and feed notes, **By type**, **What it holds** with a range switch (1 week … All) and a
+  **Details** disclosure per holding (its Bought and Sold, an entry form, Set price, Save type, Delete
+  holding), and **Add a holding** (type, ticker, optional name, shares, held since, optional price).
+  Typed reactive forms; every figure is the server's. Add an asset offers **Investments** with **From
+  what it holds** / **A value I type** and a currency; Admin → This instance gains **Investment prices**
+  (`security-prices-switch.component.ts`); Link accounts gains **Track as an investment** with an
+  investment picker or a new name; the connection card lists **Tracked as investments** with **Stop
+  tracking**. UI specs: `tools/ui/specs/app/investments.spec.ts` (both viewports, dark theme, viewer).
+- **Phone.** The same, as `InvestmentHoldingsScreen` (`/more/assets/:id/holdings`) with a sheet per
+  holding and an Add a holding sheet; the asset sheet, admin card, Link accounts and bank card carry the
+  same choices. An unknown security type from a newer server reads as Other. Widget tests:
+  `investment_holdings_test.dart`, `link_accounts_test.dart`, `bank_screen_test.dart`, `admin_test.dart`;
+  goldens `investments_golden_test.dart` and `bank-link-invest`, `bank-settings-investment`.
+
+### Out of scope
+
+Cost basis, tax lots, gain and loss, dividends as income, performance after fees, corporate actions
+(splits, mergers), prices in other currencies, a brokerage CSV import (the issue's open question; positions
+are typed or come from the bank), and turning an existing `OTHER` asset or `INVESTMENT` account into an
+investment.
+
+## Home value from the house price index (#150, #63, 0.7.0)
+
+**Status:** built for 0.7.0, on the server, the web, the phone and in the user guide. #150 is the
+owner's decision (*FHFA, opt-in, a typed value always wins*), and this meets #63's rules for homes.
+The reasoning is ADR-0072.
+
+### What it is
+
+A home (a `PROPERTY` asset) can **follow the FHFA House Price Index** for its state or metro area.
+It starts from a value the household knows and the day it was true: the price paid, an appraisal,
+or the last value typed. From then on its value moves with the index. *"Estimated from the FHFA
+house price index for Ohio, through 2026 Q3."* The index is a free public file. The server
+downloads the whole file once a month and **sends nothing about the household**. It is off until the
+administrator switches it on.
+
+### The estimate
+
+- **The anchor is the home's newest typed value** (`source` `MANUAL`), by date and then by when it
+  was typed. A typed value always wins, so the newest one is where the estimate starts.
+- **The area** is a state (`indexArea` `STATE`, `indexPlaceId` the postal code, `OH`) or a metro
+  area (`METRO`, the five-digit CBSA code, `18140`). Any area the stored index covers can be chosen.
+- **The series.** Quarterly and not seasonally adjusted. **Purchase-only** is used when it reaches
+  back to the anchor's quarter, and **all-transactions** otherwise. Purchase-only is built from
+  sales alone and covers every state and DC, and the 100 largest metro areas, from 1991.
+  All-transactions covers every metro area, from as early as 1975. FHFA's monthly purchase-only
+  index covers only the nation and its nine census divisions, so quarterly is the one frequency for
+  both kinds of area. The series is chosen when the home starts following and recorded on it
+  (`indexSeries`).
+- **The value.** For each quarter *Q* the stored series has after the anchor's quarter *A*:
+  `anchor × index(Q) ÷ index(A)`, rounded half-even to the currency's minor unit, once. It is
+  recorded as a **value entry** with `source` `INDEX`, dated the last day of *Q*. While the index
+  has no quarter after *A* (an anchor from this quarter), the home is worth its anchor.
+- **These entries belong to the estimate.** Each refresh rewrites a home's `INDEX` entries after
+  its anchor to match the index as FHFA now publishes it, because FHFA revises past quarters. It
+  touches no other entry. `INDEX` entries dated on or before the anchor are older history and stay.
+- **History is kept as a manual change keeps it** (#63). Value history, *What your assets were
+  worth*, the trend, equity, net worth and its history all read entries, so they all show the
+  estimate by the quarter with no change of their own.
+- **The currency** is the home's own. The index is a ratio, so it applies in any currency, though
+  it describes US house prices.
+
+### Rules
+
+1. **Off by default (ADR-0016).** The administrator turns on **House price index** in Admin → This
+   instance. The switch says: *"Your server will download FHFA's House Price Index, a free public
+   file, from www.fhfa.gov once a month. Nothing about your household or your homes is sent. FHFA
+   sees your server's IP address."* The host shown is the configured one.
+2. **Each home opts in on its own** (#63). In a home's edit form, **Follow house prices in your
+   area** with an area and a place (`PATCH /api/assets/{id}` with `estimate` `HOUSE_PRICE_INDEX`,
+   `indexArea` and `indexPlaceId`). It is offered only for a home, only while the index is on,
+   and only once the index has been downloaded.
+3. **Starting needs the index on** (`422 house-price-index-off`), an unsold home with a typed
+   value, and a stored series for the area that reaches back to the anchor's quarter
+   (`422 house-price-index-no-data`, field `indexPlaceId` for an area with no data, `valueAsOf` for
+   one that does not reach back so far). A value typed in the same request becomes the anchor, so
+   *"start from what we paid in 2015"* is one save. It may not be older than a value already typed
+   (`422 house-price-index-not-newest`, with `date`, the newest typed value's day): the household
+   deletes the newer one first, or starts from it.
+4. **A typed value always wins** (#63). A value typed as the home's newest typed value, whether in
+   the edit form or as an entry in the value history, removes the estimates dated on or after its
+   day and **turns the estimate off** for that home. The home stays off until the household turns
+   it back on, which starts from that typed value. A value typed for an earlier day is history and
+   changes nothing.
+5. **An echo is not a typed value.** A `PATCH` whose `value` and `valueAsOf` are exactly the home's
+   current value and its day, where that value is an `INDEX` estimate, changes nothing, whether
+   the home still follows the index or not. A client a release behind sends both back with a
+   rename, and that must neither stop the estimate nor turn it into a typed value.
+6. **Stopping.** `estimate: null` turns it off. The estimates already recorded stay as history, and
+   the area is kept so that turning it on again offers it. Leaving `estimate` out changes nothing,
+   which is what every older client does.
+7. **Deleting.** An `INDEX` entry cannot be deleted while the home follows the index
+   (`409 asset-value-estimated`): the next refresh would write it back. Deleting the anchor turns
+   the estimate off and takes with it the estimates made from it (`409 asset-value-last` if nothing
+   would be left).
+8. **A failed or missing download changes nothing.** The home keeps its last estimate and its date,
+   and is never set to zero. An area that a later file no longer carries keeps its stored series.
+9. **A sanity bound** (#63). A refresh that would move a home's newest estimate by more than ×1.25,
+   either way, from the one already recorded, or from the starting value when none is recorded
+   yet, is **held back**. A refresh never removes an estimate: one whose index no longer reaches
+   the starting quarter changes nothing, and one that would drop a recorded quarter is held
+   back. The recorded estimates stay, and
+   the home says so: *"The latest figures moved this estimate more than expected, so the last one is
+   kept."* (`homeIndex.heldBack`). The next refresh that passes clears it, and so does starting
+   again. Starting is not bounded, since the household asked for it.
+10. **A sold home** stops being estimated from its sale day. The refresh skips it, and no estimate
+    is dated on or after the sale.
+11. **Roles.** Any member reads. `OWNER` and `MEMBER` start and stop the estimate; a `VIEWER` gets
+    `403`. The switch is the administrator's alone (ADR-0029).
+
+### The download
+
+- **One `GET`** of `BUDGETOWL_HOUSE_PRICE_INDEX_URL` (default
+  `https://www.fhfa.gov/hpi/download/monthly/hpi_master.csv`). It has no query, no cookie, no key
+  and a generic `User-Agent`. The URL is checked at start-up as every outbound URL is: `https`, a
+  host, no user info, query or fragment. Redirects are not followed.
+- **When.** A background check runs every 10 minutes and calls nothing while the switch is off.
+  With it on, the file is downloaded 30 days after the last stored download, a day after a failed
+  or refused one, and at the next check after the administrator switches it on. Every try counts.
+  It runs outside any transaction and never inside a user's request.
+- **Bounded.** A 10 s connect timeout and one 120 s deadline over the whole exchange, body
+  included, with the exchange cancelled on expiry. The body is read as it arrives and is never held
+  whole. It is refused past 64 MB, past 2,000,000 lines, or on any line over 512 bytes.
+- **Parsed defensively** (`HousePriceIndexFile`). The header must name `hpi_type`, `hpi_flavor`,
+  `frequency`, `level`, `place_name`, `place_id`, `yr`, `period` and `index_nsa`, found by name.
+  Only `traditional`, `quarterly`, `purchase-only` or `all-transactions`, `State` or `MSA` rows are
+  kept. **Anything unexpected refuses the whole file**: a line with the wrong number of fields or a
+  broken quote, bytes that are not UTF-8, or a kept row whose id, name (1–100 characters, no control
+  characters), year (1970–2200), quarter or index is not the shape it must be, or a quarter twice
+  in one series, more than 60 states or 1,000 metro areas, or a series longer than 400 quarters.
+  The index is read from its text, plain decimal (`^\d{1,5}(\.\d{1,6})?$`), before any
+  `BigDecimal` exists, and must be above zero and below 100,000 once rounded to four places. A blank `index_nsa` (an early quarter FHFA has no
+  figure for) is skipped.
+- **Judged before it is kept** (`HousePriceIndexService.keep`). A file with fewer than 50 state or
+  100 metro series is refused whole. Each series is then judged alone. No quarter may move more than
+  ×1.5 from the quarter before, or ×1.5ⁿ across a gap of n quarters. No quarter already stored may
+  be revised by more than ×1.25, or be missing. A series that fails keeps the stored one for that
+  place, and its place keeps its name. A download that stores no series is not recorded as stored. Only the series a home can follow are
+  stored: about 110,000 rows.
+- **Then every following home is re-estimated**, each in its own transaction under its row lock,
+  so one home that cannot be done does not stop the rest. Each estimate written marks net worth
+  history stale through the usual flush watch.
+- **Registered with System health** as `HOUSE_PRICE_INDEX` (ADR-0070). It reads *Off* while the
+  switch is off. It runs on a thread of its own, so a slow download holds up no other job.
+
+### API
+
+- `GET /api/house-price-index` (any member): `enabled`, `source` (the host), `loadedAt`, `latest`
+  (`2026-Q3`), and `states` and `metros`, each `[{placeId, name}]` by name. Public statistics, no
+  household data.
+- `PATCH /api/assets/{id}` gains three optional fields. `estimate` is three-way like `debtId`:
+  absent leaves it, `null` stops it, `HOUSE_PRICE_INDEX` starts it. `indexArea` (`STATE` or
+  `METRO`) and `indexPlaceId` go with a start. Unknown fields are refused, as everywhere.
+- An asset response gains `estimate` (`HOUSE_PRICE_INDEX` or null) and `homeIndex`, which is null
+  for a home that never followed. `homeIndex` is `{area, placeId, placeName, series, period,
+  heldBack}`. `period` is the quarter the current value was estimated from (`2026-Q3`), or null when
+  the current value is not an estimate. `valueSource` may now be `INDEX`, and so may an entry's
+  `source` in `GET /api/assets/{id}/value-entries`.
+- `PATCH /api/admin/settings` takes `housePriceIndexEnabled`. The settings response gains
+  `housePriceIndexEnabled`, `housePriceIndexSource` and `housePriceIndexLoadedAt`.
+- **The API only grows.** `valuation` stays `MANUAL` for a home that follows the index, so a client
+  that knows nothing of estimates shows and edits it as a typed home. Its rename sends no value,
+  and an echoed value changes nothing (rule 5).
+
+### Data model (V77)
+
+- `assets.estimate` (`HOUSE_PRICE_INDEX` or null). The area
+  is `index_area`, `index_place_id` and `index_series`, set together and only on a `PROPERTY`. They
+  are kept when the estimate stops. `index_held_back` is a boolean. `ck_assets_house_price_index`
+  keeps the estimate to a `MANUAL` home with an area.
+- `asset_values.source` widens to `INDEX`. `ux_asset_values_index_day` allows one estimate per home
+  per day.
+- `instance_settings.house_price_index_enabled`, default false.
+- `house_price_index_places (area, place_id, name)`, `house_price_index_values (area, place_id,
+  series, year, quarter, index_value NUMERIC(12,4))` and the one-row
+  `house_price_index_refresh (tried_at, loaded_at, due_at)`. These are public statistics with no
+  `household_id`, like `metal_prices`.
+
+### Upgrade
+
+An existing install sees no change. The switch is off, every asset keeps its valuation, value and
+history, every entry keeps its source, and the new tables are empty. Nothing is downloaded until
+the administrator turns the index on. Nothing is backfilled and every check only widens.
+`HomeIndexUpgradeIT` migrates a demo-shaped database to V77 and checks that the assets, entries and
+net worth are unchanged, and that a home from before the upgrade can then follow the index. A phone or browser a release behind shows a following home as a typed
+home with its latest estimate. Renaming it keeps it following. Typing a new value stops it, which
+is rule 4 working as meant.
+
+### Security considerations (threat model)
+
+- **Assets.** A household's homes, their values and their areas. The area is coarse (a state or a
+  metro of a million people) but is still household data. The instance's network position is also
+  at stake: the download must not become a request to somewhere else.
+- **Actors.** A member or `VIEWER` of another household. A `VIEWER` of this one. Whoever controls
+  the response, whether FHFA, a network path or a compromised mirror. Whoever sets the
+  environment.
+- **Nothing about a household leaves the server.** The request takes no argument
+  (`HousePriceIndexSource.download()`). It is the same `GET` of the same public file from every
+  instance, so it says nothing about which areas are followed, how many homes there are, or that
+  any home follows at all. The provider sees the server's IP address and that the index is on, as
+  the switch says.
+- **SSRF.** The URL comes from the environment only and is checked at start-up. No request, form
+  or admin field reaches it, and redirects are not followed.
+- **A hostile file** is bounded in time, bytes, lines and line length, streamed, parsed by name
+  with every kept field shape-checked, and refused whole on anything unexpected. Each series is
+  then judged against itself and against what is stored. What gets in is a number per area per
+  quarter that only scales a household's own value. The worst it can do is move an estimate, and
+  the per-home ×1.25 bound and the per-series checks limit that. Every estimate is labelled as one.
+- **Scoping.** Every household read and write goes through the caller's verified membership, and
+  another household's asset is `404`. The refresh is the one cross-household reader
+  (`IndexFollowers`, not a repository): it lists `(household_id, asset_id)` pairs and then takes
+  each home by both, under its row lock, as the bank sync does. It never moves data between households, because an estimate is computed from
+  that home's own anchor and public numbers.
+- **Roles.** A `VIEWER` gets `403` before the asset is looked up, as on every asset write. The
+  switch is the administrator's.
+- **Races.** Starting, stopping, typing, deleting and the refresh all take the home's row lock, so
+  the anchor cannot change under a refresh.
+- **Logging.** Lines carry ids, a fixed reason word and counts. No value, area or place name is
+  logged, and no file text either: a refusal is a fixed word.
+- **Money.** `BigDecimal` throughout, one rounding, strings on the wire, `NUMERIC(19,4)` entries.
+  The index is `NUMERIC(12,4)`, under 100,000.
+- **Accepted.** The estimate is only as good as the index. FHFA describes areas, not houses, and
+  the screen says it is an estimate. A legitimate move past ×1.25 between two monthly downloads is
+  held back until the household starts again. In the index's history no area has moved that much
+  in a quarter.
+
+### Testing notes
+
+- `HousePriceIndexFileTest` reads the checked-in sample (`house-price-index/hpi_master_sample.csv`):
+  what is kept and what is ignored, quoted names, CRLF, a byte-order mark, blank indexes, and the
+  file fed in pieces. It also covers every refusal: missing column, wrong field count, broken
+  quote, not UTF-8, long line, bad id, name, period or index, an exponent, and a duplicate quarter.
+- `FhfaIndexSourceTest` runs against a local HTTP server: the request carries nothing, and a
+  non-200, a redirect, an oversized body, a stalled body and a refused file are each refused.
+- `HousePriceIndexServiceTest` covers when a download is due, the per-series judgement and the
+  whole-file minimums.
+- `HomeIndexServiceTest` covers the estimate rule: one rounding, quarters after the anchor only, a
+  sale stops it, an anchor in the newest quarter, and the ×1.25 bound.
+- `HomeIndexIT` exercises the endpoints and the refresh on a real database with a fake source.
+  Starting stores estimates, and net worth, equity and value history read them. It checks that a
+  typed value wins, that a 0.6.x-shaped `PATCH` (a rename, and a rename echoing the value) keeps
+  the estimate, that stopping keeps history, and that delete rules hold. A failed or refused
+  download keeps everything, a revision rewrites estimates, and the bound holds one back. It also
+  checks every refusal, `401`, a `VIEWER` `403`, CSRF, and `404` across households.
+  It also checks that switching the index on in Admin asks for a download at the next check and
+  that the settings response names the host, and that System health records the job as skipped
+  while the switch is off and as failed after a failed download.
+- `ArchitectureTest` keeps every repository method household-scoped, which is why the refresh's
+  one cross-household read is `IndexFollowers`, a JDBC component returning `(householdId, assetId)`
+  pairs.
+- `ApplicationRoleRestrictionsIT` writes the three index tables as the runtime role.
+- Web: `asset-text.spec.ts` checks the PATCH body (a rename never sends `estimate`; ticking,
+  unticking, a typed value with the box cleared or ticked) and the sentences. `admin.page.spec.ts`
+  checks the switch. `tools/ui/specs/app/home-index.spec.ts` drives the form, the card, a
+  `VIEWER`, the dark theme and the switch in both viewports.
+- Phone: `assets_requests_test.dart` checks the same bodies and the reading of `estimate`,
+  `homeIndex` and an unknown source. `admin_test.dart` checks the switch's disclosure. Goldens
+  `assets-home-index` and `asset-edit-home-index` cover the card and the sheet.
+- `HomeIndexUpgradeIT` covers the upgrade above.
+
+### Out of scope
+
+- **A property-specific estimate (an AVM such as RentCast)**, keyed by the self-hoster. It would
+  send the home's address to a third party, so it needs its own decision and its own disclosure. It
+  is noted as a follow-up on #150.
+- Seasonally adjusted series, the expanded-data index, ZIP-code or county indexes (FHFA publishes
+  them as separate files), and indexes outside the US.
+- Choosing the series by hand.
+## Vehicle value (#151, #63, 0.7.0)
+
+**Status:** the server, the web, the phone and the user guide are built in one change. The owner asked
+for it on #63 (*an optional daily value refresh for homes and vehicles*) and #151; the reasoning and
+the sources for the curve are ADR-0073. The home half of #63 is *Home value from the house price
+index (#150)*, above.
+
+### What it is
+
+A **vehicle** can keep an **estimated value**: the server works it out from what was paid, when, and a
+documented depreciation curve, and writes it as the car's value entries, so its value, its history,
+net worth and its history, and the equity against a linked car loan all follow it. **Nothing is sent
+anywhere to do this.** Separately, and optionally, a member can **look up a VIN** through NHTSA's free
+vPIC service to fill in the year, make, model and trim. The two are independent: the estimate never
+needs the VIN, and the lookup never touches the value.
+
+### A vehicle's details
+
+- **Model year** (1900–2100), **make**, **model** and **trim** (each 1–60 characters, blank is none),
+  a **VIN**, what was **paid** (an amount in the asset's currency, not negative, no finer than its minor
+  unit), the **day it was bought** (1900 to today somewhere on Earth), and whether it was **bought new**
+  (yes, no, or not said).
+- **The VIN** is household data. It is stored only when a member saves it, is never logged, and leaves
+  the server only as its **last 6 characters** (`vinEnding`); the screens show it as *Ends in 123456*.
+  It is 17 characters, digits and capitals without I, O or Q (spaces round it are dropped and letters
+  upper-cased first). To change it a member types a new one; to forget it, clears it.
+- Only a `VEHICLE` has any of these (`ck_assets_vehicle_facts`).
+
+### The estimate (`estimate` = `DEPRECIATION`)
+
+- **The curve** (ADR-0073): a declining balance of **15 % a year** by default. A car **bought new**,
+  with the curve starting at its purchase, loses **20 %** in its first year instead (or the yearly rate,
+  if that is more). Between year ends the value falls in **twelve equal monthly steps**. It never falls
+  below **10 % of where it started**. Every figure is exact decimal arithmetic, **rounded half-even to
+  the currency's minor unit once**.
+- **Bought new, not said:** worked out from the model year: new when the model year is the purchase
+  year or later; otherwise used (`newCarFirstYear` says which).
+- **The yearly rate** is the household's to change: **5 % to 40 %**, at most one decimal
+  (`400 validation-failed`, field `yearlyRate`). It is kept when the estimate is off, so turning it back
+  on remembers it.
+- **Where it starts** (`startFrom`): the **purchase** (`PURCHASE`, the default: the price paid on the
+  day bought), or the **latest typed value** (`VALUE`: a typed value as the new starting point; no
+  first-year drop then). `VALUE` with no typed value above zero is `400`, field `startFrom`.
+- **Turning it on needs what was paid and when** (`400`, field `purchasePrice` or `purchaseDate`), a
+  manually valued vehicle (`ck_assets_depreciation`), and one not sold (`400`, field `estimate`, as a sold
+  home follows no index). A car sold while estimated keeps its curve up to the sale, and its details can
+  still be saved. The details replace what is stored, so a save that
+  clears the purchase while the estimate is on is refused the same way.
+- **The points.** The curve's value on the start (for `PURCHASE`) and on each monthly anniversary of it
+  up to today, in the instance's zone, each a value entry of source **`ESTIMATE`**, one per asset per day
+  (`ux_asset_values_estimate_day`). A point is written only where the rounded value changes, so the
+  curve stops once it reaches the floor, a tenth of the start and never less than one minor unit (at 5 % a
+  year, about 540 points; the cap of 1,000 values an
+  asset still applies, `409 asset-limit-reached`, and nothing is written then). **A day that holds a
+  typed value gets no point**: a typed value always wins its day. A sold car gets no point after the day
+  it was sold.
+- **Reconciled, not rewritten.** Turning it on, changing a setting while it is on, or the job compares
+  the points the curve should have from its start with those it has, and deletes or writes only the
+  difference. Saving the same settings twice changes no entry. Points before the curve's start (from an
+  earlier curve) are history and stay.
+- **The job** (`VehicleEstimates.refreshAll`, every 6 hours from 15 minutes after start-up, off in the
+  test suite by `budgetowl.vehicle-values.scheduler-enabled`, on a thread of its own as the house price
+  refresh is) brings every estimated vehicle up to date, each in a short transaction of its own with the
+  asset's row locked, so a new monthly point appears on its day. It makes no outbound call and is
+  idempotent. It is the System health job
+  `VEHICLE_ESTIMATES` (ADR-0070): never off, *Car value estimates* on both clients; a run where every
+  car failed is `FAILED`, some `PARTLY_FAILED`. **A car whose next point would pass the cap of 1,000
+  values stops being estimated**, as a typed value stops it, and keeps its points so far: the run is not
+  a failure, and the card then says *Not estimated*. Turning it back on is refused with
+  `409 asset-limit-reached` until values are deleted.
+- **What a household sees:** *Estimated: bought for $32,000 in Mar 2023, about 15% a year* (or *Estimated
+  from $18,500 in Jun 2026, about 15% a year* from a typed value), in place of *Updated …*. The history
+  lists each point as *Estimated*.
+- **Until the estimate takes over.** Turned on beside a value typed after the curve's last point (a car
+  entered today and estimated from its purchase, or the first month after starting from a typed value),
+  the value shown is still the typed one for up to a month. The card says so: *Showing the value you
+  entered until the estimate takes over on 15 Sep 2026.* The server sends the day as
+  `vehicle.estimateShowsFrom` (the curve's next point after today) while the estimate is on and the value
+  shown is not an `ESTIMATE` point, and null otherwise; a server a release behind sends none, and the
+  line is not shown.
+
+### What turns it off (#63)
+
+- **A typed value that differs from the current one** — by the edit form (`PATCH value`) or as a past
+  value (`POST value-entries`). The estimate turns off, the points dated **after** the typed value's day
+  are deleted (so the typed value holds from its day on), and the points on or before it stay as
+  history. This matches the home value index.
+- **An explicit `"estimate": null`**, on `PATCH /api/assets/{id}` or `PUT …/vehicle`. Every point stays.
+- **Not** an older client's edit: a rename sends no value, and an edit that sends the value back unchanged
+  (the same amount the asset is worth now) records nothing and leaves the estimate on.
+- A typed value equal to the current one, sent as a past value, is recorded for its day and the curve
+  leaves that day alone; the estimate stays on.
+- Deleting a typed value while the estimate is on lets the curve's point for that day come back. A
+  curve point deleted while the estimate is on comes straight back (the curve is reconciled in the same
+  save), so the history offers no Delete for one then; with the estimate off it is deleted like any.
+
+### VIN lookup (opt-in, ADR-0073)
+
+- **Off by default.** The administrator turns on **VIN lookup** in Admin → This instance. The switch says
+  what is sent and to whom, with the configured host: *When a member taps Look up, your server sends only
+  the VIN to vpic.nhtsa.dot.gov, the US government's free vehicle decoder. Nothing else about the car, its
+  value or your household is sent. NHTSA sees your server's IP address.*
+- **Only on a tap.** `POST /api/vin-lookup` with `vin`. Never sent on its own: not when a VIN is typed,
+  not when it is saved, not by a job. A writer only (`OWNER`/`MEMBER`); a `VIEWER` is `403`. The VIN is
+  checked before anything is sent (`400`, field `vin`); the switch off is `422 vin-lookup-off`.
+- **The server calls, never the browser or the phone.** `GET {base}/api/vehicles/DecodeVinValues/{VIN}
+  ?format=json`, headers `Accept` and `User-Agent: Budget-Owl`; no cookie, no auth header, no body. The
+  base URL is an environment variable only (`BUDGETOWL_VIN_LOOKUP_BASE_URL`, default
+  `https://vpic.nhtsa.dot.gov`), checked at start-up as the metal one is: `https`, a host, no user info,
+  query or fragment. No redirects are followed.
+- **An answer is distrusted:** whole within 10 s (cancelled on expiry), `200`, at most 64 KB, a JSON object
+  read as a stream with small limits, its `Results` a list; only the first result's `ModelYear`, `Make`,
+  `Model` and `Trim` are read, each only as a string. Text is cleaned (control, format and unassigned
+  characters dropped, runs of space made one, cut to 60 characters; blank and *Not Applicable* are none);
+  a year is four plain digits from 1900 to 2100 or none. Nothing known is `422 vin-not-decoded`; any
+  failure is `502 vin-lookup-unavailable`, carrying nothing from the answer.
+- **Nothing is stored by a lookup.** The form fills in what came back; the member may change it, and saves
+  it with the details, or not.
+- **At most 20 lookups a member an hour** (`429 rate-limited` with `Retry-After`), in memory, as the other
+  limiters are, so a loop cannot turn the server into a scraper of a public service.
+- `GET /api/vin-lookup` tells any member whether it is on and its host, so the form can offer Look up.
+
+### API
+
+| Method | Path | Notes | Who |
+|---|---|---|---|
+| `PUT` | `/api/assets/{id}/vehicle` | `modelYear`, `make`, `model`, `trim`, `purchasePrice` (string), `purchaseDate`, `boughtNew` replace what is stored (absent clears); `vin`, `yearlyRate` (string, percent), `startFrom` (`PURCHASE`/`VALUE`) and `estimate` (`DEPRECIATION`/null) are kept when absent; `version` required. Returns the asset. `400` field `kind` for anything but a vehicle | `OWNER`/`MEMBER` |
+| `PATCH` | `/api/assets/{id}` | Gains optional, three-way `estimate`: absent leaves it, `null` off, `DEPRECIATION` on with the stored settings | `OWNER`/`MEMBER` |
+| `GET` | `/api/vin-lookup` | `enabled`, `source` (host) | any member |
+| `POST` | `/api/vin-lookup` | `vin` → `modelYear`, `make`, `model`, `trim` (any may be null). Nothing saved | `OWNER`/`MEMBER` |
+| `GET`/`PATCH` | `/api/admin/settings` | Gain `vinLookupEnabled` (optional on `PATCH`) and `vinLookupSource` | administrator |
+
+The asset response gains, all optional (the API only grows): **`estimate`** (`DEPRECIATION`, or the
+home's `HOUSE_PRICE_INDEX`, or null), and for a vehicle **`vehicle`**: `modelYear`, `make`, `model`,
+`trim`, `vinEnding`, `purchasePrice`, `purchaseDate`, `boughtNew`, `newCarFirstYear`, `estimateRate`
+(percent, `"15.0"`), `estimateFrom`, `estimateStartValue`, `estimateStartDate`, `estimateShowsFrom`;
+null for anything else.
+`valueSource` gains `ESTIMATE`. Error codes: `vin-lookup-off` (422), `vin-not-decoded` (422),
+`vin-lookup-unavailable` (502), `rate-limited` (429), `validation-failed` (400), `stale-version` (409),
+`asset-limit-reached` (409), `read-only-role` (403), `not-found` (404).
+
+### Data model (V78)
+
+All additive; V77 (the home value index) adds `assets.estimate` and `INDEX`, which V78 builds on.
+
+- `assets`: `model_year`, `vehicle_make`, `vehicle_model`, `vehicle_trim`, `vehicle_vin`,
+  `purchase_price` `NUMERIC(19,4)`, `purchase_date`, `bought_new`, `estimate_rate` `NUMERIC(4,1)`,
+  `estimate_from`, `estimate_start_value` `NUMERIC(19,4)`, `estimate_start_date`, all nullable, with checks
+  on each, `ck_assets_vehicle_facts` (only a vehicle has them) and `ck_assets_depreciation`
+  (`DEPRECIATION` only on a `MANUAL` vehicle with its purchase and its whole curve). `ck_assets_estimate`
+  becomes `('HOUSE_PRICE_INDEX', 'DEPRECIATION')`. A partial index on the estimated vehicles for the job.
+- `asset_values`: `ck_asset_values_source` becomes `('MANUAL', 'BANK', 'INDEX', 'ESTIMATE')`;
+  `ux_asset_values_estimate_day`.
+- `instance_settings.vin_lookup_enabled boolean NOT NULL DEFAULT false`.
+
+### Upgrade
+
+Nothing is backfilled and nothing an existing row means changes. After upgrading, with nothing to do, an
+existing install sees every asset, value, history, equity and net worth unchanged; each car with empty
+details and **Estimate its value** off; and in Admin → This instance a **VIN lookup** switch that is off.
+The job finds nothing to do. A phone a release behind shows an estimated car as an ordinary manual one,
+with its current (estimated) value and date; renaming it there leaves the estimate on, and typing a new
+value there turns it off, as #63 asks. The server upgrades first; a new phone build shows the details and
+the estimate only when the server sends `vehicle`. Tested by `VehicleEstimateUpgradeIT` against
+demo-shaped data with a home already following the house price index (V77 → V78).
+
+### Security considerations (threat model)
+
+- **Assets.** What a car is worth and what was paid, its VIN (which identifies one car, and through
+  registration records its owner), the instance's outbound requests and IP address, the lookup switch.
+- **Actors.** A `VIEWER`; a member naming another household's asset; a hostile page in the browser (CSRF);
+  a member trying to make the server request something else (SSRF) or to use it as a scraper; a hostile or
+  compromised decoder or a network attacker; an operator reading logs.
+- **Entry points.** `PUT /api/assets/{id}/vehicle`, `PATCH /api/assets/{id}`'s `estimate`,
+  `GET`/`POST /api/vin-lookup`, `PATCH /api/admin/settings`'s `vinLookupEnabled`, the curve job, the
+  decoder's answer, `BUDGETOWL_VIN_LOOKUP_BASE_URL`.
+- **Attacks considered.**
+  1. *A `VIEWER` saves details, turns the estimate on or looks up a VIN.* `MembershipService
+     .requireWriteAccess` before anything is looked up or sent: `403`.
+  2. *A member sends another household's asset id.* Found by `(id, householdId-from-membership)`: `404`,
+     the same as a missing one, on both transports.
+  3. *A forged cross-site `PUT` or `POST`.* CSRF is on for every cookie write.
+  4. *A member names a household, a source or a VIN length that breaks a URL.* Unknown properties are
+     refused; the VIN must match `^[A-HJ-NPR-Z0-9]{17}$` before it is sent and again inside the decoder,
+     so nothing but 17 safe characters reaches the path.
+  5. *A member makes the server request an internal address.* The base URL is from the environment only,
+     checked at start-up; nothing in a request changes the host; redirects are not followed.
+  6. *A loop of lookups uses the server against NHTSA.* 20 per member an hour; the switch is off by
+     default; a lookup is only ever a member's tap.
+  7. *A hostile decoder answers with a huge body, deep JSON, control characters or a fake year.* The body is
+     cut off past 64 KB, the parser's limits refuse depth and long strings, only four string fields are
+     read, text is cleaned and bounded, a year must be four plain digits in range; a failure carries no
+     response text. It runs on the request thread with no transaction open, under a 10 s deadline.
+  8. *The VIN leaks.* It is sent only to the configured host and only on a tap, never logged (log lines
+     carry ids and a fixed reason word), never in a `toString`, and returned only as its last 6
+     characters; the decoder's exception carries no cause that could quote the URL.
+  9. *A heavy write.* A curve has at most about 540 points and the cap of 1,000 values holds; the job reads
+     ids across households (`EstimatedVehicles`) and loads each asset by `(id, householdId)`.
+  10. *The estimate overwrites what a member typed.* No point is written on a day with a typed value; a
+      differing typed value turns the estimate off; an older client's unchanged echo of the current
+      `ESTIMATE` point (same amount, same day) does not, as a home's `INDEX` echo does not.
+  11. *The job and a member race.* Both take the asset's row lock (`SELECT … FOR UPDATE`).
+- **Money.** `BigDecimal` throughout; amounts and the rate are strings on the wire; rounded half-even
+  once. An estimate moves no money and records no transaction (CLAUDE.md #13): it is a valuation, and the
+  screen says *Estimated*.
+- **Accepted risks.** NHTSA learns the server's IP address and the VIN asked about (stated beside the
+  switch). The curve is an average and may be far from a particular car's market value; the screen says
+  *Estimated* and *about 15% a year*, and a typed value always wins.
+
+### Testing notes
+
+- `VehicleDepreciationTest`: whole years, a new car's first year, monthly steps, half-even rounding once,
+  yen, the floor, the points and where they stop, month ends, rate bounds, the bought-new rule.
+- `NhtsaVinDecoderTest`, against a loopback server and recorded-shape samples
+  (`src/test/resources/vin/`): the request carries only the VIN, every refusal, the size cap, a redirect
+  not followed, the deadline, cleaning and bounds.
+- `VehicleIT`: the mandatory set (`401`, viewer `403` on both transports with real and unknown ids, CSRF,
+  `404` across households, stale version), every validation, the curve as value entries, equity, value
+  history and net worth, reconciliation, a changed rate, a start from a typed value, the cap, what turns
+  it off and what does not (an older client's rename and echo), the job, and the lookup's switch,
+  refusals, limit and admin switch.
+- `VehicleEstimateUpgradeIT`: V77 → V78 against demo-shaped data and a home following the index with
+  an `INDEX` entry (both kept), and every value the recreated checks allow.
+- `ApplicationRoleRestrictionsIT`: the runtime role writes, revalues and removes an `ESTIMATE` entry.
+
+### As built (web and phone)
+
+- **Web.** The car's **Value history** page (`/assets/:id/values`) gains **About this car**
+  (`vehicle-card.component.ts`) under **Value now**: the car's name from its year, make, model and
+  trim, *VIN ends in …*, *Bought for … on …* with new or used, and the estimate line (or *Not
+  estimated. Its value is what you enter.*). **Edit details** opens the form in place: VIN (empty,
+  saying how the saved one ends, with *Forget the saved VIN*), **Look up** only while VIN lookup is
+  on, with the sentence naming the host; model year, make, model, trim; price paid, date bought,
+  new or used; **Estimate its value for me**, and while ticked **Yearly drop (%)** and **Start
+  from** (*What I paid* / *My latest value*). One `PUT …/vehicle` saves it all
+  (`vehicle-form.ts` builds it). A curve point in the list reads *Estimated* and has no Delete while
+  the estimate is on. The Assets list says the estimate line in place of *Updated …*. Admin → This
+  instance gains **VIN lookup** (`vin-lookup-switch.component.ts`); System health names the job
+  *Car value estimates*. Specs: `vehicle-form.spec.ts`, `vehicle-card.component.spec.ts`, the value
+  page and admin specs; UI spec `tools/ui/specs/app/vehicle.spec.ts` (both viewports, dark, viewer).
+- **Phone.** The same card on the car's value screen (`vehicle_card.dart`), with a details sheet
+  (`VehicleSheet`) holding the same fields and Look up; Admin gains the switch; System health names
+  the job. A server a release behind sends no `vehicle`, and the card is simply not there. An unknown
+  value source or start from a newer server is read as none, never refused. Tests:
+  `vehicle_test.dart`, `admin_test.dart`; goldens `vehicle-card` (light, dark, text 2×) and
+  `vehicle-sheet`, `vehicle-sheet-estimate` (light, dark).
+- **User guide:** `userguide/features/estimate-your-cars-value.md`.
+
+### Out of scope
+
+A **market value from a keyed provider** (MarketCheck, VinAudit and similar): they need a paid key and send
+the VIN and mileage to a commercial service; a follow-up can add one behind the same `estimate` column.
+Mileage, condition and trim-specific curves; decoding outside the US market (vPIC knows vehicles sold in
+the US); looking up a VIN on the add form before the car exists (the details are on the car once it is
+added).
+
 ## Data model
 
 Migrations (all additive; V53 under *Value history (#80)*, V57 under *(#102)*, V59 under *Sell and Add more*):
@@ -1264,7 +2114,10 @@ A provider key in logs — the default provider is keyless, and no key setting e
 - **A provider API key, or a second provider.** The interface exists for one; nothing else is built.
 - **More than one debt per asset** (a home with a mortgage and a HELOC).
 - **Archiving an asset.** Delete it; a sold car is no longer owned.
-- **Looking up a home or car value.** Only ever typed in.
+- **A property-specific home value (an AVM such as RentCast).** A home can follow the FHFA index for
+  its area (#150, above); an estimate for the house itself would send its address to a third party.
+- **A car's market value from a keyed provider** (MarketCheck, VinAudit). A car's value is estimated
+  locally (*Vehicle value*, above); a market value would send the VIN to a commercial service. A follow-up.
 
 ## Open questions
 

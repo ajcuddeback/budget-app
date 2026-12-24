@@ -115,6 +115,8 @@ export interface Transaction {
    * can change. Absent from an older server, which reads as `false`.
    */
   balanceCorrection?: boolean;
+  /** Came from a bank connection. Absent otherwise, and from an older server. */
+  synced?: boolean;
 }
 
 /** The goal a transaction counts toward. */

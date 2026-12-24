@@ -75,6 +75,11 @@
             <span class="badge">{{ 'transactions.transfer' | t }}</span>
           }
 
+          @if (transaction.synced) {
+            <span class="row-sep" aria-hidden="true">·</span>
+            <span class="badge">{{ 'bank.synced' | t }}</span>
+          }
+
           @if (transaction.cardCharge; as charge) {
             <span class="row-sep" aria-hidden="true">·</span>
             <span class="badge">{{ chargeKey(charge) | t }}</span>

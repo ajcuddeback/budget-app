@@ -27,17 +27,21 @@ import com.budgetowl.imports.service.ImportDecisions.CardPart;
 import com.budgetowl.imports.service.ImportDecisions.RowAnswer;
 import com.budgetowl.imports.service.ImportDecisions.RowCard;
 import com.budgetowl.imports.service.ImportDecisions.Same;
+import com.budgetowl.rule.domain.RuleMatcher.Candidate;
+import com.budgetowl.rule.service.RuleBook;
 import com.budgetowl.transaction.domain.Transaction;
 import com.budgetowl.transaction.domain.TransactionStatus;
 import com.budgetowl.transaction.persistence.TransactionRepository;
 import com.budgetowl.transaction.service.TransactionsCreated;
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.SortedSet;
@@ -93,12 +97,13 @@ public class ImportWriter {
     private final ImportAdopter adopter;
     private final ImportCardWriter cardWriter;
     private final ApplicationEventPublisher events;
+    private final RuleBook ruleBook;
 
     /**
-     * Ten collaborators, above the style guide's "about five": the last three are the parts of rule
-     * 13 (reading a row under its lock, adopting it, paying or pairing a card), kept out of this
-     * class so it holds the order of one commit in one place, which is what a reviewer needs to
-     * read in one piece.
+     * Eleven collaborators, above the style guide's "about five": three are the parts of rule 13
+     * (reading a row under its lock, adopting it, paying or pairing a card), kept out of this class
+     * so it holds the order of one commit in one place, which is what a reviewer needs to read in
+     * one piece; the last is the household's rules (#97), loaded once per commit.
      */
     public ImportWriter(
             AccountRepository accounts,
@@ -110,7 +115,8 @@ public class ImportWriter {
             TransactionRepository transactions,
             ImportAdopter adopter,
             ImportCardWriter cardWriter,
-            ApplicationEventPublisher events) {
+            ApplicationEventPublisher events,
+            RuleBook ruleBook) {
         this.accounts = accounts;
         this.batches = batches;
         this.ledger = ledger;
@@ -121,6 +127,7 @@ public class ImportWriter {
         this.adopter = adopter;
         this.cardWriter = cardWriter;
         this.events = events;
+        this.ruleBook = ruleBook;
     }
 
     /** What the person decided, and what to save alongside. */
@@ -130,6 +137,7 @@ public class ImportWriter {
             Map<Integer, Boolean> overrides,
             List<RowAnswer> answers,
             List<RowCard> cardPayments,
+            Set<Integer> skipRules,
             CsvMapping mappingToSave,
             String charsetToSave,
             boolean invertSign,
@@ -262,6 +270,13 @@ public class ImportWriter {
                 case ZERO -> zero++;
             }
         }
+        Set<String> saidNew = new HashSet<>();
+        for (Classified row : classification.rows()) {
+            if (row.classification() == Classification.SUSPECTED && row.externalId() != null) {
+                saidNew.add(row.externalId());
+            }
+        }
+        events.publishEvent(new ImportedAsNew(householdId, saidNew));
         for (Pay pay : pays) {
             if (pay.rememberedCard() != null) {
                 remembered.put(pay.line().row().record(), pay.rememberedCard());
@@ -285,9 +300,27 @@ public class ImportWriter {
                                     decisions.previewDigest(),
                                     counts));
 
+            // The household's rules, as they stand now, for the plain rows only (#97, rule 4): an
+            // adopted row is the household's own, and a pair or card payment has an owner.
+            Map<Integer, Candidate> placed = new HashMap<>();
+            if (!ordinary.isEmpty()) {
+                RuleBook.Book book = ruleBook.load(householdId);
+                for (Classified row : ordinary) {
+                    if (decisions.skipRules().contains(row.row().record())) {
+                        continue;
+                    }
+                    book.place(row.row().payee(), account.id(), row.row().amount())
+                            .ifPresent(rule -> placed.put(row.row().record(), rule));
+                }
+            }
+
             // Payees for the rows that keep one: an ordinary row, and a recorded row that has none
             // yet. A line that becomes a transfer has no payee (ADR-0033), so none is made for it.
             Set<String> names = payeeNames(ordinary);
+            placed.values().stream()
+                    .map(Candidate::renameTo)
+                    .filter(Objects::nonNull)
+                    .forEach(names::add);
             for (Classified row : adopted) {
                 if (row.likelyMatch().adoptable().payee() && row.row().payee() != null) {
                     names.add(row.row().payee());
@@ -322,7 +355,18 @@ public class ImportWriter {
             Transaction last = null;
             List<UUID> plainRows = new ArrayList<>();
             for (Classified row : ordinary) {
-                last = ledger.save(transactionFor(account, batch, row, payeeIds));
+                Transaction plain = transactionFor(account, batch, row, payeeIds);
+                Candidate rule = placed.get(row.row().record());
+                if (rule != null) {
+                    // A rule only labels the row being written (rule 5): category and payee.
+                    if (rule.categoryId() != null) {
+                        plain.fileUnder(rule.categoryId());
+                    }
+                    if (rule.renameTo() != null) {
+                        plain.payTo(payeeIds.get(rule.renameTo()));
+                    }
+                }
+                last = ledger.save(plain);
                 plainRows.add(last.id());
             }
             if (last != null) {
@@ -398,16 +442,24 @@ public class ImportWriter {
                 named.add(part.cardAccountId());
             }
         }
+        return lockAccounts(accounts, householdId, account.id(), named);
+    }
+
+    /**
+     * The import's own account and the cards its answers name, as one set locked in UUID order, the
+     * order every writer takes accounts in ({@code TransactionLockOrderTest}). The own account is
+     * always in it: two commits of one statement queue on it, so the second sees what the first
+     * wrote (and is stale) rather than writing the line again. Taking it first, ahead of the order,
+     * could deadlock with a transfer or a check-in holding one of those cards.
+     *
+     * @throws NotFoundException for an account that is not this household's
+     */
+    public static Map<UUID, Account> lockAccounts(
+            AccountRepository accounts, UUID householdId, UUID own, Collection<UUID> named) {
+        SortedSet<UUID> all = new TreeSet<>(named);
+        all.add(own);
         Map<UUID, Account> locked = new HashMap<>();
-        // The import's own account first, always: two commits of one statement queue here, so the
-        // second sees what the first wrote (and is stale) rather than writing the line again. It is
-        // locked once; when it is a card the answers touch, that is its place too.
-        locked.put(
-                account.id(),
-                accounts.findByIdAndHouseholdIdForUpdate(account.id(), householdId)
-                        .orElseThrow(() -> new NotFoundException("no such account")));
-        named.remove(account.id());
-        for (UUID id : named) {
+        for (UUID id : all) {
             locked.put(
                     id,
                     accounts.findByIdAndHouseholdIdForUpdate(id, householdId)

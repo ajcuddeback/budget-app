@@ -80,6 +80,8 @@ export interface Answer {
 export interface DebtPrompt {
   debtId: string;
   debtName: string;
+  /** Already logged on that debt this month. Absent from an older server, or when none is. */
+  existingPayment?: { amount: Money; date: string } | null;
 }
 
 /** One item. Which fields are set depends on its kind; the rest are `null`. */
@@ -229,6 +231,8 @@ export interface Step {
   answered: boolean;
   questions: number;
   answeredCount: number;
+  /** Step 1: open bank "Same one?" questions, already counted in `questions`. */
+  bankQuestions?: number;
   items: Item[];
   income: IncomeLine[] | null;
   /** Uncategorised rows beyond the 200 shown (step 2). */

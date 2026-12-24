@@ -93,32 +93,15 @@
       [hint]="(currencyLocked() ? 'accounts.currencyLocked' : 'accounts.currencyHint') | t"
     />
 
-    <div class="field">
-      <label for="account-opening-balance">{{ 'accounts.openingBalance' | t }}</label>
-      <input
-        id="account-opening-balance"
-        class="input"
-        type="text"
-        formControlName="openingBalance"
-        inputmode="decimal"
-        autocomplete="off"
-        spellcheck="false"
-        dir="ltr"
-        aria-describedby="account-opening-balance-hint account-opening-balance-error"
-        [attr.aria-invalid]="
-          form.controls.openingBalance.invalid && form.controls.openingBalance.touched
-            ? 'true'
-            : null
-        "
-      />
-      <p class="field-hint" id="account-opening-balance-hint">
-        {{ 'accounts.openingBalanceHint' | t }}
-      </p>
-      <app-field-error
-        [control]="form.controls.openingBalance"
-        errorId="account-opening-balance-error"
-      />
-    </div>
+    <!-- The figure and which side of zero it is on, so no keyboard needs a minus (#147). A card
+         is asked what is owed. The control still holds the signed string the API takes. -->
+    <app-balance-field
+      fieldId="account-opening-balance"
+      [control]="form.controls.openingBalance"
+      [card]="isCard()"
+      [label]="(isCard() ? 'accounts.openingOwed' : 'accounts.openingBalance') | t"
+      [hint]="(isCard() ? 'accounts.openingOwedHint' : 'accounts.openingBalanceHint') | t"
+    />
 
     @if (isCard()) {
       <div class="stack" role="group" aria-labelledby="account-card-terms">

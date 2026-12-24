@@ -47,3 +47,30 @@ plan-an-extra-payment phone-limit-hint planned-extra-limit-hint The Add a planne
 add-a-one-time-income-or-bill phone-two-bonuses bills-income-same-name The Income list in the app with two one-time sources named Bonus, each with its date beside the name.
 correct-an-account-balance phone-sheet correct-balance-preview The Correct balance sheet on the phone, with the bank's balance, the date and a note, and the figures Budget Owl worked out.
 correct-an-account-balance phone-ledger ledger-balance-correction A Balance correction row in the phone's Transactions list.
+connect-your-bank phone-notice bank-acknowledgement Bank connections in the app: the Before you connect notice with an I understand button.
+connect-your-bank phone-token bank-setup-token The app's Connect your bank screen, with the SimpleFIN setup token shown as dots and a Connect button.
+link-your-bank-accounts phone bank-link-choices Link accounts in the app: one account linked to Everyday Checking with a Sync from date, and another set to Create a new account.
+sync-your-bank-and-check-balances phone bank-account-difference The app's Accounts tab, with the bank balance, Budget Owl's figure, the difference and Use the bank's balance under Everyday Checking.
+answer-bank-questions phone bank-same-one A Same one? question in the app, with Same one, New one and Skip, and a line saying Same one takes the bank's date.
+answer-bank-questions phone-after bank-same-one-after A question in the app saying You recorded this after the bank brought it in, with Keep yours, with the bank's details, Keep both and Remove the bank's copy.
+use-the-banks-row phone bank-row-mark-paid Marking a bill paid in the app, with the bank's row chosen and Record a new one below it.
+use-the-banks-row phone-card bank-row-pay-a-card Pay a card in the app, offering a bank row for Everyday Checking and another for Travel Card.
+track-your-investments phone investment-holdings-list What it holds in the app: AAPL, BND and VTI with their shares, price and change, then the cash line, and Add a holding.
+track-your-investments phone-holding investment-holding-sheet VTI opened in the app: Bought 2.5 and Bought 40, then Bought or Sold, a date, Shares or units and Add.
+link-your-bank-accounts phone-invest bank-link-invest A brokerage in the app set to Track as an investment, with A new investment chosen and its name.
+correct-an-account-balance phone-card correct-balance-card The Correct balance sheet for a credit card on the phone: Owed at the bank, with Owed chosen and the figures read as owed.
+add-an-account phone-card account-add-card The Add an account screen on the phone for a credit card: Owed when you started holds 420.50, with Owed chosen.
+record-cash-back phone card-cash-back The Cash back section in the mobile app: $87.08 earned in 2026, $131.20 in 2025, a 1.5% reward rate, about $1.55 this month, and four cash backs with Undo.
+record-cash-back phone-record card-cash-back-record Record cash back on Travel Card in the mobile app, with $50.00, Deposit into an account and Everyday Checking •4417 chosen.
+see-how-much-of-your-limit-you-use phone-card card-usage The Travel Card in the mobile app: 6% used, $4,681.56 available, a short bar, the notes in force and Usage notes.
+where-you-went-over-and-tips phone-over-by advice-over-by The phone's Budget tab: Where the $250.00 over came from, naming Everyday Checking, the Travel Card with its due date and a warning, and the part the plan needs.
+where-you-went-over-and-tips phone-tips advice-tips The phone's Tips card: pay the Travel Card from Everyday Checking with the sums under it, Pay Travel Card and Dismiss, and the card spending tip.
+check-your-servers-health phone-health system-health The System health screen in the app: nothing needs a look, then Server with the version, how long it has been running, the time zone and the database schema.
+follow-house-prices-for-your-home phone-form asset-edit-home-index Edit asset in the mobile app: the value $372,000 on Jun 1, 2025, Follow house prices in your area ticked, State and Ohio chosen.
+follow-house-prices-for-your-home phone-following assets-home-index The Property tab in the mobile app: the Maple Street house at $388,686.18, estimated from the FHFA house price index for Ohio, through 2026 Q3.
+estimate-your-cars-value phone vehicle-card About this car in the app: 2021 Subaru Outback Premium, the end of its VIN, what was paid, the estimate, and Edit details.
+estimate-your-cars-value phone-estimate vehicle-sheet-estimate The details sheet in the app, scrolled to the estimate: Estimate its value for me ticked, Yearly drop 15, Start from What I paid, and Save details.
+file-new-rows-with-rules phone rules The Rules screen in the mobile app: Payee contains KROGER files under Groceries, renames it to Kroger, for amounts of $10.00 or more; and Payee starts with SQ *BLUE files under Groceries.
+turn-regular-charges-into-bills phone bills-suggestions Looks like a bill in the mobile app: NETFLIX.COM, $15.49 monthly, next about Sep 3, 2026, seen 3 times in Checking, with Add it, Already have it and Not a bill.
+add-your-bills-to-your-calendar phone-none calendar-link-none The Calendar link part of Preferences on the phone, before a link is made, with the Make a calendar link button.
+add-your-bills-to-your-calendar phone-made calendar-link-made A new calendar link on the phone, with Copy link and how to add it to an iPhone, Google, Apple or Outlook.

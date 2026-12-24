@@ -265,6 +265,7 @@
     (planQueryChanged)="requestFormCandidates($event)"
     (payeeTyped)="suggestPayees($event)"
     (periodChosen)="chooseDialogPeriod($event)"
+    (ruleRequested)="createRuleFrom(target.transaction)"
     (closed)="closeDialog()"
   />
 }

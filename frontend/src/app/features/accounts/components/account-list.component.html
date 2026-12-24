@@ -31,6 +31,10 @@
             </p>
           }
         </div>
+        @if (totalFor(group.currency, section.type); as total) {
+          <!-- The household's figure (#64): these cards' balances over their limits. -->
+          <p class="usage-total small">{{ 'creditUsage.total' | t: totalParams(total) }}</p>
+        }
       }
       <ul class="rows" [class.rows-archived]="archived()">
         @for (account of section.accounts; track account.id) {
@@ -58,11 +62,28 @@
                   · {{ 'accounts.archivedTag' | t }}
                 }
               </span>
+              @if (usage().get(account.id); as used) {
+                <div class="row-usage">
+                  <app-credit-usage [usage]="used" [compact]="true" [name]="account.name" />
+                </div>
+              }
             </div>
 
             <p class="row-balance">
               <span class="amount">{{ account.balance | money: account.currency }}</span>
             </p>
+
+            @if (account.bank; as bank) {
+              <app-bank-balance-note
+                class="row-bank"
+                [bank]="bank"
+                [currency]="account.currency"
+                [name]="account.name"
+                [canWrite]="canWrite() && !archived()"
+                [busy]="busyId() === account.id"
+                (correctRequested)="bankCorrectionRequested.emit(account)"
+              />
+            }
 
             @if (canWrite()) {
               <div class="row-actions">

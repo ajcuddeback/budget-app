@@ -1,0 +1,210 @@
+<section class="card" [attr.aria-labelledby]="'bank-connection-' + connection().id">
+  <div class="cluster section-head">
+    <h2 class="card-title" [id]="'bank-connection-' + connection().id">
+      {{ banks() || ('bank.unnamed' | t) }}
+    </h2>
+    <span class="tag" [class.tag-neutral]="!failing()">
+      {{ statusKey[connection().status] | t }}
+    </span>
+  </div>
+
+  <div class="stack">
+    <app-error-alert [error]="error()" />
+
+    @if (detail(); as said) {
+      <p class="alert">{{ said | t }}</p>
+    }
+
+    <p class="small muted">
+      @if (connection().lastSuccessAt; as at) {
+        {{ 'bank.lastSynced' | t: { when: (at | dateTime) } }}
+      } @else {
+        {{ 'bank.neverSynced' | t }}
+      }
+    </p>
+
+    @if (connection().messages.length > 0) {
+      <div>
+        <p class="small messages-title">{{ 'bank.messages' | t }}</p>
+        <ul class="messages">
+          @for (message of connection().messages; track $index) {
+            <li dir="auto">{{ message }}</li>
+          }
+        </ul>
+      </div>
+    }
+
+    @if (connection().openQuestions > 0) {
+      <p>
+        <a class="link" routerLink="/bank-connections/questions">
+          {{
+            (connection().openQuestions === 1 ? 'bank.needsYouOne' : 'bank.needsYou')
+              | t: { count: connection().openQuestions }
+          }}
+        </a>
+      </p>
+    }
+
+    @if (connection().links.length === 0 && investments().length === 0) {
+      <p class="card-note">{{ 'bank.noLinks' | t }}</p>
+    } @else if (connection().links.length > 0) {
+      <ul class="rows" [attr.aria-label]="'bank.linkedAccounts' | t">
+        @for (link of connection().links; track link.id) {
+          <li class="row">
+            <div class="row-main">
+              <span class="row-title" dir="auto">{{ link.accountName }}</span>
+              <span class="row-sub">
+                <bdi>{{ link.bankName }}</bdi> · <bdi>{{ link.bankAccountName }}</bdi>
+              </span>
+              <span class="row-sub">
+                {{ 'bank.syncsFrom' | t: { date: (link.syncFrom | dateOnly) } }}
+              </span>
+              @if (link.flag; as flag) {
+                <span class="row-sub flag">{{ flagKey[flag] | t }}</span>
+              }
+              @if (link.unreadableRows > 0) {
+                <span class="row-sub flag">
+                  {{
+                    (link.unreadableRows === 1 ? 'bank.unreadableOne' : 'bank.unreadable')
+                      | t: { count: link.unreadableRows }
+                  }}
+                </span>
+                @if (canWrite() && configured()) {
+                  <span>
+                    <button
+                      type="button"
+                      class="btn btn-secondary btn-small"
+                      [disabled]="busy()"
+                      (click)="dismissRequested.emit(link)"
+                    >
+                      {{ 'common.dismiss' | t }}
+                      <span class="visually-hidden">{{ link.accountName }}</span>
+                    </button>
+                  </span>
+                }
+              }
+            </div>
+            @if (link.bankBalance !== null && link.currency; as currency) {
+              <p class="balance">
+                <span class="amount">{{ link.bankBalance | money: currency }}</span>
+                @if (link.balanceAsOf) {
+                  <span class="small muted">
+                    {{ 'bank.atBank' | t: { date: (link.balanceAsOf | dateOnly) } }}
+                  </span>
+                }
+              </p>
+            }
+          </li>
+        }
+      </ul>
+    }
+
+    @if (investments().length > 0) {
+      <ul class="rows" [attr.aria-label]="'bank.investments' | t">
+        @for (link of investments(); track link.id) {
+          <li class="row">
+            <div class="row-main">
+              <span class="row-title" dir="auto">{{ link.assetName }}</span>
+              <span class="row-sub">
+                <bdi>{{ link.bankName }}</bdi> · <bdi>{{ link.bankAccountName }}</bdi>
+              </span>
+              <span class="row-sub">{{ 'bank.investment.valued' | t }}</span>
+              @if (link.flag; as flag) {
+                <span class="row-sub flag">{{ investFlagKey[flag] | t }}</span>
+              }
+              @if (link.holdingsSkipped > 0) {
+                <span class="row-sub flag">
+                  {{ 'bank.investment.skipped' | t: { count: link.holdingsSkipped } }}
+                </span>
+              }
+              @if (isOwner() && configured()) {
+                <span>
+                  <button
+                    type="button"
+                    class="btn btn-secondary btn-small"
+                    [disabled]="busy()"
+                    (click)="untrackRequested.emit(link)"
+                  >
+                    {{ 'bank.investment.untrack' | t }}
+                    <span class="visually-hidden">{{ link.assetName }}</span>
+                  </button>
+                </span>
+              }
+            </div>
+            @if (link.bankValue !== null) {
+              <p class="balance">
+                <span class="amount">{{ link.bankValue | money: link.currency }}</span>
+                @if (link.valueAsOf) {
+                  <span class="small muted">
+                    {{ 'bank.atBank' | t: { date: (link.valueAsOf | dateOnly) } }}
+                  </span>
+                }
+              </p>
+            }
+          </li>
+        }
+      </ul>
+      <p class="card-note">{{ 'bank.investment.note' | t }}</p>
+    }
+
+    <div class="cluster">
+      @if (configured() && canWrite()) {
+        <button
+          type="button"
+          class="btn btn-primary"
+          [disabled]="busy() || blocked() !== null"
+          [attr.aria-describedby]="blocked() ? 'bank-blocked-' + connection().id : null"
+          (click)="syncRequested.emit()"
+        >
+          {{ (syncing() ? 'bank.syncing' : 'bank.syncNow') | t }}
+        </button>
+      }
+      @if (configured() && isOwner()) {
+        @if (connection().suspendReason === 'RESTORED') {
+          <button
+            type="button"
+            class="btn btn-secondary"
+            [disabled]="busy()"
+            (click)="resumeRequested.emit()"
+          >
+            {{ 'bank.resume' | t }}
+          </button>
+        }
+        @if (!suspended()) {
+          <a
+            class="btn btn-secondary"
+            [routerLink]="['/bank-connections', connection().id, 'accounts']"
+          >
+            {{ 'bank.linkAccounts' | t }}
+          </a>
+        }
+        <button
+          type="button"
+          class="btn btn-secondary"
+          [disabled]="busy() || !acknowledged()"
+          [attr.aria-expanded]="reconnecting()"
+          (click)="reconnectRequested.emit()"
+        >
+          {{ 'bank.reconnect' | t }}
+        </button>
+      }
+      @if (isOwner()) {
+        <button
+          type="button"
+          class="btn btn-danger"
+          [disabled]="busy()"
+          (click)="disconnectRequested.emit()"
+        >
+          {{ 'bank.disconnect' | t }}
+        </button>
+      }
+    </div>
+    @if (configured() && canWrite() && blocked(); as reason) {
+      <p class="field-hint" [id]="'bank-blocked-' + connection().id">
+        {{ reason | t: { when: (connection().syncNowAllowedAt | dateTime) } }}
+      </p>
+    }
+
+    <ng-content />
+  </div>
+</section>

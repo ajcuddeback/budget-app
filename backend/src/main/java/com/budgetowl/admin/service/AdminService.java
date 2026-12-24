@@ -3,6 +3,8 @@ package com.budgetowl.admin.service;
 import com.budgetowl.auth.domain.UserAccount;
 import com.budgetowl.auth.domain.UserSummary;
 import com.budgetowl.auth.persistence.UserAccountRepository;
+import com.budgetowl.bank.service.SecretSealer;
+import com.budgetowl.calendar.service.CalendarFeedService;
 import com.budgetowl.common.Change;
 import com.budgetowl.common.ConflictException;
 import com.budgetowl.common.ErrorCode;
@@ -10,8 +12,12 @@ import com.budgetowl.common.ForbiddenException;
 import com.budgetowl.common.InvalidRequestException;
 import com.budgetowl.instance.domain.InstanceSettings;
 import com.budgetowl.instance.persistence.InstanceSettingsRepository;
+import com.budgetowl.instance.service.HousePriceIndexService;
 import com.budgetowl.instance.service.InstanceTimeZone;
 import com.budgetowl.instance.service.MetalPriceSource;
+import com.budgetowl.instance.service.SecurityPriceSource;
+import com.budgetowl.instance.service.VinDecoder;
+import com.budgetowl.notify.service.LanHosts;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -54,7 +60,12 @@ public class AdminService {
     private final InstanceSettingsRepository settings;
     private final UserAccountRepository users;
     private final MetalPriceSource metalPrices;
+    private final SecurityPriceSource securityPrices;
+    private final HousePriceIndexService housePriceIndex;
+    private final VinDecoder vinDecoder;
     private final InstanceTimeZone timeZone;
+    private final SecretSealer sealer;
+    private final CalendarFeedService calendarFeeds;
     private final String version;
 
     public AdminService(
@@ -62,13 +73,23 @@ public class AdminService {
             InstanceSettingsRepository settings,
             UserAccountRepository users,
             MetalPriceSource metalPrices,
+            SecurityPriceSource securityPrices,
+            HousePriceIndexService housePriceIndex,
+            VinDecoder vinDecoder,
             InstanceTimeZone timeZone,
+            SecretSealer sealer,
+            CalendarFeedService calendarFeeds,
             @Value("${budgetowl.version}") String version) {
         this.administrators = administrators;
         this.settings = settings;
         this.users = users;
         this.metalPrices = metalPrices;
+        this.securityPrices = securityPrices;
+        this.housePriceIndex = housePriceIndex;
+        this.vinDecoder = vinDecoder;
         this.timeZone = timeZone;
+        this.sealer = sealer;
+        this.calendarFeeds = calendarFeeds;
         this.version = version;
     }
 
@@ -114,7 +135,7 @@ public class AdminService {
     @Transactional
     public SettingsView updateSettings(UUID actorId, SettingsChanges changes) {
         UserAccount administrator = administrators.requireAdministrator(actorId);
-        InstanceSettings current = require();
+        InstanceSettings current = requireForUpdate();
 
         if (current.version() != changes.version()) {
             throw new ConflictException(
@@ -133,6 +154,63 @@ public class AdminService {
 
         if (changes.metalPricesEnabled() != null) {
             current.allowMetalPrices(changes.metalPricesEnabled());
+        }
+
+        if (changes.securityPricesEnabled() != null) {
+            // On needs the self-hoster's key: a switch that could be on with nothing to send would
+            // say prices follow when they never will. Off is always allowed.
+            if (changes.securityPricesEnabled() && !securityPrices.configured()) {
+                throw new InvalidRequestException(
+                        ErrorCode.SECURITY_PRICES_NO_KEY,
+                        "investment prices need BUDGETOWL_SECURITY_PRICES_API_KEY",
+                        Map.of("field", "securityPricesEnabled"));
+            }
+            current.allowSecurityPrices(changes.securityPricesEnabled());
+        }
+
+        if (changes.housePriceIndexEnabled() != null) {
+            if (changes.housePriceIndexEnabled() && !current.isHousePriceIndexEnabled()) {
+                // The first download follows within minutes, not a month from now.
+                housePriceIndex.switchedOn();
+            }
+            current.allowHousePriceIndex(changes.housePriceIndexEnabled());
+        }
+
+        if (changes.vinLookupEnabled() != null) {
+            current.allowVinLookup(changes.vinLookupEnabled());
+        }
+
+        if (changes.notificationsEnabled() != null) {
+            // On needs the instance key that seals each destination (ADR-0074): a switch that
+            // could be on with nothing able to save a destination would promise what never comes.
+            if (changes.notificationsEnabled() && !sealer.isConfigured()) {
+                throw new InvalidRequestException(
+                        ErrorCode.NOTIFICATIONS_NO_KEY,
+                        "notifications need BUDGETOWL_CONNECTIONS_KEY",
+                        Map.of("field", "notificationsEnabled"));
+            }
+            current.allowNotifications(changes.notificationsEnabled());
+        }
+
+        if (changes.notificationsLanHosts() != null) {
+            try {
+                current.listNotificationLanHosts(LanHosts.checked(changes.notificationsLanHosts()));
+            } catch (LanHosts.Refused refused) {
+                // Which entry, never what it said.
+                throw new InvalidRequestException(
+                        ErrorCode.VALIDATION_FAILED,
+                        "a home-network host is not accepted",
+                        Map.of("field", "notificationsLanHosts", "index", refused.index()));
+            }
+        }
+
+        if (changes.calendarFeedsEnabled() != null) {
+            if (!changes.calendarFeedsEnabled()) {
+                // Off ends every link, whatever the switch said before: a PATCH that says off
+                // leaves none behind, even one a racing create slipped in (ADR-0075).
+                calendarFeeds.deleteTheHouseholdsLinks();
+            }
+            current.allowCalendarFeeds(changes.calendarFeedsEnabled());
         }
 
         if (changes.timeZone() != null) {
@@ -341,6 +419,24 @@ public class AdminService {
         if (changes.metalPricesEnabled() != null) {
             named.add("metalPricesEnabled");
         }
+        if (changes.securityPricesEnabled() != null) {
+            named.add("securityPricesEnabled");
+        }
+        if (changes.housePriceIndexEnabled() != null) {
+            named.add("housePriceIndexEnabled");
+        }
+        if (changes.vinLookupEnabled() != null) {
+            named.add("vinLookupEnabled");
+        }
+        if (changes.notificationsEnabled() != null) {
+            named.add("notificationsEnabled");
+        }
+        if (changes.notificationsLanHosts() != null) {
+            named.add("notificationsLanHosts");
+        }
+        if (changes.calendarFeedsEnabled() != null) {
+            named.add("calendarFeedsEnabled");
+        }
         if (changes.timeZone() != null) {
             named.add("timeZone");
         }
@@ -363,7 +459,28 @@ public class AdminService {
                 metalPrices.host(),
                 current.timeZone(),
                 current.updatedAt(),
-                current.version());
+                current.version(),
+                current.isSecurityPricesEnabled(),
+                securityPrices.configured(),
+                securityPrices.host(),
+                current.isHousePriceIndexEnabled(),
+                housePriceIndex.sourceHost(),
+                housePriceIndex.loadedAt(),
+                current.isVinLookupEnabled(),
+                vinDecoder.host(),
+                current.isNotificationsEnabled(),
+                current.notificationsLanHosts(),
+                sealer.isConfigured(),
+                current.isCalendarFeedsEnabled());
+    }
+
+    /** Locked until commit, so a calendar link cannot be made while the switch goes off. */
+    private InstanceSettings requireForUpdate() {
+        return settings.findCurrentForUpdate()
+                .orElseThrow(
+                        () ->
+                                new IllegalStateException(
+                                        "instance_settings has no row; V6 inserts it"));
     }
 
     private InstanceSettings require() {

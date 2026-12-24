@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { firstValueFrom, forkJoin } from 'rxjs';
 import { ApiError, asApiError } from '../../../core/api-error';
 import { AuthService } from '../../../core/auth.service';
@@ -10,6 +11,14 @@ import { ErrorAlertComponent } from '../../../shared/components/error-alert.comp
 import { AdminAccountListComponent } from '../components/account-list.component';
 import { InstanceFactsComponent } from '../components/instance-facts.component';
 import { MetalPricesSwitchComponent } from '../components/metal-prices-switch.component';
+import { HousePriceIndexSwitchComponent } from '../components/house-price-index-switch.component';
+import { SecurityPricesSwitchComponent } from '../components/security-prices-switch.component';
+import {
+  NotificationsSwitchChange,
+  NotificationsSwitchComponent,
+} from '../components/notifications-switch.component';
+import { VinLookupSwitchComponent } from '../components/vin-lookup-switch.component';
+import { CalendarFeedsSwitchComponent } from '../components/calendar-feeds-switch.component';
 import { TimeZonePickerComponent } from '../components/time-zone-picker.component';
 import { SigningInFormComponent } from '../components/signing-in-form.component';
 import { AdminAccount, InstanceInfo, InstanceSettings } from '../data/admin.models';
@@ -54,10 +63,16 @@ const FIELD_LABEL_KEY: Readonly<Record<SettingsField, MessageKey>> = {
   selector: 'app-admin-page',
   imports: [
     TranslatePipe,
+    RouterLink,
     ErrorAlertComponent,
     ConfirmDialogComponent,
     InstanceFactsComponent,
     MetalPricesSwitchComponent,
+    SecurityPricesSwitchComponent,
+    NotificationsSwitchComponent,
+    HousePriceIndexSwitchComponent,
+    VinLookupSwitchComponent,
+    CalendarFeedsSwitchComponent,
     TimeZonePickerComponent,
     SigningInFormComponent,
     AdminAccountListComponent,
@@ -107,9 +122,29 @@ export class AdminPage {
     action: this.i18n.t('admin.oidcOffConfirm'),
   }));
 
+  protected readonly indexSaving = signal(false);
+  protected readonly indexError = signal<ApiError | null>(null);
+  protected readonly indexSavedOn = signal<boolean | null>(null);
+  /** When the house price index was last stored, as the console says a date. */
+  protected readonly indexLoadedAt = computed(() => {
+    const loaded = this.settings()?.housePriceIndexLoadedAt;
+    return loaded ? this.i18n.formatDate(loaded) : null;
+  });
   protected readonly metalSaving = signal(false);
   protected readonly metalError = signal<ApiError | null>(null);
   protected readonly metalSavedOn = signal<boolean | null>(null);
+  protected readonly securitySaving = signal(false);
+  protected readonly securityError = signal<ApiError | null>(null);
+  protected readonly securitySavedOn = signal<boolean | null>(null);
+  protected readonly notificationsSaving = signal(false);
+  protected readonly notificationsError = signal<ApiError | null>(null);
+  protected readonly notificationsSaved = signal(false);
+  protected readonly vinSaving = signal(false);
+  protected readonly vinError = signal<ApiError | null>(null);
+  protected readonly vinSavedOn = signal<boolean | null>(null);
+  protected readonly calendarSaving = signal(false);
+  protected readonly calendarError = signal<ApiError | null>(null);
+  protected readonly calendarSavedOn = signal<boolean | null>(null);
 
   protected readonly zoneNames = signal<readonly string[]>([]);
   protected readonly zoneSaving = signal(false);
@@ -320,6 +355,141 @@ export class AdminPage {
       }
     } finally {
       this.metalSaving.set(false);
+    }
+  }
+
+  /** Investment prices on or off (ADR-0071): its own save, as the metal prices switch. */
+  protected async setSecurityPrices(on: boolean): Promise<void> {
+    const current = this.settings();
+    if (!current || this.securitySaving()) {
+      return;
+    }
+    this.securitySaving.set(true);
+    this.securityError.set(null);
+    this.securitySavedOn.set(null);
+    try {
+      const saved = await firstValueFrom(
+        this.service.updateSettings({ securityPricesEnabled: on, version: current.version }),
+      );
+      this.settings.set(saved);
+      this.securitySavedOn.set(saved.securityPricesEnabled === true);
+    } catch (thrown) {
+      this.securityError.set(asApiError(thrown));
+      try {
+        this.settings.set(await firstValueFrom(this.service.settings()));
+      } catch {
+        // The alert already says the save failed; a second one adds nothing to act on.
+      }
+    } finally {
+      this.securitySaving.set(false);
+    }
+  }
+
+  /** The house price index on or off (ADR-0072): its own save, as the metal prices switch. */
+  protected async setHousePriceIndex(on: boolean): Promise<void> {
+    const current = this.settings();
+    if (!current || this.indexSaving()) {
+      return;
+    }
+    this.indexSaving.set(true);
+    this.indexError.set(null);
+    this.indexSavedOn.set(null);
+    try {
+      const saved = await firstValueFrom(
+        this.service.updateSettings({ housePriceIndexEnabled: on, version: current.version }),
+      );
+      this.settings.set(saved);
+      this.indexSavedOn.set(saved.housePriceIndexEnabled === true);
+    } catch (thrown) {
+      this.indexError.set(asApiError(thrown));
+      try {
+        this.settings.set(await firstValueFrom(this.service.settings()));
+      } catch {
+        // The alert already says the save failed; a second one adds nothing to act on.
+      }
+    } finally {
+      this.indexSaving.set(false);
+    }
+  }
+
+  /** VIN lookup on or off (ADR-0073): its own save, as the price switches. */
+  protected async setVinLookup(on: boolean): Promise<void> {
+    const current = this.settings();
+    if (!current || this.vinSaving()) {
+      return;
+    }
+    this.vinSaving.set(true);
+    this.vinError.set(null);
+    this.vinSavedOn.set(null);
+    try {
+      const saved = await firstValueFrom(
+        this.service.updateSettings({ vinLookupEnabled: on, version: current.version }),
+      );
+      this.settings.set(saved);
+      this.vinSavedOn.set(saved.vinLookupEnabled === true);
+    } catch (thrown) {
+      this.vinError.set(asApiError(thrown));
+      try {
+        this.settings.set(await firstValueFrom(this.service.settings()));
+      } catch {
+        // The alert already says the save failed; a second one adds nothing to act on.
+      }
+    } finally {
+      this.vinSaving.set(false);
+    }
+  }
+
+  /** Either notification switch (ADR-0074): its own save, as the price switches, with the re-read. */
+  protected async setNotifications(change: NotificationsSwitchChange): Promise<void> {
+    const current = this.settings();
+    if (!current || this.notificationsSaving()) {
+      return;
+    }
+    this.notificationsSaving.set(true);
+    this.notificationsError.set(null);
+    this.notificationsSaved.set(false);
+    try {
+      const saved = await firstValueFrom(
+        this.service.updateSettings({ ...change, version: current.version }),
+      );
+      this.settings.set(saved);
+      this.notificationsSaved.set(true);
+    } catch (thrown) {
+      this.notificationsError.set(asApiError(thrown));
+      try {
+        this.settings.set(await firstValueFrom(this.service.settings()));
+      } catch {
+        // The alert already says the save failed; a second one adds nothing to act on.
+      }
+    } finally {
+      this.notificationsSaving.set(false);
+    }
+  }
+
+  /** Calendar links on or off (ADR-0075). Off ends every member's link, so it has its own save. */
+  protected async setCalendarFeeds(on: boolean): Promise<void> {
+    const current = this.settings();
+    if (!current || this.calendarSaving()) {
+      return;
+    }
+    this.calendarSaving.set(true);
+    this.calendarError.set(null);
+    this.calendarSavedOn.set(null);
+    try {
+      const saved = await firstValueFrom(
+        this.service.updateSettings({ calendarFeedsEnabled: on, version: current.version }),
+      );
+      this.settings.set(saved);
+      this.calendarSavedOn.set(saved.calendarFeedsEnabled === true);
+    } catch (thrown) {
+      this.calendarError.set(asApiError(thrown));
+      try {
+        this.settings.set(await firstValueFrom(this.service.settings()));
+      } catch {
+        // The alert already says the save failed; a second one adds nothing to act on.
+      }
+    } finally {
+      this.calendarSaving.set(false);
     }
   }
 

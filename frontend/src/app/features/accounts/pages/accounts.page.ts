@@ -1,4 +1,13 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  inject,
+  signal,
+  untracked,
+} from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { ApiError, asApiError } from '../../../core/api-error';
 import { AuthService } from '../../../core/auth.service';
@@ -26,8 +35,11 @@ import {
   isKnownToHaveHistory,
 } from '../data/account.models';
 import { localToday } from '../data/card.models';
+import { plainAmount } from '../../bank/data/link-form';
 import { CorrectBalanceComponent } from '../components/correct-balance.component';
 import { AccountsService } from '../data/accounts.service';
+import { CardsService } from '../data/cards.service';
+import { CreditUsage, HouseholdCardUsage } from '../../../shared/credit-usage';
 
 /** What the dialog is open for. A `null` account means "add one". */
 interface DialogTarget {
@@ -70,6 +82,7 @@ const FIELD_LABEL_KEY: Readonly<Record<AccountField, MessageKey>> = {
 @Component({
   selector: 'app-accounts-page',
   imports: [
+    RouterLink,
     TranslatePipe,
     ErrorAlertComponent,
     NoHouseholdComponent,
@@ -84,6 +97,7 @@ const FIELD_LABEL_KEY: Readonly<Record<AccountField, MessageKey>> = {
 })
 export class AccountsPage {
   private readonly service = inject(AccountsService);
+  private readonly cards = inject(CardsService);
   private readonly auth = inject(AuthService);
   private readonly i18n = inject(I18nService);
 
@@ -92,6 +106,17 @@ export class AccountsPage {
   protected readonly noHousehold = signal(false);
   private readonly accounts = signal<readonly Account[]>([]);
   private readonly totalElements = signal(0);
+  /**
+   * Every card with a limit and the per-currency totals (#64), or `null` when they could not be
+   * read (a server a release behind): then the list shows exactly what it did before.
+   */
+  private readonly cardUsage = signal<HouseholdCardUsage | null>(null);
+  private usageTicket = 0;
+
+  protected readonly usageById = computed<ReadonlyMap<string, CreditUsage>>(
+    () => new Map((this.cardUsage()?.cards ?? []).map((card) => [card.accountId, card.usage])),
+  );
+  protected readonly usageTotals = computed(() => this.cardUsage()?.totals ?? []);
 
   protected readonly showArchived = signal(false);
 
@@ -140,6 +165,7 @@ export class AccountsPage {
   /** Correct balance (#133). The preview is the server's; nothing here works out a figure. */
   protected readonly today = localToday();
   protected readonly correction = signal<Account | null>(null);
+  protected readonly correctionPrefill = signal<BalanceCorrectionRequest | null>(null);
   protected readonly correctionPreview = signal<BalanceCorrectionPreview | null>(null);
   protected readonly correctionPreviewing = signal(false);
   protected readonly correctionPreviewError = signal<ApiError | null>(null);
@@ -182,6 +208,27 @@ export class AccountsPage {
 
   constructor() {
     void this.load();
+    // Whenever the list changes (a load, a limit edited, a card archived), usage follows it.
+    effect(() => {
+      if (this.accounts().length > 0) {
+        untracked(() => void this.readUsage());
+      }
+    });
+  }
+
+  /** Beside the list: failing to read it never fails the page, and a stale answer is dropped. */
+  private async readUsage(): Promise<void> {
+    const ticket = ++this.usageTicket;
+    try {
+      const usage = await firstValueFrom(this.cards.usage());
+      if (ticket === this.usageTicket) {
+        this.cardUsage.set(usage);
+      }
+    } catch {
+      if (ticket === this.usageTicket) {
+        this.cardUsage.set(null);
+      }
+    }
   }
 
   protected async load(): Promise<void> {
@@ -232,7 +279,21 @@ export class AccountsPage {
     this.actionErrorAccount.set(null);
     this.resetCorrectionFigures();
     this.correctionError.set(null);
+    this.correctionPrefill.set(null);
     this.correction.set(account);
+  }
+
+  /** The same action, starting from what the bank said and the day it said it (rule 32). */
+  protected openBankCorrection(account: Account): void {
+    const bank = account.bank;
+    if (!bank?.balance) {
+      return;
+    }
+    this.openCorrection(account);
+    this.correctionPrefill.set({
+      statedBalance: plainAmount(bank.balance),
+      asOf: bank.asOfDate,
+    });
   }
 
   protected closeCorrection(): void {
@@ -321,6 +382,11 @@ export class AccountsPage {
       // The patched balance stays; the next visit reads the list again.
     }
   }
+
+  /** A linked account is unlinked first (bank-connections.md); the alert links there. */
+  protected readonly bankLinked = computed(
+    () => this.actionError()?.code === 'account-bank-linked',
+  );
 
   /** A notice is about the last thing that happened, and that moment has passed. */
   private forgetNotice(): void {

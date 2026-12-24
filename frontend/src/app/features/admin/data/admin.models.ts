@@ -49,6 +49,33 @@ export interface InstanceSettings {
   metalPricesEnabled?: boolean;
   /** The host the server would ask for spot prices, from its environment. */
   metalPricesSource?: string;
+  /** Investment prices (ADR-0071). Optional, as the metal switch: absent from an older server. */
+  securityPricesEnabled?: boolean;
+  /** Whether the self-hoster has set a key. Never the key itself. */
+  securityPricesConfigured?: boolean;
+  /** The host the server would ask for closing prices. */
+  securityPricesSource?: string;
+  /** The house price index (ADR-0072). Optional: absent from an older server, which offers none. */
+  housePriceIndexEnabled?: boolean;
+  /** The host the server downloads the index from. */
+  housePriceIndexSource?: string;
+  /** When the index was last stored; `null` for never. */
+  housePriceIndexLoadedAt?: string | null;
+  /** VIN lookup (ADR-0073). Optional, as the price switches: absent from an older server. */
+  vinLookupEnabled?: boolean;
+  /** The host a VIN would be sent to, from the server's environment. */
+  vinLookupSource?: string;
+  /** Notifications to members' own ntfy topics and webhooks (ADR-0074). Absent from an older server. */
+  notificationsEnabled?: boolean;
+  /**
+   * The hosts on the home network a destination may name, exact `host` or `host:port`, at most 10.
+   * Only these may be reached on a private address, or over http.
+   */
+  notificationsLanHosts?: string[];
+  /** Whether the instance key that seals destinations is set. Never the key itself. */
+  notificationsConfigured?: boolean;
+  /** Calendar links (ADR-0075). Optional: absent from a server a release behind, and no switch. */
+  calendarFeedsEnabled?: boolean;
   /**
    * The IANA zone "today" is read in (ADR-0053). `null` until one is chosen, and then the server
    * reads UTC. Absent from a server a release behind.
@@ -109,6 +136,14 @@ export interface UpdateSettingsRequest {
   oidcClientSecret?: string;
   oidcProvisioningEnabled?: boolean;
   metalPricesEnabled?: boolean;
+  securityPricesEnabled?: boolean;
+  housePriceIndexEnabled?: boolean;
+  vinLookupEnabled?: boolean;
+  notificationsEnabled?: boolean;
+  /** Replaces the whole list. */
+  notificationsLanHosts?: string[];
+  /** Off ends every calendar link. */
+  calendarFeedsEnabled?: boolean;
   timeZone?: string;
   version: number;
 }

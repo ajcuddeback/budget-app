@@ -1,0 +1,206 @@
+package com.budgetowl.bank.service;
+
+import com.budgetowl.bank.domain.ConnectionStatus;
+import com.budgetowl.bank.domain.InvestmentLinkFlag;
+import com.budgetowl.bank.domain.LinkFlag;
+import com.budgetowl.bank.domain.SuspendReason;
+import com.budgetowl.common.Money;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.util.List;
+import java.util.UUID;
+
+/** What the services report. Names and amounts are redacted from every {@code toString}. */
+public final class BankViews {
+
+    private BankViews() {}
+
+    public record Status(
+            boolean configured, boolean acknowledged, int acknowledgementVersion, int needsYou) {}
+
+    public record Connection(
+            UUID id,
+            ConnectionStatus status,
+            SuspendReason suspendReason,
+            boolean mine,
+            Instant lastSyncAt,
+            Instant lastSuccessAt,
+            List<String> messages,
+            List<Link> links,
+            int openQuestions,
+            Instant syncNowAllowedAt,
+            String syncNowBlockedReason,
+            List<InvestmentLink> investments) {
+
+        @Override
+        public String toString() {
+            return "Connection[id=" + id + ", status=" + status + "]";
+        }
+    }
+
+    /**
+     * A bank account tracked as an investment (#99, rule 32a): no rows, a value each sync.
+     *
+     * @param bankValue the investment's value as the bank last gave it, in its currency
+     * @param holdingsRead how many holdings the last sync applied
+     * @param holdingsSkipped how many it could not read
+     */
+    public record InvestmentLink(
+            UUID id,
+            UUID assetId,
+            String assetName,
+            String bankName,
+            String bankAccountName,
+            boolean createdAsset,
+            InvestmentLinkFlag flag,
+            Money bankValue,
+            String currency,
+            Instant valueAsOf,
+            int holdingsRead,
+            int holdingsSkipped) {
+
+        @Override
+        public String toString() {
+            return "InvestmentLink[id=" + id + "]";
+        }
+    }
+
+    public record Link(
+            UUID id,
+            UUID accountId,
+            String accountName,
+            String bankName,
+            String bankAccountName,
+            LocalDate syncFrom,
+            boolean createdAccount,
+            LinkFlag flag,
+            Money bankBalance,
+            Instant balanceAsOf,
+            int unreadableRows,
+            int openQuestions) {
+
+        @Override
+        public String toString() {
+            return "Link[id=" + id + "]";
+        }
+    }
+
+    /** One account at the bank, as the Link accounts screen offers it. */
+    public record BankAccountChoice(
+            String accountKey,
+            String bankName,
+            String name,
+            String lastFour,
+            String currency,
+            Money balance,
+            Instant balanceAsOf,
+            UUID linkId,
+            UUID linkedAccountId,
+            LocalDate syncFrom,
+            UUID suggestedAccountId,
+            int syncedElsewhere,
+            boolean createdAccount,
+            UUID investmentLinkId,
+            UUID linkedAssetId) {
+
+        @Override
+        public String toString() {
+            return "BankAccountChoice[redacted]";
+        }
+    }
+
+    /** An investment a bank account may be tracked as: not sold, not linked (#99). */
+    public record LinkableInvestment(UUID assetId, String name, String currency) {
+
+        @Override
+        public String toString() {
+            return "LinkableInvestment[assetId=" + assetId + "]";
+        }
+    }
+
+    /** A Budget Owl account that may be linked, and the sync-from date it would get (rule 8). */
+    public record LinkableAccount(
+            UUID accountId,
+            String name,
+            String currency,
+            LocalDate defaultSyncFrom,
+            LocalDate openedFromBankOn) {
+
+        @Override
+        public String toString() {
+            return "LinkableAccount[accountId=" + accountId + "]";
+        }
+    }
+
+    public record ProviderList(
+            List<BankAccountChoice> accounts,
+            List<LinkableAccount> linkableAccounts,
+            List<String> messages,
+            List<LinkableInvestment> linkableInvestments) {
+
+        @Override
+        public String toString() {
+            return "ProviderList[accounts=" + accounts.size() + "]";
+        }
+    }
+
+    public record Saved(Connection connection, int moved, List<NotMoved> notMoved) {}
+
+    /** Why a synced row stayed where it was. */
+    public enum Held {
+        CURRENCY,
+        TRANSFER,
+        RECONCILED,
+        /** A bill, debt, goal, envelope, income, card payment or holding records it. */
+        ATTACHED
+    }
+
+    /** A synced row a relink left in its account, to fix by hand. */
+    public record NotMoved(UUID id, LocalDate date, String payee, Money amount, Held reason) {
+
+        @Override
+        public String toString() {
+            return "NotMoved[id=" + id + ", reason=" + reason + "]";
+        }
+    }
+
+    public record Question(
+            UUID id,
+            UUID connectionId,
+            UUID linkId,
+            UUID accountId,
+            String accountName,
+            LocalDate date,
+            Money amount,
+            String payeeName,
+            String note,
+            Candidate match,
+            UUID bankRowId,
+            String matchToken,
+            Instant createdAt) {
+
+        @Override
+        public String toString() {
+            return "Question[id=" + id + "]";
+        }
+    }
+
+    /** The recorded row a held one resembles, as it is now. */
+    public record Candidate(
+            UUID transactionId,
+            LocalDate date,
+            Money amount,
+            String payeeName,
+            boolean adoptsDate,
+            boolean adoptsPayee,
+            boolean sameOffered) {
+
+        @Override
+        public String toString() {
+            return "Candidate[transactionId=" + transactionId + "]";
+        }
+    }
+
+    public record Questions(
+            List<Question> content, int page, int size, long totalElements, int totalPages) {}
+}

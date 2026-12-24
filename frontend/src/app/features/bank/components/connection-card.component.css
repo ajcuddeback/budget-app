@@ -1,0 +1,40 @@
+/* Tokens only. */
+.messages-title {
+  margin: 0;
+  font-weight: 700;
+}
+
+.messages {
+  margin: var(--space-1) 0 0;
+  padding-inline-start: var(--space-4);
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+
+.balance {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  margin: 0;
+}
+
+.amount {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+
+.flag {
+  color: var(--color-accent-text);
+  font-weight: 600;
+}
+
+@media (max-width: 30rem) {
+  .balance {
+    align-items: flex-start;
+  }
+}
+
+/* The stack spaces these; their own margins would double it. */
+.stack > p {
+  margin: 0;
+}

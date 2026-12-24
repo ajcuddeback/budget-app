@@ -12,6 +12,7 @@ import com.budgetowl.household.domain.Household;
 import java.math.BigDecimal;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
+import java.time.YearMonth;
 import java.util.Currency;
 import org.junit.jupiter.api.Test;
 
@@ -124,5 +125,39 @@ class BillTest {
         assertThatIllegalArgumentException().isThrownBy(() -> bill.rename("   "));
         assertThatIllegalArgumentException()
                 .isThrownBy(() -> bill.rename("x".repeat(Bill.NAME_MAX_LENGTH + 1)));
+    }
+
+    @Test
+    void anEndDateKeepsTheDatesOnOrBeforeItAndNoneAfter() {
+        Bill bill = bill(household(), "50.00", Recurrence.weekly(DayOfWeek.FRIDAY));
+
+        bill.endOn(LocalDate.of(2099, 3, 13));
+
+        assertThat(bill.datesIn(YearMonth.of(2099, 3)))
+                .containsExactly(LocalDate.of(2099, 3, 6), LocalDate.of(2099, 3, 13));
+        assertThat(bill.datesIn(YearMonth.of(2099, 4))).isEmpty();
+        assertThat(bill.endedBy(LocalDate.of(2099, 3, 13))).isFalse();
+        assertThat(bill.endedBy(LocalDate.of(2099, 3, 14))).isTrue();
+        assertThat(bill.isActive()).as("ending is not retiring").isTrue();
+
+        bill.endOn(null);
+        assertThat(bill.datesIn(YearMonth.of(2099, 4))).hasSize(4);
+        assertThat(bill.endedBy(LocalDate.of(2200, 1, 1))).isFalse();
+    }
+
+    @Test
+    void aBillCannotEndBeforeItStartsAndAOneTimeBillTakesNoEnd() {
+        Bill bill = bill(household(), "50.00", Recurrence.monthly(5));
+        bill.startOn(LocalDate.of(2099, 4, 1));
+
+        assertThatIllegalArgumentException()
+                .isThrownBy(() -> bill.endOn(LocalDate.of(2099, 3, 31)));
+        bill.endOn(LocalDate.of(2099, 4, 1));
+        assertThat(bill.endDate()).contains(LocalDate.of(2099, 4, 1));
+
+        Bill once = bill(household(), "90.00", Recurrence.oneTime(LocalDate.of(2099, 5, 10)));
+        once.endOn(LocalDate.of(2099, 4, 30));
+        assertThat(once.endDate()).isEmpty();
+        assertThat(once.datesIn(YearMonth.of(2099, 5))).containsExactly(LocalDate.of(2099, 5, 10));
     }
 }

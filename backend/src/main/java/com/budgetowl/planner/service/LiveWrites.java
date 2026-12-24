@@ -122,7 +122,8 @@ class LiveWrites {
                                             null,
                                             add.startDate(),
                                             null,
-                                            null),
+                                            null,
+                                            add.endDate()),
                                     null)
                             .id();
             case ChangePayloads.BillEdit edit ->
@@ -145,8 +146,13 @@ class LiveWrites {
                                                     : Change.setTo(edit.startDate()),
                                             Change.unchanged(),
                                             Change.unchanged(),
-                                            null,
-                                            version),
+                                            // The dated term and the end date are written as
+                                            // the bill form writes them (#85).
+                                            edit.effectiveFrom(),
+                                            version,
+                                            edit.endDate() == null
+                                                    ? Change.unchanged()
+                                                    : Change.setTo(edit.endDate())),
                                     null)
                             .id();
             case ChangePayloads.IncomeAdd add ->

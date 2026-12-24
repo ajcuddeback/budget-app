@@ -200,6 +200,108 @@ class TransactionTest {
                 .isThrownBy(() -> Transaction.of(account(), DATE, Money.of("-1.00", "GBP"), null));
     }
 
+    @Test
+    void onlyARowWithTheBankSchemeIsFromTheBank() {
+        Transaction fromBank = transaction("-42.50");
+        fromBank.importedAs("sfin1:acct/123");
+        Transaction fromAFile = transaction("-42.50");
+        fromAFile.importedAs("ofx-12345");
+
+        assertThat(fromBank.isFromBank()).isTrue();
+        assertThat(fromAFile.isFromBank()).isFalse();
+        assertThat(transaction("-42.50").isFromBank()).isFalse();
+    }
+
+    @Test
+    void aBankRowHasItsPayeeAndCategoryBackWhenItStopsBeingATransferLeg() {
+        Transaction row = filedBankRow();
+
+        pairAsTransferLeg(row, UUID.randomUUID());
+        row.linkToTransfer(null);
+
+        assertThat(row.payeeId()).contains(PAYEE);
+        assertThat(row.categoryId()).contains(CATEGORY);
+        assertThat(row.isTransfer()).isFalse();
+    }
+
+    @Test
+    void anImportedRowThatIsNotTheBanksStaysUnfiledWhenUnpaired() {
+        Transaction row = transaction("-500.00");
+        row.importedAs("ofx-12345");
+        row.payTo(PAYEE);
+        row.fileUnder(CATEGORY);
+
+        pairAsTransferLeg(row, UUID.randomUUID());
+        row.linkToTransfer(null);
+
+        assertThat(row.payeeId()).isEmpty();
+        assertThat(row.categoryId()).isEmpty();
+    }
+
+    @Test
+    void aBankRowMovedToAnotherTransferKeepsWhatItWasFiledAsBeforeTheFirst() {
+        Transaction row = filedBankRow();
+        pairAsTransferLeg(row, UUID.randomUUID());
+        row.payTo(UUID.randomUUID());
+
+        row.linkToTransfer(UUID.randomUUID());
+        row.payTo(null);
+        row.linkToTransfer(null);
+
+        assertThat(row.payeeId()).contains(PAYEE);
+    }
+
+    @Test
+    void unpairingABankRowThatWasNeverATransferLegKeepsWhatItHas() {
+        Transaction row = filedBankRow();
+
+        row.linkToTransfer(null);
+
+        assertThat(row.payeeId()).contains(PAYEE);
+        assertThat(row.categoryId()).contains(CATEGORY);
+    }
+
+    @Test
+    void unpairingATransferLegTakesItOutOfItsCardPaymentGroup() {
+        Transaction leg = transaction("-500.00");
+        leg.linkToTransfer(UUID.randomUUID());
+        leg.inCardPaymentGroup(UUID.randomUUID());
+
+        leg.linkToTransfer(null);
+
+        assertThat(leg.cardPaymentGroupId()).isEmpty();
+    }
+
+    @Test
+    void movingATransferLegToAnotherTransferKeepsItsCardPaymentGroup() {
+        Transaction leg = transaction("-500.00");
+        UUID lumpSum = UUID.randomUUID();
+        leg.linkToTransfer(UUID.randomUUID());
+        leg.inCardPaymentGroup(lumpSum);
+
+        leg.linkToTransfer(UUID.randomUUID());
+
+        assertThat(leg.cardPaymentGroupId()).contains(lumpSum);
+    }
+
+    private static final UUID PAYEE = UUID.fromString("00000000-0000-0000-0000-0000000000b1");
+    private static final UUID CATEGORY = UUID.fromString("00000000-0000-0000-0000-0000000000c1");
+
+    private static Transaction filedBankRow() {
+        Transaction row = transaction("-500.00");
+        row.importedAs("sfin1:acct/123");
+        row.payTo(PAYEE);
+        row.fileUnder(CATEGORY);
+        return row;
+    }
+
+    /** As the transfer service does: link first, then clear what a leg cannot carry. */
+    private static void pairAsTransferLeg(Transaction row, UUID group) {
+        row.linkToTransfer(group);
+        row.payTo(null);
+        row.fileUnder(null);
+    }
+
     private static Transaction transaction(String amount) {
         return Transaction.of(account(), DATE, Money.of(amount, "GBP"), TransactionStatus.CLEARED);
     }

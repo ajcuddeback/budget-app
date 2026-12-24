@@ -4,6 +4,8 @@
 - **Date:** 2026-11-26
 - **Deciders:** Repository owner (decisions 3 and 4 of `docs/features/weekly-check-in.md`)
 - **Amended:** 2026-12-09 (issue #112) — see "Amendment: a charge rule also settles a bill as a charge arrives" below
+- **Amended:** 2026-12-24 (issue #97) — payee rules are the rules of ADR-0076, and also file and
+  rename new imported and synced rows
 
 ## Context
 

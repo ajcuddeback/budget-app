@@ -50,9 +50,7 @@ class PlanCandidateOptions extends StatelessWidget {
     final l = context.l10n;
     final none = noneLabel;
     final bill = candidates.billFor(choice);
-    final debt = bill != null && bill.debtPrompt && !bill.paidWithoutTransaction
-        ? bill.debtName
-        : null;
+    final debt = bill != null && bill.debtPrompt ? bill.debtName : null;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -95,6 +93,7 @@ class PlanCandidateOptions extends StatelessWidget {
                     suggested: paycheck.suggested,
                     suggestedBy: paycheck.suggestedBy,
                     differs: !paycheck.amountMatches,
+                    receivedWithoutDeposit: paycheck.receivedWithoutDeposit,
                   ),
                 ),
             ],
@@ -109,6 +108,13 @@ class PlanCandidateOptions extends StatelessWidget {
             title: Text(l.planLink_remember(payee)),
             subtitle: Text(l.planLink_rememberHint(payee)),
             onChanged: (on) => onRemember(on ?? false),
+          ),
+        if (debt != null && bill!.existingPayment != null)
+          CardNote(
+            l.planLink_alreadyLogged(
+              context.money(bill.existingPayment!.amount),
+              context.date(bill.existingPayment!.date),
+            ),
           ),
         if (debt != null)
           CheckboxListTile(
@@ -132,9 +138,12 @@ Widget? _tags(
   SuggestedBy? suggestedBy,
   bool overdue = false,
   bool paidWithoutTransaction = false,
+  bool receivedWithoutDeposit = false,
 }) {
   final l = context.l10n;
-  if (!suggested && !overdue && !differs && !paidWithoutTransaction) return null;
+  if (!suggested && !overdue && !differs && !paidWithoutTransaction && !receivedWithoutDeposit) {
+    return null;
+  }
   return Padding(
     padding: const EdgeInsetsDirectional.only(top: SpaceTokens.s1),
     child: Wrap(
@@ -149,6 +158,7 @@ Widget? _tags(
             SuggestedBy.other || null => l.planLink_phone_suggested,
           }, strong: true),
         if (paidWithoutTransaction) Tag(l.bills_paidNoTransaction),
+        if (receivedWithoutDeposit) Tag(l.planLink_receivedNoDeposit),
         if (overdue) Tag(l.planLink_overdue),
         if (differs) Tag(l.planLink_amountDiffers),
       ],

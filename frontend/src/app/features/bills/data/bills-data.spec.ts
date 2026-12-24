@@ -425,6 +425,38 @@ describe('This bill pays off a debt', () => {
   });
 });
 
+describe('a bill end date (#85)', () => {
+  it('is sent on create when chosen, and never for a one-time item', () => {
+    expect(buildBillCreate(billForm({ endDate: '2027-06-30' }))).toMatchObject({
+      endDate: '2027-06-30',
+    });
+    expect('endDate' in buildBillCreate(billForm({ endDate: '' }))).toBe(false);
+    const once = billForm({
+      endDate: '2027-06-30',
+      schedule: schedule({ kind: 'ONE_TIME', anchorDate: '2027-02-01' }),
+    });
+    expect('endDate' in buildBillCreate(once)).toBe(false);
+  });
+
+  it('is set, moved and removed by a patch, and left out when it did not change', () => {
+    expect(buildBillPatch(RENT, billForm({ endDate: '2027-06-30' }))).toEqual({
+      version: 1,
+      endDate: '2027-06-30',
+    });
+    expect(buildBillPatch({ ...RENT, endDate: '2027-06-30' }, billForm({ endDate: '' }))).toEqual({
+      version: 1,
+      endDate: null,
+    });
+    // An edit that leaves it says nothing about it, as an older phone's edit does.
+    expect(
+      patchIsEmpty(
+        buildBillPatch({ ...RENT, endDate: '2027-06-30' }, billForm({ endDate: '2027-06-30' })),
+      ),
+    ).toBe(true);
+    expect('endDate' in buildBillPatch({ ...RENT, endDate: '2027-06-30' }, billForm())).toBe(false);
+  });
+});
+
 describe('buildBillPatch', () => {
   it('sets and clears a start date', () => {
     expect(buildBillPatch(RENT, billForm({ startDate: '2026-12-05' }))).toEqual({

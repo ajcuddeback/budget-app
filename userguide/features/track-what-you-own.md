@@ -22,7 +22,7 @@ To link an asset to its loan, the loan needs to be in your debt plan first. See
    In the mobile app, it's under **More**.
 
    The **Assets** page has a tab for each kind of asset you hold: **Metals**, **Property**,
-   **Vehicles** and **Other**. A kind you hold nothing of has no tab. It opens on **Metals**.
+   **Vehicles**, **Investments** and **Other**. A kind you hold nothing of has no tab. It opens on **Metals**.
 
    ![The Assets page opening on the Metals tab: a tab for each kind you hold, the total for that kind, Metals over time, and one row each for gold and silver.](../images/track-what-you-own--list.png)
 
@@ -55,10 +55,11 @@ To link an asset to its loan, the loan needs to be in your debt plan first. See
 
    The **Add an asset** window opens.
 
-4. Choose what it is in **What it is**: **Homes and property**, **Vehicles**, **Precious metals**
-   or **Other assets**.
+4. Choose what it is in **What it is**: **Homes and property**, **Vehicles**, **Precious metals**,
+   **Investments** or **Other assets**.
 
-   You can't change this later.
+   You can't change this later. For **Investments**, see
+   [Track your investments](track-your-investments.md).
 
 5. Enter a name in **Name**, like **Our home**.
 
@@ -169,6 +170,7 @@ you sold it, use **Sell** instead, so its history is kept. See
 ## Related
 
 - [See your metals over time](see-your-metals-over-time.md)
+- [Track your investments](track-your-investments.md)
 - [Keep the value of your home or car over time](keep-the-value-of-your-home-or-car-over-time.md)
 - [Sell an asset or part of a holding](sell-an-asset-or-part-of-a-holding.md)
 - [See your net worth](see-your-net-worth.md)

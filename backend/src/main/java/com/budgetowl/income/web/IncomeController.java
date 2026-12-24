@@ -1,6 +1,7 @@
 package com.budgetowl.income.web;
 
 import com.budgetowl.auth.service.TransportAuthentication;
+import com.budgetowl.common.DeclinedBankRows;
 import com.budgetowl.idempotency.web.Idempotent;
 import com.budgetowl.income.service.IncomeChanges;
 import com.budgetowl.income.service.IncomeService;
@@ -121,6 +122,7 @@ public class IncomeController {
             @PathVariable UUID id,
             @PathVariable LocalDate payDate,
             @Valid @RequestBody ReceivePaycheckRequest body) {
+        DeclinedBankRows.declare(body.bankRowsDeclined());
         return PaycheckResponse.of(
                 income.receive(
                         caller.userId(),
@@ -129,7 +131,8 @@ public class IncomeController {
                         body.receivedAmount(),
                         body.transactionId(),
                         body.recordDeposit(),
-                        Boolean.TRUE.equals(body.requireDeposit())));
+                        Boolean.TRUE.equals(body.requireDeposit()),
+                        body.bankMatchToken()));
     }
 
     /** Undoes a receipt: the paycheck counts its plan figure again. */

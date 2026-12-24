@@ -2,8 +2,11 @@ package com.budgetowl.transfer.service;
 
 import com.budgetowl.account.domain.Account;
 import com.budgetowl.account.persistence.AccountRepository;
+import com.budgetowl.bankmatch.service.ClaimedRows;
 import com.budgetowl.bill.persistence.BillOccurrenceRepository;
 import com.budgetowl.bill.service.BillService;
+import com.budgetowl.card.persistence.CardCashBackRepository;
+import com.budgetowl.card.persistence.CardItemPaymentRepository;
 import com.budgetowl.card.service.CardPaymentEffects;
 import com.budgetowl.common.AmountText;
 import com.budgetowl.common.Change;
@@ -23,6 +26,7 @@ import com.budgetowl.transaction.domain.Transaction;
 import com.budgetowl.transaction.domain.TransactionStatus;
 import com.budgetowl.transaction.persistence.TransactionAccount;
 import com.budgetowl.transaction.persistence.TransactionRepository;
+import com.budgetowl.transaction.service.TransactionLocks;
 import com.budgetowl.transaction.service.TransactionService;
 import com.budgetowl.transaction.service.TransactionView;
 import java.math.BigDecimal;
@@ -92,6 +96,8 @@ public class TransferService {
     private final BillOccurrenceRepository billOccurrences;
     private final GoalContributionRepository goalContributions;
     private final CardPaymentEffects cardPayments;
+    private final CardItemPaymentRepository cardItems;
+    private final CardCashBackRepository cashBacks;
 
     public TransferService(
             TransactionRepository transactions,
@@ -101,7 +107,10 @@ public class TransferService {
             EnvelopeEntryRepository envelopeEntries,
             BillOccurrenceRepository billOccurrences,
             GoalContributionRepository goalContributions,
-            CardPaymentEffects cardPayments) {
+            CardPaymentEffects cardPayments,
+            CardItemPaymentRepository cardItems,
+            CardCashBackRepository cashBacks) {
+        this.cashBacks = cashBacks;
         this.transactions = transactions;
         this.accounts = accounts;
         this.memberships = memberships;
@@ -110,6 +119,7 @@ public class TransferService {
         this.billOccurrences = billOccurrences;
         this.goalContributions = goalContributions;
         this.cardPayments = cardPayments;
+        this.cardItems = cardItems;
     }
 
     /**
@@ -145,6 +155,16 @@ public class TransferService {
      */
     @Transactional
     public TransferView create(UUID actorId, NewTransfer requested) {
+        return create(actorId, requested, ClaimedRows.none());
+    }
+
+    /**
+     * {@link #create(UUID, NewTransfer)} using the bank's rows (rule 30): a leg whose account and
+     * amount match a claimed row takes that row instead of writing one. Such a leg keeps the bank's
+     * date, amount, identity and note; the pair takes its category and payee, as pairing does.
+     */
+    @Transactional
+    public TransferView create(UUID actorId, NewTransfer requested, ClaimedRows bankRows) {
         HouseholdMember membership = memberships.requireWriteAccess(actorId);
         Household household = membership.household();
 
@@ -158,8 +178,28 @@ public class TransferService {
         Money received = received(requested.amountReceived(), sent, from, to);
 
         UUID groupId = UUID.randomUUID();
-        Transaction out = leg(from, requested.date(), sent.negated(), groupId, requested.note());
-        Transaction in = leg(to, requested.date(), received, groupId, requested.note());
+        Transaction out =
+                bankRows.take(from.id(), sent.negated().amount())
+                        .map(row -> asLeg(row, groupId))
+                        .orElseGet(
+                                () ->
+                                        leg(
+                                                from,
+                                                requested.date(),
+                                                sent.negated(),
+                                                groupId,
+                                                requested.note()));
+        Transaction in =
+                bankRows.take(to.id(), received.amount())
+                        .map(row -> asLeg(row, groupId))
+                        .orElseGet(
+                                () ->
+                                        leg(
+                                                to,
+                                                requested.date(),
+                                                received,
+                                                groupId,
+                                                requested.note()));
         if (requested.importBatchId() != null) {
             // Written by an import (rule 13): both legs say so, the leaving one also says which
             // bank line it is.
@@ -203,8 +243,10 @@ public class TransferService {
         Transaction out = legs.get(0);
         Transaction in = legs.get(1);
 
-        // The card first, as every writer of a card payment takes it (cards, debts, bills).
+        // The card first, as every writer of a card payment takes it (cards, debts, bills); then
+        // both legs, in the shared order, before anything is written (#149 review).
         holdCards(household.id(), legs.stream().map(Transaction::id).toList());
+        holdLegs(household.id(), legs);
         requireCurrentVersion(pairVersion(legs), changes.version());
         if ((changes.amount() != null || changes.amountReceived() != null || changes.date() != null)
                 && cardPayments.hasEffects(household.id(), transferGroupId)) {
@@ -217,6 +259,8 @@ public class TransferService {
 
         Account from = account(out.accountId(), household.id());
         Account to = account(in.accountId(), household.id());
+        List<BankFigures> bankRows =
+                legs.stream().filter(Transaction::isFromBank).map(BankFigures::of).toList();
         // An account archived AFTER the transfer happened does not invalidate it: the money
         // already moved. Only a new transfer through an archived account is refused.
 
@@ -250,6 +294,13 @@ public class TransferService {
                 out.annotate(written.value());
                 in.annotate(written.value());
             }
+        }
+
+        if (bankRows.stream().anyMatch(BankFigures::rewritten)) {
+            // Rolls the whole edit back.
+            throw new ConflictException(
+                    ErrorCode.BANK_ROW_FIXED,
+                    "one side of this transfer came from the bank; its amount and date are fixed");
         }
 
         // A goal contribution recorded with this transfer counts what arrived, when it arrived.
@@ -304,6 +355,7 @@ public class TransferService {
 
         List<Transaction> legs = requireLegs(transferGroupId, householdId);
         holdCards(householdId, legs.stream().map(Transaction::id).toList());
+        holdLegs(householdId, legs);
         UUID cardPaymentGroupId = cardPaymentGroupOf(legs);
         Optional<BillService.Reverted> reverted = cardPayments.undo(actorId, transferGroupId);
         // A goal contribution recorded with this transfer is the same movement, so it goes too. One
@@ -316,7 +368,11 @@ public class TransferService {
             }
         }
         for (Transaction leg : legs) {
-            transactions.delete(leg);
+            if (leg.isFromBank()) {
+                detach(householdId, leg);
+            } else {
+                transactions.delete(leg);
+            }
         }
         cardPayments.settleGroup(householdId, cardPaymentGroupId);
         if (reverted.isPresent()) {
@@ -327,6 +383,38 @@ public class TransferService {
                 householdId,
                 transferGroupId,
                 actorId);
+    }
+
+    /**
+     * A bank row is never deleted by undoing what used it (ADR-0045, rule 30): it becomes an
+     * ordinary row again, with the card items this payment had paid unpaid.
+     */
+    private void detach(UUID householdId, Transaction leg) {
+        List<UUID> allocations = cardItems.allocationIdsOf(householdId, leg.id());
+        if (!allocations.isEmpty()) {
+            cardItems.deleteByIds(householdId, allocations);
+        }
+        leg.linkToTransfer(null);
+        transactions.saveAndFlush(leg);
+    }
+
+    /** A bank leg's figures as they stood, to see that an edit left them alone. */
+    private record BankFigures(Transaction row, LocalDate date, BigDecimal amount) {
+
+        static BankFigures of(Transaction row) {
+            return new BankFigures(row, row.date(), row.amount());
+        }
+
+        boolean rewritten() {
+            return !row.date().equals(date) || row.amount().compareTo(amount) != 0;
+        }
+    }
+
+    private static Transaction asLeg(Transaction row, UUID groupId) {
+        row.linkToTransfer(groupId);
+        row.fileUnder(null);
+        row.payTo(null);
+        return row;
     }
 
     /** The accounts of these legs that are cards. */
@@ -429,6 +517,11 @@ public class TransferService {
                         ErrorCode.TRANSACTION_RECORDED_BY_GOAL,
                         "a goal contribution recorded one of these rows");
             }
+            // Cash back is money in that its record owns (#148): as a leg it would be neither.
+            if (cashBacks.existsByHouseholdIdAndTransactionId(householdId, leg.id())) {
+                throw new ConflictException(
+                        ErrorCode.TRANSACTION_ALREADY_PLANNED, "one of these rows is cash back");
+            }
             // A bill payment that recorded the row would later move or delete one leg of the
             // pair, or record the payment a second time beside it.
             if (billOccurrences.findByTransaction(householdId, leg.id()).isPresent()) {
@@ -497,6 +590,7 @@ public class TransferService {
 
         // Two ordinary rows are not a card payment: what it did is taken back as for an undo.
         holdCards(householdId, legs.stream().map(Transaction::id).toList());
+        holdLegs(householdId, legs);
         UUID cardPaymentGroupId = cardPaymentGroupOf(legs);
         Optional<BillService.Reverted> reverted = cardPayments.undo(actorId, transferGroupId);
         for (Transaction leg : legs) {
@@ -560,6 +654,16 @@ public class TransferService {
                                     accounts.findByIdAndHouseholdIdForUpdate(
                                             card.id(), householdId));
         }
+    }
+
+    /**
+     * Both legs locked {@code FOR UPDATE} in the shared UUID order ({@link TransactionLocks}),
+     * after the cards and before anything is written. Without it the flush took them leaving leg
+     * first, so an edit and a goal attach or a pairing on the same transfer could deadlock.
+     */
+    private void holdLegs(UUID householdId, List<Transaction> legs) {
+        TransactionLocks.lockInOrder(
+                transactions, householdId, legs.stream().map(Transaction::id).toList());
     }
 
     /** Locked {@code FOR UPDATE}; see {@code TransactionRepository}. */

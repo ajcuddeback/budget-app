@@ -4,6 +4,7 @@ import 'package:budget_owl/core/dates/calendar_date.dart';
 import 'package:budget_owl/core/errors/app_error.dart';
 import 'package:budget_owl/core/l10n/l10n.dart';
 import 'package:budget_owl/core/theme/app_theme.dart';
+import 'package:budget_owl/core/theme/tokens.dart';
 import 'package:budget_owl/features/accounts/data/accounts.dart';
 import 'package:budget_owl/features/bills/domain/bill.dart';
 import 'package:budget_owl/features/debt/data/debt_repository.dart';
@@ -76,6 +77,7 @@ class _DebtSheetState extends ConsumerState<DebtSheet> {
   late final _payUrl = TextEditingController(text: _initial.payUrl);
   late final _extra = TextEditingController(text: _initial.extraPerMonth);
   late final _term = TextEditingController(text: _initial.originalTermMonths);
+  late final _limit = TextEditingController(text: _initial.creditLimit ?? '');
   late bool _noRollOver = _initial.noRollOver;
   late DebtType? _type = _initial.type;
   late CalendarDate _balanceDate = _initial.balanceDate;
@@ -109,6 +111,15 @@ class _DebtSheetState extends ConsumerState<DebtSheet> {
   /// A card or a line of credit: a balance that can go up again, with no term to check.
   bool get _revolving => (_type?.kind ?? widget.debt?.kind) == 'CREDIT_CARD';
 
+  /// A revolving debt held at a card: its limit is the card's, entered once, on the card (#64).
+  bool get _limitFromCard =>
+      _revolving &&
+      _accountId != null &&
+      widget.accounts.any((a) => a.id == _accountId && a.type == 'CREDIT_CARD');
+
+  /// A revolving debt with no card behind it: a line of credit's limit lives on the debt.
+  bool get _limitOffered => _revolving && !_limitFromCard;
+
   @override
   void dispose() {
     for (final c in [
@@ -122,6 +133,7 @@ class _DebtSheetState extends ConsumerState<DebtSheet> {
       _extra,
       _term,
       _payUrl,
+      _limit,
     ]) {
       c.dispose();
     }
@@ -157,6 +169,8 @@ class _DebtSheetState extends ConsumerState<DebtSheet> {
     originalTermMonths: _revolving ? _initial.originalTermMonths : _term.text,
     noRollOver: _noRollOver,
     effectiveMonth: _effectiveMonth,
+    // Not offered, so not sent: a figure in a field the person cannot see is not theirs.
+    creditLimit: _limitOffered ? _limit.text : null,
   );
 
   /// Whether the form changes a field a debt dates — the rate, the minimum, the extra, the term.
@@ -415,6 +429,21 @@ class _DebtSheetState extends ConsumerState<DebtSheet> {
           ),
           validator: (value) => amountProblem(context, value, required: false),
         ),
+        if (_limitOffered) ...[
+          fieldGap,
+          TextFormField(
+            controller: _limit,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            autocorrect: false,
+            enableSuggestions: false,
+            decoration: InputDecoration(
+              labelText: l.debt_creditLimit,
+              helperText: l.creditUsage_debtLimitHint,
+              helperMaxLines: 3,
+            ),
+            validator: (value) => amountProblem(context, value, required: false),
+          ),
+        ],
         fieldGap,
         DropdownButtonFormField<String?>(
           initialValue: accountId,
@@ -437,6 +466,14 @@ class _DebtSheetState extends ConsumerState<DebtSheet> {
             if (id != null) _currency.clear();
           }),
         ),
+        if (_limitFromCard)
+          Padding(
+            padding: const EdgeInsetsDirectional.only(top: SpaceTokens.s1),
+            child: Text(
+              l.creditUsage_limitOnCard,
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(color: context.colors.muted),
+            ),
+          ),
         if (!_editing && accountId == null) ...[
           fieldGap,
           TextFormField(

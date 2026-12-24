@@ -6,6 +6,7 @@ import com.budgetowl.card.service.LumpSumView;
 import com.budgetowl.card.service.NewLumpSum;
 import com.budgetowl.card.web.CardRequests.PayCardsRequest;
 import com.budgetowl.card.web.CardResponses.LumpSumResponse;
+import com.budgetowl.common.DeclinedBankRows;
 import com.budgetowl.idempotency.web.Idempotent;
 import jakarta.validation.Valid;
 import java.net.URI;
@@ -37,6 +38,7 @@ public class CardPaymentController {
     @Idempotent
     ResponseEntity<LumpSumResponse> pay(
             TransportAuthentication caller, @Valid @RequestBody PayCardsRequest body) {
+        DeclinedBankRows.declare(body.bankRowsDeclined());
         LumpSumView paid =
                 payments.pay(
                         caller.userId(),
@@ -49,7 +51,9 @@ public class CardPaymentController {
                                                 card ->
                                                         new NewLumpSum.Line(
                                                                 card.accountId(), card.amount()))
-                                        .toList()));
+                                        .toList(),
+                                null,
+                                body.bankMatchTokens()));
         // A lump sum has no address of its own; each card's payment is a transfer.
         URI location = URI.create("/api/transfers/" + paid.payments().getFirst().transferGroupId());
         return ResponseEntity.created(location).body(LumpSumResponse.of(paid));

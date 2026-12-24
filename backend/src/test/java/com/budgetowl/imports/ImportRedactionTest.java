@@ -90,7 +90,8 @@ class ImportRedactionTest {
                                         4,
                                         CardPaymentKind.SPLIT,
                                         null,
-                                        List.of(new CardPartRequest(UUID.randomUUID(), AMOUNT))))));
+                                        List.of(new CardPartRequest(UUID.randomUUID(), AMOUNT)))),
+                        List.of(3)));
         assertRedacted(options);
         assertRedacted(
                 new SaveMappingRequest(
@@ -153,6 +154,17 @@ class ImportRedactionTest {
                 new ImportPreview.Statement(day, day, amount, FileReading.AccountHint.MATCHES));
         assertRedacted(new ImportPreview.Totals(amount, amount.negate(), "GBP"));
         assertRedacted(
+                new ImportPreview.RuledRow(
+                        3,
+                        day,
+                        amount,
+                        PAYEE,
+                        UUID.randomUUID(),
+                        PAYEE,
+                        UUID.randomUUID(),
+                        NOTE,
+                        PAYEE));
+        assertRedacted(
                 new ImportPreview.Attention(
                         3,
                         ImportPreview.AttentionKind.UNREADABLE,
@@ -195,10 +207,11 @@ class ImportRedactionTest {
                         false,
                         Map.of(1, true),
                         List.of(new ImportDecisions.RowAnswer(1, ImportDecisions.Same.SAME)),
-                        List.of()));
+                        List.of(),
+                        null));
         assertRedacted(
                 new com.budgetowl.imports.persistence.LedgerDetail(
-                        UUID.randomUUID(), null, PAYEE, null, null, false, false, 0, 0));
+                        UUID.randomUUID(), null, PAYEE, null, null, false, false, 0, 0, 0, 0));
         assertRedacted(
                 new com.budgetowl.imports.persistence.PairCandidate(
                         UUID.randomUUID(), UUID.randomUUID(), day, amount));

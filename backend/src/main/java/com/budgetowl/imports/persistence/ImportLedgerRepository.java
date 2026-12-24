@@ -110,7 +110,11 @@ public interface ImportLedgerRepository extends Repository<Transaction, UUID> {
                          where a.householdId = :householdId
                            and (a.itemId = t.id or a.paymentId = t.id)),
                        (select count(n) from EnvelopeEntry n
-                         where n.householdId = :householdId and n.transactionId = t.id))
+                         where n.householdId = :householdId and n.transactionId = t.id),
+                       (select count(m) from MetalEntry m
+                         where m.householdId = :householdId and m.transactionId = t.id),
+                       (select count(s) from Asset s
+                         where s.householdId = :householdId and s.soldTransactionId = t.id))
             from Transaction t
             left join Payee p on p.id = t.payeeId and p.householdId = :householdId
             where t.householdId = :householdId
@@ -121,8 +125,10 @@ public interface ImportLedgerRepository extends Repository<Transaction, UUID> {
 
     /**
      * Rows that could be paired (rule 12) with a statement line: money one way in these accounts
-     * between two dates, not yet half of a transfer, and not logged against an envelope or a bill
-     * (the two things pairing refuses). Each is locked and read again before it is used.
+     * between two dates, not yet half of a transfer, and none of the rows pairing refuses: one
+     * logged against an envelope or a bill, recorded by a goal contribution, or a card's cash back
+     * (#148; offering one failed the whole import's commit). Each is locked and read again before
+     * it is used.
      *
      * @param positive true for money in, false for money out
      */
@@ -142,6 +148,11 @@ public interface ImportLedgerRepository extends Repository<Transaction, UUID> {
                                where n.householdId = :householdId and n.transactionId = t.id)
               and not exists (select 1 from BillOccurrence b
                                where b.householdId = :householdId and b.transactionId = t.id)
+              and not exists (select 1 from GoalContribution g
+                               where g.householdId = :householdId and g.transactionId = t.id
+                                 and g.recordedTransaction = true)
+              and not exists (select 1 from CardCashBack k
+                               where k.householdId = :householdId and k.transactionId = t.id)
             order by t.date asc, t.createdAt asc, t.id asc
             """)
     List<PairCandidate> findUnpairedBetween(

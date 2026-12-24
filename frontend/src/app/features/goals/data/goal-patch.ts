@@ -48,6 +48,10 @@ export interface ContributionFormValue {
   fromAccountId: string;
   /** "Into": `''` is not into an account. Only taking money out sends it. */
   intoAccountId?: string;
+  /** The bank's rows to use for the legs of the movement (rule 30). */
+  bankMatchTokens?: readonly string[];
+  /** Bank rows were offered and a new one is recorded instead (rule 28a). */
+  bankRowsDeclined?: boolean;
 }
 
 export type Direction = 'in' | 'out';
@@ -190,6 +194,12 @@ export function buildContribution(
   }
   if (direction === 'out' && (form.intoAccountId ?? '') !== '') {
     request.intoAccountId = form.intoAccountId;
+  }
+  if (form.bankMatchTokens?.length) {
+    request.bankMatchTokens = form.bankMatchTokens;
+  }
+  if (form.bankRowsDeclined) {
+    request.bankRowsDeclined = true;
   }
   return request;
 }

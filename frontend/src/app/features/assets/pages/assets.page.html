@@ -152,6 +152,9 @@
                             </span>
                           }
                           <span class="row-sub">{{ row.source.key | t: row.source.params }}</span>
+                          @if (row.index; as index) {
+                            <span class="row-sub">{{ index.key | t: index.params }}</span>
+                          }
                           @if (row.equity; as equity) {
                             <span class="row-sub equity">{{ equity.key | t: equity.params }}</span>
                           }
@@ -175,6 +178,15 @@
                               [routerLink]="['/assets', row.asset.id, 'entries']"
                             >
                               {{ 'assets.history2.link' | t }}
+                              <span class="visually-hidden">{{ row.asset.name }}</span>
+                            </a>
+                          }
+                          @if (row.asset.kind === 'INVESTMENT') {
+                            <a
+                              class="btn btn-secondary btn-small"
+                              [routerLink]="['/assets', row.asset.id, 'holdings']"
+                            >
+                              {{ 'assets.invest.link' | t }}
                               <span class="visually-hidden">{{ row.asset.name }}</span>
                             </a>
                           }
@@ -287,6 +299,7 @@
     [baseCurrency]="baseCurrency()"
     [accounts]="accounts()"
     [livePricesEnabled]="livePrices()"
+    [houseIndex]="houseIndex()"
     [busy]="dialogBusy()"
     [error]="dialogError()"
     (submitted)="submit($event)"

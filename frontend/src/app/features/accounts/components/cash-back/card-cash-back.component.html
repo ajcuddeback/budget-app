@@ -1,0 +1,136 @@
+@if (summary(); as figures) {
+  <!-- Cash back is money in: a credit on the card, or a deposit elsewhere (#148). -->
+  <section class="card stack" aria-labelledby="card-cash-back-heading">
+    <h2 class="card-title" id="card-cash-back-heading">{{ 'card.cashBack.heading' | t }}</h2>
+    <p class="small muted">{{ 'card.cashBack.lede' | t }}</p>
+
+    @if (notice()) {
+      <p class="small" role="status">{{ notice() }}</p>
+    }
+    <app-error-alert [error]="pageError()" />
+
+    <dl class="figures">
+      <div class="figure">
+        <dt class="small muted">{{ 'card.cashBack.earnedIn' | t: { year: figures.year } }}</dt>
+        <dd class="figure-value amount">{{ figures.thisYear | money: figures.currency }}</dd>
+      </div>
+      <div class="figure">
+        <dt class="small muted">{{ 'card.cashBack.earnedIn' | t: { year: figures.year - 1 } }}</dt>
+        <dd class="figure-value amount">{{ figures.lastYear | money: figures.currency }}</dd>
+      </div>
+      <div class="figure">
+        <dt class="small muted">{{ 'card.cashBack.rate' | t }}</dt>
+        @if (figures.rate; as rate) {
+          <dd class="figure-value">{{ 'card.cashBack.rateValue' | t: { rate: (rate | rate) } }}</dd>
+        } @else {
+          <dd class="small muted">{{ 'card.cashBack.noRate' | t }}</dd>
+        }
+      </div>
+    </dl>
+
+    @if (figures.estimateThisMonth; as estimate) {
+      <div class="estimate">
+        <p class="small">
+          <strong>{{
+            'card.cashBack.estimate' | t: { amount: (estimate | money: figures.currency) }
+          }}</strong>
+        </p>
+        <p class="small muted">
+          {{
+            'card.cashBack.estimateFrom'
+              | t: { purchases: (figures.purchasesThisMonth | money: figures.currency) }
+          }}
+        </p>
+      </div>
+    }
+
+    @if (canWrite()) {
+      <div class="cluster">
+        <button type="button" class="btn btn-primary" (click)="openRecord()">
+          {{ 'card.cashBack.record' | t }}
+        </button>
+        <button type="button" class="btn btn-secondary" (click)="openRate()">
+          {{ (figures.rate === null ? 'card.cashBack.setRate' : 'card.cashBack.changeRate') | t }}
+        </button>
+      </div>
+    }
+
+    @if (figures.recent.length === 0) {
+      <p class="muted">{{ 'card.cashBack.none' | t }}</p>
+    } @else {
+      <ul class="rows" [attr.aria-label]="'card.cashBack.recent' | t">
+        @for (cashBack of figures.recent; track cashBack.id) {
+          <li class="row">
+            <div class="row-main">
+              <span class="row-title" dir="auto">
+                @if (cashBack.statementCredit) {
+                  {{ 'card.cashBack.creditLine' | t }}
+                } @else {
+                  {{ 'card.cashBack.depositLine' | t: { account: cashBack.accountName } }}
+                }
+              </span>
+              <span class="row-sub">{{ cashBack.date | dateOnly }}</span>
+              @if (cashBack.fromBank) {
+                <span class="row-sub">
+                  <span class="tag tag-neutral">{{ 'card.cashBack.fromBank' | t }}</span>
+                </span>
+              }
+            </div>
+            <p class="row-balance">
+              <span class="amount">{{ cashBack.amount | money: cashBack.currency }}</span>
+            </p>
+            @if (canWrite()) {
+              <div class="row-actions">
+                <button
+                  type="button"
+                  class="btn btn-secondary btn-small"
+                  (click)="openUndo(cashBack)"
+                >
+                  {{ 'card.cashBack.undo' | t }}
+                  <span class="visually-hidden">{{ cashBack.date | dateOnly }}</span>
+                </button>
+              </div>
+            }
+          </li>
+        }
+      </ul>
+    }
+  </section>
+} @else if (loadError(); as failure) {
+  <app-error-alert [error]="failure" />
+}
+
+@if (recording()) {
+  <app-record-cash-back
+    [card]="cardEnd()"
+    [accounts]="depositAccounts()"
+    [today]="today"
+    [busy]="busy()"
+    [error]="dialogError()"
+    (submitted)="record($event)"
+    (closed)="close()"
+  />
+}
+
+@if (rating()) {
+  <app-cash-back-rate
+    [cardName]="card().name"
+    [rate]="summary()?.rate ?? null"
+    [busy]="busy()"
+    [error]="dialogError()"
+    (saved)="saveRate($event)"
+    (closed)="close()"
+  />
+}
+
+@if (undoing(); as cashBack) {
+  <app-confirm-dialog
+    [heading]="'card.cashBack.undoTitle' | t"
+    [message]="undoMessage(cashBack)"
+    [confirmLabel]="'card.cashBack.undoConfirm' | t"
+    tone="destructive"
+    [busy]="busy()"
+    (confirmed)="undo()"
+    (cancelled)="close()"
+  />
+}

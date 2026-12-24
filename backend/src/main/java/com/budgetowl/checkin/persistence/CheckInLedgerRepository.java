@@ -6,6 +6,7 @@ import jakarta.persistence.LockModeType;
 import java.time.LocalDate;
 import java.util.Collection;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.Lock;
@@ -43,7 +44,9 @@ public interface CheckInLedgerRepository extends Repository<Transaction, UUID> {
              or exists (select 1 from GoalContribution g
                         where g.householdId = :householdId and g.transactionId = t.id)
              or exists (select 1 from EnvelopeEntry e
-                        where e.householdId = :householdId and e.transactionId = t.id))
+                        where e.householdId = :householdId and e.transactionId = t.id)
+             or exists (select 1 from CardCashBack k
+                        where k.householdId = :householdId and k.transactionId = t.id))
             """;
 
     String ROW =
@@ -241,7 +244,9 @@ public interface CheckInLedgerRepository extends Repository<Transaction, UUID> {
             @Param("householdId") UUID householdId, @Param("ids") Collection<UUID> ids);
 
     /**
-     * Locks the rows a completion is about to act on, in id order, until it commits.
+     * Locks one row a completion is about to act on, until it commits. One at a time, so the caller
+     * sets the order: the same as every other writer's ({@code CheckInCompletion.lockRows}). An
+     * {@code order by} would be PostgreSQL's order, which differs.
      *
      * <p>Taken before the picture is re-derived, so nothing can re-file, attach, pair or edit them
      * between the check and the write: filing into an envelope and pairing into a transfer take the
@@ -252,9 +257,7 @@ public interface CheckInLedgerRepository extends Repository<Transaction, UUID> {
     @Query(
             """
             select t from Transaction t
-            where t.householdId = :householdId and t.id in :ids
-            order by t.id asc
+            where t.householdId = :householdId and t.id = :id
             """)
-    List<Transaction> lock(
-            @Param("householdId") UUID householdId, @Param("ids") Collection<UUID> ids);
+    Optional<Transaction> lock(@Param("householdId") UUID householdId, @Param("id") UUID id);
 }

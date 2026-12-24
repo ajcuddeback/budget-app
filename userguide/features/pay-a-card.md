@@ -213,6 +213,8 @@ date](#why-you-cant-change-a-payments-amount-or-date).
 
 ## Related
 
+- [Record a payment your bank has already brought in](use-the-banks-row.md), if your bank is
+  connected
 - [Pay a credit card](pay-a-credit-card.md)
 - [Log a payment against a debt](log-a-debt-payment.md)
 - [Mark a bill paid](mark-a-bill-paid.md)

@@ -27,7 +27,6 @@ import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -66,11 +65,14 @@ public class AccountService {
     private final AccountRepository accounts;
     private final MembershipService memberships;
     private final AccountTransactions transactions;
+    private final AccountBankFeed bankFeed;
 
     public AccountService(
             AccountRepository accounts,
             MembershipService memberships,
-            AccountTransactions transactions) {
+            AccountTransactions transactions,
+            AccountBankFeed bankFeed) {
+        this.bankFeed = bankFeed;
         this.accounts = accounts;
         this.memberships = memberships;
         this.transactions = transactions;
@@ -172,7 +174,17 @@ public class AccountService {
             case LastFourChange.SetTo digits -> account.identifyBy(digits.digits());
         }
         if (changes.type() != null) {
-            account.changeTypeTo(type(changes.type()));
+            AccountType newType = type(changes.type());
+            // Locked, as Record cash back locks the card: a cash back recorded meanwhile is seen.
+            accounts.findByIdAndHouseholdIdForUpdate(account.id(), householdId);
+            if (account.isCard()
+                    && newType != AccountType.CREDIT_CARD
+                    && transactions.hasCashBack(householdId, account.id())) {
+                throw new ConflictException(
+                        ErrorCode.ACCOUNT_HAS_CASH_BACK,
+                        "this card has cash back recorded; undo it before changing the type");
+            }
+            account.changeTypeTo(newType);
         }
         if (changes.currency() != null) {
             redenominate(householdId, account, currency(changes.currency()));
@@ -229,18 +241,27 @@ public class AccountService {
      * not one anybody keeps using. Empty, there is nothing to preserve and a graveyard of
      * tombstoned empties is worse than the row being gone.
      *
-     * @throws ConflictException {@code account-not-empty}
+     * @throws ConflictException {@code account-not-empty}, or {@code account-bank-linked}: a link
+     *     is the owner's to remove, so deleting the account never takes it away
      */
     @Transactional
     public void delete(UUID actorId, UUID accountId) {
         HouseholdMember membership = memberships.requireWriteAccess(actorId);
         UUID householdId = membership.household().id();
-        Account account = require(accountId, householdId);
+        // Locked, as saving links locks it, so a link made at the same moment is seen.
+        Account account =
+                accounts.findByIdAndHouseholdIdForUpdate(accountId, householdId)
+                        .orElseThrow(() -> new NotFoundException("no such account"));
 
         if (transactions.existForAccount(householdId, accountId)) {
             throw new ConflictException(
                     ErrorCode.ACCOUNT_NOT_EMPTY,
                     "the account has transactions; archive it instead");
+        }
+
+        if (bankFeed.isLinked(householdId, accountId)) {
+            throw new ConflictException(
+                    ErrorCode.ACCOUNT_BANK_LINKED, "the account is linked to a bank account");
         }
 
         accounts.delete(account);
@@ -355,9 +376,10 @@ public class AccountService {
         List<UUID> ids = found.stream().map(Account::id).toList();
         Map<UUID, Money> totals = transactions.totalsByAccount(householdId, ids);
         Set<UUID> withHistory = transactions.withHistory(householdId, ids);
+        Map<UUID, AccountBank> banks = bankFeed.linked(householdId, found);
         List<AccountView> views = new ArrayList<>(found.size());
         for (Account account : found) {
-            views.add(view(account, totals, withHistory));
+            views.add(view(account, totals, withHistory, banks.get(account.id())));
         }
         return views;
     }
@@ -367,7 +389,8 @@ public class AccountService {
         return view(
                 account,
                 transactions.totalsByAccount(householdId, id),
-                transactions.withHistory(householdId, id));
+                transactions.withHistory(householdId, id),
+                bankFeed.linked(householdId, List.of(account)).get(account.id()));
     }
 
     /**
@@ -382,7 +405,7 @@ public class AccountService {
      * deliberately has no such method).
      */
     private static AccountView view(
-            Account account, Map<UUID, Money> totals, Set<UUID> withHistory) {
+            Account account, Map<UUID, Money> totals, Set<UUID> withHistory, AccountBank bank) {
         Money opening = account.openingBalance();
         Money posted = totals.getOrDefault(account.id(), Money.zero(account.currency()));
         return new AccountView(
@@ -397,16 +420,12 @@ public class AccountService {
                 account.cardTerms(),
                 account.createdAt(),
                 account.updatedAt(),
-                account.version());
+                account.version(),
+                bank);
     }
 
     private static Pageable pageable(int page, int size) {
-        // Clamped, not rejected (docs/guides/api-style.md). The bounds come from the envelope
-        // every collection in this API is returned in, so the two cannot drift apart.
-        int clamped =
-                Math.clamp(
-                        size <= 0 ? PageResponse.DEFAULT_SIZE : size, 1, PageResponse.MAXIMUM_SIZE);
-        return PageRequest.of(Math.max(page, 0), clamped);
+        return PageResponse.request(page, size);
     }
 
     /**

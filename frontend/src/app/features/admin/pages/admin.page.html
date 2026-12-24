@@ -52,9 +52,96 @@
               />
             </section>
           }
+          @if (current.securityPricesSource !== undefined) {
+            <section class="subsection" aria-labelledby="admin-security-prices-heading">
+              <h3 class="subsection-title" id="admin-security-prices-heading">
+                {{ 'admin.securityPrices.heading' | t }}
+              </h3>
+              <app-security-prices-switch
+                [enabled]="current.securityPricesEnabled === true"
+                [configured]="current.securityPricesConfigured === true"
+                [source]="current.securityPricesSource"
+                [busy]="securitySaving()"
+                [error]="securityError()"
+                [savedOn]="securitySavedOn()"
+                (toggled)="setSecurityPrices($event)"
+              />
+            </section>
+          }
+          @if (current.housePriceIndexSource !== undefined) {
+            <section class="subsection" aria-labelledby="admin-house-price-index-heading">
+              <h3 class="subsection-title" id="admin-house-price-index-heading">
+                {{ 'admin.housePriceIndex.heading' | t }}
+              </h3>
+              <app-house-price-index-switch
+                [enabled]="current.housePriceIndexEnabled === true"
+                [source]="current.housePriceIndexSource"
+                [loadedAt]="indexLoadedAt()"
+                [busy]="indexSaving()"
+                [error]="indexError()"
+                [savedOn]="indexSavedOn()"
+                (toggled)="setHousePriceIndex($event)"
+              />
+            </section>
+          }
+          @if (current.vinLookupSource !== undefined) {
+            <section class="subsection" aria-labelledby="admin-vin-lookup-heading">
+              <h3 class="subsection-title" id="admin-vin-lookup-heading">
+                {{ 'admin.vinLookup.heading' | t }}
+              </h3>
+              <app-vin-lookup-switch
+                [enabled]="current.vinLookupEnabled === true"
+                [source]="current.vinLookupSource"
+                [busy]="vinSaving()"
+                [error]="vinError()"
+                [savedOn]="vinSavedOn()"
+                (toggled)="setVinLookup($event)"
+              />
+            </section>
+          }
+          @if (current.notificationsEnabled !== undefined) {
+            <section class="subsection" aria-labelledby="admin-notifications-heading">
+              <h3 class="subsection-title" id="admin-notifications-heading">
+                {{ 'admin.notifications.heading' | t }}
+              </h3>
+              <app-notifications-switch
+                [enabled]="current.notificationsEnabled === true"
+                [lanHosts]="current.notificationsLanHosts ?? []"
+                [configured]="current.notificationsConfigured === true"
+                [busy]="notificationsSaving()"
+                [error]="notificationsError()"
+                [saved]="notificationsSaved()"
+                (changed)="setNotifications($event)"
+              />
+            </section>
+          }
+          @if (current.calendarFeedsEnabled !== undefined) {
+            <section class="subsection" aria-labelledby="admin-calendar-feeds-heading">
+              <h3 class="subsection-title" id="admin-calendar-feeds-heading">
+                {{ 'admin.calendarFeeds.heading' | t }}
+              </h3>
+              <app-calendar-feeds-switch
+                [enabled]="current.calendarFeedsEnabled === true"
+                [busy]="calendarSaving()"
+                [error]="calendarError()"
+                [savedOn]="calendarSavedOn()"
+                (toggled)="setCalendarFeeds($event)"
+              />
+            </section>
+          }
         }
       </section>
     }
+
+    <!-- System health (ADR-0070): its own page, because it reads the database's size and counts
+         rows, and opening the console to change a sign-in setting should not cost that. -->
+    <section class="card" aria-labelledby="admin-health-heading">
+      <h2 class="card-title" id="admin-health-heading">{{ 'admin.health.heading' | t }}</h2>
+      <p class="card-note">{{ 'admin.health.lede' | t }}</p>
+      <div>
+        <a class="btn btn-secondary" routerLink="health">{{ 'admin.health.open' | t }}</a>
+      </div>
+    </section>
 
     @if (settings(); as current) {
       <section class="card" aria-labelledby="admin-signing-in-heading">

@@ -1,6 +1,7 @@
 package com.budgetowl.debt.web;
 
 import com.budgetowl.auth.service.TransportAuthentication;
+import com.budgetowl.common.DeclinedBankRows;
 import com.budgetowl.debt.service.BalanceConfirmation;
 import com.budgetowl.debt.service.DebtChanges;
 import com.budgetowl.debt.service.DebtPaymentService;
@@ -109,7 +110,8 @@ public class DebtController {
                                         body.accountId(),
                                         body.billId(),
                                         body.payUrl(),
-                                        body.optional())));
+                                        body.optional(),
+                                        body.creditLimit())));
         return ResponseEntity.created(URI.create("/api/debts/" + created.debt().id()))
                 .body(created);
     }
@@ -152,7 +154,8 @@ public class DebtController {
                                 body.payUrlChange(),
                                 body.optional(),
                                 body.effectiveMonth(),
-                                body.version())));
+                                body.version(),
+                                body.creditLimitChange())));
     }
 
     /** Takes the debt and its own payment history. No transactions, ever (ADR-0035). */
@@ -255,6 +258,7 @@ public class DebtController {
             TransportAuthentication caller,
             @PathVariable UUID id,
             @Valid @RequestBody LogPaymentRequest body) {
+        DeclinedBankRows.declare(body.bankRowsDeclined());
         PaymentResponse logged =
                 PaymentResponse.of(
                         payments.log(
@@ -269,7 +273,8 @@ public class DebtController {
                                         body.note(),
                                         body.plannedExtraId(),
                                         body.plannedExtraPart(),
-                                        body.recordTransaction())));
+                                        body.recordTransaction(),
+                                        body.bankMatchToken())));
         return ResponseEntity.created(URI.create("/api/debts/" + id + "/payments/" + logged.id()))
                 .body(logged);
     }

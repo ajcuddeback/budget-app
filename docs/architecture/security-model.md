@@ -248,6 +248,62 @@ to which host before the switch is used:
   offline instance works exactly as before. Every try, failed or not, waits the full refresh
   interval, and an unforeseen error is caught and counted as a try.
 
+**Investment prices** (ADR-0071) are the second built-in outbound call, built the same way and off
+the same way, with three differences:
+
+- **It carries a ticker, and a key.** One `GET {base}/tiingo/daily/{ticker}/prices` per ticker held
+  in a USD investment valued from its holdings, at most every 12 hours per ticker, under a per-run
+  and per-day cap. The key travels with every request, so the provider can tie every ticker to this
+  instance: it learns which tickers are held here and, from when requests start and stop, roughly
+  when each starts and stops being held. Quantities, values and names are never sent; the switch
+  says all of this before it is used. The administrator's own API key, `BUDGETOWL_SECURITY_PRICES_API_KEY`, goes in the
+  `Authorization` header, never the URL, is checked against a narrow pattern at startup, and is
+  never logged, returned by the API or shown on screen: the API says only whether one is set.
+- **No key, no switch.** Turning prices on without a key is refused (`422 security-prices-no-key`),
+  and with the switch off no request is made at all.
+- **The same untrusted-response rules**, with a 64 KB body cap, a plain-decimal check before any
+  `BigDecimal`, a price no older than ten days and no later than tomorrow, and a price outside ×10
+  of the lowest or highest stored for that ticker in the past 7 days (by its day) refused, so steps
+  under ×10 cannot walk past it; after a gap the latest stored price is the reference. A ticker's
+  first price is judged against the latest typed or bank price for it in the past 30 days, which, like
+  the latest stored price after a gap, may refuse a price but cannot block the feed for ever: three
+  refused prices that agree within ×1.5 on three days of a fortnight override either.
+
+
+**Notifications** (ADR-0074) are the third outbound path, and the first whose destination a
+**member** chooses rather than the environment. Off until the administrator switches them on; then
+each member may name their own ntfy topic or webhook:
+- **The destination is a secret.** The URL (with the topic) and any token are sealed with the
+  instance key (`BUDGETOWL_CONNECTIONS_KEY`), bound to the member, household and purpose, and never
+  returned: the API says only the kind, the host and whether a token is saved.
+- **Every send is address-checked at connection time** on the exact addresses the socket uses:
+  loopback, link-local, metadata, the Docker bridge gateway, the server's real default gateways
+  (failing closed when the routing table cannot be read), the first host of each of its subnets,
+  its own interface addresses and other non-public addresses always refused. A private address, `http://` (to private addresses
+  only) or a single-label name only for a destination whose host and port are on the
+  administrator's list of at most 10 exact entries; nothing unlisted on the home network. A name
+  entry trusts that name's DNS for any private address on that port: where the administrator does
+  not control the DNS, list the IP address instead. The list is shown to the administrator only,
+  and an unlisted private address reads as unreachable, so members cannot map internal names. Only
+  a send that failed before connecting is retried. Direct (no proxy), no redirects, one 5-second
+  deadline, at most 32 response headers of 1 KB and 4 KB of the body read, and never shown.
+- **The content is minimal by default**: no names or amounts unless the member turns them on; never
+  balances or account numbers. Alerts are worked out as the member, through the services their own
+  screens read. A send is claimed in the database before it is made, so it is never repeated.
+
+## The calendar feed: the one public route with financial data (ADR-0075)
+
+`GET /cal/{token}.ics` answers with no session, because a calendar app can never send one. The
+token in its path is the credential, and ADR-0075's controls are the condition of the route
+existing: off by default at the instance (and turning it off deletes every link), opt-in per
+member, only a SHA-256 stored, one `404` for every refusal, the feed built as its member through
+the ordinary household-scoped services, deleted on a password change like every other credential,
+no amounts unless chosen and never an account, the token
+kept out of nginx's access log, the API's log (`CalendarLinkLogFilter` drops any line carrying a link, so
+`FilterChainProxy` and `DispatcherServlet` cannot print one at `DEBUG`) and every `Referer`, and rate limits per token and, for misses only, per address: behind a TLS proxy every client
+shares one address, so a working link is never address-limited.
+Removing any one of them reopens the decision.
+
 ## Database privileges (ADR-0030)
 
 **The application does not connect as the role that owns the schema.** Two roles: the owner runs

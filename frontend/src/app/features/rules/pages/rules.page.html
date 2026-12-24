@@ -1,0 +1,234 @@
+<div class="stack">
+  <a class="link back" routerLink="/categories">{{ 'rules.backToCategories' | t }}</a>
+  <div>
+    <h1 class="page-title">{{ 'rules.title' | t }}</h1>
+    <p class="page-lede">{{ 'rules.lede' | t }}</p>
+  </div>
+
+  @if (loading()) {
+    <p role="status">{{ 'common.loading' | t }}</p>
+  } @else if (noHousehold()) {
+    <app-no-household />
+  } @else if (loadError(); as failure) {
+    <app-error-alert [error]="failure" />
+    <div>
+      <button type="button" class="btn btn-secondary" (click)="load()">
+        {{ 'common.retry' | t }}
+      </button>
+    </div>
+  } @else {
+    <section class="card" aria-labelledby="rules-heading">
+      <div class="cluster section-head">
+        <h2 class="card-title" id="rules-heading">{{ 'rules.heading' | t }}</h2>
+        @if (canWrite()) {
+          <button type="button" class="btn btn-primary" (click)="openAdd()">
+            {{ 'rules.add' | t }}
+          </button>
+        }
+      </div>
+
+      <div class="stack">
+        <app-error-alert [error]="actionError()" />
+        @if (notice(); as said) {
+          <div class="alert alert-success cluster" role="status">
+            <p>{{ said.text }}</p>
+            @if (said.undoRunId; as runId) {
+              <button
+                type="button"
+                class="btn btn-secondary btn-small"
+                [disabled]="busy()"
+                (click)="undo(runId)"
+              >
+                {{ 'rules.undo' | t }}
+              </button>
+            }
+          </div>
+        }
+
+        @if (rules().length === 0) {
+          <p class="card-note">{{ 'rules.empty' | t }}</p>
+          @if (!canWrite()) {
+            <p class="field-hint">{{ 'rules.emptyReadOnly' | t }}</p>
+          }
+        } @else {
+          <p class="card-note">{{ 'rules.orderNote' | t }}</p>
+          <ol class="rule-list">
+            @for (rule of rules(); track rule.id; let index = $index, last = $last) {
+              <li class="rule">
+                <div class="rule-main">
+                  <span class="rule-title">
+                    {{ kindKey(rule.matchKind) | t }}
+                    <span class="rule-text" dir="auto">{{ rule.matchText }}</span>
+                  </span>
+                  @if (rule.categoryName) {
+                    <span class="rule-sub">
+                      {{ 'rules.filesUnder' | t: { category: rule.categoryName } }}
+                    </span>
+                  }
+                  @if (rule.categoryArchived) {
+                    <span class="rule-sub">{{ 'rules.categoryArchived' | t }}</span>
+                  }
+                  @if (rule.renameTo) {
+                    <span class="rule-sub">
+                      {{ 'rules.renamesTo' | t }} <span dir="auto">{{ rule.renameTo }}</span>
+                    </span>
+                  }
+                  @if (rule.accountId) {
+                    <span class="rule-sub">
+                      {{
+                        'rules.onlyInAccount'
+                          | t: { account: rule.accountName ?? accountName(rule.accountId) }
+                      }}
+                    </span>
+                  }
+                  @if (rule.amountMin || rule.amountMax) {
+                    <span class="rule-sub">
+                      @if (rule.amountMin && rule.amountMax) {
+                        {{
+                          'rules.between'
+                            | t
+                              : {
+                                  from: rule.amountMin | money: currency(),
+                                  to: rule.amountMax | money: currency(),
+                                }
+                        }}
+                      } @else if (rule.amountMin) {
+                        {{ 'rules.atLeast' | t: { amount: rule.amountMin | money: currency() } }}
+                      } @else {
+                        {{ 'rules.atMost' | t: { amount: rule.amountMax | money: currency() } }}
+                      }
+                    </span>
+                  }
+                  @if (rule.lastRun; as run) {
+                    <span class="rule-sub cluster">
+                      {{
+                        'rules.lastRun'
+                          | t: { count: run.filed, date: run.createdAt.slice(0, 10) | dateOnly }
+                      }}
+                      @if (canWrite()) {
+                        <button
+                          type="button"
+                          class="btn btn-ghost btn-small"
+                          [disabled]="busy()"
+                          (click)="undo(run.id)"
+                        >
+                          {{ 'rules.undo' | t }}
+                        </button>
+                      }
+                    </span>
+                  }
+                </div>
+                @if (canWrite()) {
+                  <div class="cluster rule-actions">
+                    <button
+                      type="button"
+                      class="btn btn-secondary btn-small"
+                      [disabled]="busy() || index === 0"
+                      (click)="move(index, -1)"
+                    >
+                      {{ 'rules.moveUp' | t }}
+                    </button>
+                    <button
+                      type="button"
+                      class="btn btn-secondary btn-small"
+                      [disabled]="busy() || last"
+                      (click)="move(index, 1)"
+                    >
+                      {{ 'rules.moveDown' | t }}
+                    </button>
+                    <button
+                      type="button"
+                      class="btn btn-secondary btn-small"
+                      [disabled]="busy()"
+                      (click)="openEdit(rule)"
+                    >
+                      {{ 'rules.edit' | t }}
+                    </button>
+                    <button
+                      type="button"
+                      class="btn btn-secondary btn-small"
+                      [disabled]="busy()"
+                      (click)="askToApply(rule)"
+                    >
+                      {{ 'rules.apply' | t }}
+                    </button>
+                    <button
+                      type="button"
+                      class="btn btn-secondary btn-small"
+                      [disabled]="busy()"
+                      (click)="askToRemove(rule)"
+                    >
+                      {{ 'rules.remove' | t }}
+                    </button>
+                  </div>
+                }
+              </li>
+            }
+          </ol>
+        }
+      </div>
+    </section>
+  }
+</div>
+
+@if (dialog(); as target) {
+  <app-rule-dialog
+    [rule]="target.rule"
+    [draft]="target.draft"
+    [categories]="categories()"
+    [accounts]="accounts()"
+    [busy]="dialogBusy()"
+    [error]="dialogError()"
+    (submitted)="submit($event)"
+    (closed)="closeDialog()"
+  />
+}
+
+@if (removeText(); as text) {
+  <app-confirm-dialog
+    [heading]="text.heading"
+    [message]="text.message"
+    [confirmLabel]="text.action"
+    tone="destructive"
+    [busy]="busy()"
+    (confirmed)="confirmRemove()"
+    (cancelled)="cancelRemove()"
+  />
+}
+
+@if (applying(); as target) {
+  <dialog appModal class="dialog" aria-labelledby="apply-title" (dismissed)="cancelApply()">
+    <div class="stack">
+      <h2 class="card-title" id="apply-title">{{ 'rules.applyHeading' | t }}</h2>
+      <p>{{ 'rules.applyMessage' | t: { count: target.preview.count } }}</p>
+      @if (target.preview.more) {
+        <p class="field-hint">{{ 'rules.applyMore' | t: { limit: target.preview.limit } }}</p>
+      }
+      <ul class="apply-rows">
+        @for (row of target.preview.rows; track row.id) {
+          <li class="cluster apply-row">
+            <span>{{ row.date | dateOnly }}</span>
+            <span dir="auto">{{ row.payeeName }}</span>
+            <span class="apply-amount">{{ row.amount | money: currency() }}</span>
+          </li>
+        }
+      </ul>
+      @if (target.preview.count > target.preview.rows.length) {
+        <p class="field-hint">
+          {{
+            'rules.applyAndMore' | t: { count: target.preview.count - target.preview.rows.length }
+          }}
+        </p>
+      }
+      <p class="field-hint">{{ 'rules.applyHint' | t }}</p>
+      <div class="cluster dialog-actions">
+        <button type="button" class="btn btn-primary" [disabled]="busy()" (click)="confirmApply()">
+          {{ 'rules.applyConfirm' | t }}
+        </button>
+        <button type="button" class="btn btn-secondary" [disabled]="busy()" (click)="cancelApply()">
+          {{ 'common.cancel' | t }}
+        </button>
+      </div>
+    </div>
+  </dialog>
+}

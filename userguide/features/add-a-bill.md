@@ -47,6 +47,9 @@ transaction. It tells Budget Owl what you expect to go out, so the page can say 
    bill you already pay. An every-other-week bill doesn't ask: its **First payment** is when it
    starts.
 
+   If you already know when the bill stops, pick the last day in **Ends on (optional)**, just below.
+   See [Stop a bill on a date](stop-a-bill-on-a-date.md).
+
 7. Choose the account or card it's **Paid from**, if it's always the same one.
 
    ![Paid from, with Travel Card chosen.](../images/add-a-bill--paid-from.png)

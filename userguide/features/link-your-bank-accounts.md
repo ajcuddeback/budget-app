@@ -1,0 +1,193 @@
+# Link your bank accounts
+
+Choose what happens to each account at your bank: bring it into an account you already have, make
+a new one, track a brokerage as an investment, or leave it out.
+
+## Before you start
+
+- You are an **Owner**.
+- You have [connected your bank](connect-your-bank.md).
+
+## Steps
+
+1. Go to **Banks**.
+
+2. Select **Link accounts**.
+
+   Right after you connect, you're already there. You see one box for each account SimpleFIN
+   found, with its balance at the bank. Every box starts on **Don't sync**. A line above the boxes
+   says what to do about [savings vaults](#checking-savings-and-vaults).
+
+   ![Link accounts showing a checking account with four choices: Link to an existing account, Create a new account, Track as an investment and Don't sync, which is chosen. Underneath it says Looks like Everyday Checking.](../images/link-your-bank-accounts--list.png)
+
+3. For each account, pick one of the four choices below.
+
+### Link to an existing account
+
+Use this for an account you already keep in Budget Owl. It stops you ending up with two copies.
+
+4. Choose **Link to an existing account**.
+
+5. Pick yours in **Account**.
+
+   Only accounts in the same currency are offered. An account can be linked to one bank account
+   only, and archived accounts aren't offered.
+
+6. Check the **Sync from** date.
+
+   Anything dated before it is ignored. It starts at the day after your newest entry in that
+   account, so what you typed isn't brought in a second time. For an empty account, it starts
+   today.
+
+   ![The checking account linked to Everyday Checking, with Sync from set to the day after the newest entry.](../images/link-your-bank-accounts--existing.png)
+
+   You can move the date earlier. Older transactions can then come in, and you're warned that
+   **the opening balance may need changing**, because your opening balance may already include
+   them. Ones that look like something you typed are [asked about](answer-bank-questions.md)
+   first. SimpleFIN only keeps a limited stretch of history, so a very old date may bring in
+   nothing more.
+
+   ![Sync from moved to July 1, with the line Older rows can come in. The opening balance may need changing.](../images/link-your-bank-accounts--earlier.png)
+
+### Create a new account
+
+Use this for a bank account that isn't in Budget Owl yet.
+
+7. Choose **Create a new account**.
+
+   **Name** and **Opening balance** are filled in from the bank. Pick a **Type** yourself, for
+   example Savings. Budget Owl doesn't guess whether it is checking or savings.
+
+   The **Opening balance** is the bank's balance on the date shown under it. Only transactions
+   after that are brought in, so nothing is counted twice.
+
+   You type the amount without a minus. Beside it, **In the black** or **Overdrawn** is already
+   chosen to match the bank. For a **Credit card** the box is called **Owed when you started**,
+   and the choice is **Owed** or **In credit**. A card the bank shows as owing starts on
+   **Owed**.
+
+   ![A new account form for Holiday Savings with Name, Type set to Savings, Last four digits, and Opening balance 800.00 with In the black chosen beside it.](../images/link-your-bank-accounts--create.png)
+
+### Track as an investment
+
+Use this for a brokerage or retirement account. Its transactions don't come in. Instead, each sync
+records the bank's balance as what the investment is worth. That's a value, not money moving, so
+none of your accounts changes.
+
+1. Choose **Track as an investment**.
+
+   An **Investment** list appears, with the note _"No transactions sync. Each sync records the
+   bank's balance as its value."_
+
+2. In **Investment**, choose the investment you already keep, like **Retirement brokerage**. Or
+   choose **A new investment** and type its name in **Investment name**.
+
+   ![Brokerage (2231) set to Track as an investment, with Retirement brokerage chosen and the note that no transactions sync.](../images/link-your-bank-accounts--invest.png)
+
+After you save, the connection lists it under **Tracked as investments**, with _"Value from the
+bank. No transactions sync."_ If your bank also sent what the account holds, those holdings show
+on the investment's **Holdings** page. See [Track your investments](track-your-investments.md).
+
+![The connection lists Retirement brokerage as tracked: value from the bank, no transactions sync, and a Stop tracking button.](../images/link-your-bank-accounts--invested.png)
+
+To stop, select **Stop tracking** beside it. The values already recorded stay, and you can type
+the value yourself from then on.
+
+In the app on your phone, the choice is the same.
+
+![A brokerage in the app set to Track as an investment, with A new investment chosen and its name.](../images/link-your-bank-accounts--phone-invest.png)
+
+### Don't sync
+
+Leave **Don't sync** chosen for anything you don't want here. An account in a currency Budget Owl
+doesn't hold can only be left out, and says so.
+
+## Save
+
+8. Select **Save links**.
+
+   Budget Owl syncs for the first time, then goes back to **Bank connections** and shows **Saved.**
+
+   ![The end of Link accounts: a points account that can only be Don't sync, and Save links ringed.](../images/link-your-bank-accounts--nocurrency.png)
+
+## On the phone
+
+Open **More**, then **Bank connections**, then tap **Link accounts**. The choices and **Sync
+from** are the same, and **Save links** is at the bottom. If a choice stops an account syncing,
+the app asks **Don't sync these accounts?** first. Tap **Don't sync** to go ahead.
+
+![Link accounts in the app: one account linked to Everyday Checking with a Sync from date, another set to Create a new account.](../images/link-your-bank-accounts--phone.png)
+
+## Checking, savings and vaults
+
+Checking and savings are separate accounts at SimpleFIN, so you link each one on its own.
+
+Some banks let you split savings into "vaults" or "buckets", as SoFi does. Your bank may report
+only one savings account. If the vaults aren't listed, link the savings account **once**, and make
+a [goal](save-towards-a-goal.md) for each vault. The goals keep track of what each pot is for.
+
+## Change or remove a link
+
+Go back to **Banks**, then **Link accounts**. Change the choice and select **Save links**. Only the
+boxes you changed are affected.
+
+- To stop syncing an account, choose **Don't sync**. The transactions already brought in stay.
+  Unanswered questions for that account are dropped.
+
+  ![A linked account set to Don't sync, saying Synced transactions stay. Open questions are dropped.](../images/link-your-bank-accounts--unlink.png)
+
+- To move a link to a different account you already have, pick it in **Account**. Tick
+  **Move rows already synced from this bank account into** (the account you picked) if you want the
+  transactions already brought in to move too. This is offered only when moving into an existing
+  account, not a new one. Without the tick, they stay where they are, and they aren't fetched
+  again.
+
+  ![The link changed to Joint Checking, with Move rows already synced from this bank account into Joint Checking ticked.](../images/link-your-bank-accounts--move.png)
+
+### An account that was opened from the bank
+
+An account made with **Create a new account** started from the bank's balance on one day. That
+balance already includes everything before it. So when you link to such an account:
+
+- you see **Opened with the bank's balance on** that date
+- **Sync from** can't be earlier than that date
+- you can't move transactions already synced into it
+
+![Holiday Savings linked to Rainy Day Savings, with the note Opened with the bank's balance on Aug 1, 2026, so earlier rows are already counted. There is no tick box for moving rows.](../images/link-your-bank-accounts--opened.png)
+
+### Rows that stayed where they were
+
+Some transactions can't be moved. After saving, you see them listed, each with the reason:
+
+- **Already reconciled**
+- **Part of a transfer**
+- **Linked to something in your plan**, such as a bill or a goal
+- **In a different currency**
+
+The new link is saved. Fix these rows by hand in [Transactions](record-a-transaction.md). Make a
+note of them before you leave the screen.
+
+![A list titled Some rows stayed where they were, with a hardware store row marked Already reconciled and a transfer row marked Part of a transfer.](../images/link-your-bank-accounts--notmoved.png)
+
+## Things that can go wrong
+
+**"Finish the highlighted fields."**
+A box is missing something, usually **Account** or **Type**.
+
+**"The list of bank accounts is out of date."**
+You left the screen open for more than half an hour. Select **Load the list again** and make your
+choices again.
+
+**"No free account in this currency."**
+Every matching account is already linked or chosen. Use **Create a new account**.
+
+**An account you expected isn't listed.**
+Check that it is added to your SimpleFIN account. Opening **Link accounts** asks SimpleFIN
+each time, and these requests [have a daily limit](sync-your-bank-and-check-balances.md#how-often-it-syncs),
+so avoid opening it over and over.
+
+## Related
+
+- [Track your investments](track-your-investments.md)
+- [Sync your bank and check balances](sync-your-bank-and-check-balances.md)
+- [Answer "Same one?" questions from your bank](answer-bank-questions.md)

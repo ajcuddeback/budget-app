@@ -79,7 +79,14 @@ class _ChangeSheetState extends ConsumerState<ChangeSheet> {
   };
   late CalendarDate? _startDate = _parse(widget.target.base?.startDate);
   // An edit made before keeps its "from when": replacing the change must not quietly drop it.
-  late CalendarDate? _date = _parse(widget.target.existing?.payload.effectiveFrom);
+  // A bill's amount applies from today unless said otherwise, by the real bill's rule (#85).
+  late CalendarDate? _date =
+      _parse(widget.target.existing?.payload.effectiveFrom) ??
+      (_t.type == TargetType.bill && _t.kind == ChangeKind.edit
+          ? CalendarDate.of(ref.read(clockProvider)())
+          : null);
+  // A bill's "Ends on" (#85): the change's own, else the real bill's.
+  late CalendarDate? _endDate = _parse(widget.target.base?.endDate);
   // A goal's plan changes from this month on (#136): the change's own, else the month on screen.
   late String _goalMonth = _t.base?.period ?? widget.month.wire;
   bool _nothingChanged = false;
@@ -133,18 +140,20 @@ class _ChangeSheetState extends ConsumerState<ChangeSheet> {
     final scheduleIncomplete = _hasPlanFields && _schedule.missing.isNotEmpty;
     setState(() => _missingDate = retireNeedsDate);
     if (!valid || retireNeedsDate || scheduleIncomplete) return;
+    final form = ChangeForm(
+      name: _name.text,
+      amount: _amount.text,
+      schedule: _schedule,
+      // A one-time item's date is its own start: no start date is sent (#104).
+      startDate: _schedule.kind == ScheduleKind.oneTime ? null : _startDate,
+      date: _date,
+      endDate: _endDate,
+      month: _isGoal ? _goalMonth : null,
+    );
     final payload = buildPayload(
       type: _t.type,
       kind: _t.kind,
-      form: ChangeForm(
-        name: _name.text,
-        amount: _amount.text,
-        schedule: _schedule,
-        // A one-time item's date is its own start: no start date is sent (#104).
-        startDate: _schedule.kind == ScheduleKind.oneTime ? null : _startDate,
-        date: _date,
-        month: _isGoal ? _goalMonth : null,
-      ),
+      form: form,
       real: _t.real,
       month: widget.month.wire,
     );
@@ -161,7 +170,12 @@ class _ChangeSheetState extends ConsumerState<ChangeSheet> {
     try {
       final existing = _t.existing;
       if (existing != null && _t.kind != ChangeKind.remove) {
-        await writer.replaceChange(widget.scenarioId, existing, payload);
+        // A date the change had and the sheet now leaves empty is cleared out loud (#85).
+        await writer.replaceChange(
+          widget.scenarioId,
+          existing,
+          clearingDates(payload, existing, form),
+        );
       } else {
         // One change per item: taking the earlier one out first lets this one stand alone.
         if (existing != null) await writer.removeChange(widget.scenarioId, existing);
@@ -301,7 +315,8 @@ class _ChangeSheetState extends ConsumerState<ChangeSheet> {
           ),
           fieldGap,
         ],
-        if (_t.type == TargetType.income && _t.kind == ChangeKind.edit) ...[
+        if ((_t.type == TargetType.income || _t.type == TargetType.bill) &&
+            _t.kind == ChangeKind.edit) ...[
           _dateField(
             label: l.planner_dialog_from,
             hint: l.planner_dialog_fromHint,
@@ -332,6 +347,19 @@ class _ChangeSheetState extends ConsumerState<ChangeSheet> {
               onClear: () => setState(() => _startDate = null),
             ),
             fieldGap,
+            if (_t.type == TargetType.bill) ...[
+              _dateField(
+                label: l.bills_endsOn,
+                hint: l.bills_endsOnHint,
+                value: _endDate,
+                onTap: () async {
+                  final picked = await _pick(_endDate ?? today);
+                  if (picked != null) setState(() => _endDate = picked);
+                },
+                onClear: () => setState(() => _endDate = null),
+              ),
+              fieldGap,
+            ],
           ],
         ],
         if (_isRetire && _t.type == TargetType.income) ...[

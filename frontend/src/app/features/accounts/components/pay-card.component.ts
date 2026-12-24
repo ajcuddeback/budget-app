@@ -7,7 +7,9 @@ import {
   input,
   output,
   signal,
+  untracked,
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ApiError } from '../../../core/api-error';
 import { MoneyPipe, DateOnlyPipe } from '../../../core/i18n/format.pipes';
@@ -26,6 +28,8 @@ import {
   ticksFor,
   unpaidAge,
 } from '../data/card.models';
+import { BankRowOfferComponent } from '../../bank/pages/bank-row-offer.component';
+import { leg, legsOf } from '../../bank/data/bank-legs';
 
 /**
  * **Pay from** (docs/features/money-flow.md, Decision 3).
@@ -46,6 +50,7 @@ import {
     ModalDirective,
     FieldErrorComponent,
     ErrorAlertComponent,
+    BankRowOfferComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './pay-card.component.html',
@@ -69,7 +74,11 @@ export class PayCardComponent {
   readonly accounts = input<readonly Account[]>([]);
   /** The account to open on: the one this person last paid a card from, or `''`. */
   readonly defaultAccountId = input('');
+  /** Opened from a tip (money-flow.md, "Tips"): starts on the whole balance, every item ticked. */
+  readonly startWithWholeBalance = input(false);
   readonly today = input.required<string>();
+  /** Whether the card is linked to the bank. */
+  readonly cardLinked = input(false);
   readonly busy = input(false);
   readonly error = input<ApiError | null>(null);
 
@@ -95,7 +104,26 @@ export class PayCardComponent {
     return amount !== '' && (compareAmounts(this.tickedOwed(), amount) ?? 0) > 0;
   });
 
+  /** "Use the bank's row" (rule 30): the chosen token, and whether the bank is still asked. */
+  protected readonly bankTokens = signal<readonly string[]>([]);
+  protected readonly bankLooking = signal(false);
+  protected readonly bankDeclined = signal(false);
+  private readonly values = signal<Readonly<Record<string, unknown>>>({});
+  protected readonly bankLegs = computed(() => {
+    this.values();
+    const value = this.form.getRawValue();
+    const card = this.card();
+    const from = this.accounts().find((account) => account.id === value.fromAccountId);
+    const cardEnd = { id: card.accountId, name: card.name, bank: this.cardLinked() || null };
+    return legsOf(
+      leg(from, 'out', value.amount, value.date),
+      leg(cardEnd, 'in', value.amount, value.date),
+    );
+  });
+
   constructor() {
+    this.form.valueChanges.pipe(takeUntilDestroyed()).subscribe((value) => this.values.set(value));
+
     effect(() => {
       this.form.reset({
         fromAccountId: this.defaultAccountId(),
@@ -104,6 +132,9 @@ export class PayCardComponent {
       });
       this.amount.set('');
       this.ticked.set(new Set());
+      if (this.startWithWholeBalance()) {
+        untracked(() => this.payWholeBalance());
+      }
     });
 
     effect(() => {
@@ -149,7 +180,7 @@ export class PayCardComponent {
   }
 
   protected submit(): void {
-    if (this.busy()) {
+    if (this.busy() || this.bankLooking()) {
       return;
     }
     if (this.form.invalid || this.overTicked()) {
@@ -157,7 +188,10 @@ export class PayCardComponent {
       return;
     }
     const value = this.form.getRawValue();
+    const bankMatchTokens = this.bankTokens();
     this.submitted.emit({
+      ...(bankMatchTokens.length > 0 ? { bankMatchTokens: [...bankMatchTokens] } : {}),
+      ...(this.bankDeclined() ? { bankRowsDeclined: true } : {}),
       fromAccountId: value.fromAccountId,
       amount: value.amount.trim(),
       date: value.date,

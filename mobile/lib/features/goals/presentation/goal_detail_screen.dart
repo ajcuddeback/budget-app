@@ -197,9 +197,11 @@ class _GoalDetailScreenState extends ConsumerState<GoalDetailScreen> {
       context,
       heading: l.goals_removeContribution_heading(goal.name),
       // Says that the transfer goes too, before two balances move.
-      message: contribution.recordedTransaction
-          ? l.goals_removeContribution_recordedBody
-          : l.goals_removeContribution_body,
+      message: !contribution.recordedTransaction
+          ? l.goals_removeContribution_body
+          : (ref.read(accountsProvider).data?.any((a) => a.bank != null) ?? false)
+          ? l.bank_removeContribution
+          : l.goals_removeContribution_recordedBody,
       action: l.goals_removeContribution_confirm,
       destructive: true,
     );

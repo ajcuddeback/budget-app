@@ -1,0 +1,199 @@
+package com.budgetowl.bank.service;
+
+import com.budgetowl.account.domain.Account;
+import com.budgetowl.account.persistence.AccountRepository;
+import com.budgetowl.asset.domain.Asset;
+import com.budgetowl.asset.persistence.AssetRepository;
+import com.budgetowl.bank.domain.BankAccountLink;
+import com.budgetowl.bank.domain.BankConnection;
+import com.budgetowl.bank.domain.BankInvestmentLink;
+import com.budgetowl.bank.domain.ConnectionStatus;
+import com.budgetowl.bank.domain.SuspendReason;
+import com.budgetowl.bank.persistence.BankAccountLinkRepository;
+import com.budgetowl.bank.persistence.BankConnectionRepository;
+import com.budgetowl.bank.persistence.BankFeedStore;
+import com.budgetowl.bank.persistence.BankInvestmentLinkRepository;
+import com.budgetowl.bank.persistence.PendingMatchRepository;
+import com.budgetowl.common.ErrorCode;
+import java.time.Clock;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.UUID;
+import java.util.stream.Stream;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
+
+/** Builds what a connection looks like now. Never calls the provider (rule 2). */
+@Service
+public class ConnectionViews {
+
+    private final BankConnectionRepository connections;
+    private final BankAccountLinkRepository links;
+    private final PendingMatchRepository matches;
+    private final BankFeedStore feed;
+    private final AccountRepository accounts;
+    private final ConnectionGuard guard;
+    private final SecretSealer sealer;
+    private final ProviderCallBudget budget;
+    private final BankInvestmentLinkRepository investmentLinks;
+    private final AssetRepository assets;
+    private final Clock clock;
+
+    public ConnectionViews(
+            BankConnectionRepository connections,
+            BankAccountLinkRepository links,
+            PendingMatchRepository matches,
+            BankFeedStore feed,
+            AccountRepository accounts,
+            ConnectionGuard guard,
+            SecretSealer sealer,
+            ProviderCallBudget budget,
+            BankInvestmentLinkRepository investmentLinks,
+            AssetRepository assets,
+            Clock clock) {
+        this.budget = budget;
+        this.investmentLinks = investmentLinks;
+        this.assets = assets;
+        this.clock = clock;
+        this.connections = connections;
+        this.links = links;
+        this.matches = matches;
+        this.feed = feed;
+        this.accounts = accounts;
+        this.guard = guard;
+        this.sealer = sealer;
+    }
+
+    @Transactional(propagation = Propagation.MANDATORY)
+    public List<BankViews.Connection> all(UUID householdId, UUID actorId) {
+        return connections.findAllByHouseholdId(householdId).stream()
+                .map(connection -> view(connection, actorId))
+                .toList();
+    }
+
+    @Transactional(propagation = Propagation.MANDATORY)
+    public BankViews.Connection view(BankConnection connection, UUID actorId) {
+        UUID householdId = connection.householdId();
+        List<BankAccountLink> own =
+                BankSyncWriter.lockOrder(links.findAllOfConnection(householdId, connection.id()));
+        Map<UUID, Account> named = new HashMap<>();
+        if (!own.isEmpty()) {
+            accounts.findAllByHouseholdIdAndIdIn(
+                            householdId, own.stream().map(BankAccountLink::accountId).toList())
+                    .forEach(account -> named.put(account.id(), account));
+        }
+        Map<UUID, Integer> unreadable = feed.rejectedByLink(householdId);
+        List<BankViews.Link> views = new ArrayList<>();
+        int open = 0;
+        for (BankAccountLink link : own) {
+            Account account = named.get(link.accountId());
+            int questions = (int) matches.countByHouseholdIdAndLinkId(householdId, link.id());
+            open += questions;
+            views.add(
+                    new BankViews.Link(
+                            link.id(),
+                            link.accountId(),
+                            account.name(),
+                            link.bankName(),
+                            link.accountName(),
+                            link.syncFrom(),
+                            link.createdAccount(),
+                            link.flag().orElse(null),
+                            link.bankBalance(account.currency()).orElse(null),
+                            link.balanceAt(),
+                            unreadable.getOrDefault(link.id(), 0),
+                            questions));
+        }
+        List<BankViews.InvestmentLink> investments = new ArrayList<>();
+        for (BankInvestmentLink link :
+                investmentLinks.findAllOfConnection(householdId, connection.id())) {
+            Asset asset = assets.findByIdAndHouseholdId(link.assetId(), householdId).orElse(null);
+            if (asset == null) {
+                continue;
+            }
+            investments.add(
+                    new BankViews.InvestmentLink(
+                            link.id(),
+                            asset.id(),
+                            asset.name(),
+                            link.bankName(),
+                            link.accountName(),
+                            link.createdAsset(),
+                            link.flag().orElse(null),
+                            link.bankValue(asset.currency()).orElse(null),
+                            asset.currency().getCurrencyCode(),
+                            link.valueAt(),
+                            link.holdingsRead(),
+                            link.holdingsSkipped()));
+        }
+        Optional<SuspendReason> suspended = guard.reasonToSuspend(connection);
+        ConnectionStatus status =
+                suspended.isPresent() ? ConnectionStatus.SUSPENDED : readable(connection);
+        SyncNow syncNow = syncNow(connection, status);
+        return new BankViews.Connection(
+                connection.id(),
+                status,
+                suspended.orElse(null),
+                connection.createdBy().equals(actorId),
+                connection.lastSyncAt(),
+                connection.lastSuccessAt(),
+                connection.providerMessages(),
+                views,
+                open,
+                syncNow.allowedAt(),
+                syncNow.blockedReason(),
+                investments);
+    }
+
+    private record SyncNow(Instant allowedAt, ErrorCode reason) {
+
+        String blockedReason() {
+            return reason == null ? null : reason.code();
+        }
+    }
+
+    /** What Sync now would be refused with, so a client can hold the button before it is. */
+    private SyncNow syncNow(BankConnection connection, ConnectionStatus status) {
+        Instant now = clock.instant();
+        if (!sealer.isConfigured() || status == ConnectionStatus.KEY_UNAVAILABLE) {
+            return new SyncNow(null, ErrorCode.CONNECTIONS_NOT_CONFIGURED);
+        }
+        if (status == ConnectionStatus.SUSPENDED) {
+            return new SyncNow(null, ErrorCode.CONNECTION_SUSPENDED);
+        }
+        if (connection.leaseHeld(now)) {
+            return new SyncNow(null, ErrorCode.SYNC_IN_PROGRESS);
+        }
+        Instant provider = connection.rateLimitedUntil();
+        Instant until =
+                Stream.of(
+                                provider != null && provider.isAfter(now) ? provider : null,
+                                budget.syncNowBlockedUntil(
+                                                connection.householdId(), connection.id())
+                                        .orElse(null))
+                        .filter(Objects::nonNull)
+                        .max(Comparator.naturalOrder())
+                        .orElse(null);
+        return new SyncNow(until, until == null ? null : ErrorCode.RATE_LIMITED);
+    }
+
+    private ConnectionStatus readable(BankConnection connection) {
+        try {
+            sealer.unseal(connection.sealed(), connection.secretContext());
+        } catch (UnsealException unreadable) {
+            return unreadable.reason() == UnsealException.Reason.KEY_UNAVAILABLE
+                    ? ConnectionStatus.KEY_UNAVAILABLE
+                    : ConnectionStatus.NEEDS_RECONNECT;
+        }
+        return connection.status() == ConnectionStatus.KEY_UNAVAILABLE
+                ? ConnectionStatus.OK
+                : connection.status();
+    }
+}

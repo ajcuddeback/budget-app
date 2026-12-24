@@ -150,13 +150,14 @@ List<ValuePoint> stepPoints(List<ValuePoint> points) {
 }
 
 /// The Assets screen's tabs in the order they are shown.
-const List<String> assetTabKinds = ['PRECIOUS_METAL', 'PROPERTY', 'VEHICLE', 'OTHER'];
+const List<String> assetTabKinds = ['PRECIOUS_METAL', 'PROPERTY', 'VEHICLE', 'INVESTMENT', 'OTHER'];
 
 /// The word a tab carries in `?tab=`.
 String assetTabName(String kind) => switch (kind) {
   'PRECIOUS_METAL' => 'metals',
   'PROPERTY' => 'property',
   'VEHICLE' => 'vehicles',
+  'INVESTMENT' => 'investments',
   _ => 'other',
 };
 

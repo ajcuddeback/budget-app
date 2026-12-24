@@ -14,6 +14,8 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.node.ObjectNode;
 
 /**
  * Debts, their terms and their payments, over real HTTP against real PostgreSQL.
@@ -2049,9 +2051,15 @@ class DebtIT extends ApiTestBase {
         // 401 for a read and 403 csrf-token-required for a write, because that check runs first.
         // Either way the caller is turned away before anything reads a debt.
         assertThat(refused.status()).isIn(401, 403);
-        // No figure of any kind. The instance path of a refusal can name a route — "/balance" —
-        // but never a value, and the two are easy to confuse in an assertion.
-        assertThat(refused.body()).doesNotContain("\"balance\":").doesNotContain("6180");
+        // No figure of any kind: nothing but the members every problem has, and no amount in any
+        // of them. The correlation id and the instance path are left out of that search, because
+        // both carry random UUIDs whose digits can spell any figure.
+        ObjectNode problem = (ObjectNode) JsonMapper.builder().build().readTree(refused.body());
+        assertThat(problem.propertyNames())
+                .isSubsetOf(
+                        "type", "title", "status", "detail", "instance", "code", "correlationId");
+        problem.remove(List.of("correlationId", "instance"));
+        assertThat(problem.toString()).doesNotContain("6180");
     }
 
     @ParameterizedTest(name = "{0}")

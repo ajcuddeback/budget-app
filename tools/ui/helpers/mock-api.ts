@@ -53,9 +53,16 @@ import {
   DEMO_ADMIN_ACCOUNTS,
   DEMO_TIME_ZONES,
   DEMO_INSTANCE,
+  DEMO_SYSTEM_HEALTH,
+  DEMO_SYSTEM_HEALTH_ATTENTION,
+  DEMO_SYSTEM_HEALTH_FAILED,
+  DEMO_SYSTEM_HEALTH_NO_BACKUP,
   DEMO_INSTANCE_SETTINGS,
+  DEMO_NOTIFICATION_SETTINGS,
+  DEMO_CALENDAR_TOKEN,
   DEMO_REPORTS,
   DEMO_REPORT_STATES,
+  DEMO_PERIOD_SUMMARY_OVERSPENT,
 } from '../fixtures/demo-data.js';
 import { DEBT_API } from '../fixtures/debt-api.generated.js';
 import { createPlannerMock, type PlannerMode } from '../fixtures/planner.js';
@@ -84,8 +91,25 @@ import {
   travelCardBill,
 } from '../fixtures/pay-a-card.js';
 import { ASSET_API } from '../fixtures/asset-api.generated.js';
+import { type AdviceMode, demoAdvice } from '../fixtures/advice.js';
+import { DEMO_CASH_BACK, DEMO_CASH_BACK_REPORT } from '../fixtures/cash-back.js';
+import {
+  DEMO_BILL_SUGGESTIONS,
+  DEMO_IMPORT_RULED,
+  DEMO_RULES,
+  DEMO_RULE_APPLY_PREVIEW,
+} from '../fixtures/rules.js';
+import { INVESTMENT_API } from '../fixtures/investment-api.generated.js';
 import { demoAssetSales, demoSoldAssets } from '../fixtures/asset-sales.js';
 import { DEMO_HOME, demoAssetValues } from '../fixtures/asset-values.js';
+import {
+  DEMO_HOUSE_PRICE_INDEX,
+  DEMO_HOUSE_PRICE_INDEX_OFF,
+  followingHome,
+  homeIndexEntries,
+  purchasedHome,
+} from '../fixtures/home-index.js';
+import { DEMO_CAR_ID, DEMO_VIN_DECODED, demoVehicle } from '../fixtures/vehicle-value.js';
 import { demoMetalEntries, demoMetalHistory, MetalHistoryMode } from '../fixtures/metal-history.js';
 import { demoNetWorthHistory } from '../fixtures/net-worth-history.js';
 import {
@@ -104,6 +128,14 @@ import {
   nextDebtChange,
 } from '../fixtures/terms-history.js';
 import { GOAL_API } from '../fixtures/goal-api.generated.js';
+import {
+  CardUsageMode,
+  DEFAULT_THRESHOLDS,
+  FULL_SECOND_CARD,
+  FULL_TRAVEL_OWED,
+  plus,
+  usageOf,
+} from '../fixtures/card-usage.js';
 import { CHECK_IN_API } from '../fixtures/check-in-api.generated.js';
 
 /** A generated response by its key, or undefined. The keys are built at run time from a request. */
@@ -455,10 +487,28 @@ export type AdminSettingsState = {
   metalPricesEnabled: boolean;
   /** The host the server would ask; from its environment, never settable. */
   metalPricesSource: string;
+  securityPricesEnabled: boolean;
+  /** Whether the server has a key. Never the key: there is no field for it anywhere. */
+  securityPricesConfigured: boolean;
+  securityPricesSource: string;
+  vinLookupEnabled: boolean;
+  /** The host a VIN would be sent to; from the server's environment, never settable. */
+  vinLookupSource: string;
+  notificationsEnabled: boolean;
+  /** Exact host or host:port entries on the home network, at most 10. */
+  notificationsLanHosts: string[];
+  /** Whether the instance key is set. Never the key. */
+  notificationsConfigured: boolean;
+  /** Calendar links (ADR-0075). Off ends every member's link. */
+  calendarFeedsEnabled: boolean;
   /** The zone "today" is read in; null until the administrator's browser or they choose one. */
   timeZone: string | null;
   updatedAt: string;
   version: number;
+  housePriceIndexEnabled: boolean;
+  /** The host the index is downloaded from; from the server's environment, never settable. */
+  housePriceIndexSource: string;
+  housePriceIndexLoadedAt: string | null;
 };
 
 export type MockOptions = {
@@ -490,6 +540,20 @@ export type MockOptions = {
    */
   withHome?: boolean;
   /**
+   * The house price index (#150, `fixtures/home-index.ts`). `on`: the index is downloaded and the
+   * Maple Street house (added as `withHome` does) is worth what was paid, $372,000.00 on 1 June
+   * 2025, so its form offers to follow the index and a save starts it. `following`: the house
+   * already follows it for Ohio. Without it the index reads as switched off.
+   */
+  homeIndex?: 'on' | 'following';
+  /**
+   * Adds the generated investment (`ast-0010`, #99) to `GET /api/assets` and serves its holdings,
+   * its entries, its kind's chart and the feed's state, all from investment-api.generated.ts. Off
+   * by default, as `withHome`: the demo household's own figures stay what they were. `bank` serves
+   * it as a brokerage a bank connection values.
+   */
+  investments?: boolean | 'bank';
+  /**
    * Adds two sold assets (#103): a flat sold into Emergency Fund, and platinum sold out, so each
    * tab that holds one has a **Sold** list. Off by default, as `withHome`.
    */
@@ -506,6 +570,12 @@ export type MockOptions = {
    * release behind does (no chart is drawn).
    */
   assetValues?: 'demo' | 'unsupported';
+  /**
+   * The car's details and estimate (#151): `filled` has a year, make, model, the end of a VIN, what
+   * was paid and the estimate on; `waiting` is that just turned on, still showing the typed value
+   * and the day the estimate takes over; without it the car is the generated one, with none of them.
+   */
+  vehicle?: 'filled' | 'waiting';
   /**
    * `GET /api/debt-plan/history` and a debt's kept balances (#73): `demo` (default) has a line, a
    * plan change and a paid-off debt; `empty` has no history yet; `unsupported` answers 404, as a
@@ -567,6 +637,35 @@ export type MockOptions = {
    */
   payACard?: 'demo' | 'unsupported';
   /**
+   * Cash back (#148). `unsupported` (default) answers every cash back route with 404, as a server
+   * a release behind does, so the card page and Insights draw no section and no other capture
+   * moves; `demo` has the Travel Card's cash back (`fixtures/cash-back.ts`), stateful per page:
+   * recording, undoing and setting the rate move the figures.
+   */
+  cashBack?: 'demo' | 'unsupported';
+  /**
+   * Rules (#97) and "Looks like a bill" (#98). `unsupported` (default) answers their routes with
+   * 404, as a server a release behind does, so every other capture is what it was; `demo` has
+   * three rules, two steady charges and an import preview with two rows a rule files
+   * (`fixtures/rules.ts`), stateful per page.
+   */
+  rules?: 'demo' | 'unsupported';
+  /**
+   * Credit limits and usage (#64, #31). `unsupported` (default) sends no `usage` on the card's
+   * page and answers `/api/card-usage` with 404, as a server a release behind does, so every other
+   * capture is what it was; `demo` has the Travel Card's usage and the default thresholds, kept per
+   * page so moving them shows; `full` has the Travel Card past 90% and, with `payACard: 'demo'`, a
+   * second card with a limit (see `fixtures/card-usage.ts`).
+   */
+  cardUsage?: CardUsageMode;
+  /**
+   * Over by and tips (#30, #31, `fixtures/advice.ts`). `unsupported` (default) answers 404 to
+   * both routes, as a server a release behind does, so the captures the user guide is made from
+   * never see them unless asked; `over` also serves the overspent month's summary, so the headline
+   * and Over by agree; `tips` serves the demo month with two tips. A dismissal is kept per page.
+   */
+  advice?: AdviceMode;
+  /**
    * Correct balance (#133): the two `balance-corrections` routes. `demo` is stateful per page, so
    * a recorded correction changes the account's balance in `GET /api/accounts` and adds a
    * `balanceCorrection` row to `GET /api/transactions`, and a repeat answers
@@ -586,6 +685,21 @@ export type MockOptions = {
   incomeWithoutAccount?: boolean;
   /** Where the admin console's settings start. Merged over `DEMO_INSTANCE_SETTINGS`. */
   adminSettings?: Partial<AdminSettingsState>;
+  /** A calendar link the member already has (ADR-0075); none unless given. */
+  calendarFeed?: {
+    id: string;
+    createdAt: string;
+    lastUsedAt: string | null;
+    includeAmounts: boolean;
+  };
+  /** What Admin → System health answers: healthy (default), something to look at, no backup, or a failed one. */
+  health?: 'healthy' | 'attention' | 'no-backup' | 'failed';
+  /**
+   * A member's notifications (#152): `unset` (default) has no destination; `saved` has an ntfy
+   * one; `failing` has one whose last send failed; `off` is an instance with them switched off.
+   * Writes are kept per page, so a save shows when the screen reads it back.
+   */
+  notifications?: 'unset' | 'saved' | 'failing' | 'off';
   /**
    * What another administrator changes between this page reading the settings and saving them.
    * The next `PATCH /api/admin/settings` applies it and answers `409 stale-version`, which is the
@@ -703,6 +817,32 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
   // A non-metal asset's whole sale (#103), kept per page so a sale or an undo shows on read-back.
   const assetSales = demoAssetSales(options.withSold === true);
   const assetValues = demoAssetValues(new Date(), (id) => assetSales.get(id)?.soldOn ?? null);
+  // The Maple Street house and the house price index (#150): whether it follows, and where.
+  let homeIndexArea: { area: 'STATE' | 'METRO'; placeId: string } | null =
+    options.homeIndex === 'following' ? { area: 'STATE', placeId: 'OH' } : null;
+  let homeFollowing = options.homeIndex === 'following';
+  // Its value history matches: the typed start, and the estimates once it follows.
+  const homeEntries = () => {
+    if (options.homeIndex) {
+      assetValues.replace(DEMO_HOME.id, homeIndexEntries(homeFollowing));
+    }
+  };
+  homeEntries();
+  const indexHome = () => {
+    if (homeFollowing && homeIndexArea) {
+      return followingHome(homeIndexArea.area, homeIndexArea.placeId);
+    }
+    if (!homeIndexArea) {
+      return purchasedHome();
+    }
+    const kept = followingHome(homeIndexArea.area, homeIndexArea.placeId).homeIndex;
+    return {
+      ...followingHome(homeIndexArea.area, homeIndexArea.placeId),
+      estimate: null,
+      homeIndex: kept,
+    };
+  };
+  const vehicle = demoVehicle(options.vehicle ?? 'empty');
   const billTerms = new Map<string, BillTermsFixture[]>();
   const debtTerms = new Map<string, DebtTermsFixture[]>();
   if (termsOn) {
@@ -843,16 +983,75 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
    * `passwordLoginLocked` is absent on purpose and derived below — see DEMO_INSTANCE_SETTINGS.
    */
   const adminSettings: AdminSettingsState = { ...DEMO_INSTANCE_SETTINGS, ...options.adminSettings };
+  /** The member's calendar link, if made in this run: never a real token. */
+  let calendarFeed: {
+    id: string;
+    createdAt: string;
+    lastUsedAt: string | null;
+    includeAmounts: boolean;
+  } | null = options.calendarFeed ?? null;
 
   /** What another administrator saved first, held until the next PATCH asks for it. */
   let foreignChange: Partial<AdminSettingsState> | null = options.adminConflict ?? null;
 
   /** The Travel Card's page, moved by Pay from, a logged charge and Add to debt plan. */
   const card = structuredClone(DEMO_CARD);
+  /** The Travel Card's cash back, moved by Record cash back, Undo and the rate. */
+  const cashBackMode = options.cashBack ?? 'unsupported';
+  const rulesMode = options.rules ?? 'unsupported';
+  let rules = structuredClone(DEMO_RULES) as Record<string, unknown>[];
+  let billSuggestions = structuredClone(DEMO_BILL_SUGGESTIONS) as Record<string, unknown>[];
+  const rulesPage = () => ({
+    content: rules,
+    page: 0,
+    size: Math.max(rules.length, 1),
+    totalElements: rules.length,
+    totalPages: 1,
+  });
+  const cashBack = structuredClone(DEMO_CASH_BACK) as {
+    thisYear: string;
+    rate: string | null;
+    estimateThisMonth: string | null;
+    purchasesThisMonth: string;
+    recent: Record<string, unknown>[];
+  };
+  const cashBackReport = structuredClone(DEMO_CASH_BACK_REPORT);
   const payACard = options.payACard ?? 'unsupported';
+  const cardUsage = options.cardUsage ?? 'unsupported';
+  let thresholds = { ...DEFAULT_THRESHOLDS };
+  if (cardUsage === 'full') {
+    card.owed = FULL_TRAVEL_OWED;
+    card.utilization = usageOf(FULL_TRAVEL_OWED, '5000.00', DEFAULT_THRESHOLDS).utilization;
+  }
+  /** The Travel Card's usage as it now stands, or nothing on a server that has none. */
+  const travelUsage = () =>
+    card.creditLimit === null ? null : usageOf(card.owed, card.creditLimit, thresholds);
+  const householdUsage = () => {
+    const travel = travelUsage();
+    const cards = travel ? [{ accountId: card.accountId, archived: false, usage: travel }] : [];
+    if (cardUsage === 'full' && payACard === 'demo') {
+      cards.push({
+        accountId: FULL_SECOND_CARD.accountId,
+        archived: false,
+        usage: usageOf(FULL_SECOND_CARD.owed, FULL_SECOND_CARD.creditLimit, thresholds),
+      });
+    }
+    const owed = cards.reduce((sum, one) => plus(sum, one.usage.owed), '0.00');
+    const limit = cards.reduce((sum, one) => plus(sum, one.usage.creditLimit), '0.00');
+    return {
+      thresholds,
+      cards,
+      totals:
+        cards.length === 0
+          ? []
+          : [{ usage: usageOf(owed, limit, thresholds), cardCount: cards.length }],
+    };
+  };
   /** Correct balance: the rows recorded in this run, newest first, and each account's balance. */
   const corrections: Record<string, unknown>[] = [];
   const correctedBalance = new Map<string, bigint>();
+  /** Over by and tips: the tips this page has dismissed. */
+  const dismissedTips = new Set<string>();
   const withCorrectedBalance = <T extends { id: string; balance: string }>(row: T): T => {
     const set = correctedBalance.get(row.id);
     return set === undefined ? row : { ...row, balance: fromCents(set) };
@@ -866,14 +1065,17 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
   if (payACard === 'demo') {
     (card.payments as unknown[]).unshift({ ...LUMP_SUM_PAYMENT });
   }
-  const travelPage = () =>
-    payACard === 'demo'
-      ? {
-          ...card,
-          ...TRAVEL_CARD_FIGURES,
-          paidThisMonth: fromCents(cents(TRAVEL_CARD_FIGURES.paidThisMonth) + paidNow),
-        }
-      : card;
+  const travelPage = () => {
+    const page =
+      payACard === 'demo'
+        ? {
+            ...card,
+            ...TRAVEL_CARD_FIGURES,
+            paidThisMonth: fromCents(cents(TRAVEL_CARD_FIGURES.paidThisMonth) + paidNow),
+          }
+        : card;
+    return cardUsage === 'unsupported' ? page : { ...page, usage: travelUsage() };
+  };
   /** The Bills step with the cards still to ask about; every other step as it was. */
   const withCardQuestions = (week: unknown): unknown => {
     if (typeof week !== 'object' || week === null) {
@@ -945,9 +1147,21 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
       'oidcEnabled',
       'oidcProvisioningEnabled',
       'metalPricesEnabled',
+      'securityPricesEnabled',
+      'housePriceIndexEnabled',
+      'vinLookupEnabled',
+      'notificationsEnabled',
+      'calendarFeedsEnabled',
     ] as const) {
       if (typeof sent[flag] === 'boolean') adminSettings[flag] = sent[flag];
     }
+    if (Array.isArray(sent['notificationsLanHosts'])) {
+      adminSettings.notificationsLanHosts = (sent['notificationsLanHosts'] as unknown[])
+        .map((entry) => String(entry).trim().toLowerCase())
+        .filter((entry, index, all) => entry !== '' && all.indexOf(entry) === index);
+    }
+    // Off ends every link, as `AdminService` does (ADR-0075).
+    if (sent['calendarFeedsEnabled'] === false) calendarFeed = null;
     for (const text of ['oidcIssuerUri', 'oidcClientId', 'timeZone'] as const) {
       if (typeof sent[text] === 'string') adminSettings[text] = sent[text];
     }
@@ -985,6 +1199,32 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
     adminSettings.updatedAt = SETTINGS_SAVED_AT;
   };
 
+  // A member's notification settings (#152), per page so a write shows on read-back.
+  const notificationMode = options.notifications ?? 'unset';
+  const notificationSettings = { ...DEMO_NOTIFICATION_SETTINGS };
+  if (notificationMode === 'off') {
+    Object.assign(notificationSettings, { available: false, instanceEnabled: false });
+  }
+  if (notificationMode === 'saved' || notificationMode === 'failing') {
+    Object.assign(notificationSettings, {
+      destination: { kind: 'NTFY', host: 'ntfy.example.org', tokenSaved: true },
+      billsDue: true,
+      debtPaymentsDue: true,
+      bankSync: true,
+      systemHealth: true,
+      lastSuccessAt: '2026-06-01T08:00:00Z',
+      version: 1,
+    });
+  }
+  if (notificationMode === 'failing') {
+    Object.assign(notificationSettings, {
+      lastFailureAt: '2026-06-01T09:00:00Z',
+      lastFailure: 'REJECTED',
+      lastFailureStatus: 401,
+      retryAfter: '2026-06-01T09:15:00Z',
+    });
+  }
+
   await page.route('**/api/**', async (route: Route) => {
     const url = new URL(route.request().url());
     const method = route.request().method();
@@ -996,6 +1236,173 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
       typeof body === 'object' && body !== null
         ? (body as Record<string, unknown>)[name]
         : undefined;
+
+    // ---- notifications (#152, ADR-0074) ------------------------------------------------------
+    // The URL, topic and token are taken in and never answered back: only the kind and the host.
+    if (at === 'GET /api/notification-settings') {
+      // The list is the administrator's: members are not shown it.
+      return json(route, 200, {
+        ...notificationSettings,
+        lanHosts: session === 'owner' ? adminSettings.notificationsLanHosts : [],
+      });
+    }
+    if (at === 'PATCH /api/notification-settings') {
+      for (const flag of [
+        'billsDue',
+        'debtPaymentsDue',
+        'bankSync',
+        'systemHealth',
+        'includeDetails',
+      ] as const) {
+        if (typeof field(flag) === 'boolean') notificationSettings[flag] = field(flag) as boolean;
+      }
+      if (typeof field('leadDays') === 'number') {
+        notificationSettings.leadDays = field('leadDays') as number;
+      }
+      notificationSettings.version += 1;
+      return json(route, 200, notificationSettings);
+    }
+    if (at === 'PUT /api/notification-settings/destination') {
+      const kind = field('kind') === 'WEBHOOK' ? 'WEBHOOK' : 'NTFY';
+      const typed = String(kind === 'NTFY' ? field('serverUrl') : field('webhookUrl'));
+      let host = 'ntfy.example.org';
+      try {
+        host = new URL(typed).host;
+      } catch {
+        // The real server would refuse it; the screen only needs a host to show.
+      }
+      const keep = field('keepToken') === true && notificationSettings.destination?.tokenSaved;
+      notificationSettings.destination = {
+        kind,
+        host,
+        tokenSaved: kind === 'NTFY' && (typeof field('token') === 'string' || keep === true),
+      };
+      if (notificationSettings.version === 0) {
+        Object.assign(notificationSettings, {
+          billsDue: true,
+          debtPaymentsDue: true,
+          bankSync: true,
+        });
+      }
+      Object.assign(notificationSettings, {
+        lastSuccessAt: null,
+        lastFailureAt: null,
+        lastFailure: null,
+        lastFailureStatus: null,
+        retryAfter: null,
+      });
+      notificationSettings.version += 1;
+      return json(route, 200, notificationSettings);
+    }
+    if (at === 'DELETE /api/notification-settings/destination') {
+      notificationSettings.destination = null;
+      notificationSettings.version += 1;
+      return json(route, 200, notificationSettings);
+    }
+    if (at === 'POST /api/notification-settings/test') {
+      Object.assign(notificationSettings, { lastSuccessAt: SETTINGS_SAVED_AT });
+      return json(route, 200, { delivered: true, failure: null, status: null });
+    }
+
+    // ---- rules (#97) and "Looks like a bill" (#98) --------------------------------------------
+    if (/^\/api\/(rules|rule-runs|bill-suggestions)(\/|$)/.test(url.pathname)) {
+      if (rulesMode === 'unsupported') {
+        return json(
+          route,
+          404,
+          { status: 404, code: 'request-rejected', title: 'Request rejected' },
+          'application/problem+json',
+        );
+      }
+      if (session === 'viewer' && method !== 'GET') {
+        return json(
+          route,
+          403,
+          { status: 403, code: 'read-only-role', title: 'Read-only role' },
+          'application/problem+json',
+        );
+      }
+      if (at === 'GET /api/rules') return json(route, 200, rulesPage());
+      if (at === 'PUT /api/rules/order') {
+        const ids = (field('ids') as string[] | undefined) ?? [];
+        rules = ids.map((id, position) => ({
+          ...(rules.find((one) => one['id'] === id) ?? {}),
+          position,
+        }));
+        return json(route, 200, rulesPage());
+      }
+      if (at === 'POST /api/rules') {
+        const created = {
+          ...DEMO_RULES[0],
+          id: `rule-new-${rules.length + 1}`,
+          position: -1,
+          matchKind: field('matchKind'),
+          matchText: field('matchText'),
+          categoryId: field('categoryId') ?? null,
+          categoryName: field('categoryId') ? 'Groceries' : null,
+          renameTo: field('renameTo') ?? null,
+          accountId: field('accountId') ?? null,
+          amountMin: field('amountMin') ?? null,
+          amountMax: field('amountMax') ?? null,
+        };
+        rules = [created, ...rules];
+        return json(route, 201, created);
+      }
+      const ruleAction = /^\/api\/rules\/([^/]+)(?:\/(apply-preview|apply))?$/.exec(url.pathname);
+      if (ruleAction && ruleAction[2] === 'apply-preview') {
+        return json(route, 200, DEMO_RULE_APPLY_PREVIEW);
+      }
+      if (ruleAction && ruleAction[2] === 'apply') {
+        const run = {
+          id: 'run-0001',
+          filed: DEMO_RULE_APPLY_PREVIEW.count,
+          createdAt: '2026-08-20T12:00:00Z',
+        };
+        rules = rules.map((one) => (one['id'] === ruleAction[1] ? { ...one, lastRun: run } : one));
+        return json(route, 200, run);
+      }
+      if (ruleAction && method === 'DELETE') {
+        rules = rules.filter((one) => one['id'] !== ruleAction[1]);
+        return route.fulfill({ status: 204 });
+      }
+      if (ruleAction && method === 'PATCH') {
+        const edited = {
+          ...(rules.find((one) => one['id'] === ruleAction[1]) ?? {}),
+          ...(body as object),
+        };
+        rules = rules.map((one) => (one['id'] === ruleAction[1] ? edited : one));
+        return json(route, 200, edited);
+      }
+      if (/^\/api\/rule-runs\/[^/]+\/undo$/.test(url.pathname)) {
+        rules = rules.map((one) => ({ ...one, lastRun: null }));
+        return json(route, 200, { restored: DEMO_RULE_APPLY_PREVIEW.count, leftAlone: 0 });
+      }
+      if (at === 'GET /api/bill-suggestions') {
+        return json(route, 200, {
+          content: billSuggestions,
+          page: 0,
+          size: Math.max(billSuggestions.length, 1),
+          totalElements: billSuggestions.length,
+          totalPages: 1,
+        });
+      }
+      if (
+        at === 'POST /api/bill-suggestions/dismissals' ||
+        at === 'POST /api/bill-suggestions/links'
+      ) {
+        billSuggestions = billSuggestions.filter((one) => one['payeeId'] !== field('payeeId'));
+        return route.fulfill({ status: 204 });
+      }
+      const undismissed = /^\/api\/bill-suggestions\/dismissals\/([^/]+)$/.exec(url.pathname);
+      if (undismissed && method === 'DELETE') {
+        const back = DEMO_BILL_SUGGESTIONS.find((one) => one.payeeId === undismissed[1]);
+        if (back && !billSuggestions.some((one) => one['payeeId'] === back.payeeId)) {
+          billSuggestions = [structuredClone(back), ...billSuggestions];
+        }
+        return route.fulfill({ status: 204 });
+      }
+      return problem(route, DEMO_PROBLEMS.notFound);
+    }
 
     // ---- the Planner (#54, ADR-0061) --------------------------------------------------------
     // Registered first, ahead of the real bills, income and envelopes it also reads, so a write
@@ -1047,6 +1454,42 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
         : route.fulfill({ status: 204 });
     }
 
+    // ---- the member's own calendar link (ADR-0075) ----------------------------------------
+    // Any role may use these. The link is answered once, at creation, as the server does.
+    if (url.pathname === '/api/calendar-feeds' || url.pathname.startsWith('/api/calendar-feeds/')) {
+      if (session === 'anonymous') {
+        return problem(route, DEMO_PROBLEMS.notAuthenticated);
+      }
+      if (at === 'GET /api/calendar-feeds') {
+        return json(route, 200, {
+          available: adminSettings.calendarFeedsEnabled,
+          feeds: calendarFeed ? [calendarFeed] : [],
+        });
+      }
+      if (at === 'POST /api/calendar-feeds') {
+        if (!adminSettings.calendarFeedsEnabled) {
+          return json(route, 409, {
+            status: 409,
+            code: 'calendar-feeds-off',
+            title: 'Calendar links are not turned on for this server',
+            correlationId: 'demo-correlation',
+          });
+        }
+        calendarFeed = {
+          id: 'cal-0001',
+          createdAt: '2026-08-14T09:12:00Z',
+          lastUsedAt: null,
+          includeAmounts: field('includeAmounts') === true,
+        };
+        return json(route, 201, { ...calendarFeed, path: `/cal/${DEMO_CALENDAR_TOKEN}.ics` });
+      }
+      if (method === 'DELETE' && calendarFeed && url.pathname.endsWith(`/${calendarFeed.id}`)) {
+        calendarFeed = null;
+        return route.fulfill({ status: 204 });
+      }
+      return problem(route, DEMO_PROBLEMS.notFound);
+    }
+
     // ---- the instance an operator runs ----------------------------------------------------
     // Administrator-only, and that is enforced here rather than assumed: the console hides its
     // link and the guard refuses the route, but `403 not-instance-admin` is the control (ADR-0029),
@@ -1069,6 +1512,17 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
       }
       if (at === 'GET /api/admin/time-zones') {
         return json(route, 200, { content: DEMO_TIME_ZONES });
+      }
+      if (at === 'GET /api/admin/health') {
+        const health =
+          options.health === 'attention'
+            ? DEMO_SYSTEM_HEALTH_ATTENTION
+            : options.health === 'no-backup'
+              ? DEMO_SYSTEM_HEALTH_NO_BACKUP
+              : options.health === 'failed'
+                ? DEMO_SYSTEM_HEALTH_FAILED
+                : DEMO_SYSTEM_HEALTH;
+        return json(route, 200, health);
       }
       if (at === 'GET /api/admin/settings') {
         return json(route, 200, settingsResponse());
@@ -1150,9 +1604,14 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
     if (at === 'GET /api/accounts') {
       const all = url.searchParams.get('includeArchived') === 'true';
       const listed = all ? DEMO_ACCOUNTS : DEMO_ACCOUNTS_ACTIVE;
-      const withCard = (payACard === 'demo' ? [...listed, AMEX_ACCOUNT] : listed).map((row) =>
-        withCorrectedBalance(row),
-      );
+      const withCard = (payACard === 'demo' ? [...listed, AMEX_ACCOUNT] : listed)
+        .map((row) => withCorrectedBalance(row))
+        .map((row) =>
+          // `full`: the list says what the card page owes.
+          cardUsage === 'full' && row.id === card.accountId
+            ? { ...row, balance: `-${FULL_TRAVEL_OWED}` }
+            : row,
+        );
       // `oneUsdAccount`: Everyday Checking is the household's only open dollar account (#105).
       const rows = options.oneUsdAccount
         ? withCard.filter((account) => account.currency !== 'USD' || account.id === 'acc-0001')
@@ -1273,6 +1732,112 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
         return json(route, 200, { ...patched, balance: rebalanced(found, patched.openingBalance) });
       }
       return json(route, 200, found);
+    }
+
+    // ---- cash back (#148) --------------------------------------------------------------
+    const cashBackPath =
+      /^\/api\/accounts\/([^/]+)\/(cash-back|cash-back-rate)(?:\/([^/]+))?$/.exec(url.pathname);
+    if (cashBackPath || at === 'GET /api/reports/cash-back') {
+      if (cashBackMode === 'unsupported' || (cashBackPath && cashBackPath[1] !== card.accountId)) {
+        return problem(route, DEMO_PROBLEMS.notFound);
+      }
+      if (!cashBackPath) {
+        return json(route, 200, {
+          ...cashBackReport,
+          cards: cashBackReport.cards.map((one) => ({ ...one, thisYear: cashBack.thisYear })),
+          totals: cashBackReport.totals.map((one) => ({ ...one, thisYear: cashBack.thisYear })),
+        });
+      }
+      if (method === 'GET' && cashBackPath[2] === 'cash-back' && !cashBackPath[3]) {
+        return json(route, 200, cashBack);
+      }
+      if (method === 'POST' && cashBackPath[2] === 'cash-back') {
+        const amount = String(field('amount') ?? '0');
+        const into = DEMO_ACCOUNTS.find((one) => one.id === field('depositAccountId'));
+        const recorded = {
+          id: `cb-new-${cashBack.recent.length + 1}`,
+          cardAccountId: card.accountId,
+          transactionId: 'txn-cb-new',
+          date: String(field('date') ?? '2026-08-20'),
+          amount: `${fromCents(cents(amount))}00`,
+          currency: 'USD',
+          accountId: into?.id ?? card.accountId,
+          accountName: into?.name ?? card.name,
+          statementCredit: into === undefined,
+          recordedTransaction: field('bankMatchToken') === undefined,
+          fromBank: field('bankMatchToken') !== undefined,
+        };
+        cashBack.recent = [recorded, ...cashBack.recent];
+        cashBack.thisYear = `${fromCents(cents(cashBack.thisYear) + cents(amount))}00`;
+        if (into === undefined) {
+          card.owed = fromCents(cents(card.owed) - cents(amount));
+        }
+        return json(route, 201, recorded);
+      }
+      if (method === 'DELETE' && cashBackPath[3]) {
+        const gone = cashBack.recent.find((one) => one['id'] === cashBackPath[3]);
+        if (!gone) {
+          return problem(route, DEMO_PROBLEMS.notFound);
+        }
+        cashBack.recent = cashBack.recent.filter((one) => one !== gone);
+        cashBack.thisYear = `${fromCents(cents(cashBack.thisYear) - cents(String(gone['amount'])))}00`;
+        return route.fulfill({ status: 204 });
+      }
+      if (method === 'PUT' && cashBackPath[2] === 'cash-back-rate') {
+        const rate = field('rate') as string | null | undefined;
+        if (!rate) {
+          cashBack.rate = null;
+          cashBack.estimateThisMonth = null;
+        } else {
+          // In thousandths of a percent and whole cents: no rate or amount goes through a double.
+          const [whole, fraction = ''] = rate.split('.');
+          const thousandths = BigInt(whole || '0') * 1000n + BigInt(`${fraction}000`.slice(0, 3));
+          const estimate = (cents(cashBack.purchasesThisMonth) * thousandths + 50000n) / 100000n;
+          cashBack.rate = `${whole}.${`${fraction}000`.slice(0, 3)}`;
+          cashBack.estimateThisMonth = `${fromCents(estimate)}00`;
+        }
+        return json(route, 200, cashBack);
+      }
+    }
+
+    // ---- credit usage (#64, #31) ----------------------------------------------------------
+    if (at === 'GET /api/card-usage' || at === 'PUT /api/card-usage/thresholds') {
+      if (cardUsage === 'unsupported') {
+        return problem(route, DEMO_PROBLEMS.notFound);
+      }
+      if (method === 'GET') {
+        return json(route, 200, householdUsage());
+      }
+      if (session === 'viewer') {
+        return problem(route, DEMO_PROBLEMS.notAMember);
+      }
+      const asked = {
+        warningsOn: Boolean(field('warningsOn')),
+        notePercent: Number(field('notePercent')),
+        warningPercent: Number(field('warningPercent')),
+        highPercent: Number(field('highPercent')),
+      };
+      const outOfOrder =
+        asked.warningPercent <= asked.notePercent
+          ? 'warningPercent'
+          : asked.highPercent <= asked.warningPercent
+            ? 'highPercent'
+            : null;
+      if (outOfOrder) {
+        return json(
+          route,
+          400,
+          {
+            title: 'Invalid',
+            status: 400,
+            code: 'validation-failed',
+            params: { field: outOfOrder, reason: 'thresholds-out-of-order' },
+          },
+          'application/problem+json',
+        );
+      }
+      thresholds = asked;
+      return json(route, 200, thresholds);
     }
 
     // ---- a card's page -------------------------------------------------------------------
@@ -1965,7 +2530,11 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
           options['columns'] === undefined ? DEMO_IMPORT_CSV_ASKING : DEMO_IMPORT_CSV_PREVIEW,
         );
       }
-      return json(route, 200, { ...DEMO_IMPORT_PREVIEW, format: field('format') ?? 'OFX' });
+      return json(route, 200, {
+        ...DEMO_IMPORT_PREVIEW,
+        format: field('format') ?? 'OFX',
+        ...(rulesMode === 'demo' ? { rules: DEMO_IMPORT_RULED, rulesTruncated: false } : {}),
+      });
     }
     if (at === 'POST /api/imports') {
       // What the decisions sent would write: the new rows, plus each suspected one included.
@@ -2242,7 +2811,39 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
     // Any month, answered with August's figures. The screen opens on the CURRENT month — right
     // for bills, which recur, unlike envelopes which have to find a month that has any — so a
     // mock keyed on one month would answer nothing on every run after August 2026.
+    // ---- over by and tips (#30, #31) -------------------------------------------------------
+    const adviceRoute = /^\/api\/periods\/([^/]+)\/advice$/.exec(url.pathname);
+    if ((adviceRoute && method === 'GET') || at === 'POST /api/tips/dismissals') {
+      const mode = options.advice ?? 'unsupported';
+      if (mode === 'unsupported') {
+        return problem(route, DEMO_PROBLEMS.notFound);
+      }
+      if (adviceRoute) {
+        return json(route, 200, demoAdvice(mode, adviceRoute[1], dismissedTips));
+      }
+      if (session === 'viewer') {
+        return problem(route, DEMO_PROBLEMS.notAMember);
+      }
+      const key = String(field('key') ?? '');
+      const offered = demoAdvice(mode, '2026-08', dismissedTips).tips.some(
+        (tip) => tip.key === key,
+      );
+      if (!offered) {
+        return problem(route, DEMO_PROBLEMS.notFound);
+      }
+      dismissedTips.add(key);
+      return route.fulfill({ status: 204 });
+    }
+
     const summaryRoute = /^\/api\/periods\/([^/]+)\/summary$/.exec(url.pathname);
+    if (
+      summaryRoute &&
+      method === 'GET' &&
+      options.advice === 'over' &&
+      summaryRoute[1] === '2026-08'
+    ) {
+      return json(route, 200, DEMO_PERIOD_SUMMARY_OVERSPENT);
+    }
     if (summaryRoute && method === 'GET') {
       // July is the month before Groceries began repeating: no envelopes, and the Envelopes part
       // says when the repeat starts. Its committed figure and what is left move by exactly that.
@@ -2979,6 +3580,30 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
         return route.fulfill({ status: 204 });
       }
     }
+    // ---- an investment's holdings (#99) -------------------------------------------------------
+    // Served from investment-api.generated.ts, which `DemoFixtureIT` GENERATES from the real
+    // application; nothing here computes a value, a change or a share.
+    if (options.investments) {
+      const answer = (INVESTMENT_API as Record<string, unknown>)[
+        `${method} ${url.pathname}${url.search}`
+      ];
+      if (url.pathname.startsWith('/api/assets/ast-0010/') && answer !== undefined) {
+        return json(route, 200, investmentAnswer(answer, options.investments === 'bank'));
+      }
+      if (at === 'GET /api/security-prices') {
+        return json(route, 200, INVESTMENT_API['GET /api/security-prices']);
+      }
+      if (
+        at === 'GET /api/assets/values/history' &&
+        url.searchParams.get('kind') === 'INVESTMENT'
+      ) {
+        const key = `GET /api/assets/values/history?kind=INVESTMENT&range=${url.searchParams.get('range')}`;
+        const kind = (INVESTMENT_API as Record<string, unknown>)[key];
+        if (kind !== undefined) {
+          return json(route, 200, kind);
+        }
+      }
+    }
     // ---- a non-metal asset's dated values and their history (#102) ---------------------------
     const valueRoute =
       /^\/api\/assets\/(values\/history|[^/]+\/value-history|[^/]+\/value-entries(?:\/[^/]+)?)$/.exec(
@@ -3410,6 +4035,25 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
       return json(route, 200, answer);
     }
 
+    // ---- a car's details and the VIN lookup (#151) ---------------------------------------
+    // Hand-written in vehicle-value.ts. The lookup answers here: nothing reaches NHTSA.
+    if (at === `PUT /api/assets/${DEMO_CAR_ID}/vehicle`) {
+      const sent = readBody(route);
+      vehicle.save(
+        typeof sent === 'object' && sent !== null ? (sent as Record<string, unknown>) : {},
+      );
+      return json(route, 200, {});
+    }
+    if (at === 'GET /api/vin-lookup') {
+      return json(route, 200, {
+        enabled: adminSettings.vinLookupEnabled,
+        source: adminSettings.vinLookupSource,
+      });
+    }
+    if (at === 'POST /api/vin-lookup') {
+      return json(route, 200, DEMO_VIN_DECODED);
+    }
+
     // ---- assets and net worth (#36) -------------------------------------------------------
     // Served from asset-api.generated.ts, which `DemoFixtureIT` GENERATES from the real
     // application. Nothing here computes a value, an equity or a net worth. A debt no generated
@@ -3419,45 +4063,57 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
       if (debtId === null) {
         const list = ASSET_API['GET /api/assets'];
         const seeded = options.withSold ? demoSoldAssets() : [];
-        const base = [...list.content, ...(options.withHome ? [DEMO_HOME] : []), ...seeded].map(
-          (asset) => {
-            const latest = assetValues.latest(asset.id);
-            if (metalEntries.has(asset.id)) {
-              // A holding sold down to nothing is sold from the day of the last sale (#103).
-              const soldOn = metalEntries.soldOutOn(asset.id);
-              const held = { ...asset, quantity: metalEntries.quantityOf(asset.id) };
-              return soldOn === null
-                ? { ...held, sold: false, soldOn: null }
-                : { ...held, value: '0.0000', sold: true, soldOn };
-            }
-            const whole = assetSales.get(asset.id);
-            if (whole) {
-              return {
-                ...asset,
-                value: '0.0000',
-                sold: true,
-                soldOn: whole.soldOn,
-                soldAmount: whole.soldAmount,
-                soldTransactionId: whole.transactionId,
-                soldAccountId: whole.accountId,
-              };
-            }
-            if ('sold' in asset && asset.sold === true) {
-              // The seeded sold flat, its sale undone: back in the assets at what it was worth.
-              return {
-                ...asset,
-                value: '265000.0000',
-                sold: false,
-                soldOn: null,
-                soldAmount: null,
-                soldTransactionId: null,
-                soldAccountId: null,
-              };
-            }
-            // A value added or deleted on the Value history page is the asset's value now.
-            return latest ? { ...asset, value: latest.value, valueAsOf: latest.date } : asset;
-          },
-        );
+        const invested = options.investments
+          ? [
+              investmentAnswer(
+                INVESTMENT_API['GET /api/assets/ast-0010'],
+                options.investments === 'bank',
+              ),
+            ]
+          : [];
+        const base = [
+          ...list.content,
+          ...(options.withHome ? [DEMO_HOME] : []),
+          ...invested,
+          ...seeded,
+        ].map((asset) => {
+          const latest = assetValues.latest(asset.id);
+          if (metalEntries.has(asset.id)) {
+            // A holding sold down to nothing is sold from the day of the last sale (#103).
+            const soldOn = metalEntries.soldOutOn(asset.id);
+            const held = { ...asset, quantity: metalEntries.quantityOf(asset.id) };
+            return soldOn === null
+              ? { ...held, sold: false, soldOn: null }
+              : { ...held, value: '0.0000', sold: true, soldOn };
+          }
+          const whole = assetSales.get(asset.id);
+          if (whole) {
+            return {
+              ...asset,
+              value: '0.0000',
+              sold: true,
+              soldOn: whole.soldOn,
+              soldAmount: whole.soldAmount,
+              soldTransactionId: whole.transactionId,
+              soldAccountId: whole.accountId,
+            };
+          }
+          if ('sold' in asset && asset.sold === true) {
+            // The seeded sold flat, its sale undone: back in the assets at what it was worth.
+            return {
+              ...asset,
+              value: '265000.0000',
+              sold: false,
+              soldOn: null,
+              soldAmount: null,
+              soldTransactionId: null,
+              soldAccountId: null,
+            };
+          }
+          // A value added or deleted on the Value history page is the asset's value now.
+          const valued = latest ? { ...asset, value: latest.value, valueAsOf: latest.date } : asset;
+          return vehicle.decorate(valued);
+        });
         const gold = list.content.find((asset) => asset.id === 'ast-0002')!;
         const silver = list.content.find((asset) => asset.id === 'ast-0003')!;
         const more = (metal: 'GOLD' | 'SILVER' | 'PLATINUM' | 'PALLADIUM', n: number) => {
@@ -3478,7 +4134,13 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
               ...more('PALLADIUM', 1),
             ]
           : [];
-        const everyone = [...base, ...extra];
+        const withIndex = options.homeIndex
+          ? [
+              ...base.filter((asset) => asset.id !== DEMO_HOME.id),
+              indexHome() as (typeof base)[number],
+            ]
+          : base;
+        const everyone = [...withIndex, ...extra];
         const status = url.searchParams.get('status');
         const content =
           status === 'SOLD'
@@ -3514,6 +4176,38 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
     }
     if (at === 'GET /api/metal-prices') {
       return json(route, 200, ASSET_API['GET /api/metal-prices']);
+    }
+    if (at === 'GET /api/house-price-index') {
+      return json(
+        route,
+        200,
+        options.homeIndex ? DEMO_HOUSE_PRICE_INDEX : DEMO_HOUSE_PRICE_INDEX_OFF,
+      );
+    }
+    if (at === `PATCH /api/assets/${DEMO_HOME.id}` && options.homeIndex) {
+      if (session === 'viewer') {
+        return problem(route, DEMO_PROBLEMS.notAMember);
+      }
+      const sent = (typeof body === 'object' && body !== null ? body : {}) as Record<
+        string,
+        unknown
+      >;
+      if ('estimate' in sent) {
+        if (sent['estimate'] === 'HOUSE_PRICE_INDEX') {
+          homeIndexArea = {
+            area: sent['indexArea'] === 'METRO' ? 'METRO' : 'STATE',
+            placeId: String(sent['indexPlaceId'] ?? 'OH'),
+          };
+          homeFollowing = true;
+        } else {
+          homeFollowing = false;
+        }
+      } else if ('value' in sent) {
+        // A typed value stops the estimate (#63).
+        homeFollowing = false;
+      }
+      homeEntries();
+      return json(route, 200, indexHome());
     }
     if (at === 'GET /api/release-notes') {
       return json(route, 200, DEMO_RELEASE_NOTES);
@@ -3559,6 +4253,21 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
       return found === undefined
         ? json(route, 404, DEMO_PROBLEMS.notFound, 'application/problem+json')
         : json(route, 200, found);
+    }
+    // Bank connections are answered by `mock-bank.ts`, registered after this one. Without it the
+    // server is one that predates them, which is what hides the bank parts of every screen.
+    if (/^\/api\/bank-/.test(url.pathname)) {
+      return json(
+        route,
+        404,
+        {
+          type: 'https://budgetowl.app/errors/request-rejected',
+          title: 'Request rejected',
+          status: 404,
+          code: 'request-rejected',
+        },
+        'application/problem+json',
+      );
     }
     // ---- everything else ------------------------------------------------------------------
     // Writes succeed without persisting: a guide screenshot shows the confirmation, and the
@@ -3618,4 +4327,33 @@ export async function openAllMetals(page: Page): Promise<void> {
       localStorage.setItem(`budget-owl.assets.metal-open.${metal}`, '1');
     }
   });
+}
+
+/**
+ * The generated investment as a brokerage a bank connection values (rule 32a): the same holdings,
+ * marked as the bank's, and the asset worth the bank's balance. Only the labels move; every figure
+ * is the generated one.
+ */
+function investmentAnswer(answer: unknown, bank: boolean): any {
+  if (!bank || answer === null || typeof answer !== 'object') {
+    return answer;
+  }
+  const copy = JSON.parse(JSON.stringify(answer)) as Record<string, any>;
+  if (copy['kind'] === 'INVESTMENT') {
+    return {
+      ...copy,
+      valuation: 'MANUAL',
+      valueSource: 'BANK',
+      valueAsOf: '2026-08-19',
+      unpricedPositions: null,
+      bankLinked: true,
+    };
+  }
+  if (Array.isArray(copy['positions'])) {
+    copy['bankLinked'] = true;
+    for (const position of [...copy['positions'], copy['cash']].filter(Boolean)) {
+      position.source = 'BANK';
+    }
+  }
+  return copy;
 }

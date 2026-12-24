@@ -7,16 +7,20 @@ import 'package:budget_owl/core/session/session.dart';
 import 'package:budget_owl/core/theme/app_theme.dart';
 import 'package:budget_owl/core/theme/tokens.dart';
 import 'package:budget_owl/features/accounts/data/accounts.dart';
+import 'package:budget_owl/features/accounts/data/credit_usage.dart';
 import 'package:budget_owl/features/accounts/domain/requests.dart';
 import 'package:budget_owl/features/accounts/presentation/account_sheet.dart';
 import 'package:budget_owl/features/accounts/presentation/card_screen.dart';
 import 'package:budget_owl/features/accounts/presentation/correct_balance_sheet.dart';
+import 'package:budget_owl/features/bank/presentation/bank_balance_note.dart';
+import 'package:budget_owl/shared/widgets/credit_usage_view.dart';
 import 'package:budget_owl/shared/widgets/grouped_row.dart';
 import 'package:budget_owl/shared/widgets/screen.dart';
 import 'package:budget_owl/shared/widgets/status.dart';
 import 'package:budget_owl/shared/widgets/write_failure.dart';
 import 'package:decimal/decimal.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Where the household's money lives (accounts.md, UI), built on the Transactions pattern: a
@@ -46,6 +50,9 @@ class _AccountsScreenState extends ConsumerState<AccountsScreen> {
   String? _notice;
   String? _actionError;
 
+  /// A delete refused because the account is linked to a bank: the way to unlink it is offered.
+  bool _bankLinked = false;
+
   /// Which account [_actionError] is about: the banner sits above the list, so it names it.
   String? _actionSubject;
 
@@ -70,6 +77,7 @@ class _AccountsScreenState extends ConsumerState<AccountsScreen> {
       _actionError = null;
       _actionSubject = null;
       _notice = null;
+      _bankLinked = false;
     });
     try {
       await action();
@@ -79,11 +87,20 @@ class _AccountsScreenState extends ConsumerState<AccountsScreen> {
       if (error.status == 409) ref.read(dataRevisionProvider.notifier).bump();
       if (mounted) {
         setState(() {
+          _bankLinked = error.code == 'account-bank-linked';
           _actionError = writeFailureText(context, ref, error);
           _actionSubject = account.name;
         });
       }
     }
+  }
+
+  Future<void> _correctToBank(Account account) async {
+    setState(() {
+      _notice = null;
+      _actionError = null;
+    });
+    _said(await correctToBank(context, account));
   }
 
   Future<void> _add(String baseCurrency) async {
@@ -193,16 +210,30 @@ class _AccountsScreenState extends ConsumerState<AccountsScreen> {
           if (_notice != null) Gutter(child: NoticeBanner(text: _notice!, success: true)),
           if (error != null)
             Gutter(child: NoticeBanner(text: subjectAndMessage(_actionSubject, error))),
+          if (error != null && _bankLinked)
+            Gutter(
+              child: Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: OutlinedButton(
+                  onPressed: () => context.go('/more/bank'),
+                  child: Text(l.bank_title),
+                ),
+              ),
+            ),
           SnapshotView<AccountList>(
             snapshot: snapshot,
             onRetry: () => ref.read(accountsProvider.notifier).refresh(),
             builder: (context, accounts, stale) => _AccountsBody(
               accounts: accounts,
+              // Usage beside the list (#64): a server a release behind has none, and the list is
+              // what it was.
+              usage: ref.watch(cardUsageProvider).data,
               stale: stale,
               canWrite: canWrite,
               showArchived: _showArchived,
               onToggleArchived: () => setState(() => _showArchived = !_showArchived),
               onAddFirst: online ? () => _add(baseCurrency) : _offline,
+              onCorrect: canWrite && online ? _correctToBank : null,
               // A viewer may open a card's page, and do nothing else from a row.
               onRow: canWrite
                   ? (account) => _rowActions(account, baseCurrency)
@@ -229,21 +260,27 @@ String subjectAndMessage(String? subject, String message) =>
 class _AccountsBody extends StatelessWidget {
   const _AccountsBody({
     required this.accounts,
+    required this.usage,
     required this.stale,
     required this.canWrite,
     required this.showArchived,
     required this.onToggleArchived,
     required this.onAddFirst,
     required this.onRow,
+    required this.onCorrect,
   });
 
   final AccountList accounts;
+
+  /// Each card with a limit and the household's figure, or null (none, or a server behind).
+  final HouseholdCardUsage? usage;
   final Widget? stale;
   final bool canWrite;
   final bool showArchived;
   final VoidCallback onToggleArchived;
   final VoidCallback onAddFirst;
   final void Function(Account account)? onRow;
+  final void Function(Account account)? onCorrect;
 
   @override
   Widget build(BuildContext context) {
@@ -282,14 +319,26 @@ class _AccountsBody extends StatelessWidget {
             if (groups.length > 1) _CurrencyHeading(group.key),
             for (final type in groupByType(group.value)) ...[
               _TypeHeading(type.type, total: type.total),
-              for (var i = 0; i < type.accounts.length; i++)
+              if (type.type == 'CREDIT_CARD')
+                if (usage?.totalIn(group.key) case final total?) _UsageTotal(total),
+              for (var i = 0; i < type.accounts.length; i++) ...[
                 _AccountRow(
                   account: type.accounts[i],
+                  usage: usage?.byCard[type.accounts[i].id],
                   first: i == 0,
                   last: i == type.accounts.length - 1,
                   onTap: onRow,
                   canWrite: canWrite,
                 ),
+                if (type.accounts[i].bank != null)
+                  Padding(
+                    padding: const EdgeInsetsDirectional.symmetric(horizontal: SpaceTokens.s6),
+                    child: BankBalanceNote(
+                      account: type.accounts[i],
+                      onCorrect: onCorrect == null ? null : () => onCorrect!(type.accounts[i]),
+                    ),
+                  ),
+              ],
             ],
           ],
         if (notShown > 0)
@@ -314,6 +363,7 @@ class _AccountsBody extends StatelessWidget {
             for (var i = 0; i < archived.length; i++)
               _AccountRow(
                 account: archived[i],
+                usage: usage?.byCard[archived[i].id],
                 first: i == 0,
                 last: i == archived.length - 1,
                 onTap: onRow,
@@ -435,9 +485,35 @@ class _CurrencyHeading extends StatelessWidget {
   );
 }
 
+/// The household's figure (#64): its cards with a limit in one currency, taken together.
+class _UsageTotal extends StatelessWidget {
+  const _UsageTotal(this.total);
+
+  final CreditUsage total;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsetsDirectional.fromSTEB(
+      SpaceTokens.s4,
+      0,
+      SpaceTokens.s4,
+      SpaceTokens.s2,
+    ),
+    child: Text(
+      context.l10n.creditUsage_total(
+        percentOfRatio(context, total.utilization),
+        context.money(total.creditLimit),
+        context.money(total.available),
+      ),
+      style: Theme.of(context).textTheme.bodySmall?.copyWith(color: context.colors.muted),
+    ),
+  );
+}
+
 class _AccountRow extends StatelessWidget {
   const _AccountRow({
     required this.account,
+    required this.usage,
     required this.first,
     required this.last,
     required this.onTap,
@@ -445,6 +521,9 @@ class _AccountRow extends StatelessWidget {
   });
 
   final Account account;
+
+  /// The card's usage, when it has a limit (#64): a line and a thin bar under its type.
+  final CreditUsage? usage;
   final bool canWrite;
   final bool first;
   final bool last;
@@ -458,10 +537,21 @@ class _AccountRow extends StatelessWidget {
     final kind = account.archived ? '$type · ${l.accounts_archivedTag}' : type;
     final balance = context.money(account.balance);
     final tap = canWrite || account.type == 'CREDIT_CARD' ? onTap : null;
+    final used = usage;
+    final usedSaid = used == null
+        ? ''
+        : ', ${l.creditUsage_used(percentOfRatio(context, used.utilization))}';
     return GroupedRow(
       title: title,
-      semanticLabel: '$title, $kind, $balance',
-      lines: [RowLine(kind)],
+      semanticLabel: '$title, $kind, $balance$usedSaid',
+      lines: [
+        RowLine(kind),
+        if (used != null)
+          Padding(
+            padding: const EdgeInsetsDirectional.only(top: SpaceTokens.s2),
+            child: CreditUsageView(usage: used, compact: true, name: account.name),
+          ),
+      ],
       muted: account.archived,
       first: first,
       last: last,

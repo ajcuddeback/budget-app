@@ -2,6 +2,8 @@ package com.budgetowl.card.service;
 
 import com.budgetowl.account.domain.Account;
 import com.budgetowl.account.persistence.AccountRepository;
+import com.budgetowl.bankmatch.service.BankRows;
+import com.budgetowl.bankmatch.service.ClaimedRows;
 import com.budgetowl.card.domain.CardPaymentGroup;
 import com.budgetowl.card.persistence.CardPaymentGroupRepository;
 import com.budgetowl.common.AmountText;
@@ -19,6 +21,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.UUID;
@@ -60,13 +63,21 @@ public class CardPaymentService {
     private final CardPaymentGroupRepository groups;
     private final TransactionRepository transactions;
 
+    private final BankRows bankRows;
+
+    private final CardPaymentRepeats repeats;
+
     public CardPaymentService(
             MembershipService memberships,
             AccountRepository accounts,
             CardService cards,
             CardPaymentEffects effects,
             CardPaymentGroupRepository groups,
-            TransactionRepository transactions) {
+            TransactionRepository transactions,
+            BankRows bankRows,
+            CardPaymentRepeats repeats) {
+        this.repeats = repeats;
+        this.bankRows = bankRows;
         this.memberships = memberships;
         this.accounts = accounts;
         this.cards = cards;
@@ -151,6 +162,28 @@ public class CardPaymentService {
         }
 
         NewLumpSum.Origin origin = requested.origin();
+        // An import's payment names no bank row, so only a person's can be a repeat.
+        if (!requested.bankMatchTokens().isEmpty() && origin == null) {
+            List<CardPaymentRepeats.Line> asked = new ArrayList<>(lines.size());
+            for (int i = 0; i < lines.size(); i++) {
+                asked.add(
+                        new CardPaymentRepeats.Line(
+                                lines.get(i).accountId(), amounts.get(i).amount(), List.of()));
+            }
+            Optional<List<CardPaymentRepeats.Made>> repeat =
+                    repeats.find(
+                            householdId,
+                            from.id(),
+                            requested.date(),
+                            requested.note(),
+                            asked,
+                            bankRows.lockNamed(householdId, requested.bankMatchTokens()));
+            if (repeat.isPresent()) {
+                return alreadyPaid(repeat.get(), amounts, total);
+            }
+        }
+        ClaimedRows rows =
+                bankRows.claim(householdId, requested.bankMatchTokens(), requested.date());
         UUID groupId = null;
         if (lines.size() >= 2) {
             CardPaymentGroup group =
@@ -178,7 +211,8 @@ public class CardPaymentService {
                             List.of(),
                             requested.note(),
                             origin == null ? null : origin.batchId(),
-                            origin != null && i == 0 ? origin.externalId() : null);
+                            origin != null && i == 0 ? origin.externalId() : null,
+                            rows);
             if (groupId != null) {
                 for (Transaction leg :
                         transactions.findTransferLegs(householdId, payment.transferGroupId())) {
@@ -195,6 +229,7 @@ public class CardPaymentService {
                             from.id()));
         }
 
+        rows.requireAllUsed();
         List<CardPaymentEffects.Effects> done = effects.apply(actorId, householdId, paid);
         List<LumpSumView.Paid> views = new ArrayList<>(lines.size());
         for (int i = 0; i < lines.size(); i++) {
@@ -217,6 +252,25 @@ public class CardPaymentService {
                 from.id(),
                 actorId);
         return new LumpSumView(groupId, total, views);
+    }
+
+    /** A repeated request's answer: the lump sum as it stands. */
+    private static LumpSumView alreadyPaid(
+            List<CardPaymentRepeats.Made> made, List<Money> amounts, Money total) {
+        List<LumpSumView.Paid> views = new ArrayList<>(made.size());
+        for (int i = 0; i < made.size(); i++) {
+            CardPaymentRepeats.Made each = made.get(i);
+            views.add(
+                    new LumpSumView.Paid(
+                            each.cardLeg().accountId(),
+                            each.cardLeg().transferGroupId().orElseThrow(),
+                            amounts.get(i),
+                            each.debtPaymentId(),
+                            null,
+                            each.bill()));
+        }
+        return new LumpSumView(
+                made.getFirst().cardLeg().cardPaymentGroupId().orElse(null), total, views);
     }
 
     private static void requireOpen(Account account) {

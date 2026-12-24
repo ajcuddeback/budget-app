@@ -1,3 +1,4 @@
+import { CreditUsage } from '../../../shared/credit-usage';
 import { PlannedExtra } from './planned-extra.models';
 import { MessageKey } from '../../../core/i18n/messages';
 
@@ -215,6 +216,14 @@ export interface Debt {
    * there, so this page records no payment and no statement for it. Absent from an older server.
    */
   balanceFromAccount?: boolean;
+  /**
+   * A revolving debt's own credit limit (#64), or `null`. Ignored while `creditLimitFromCard`:
+   * then the limit is the card's, entered on the card. All three absent from an older server.
+   */
+  creditLimit?: string | null;
+  creditLimitFromCard?: boolean;
+  /** The balance against the limit in force, with the household's level; `null` without one. */
+  creditUsage?: CreditUsage | null;
   billId: string | null;
   /** "Where to pay", as stored; absent from an older server. */
   payUrl?: string | null;
@@ -714,6 +723,8 @@ export interface CreateDebtRequest {
   billSplitConfirmed?: boolean;
   originalTermMonths?: number;
   noRollOver?: boolean;
+  /** A revolving debt's own limit (#64); refused on a debt held at a card. */
+  creditLimit?: string;
 }
 
 /**
@@ -739,6 +750,8 @@ export interface UpdateDebtRequest {
   minimumPayment?: string;
   /** Three-way. */
   originalBalance?: string | null;
+  /** Three-way (#64). Only on a revolving debt not held at a card. */
+  creditLimit?: string | null;
   /** Three-way. `null` **releases the rate to the solver** — the field becomes `Solved`. */
   apr?: string | null;
   /** Three-way. `null` hands the payment back to the plan's allocation. */
@@ -792,10 +805,14 @@ export interface LogPaymentRequest {
    * never combined with `transactionId` or `billOccurrenceId`. Left out when not asked for.
    */
   recordTransaction?: boolean;
+  /** The offered bank row to use instead of recording one (rule 30). */
+  bankMatchToken?: string;
   note?: string;
   /** Both or neither, and only when the household linked the payment (ADR-0057). */
   plannedExtraId?: string;
   plannedExtraPart?: string;
+  /** Bank rows were offered and a new one is recorded instead (rule 28a). */
+  bankRowsDeclined?: boolean;
 }
 
 /** A correction to a payment. `transactionId` and `note` are three-way. */

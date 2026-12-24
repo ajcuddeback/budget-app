@@ -131,6 +131,25 @@
             {{ (overspent(sums) ? 'bills.overspentNote' : 'bills.shortNote') | t }}
           </p>
         }
+        <!-- #30: where the shortfall came from, by account. A figure; it moves no money. -->
+        @if (advice()?.overBy; as over) {
+          <app-over-by [overBy]="over" [currency]="sums.currency" />
+        }
+      </section>
+    }
+
+    <!-- #31: rule-based tips, each with its arithmetic. Pay opens Pay a card on the card's page. -->
+    @if (tips().length > 0 && advice(); as given) {
+      <section class="card" id="tips" aria-labelledby="tips-heading">
+        <h2 class="card-title" id="tips-heading">{{ 'advice.tips.heading' | t }}</h2>
+        <app-money-tips
+          [tips]="tips()"
+          [currency]="given.currency"
+          [canWrite]="canWrite()"
+          [canDismiss]="canWrite()"
+          [busyKey]="busyId()"
+          (dismissed)="dismissTip($event)"
+        />
       </section>
     }
 
@@ -268,6 +287,10 @@
                             : 'bills.income.plannedTag'
                           ) | t
                         }}</span>
+                        @if (paycheck.receivedWithoutDeposit) {
+                          <!-- Ticked before receiving recorded or linked a deposit (#116). -->
+                          <span class="tag tag-neutral">{{ 'bills.income.noDepositTag' | t }}</span>
+                        }
                         @if (paycheck.recordedTransaction && source.accountName) {
                           <span class="field-hint">{{
                             'bills.income.inAccount' | t: { account: source.accountName }
@@ -380,6 +403,10 @@
                             : 'bills.income.plannedTag'
                           ) | t
                         }}</span>
+                        @if (paycheck.receivedWithoutDeposit) {
+                          <!-- Ticked before receiving recorded or linked a deposit (#116). -->
+                          <span class="tag tag-neutral">{{ 'bills.income.noDepositTag' | t }}</span>
+                        }
                         @if (paycheck.recordedTransaction && source.accountName) {
                           <span class="field-hint">{{
                             'bills.income.inAccount' | t: { account: source.accountName }
@@ -439,6 +466,113 @@
         </ul>
       }
     </section>
+
+    <!-- #98: steady charges with no bill, offered and never added by themselves. -->
+    @if (suggestions().length > 0 || dismissed()) {
+      <section class="card" aria-labelledby="suggest-heading" data-testid="bill-suggestions">
+        <h2 class="card-title" id="suggest-heading">{{ 'bills.suggest.heading' | t }}</h2>
+        <p class="card-note">{{ 'bills.suggest.intro' | t }}</p>
+        <app-error-alert [error]="suggestionError()" />
+        @if (dismissed(); as gone) {
+          <div class="alert alert-success cluster" role="status">
+            <p>{{ 'bills.suggest.dismissed' | t: { payee: gone.payeeName } }}</p>
+            <button
+              type="button"
+              class="btn btn-secondary btn-small"
+              [disabled]="suggestionBusy()"
+              (click)="undoDismiss()"
+            >
+              {{ 'bills.suggest.undo' | t }}
+            </button>
+          </div>
+        }
+        <ul class="rows">
+          @for (suggestion of suggestions(); track suggestionKey(suggestion)) {
+            <li class="row suggestion">
+              <div class="row-main">
+                <span class="row-title" dir="auto">{{ suggestion.payeeName }}</span>
+                <span class="row-sub">
+                  {{
+                    'bills.suggest.summary'
+                      | t
+                        : {
+                            amount: suggestion.amount | money: currency(),
+                            cadence: cadenceKey(suggestion.cadence) | t,
+                            date: suggestion.nextDate | dateOnly,
+                          }
+                  }}
+                </span>
+                <span class="row-sub">
+                  {{
+                    'bills.suggest.seen'
+                      | t: { count: suggestion.occurrences, account: suggestion.accountName ?? '' }
+                  }}
+                </span>
+              </div>
+              @if (canWrite()) {
+                <div class="cluster row-actions">
+                  <button
+                    type="button"
+                    class="btn btn-primary btn-small"
+                    [disabled]="suggestionBusy()"
+                    (click)="addSuggested(suggestion)"
+                  >
+                    {{ 'bills.suggest.add' | t }}
+                  </button>
+                  @if (activeBills().length > 0) {
+                    <button
+                      type="button"
+                      class="btn btn-secondary btn-small"
+                      [disabled]="suggestionBusy()"
+                      (click)="openLink(suggestion)"
+                    >
+                      {{ 'bills.suggest.have' | t }}
+                    </button>
+                  }
+                  <button
+                    type="button"
+                    class="btn btn-secondary btn-small"
+                    [disabled]="suggestionBusy()"
+                    (click)="dismissSuggestion(suggestion)"
+                  >
+                    {{ 'bills.suggest.notABill' | t }}
+                  </button>
+                </div>
+                @if (linking() === suggestion) {
+                  <div class="cluster suggest-link">
+                    <label class="visually-hidden" for="suggest-link-bill">
+                      {{ 'bills.suggest.whichBill' | t }}
+                    </label>
+                    <select
+                      id="suggest-link-bill"
+                      class="input"
+                      [value]="linkBillId()"
+                      (change)="linkBillId.set($any($event.target).value)"
+                    >
+                      <option value="">{{ 'bills.suggest.whichBill' | t }}</option>
+                      @for (bill of activeBills(); track bill.id) {
+                        <option [value]="bill.id">{{ bill.name }}</option>
+                      }
+                    </select>
+                    <button
+                      type="button"
+                      class="btn btn-primary btn-small"
+                      [disabled]="suggestionBusy() || linkBillId() === ''"
+                      (click)="linkSuggestion()"
+                    >
+                      {{ 'bills.suggest.link' | t }}
+                    </button>
+                    <button type="button" class="btn btn-ghost btn-small" (click)="closeLink()">
+                      {{ 'common.cancel' | t }}
+                    </button>
+                  </div>
+                }
+              }
+            </li>
+          }
+        </ul>
+      </section>
+    }
 
     <!-- 3. Bills, each with this month's occurrences. -->
     <section class="card" aria-labelledby="bills-heading">
@@ -532,6 +666,15 @@
                 @if (bill.startDate) {
                   <p class="row-sub">
                     {{ 'bills.startsOnLine' | t: { date: (bill.startDate | dateOnly) } }}
+                  </p>
+                }
+                @if (bill.endDate) {
+                  <!-- Ending is not retiring: the bill stays listed while it still falls due. -->
+                  <p class="row-sub">
+                    {{
+                      (bill.ended ? 'bills.endedLine' : 'bills.endsOnLine')
+                        | t: { date: (bill.endDate | dateOnly) }
+                    }}
                   </p>
                 }
                 @if (bill.payAtUrl) {
@@ -699,6 +842,12 @@
                         <!-- A start date never removes a record; it says so instead. -->
                         <span class="tag tag-neutral">{{
                           'bills.beforeStart' | t: { date: (bill.startDate | dateOnly) }
+                        }}</span>
+                      }
+                      @if (occurrence.afterEnd && bill.endDate) {
+                        <!-- An end date never removes a record either (#85). -->
+                        <span class="tag tag-neutral">{{
+                          'bills.afterEnd' | t: { date: (bill.endDate | dateOnly) }
                         }}</span>
                       }
                       @if (occurrence.recorded) {
@@ -915,6 +1064,51 @@
         }
       }
 
+      @if (endedBills().length > 0) {
+        <h3 class="subheading">{{ 'bills.endedHeading' | t }}</h3>
+        <p class="card-note">{{ 'bills.endedNote' | t }}</p>
+        <ul class="rows">
+          @for (bill of endedBills(); track bill.id) {
+            <li class="row retired" [id]="'bill-' + bill.id" [class.is-busy]="busyId() === bill.id">
+              <span class="row-main">
+                <span class="row-title">{{ bill.name }}</span>
+                <span class="row-sub">{{ said(bill.schedule) }}</span>
+                @if (bill.endDate) {
+                  <span class="row-sub">{{
+                    'bills.endedLine' | t: { date: (bill.endDate | dateOnly) }
+                  }}</span>
+                }
+              </span>
+              <span class="figures">
+                <span class="figure-main">{{ bill.expectedAmount | money: bill.currency }}</span>
+              </span>
+              @if (canWrite()) {
+                <span class="row-actions">
+                  <!-- Edit moves or removes the end date: the bill comes back from the day after. -->
+                  <button
+                    type="button"
+                    class="btn btn-secondary btn-small"
+                    [disabled]="busyId() === bill.id"
+                    (click)="openEditBill(bill)"
+                  >
+                    {{ 'common.edit' | t }}
+                    <span class="visually-hidden" dir="auto">{{ bill.name }}</span>
+                  </button>
+                  <button
+                    type="button"
+                    class="btn btn-danger btn-small"
+                    [disabled]="busyId() === bill.id"
+                    (click)="askToDeleteBill(bill)"
+                  >
+                    {{ 'common.delete' | t }}
+                  </button>
+                </span>
+              }
+            </li>
+          }
+        </ul>
+      }
+
       @if (retiredBills().length > 0) {
         <h3 class="subheading">{{ 'bills.retiredHeading' | t }}</h3>
         <p class="card-note">{{ 'bills.retiredNote' | t }}</p>
@@ -1021,6 +1215,7 @@
 @if (billDialog(); as target) {
   <app-bill-dialog
     [bill]="target.bill"
+    [draft]="billDraft()"
     [categories]="categories()"
     [accounts]="payableAccounts()"
     [debts]="debts()"
@@ -1057,6 +1252,8 @@
     [name]="target.source.name"
     [paycheck]="target.paycheck"
     [accountName]="target.source.accountName"
+    [accountId]="target.source.accountId"
+    [accountLinked]="isLinked(target.source.accountId)"
     [deposits]="deposits()"
     [depositsLoading]="depositsLoading()"
     [busy]="dialogBusy()"
@@ -1101,7 +1298,9 @@
     [currency]="target.bill.currency"
     [accounts]="payableAccounts()"
     [defaultAccountId]="markPaidDefault()"
+    [today]="today()"
     [debtName]="target.bill.debtName ?? null"
+    [existingPayment]="target.bill.existingPayment ?? null"
     [busy]="dialogBusy()"
     [error]="dialogError()"
     (paidFrom)="submitMarkPaid($event)"
@@ -1116,6 +1315,9 @@
     [occurrence]="target.occurrence"
     [transactions]="useRows()"
     [truncated]="useTruncated()"
+    [debtPrompt]="useDebt()?.debtPrompt"
+    [existingPayment]="useDebt()?.existingPayment ?? null"
+    [currency]="useDebt()?.currency ?? ''"
     [accounts]="payableAccounts()"
     [accountId]="useAccountId()"
     [loading]="useLoading()"

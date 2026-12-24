@@ -20,6 +20,7 @@ import {
   ChangeFormValue,
   addBase,
   buildPayload,
+  clearingDates,
   defaultMonth,
   editBase,
   monthOptions,
@@ -433,7 +434,10 @@ export class ScenarioPage {
     try {
       const { existing } = target;
       if (existing && target.kind !== 'REMOVE') {
-        await firstValueFrom(this.service.replaceChange(this.id, existing.id, payload));
+        // A date the change had and the form now leaves empty is cleared out loud (#85).
+        await firstValueFrom(
+          this.service.replaceChange(this.id, existing.id, clearingDates(payload, existing, form)),
+        );
       } else {
         if (existing) {
           await firstValueFrom(this.service.removeChange(this.id, existing.id));
@@ -662,6 +666,7 @@ export class ScenarioPage {
         case 'startDate':
         case 'effectiveFrom':
         case 'endDate':
+        case 'endsOn':
           return {
             label,
             from: row.from === null ? null : this.i18n.formatDate(row.from),

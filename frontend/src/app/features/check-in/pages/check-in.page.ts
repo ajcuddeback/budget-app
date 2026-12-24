@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -19,6 +20,8 @@ import { ConfirmDialogComponent } from '../../../shared/components/confirm-dialo
 import { ErrorAlertComponent } from '../../../shared/components/error-alert.component';
 import { NoHouseholdComponent } from '../../../shared/components/no-household.component';
 import { PayLinkComponent } from '../../../shared/components/pay-link.component';
+import { Answered, BankQuestionListComponent } from '../../bank/components/question-list.component';
+import { BankQuestionsStore } from '../../bank/data/bank-questions.store';
 import { CardPaymentNoticeComponent } from '../../accounts/components/card-payment-notice.component';
 import { PayACardSheetComponent } from '../../accounts/pages/pay-a-card-sheet.component';
 import {
@@ -151,13 +154,18 @@ interface BillPick {
     PayLinkComponent,
     PayACardSheetComponent,
     CardPaymentNoticeComponent,
+    BankQuestionListComponent,
+    NgTemplateOutlet,
   ],
+  providers: [BankQuestionsStore],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './check-in.page.html',
   styleUrl: './check-in.page.css',
 })
 export class CheckInPage {
   private readonly service = inject(CheckInService);
+  /** The bank's "Same one?" questions (bank-connections.md, rule 25): outside the draft. */
+  protected readonly bank = inject(BankQuestionsStore);
   private readonly categoriesService = inject(CategoriesService);
   private readonly income = inject(IncomeService);
   private readonly billsService = inject(BillsService);
@@ -197,7 +205,10 @@ export class CheckInPage {
   protected readonly receiveError = signal<ApiError | null>(null);
   /** The source's own account (not the matched hint's), so the dialog can offer the deposit. */
   protected readonly receiveAccount = signal<string | null>(null);
-  private readonly receiveAccountId = signal<string | null>(null);
+  protected readonly receiveAccountId = signal<string | null>(null);
+  protected readonly receiveLinked = computed(() =>
+    this.accounts().some((account) => account.id === this.receiveAccountId() && !!account.bank),
+  );
   /** Money in near the pay date that nothing owns, for "Use a deposit already recorded" (#115). */
   protected readonly deposits = signal<readonly Transaction[]>([]);
   protected readonly depositsLoading = signal(false);
@@ -236,6 +247,18 @@ export class CheckInPage {
     const week = this.week();
     return week ? shownSteps(week) : [];
   });
+
+  /** The questions sit in step 1 when the week shows it, and on their own otherwise. */
+  protected readonly bankInStep = computed(
+    () => this.status() !== 'COMPLETED' && this.steps().some((step) => step.step === 'WHATS_NEW'),
+  );
+  protected readonly bankShown = computed(
+    () =>
+      this.bank.total() > 0 ||
+      this.bank.notice() !== null ||
+      this.bank.answerError() !== null ||
+      this.bank.loadError() !== null,
+  );
 
   protected readonly status = computed(() => this.week()?.status ?? 'NOT_STARTED');
   protected readonly statusChipKey = computed<MessageKey>(() => STATUS_CHIP[this.status()]);
@@ -330,6 +353,7 @@ export class CheckInPage {
       this.noHousehold.set(false);
       void this.loadSurplusSources();
       void this.loadOneTime(week);
+      void this.bank.load();
     } catch (thrown) {
       const error = asApiError(thrown);
       if (error.status === 403 && error.code !== 'read-only-role') {
@@ -406,6 +430,12 @@ export class CheckInPage {
     return firstValueFrom(
       this.requested === null ? this.service.current() : this.service.get(this.requested),
     );
+  }
+
+  /** An answer writes at once, so the server's counts are read again after it. */
+  protected async answerBank(answered: Answered): Promise<void> {
+    await this.bank.answer(answered.question, answered.answer);
+    await this.reread();
   }
 
   protected dismissCard(due: CardDue): void {

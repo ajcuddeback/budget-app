@@ -62,6 +62,9 @@ public enum ErrorCode {
     /** Deleting an account with transactions would destroy financial history. Archive instead. */
     ACCOUNT_NOT_EMPTY("account-not-empty", 409, "This account still has transactions"),
 
+    /** A linked account is the owner's to unlink before anybody deletes it (bank connections). */
+    ACCOUNT_BANK_LINKED("account-bank-linked", 409, "Unlink this account from the bank first"),
+
     /**
      * An account that has been retired takes no new transactions. Un-archive it to record against
      * it again — which is a deliberate act, rather than an archived account quietly accepting money
@@ -278,6 +281,22 @@ public enum ErrorCode {
             "goal-contribution-transaction-linked",
             409,
             "This contribution's transaction is reconciled or matched to a statement"),
+
+    /**
+     * A cash back's recorded row is reconciled or matched to a statement line, so undoing the cash
+     * back would delete the bank's word (#148). Delete the row from the ledger yourself.
+     */
+    CASH_BACK_TRANSACTION_LINKED(
+            "cash-back-transaction-linked",
+            409,
+            "This cash back's transaction is reconciled or matched to a statement"),
+
+    /**
+     * A card that has cash back recorded cannot become another type of account: its cash back would
+     * belong to an account that is not a card (#148). Undo the cash back first.
+     */
+    ACCOUNT_HAS_CASH_BACK(
+            "account-has-cash-back", 409, "This card has cash back recorded, so it stays a card"),
 
     /** Two income sources with the same name, for the reason {@link #BILL_NAME_TAKEN} gives. */
     INCOME_NAME_TAKEN("income-name-taken", 409, "An income source with this name already exists"),
@@ -503,6 +522,36 @@ public enum ErrorCode {
     METAL_PRICES_OFF("metal-prices-off", 422, "Live metal prices are switched off"),
 
     /**
+     * A home can start following the house price index only while the instance administrator has it
+     * switched on (ADR-0072). A typed value is always available.
+     */
+    HOUSE_PRICE_INDEX_OFF("house-price-index-off", 422, "The house price index is switched off"),
+
+    /**
+     * The stored house price index does not cover the area asked for, or not back to the quarter of
+     * the home's value. Params: {@code field} ({@code indexPlaceId} or {@code valueAsOf}).
+     */
+    HOUSE_PRICE_INDEX_NO_DATA(
+            "house-price-index-no-data",
+            422,
+            "The house price index has no figures for this area and date"),
+
+    /**
+     * The value a home would start following the index from is older than a value the household
+     * already typed. A typed value always wins, so the newest one is the start. Params: {@code
+     * field} ({@code valueAsOf}) and {@code date}, the newest typed value's day.
+     */
+    HOUSE_PRICE_INDEX_NOT_NEWEST(
+            "house-price-index-not-newest", 422, "A newer value is already recorded"),
+
+    /**
+     * An estimate from the house price index cannot be deleted while the home follows it: the next
+     * refresh would only write it back (ADR-0072). Stop following the index first.
+     */
+    ASSET_VALUE_ESTIMATED(
+            "asset-value-estimated", 409, "This value is an estimate from the house price index"),
+
+    /**
      * A Bought or Sold entry, added or deleted, would take a metal holding below zero on some date
      * (#80): selling what had not been bought yet, or removing a purchase a later sale relies on.
      * Params: {@code field} ({@code quantity}) and {@code date}, the first date it would go
@@ -545,6 +594,78 @@ public enum ErrorCode {
             "asset-value-entries-not-for-metals",
             400,
             "A metal holding has Bought and Sold entries, not value entries"),
+
+    /**
+     * A Bought or Sold entry, added or deleted, would take an investment position below zero on
+     * some date (#99), as {@link #METAL_QUANTITY_NEGATIVE} for a metal. Params: {@code field}
+     * ({@code quantity}) and {@code date}, the first date it would go negative.
+     */
+    INVESTMENT_QUANTITY_NEGATIVE(
+            "investment-quantity-negative", 400, "A position cannot go below zero on any date"),
+
+    /** An investment already holds this ticker, or already has its cash line (#99). */
+    INVESTMENT_POSITION_EXISTS(
+            "investment-position-exists", 409, "This investment already holds that"),
+
+    /**
+     * An investment linked to a bank is valued by the bank (#99, rule 32a): it cannot be switched
+     * to its holdings while the link stands. Its positions still say what it holds.
+     */
+    INVESTMENT_BANK_VALUED("investment-bank-valued", 409, "This investment is valued by its bank"),
+
+    /**
+     * A write would make one investment worth more than {@code InvestmentBook.MAXIMUM_VALUE} on
+     * some day (#99): refused so net worth cannot overflow its column.
+     */
+    INVESTMENT_VALUE_TOO_LARGE(
+            "investment-value-too-large", 400, "An investment is worth at most a trillion"),
+
+    /**
+     * Investment prices cannot be switched on without the self-hoster's own key in {@code
+     * BUDGETOWL_SECURITY_PRICES_API_KEY} (ADR-0071).
+     */
+    SECURITY_PRICES_NO_KEY(
+            "security-prices-no-key", 422, "Investment prices need an API key on the server"),
+
+    /** VIN lookup is switched off on this instance (ADR-0073). */
+    VIN_LOOKUP_OFF("vin-lookup-off", 422, "VIN lookup is switched off"),
+
+    /** The decoder answered, but knew nothing about this VIN. */
+    VIN_NOT_DECODED("vin-not-decoded", 422, "The VIN could not be decoded"),
+
+    /** The decoder could not be reached, was slow, or answered with something unreadable. */
+    VIN_LOOKUP_UNAVAILABLE("vin-lookup-unavailable", 502, "The VIN lookup service is unavailable"),
+    /**
+     * The instance administrator has not turned calendar links on, so none can be made (ADR-0075).
+     * The feed route itself never says this: it answers a plain {@code 404}.
+     */
+    CALENDAR_FEEDS_OFF(
+            "calendar-feeds-off", 409, "Calendar links are not turned on for this server"),
+
+    /** Notifications need the instance key that seals each destination (ADR-0074). */
+    NOTIFICATIONS_NO_KEY(
+            "notifications-no-key", 422, "Notifications need the instance key on the server"),
+
+    /** The administrator has not switched notifications on (ADR-0074). */
+    NOTIFICATIONS_OFF("notifications-off", 422, "Notifications are switched off on this server"),
+
+    /**
+     * A notification destination that is not accepted: its scheme, host, port or shape, an ntfy
+     * topic or token (docs/features/notifications.md rule 6). Params: {@code field}. The value is
+     * never repeated.
+     */
+    NOTIFICATION_DESTINATION_INVALID(
+            "notification-destination-invalid", 400, "That destination is not accepted"),
+
+    /** A test, or a change that needs one, with no destination saved. */
+    NOTIFICATION_DESTINATION_MISSING(
+            "notification-destination-missing", 409, "No notification destination is saved"),
+
+    /** {@code keepToken} with a server on a different host or port (rule 8). */
+    NOTIFICATION_TOKEN_HOST_CHANGED(
+            "notification-token-host-changed",
+            422,
+            "A saved token is kept only for the same server"),
 
     /** Optimistic lock conflict: somebody else saved first and the caller's copy is stale. */
     STALE_VERSION("stale-version", 409, "This record changed while you were editing it"),
@@ -713,6 +834,8 @@ public enum ErrorCode {
 
     PAYEE_RULE_LIMIT_REACHED(
             "payee-rule-limit-reached", 409, "This household has too many payee rules"),
+    /** #97: the payee rules and the rules are one list, with one cap. */
+    RULE_LIMIT_REACHED("rule-limit-reached", 409, "This household has too many rules"),
     CHARGE_RULE_LIMIT_REACHED(
             "charge-rule-limit-reached", 409, "This household has too many charge rules"),
 
@@ -745,6 +868,43 @@ public enum ErrorCode {
      */
     BALANCE_CORRECTION_FIXED(
             "balance-correction-fixed", 409, "A balance correction can only have its note changed"),
+
+    /** Bank connections are off: the server has no connections key, or not the one needed. */
+    CONNECTIONS_NOT_CONFIGURED(
+            "connections-not-configured", 409, "Bank connections are not set up on this server"),
+    ACKNOWLEDGEMENT_REQUIRED(
+            "acknowledgement-required", 409, "Read and accept the bank connection notice first"),
+    SYNC_IN_PROGRESS("sync-in-progress", 409, "This connection is already syncing"),
+    ACCOUNT_ALREADY_LINKED("account-already-linked", 409, "This account is already linked"),
+    CONNECTION_SUSPENDED("connection-suspended", 409, "This connection is suspended"),
+    /** Moving synced rows into a new account would count them twice. */
+    MOVE_NEEDS_EXISTING_ACCOUNT(
+            "move-needs-existing-account", 400, "Rows can only be moved to an existing account"),
+    /** An account opened with the bank's balance already holds its earlier rows. */
+    MOVE_INTO_BANK_OPENED_ACCOUNT(
+            "move-into-bank-opened-account",
+            400,
+            "Rows can't be moved into an account opened with the bank's balance"),
+    /** Earlier rows are already in the opening balance the bank gave the account. */
+    SYNC_FROM_BEFORE_OPENING(
+            "sync-from-before-opening",
+            400,
+            "Sync can't start before the balance this account opened with"),
+    PROVIDER_LIST_STALE(
+            "provider-list-stale", 409, "The list of bank accounts is out of date; load it again"),
+    LINK_CURRENCY_MISMATCH(
+            "link-currency-mismatch", 422, "The two accounts are in different currencies"),
+    SETUP_TOKEN_REJECTED("setup-token-rejected", 422, "The setup token was not accepted"),
+    PROVIDER_UNAVAILABLE("provider-unavailable", 502, "The bank data provider is unavailable"),
+    /**
+     * The bank row an action chose is no longer what was offered: it changed, something else took
+     * it, the offer expired, or the action no longer matches it. Ask for candidates again. The same
+     * code answers a "Same one?" question that changed since it was read; read it again.
+     */
+    BANK_MATCH_STALE("bank-match-stale", 409, "That bank match is no longer current"),
+
+    /** An edit would rewrite the amount or date of a row the bank sent. */
+    BANK_ROW_FIXED("bank-row-fixed", 409, "The bank's amount and date cannot be changed"),
 
     RATE_LIMITED("rate-limited", 429, "Too many attempts"),
     INTERNAL_ERROR("internal-error", 500, "Internal error");

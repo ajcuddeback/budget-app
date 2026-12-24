@@ -69,4 +69,10 @@ public interface AccountTransactions {
      *     about
      */
     Set<UUID> withHistory(UUID householdId, Collection<UUID> accountIds);
+
+    /**
+     * Whether this card has cash back recorded (#148). A card that has some stays a card: its cash
+     * back would otherwise belong to an account that is not one.
+     */
+    boolean hasCashBack(UUID householdId, UUID accountId);
 }

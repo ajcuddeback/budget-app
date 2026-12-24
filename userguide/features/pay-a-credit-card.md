@@ -29,6 +29,8 @@ it leaves it unpaid, showing what's still owed.
    ![The Travel Card's page: it owes $318.44, 6% of a $5,000.00 limit; two unpaid items, City Transit unpaid 15 days and Corner Kitchen unpaid 11 days; and no payments yet.](../images/pay-a-credit-card--card.png)
 
    - **Owes** is the card's balance, and under it how much of your limit that is.
+     With a limit, the page also shows what's still available and a short note as the card fills
+     up. See [See how much of your limit you use](see-how-much-of-your-limit-you-use.md).
    - **Unpaid items** is what the purchases still waiting add up to.
    - **Payment due** and the **APR** appear when you've given them.
    - **Unpaid** lists each purchase, oldest first, with how many days it has waited.

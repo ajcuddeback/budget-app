@@ -11,6 +11,8 @@ import java.util.UUID;
  * @param fromAnImport the row was written by an import ({@code import_batch_id})
  * @param allocations card item allocations the row is in, as an item or as the payment
  * @param envelopeEntries envelope entries recorded against the row
+ * @param metalEntries metal holding entries the row is the money of
+ * @param assetSales asset sales the row is the money of
  */
 public record LedgerDetail(
         UUID transactionId,
@@ -21,7 +23,9 @@ public record LedgerDetail(
         boolean hasIdentity,
         boolean fromAnImport,
         long allocations,
-        long envelopeEntries) {
+        long envelopeEntries,
+        long metalEntries,
+        long assetSales) {
 
     /**
      * Whether the bank's date may replace this row's: not a transfer leg, not a paid or part-paid
@@ -29,6 +33,15 @@ public record LedgerDetail(
      * it), and not in a reconciled statement period.
      */
     public boolean dateAdoptable() {
+        // A holding's entry and a sale keep their own date: the row's stays beside it.
+        return dateRestorable() && metalEntries == 0 && assetSales == 0;
+    }
+
+    /**
+     * Whether an undo may put back the date an import changed. A holding or a sale does not stop
+     * it: returning the row is returning it to their side.
+     */
+    public boolean dateRestorable() {
         return transferGroupId == null
                 && allocations == 0
                 && envelopeEntries == 0

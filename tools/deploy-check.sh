@@ -85,10 +85,25 @@ cleanup() {
     docker rmi "ghcr.io/ajcuddeback/budget-owl-api:$version" \
                "ghcr.io/ajcuddeback/budget-owl-web:$version" >/dev/null 2>&1 || true
   fi
+  # This checkout's own System health notes go back as they were: the check's backups wrote them.
+  if [ -n "${status_kept+set}" ]; then
+    for note in last-backup last-backup-failure; do
+      if [ -f "$work/kept/$note" ]; then
+        cp -p -- "$work/kept/$note" "deploy/status/$note" 2>/dev/null || true
+      else
+        rm -f -- "deploy/status/$note"
+      fi
+    done
+  fi
   chmod -R u+w "$work" 2>/dev/null || true
   rm -rf -- "$work"
 }
 trap cleanup EXIT
+mkdir -m 700 "$work/kept"
+for note in last-backup last-backup-failure; do
+  [ ! -f "deploy/status/$note" ] || cp -p -- "deploy/status/$note" "$work/kept/$note"
+done
+status_kept=yes
 
 failed=0
 ok()   { printf '  ok   %s\n' "$1"; }
@@ -148,6 +163,39 @@ in_toc() { # in_toc <dump> <table> — whether the dump holds that table's rows.
   grep -q "TABLE DATA public $2 " <<<"$toc"
 }
 meta_get() { sed -n "s/^$2=//p" "$1"; }
+
+step "A connections key is added to .env once, and never shown"
+(
+  . deploy/lib.sh
+  env="$work/key.env"
+  unset BUDGETOWL_CONNECTIONS_KEY
+  printf 'DB_PASSWORD=no-trailing-newline' > "$env"; chmod 640 "$env"
+  ensure_connections_key "$env" > "$work/key.out" 2>&1
+  key=$(sed -n 's/^BUDGETOWL_CONNECTIONS_KEY=//p' "$env")
+  [ "$(printf '%s' "$key" | base64 -d | wc -c)" -eq 32 ] || exit 1
+  grep -qx 'DB_PASSWORD=no-trailing-newline' "$env" || exit 2
+  [ "$(stat -c %a "$env")" = 640 ] || exit 3
+  ! grep -qF -- "$key" "$work/key.out" || exit 4
+  cp "$env" "$work/key.before"
+  ensure_connections_key "$env" >/dev/null 2>&1
+  cmp -s "$env" "$work/key.before" || exit 5
+  printf 'BUDGETOWL_CONNECTIONS_KEY=\n' > "$env"; cp "$env" "$work/key.before"
+  ensure_connections_key "$env" >/dev/null 2>&1
+  cmp -s "$env" "$work/key.before" || exit 6
+  for line in 'BUDGETOWL_CONNECTIONS_KEY: kept' '\357\273\277BUDGETOWL_CONNECTIONS_KEY=kept' \
+              'export BUDGETOWL_CONNECTIONS_KEY=kept'; do
+    printf "$line\n" > "$env"; cp "$env" "$work/key.before"
+    ensure_connections_key "$env" >/dev/null 2>&1
+    cmp -s "$env" "$work/key.before" || exit 8
+  done
+  printf 'BUDGETOWL_CONNECTIONS_KEY_PREVIOUS=old\n' > "$env"
+  ensure_connections_key "$env" >/dev/null 2>&1
+  grep -q '^BUDGETOWL_CONNECTIONS_KEY=' "$env" || exit 9
+  ensure_connections_key "$work/no-such.env" >/dev/null 2>&1
+  [ ! -e "$work/no-such.env" ] || exit 7
+) && key_ok=ok || key_ok="failed $?"
+check "32 bytes, mode and last line kept, not printed, existing lines left alone ($key_ok)" \
+  "$([ "$key_ok" = ok ] && echo ok)"
 
 step "Stack from nothing (project $COMPOSE_PROJECT_NAME, $base)"
 docker compose down -v --remove-orphans >/dev/null 2>&1 || true
@@ -227,6 +275,26 @@ check "the .meta is signed in its own namespace, names its backup and carries it
   && grep -qx "sha256=$(sha256sum < "$plain" | awk '{print $1}')" "$plain.meta" && echo ok)"
 check "  ... but does hold the accounts" "$(in_toc "$plain" accounts && echo ok)"
 
+# System health's record (docs/features/system-health.md): written beside the checkout, read by
+# the api through a read-only mount, and holding nothing that names a path, a host or a key.
+status_file=deploy/status/last-backup
+check "backup.sh left a record for System health, mode 0644" \
+  "$([ -f "$status_file" ] && [ "$(stat -c %a "$status_file")" = 644 ] && echo ok)"
+check "  ... with this backup's size, not encrypted, and both disks" \
+  "$(grep -qx 'format=1' "$status_file" && grep -qx "size_bytes=$(stat -c %s "$plain")" "$status_file" \
+  && grep -qx 'encrypted=no' "$status_file" && grep -qx 'label=' "$status_file" \
+  && grep -qE '^finished_at=[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$' "$status_file" \
+  && grep -qE '^database_disk_total_bytes=[1-9][0-9]*$' "$status_file" \
+  && grep -qE '^backup_disk_free_bytes=[0-9]+$' "$status_file" && echo ok)"
+check "  ... and no path, host name or key in it" \
+  "$(grep -qiE '/|host|key|password' <<<"$(grep -v '^#' "$status_file")" && echo no || echo ok)"
+health=$(curl -fsS -H "Authorization: Bearer $tok" "$base/api/admin/health" 2>/dev/null || true)
+check "  ... which the api reads through its mount (Admin, System health)" \
+  "$(grep -qx "RECORDED $(stat -c %s "$plain")" <<<"$(printf '%s' "$health" \
+  | json 'd["backup"]["state"] + " " + str(d["backup"]["sizeBytes"])' 2>/dev/null)" && echo ok)"
+check "  ... and cannot write" \
+  "$(docker compose exec -T api sh -c 'touch /var/lib/budgetowl/status/probe 2>/dev/null && echo no || echo ok')"
+
 mkdir -m 700 "$work/keys"
 age-keygen -o "$work/keys/identity.txt" 2>/dev/null
 recipient=$(age-keygen -y "$work/keys/identity.txt")
@@ -235,13 +303,32 @@ encrypted=$(deploy/backup.sh --out "$work/backups" --age-recipient "$recipient" 
 check "age backup written and signed ($(basename "$encrypted"))" "$([ -s "$encrypted" ] && [ -s "$encrypted.sig" ] && echo ok)"
 check "  ... and it is not a readable dump without the key" \
   "$(head -c 5 "$encrypted" | grep -q PGDMP && echo no || echo ok)"
+check "  ... and System health's record says it is encrypted" \
+  "$(grep -qx 'encrypted=yes' deploy/status/last-backup && echo ok)"
 
 if expect 1 "$work/b1.log" deploy/backup.sh --out "$work/backups"; then
   check "a plaintext backup into a folder of encrypted ones is refused" \
     "$(grep -q 'already holds encrypted backups' "$work/b1.log" && echo ok)"
 else bad "a plaintext backup into a folder of encrypted ones is refused"; fi
+# A refused backup is a failed one, and System health hears so at once: when, and the stage as a
+# fixed word. The exit code above stayed 1; nothing from the error message, no path, no key.
+failure_file=deploy/status/last-backup-failure
+check "  ... and leaves a failure note for System health, mode 0644, reason=settings" \
+  "$([ -f "$failure_file" ] && [ "$(stat -c %a "$failure_file")" = 644 ] \
+  && grep -qx 'format=1' "$failure_file" && grep -qx 'reason=settings' "$failure_file" \
+  && grep -qE '^failed_at=[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$' "$failure_file" \
+  && echo ok)"
+check "  ... holding nothing from the error, no path and no key" \
+  "$(grep -qiE '/|encrypted backups|host|key|password' <<<"$(grep -v '^#' "$failure_file")" \
+  && echo no || echo ok)"
+health=$(curl -fsS -H "Authorization: Bearer $tok" "$base/api/admin/health" 2>/dev/null || true)
+check "  ... which the api turns into the BACKUP_FAILED cue" \
+  "$(grep -qx 'BACKUP_FAILED settings' <<<"$(printf '%s' "$health" \
+  | json '[w["code"] for w in d["warnings"]][0] + " " + d["backup"]["lastFailure"]["reason"]' \
+  2>/dev/null)" && echo ok)"
 mkdir -m 700 "$work/mixed"; cp "$encrypted" "$work/mixed/"
 check "  ... unless --allow-plaintext" "$(expect 0 "$work/b2.log" deploy/backup.sh --out "$work/mixed" --allow-plaintext && echo ok)"
+check "  ... and that good backup clears the failure note" "$([ ! -e "$failure_file" ] && echo ok)"
 
 cp "$work/keys/identity.txt" "$work/backups/budgetowl-backup-key.txt"
 check "backup refuses a folder holding an age key, even one named budgetowl-backup-key.txt" \

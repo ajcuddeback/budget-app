@@ -31,7 +31,9 @@ public final class CardRequests {
             @NotBlank @Pattern(regexp = AMOUNT, message = AMOUNT_MESSAGE) String amount,
             @NotNull LocalDate date,
             @Size(max = CardService.MAXIMUM_ITEMS) List<@NotNull UUID> itemIds,
-            @Size(max = 500) String note) {
+            @Size(max = 500) String note,
+            @Size(max = 2) List<@NotBlank @Size(max = 200) String> bankMatchTokens,
+            Boolean bankRowsDeclined) {
 
         @Override
         public String toString() {
@@ -49,7 +51,10 @@ public final class CardRequests {
             @NotNull LocalDate date,
             @Size(max = 500) String note,
             @NotNull @Size(min = 1, max = CardPaymentService.MAXIMUM_CARDS)
-                    List<@NotNull @Valid CardAmountRequest> cards) {
+                    List<@NotNull @Valid CardAmountRequest> cards,
+            @Size(max = 2 * CardPaymentService.MAXIMUM_CARDS)
+                    List<@NotBlank @Size(max = 200) String> bankMatchTokens,
+            Boolean bankRowsDeclined) {
 
         @Override
         public String toString() {

@@ -3,6 +3,7 @@ import 'package:budget_owl/core/json/json.dart';
 import 'package:budget_owl/core/money/money.dart';
 import 'package:budget_owl/core/server/release_gate.dart';
 import 'package:budget_owl/features/debt/domain/planned_extra.dart' show BreakdownPlannedExtra;
+import 'package:budget_owl/features/transactions/domain/plan_link.dart' show ExistingPayment;
 import 'package:budget_owl/shared/figures.dart';
 import 'package:decimal/decimal.dart';
 
@@ -182,6 +183,7 @@ final class BillOccurrence {
     this.paidFromAccountName,
     this.recordedTransaction = false,
     this.beforeStart = false,
+    this.afterEnd = false,
     this.paidByCardPayment,
     this.paidWithoutTransaction = false,
   });
@@ -206,6 +208,8 @@ final class BillOccurrence {
       paidFromAccountName: json.stringOrNull('paidFromAccountName'),
       recordedTransaction: json.booleanOr('recordedTransaction', fallback: false),
       beforeStart: json.booleanOr('beforeStart', fallback: false),
+      // Absent from a server a release behind (#85): read as false.
+      afterEnd: json.booleanOr('afterEnd', fallback: false),
       paidByCardPayment: byCard == null ? null : PaidByCardPayment.fromJson(byCard),
       // Absent from a server a release behind (#115): read as false.
       paidWithoutTransaction: json.booleanOr('paidWithoutTransaction', fallback: false),
@@ -222,6 +226,9 @@ final class BillOccurrence {
 
   /// Recorded before the bill's start date, and kept: a start date never removes a record.
   final bool beforeStart;
+
+  /// Recorded after the bill's end date, and kept: an end date never removes a record (#85).
+  final bool afterEnd;
 
   final String billId;
   final CalendarDate dueDate;
@@ -316,12 +323,15 @@ final class Bill {
     this.categoryParentName,
     this.tolerance,
     this.startDate,
+    this.endDate,
+    this.ended = false,
     this.paidFromAccountId,
     this.paidFromAccountName,
     this.paidFromAccountArchived = false,
     this.paidFromCard = false,
     this.debtId,
     this.debtName,
+    this.existingPayment,
     this.payUrl,
     this.payAtUrl,
     this.payAtHost,
@@ -334,6 +344,12 @@ final class Bill {
     final start = json.stringOrNull('startDate');
     return Bill(
       startDate: start == null ? null : CalendarDate.parse(start),
+      // Absent from a server a release behind (#85): read as none, and not ended.
+      endDate: switch (json.stringOrNull('endDate')) {
+        final String date => CalendarDate.parse(date),
+        null => null,
+      },
+      ended: json.booleanOr('ended', fallback: false),
       // Absent from a server older than a bill's own Paid from: read as none.
       paidFromAccountId: json.stringOrNull('paidFromAccountId'),
       paidFromAccountName: json.stringOrNull('paidFromAccountName'),
@@ -341,6 +357,7 @@ final class Bill {
       paidFromCard: json.booleanOr('paidFromCard', fallback: false),
       debtId: json.stringOrNull('debtId'),
       debtName: json.stringOrNull('debtName'),
+      existingPayment: ExistingPayment.fromJson(json, currency),
       payUrl: json.stringOrNull('payUrl'),
       payAtUrl: json.stringOrNull('payAtUrl'),
       payAtHost: json.stringOrNull('payAtHost'),
@@ -390,6 +407,15 @@ final class Bill {
   /// Nothing falls before it. A fortnightly bill's is never before its first payment.
   final CalendarDate? startDate;
 
+  /// Nothing falls after it (#85). Not retiring: the bill stays active.
+  final CalendarDate? endDate;
+
+  /// The end date has gone by today (the server's answer, in the household's day).
+  final bool ended;
+
+  /// Ended, with nothing in the month shown: listed under Ended bills rather than the month's.
+  bool get endedAndGone => ended && occurrences.isEmpty;
+
   /// "Paid from": the account Mark paid preselects, a card included. An archived one is still
   /// named, and Mark paid asks for another.
   final String? paidFromAccountId;
@@ -400,6 +426,9 @@ final class Bill {
   /// The debt this bill pays off, named. Absent from an older server.
   final String? debtId;
   final String? debtName;
+
+  /// Logged on that debt in the listed month already: ask about the debt unticked (#113).
+  final ExistingPayment? existingPayment;
 
   /// "Where to pay", as stored; and the address to show (the bill's own, else its debt's) with its
   /// host, the visible text. Absent from an older server.
@@ -462,6 +491,13 @@ final class BillsPage {
   List<Bill> get active => content.where((b) => b.active).toList();
 
   List<Bill> get retired => content.where((b) => !b.active).toList();
+
+  /// Active and not [Bill.endedAndGone]: the month's list. An ended bill that still falls in the
+  /// month shown stays in it (#85).
+  List<Bill> get listed => content.where((b) => b.active && !b.endedAndGone).toList();
+
+  /// Ended, with nothing this month: listed apart, where the end date can be moved or removed.
+  List<Bill> get ended => content.where((b) => b.active && b.endedAndGone).toList();
 }
 
 /// "On AMEX: Netflix, Spotify, Phone · $187.00 this month". The figure is the server's, by the
@@ -501,6 +537,7 @@ final class Paycheck {
     this.receivedAmount,
     this.transactionId,
     this.recordedTransaction = false,
+    this.receivedWithoutDeposit = false,
   });
 
   factory Paycheck.fromJson(JsonMap json) => Paycheck(
@@ -512,6 +549,8 @@ final class Paycheck {
     // Both absent from a server older than #87: read as none, so nothing new is offered or shown.
     transactionId: json.stringOrNull('transactionId'),
     recordedTransaction: json.booleanOr('recordedTransaction', fallback: false),
+    // Absent from a server older than #116: read as false, so no tag is shown.
+    receivedWithoutDeposit: json.booleanOr('receivedWithoutDeposit', fallback: false),
   );
 
   final String incomeSourceId;
@@ -529,6 +568,9 @@ final class Paycheck {
 
   /// True when marking it received wrote that deposit: undoing it deletes it.
   final bool recordedTransaction;
+
+  /// Received with no deposit behind it (#116): a deposit can still be linked, which fills it in.
+  final bool receivedWithoutDeposit;
 
   /// Received and linked to a transaction it did not record: not this paycheck's to move, so the
   /// server would refuse a change (`income-deposit-linked`) and the sheet offers no choice.

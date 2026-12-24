@@ -108,11 +108,18 @@ final class BillForm {
     this.amountVaries = false,
     this.tolerance = '',
     this.startDate,
+    this.endDate,
     this.paidFromAccountId,
     this.debt,
     this.payUrl = '',
     this.effectiveFrom,
   });
+
+  /// "Ends on" (#85): nothing falls after it. Null for none. Never sent for a one-time item,
+  /// whose date is its end.
+  final CalendarDate? endDate;
+
+  bool get endsOnItsOwn => schedule.kind != ScheduleKind.oneTime;
 
   /// "From when?": the first due date a changed amount applies to (ADR-0056). Sent only beside a
   /// change to a dated field, because the server refuses a date with nothing to date; null sends
@@ -193,6 +200,7 @@ Map<String, Object?> createBillBody(BillForm form) => {
   if (form.categoryId != null) 'categoryId': form.categoryId,
   if (form.amountVaries) ...{'amountVaries': true, 'tolerance': form.tolerance.trim()},
   if (form.startsOnItsOwn && form.startDate != null) 'startDate': form.startDate!.iso,
+  if (form.endsOnItsOwn && form.endDate != null) 'endDate': form.endDate!.iso,
   if (form.paidFromAccountId != null) 'paidFromAccountId': form.paidFromAccountId,
   if (form.debt != null) 'paysOffDebt': form.debt!.body,
   if (form.payUrl.trim().isNotEmpty) 'payUrl': form.payUrl.trim(),
@@ -218,6 +226,10 @@ Map<String, Object?> billPatch(Bill original, BillForm form) {
   }
   if (form.startsOnItsOwn && form.startDate != original.startDate) {
     patch['startDate'] = form.startDate?.iso;
+  }
+  // Only when it changed: an edit that leaves it says nothing, so it is never dropped (#85).
+  if (form.endsOnItsOwn && form.endDate != original.endDate) {
+    patch['endDate'] = form.endDate?.iso;
   }
   if (form.paidFromAccountId != original.paidFromAccountId) {
     patch['paidFromAccountId'] = form.paidFromAccountId;
@@ -329,9 +341,17 @@ Map<String, Object?> retireIncomePatch(int version, CalendarDate endDate) => {
 /// left out when the source has no account to write it in (a deposit already recorded is linked
 /// instead, [linkDepositBody]). `requireDeposit` is always sent (#115): a receipt that would leave
 /// no deposit is refused (`422 paycheck-needs-deposit`) instead of ticked.
-Map<String, Object?> receiveBody(String receivedAmount, {bool recordDeposit = false}) => {
+Map<String, Object?> receiveBody(
+  String receivedAmount, {
+  bool recordDeposit = false,
+  String? bankMatchToken,
+  bool bankRowsDeclined = false,
+}) => {
   'receivedAmount': receivedAmount.trim(),
-  if (recordDeposit) 'recordDeposit': true,
+  if (bankRowsDeclined) 'bankRowsDeclined': true,
+  // Using the bank's row records nothing, so it never goes with `recordDeposit` (rule 30).
+  'bankMatchToken': ?bankMatchToken,
+  if (recordDeposit && bankMatchToken == null) 'recordDeposit': true,
   'requireDeposit': true,
 };
 
@@ -365,8 +385,15 @@ Map<String, Object?> markPaidBody(
   CalendarDate today, {
   required String paidFromAccountId,
   bool recordDebtPayment = false,
+  // The bank's row instead of a new one (rule 30); the server finds it by this amount.
+  String? bankMatchToken,
+  String? actualAmount,
+  bool bankRowsDeclined = false,
 }) => {
   'status': OccurrenceStatus.paid.wire,
+  if (bankRowsDeclined) 'bankRowsDeclined': true,
+  'bankMatchToken': ?bankMatchToken,
+  if (bankMatchToken != null && actualAmount != null) 'actualAmount': actualAmount,
   'today': today.iso,
   'paidFromAccountId': paidFromAccountId,
   'requireTransaction': true,
@@ -390,8 +417,12 @@ Map<String, Object?> paidBody({
   CalendarDate? paidDate,
   String paidFromAccountId = '',
   bool recordDebtPayment = false,
+  String? bankMatchToken,
+  bool bankRowsDeclined = false,
 }) => {
   'status': OccurrenceStatus.paid.wire,
+  if (bankRowsDeclined) 'bankRowsDeclined': true,
+  'bankMatchToken': ?bankMatchToken,
   if (actualAmount.trim().isNotEmpty) 'actualAmount': actualAmount.trim(),
   if (paidDate != null) 'paidDate': paidDate.iso,
   if (paidFromAccountId.isNotEmpty) 'paidFromAccountId': paidFromAccountId,

@@ -109,6 +109,9 @@ final class ApiClient {
   /// `Idempotency-Key` that stays the same for every send of this same request until one succeeds,
   /// so the person tapping again after a dropped connection cannot record it twice. No key goes to
   /// a server that has not said it knows the header, or while that is unknown.
+  ///
+  /// [receiveTimeout] is for the few writes the server answers only after asking a bank (claim,
+  /// sync, the first sync inside saving links), which may take 30 s on its side.
   Future<JsonMap?> write(
     String method,
     String path, {
@@ -116,6 +119,7 @@ final class ApiClient {
     Map<String, String> headers = const {},
     bool public = false,
     bool idempotent = false,
+    Duration? receiveTimeout,
   }) async {
     // Read before the key, so an unconfirmed server is refused as offline before any request.
     final keyed = idempotent && versionConfirmed() && await _serverHasIdempotency();
@@ -125,6 +129,7 @@ final class ApiClient {
       body: body,
       headers: {...headers, if (keyed) idempotencyKeyHeader: _keys.keyFor(method, path, body)},
       public: public,
+      receiveTimeout: receiveTimeout,
     );
     if (keyed) _keys.succeeded(method, path, body);
     final text = response.data;
@@ -186,6 +191,7 @@ final class ApiClient {
     Object? body,
     Map<String, String> headers = const {},
     bool public = false,
+    Duration? receiveTimeout,
   }) async {
     // Fails closed: until /api/meta has confirmed the version this launch, nothing but a read
     // leaves the phone. Refused as "offline", the message every write control already shows.
@@ -197,6 +203,7 @@ final class ApiClient {
         data: body == null ? null : jsonEncode(body),
         options: Options(
           method: method,
+          receiveTimeout: receiveTimeout,
           headers: {...headers, if (body != null) 'Content-Type': 'application/json'},
           extra: {_publicKey: public},
         ),

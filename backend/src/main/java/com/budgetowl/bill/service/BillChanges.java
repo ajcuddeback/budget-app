@@ -18,6 +18,8 @@ import java.util.UUID;
  *     archiving an account it closes nothing off, it only stops future projection
  * @param startDate three-way: absent leaves it, null clears it
  * @param paidFromAccountId three-way, the same
+ * @param endDate three-way, the same: absent leaves it, which is what an older client's edit means,
+ *     so a phone that predates end dates never drops one (#85)
  * @param effectiveFrom the first due date a change to the amount applies to (ADR-0056); null is
  *     today, which is what an older client's edit means
  */
@@ -33,4 +35,36 @@ public record BillChanges(
         Change<UUID> paidFromAccountId,
         Change<String> payUrl,
         LocalDate effectiveFrom,
-        long version) {}
+        long version,
+        Change<LocalDate> endDate) {
+
+    /** An edit that leaves the end date as it is: every caller from before end dates existed. */
+    public BillChanges(
+            String name,
+            String expectedAmount,
+            Recurrence recurrence,
+            Change<UUID> categoryId,
+            Boolean amountVaries,
+            String tolerance,
+            Boolean active,
+            Change<LocalDate> startDate,
+            Change<UUID> paidFromAccountId,
+            Change<String> payUrl,
+            LocalDate effectiveFrom,
+            long version) {
+        this(
+                name,
+                expectedAmount,
+                recurrence,
+                categoryId,
+                amountVaries,
+                tolerance,
+                active,
+                startDate,
+                paidFromAccountId,
+                payUrl,
+                effectiveFrom,
+                version,
+                Change.unchanged());
+    }
+}

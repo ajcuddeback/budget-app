@@ -19,10 +19,10 @@ import java.util.Set;
  * date) list the candidate taken is always the lowest one not yet taken, so a pointer per list
  * replaces searching. O(rows + candidates), never rows times candidates.
  */
-final class NearestMatcher {
+public final class NearestMatcher {
 
     /** One side's row: its position in whatever list it came from, its date and its amount. */
-    record Item(int position, LocalDate date, BigDecimal amount) {
+    public record Item(int position, LocalDate date, BigDecimal amount) {
 
         @Override
         public String toString() {
@@ -37,7 +37,7 @@ final class NearestMatcher {
      * @param candidates in the order ties are broken in
      * @return each matched row's {@link Item#position} to its candidate's
      */
-    static Map<Integer, Integer> match(List<Item> rows, List<Item> candidates, int days) {
+    public static Map<Integer, Integer> match(List<Item> rows, List<Item> candidates, int days) {
         Map<BigDecimal, Map<LocalDate, Lane>> lanes = new HashMap<>();
         for (Item candidate : candidates) {
             lanes.computeIfAbsent(candidate.amount().stripTrailingZeros(), key -> new HashMap<>())

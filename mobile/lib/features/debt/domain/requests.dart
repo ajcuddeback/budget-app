@@ -85,6 +85,7 @@ final class DebtForm {
     this.originalTermMonths = '',
     this.noRollOver = false,
     this.effectiveMonth,
+    this.creditLimit,
   });
 
   /// The server's debt, for an edit. A solved rate opens empty with the box ticked, so the field
@@ -107,6 +108,7 @@ final class DebtForm {
     extraPerMonth: debt.extraPerMonth == null ? '' : trimAmount(debt.extraPerMonth!),
     originalTermMonths: debt.originalTermMonths?.toString() ?? '',
     noRollOver: debt.noRollOver,
+    creditLimit: debt.creditLimit == null ? '' : trimAmount(debt.creditLimit!),
   );
 
   /// "From which month?": the first month changed terms apply to (ADR-0056). Sent only beside a
@@ -153,6 +155,11 @@ final class DebtForm {
 
   /// "Where to pay"; empty means none — on an edit, a **clear**.
   final String payUrl;
+
+  /// A revolving debt's own credit limit (#64); empty means none — on an edit, a **clear**. Null
+  /// when the sheet does not offer it (an installment type, or a debt held at a card, whose limit
+  /// is the card's): nothing is sent.
+  final String? creditLimit;
 }
 
 /// `POST /api/debts`. **The rate is required here**: solving for one needs a payment and a
@@ -179,6 +186,9 @@ Map<String, Object?> createDebtBody(DebtForm form) => {
   if (form.originalTermMonths.trim().isNotEmpty)
     'originalTermMonths': int.parse(form.originalTermMonths.trim()),
   if (form.noRollOver) 'noRollOver': true,
+  if ((form.type ?? DebtType.other).kind == 'CREDIT_CARD' &&
+      (form.creditLimit?.trim() ?? '').isNotEmpty)
+    'creditLimit': form.creditLimit!.trim(),
 };
 
 /// `PATCH /api/debts/{id}` answering the bill-split question: the parts given, the split
@@ -232,6 +242,16 @@ Map<String, Object?> debtPatch(Debt original, DebtForm form) {
   final term = int.tryParse(form.originalTermMonths.trim());
   if (term != original.originalTermMonths) patch['originalTermMonths'] = term;
   if (form.noRollOver != original.noRollOver) patch['noRollOver'] = form.noRollOver;
+  // Only on a revolving type: moving to an installment one, the server clears it itself.
+  final limit = form.creditLimit?.trim();
+  final revolving = (form.type?.kind ?? original.kind) == 'CREDIT_CARD';
+  if (limit != null && revolving) {
+    if (limit.isEmpty) {
+      if (original.creditLimit != null) patch['creditLimit'] = null;
+    } else if (original.creditLimit == null || !sameAmount(limit, original.creditLimit!)) {
+      patch['creditLimit'] = limit;
+    }
+  }
   // A stale month left in a hidden control must never reach the body: the server answers 400 to a
   // month with no dated change beside it.
   if (debtPatchChangesTerms(patch) && form.effectiveMonth != null) {
@@ -263,7 +283,15 @@ final class PaymentForm {
     this.note = '',
     this.plannedExtraId,
     this.plannedExtraPart = '',
+    this.bankMatchToken,
+    this.bankRowsDeclined = false,
   });
+
+  /// The bank's row was offered and a new one is recorded instead (rule 28a).
+  final bool bankRowsDeclined;
+
+  /// The bank's row as this payment (rule 30); then nothing is recorded in the account.
+  final String? bankMatchToken;
 
   final CalendarDate paidDate;
   final String amount;
@@ -290,7 +318,11 @@ Map<String, Object?> logPaymentBody(PaymentForm form) => {
   'amount': form.amount.trim(),
   if (form.paidFromAccountId != null) 'paidFromAccountId': form.paidFromAccountId,
   // Absent unless ticked, so an unticked box sends exactly the body an older phone sent.
-  if (form.paidFromAccountId != null && form.recordTransaction) 'recordTransaction': true,
+  if (form.bankRowsDeclined) 'bankRowsDeclined': true,
+  if (form.bankMatchToken != null)
+    'bankMatchToken': form.bankMatchToken
+  else if (form.paidFromAccountId != null && form.recordTransaction)
+    'recordTransaction': true,
   if (form.note.trim().isNotEmpty) 'note': form.note.trim(),
   // Only when the household linked it, and a part never without its id (that is a 400).
   if (form.plannedExtraId != null && form.plannedExtraId!.isNotEmpty) ...{

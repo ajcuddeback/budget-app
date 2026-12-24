@@ -1,3 +1,4 @@
+import { CashBackInsightComponent } from '../components/cash-back-insight.component';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
@@ -77,6 +78,7 @@ interface MonthRowView {
 @Component({
   selector: 'app-insights-page',
   imports: [
+    CashBackInsightComponent,
     ErrorAlertComponent,
     LineChartComponent,
     MoneyPipe,

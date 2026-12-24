@@ -75,12 +75,26 @@ class MetaRateLimiterTest {
     @Test
     void at_the_cap_a_live_window_is_kept_so_a_sweep_cannot_reset_it() {
         callTheLimit("203.0.113.7");
-        for (int caller = 0; caller < 10_000; caller++) {
+        for (int caller = 1; caller < MetaRateLimiter.MAXIMUM_TRACKED_CALLERS; caller++) {
             limiter.requireAllowed("sweep-" + caller);
         }
 
         assertThatThrownBy(() -> limiter.requireAllowed("203.0.113.7"))
                 .isInstanceOf(RateLimitedException.class);
+    }
+
+    @Test
+    void at_the_cap_with_every_window_live_a_new_address_is_refused_rather_than_stored() {
+        for (int caller = 0; caller < MetaRateLimiter.MAXIMUM_TRACKED_CALLERS; caller++) {
+            limiter.requireAllowed("sweep-" + caller);
+        }
+
+        assertThatThrownBy(() -> limiter.requireAllowed("198.51.100.4"))
+                .isInstanceOf(RateLimitedException.class);
+        assertThat(limiter.trackedCallers()).isEqualTo(MetaRateLimiter.MAXIMUM_TRACKED_CALLERS);
+        assertThatCode(() -> limiter.requireAllowed("sweep-0"))
+                .as("an address already tracked is still counted")
+                .doesNotThrowAnyException();
     }
 
     @Test

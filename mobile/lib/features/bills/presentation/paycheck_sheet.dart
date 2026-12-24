@@ -3,6 +3,8 @@ import 'package:budget_owl/core/config/environment.dart';
 import 'package:budget_owl/core/dates/calendar_date.dart';
 import 'package:budget_owl/core/errors/app_error.dart';
 import 'package:budget_owl/core/l10n/l10n.dart';
+import 'package:budget_owl/features/accounts/data/accounts.dart';
+import 'package:budget_owl/features/bank/presentation/bank_row_offer.dart';
 import 'package:budget_owl/features/bills/data/bills_repository.dart';
 import 'package:budget_owl/features/bills/domain/bill.dart';
 import 'package:budget_owl/features/bills/presentation/income_label.dart';
@@ -21,6 +23,7 @@ class ReceivePaycheckSheet extends ConsumerStatefulWidget {
     required this.currency,
     required this.paycheck,
     this.accountName,
+    this.accountId,
     super.key,
   });
 
@@ -33,6 +36,9 @@ class ReceivePaycheckSheet extends ConsumerStatefulWidget {
   /// could not be read, and then no choice is offered and `recordDeposit` is left out.
   final String? accountName;
 
+  /// The source's account, for finding the bank's row (rule 30).
+  final String? accountId;
+
   @override
   ConsumerState<ReceivePaycheckSheet> createState() => _ReceivePaycheckSheetState();
 }
@@ -44,6 +50,7 @@ class _ReceivePaycheckSheetState extends ConsumerState<ReceivePaycheckSheet> {
   );
   AppError? _error;
   bool _busy = false;
+  late final BankRows _bank = BankRows.of(ref, () => mounted ? setState(() {}) : null);
 
   /// Whether this receipt can **record the deposit** in the source's account: it has one, and the
   /// paycheck is not already linked to a deposit this sheet did not write (the server would refuse
@@ -57,12 +64,14 @@ class _ReceivePaycheckSheetState extends ConsumerState<ReceivePaycheckSheet> {
   @override
   void dispose() {
     _amount.dispose();
+    _bank.dispose();
     super.dispose();
   }
 
   Future<void> _save() async {
-    if (!(_form.currentState?.validate() ?? false)) return;
+    if (!(_form.currentState?.validate() ?? false) || _bank.looking) return;
     final l = context.l10n;
+    final token = _bank.tokens.firstOrNull;
     setState(() {
       _busy = true;
       _error = null;
@@ -75,9 +84,12 @@ class _ReceivePaycheckSheetState extends ConsumerState<ReceivePaycheckSheet> {
             widget.paycheck.payDate,
             _amount.text,
             recordDeposit: _canRecord,
+            bankMatchToken: token,
+            bankRowsDeclined: _bank.declined,
           );
       if (mounted) Navigator.of(context).pop(l.bills_income_receivedDone);
     } on AppError catch (error) {
+      if (error.code == 'bank-match-stale') _bank.again();
       if (error.status == 409) ref.read(dataRevisionProvider.notifier).bump();
       if (mounted) setState(() => _error = error);
     } finally {
@@ -105,6 +117,19 @@ class _ReceivePaycheckSheetState extends ConsumerState<ReceivePaycheckSheet> {
     final online = canWriteNow(ref);
     final canRecord = _canRecord;
     final mayRecord = canRecord || _alreadyHasDeposit;
+    final account = ref
+        .watch(accountsProvider)
+        .data
+        ?.where((a) => a.id == widget.accountId)
+        .firstOrNull;
+    _bank.ask(
+      !canRecord || widget.paycheck.received
+          ? const []
+          : bankLegs([
+              bankLeg(account, out: false, amount: _amount.text, date: widget.paycheck.payDate),
+            ]),
+      online: online,
+    );
     return SheetFrame(
       title: l.bills_income_receiveTitle(widget.name, context.date(widget.paycheck.payDate)),
       busy: _busy,
@@ -123,11 +148,13 @@ class _ReceivePaycheckSheetState extends ConsumerState<ReceivePaycheckSheet> {
               helperMaxLines: 3,
             ),
             validator: (value) => amountProblem(context, value),
+            onChanged: (_) => setState(() {}),
           ),
           if (canRecord) CardNote(l.bills_phone_depositGoesTo(widget.accountName!)),
           fieldGap,
+          BankRowPicker(rows: _bank, enabled: !_busy),
           FilledButton(
-            onPressed: _busy || !online ? null : _save,
+            onPressed: _busy || !online || _bank.looking ? null : _save,
             child: Text(_busy ? l.common_saving : l.bills_income_receive),
           ),
         ] else ...[

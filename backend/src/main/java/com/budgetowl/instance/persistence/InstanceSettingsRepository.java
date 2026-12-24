@@ -1,8 +1,10 @@
 package com.budgetowl.instance.persistence;
 
 import com.budgetowl.instance.domain.InstanceSettings;
+import jakarta.persistence.LockModeType;
 import java.time.Instant;
 import java.util.Optional;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.Repository;
@@ -31,9 +33,38 @@ public interface InstanceSettingsRepository extends Repository<InstanceSettings,
     @Query("select s from InstanceSettings s where s.id = 1")
     Optional<InstanceSettings> findCurrent();
 
+    /**
+     * The row, locked {@code FOR UPDATE}, for the administrator's change: a calendar link being
+     * made at the same moment waits for it (ADR-0075).
+     */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select s from InstanceSettings s where s.id = 1")
+    Optional<InstanceSettings> findCurrentForUpdate();
+
+    /** The row, locked {@code FOR SHARE}: making a calendar link reads the switch this way. */
+    @Lock(LockModeType.PESSIMISTIC_READ)
+    @Query("select s from InstanceSettings s where s.id = 1")
+    Optional<InstanceSettings> findCurrentForShare();
+
     /** The live metal prices switch, read on its own by the background check (ADR-0050). */
     @Query("select s.metalPricesEnabled from InstanceSettings s where s.id = 1")
     Optional<Boolean> findMetalPricesEnabled();
+
+    /** The investment prices switch, read on its own by the background check (ADR-0071). */
+    @Query("select s.securityPricesEnabled from InstanceSettings s where s.id = 1")
+    Optional<Boolean> findSecurityPricesEnabled();
+
+    /** The house price index switch, read on its own by the background check (ADR-0072). */
+    @Query("select s.housePriceIndexEnabled from InstanceSettings s where s.id = 1")
+    Optional<Boolean> findHousePriceIndexEnabled();
+
+    /** The VIN lookup switch, read on its own before a decode (ADR-0073). */
+    @Query("select s.vinLookupEnabled from InstanceSettings s where s.id = 1")
+    Optional<Boolean> findVinLookupEnabled();
+
+    /** The calendar links switch, read on every feed fetch (ADR-0075). */
+    @Query("select s.calendarFeedsEnabled from InstanceSettings s where s.id = 1")
+    Optional<Boolean> findCalendarFeedsEnabled();
 
     /**
      * Claims first-run setup, once, for the whole life of the instance.

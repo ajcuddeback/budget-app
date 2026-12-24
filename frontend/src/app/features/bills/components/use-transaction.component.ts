@@ -1,11 +1,18 @@
-import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  input,
+  linkedSignal,
+  output,
+} from '@angular/core';
 import { ApiError } from '../../../core/api-error';
 import { DateOnlyPipe, MoneyPipe } from '../../../core/i18n/format.pipes';
 import { TranslatePipe } from '../../../core/i18n/t.pipe';
 import { ErrorAlertComponent } from '../../../shared/components/error-alert.component';
 import { ModalDirective } from '../../../shared/components/modal.directive';
 import { Account } from '../../accounts/data/account.models';
-import { TransactionCandidate } from '../../transactions/data/plan-link.models';
+import { ExistingPayment, TransactionCandidate } from '../../transactions/data/plan-link.models';
 import { Bill, BillOccurrence } from '../data/bills.models';
 
 /**
@@ -32,6 +39,10 @@ export class UseTransactionComponent {
   readonly accounts = input<readonly Account[]>([]);
   readonly accountId = input('');
   readonly loading = input(false);
+  /** The server's answer to "ask about the debt?"; undefined from an old server. */
+  readonly debtPrompt = input<boolean | undefined>(undefined);
+  readonly existingPayment = input<ExistingPayment | null>(null);
+  readonly currency = input('');
   readonly busy = input(false);
   readonly error = input<ApiError | null>(null);
 
@@ -39,12 +50,16 @@ export class UseTransactionComponent {
   readonly accountChanged = output<string>();
   readonly closed = output<void>();
 
-  /** The debt this bill pays off, asked about as the weekly check-in asks it. */
-  protected readonly debtName = computed(() =>
-    // An occurrence already paid is filled in, never given a second debt payment (#115).
-    this.occurrence().paidWithoutTransaction ? null : (this.bill().debtName ?? null),
-  );
-  protected readonly recordDebt = signal(true);
+  /**
+   * The debt this bill pays off, asked about when the server says so. An old server says nothing:
+   * then only an unpaid occurrence is asked, since it refuses the flag on a paid one.
+   */
+  protected readonly debtName = computed(() => {
+    const ask = this.debtPrompt() ?? !this.occurrence().paidWithoutTransaction;
+    return ask && !this.loading() ? (this.bill().debtName ?? null) : null;
+  });
+  /** Unticked when a payment already logged may be this one. */
+  protected readonly recordDebt = linkedSignal(() => this.existingPayment() === null);
 
   protected choose(transaction: TransactionCandidate): void {
     this.chosen.emit({ transaction, recordDebt: this.debtName() !== null && this.recordDebt() });

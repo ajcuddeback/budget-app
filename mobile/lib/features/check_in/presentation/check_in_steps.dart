@@ -3,11 +3,13 @@ import 'package:budget_owl/core/money/money.dart';
 import 'package:budget_owl/core/theme/app_theme.dart';
 import 'package:budget_owl/core/theme/tokens.dart';
 import 'package:budget_owl/features/accounts/data/accounts.dart';
+import 'package:budget_owl/features/bank/presentation/bank_questions.dart';
 import 'package:budget_owl/features/check_in/domain/check_in.dart';
 import 'package:budget_owl/features/check_in/domain/requests.dart';
 import 'package:budget_owl/features/check_in/presentation/check_in_text.dart';
 import 'package:budget_owl/l10n/gen/app_localizations.dart';
 import 'package:budget_owl/shared/widgets/pay_link.dart';
+import 'package:budget_owl/shared/widgets/plan_widgets.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// What a step may do. Every write goes back to the screen, which holds the one write in flight
@@ -80,8 +82,12 @@ class StepSection extends StatelessWidget {
     required this.billChoices,
     required this.actions,
     this.oneTime = const {},
+    this.bankQuestions = false,
     super.key,
   });
+
+  /// The bank has asked "Same one?" since this screen opened.
+  final bool bankQuestions;
 
   /// Ids of the one-time bills and income sources, tagged *One time* (#104). Empty when not known.
   final Set<String> oneTime;
@@ -143,7 +149,7 @@ class StepSection extends StatelessWidget {
     final l = context.l10n;
     final income = step.income ?? const <IncomeLine>[];
     return [
-      if (step.items.isNotEmpty) GroupTitle(l.checkIn_whatsNew_needsYou),
+      if (step.items.isNotEmpty || bankQuestions) GroupTitle(l.checkIn_whatsNew_needsYou),
       for (final item in step.items)
         ItemCard(
           item: item,
@@ -187,6 +193,8 @@ class StepSection extends StatelessWidget {
               Muted(l.checkIn_chosen(words.choiceName(item.answer!.choice))),
           ],
         ),
+      // The bank's "Same one?" questions, answered at once, outside the draft (rule 25).
+      if (bankQuestions) const BankQuestionsSection(gutter: false),
       if (step.items.isNotEmpty) Muted(l.checkIn_whatsNew_quiet),
       if (income.isNotEmpty) GroupTitle(l.checkIn_whatsNew_forYourInfo),
       for (final line in income)
@@ -588,15 +596,31 @@ class StepSection extends StatelessWidget {
     return l.bills_paidNoTransaction;
   }
 
-  Widget _prompt(BuildContext context, Item item) => CheckboxListTile(
-    contentPadding: EdgeInsetsDirectional.zero,
-    controlAffinity: ListTileControlAffinity.leading,
-    value: actions.prompted(item),
-    onChanged: actions.enabled
-        ? (value) => actions.togglePrompt(item, value: value ?? false)
-        : null,
-    title: Text(context.l10n.checkIn_recordAgainst(item.debtPromptName!)),
-  );
+  Widget _prompt(BuildContext context, Item item) {
+    final box = CheckboxListTile(
+      contentPadding: EdgeInsetsDirectional.zero,
+      controlAffinity: ListTileControlAffinity.leading,
+      value: actions.prompted(item),
+      onChanged: actions.enabled
+          ? (value) => actions.togglePrompt(item, value: value ?? false)
+          : null,
+      title: Text(context.l10n.checkIn_recordAgainst(item.debtPromptName!)),
+    );
+    final logged = item.debtLogged;
+    if (logged == null) return box;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        CardNote(
+          context.l10n.planLink_alreadyLogged(
+            context.money(logged.amount),
+            context.date(logged.date),
+          ),
+        ),
+        box,
+      ],
+    );
+  }
 
   Widget _choice(Item item, String label, AnswerChoice choice, VoidCallback onPressed) =>
       ChoiceButton(

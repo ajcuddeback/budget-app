@@ -3,6 +3,7 @@ package com.budgetowl.admin.web;
 import com.budgetowl.common.Change;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
+import java.util.List;
 
 /**
  * Request bodies for the admin endpoints. Entities are never request bodies.
@@ -45,6 +46,30 @@ public final class AdminRequests {
         /** Optional; absent leaves live metal prices as they are (ADR-0050). */
         private Boolean metalPricesEnabled;
 
+        /** Optional; absent leaves investment prices as they are (ADR-0071). */
+        private Boolean securityPricesEnabled;
+
+        /** Optional; absent leaves the house price index as it is (ADR-0072). */
+        private Boolean housePriceIndexEnabled;
+
+        /** Optional; absent leaves VIN lookup as it is (ADR-0073). */
+        private Boolean vinLookupEnabled;
+
+        /** Optional; absent leaves notifications as they are (ADR-0074). */
+        private Boolean notificationsEnabled;
+
+        /**
+         * Optional; absent leaves the home-network hosts as they are, and a list replaces them
+         * (ADR-0074). Each entry is checked again by the service.
+         */
+        @Size(max = 10)
+        private List<@NotNull @Size(max = 260) String> notificationsLanHosts;
+
+        /**
+         * Optional; absent leaves calendar links as they are. Off deletes every link (ADR-0075).
+         */
+        private Boolean calendarFeedsEnabled;
+
         /** Optional; absent leaves the time zone as it is. Checked against the tz database. */
         @Size(max = 64)
         private String timeZone;
@@ -84,6 +109,54 @@ public final class AdminRequests {
 
         public void setMetalPricesEnabled(Boolean metalPricesEnabled) {
             this.metalPricesEnabled = metalPricesEnabled;
+        }
+
+        public void setSecurityPricesEnabled(Boolean securityPricesEnabled) {
+            this.securityPricesEnabled = securityPricesEnabled;
+        }
+
+        public Boolean securityPricesEnabled() {
+            return securityPricesEnabled;
+        }
+
+        public void setHousePriceIndexEnabled(Boolean housePriceIndexEnabled) {
+            this.housePriceIndexEnabled = housePriceIndexEnabled;
+        }
+
+        public Boolean housePriceIndexEnabled() {
+            return housePriceIndexEnabled;
+        }
+
+        public void setVinLookupEnabled(Boolean vinLookupEnabled) {
+            this.vinLookupEnabled = vinLookupEnabled;
+        }
+
+        public Boolean vinLookupEnabled() {
+            return vinLookupEnabled;
+        }
+
+        public void setNotificationsEnabled(Boolean notificationsEnabled) {
+            this.notificationsEnabled = notificationsEnabled;
+        }
+
+        public Boolean notificationsEnabled() {
+            return notificationsEnabled;
+        }
+
+        public void setNotificationsLanHosts(List<String> notificationsLanHosts) {
+            this.notificationsLanHosts = notificationsLanHosts;
+        }
+
+        public List<String> notificationsLanHosts() {
+            return notificationsLanHosts;
+        }
+
+        public void setCalendarFeedsEnabled(Boolean calendarFeedsEnabled) {
+            this.calendarFeedsEnabled = calendarFeedsEnabled;
+        }
+
+        public Boolean calendarFeedsEnabled() {
+            return calendarFeedsEnabled;
         }
 
         public void setTimeZone(String timeZone) {

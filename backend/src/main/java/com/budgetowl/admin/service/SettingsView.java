@@ -1,6 +1,7 @@
 package com.budgetowl.admin.service;
 
 import java.time.Instant;
+import java.util.List;
 
 /**
  * How this instance lets people sign in.
@@ -16,6 +17,17 @@ import java.time.Instant;
  *     rather than offering a control that fails
  * @param metalPricesSource the host the server would ask for spot prices, which the console names
  *     beside the switch (ADR-0050). From the environment, never from a request
+ * @param securityPricesConfigured whether the self-hoster has set a key for investment prices; the
+ *     key itself is never on this record (ADR-0071)
+ * @param securityPricesSource the host the server would ask for closing prices
+ * @param housePriceIndexSource the host the server would download the house price index from
+ * @param housePriceIndexLoadedAt when the index was last stored; null for never (ADR-0072)
+ * @param vinLookupSource the host a VIN would be sent to, which the console names beside the switch
+ *     (ADR-0073)
+ * @param notificationsEnabled whether members may send notifications (ADR-0074)
+ * @param notificationsLanHosts the home-network hosts a destination may name (ADR-0074)
+ * @param notificationsConfigured whether the instance key that seals destinations is set
+ * @param calendarFeedsEnabled whether members may make calendar links (ADR-0075)
  */
 public record SettingsView(
         boolean registrationOpen,
@@ -31,4 +43,16 @@ public record SettingsView(
         String metalPricesSource,
         String timeZone,
         Instant updatedAt,
-        long version) {}
+        long version,
+        boolean securityPricesEnabled,
+        boolean securityPricesConfigured,
+        String securityPricesSource,
+        boolean housePriceIndexEnabled,
+        String housePriceIndexSource,
+        Instant housePriceIndexLoadedAt,
+        boolean vinLookupEnabled,
+        String vinLookupSource,
+        boolean notificationsEnabled,
+        List<String> notificationsLanHosts,
+        boolean notificationsConfigured,
+        boolean calendarFeedsEnabled) {}

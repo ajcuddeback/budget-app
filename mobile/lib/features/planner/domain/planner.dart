@@ -465,6 +465,7 @@ final class RealItem {
     required this.version,
     this.schedule,
     this.startDate,
+    this.endDate,
     this.period,
   });
 
@@ -476,6 +477,8 @@ final class RealItem {
         ? null
         : Schedule.fromJson(json.object('schedule')),
     startDate: json.stringOrNull('startDate'),
+    // A bill's last day (#85); absent from income, an envelope and a server a release behind.
+    endDate: type == TargetType.bill ? json.stringOrNull('endDate') : null,
     version: json.integer('version'),
   );
 
@@ -499,6 +502,9 @@ final class RealItem {
   final String amount;
   final Schedule? schedule;
   final String? startDate;
+
+  /// A bill's "Ends on", `YYYY-MM-DD`, or null (#85).
+  final String? endDate;
   final int version;
 
   /// A goal's plan: the month the amount is read for, `YYYY-MM`.

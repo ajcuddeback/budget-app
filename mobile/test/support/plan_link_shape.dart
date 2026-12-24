@@ -22,6 +22,10 @@ final class PlanLinkShape {
   List<Map<String, Object?>> pickerRows;
   bool pickerTruncated;
 
+  /// Further fields of the picker's answer (`debtPrompt`, `existingPayment`); an older server sends
+  /// none.
+  Map<String, Object?> pickerExtra = const {};
+
   /// The picker answers `404 not-found`, as for a deleted bill or another household's account.
   bool pickerNotFound = false;
 
@@ -158,7 +162,12 @@ final class PlanLinkShape {
       if (pickerNotFound) return (status: 404, body: {'status': 404, 'code': 'not-found'});
       return (
         status: 200,
-        body: {'currency': 'USD', 'transactions': pickerRows, 'truncated': pickerTruncated},
+        body: {
+          'currency': 'USD',
+          'transactions': pickerRows,
+          'truncated': pickerTruncated,
+          ...pickerExtra,
+        },
       );
     }
     bodies.add(body);
@@ -218,6 +227,7 @@ Map<String, Object?> incomeCandidate({
   String payDate = '2026-08-01',
   String planned = '3200.0000',
   bool suggested = false,
+  bool? receivedWithoutDeposit,
 }) => {
   'incomeSourceId': sourceId,
   'incomeSourceName': name,
@@ -226,6 +236,8 @@ Map<String, Object?> incomeCandidate({
   'amountMatches': true,
   'suggested': suggested,
   'suggestedBy': suggested ? 'RULE_MATCH' : null,
+  // Left out unless asked for, as a server older than #116 leaves it out.
+  'receivedWithoutDeposit': ?receivedWithoutDeposit,
 };
 
 Map<String, Object?> billQuestion(

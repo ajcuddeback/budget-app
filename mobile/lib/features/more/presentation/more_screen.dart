@@ -4,6 +4,7 @@ import 'package:budget_owl/core/session/server_store.dart';
 import 'package:budget_owl/core/session/session.dart';
 import 'package:budget_owl/core/theme/app_theme.dart';
 import 'package:budget_owl/core/theme/tokens.dart';
+import 'package:budget_owl/features/bank/data/bank_repository.dart';
 import 'package:budget_owl/shared/widgets/screen.dart';
 import 'package:budget_owl/shared/widgets/status.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -22,7 +23,8 @@ class MoreScreen extends ConsumerWidget {
     final session = ref.watch(signedInProvider);
     final admin = session?.user.instanceAdmin ?? false;
     final server = session?.server;
-    final entries = moreEntries.where((e) => !e.adminOnly || admin);
+    final bank = ref.watch(bankStatusProvider).data != null;
+    final entries = moreEntries.where((e) => (!e.adminOnly || admin) && (!e.needsBank || bank));
     return Screen(
       title: l.more_title,
       body: Column(

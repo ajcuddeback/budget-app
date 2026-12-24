@@ -112,6 +112,25 @@ class DebtLimitsIT extends ApiTestBase {
         assertThat(countOf(oversized, "\"paidDate\"")).isEqualTo(60);
     }
 
+    @Test
+    void a_huge_page_of_payments_is_an_empty_page_and_not_a_500() {
+        Household household = seedHousehold();
+        UUID debt = createDebt(household.owner(), "Visa", "6180.00", "22.900", "118.00", null);
+        seedPayments(debt, 3);
+
+        ApiResponse far =
+                household.owner().get("/api/debts/" + debt + "/payments?page=2147483647&size=200");
+        ApiResponse farDefault =
+                household.owner().get("/api/debts/" + debt + "/payments?page=2147483647");
+
+        // #78: the page was handed to the query as it came, and its offset overflowed.
+        assertThat(far.status()).isEqualTo(200);
+        assertThat(countOf(far, "\"paidDate\"")).isZero();
+        assertThat(far.numberField("totalElements")).isEqualTo(3L);
+        assertThat(farDefault.status()).isEqualTo(200);
+        assertThat(countOf(farDefault, "\"paidDate\"")).isZero();
+    }
+
     // --------------------------------------------------------------------- the bounded series
 
     @Test

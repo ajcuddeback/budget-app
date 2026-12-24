@@ -1,6 +1,7 @@
 package com.budgetowl.admin.service;
 
 import com.budgetowl.common.Change;
+import java.util.List;
 
 /**
  * A partial change to how people sign in.
@@ -19,4 +20,10 @@ public record SettingsChanges(
         Boolean oidcProvisioningEnabled,
         Boolean metalPricesEnabled,
         String timeZone,
-        long version) {}
+        long version,
+        Boolean securityPricesEnabled,
+        Boolean housePriceIndexEnabled,
+        Boolean vinLookupEnabled,
+        Boolean notificationsEnabled,
+        List<String> notificationsLanHosts,
+        Boolean calendarFeedsEnabled) {}

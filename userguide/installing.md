@@ -121,6 +121,37 @@ sections 1 and 2 for you. Come back here for section 3 onwards.
 
    You see **Set up Budget Owl**. Continue with section 3.
 
+### Turn on bank connections
+
+[Bank connections](features/connect-your-bank.md) are off until your server has a secret key. It
+locks your bank connection away in the database.
+
+- **An install made with the Proxmox script** already has one.
+- **Upgrading with `deploy/upgrade.sh`** adds one to `.env` if it isn't there. The upgrade that
+  first brings bank connections may not add it, so run this once afterwards:
+
+  ```bash
+  deploy/upgrade.sh --no-pull
+  ```
+
+  It takes its usual backup first, so give it the same options as your normal upgrade.
+
+- **To add it by hand**, make a key:
+
+  ```bash
+  openssl rand -base64 32
+  ```
+
+  Put it in `.env` as `BUDGETOWL_CONNECTIONS_KEY=<the key>`, then run `docker compose up -d`.
+
+**Keep a copy of the key with your copy of `.env`.** Backups don't include it. If it is lost, the
+connection can't be used until you [reconnect](features/pause-reconnect-or-disconnect-your-bank.md#reconnect).
+
+**To change the key**, put the new one in `BUDGETOWL_CONNECTIONS_KEY` and the old one in
+`BUDGETOWL_CONNECTIONS_KEY_PREVIOUS`, then run `docker compose up -d`.
+
+Your server must be able to reach SimpleFIN itself, on port 443, without a proxy.
+
 ### The settings in `.env`
 
 You only need the three lines in step 4. Everything else has a default that is right for most
@@ -423,6 +454,16 @@ If you prefer cron, this line in `crontab -e` does the same as the timer:
 ```
 17 3 * * * cd /home/you/budget-owl && deploy/backup.sh --out /mnt/backups/budgetowl --keep 14 --keep-weekly 8 --keep-monthly 12 >/dev/null
 ```
+
+### See that it ran
+
+After each good backup, `deploy/backup.sh` leaves a short note in `deploy/status/last-backup`:
+when the backup finished, its size, whether it's encrypted, and how much room the database's disk
+and the backup folder's disk had. The note names no folder and holds no key. Budget Owl reads it
+and shows it under **Admin**, **System health**, with a reminder if the last backup is more than 2
+days old or a disk is nearly full. A backup that fails leaves a note too, saying when and at which
+step (never the error itself), so System health tells you the next time you look rather than two
+days later. The next good backup clears it. See [Check your server's health](features/check-your-servers-health.md).
 
 ### Restore from a backup
 

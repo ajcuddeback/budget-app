@@ -12,6 +12,7 @@ import 'package:budget_owl/core/theme/tokens.dart';
 import 'package:budget_owl/features/accounts/data/accounts.dart';
 import 'package:budget_owl/features/accounts/data/cards.dart';
 import 'package:budget_owl/features/accounts/domain/card_payment.dart';
+import 'package:budget_owl/features/bank/presentation/bank_row_offer.dart';
 import 'package:budget_owl/shared/widgets/plan_widgets.dart';
 import 'package:budget_owl/shared/widgets/status.dart';
 import 'package:decimal/decimal.dart';
@@ -60,6 +61,7 @@ class _PayACardSheetState extends ConsumerState<PayACardSheet> {
   late CalendarDate _date;
   AppError? _error;
   bool _busy = false;
+  late final BankRows _bank = BankRows.of(ref, () => mounted ? setState(() {}) : null);
 
   @override
   void initState() {
@@ -72,6 +74,7 @@ class _PayACardSheetState extends ConsumerState<PayACardSheet> {
     for (final row in _rows) {
       row.amount.dispose();
     }
+    _bank.dispose();
     super.dispose();
   }
 
@@ -165,7 +168,7 @@ class _PayACardSheetState extends ConsumerState<PayACardSheet> {
   Future<void> _save(List<Account> accounts) async {
     if (!(_form.currentState?.validate() ?? false)) return;
     final from = _from;
-    if (from == null) return;
+    if (from == null || _bank.looking) return;
     final l = context.l10n;
     final amounts = <CardAmount>[];
     for (final row in _rows) {
@@ -182,7 +185,13 @@ class _PayACardSheetState extends ConsumerState<PayACardSheet> {
     try {
       final response = await ref
           .read(cardsWriterProvider)
-          .payCards(fromAccountId: from, date: _date, cards: amounts);
+          .payCards(
+            fromAccountId: from,
+            date: _date,
+            cards: amounts,
+            bankMatchTokens: _bank.tokens,
+            bankRowsDeclined: _bank.declined,
+          );
       // A preference, never worth making the toast wait for.
       unawaited(ref.read(lastAccountProvider.notifier).remember(AccountAction.cardPayment, from));
       if (!mounted) return;
@@ -195,6 +204,7 @@ class _PayACardSheetState extends ConsumerState<PayACardSheet> {
       );
       Navigator.of(context).pop(lines.join('\n'));
     } on AppError catch (error) {
+      if (error.code == 'bank-match-stale') _bank.again();
       if (error.status == 404) ref.read(cardPaymentsUnsupportedProvider.notifier).markUnsupported();
       if (error.status == 409) ref.read(dataRevisionProvider.notifier).bump();
       if (mounted) setState(() => _error = error);
@@ -217,6 +227,17 @@ class _PayACardSheetState extends ConsumerState<PayACardSheet> {
         _rows.length < maxCards &&
         cards.any((c) => !taken.contains(c.id) && c.currency == currency);
     final total = lumpTotal([for (final row in _rows) row.amount.text]);
+    final source = sources.where((a) => a.id == _from).firstOrNull;
+    // Each card's payment is two legs: out of the source, into the card.
+    _bank.ask(
+      bankLegs([
+        for (final row in _rows) ...[
+          bankLeg(source, out: true, amount: row.amount.text, date: _date),
+          bankLeg(_find(accounts, row.accountId), out: false, amount: row.amount.text, date: _date),
+        ],
+      ]),
+      online: online,
+    );
     return SheetFrame(
       title: l.cardPay_title,
       busy: _busy,
@@ -290,8 +311,11 @@ class _PayACardSheetState extends ConsumerState<PayACardSheet> {
           ),
         ],
         fieldGap,
+        BankRowPicker(rows: _bank, enabled: !_busy),
         FilledButton(
-          onPressed: _busy || !online || _rows.isEmpty ? null : () => _save(accounts),
+          onPressed: _busy || !online || _bank.looking || _rows.isEmpty
+              ? null
+              : () => _save(accounts),
           child: Text(_busy ? l.common_saving : l.cardPay_save),
         ),
         const OfflineNote(),

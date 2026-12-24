@@ -188,13 +188,26 @@ void main() {
         'USD',
       );
       expect(older.paidWithoutTransaction, isFalse);
-      // A paid occurrence is filled in, and no debt payment is offered with it.
+      // A paid occurrence follows the server's debtPrompt like any other (#113): an older server
+      // sends false for a fill, so nothing is sent to it.
       final found = PlanCandidates.fromJson(
         billQuestion('t', [billCandidate(paidWithoutTransaction: true, debtName: 'Car loan')]),
       );
       expect(
-        found.attachBody(found.bills.single.key, recordDebt: true).containsKey('recordDebtPayment'),
-        isFalse,
+        found.attachBody(found.bills.single.key, recordDebt: true),
+        containsPair('recordDebtPayment', true),
+      );
+      final refused = PlanCandidates.fromJson(
+        billQuestion('t', [
+          {
+            ...billCandidate(paidWithoutTransaction: true, debtName: 'Car loan'),
+            'debtPrompt': false,
+          },
+        ]),
+      );
+      expect(
+        refused.attachBody(refused.bills.single.key, recordDebt: true),
+        isNot(contains('recordDebtPayment')),
       );
     });
 
@@ -278,6 +291,29 @@ void main() {
       expect(find.text(l.planLink_doneBill), findsOneWidget);
     });
 
+    testWidgets('a payment already logged is said, and the debt box starts unticked (#113)', (
+      tester,
+    ) async {
+      final shape = PlanLinkShape(
+        candidates: {
+          greenfield: billQuestion(greenfield, [
+            {
+              ...billCandidate(suggested: true, debtName: 'Car loan'),
+              'existingPayment': {'amount': '445.0000', 'date': '2026-08-04'},
+            },
+          ]),
+        },
+      );
+      await ledger(tester, shape);
+
+      await openRow(tester, 'Greenfield Market');
+      await tapVisible(tester, find.text(l.planLink_open_bill));
+
+      expect(find.text(l.planLink_alreadyLogged(r'$445.00', 'Aug 4, 2026')), findsOneWidget);
+      await tapVisible(tester, find.widgetWithText(FilledButton, l.planLink_linkBill));
+      expect(shape.bodies.single, {'billId': 'bil-0003', 'dueDate': '2026-08-18'});
+    });
+
     testWidgets('money in: "Link to a paycheck", no rule to remember', (tester) async {
       final shape = PlanLinkShape(
         candidates: {
@@ -294,6 +330,40 @@ void main() {
       await tapVisible(tester, find.widgetWithText(FilledButton, l.planLink_linkIncome));
       expect(shape.bodies.single, {'incomeSourceId': 'inc-0001', 'payDate': '2026-08-01'});
       expect(find.text(l.planLink_doneIncome), findsOneWidget);
+    });
+
+    testWidgets('a paycheck received with no deposit says so, and links the same way (#116)', (
+      tester,
+    ) async {
+      final shape = PlanLinkShape(
+        candidates: {
+          northwind: incomeQuestion(northwind, [
+            incomeCandidate(suggested: true, receivedWithoutDeposit: true),
+          ]),
+        },
+      );
+      await ledger(tester, shape);
+
+      await openRow(tester, 'Northwind Systems');
+      await tapVisible(tester, find.text(l.planLink_open_income));
+
+      expect(find.text(l.planLink_receivedNoDeposit), findsOneWidget);
+      await tapVisible(tester, find.widgetWithText(FilledButton, l.planLink_linkIncome));
+      expect(shape.bodies.single, {'incomeSourceId': 'inc-0001', 'payDate': '2026-08-01'});
+    });
+
+    testWidgets('an older server, which sends no flag, shows no such tag', (tester) async {
+      final shape = PlanLinkShape(
+        candidates: {
+          northwind: incomeQuestion(northwind, [incomeCandidate(suggested: true)]),
+        },
+      );
+      await ledger(tester, shape);
+
+      await openRow(tester, 'Northwind Systems');
+      await tapVisible(tester, find.text(l.planLink_open_income));
+
+      expect(find.text(l.planLink_receivedNoDeposit), findsNothing);
     });
 
     testWidgets('a linked row says what it counts as, and Unlink undoes it', (tester) async {

@@ -30,6 +30,18 @@
       </div>
       @if (debtName(); as debt) {
         <div class="field">
+          @if (existingPayment(); as logged) {
+            <p>
+              {{
+                'planLink.alreadyLogged'
+                  | t
+                    : {
+                        amount: (logged.amount | money: currency()),
+                        date: (logged.date | dateOnly),
+                      }
+              }}
+            </p>
+          }
           <label class="checkbox" for="mark-paid-record-debt">
             <input
               id="mark-paid-record-debt"
@@ -52,9 +64,17 @@
       </p>
     }
 
+    <app-bank-row-offer
+      [legs]="bankLegs()"
+      [error]="error()"
+      (tokens)="bankTokens.set($event)"
+      (looking)="bankLooking.set($event)"
+      (declined)="bankDeclined.set($event)"
+    />
+
     <div class="cluster dialog-actions">
       @if (hasAccounts()) {
-        <button type="submit" class="btn btn-primary" [disabled]="busy()">
+        <button type="submit" class="btn btn-primary" [disabled]="busy() || bankLooking()">
           {{ (busy() ? 'common.saving' : 'bills.recordIt') | t }}
         </button>
       }

@@ -25,6 +25,8 @@ account to seeing your first month's budget.
 | [Your display currency and language](features/your-display-settings.md)         | Choose the currency and language you see                                                                         |
 | [See who can sign in to your server](features/see-who-can-sign-in.md)           | The Admin screen: what this server is running, who looks after it, and who has an account                        |
 | [Choose how people sign in](features/choose-how-people-sign-in.md)              | Open registration, email and password sign-in, and using your own sign-in provider                               |
+| [Check your server's health](features/check-your-servers-health.md)            | For the administrator: last backup, disk space, database size and background jobs, read-only                      |
+| [Get reminders on your phone](features/get-reminders-on-your-phone.md)          | Bills and debt payments due, bank sync trouble, through your own ntfy server or a webhook                         |
 | [Give your server an HTTPS address](give-your-server-an-https-address.md)       | For whoever runs the server: what the phone app needs before it will connect, three ways to provide it           |
 | [Use Budget Owl on your phone](features/use-budget-owl-on-your-phone.md)        | Get the app on Android or iPhone, connect to your server, use it without a signal, and sign out a lost phone     |
 | [See how your month is going](features/see-how-your-month-is-going.md)          | Home: what's left, bills coming up, envelopes running low, balances, goals and debt on one page                  |
@@ -34,20 +36,33 @@ account to seeing your first month's budget.
 | [Record a transaction](features/record-a-transaction.md)                        | Write down what you spent or received, and fix it if you get it wrong                                            |
 | [Give a transaction a category](features/give-a-transaction-a-category.md)      | Work through everything you left unfiled                                                                         |
 | [Organise your categories](features/organise-your-categories.md)                | Rename, group and retire the categories you file things under                                                    |
+| [File new rows with rules](features/file-new-rows-with-rules.md) | Rules that file and rename rows from your bank and imports, their order, making one from a transaction, and filing past rows |
 | [Set up an envelope](features/set-up-an-envelope.md)                            | Set money aside for the spending that changes week to week                                                       |
 | [Log spend in an envelope](features/log-spend-in-an-envelope.md)                | Write down what you spent and see what's left, straight away                                                     |
 | [See what's left this month](features/see-whats-left-this-month.md)             | The one figure the Budget page is for, why paying a bill doesn't change it, and why it drops when you overspend                         |
+| [See where you went over, and tips](features/where-you-went-over-and-tips.md)    | Which account the extra came out of when a month goes over, and tips to pay a card before interest starts |
 | [Try changes in the Planner](features/try-changes-in-the-planner.md) | Ask "what if?" with a scenario, compare one month with your real budget, and apply a single change when you're ready |
 | [Add your income](features/add-your-income.md)                                  | What arrives on a schedule, and how many times it arrives this month                                             |
 | [Add a one-time income or bill](features/add-a-one-time-income-or-bill.md) | A bonus, a refund or a one-off bill: one date, counted in that month only, and what moves when you mark it received or paid |
 | [Add a bill](features/add-a-bill.md)                                            | Something that leaves on a date, the six kinds of schedule, and retiring one you've stopped paying              |
+| [Turn regular charges into bills](features/turn-regular-charges-into-bills.md) | Looks like a bill on Budget: add a regular charge as a bill, link it to one you have, or say it isn't one |
 | [Change a bill or debt from a date](features/change-a-bill-or-debt-from-a-date.md) | A rent rise, a new escrow figure or a refinance: earlier months keep the old amount, and you can take a change back |
+| [Stop a bill on a date](features/stop-a-bill-on-a-date.md) | A gym that stops in June: nothing is due after the day you choose, and earlier months stay as they were |
+| [Add your bills and paydays to your calendar](features/add-your-bills-to-your-calendar.md) | A private link Google, Apple or Outlook subscribe to, who can read it, and how to end it |
 | [Link a transaction to a bill or paycheck](features/link-a-transaction-to-a-bill-or-paycheck.md) | Pick "Pays a bill" or "Paycheck" on the form, "Already recorded?", link one you recorded earlier, remember a payee, and unlink |
 | [Mark a bill paid](features/mark-a-bill-paid.md)                                | Tick a bill off and say how it was paid, pay a different amount, link an older "Paid, no transaction" bill, skip it, or undo what was recorded                             |
 | [Pay a credit card](features/pay-a-credit-card.md)                              | See what a card owes and what's unpaid, pay it from an account, log interest, and add it to your debt plan       |
+| [Record cash back from a credit card](features/record-cash-back.md) | Record cash back as a credit on the card or a deposit, and see what each card earned |
+| [See how much of your limit you use](features/see-how-much-of-your-limit-you-use.md) | A card's or line of credit's usage and what's left, all your cards together, and the notes as a card fills up |
 | [Pay a card](features/pay-a-card.md)                                            | Pay one card or several from Transactions, and see what it does to your debt plan, your bill and your check-in    |
 | [Move money between your own accounts](features/move-money-between-accounts.md) | Record a transfer, why it shows up as two rows, and what to do when the two accounts are in different currencies |
 | [Import a bank statement](features/import-a-bank-statement.md) | Bring in an OFX, QFX, QIF or CSV file from your bank, see what will be added first, and undo it |
+| [Connect your bank](features/connect-your-bank.md) | Bring transactions in automatically through SimpleFIN, a paid service you sign up for. Read-only |
+| [Link your bank accounts](features/link-your-bank-accounts.md) | Match each bank account to yours, or make a new one; the Sync from date; savings vaults |
+| [Sync your bank and check balances](features/sync-your-bank-and-check-balances.md) | Sync now and its limits, what comes in, and when your balance differs from the bank's |
+| [Record a payment your bank has already brought in](features/use-the-banks-row.md) | Use the bank's row when you mark a bill or paycheck, pay a debt or card, or move goal money |
+| [Answer "Same one?" questions from your bank](features/answer-bank-questions.md) | What to do when the bank sends something that looks like what you already entered, or you record something the bank already brought in |
+| [Pause, reconnect or disconnect your bank](features/pause-reconnect-or-disconnect-your-bank.md) | Resume after a restore, swap the setup token, remove the bank, delete a linked account |
 | [Answer the questions an import asks](features/import-card-payments.md) | Same one, New one or Skip for a line that looks like one you typed; which card a payment went to; a card's Import rules; undo |
 | [Pair two rows into a transfer](features/pair-two-rows-into-a-transfer.md) | Tell Budget Owl that money out of one account and into another was one move, and split it again |
 | [Add a debt](features/add-a-debt.md)                                            | Put a card or a loan in from your statement, and link its minimum to the bill that pays it                       |
@@ -62,9 +77,14 @@ account to seeing your first month's budget.
 | [Track what you own](features/track-what-you-own.md)                            | Add your home, car, gold or silver at a value, link it to its loan, and see your equity                          |
 | [See your metals over time](features/see-your-metals-over-time.md) | The Metals tab: a chart for each metal in its own colour, each metal folded into one row, and the range and table |
 | [Keep the value of your home or car over time](features/keep-the-value-of-your-home-or-car-over-time.md) | The tabs on Assets, Value over time, and a Value history page to add a past value or delete one |
+| [Follow house prices for your home](features/follow-house-prices-for-your-home.md) | Let a home's value follow house prices in its state or city, from what you paid, and type a value to stop |
+| [Estimate your car's value](features/estimate-your-cars-value.md) | Fill in your car's details, look up its VIN, and let Budget Owl estimate what it's worth now |
 | [Sell an asset or part of a holding](features/sell-an-asset-or-part-of-a-holding.md) | Sell some or all of a metal, or a whole home or car, into an account or not; add more; say what you paid; undo |
+| [Track your investments](features/track-your-investments.md) | A brokerage or retirement account by what it holds: each fund or share, buying and selling, prices, and its split by type |
 | [See your net worth](features/see-your-net-worth.md)                            | What you own minus what you owe, each thing counted once, and how it has changed over time                       |
 | [Turn on live metal prices](features/turn-on-live-metal-prices.md)              | For whoever runs the server: let it look up gold and silver prices, and exactly what that sends where            |
+| [Turn on investment prices](features/turn-on-investment-prices.md) | For whoever runs the server: let it look up closing prices for funds and shares, and exactly what that sends where |
+| [Turn on the house price index](features/turn-on-the-house-price-index.md) | For whoever runs the server: let it download FHFA's house price index monthly, and why nothing is sent |
 | [Do your weekly check-in](features/do-your-weekly-check-in.md)                  | Four short steps on a Sunday: what's new, what needs a category, which bills cleared, and what next week can hold |
 | _Recurring transactions_                                                        | Not written yet                                                                                                  |
 | _Reports_                                                                       | Not written yet                                                                                                  |

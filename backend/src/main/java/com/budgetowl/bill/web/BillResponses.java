@@ -68,6 +68,7 @@ public final class BillResponses {
      * @param paidWithoutTransaction paid, and no transaction records it (a payment marked before
      *     "Mark paid" recorded or linked, or whose transaction was deleted): the client shows
      *     "Paid, no transaction" and offers to link one (#115). False for a card payment's match
+     * @param afterEnd recorded after the bill's end date, and kept (#85)
      */
     public record OccurrenceResponse(
             UUID billId,
@@ -87,7 +88,8 @@ public final class BillResponses {
             boolean beforeStart,
             Long version,
             OccurrenceView.PaidByCardPayment paidByCardPayment,
-            boolean paidWithoutTransaction) {
+            boolean paidWithoutTransaction,
+            boolean afterEnd) {
 
         /** Redacted: a generated one would put what somebody pays for their home into a log. */
         @Override
@@ -114,7 +116,8 @@ public final class BillResponses {
                     view.beforeStart(),
                     view.version(),
                     view.paidByCardPayment(),
-                    view.paidWithoutTransaction());
+                    view.paidWithoutTransaction(),
+                    view.afterEnd());
         }
     }
 
@@ -126,6 +129,9 @@ public final class BillResponses {
      * @param nextTermsChange the date of the next change of amount already scheduled, or null: so a
      *     list can say "changes from 1 January" (ADR-0056). The fields above are the terms in force
      *     today
+     * @param endDate the last day an occurrence can fall on, or null (#85). Optional for a client:
+     *     one that ignores it sees no occurrence after it, as the figures do
+     * @param ended the end date has gone by today, so the bill reads as ended. Derived per request
      */
     public record BillResponse(
             UUID id,
@@ -154,7 +160,12 @@ public final class BillResponses {
             Instant createdAt,
             Instant updatedAt,
             LocalDate nextTermsChange,
-            long version) {
+            long version,
+            LocalDate endDate,
+            boolean ended,
+            @com.fasterxml.jackson.annotation.JsonInclude(
+                            com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL)
+                    LoggedPaymentResponse existingPayment) {
 
         /** Redacted — amounts are financial data. */
         @Override
@@ -200,7 +211,25 @@ public final class BillResponses {
                     view.createdAt(),
                     view.updatedAt(),
                     view.nextTermsChange(),
-                    view.version());
+                    view.version(),
+                    view.endDate(),
+                    view.ended(),
+                    debt == null ? null : LoggedPaymentResponse.of(debt.logged()));
+        }
+    }
+
+    /** A debt payment already logged that month which may be the one a mark would record. */
+    public record LoggedPaymentResponse(BigDecimal amount, LocalDate date) {
+
+        static LoggedPaymentResponse of(BillView.LoggedPayment view) {
+            return view == null
+                    ? null
+                    : new LoggedPaymentResponse(view.amount().amount(), view.date());
+        }
+
+        @Override
+        public String toString() {
+            return "LoggedPaymentResponse[date=" + date + "]";
         }
     }
 

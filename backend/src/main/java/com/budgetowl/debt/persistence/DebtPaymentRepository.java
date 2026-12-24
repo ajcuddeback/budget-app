@@ -1,6 +1,7 @@
 package com.budgetowl.debt.persistence;
 
 import com.budgetowl.debt.domain.DebtPayment;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -77,6 +78,10 @@ public interface DebtPaymentRepository extends Repository<DebtPayment, UUID> {
             Pageable pageable);
 
     long countByHouseholdIdAndDebtId(UUID householdId, UUID debtId);
+
+    /** The payment on this debt that names this transaction, if one does. */
+    Optional<DebtPayment> findByHouseholdIdAndDebtIdAndTransactionId(
+            UUID householdId, UUID debtId, UUID transactionId);
 
     /** The debt a card payment logged a payment for, if it did: the key for its undo. */
     @Query(
@@ -171,7 +176,7 @@ public interface DebtPaymentRepository extends Repository<DebtPayment, UUID> {
     java.math.BigDecimal principalPaidOnOrAfter(
             @Param("householdId") UUID householdId,
             @Param("debtId") UUID debtId,
-            @Param("date") java.time.LocalDate date);
+            @Param("date") LocalDate date);
 
     /**
      * What completed weekly check-ins recorded against debts in one currency between two dates. The
@@ -192,8 +197,8 @@ public interface DebtPaymentRepository extends Repository<DebtPayment, UUID> {
     java.math.BigDecimal checkInPaymentsBetween(
             @Param("householdId") UUID householdId,
             @Param("currency") String currency,
-            @Param("from") java.time.LocalDate from,
-            @Param("to") java.time.LocalDate to);
+            @Param("from") LocalDate from,
+            @Param("to") LocalDate to);
 
     /**
      * The payments recorded against one debt between two dates, reduced to what deciding that
@@ -216,8 +221,8 @@ public interface DebtPaymentRepository extends Repository<DebtPayment, UUID> {
     List<MonthInterestRow> monthInterestRows(
             @Param("householdId") UUID householdId,
             @Param("debtId") UUID debtId,
-            @Param("from") java.time.LocalDate from,
-            @Param("to") java.time.LocalDate to);
+            @Param("from") LocalDate from,
+            @Param("to") LocalDate to);
 
     /**
      * The same rows for every debt in the household at once, for the projections: a month whose
@@ -234,8 +239,8 @@ public interface DebtPaymentRepository extends Repository<DebtPayment, UUID> {
             """)
     List<MonthInterestRow> monthInterestRowsForHousehold(
             @Param("householdId") UUID householdId,
-            @Param("from") java.time.LocalDate from,
-            @Param("to") java.time.LocalDate to);
+            @Param("from") LocalDate from,
+            @Param("to") LocalDate to);
 
     /**
      * Every payment of every debt in the household, oldest first: what the net worth history reads
@@ -296,6 +301,17 @@ public interface DebtPaymentRepository extends Repository<DebtPayment, UUID> {
     boolean existsRecordedBy(
             @Param("householdId") UUID householdId, @Param("transactionId") UUID transactionId);
 
+    /** The payments this row is the money of: recorded, linked, or logged by linking it. */
+    @Query(
+            """
+            select p from DebtPayment p
+            where p.householdId = :householdId
+              and (p.transactionId = :transactionId
+                   or p.planLinkTransactionId = :transactionId)
+            """)
+    List<DebtPayment> findDatedBy(
+            @Param("householdId") UUID householdId, @Param("transactionId") UUID transactionId);
+
     /**
      * The payment that linking one exact charge logged for one bill occurrence (an attach with
      * {@code recordDebtPayment}, or a check-in's ATTACH answer with one): it names the charge, is
@@ -314,6 +330,83 @@ public interface DebtPaymentRepository extends Repository<DebtPayment, UUID> {
             @Param("householdId") UUID householdId,
             @Param("occurrenceId") UUID occurrenceId,
             @Param("transactionId") UUID transactionId);
+
+    /**
+     * Every payment this bill occurrence logged: it answers the occurrence and records no
+     * transaction of its own, so it is the occurrence's to take back when the bill is un-paid
+     * (#113, ADR-0045).
+     */
+    @Query(
+            """
+            select p from DebtPayment p
+            where p.householdId = :householdId
+              and p.billOccurrenceId = :occurrenceId
+              and p.recordedTransaction = false
+              and p.cardPaymentTransferGroupId is null
+            order by p.id asc
+            """)
+    List<DebtPayment> findLoggedForOccurrence(
+            @Param("householdId") UUID householdId, @Param("occurrenceId") UUID occurrenceId);
+
+    /** Of {@link #findLoggedForOccurrence}, those that name no transaction yet. */
+    @Query(
+            """
+            select p from DebtPayment p
+            where p.householdId = :householdId
+              and p.billOccurrenceId = :occurrenceId
+              and p.planLinkTransactionId is null
+              and p.transactionId is null
+              and p.recordedTransaction = false
+              and p.cardPaymentTransferGroupId is null
+            """)
+    List<DebtPayment> findUnnamedForOccurrence(
+            @Param("householdId") UUID householdId, @Param("occurrenceId") UUID occurrenceId);
+
+    /**
+     * Payments somebody logged on this debt that answer no bill occurrence, dated in a range,
+     * newest first: what may already be the payment a bill is about to record (#113). A check-in's
+     * surplus is money on top of the bill, so it is not one of these.
+     */
+    @Query(
+            """
+            select p from DebtPayment p
+            where p.householdId = :householdId
+              and p.debtId = :debtId
+              and p.billOccurrenceId is null
+              and p.provenance = com.budgetowl.debt.domain.PaymentProvenance.USER_LOGGED
+              and p.paidDate between :from and :to
+            order by p.paidDate desc, p.id asc
+            """)
+    List<DebtPayment> findLoggedOutsideBills(
+            @Param("householdId") UUID householdId,
+            @Param("debtId") UUID debtId,
+            @Param("from") LocalDate from,
+            @Param("to") LocalDate to);
+
+    /** {@link #findLoggedOutsideBills} for every debt of the household at once. */
+    @Query(
+            """
+            select p from DebtPayment p
+            where p.householdId = :householdId
+              and p.billOccurrenceId is null
+              and p.provenance = com.budgetowl.debt.domain.PaymentProvenance.USER_LOGGED
+              and p.paidDate between :from and :to
+            order by p.paidDate desc, p.id asc
+            """)
+    List<DebtPayment> findAllLoggedOutsideBills(
+            @Param("householdId") UUID householdId,
+            @Param("from") LocalDate from,
+            @Param("to") LocalDate to);
+
+    /** The debts of {@link #findLoggedForOccurrence}, bare, to lock before the rows are read. */
+    @Query(
+            """
+            select p.debtId from DebtPayment p
+            where p.householdId = :householdId
+              and p.billOccurrenceId = :occurrenceId
+            """)
+    List<UUID> findDebtIdsForOccurrence(
+            @Param("householdId") UUID householdId, @Param("occurrenceId") UUID occurrenceId);
 
     /** Whether any payment, however it was logged, answers this bill occurrence (#127). */
     @Query(
@@ -384,6 +477,6 @@ public interface DebtPaymentRepository extends Repository<DebtPayment, UUID> {
             """)
     List<DebtPlannedPart> plannedPartsByDebt(
             @Param("householdId") UUID householdId,
-            @Param("from") java.time.LocalDate from,
-            @Param("to") java.time.LocalDate to);
+            @Param("from") LocalDate from,
+            @Param("to") LocalDate to);
 }

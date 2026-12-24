@@ -142,6 +142,11 @@ export interface DebtFormValue {
   originalTermMonths: string;
   noRollOver: boolean;
   /**
+   * A revolving debt's own credit limit (#64), `''` for none. Absent when the form does not offer
+   * it (an installment type, or a debt held at a card, whose limit is the card's): nothing is sent.
+   */
+  creditLimit?: string;
+  /**
    * "From which month?", `YYYY-MM`: the first month changed terms apply to (ADR-0056). Only sent
    * beside a change to a dated field, because the server refuses a month with nothing to date.
    * `''` or absent sends nothing, which the server reads as the current month.
@@ -171,6 +176,7 @@ export function newDebtForm(): DebtFormValue {
     extraPerMonth: '',
     originalTermMonths: '',
     noRollOver: false,
+    creditLimit: '',
   };
 }
 
@@ -201,6 +207,7 @@ export function debtFormFrom(debt: Debt): DebtFormValue {
         ? ''
         : String(debt.originalTermMonths),
     noRollOver: debt.noRollOver ?? false,
+    creditLimit: trimmedOrEmpty(debt.creditLimit),
   };
 }
 
@@ -272,6 +279,10 @@ export function buildDebtCreate(form: DebtFormValue): CreateDebtRequest {
   if (payUrl !== '') {
     request.payUrl = payUrl;
   }
+  const creditLimit = form.creditLimit?.trim() ?? '';
+  if (creditLimit !== '' && kindOfType(form.type) === 'CREDIT_CARD') {
+    request.creditLimit = creditLimit;
+  }
   return request;
 }
 
@@ -328,6 +339,14 @@ export function buildDebtPatch(original: Debt, form: DebtFormValue): UpdateDebtR
   const accountId = form.accountId === '' ? null : form.accountId;
   if (accountId !== (original.accountId ?? null)) {
     patch.accountId = accountId;
+  }
+
+  // Only on a revolving type: moving to an installment one, the server clears the limit itself.
+  if (form.creditLimit !== undefined && kindOfType(form.type) === 'CREDIT_CARD') {
+    const change = amountChange(form.creditLimit, original.creditLimit ?? null);
+    if (change !== undefined) {
+      patch.creditLimit = change;
+    }
   }
 
   const billId = form.billId === '' ? null : form.billId;
@@ -418,6 +437,12 @@ export function buildLogPayment(form: PaymentFormValue): LogPaymentRequest {
   if (form.paidFromAccountId !== '') {
     request.paidFromAccountId = form.paidFromAccountId;
   }
+  if (form.bankMatchToken) {
+    request.bankMatchToken = form.bankMatchToken;
+  }
+  if (form.bankRowsDeclined) {
+    request.bankRowsDeclined = true;
+  }
   // Only with a paid-from account and without a linked transaction: the server refuses the other
   // combinations, and a body without it is exactly what an older client sent.
   if (
@@ -470,6 +495,8 @@ export interface PaymentFormValue {
   paidFromAccountId: string;
   /** Reserved for the ledger picker, which arrives with import or matching. */
   transactionId: string;
+  /** Use the bank's row as this payment (rule 30); never with `recordTransaction`. */
+  bankMatchToken?: string;
   /** Take the payment out of the paid-from account (#88). Absent is the same as off. */
   recordTransaction?: boolean;
   note: string;
@@ -477,6 +504,8 @@ export interface PaymentFormValue {
   plannedExtraId?: string;
   /** How much of the payment counts toward it, as typed. Sent only with `plannedExtraId`. */
   plannedExtraPart?: string;
+  /** Bank rows were offered and a new one is recorded instead (rule 28a). */
+  bankRowsDeclined?: boolean;
 }
 
 /** What the confirm-or-correct sheet holds. */

@@ -127,6 +127,67 @@ void main() {
       expect(writes(server), isEmpty);
     });
 
+    testWidgets('investment prices are off, say what would be sent, and need a key first', (
+      tester,
+    ) async {
+      final (server, _) = await openConsole(tester);
+
+      await revealIn(tester, find.text('Investment prices'));
+      // Live metal prices say the same when off.
+      expect(find.text('Off. This server looks nothing up.'), findsNWidgets(2));
+      expect(
+        find.textContaining('security-prices.invalid sees your server’s IP address'),
+        findsOneWidget,
+      );
+      // The recording's server has no key: no switch, the variable named instead.
+      expect(
+        find.text('Needs your own free Tiingo API key in BUDGETOWL_SECURITY_PRICES_API_KEY.'),
+        findsOneWidget,
+      );
+      expect(find.text('Turn on investment prices'), findsNothing);
+      expect(writes(server), isEmpty);
+    });
+
+    testWidgets(
+      'the house price index is off and says what is downloaded, and that nothing is sent',
+      (tester) async {
+        final (server, _) = await openConsole(tester);
+
+        await revealIn(tester, find.text('House price index'));
+        expect(find.text('Off. This server downloads nothing.'), findsOneWidget);
+        expect(
+          find.textContaining('downloads FHFA’s House Price Index from www.fhfa.gov once a month'),
+          findsOneWidget,
+        );
+        expect(
+          find.text(
+            'It is a free public file. Nothing about your household or your homes is sent.',
+          ),
+          findsOneWidget,
+        );
+        expect(find.text('www.fhfa.gov sees your server’s IP address.'), findsOneWidget);
+        expect(find.text('Turn on the house price index'), findsOneWidget);
+        expect(writes(server), isEmpty);
+      },
+    );
+    testWidgets('VIN lookup is off and says only the VIN would be sent, and to whom', (
+      tester,
+    ) async {
+      final (server, _) = await openConsole(tester);
+
+      await revealIn(tester, find.text('VIN lookup'));
+      expect(find.text('Off. This server sends no VIN anywhere.'), findsOneWidget);
+      expect(
+        find.textContaining(
+          'Only when a member taps Look up, your server sends the VIN to vin-lookup.invalid',
+        ),
+        findsOneWidget,
+      );
+      expect(find.textContaining('Only the VIN is sent.'), findsOneWidget);
+      await revealIn(tester, find.text('Turn on VIN lookup'));
+      expect(writes(server), isEmpty);
+    });
+
     testWidgets('opening registration says so first, then sends only it, with the version', (
       tester,
     ) async {

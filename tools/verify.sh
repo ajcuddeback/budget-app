@@ -99,6 +99,18 @@ run "workflow rules refuse each sabotage (tools/workflow-check.sh --selfcheck)" 
 run "copy rule: no on-screen string over 90 characters (tools/copy-check.sh)" tools/copy-check.sh
 run "copy rule refuses a long string (tools/copy-check.sh --selfcheck)" tools/copy-check.sh --selfcheck
 
+# A dev server a UI run starts is stopped with its whole process group, so it frees the port and
+# the caller's lock (tools/dev-server.sh; a leaked one served another worktree's build, 2026-12-24).
+run "a UI run's dev server frees its port when stopped (tools/dev-server.sh --selfcheck)" tools/dev-server.sh --selfcheck
+
+# .gitleaks.toml's exception merges with gitleaks' default rule and stays narrow (#109). CI runs
+# this with the pinned gitleaks; here it runs when gitleaks is installed.
+if command -v gitleaks >/dev/null; then
+  run "the secret scan's one exception is narrow (tools/gitleaks-check.sh --selfcheck)" tools/gitleaks-check.sh --selfcheck
+else
+  skip "secret scan config self-check (tools/gitleaks-check.sh --selfcheck)" "gitleaks is not installed here; CI runs it"
+fi
+
 # The release build runs with the signing key on disk, so every Gradle artifact is hash-checked
 # (ADR-0048). Gradle verifies, strictly, whenever this file exists; nothing may turn that off.
 if [ -d mobile/android ]; then
@@ -284,10 +296,11 @@ if [ "$TARGET" = "all" ] || [ "$TARGET" = "frontend" ]; then
   elif [ ! -f frontend/package.json ]; then
     # No app yet: at least prove the harness itself still works.
     run "harness self-check (no app yet)" tools/ui-check.sh --selfcheck
-  elif curl -fsS --max-time 2 "${UI_BASE_URL:-http://localhost:4200}" >/dev/null 2>&1; then
-    # Something is already serving — a developer with `ng serve` open, or UI_BASE_URL pointing
-    # somewhere deliberate. Use it, and say so, because whose build it is matters.
-    printf '      against the app already serving at %s\n' "${UI_BASE_URL:-http://localhost:4200}"
+  elif [ -n "${UI_BASE_URL:-}" ] && curl -fsS --max-time 2 "$UI_BASE_URL" >/dev/null 2>&1; then
+    # UI_BASE_URL names a build deliberately: use it, and say so, because whose build it is
+    # matters. Without it, whatever happens to answer on :4200 is NOT trusted — with several
+    # worktrees on one machine it was often another checkout's build (docs/memory/gotchas.md).
+    printf '      against the app at UI_BASE_URL=%s\n' "$UI_BASE_URL"
     run "live UI checks" tools/ui-check.sh
     printf '      screenshots for review: tools/ui/artifacts/REVIEW.md\n'
   else
@@ -301,8 +314,14 @@ if [ "$TARGET" = "all" ] || [ "$TARGET" = "frontend" ]; then
     #
     # It costs a dev-server start-up on a run that would otherwise have skipped. That is the
     # price of the check being real, and it is small beside shipping a page nobody looked at.
-    printf '      no app serving — starting one (adds a dev-server start to this run)\n'
-    run "live UI checks (own server)" tools/ui-check.sh --serve
+    printf '      starting an app from this checkout (adds a dev-server start to this run)\n'
+    # One UI run at a time on a machine: the dev server's port and the harness's artifacts are
+    # shared. flock where it exists (Linux, CI); without it the run is as before.
+    if command -v flock >/dev/null 2>&1; then
+      run "live UI checks (own server)" flock "${UI_LOCK:-/tmp/budgetowl-ui.lock}" tools/ui-check.sh --serve
+    else
+      run "live UI checks (own server)" tools/ui-check.sh --serve
+    fi
     printf '      screenshots for review: tools/ui/artifacts/REVIEW.md\n'
   fi
 fi

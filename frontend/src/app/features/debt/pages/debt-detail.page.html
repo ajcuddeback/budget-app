@@ -156,6 +156,12 @@
             @if (bothDates(); as said) {
               <p class="both-dates">{{ said.key | t: said.params }}</p>
             }
+            @if (one.creditUsage; as usage) {
+              <!-- The balance against the limit: the card's when held at one, else its own (#64). -->
+              <div class="credit-usage-block">
+                <app-credit-usage [usage]="usage" />
+              </div>
+            }
           </section>
           <!-- 3. Balance over time. The second line is the COMPARISON, and says so. -->
           <section class="card" aria-labelledby="over-time-heading">
@@ -409,7 +415,10 @@
                             type="button"
                             class="btn btn-secondary btn-small"
                             [attr.aria-label]="
-                              'debt.balances.removeLabel' | t: { date: (balance.date | dateOnly) }
+                              (balance.source === 'PAST_STATEMENT'
+                                ? 'debt.balances.removeLabel'
+                                : 'debt.balances.removeLabelOther'
+                              ) | t: { date: (balance.date | dateOnly) }
                             "
                             (click)="askRemoveStatement(balance)"
                           >
@@ -693,7 +702,12 @@
 
 @if (removingStatement() && removeBody(); as said) {
   <app-confirm-dialog
-    [heading]="'debt.balances.removeTitle' | t"
+    [heading]="
+      (removingStatement()?.source === 'PAST_STATEMENT'
+        ? 'debt.balances.removeTitle'
+        : 'debt.balances.removeTitleOther'
+      ) | t
+    "
     [message]="said.key | t: said.params"
     [confirmLabel]="'debt.balances.remove' | t"
     tone="destructive"

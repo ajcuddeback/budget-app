@@ -230,6 +230,8 @@
               [answers]="answers()"
               [cardChoices]="cardChoices()"
               [unresolved]="unresolved()"
+              [ruleSkipped]="ruleSkipped()"
+              (ruleToggled)="toggleRule($event)"
               (answered)="answer($event.row, $event.answer)"
               (cardChosen)="chooseCard($event.row, $event.choice)"
               (toggled)="toggle($event)"

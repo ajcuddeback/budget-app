@@ -18,6 +18,7 @@ import com.budgetowl.bill.web.BillResponses.MappingResponse;
 import com.budgetowl.bill.web.BillResponses.OccurrenceResponse;
 import com.budgetowl.checkin.service.ChargeRuleService;
 import com.budgetowl.checkin.service.CheckInViews.ChargeRuleView;
+import com.budgetowl.common.DeclinedBankRows;
 import com.budgetowl.debt.service.BillDebts;
 import com.budgetowl.debt.service.BillDebts.DebtForBill;
 import com.budgetowl.idempotency.web.Idempotent;
@@ -137,7 +138,8 @@ public class BillController {
                                 body.tolerance(),
                                 body.startDate(),
                                 body.paidFromAccountId(),
-                                body.payUrl()),
+                                body.payUrl(),
+                                body.endDate()),
                         debtFor(body.paysOffDebt()));
         return ResponseEntity.created(URI.create("/api/bills/" + created.id()))
                 .body(BillResponse.of(created));
@@ -170,7 +172,8 @@ public class BillController {
                                 body.paidFromAccountIdChange(),
                                 body.payUrlChange(),
                                 body.effectiveFrom(),
-                                body.version()),
+                                body.version(),
+                                body.endDateChange()),
                         debtFor(body.paysOffDebt())));
     }
 
@@ -220,6 +223,20 @@ public class BillController {
             @PathVariable UUID id,
             @PathVariable LocalDate dueDate,
             @Valid @RequestBody RecordStatusRequest body) {
+        DeclinedBankRows.declare(body.bankRowsDeclined());
+        if (body.bankMatchToken() != null) {
+            return OccurrenceResponse.of(
+                    planLinks.markBillPaidFromBankRow(
+                            caller.userId(),
+                            id,
+                            dueDate,
+                            body.bankMatchToken(),
+                            body.paidFromAccountId(),
+                            body.actualAmount(),
+                            body.paidDate(),
+                            body.today(),
+                            body.recordsDebtPayment()));
+        }
         if (body.transactionId() != null) {
             // Linking an existing transaction is the plan-link attach, rule for rule.
             return OccurrenceResponse.of(

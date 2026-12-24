@@ -3,9 +3,11 @@ import 'package:material_ui/material_ui.dart';
 
 import '../support/fixture_server.dart';
 import '../support/harness.dart';
+import '../support/rules_shape.dart';
 import 'golden_harness.dart';
 
-/// Categories and payee rules (More → Categories), from `categories.generated.json`
+/// Categories and the Rules screen (More → Categories → Manage rules, #97), from
+/// `categories.generated.json` with the rules answered by hand (`rules_shape.dart`)
 /// (MobileAccountsFixtureIT): light and dark, right-to-left and text 2.0 for the screen, and its
 /// `VIEWER`, offline-stale and error states. `tools/mobile-check.sh` renders them; **read them**.
 void main() => runGoldens(scenarios);
@@ -24,6 +26,24 @@ Future<TestPhone> _categories(
   return phone;
 }
 
+/// The Rules screen, with two rules answered by hand.
+Future<TestPhone> _rules(
+  WidgetTester tester,
+  Variant v, {
+  String state = 'categories',
+  String who = 'owner',
+}) async {
+  final server = FixtureServer.load('categories', state: state);
+  RulesServer().on(server);
+  final phone = TestPhone(server: server)..signedIn(who);
+  await pumpPhone(tester, v, phone);
+  await tapText(tester, 'More');
+  await tapText(tester, 'Categories');
+  await revealIn(tester, find.text('Manage rules'));
+  await tapText(tester, 'Manage rules');
+  return phone;
+}
+
 final List<Scenario> scenarios = [
   const Scenario('categories', everyWay, _categories),
 
@@ -31,17 +51,15 @@ final List<Scenario> scenarios = [
     return _categories(tester, v, state: 'categories-viewer', who: 'viewer');
   }),
 
-  Scenario('categories-rules', bothThemes, (tester, v) async {
-    final phone = await _categories(tester, v);
-    await tapText(tester, 'Show payee rules (3)');
-    await revealIn(tester, find.text('SQ *BLUE BOTTLE'));
-    return phone;
+  const Scenario('rules', everyWay, _rules),
+
+  Scenario('rules-viewer', bothThemes, (tester, v) {
+    return _rules(tester, v, state: 'categories-viewer', who: 'viewer');
   }),
 
-  Scenario('categories-viewer-rules', bothThemes, (tester, v) async {
-    final phone = await _categories(tester, v, state: 'categories-viewer', who: 'viewer');
-    await tapText(tester, 'Show payee rules (3)');
-    await revealIn(tester, find.text('SQ *BLUE BOTTLE'));
+  Scenario('rule-add', _sheet, (tester, v) async {
+    final phone = await _rules(tester, v);
+    await tapText(tester, 'Add a rule');
     return phone;
   }),
 

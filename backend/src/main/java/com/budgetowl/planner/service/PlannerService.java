@@ -36,6 +36,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.node.ObjectNode;
 
 /**
  * The planner's scenarios and their changes: who may read and write them, and the limits (ADR-0061,
@@ -349,18 +350,16 @@ public class PlannerService {
         ScenarioChange change =
                 changes.findByIdInScenario(householdId, scenario.id(), changeId)
                         .orElseThrow(() -> new NotFoundException("no such change"));
-        Payload payload = bind(change.targetType(), change.kind(), newPayload);
-        change.replacePayload(newPayload.toString());
+        JsonNode kept = keepDatedFields(change, newPayload);
+        Payload payload = bind(change.targetType(), change.kind(), kept);
+        change.replacePayload(kept.toString());
         if (change.kind() != ChangeKind.ADD) {
             Target target =
                     resolve(
                             actorId,
                             householdId,
                             new NewChange(
-                                    change.kind(),
-                                    change.targetType(),
-                                    change.targetId(),
-                                    newPayload),
+                                    change.kind(), change.targetType(), change.targetId(), kept),
                             payload);
             change.retarget(target.version(), target.name());
         }
@@ -397,6 +396,35 @@ public class PlannerService {
     }
 
     // --------------------------------------------------------------------------------- internals
+
+    /** The dated fields of a bill change that a replacement keeps unless it names them (#85). */
+    private static final List<String> BILL_DATED_FIELDS = List.of("effectiveFrom", "endDate");
+
+    /**
+     * A bill change's {@code effectiveFrom} and {@code endDate}, carried over from the stored
+     * change when the replacement leaves them out (#85). A phone that predates them builds its
+     * payload without them, and replacing the change must not quietly drop a date it cannot see:
+     * the real bill's {@code endDate} is kept the same way. Only an explicit {@code null} clears
+     * one. A date the amount took effect from is kept only beside an amount, which is the only
+     * place it means anything.
+     */
+    private static JsonNode keepDatedFields(ScenarioChange change, JsonNode replacement) {
+        if (change.targetType() != TargetType.BILL
+                || replacement == null
+                || !replacement.isObject()) {
+            return replacement;
+        }
+        JsonNode stored = JSON.readTree(change.payload());
+        ObjectNode merged = (ObjectNode) replacement.deepCopy();
+        for (String field : BILL_DATED_FIELDS) {
+            JsonNode was = stored.get(field);
+            boolean meaningful = !"effectiveFrom".equals(field) || merged.has("expectedAmount");
+            if (!merged.has(field) && was != null && !was.isNull() && meaningful) {
+                merged.set(field, was);
+            }
+        }
+        return merged;
+    }
 
     /** What a change targets, as it is in the real plan now. */
     private record Target(UUID id, Long version, String name) {}

@@ -118,7 +118,8 @@ public final class DebtRequests {
             @Pattern(regexp = AMOUNT, message = AMOUNT_MESSAGE) String extraPerMonth,
             Boolean billSplitConfirmed,
             @Min(1) @Max(600) Integer originalTermMonths,
-            Boolean noRollOver) {
+            Boolean noRollOver,
+            @Pattern(regexp = AMOUNT, message = AMOUNT_MESSAGE) String creditLimit) {
 
         /** The optional figures, each absent or set: a create has nothing to clear. */
         public OptionalTerms optional() {
@@ -443,6 +444,24 @@ public final class DebtRequests {
             return Change.of(payUrl, payUrlMentioned);
         }
 
+        /**
+         * A revolving debt's own limit (#64). Three-way: absent keeps, null clears. Refused on a
+         * debt held at a card, whose limit is the card's.
+         */
+        @Pattern(regexp = AMOUNT, message = AMOUNT_MESSAGE)
+        private String creditLimit;
+
+        private boolean creditLimitMentioned;
+
+        public void setCreditLimit(String creditLimit) {
+            this.creditLimit = creditLimit;
+            this.creditLimitMentioned = true;
+        }
+
+        public Change<String> creditLimitChange() {
+            return Change.of(creditLimit, creditLimitMentioned);
+        }
+
         /** Redacted — see the class Javadoc. */
         @Override
         public String toString() {
@@ -493,7 +512,9 @@ public final class DebtRequests {
             @Size(max = DebtPayment.NOTE_MAX_LENGTH) String note,
             UUID plannedExtraId,
             @Pattern(regexp = AMOUNT, message = AMOUNT_MESSAGE) String plannedExtraPart,
-            Boolean recordTransaction) {
+            Boolean recordTransaction,
+            @Size(max = 200) String bankMatchToken,
+            Boolean bankRowsDeclined) {
 
         /** Redacted — the amount is a payment somebody made. */
         @Override

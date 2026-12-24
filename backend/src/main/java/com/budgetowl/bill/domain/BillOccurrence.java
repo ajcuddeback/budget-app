@@ -290,6 +290,13 @@ public class BillOccurrence implements HouseholdOwned {
                 Objects.requireNonNull(transferGroupId, "transferGroupId");
     }
 
+    /** A paid occurrence follows the row that paid it to the bank's date. */
+    public void paidOnBankDate(LocalDate date) {
+        if (paidDate != null) {
+            this.paidDate = Objects.requireNonNull(date, "date");
+        }
+    }
+
     /**
      * The linked transaction was deleted. What a person recorded stands (the occurrence stays paid,
      * unlinked); what a charge rule inferred does not, so an {@code AUTO_MATCHED} payment returns

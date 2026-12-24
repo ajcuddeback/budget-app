@@ -40,7 +40,13 @@ Future<void> pickFromMenu(
   required String item,
   bool up = true,
 }) async {
-  await tapVisible(tester, open);
+  // Built is not enough: on a long page the field can sit under the top or bottom bar, and the tap
+  // then lands on the bar and never opens the menu. Centred, it is clear of both.
+  await revealIn(tester, open);
+  await Scrollable.ensureVisible(tester.element(open), alignment: 0.5);
+  await tester.pumpAndSettle();
+  await tester.tap(open);
+  await settle(tester);
   final choice = find.text(item);
   for (var i = 0; i < 60 && choice.evaluate().isEmpty; i++) {
     await tester.drag(find.byType(Scrollable).last, Offset(0, up ? 300 : -300));

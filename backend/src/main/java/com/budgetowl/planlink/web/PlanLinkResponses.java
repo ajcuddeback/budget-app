@@ -4,6 +4,7 @@ import com.budgetowl.bill.domain.StatusSource;
 import com.budgetowl.planlink.service.PlanLinkViews.Attached;
 import com.budgetowl.planlink.service.PlanLinkViews.BillCandidate;
 import com.budgetowl.planlink.service.PlanLinkViews.Candidates;
+import com.budgetowl.planlink.service.PlanLinkViews.ExistingPayment;
 import com.budgetowl.planlink.service.PlanLinkViews.IncomeCandidate;
 import com.budgetowl.planlink.service.PlanLinkViews.Kind;
 import com.budgetowl.planlink.service.PlanLinkViews.Reason;
@@ -66,7 +67,8 @@ public final class PlanLinkResponses {
      *     payment on the debt, and sends {@code recordDebtPayment} with the attach
      * @param paidWithoutTransaction the occurrence is already paid and nothing records it (#115):
      *     "Paid, no transaction". Linking fills it in and keeps it paid; {@code expectedAmount} is
-     *     what it was paid at, and no debt prompt is offered
+     *     what it was paid at, and the debt prompt is offered only if it has no debt payment
+     * @param existingPayment a payment already logged on the debt that month, or null: ask unticked
      */
     record BillCandidateResponse(
             UUID billId,
@@ -81,7 +83,8 @@ public final class PlanLinkResponses {
             UUID debtId,
             String debtName,
             boolean debtPrompt,
-            boolean paidWithoutTransaction) {
+            boolean paidWithoutTransaction,
+            ExistingPaymentResponse existingPayment) {
 
         static BillCandidateResponse of(BillCandidate view) {
             return new BillCandidateResponse(
@@ -97,12 +100,27 @@ public final class PlanLinkResponses {
                     view.debtId(),
                     view.debtName(),
                     view.debtId() != null,
-                    view.paidWithoutTransaction());
+                    view.paidWithoutTransaction(),
+                    ExistingPaymentResponse.of(view.existingPayment()));
         }
 
         @Override
         public String toString() {
             return "BillCandidateResponse[billId=" + billId + ", dueDate=" + dueDate + "]";
+        }
+    }
+
+    record ExistingPaymentResponse(BigDecimal amount, LocalDate date) {
+
+        static ExistingPaymentResponse of(ExistingPayment view) {
+            return view == null
+                    ? null
+                    : new ExistingPaymentResponse(view.amount().amount(), view.date());
+        }
+
+        @Override
+        public String toString() {
+            return "ExistingPaymentResponse[date=" + date + "]";
         }
     }
 
@@ -113,7 +131,8 @@ public final class PlanLinkResponses {
             BigDecimal plannedAmount,
             boolean amountMatches,
             boolean suggested,
-            SuggestedBy suggestedBy) {
+            SuggestedBy suggestedBy,
+            boolean receivedWithoutDeposit) {
 
         static IncomeCandidateResponse of(IncomeCandidate view) {
             return new IncomeCandidateResponse(
@@ -123,7 +142,8 @@ public final class PlanLinkResponses {
                     view.plannedAmount().amount(),
                     view.amountMatches(),
                     view.suggested(),
-                    view.suggestedBy());
+                    view.suggestedBy(),
+                    view.receivedWithoutDeposit());
         }
 
         @Override
@@ -188,15 +208,23 @@ public final class PlanLinkResponses {
      * Money-out transactions nothing owns, within 14 days of a bill's due date, nearest first.
      *
      * @param truncated more were found than the {@code 50} returned
+     * @param debtPrompt the client asks whether to record a payment on the bill's debt
+     * @param existingPayment a payment already logged on that debt this month, or null
      */
     record BillTransactionCandidatesResponse(
-            String currency, List<TransactionCandidateResponse> transactions, boolean truncated) {
+            String currency,
+            List<TransactionCandidateResponse> transactions,
+            boolean truncated,
+            boolean debtPrompt,
+            ExistingPaymentResponse existingPayment) {
 
         static BillTransactionCandidatesResponse of(TransactionPicks view) {
             return new BillTransactionCandidatesResponse(
                     view.currency(),
                     view.transactions().stream().map(TransactionCandidateResponse::of).toList(),
-                    view.truncated());
+                    view.truncated(),
+                    view.debtPrompt(),
+                    ExistingPaymentResponse.of(view.existingPayment()));
         }
 
         @Override

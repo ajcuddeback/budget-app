@@ -121,6 +121,11 @@ a goal, you still make that payment or move that money at your bank.
    On a phone, the check-in shows one step at a time. Select **Next** at the foot of each step,
    and **Done for the week** on the last one.
 
+**If your bank is connected,** step 1 may also ask **Same one?** about bank transactions. See
+[Answer "Same one?" questions from your bank](answer-bank-questions.md). If the bank has already
+brought in a bill's payment, mark it paid on **Budget**, not here: see
+[Record a payment your bank has already brought in](use-the-banks-row.md).
+
 ## What you'll see
 
 ![Check-in done: filed 3 charges, remembered 1 payee, marked Gym prepaid, marked Internet paid and remembered the mapping, recorded $63.00 to Emergency fund, and next week $480.00.](../images/do-your-weekly-check-in--done.png)
@@ -134,13 +139,9 @@ category, and a bill you didn't answer stays due.
 
 ## Remove a payee you told it to remember
 
-1. Go to **Categories**, and select **Show payee rules** near the foot of the page.
-
-   ![Payee rules on the Categories page: SQ *BLUE BOTTLE files under Eating Out, with a Remove button.](../images/do-your-weekly-check-in--payee-rules.png)
-
-2. Select **Remove** beside the payee.
-
-   You'll see _"The rule was removed."_ The next check-in asks about that payee again.
+**Always file this payee here** makes a rule. It also files that payee's new rows from your bank and
+your imports. To change it or remove it, go to **Categories** and select **Manage rules**. See
+[File new rows with rules](file-new-rows-with-rules.md).
 
 A bill Budget Owl remembers a payee for shows **Mapped** under its name on **Budget**, with an
 **Unmap** button that does the same for bills.

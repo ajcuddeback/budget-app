@@ -20,7 +20,10 @@ import { TermsHistoryRow } from '../../../shared/terms-history';
 import { AccountsService } from '../../accounts/data/accounts.service';
 import { Transaction } from '../../transactions/data/transaction.models';
 import { PlanLinkService } from '../../transactions/data/plan-link.service';
-import { TransactionCandidate } from '../../transactions/data/plan-link.models';
+import {
+  TransactionCandidate,
+  BillTransactionCandidates,
+} from '../../transactions/data/plan-link.models';
 import { Account } from '../../accounts/data/account.models';
 import { Debt } from '../../debt/data/debt.models';
 import { DebtsService } from '../../debt/data/debts.service';
@@ -72,6 +75,7 @@ import {
 import {
   AccountBills,
   Bill,
+  BillSuggestion,
   BillOccurrence,
   BillTermsRow,
   IncomeSource,
@@ -81,6 +85,8 @@ import {
   occurrenceStatusKey,
   sourceOfTruthKey,
   statusSourceKey,
+  cadenceKey,
+  draftFrom,
 } from '../data/bills.models';
 import { billTermsHistory } from '../data/bill-terms';
 import { BillsService } from '../data/bills.service';
@@ -88,9 +94,16 @@ import { IncomeService } from '../data/income.service';
 import { scheduleSaid } from '../data/schedule-text';
 import { Schedule } from '../data/schedule.models';
 import { PeriodSummaryService } from '../data/summary.service';
+import { BankService } from '../../bank/data/bank.service';
+import { AdviceService } from '../../advice/data/advice.service';
+import { MoneyAdvice, knownTips } from '../../advice/data/advice.models';
+import { OverByComponent } from '../../advice/components/over-by.component';
+import { MoneyTipsComponent } from '../../advice/components/money-tips.component';
 
 interface BillTarget {
   bill: Bill | null;
+  /** #98: the steady charge this new bill was started from, linked to it once saved. */
+  suggestion?: BillSuggestion;
 }
 
 interface IncomeTarget {
@@ -169,6 +182,8 @@ type PendingAction =
     UseTransactionComponent,
     RetireIncomeComponent,
     PayLinkComponent,
+    OverByComponent,
+    MoneyTipsComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './bills.page.html',
@@ -176,9 +191,11 @@ type PendingAction =
 })
 export class BillsPage {
   private readonly bills = inject(BillsService);
+  private readonly bankService = inject(BankService);
   private readonly planLinks = inject(PlanLinkService);
   private readonly income = inject(IncomeService);
   private readonly summaries = inject(PeriodSummaryService);
+  private readonly adviceService = inject(AdviceService);
   private readonly categoriesService = inject(CategoriesService);
   private readonly accountsService = inject(AccountsService);
   private readonly debtsService = inject(DebtsService);
@@ -204,6 +221,12 @@ export class BillsPage {
   private readonly allBills = signal<readonly Bill[]>([]);
   private readonly allIncome = signal<readonly IncomeSource[]>([]);
   protected readonly summary = signal<PeriodSummary | null>(null);
+  /**
+   * Over by and the tips (money-flow.md, #30 and #31), or `null` when they could not be read: the
+   * page never depends on them.
+   */
+  protected readonly advice = signal<MoneyAdvice | null>(null);
+  protected readonly tips = computed(() => knownTips(this.advice()?.tips ?? []));
   protected readonly billTotals = signal<{
     total: string;
     outstanding: string;
@@ -219,7 +242,16 @@ export class BillsPage {
     return role === 'OWNER' || role === 'MEMBER';
   });
 
-  protected readonly activeBills = computed(() => this.allBills().filter((bill) => bill.active));
+  /**
+   * An ended bill with nothing in this month has left the list (#85): it is listed under Ended
+   * bills, where its end date can be moved or removed. A month it still falls in keeps it here.
+   */
+  protected readonly activeBills = computed(() =>
+    this.allBills().filter((bill) => bill.active && !BillsPage.endedAndGone(bill)),
+  );
+  protected readonly endedBills = computed(() =>
+    this.allBills().filter((bill) => bill.active && BillsPage.endedAndGone(bill)),
+  );
   protected readonly retiredBills = computed(() => this.allBills().filter((bill) => !bill.active));
   protected readonly activeIncome = computed(() =>
     this.allIncome().filter((source) => source.active),
@@ -297,6 +329,19 @@ export class BillsPage {
   protected readonly actionError = signal<ApiError | null>(null);
   protected readonly actionErrorSubject = signal<string | null>(null);
   protected readonly notice = signal<MessageKey | null>(null);
+
+  // ------------------------------------------------------------------ looks like a bill (#98)
+
+  /** Steady charges with no bill, worked out by the server. Empty from an older server. */
+  protected readonly suggestions = signal<readonly BillSuggestion[]>([]);
+  protected readonly cadenceKey = cadenceKey;
+  protected readonly suggestionBusy = signal(false);
+  protected readonly suggestionError = signal<ApiError | null>(null);
+  /** The payee just answered "Not a bill", for its Undo. */
+  protected readonly dismissed = signal<BillSuggestion | null>(null);
+  /** The suggestion whose "Already have it" picker is open, and the bill chosen in it. */
+  protected readonly linking = signal<BillSuggestion | null>(null);
+  protected readonly linkBillId = signal('');
   protected readonly pending = signal<PendingAction | null>(null);
 
   /** Today as `YYYY-MM-DD`, in the viewer's own calendar — a date is a calendar question. */
@@ -337,20 +382,24 @@ export class BillsPage {
           action: this.i18n.t('common.delete'),
           tone: 'destructive' as const,
         };
-      case 'forget':
+      case 'forget': {
+        // Forgetting is the absence of an assertion, not an assertion that it is due. A payment
+        // that recorded its transaction takes it with it, and the person is told first.
+        const forgets =
+          action.occurrence.recordedTransaction && action.occurrence.paidFromAccountName
+            ? this.i18n.t('bills.forgetRecordedMessage', {
+                account: action.occurrence.paidFromAccountName,
+              })
+            : this.i18n.t('bills.forgetMessage');
+        // So does a debt payment logged with it (#113).
+        const debt = action.bill.debtName;
         return {
           heading: this.i18n.t('bills.forgetHeading'),
-          // Forgetting is the absence of an assertion, not an assertion that it is due. A payment
-          // that recorded its transaction takes it with it, and the person is told first.
-          message:
-            action.occurrence.recordedTransaction && action.occurrence.paidFromAccountName
-              ? this.i18n.t('bills.forgetRecordedMessage', {
-                  account: action.occurrence.paidFromAccountName,
-                })
-              : this.i18n.t('bills.forgetMessage'),
+          message: debt ? `${forgets} ${this.i18n.t('bills.forgetDebtNote', { debt })}` : forgets,
           action: this.i18n.t('bills.forget'),
           tone: 'destructive' as const,
         };
+      }
       case 'removeTerms':
         return {
           heading: this.i18n.t('terms.bill.removeTitle'),
@@ -393,6 +442,7 @@ export class BillsPage {
       this.debts.set(debts?.debts ?? []);
       await this.readPeriod();
       this.noHousehold.set(false);
+      void this.loadSuggestions();
     } catch (thrown) {
       const error = asApiError(thrown);
       if (error.status === 403) {
@@ -431,6 +481,21 @@ export class BillsPage {
     this.allIncome.set(income.content);
     this.incomeTotal.set(income.total);
     this.summary.set(summary);
+    // Not awaited: figures beside the headline, never in its way.
+    void this.readAdvice(period);
+  }
+
+  /** Over by and the tips. A failure leaves them out; an answer for another month is dropped. */
+  private async readAdvice(period: string): Promise<void> {
+    let advice: MoneyAdvice | null;
+    try {
+      advice = await firstValueFrom(this.adviceService.get(period));
+    } catch {
+      advice = null;
+    }
+    if (this.period() === period) {
+      this.advice.set(advice);
+    }
   }
 
   /** Re-reads the month after a write, leaving the categories and accounts already in hand. */
@@ -446,6 +511,7 @@ export class BillsPage {
 
   protected async shift(step: number): Promise<void> {
     this.period.set(shiftPeriod(this.period(), step));
+    this.advice.set(null);
     this.resetDialogState();
     await this.reload();
   }
@@ -556,6 +622,87 @@ export class BillsPage {
     this.billDialog.set({ bill: null });
   }
 
+  /** Its own request, and never a reason to fail the page: an older server has none. */
+  private async loadSuggestions(): Promise<void> {
+    const page = await firstValueFrom(this.bills.suggestions(this.today())).catch(() => null);
+    this.suggestions.set(page?.content ?? []);
+  }
+
+  protected suggestionKey(suggestion: BillSuggestion): string {
+    return `${suggestion.payeeId}:${suggestion.accountId}`;
+  }
+
+  /** "Add it": the ordinary bill form, filled in. Nothing is saved until the person saves it. */
+  protected addSuggested(suggestion: BillSuggestion): void {
+    this.resetDialogState();
+    this.billDialog.set({ bill: null, suggestion });
+  }
+
+  /** One object per open dialog: a fresh one each check would re-fill the form over the person's edits. */
+  protected readonly billDraft = computed(() => {
+    const suggestion = this.billDialog()?.suggestion;
+    return suggestion ? draftFrom(suggestion) : null;
+  });
+
+  protected async dismissSuggestion(suggestion: BillSuggestion): Promise<void> {
+    await this.answerSuggestion(async () => {
+      await firstValueFrom(this.bills.dismissSuggestion(suggestion.payeeId));
+      this.dismissed.set(suggestion);
+    });
+  }
+
+  protected async undoDismiss(): Promise<void> {
+    const suggestion = this.dismissed();
+    if (!suggestion) {
+      return;
+    }
+    await this.answerSuggestion(async () => {
+      await firstValueFrom(this.bills.undismissSuggestion(suggestion.payeeId));
+      this.dismissed.set(null);
+    });
+  }
+
+  protected openLink(suggestion: BillSuggestion): void {
+    this.linking.set(suggestion);
+    this.linkBillId.set('');
+  }
+
+  protected closeLink(): void {
+    this.linking.set(null);
+  }
+
+  protected async linkSuggestion(): Promise<void> {
+    const suggestion = this.linking();
+    const billId = this.linkBillId();
+    if (!suggestion || billId === '') {
+      return;
+    }
+    await this.answerSuggestion(async () => {
+      await firstValueFrom(
+        this.bills.linkSuggestion(suggestion.payeeId, suggestion.accountId, billId),
+      );
+      this.linking.set(null);
+      this.notice.set('bills.suggest.linked');
+      await this.reload();
+    });
+  }
+
+  private async answerSuggestion(action: () => Promise<void>): Promise<void> {
+    if (!this.canWrite() || this.suggestionBusy()) {
+      return;
+    }
+    this.suggestionBusy.set(true);
+    this.suggestionError.set(null);
+    try {
+      await action();
+      await this.loadSuggestions();
+    } catch (thrown) {
+      this.suggestionError.set(asApiError(thrown));
+    } finally {
+      this.suggestionBusy.set(false);
+    }
+  }
+
   protected openEditBill(bill: Bill): void {
     this.resetDialogState();
     this.billDialog.set({ bill });
@@ -633,8 +780,17 @@ export class BillsPage {
     this.dialogError.set(null);
     try {
       if (target.bill === null) {
-        await firstValueFrom(this.bills.create(buildBillCreate(form)));
+        const created = await firstValueFrom(this.bills.create(buildBillCreate(form)));
         this.notice.set('bills.created');
+        if (target.suggestion) {
+          // The bill exists either way; the link only stops it being offered again and lets later
+          // charges attach themselves, so a refusal here is not the save's failure.
+          const from = target.suggestion;
+          await firstValueFrom(
+            this.bills.linkSuggestion(from.payeeId, from.accountId, created.id),
+          ).catch(() => undefined);
+          void this.loadSuggestions();
+        }
       } else {
         const patch = buildBillPatch(target.bill, form);
         if (patchIsEmpty(patch)) {
@@ -679,6 +835,16 @@ export class BillsPage {
       this.openMarkPaid(bill, occurrence);
       return;
     }
+    // A row the bank already brought in is offered before a second one is recorded (rule 30).
+    this.busyId.set(occurrenceId(occurrence));
+    const inFromBank =
+      (this.isLinked(account) || (await this.bankService.hasConnection())) &&
+      (await this.bankHasRow(account, occurrence.expectedAmount));
+    this.busyId.set(null);
+    if (inFromBank) {
+      this.openMarkPaid(bill, occurrence);
+      return;
+    }
     await this.run(
       occurrenceId(occurrence),
       bill.name,
@@ -686,6 +852,22 @@ export class BillsPage {
         this.bills.record(bill.id, occurrence.dueDate, buildMarkPaidRecord(new Date(), account)),
       'bills.markedPaid',
     );
+  }
+
+  protected isLinked(accountId: string | null | undefined): boolean {
+    return this.accounts().some((account) => account.id === accountId && !!account.bank);
+  }
+
+  /** Whether a synced row could be this payment. No answer (an older server) is no. */
+  private async bankHasRow(accountId: string, amount: string): Promise<boolean> {
+    try {
+      const found = await firstValueFrom(
+        this.bankService.candidates([{ accountId, amount: `-${amount}`, date: this.today() }]),
+      );
+      return (found.legs[0]?.candidates.length ?? 0) > 0;
+    } catch {
+      return false;
+    }
   }
 
   // ------------------------------------------------------------- Mark paid, with no account (#115)
@@ -706,8 +888,10 @@ export class BillsPage {
   protected async submitMarkPaid(pick: {
     accountId: string;
     recordDebtPayment: boolean;
+    bankMatchToken?: string;
+    bankRowsDeclined?: boolean;
   }): Promise<void> {
-    const { accountId, recordDebtPayment } = pick;
+    const { accountId, recordDebtPayment, bankMatchToken, bankRowsDeclined } = pick;
     const target = this.markPaidDialog();
     if (!target) {
       return;
@@ -716,11 +900,14 @@ export class BillsPage {
     this.dialogError.set(null);
     try {
       await firstValueFrom(
-        this.bills.record(
-          target.bill.id,
-          target.occurrence.dueDate,
-          buildMarkPaidRecord(new Date(), accountId, recordDebtPayment),
-        ),
+        this.bills.record(target.bill.id, target.occurrence.dueDate, {
+          ...buildMarkPaidRecord(new Date(), accountId, recordDebtPayment),
+          // The server finds the offered row again from the amount beside the token.
+          ...(bankMatchToken
+            ? { bankMatchToken, actualAmount: target.occurrence.expectedAmount }
+            : {}),
+          ...(bankRowsDeclined ? { bankRowsDeclined } : {}),
+        }),
       );
       this.lastAccount.remember('bill-payment', accountId);
       this.notice.set('bills.markedPaid');
@@ -745,9 +932,7 @@ export class BillsPage {
   protected markPaidDefault(): string {
     const bill = this.markPaidDialog()?.bill;
     const own = bill?.paidFromAccountId ?? '';
-    return bill?.debtId && this.payableAccounts().some((one) => one.id === own)
-      ? own
-      : this.lastPaidFrom();
+    return this.payableAccounts().some((one) => one.id === own) ? own : this.lastPaidFrom();
   }
 
   /** A debt payment was just logged: re-read the debts this page lists, so none is stale (#127). */
@@ -879,6 +1064,10 @@ export class BillsPage {
   protected readonly useDialog = signal<UseTarget | null>(null);
   protected readonly useRows = signal<readonly TransactionCandidate[]>([]);
   protected readonly useTruncated = signal(false);
+  protected readonly useDebt = signal<Pick<
+    BillTransactionCandidates,
+    'currency' | 'debtPrompt' | 'existingPayment'
+  > | null>(null);
   protected readonly useLoading = signal(false);
   protected readonly useAccountId = signal('');
 
@@ -893,6 +1082,7 @@ export class BillsPage {
     this.useAccountId.set(bill.paidFromAccountId ?? '');
     this.useRows.set([]);
     this.useTruncated.set(false);
+    this.useDebt.set(null);
     this.useDialog.set({ bill, occurrence });
     await this.loadUseRows(bill.id, occurrence.dueDate);
   }
@@ -928,6 +1118,7 @@ export class BillsPage {
       );
       this.useRows.set(found.transactions);
       this.useTruncated.set(found.truncated);
+      this.useDebt.set(found);
     } catch (thrown) {
       this.dialogError.set(asApiError(thrown));
     } finally {
@@ -1239,6 +1430,16 @@ export class BillsPage {
     }
   }
 
+  /** Hides a tip for the household. It moves no money; the page re-reads, so it is gone. */
+  protected dismissTip(key: string): void {
+    void this.run(
+      key,
+      this.i18n.t('advice.tips.heading'),
+      () => this.adviceService.dismiss(key),
+      'advice.tips.dismissed',
+    );
+  }
+
   /**
    * Removes a mapping a weekly check-in remembered. Nothing recorded is undone: the bill's paid
    * occurrences stay paid, and the next check-in simply asks about that charge again.
@@ -1313,6 +1514,10 @@ export class BillsPage {
   }
 
   /** Why a bill has no occurrence this month, which depends on the kind of bill it is. */
+  private static endedAndGone(bill: Bill): boolean {
+    return bill.ended === true && bill.occurrences.length === 0;
+  }
+
   protected emptyOccurrencesKey(bill: Bill): MessageKey {
     return bill.schedule.kind === 'IRREGULAR' ? 'bills.noneIrregular' : 'bills.noneThisMonth';
   }

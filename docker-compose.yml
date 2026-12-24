@@ -83,6 +83,28 @@ services:
       # Where live metal prices come from, when an administrator turns them on (ADR-0050). Unset,
       # it is https://api.gold-api.com; the app refuses anything but an https:// address.
       BUDGETOWL_METAL_PRICES_BASE_URL:
+      # Investment prices (ADR-0071): your own Tiingo API key, sent only to the host below and only
+      # once an administrator turns them on. Unset, the switch is not offered. Never commit it.
+      BUDGETOWL_SECURITY_PRICES_API_KEY:
+      # Unset, it is https://api.tiingo.com; the app refuses anything but an https:// address.
+      BUDGETOWL_SECURITY_PRICES_BASE_URL:
+      # VIN lookup (ADR-0073): asked nothing until an administrator turns it on. Unset, it is
+      # https://vpic.nhtsa.dot.gov; the app refuses anything but an https:// address.
+      BUDGETOWL_VIN_LOOKUP_BASE_URL:
+      # Bank connections (ADR-0066): off unless the key is set. Passed through with no default, so
+      # an unset variable stays absent. deploy/upgrade.sh adds a key to .env when there is none.
+      BUDGETOWL_CONNECTIONS_KEY:
+      # Only while rotating the key.
+      BUDGETOWL_CONNECTIONS_KEY_PREVIOUS:
+      # Replaces the SimpleFIN Bridge host allowlist. Comma-separated host names.
+      BUDGETOWL_SIMPLEFIN_HOSTS:
+    volumes:
+      # Admin -> System health reads the last backup's record from here: when it finished, its
+      # size, and how full the disks were (docs/features/system-health.md). deploy/backup.sh
+      # writes it on the host; the api only reads it, hence :ro. The folder is tracked in git, so
+      # a checkout always has it; an install that has never backed up just shows "No backup
+      # record". The folder, not the file, so the script's write-then-rename reaches the api.
+      - ./deploy/status:/var/lib/budgetowl/status:ro
     expose:
       - "8080"
     healthcheck:

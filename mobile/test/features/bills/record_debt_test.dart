@@ -98,6 +98,38 @@ void main() {
     expect(s.puts.single, containsPair('paidFromAccountId', 'acc-0001'));
   });
 
+  testWidgets('a payment already logged is said, and the box starts unticked (#113)', (
+    tester,
+  ) async {
+    final s = shape();
+    await bills(
+      tester,
+      s,
+      prepare: (server) => server.transform = (path, body) {
+        if (path != '/api/bills' || body is! Map<String, Object?>) return null;
+        return {
+          ...body,
+          'content': [
+            for (final bill in body['content']! as List<Object?>)
+              {
+                ...bill! as Map<String, Object?>,
+                if ((bill as Map<String, Object?>)['debtId'] != null)
+                  'existingPayment': {'amount': '445.0000', 'date': '2026-09-02'},
+              },
+          ],
+        };
+      },
+    );
+
+    await markPaid(tester, 'Car payment');
+    expect(find.text(l.planLink_alreadyLogged(r'$445.00', 'Sep 2, 2026')), findsOneWidget);
+    await chooseAccount(tester, 'Everyday Checking');
+    expect(ticked(tester), isFalse);
+    await tapVisible(tester, find.widgetWithText(FilledButton, l.bills_recordIt));
+
+    expect(s.puts.single.containsKey('recordDebtPayment'), isFalse);
+  });
+
   testWidgets('unticked, the request carries no flag', (tester) async {
     final s = shape();
     await bills(tester, s);

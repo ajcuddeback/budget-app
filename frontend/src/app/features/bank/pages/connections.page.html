@@ -1,0 +1,148 @@
+<div class="stack">
+  <div>
+    <h1 class="page-title">{{ 'bank.title' | t }}</h1>
+    <p class="page-lede">{{ 'bank.lede' | t }}</p>
+  </div>
+
+  @if (loading()) {
+    <p role="status">{{ 'common.loading' | t }}</p>
+  } @else if (noHousehold()) {
+    <app-no-household />
+  } @else if (oldServer()) {
+    <p class="card-note">{{ 'bank.oldServer' | t }}</p>
+  } @else if (loadError(); as failure) {
+    <app-error-alert [error]="failure" />
+    <div>
+      <button type="button" class="btn btn-secondary" (click)="load()">
+        {{ 'common.retry' | t }}
+      </button>
+    </div>
+  } @else if (status(); as server) {
+    @if (notice(); as said) {
+      <div class="alert alert-success" role="status">
+        <p>{{ said.key | t: said.params }}</p>
+      </div>
+    }
+
+    @if (!server.configured) {
+      <section class="card" aria-labelledby="bank-off-heading">
+        <h2 class="card-title" id="bank-off-heading">{{ 'bank.off.heading' | t }}</h2>
+        @if (runsServer()) {
+          <p class="card-note">{{ 'bank.off.body' | t }}</p>
+          <p class="card-note">{{ 'bank.off.how' | t }}</p>
+          <p class="card-note">{{ 'bank.off.script' | t }}</p>
+          <p class="command"><code>deploy/upgrade.sh --no-pull</code></p>
+        } @else {
+          <p class="card-note">{{ 'bank.off.ask' | t }}</p>
+        }
+      </section>
+    }
+
+    @if (server.configured && isOwner() && !server.acknowledged) {
+      <section class="card" aria-labelledby="bank-notice-heading">
+        <h2 class="card-title" id="bank-notice-heading">{{ 'bank.notice.heading' | t }}</h2>
+        <div class="stack">
+          <app-error-alert [error]="acknowledgeError()" />
+          <ul class="notice">
+            @for (line of noticeLines; track line) {
+              <li>{{ line | t }}</li>
+            }
+          </ul>
+          <label class="checkbox">
+            <input type="checkbox" [formControl]="accepted" />
+            {{ 'bank.notice.accept' | t }}
+          </label>
+          <div>
+            <button
+              type="button"
+              class="btn btn-primary"
+              [disabled]="!accepted.value || acknowledging()"
+              (click)="acknowledge()"
+            >
+              {{ 'bank.notice.continue' | t }}
+            </button>
+          </div>
+        </div>
+      </section>
+    }
+
+    @if (server.needsYou > 0 && connections().length === 0) {
+      <p>
+        <a class="link" routerLink="/bank-connections/questions">
+          {{
+            (server.needsYou === 1 ? 'bank.needsYouOne' : 'bank.needsYou')
+              | t: { count: server.needsYou }
+          }}
+        </a>
+      </p>
+    }
+
+    @for (connection of connections(); track connection.id) {
+      <app-bank-connection-card
+        [connection]="connection"
+        [configured]="server.configured"
+        [isOwner]="isOwner()"
+        [canWrite]="canWrite()"
+        [acknowledged]="server.acknowledged"
+        [busy]="busyId() === connection.id"
+        [syncing]="syncingId() === connection.id"
+        [error]="errorFor(connection.id)"
+        [reconnecting]="reconnectingId() === connection.id"
+        (syncRequested)="sync(connection)"
+        (resumeRequested)="ask('resume', connection)"
+        (reconnectRequested)="toggleReconnect(connection)"
+        (disconnectRequested)="ask('disconnect', connection)"
+        (dismissRequested)="dismiss(connection, $event)"
+        (untrackRequested)="untrack(connection, $event)"
+      >
+        @if (reconnectingId() === connection.id) {
+          <app-bank-token-form
+            submitKey="bank.reconnect"
+            [cancellable]="true"
+            [busy]="connecting()"
+            [error]="connectError()"
+            (submitted)="reconnect(connection, $event)"
+            (cancelled)="closeReconnect()"
+          />
+        }
+      </app-bank-connection-card>
+    } @empty {
+      @if (server.configured && !isOwner()) {
+        <p class="card-note">{{ 'bank.noneForYou' | t }}</p>
+      }
+    }
+
+    @if (server.configured && isOwner() && server.acknowledged) {
+      @if (connections().length === 0 || adding()) {
+        <section class="card" aria-labelledby="bank-connect-heading">
+          <h2 class="card-title" id="bank-connect-heading">{{ 'bank.connectHeading' | t }}</h2>
+          <app-bank-token-form
+            [cancellable]="connections().length > 0"
+            [busy]="connecting()"
+            [error]="reconnectingId() === null ? connectError() : null"
+            (submitted)="connect($event)"
+            (cancelled)="adding.set(false)"
+          />
+        </section>
+      } @else {
+        <div>
+          <button type="button" class="btn btn-secondary" (click)="adding.set(true)">
+            {{ 'bank.addConnection' | t }}
+          </button>
+        </div>
+      }
+    }
+  }
+</div>
+
+@if (confirmText(); as text) {
+  <app-confirm-dialog
+    [heading]="text.heading"
+    [message]="text.message"
+    [confirmLabel]="text.action"
+    [tone]="text.tone"
+    [busy]="busyId() !== null"
+    (confirmed)="confirmPending()"
+    (cancelled)="cancelPending()"
+  />
+}

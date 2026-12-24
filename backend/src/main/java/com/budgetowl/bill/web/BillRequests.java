@@ -69,7 +69,12 @@ public final class BillRequests {
             /** "This bill pays off a debt": create one from the bill, or link one. Optional. */
             @Valid PaysOffDebtRequest paysOffDebt,
             /** Where it is paid. Optional; never fetched. */
-            @Size(max = PayUrls.MAX_LENGTH) @PayUrl String payUrl) {
+            @Size(max = PayUrls.MAX_LENGTH) @PayUrl String payUrl,
+            /**
+             * The last day an occurrence can fall on (#85). Optional: absent, the bill goes on.
+             * Checked in the service against the start date.
+             */
+            LocalDate endDate) {
 
         /** Absent means a bill whose amount is what it says it is, which is the common case. */
         public boolean varies() {
@@ -117,6 +122,23 @@ public final class BillRequests {
         private LocalDate startDate;
 
         private boolean startDateMentioned;
+
+        /**
+         * The last day an occurrence can fall on (#85). Three-way: absent leaves it, so a phone
+         * that predates end dates never drops one; null removes it.
+         */
+        private LocalDate endDate;
+
+        private boolean endDateMentioned;
+
+        public void setEndDate(LocalDate endDate) {
+            this.endDate = endDate;
+            this.endDateMentioned = true;
+        }
+
+        public Change<LocalDate> endDateChange() {
+            return Change.of(endDate, endDateMentioned);
+        }
 
         /**
          * The first due date a change to the amount applies to (ADR-0056). Absent is today, so an
@@ -321,6 +343,11 @@ public final class BillRequests {
      * bill-paid-needs-transaction}. Absent or false, the server behaves as it always did and takes
      * the bare tick, so a phone a release behind keeps working.
      *
+     * <p>{@code bankMatchToken} (rule 30) uses the bank's row offered by {@code POST
+     * /api/bank-candidates} instead of recording one. It is sent with {@code paidFromAccountId} and
+     * {@code actualAmount}, which the server checks the row against; the occurrence then takes the
+     * row's own date.
+     *
      * <p>{@code recordDebtPayment} (#127) also records a payment on the debt this bill pays off,
      * for {@code PAID} on a bill whose debt is in the plan, as the plan-link attach's field of the
      * same name does. The debt is the bill's, never named here. It needs {@code paidFromAccountId}
@@ -336,7 +363,21 @@ public final class BillRequests {
             UUID paidFromAccountId,
             UUID transactionId,
             Boolean requireTransaction,
-            Boolean recordDebtPayment) {
+            Boolean recordDebtPayment,
+            @Size(max = 200) String bankMatchToken,
+            Boolean bankRowsDeclined) {
+
+        @AssertTrue(
+                message =
+                        "bankMatchToken is for a payment, with paidFromAccountId and actualAmount,"
+                                + " and without transactionId")
+        boolean isBankMatchComplete() {
+            return bankMatchToken == null
+                    || (status == OccurrenceStatus.PAID
+                            && transactionId == null
+                            && paidFromAccountId != null
+                            && actualAmount != null);
+        }
 
         boolean recordsDebtPayment() {
             return Boolean.TRUE.equals(recordDebtPayment);

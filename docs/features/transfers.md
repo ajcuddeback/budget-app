@@ -213,6 +213,10 @@ split either.
 - A transfer must not become a way to write a transaction into an account the caller cannot
   otherwise write to — which is why both sides go through the same account resolution a plain
   transaction does, rather than one side being taken on trust from the other.
+- **One lock order.** Editing, deleting, splitting and pairing a transfer lock any card accounts
+  first, then both legs `FOR UPDATE` in Java's UUID order (`TransactionLocks`), before anything is
+  written. A goal attach to a leg takes the legs in the same order, so two writers on one transfer
+  queue instead of deadlocking (#149; `TransactionLockOrderTest`).
 
 ## Out of scope
 
@@ -274,3 +278,9 @@ split either.
   are not already legs are offered; the loss of category and payee is stated before the confirm
   button; both versions are sent; a refusal is rendered from its code and reason; split asks first
   and sends the pair's version; a `VIEWER` gets neither action.
+
+## A side that came from the bank
+
+A transfer side synced from a bank (`external_id` starting `sfin1:`) is never deleted or rewritten
+by the transfer. Deleting the transfer makes it an ordinary row again, and an edit that would change
+its amount or date is `409 bank-row-fixed` ([bank-connections](bank-connections.md), rule 30).

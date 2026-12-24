@@ -6,12 +6,15 @@ import {
   inject,
   input,
   output,
+  signal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { ApiError } from '../../../core/api-error';
 import { MessageKey } from '../../../core/i18n/messages';
+import { MoneyPipe } from '../../../core/i18n/format.pipes';
+import { DateOnlyPipe } from '../../../core/i18n/format.pipes';
 import { TranslatePipe } from '../../../core/i18n/t.pipe';
 import { ErrorAlertComponent } from '../../../shared/components/error-alert.component';
 import { FieldErrorComponent } from '../../../shared/components/field-error.component';
@@ -20,6 +23,8 @@ import { applyServerFieldErrors } from '../../../shared/forms/validators';
 import { Account } from '../../accounts/data/account.models';
 import { OccurrenceFormValue } from '../data/bill-patch';
 import { Bill, BillOccurrence } from '../data/bills.models';
+import { BankRowOfferComponent } from '../../bank/pages/bank-row-offer.component';
+import { leg, legsOf } from '../../bank/data/bank-legs';
 
 const AMOUNT = /^\d{1,15}(\.\d{1,4})?$/;
 
@@ -47,9 +52,12 @@ const AMOUNT = /^\d{1,15}(\.\d{1,4})?$/;
     ReactiveFormsModule,
     RouterLink,
     TranslatePipe,
+    DateOnlyPipe,
+    MoneyPipe,
     ModalDirective,
     FieldErrorComponent,
     ErrorAlertComponent,
+    BankRowOfferComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './record-payment.component.html',
@@ -113,10 +121,29 @@ export class RecordPaymentComponent {
     recordDebt: [true],
   });
 
+  /** "Use the bank's row" (rule 30): the chosen token, and whether the bank is still asked. */
+  protected readonly bankTokens = signal<readonly string[]>([]);
+  protected readonly bankLooking = signal(false);
+  protected readonly bankDeclined = signal(false);
+  private readonly values = signal<Readonly<Record<string, unknown>>>({});
+  /** A payment about to be recorded from an account; never an amendment of one already made. */
+  protected readonly bankLegs = computed(() => {
+    this.values();
+    const occurrence = this.occurrence();
+    if (this.linkedElsewhere() || occurrence?.status === 'PAID') {
+      return [];
+    }
+    const value = this.form.getRawValue();
+    const account = this.accounts().find((one) => one.id === value.paidFromAccountId);
+    return legsOf(leg(account, 'out', value.actualAmount, value.paidDate || this.today()));
+  });
+
   /** The debt this bill pays, if any: the box to also record it there shows only with one. */
   protected readonly debtName = computed(() => this.bill().debtName ?? null);
 
   constructor() {
+    this.form.valueChanges.pipe(takeUntilDestroyed()).subscribe((value) => this.values.set(value));
+
     // Disabled and unticked while there is no account to name, ticked again once there is one.
     this.form.controls.paidFromAccountId.valueChanges
       .pipe(takeUntilDestroyed())
@@ -134,7 +161,7 @@ export class RecordPaymentComponent {
           : occurrence?.transactionId
             ? ''
             : this.defaultAccountId(),
-        recordDebt: true,
+        recordDebt: !this.bill().existingPayment,
       });
       this.syncDebtBox();
     });
@@ -165,12 +192,12 @@ export class RecordPaymentComponent {
       box.disable({ emitEvent: false });
     } else if (box.disabled) {
       box.enable({ emitEvent: false });
-      box.setValue(true, { emitEvent: false });
+      box.setValue(!this.bill().existingPayment, { emitEvent: false });
     }
   }
 
   protected submit(): void {
-    if (this.busy() || this.needsAccount()) {
+    if (this.busy() || this.needsAccount() || this.bankLooking()) {
       return;
     }
     if (this.form.invalid) {
@@ -178,8 +205,11 @@ export class RecordPaymentComponent {
       return;
     }
     const { recordDebt, ...value } = this.form.getRawValue();
+    const [bankMatchToken] = this.bankTokens();
     this.submitted.emit({
       ...value,
+      ...(bankMatchToken ? { bankMatchToken } : {}),
+      ...(this.bankDeclined() ? { bankRowsDeclined: true } : {}),
       recordDebtPayment: this.debtName() !== null && recordDebt && value.paidFromAccountId !== '',
     });
   }

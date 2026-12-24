@@ -923,6 +923,91 @@ class ImportSameOneAndCardIT extends ImportApiTestBase {
     }
 
     @Test
+    void a_cards_cash_back_is_never_offered_for_pairing_and_the_import_commits() {
+        Household household = seedHousehold();
+        UUID current = createAccount(household.owner(), "Current", "2211");
+        UUID amex = card(household.owner(), "Amex", "1234", "-1000.00");
+        // A statement credit of the payment's amount, inside the 3-day window (#148).
+        ApiResponse credit =
+                household
+                        .owner()
+                        .post(
+                                "/api/accounts/" + amex + "/cash-back",
+                                "{\"amount\":\"300.00\",\"date\":\"%s\"}"
+                                        .formatted(TODAY.minusDays(2)));
+        assertThat(credit.status()).as(credit.body()).isEqualTo(201);
+        UUID creditRow = UUID.fromString(credit.stringField("transactionId"));
+        byte[] file = csv(TODAY.minusDays(3).format(DAY_FIRST) + ",AMEX EPAYMENT 1234,R1,-300.00");
+
+        JsonNode previewed = previewOf(household.owner(), current, file);
+        JsonNode choice =
+                previewed.get("cardPayments").get(0).get("cardPayment").get("cards").get(0);
+        assertThat(choice.get("pairWith").isNull()).as("cash back is not a payment").isTrue();
+
+        ApiResponse committed =
+                commit(
+                        household.owner(),
+                        current,
+                        "CSV",
+                        file,
+                        CSV_OPTIONS,
+                        previewed.get("previewDigest").asString(),
+                        "\"cardPayments\":[{\"row\":2,\"kind\":\"CARD\",\"cardAccountId\":\""
+                                + amex
+                                + "\"}]");
+
+        assertThat(committed.status()).as(committed.body()).isEqualTo(201);
+        assertThat(
+                        jdbc.queryForObject(
+                                "SELECT transfer_group_id FROM transactions WHERE id = ?",
+                                UUID.class,
+                                creditRow))
+                .as("the cash back stays money in, not a transfer leg")
+                .isNull();
+        assertThat(count("card_cash_backs")).isEqualTo(1);
+    }
+
+    @Test
+    void with_cash_back_and_a_real_payment_on_the_card_the_real_one_is_offered() {
+        Household household = seedHousehold();
+        UUID current = createAccount(household.owner(), "Current", "2211");
+        UUID amex = card(household.owner(), "Amex", "1234", "-1000.00");
+        ApiResponse credit =
+                household
+                        .owner()
+                        .post(
+                                "/api/accounts/" + amex + "/cash-back",
+                                "{\"amount\":\"300.00\",\"date\":\"%s\"}"
+                                        .formatted(TODAY.minusDays(3)));
+        assertThat(credit.status()).as(credit.body()).isEqualTo(201);
+        UUID theirRow =
+                createTransaction(
+                        household.owner(), amex, TODAY.minusDays(2).toString(), "300.00", null);
+        byte[] file = csv(TODAY.minusDays(3).format(DAY_FIRST) + ",AMEX EPAYMENT 1234,R1,-300.00");
+
+        JsonNode previewed = previewOf(household.owner(), current, file);
+        JsonNode choice =
+                previewed.get("cardPayments").get(0).get("cardPayment").get("cards").get(0);
+        assertThat(choice.get("pairWith").get("transactionId").asString())
+                .isEqualTo(theirRow.toString());
+
+        ApiResponse committed =
+                commit(
+                        household.owner(),
+                        current,
+                        "CSV",
+                        file,
+                        CSV_OPTIONS,
+                        previewed.get("previewDigest").asString(),
+                        "\"cardPayments\":[{\"row\":2,\"kind\":\"PAIR\",\"cardAccountId\":\""
+                                + amex
+                                + "\"}]");
+
+        assertThat(committed.status()).as(committed.body()).isEqualTo(201);
+        assertThat(count("import_pairs")).isEqualTo(1);
+    }
+
+    @Test
     void a_cards_row_that_is_already_half_of_a_transfer_is_not_offered_for_pairing() {
         Household household = seedHousehold();
         UUID current = createAccount(household.owner(), "Current", "2211");
@@ -1647,6 +1732,23 @@ class ImportSameOneAndCardIT extends ImportApiTestBase {
                                 typed))
                 .isEqualTo("2026-08-12");
         assertThat(identityOf(typed)).as("the identity is still released").isNull();
+    }
+
+    @Test
+    void undo_still_returns_the_date_of_an_adopted_row_that_an_asset_sale_now_records() {
+        Household household = seedHousehold();
+        UUID current = createAccount(household.owner(), "Current", "2211");
+        UUID typed = adopted(household, current);
+        jdbc.update(
+                "INSERT INTO assets (id, household_id, name, kind, currency, valuation, sold_on,"
+                        + " sold_amount, sold_transaction_id) SELECT gen_random_uuid(),"
+                        + " household_id, 'Bike', 'OTHER', 'GBP', 'MANUAL', date, 54.20, id"
+                        + " FROM transactions WHERE id = ?",
+                typed);
+
+        undoTheOnlyBatch(household);
+
+        assertThat(dateOf(typed)).isEqualTo("2026-08-11");
     }
 
     @Test

@@ -29,8 +29,9 @@ final class PlannedExtraViews {
      *
      * @param debts the debts a row may name, by id. A row for a debt not in it is left out
      * @param base the household's base currency, which Let the plan decide is in
-     * @param pool where Let the plan decide pays in a month (#134): the first rung that takes
-     *     roll-over and still owes at its start, or null from the function when none does
+     * @param pool where Let the plan decide pays in a month (#134, #146): the first rung that takes
+     *     roll-over and still owes after the plan's own payments, or null from the function when
+     *     none owes at the month's start
      * @param spent per currency and month, what the selected projection spent of planned extras, or
      *     null when no projection was made: {@code notNeeded} is then null
      * @param fromCurrent whether to leave out the months before the current one

@@ -244,6 +244,8 @@ Your role is **Viewer**. You can read every payment, and an owner or member reco
 
 ## Related
 
+- [Record a payment your bank has already brought in](use-the-banks-row.md), if your bank is
+  connected
 - [Confirm what you owe](confirm-what-you-owe.md)
 - [Add an old statement](add-an-old-statement.md) — push your history further back
 - [Pay a card](pay-a-card.md) — a card payment logs the debt payment for you

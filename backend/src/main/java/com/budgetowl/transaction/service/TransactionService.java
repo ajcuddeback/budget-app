@@ -7,6 +7,7 @@ import com.budgetowl.bill.persistence.BillOccurrenceRepository;
 import com.budgetowl.bill.persistence.BillRepository;
 import com.budgetowl.bill.persistence.PayingOccurrence;
 import com.budgetowl.card.domain.CardItems;
+import com.budgetowl.card.persistence.CardCashBackRepository;
 import com.budgetowl.card.persistence.CardItemPaymentRepository;
 import com.budgetowl.card.persistence.ItemPayment;
 import com.budgetowl.category.domain.Category;
@@ -61,7 +62,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -122,6 +122,7 @@ public class TransactionService {
     private final IncomeReceiptRepository incomeReceipts;
     private final org.springframework.beans.factory.ObjectProvider<OwnedChargeDeletion>
             ownedChargeDeletion;
+    private final CardCashBackRepository cashBacks;
 
     public TransactionService(
             TransactionRepository transactions,
@@ -140,7 +141,9 @@ public class TransactionService {
             ApplicationEventPublisher events,
             IncomeReceiptRepository incomeReceipts,
             org.springframework.beans.factory.ObjectProvider<OwnedChargeDeletion>
-                    ownedChargeDeletion) {
+                    ownedChargeDeletion,
+            CardCashBackRepository cashBacks) {
+        this.cashBacks = cashBacks;
         this.transactions = transactions;
         this.accounts = accounts;
         this.categories = categories;
@@ -292,6 +295,16 @@ public class TransactionService {
             Money amount = money(changes.amount(), account.currency());
             if (amount.amount().compareTo(transaction.amount()) != 0) {
                 requireNotPaidCardItem(householdId, transaction);
+            }
+            // Cash back is money arriving (#148): a cash back's row stays above zero, or it
+            // would be earned spending. V76's trigger is the backstop.
+            if (amount.amount().signum() <= 0
+                    && cashBacks.existsByHouseholdIdAndTransactionId(
+                            householdId, transaction.id())) {
+                throw new InvalidRequestException(
+                        ErrorCode.VALIDATION_FAILED,
+                        "cash back is money arriving; undo the cash back to record spending",
+                        Map.of("field", "amount", "reason", "cash-back-money-in"));
             }
             transaction.correctAmount(amount, account.currency());
         }
@@ -726,9 +739,16 @@ public class TransactionService {
         Transaction transaction = require(transactionId, householdId);
         requireNotHalfOfATransfer(transaction);
         Account account = requireAccount(transaction.accountId(), householdId);
+        Money corrected = Money.of(spent.amount().negate(), account.currency());
+        if (transaction.isFromBank()
+                && (!transaction.date().equals(date)
+                        || transaction.amount().compareTo(corrected.amount()) != 0)) {
+            throw new ConflictException(
+                    ErrorCode.BANK_ROW_FIXED,
+                    "this transaction came from the bank; its amount and date are fixed");
+        }
         transaction.on(date);
-        transaction.correctAmount(
-                Money.of(spent.amount().negate(), account.currency()), account.currency());
+        transaction.correctAmount(corrected, account.currency());
         transaction.payTo(payeeId);
         transactions.saveAndFlush(transaction);
     }
@@ -1174,7 +1194,8 @@ public class TransactionService {
                 transaction.version(),
                 goal,
                 income,
-                transaction.isBalanceCorrection());
+                transaction.isBalanceCorrection(),
+                transaction.externalId().filter(id -> id.startsWith("sfin1:")).isPresent());
     }
 
     /**
@@ -1221,10 +1242,7 @@ public class TransactionService {
     }
 
     private static Pageable pageable(int page, int size) {
-        int clamped =
-                Math.clamp(
-                        size <= 0 ? PageResponse.DEFAULT_SIZE : size, 1, PageResponse.MAXIMUM_SIZE);
-        return PageRequest.of(Math.max(page, 0), clamped);
+        return PageResponse.request(page, size);
     }
 
     private static TransactionStatus status(String name) {

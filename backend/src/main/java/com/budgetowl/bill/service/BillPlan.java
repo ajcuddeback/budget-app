@@ -132,6 +132,8 @@ public final class BillPlan {
                             now.tolerance(),
                             bill.active(),
                             bill.startDate(),
+                            bill.endDate(),
+                            bill.endedBy(today),
                             bill.paidFromAccountId() == null
                                     ? null
                                     : inputs.payingAccounts().get(bill.paidFromAccountId()),
@@ -151,15 +153,16 @@ public final class BillPlan {
     }
 
     /**
-     * The period's occurrences. A row recorded before the start date is kept on its own date and
-     * never takes the slot of an occurrence the bill is actually due on.
+     * The period's occurrences. A row recorded before the start date or after the end date is kept
+     * on its own date and never takes the slot of an occurrence the bill is actually due on.
      */
     public static List<ProjectedOccurrence> occurrencesOf(
             BillRow bill, YearMonth period, List<BillOccurrence> recorded) {
-        List<BillOccurrence> early = new ArrayList<>();
+        List<BillOccurrence> kept = new ArrayList<>();
         List<BillOccurrence> rest = new ArrayList<>();
         for (BillOccurrence row : recorded) {
-            (bill.beforeStart(row.dueDate()) ? early : rest).add(row);
+            boolean outside = bill.beforeStart(row.dueDate()) || bill.afterEnd(row.dueDate());
+            (outside ? kept : rest).add(row);
         }
         List<ProjectedOccurrence> merged =
                 new ArrayList<>(
@@ -167,10 +170,10 @@ public final class BillPlan {
                                 // A retired bill projects nothing. Its recorded rows still
                                 // appear, so a month it was genuinely paid in reads correctly.
                                 bill.active() ? bill.datesIn(period) : List.of(), rest));
-        if (early.isEmpty()) {
+        if (kept.isEmpty()) {
             return merged;
         }
-        for (BillOccurrence row : early) {
+        for (BillOccurrence row : kept) {
             merged.add(new ProjectedOccurrence(row.dueDate(), row));
         }
         merged.sort(Comparator.comparing(ProjectedOccurrence::dueDate));
@@ -262,6 +265,7 @@ public final class BillPlan {
                     occurrence.dueDate().isBefore(today),
                     false,
                     false,
+                    false,
                     null,
                     null);
         }
@@ -284,6 +288,7 @@ public final class BillPlan {
                 row.isOverdue(today),
                 surprising(terms.inForce(bill.id(), row.dueDate()), expected, actual),
                 bill.beforeStart(row.dueDate()),
+                bill.afterEnd(row.dueDate()),
                 row.version(),
                 row.cardPaymentTransferGroupId()
                         .map(

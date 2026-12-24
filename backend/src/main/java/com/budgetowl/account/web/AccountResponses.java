@@ -1,8 +1,10 @@
 package com.budgetowl.account.web;
 
 import com.budgetowl.account.domain.AccountType;
+import com.fasterxml.jackson.annotation.JsonInclude;
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.UUID;
 
 /** Response bodies for the account endpoints. The entity never appears in one. */
@@ -33,6 +35,8 @@ public final class AccountResponses {
      * @param creditLimit and the three after it: a card's optional terms, null when not set and
      *     always null on another type. The limit is an amount string; {@code apr} a percentage
      * @param version what to send back on a {@code PATCH}
+     * @param bank present only when the account is linked to a bank account (bank-connections.md
+     *     rule 32)
      */
     public record AccountResponse(
             UUID id,
@@ -50,7 +54,8 @@ public final class AccountResponses {
             BigDecimal apr,
             Instant createdAt,
             Instant updatedAt,
-            long version) {
+            long version,
+            @JsonInclude(JsonInclude.Include.NON_NULL) BankResponse bank) {
 
         /**
          * Redacted. A record's generated {@code toString} would put a partial financial identifier
@@ -60,6 +65,26 @@ public final class AccountResponses {
         @Override
         public String toString() {
             return "AccountResponse[id=" + id + ", type=" + type + ", archived=" + archived + "]";
+        }
+    }
+
+    /**
+     * What the bank says. Amounts are strings in the account's currency; the balance fields are
+     * absent until the bank has sent a balance.
+     */
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    public record BankResponse(
+            BigDecimal balance,
+            Instant asOf,
+            LocalDate asOfDate,
+            BigDecimal ledgerBalance,
+            BigDecimal difference,
+            int openQuestions,
+            Instant lastSyncedAt) {
+
+        @Override
+        public String toString() {
+            return "BankResponse[redacted]";
         }
     }
 }

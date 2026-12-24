@@ -7,6 +7,7 @@ import {
   ChangeFormValue,
   addBase,
   buildPayload,
+  clearingDates,
   canApply,
   defaultMonth,
   directionOf,
@@ -114,6 +115,8 @@ describe('building a change payload', () => {
   it('sends only what differs from the real item, so the rest keeps following it', () => {
     expect(buildPayload('BILL', 'EDIT', form({ amount: '1500' }), RENT, '2027-01')).toEqual({
       expectedAmount: '1500',
+      // From a date, by the real bill's rule (#85): the months before it keep their amount.
+      effectiveFrom: '2026-12-04',
     });
     expect(buildPayload('BILL', 'EDIT', form({ name: 'Flat' }), RENT, '2027-01')).toEqual({
       name: 'Flat',
@@ -171,6 +174,103 @@ describe('building a change payload', () => {
     expect(buildPayload('DEBT_PLAN', 'EDIT', form({ amount: '0' }), real, '2027-01')).toEqual({
       extraAmount: '0',
     });
+  });
+});
+
+describe('a dated bill change (#85)', () => {
+  it('sends a bill amount with the date it applies from, and an end date on its own', () => {
+    expect(
+      buildPayload('BILL', 'EDIT', form({ amount: '1500', date: '2027-03-01' }), RENT, '2027-01'),
+    ).toEqual({ expectedAmount: '1500', effectiveFrom: '2027-03-01' });
+    expect(buildPayload('BILL', 'EDIT', form({ endDate: '2027-06-30' }), RENT, '2027-01')).toEqual({
+      endDate: '2027-06-30',
+    });
+    // The end the real bill already has is not a change.
+    expect(
+      buildPayload(
+        'BILL',
+        'EDIT',
+        form({ endDate: '2027-06-30' }),
+        { ...RENT, endDate: '2027-06-30' },
+        '2027-01',
+      ),
+    ).toBeNull();
+  });
+
+  it('lets an added bill end, and never a one-time one or income', () => {
+    expect(
+      buildPayload('BILL', 'ADD', form({ name: 'Gym', endDate: '2027-06-30' }), null, '2027-01'),
+    ).toMatchObject({ endDate: '2027-06-30' });
+    const once = form({
+      name: 'Fee',
+      endDate: '2027-06-30',
+      schedule: { ...newScheduleForm(), kind: 'ONE_TIME', anchorDate: '2027-02-01' },
+    });
+    expect(buildPayload('BILL', 'ADD', once, null, '2027-01')).not.toHaveProperty('endDate');
+    expect(
+      buildPayload('INCOME', 'ADD', form({ name: 'Pay', endDate: '2027-06-30' }), null, '2027-01'),
+    ).not.toHaveProperty('endDate');
+  });
+
+  it('words a bill end as its own field on apply, with the real end beside it', () => {
+    const rows = previewRows(change({ payload: { endDate: '2027-06-30' } }), {
+      ...RENT,
+      endDate: '2027-09-30',
+    });
+    expect(rows).toEqual([{ field: 'endsOn', from: '2027-09-30', to: '2027-06-30' }]);
+    const income = previewRows(
+      change({ kind: 'REMOVE', targetType: 'INCOME', payload: { endDate: '2027-06-30' } }),
+      RENT,
+    );
+    expect(income).toEqual([{ field: 'endDate', from: null, to: '2027-06-30' }]);
+  });
+
+  it('starts an edit from the end the change sets, else the real one', () => {
+    expect(editBase({ ...RENT, endDate: '2027-09-30' }, { endDate: '2027-06-30' }).endDate).toBe(
+      '2027-06-30',
+    );
+    expect(editBase({ ...RENT, endDate: '2027-09-30' }, { name: 'Flat' }).endDate).toBe(
+      '2027-09-30',
+    );
+  });
+});
+
+describe('replacing a dated bill change (#85)', () => {
+  const dated = change({
+    payload: { expectedAmount: '1500', effectiveFrom: '2027-03-01', endDate: '2027-06-30' },
+  });
+
+  it('clears a date the form now leaves empty with an explicit null, and keeps the rest out', () => {
+    expect(
+      clearingDates(
+        { expectedAmount: '1600' },
+        dated,
+        form({ amount: '1600', date: '', endDate: '' }),
+      ),
+    ).toEqual({ expectedAmount: '1600', effectiveFrom: null, endDate: null });
+    // Dates still on the form are already in the payload, or are the server's to keep.
+    expect(
+      clearingDates(
+        { expectedAmount: '1600', effectiveFrom: '2027-04-01' },
+        dated,
+        form({ amount: '1600', date: '2027-04-01', endDate: '2027-06-30' }),
+      ),
+    ).toEqual({ expectedAmount: '1600', effectiveFrom: '2027-04-01' });
+  });
+
+  it('touches nothing but a bill edit', () => {
+    const income = change({
+      targetType: 'INCOME',
+      payload: { amount: '1', effectiveFrom: '2027-03-01' },
+    });
+    expect(clearingDates({ amount: '2' }, income, form({ date: '' }))).toEqual({ amount: '2' });
+    expect(clearingDates({ name: 'x' }, null, form())).toEqual({ name: 'x' });
+  });
+
+  it('starts the form from the date the change already has', () => {
+    expect(
+      editBase(RENT, { expectedAmount: '1500', effectiveFrom: '2027-03-01' }).effectiveFrom,
+    ).toBe('2027-03-01');
   });
 });
 

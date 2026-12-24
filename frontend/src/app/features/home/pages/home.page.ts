@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, ResourceRef, computed, inject } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
-import { forkJoin, map, of } from 'rxjs';
+import { catchError, forkJoin, map, of } from 'rxjs';
 import { AuthService } from '../../../core/auth.service';
 import { I18nService } from '../../../core/i18n/i18n.service';
 import { TranslatePipe } from '../../../core/i18n/t.pipe';
@@ -27,6 +27,10 @@ import { SpendingCardComponent } from '../components/spending-card.component';
 import { NetWorthCardComponent } from '../components/net-worth-card.component';
 import { WhatsLeftCardComponent } from '../components/whats-left-card.component';
 import { WhatsNewNoticeComponent } from '../../whats-new/components/whats-new-notice.component';
+import { AdviceService } from '../../advice/data/advice.service';
+import { knownTips } from '../../advice/data/advice.models';
+import { MoneyTipsComponent } from '../../advice/components/money-tips.component';
+import { OverByComponent } from '../../advice/components/over-by.component';
 
 /**
  * Home (`docs/features/dashboard.md`): one window onto each page that already exists.
@@ -45,8 +49,10 @@ import { WhatsNewNoticeComponent } from '../../whats-new/components/whats-new-no
     EnvelopesCardComponent,
     GoalsCardComponent,
     HomeCardComponent,
+    MoneyTipsComponent,
     NetWorthCardComponent,
     NoHouseholdComponent,
+    OverByComponent,
     RouterLink,
     SpendingCardComponent,
     TranslatePipe,
@@ -69,6 +75,7 @@ export class HomePage {
   private readonly assetsService = inject(AssetsService);
   private readonly reportsService = inject(ReportsService);
   private readonly historyService = inject(NetWorthHistoryService);
+  private readonly adviceService = inject(AdviceService);
 
   private readonly now = new Date();
   protected readonly today = currentDate(this.now);
@@ -139,6 +146,20 @@ export class HomePage {
     params: this.ask,
     stream: ({ params }) => this.reportsService.spendingByCategory(params, params),
   });
+
+  /**
+   * Over by and the tips (money-flow.md, #30, #31): beside What's left, never in its way. A
+   * failure, a server a release behind included, leaves them out without a word.
+   */
+  protected readonly advice = rxResource({
+    params: this.ask,
+    stream: ({ params }) => this.adviceService.get(params).pipe(catchError(() => of(null))),
+  });
+
+  /** The tips this client can say. Home writes nothing, so they are not dismissed here. */
+  protected readonly tips = computed(() =>
+    this.advice.hasValue() ? knownTips(this.advice.value()?.tips ?? []) : [],
+  );
 
   protected readonly summaryState = computed(() => cardState(this.summary));
   protected readonly spendingState = computed(() => cardState(this.spending));

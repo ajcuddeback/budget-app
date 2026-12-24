@@ -237,9 +237,11 @@ export class GoalDetailPage {
         return {
           heading: 'goals.removeContribution.heading',
           // Says that the transfer goes too, before two balances move.
-          message: confirming.contribution.recordedTransaction
-            ? 'goals.removeContribution.recordedBody'
-            : 'goals.removeContribution.body',
+          message: !confirming.contribution.recordedTransaction
+            ? 'goals.removeContribution.body'
+            : this.accounts().some((account) => account.bank)
+              ? 'bank.removeContribution'
+              : 'goals.removeContribution.recordedBody',
           action: 'goals.removeContribution.confirm',
           tone: 'destructive',
         };

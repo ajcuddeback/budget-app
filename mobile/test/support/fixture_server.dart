@@ -149,6 +149,12 @@ final class FixtureServer implements HttpClientAdapter {
   HistoryAnswer Function(String method, String assetId, String? entryId, Object? body)?
   metalEntries;
 
+  /// `GET /api/periods/{period}/advice` and `POST /api/tips/dismissals` (#30, #31), **written by
+  /// hand** for the same reason: the recordings predate them. Called with the method, the request's
+  /// URI and its body. Unset, each answers 404 as a release-behind server does, which is how every
+  /// other screen's test stays what it was, and is not counted as a miss.
+  HistoryAnswer Function(String method, Uri uri, Object? body)? advice;
+
   /// A test's own answer to any one request, taken before the recordings: for a body the backend's
   /// generator has never recorded (a dated change, #61), so the test can still read what was sent.
   /// Returns null to leave the request to the recordings. An answer is counted in [served] and its
@@ -159,6 +165,13 @@ final class FixtureServer implements HttpClientAdapter {
   /// where the recording has none. Returns null to leave the body as recorded. A test of a state
   /// the demo does not reach, never a substitute for a recording of one that it does.
   Object? Function(String path, Object? body)? transform;
+
+  /// `/api/bank-connections`, `/api/bank-account-links`, `/api/bank-investment-links` and
+  /// `/api/bank-matches`, **written by
+  /// hand** (`bank_shape.dart`): the recordings predate them. Unset, each answers 404 as a server
+  /// older than bank connections does, which is how every other test stays what it was, and is not
+  /// counted as a miss.
+  HistoryAnswer? Function(String method, Uri uri, Object? body)? bank;
 
   /// The JSON body of every hand-written write answered, in order.
   final List<Object?> handBodies = [];
@@ -249,7 +262,22 @@ final class FixtureServer implements HttpClientAdapter {
         RegExp(
           r'^/api/(transactions/[^/]+/plan-candidates|plan-candidates|transactions/duplicates|bills/[^/]+/occurrences/[^/]+/transaction-candidates)$',
         ).hasMatch(uri.path);
-    if (match == null && planLinkRead) {
+    // Cash back (#148) is recorded only in `cash-back`. Every other recording predates it, so there
+    // its reads answer 404 as a server a release behind does: not a miss, and the section is left
+    // out of the card page and Insights.
+    final cashBackRead =
+        options.method == 'GET' &&
+        RegExp(r'^/api/(accounts/[^/]+/cash-back|reports/cash-back)$').hasMatch(uri.path);
+    // The house price index (#150) is not recorded: the demo household has no home. Its read
+    // answers 404 as a server a release behind does, and the sheet offers no index, unless a
+    // test's [intercept] answers it.
+    final houseIndexRead = options.method == 'GET' && uri.path == '/api/house-price-index';
+    // Rules and "Looks like a bill" (#97, #98) postdate every recording: there their reads answer 404
+    // as a server a release behind does, not a miss, and the phone leaves the section out. A test of
+    // them answers through [intercept] (`rules_shape.dart`).
+    final rulesRead =
+        options.method == 'GET' && RegExp(r'^/api/(rules|bill-suggestions)$').hasMatch(uri.path);
+    if (match == null && (planLinkRead || cashBackRead || houseIndexRead || rulesRead)) {
       // The shape ApiExceptionHandler gives a route that does not exist (NoResourceFoundException):
       // code request-rejected. A missing resource is code not-found, which is a different answer.
       return ResponseBody.fromString(
@@ -259,6 +287,18 @@ final class FixtureServer implements HttpClientAdapter {
           'status': 404,
           'code': 'request-rejected',
         }),
+        404,
+        headers: {
+          Headers.contentTypeHeader: ['application/problem+json'],
+        },
+      );
+    }
+    // Card usage (#64) is read beside the accounts list and a card's page. Only the cards and
+    // accounts recordings have it; elsewhere it answers 404 as a server a release behind does: not
+    // a miss, and the screen shows what it did before.
+    if (match == null && options.method == 'GET' && uri.path == '/api/card-usage') {
+      return ResponseBody.fromString(
+        '{"code":"not-found"}',
         404,
         headers: {
           Headers.contentTypeHeader: ['application/problem+json'],
@@ -408,7 +448,27 @@ final class FixtureServer implements HttpClientAdapter {
         segments[0] == 'api' &&
         segments[1] == 'assets' &&
         segments[3] == 'metal-entries';
-    if (isMetalHistory) {
+    final isAdvice =
+        (method == 'GET' &&
+            segments.length == 4 &&
+            segments[0] == 'api' &&
+            segments[1] == 'periods' &&
+            segments[3] == 'advice') ||
+        (method == 'POST' && uri.path == '/api/tips/dismissals');
+    if (segments.length >= 2 &&
+        segments[0] == 'api' &&
+        const {
+          'bank-connections',
+          'bank-account-links',
+          'bank-investment-links',
+          'bank-matches',
+        }.contains(segments[1])) {
+      final shape = bank;
+      serve = () => shape?.call(method, uri, body);
+    } else if (isAdvice) {
+      final shape = advice;
+      serve = () => shape?.call(method, uri, body);
+    } else if (isMetalHistory) {
       final shape = metalHistory;
       final range = uri.queryParameters['range'] ?? '1m';
       serve = () {

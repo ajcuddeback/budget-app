@@ -8,6 +8,25 @@ and link it from here.
 
 ---
 
+### 2026-12-23 — A balance is typed as a figure and a side; a card as what is owed (#147)
+
+The opening balance and *Correct balance* used to take a signed number, and accounts.md said the
+UI should not "ask for a positive number and guess a sign from the type". The owner could not type
+a minus on Android (Samsung's `.-` key), the iPhone number pad has none, and a phone browser is
+the same. So both clients now ask for the figure unsigned with an explicit choice beside it: a
+card *Owed* / *In credit*, anything else *In the black* / *Overdrawn* (accounts.md, *Entering a
+balance*). Nothing is guessed: the choice is on screen, the type only sets its default.
+
+The conversion is client-side and the API is unchanged (it only grows), so an older phone, the
+bank-balance prompt (which prefills the ledger's signed figure) and scripts all keep working.
+A typed minus is the app's own signed value everywhere: on a card `-400` means 400 owed, the way
+the app shows card balances and the habit the owner had when filing #147; on any other account it
+means overdrawn. The choice beside the field then says which, in words, before anything is saved.
+Rejected (the owner's call): reading the minus against the label, so that a minus on *Owed* meant
+in credit. It was consistent on paper but broke the habit the bug came from.
+
+---
+
 ### 2026-08-29 — CodeQL caught an XSS pattern in the security harness itself
 
 The first successful CodeQL run failed the PR with 2 high + 1 medium alerts, all in

@@ -67,6 +67,7 @@ class LedgerRow extends StatelessWidget {
     final badges = [
       if (t.status != TransactionStatus.cleared) context.message(t.status.messageKey),
       if (t.transfer) l.transactions_transfer,
+      if (t.synced) l.bank_synced,
     ];
     final fulfils = [
       if (t.envelope case final EnvelopeChip envelope)

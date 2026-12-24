@@ -1,0 +1,458 @@
+import type { Page, Route } from '@playwright/test';
+import { CHECK_IN_API } from '../fixtures/check-in-api.generated.js';
+import { DEMO_ACCOUNTS, DEMO_TRANSACTIONS } from '../fixtures/demo-data.js';
+
+/**
+ * Bank connections, as `docs/features/bank-connections.md` "Shapes, as built" sends them.
+ *
+ * Registered **after** `mockApi`, so it answers the bank routes and the two it changes (accounts
+ * carry `bank`, synced rows carry `synced`) and hands everything else back. Invented data only,
+ * and the state lasts one page.
+ */
+
+export type BankOptions = {
+  /** `false`: the server has no connections key. */
+  configured?: boolean;
+  acknowledged?: boolean;
+  /** `none`: nothing connected yet. `restored` / `ownerGone`: suspended. */
+  connection?: 'none' | 'linked' | 'restored' | 'ownerGone' | 'someoneElses';
+  /** Unanswered "Same one?" rows. */
+  questions?: boolean;
+  /** The links were removed: no account says `bank`, and synced rows remain to be offered. */
+  unlinked?: boolean;
+  /** The questions are about rows the bank brought in first (rule 28a). */
+  afterwards?: boolean;
+  /** With `afterwards`: the second recorded row has since changed, so it no longer matches. */
+  afterwardsGone?: boolean;
+  /** Sync now is at its limit until later the same day. */
+  limited?: boolean;
+  /** Saving the links leaves rows a move could not take. */
+  leftBehind?: boolean;
+  /** *Link accounts* lists the checking account as already linked to Everyday Checking. */
+  linkedList?: boolean;
+  /** `DELETE` of a linked account answers `409 account-bank-linked`. */
+  refuseDelete?: boolean;
+  /** A brokerage tracked as the Retirement brokerage investment (rule 32a), and one to track. */
+  investments?: boolean;
+  /** *Link accounts* also lists a card the bank shows owing 523.10, as `-523.1000`. */
+  cardInList?: boolean;
+};
+
+export type BankCall = { method: string; path: string; body?: unknown };
+
+const AT = '2026-08-20T06:00:00Z';
+
+const link = (id: string, accountId: string, bankAccountName: string, balance: string) => ({
+  id,
+  accountId,
+  accountName: DEMO_ACCOUNTS.find((one) => one.id === accountId)?.name ?? '',
+  bankName: 'Harbor Credit Union',
+  bankAccountName,
+  syncFrom: '2026-08-01',
+  createdAccount: false,
+  flag: null,
+  bankBalance: balance,
+  currency: 'USD',
+  balanceAsOf: AT,
+  unreadableRows: 0,
+  openQuestions: 0,
+});
+
+const LINKS = [
+  { ...link('lnk-1', 'acc-0001', 'Checking (4417)', '2510.1500'), unreadableRows: 1 },
+  link('lnk-2', 'acc-0002', 'Share Savings', '6120.0000'),
+];
+
+/** Rule 32a: valued from the bank's balance each sync, no rows. Matches the investment fixture. */
+const INVESTMENT_LINK = {
+  id: 'bil-1',
+  assetId: 'ast-0010',
+  assetName: 'Retirement brokerage',
+  bankName: 'Harbor Credit Union',
+  bankAccountName: 'Brokerage (2231)',
+  createdAsset: false,
+  flag: null,
+  bankValue: '19680.3600',
+  currency: 'USD',
+  valueAsOf: AT,
+  holdingsRead: 4,
+  holdingsSkipped: 1,
+};
+
+const QUESTIONS = [
+  {
+    id: 'bmq-1',
+    connectionId: 'bcn-1',
+    linkId: 'lnk-1',
+    accountId: 'acc-0001',
+    accountName: 'Everyday Checking',
+    date: '2026-08-18',
+    amount: '-42.0000',
+    currency: 'USD',
+    payeeName: 'CORNER BAKERY 0441',
+    note: null,
+    match: {
+      transactionId: 'txn-9001',
+      date: '2026-08-17',
+      amount: '-42.0000',
+      payeeName: 'Corner Bakery',
+      adoptsDate: true,
+      adoptsPayee: false,
+      sameOffered: true,
+    },
+    matchToken: 'token-1',
+    createdAt: AT,
+  },
+  {
+    id: 'bmq-2',
+    connectionId: 'bcn-1',
+    linkId: 'lnk-1',
+    accountId: 'acc-0001',
+    accountName: 'Everyday Checking',
+    date: '2026-08-15',
+    amount: '-15.9900',
+    currency: 'USD',
+    payeeName: 'STREAMBOX',
+    note: 'Monthly',
+    match: {
+      transactionId: 'txn-9002',
+      date: '2026-08-15',
+      amount: '-15.9900',
+      payeeName: 'Streambox',
+      adoptsDate: false,
+      adoptsPayee: false,
+      sameOffered: false,
+    },
+    matchToken: 'token-2',
+    createdAt: AT,
+  },
+];
+
+const bankAccount = (key: string, name: string, lastFour: string | null, balance: string) => ({
+  accountKey: key.repeat(64),
+  bankName: 'Harbor Credit Union',
+  name,
+  lastFour,
+  currency: 'USD',
+  balance,
+  balanceAsOf: AT,
+  linkId: null,
+  linkedAccountId: null,
+  syncFrom: null,
+  suggestedAccountId: null as string | null,
+  syncedElsewhere: 0,
+  createdAccount: false,
+});
+
+function json(route: Route, status: number, body: unknown): Promise<void> {
+  const contentType = status >= 400 ? 'application/problem+json' : 'application/json';
+  return route.fulfill({ status, contentType, body: JSON.stringify(body) });
+}
+
+const refusal = (route: Route, status: number, code: string): Promise<void> =>
+  json(route, status, { title: code, status, code });
+
+const paged = (content: unknown[]) => ({
+  content,
+  page: 0,
+  size: 100,
+  totalElements: content.length,
+  totalPages: 1,
+});
+
+export async function mockBank(page: Page, options: BankOptions = {}): Promise<BankCall[]> {
+  const calls: BankCall[] = [];
+  const configured = options.configured ?? true;
+  let acknowledged = options.acknowledged ?? true;
+  const kind = options.connection ?? 'linked';
+  let questions = options.questions
+    ? QUESTIONS.map((one, index) => ({
+        ...one,
+        bankRowId: options.afterwards ? `txn-after-${index}` : (null as string | null),
+        match: options.afterwardsGone && index === 1 ? null : one.match,
+      }))
+    : [];
+  let corrected = false;
+
+  const made = (links: unknown[], over: Record<string, unknown> = {}) => ({
+    id: 'bcn-1',
+    status: 'OK',
+    suspendReason: null as string | null,
+    mine: true,
+    lastSyncAt: links.length ? AT : null,
+    lastSuccessAt: links.length ? AT : null,
+    messages: [] as string[],
+    openQuestions: questions.length,
+    links,
+    ...(options.investments ? { investments: links.length ? [INVESTMENT_LINK] : [] } : {}),
+    syncNowAllowedAt: (options.limited ? '2026-08-20T15:30:00Z' : null) as string | null,
+    syncNowBlockedReason: (over['status'] === 'SUSPENDED'
+      ? 'connection-suspended'
+      : options.limited
+        ? 'rate-limited'
+        : null) as string | null,
+    ...over,
+  });
+
+  let connections =
+    kind === 'none'
+      ? []
+      : [
+          made(
+            LINKS,
+            kind === 'restored'
+              ? { status: 'SUSPENDED', suspendReason: 'RESTORED' }
+              : kind === 'ownerGone'
+                ? { status: 'SUSPENDED', suspendReason: 'OWNER_LOST_ROLE', mine: false }
+                : kind === 'someoneElses'
+                  ? { mine: false }
+                  : {
+                      status: 'PARTIAL',
+                      messages: ['Sign in again at Harbor Credit Union to refresh.'],
+                    },
+          ),
+        ];
+
+  const status = () => ({
+    configured,
+    acknowledged,
+    acknowledgementVersion: 1,
+    needsYou: questions.length,
+  });
+
+  const accounts = () =>
+    DEMO_ACCOUNTS.map((account) => {
+      const linked =
+        !options.unlinked &&
+        connections.length > 0 &&
+        (account.id === 'acc-0001' || account.id === 'acc-0002');
+      if (!linked) return account;
+      const checking = account.id === 'acc-0001';
+      const differs = checking && !corrected;
+      return {
+        ...account,
+        balance: checking && corrected ? '2510.15' : account.balance,
+        bank: {
+          balance: checking ? '2510.1500' : '6120.0000',
+          asOf: AT,
+          asOfDate: '2026-08-20',
+          ledgerBalance: differs ? '2480.1500' : checking ? '2510.1500' : '6120.0000',
+          difference: differs ? '30.0000' : '0.0000',
+          openQuestions: checking ? questions.length : 0,
+          lastSyncedAt: AT,
+        },
+      };
+    });
+
+  await page.route('**/api/**', async (route) => {
+    const request = route.request();
+    const url = new URL(request.url());
+    const method = request.method();
+    const path = url.pathname;
+    const at = `${method} ${path}`;
+    let body: unknown;
+    try {
+      body = request.postDataJSON();
+    } catch {
+      body = undefined;
+    }
+
+    if (at === 'GET /api/accounts') {
+      const archived = url.searchParams.get('includeArchived') === 'true';
+      return json(route, 200, paged(accounts().filter((one) => archived || !one.archived)));
+    }
+    if (at === 'GET /api/transactions') {
+      const rows = DEMO_TRANSACTIONS.slice(0, 6).map((row, index) =>
+        // The server writes a synced row already cleared.
+        index < 3 ? { ...row, synced: true, status: 'CLEARED' } : row,
+      );
+      return json(route, 200, paged(rows));
+    }
+    if (at === 'POST /api/accounts/acc-0001/balance-corrections') {
+      corrected = true;
+      return route.fallback();
+    }
+    if (method === 'DELETE' && /^\/api\/accounts\/[^/]+$/.test(path) && options.refuseDelete) {
+      return refusal(route, 409, 'account-bank-linked');
+    }
+    if (
+      method === 'GET' &&
+      /^\/api\/check-ins\/(current|2026-W34)$/.test(path) &&
+      questions.length
+    ) {
+      const week = CHECK_IN_API['GET /api/check-ins/current'];
+      return json(route, 200, {
+        ...week,
+        steps: week.steps.map((step) =>
+          step.step === 'WHATS_NEW'
+            ? {
+                ...step,
+                answered: false,
+                questions: step.questions + questions.length,
+                bankQuestions: questions.length,
+              }
+            : step,
+        ),
+      });
+    }
+    if (!path.startsWith('/api/bank-')) {
+      return route.fallback();
+    }
+    calls.push({ method, path, body });
+
+    // Rule 30: a linked account has one synced row of the very amount asked about, a day earlier.
+    if (at === 'POST /api/bank-candidates') {
+      const legs = (body as { legs: Array<{ accountId: string; amount: string; date: string }> })
+        .legs;
+      return json(route, 200, {
+        legs: legs.map((leg, index) => {
+          const linked =
+            connections.length > 0 &&
+            (leg.accountId === 'acc-0001' || leg.accountId === 'acc-0002');
+          const day = new Date(`${leg.date}T00:00:00Z`);
+          day.setUTCDate(day.getUTCDate() - 1);
+          const [whole, fraction = ''] = leg.amount.split('.');
+          return {
+            accountId: leg.accountId,
+            candidates: linked
+              ? [
+                  {
+                    token: `match-${index}`,
+                    transactionId: `txn-bank-${index}`,
+                    date: day.toISOString().slice(0, 10),
+                    amount: `${whole}.${`${fraction}0000`.slice(0, 4)}`,
+                    currency: 'USD',
+                    payeeName: leg.amount.startsWith('-') ? 'CARD PURCHASE 2210' : 'DEPOSIT 8841',
+                    note: null,
+                  },
+                ]
+              : [],
+          };
+        }),
+      });
+    }
+
+    if (at === 'GET /api/bank-connections/status') return json(route, 200, status());
+    if (at === 'POST /api/bank-connections/acknowledgement') {
+      acknowledged = true;
+      return json(route, 200, status());
+    }
+    if (at === 'GET /api/bank-connections') return json(route, 200, paged(connections));
+    if (at === 'POST /api/bank-connections') {
+      connections = [made([])];
+      return json(route, 201, connections[0]);
+    }
+    if (at === 'PUT /api/bank-connections/bcn-1/credential') {
+      connections = [made(LINKS)];
+      return json(route, 200, connections[0]);
+    }
+    if (at === 'POST /api/bank-connections/bcn-1/provider-accounts') {
+      return json(route, 200, {
+        accounts: [
+          {
+            ...bankAccount('a', 'Checking (4417)', '4417', '2510.1500'),
+            suggestedAccountId: 'acc-0001',
+            ...(options.linkedList
+              ? { linkId: 'lnk-1', linkedAccountId: 'acc-0001', syncFrom: '2026-08-01' }
+              : {}),
+          },
+          { ...bankAccount('b', 'Holiday Savings', null, '800.0000'), syncedElsewhere: 3 },
+          { ...bankAccount('c', 'Reward Points', null, '0'), currency: null, balance: null },
+          ...(options.cardInList
+            ? [bankAccount('d', 'Harbor Visa (8820)', '8820', '-523.1000')]
+            : []),
+          ...(options.investments
+            ? [{ ...bankAccount('e', 'Brokerage (2231)', '2231', '19680.3600') }]
+            : []),
+        ],
+        ...(options.investments
+          ? {
+              linkableInvestments: [
+                { assetId: 'ast-0010', name: 'Retirement brokerage', currency: 'USD' },
+              ],
+            }
+          : {}),
+        linkableAccounts: [
+          ...DEMO_ACCOUNTS.filter((one) => !one.archived),
+          // Somewhere free to move a link to, for the relink screen.
+          ...(options.linkedList
+            ? [
+                { id: 'acc-0006', name: 'Joint Checking', currency: 'USD' },
+                { id: 'acc-0007', name: 'Rainy Day Savings', currency: 'USD' },
+              ]
+            : []),
+        ].map((one) => ({
+          accountId: one.id,
+          name: one.name,
+          currency: one.currency,
+          defaultSyncFrom: '2026-08-21',
+          ...(one.id === 'acc-0003'
+            ? { openedFromBank: true, openedFromBankOn: '2026-08-25' }
+            : {}),
+          ...(one.id === 'acc-0007'
+            ? { openedFromBank: true, openedFromBankOn: '2026-08-01' }
+            : {}),
+        })),
+        messages: [],
+      });
+    }
+    if (at === 'PUT /api/bank-connections/bcn-1/links') {
+      connections = [made(LINKS)];
+      const notMovedRows = options.leftBehind
+        ? [
+            ['txn-9201', 'Hardware Store', '-64.2000', 'RECONCILED'],
+            ['txn-9202', 'Transfer to savings', '-200.0000', 'TRANSFER'],
+          ].map(([id, payee, amount, reason]) => ({
+            id,
+            date: '2026-08-04',
+            payee,
+            amount,
+            currency: 'USD',
+            reason,
+          }))
+        : [];
+      return json(route, 200, {
+        connection: connections[0],
+        moved: notMovedRows.length,
+        notMoved: notMovedRows.map((row) => row.id),
+        notMovedRows,
+      });
+    }
+    if (at === 'POST /api/bank-connections/bcn-1/sync') {
+      connections = [
+        made(LINKS, { lastSyncAt: '2026-08-20T12:00:00Z', lastSuccessAt: '2026-08-20T12:00:00Z' }),
+      ];
+      return json(route, 200, connections[0]);
+    }
+    if (at === 'POST /api/bank-connections/bcn-1/resume') {
+      connections = [made(LINKS)];
+      return json(route, 200, connections[0]);
+    }
+    if (at === 'DELETE /api/bank-connections/bcn-1') {
+      connections = [];
+      questions = [];
+      return route.fulfill({ status: 204 });
+    }
+    if (method === 'DELETE' && /^\/api\/bank-account-links\/[^/]+\/unreadable-rows$/.test(path)) {
+      connections = connections.map((one) => ({
+        ...one,
+        links: LINKS.map((linked) => ({ ...linked, unreadableRows: 0 })),
+      }));
+      return route.fulfill({ status: 204 });
+    }
+    if (at === 'DELETE /api/bank-investment-links/bil-1') {
+      connections = connections.map((one) => ({ ...one, investments: [] }));
+      return route.fulfill({ status: 204 });
+    }
+    if (at === 'GET /api/bank-matches') return json(route, 200, paged(questions));
+    const answer = /^\/api\/bank-matches\/([^/]+)\/answer$/.exec(path);
+    if (method === 'POST' && answer) {
+      questions = questions.filter((one) => one.id !== answer[1]);
+      const said = (body as { answer: string }).answer;
+      return json(route, 200, { answer: said, transactionId: said === 'SKIP' ? null : 'txn-9100' });
+    }
+    return json(route, 404, { title: 'Not mocked', status: 404 });
+  });
+
+  return calls;
+}

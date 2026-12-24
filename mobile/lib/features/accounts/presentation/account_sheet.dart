@@ -5,6 +5,7 @@ import 'package:budget_owl/core/theme/app_theme.dart';
 import 'package:budget_owl/core/theme/tokens.dart';
 import 'package:budget_owl/features/accounts/data/accounts.dart';
 import 'package:budget_owl/features/accounts/domain/requests.dart';
+import 'package:budget_owl/features/accounts/presentation/balance_field.dart';
 import 'package:budget_owl/l10n/gen/app_localizations.dart';
 import 'package:budget_owl/shared/widgets/status.dart';
 import 'package:budget_owl/shared/widgets/validation.dart';
@@ -29,8 +30,9 @@ Future<String?> showAccountSheet(
 
 /// Adding an account, or correcting one (accounts.md, UI) — the web's dialog, field for field.
 ///
-/// - **The opening balance is text**, signed, sent as typed (ADR-0006). Zero is valid and negative
-///   is normal; nothing guesses a sign from the type.
+/// - **The opening balance is text**, sent as typed (ADR-0006), with the sign the choice beside it
+///   gives ([BalanceField], #147). A card is asked what it owed, so owing 400 is sent as `-400`;
+///   anything else what it held, in the black or overdrawn. Zero is valid.
 /// - **A locked currency is disabled with the reason beside it**, not hidden.
 /// - **An edit sends only what changed**; an untouched sheet sends nothing.
 /// - **A `409 stale-version` stops and asks**: the server's copy is read again, each field that
@@ -52,7 +54,7 @@ class _AccountSheetState extends ConsumerState<AccountSheet> {
   final _name = TextEditingController();
   final _lastFour = TextEditingController();
   final _currency = TextEditingController();
-  final _opening = TextEditingController();
+  final _opening = BalanceController();
   String _type = 'CHECKING';
 
   /// Bumped whenever the form is refilled, so the type picker shows the new value.
@@ -95,16 +97,19 @@ class _AccountSheetState extends ConsumerState<AccountSheet> {
     _name.text = form.name;
     _lastFour.text = form.lastFour;
     _currency.text = form.currency;
-    _opening.text = form.openingBalance;
     _type = form.type;
+    _opening
+      ..card = _type == 'CREDIT_CARD'
+      ..fill(form.openingBalance);
     _filled++;
   }
 
   @override
   void dispose() {
-    for (final controller in [_name, _lastFour, _currency, _opening]) {
+    for (final controller in [_name, _lastFour, _currency]) {
       controller.dispose();
     }
+    _opening.dispose();
     super.dispose();
   }
 
@@ -113,7 +118,7 @@ class _AccountSheetState extends ConsumerState<AccountSheet> {
     lastFour: _lastFour.text,
     type: _type,
     currency: _currency.text,
-    openingBalance: _opening.text,
+    openingBalance: _opening.ledger,
   );
 
   Future<void> _save() async {
@@ -286,7 +291,10 @@ class _AccountSheetState extends ConsumerState<AccountSheet> {
                     ),
                 ],
                 onChanged: (value) {
-                  if (value != null) setState(() => _type = value);
+                  if (value != null) {
+                    setState(() => _type = value);
+                    _opening.card = value == 'CREDIT_CARD';
+                  }
                   _edited('type');
                 },
               ),
@@ -308,23 +316,17 @@ class _AccountSheetState extends ConsumerState<AccountSheet> {
                 validator: (v) => Rules.currency(l, v ?? ''),
               ),
               gap,
-              TextFormField(
+              BalanceField(
                 controller: _opening,
-                // A minus is how a credit card you owe on opens; the keypad must offer one.
-                keyboardType: const TextInputType.numberWithOptions(signed: true, decimal: true),
-                textDirection: TextDirection.ltr,
-                autocorrect: false,
-                enableSuggestions: false,
-                onChanged: (_) => _edited('openingBalance'),
-                decoration: InputDecoration(
-                  labelText: l.accounts_openingBalance,
-                  helperText: l.accounts_openingBalanceHint,
-                  helperMaxLines: 10,
-                ),
+                label: _type == 'CREDIT_CARD' ? l.accounts_openingOwed : l.accounts_openingBalance,
+                helper: _type == 'CREDIT_CARD'
+                    ? l.accounts_openingOwedHint
+                    : l.accounts_openingBalanceHint,
+                onChanged: () => _edited('openingBalance'),
                 forceErrorText: _refusedText(l, 'openingBalance'),
-                validator: (v) =>
-                    Rules.required(l, v ?? '') ??
-                    (isOpeningBalance(v ?? '') ? null : l.validation_amount),
+                validator: (ledger) =>
+                    Rules.required(l, _opening.figure.text) ??
+                    (isOpeningBalance(ledger) ? null : l.validation_amount),
               ),
               gap,
               FilledButton(

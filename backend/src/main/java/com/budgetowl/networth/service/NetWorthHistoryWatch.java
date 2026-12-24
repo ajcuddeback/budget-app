@@ -3,6 +3,9 @@ package com.budgetowl.networth.service;
 import com.budgetowl.account.domain.Account;
 import com.budgetowl.asset.domain.Asset;
 import com.budgetowl.asset.domain.AssetValue;
+import com.budgetowl.asset.domain.InvestmentEntry;
+import com.budgetowl.asset.domain.InvestmentPosition;
+import com.budgetowl.asset.domain.InvestmentPrice;
 import com.budgetowl.bill.domain.Bill;
 import com.budgetowl.debt.domain.Debt;
 import com.budgetowl.debt.domain.DebtPayment;
@@ -11,6 +14,7 @@ import com.budgetowl.debt.persistence.DebtAnchorRepository;
 import com.budgetowl.household.domain.Household;
 import com.budgetowl.instance.domain.Metal;
 import com.budgetowl.instance.domain.MetalPrice;
+import com.budgetowl.instance.domain.SecurityPrice;
 import com.budgetowl.networth.persistence.NetWorthDirtyRepository;
 import com.budgetowl.transaction.domain.Transaction;
 import jakarta.persistence.EntityManager;
@@ -158,7 +162,8 @@ public class NetWorthHistoryWatch
                     "dayOfWeek",
                     "anchorDate",
                     "active",
-                    "startDate");
+                    "startDate",
+                    "endDate");
 
     private static final Set<String> HOUSEHOLD_MOVES_A_BALANCE = Set.of("baseCurrency");
 
@@ -221,6 +226,10 @@ public class NetWorthHistoryWatch
             case Asset asset -> changed(asset.householdId(), LocalDate.now(clock));
             case AssetValue value -> changed(value.householdId(), value.valueAsOf());
             case MetalPrice price -> priceStored(price);
+            // An investment's entries and prices move what it was worth from their day (#99).
+            case InvestmentEntry entry -> changed(entry.householdId(), entry.entryDate());
+            case InvestmentPrice price -> changed(price.householdId(), price.priceDate());
+            case SecurityPrice price -> securityPriceStored(price);
             // The first snapshot is the day the debt plan's history starts (#73); it moves no
             // balance, but the start is stored beside the points and is rebuilt from here.
             case PayoffPlanSnapshot snapshot -> {
@@ -285,6 +294,8 @@ public class NetWorthHistoryWatch
                 }
             }
             case MetalPrice price -> priceStored(price);
+            case InvestmentPrice price -> changed(price.householdId(), price.priceDate());
+            case SecurityPrice price -> securityPriceStored(price);
             default -> {
                 // Not a figure a net worth is made of.
             }
@@ -299,6 +310,11 @@ public class NetWorthHistoryWatch
             case Account account -> changed(account.householdId(), null);
             case Asset asset -> changed(asset.householdId(), null);
             case AssetValue value -> changed(value.householdId(), value.valueAsOf());
+            case InvestmentEntry entry -> changed(entry.householdId(), entry.entryDate());
+            case InvestmentPrice price -> changed(price.householdId(), price.priceDate());
+            // A position deleted with its rows: their own deletes are database cascades, which no
+            // listener sees, so the position marks the whole history.
+            case InvestmentPosition position -> changed(position.householdId(), null);
             default -> {
                 // Not a figure a net worth is made of; a debt and a bill are read before they go.
             }
@@ -384,6 +400,15 @@ public class NetWorthHistoryWatch
         }
     }
 
+    private void securityPriceStored(SecurityPrice price) {
+        Pending pending = pending();
+        if (pending == null || pending.closed) {
+            dirty.markHoldersOfSymbol(price.symbol(), price.day());
+        } else {
+            pending.symbols.merge(price.symbol(), price.day(), (a, b) -> a.isBefore(b) ? a : b);
+        }
+    }
+
     private void changed(UUID householdId, LocalDate fromDay) {
         LocalDate rounded = fromDay == null ? null : fromDay.withDayOfMonth(1);
         Pending pending = pending();
@@ -447,6 +472,7 @@ public class NetWorthHistoryWatch
         private final Map<UUID, LocalDate> days = new TreeMap<>();
         private final Set<UUID> everything = new HashSet<>();
         private final Map<Metal, LocalDate> prices = new EnumMap<>(Metal.class);
+        private final Map<String, LocalDate> symbols = new TreeMap<>();
         private boolean closed;
 
         @Override
@@ -466,6 +492,7 @@ public class NetWorthHistoryWatch
                 dirty.mark(household, everything.contains(household) ? null : days.get(household));
             }
             prices.forEach((metal, day) -> dirty.markHoldersOf(metal, day));
+            symbols.forEach((symbol, day) -> dirty.markHoldersOfSymbol(symbol, day));
         }
 
         /**

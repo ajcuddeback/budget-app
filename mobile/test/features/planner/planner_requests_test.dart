@@ -145,6 +145,162 @@ void main() {
     });
   });
 
+  group('a dated bill change (#85)', () {
+    final rent = RealItem(
+      name: 'Rent',
+      amount: '1450.0000',
+      schedule: Schedule.fromJson({'kind': 'MONTHLY', 'dayOfMonth': 1}),
+      version: 3,
+    );
+
+    test('a bill amount goes with the date it applies from, an end date on its own', () {
+      expect(
+        buildPayload(
+          type: TargetType.bill,
+          kind: ChangeKind.edit,
+          form: ChangeForm(
+            name: 'Rent',
+            amount: '1500',
+            schedule: monthly1,
+            date: CalendarDate(2027, 3, 1),
+          ),
+          real: rent,
+          month: '2027-01',
+        ),
+        {'expectedAmount': '1500', 'effectiveFrom': '2027-03-01'},
+      );
+      expect(
+        buildPayload(
+          type: TargetType.bill,
+          kind: ChangeKind.edit,
+          form: ChangeForm(
+            name: 'Rent',
+            amount: '1450',
+            schedule: monthly1,
+            date: CalendarDate(2026, 8, 20),
+            endDate: CalendarDate(2027, 6, 30),
+          ),
+          real: rent,
+          month: '2027-01',
+        ),
+        {'endDate': '2027-06-30'},
+        reason: 'the date travels only with an amount',
+      );
+    });
+
+    test('an added bill can end; a one-time one and income never send one', () {
+      expect(
+        buildPayload(
+          type: TargetType.bill,
+          kind: ChangeKind.add,
+          form: ChangeForm(
+            name: 'Course',
+            amount: '80',
+            schedule: monthly1,
+            endDate: CalendarDate(2027, 6, 30),
+          ),
+          real: null,
+          month: '2027-01',
+        ),
+        containsPair('endDate', '2027-06-30'),
+      );
+      final once = buildPayload(
+        type: TargetType.bill,
+        kind: ChangeKind.add,
+        form: ChangeForm(
+          name: 'Fee',
+          amount: '80',
+          schedule: ScheduleForm(kind: ScheduleKind.oneTime, anchorDate: CalendarDate(2027, 2, 1)),
+          endDate: CalendarDate(2027, 6, 30),
+        ),
+        real: null,
+        month: '2027-01',
+      );
+      expect(once!.containsKey('endDate'), isFalse);
+      final income = buildPayload(
+        type: TargetType.income,
+        kind: ChangeKind.add,
+        form: ChangeForm(
+          name: 'Pay',
+          amount: '80',
+          schedule: monthly1,
+          endDate: CalendarDate(2027, 6, 30),
+        ),
+        real: null,
+        month: '2027-01',
+      );
+      expect(income!.containsKey('endDate'), isFalse);
+    });
+
+    test('the apply preview words a bill end as its own field, real beside new', () {
+      final change = ScenarioChange.fromJson({
+        'id': 'c1',
+        'seq': 1,
+        'kind': 'EDIT',
+        'targetType': 'BILL',
+        'targetId': 'b1',
+        'targetName': 'Rent',
+        'status': 'APPLIES',
+        'payload': {'endDate': '2027-06-30'},
+        'createdAt': '2026-12-04T09:00:00Z',
+      });
+      final rows = previewRows(
+        change,
+        const RealItem(name: 'Rent', amount: '1450', version: 3, endDate: '2027-09-30'),
+      );
+      expect(rows.single.field, PreviewField.endsOn);
+      expect(rows.single.from, '2027-09-30');
+      expect(rows.single.to, '2027-06-30');
+    });
+  });
+
+  group('replacing a dated bill change (#85)', () {
+    ScenarioChange billChange(Map<String, Object?> payload, {String type = 'BILL'}) =>
+        ScenarioChange.fromJson({
+          'id': 'c1',
+          'seq': 1,
+          'kind': 'EDIT',
+          'targetType': type,
+          'targetId': 'b1',
+          'targetName': 'Rent',
+          'status': 'APPLIES',
+          'payload': payload,
+          'createdAt': '2026-12-04T09:00:00Z',
+        });
+    final dated = billChange({
+      'expectedAmount': '1500',
+      'effectiveFrom': '2027-03-01',
+      'endDate': '2027-06-30',
+    });
+
+    test('a date the sheet now leaves empty is cleared with an explicit null', () {
+      expect(clearingDates({'expectedAmount': '1600'}, dated, const ChangeForm(amount: '1600')), {
+        'expectedAmount': '1600',
+        'effectiveFrom': null,
+        'endDate': null,
+      });
+      expect(
+        clearingDates(
+          {'expectedAmount': '1600', 'effectiveFrom': '2027-04-01'},
+          dated,
+          ChangeForm(
+            amount: '1600',
+            date: CalendarDate(2027, 4, 1),
+            endDate: CalendarDate(2027, 6, 30),
+          ),
+        ),
+        {'expectedAmount': '1600', 'effectiveFrom': '2027-04-01'},
+        reason: "what is still on the sheet is the server's to keep",
+      );
+    });
+
+    test('nothing but a bill edit is touched', () {
+      final income = billChange({'amount': '1', 'effectiveFrom': '2027-03-01'}, type: 'INCOME');
+      expect(clearingDates({'amount': '2'}, income, const ChangeForm()), {'amount': '2'});
+      expect(clearingDates({'name': 'x'}, null, const ChangeForm()), {'name': 'x'});
+    });
+  });
+
   group('an add sends everything', () {
     test('a bill', () {
       final payload = buildPayload(

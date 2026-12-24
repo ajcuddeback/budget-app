@@ -4,9 +4,12 @@ import com.budgetowl.account.domain.Account;
 import com.budgetowl.account.persistence.AccountRepository;
 import com.budgetowl.account.service.AccountService;
 import com.budgetowl.account.service.AccountView;
+import com.budgetowl.bankmatch.service.BankRows;
+import com.budgetowl.bankmatch.service.ClaimedRows;
 import com.budgetowl.card.domain.CardItemPayment;
 import com.budgetowl.card.domain.CardItems;
 import com.budgetowl.card.domain.CardsDue;
+import com.budgetowl.card.domain.CreditUsage;
 import com.budgetowl.card.persistence.CardItemPaymentRepository;
 import com.budgetowl.card.persistence.CardItemRow;
 import com.budgetowl.card.persistence.CardPaymentRow;
@@ -37,7 +40,6 @@ import com.budgetowl.transfer.service.NewTransfer;
 import com.budgetowl.transfer.service.TransferService;
 import com.budgetowl.transfer.service.TransferView;
 import java.math.BigDecimal;
-import java.math.RoundingMode;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.time.YearMonth;
@@ -49,6 +51,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import org.slf4j.Logger;
@@ -95,7 +98,12 @@ public class CardService {
     private final DebtRepository debts;
     private final CardPaymentEffects effects;
     private final CardDebtLinks debtLinks;
+    private final CardUsageService usage;
     private final Clock clock;
+
+    private final BankRows bankRows;
+
+    private final CardPaymentRepeats repeats;
 
     public CardService(
             MembershipService memberships,
@@ -110,7 +118,12 @@ public class CardService {
             DebtRepository debts,
             CardPaymentEffects effects,
             CardDebtLinks debtLinks,
-            Clock clock) {
+            CardUsageService usage,
+            Clock clock,
+            BankRows bankRows,
+            CardPaymentRepeats repeats) {
+        this.repeats = repeats;
+        this.bankRows = bankRows;
         this.memberships = memberships;
         this.accountService = accountService;
         this.accounts = accounts;
@@ -123,6 +136,7 @@ public class CardService {
         this.debts = debts;
         this.effects = effects;
         this.debtLinks = debtLinks;
+        this.usage = usage;
         this.clock = clock;
     }
 
@@ -137,12 +151,8 @@ public class CardService {
         java.util.Currency currency = card.currency();
         Money owed = account.balance().negated();
         BigDecimal limit = card.cardTerms().creditLimit();
-        BigDecimal utilization =
-                limit == null
-                        ? null
-                        : owed.isPositive()
-                                ? owed.amount().divide(limit, 4, RoundingMode.HALF_EVEN)
-                                : BigDecimal.ZERO.setScale(4);
+        CreditUsage used =
+                usage.usage(householdId, owed, limit == null ? null : Money.of(limit, currency));
 
         List<CardItemRow> unpaid =
                 cardItems.unpaidItems(
@@ -182,7 +192,7 @@ public class CardService {
                 card.isArchived(),
                 owed,
                 limit == null ? null : Money.of(limit, currency),
-                utilization,
+                used == null ? null : used.utilization(),
                 card.cardTerms().statementDay(),
                 card.cardTerms().dueDay(),
                 card.cardTerms().apr(),
@@ -197,7 +207,8 @@ public class CardService {
                 paidIn(householdId, card, thisMonth),
                 paidIn(householdId, card, thisMonth.minusMonths(1)),
                 debtLinks.minimumPayment(householdId, card.id(), thisMonth).orElse(null),
-                dueDay == null ? null : CardsDue.nextDueDate(today, dueDay));
+                dueDay == null ? null : CardsDue.nextDueDate(today, dueDay),
+                used);
     }
 
     /**
@@ -297,6 +308,23 @@ public class CardService {
                 AmountText.parse(
                         requested.amount(), card.currency(), AmountText.Sign.POSITIVE, "amount");
 
+        if (!requested.bankMatchTokens().isEmpty()) {
+            Optional<List<CardPaymentRepeats.Made>> repeat =
+                    repeats.find(
+                            householdId,
+                            from.id(),
+                            requested.date(),
+                            requested.note(),
+                            List.of(
+                                    new CardPaymentRepeats.Line(
+                                            card.id(), amount.amount(), requested.itemIds())),
+                            bankRows.lockNamed(householdId, requested.bankMatchTokens()));
+            if (repeat.isPresent()) {
+                return alreadyPaid(repeat.get().getFirst(), card, from);
+            }
+        }
+        ClaimedRows rows =
+                bankRows.claim(householdId, requested.bankMatchTokens(), requested.date());
         CardPaymentView payment =
                 recordPayment(
                         actorId,
@@ -306,7 +334,11 @@ public class CardService {
                         amount,
                         requested.date(),
                         requested.itemIds(),
-                        requested.note());
+                        requested.note(),
+                        null,
+                        null,
+                        rows);
+        rows.requireAllUsed();
         CardPaymentEffects.Effects done =
                 effects.apply(
                                 actorId,
@@ -321,6 +353,25 @@ public class CardService {
                         .getFirst();
         return new CardPaymentResult(
                 payment, done.debtPaymentId(), done.debtNotUpdated(), done.billPaid());
+    }
+
+    /** A repeated request's answer: the payment as it stands. */
+    private static CardPaymentResult alreadyPaid(
+            CardPaymentRepeats.Made made, Account card, Account from) {
+        Transaction leg = made.cardLeg();
+        return new CardPaymentResult(
+                new CardPaymentView(
+                        leg.transferGroupId().orElseThrow(),
+                        leg.id(),
+                        leg.date(),
+                        Money.of(leg.amount(), card.currency()),
+                        from.id(),
+                        from.name(),
+                        made.itemsPaid(),
+                        null),
+                made.debtPaymentId(),
+                null,
+                made.bill());
     }
 
     /**
@@ -346,7 +397,17 @@ public class CardService {
             List<UUID> itemIds,
             String note) {
         return recordPayment(
-                actorId, householdId, card, from, amount, date, itemIds, note, null, null);
+                actorId,
+                householdId,
+                card,
+                from,
+                amount,
+                date,
+                itemIds,
+                note,
+                null,
+                null,
+                ClaimedRows.none());
     }
 
     /**
@@ -364,7 +425,8 @@ public class CardService {
             List<UUID> itemIds,
             String note,
             UUID importBatchId,
-            String externalId) {
+            String externalId,
+            ClaimedRows rows) {
         List<CardItemRow> ticked = ticked(householdId, card, itemIds);
         BigDecimal tickedOwed = BigDecimal.ZERO;
         for (CardItemRow row : ticked) {
@@ -385,7 +447,8 @@ public class CardService {
                                 null,
                                 note,
                                 importBatchId,
-                                externalId));
+                                externalId),
+                        rows);
         Transaction leg = cardLeg(householdId, transfer.id(), card.id());
 
         long itemsPaid = 0;

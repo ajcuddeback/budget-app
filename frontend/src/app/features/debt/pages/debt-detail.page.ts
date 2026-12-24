@@ -1,3 +1,4 @@
+import { CreditUsageComponent } from '../../../shared/components/credit-usage.component';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -183,6 +184,7 @@ interface PaymentRow {
     PayLinkComponent,
     HelpToggleComponent,
     TermsHistoryComponent,
+    CreditUsageComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './debt-detail.page.html',
@@ -1411,7 +1413,10 @@ export class DebtDetailPage {
     });
   }
 
-  /** Removes the old statement the household confirmed. A refusal is said beside the list. */
+  /**
+   * Removes the kept balance the household confirmed: an old statement, or a replaced one such as
+   * a mistyped date (#74). A refusal is said beside the list.
+   */
   protected async removeStatement(): Promise<void> {
     const debt = this.debt();
     const target = this.removingStatement();
@@ -1423,7 +1428,12 @@ export class DebtDetailPage {
     try {
       await firstValueFrom(this.debtsService.removePastBalance(debt.id, target.id));
       this.resetDialogs();
-      this.notice.set({ key: 'debt.balances.removed' });
+      this.notice.set({
+        key:
+          target.source === 'PAST_STATEMENT'
+            ? 'debt.balances.removed'
+            : 'debt.balances.removedOther',
+      });
       await this.reload();
     } catch (thrown) {
       this.removingStatement.set(null);

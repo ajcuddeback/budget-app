@@ -149,4 +149,46 @@ class OwnPaymentsTest {
         assertThat(unanswered.towardTheLoanOf(usd("2100.00"))).isEqualTo(usd("1346.68"));
         assertThat(unanswered.towardTheLoanOf(usd("1000.00"))).isEqualTo(usd("1000.00"));
     }
+
+    @Test
+    void after_its_bill_ends_a_debt_pays_its_minimum_and_the_last_month_pays_the_bills_dates() {
+        OwnPayments.BillSplit weekly = split(ScheduleKind.WEEKLY, "100.00", "300.00", "0", true);
+        OwnPayments ending =
+                new OwnPayments(
+                        usd("300.00"),
+                        Recurrence.weekly(DayOfWeek.FRIDAY),
+                        weekly,
+                        Money.zero(USD),
+                        null,
+                        null,
+                        LocalDate.of(2099, 3, 15));
+
+        // Fridays in February 2099: four, all before the end.
+        assertThat(ending.paymentIn(YearMonth.of(2099, 2))).isEqualTo(usd("400.00"));
+        // March: the 6th and the 13th fall on or before the 15th; the 20th and 27th do not.
+        assertThat(ending.paymentIn(YearMonth.of(2099, 3))).isEqualTo(usd("200.00"));
+        assertThat(ending.paymentIn(YearMonth.of(2099, 4))).isEqualTo(usd("300.00"));
+        assertThat(ending.mostInAMonth()).isEqualTo(usd("500.00"));
+    }
+
+    @Test
+    void a_month_the_ended_bill_never_falls_in_pays_the_minimum_and_the_bound_covers_it() {
+        OwnPayments.BillSplit monthly = split(ScheduleKind.MONTHLY, "200.00", "300.00", "0", true);
+        OwnPayments ending =
+                new OwnPayments(
+                        usd("300.00"),
+                        Recurrence.monthly(20),
+                        monthly,
+                        Money.zero(USD),
+                        null,
+                        null,
+                        LocalDate.of(2099, 3, 10));
+
+        assertThat(ending.paymentIn(YearMonth.of(2099, 2))).isEqualTo(usd("200.00"));
+        // The 20th is after the end: the month is the minimum's, as the bills term leaves it.
+        assertThat(ending.paymentIn(YearMonth.of(2099, 3))).isEqualTo(usd("300.00"));
+        assertThat(ending.mostInAMonth())
+                .as("a bound on every month, the minimum's included")
+                .isEqualTo(usd("300.00"));
+    }
 }

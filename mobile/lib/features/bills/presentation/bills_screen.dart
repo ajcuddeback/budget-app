@@ -1,5 +1,6 @@
 import 'package:budget_owl/core/cache/cached_resource.dart';
 import 'package:budget_owl/core/config/environment.dart';
+import 'package:budget_owl/core/dates/calendar_date.dart';
 import 'package:budget_owl/core/errors/app_error.dart';
 import 'package:budget_owl/core/help_toggle.dart';
 import 'package:budget_owl/core/http/reachability.dart';
@@ -11,11 +12,16 @@ import 'package:budget_owl/core/theme/app_theme.dart';
 import 'package:budget_owl/core/theme/tokens.dart';
 import 'package:budget_owl/features/accounts/data/accounts.dart';
 import 'package:budget_owl/features/accounts/presentation/account_choice.dart';
+import 'package:budget_owl/features/advice/data/advice_repository.dart';
+import 'package:budget_owl/features/advice/presentation/advice_views.dart';
+import 'package:budget_owl/features/bank/data/bank_repository.dart';
+import 'package:budget_owl/features/bank/presentation/bank_row_offer.dart';
 import 'package:budget_owl/features/bills/data/bills_repository.dart';
 import 'package:budget_owl/features/bills/domain/bill.dart';
 import 'package:budget_owl/features/bills/domain/requests.dart';
 import 'package:budget_owl/features/bills/presentation/bill_history_sheet.dart';
 import 'package:budget_owl/features/bills/presentation/bill_sheet.dart';
+import 'package:budget_owl/features/bills/presentation/bill_suggestions_card.dart';
 import 'package:budget_owl/features/bills/presentation/committed_parts.dart';
 import 'package:budget_owl/features/bills/presentation/income_label.dart';
 import 'package:budget_owl/features/bills/presentation/income_sheet.dart';
@@ -238,6 +244,17 @@ class _BillsScreenState extends ConsumerState<BillsScreen> {
       await _openSheet(MarkPaidSheet(bill: bill, occurrence: occurrence));
       return;
     }
+    // A row the bank already brought in is offered before a second one is recorded (rule 30).
+    // The row is busy while the bank's rows are asked for, so a second tap does nothing.
+    if (_busy != null) return;
+    setState(() => _busy = _rowId(occurrence));
+    final inFromBank = await _bankHasRow(payable.firstWhere((a) => a.id == own), occurrence);
+    if (!mounted) return;
+    setState(() => _busy = null);
+    if (inFromBank) {
+      await _openSheet(MarkPaidSheet(bill: bill, occurrence: occurrence));
+      return;
+    }
     await _run(
       _rowId(occurrence),
       bill.name,
@@ -246,6 +263,34 @@ class _BillsScreenState extends ConsumerState<BillsScreen> {
           .markPaid(bill.id, occurrence.dueDate, paidFromAccountId: own),
       context.l10n.bills_markedPaid,
     );
+  }
+
+  /// Whether a synced row could be this payment. No bank connection, or no answer (an older
+  /// server), is no.
+  Future<bool> _bankHasRow(Account account, BillOccurrence occurrence) async {
+    final legs = bankLegs([
+      bankLeg(
+        account,
+        out: true,
+        amount: trimAmount(occurrence.expectedAmount),
+        date: CalendarDate.of(ref.read(clockProvider)()),
+      ),
+    ]);
+    if (legs.isEmpty) return false;
+    // The one tap waits to hear whether there is a bank at all before it records anything.
+    if (!legs.any((leg) => leg.linked)) {
+      if (ref.read(bankConnectionsProvider).data == null) {
+        await ref.read(bankConnectionsProvider.notifier).refresh();
+        if (!mounted) return false;
+      }
+      if (hasBankConnection(ref.read(bankConnectionsProvider)) != true) return false;
+    }
+    try {
+      final found = await ref.read(bankWriterProvider).candidates(legs);
+      return found.any((rows) => rows.isNotEmpty);
+    } on AppError {
+      return false;
+    }
   }
 
   /// "Paid, no transaction" → *Link a transaction*: the same picker, through the hand attach, which
@@ -257,6 +302,7 @@ class _BillsScreenState extends ConsumerState<BillsScreen> {
     ref.read(billsProvider(_query).notifier).refresh(),
     ref.read(incomeProvider(_period).notifier).refresh(),
     ref.read(periodSummaryProvider(_period).notifier).refresh(),
+    ref.read(adviceProvider(_period).notifier).refresh(),
   ]);
 
   @override
@@ -271,6 +317,8 @@ class _BillsScreenState extends ConsumerState<BillsScreen> {
     // Read now, so the Mark paid sheet opens on the remembered account already loaded.
     ref
       ..watch(lastAccountProvider)
+      // Read now, so the one tap knows whether to ask the bank first (rule 30).
+      ..watch(bankConnectionsProvider)
       // Read now, so a sheet that offers One time already knows whether the server has it (#104).
       ..watch(oneTimeOfferedProvider);
     final month = combineSnapshots<_Month>([
@@ -322,6 +370,8 @@ class _BillsScreenState extends ConsumerState<BillsScreen> {
                   onEditExtra: _editPlannedExtra,
                   onDeleteExtra: _deletePlannedExtra,
                 ),
+                // #30, #31: where the shortfall came from, by account, and the tips.
+                MonthAdvice(period: _period, canWrite: canWrite, dismissible: true),
                 _IncomeCard(
                   income: data.income,
                   canWrite: canWrite,
@@ -331,6 +381,7 @@ class _BillsScreenState extends ConsumerState<BillsScreen> {
                   onActions: (source) => _incomeActions(source, accounts, data.summary.currency),
                   onReceive: (source, paycheck) => _openSheet(
                     ReceivePaycheckSheet(
+                      accountId: source.accountId,
                       name: incomeLabel(context, source),
                       currency: source.currency,
                       paycheck: paycheck,
@@ -350,6 +401,19 @@ class _BillsScreenState extends ConsumerState<BillsScreen> {
                     l.bills_income_restored,
                   ),
                 ),
+                // #98: steady charges with no bill, offered and never added by themselves.
+                BillSuggestionsCard(
+                  canWrite: canWrite,
+                  bills: data.bills.listed,
+                  onAdd: (suggestion) => _openSheet(
+                    BillSheet(
+                      categories: categories,
+                      accounts: accounts,
+                      currency: data.summary.currency,
+                      suggestion: suggestion,
+                    ),
+                  ),
+                ),
                 _BillsCard(
                   page: data.bills,
                   canWrite: canWrite,
@@ -362,6 +426,14 @@ class _BillsScreenState extends ConsumerState<BillsScreen> {
                     ),
                   ),
                   onBillActions: (bill) => _billActions(bill, categories, accounts),
+                  onEdit: (bill) => _openSheet(
+                    BillSheet(
+                      bill: bill,
+                      categories: categories,
+                      accounts: accounts,
+                      currency: bill.currency,
+                    ),
+                  ),
                   onHistory: _openHistory,
                   onMarkPaid: _markPaid,
                   onCorrect: _correct,
@@ -436,14 +508,17 @@ class _BillsScreenState extends ConsumerState<BillsScreen> {
       case _Correction.forget:
         if (_offline()) return;
         final account = occurrence.paidFromAccountName;
+        final forgets = occurrence.recordedTransaction && account != null
+            ? l.bills_forgetRecordedMessage(account)
+            : l.bills_forgetMessage;
+        // So does a debt payment logged with it (#113).
+        final debt = bill.debtName;
         final confirmed = await confirmAction(
           context,
           heading: l.bills_forgetHeading,
           // Forgetting is the absence of an assertion, not an assertion that it is due. A payment
           // that recorded its transaction takes it with it, and the person is told first.
-          message: occurrence.recordedTransaction && account != null
-              ? l.bills_forgetRecordedMessage(account)
-              : l.bills_forgetMessage,
+          message: debt == null ? forgets : '$forgets ${l.bills_forgetDebtNote(debt)}',
           action: l.bills_forget,
           destructive: true,
         );
@@ -912,6 +987,8 @@ class _PaycheckRow extends StatelessWidget {
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
                 Tag(p.received ? l.bills_income_receivedTag : l.bills_income_plannedTag),
+                // Ticked before receiving recorded or linked a deposit (#116).
+                if (p.receivedWithoutDeposit) Tag(l.bills_income_noDepositTag),
                 if (canWrite)
                   if (p.received)
                     OutlinedButton(
@@ -940,6 +1017,7 @@ class _BillsCard extends StatelessWidget {
     required this.busy,
     required this.onAdd,
     required this.onBillActions,
+    required this.onEdit,
     required this.onHistory,
     required this.onMarkPaid,
     required this.onCorrect,
@@ -956,6 +1034,9 @@ class _BillsCard extends StatelessWidget {
   final String? busy;
   final VoidCallback onAdd;
   final void Function(Bill bill) onBillActions;
+
+  /// Opens the bill sheet straight away: an ended bill's one action is moving its end (#85).
+  final void Function(Bill bill) onEdit;
   final void Function(Bill bill) onHistory;
   final void Function(Bill bill, BillOccurrence occurrence) onMarkPaid;
   final void Function(Bill bill, BillOccurrence occurrence) onCorrect;
@@ -974,9 +1055,10 @@ class _BillsCard extends StatelessWidget {
     final locale = context.localeName;
     final group = page.byAccount.where((g) => g.accountId == accountFilter).firstOrNull;
     final active = group == null
-        ? page.active
-        : page.active.where((b) => b.paidFromAccountId == group.accountId).toList();
+        ? page.listed
+        : page.listed.where((b) => b.paidFromAccountId == group.accountId).toList();
     final retired = page.retired;
+    final ended = page.ended;
     Money money(String wire) => Money.fromWire(wire, page.currency);
     // Bills with something to do, then those with nothing due; the settled ones fold into one line.
     final settled = active.where(_isSettled).toList();
@@ -1064,6 +1146,35 @@ class _BillsCard extends StatelessWidget {
                 context.money(Money(_paidActuals(settled), page.currency)),
               ),
               children: [for (final bill in settled) block(bill)],
+            ),
+        ],
+        if (ended.isNotEmpty) ...[
+          _Subheading(l.bills_endedHeading),
+          CardNote(l.bills_endedNote),
+          for (final bill in ended)
+            _Row(
+              title: bill.name,
+              muted: true,
+              busy: busy == bill.id,
+              lines: [
+                scheduleSaid(l, bill.schedule, locale),
+                if (bill.endDate != null) l.bills_endedLine(context.date(bill.endDate!)),
+              ],
+              figure: AmountText(bill.money(bill.expectedAmount)),
+              // Edit moves or removes the end date; nothing restores it, it was never retired.
+              trailing: canWrite
+                  ? [
+                      OutlinedButton(
+                        onPressed: busy == bill.id ? null : () => onEdit(bill),
+                        child: Text(l.common_edit),
+                      ),
+                      OutlinedButton(
+                        style: OutlinedButton.styleFrom(foregroundColor: context.colors.accentText),
+                        onPressed: busy == bill.id ? null : () => onDelete(bill),
+                        child: Text(l.common_delete),
+                      ),
+                    ]
+                  : const [],
             ),
         ],
         if (retired.isNotEmpty) ...[
@@ -1210,6 +1321,11 @@ class _BillBlock extends StatelessWidget {
             lines: [
               scheduleSaid(l, bill.schedule, locale),
               if (bill.startDate != null) l.bills_startsOnLine(context.date(bill.startDate!)),
+              // Ending is not retiring: the bill stays listed while it still falls due (#85).
+              if (bill.endDate != null && bill.ended)
+                l.bills_endedLine(context.date(bill.endDate!))
+              else if (bill.endDate != null)
+                l.bills_endsOnLine(context.date(bill.endDate!)),
               if (bill.paidFromAccountName != null && bill.paidFromAccountArchived)
                 l.bills_paidFromArchivedLine(bill.paidFromAccountName!)
               else if (bill.paidFromAccountName != null)
@@ -1407,6 +1523,9 @@ class _OccurrenceRow extends StatelessWidget {
               // A start date never removes a record; it says so instead.
               if (o.beforeStart && bill.startDate != null)
                 Tag(l.bills_beforeStart(context.date(bill.startDate!))),
+              // An end date never removes a record either (#85).
+              if (o.afterEnd && bill.endDate != null)
+                Tag(l.bills_afterEnd(context.date(bill.endDate!))),
               // A figure somebody asserted is never shown as one the app inferred.
               if (o.recorded) Tag(context.message(o.sourceKey)),
               // Paid and nothing records it (#115): said plainly, with a way to link one.

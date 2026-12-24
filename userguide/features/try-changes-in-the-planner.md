@@ -132,6 +132,21 @@ To change something you already have, select **Edit** beside it. Only the things
 saved in the scenario. If you select **Save** without changing anything, you'll see
 _"Change something first."_
 
+### Try a bill that changes or stops on a date
+
+Select **Edit** beside a bill. The **Change a bill** window has two dates:
+
+- **Amount applies from**: change the **Amount**, then choose the day the new amount starts. It
+  starts on today. Months before it keep the amount they had, as on the **Budget** page.
+- **Ends on (optional)**: the last day the bill is due, such as the month your gym stops.
+
+![The Change a bill window for Phone in a scenario: Amount 140, Ends on 06/30/2027, and Amount applies from 03/01/2027.](../images/try-changes-in-the-planner--bill-dated.png)
+
+Select **Save**. The **Changes** list says _"From"_ and the date the amount starts, and _"Ends"_ and
+the last day. Choose a month after either under **Month** to see the difference. Applying the
+change does the same to your real bill: the new amount from that date, and the same end date. See
+[Stop a bill on a date](stop-a-bill-on-a-date.md).
+
 To take something out of the scenario, select **Remove** beside it. It stays in the list marked
 **Removed**, so you can select **Put back**. Retiring income asks for a **Last pay date**.
 

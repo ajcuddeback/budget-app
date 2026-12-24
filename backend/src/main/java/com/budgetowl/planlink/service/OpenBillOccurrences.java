@@ -91,7 +91,9 @@ class OpenBillOccurrences {
                     if (irregular && !fillable) {
                         continue;
                     }
-                    if ((unpaid || fillable) && !occurrence.beforeStart()) {
+                    if ((unpaid || fillable)
+                            && !occurrence.beforeStart()
+                            && !occurrence.afterEnd()) {
                         found.add(
                                 new Pending(
                                         bill,
@@ -142,6 +144,9 @@ class OpenBillOccurrences {
 
     private static boolean irregularIsFreeOn(BillView bill, LocalDate date) {
         if (bill.startDate() != null && date.isBefore(bill.startDate())) {
+            return false;
+        }
+        if (bill.endDate() != null && date.isAfter(bill.endDate())) {
             return false;
         }
         for (OccurrenceView occurrence : bill.occurrences()) {

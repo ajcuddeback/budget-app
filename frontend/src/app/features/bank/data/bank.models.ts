@@ -1,0 +1,224 @@
+/**
+ * Bank connections, exactly as the server sends them (docs/features/bank-connections.md, "Shapes,
+ * as built"). Amounts are decimal strings (ADR-0006) and nothing here carries a token or an id of
+ * the bank's own.
+ */
+export interface BankStatus {
+  configured: boolean;
+  acknowledged: boolean;
+  acknowledgementVersion: number;
+  needsYou: number;
+}
+
+export type ConnectionStatus =
+  | 'OK'
+  | 'PARTIAL'
+  | 'SUSPENDED'
+  | 'KEY_UNAVAILABLE'
+  | 'NEEDS_RECONNECT'
+  | 'PROVIDER_DOWN'
+  | 'RATE_LIMITED';
+
+export type LinkFlag = 'MISSING' | 'CURRENCY_MISMATCH' | 'TOO_MANY_ROWS';
+
+export interface BankLink {
+  id: string;
+  accountId: string;
+  accountName: string;
+  bankName: string;
+  bankAccountName: string;
+  syncFrom: string;
+  /** A created account starts after its opening balance, so its date is not editable. */
+  createdAccount: boolean;
+  flag: LinkFlag | null;
+  bankBalance: string | null;
+  currency: string | null;
+  balanceAsOf: string | null;
+  unreadableRows: number;
+  openQuestions: number;
+}
+
+export interface BankConnection {
+  id: string;
+  status: ConnectionStatus;
+  suspendReason: 'OWNER_LOST_ROLE' | 'RESTORED' | null;
+  mine: boolean;
+  lastSyncAt: string | null;
+  lastSuccessAt: string | null;
+  /** SimpleFIN's own words. Rendered as text, never as markup. */
+  messages: readonly string[];
+  openQuestions: number;
+  links: readonly BankLink[];
+  /** When Sync now is next allowed; only with `rate-limited`. */
+  syncNowAllowedAt?: string | null;
+  /** Why the server would refuse Sync now, as an error code; `null` when it would not. */
+  syncNowBlockedReason?: string | null;
+  /** Bank accounts tracked as investments (#99, rule 32a). Absent from an older server. */
+  investments?: readonly InvestmentLink[];
+}
+
+/**
+ * A bank account tracked as an investment: no rows synced, its value recorded each sync from the
+ * bank's balance (rule 32a). A valuation, not money moving.
+ */
+export interface InvestmentLink {
+  id: string;
+  assetId: string;
+  assetName: string;
+  bankName: string;
+  bankAccountName: string;
+  createdAsset: boolean;
+  flag: 'MISSING' | 'CURRENCY_MISMATCH' | 'NEGATIVE_BALANCE' | 'NOT_RECORDED' | null;
+  bankValue: string | null;
+  currency: string;
+  valueAsOf: string | null;
+  holdingsRead: number;
+  holdingsSkipped: number;
+}
+
+export interface ProviderAccount {
+  accountKey: string;
+  bankName: string;
+  name: string;
+  lastFour: string | null;
+  /** `null` means a currency Budget Owl does not hold: only "Don't sync". */
+  currency: string | null;
+  balance: string | null;
+  balanceAsOf: string | null;
+  linkId: string | null;
+  linkedAccountId: string | null;
+  syncFrom: string | null;
+  suggestedAccountId: string | null;
+  /** Rows synced from this bank account that sit in another account. */
+  syncedElsewhere: number;
+  /** The linked account was created by this link, so it has no sync-from date to move. */
+  createdAccount: boolean;
+  /** Tracked as an investment (#99); absent from an older server. */
+  investmentLinkId?: string | null;
+  linkedAssetId?: string | null;
+}
+
+/** An investment a bank account may be tracked as: not sold, not tracked by another (#99). */
+export interface LinkableInvestment {
+  assetId: string;
+  name: string;
+  currency: string;
+}
+
+export interface LinkableAccount {
+  accountId: string;
+  name: string;
+  currency: string;
+  defaultSyncFrom: string;
+  /** Opened with the bank's balance, which already holds its earlier rows: nothing moves in. */
+  openedFromBank?: boolean;
+  /** The day of that balance: a sync cannot start before it. */
+  openedFromBankOn?: string | null;
+}
+
+export interface ProviderList {
+  accounts: readonly ProviderAccount[];
+  linkableAccounts: readonly LinkableAccount[];
+  messages: readonly string[];
+  linkableInvestments?: readonly LinkableInvestment[];
+}
+
+export type LinkChoice =
+  | {
+      accountKey: string;
+      action: 'LINK';
+      accountId: string;
+      syncFrom?: string;
+      moveSyncedRows?: boolean;
+    }
+  | {
+      accountKey: string;
+      action: 'CREATE';
+      name: string;
+      type: string;
+      lastFour?: string;
+      openingBalance?: string;
+    }
+  | { accountKey: string; action: 'INVEST'; assetId?: string; name?: string }
+  | { accountKey: string; action: 'SKIP' };
+
+export interface SavedLinks {
+  connection: BankConnection;
+  moved: number;
+  notMoved: readonly string[];
+  notMovedRows: readonly NotMovedRow[];
+}
+
+/** A synced row a relink could not move, to fix by hand. */
+export interface NotMovedRow {
+  id: string;
+  date: string;
+  payee: string | null;
+  amount: string;
+  currency: string;
+  reason: 'CURRENCY' | 'TRANSFER' | 'RECONCILED' | 'ATTACHED';
+}
+
+export interface BankMatchCandidate {
+  transactionId: string;
+  date: string;
+  amount: string;
+  payeeName: string | null;
+  adoptsDate: boolean;
+  adoptsPayee: boolean;
+  sameOffered: boolean;
+}
+
+export interface BankQuestion {
+  id: string;
+  connectionId: string;
+  linkId: string;
+  accountId: string;
+  accountName: string;
+  date: string;
+  amount: string;
+  currency: string;
+  payeeName: string | null;
+  note: string | null;
+  match: BankMatchCandidate | null;
+  /**
+   * Set when the bank's row came in first and is already in the balance, and the same money was
+   * then recorded (rule 28a): Same one and Skip remove it, New one keeps both.
+   */
+  bankRowId?: string | null;
+  matchToken: string;
+  createdAt: string;
+}
+
+export type BankAnswer = 'SAME' | 'NEW' | 'SKIP';
+
+export interface BankAnswered {
+  answer: BankAnswer;
+  transactionId: string | null;
+}
+
+/** One leg of an action about to be saved (rule 30). `amount` is signed: negative leaves. */
+export interface BankLeg {
+  accountId: string;
+  amount: string;
+  date: string;
+  /** The account's name, to tell two legs apart on screen. Never sent. */
+  accountName?: string;
+  /** Whether the account is linked now: then there is a connection without asking. Never sent. */
+  linked?: boolean;
+}
+
+/** A synced row the action could use. `transactionId` only hides it in another list. */
+export interface BankRowCandidate {
+  token: string;
+  transactionId: string;
+  date: string;
+  amount: string;
+  currency: string;
+  payeeName: string | null;
+  note: string | null;
+}
+
+export interface BankRowOffers {
+  legs: readonly { accountId: string; candidates: readonly BankRowCandidate[] }[];
+}

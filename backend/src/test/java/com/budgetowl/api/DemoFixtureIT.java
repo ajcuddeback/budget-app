@@ -665,7 +665,7 @@ class DemoFixtureIT extends ApiTestBase {
         }
 
         goals.put("gol-0001", japan);
-        goals.put("gol-0002", fund);
+        goals.put(DEMO_EMERGENCY_FUND_ID, fund);
         goals.put("gol-0003", laptop);
         goals.put("gol-0004", gift);
         for (Map.Entry<String, UUID> goal : goals.entrySet()) {
@@ -817,6 +817,130 @@ class DemoFixtureIT extends ApiTestBase {
                                 render(generated, "ASSET_API"),
                                 new Fixture(Map.of(), null, stable)));
         compareOrWrite(document, COMMITTED_ASSETS, REGENERATED_ASSETS);
+    }
+
+    // -------------------------------------------------------------------------- investments (#99)
+
+    private static final Path COMMITTED_INVESTMENTS =
+            Path.of("..", "tools", "ui", "fixtures", "investment-api.generated.ts");
+
+    private static final Path REGENERATED_INVESTMENTS =
+            Path.of("target", "investment-api.generated.ts");
+
+    /**
+     * One investment valued from its holdings (#99), <b>from the real application</b>: its value,
+     * each holding's value and change over a month, the allocation by type and the cash line.
+     *
+     * <p>Its own household, so the demo household's net worth and every screenshot drawn from it
+     * are unchanged. Prices are typed, except one ticker's, which is written straight into {@code
+     * security_prices} as the feed would have stored it: no provider is called.
+     */
+    @Test
+    void the_committed_investment_fixtures_are_what_the_application_returns() throws IOException {
+        clock.moveTo(Instant.now());
+        Household household = seedDemoHousehold();
+        clock.moveTo(DEMO_TODAY);
+        Map<UUID, String> stable = new LinkedHashMap<>();
+        UUID brokerage =
+                createDemoAsset(
+                        household,
+                        """
+                        {"name":"Retirement brokerage","kind":"INVESTMENT","valuation":"HOLDINGS",
+                         "currency":"USD"}
+                        """);
+        stable.put(brokerage, "ast-0010");
+        String positions = "/api/assets/" + brokerage + "/positions";
+        UUID vti =
+                position(
+                        household,
+                        positions,
+                        """
+                        {"symbol":"VTI","name":"Vanguard Total Stock Market","type":"FUND",
+                         "quantity":"40","date":"2026-03-02","price":"255.10"}
+                        """);
+        UUID bnd =
+                position(
+                        household,
+                        positions,
+                        """
+                        {"symbol":"BND","name":"Vanguard Total Bond Market","type":"BOND",
+                         "quantity":"60","date":"2026-03-02","price":"72.15"}
+                        """);
+        UUID aapl =
+                position(
+                        household,
+                        positions,
+                        """
+                        {"symbol":"AAPL","type":"STOCK","quantity":"12","date":"2026-05-14"}
+                        """);
+        UUID cash =
+                position(
+                        household,
+                        positions,
+                        """
+                        {"type":"CASH","quantity":"1250.00","date":"2026-03-02"}
+                        """);
+        stable.put(vti, "pos-0001");
+        stable.put(bnd, "pos-0002");
+        stable.put(aapl, "pos-0003");
+        stable.put(cash, "pos-0004");
+        ok201(
+                household
+                        .owner()
+                        .post(
+                                positions + "/" + vti + "/entries",
+                                "{\"kind\":\"BOUGHT\",\"date\":\"2026-06-03\",\"quantity\":\"2.5\"}"));
+        ok201(
+                household
+                        .owner()
+                        .post(
+                                positions + "/" + vti + "/prices",
+                                "{\"date\":\"2026-08-19\",\"price\":\"268.40\"}"));
+        String[][] closes = {{"2026-07-20", "212.30"}, {"2026-08-19", "224.53"}};
+        for (String[] close : closes) {
+            jdbc.update(
+                    "INSERT INTO security_prices (symbol, price_day, price, currency, taken_at,"
+                            + " fetched_at) VALUES ('AAPL', ?::date, ?::numeric, 'USD',"
+                            + " ?::timestamptz, ?::timestamptz)",
+                    close[0],
+                    close[1],
+                    close[0] + "T00:00:00Z",
+                    close[0] + "T22:00:00Z");
+        }
+
+        Map<String, String> generated = new LinkedHashMap<>();
+        generated.put(
+                "GET /api/assets/ast-0010",
+                household.owner().get("/api/assets/" + brokerage).body());
+        generated.put(
+                "GET /api/assets/ast-0010/positions?range=1m",
+                household.owner().get(positions + "?range=1m").body());
+        generated.put(
+                "GET /api/assets/ast-0010/positions/pos-0001/entries?size=200",
+                household.owner().get(positions + "/" + vti + "/entries?size=200").body());
+        generated.put(
+                "GET /api/assets/values/history?kind=INVESTMENT&range=1m",
+                household
+                        .owner()
+                        .get("/api/assets/values/history?kind=INVESTMENT&range=1m")
+                        .body());
+        generated.put(
+                "GET /api/security-prices", household.owner().get("/api/security-prices").body());
+
+        String document =
+                pinTimestamps(
+                        canonicalise(
+                                render(generated, "INVESTMENT_API"),
+                                new Fixture(Map.of(), null, stable)));
+        compareOrWrite(document, COMMITTED_INVESTMENTS, REGENERATED_INVESTMENTS);
+    }
+
+    private UUID position(Household household, String path, String body) {
+        ApiResponse created = household.owner().post(path, body);
+        if (created.status() != 201) {
+            throw new AssertionError("could not seed a demo holding: " + created.body());
+        }
+        return UUID.fromString(created.stringField("id"));
     }
 
     private UUID createDemoAsset(Household household, String body) {
@@ -1134,6 +1258,9 @@ class DemoFixtureIT extends ApiTestBase {
 
     // ------------------------------------------------------------ weekly check-in (slice 14)
 
+    /** The Emergency fund's id in every fixture that names it: the goals list's and the week's. */
+    private static final String DEMO_EMERGENCY_FUND_ID = "gol-0002";
+
     private static final Path COMMITTED_CHECK_INS =
             Path.of("..", "tools", "ui", "fixtures", "check-in-api.generated.ts");
 
@@ -1178,6 +1305,9 @@ class DemoFixtureIT extends ApiTestBase {
         for (Map.Entry<String, String> category : new TreeMap<>(DEMO_CATEGORY_IDS).entrySet()) {
             stable.put(seededCategoryId(category.getKey()), category.getValue());
         }
+        // The week's surplus goes to the Emergency fund, which the goals fixture calls gol-0002.
+        // The check-in page matches goals by id, so the week has to name it the same (#94).
+        stable.put(ids.get("fund"), DEMO_EMERGENCY_FUND_ID);
 
         Map<String, String> generated = new LinkedHashMap<>();
         generated.put("GET /api/check-ins/current", owner.get("/api/check-ins/current").body());
@@ -2545,6 +2675,12 @@ class DemoFixtureIT extends ApiTestBase {
             throw new AssertionError("could not seed a demo transfer: " + created.body());
         }
         return UUID.fromString(created.stringField("id"));
+    }
+
+    private static void ok201(ApiResponse response) {
+        if (response.status() != 201) {
+            throw new AssertionError("a demo setup step failed: " + response.body());
+        }
     }
 
     private static void ok200(ApiResponse response) {

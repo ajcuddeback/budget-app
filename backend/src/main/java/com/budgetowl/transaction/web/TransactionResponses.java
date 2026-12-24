@@ -4,6 +4,7 @@ import com.budgetowl.planlink.web.PlanLinkResponses.PlanLinkResponse;
 import com.budgetowl.transaction.domain.CardCharge;
 import com.budgetowl.transaction.domain.TransactionStatus;
 import com.budgetowl.transaction.service.TransactionView;
+import com.fasterxml.jackson.annotation.JsonInclude;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -71,7 +72,8 @@ public final class TransactionResponses {
             long version,
             GoalChip goal,
             IncomeChip income,
-            PlanLinkResponse planLink) {
+            PlanLinkResponse planLink,
+            @JsonInclude(JsonInclude.Include.NON_DEFAULT) boolean synced) {
 
         /**
          * Redacted. A generated {@code toString} would put the household's amounts, payees and
@@ -113,7 +115,8 @@ public final class TransactionResponses {
                     transaction.version(),
                     GoalChip.of(transaction.goal()),
                     IncomeChip.of(transaction.income()),
-                    null);
+                    null,
+                    transaction.synced());
         }
 
         /** This answer, saying what the same save attached it to. */
@@ -144,7 +147,8 @@ public final class TransactionResponses {
                     version,
                     goal,
                     income,
-                    attached);
+                    attached,
+                    synced);
         }
     }
 

@@ -4,12 +4,14 @@ import com.budgetowl.account.domain.Account;
 import com.budgetowl.account.persistence.AccountRepository;
 import com.budgetowl.asset.domain.Asset;
 import com.budgetowl.asset.domain.AssetValue;
+import com.budgetowl.asset.domain.InvestmentBook;
 import com.budgetowl.asset.domain.MetalMovements;
 import com.budgetowl.asset.persistence.AssetRepository;
 import com.budgetowl.asset.persistence.AssetValueRepository;
 import com.budgetowl.asset.persistence.MetalEntryRepository;
 import com.budgetowl.asset.persistence.MetalMovementRow;
 import com.budgetowl.asset.service.AssetValuer;
+import com.budgetowl.asset.service.InvestmentBooks;
 import com.budgetowl.common.Money;
 import com.budgetowl.debt.domain.Debt;
 import com.budgetowl.debt.service.DebtBalanceService;
@@ -67,6 +69,7 @@ public class NetWorthHistoryEngine {
     private final MetalEntryRepository metalEntries;
     private final MetalPriceService metalPrices;
     private final DebtBalanceService debtBalances;
+    private final InvestmentBooks investments;
     private final Clock clock;
 
     public NetWorthHistoryEngine(
@@ -78,6 +81,7 @@ public class NetWorthHistoryEngine {
             MetalEntryRepository metalEntries,
             MetalPriceService metalPrices,
             DebtBalanceService debtBalances,
+            InvestmentBooks investments,
             Clock clock) {
         this.households = households;
         this.accounts = accounts;
@@ -87,6 +91,7 @@ public class NetWorthHistoryEngine {
         this.metalEntries = metalEntries;
         this.metalPrices = metalPrices;
         this.debtBalances = debtBalances;
+        this.investments = investments;
         this.clock = clock;
     }
 
@@ -271,6 +276,13 @@ public class NetWorthHistoryEngine {
             }
             movements.forEach((id, own) -> held.put(id, new MetalMovements.Timeline(own)));
         }
+        // What each investment valued from its holdings held and was worth, by the day (#99).
+        Map<UUID, InvestmentBook> books =
+                investments
+                        .load(
+                                householdId,
+                                owned.stream().filter(Asset::isValuedFromHoldings).toList())
+                        .books();
         List<AssetSeries> series = new ArrayList<>();
         for (Asset asset : owned) {
             AssetValuer.Cursor cursor =
@@ -280,20 +292,22 @@ public class NetWorthHistoryEngine {
                             asset.isLivePriced()
                                     ? spot.getOrDefault(asset.metal().orElseThrow(), List.of())
                                     : List.of(),
-                            held.get(asset.id()));
+                            held.get(asset.id()),
+                            books.get(asset.id()));
             // Held means today's rules count it: in the base currency and worth something today.
             // A metal with no price yet is worth nothing today, and must not stop the history of
             // everything else.
             boolean countedToday =
                     asset.currency().equals(base)
-                            && AssetValuer.valueOn(asset, LocalDate.now(clock), manual, spot, held)
+                            && AssetValuer.valueOn(
+                                            asset, LocalDate.now(clock), manual, spot, held, books)
                                     != null;
             series.add(
                     new AssetSeries(
                             asset.id(),
                             asset.name(),
                             asset.kind(),
-                            firstKnownDay(asset, manual, spot, zone),
+                            firstKnownDay(asset, manual, spot, zone, books.get(asset.id())),
                             countedToday,
                             cursor::valueOn));
         }
@@ -308,7 +322,8 @@ public class NetWorthHistoryEngine {
             Asset asset,
             Map<UUID, List<AssetValue>> manual,
             Map<Metal, List<MetalPrice>> spot,
-            ZoneId zone) {
+            ZoneId zone,
+            InvestmentBook book) {
         if (asset.isLivePriced()) {
             LocalDate added = LocalDate.ofInstant(asset.createdAt(), zone);
             for (MetalPrice price : spot.getOrDefault(asset.metal().orElseThrow(), List.of())) {
@@ -319,6 +334,13 @@ public class NetWorthHistoryEngine {
             return null;
         }
         List<AssetValue> values = manual.getOrDefault(asset.id(), List.of());
-        return values.isEmpty() ? null : values.getFirst().valueAsOf();
+        LocalDate firstValue = values.isEmpty() ? null : values.getFirst().valueAsOf();
+        if (book != null && book.firstEntryDate().isPresent()) {
+            // An investment valued from its holdings is known from its first entry, or from the
+            // value it had before, whichever is earlier (#99).
+            LocalDate firstEntry = book.firstEntryDate().get();
+            return firstValue == null || firstEntry.isBefore(firstValue) ? firstEntry : firstValue;
+        }
+        return firstValue;
     }
 }

@@ -1648,3 +1648,71 @@ it answers) and refreshes on every write. `ApiClient` asks once per launch inste
 until it has a yes. A covered write waits for that read (up to 5 s) rather than going without a key; only a failed or timed-out read means no key.
 
 _Added 2026-12-05 — #55 clients._
+
+## Apache HttpClient 5 logs secrets at DEBUG, and closing a response drains it
+
+(2026-12-23, bank connections.) `org.apache.hc.*` writes the request line, the `Authorization`
+header and whole bodies at `DEBUG`. A level in `application.yml` is undone by one environment
+variable, so `HttpClientLogSilencer` drops everything below `WARN` with a Logback turbo filter.
+Closing a response reads the rest of its body, and after `request.cancel()` it throws instead:
+`SimpleFinHttpClient` closes the client (`CloseMode.IMMEDIATE`) and never the response.
+
+## A change to `upgrade.sh` does not run during the upgrade that brings it
+
+Bash keeps reading the old file after `git checkout` replaces it, so a new step in `upgrade.sh`
+first runs on the following upgrade.
+
+## Parallel branches with reserved migration numbers must merge lowest first
+
+(2026-12-23, 0.7.0.) Flyway runs in order and `outOfOrder` is off. When branches reserve version
+numbers ahead of time (bank `V68`/`V69`, investments `V74`/`V75`), an install that has already
+applied a higher version refuses a lower one it has not seen ("Detected resolved migration not
+applied to database") and the app does not start. Merge and ship them together, or renumber the
+later-merged branch above the highest released version before it reaches `main` (bank's `V80` was
+renamed `V69` for this reason). Never turn on
+`outOfOrder` to paper over it: the lower migration would run after schema it did not expect.
+
+## The nightly secret scan reads all history; the pull-request scan reads only new commits
+
+(2026-12-24, #109.) gitleaks on a pull request scans that pull request's commits, so a finding in
+an older commit, or one a merge brings in, first fails the nightly run on `main`. Generated planner
+`itemKey`s (`bill.bill-rent.2026-07-01`) trip `generic-api-key`; `.gitleaks.toml` exempts exactly
+that line shape in `mobile/test/fixtures/*.generated.json`, for that rule only, so regenerating a
+fixture never needs a new entry. A made-up key in a hand-written test does: read it, then list its
+fingerprint (`commit:file:rule:line`, printed by the failing run) in `.gitleaksignore` with why.
+Better, write test keys that do not look like keys. CI runs gitleaks 8.24.3, and
+`tools/gitleaks-check.sh --selfcheck` (CI's secret-scan job, and verify.sh when gitleaks is installed)
+proves the exception merges with the default rule and stays narrow. To run it here:
+`go install github.com/zricethezav/gitleaks/v8@v8.24.3`.
+
+## A dev server started for a UI run must be stopped by its process group
+
+(2026-12-24.) `( npm start ) &` then `kill $!` stops only the subshell: npm's `sh -c ng serve` and
+`ng serve` live on, reparented to init, still serving the port and still holding every descriptor
+they inherited. One started by `userguide-capture.sh --serve` under `flock /tmp/budgetowl-ui.lock`
+kept the lock for an hour and served its worktree's build to other worktrees' `--serve` runs, which
+found the port already answering. `tools/dev-server.sh` starts the server with `setsid` and stops the
+whole group (`kill -- -PGID`), and both UI scripts refuse to start over a port that already answers.
+`tools/dev-server.sh --selfcheck` proves it, in verify.sh.
+
+## Two `SecretSealer` callers must not share an AAD shape
+
+(2026-12-24, notifications, ADR-0074.) The bank credential's AAD starts with the ASCII purpose
+`budgetowl:bank-credential` and a provider byte. A second kind of sealed secret under the same key
+uses `SecretBinding`: a leading `0x02` and a length-prefixed purpose, so no binding's AAD can equal a
+bank AAD and one purpose's ciphertext never opens as another's. Add a purpose there; never reuse
+`SecretContext` for something that is not a bank credential.
+
+## A symlinked `node_modules` in a worktree is not ignored
+
+A worktree can borrow the main checkout's `node_modules` with a symlink. `frontend/`'s is ignored,
+but `tools/ui/`'s shows as untracked, because a pattern ending in `/` matches only a directory.
+Exclude it when adding (`git add -A -- . ':!tools/ui/node_modules'`), and never commit the link.
+
+## The gate never tests "whatever answers on :4200"
+
+`tools/verify.sh` used to run the live UI checks against any app already answering on port 4200.
+With several worktrees on one machine, that was often another checkout's build — the gate then
+passed or failed on code it was not checking. It now uses a running app only when `UI_BASE_URL`
+names it, and otherwise starts this checkout's own server under `flock /tmp/budgetowl-ui.lock`
+(override with `UI_LOCK`), so it waits its turn instead of borrowing someone else's.

@@ -88,6 +88,11 @@ export interface BillOccurrence {
    */
   beforeStart?: boolean;
   /**
+   * Recorded after the bill's end date, and kept: an end date never removes a record (#85).
+   * Optional so a response from an older server still type-checks.
+   */
+  afterEnd?: boolean;
+  /**
    * Set while a card payment's automatic match is what marks this paid (#66, ADR-0058): the
    * payment's transfer and its date. Absent from a server a release behind; marking it by hand
    * clears it.
@@ -124,6 +129,16 @@ export interface Bill {
    */
   startDate?: string | null;
   /**
+   * `YYYY-MM-DD`: the last day an occurrence can fall on (#85). Nothing falls after it. Not
+   * retiring: the bill stays active. Absent from an older server, which reads as none.
+   */
+  endDate?: string | null;
+  /**
+   * The end date has gone by today, so the bill reads as ended. The server's answer, in the
+   * household's day. Absent from an older server, which reads as not ended.
+   */
+  ended?: boolean;
+  /**
    * "Paid from": the account Mark paid preselects, a card included. Optional so an older server's
    * response still type-checks; absent reads as none. An archived one is still named, and marked.
    */
@@ -134,6 +149,8 @@ export interface Bill {
   /** The debt this bill pays off, named. Absent from an older server. */
   debtId?: string | null;
   debtName?: string | null;
+  /** Logged on that debt this month already: ask unticked. Absent from an older server. */
+  existingPayment?: { amount: string; date: string } | null;
   /** "Where to pay", as stored. Absent from an older server. */
   payUrl?: string | null;
   /** The address to show — the bill's own, else its debt's — and its host, the visible text. */
@@ -198,6 +215,8 @@ export interface CreateBillRequest {
   /** Required when `amountVaries`, refused when not: the server will not guess either way. */
   tolerance?: string;
   startDate?: string;
+  /** The last day it falls due (#85). Absent: it goes on. */
+  endDate?: string;
   paidFromAccountId?: string;
   paysOffDebt?: PaysOffDebtRequest;
   payUrl?: string;
@@ -233,6 +252,11 @@ export interface UpdateBillRequest {
   active?: boolean;
   /** Three-way, as `categoryId` is. */
   startDate?: string | null;
+  /**
+   * Three-way, as `categoryId` is (#85). Sent only when it changed, so an edit that leaves it alone
+   * says nothing about it, as an older phone's edit does.
+   */
+  endDate?: string | null;
   /** Three-way, as `categoryId` is. */
   paidFromAccountId?: string | null;
   paysOffDebt?: PaysOffDebtRequest;
@@ -289,6 +313,10 @@ export interface RecordStatusRequest {
    * `paidFromAccountId` or `transactionId`; omitted, the server behaves as before.
    */
   recordDebtPayment?: boolean;
+  /** The offered bank row to use instead of recording one (rule 30). */
+  bankMatchToken?: string;
+  /** Bank rows were offered and a new one is recorded instead (rule 28a). */
+  bankRowsDeclined?: boolean;
 }
 
 /** Where an income figure came from. Only `MANUAL_ESTIMATE` is written until slice 13. */
@@ -326,6 +354,8 @@ export interface Paycheck {
   received: boolean;
   /** The deposit was written by this receipt (#87), so Undo removes it. Absent from an older server. */
   recordedTransaction?: boolean;
+  /** Received with no deposit behind it (#116): a deposit can still be linked. Absent from an older server. */
+  receivedWithoutDeposit?: boolean;
 }
 
 /**
@@ -412,8 +442,12 @@ export interface ReceivePaycheckRequest {
   transactionId?: string;
   /** Record the deposit in the source's account (#87). Never sent with `transactionId`. */
   recordDeposit?: boolean;
+  /** The offered bank row to use as the deposit (rule 30). */
+  bankMatchToken?: string;
   /** This client's opt-in (#115): a receipt with no deposit behind it is refused. Always sent. */
   requireDeposit?: boolean;
+  /** Bank rows were offered and a new one is recorded instead (rule 28a). */
+  bankRowsDeclined?: boolean;
 }
 
 /**
@@ -593,4 +627,65 @@ export interface NotInPlanLine {
 /** Whether a figure the server sent is negative, read from its sign and never from a parse. */
 export function isNegative(amount: string): boolean {
   return amount.trimStart().startsWith('-');
+}
+
+/** How often a steady charge comes (#98). A bill has no quarterly schedule, so none is offered. */
+export type SuggestionCadence = 'WEEKLY' | 'FORTNIGHTLY' | 'MONTHLY' | 'YEARLY';
+
+/**
+ * "Looks like a bill" (#98, `docs/features/bills-and-income.md`): one payee's steady charges on one
+ * account, with no bill covering them. Worked out by the server from the household's own rows;
+ * nothing is created until the person adds it. Amounts are strings (ADR-0006).
+ */
+export interface BillSuggestion {
+  payeeId: string;
+  payeeName: string;
+  accountId: string;
+  accountName: string | null;
+  amount: string;
+  amountVaries: boolean;
+  tolerance: string | null;
+  cadence: SuggestionCadence;
+  occurrences: number;
+  lastDate: string;
+  nextDate: string;
+  categoryId: string | null;
+  schedule: Schedule;
+}
+
+/** What "Add it" fills the bill form with. */
+export interface BillDraft {
+  name: string;
+  expectedAmount: string;
+  amountVaries: boolean;
+  tolerance: string | null;
+  categoryId: string | null;
+  paidFromAccountId: string | null;
+  schedule: Schedule;
+}
+
+export function cadenceKey(cadence: SuggestionCadence): MessageKey {
+  switch (cadence) {
+    case 'WEEKLY':
+      return 'bills.suggest.cadence.WEEKLY';
+    case 'FORTNIGHTLY':
+      return 'bills.suggest.cadence.FORTNIGHTLY';
+    case 'MONTHLY':
+      return 'bills.suggest.cadence.MONTHLY';
+    case 'YEARLY':
+      return 'bills.suggest.cadence.YEARLY';
+  }
+}
+
+/** The bill form's starting point for a suggestion: its name, amount and schedule. */
+export function draftFrom(suggestion: BillSuggestion): BillDraft {
+  return {
+    name: suggestion.payeeName.slice(0, 60),
+    expectedAmount: suggestion.amount,
+    amountVaries: suggestion.amountVaries,
+    tolerance: suggestion.tolerance,
+    categoryId: suggestion.categoryId,
+    paidFromAccountId: suggestion.accountId,
+    schedule: suggestion.schedule,
+  };
 }

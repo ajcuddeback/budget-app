@@ -5,6 +5,7 @@ import com.budgetowl.card.service.CardPaymentResult;
 import com.budgetowl.card.service.CardPaymentView;
 import com.budgetowl.card.service.CardView;
 import com.budgetowl.card.service.LumpSumView;
+import com.budgetowl.card.web.CardUsageResponses.CreditUsageResponse;
 import com.budgetowl.common.Money;
 import com.budgetowl.transaction.domain.CardCharge;
 import java.math.BigDecimal;
@@ -39,7 +40,8 @@ public final class CardResponses {
             BigDecimal paidThisMonth,
             BigDecimal paidLastMonth,
             BigDecimal minimumPayment,
-            LocalDate nextDueDate) {
+            LocalDate nextDueDate,
+            CreditUsageResponse usage) {
 
         static CardResponse of(CardView card) {
             return new CardResponse(
@@ -63,7 +65,8 @@ public final class CardResponses {
                     card.paidThisMonth().amount(),
                     card.paidLastMonth().amount(),
                     amount(card.minimumPayment()),
-                    card.nextDueDate());
+                    card.nextDueDate(),
+                    CreditUsageResponse.of(card.usage()));
         }
 
         @Override

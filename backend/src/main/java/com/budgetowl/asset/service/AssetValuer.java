@@ -2,6 +2,8 @@ package com.budgetowl.asset.service;
 
 import com.budgetowl.asset.domain.Asset;
 import com.budgetowl.asset.domain.AssetValue;
+import com.budgetowl.asset.domain.AssetValueSource;
+import com.budgetowl.asset.domain.InvestmentBook;
 import com.budgetowl.asset.domain.MetalMovements;
 import com.budgetowl.asset.persistence.AssetValueRepository;
 import com.budgetowl.asset.persistence.MetalEntryRepository;
@@ -12,6 +14,7 @@ import com.budgetowl.instance.domain.Metal;
 import com.budgetowl.instance.domain.MetalPrice;
 import com.budgetowl.instance.service.MetalPriceService;
 import java.math.BigDecimal;
+import java.time.Clock;
 import java.time.LocalDate;
 import java.util.Collection;
 import java.util.HashMap;
@@ -26,7 +29,9 @@ import org.springframework.transaction.annotation.Transactional;
  * two cannot disagree.
  *
  * <p>A manual asset is worth its latest typed value. A live-priced holding is worth its quantity at
- * the latest stored spot price, or nothing yet — reported as no value, never as zero.
+ * the latest stored spot price, or nothing yet — reported as no value, never as zero. An investment
+ * valued from its holdings is worth what its {@link InvestmentBook} says (#99), and its value entry
+ * before its first position.
  */
 @Service
 public class AssetValuer {
@@ -34,20 +39,54 @@ public class AssetValuer {
     private final AssetValueRepository values;
     private final MetalEntryRepository entries;
     private final MetalPriceService prices;
+    private final InvestmentBooks investments;
+    private final Clock clock;
 
     public AssetValuer(
-            AssetValueRepository values, MetalEntryRepository entries, MetalPriceService prices) {
+            AssetValueRepository values,
+            MetalEntryRepository entries,
+            MetalPriceService prices,
+            InvestmentBooks investments,
+            Clock clock) {
         this.values = values;
         this.entries = entries;
         this.prices = prices;
+        this.investments = investments;
+        this.clock = clock;
     }
 
     /**
      * @param value null when there is none
      * @param valueAsOf a manual value's day
      * @param price a live value's spot price
+     * @param valueSource where the value entry it is worth came from; null when it is not a value
+     *     entry (a spot price, holdings, or none)
+     * @param unpriced an investment valued from its holdings: how many positions held have no
+     *     price, and so add nothing
      */
-    public record Valued(Money value, LocalDate valueAsOf, SpotPrice price) {}
+    public record Valued(
+            Money value,
+            LocalDate valueAsOf,
+            SpotPrice price,
+            AssetValueSource valueSource,
+            int unpriced) {
+
+        public Valued(Money value, LocalDate valueAsOf, SpotPrice price) {
+            this(value, valueAsOf, price, null, 0);
+        }
+    }
+
+    /**
+     * Whether the asset is worth exactly this now, as every surface shows it: how an edit that
+     * sends the value back unchanged is told from a typed value (#63).
+     */
+    @Transactional(readOnly = true)
+    public boolean isWorth(UUID householdId, Asset asset, Money value) {
+        Valued now = valueAll(householdId, List.of(asset)).get(asset.id());
+        return now != null
+                && now.value() != null
+                && now.value().amount().compareTo(value.amount()) == 0;
+    }
 
     /** Each asset's current value. The caller has resolved {@code householdId} from membership. */
     @Transactional(readOnly = true)
@@ -62,8 +101,25 @@ public class AssetValuer {
             latest.put(row.assetId(), row);
         }
         Map<Metal, MetalPrice> spot = prices.latest();
+        InvestmentBooks.Loaded books =
+                assets.stream().anyMatch(Asset::isValuedFromHoldings)
+                        ? investments.load(
+                                householdId,
+                                assets.stream().filter(Asset::isValuedFromHoldings).toList())
+                        : InvestmentBooks.Loaded.none();
+        // Tomorrow, as an entry may be dated: what the household holds now.
+        LocalDate now = LocalDate.now(clock).plusDays(1);
         for (Asset asset : assets) {
-            valued.put(asset.id(), valueOf(asset, latest.get(asset.id()), spot));
+            Valued value = valueOf(asset, latest.get(asset.id()), spot);
+            InvestmentBook book = books.book(asset.id());
+            if (asset.isValuedFromHoldings()
+                    && asset.soldOn().isEmpty()
+                    && book != null
+                    && book.startedBy(now)) {
+                InvestmentBook.Valuation held = book.valueOn(now);
+                value = new Valued(held.value(), null, null, null, held.unpriced());
+            }
+            valued.put(asset.id(), value);
         }
         return valued;
     }
@@ -100,8 +156,30 @@ public class AssetValuer {
             Map<UUID, List<AssetValue>> manual,
             Map<Metal, List<MetalPrice>> spot,
             Map<UUID, MetalMovements.Timeline> held) {
+        return valueOn(asset, day, manual, spot, held, Map.of());
+    }
+
+    /**
+     * As above, an investment valued from its holdings read from {@code books} (#99): from its
+     * first entry on, quantity × price on the day; before it, its value entry then.
+     *
+     * @param books each such investment's book, by asset id
+     */
+    public static Money valueOn(
+            Asset asset,
+            LocalDate day,
+            Map<UUID, List<AssetValue>> manual,
+            Map<Metal, List<MetalPrice>> spot,
+            Map<UUID, MetalMovements.Timeline> held,
+            Map<UUID, InvestmentBook> books) {
         if (soldBy(asset, day)) {
             return Money.zero(asset.currency());
+        }
+        if (asset.isValuedFromHoldings()) {
+            InvestmentBook book = books.get(asset.id());
+            if (book != null && book.startedBy(day)) {
+                return book.valueOn(day).value();
+            }
         }
         if (asset.isLivePriced()) {
             MetalPrice latest = null;
@@ -138,6 +216,7 @@ public class AssetValuer {
         private final List<AssetValue> manual;
         private final List<MetalPrice> spot;
         private final MetalMovements.Timeline held;
+        private final InvestmentBook book;
         private int at = -1;
         private LocalDate last;
         private Money cached;
@@ -159,16 +238,33 @@ public class AssetValuer {
                 List<AssetValue> manual,
                 List<MetalPrice> spot,
                 MetalMovements.Timeline held) {
+            this(asset, manual, spot, held, null);
+        }
+
+        /**
+         * @param book an investment valued from its holdings: what it held and was worth by the day
+         *     (#99); null for anything else
+         */
+        public Cursor(
+                Asset asset,
+                List<AssetValue> manual,
+                List<MetalPrice> spot,
+                MetalMovements.Timeline held,
+                InvestmentBook book) {
             this.asset = asset;
             this.manual = manual;
             this.spot = spot;
             this.held = held;
+            this.book = asset.isValuedFromHoldings() ? book : null;
         }
 
         /** What the asset was worth on {@code day}, or null for none. */
         public Money valueOn(LocalDate day) {
             if (soldBy(asset, day)) {
                 return Money.zero(asset.currency());
+            }
+            if (book != null && book.startedBy(day)) {
+                return book.valueOn(day).value();
             }
             if (last != null && day.isBefore(last)) {
                 at = -1;
@@ -251,6 +347,10 @@ public class AssetValuer {
             return new Valued(null, null, null);
         }
         return new Valued(
-                Money.of(latestManual.value(), asset.currency()), latestManual.valueAsOf(), null);
+                Money.of(latestManual.value(), asset.currency()),
+                latestManual.valueAsOf(),
+                null,
+                latestManual.source(),
+                0);
     }
 }

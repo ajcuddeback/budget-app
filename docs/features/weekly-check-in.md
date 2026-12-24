@@ -139,6 +139,14 @@ counts as **answered** when every question in it has an answer, and *"Leave it"*
 From the step map: *"Confirms your paycheck landed and surfaces anything unusual — a charge twice
 its normal size, a bill that never appeared. Writes: income confirmed. Skips if nothing odd."*
 
+**Bank questions** (bank-connections.md rule 25). Unanswered "Same one?" questions, whatever their
+date, keep step 1 shown and count in its questions; the step carries `bankQuestions`. They are
+answered at once, outside the draft, and do not block finishing. Each is listed under **Needs you**
+with *Same one* (only when the server offers it), *New one* and *Skip*, before the check-in is
+started too; a `VIEWER` only reads. The web reads them from `GET /api/bank-matches` and re-reads the
+week after an answer. In a completed check-in they show in a *Needs you* card of their own. Home's
+check-in card adds them to its count and then says *"n waiting on you."*
+
 **Questions and information are apart.** The step's heading counts only its questions
 (*"One thing to look at"*). Under it, **Needs you** holds the questions and **For your
 information** the paycheck lines, so a line that needs nothing is never counted as one that does.
@@ -252,10 +260,12 @@ alongside so you decide with context. Writes: category, payee rule."*
   applied when that check-in is completed. A row placed by a rule is not a question, so a week
   where every row is placed skips step 2. The completion summary still lists *"3 rows filed by
   your rules"*.
-- **Rules do not act anywhere else.** Import still never sets a category (`file-import.md`
-  rule 8, decision 8), and neither does recording a transaction by hand. A rule whose category
-  has been archived offers nothing until the category is restored.
-- Rules are listed, and removable, from the categories page. See [UI](#ui).
+- **Since #97 (0.7.0, ADR-0076) payee rules are rules**: they also file and rename new imported and
+  synced rows, and are listed, ordered and edited on the Rules screen
+  ([transaction-rules.md](transaction-rules.md)). Recording a transaction by hand is still never
+  filed by a rule. A rule written here goes first in the order. Step 2 pre-answers from a payee's
+  own rule only; a rule matching text does not pre-answer it. A rule whose category has been
+  archived offers nothing until the category is restored.
 
 *"Owl could not place"* is canvas copy, and the assistant is not involved. Placement is a lookup
 table, as `../product/vision.md` says it should be (*"transaction categorisation, for one — uses a

@@ -1,5 +1,6 @@
 package com.budgetowl.account.web;
 
+import com.budgetowl.account.service.AccountBank;
 import com.budgetowl.account.service.AccountChanges;
 import com.budgetowl.account.service.AccountPage;
 import com.budgetowl.account.service.AccountService;
@@ -8,10 +9,13 @@ import com.budgetowl.account.service.NewAccount;
 import com.budgetowl.account.web.AccountRequests.CreateAccountRequest;
 import com.budgetowl.account.web.AccountRequests.UpdateAccountRequest;
 import com.budgetowl.account.web.AccountResponses.AccountResponse;
+import com.budgetowl.account.web.AccountResponses.BankResponse;
 import com.budgetowl.auth.service.TransportAuthentication;
+import com.budgetowl.common.Money;
 import com.budgetowl.common.web.PageResponse;
 import com.budgetowl.idempotency.web.Idempotent;
 import jakarta.validation.Valid;
+import java.math.BigDecimal;
 import java.net.URI;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
@@ -167,6 +171,25 @@ public class AccountController {
                 account.cardTerms().apr(),
                 account.createdAt(),
                 account.updatedAt(),
-                account.version());
+                account.version(),
+                bank(account.bank()));
+    }
+
+    private static BankResponse bank(AccountBank bank) {
+        if (bank == null) {
+            return null;
+        }
+        return new BankResponse(
+                amount(bank.balance()),
+                bank.asOf(),
+                bank.asOfDate(),
+                amount(bank.ledgerBalance()),
+                amount(bank.difference()),
+                bank.openQuestions(),
+                bank.lastSyncedAt());
+    }
+
+    private static BigDecimal amount(Money money) {
+        return money == null ? null : money.amount();
     }
 }

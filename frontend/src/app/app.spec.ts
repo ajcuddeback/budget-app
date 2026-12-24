@@ -119,6 +119,7 @@ describe('App', () => {
       'Insights',
       'Household',
       'Devices',
+      'Banks',
       'Preferences',
       "What's new",
       'Admin',

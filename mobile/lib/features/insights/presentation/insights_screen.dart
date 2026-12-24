@@ -8,9 +8,11 @@ import 'package:budget_owl/core/money/money.dart';
 import 'package:budget_owl/core/storage/temp_files.dart';
 import 'package:budget_owl/core/theme/app_theme.dart';
 import 'package:budget_owl/core/theme/tokens.dart';
+import 'package:budget_owl/features/accounts/data/cash_back.dart';
 import 'package:budget_owl/features/insights/data/csv_export.dart';
 import 'package:budget_owl/features/insights/data/reports_repository.dart';
 import 'package:budget_owl/features/insights/domain/reports.dart';
+import 'package:budget_owl/features/insights/presentation/cash_back_insight.dart';
 import 'package:budget_owl/features/insights/presentation/income_chart.dart';
 import 'package:budget_owl/l10n/gen/app_localizations.dart';
 import 'package:budget_owl/shared/widgets/screen.dart';
@@ -109,6 +111,7 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
       onRefresh: () => Future.wait([
         ref.read(incomeAndSpendingProvider(_rangeQuery).notifier).refresh(),
         ref.read(spendingByCategoryProvider(_shownMonth).notifier).refresh(),
+        ref.read(cashBackReportProvider.notifier).refresh(),
       ]),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -139,6 +142,7 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
                   if (report.currencies.length > 1) _currencySwitch(context, report, currency),
                   if (figures != null) _incomeCard(context, report, figures),
                   _whereCard(context, spending, currency),
+                  const CashBackInsight(),
                 ],
               );
             },

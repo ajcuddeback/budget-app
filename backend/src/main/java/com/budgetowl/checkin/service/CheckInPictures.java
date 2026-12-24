@@ -108,13 +108,16 @@ public class CheckInPictures {
     private final CheckInRepository checkIns;
     private final PayeeRuleRepository payeeRules;
     private final ChargeRuleRepository chargeRules;
+    private final CheckInBankQuestions bankQuestions;
 
     public CheckInPictures(
             CheckInSources sources,
             CheckInLedgerRepository ledger,
             CheckInRepository checkIns,
             PayeeRuleRepository payeeRules,
-            ChargeRuleRepository chargeRules) {
+            ChargeRuleRepository chargeRules,
+            CheckInBankQuestions bankQuestions) {
+        this.bankQuestions = bankQuestions;
         this.sources = sources;
         this.ledger = ledger;
         this.checkIns = checkIns;
@@ -274,8 +277,12 @@ public class CheckInPictures {
             List<Item> whatsNew = new ArrayList<>(overdue);
             whatsNew.addAll(unusual);
             boolean incomeOutstanding = income.stream().anyMatch(line -> !line.received());
-            if (hasQuestion(whatsNew) || incomeOutstanding) {
-                steps.add(step(Step.WHATS_NEW, whatsNew, names, income, null, null));
+            // Not part of the basis: an answer is written at once, outside the draft, and whatever
+            // it writes to the ledger moves the basis by itself.
+            int fromBank = bankQuestions.open(householdId);
+            if (hasQuestion(whatsNew) || incomeOutstanding || fromBank > 0) {
+                StepView first = step(Step.WHATS_NEW, whatsNew, names, income, null, null);
+                steps.add(fromBank > 0 ? first.withBankQuestions(fromBank) : first);
             }
             if (hasQuestion(categorize)) {
                 steps.add(
@@ -1190,6 +1197,7 @@ public class CheckInPictures {
                     null,
                     null,
                     null,
+                    null,
                     null);
         }
 
@@ -1255,7 +1263,8 @@ public class CheckInPictures {
                     null,
                     null,
                     null,
-                    cardsDue);
+                    cardsDue,
+                    null);
         }
 
         private StepView nextWeekStep(Figures figures, Map<UUID, String> names) {
@@ -1316,6 +1325,7 @@ public class CheckInPictures {
                     figures.choices,
                     due,
                     figures.streak,
+                    null,
                     null);
         }
 
@@ -1370,11 +1380,26 @@ public class CheckInPictures {
                     item.reason(),
                     item.suggested() == null ? null : item.suggested().billId(),
                     item.suggested() == null ? null : item.suggested().dueDate(),
-                    debt == null ? null : new DebtPrompt(debt.id(), debt.name()),
+                    debt == null ? null : prompt(debt, item),
                     ruled == null ? null : ruled.id(),
                     ruled == null ? null : ruled.name(),
                     preAnswer,
                     answer == null ? null : answerView(answer, names));
+        }
+
+        /** The bill date's month: the item's own, else the suggested one's, else the charge's. */
+        private DebtPrompt prompt(DebtView debt, Item item) {
+            LocalDate date = item.dueDate();
+            if (date == null) {
+                date =
+                        item.suggested() != null
+                                ? item.suggested().dueDate()
+                                : item.row() != null ? item.row().date() : today;
+            }
+            return new DebtPrompt(
+                    debt.id(),
+                    debt.name(),
+                    sources.loggedOnDebt(actorId, debt, YearMonth.from(date)).orElse(null));
         }
 
         private AnswerView answerView(CheckInAnswer answer, Map<UUID, String> names) {
@@ -1513,7 +1538,8 @@ public class CheckInPictures {
             YearMonth month = YearMonth.from(after);
             YearMonth last = month.plusMonths(12);
             while (dates.size() < count && !month.isAfter(last)) {
-                for (LocalDate date : Bill.datesIn(bill.recurrence(), bill.startDate(), month)) {
+                for (LocalDate date :
+                        Bill.datesIn(bill.recurrence(), bill.startDate(), bill.endDate(), month)) {
                     if (date.isAfter(after) && dates.size() < count) {
                         dates.add(date);
                     }

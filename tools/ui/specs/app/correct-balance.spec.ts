@@ -90,6 +90,61 @@ test.describe('Correct balance, in the dark theme', () => {
   });
 });
 
+/**
+ * A sign without a minus key (#147): a card is asked what is owed, as the bank shows it, and any
+ * other account has In the black / Overdrawn beside the figure. Both themes, both viewports.
+ */
+async function signs(page: Page, ui: Parameters<Parameters<typeof test>[2]>[0]['ui'], tag: string) {
+  await open(page);
+  await page.getByRole('button', { name: /^Correct balance Travel Card/ }).click();
+  await expect(dialog(page)).toContainText('Correct the balance of Travel Card');
+  const owed = dialog(page).getByRole('radiogroup', { name: 'Owed or in credit' });
+  await expect(owed.getByRole('radio', { name: 'Owed', exact: true })).toBeChecked();
+  const preview = page.waitForRequest(
+    (request) =>
+      request.url().endsWith('/balance-corrections/preview') &&
+      request.postDataJSON()?.statedBalance === '-350.00',
+  );
+  await dialog(page).getByLabel('Owed at the bank').fill('350.00');
+  await preview;
+  await expect(dialog(page)).toContainText('owed');
+  await expect(dialog(page)).toContainText('more owed');
+  await ui.shot(`correct-balance-card-${tag}`);
+  expect(await ui.a11y(`correct balance on a card, ${tag}`)).toBe(0);
+  await ui.noOverflow();
+  await dialog(page).getByRole('button', { name: 'Cancel' }).click();
+
+  await page.getByRole('button', { name: /^Correct balance Everyday Checking/ }).click();
+  const side = dialog(page).getByRole('radiogroup', { name: 'In the black or overdrawn' });
+  await expect(side.getByRole('radio', { name: 'In the black' })).toBeChecked();
+  await side.getByRole('radio', { name: 'Overdrawn' }).check();
+  const overdrawn = page.waitForRequest(
+    (request) =>
+      request.url().endsWith('/balance-corrections/preview') &&
+      request.postDataJSON()?.statedBalance === '-45.10',
+  );
+  await dialog(page).getByLabel('Balance at the bank').fill('45.10');
+  await overdrawn;
+  await expect(dialog(page)).toContainText('Correction:');
+  await ui.shot(`correct-balance-overdrawn-${tag}`);
+  expect(await ui.a11y(`correct balance overdrawn, ${tag}`)).toBe(0);
+  await ui.noOverflow();
+  ui.noErrors();
+}
+
+test.describe('Correct balance, without a minus key (#147)', () => {
+  test('a card asks what is owed; an account can be overdrawn', async ({ page, ui }) => {
+    await mockApi(page, { session: 'owner', balanceCorrection: 'demo' });
+    await signs(page, ui, 'light');
+  });
+
+  test('reads correctly in the dark', async ({ page, ui }) => {
+    await page.addInitScript(() => localStorage.setItem('budget-owl.theme', 'dark'));
+    await mockApi(page, { session: 'owner', balanceCorrection: 'demo' });
+    await signs(page, ui, 'dark');
+  });
+});
+
 test.describe('Correct balance, as a viewer and on an older server', () => {
   test('offers a viewer nothing', async ({ page }) => {
     await mockApi(page, { session: 'viewer', balanceCorrection: 'demo' });

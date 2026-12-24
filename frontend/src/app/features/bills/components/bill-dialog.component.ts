@@ -37,7 +37,7 @@ import {
   looksLikePayUrl,
 } from '../data/bill-patch';
 import { billPatchChangesAmount } from '../data/bill-terms';
-import { Bill } from '../data/bills.models';
+import { Bill, BillDraft } from '../data/bills.models';
 import {
   applyScheduleKind,
   buildScheduleGroup,
@@ -62,6 +62,24 @@ const DATE = /^(19\d{2}|[2-9]\d{3})-\d{2}-\d{2}$/;
 
 const fromDateValidator: ValidatorFn = (control) =>
   DATE.test(String(control.value ?? '')) ? null : { fromDate: true };
+
+/**
+ * "Ends on" is never before the bill starts (#85): its start date, or a fortnightly bill's first
+ * payment. ISO dates compare as text. The server checks too, and names the field.
+ */
+const endAfterStartValidator: ValidatorFn = (control) => {
+  const end = String(control.value ?? '');
+  const group = control.parent;
+  if (end === '' || group === null) {
+    return null;
+  }
+  const kind = String(group.get('schedule.kind')?.value ?? '');
+  const start = String(
+    (kind === 'FORTNIGHTLY' ? group.get('schedule.anchorDate') : group.get('startDate'))?.value ??
+      '',
+  );
+  return start !== '' && end < start ? { endBeforeStart: true } : null;
+};
 
 /** The device's own today, `YYYY-MM-DD`: "from today" is a calendar question. */
 function localToday(now: Date = new Date()): string {
@@ -103,6 +121,8 @@ export class BillDialogComponent {
   private readonly fb = inject(NonNullableFormBuilder);
 
   readonly bill = input<Bill | null>(null);
+  /** #98: what "Looks like a bill → Add it" fills a new bill with. */
+  readonly draft = input<BillDraft | null>(null);
   readonly categories = input.required<readonly Category[]>();
   /** Open accounts in the household's currency: what "Paid from" may newly name. */
   readonly accounts = input<readonly Account[]>([]);
@@ -145,6 +165,8 @@ export class BillDialogComponent {
     tolerance: [''],
     schedule: buildScheduleGroup(this.fb),
     startDate: [''],
+    // "Ends on" (#85): the last day it falls due. Empty, it goes on.
+    endDate: ['', [endAfterStartValidator]],
     paidFromAccountId: [''],
     payUrl: ['', [Validators.maxLength(2048), payUrlValidator]],
     // "From when?" (ADR-0056): required, and a real date, only while a dated field has changed.
@@ -199,6 +221,8 @@ export class BillDialogComponent {
   protected readonly showsStartDate = computed(
     () => this.kindNow() !== 'FORTNIGHTLY' && this.kindNow() !== 'ONE_TIME',
   );
+  /** A one-time item's date is its end too, so only a repeating bill asks when it stops. */
+  protected readonly showsEndDate = computed(() => this.kindNow() !== 'ONE_TIME');
 
   constructor() {
     // The kind is the one control that decides which other controls exist. Subscribed before the
@@ -224,9 +248,16 @@ export class BillDialogComponent {
       .pipe(takeUntilDestroyed())
       .subscribe((varies) => this.applyVaries(varies));
 
-    this.form.valueChanges
-      .pipe(takeUntilDestroyed())
-      .subscribe(() => this.formNow.set(this.form.getRawValue()));
+    this.form.valueChanges.pipe(takeUntilDestroyed()).subscribe(() => {
+      // The end is checked against a start that may just have moved, and said at once: the
+      // person moved the other field, so waiting for them to touch this one would hide it.
+      const end = this.form.controls.endDate;
+      end.updateValueAndValidity({ emitEvent: false });
+      if (end.hasError('endBeforeStart')) {
+        end.markAsTouched();
+      }
+      this.formNow.set(this.form.getRawValue());
+    });
 
     this.form.controls.debt.controls.mode.valueChanges
       .pipe(takeUntilDestroyed())
@@ -234,23 +265,35 @@ export class BillDialogComponent {
 
     effect(() => {
       const bill = this.bill();
+      const draft = bill ? null : this.draft();
+      const varies = bill?.amountVaries ?? draft?.amountVaries ?? false;
       this.form.reset(
         {
-          name: bill?.name ?? '',
-          expectedAmount: bill ? trimAmount(bill.expectedAmount) : '',
-          categoryId: bill?.categoryId ?? '',
-          amountVaries: bill?.amountVaries ?? false,
-          tolerance: bill?.tolerance ? trimAmount(bill.tolerance) : '',
+          name: bill?.name ?? draft?.name ?? '',
+          expectedAmount: bill
+            ? trimAmount(bill.expectedAmount)
+            : draft
+              ? trimAmount(draft.expectedAmount)
+              : '',
+          categoryId: bill?.categoryId ?? draft?.categoryId ?? '',
+          amountVaries: varies,
+          tolerance: bill?.tolerance
+            ? trimAmount(bill.tolerance)
+            : draft?.tolerance
+              ? trimAmount(draft.tolerance)
+              : '',
           startDate: bill?.startDate ?? '',
-          paidFromAccountId: bill?.paidFromAccountId ?? '',
+          endDate: bill?.endDate ?? '',
+          paidFromAccountId: bill?.paidFromAccountId ?? draft?.paidFromAccountId ?? '',
           payUrl: bill?.payUrl ?? '',
           effectiveFrom: untracked(this.today) || localToday(),
         },
         { emitEvent: false },
       );
-      resetScheduleGroup(this.form.controls.schedule, scheduleValueOf(bill?.schedule ?? null));
-      this.kindNow.set(bill?.schedule.kind ?? 'MONTHLY');
-      this.applyVaries(bill?.amountVaries ?? false);
+      const schedule = bill?.schedule ?? draft?.schedule ?? null;
+      resetScheduleGroup(this.form.controls.schedule, scheduleValueOf(schedule));
+      this.kindNow.set(schedule?.kind ?? 'MONTHLY');
+      this.applyVaries(varies);
       this.form.controls.debt.reset(
         {
           mode: 'none',

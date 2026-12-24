@@ -30,6 +30,8 @@ import java.util.UUID;
  * @param income the paycheck this deposit was received as, or null — the row's chip
  * @param balanceCorrection true for the row Correct balance recorded (#133): neither income nor
  *     spending, labelled as such, and only its note can be edited
+ * @param synced true when the row carries a bank sync's identity (bank-connections.md rule 19):
+ *     written by a sync, or adopted as the bank's line by "Same one"
  */
 public record TransactionView(
         UUID id,
@@ -55,7 +57,8 @@ public record TransactionView(
         long version,
         GoalLink goal,
         IncomeLink income,
-        boolean balanceCorrection) {
+        boolean balanceCorrection,
+        boolean synced) {
 
     /** The goal contribution a transaction is linked to: the row's goal chip. */
     public record GoalLink(UUID goalId, String name, UUID contributionId) {}

@@ -138,6 +138,24 @@ describe('I18nService', () => {
     expect(i18n.duration(7200)).toBe('2 hours');
   });
 
+  it('formats sizes, counts and spans for System health without touching money', () => {
+    expect(i18n.formatBytes(0)).toBe('0 bytes');
+    expect(i18n.formatBytes(999)).toBe('999 bytes');
+    expect(i18n.formatBytes(48_213)).toBe('48.2 kB');
+    expect(i18n.formatBytes(18_874_368)).toBe('18.9 MB');
+    expect(i18n.formatBytes(100_000_000_000)).toBe('100 GB');
+    expect(i18n.formatBytes(null)).toBe('');
+    expect(i18n.formatBytes(-1)).toBe('');
+    expect(i18n.formatCount(8760)).toBe('8,760');
+    expect(i18n.formatCount(undefined)).toBe('');
+    expect(i18n.formatSpan(30)).toBe('30 seconds');
+    expect(i18n.formatSpan(180)).toBe('3 minutes');
+    expect(i18n.formatSpan(3600)).toBe('1 hour');
+    expect(i18n.formatSpan(187_200)).toBe('2 days');
+    expect(i18n.formatSpan(-5)).toBe('0 seconds');
+    expect(i18n.formatSpan(null)).toBe('');
+  });
+
   it('knows which keys exist', () => {
     expect(i18n.has('nav.signOut')).toBe(true);
     expect(i18n.has('nope')).toBe(false);

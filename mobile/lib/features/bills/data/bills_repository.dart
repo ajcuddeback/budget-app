@@ -194,6 +194,9 @@ final class BillsWriter {
     CalendarDate dueDate, {
     required String paidFromAccountId,
     bool recordDebtPayment = false,
+    String? bankMatchToken,
+    String? actualAmount,
+    bool bankRowsDeclined = false,
   }) => record(
     billId,
     dueDate,
@@ -201,6 +204,9 @@ final class BillsWriter {
       CalendarDate.of(_ref.read(clockProvider)()),
       paidFromAccountId: paidFromAccountId,
       recordDebtPayment: recordDebtPayment,
+      bankMatchToken: bankMatchToken,
+      actualAmount: actualAmount,
+      bankRowsDeclined: bankRowsDeclined,
     ),
   );
 
@@ -217,7 +223,9 @@ final class BillsWriter {
   Future<void> forget(String billId, CalendarDate dueDate) =>
       _write('DELETE', _occurrence(billId, dueDate));
 
-  Future<void> createBill(BillForm form) => _write('POST', '/api/bills', createBillBody(form));
+  /// Returns the new bill's id, for a step that follows it ("Looks like a bill", #98).
+  Future<String?> createBill(BillForm form) async =>
+      (await _write('POST', '/api/bills', createBillBody(form)))?.stringOrNull('id');
 
   /// Sends the patch, or nothing when nothing changed. Returns whether anything was sent.
   Future<bool> updateBill(Bill original, BillForm form) async {
@@ -263,10 +271,17 @@ final class BillsWriter {
     CalendarDate payDate,
     String receivedAmount, {
     bool recordDeposit = false,
+    String? bankMatchToken,
+    bool bankRowsDeclined = false,
   }) => _write(
     'PUT',
     _paycheck(sourceId, payDate),
-    receiveBody(receivedAmount, recordDeposit: recordDeposit),
+    receiveBody(
+      receivedAmount,
+      recordDeposit: recordDeposit,
+      bankMatchToken: bankMatchToken,
+      bankRowsDeclined: bankRowsDeclined,
+    ),
     true,
   );
 

@@ -2,6 +2,7 @@ package com.budgetowl.asset.service;
 
 import com.budgetowl.asset.domain.Asset;
 import com.budgetowl.asset.domain.AssetKind;
+import com.budgetowl.asset.domain.InvestmentBook;
 import com.budgetowl.asset.persistence.AssetRepository;
 import com.budgetowl.asset.persistence.AssetValueRepository;
 import com.budgetowl.asset.persistence.AssetValueRow;
@@ -10,6 +11,7 @@ import com.budgetowl.asset.service.AssetValueHistoryCalculator.Timeline;
 import com.budgetowl.common.ErrorCode;
 import com.budgetowl.common.HouseholdDay;
 import com.budgetowl.common.InvalidRequestException;
+import com.budgetowl.common.Money;
 import com.budgetowl.common.NotFoundException;
 import com.budgetowl.household.domain.Household;
 import com.budgetowl.household.service.MembershipService;
@@ -41,16 +43,19 @@ public class AssetValueHistoryService {
     private final MembershipService memberships;
     private final AssetRepository assets;
     private final AssetValueRepository values;
+    private final InvestmentBooks investments;
     private final Clock clock;
 
     public AssetValueHistoryService(
             MembershipService memberships,
             AssetRepository assets,
             AssetValueRepository values,
+            InvestmentBooks investments,
             Clock clock) {
         this.memberships = memberships;
         this.assets = assets;
         this.values = values;
+        this.investments = investments;
         this.clock = clock;
     }
 
@@ -103,7 +108,8 @@ public class AssetValueHistoryService {
             throw AssetValueEntryService.metalRefused();
         }
         List<AssetValueRow> entries = rows(household.id(), List.of(asset.id()), range);
-        return series(asset, closed(asset, AssetValueHistoryCalculator.timeline(entries)), range);
+        InvestmentBooks.Loaded books = books(household.id(), List.of(asset));
+        return series(asset, timelineOf(asset, entries, books), range);
     }
 
     /**
@@ -132,14 +138,12 @@ public class AssetValueHistoryService {
             }
         }
         String base = household.baseCurrency().getCurrencyCode();
+        InvestmentBooks.Loaded books = books(household.id(), ofKind);
         List<AssetSeries> series = new ArrayList<>();
         List<Timeline> summed = new ArrayList<>();
         for (Asset asset : ofKind) {
             Timeline timeline =
-                    closed(
-                            asset,
-                            AssetValueHistoryCalculator.timeline(
-                                    entries.getOrDefault(asset.id(), List.of())));
+                    timelineOf(asset, entries.getOrDefault(asset.id(), List.of()), books);
             series.add(series(asset, timeline, range));
             if (asset.currency().getCurrencyCode().equals(base)) {
                 summed.add(timeline);
@@ -161,6 +165,41 @@ public class AssetValueHistoryService {
         return from == null
                 ? values.findRows(householdId, assetIds)
                 : values.findRowsFrom(householdId, assetIds, from);
+    }
+
+    private InvestmentBooks.Loaded books(UUID householdId, List<Asset> found) {
+        List<Asset> fromHoldings = found.stream().filter(Asset::isValuedFromHoldings).toList();
+        return fromHoldings.isEmpty()
+                ? InvestmentBooks.Loaded.none()
+                : investments.load(householdId, fromHoldings);
+    }
+
+    /**
+     * An asset's value as steps: its entries, or for an investment valued from its holdings, its
+     * entries before the first position's entry and then its holdings' value on each day it can
+     * change (#99). A day on which something held had no price at all is not a point.
+     */
+    private static Timeline timelineOf(
+            Asset asset, List<AssetValueRow> entries, InvestmentBooks.Loaded books) {
+        Timeline typed = AssetValueHistoryCalculator.timeline(entries);
+        InvestmentBook book = asset.isValuedFromHoldings() ? books.book(asset.id()) : null;
+        if (book == null || book.firstEntryDate().isEmpty()) {
+            return closed(asset, typed);
+        }
+        LocalDate first = book.firstEntryDate().get();
+        List<Step> steps = new ArrayList<>();
+        for (Step step : typed.steps()) {
+            if (step.day().isBefore(first)) {
+                steps.add(step);
+            }
+        }
+        for (LocalDate day : book.changeDays().tailSet(first, true)) {
+            Money value = book.valueOn(day).value();
+            if (value != null) {
+                steps.add(new Step(day, value.amount()));
+            }
+        }
+        return closed(asset, new Timeline(steps));
     }
 
     /** A sold asset is worth nothing from the day it was sold; the line before is kept. */
@@ -211,7 +250,7 @@ public class AssetValueHistoryService {
         if (kind == null) {
             throw new InvalidRequestException(
                     ErrorCode.VALIDATION_FAILED,
-                    "kind is one of PROPERTY, VEHICLE, OTHER",
+                    "kind is one of PROPERTY, VEHICLE, INVESTMENT, OTHER",
                     Map.of("field", "kind"));
         }
         if (kind == AssetKind.PRECIOUS_METAL) {

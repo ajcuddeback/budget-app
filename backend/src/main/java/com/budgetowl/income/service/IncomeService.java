@@ -2,6 +2,7 @@ package com.budgetowl.income.service;
 
 import com.budgetowl.account.domain.Account;
 import com.budgetowl.account.persistence.AccountRepository;
+import com.budgetowl.bankmatch.service.BankRows;
 import com.budgetowl.common.AmountText;
 import com.budgetowl.common.CalendarRange;
 import com.budgetowl.common.Change;
@@ -103,6 +104,8 @@ public class IncomeService {
     private final PlanLinkGate gate;
     private final Clock clock;
 
+    private final BankRows bankRows;
+
     public IncomeService(
             IncomeSourceRepository sources,
             IncomeTermsRepository terms,
@@ -115,7 +118,9 @@ public class IncomeService {
             MembershipService memberships,
             PlanLinkRepository links,
             PlanLinkGate gate,
-            Clock clock) {
+            Clock clock,
+            BankRows bankRows) {
+        this.bankRows = bankRows;
         this.sources = sources;
         this.terms = terms;
         this.receipts = receipts;
@@ -399,9 +404,57 @@ public class IncomeService {
             UUID transactionId,
             Boolean recordDeposit,
             boolean requireDeposit) {
+        return receive(
+                actorId,
+                sourceId,
+                payDate,
+                receivedAmount,
+                transactionId,
+                recordDeposit,
+                requireDeposit,
+                null);
+    }
+
+    /**
+     * {@link #receive(UUID, UUID, LocalDate, String, UUID, Boolean, boolean)}, using the bank's row
+     * the token names as the deposit (rule 30): linked, not recorded, so undo leaves it.
+     *
+     * @throws ConflictException {@code bank-match-stale}
+     */
+    @Transactional
+    public PaycheckView receive(
+            UUID actorId,
+            UUID sourceId,
+            LocalDate payDate,
+            String receivedAmount,
+            UUID requestedTransactionId,
+            Boolean recordDeposit,
+            boolean requireDeposit,
+            String bankMatchToken) {
         HouseholdMember membership = memberships.requireWriteAccess(actorId);
         CalendarRange.within(payDate, "payDate");
         Household household = membership.household();
+        if (bankMatchToken != null
+                && requestedTransactionId == null
+                && !Boolean.TRUE.equals(recordDeposit)
+                && receivedAmount != null) {
+            PaycheckView repeat =
+                    alreadyReceived(household, sourceId, payDate, receivedAmount, bankMatchToken);
+            if (repeat != null) {
+                return repeat;
+            }
+        }
+        UUID transactionId =
+                bankMatchToken == null
+                        ? requestedTransactionId
+                        : claimDeposit(
+                                household,
+                                sourceId,
+                                payDate,
+                                receivedAmount,
+                                requestedTransactionId,
+                                recordDeposit,
+                                bankMatchToken);
         // The deposit it is given and the one it already has (re-stating may amend, move or remove
         // it), in id order, and both before the source, as attaching a deposit takes it. An absent
         // one is answered below.
@@ -476,6 +529,79 @@ public class IncomeService {
                 saved.recordedTransaction(),
                 actorId);
         return IncomePlan.paycheck(IncomeSourceRow.of(source), payDate, planned, saved, currency);
+    }
+
+    /**
+     * The paycheck as it stands when this request already succeeded: it holds the token's row, for
+     * the amount sent, in the source's account. Null when it does not.
+     */
+    private PaycheckView alreadyReceived(
+            Household household,
+            UUID sourceId,
+            LocalDate payDate,
+            String receivedAmount,
+            String bankMatchToken) {
+        Transaction named = bankRows.lockNamed(household.id(), List.of(bankMatchToken)).getFirst();
+        IncomeSource source = sources.findByIdAndHouseholdId(sourceId, household.id()).orElse(null);
+        IncomeReceipt receipt = receipts.findOne(household.id(), sourceId, payDate).orElse(null);
+        Currency currency = household.baseCurrency();
+        Money amount =
+                AmountText.parse(
+                        receivedAmount, currency, AmountText.Sign.POSITIVE, "receivedAmount");
+        if (source == null
+                || receipt == null
+                || receipt.recordedTransaction()
+                || !receipt.transactionId().equals(Optional.of(named.id()))
+                || !source.accountId().equals(Optional.of(named.accountId()))
+                || receipt.receivedAmount().compareTo(amount.amount()) != 0) {
+            return null;
+        }
+        return IncomePlan.paycheck(
+                IncomeSourceRow.of(source),
+                payDate,
+                planned(source, payDate, currency),
+                receipt,
+                currency);
+    }
+
+    private UUID claimDeposit(
+            Household household,
+            UUID sourceId,
+            LocalDate payDate,
+            String receivedAmount,
+            UUID transactionId,
+            Boolean recordDeposit,
+            String bankMatchToken) {
+        if (transactionId != null || Boolean.TRUE.equals(recordDeposit) || receivedAmount == null) {
+            throw new InvalidRequestException(
+                    ErrorCode.VALIDATION_FAILED,
+                    "a bank row is used with its amount, instead of recording or linking",
+                    Map.of("field", "bankMatchToken", "reason", "one-or-the-other"));
+        }
+        IncomeSource source =
+                sources.findByIdAndHouseholdId(sourceId, household.id())
+                        .orElseThrow(() -> new NotFoundException("no such income source"));
+        UUID accountId =
+                source.accountId()
+                        .orElseThrow(
+                                () ->
+                                        new InvalidRequestException(
+                                                ErrorCode.VALIDATION_FAILED,
+                                                "this income source has no account",
+                                                Map.of(
+                                                        "field",
+                                                        "bankMatchToken",
+                                                        "reason",
+                                                        "no-account")));
+        Money amount =
+                AmountText.parse(
+                        receivedAmount,
+                        household.baseCurrency(),
+                        AmountText.Sign.POSITIVE,
+                        "receivedAmount");
+        return bankRows.claimOne(
+                        household.id(), bankMatchToken, accountId, amount.amount(), payDate)
+                .id();
     }
 
     /**
@@ -650,10 +776,17 @@ public class IncomeService {
 
     /**
      * Marks a paycheck received against a deposit that is already in the ledger (#112): the same
-     * save as {@link #receive} with a {@code transactionId}, for a paycheck nobody has received
-     * yet. The received amount is the deposit's own.
+     * save as {@link #receive} with a {@code transactionId}, for a paycheck not yet received, or
+     * received with no deposit. The received amount is the deposit's own.
      *
-     * @throws ConflictException {@code conflict} when the paycheck is already received
+     * <p>A paycheck already marked received with no deposit behind it is filled in (#116): the same
+     * receipt now names this deposit and its amount, so the paycheck is received once, not twice,
+     * and it remembers the amount it was received at ({@code received_before_fill}, V83). Detaching
+     * the deposit later, or deleting it, puts the paycheck back at that amount, received with no
+     * deposit ({@link #releaseDeposit}; ADR-0045).
+     *
+     * @throws ConflictException {@code conflict} when the paycheck is already received with a
+     *     deposit
      * @throws NotFoundException for a source, a pay date or a transaction that is not this
      *     household's, or a date the source projects no paycheck on
      */
@@ -663,15 +796,32 @@ public class IncomeService {
         UUID householdId = memberships.requireWriteAccess(actorId).household().id();
         CalendarRange.within(payDate, "payDate");
         requireLocked(sourceId, householdId);
-        if (receipts.findOne(householdId, sourceId, payDate).isPresent()) {
+        IncomeReceipt bare = receipts.findOne(householdId, sourceId, payDate).orElse(null);
+        if (bare != null && bare.transactionId().isPresent()) {
             throw new ConflictException(
                     ErrorCode.CONFLICT, "this paycheck is already marked received");
         }
+        // A fill: remember what it was received at, so unlinking puts it back (#116, V83).
+        BigDecimal before = bare == null ? null : bare.receivedAmount();
         Transaction deposit =
                 deposits.findByIdAndHouseholdId(transactionId, householdId)
                         .orElseThrow(() -> new NotFoundException("no such transaction"));
-        return receive(
-                actorId, sourceId, payDate, deposit.amount().toPlainString(), deposit.id(), null);
+        PaycheckView received =
+                receive(
+                        actorId,
+                        sourceId,
+                        payDate,
+                        deposit.amount().toPlainString(),
+                        deposit.id(),
+                        null);
+        if (before != null) {
+            IncomeReceipt filled =
+                    receipts.findOne(householdId, sourceId, payDate)
+                            .orElseThrow(() -> new IllegalStateException("the fill was not saved"));
+            filled.filledFrom(before);
+            saveReceiptDistinctly(filled);
+        }
+        return received;
     }
 
     /** A paycheck returned to expected by detaching its deposit. */
@@ -679,8 +829,10 @@ public class IncomeService {
 
     /**
      * Detach: the paycheck this deposit was received as counts its plan figure again, and the
-     * deposit stays in the ledger. A deposit the receipt <em>recorded</em> is the receipt's, and
-     * undoing it deletes it, so it is refused: undo the paycheck instead.
+     * deposit stays in the ledger. A deposit that filled a paycheck already received with none
+     * (#116) puts that paycheck back as it was instead: received, no deposit, at the amount it was
+     * received at. A deposit the receipt <em>recorded</em> is the receipt's, and undoing it deletes
+     * it, so it is refused: undo the paycheck instead.
      *
      * @return what was released, or empty when no paycheck of this household was received as it
      * @throws ConflictException {@code transaction-recorded-by-income}
@@ -702,7 +854,13 @@ public class IncomeService {
                     ErrorCode.TRANSACTION_RECORDED_BY_INCOME,
                     "a paycheck recorded this deposit; undo the paycheck instead");
         }
-        receipts.delete(receipt);
+        if (receipt.isFill()) {
+            // It was received before the deposit filled it: put it back as it was (#116).
+            receipt.unfill();
+            saveReceiptDistinctly(receipt);
+        } else {
+            receipts.delete(receipt);
+        }
         log.info(
                 "paycheck receipt released from its deposit householdId={} incomeSourceId={}"
                         + " payDate={} byUserId={}",

@@ -110,6 +110,13 @@ CalendarDate? _dateOrNull(JsonMap json, String key) {
 CalendarDate _date(JsonMap json, String key) =>
     _dateOrNull(json, key) ?? (throw UnexpectedJson('$key is not a date'));
 
+({Money amount, CalendarDate date})? _loggedOrNull(JsonMap? prompt) {
+  final logged = prompt?.objectOrNull('existingPayment');
+  return logged == null
+      ? null
+      : (amount: _money(logged.object('amount')), date: _date(logged, 'date'));
+}
+
 /// `{"amount": "63.0000", "currency": "USD"}`.
 Money _money(JsonMap json) {
   try {
@@ -245,6 +252,7 @@ final class Item {
     this.suggestedBillId,
     this.suggestedDueDate,
     this.debtPromptName,
+    this.debtLogged,
     this.ruleCategoryId,
     this.ruleCategoryName,
     this.preAnswer,
@@ -271,6 +279,7 @@ final class Item {
     suggestedBillId: json.stringOrNull('suggestedBillId'),
     suggestedDueDate: _dateOrNull(json, 'suggestedDueDate'),
     debtPromptName: json.objectOrNull('debtPrompt')?.string('debtName'),
+    debtLogged: _loggedOrNull(json.objectOrNull('debtPrompt')),
     ruleCategoryId: json.stringOrNull('ruleCategoryId'),
     ruleCategoryName: json.stringOrNull('ruleCategoryName'),
     preAnswer: json.objectOrNull('preAnswer') == null
@@ -307,6 +316,9 @@ final class Item {
 
   /// The debt-plan prompt's debt, when this bill is a debt's bill row.
   final String? debtPromptName;
+
+  /// Already logged on that debt in the bill date's month, for the prompt to say so (#113).
+  final ({Money amount, CalendarDate date})? debtLogged;
   final String? ruleCategoryId;
   final String? ruleCategoryName;
   final PreAnswer? preAnswer;
@@ -617,6 +629,7 @@ final class CheckInStep {
     this.choices,
     this.dueNextWeek,
     this.streak,
+    this.bankQuestions = 0,
   });
 
   factory CheckInStep.fromJson(JsonMap json) => CheckInStep(
@@ -636,6 +649,8 @@ final class CheckInStep {
     choices: _objectsOrNull(json, 'choices')?.map(Choice.fromJson).toList(),
     dueNextWeek: _objectsOrNull(json, 'dueNextWeek')?.map(DueLine.fromJson).toList(),
     streak: json.objectOrNull('streak') == null ? null : Streak.fromJson(json.object('streak')),
+    // Absent when none, and from a server older than bank connections.
+    bankQuestions: json.integerOr('bankQuestions', fallback: 0),
   );
 
   final StepName step;
@@ -658,6 +673,9 @@ final class CheckInStep {
   final List<Choice>? choices;
   final List<DueLine>? dueNextWeek;
   final Streak? streak;
+
+  /// Step 1's open bank "Same one?" questions, already counted in [questions].
+  final int bankQuestions;
 
   Item? get allocation {
     for (final item in items) {

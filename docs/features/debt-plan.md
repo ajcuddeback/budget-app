@@ -381,6 +381,21 @@ escrow included, and the minimum it carries is not counted again. A debt's own `
 money paid outside any bill, so the summary's `planExtra` includes it, beside `left` and never
 subtracted, as the plan's extra is.
 
+**When the bill ends (#85, 0.7.0).** A linked bill with an end date pays the debt on its dates up to
+and including that day. A month in which it has no such date (every month after the end, and the
+end month itself when its date falls after the end) pays the debt's **own minimum**, plus its own
+extra, exactly as if no bill were linked. That is the bills term's own rule: a bill that falls in a
+month carries the debt's minimum there, and one that does not leaves the minimum to be counted on
+its own (`debtMinimumsNotInBills`), so What's left and the plan agree in every month. Before the end
+nothing changes. It applies wherever a month's own payment is read (`OwnPayments.paymentIn`): the
+debt page's projection and schedule, the payoff ladder, the payoff and debt-free months, the
+interest saved and the debt plan's chart. `OwnPayments.mostInAMonth` bounds the minimum as well, so
+the ladder's early exit stays a bound. The Planner reads a month's debt term through the same
+summary rule, so a scenario that ends a debt's bill counts the minimum on its own from the month
+after (`ScenarioDatedBillChangeIT`). `DebtBillEndIT` pins it: the payments either side of the end,
+the payoff month and interest equal to the same loan with no bill paying $100 of its own until that
+month, the debt plan's rung, and What's left's `debtPayments` in both months.
+
 **A payment recorded from a bill records what went to the loan.** The check-in's *"Also record this
 against …"* writes the occurrence's amount less the parts, or, unconfirmed and above the minimum per
 payment, the minimum per payment; nothing when that is zero. A payment logged by hand is the amount
@@ -545,7 +560,8 @@ source `PAST_STATEMENT`. **It never changes the debt's current anchor, `/api/deb
 The as-of rule becomes: drop every anchor superseded by a later-written confirmation dated on or
 before it; of the rest, take the latest dated on or before the day. A past statement supersedes
 nothing. On the debt's **Payments** tab: **Add an old statement**, and the list of kept balances,
-each removable if it is a past statement (a confirmation is not removable here). Removing marks the
+each removable unless it is the debt's current balance (#74: an old statement, a confirmation since
+replaced, or the balance the debt was created with once another has replaced it). Removing marks the
 history dirty. Web and phone.
 
 #### As built (backend, #73)
@@ -595,12 +611,17 @@ history dirty. Web and phone.
   /api/debts/{id}/balances` (paginated, newest date first, every kept balance with `removable`).
   Members write, a `VIEWER` reads (`403 read-only-role`); a debt that is not the household's is
   `404`. The date must be before the debt's current balance date, not before 1900 and not in the
-  future; the balance is a non-negative decimal string. **The statement is stored as typed**: unlike a
-  confirmation it is not adjusted for payments dated on its own day, so that day reads the figure less
-  that day's principal. A card-ledger debt is refused (`409 debt-balance-from-account`); a debt takes at
-  most 240 (`409 past-balance-limit-reached`). Only a `PAST_STATEMENT` row is removable; any other kept
-  balance is `409 conflict`, one that is not the debt's is `404`. Both writes take the debt's row lock
-  (as a confirmation does) and mark the history from the statement's date, in the same transaction.
+  future; the balance is a non-negative decimal string. **The statement is stored as typed**: unlike
+  a confirmation it is not adjusted for payments dated on its own day, so that day reads the figure
+  less that day's principal. A card-ledger debt is refused (`409 debt-balance-from-account`); a debt
+  takes at most 240 (`409 past-balance-limit-reached`). Every kept balance but the debt's
+  **current** one is removable (#74): the current one is the latest-written non-old-statement anchor
+  with the debt's own date and balance (else the latest written), worked out under the debt's lock
+  and excluded in the `DELETE`'s own `WHERE`, so it is `409 conflict` and today's balance can never
+  be removed; one that is not the debt's is `404`. Removing a confirmation brings back what it
+  superseded; removing the earliest moves the debt's first day later. Before #74 only a
+  `PAST_STATEMENT` row was removable. Both writes take the debt's row lock (as a confirmation does)
+  and mark the history from the statement's date, in the same transaction.
 - **The as-of rule** is `DebtTimeline.notSuperseded` + `anchorOn`. The net worth history reads the
   same one.
 
@@ -697,14 +718,18 @@ The projection keeps starting from today's balance.
   to the next rung that takes roll-over, like freed money. If the debt has cleared by then, the
   whole amount rolls on.
 - **A *Let the plan decide* row** joins the month's pool with the plan's extra and goes to the top
-  rung, with overflow rolling down. The target is derived on read, never stored, **per month** (#134):
-  it is the first rung, in the selected strategy's order, that takes roll-over and still owes at
-  the start of the row's month in the plan's own projection (opening balance above zero, with the
-  household's planned extras). So the current month's row names today's top rung, and once that
-  rung clears a later month's row names the next one. It is shown as *"Let the plan decide (Visa
-  now)"* for the current month and *"Let the plan decide (Erica Discover in June 2027)"* for a
-  later one; when no rung owes in the month it is plain *"Let the plan decide"* and the row is
-  *not needed*.
+  rung, with overflow rolling down. The target is derived on read, never stored, **per month**
+  (#134): it is the first rung, in the selected strategy's order, that takes roll-over and still
+  owes **after the plan's own payments** in the row's month, in the plan's own projection with the
+  household's planned extras (a row's closing balance plus what planned extras added to it). That is
+  where the money lands, and it is how the add/edit sheet names its rung too, so in the month the
+  plan's payments clear the top rung, a saved row and the sheet both name the next one (#146;
+  before, a saved row named the rung owing at the month's *start*). Naming the next rung in that
+  month is intended, not a fallback: the plan's roll-over goes there, so the extra does too. So the
+  current month's row names today's top rung, and once that rung clears a later month's row names
+  the next one. It is shown as *"Let the plan decide (Visa now)"* for the current month and *"Let
+  the plan decide (Erica Discover in June 2027)"* for a later one; when no rung owes in the month it
+  is plain *"Let the plan decide"* and the row is *not needed*.
 - **Archived debts** don't count their rows until they are unarchived.
 - **No rung left to take it:** the row is not committed, and the plan says *"not needed"*.
 - **Everything follows from that one projection:** payoff dates, interest saved, *Balance to zero*,
@@ -860,8 +885,8 @@ the server upgrades first.
   that are listed, so a row and a total cannot disagree. The weekly check-in's figure is derived
   from `left` (ADR-0040), so it falls by the same amount in that month and in no other.
 - **`target`** is `{ debtId, name, reason }`: the debt that takes the money (a debt's own row, or
-  for a *Let the plan decide* row the first rung that takes roll-over and still owes at the start
-  of the row's own month, #134), or no `debtId` with
+  for a *Let the plan decide* row the first rung that takes roll-over and still owes after the
+  plan's own payments in the row's own month, #134, #146), or no `debtId` with
   `reason` `no-rung`; a debt's row carries `archived` or `paid-off` (it rolls on to the top rung).
   Never stored.
 - **Routes.** `GET /api/debt-plan/planned-extras` (`debtId`, `month`, `from`, `page`, `size`; the
@@ -1290,6 +1315,11 @@ and the anchor moves. History is never silently adjusted to agree with the prese
 the screen says the debt is overpaid by that amount. Clamping would hide a real error in somebody's
 favour, and bills already set the precedent that a figure is rendered negative when it is negative.
 
+**Using the bank's row.** `POST /api/debts/{id}/payments` takes an optional `bankMatchToken`
+instead of `recordTransaction` or `transactionId`: the payment links the synced row, takes its date,
+records nothing, and deleting the payment keeps the row ([bank-connections](bank-connections.md),
+rule 30).
+
 ### Balance sources
 
 `CONFIRMED` · `ESTIMATED` · `LINKED_STATEMENT`, and **the UI never renders two of them
@@ -1392,6 +1422,11 @@ predate `type`:
   when it fits the new kind and otherwise takes that kind's own.
 
 The type is never logged, like the servicer: *Medical* says something about somebody's health.
+
+**A revolving debt may have a credit limit** (#64, 0.7.0): its own (`debts.credit_limit`) when no
+card is behind it, the card's when it is held at one. With a limit, the debt's Overview shows its
+balance against it — *"34% used · $3,275.00 available"*, a bar and the household's usage note.
+Moving to an installment type clears it. See `money-flow.md`, *Credit limits and usage*.
 
 ### Money rules
 
@@ -2584,10 +2619,10 @@ check-in use, linked to the occurrence (`bill_occurrence_id`), for the occurrenc
 escrow, insurance and fees (ADR-0047), dated the day it was paid (never later than today). It records
 no transaction of its own: the mark already recorded the spending, so the account is debited once.
 One payment per occurrence holds, so a repeat is a success that writes no second. Un-paying
-(`DUE`, `SKIPPED`, or `DELETE` of the occurrence) takes back the payment that names the transaction
-the mark recorded, and nothing else (ADR-0045): a payment an attach, a check-in or the log sheet
-wrote is never touched. The full contract, the refusals and the lock order are in
-`bills-and-income.md`.
+(`DUE`, `SKIPPED`, `DELETE` of the occurrence, or detaching its transaction) takes back the payment
+the occurrence logged, whether the mark, an attach or a check-in wrote it (#113, ADR-0045). A
+payment added on the debt itself (the log sheet) answers no occurrence and is never touched. The
+full contract, the refusals and the lock order are in `bills-and-income.md`.
 
 **Deviation from the controls table:** the degrees-of-freedom rule is enforced in the **service**
 (`422 terms-over-determined`, naming the fields) and by `ck_debts_degrees_of_freedom`, rather than

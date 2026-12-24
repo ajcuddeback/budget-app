@@ -7,6 +7,7 @@ import com.budgetowl.checkin.service.ChargeDetection;
 import com.budgetowl.common.CalendarRange;
 import com.budgetowl.common.Money;
 import com.budgetowl.common.NotFoundException;
+import com.budgetowl.debt.domain.Debt;
 import com.budgetowl.household.domain.Household;
 import com.budgetowl.household.service.MembershipService;
 import com.budgetowl.income.service.IncomeService;
@@ -192,7 +193,20 @@ public class PlanLinkCandidateService {
                             each.payeeId().map(payeeNames::get).orElse(null),
                             (int) ChronoUnit.DAYS.between(dueDate, each.date())));
         }
-        return new TransactionPicks(currency, List.copyOf(picks), truncated);
+        Debt debt =
+                debts.payingDebtOf(householdId, billId, household.baseCurrency())
+                        .filter(any -> !debts.paidAndLogged(householdId, billId, dueDate))
+                        .orElse(null);
+        return new TransactionPicks(
+                currency,
+                List.copyOf(picks),
+                truncated,
+                debt != null,
+                debt == null
+                        ? null
+                        : debts.loggedOutsideBills(
+                                        householdId, debt.id(), dueDate, household.baseCurrency())
+                                .orElse(null));
     }
 
     @Transactional(readOnly = true)
@@ -277,9 +291,7 @@ public class PlanLinkCandidateService {
         // The debts a payment can be recorded on, each looked up once.
         Map<UUID, String> debtNames = new HashMap<>();
         for (Open each : open) {
-            if (each.debtId() != null
-                    && !each.paidWithoutTransaction()
-                    && !debtNames.containsKey(each.debtId())) {
+            if (each.debtId() != null && !debtNames.containsKey(each.debtId())) {
                 debtNames.put(
                         each.debtId(),
                         debts.inPlan(household.id(), each.debtId(), household.baseCurrency())
@@ -294,9 +306,13 @@ public class PlanLinkCandidateService {
                     charge != null
                             && ChargeDetection.withinTolerance(
                                     charge, each.expected().amount(), each.tolerance());
-            // A paid occurrence's debt payment, if any, was recorded when it was marked paid.
+            // A paid occurrence whose tick logged a debt payment is not asked again; one with none
+            // (its recorded transaction was deleted, or nobody ticked the box) is (#113).
             boolean asksDebt =
-                    !each.paidWithoutTransaction() && debtNames.get(each.debtId()) != null;
+                    debtNames.get(each.debtId()) != null
+                            && !(each.paidWithoutTransaction()
+                                    && debts.paidAndLogged(
+                                            household.id(), each.billId(), each.dueDate()));
             BillCandidate candidate =
                     new BillCandidate(
                             each.billId(),
@@ -311,7 +327,15 @@ public class PlanLinkCandidateService {
                             null,
                             asksDebt ? each.debtId() : null,
                             asksDebt ? debtNames.get(each.debtId()) : null,
-                            each.paidWithoutTransaction());
+                            each.paidWithoutTransaction(),
+                            asksDebt
+                                    ? debts.loggedOutsideBills(
+                                                    household.id(),
+                                                    each.debtId(),
+                                                    each.dueDate(),
+                                                    household.baseCurrency())
+                                            .orElse(null)
+                                    : null);
             all.add(candidate);
             nearestOfBill.putIfAbsent(each.billId(), candidate);
         }
@@ -361,6 +385,9 @@ public class PlanLinkCandidateService {
      * The unreceived paychecks a deposit could be, suggested only when the payee's name and the
      * source's are the same words and only one source is (#115). Money in has no charge rules.
      *
+     * <p>A paycheck marked received with no deposit behind it is offered too (#116), judged on the
+     * amount it was received at; linking fills it in rather than receiving it twice.
+     *
      * @param deposit the positive amount, or null when not known yet
      */
     Candidates incomeCandidates(
@@ -383,16 +410,20 @@ public class PlanLinkCandidateService {
                     continue;
                 }
                 for (PaycheckView paycheck : source.paychecks()) {
-                    if (paycheck.received()
+                    if ((paycheck.received() && !paycheck.receivedWithoutDeposit())
                             || (withinDays != null
                                     && Math.abs(ChronoUnit.DAYS.between(paycheck.payDate(), date))
                                             > withinDays)
                             || !seen.add(source.id() + "@" + paycheck.payDate())) {
                         continue;
                     }
-                    BigDecimal low = paycheck.plannedAmount().amount();
+                    boolean filling = paycheck.receivedWithoutDeposit();
+                    Money expected = filling ? paycheck.receivedAmount() : paycheck.plannedAmount();
+                    BigDecimal low = expected.amount();
                     BigDecimal high =
-                            source.maxAmount() == null ? low : source.maxAmount().amount();
+                            filling || source.maxAmount() == null
+                                    ? low
+                                    : source.maxAmount().amount();
                     boolean matches =
                             deposit != null
                                     && deposit.compareTo(low) >= 0
@@ -402,9 +433,10 @@ public class PlanLinkCandidateService {
                                     source.id(),
                                     source.name(),
                                     paycheck.payDate(),
-                                    paycheck.plannedAmount(),
+                                    expected,
                                     matches,
-                                    null));
+                                    null,
+                                    filling));
                 }
             }
         }

@@ -1,9 +1,15 @@
 package com.budgetowl.asset.service;
 
+import com.budgetowl.asset.domain.AssetEstimate;
 import com.budgetowl.asset.domain.AssetKind;
 import com.budgetowl.asset.domain.AssetValuation;
+import com.budgetowl.asset.domain.AssetValueSource;
+import com.budgetowl.asset.domain.EstimateStart;
 import com.budgetowl.asset.domain.MassUnit;
 import com.budgetowl.common.Money;
+import com.budgetowl.instance.domain.HousePriceArea;
+import com.budgetowl.instance.domain.HousePriceSeries;
+import com.budgetowl.instance.domain.IndexQuarter;
 import com.budgetowl.instance.domain.Metal;
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -41,6 +47,15 @@ public final class AssetViews {
      * @param soldAccountId the account that transaction is in
      * @param debtBalance the secured debt's current balance, as its own page shows it
      * @param equity {@code value − debtBalance}; null with {@code equityReason} otherwise
+     * @param valueSource where the value entry it is worth came from ({@code MANUAL} or {@code
+     *     BANK}); null for a value that is not an entry
+     * @param positionCount an investment's positions, cash included (#99); null for anything else
+     * @param unpricedPositions an investment valued from its holdings: positions held with no
+     *     price, which add nothing; null for anything else
+     * @param bankLinked an investment a bank connection values (rule 32a)
+     * @param estimate the automatic estimate adding value entries to it, or null (V77, V78)
+     * @param homeIndex the house price index area a home follows or last followed, or null
+     * @param vehicle what a vehicle is and how its value is estimated; null for anything else
      */
     public record AssetView(
             UUID id,
@@ -68,11 +83,69 @@ public final class AssetViews {
             LocalDate soldOn,
             Money soldAmount,
             UUID soldTransactionId,
-            UUID soldAccountId) {
+            UUID soldAccountId,
+            AssetValueSource valueSource,
+            Integer positionCount,
+            Integer unpricedPositions,
+            boolean bankLinked,
+            AssetEstimate estimate,
+            HomeIndexView homeIndex,
+            VehicleView vehicle) {
 
         @Override
         public String toString() {
             return "AssetView[id=" + id + ", kind=" + kind + "]";
+        }
+    }
+
+    /**
+     * The house price index area a home follows, or followed (ADR-0072).
+     *
+     * @param placeName FHFA's name for it, or null once no stored index covers it
+     * @param period the quarter the home's current value was estimated from; null when its value is
+     *     not an estimate
+     * @param heldBack the last refresh moved further than the sanity bound, so the earlier
+     *     estimates were kept
+     */
+    public record HomeIndexView(
+            HousePriceArea area,
+            String placeId,
+            String placeName,
+            HousePriceSeries series,
+            IndexQuarter period,
+            boolean heldBack) {}
+
+    /**
+     * A vehicle's details and its estimate's settings (#151). The VIN is never here, only its last
+     * six characters.
+     *
+     * @param boughtNew what the household said; null when it did not say
+     * @param newCarFirstYear whether the curve's first year is a new car's bigger drop, as worked
+     *     out from {@code boughtNew} or the model year
+     * @param estimateRate the yearly drop in percent; kept when the estimate is off
+     * @param estimateFrom, estimateStartValue, estimateStartDate where the curve starts
+     * @param estimateShowsFrom while the estimate is on but the value shown is still a typed one,
+     *     the day of the curve's next point, when the estimate takes over; null otherwise
+     */
+    public record VehicleView(
+            Integer modelYear,
+            String make,
+            String model,
+            String trim,
+            String vinEnding,
+            Money purchasePrice,
+            LocalDate purchaseDate,
+            Boolean boughtNew,
+            boolean newCarFirstYear,
+            BigDecimal estimateRate,
+            EstimateStart estimateFrom,
+            Money estimateStartValue,
+            LocalDate estimateStartDate,
+            LocalDate estimateShowsFrom) {
+
+        @Override
+        public String toString() {
+            return "VehicleView[redacted]";
         }
     }
 

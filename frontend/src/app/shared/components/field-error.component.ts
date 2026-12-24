@@ -73,8 +73,20 @@ export class FieldErrorComponent {
     if (errors['fromMonth']) {
       return message('terms.debt.fromInvalid');
     }
+    if (errors['endBeforeStart']) {
+      return message('bills.endBeforeStart');
+    }
     if (errors['payUrl']) {
       return message('bills.payUrlInvalid');
+    }
+    if (errors['vin']) {
+      return message('assets.vehicle.invalidVin');
+    }
+    if (errors['modelYear']) {
+      return message('assets.vehicle.invalidYear');
+    }
+    if (errors['yearlyRate']) {
+      return message('assets.vehicle.invalidRate');
     }
     if (errors['minlength']) {
       return message('validation.minLength', { min: Number(errors['minlength'].requiredLength) });

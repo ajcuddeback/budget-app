@@ -38,6 +38,24 @@ enum SuggestedBy {
   };
 }
 
+/// A debt payment already logged that may be the one a bill is about to record (#113).
+final class ExistingPayment {
+  const ExistingPayment({required this.amount, required this.date});
+
+  static ExistingPayment? fromJson(JsonMap json, String currency) {
+    final logged = json.objectOrNull('existingPayment');
+    return logged == null
+        ? null
+        : ExistingPayment(
+            amount: Money.fromWire(logged.string('amount'), currency),
+            date: CalendarDate.parse(logged.string('date')),
+          );
+  }
+
+  final Money amount;
+  final CalendarDate date;
+}
+
 /// An unpaid bill occurrence a transaction could settle.
 final class BillCandidate {
   const BillCandidate({
@@ -53,6 +71,7 @@ final class BillCandidate {
     this.debtId,
     this.debtName,
     this.paidWithoutTransaction = false,
+    this.existingPayment,
   });
 
   factory BillCandidate.fromJson(JsonMap json, String currency) {
@@ -73,6 +92,7 @@ final class BillCandidate {
       debtPrompt: json.booleanOr('debtPrompt', fallback: false) && debtName != null,
       // Absent from a server a release behind: read as false.
       paidWithoutTransaction: json.booleanOr('paidWithoutTransaction', fallback: false),
+      existingPayment: ExistingPayment.fromJson(json, currency),
     );
   }
 
@@ -88,8 +108,11 @@ final class BillCandidate {
   final String? debtName;
   final bool debtPrompt;
 
-  /// Already paid and nothing records it (#115); linking fills it in. No debt prompt is offered.
+  /// Already paid and nothing records it (#115); linking fills it in.
   final bool paidWithoutTransaction;
+
+  /// Logged on the debt this month already: ask about the debt unticked.
+  final ExistingPayment? existingPayment;
 
   String get key => 'bill|$billId|${dueDate.iso}';
 }
@@ -104,6 +127,7 @@ final class IncomeCandidate {
     required this.amountMatches,
     required this.suggested,
     this.suggestedBy,
+    this.receivedWithoutDeposit = false,
   });
 
   factory IncomeCandidate.fromJson(JsonMap json, String currency) => IncomeCandidate(
@@ -114,15 +138,22 @@ final class IncomeCandidate {
     amountMatches: json.booleanOr('amountMatches', fallback: true),
     suggested: json.booleanOr('suggested', fallback: false),
     suggestedBy: SuggestedBy.parse(json.stringOrNull('suggestedBy')),
+    receivedWithoutDeposit: json.booleanOr('receivedWithoutDeposit', fallback: false),
   );
 
   final String incomeSourceId;
   final String incomeSourceName;
   final CalendarDate payDate;
+
+  /// The plan figure, or what was marked received when [receivedWithoutDeposit].
   final Money plannedAmount;
   final bool amountMatches;
   final bool suggested;
   final SuggestedBy? suggestedBy;
+
+  /// Already received with no deposit behind it (#116): linking fills it in. False from an older
+  /// server, which does not offer such a paycheck at all.
+  final bool receivedWithoutDeposit;
 
   String get key => 'income|$incomeSourceId|${payDate.iso}';
 }
@@ -240,8 +271,7 @@ final class PlanCandidates {
         'billId': bill.billId,
         'dueDate': bill.dueDate.iso,
         if (rememberRule) 'rememberRule': true,
-        if (recordDebt && bill.debtPrompt && !bill.paidWithoutTransaction)
-          'recordDebtPayment': true,
+        if (recordDebt && bill.debtPrompt) 'recordDebtPayment': true,
       };
     }
     for (final paycheck in income) {
@@ -299,14 +329,25 @@ final class TransactionCandidate {
 }
 
 final class BillTransactionCandidates {
-  const BillTransactionCandidates({required this.transactions, required this.truncated});
+  const BillTransactionCandidates({
+    required this.transactions,
+    required this.truncated,
+    this.debtPrompt,
+    this.existingPayment,
+  });
 
   factory BillTransactionCandidates.fromJson(JsonMap json) => BillTransactionCandidates(
     transactions: json['transactions'] == null
         ? const []
         : [for (final one in json.objects('transactions')) TransactionCandidate.fromJson(one)],
     truncated: json.booleanOr('truncated', fallback: false),
+    debtPrompt: json['debtPrompt'] == null ? null : json.booleanOr('debtPrompt', fallback: false),
+    existingPayment: ExistingPayment.fromJson(json, json.stringOrNull('currency') ?? ''),
   );
+
+  /// Whether to ask about the bill's debt; null from a server that does not say.
+  final bool? debtPrompt;
+  final ExistingPayment? existingPayment;
 
   final List<TransactionCandidate> transactions;
   final bool truncated;

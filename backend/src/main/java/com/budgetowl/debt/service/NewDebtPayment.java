@@ -39,7 +39,32 @@ public record NewDebtPayment(
         String note,
         UUID plannedExtraId,
         String plannedExtraPart,
-        Boolean recordTransaction) {
+        Boolean recordTransaction,
+        String bankMatchToken) {
+
+    /** A payment that uses no bank row. */
+    public NewDebtPayment(
+            LocalDate paidDate,
+            String amount,
+            UUID transactionId,
+            UUID billOccurrenceId,
+            UUID paidFromAccountId,
+            String note,
+            UUID plannedExtraId,
+            String plannedExtraPart,
+            Boolean recordTransaction) {
+        this(
+                paidDate,
+                amount,
+                transactionId,
+                billOccurrenceId,
+                paidFromAccountId,
+                note,
+                plannedExtraId,
+                plannedExtraPart,
+                recordTransaction,
+                null);
+    }
 
     /** A payment that records no transaction: every caller before #88. */
     public NewDebtPayment(
@@ -60,6 +85,7 @@ public record NewDebtPayment(
                 note,
                 plannedExtraId,
                 plannedExtraPart,
+                null,
                 null);
     }
 

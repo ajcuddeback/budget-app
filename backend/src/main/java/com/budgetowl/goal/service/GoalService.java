@@ -2,6 +2,8 @@ package com.budgetowl.goal.service;
 
 import com.budgetowl.account.domain.Account;
 import com.budgetowl.account.persistence.AccountRepository;
+import com.budgetowl.bankmatch.service.BankRows;
+import com.budgetowl.bankmatch.service.ClaimedRows;
 import com.budgetowl.common.AmountText;
 import com.budgetowl.common.CalendarRange;
 import com.budgetowl.common.Change;
@@ -40,6 +42,7 @@ import com.budgetowl.transaction.persistence.TransactionRepository;
 import com.budgetowl.transaction.service.PlannedDeposit;
 import com.budgetowl.transaction.service.RecordedTransactionGuard;
 import com.budgetowl.transaction.service.SettledTransactionGuard;
+import com.budgetowl.transaction.service.TransactionLocks;
 import com.budgetowl.transaction.service.TransactionService;
 import com.budgetowl.transfer.service.NewTransfer;
 import com.budgetowl.transfer.service.TransferService;
@@ -55,11 +58,12 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataIntegrityViolationException;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -131,6 +135,8 @@ public class GoalService {
     private final SettledTransactionGuard settledGuard;
     private final Clock clock;
 
+    private final BankRows bankRows;
+
     public GoalService(
             MembershipService memberships,
             GoalRepository goals,
@@ -143,7 +149,9 @@ public class GoalService {
             TransactionService ledger,
             TransferService transfers,
             SettledTransactionGuard settledGuard,
-            Clock clock) {
+            Clock clock,
+            BankRows bankRows) {
+        this.bankRows = bankRows;
         this.memberships = memberships;
         this.goals = goals;
         this.steps = steps;
@@ -505,6 +513,10 @@ public class GoalService {
         Household household = memberships.requireWriteAccess(actorId).household();
         Goal goal = require(goalId, household.id());
         requireNotArchived(goal);
+        ContributionView repeat = alreadyContributed(household.id(), goal, requested);
+        if (repeat != null) {
+            return repeat;
+        }
         requireRoomFor(goal, household.id());
 
         GoalContribution contribution =
@@ -533,12 +545,39 @@ public class GoalService {
             contribution.evidencedBy(
                     requireUnattachedTransaction(requested.transactionId(), household.id(), null));
         }
+        List<String> offered = requested.bankMatchTokens();
+        boolean usesBankRows = offered != null && !offered.isEmpty();
+        if (usesBankRows && requested.transactionId() != null) {
+            throw invalid("a transaction is linked or a bank row used, not both", "transactionId");
+        }
+        ClaimedRows rows = ClaimedRows.none();
         if (requested.fromAccountId() != null) {
-            recordFrom(actorId, household.id(), goal, contribution, requested.fromAccountId());
+            rows =
+                    recordFrom(
+                            actorId,
+                            household.id(),
+                            goal,
+                            contribution,
+                            requested.fromAccountId(),
+                            offered);
         }
         if (requested.intoAccountId() != null) {
-            recordInto(actorId, household, goal, contribution, requested.intoAccountId());
+            rows =
+                    recordInto(
+                            actorId,
+                            household,
+                            goal,
+                            contribution,
+                            requested.intoAccountId(),
+                            offered);
         }
+        if (usesBankRows
+                && requested.fromAccountId() == null
+                && requested.intoAccountId() == null) {
+            // No leg for a token to fit.
+            rows = bankRows.claim(household.id(), offered, contribution.contributedOn());
+        }
+        rows.requireAllUsed();
 
         GoalContribution saved = saveContribution(contribution);
         log.info(
@@ -553,16 +592,96 @@ public class GoalService {
     }
 
     /**
+     * The contribution already recorded when this request is a repeat of one that succeeded with
+     * bank rows: on this goal, for the same amount and note, its movement holding every row the
+     * tokens name in the accounts sent. Null when not.
+     */
+    private ContributionView alreadyContributed(
+            UUID householdId, Goal goal, NewContribution requested) {
+        UUID named =
+                requested.fromAccountId() != null
+                        ? requested.fromAccountId()
+                        : requested.intoAccountId();
+        if (requested.bankMatchTokens() == null
+                || requested.bankMatchTokens().isEmpty()
+                || requested.transactionId() != null
+                || requested.fromAccountId() != null && requested.intoAccountId() != null
+                || named == null) {
+            return null;
+        }
+        UUID keptIn = goal.accountId().orElse(null);
+        // Accounts before rows, as recording takes them.
+        lockedPair(householdId, named, keptIn);
+        List<Transaction> rows = bankRows.lockNamed(householdId, requested.bankMatchTokens());
+        Set<UUID> offered = rows.stream().map(Transaction::id).collect(Collectors.toSet());
+        List<UUID> ids = new ArrayList<>();
+        for (Transaction row : rows) {
+            ids.add(row.id());
+            row.transferGroupId()
+                    .ifPresent(
+                            group ->
+                                    transactions
+                                            .findTransferLegs(householdId, group)
+                                            .forEach(leg -> ids.add(leg.id())));
+        }
+        java.math.BigDecimal amount =
+                amount(requested.amount(), goal.currency(), AmountText.Sign.NON_ZERO, "amount")
+                        .amount();
+        for (GoalContribution existing : contributions.findByTransactions(householdId, ids)) {
+            Transaction linked =
+                    transactions
+                            .findByIdAndHouseholdId(
+                                    existing.transactionId().orElseThrow(), householdId)
+                            .orElseThrow();
+            List<Transaction> movement =
+                    linked.transferGroupId()
+                            .map(group -> transactions.findTransferLegs(householdId, group))
+                            .orElseGet(() -> List.of(linked));
+            boolean same =
+                    existing.goalId().equals(goal.id())
+                            && existing.amount().compareTo(amount) == 0
+                            && BankRows.sameNote(existing.note().orElse(null), requested.note())
+                            && rows.stream()
+                                    .allMatch(
+                                            row ->
+                                                    movement.stream()
+                                                            .anyMatch(
+                                                                    leg ->
+                                                                            leg.id()
+                                                                                    .equals(
+                                                                                            row
+                                                                                                    .id())))
+                            && movement.stream()
+                                    .allMatch(
+                                            leg ->
+                                                    (leg.accountId().equals(named)
+                                                                    || leg.accountId()
+                                                                            .equals(keptIn))
+                                                            && (offered.contains(leg.id())
+                                                                    || !leg.isFromBank()
+                                                                            && leg.date()
+                                                                                    .equals(
+                                                                                            requested
+                                                                                                    .date())));
+            if (same) {
+                return contributionViews(goal, List.of(existing)).getFirst();
+            }
+        }
+        return null;
+    }
+
+    /**
      * "Set money aside, From an account": a transfer from it into the account the goal is kept in,
      * recorded with the contribution, or nothing more when it is that account — the money is
      * already there (docs/features/money-flow.md, step 3).
      */
-    private void recordFrom(
+    private ClaimedRows recordFrom(
             UUID actorId,
             UUID householdId,
             Goal goal,
             GoalContribution contribution,
-            UUID fromAccountId) {
+            UUID fromAccountId,
+            List<String> offered) {
         if (contribution.amount().signum() < 0) {
             throw refused("money taken out is not set aside from an account", "withdrawal");
         }
@@ -583,8 +702,9 @@ public class GoalService {
             throw refused("this account is in a different currency", "currency-mismatch");
         }
         if (from.id().equals(keptIn)) {
-            return;
+            return bankRows.claim(householdId, offered, contribution.contributedOn());
         }
+        ClaimedRows rows = bankRows.claim(householdId, offered, contribution.contributedOn());
         TransferView moved =
                 transfers.create(
                         actorId,
@@ -594,8 +714,12 @@ public class GoalService {
                                 contribution.contributedOn(),
                                 plain(contribution.amount()),
                                 null,
-                                null));
-        contribution.recordedWith(transfers.arrivingLeg(householdId, moved.id()).id());
+                                null),
+                        rows);
+        Transaction arrived = transfers.arrivingLeg(householdId, moved.id());
+        contribution.on(arrived.date());
+        contribution.recordedWith(arrived.id());
+        return rows;
     }
 
     /**
@@ -632,12 +756,13 @@ public class GoalService {
      * <p>The account is re-read through the household <b>under its row lock</b> (and the goal's own
      * account with it, in id order), never trusted because a request named it.
      */
-    private void recordInto(
+    private ClaimedRows recordInto(
             UUID actorId,
             Household household,
             Goal goal,
             GoalContribution contribution,
-            UUID intoAccountId) {
+            UUID intoAccountId,
+            List<String> offered) {
         UUID householdId = household.id();
         if (contribution.amount().signum() > 0) {
             throw refused(
@@ -658,8 +783,9 @@ public class GoalService {
                     "currency-mismatch",
                     "intoAccountId");
         }
+        ClaimedRows rows = bankRows.claim(householdId, offered, contribution.contributedOn());
         if (into.id().equals(keptIn)) {
-            return;
+            return rows;
         }
         Money taken = Money.of(contribution.amount().negate(), goal.currency());
         if (keptIn != null) {
@@ -672,9 +798,19 @@ public class GoalService {
                                     contribution.contributedOn(),
                                     plain(taken.amount()),
                                     null,
-                                    null));
-            contribution.recordedWith(transfers.leavingLeg(householdId, moved.id()).id());
-            return;
+                                    null),
+                            rows);
+            Transaction left = transfers.leavingLeg(householdId, moved.id());
+            contribution.on(left.date());
+            contribution.recordedWith(left.id());
+            return rows;
+        }
+        Transaction deposit = rows.take(into.id(), taken.amount()).orElse(null);
+        if (deposit != null) {
+            // The bank's row: linked, not recorded, so removing the withdrawal leaves it.
+            contribution.on(deposit.date());
+            contribution.evidencedBy(deposit.id());
+            return rows;
         }
         contribution.recordedWith(
                 ledger.recordDepositLocked(
@@ -683,6 +819,7 @@ public class GoalService {
                                         into.id(), contribution.contributedOn(), taken, null),
                                 "intoAccountId")
                         .id());
+        return rows;
     }
 
     /**
@@ -787,7 +924,7 @@ public class GoalService {
         }
         GoalContribution drafted = GoalContribution.fromCheckIn(goal, LocalDate.now(clock), amount);
         if (fromAccountId != null) {
-            recordFrom(actorId, household.id(), goal, drafted, fromAccountId);
+            recordFrom(actorId, household.id(), goal, drafted, fromAccountId, null);
         }
         GoalContribution saved = saveContribution(drafted);
         log.info(
@@ -883,8 +1020,11 @@ public class GoalService {
         if (recordedTransfer != null) {
             // Same rule, same lock-and-re-read, as deleteRecordedUnlessSettled: the legs loaded
             // while locking accounts may predate a reconcile or bank match that has committed.
+            // A bank leg is detached, not deleted (rule 30), so only the others are checked.
             settledGuard.lockAndRequireNotSettled(
-                    transactions.findTransferLegs(household.id(), recordedTransfer),
+                    transactions.findTransferLegs(household.id(), recordedTransfer).stream()
+                            .filter(leg -> !leg.isFromBank())
+                            .toList(),
                     ErrorCode.GOAL_CONTRIBUTION_TRANSACTION_LINKED);
         }
         contributions.delete(contribution);
@@ -1177,7 +1317,7 @@ public class GoalService {
                         ? Map.of()
                         : transactions.accountsOf(goal.householdId(), deposits).stream()
                                 .collect(
-                                        java.util.stream.Collectors.toMap(
+                                        Collectors.toMap(
                                                 TransactionAccount::transactionId, row -> row));
         List<ContributionView> views = new ArrayList<>(found.size());
         for (GoalContribution contribution : found) {
@@ -1292,41 +1432,31 @@ public class GoalService {
      *
      * <p><b>One movement, recorded once</b> (money-flow.md): a transfer's two legs are one
      * movement, so a leg whose other leg already carries a contribution is refused too. Both legs
-     * are locked before the check, as pairing locks its rows, so a link to the other leg or a
-     * pairing racing this one waits and is then seen.
+     * are locked before the check, in the order pairing locks its rows ({@link TransactionLocks}),
+     * so a link to the other leg or a pairing racing this one waits and is then seen.
      *
      * @param self the contribution being corrected, which may keep its own link; null on create
      */
     private UUID requireUnattachedTransaction(UUID transactionId, UUID householdId, UUID self) {
-        Transaction named =
-                transactions
-                        .findByIdAndHouseholdIdForUpdate(transactionId, householdId)
-                        .orElseThrow(() -> new NotFoundException("no such transaction"));
-        if (incomeReceipts.existsRecordedBy(householdId, named.id())) {
+        // Both legs locked in the shared UUID order, as pairing locks them (#149).
+        List<UUID> movement =
+                TransactionLocks.lockMovement(transactions, householdId, transactionId);
+        UUID named = movement.get(0);
+        if (incomeReceipts.existsRecordedBy(householdId, named)) {
             throw new ConflictException(
                     ErrorCode.TRANSACTION_RECORDED_BY_INCOME,
                     "a paycheck recorded this transaction");
         }
-        recordedElsewhere.requireNotRecordedByDebtPayment(householdId, named.id());
+        recordedElsewhere.requireNotRecordedByDebtPayment(householdId, named);
         // Locked above, so an attach to a bill or paycheck racing this one waits and is seen
         // (#112).
-        recordedElsewhere.requireNotLinkedToBillOrPaycheck(householdId, named.id());
-        List<UUID> movement = new ArrayList<>(List.of(named.id()));
-        if (named.transferGroupId().isPresent()) {
-            for (Transaction leg :
-                    transactions.findTransferLegs(householdId, named.transferGroupId().get())) {
-                if (!leg.id().equals(named.id())) {
-                    transactions.findByIdAndHouseholdIdForUpdate(leg.id(), householdId);
-                    movement.add(leg.id());
-                }
-            }
-        }
+        recordedElsewhere.requireNotLinkedToBillOrPaycheck(householdId, named);
         for (GoalContribution existing : contributions.findByTransactions(householdId, movement)) {
             if (!existing.id().equals(self)) {
                 throw alreadyAttached();
             }
         }
-        return named.id();
+        return named;
     }
 
     private static ConflictException alreadyAttached() {
@@ -1476,9 +1606,6 @@ public class GoalService {
     }
 
     private static Pageable pageable(int page, int size) {
-        int clamped =
-                Math.clamp(
-                        size <= 0 ? PageResponse.DEFAULT_SIZE : size, 1, PageResponse.MAXIMUM_SIZE);
-        return PageRequest.of(Math.max(page, 0), clamped);
+        return PageResponse.request(page, size);
     }
 }

@@ -380,5 +380,29 @@ release_notes() {
   '
 }
 
+# ensure_connections_key <env-file> — give an install a key for bank connections (ADR-0066) if its
+# env file has none. An existing line is never changed, even an empty one; the key is never printed
+# or passed to another program; and appending keeps the file's mode and owner. With no env file,
+# or with the variable set in the environment (which Compose prefers), there is nothing to add.
+ensure_connections_key() {
+  local file="$1" key
+  [ -f "$file" ] || return 0
+  [ -z "${BUDGETOWL_CONNECTIONS_KEY+set}" ] || return 0
+  # Compose also reads "KEY: value", and a file saved on Windows may start with a byte order mark.
+  if LC_ALL=C grep -qE $'^(\xEF\xBB\xBF)?[[:space:]]*(export[[:space:]]+)?BUDGETOWL_CONNECTIONS_KEY[[:space:]]*([=:]|$)' "$file"; then
+    return 0
+  fi
+  key=$(head -c 32 /dev/urandom | base64 | tr -d '\n')
+  if [ "${#key}" -ne 44 ] || [ ! -w "$file" ]; then
+    log "warning: could not add BUDGETOWL_CONNECTIONS_KEY to $file, so bank connections stay off."
+    return 0
+  fi
+  # A file whose last line has no newline would otherwise get the key glued onto that line.
+  [ -z "$(tail -c 1 "$file")" ] || printf '\n' >> "$file"
+  printf '# Seals bank connections. Not in backups: keep a copy of this file somewhere safe.\nBUDGETOWL_CONNECTIONS_KEY=%s\n' "$key" >> "$file"
+  log "Added BUDGETOWL_CONNECTIONS_KEY to $file. It is not in backups: keep a copy of that file in"
+  log "your password manager."
+}
+
 # print_help <script> — the comment block at the top of a script, up to its first code line.
 print_help() { sed -n '2,/^[^#]/{/^#/!q;s/^# \{0,1\}//;p;}' "$1"; }

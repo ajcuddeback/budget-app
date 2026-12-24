@@ -110,6 +110,8 @@ public final class PlanLinkViews {
      * @param paidWithoutTransaction the occurrence is already {@code PAID} but nothing records it
      *     (#115): linking a transaction fills that in and keeps it paid, and {@code expectedAmount}
      *     is what it was paid at
+     * @param existingPayment a payment already logged on that debt in the occurrence's month that
+     *     answers no bill, or null: the client asks the debt question unticked (#113)
      */
     public record BillCandidate(
             UUID billId,
@@ -122,7 +124,8 @@ public final class PlanLinkViews {
             SuggestedBy suggestedBy,
             UUID debtId,
             String debtName,
-            boolean paidWithoutTransaction) {
+            boolean paidWithoutTransaction,
+            ExistingPayment existingPayment) {
 
         public boolean suggested() {
             return suggestedBy != null;
@@ -140,7 +143,8 @@ public final class PlanLinkViews {
                     by,
                     debtId,
                     debtName,
-                    paidWithoutTransaction);
+                    paidWithoutTransaction,
+                    existingPayment);
         }
 
         @Override
@@ -149,14 +153,32 @@ public final class PlanLinkViews {
         }
     }
 
-    /** An expected paycheck the deposit could be. */
+    /** A debt payment already logged that may be the one a bill is about to record. */
+    public record ExistingPayment(Money amount, LocalDate date) {
+
+        /** Redacted: an amount is somebody's money. */
+        @Override
+        public String toString() {
+            return "ExistingPayment[date=" + date + "]";
+        }
+    }
+
+    /**
+     * An expected paycheck the deposit could be.
+     *
+     * @param plannedAmount the plan figure, or for {@code receivedWithoutDeposit} what was marked
+     *     received
+     * @param receivedWithoutDeposit already received with no deposit behind it (#116): linking
+     *     fills it in
+     */
     public record IncomeCandidate(
             UUID incomeSourceId,
             String incomeSourceName,
             LocalDate payDate,
             Money plannedAmount,
             boolean amountMatches,
-            SuggestedBy suggestedBy) {
+            SuggestedBy suggestedBy,
+            boolean receivedWithoutDeposit) {
 
         public boolean suggested() {
             return suggestedBy != null;
@@ -164,7 +186,13 @@ public final class PlanLinkViews {
 
         IncomeCandidate suggestedBecause(SuggestedBy by) {
             return new IncomeCandidate(
-                    incomeSourceId, incomeSourceName, payDate, plannedAmount, amountMatches, by);
+                    incomeSourceId,
+                    incomeSourceName,
+                    payDate,
+                    plannedAmount,
+                    amountMatches,
+                    by,
+                    receivedWithoutDeposit);
         }
 
         @Override
@@ -181,9 +209,15 @@ public final class PlanLinkViews {
      * Money-out transactions nothing owns, near a bill's due date, for choosing which one paid it.
      *
      * @param truncated more were found than the {@code 50} returned; the nearest are first
+     * @param debtPrompt the client asks whether to record a payment on the bill's debt
+     * @param existingPayment see {@link BillCandidate}; only with {@code debtPrompt}
      */
     public record TransactionPicks(
-            String currency, List<TransactionPick> transactions, boolean truncated) {
+            String currency,
+            List<TransactionPick> transactions,
+            boolean truncated,
+            boolean debtPrompt,
+            ExistingPayment existingPayment) {
 
         @Override
         public String toString() {

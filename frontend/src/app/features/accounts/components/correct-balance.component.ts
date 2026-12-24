@@ -21,7 +21,10 @@ import {
   Account,
   BalanceCorrectionPreview,
   BalanceCorrectionRequest,
+  isCard,
 } from '../data/account.models';
+import { cardCorrection, cardFigure } from '../data/signed-balance';
+import { BalanceFieldComponent } from './balance-field.component';
 
 const NOTE_MAX_LENGTH = 500;
 
@@ -33,6 +36,9 @@ const NOTE_MAX_LENGTH = 500;
  * money arithmetic**: what Budget Owl has, the correction and today's balance are all the server's.
  * Save is offered only against a preview of the very values on the form, and never for a
  * correction of nothing.
+ *
+ * A card is asked what is **owed**, as the bank shows it, and its figures read as owed too (#147).
+ * The form still holds, and sends, the ledger's signed string: owing 523.10 is `-523.10`.
  */
 @Component({
   selector: 'app-correct-balance',
@@ -44,6 +50,7 @@ const NOTE_MAX_LENGTH = 500;
     ModalDirective,
     FieldErrorComponent,
     ErrorAlertComponent,
+    BalanceFieldComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './correct-balance.component.html',
@@ -55,6 +62,8 @@ export class CorrectBalanceComponent {
   readonly account = input.required<Account>();
   /** Today as `YYYY-MM-DD`: the latest date offered, and the default. */
   readonly today = input.required<string>();
+  /** The bank's figure and day, when the correction starts from a linked account's balance. */
+  readonly prefill = input<BalanceCorrectionRequest | null>(null);
   /** The server's figures for what is on the form, or `null` while there are none yet. */
   readonly preview = input<BalanceCorrectionPreview | null>(null);
   readonly previewing = input(false);
@@ -68,6 +77,11 @@ export class CorrectBalanceComponent {
   readonly inputsChanged = output<BalanceCorrectionRequest | null>();
   readonly submitted = output<BalanceCorrectionRequest>();
   readonly closed = output<void>();
+
+  /** A card is asked, and told, what is owed. */
+  protected readonly card = computed(() => isCard(this.account()));
+  protected readonly cardHave = cardFigure;
+  protected readonly cardDifference = cardCorrection;
 
   readonly form = this.fb.group({
     statedBalance: ['', [Validators.required, amount]],
@@ -123,7 +137,13 @@ export class CorrectBalanceComponent {
 
   constructor() {
     effect(() => {
-      this.form.reset({ statedBalance: '', asOf: this.today(), note: '' });
+      const bank = this.prefill();
+      const asOf = bank?.asOf;
+      this.form.reset({
+        statedBalance: bank?.statedBalance ?? '',
+        asOf: asOf && asOf <= this.today() ? asOf : this.today(),
+        note: '',
+      });
     });
     effect(() => {
       this.inputsChanged.emit(this.request());

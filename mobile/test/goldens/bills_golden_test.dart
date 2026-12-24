@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../support/fixture_server.dart';
 import '../support/harness.dart';
 import '../support/one_time_shape.dart';
+import '../support/rules_shape.dart';
 import 'golden_harness.dart';
 import 'plans_golden_helpers.dart';
 
@@ -22,6 +23,17 @@ Future<TestPhone> billsPhone(
 
 final List<Scenario> scenarios = [
   const Scenario('bills', everyWay, billsPhone),
+
+  // #98: "Looks like a bill", with one steady charge answered by hand (`rules_shape.dart`).
+  Scenario('bills-suggestions', everyWay, (tester, v) async {
+    final server = FixtureServer.load('bills', state: 'plans');
+    RulesServer().on(server);
+    final phone = TestPhone(server: server)..signedIn('owner');
+    await pumpPhone(tester, v, phone);
+    await _openBills(tester);
+    await scrollTo(tester, 'Looks like a bill');
+    return phone;
+  }),
 
   Scenario('bills-income', everyWay, (tester, v) async {
     final phone = await billsPhone(tester, v);
@@ -44,6 +56,25 @@ final List<Scenario> scenarios = [
   Scenario('bills-retired-and-owed', bothThemes, (tester, v) async {
     final phone = await billsPhone(tester, v);
     await scrollTo(tester, 'Retired bills');
+    return phone;
+  }),
+
+  // An end date (#85): Gym ends next summer and says so; Electricity ended in July, so August
+  // lists it under Ended bills with Edit and no Restore.
+  Scenario('bills-ended', everyWay, (tester, v) async {
+    final phone = await _endsPhone(tester, v);
+    await _openBills(tester);
+    await scrollTo(tester, 'Ended bills');
+    return phone;
+  }),
+
+  Scenario('bill-edit-ends-on', bothThemes, (tester, v) async {
+    final phone = await _endsPhone(tester, v);
+    await _openBills(tester);
+    await scrollTo(tester, 'Ended bills');
+    await tapVisible(tester, below(tester, find.text('Edit'), 'Ended Jul 31, 2026'));
+    await tester.drag(find.byType(Scrollable).last, const Offset(0, -300));
+    await settle(tester);
     return phone;
   }),
 
@@ -244,4 +275,34 @@ Future<TestPhone> _oneTimePhone(WidgetTester tester, Variant v) async {
   await pumpPhone(tester, v, phone);
   await _openBills(tester);
   return phone;
+}
+
+/// Signed in to a server whose bills carry [_withEnds] from the first read: Home reads the month's
+/// bills too, and a transform set after it would leave the cached copy without them.
+Future<TestPhone> _endsPhone(WidgetTester tester, Variant v) {
+  final phone = TestPhone(
+    server: FixtureServer.load('bills', state: 'plans')..transform = _withEnds,
+  )..signedIn('owner');
+  return pumpPhone(tester, v, phone);
+}
+
+/// Gym ends on 30 June 2027; Electricity ended on 31 July 2026, with nothing in August.
+Object? _withEnds(String path, Object? body) {
+  if (path == '/api/bills' && body is Map<String, Object?>) {
+    final bills = body['content'];
+    if (bills is List<Object?>) {
+      for (final bill in bills.cast<Map<String, Object?>>()) {
+        if (bill['name'] == 'Gym') {
+          bill['endDate'] = '2027-06-30';
+          bill['ended'] = false;
+        }
+        if (bill['name'] == 'Electricity') {
+          bill['endDate'] = '2026-07-31';
+          bill['ended'] = true;
+          bill['occurrences'] = <Object?>[];
+        }
+      }
+    }
+  }
+  return body;
 }

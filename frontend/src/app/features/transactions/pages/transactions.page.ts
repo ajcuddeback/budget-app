@@ -6,7 +6,7 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Observable, firstValueFrom } from 'rxjs';
 import { ApiError, asApiError, isOldServer } from '../../../core/api-error';
 import { AuthService } from '../../../core/auth.service';
@@ -134,6 +134,7 @@ const FORM_PLAN_DEBOUNCE_MS = 300;
 })
 export class TransactionsPage {
   private readonly service = inject(TransactionsService);
+  private readonly router = inject(Router);
   private readonly planLinks = inject(PlanLinkService);
   private readonly transfersService = inject(TransfersService);
   private readonly accountsService = inject(AccountsService);
@@ -308,7 +309,10 @@ export class TransactionsPage {
       heading: this.i18n.t('transfers.deleteHeading'),
       // Says that both halves go: a person who clicked Delete on one row is owed that sentence
       // before two balances move.
-      message: this.i18n.t('transfers.deleteMessage'),
+      // With a linked bank account, a half the bank brought in is kept (rule 30).
+      message: this.accounts().some((account) => account.bank)
+        ? `${this.i18n.t('transfers.deleteMessage')} ${this.i18n.t('bank.undoKeepsBankRows')}`
+        : this.i18n.t('transfers.deleteMessage'),
       action: this.i18n.t('common.delete'),
       tone: 'destructive' as const,
     };
@@ -470,6 +474,22 @@ export class TransactionsPage {
     this.payeeSuggestions.set([]);
     this.transferDialog.set(null);
     this.dialog.set({ transaction });
+  }
+
+  /**
+   * #97: the rule form, prefilled with this row's payee and category. The row itself is not
+   * changed; the draft travels in the navigation's state, never in the URL.
+   */
+  protected createRuleFrom(transaction: Transaction | null): void {
+    if (!transaction?.payeeName) {
+      return;
+    }
+    this.closeDialog();
+    void this.router.navigate(['/rules'], {
+      state: {
+        ruleDraft: { matchText: transaction.payeeName, categoryId: transaction.categoryId },
+      },
+    });
   }
 
   protected closeDialog(): void {

@@ -1,25 +1,35 @@
 package com.budgetowl.asset.service;
 
 import com.budgetowl.asset.domain.Asset;
+import com.budgetowl.asset.domain.AssetEstimate;
 import com.budgetowl.asset.domain.AssetKind;
 import com.budgetowl.asset.domain.AssetStatus;
 import com.budgetowl.asset.domain.AssetValuation;
 import com.budgetowl.asset.domain.AssetValue;
+import com.budgetowl.asset.domain.AssetValueSource;
+import com.budgetowl.asset.domain.EstimateStart;
 import com.budgetowl.asset.domain.MassUnit;
+import com.budgetowl.asset.domain.VehicleDepreciation;
 import com.budgetowl.asset.persistence.AssetRepository;
 import com.budgetowl.asset.persistence.AssetValueRepository;
+import com.budgetowl.asset.persistence.InvestmentLinkLookup;
+import com.budgetowl.asset.persistence.InvestmentPositionRepository;
 import com.budgetowl.asset.service.AssetCommands.AssetChanges;
 import com.budgetowl.asset.service.AssetCommands.NewAsset;
+import com.budgetowl.asset.service.AssetCommands.VehicleChanges;
 import com.budgetowl.asset.service.AssetValuer.Valued;
 import com.budgetowl.asset.service.AssetViews.AssetView;
 import com.budgetowl.asset.service.AssetViews.EquityReason;
+import com.budgetowl.asset.service.AssetViews.HomeIndexView;
 import com.budgetowl.asset.service.AssetViews.Page;
 import com.budgetowl.asset.service.AssetViews.ValueView;
+import com.budgetowl.asset.service.AssetViews.VehicleView;
 import com.budgetowl.common.AmountText;
 import com.budgetowl.common.CalendarRange;
 import com.budgetowl.common.Change;
 import com.budgetowl.common.ConflictException;
 import com.budgetowl.common.ErrorCode;
+import com.budgetowl.common.HouseholdDay;
 import com.budgetowl.common.InvalidRequestException;
 import com.budgetowl.common.Money;
 import com.budgetowl.common.NotFoundException;
@@ -30,10 +40,13 @@ import com.budgetowl.debt.service.DebtBalanceService;
 import com.budgetowl.debt.service.DebtFacts;
 import com.budgetowl.household.domain.Household;
 import com.budgetowl.household.service.MembershipService;
+import com.budgetowl.instance.domain.HousePriceArea;
+import com.budgetowl.instance.domain.IndexQuarter;
 import com.budgetowl.instance.domain.Metal;
 import com.budgetowl.instance.service.MetalPriceService;
 import com.budgetowl.transaction.service.TransactionService;
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -43,6 +56,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -84,6 +98,10 @@ public class AssetService {
     private final MetalPriceService metalPrices;
     private final MetalEntryService metalEntries;
     private final TransactionService ledger;
+    private final InvestmentPositionRepository investmentPositions;
+    private final InvestmentLinkLookup investmentLinks;
+    private final VehicleEstimates estimates;
+    private final HomeIndexService homeIndex;
     private final Clock clock;
 
     public AssetService(
@@ -96,6 +114,10 @@ public class AssetService {
             MetalPriceService metalPrices,
             MetalEntryService metalEntries,
             TransactionService ledger,
+            InvestmentPositionRepository investmentPositions,
+            InvestmentLinkLookup investmentLinks,
+            VehicleEstimates estimates,
+            HomeIndexService homeIndex,
             Clock clock) {
         this.memberships = memberships;
         this.assets = assets;
@@ -106,6 +128,10 @@ public class AssetService {
         this.metalPrices = metalPrices;
         this.metalEntries = metalEntries;
         this.ledger = ledger;
+        this.investmentPositions = investmentPositions;
+        this.investmentLinks = investmentLinks;
+        this.estimates = estimates;
+        this.homeIndex = homeIndex;
         this.clock = clock;
     }
 
@@ -235,6 +261,13 @@ public class AssetService {
         if (valuation == AssetValuation.MANUAL) {
             value = amount(required(requested.value(), "value"), asset.currency(), "value");
             asOf = requireDate(requested.valueAsOf());
+        } else if (valuation == AssetValuation.HOLDINGS) {
+            // A new investment valued from its holdings is worth nothing known until one is
+            // added; a value typed with it is the value it had before them (#99).
+            if (requested.value() != null || requested.valueAsOf() != null) {
+                value = amount(required(requested.value(), "value"), asset.currency(), "value");
+                asOf = requireDate(requested.valueAsOf());
+            }
         } else if (requested.value() != null || requested.valueAsOf() != null) {
             throw invalid("a live-priced holding takes its value from the spot price", "value");
         }
@@ -274,7 +307,8 @@ public class AssetService {
                         || changes.unit() != null
                         || changes.purity() != null
                         || changes.value() != null
-                        || changes.valueAsOf() != null;
+                        || changes.valueAsOf() != null
+                        || !(changes.estimate() instanceof Change.Unchanged<AssetEstimate>);
         Asset asset =
                 locks
                         ? assets.findByIdAndHouseholdIdForUpdate(assetId, household.id())
@@ -331,7 +365,22 @@ public class AssetService {
                 metalEntries.recordDifference(asset);
             }
         }
-        if (changes.valuation() != null && changes.valuation() != asset.valuation()) {
+        // A phone a release behind knows no HOLDINGS and sends MANUAL with a rename, without a
+        // value
+        // (#99). Leaving holdings for a typed value takes that value in the same request, so such
+        // an edit renames and keeps the investment valued from what it holds.
+        boolean leavesHoldingsUnvalued =
+                asset.isValuedFromHoldings()
+                        && changes.valuation() == AssetValuation.MANUAL
+                        && changes.value() == null;
+        if (changes.valuation() != null
+                && changes.valuation() != asset.valuation()
+                && !leavesHoldingsUnvalued) {
+            if (changes.valuation() == AssetValuation.HOLDINGS
+                    && investmentLinks.isLinked(household.id(), asset.id())) {
+                throw new ConflictException(
+                        ErrorCode.INVESTMENT_BANK_VALUED, "a bank values this investment");
+            }
             applyValuation(asset, changes.valuation());
         }
         switch (changes.debtId()) {
@@ -343,17 +392,47 @@ public class AssetService {
                     asset.secures(requireFreeDebt(linked.value(), household.id(), asset.id()));
         }
 
-        if (changes.value() != null || changes.valueAsOf() != null) {
+        boolean starts = changes.estimate() instanceof Change.SetTo<AssetEstimate>;
+        if ((changes.value() != null || changes.valueAsOf() != null)
+                && !echoesEstimate(household.id(), asset, changes)) {
             if (asset.isLivePriced()) {
                 throw invalid("a live-priced holding takes its value from the spot price", "value");
             }
-            recordValue(
-                    asset,
-                    amount(required(changes.value(), "value"), asset.currency(), "value"),
-                    requireDate(changes.valueAsOf()));
-        } else if (!asset.isLivePriced()
+            LocalDate asOf = requireDate(changes.valueAsOf());
+            Money typed = amount(required(changes.value(), "value"), asset.currency(), "value");
+            if (starts) {
+                requireNewestTyped(asset, asOf);
+            }
+            // Only a value that differs from the current one stops a car's curve (#63). The same
+            // value, as an older client sends back with a rename, is a typed value for its day,
+            // which the curve leaves alone, as the value-entry route has it.
+            boolean differs =
+                    asset.estimate().isPresent() && !valuer.isWorth(household.id(), asset, typed);
+            recordValue(asset, typed, asOf);
+            homeIndex.typed(asset, asOf);
+            if (differs) {
+                estimates.typedValue(asset, asOf);
+            } else {
+                estimates.reconcile(asset);
+            }
+        } else if (asset.valuation() == AssetValuation.MANUAL
                 && values.countByHouseholdIdAndAssetId(household.id(), asset.id()) == 0) {
             throw invalid("a manual asset needs a value", "value");
+        }
+
+        switch (changes.estimate()) {
+            case Change.Unchanged<AssetEstimate> ignored -> {
+                // Not mentioned: an older client, or nothing to change.
+            }
+            case Change.Cleared<AssetEstimate> ignored -> asset.stopEstimating();
+            case Change.SetTo<AssetEstimate> given -> {
+                if (given.value() == AssetEstimate.HOUSE_PRICE_INDEX) {
+                    homeIndex.follow(asset, changes.indexArea(), changes.indexPlaceId());
+                    asset.touch(clock.instant());
+                } else {
+                    estimate(asset, given.value(), null, null);
+                }
+            }
         }
 
         Asset saved = save(asset);
@@ -362,6 +441,90 @@ public class AssetService {
                 household.id(),
                 assetId,
                 actorId);
+        return view(household.id(), saved);
+    }
+
+    /**
+     * Saves what a vehicle is and how its value is estimated (#151), in one request. The details
+     * replace what is stored; the VIN, the yearly rate, the start and the estimate are kept when
+     * absent. Turning the estimate on, or saving while it is on, brings the curve's value entries
+     * up to date at once.
+     *
+     * @throws com.budgetowl.common.ForbiddenException for a {@code VIEWER}
+     * @throws NotFoundException if the asset is not this household's
+     * @throws InvalidRequestException {@code validation-failed} naming the field
+     * @throws ConflictException {@code stale-version}, or {@code asset-limit-reached} if the curve
+     *     would pass the cap on values
+     */
+    @Transactional
+    public AssetView updateVehicle(UUID actorId, UUID assetId, VehicleChanges changes) {
+        Household household = memberships.requireWriteAccess(actorId).household();
+        // The same row lock as every value write, so the curve and a typed value serialize.
+        Asset asset =
+                assets.findByIdAndHouseholdIdForUpdate(assetId, household.id())
+                        .orElseThrow(() -> new NotFoundException("no such asset"));
+        if (asset.version() != changes.version()) {
+            throw new ConflictException(
+                    ErrorCode.STALE_VERSION, "the asset changed since it was read");
+        }
+        if (asset.kind() != AssetKind.VEHICLE) {
+            throw invalid("only a vehicle has vehicle details", "kind");
+        }
+        try {
+            asset.describeVehicle(
+                    changes.modelYear(), changes.make(), changes.model(), changes.trim());
+        } catch (IllegalArgumentException refused) {
+            throw invalid(refused.getMessage(), "modelYear");
+        }
+        switch (changes.vin()) {
+            case Change.Unchanged<String> ignored -> {
+                // The client holds only the last six characters; absent keeps the VIN.
+            }
+            case Change.Cleared<String> ignored -> asset.identify(null);
+            case Change.SetTo<String> given -> {
+                try {
+                    asset.identify(Asset.normalizeVin(given.value()));
+                } catch (IllegalArgumentException refused) {
+                    throw invalid(refused.getMessage(), "vin");
+                }
+            }
+        }
+        Money price =
+                changes.purchasePrice() == null
+                        ? null
+                        : amount(changes.purchasePrice(), asset.currency(), "purchasePrice");
+        LocalDate purchased =
+                changes.purchaseDate() == null
+                        ? null
+                        : notInFuture(changes.purchaseDate(), "purchaseDate");
+        asset.purchased(price == null ? null : price.amount(), purchased, changes.boughtNew());
+        BigDecimal rate = changes.yearlyRate() == null ? null : yearlyRate(changes.yearlyRate());
+
+        switch (changes.estimate()) {
+            case Change.Unchanged<AssetEstimate> ignored -> {
+                if (asset.estimate().orElse(null) == AssetEstimate.DEPRECIATION) {
+                    estimate(asset, AssetEstimate.DEPRECIATION, rate, changes.startFrom());
+                } else if (rate != null) {
+                    asset.rememberRate(rate);
+                }
+            }
+            case Change.Cleared<AssetEstimate> ignored -> {
+                asset.stopEstimating();
+                if (rate != null) {
+                    asset.rememberRate(rate);
+                }
+            }
+            case Change.SetTo<AssetEstimate> given ->
+                    estimate(asset, given.value(), rate, changes.startFrom());
+        }
+        asset.touch(clock.instant());
+        Asset saved = save(asset);
+        log.info(
+                "vehicle details updated householdId={} assetId={} byUserId={} estimate={}",
+                household.id(),
+                assetId,
+                actorId,
+                saved.estimate().map(Enum::name).orElse("none"));
         return view(household.id(), saved);
     }
 
@@ -400,9 +563,138 @@ public class AssetService {
         values.saveAndFlush(AssetValue.of(asset, value, asOf));
     }
 
+    /**
+     * Turns an estimate on, or restarts it with new settings. A vehicle's curve starts from the
+     * purchase or from the latest typed value, and its points are written at once.
+     *
+     * @param rate null keeps the stored yearly rate, or the default
+     * @param from null keeps the stored start, or the purchase
+     */
+    private void estimate(Asset asset, AssetEstimate kind, BigDecimal rate, EstimateStart from) {
+        if (kind != AssetEstimate.DEPRECIATION || asset.kind() != AssetKind.VEHICLE) {
+            throw invalid("this asset cannot be estimated that way", "estimate");
+        }
+        if (asset.valuation() != AssetValuation.MANUAL) {
+            throw invalid("only a manually valued vehicle is estimated", "estimate");
+        }
+        // As a sold home follows no index. One sold while estimated keeps its curve up to the sale
+        // (VehicleEstimates stops there), and its details can still be corrected.
+        if (asset.isSold() && asset.estimate().orElse(null) != AssetEstimate.DEPRECIATION) {
+            throw invalid("a sold vehicle is not estimated", "estimate");
+        }
+        BigDecimal paid = asset.purchasePrice().orElse(null);
+        LocalDate purchased = asset.purchaseDate().orElse(null);
+        if (paid == null || paid.signum() <= 0) {
+            throw invalid("an estimate needs what was paid", "purchasePrice");
+        }
+        if (purchased == null) {
+            throw invalid("an estimate needs the day it was bought", "purchaseDate");
+        }
+        BigDecimal yearly =
+                rate != null ? rate : asset.estimateRate().orElse(VehicleDepreciation.DEFAULT_RATE);
+        EstimateStart start =
+                from != null ? from : asset.estimateFrom().orElse(EstimateStart.PURCHASE);
+        BigDecimal startValue = paid;
+        LocalDate startDate = purchased;
+        if (start == EstimateStart.VALUE) {
+            AssetValue typed =
+                    values
+                            .findManualNewestFirst(
+                                    asset.householdId(), asset.id(), PageRequest.of(0, 1))
+                            .stream()
+                            .findFirst()
+                            .filter(row -> row.value().signum() > 0)
+                            .orElseThrow(
+                                    () ->
+                                            invalid(
+                                                    "there is no typed value to start from",
+                                                    "startFrom"));
+            startValue = typed.value();
+            startDate = typed.valueAsOf();
+        }
+        asset.depreciate(yearly, start, startValue, startDate);
+        estimates.reconcile(asset);
+    }
+
+    /** A percentage from 5 to 40, with at most one decimal. */
+    private static BigDecimal yearlyRate(String text) {
+        BigDecimal rate = decimal(text, "yearlyRate");
+        if (!VehicleDepreciation.isRateAllowed(rate)) {
+            throw invalid("a yearly rate is from 5 to 40 percent", "yearlyRate");
+        }
+        return rate.setScale(1, RoundingMode.UNNECESSARY);
+    }
+
+    /** A day that has happened somewhere on Earth, and not before 1900. */
+    private LocalDate notInFuture(LocalDate date, String field) {
+        if (date.isAfter(HouseholdDay.latestToday(clock.instant()))) {
+            throw invalid("this cannot be dated in the future", field);
+        }
+        return CalendarRange.within(date, field);
+    }
+
+    /**
+     * Whether a value in a {@code PATCH} only repeats an asset's current estimate: the same amount
+     * on the same day, where that value is a home's {@code INDEX} entry or a vehicle's {@code
+     * ESTIMATE} point. A client that knows nothing of estimates sends the value back with a rename.
+     * That is not a value typed by hand, so it neither stops the estimate nor turns the estimate
+     * into a typed entry.
+     */
+    private boolean echoesEstimate(UUID householdId, Asset asset, AssetChanges changes) {
+        AssetValueSource estimated =
+                switch (asset.kind()) {
+                    case PROPERTY -> AssetValueSource.INDEX;
+                    case VEHICLE -> AssetValueSource.ESTIMATE;
+                    default -> null;
+                };
+        if (estimated == null || changes.value() == null || changes.valueAsOf() == null) {
+            return false;
+        }
+        Valued current = valuer.valueAll(householdId, List.of(asset)).get(asset.id());
+        if (current == null
+                || current.valueSource() != estimated
+                || current.value() == null
+                || !changes.valueAsOf().equals(current.valueAsOf())) {
+            return false;
+        }
+        try {
+            return new BigDecimal(changes.value().strip()).compareTo(current.value().amount()) == 0;
+        } catch (NumberFormatException malformed) {
+            return false;
+        }
+    }
+
+    /**
+     * The value a home starts following the index from is its newest typed one, so a value typed
+     * with the start may not be older than one already recorded (ADR-0072).
+     */
+    private void requireNewestTyped(Asset asset, LocalDate asOf) {
+        homeIndex
+                .newestTyped(asset)
+                .filter(newest -> newest.valueAsOf().isAfter(asOf))
+                .ifPresent(
+                        newest -> {
+                            throw new InvalidRequestException(
+                                    ErrorCode.HOUSE_PRICE_INDEX_NOT_NEWEST,
+                                    "a newer value is already recorded",
+                                    Map.of(
+                                            "field",
+                                            "valueAsOf",
+                                            "date",
+                                            newest.valueAsOf().toString()));
+                        });
+    }
+
     private void applyValuation(Asset asset, AssetValuation valuation) {
         if (valuation == AssetValuation.MANUAL) {
             asset.valueManually();
+            return;
+        }
+        if (valuation == AssetValuation.HOLDINGS) {
+            if (asset.kind() != AssetKind.INVESTMENT) {
+                throw invalid("only an investment is valued from its holdings", "valuation");
+            }
+            asset.valueFromHoldings();
             return;
         }
         if (asset.kind() != AssetKind.PRECIOUS_METAL) {
@@ -508,9 +800,34 @@ public class AssetService {
             }
         }
         Map<UUID, UUID> soldAccounts = soldAccounts(householdId, found);
+        Map<UUID, Integer> positionCounts = new HashMap<>();
+        Set<UUID> bankLinked = Set.of();
+        List<UUID> investments =
+                found.stream()
+                        .filter(asset -> asset.kind() == AssetKind.INVESTMENT)
+                        .map(Asset::id)
+                        .toList();
+        if (!investments.isEmpty()) {
+            investmentPositions
+                    .findAllForAssets(householdId, investments)
+                    .forEach(position -> positionCounts.merge(position.assetId(), 1, Integer::sum));
+            bankLinked = investmentLinks.linked(householdId);
+        }
+        Map<HousePriceArea, Map<String, String>> placeNames = homeIndex.placeNames(found);
+        LocalDate today = LocalDate.now(clock);
         List<AssetView> views = new ArrayList<>(found.size());
         for (Asset asset : found) {
-            views.add(view(asset, valued.get(asset.id()), secured, soldAccounts));
+            Valued value = valued.get(asset.id());
+            views.add(
+                    view(
+                            asset,
+                            value,
+                            secured,
+                            soldAccounts,
+                            positionCounts,
+                            bankLinked.contains(asset.id()),
+                            homeIndexView(asset, value, placeNames),
+                            today));
         }
         return List.copyOf(views);
     }
@@ -529,7 +846,12 @@ public class AssetService {
             Asset asset,
             Valued valued,
             Map<UUID, DebtFacts> secured,
-            Map<UUID, UUID> soldAccounts) {
+            Map<UUID, UUID> soldAccounts,
+            Map<UUID, Integer> positionCounts,
+            boolean bankLinked,
+            HomeIndexView homeIndexView,
+            LocalDate today) {
+        boolean investment = asset.kind() == AssetKind.INVESTMENT;
         DebtFacts debt = asset.debtId().map(secured::get).orElse(null);
         Money equity = null;
         EquityReason reason = null;
@@ -568,7 +890,65 @@ public class AssetService {
                 asset.soldOn().orElse(null),
                 asset.soldAmount().map(sold -> Money.of(sold, asset.currency())).orElse(null),
                 asset.soldTransactionId().orElse(null),
-                asset.soldTransactionId().map(soldAccounts::get).orElse(null));
+                asset.soldTransactionId().map(soldAccounts::get).orElse(null),
+                valued.valueSource(),
+                investment ? positionCounts.getOrDefault(asset.id(), 0) : null,
+                investment && asset.isValuedFromHoldings() ? valued.unpriced() : null,
+                bankLinked,
+                asset.estimate().orElse(null),
+                homeIndexView,
+                asset.kind() == AssetKind.VEHICLE ? vehicle(asset, valued, today) : null);
+    }
+
+    private static VehicleView vehicle(Asset asset, Valued valued, LocalDate today) {
+        Currency currency = asset.currency();
+        // Turned on beside a value typed after the curve's last point, the estimate shows from
+        // its next one: up to a month on, so the card says when.
+        LocalDate showsFrom =
+                asset.isSold() || valued.valueSource() == AssetValueSource.ESTIMATE
+                        ? null
+                        : asset.depreciation()
+                                .flatMap(curve -> curve.nextPointAfter(today))
+                                .orElse(null);
+        return new VehicleView(
+                asset.modelYear().orElse(null),
+                asset.vehicleMake().orElse(null),
+                asset.vehicleModel().orElse(null),
+                asset.vehicleTrim().orElse(null),
+                asset.vinEnding().orElse(null),
+                asset.purchasePrice().map(price -> Money.of(price, currency)).orElse(null),
+                asset.purchaseDate().orElse(null),
+                asset.boughtNew().orElse(null),
+                VehicleDepreciation.boughtNew(
+                        asset.boughtNew().orElse(null),
+                        asset.modelYear().orElse(null),
+                        asset.purchaseDate().orElse(null)),
+                asset.estimateRate().orElse(null),
+                asset.estimateFrom().orElse(null),
+                asset.estimateStartValue().map(value -> Money.of(value, currency)).orElse(null),
+                asset.estimateStartDate().orElse(null),
+                showsFrom);
+    }
+
+    /** The area a home follows or followed, with the quarter its value was estimated from. */
+    private static HomeIndexView homeIndexView(
+            Asset asset, Valued valued, Map<HousePriceArea, Map<String, String>> placeNames) {
+        if (asset.indexArea().isEmpty() || asset.indexPlaceId().isEmpty()) {
+            return null;
+        }
+        HousePriceArea area = asset.indexArea().get();
+        String placeId = asset.indexPlaceId().get();
+        boolean estimated =
+                valued != null
+                        && valued.valueSource() == AssetValueSource.INDEX
+                        && valued.valueAsOf() != null;
+        return new HomeIndexView(
+                area,
+                placeId,
+                placeNames.getOrDefault(area, Map.of()).get(placeId),
+                asset.indexSeries().orElse(null),
+                estimated ? IndexQuarter.of(valued.valueAsOf()) : null,
+                asset.isIndexHeldBack());
     }
 
     private Asset require(UUID assetId, UUID householdId) {
@@ -626,9 +1006,6 @@ public class AssetService {
     }
 
     private static Pageable pageable(int page, int size) {
-        int clamped =
-                Math.clamp(
-                        size <= 0 ? PageResponse.DEFAULT_SIZE : size, 1, PageResponse.MAXIMUM_SIZE);
-        return PageRequest.of(Math.max(page, 0), clamped);
+        return PageResponse.request(page, size);
     }
 }

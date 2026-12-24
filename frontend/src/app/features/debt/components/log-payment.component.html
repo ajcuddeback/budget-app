@@ -173,7 +173,15 @@
       }
     </div>
 
-    @if (offersTakeFrom()) {
+    <app-bank-row-offer
+      [legs]="bankLegs()"
+      [error]="error()"
+      (tokens)="bankTokens.set($event)"
+      (looking)="bankLooking.set($event)"
+      (declined)="bankDeclined.set($event)"
+    />
+
+    @if (offersTakeFrom() && bankTokens().length === 0) {
       <div class="field">
         <label class="checkbox" for="payment-take-from">
           <input id="payment-take-from" type="checkbox" formControlName="recordTransaction" />
@@ -195,7 +203,7 @@
     </div>
 
     <div class="cluster dialog-actions">
-      <button type="submit" class="btn btn-primary" [disabled]="busy()">
+      <button type="submit" class="btn btn-primary" [disabled]="busy() || bankLooking()">
         {{ (busy() ? 'common.saving' : 'debt.payment.record') | t }}
       </button>
       <button type="button" class="btn btn-secondary" [disabled]="busy()" (click)="closed.emit()">

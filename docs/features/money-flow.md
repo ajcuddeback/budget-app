@@ -1,8 +1,9 @@
 # Feature: Money flow
 
-- **Status:** Agreed 2026-11-28 — steps 1 to 3 shipped on the web and the phone; the rest in the order below (#30, #31)
+- **Status:** Agreed 2026-11-28 — steps 1 to 5 shipped on the web and the phone; step 6's Over by
+  by account and tips built for 0.7.0 (#30, #31); card reminders (step 6) not yet built
 - **Owner:** Repository owner
-- **Last updated:** 2026-11-30
+- **Last updated:** 2026-12-23 (cash back, #148; card limits, #64; over by and tips, #30, #31)
 - **Related:** ADR-0045 (this rule), ADR-0033 (transfers), ADR-0035, ADR-0043, ADR-0044, `transactions.md`,
   `envelopes.md`, `bills-and-income.md`, `goals.md`, `debt-plan.md`, `file-import.md`
 
@@ -115,7 +116,9 @@ that already existed (put in an envelope, a check-in's charge).
   different category of that name or is at its category limit), marked with what it is. Both are
   card items like any other.
 - A card has an optional **credit limit**, **statement day**, **due day** and **APR** (#31). Its
-  page shows what it owes, the limit, and owed ÷ limit (*"34% of your $5,000.00 limit"*).
+  page shows what it owes, the limit, and owed ÷ limit (*"34% of your $5,000.00 limit"*), and,
+  since 0.7.0, the available credit, a usage bar and the household's note for it (below, *Credit
+  limits and usage*).
 - The card's page (web `/accounts/{id}/card`; the phone opens it from the account) shows those
   figures, the unpaid items with their ages, the recent payments with **Undo**, and **Pay from**,
   **Log interest**, **Log annual fee** and **Add to debt plan** (or *In your debt plan*). A
@@ -178,6 +181,114 @@ service; the trigger holds the item and payment rows (`FOR UPDATE`) while it jud
 that skips the service still queues. No amount, name or digit is logged; log lines carry ids. Not addressed: who made a payment
 (the same gap transfers have), and `Idempotency-Key`, which no money endpoint has yet: a retried
 **Pay from** after a timeout can record a second payment, which the person can see and undo.
+
+## Credit limits and usage (#64, #31 parts 1–2, 0.7.0)
+
+How much of a limit is used, where the household can see it, and a short note when a card fills up.
+Tips (#31 part 3) are separate and built on the same figures.
+
+### What a person sees
+
+- **A card's page**, under its figures, when the card has a limit: *"34% used"*, *"$3,275.00
+  available"* (or *"Over the limit by $100.00"*), and a bar. Under the bar, the household's note for
+  the level reached, if any:
+
+  | Above (default) | Level | Says |
+  | --- | --- | --- |
+  | 30% | `NOTE` | *"Over 30% used. Keeping it lower can help your credit score."* (small, muted) |
+  | 50% | `WARNING` | *"Over 50% used. Paying some of it off soon would help."* (a tinted block) |
+  | 90% | `HIGH` | *"Over 90% used. This is close to the limit."*; past 100%, *"Over the limit. New spending may be declined."* |
+
+  "Above" is strict: a card at exactly 30% gets no note. Then *"Notes above 30%, 50% and 90% of a
+  limit."* (or *"Usage notes are off."*) and, for an `OWNER`/`MEMBER`, **Usage notes**.
+- **Usage notes** (web dialog, phone sheet): *Show a note as a card fills up*, and the three whole
+  percentages, each above the last, 1 to 100. They are the **household's**, for every card and line
+  of credit; any `OWNER` or `MEMBER` may move them, and a `VIEWER` reads them.
+- **The accounts list**: each card with a limit shows *"34% used · $3,275.00 available"* and a thin
+  bar under its type. Under *Credit cards*, when two or more cards in one currency have a limit:
+  *"Cards with a limit: 20% used of $10,000.00, $8,000.00 available"* — the household's figure.
+  One figure per currency, never added across currencies (ADR-0022), open cards only; a card in
+  credit counts as owing nothing.
+- **A debt's page** (Overview, under the balance) shows the same bar for a revolving debt (*Credit
+  card*, *Line of credit / overdraft*) with a limit: the debt's balance against the card's limit
+  when it is held at a card, else against its own.
+- **A debt's form** offers **Credit limit** on a revolving debt that is **not** held at a card. On
+  one held at a card it says *"The limit is the card's. Change it on the accounts page."* instead.
+- **Nothing new without a limit**: a card or debt with none shows exactly what it did.
+- The bar is a `meter` (web) / one semantic sentence (phone): *"Credit used, 34% of the limit
+  used"*; the level is in words, never colour alone. Fill: olive below the warning, the accent
+  above it, the deep accent above the high threshold. Tokens only.
+
+### Where the limit lives (entered once)
+
+- **A card's limit is its account's** (`accounts.credit_limit`, V25), set with **Edit** on the
+  accounts page, as before.
+- **A revolving debt with no card behind it** — a line of credit, an overdraft, a card the household
+  tracks only in the plan — has its own, `debts.credit_limit` (V72).
+- **A revolving debt held at a card** (`account_id` is a `CREDIT_CARD` account, card-ledger or
+  manually tracked) uses the card's, and refuses one of its own (`400`, reason `limit-on-card`). A
+  limit it had before it was linked is kept, ignored while linked, and used again if unlinked.
+- Changing a debt's type to an installment one clears its limit; setting one on an installment debt
+  is `400`, reason `not-revolving`.
+- A debt held at a card shows its own **balance** against the card's limit. For a card-ledger debt
+  the two are the card's own figures; for a manually tracked one the balance is the plan's.
+
+### Data model (`V72`, additive)
+
+- `debts.credit_limit numeric(19,4) NULL`, `ck_debts_credit_limit`: null, or positive on the
+  revolving kind only.
+- `card_usage_settings`: `household_id` (primary key, `ON DELETE CASCADE`), `warnings_on`,
+  `note_percent`, `warning_percent`, `high_percent` (`smallint`, defaults 30/50/90),
+  `ck_card_usage_settings_order` (1 ≤ note < warning < high ≤ 100), `created_at`, `updated_at`. **No
+  row means the defaults**; the row is written by one upsert, so two members saving at once never
+  collide.
+
+### API (only grows)
+
+| Method | Path | |
+| ------ | ---- | - |
+| `GET` | `/api/accounts/{id}/card` | adds `usage`: a `CreditUsage`, or null with no limit |
+| `GET` | `/api/card-usage` | any member: `{thresholds: {warningsOn, notePercent, warningPercent, highPercent}, cards: [{accountId, archived, usage}], totals: [{usage, cardCount}]}`. `cards`: every card with a limit, archived marked; `totals`: per currency, open cards only, the base currency first |
+| `PUT` | `/api/card-usage/thresholds` | `OWNER`/`MEMBER`: the four fields, all required → the thresholds. `400 validation-failed` naming the field, reason `thresholds-out-of-order`, checked after the role |
+| `POST` · `PATCH` | `/api/debts`, `/api/debts/{id}` | optional `creditLimit` (amount string); on `PATCH` absent keeps, `null` clears. Reasons `not-revolving`, `limit-on-card` |
+| `GET` | debts | each adds `creditLimit` (its own, or null), `creditLimitFromCard`, `creditUsage` (or null) |
+
+`CreditUsage` is one shape everywhere: `{currency, owed, creditLimit, available, utilization,
+level, levelPercent}`. `owed` is positive while owing; `available` = limit − owed, negative past the
+limit; `utilization` = max(owed, 0) ÷ limit to four places, half-even; `level` is `NONE`, `NOTE`,
+`WARNING` or `HIGH` (`NONE` when the notes are off; a client treats an unknown value as `NONE`);
+`levelPercent` the threshold it is above, or null. Worked out in one place, `CreditUsage.of` with
+`UsageThresholds.levelOf` (card domain), served through `CardUsageService`.
+
+### Security
+
+The limit and the thresholds are household data: every read resolves the household from the
+caller's membership, ids through it. A `VIEWER` gets `403` on `PUT /api/card-usage/thresholds` and
+on a debt's limit, before the body is judged, under the session and the bearer alike; CSRF applies
+to the session. Amounts are `BigDecimal`, strings on the wire; nothing logs an amount or a limit.
+
+### Upgrade
+
+`V72` writes no settings row and gives every debt a null limit. An existing card with a limit shows
+its usage at the default thresholds straight after the upgrade; a card without one shows nothing
+new; no debt shows usage unless it is held at a card with a limit. Proved on the demo household by
+`CardUsageUpgradeIT`. A phone a release behind ignores the new fields; a new phone against an old
+server gets `404` on `/api/card-usage` and no `usage`, and shows what it did before. Server first.
+
+#### As built (#64, #31 parts 1–2)
+
+- Backend: `card/domain` `CreditUsage`, `UsageThresholds`, `UsageLevel`, `CardUsageSettings`;
+  `CardUsageService` (`thresholds(householdId)`, `usage(householdId, owed, limit)`, `household`,
+  `setThresholds`); `CardUsageController`; `DebtService` validates and shows a debt's limit. Tests:
+  `CreditUsageTest`, `UsageThresholdsTest`, `CardUsageIT`, `CardUsageUpgradeIT`.
+- Web: `shared/credit-usage.ts` (models) and `shared/components/credit-usage.component.ts`
+  (`app-credit-usage`, `compact` for lists); `UsageThresholdsComponent`; the card page, the accounts
+  list, the debt dialog and detail. UI harness: `cardUsage` mock option (`fixtures/card-usage.ts`,
+  hand-written shape), `specs/app/card-usage.spec.ts`.
+- Phone: `features/accounts/data/credit_usage.dart` (models, `cardUsageProvider`,
+  `cardUsageWriterProvider`), `shared/widgets/credit_usage_view.dart` (`CreditUsageView`),
+  `UsageThresholdsSheet`; the card screen, the accounts list, the debt sheet and detail. The fixture
+  server answers an unrecorded `GET /api/card-usage` with `404`, as a server a release behind.
 
 ## Goals: From an account, and Counts toward a goal
 
@@ -309,6 +420,9 @@ spending, never categorised, and no new kind of money movement (ADR-0058).
 | ------ | ---- | - |
 | `POST` | `/api/card-payments` | `{fromAccountId, date, note?, cards: [{accountId, amount}] (1–5, distinct)}` → `201 {groupId \| null, total, payments: [{accountId, transferGroupId, amount, debtPaymentId \| null, debtNotUpdated: reason \| null, billPaid: {billId, name} \| null}]}`. All or nothing in one database transaction |
 | `POST` | `/api/accounts/{id}/card-payments` | unchanged request; the response adds `debtPaymentId`, `debtNotUpdated`, `billPaid`. It runs the same side effects |
+
+Both take an optional `bankMatchTokens`: a leg with a synced bank row uses it instead of recording
+one, and undo keeps the row ([bank-connections](bank-connections.md), rule 30).
 | `GET` | `/api/accounts/{id}/card` | adds `paidThisMonth`, `paidLastMonth`, `minimumPayment` (or null), `nextDueDate` (or null), and on each payment `groupId` |
 | `GET` | check-in | the Bills step adds `cardsDue: [{accountId, name, dueDate, owed, minimumPayment, currency}]` |
 | `DELETE` | `/api/transfers/{id}` | unchanged; on a card payment it also undoes the linked debt payment and auto-matched bill |
@@ -514,6 +628,142 @@ this build relies on the new fields and on `POST /api/card-payments` only once t
   `POST /api/card-payments` is hand-written in `test/support/pay_a_card_shape.dart` (the backend's
   fixture generator has not been taught it), so a test reads the body the phone sent.
 
+## Cash back (#148, 0.7.0)
+
+Most of a household's cards pay cash back. **Record cash back** on a card's page says it arrived,
+and records the money where it went (CLAUDE.md #13).
+
+### What a person sees
+
+- On the card's page, a **Cash back** section: what the card earned **this year** and **last
+  year** (calendar years in the instance's time zone), the cash back recorded recently with
+  **Undo**, and **Record cash back** (`OWNER`, `MEMBER`; a `VIEWER` sees the figures only).
+- **Record cash back** asks for the amount, the date and **where it went**:
+  - **Statement credit**: a credit on the card. It owes less; the row is on the card.
+  - **Deposit into**: an account the person chooses, open and in the card's currency. The money
+    arrives there and the card owes what it did.
+- With a bank connection, a synced row that is already the cash back is offered first, as every
+  money action does (bank-connections.md rule 30): *Use the $25.00 from the bank on Dec 3* or
+  *Record a new one*. The account asked about is the card for a statement credit and the chosen
+  account for a deposit.
+- **Reward rate** (optional, e.g. 1.5%): set on the same section. It shows *"About $3.00 from this
+  month's $200.33 of purchases"*, labelled **an estimate that moves no money**. Purchases are this
+  month's spending rows on the card; refunds, interest, fees, payments and balance corrections are
+  not counted. The server works it out (rate × purchases, rounded to the currency's minor unit).
+- **Insights** shows cash back earned this year and last, in total and per card.
+- Points that are not yet cash are out of scope.
+
+### How cash back counts in the plan (decision)
+
+Cash back is **money in**. It is not spending reversed and it is not income from work.
+
+| Figure | Effect | Why |
+|---|---|---|
+| The account's balance | Up by the amount (a card owes less) | It is real money (#13) |
+| What's left | No change | It counts planned income (paychecks, ADR-0049); cash back is not planned, like a gift or a refund |
+| Spent outside your plan | No change | The row is **owned** by its cash back (`PeriodLedgerRepository.OWNED`); money in never counts there anyway (#111) |
+| Insights: income | Up, under the category **Cash back** | It is filed under a built-in **income** category, so `kept` stays the true net movement |
+| Insights: spending, by category | No change | It is never filed under a spending category, so no category's spending falls |
+| Needs a category | Not listed | It has a category (unless the household already has a non-income category of that name, or is at the category limit, when it is left uncategorised rather than refused, as *Interest & fees* is) |
+
+The category is made the first time it is needed, as *Interest & fees* is (`CardService`), and is a
+normal category afterwards: renamed, it is no longer found by name and the next cash back makes a
+new one.
+
+A statement credit lowers what the card owes but **pays no card items**: like a refund, it is not a
+payment, so the unpaid items stay until *Pay from* pays them. A card in the debt plan with its
+balance read from the card (`balance_from_account`) owes less at once.
+
+### The rule it follows (ADR-0045)
+
+- The cash back **owns the row it recorded**. Undo deletes that row and nothing else.
+- A row it **used** from the bank is linked, not recorded: undo leaves the row, an ordinary row
+  again, and takes off the *Cash back* category only if using it put it there.
+- A row it **recorded** that was since matched to a bank or statement line (an `external_id`,
+  after *Same one?*) or reconciled carries the bank's word: undo is refused with
+  `409 cash-back-transaction-linked`, as a bill payment's (`bill-payment-transaction-linked`) and an
+  envelope entry's are. The person deletes the row from the ledger, which takes the cash back with
+  it.
+- Undo locks the row, then reads the cash back again: a second undo of the same cash back, or a
+  stale one racing a newer cash back on the same row, finds nothing (`404`) and changes nothing.
+- A card with cash back stays a card: changing its type is refused with
+  `409 account-has-cash-back` until its cash back is undone, so no cash back belongs to an account
+  that is not a card.
+- Deleting the row from the ledger deletes its cash back (`ON DELETE CASCADE`): there is no cash
+  back without the money.
+- One owner per row. A cash back's row cannot be linked to a bill, paycheck, debt payment, goal or
+  envelope (`409 transaction-already-planned`), paired into a transfer (the same code), moved to
+  another account by a bank relink, or edited to zero or below (`400 validation-failed`, reason
+  `cash-back-money-in`). Its amount and date may be edited, and the cash back follows: totals are
+  read from the row, never copied.
+
+### Data model (`V76`, additive)
+
+- `card_cash_backs`: `id`, `household_id`, `card_account_id` (the card that earned it),
+  `transaction_id` (unique; the money), `recorded_transaction` (true: it wrote the row),
+  `filed_bank_row` (true: using the bank's row filed it under Cash back), timestamps. Composite
+  foreign keys on `(id, household_id)`; the card's deletion and the row's deletion both cascade.
+  A trigger refuses a cash back whose row is not a positive, non-transfer, non-correction row of
+  a card's household, and refuses an update that would make a cash back's row zero or negative,
+  a transfer leg, a correction, or move it to another account (`ck_card_cash_backs_money_in`).
+- `accounts.cash_back_rate numeric(6,3)`: percent, above 0 and at most 100, only on a card (cleared
+  when the type changes away).
+
+### API (only grows)
+
+| Method | Path | Body / answer | Who |
+|---|---|---|---|
+| `GET` | `/api/accounts/{id}/cash-back` | `{cardAccountId, currency, year, thisYear, lastYear, rate, month, purchasesThisMonth, estimateThisMonth, recent[]}` | any member |
+| `POST` | `/api/accounts/{id}/cash-back` | `{amount, date, depositAccountId?, note?, bankMatchToken?, bankRowsDeclined?}` → `201` + `Location`, the cash back. `@Idempotent` | `OWNER`, `MEMBER` |
+| `DELETE` | `/api/accounts/{id}/cash-back/{cashBackId}` | `204` | `OWNER`, `MEMBER` |
+| `PUT` | `/api/accounts/{id}/cash-back-rate` | `{rate: "1.5" \| null}` → the section. Moves no money | `OWNER`, `MEMBER` |
+| `GET` | `/api/reports/cash-back` | `{year, cards[{accountId, name, lastFour, archived, currency, thisYear, lastYear}], totals[{currency, thisYear, lastYear}]}` | any member |
+
+A cash back is `{id, cardAccountId, transactionId, date, amount, currency, accountId, accountName,
+statementCredit, recordedTransaction, fromBank}`. Amounts are strings in the card's currency;
+`amount` is positive. A card that is not this household's, or an account that is not a card, is
+`404`; an archived card or deposit account is `409 account-archived` (reads and undo still work);
+undo of a recorded row since matched or reconciled is `409 cash-back-transaction-linked`;
+an amount not above zero, a date after tomorrow or outside 1900–9999, or a deposit account in
+another currency is `400 validation-failed` naming the field. Totals add only within a currency.
+
+**Locks.** Record locks the card and the deposit account in id order (as *Pay a card* locks its
+accounts), checks both open under the lock, and only then claims a bank row. Undo locks the row.
+
+**Use the bank's row.** As every rule-30 action: `POST /api/bank-candidates` with one leg (the card
+or the deposit account, the positive amount, the date), then `bankMatchToken`. The row keeps its own
+date. Repeating a request that already used the token's row, for the same card, account and amount,
+answers with that cash back and writes nothing; anything else is `409 bank-match-stale`.
+`bankRowsDeclined: true` when the person was shown a bank row and recorded a new one.
+
+### As built (web and phone, #148)
+
+- **Web.** One self-contained section, `accounts/components/cash-back/card-cash-back.component`,
+  placed on the card page after *Recent payments*; it reads its own figures and accounts and says
+  `changed` so the page re-reads what the card owes. `record-cash-back.component` is the dialog
+  (amount, date, *Statement credit on this card* or *Deposit into an account* with *Paid into*, and
+  `app-bank-row-offer` for one leg); `cash-back-rate.component` is the rate dialog, refusing 0, over
+  100 or more than three decimals before sending. Insights shows `insights/components/cash-back-insight`
+  under the two report cards, only when a card has any. A `404` (a server a release behind) draws
+  nothing on either page. `BankRowOfferComponent` gained an `offered` output; the dialog sends
+  `bankRowsDeclined: true` when a row was offered and *Record a new one* is chosen.
+- **Phone.** `features/accounts/presentation/card_cash_back.dart`: the same section on the card
+  screen (`CardCashBack`, with `RecordCashBackSheet` and `CashBackRateSheet`), and
+  `insights/presentation/cash_back_insight.dart` on Insights. `BankRows.declined` says the same as
+  the web's `offered`. Fixtures: `cash-back.generated.json`, recorded by
+  `MobileAccountsFixtureIT`; every other recording predates cash back, so the fake server answers
+  its reads `404` there, as an older server does, and those screens are unchanged.
+- The rate is set from the section, not the account form, so it moves no money and needs no
+  account edit.
+
+### Upgrade
+
+`V76` adds an empty table and a null column. An existing install sees an empty **Cash back**
+section on each card, no rate, and no change to any balance, report, What's left or check-in. A
+phone a release behind never asks for the new endpoints; a new phone against an older server finds
+`GET /api/accounts/{id}/cash-back` missing (`404`) and draws no section. Proved on demo-shaped data
+by `CashBackUpgradeIT`.
+
 ## Planned and unplanned spending
 
 - A spending transaction is **planned** when it is linked to an envelope entry, a bill occurrence,
@@ -521,17 +771,149 @@ this build relies on the new fields and on `POST /api/card-payments` only once t
 - Everything else is **unplanned**, and listed so each one can be put in an envelope or left.
 - For a month, the page shows:
   - **What's left** — expected income (paychecks received + the plan's low end for the rest,
-    ADR-0044) minus bills, envelopes, goals and the debt plan's monthly amount. Unchanged rule.
-  - **Unplanned so far.**
-  - **Room for unplanned** — what's left minus unplanned so far, never below zero.
-  - **Over by** — when unplanned passes what's left, shown **where each charge actually is**, not
-    in a fixed order:
-    - paid from a bank account: *"$140 more than planned came out of SoFi Checking"*, with the
-      option to cover it from savings;
-    - left on a card: *"$90 more than planned is on the AMEX, due Dec 15"* — a valid choice, flagged
-      only when expected income before the due date won't cover it, because that is when interest
-      starts (#31).
-- Tips (#31) are worked out from these same figures and always show their arithmetic.
+    ADR-0044) minus bills, envelopes, goals and the debt plan's monthly amount, and since ADR-0064
+    minus what was spent past the plan. Built: `bills-and-income.md`, "Over plan and not in your
+    plan" (#108, #111).
+  - **Unplanned so far** — built as *Spent outside your plan* under Committed (#108).
+  - **Room for unplanned** — what's left itself, now that it already counts unplanned spending.
+  - **Over by** — when What's left is below zero, shown **where each charge actually is**, not in a
+    fixed order (below, #30, 0.7.0).
+- **Tips** (#31) are worked out from these same figures and always show their arithmetic (below,
+  0.7.0).
+
+### Over by, named by account (#30, 0.7.0)
+
+When What's left is below zero the month is **over by** `−left`. Bills & Income and Home say where
+that came from, under the headline; a card's page says its own share.
+
+```
+amount       = −left
+fromSpending = min(amount, overPlan + notInPlan)     the latest charges past the plan
+planned      = amount − fromSpending                 the plan needs more than income
+```
+
+- **Which charges.** The ones What's left already counts as past the plan: unplanned outflows (the
+  rows `notInPlan` sums, by the same query predicates) and each envelope's entries past its
+  allocation (all of an archived one's). **The latest first:** the amount is taken from the newest
+  charges back, because those are what was spent once the plan had run out. An envelope's part past
+  its allocation is its newest entries. On one day the larger charge comes first.
+- **Named by the account the charge was in**, largest share first:
+  - a bank account: *"$140.00 more than planned came out of SoFi Checking."* With *"You could cover
+    it from Ally Savings, which holds $5,000.00."* when an open savings account in the base currency
+    holds at least the share (the one holding most). A savings account's own share names none.
+  - a card: *"$90.00 more than planned is on AMEX, due Dec 15."* (the due date for the current
+    month, from its due day) — a valid choice. **Flagged** only when the pay before the due date
+    won't cover it: *"Your pay before Dec 15 won't cover the $1,240.00 it owes, so interest may
+    start."* It is flagged when no open checking account, with its balance now, the pay expected in
+    it and the bills due from it by the due date ("What counts before a due date", below), can pay
+    what the card owes **on** the due date. Without a due day there is no date and no flag.
+  - an envelope entry with no transaction: *"$80.00 was spent from envelopes without an account."*
+  - `planned`: *"$20.00 is planned spending your income doesn't cover. No money has moved for it."*
+- **A planning figure** (CLAUDE.md #13): the block ends *"Worked out from your plan and your
+  accounts. Nothing here moves money."* Covering it is a transfer or a card payment the person makes.
+- **Other months.** A past month names its accounts, without due dates or flags; a future month has
+  spent nothing, so all of it is `planned`.
+
+### Tips (#31, 0.7.0)
+
+Rule-based, from the household's own figures: no model, no outside service. A tip **never moves
+money**; the most it offers is a button that opens the existing Pay a card flow, where the person
+chooses and saves (and that flow records the transfer, above). Tips are only for the current month.
+
+1. **Pay a card to avoid interest.** *"Pay AMEX $1,240.00 from SoFi Checking before Jan 15 to avoid
+   about $34.00 of interest."* For each open card in the base currency that owes something, with an
+   APR above zero and a due day:
+   - **The amount** is the card's whole balance (paying it in full is what avoids interest).
+   - **The interest** is `balance × APR ÷ 100 × days ÷ 365`, rounded to a whole unit, where `days`
+     is the balance's average age by the due date: each unpaid card item weighted by what it still
+     owes, and any balance no item explains (from before card items were kept) counted as 30 days.
+     Under one whole unit, no tip. It is an estimate, and says "about".
+   - **Shown only when a checking account can pay it today and still meet every bill** due from it
+     by the due date: the account's balance, less the payment now, then the bills and pay in date
+     order (a bill before pay on the same day), never goes below zero. Pay that arrives later does
+     not help a payment made today. Cards are taken most interest first, and each tip's payment is
+     held against its account for the next, so two tips together are affordable. The open checking
+     accounts are tried most money first.
+   - **Its arithmetic** is shown: *"$1,240.00 × 24.99% a year ÷ 365 × 40 days carried: about $34.00."*,
+     *"SoFi Checking has $3,000.00."*, *"By Jan 15: $850.00 of bills due from it and $1,900.00 of
+     pay expected."*, *"Paid today, it still never drops below $310.00."*
+   - **Pay AMEX** opens Pay from on the card's page with that checking account chosen and the whole
+     balance ticked (from elsewhere it links to `/accounts/{id}/card?pay={account}`). Offered to an
+     `OWNER` or `MEMBER` only. `?pay=` is acted on **once** and then taken out of the address
+     (`replaceUrl`), so a reload, Back or the re-read after paying never reopens a sheet prefilled
+     to pay the card again. On the phone it is a one-shot flag on the card screen, with no address
+     to replay.
+2. **Card spending past what's left.** *"Your card spending outside your plan ($250.00) is more than
+   what's left ($50.00)."*, with each card's part, when this month's unplanned spending on cards is
+   more than a What's left that is not below zero (below zero, Over by says it). It links to *Spent
+   outside your plan*.
+
+- **Dismiss** hides a tip **for the whole household** until its occasion is new: a card tip's key
+  names the card and its due date, the card-spending tip's names the month. `OWNER` or `MEMBER`
+  only. Home shows tips and does not dismiss them (Home writes nothing, `dashboard.md`).
+- Every tip ends *"A tip never moves money. Pay opens Pay a card, where you choose."*
+
+### What counts before a due date
+
+For a checking account between today and a due date:
+
+- **A bill** counts when still due (not paid, not skipped), dated on or before the due date, and
+  paid from this account or from no account named. One overdue this month counts today. A bill
+  paid from another account or charged to a card does not, and neither does a bill that pays the
+  card in question (its debt is held at the card): paying the card in full pays it.
+- **Pay** counts when not yet received, dated today to the due date, into this account, at its plan
+  figure (the low end for hourly pay, ADR-0044). Pay with no account named counts only when the
+  household has one checking account.
+- Debt minimums without a bill, envelopes and goals are not cash leaving on a date and do not count.
+
+### API (only grows)
+
+- `GET /api/periods/{period}/advice` — any member, a `VIEWER` included. `{ period, currency, today,
+  overBy, tips }`. `overBy` is null when the month is not over: `{ amount, fromSpending, planned,
+  notFromAnAccount, accounts: [{ accountId, accountName, accountType, amount, coverFrom: { accountId,
+  accountName, balance } | null, dueDate, owed, incomeCovers }] }`. `tips` is the current month's
+  undismissed tips: `{ key, kind, accountId, accountName, fromAccountId, fromAccountName, amount,
+  dueDate, interest, apr, days, fromBalance, billsBefore, incomeBefore, lowestBalance, left, cards:
+  [{ accountId, accountName, amount }] }`, fields a kind does not use null. `kind` is
+  `PAY_CARD_TO_AVOID_INTEREST` or `CARD_SPENDING_PAST_LEFT`; a client skips a kind it does not know.
+  Amounts are strings in `currency`; nothing is formatted.
+- `POST /api/tips/dismissals` `{ key }` — `204`, also when already dismissed. `OWNER` or `MEMBER`
+  (`403` for a `VIEWER`). A key not of the server's shape is `400`; one that is not a tip the
+  household is offered now is `404`, so no key a client makes up is stored.
+- Nothing else changed; the summary and the card page are as they were.
+
+### Security and integrity
+
+- Read through the caller's verified membership, as every figure is. Every query names the household
+  on every table; the unplanned split uses `PeriodLedgerRepository`'s own predicates, so it cannot
+  disagree with the total What's left subtracts. Another household's card is never a tip and its key
+  is a `404` (`AdviceIT`).
+- Read-only apart from the dismissal row; no transaction, transfer or balance changes
+  (`AdviceIT`, `DismissedTipsUpgradeIT` assert the balances).
+- Money is `BigDecimal` throughout; the interest is rounded once, half up, to a whole unit.
+- **Cost.** Every card's unpaid items are read in one query (the newest 2,000 across the
+  household; older ones count as part of the balance no item explains, at 30 days). A dismissal
+  works out only the kind its key names: a card tip reads no month summary, the card-spending tip
+  reads no card, bill or paycheck.
+- **Tested at the edge.** `AuthorizationIT` sweeps both routes for a `401`; `AdviceIT` has a
+  viewer's bearer dismissal refused `403`, a browser dismissal without its CSRF token refused `403`,
+  and a member's bearer dismissal without one accepted `204`, each asserting what was written.
+- Nothing logs a name or an amount; every view's `toString` is redacted.
+
+### Data model (`V73`, additive)
+
+`dismissed_tips (id, household_id, tip_key, dismissed_by, dismissed_at, created_at, updated_at)`,
+unique `(household_id, tip_key)`, the key's shape checked in the database. The dismissing user is
+`ON DELETE SET NULL (dismissed_by)`; the household's deletion removes its rows. Two members
+dismissing at once both succeed (`on conflict do nothing`).
+
+### Upgrade
+
+One new, empty table. No existing row is read, changed or moved. After upgrading, a household that
+is over sees Over by named by account, and every tip that applies shows until somebody dismisses it.
+Proved on demo-shaped data by `DismissedTipsUpgradeIT` (migrated to `V67`, seeded, upgraded, the tip
+offered and dismissed, the balances unchanged). A phone a release behind keeps working: it never
+asks for the new route. A new phone against an older server gets a `404` and shows neither.
 
 ## Imports and double counting
 
@@ -638,8 +1020,9 @@ build with this change against a server a release behind sends exactly what it s
    **Add to debt plan**. (#23, #31 part)
 3. Goals **From** an account and transfers **Counts toward a goal**. (#24)
 4. Import matching.
-5. Unplanned spending and room/over figures. (#30)
-6. Card reminders (local notifications) and tips. (#23, #31)
+5. Unplanned spending and room/over figures. (#30) — shipped: What's left counts it (#108, #111).
+6. Card reminders (local notifications) and tips. (#23, #31) — Over by named by account and the
+   tips built for 0.7.0; card reminders not yet built.
 
 Each step ships on its own, with its own migration, tests, user-guide pages and upgrade proof.
 
@@ -664,8 +1047,36 @@ Each step ships on its own, with its own migration, tests, user-guide pages and 
    refused on it, so one payment can't be counted by both the ledger and a debt payment row.
 8. **Card terms belong to a card** (agent, pending owner): refused on another type, and cleared
    when a card's type is changed away.
+9. **Cash back is money in, filed under an income category** (agent, pending owner, #148): never
+   spending reversed (an expense category would lower that category's spending in Insights) and
+   never planned income (What's left counts paychecks). Its row is owned by the cash back, so
+   nothing else can claim it and *Spent outside your plan* never sees it. See "Cash back".
+10. **A statement credit pays no card items** (agent, pending owner, #148): it is not a payment,
+    and ticking items with it would mark spending paid that no money from the household paid.
+11. **A limit is entered once** (#64, agent, pending owner): on the card's account; on the debt only
+    for a revolving debt with no card behind it. A debt held at a card refuses its own.
+12. **Usage thresholds are the household's** (#31, agent, pending owner), not each member's: a note
+    is about the household's card. Any `OWNER` or `MEMBER` may move them, and they can be switched
+    off; usage itself always shows where a limit exists.
+13. **The household's figure is cards only** (#64, agent, pending owner), on the accounts list
+    under *Credit cards*: a line of credit tracked only as a debt is not an account on that page, so
+    it shows its usage on its own debt page and is not in the total.
+14. **Over by takes the latest charges first** (agent, pending owner, #30): the owner chose "by the
+    account each charge was paid from"; which charges make up the amount when more was spent past
+    the plan than the month is over by is the newest ones, the money spent once the plan ran out,
+    rather than a share of every charge, so each line names whole recent purchases.
+15. **A card tip pays the whole balance, from money there today** (agent, pending owner, #31): the
+    amount is what the card owes (paying in full is what avoids interest; the app has no statement
+    balance), and the tip shows only when a checking account can pay it **today** and still meet
+    every bill before the due date. Pay arriving later does not count, because the button opens a
+    payment dated today: a tip saying the money is there when it is not is the harm to avoid.
+16. **Dismissing is per household and per occasion** (agent, pending owner, #31): one member's
+    dismissal hides the tip for everyone, as the issue asks, and it returns with the card's next
+    due date or the next month. Home shows tips but does not dismiss them, because Home writes
+    nothing; Bills & Income and the card's page do.
 
 ## Out of scope
 
 Bank connections (slice 16) and automatic matching without a person choosing; AI wording of tips
-(slice 17, local only).
+(slice 17, local only). A tip that pays part of a balance, or that names the statement balance
+rather than the whole balance.

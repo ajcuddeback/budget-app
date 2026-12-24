@@ -87,6 +87,11 @@ export const routes: Routes = [
           import('./features/categories/categories.routes').then((m) => m.CATEGORIES_ROUTES),
       },
       {
+        path: 'rules',
+        title: 'title.rules',
+        loadChildren: () => import('./features/rules/rules.routes').then((m) => m.RULES_ROUTES),
+      },
+      {
         path: 'accounts',
         title: 'title.accounts',
         loadChildren: () =>
@@ -109,6 +114,11 @@ export const routes: Routes = [
         title: 'title.devices',
         loadChildren: () =>
           import('./features/devices/devices.routes').then((m) => m.DEVICES_ROUTES),
+      },
+      {
+        path: 'bank-connections',
+        title: 'bank.title',
+        loadChildren: () => import('./features/bank/bank.routes').then((m) => m.BANK_ROUTES),
       },
       {
         path: 'admin',

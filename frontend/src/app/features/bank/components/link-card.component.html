@@ -1,0 +1,204 @@
+<section class="card" [formGroup]="form()" [attr.aria-labelledby]="id() + '-title'">
+  <h2 class="card-title" [id]="id() + '-title'">
+    <bdi>{{ account().bankName }}</bdi> · <bdi>{{ account().name }}</bdi>
+  </h2>
+  <p class="small muted figures">
+    @if (account().balance !== null && account().currency; as currency) {
+      <span class="amount">{{ account().balance | money: currency }}</span>
+      @if (account().balanceAsOf) {
+        <span>{{ 'bank.atBank' | t: { date: (account().balanceAsOf | dateOnly) } }}</span>
+      }
+    }
+    @if (account().lastFour; as digits) {
+      <span>{{ 'bank.link.endsIn' | t: { digits: digits } }}</span>
+    }
+  </p>
+
+  @if (elsewhereLinked()) {
+    <p class="card-note">{{ 'bank.link.elsewhere' | t }}</p>
+  } @else {
+    <fieldset class="choices">
+      <legend class="visually-hidden">
+        {{ 'bank.link.choice' | t: { name: account().name } }}
+      </legend>
+      @if (account().currency !== null) {
+        <label class="checkbox">
+          <input
+            type="radio"
+            formControlName="action"
+            [attr.name]="id() + '-action'"
+            value="LINK"
+          />
+          {{ 'bank.link.LINK' | t }}
+        </label>
+        <label class="checkbox">
+          <input
+            type="radio"
+            formControlName="action"
+            [attr.name]="id() + '-action'"
+            value="CREATE"
+          />
+          {{ 'bank.link.CREATE' | t }}
+        </label>
+        <label class="checkbox">
+          <input
+            type="radio"
+            formControlName="action"
+            [attr.name]="id() + '-action'"
+            value="INVEST"
+          />
+          {{ 'bank.link.INVEST' | t }}
+        </label>
+      } @else {
+        <p class="field-hint">{{ 'bank.link.noCurrency' | t }}</p>
+      }
+      <label class="checkbox">
+        <input type="radio" formControlName="action" [attr.name]="id() + '-action'" value="SKIP" />
+        {{ 'bank.link.SKIP' | t }}
+      </label>
+    </fieldset>
+
+    @if (action() === 'SKIP') {
+      @if (account().linkId) {
+        <p class="field-hint">{{ 'bank.link.unlinkNote' | t }}</p>
+      } @else if (suggested(); as match) {
+        <p class="field-hint">{{ 'bank.link.suggestion' | t: { name: match.name } }}</p>
+      }
+    }
+
+    @if (action() === 'LINK') {
+      <div class="stack">
+        <div class="field">
+          <label [for]="id() + '-account'">{{ 'bank.link.account' | t }}</label>
+          <select class="input" formControlName="accountId" [id]="id() + '-account'">
+            <option value="">{{ 'bank.link.pick' | t }}</option>
+            @for (option of options(); track option.accountId) {
+              <option [value]="option.accountId">{{ option.name }}</option>
+            }
+          </select>
+          <app-field-error [control]="form().controls.accountId" [errorId]="id() + '-acct-err'" />
+          @if (options().length === 0) {
+            <p class="field-hint">{{ 'bank.link.noneToLink' | t }}</p>
+          }
+        </div>
+        @if (showDate()) {
+          <div class="field">
+            <label [for]="id() + '-from'">{{ 'bank.link.syncFrom' | t }}</label>
+            <input
+              class="input"
+              type="date"
+              formControlName="syncFrom"
+              [id]="id() + '-from'"
+              [attr.min]="openedOn()"
+              [attr.aria-invalid]="tooEarly() ? 'true' : null"
+              [attr.aria-describedby]="tooEarly() ? id() + '-from-error' : null"
+            />
+            @if (tooEarly(); as earliest) {
+              <p class="field-error" role="alert" [id]="id() + '-from-error'">
+                {{ 'bank.link.tooEarly' | t: { date: (earliest | dateOnly) } }}
+              </p>
+            }
+            <p class="field-hint">{{ 'bank.link.syncFromHint' | t }}</p>
+            @if (openedOn(); as day) {
+              <p class="field-hint">{{ 'bank.link.openedFrom' | t: { date: (day | dateOnly) } }}</p>
+            }
+            @if (movedEarlier()) {
+              <p class="field-hint">{{ 'bank.link.earlier' | t }}</p>
+            }
+          </div>
+        } @else {
+          <p class="field-hint">{{ 'bank.link.afterOpening' | t }}</p>
+        }
+        @if (canMove()) {
+          <label class="checkbox">
+            <input type="checkbox" formControlName="move" />
+            {{ 'bank.link.move' | t: { account: chosenName() } }}
+          </label>
+        }
+      </div>
+    }
+
+    @if (action() === 'INVEST') {
+      <div class="stack">
+        <div class="field">
+          <label [for]="id() + '-asset'">{{ 'bank.link.investment' | t }}</label>
+          <select class="input" formControlName="assetId" [id]="id() + '-asset'">
+            <option value="">{{ 'bank.link.newInvestment' | t }}</option>
+            @for (option of investments(); track option.assetId) {
+              <option [value]="option.assetId">{{ option.name }}</option>
+            }
+          </select>
+        </div>
+        @if (chosenAsset() === '') {
+          <div class="field">
+            <label [for]="id() + '-invest-name'">{{ 'bank.link.investmentName' | t }}</label>
+            <input
+              class="input"
+              type="text"
+              maxlength="60"
+              formControlName="investName"
+              [id]="id() + '-invest-name'"
+            />
+            <app-field-error
+              [control]="form().controls.investName"
+              [errorId]="id() + '-invest-name-err'"
+            />
+          </div>
+        }
+        <p class="field-hint">{{ 'bank.link.investHint' | t }}</p>
+      </div>
+    }
+
+    @if (action() === 'CREATE') {
+      <div class="stack">
+        <div class="field">
+          <label [for]="id() + '-name'">{{ 'accounts.name' | t }}</label>
+          <input
+            class="input"
+            type="text"
+            maxlength="80"
+            formControlName="name"
+            [id]="id() + '-name'"
+          />
+          <app-field-error [control]="form().controls.name" [errorId]="id() + '-name-err'" />
+        </div>
+        <div class="field">
+          <label [for]="id() + '-type'">{{ 'accounts.type' | t }}</label>
+          <select class="input" formControlName="type" [id]="id() + '-type'">
+            <option value="">{{ 'bank.link.pickType' | t }}</option>
+            @for (type of types; track type) {
+              <option [value]="type">{{ typeKey(type) | t }}</option>
+            }
+          </select>
+          <app-field-error [control]="form().controls.type" [errorId]="id() + '-type-err'" />
+        </div>
+        <div class="field">
+          <label [for]="id() + '-last'">{{ 'accounts.lastFour' | t }}</label>
+          <input
+            class="input"
+            type="text"
+            inputmode="numeric"
+            maxlength="4"
+            formControlName="lastFour"
+            [id]="id() + '-last'"
+          />
+          <app-field-error [control]="form().controls.lastFour" [errorId]="id() + '-last-err'" />
+        </div>
+        <!-- The figure and which side of zero it is on, so no keyboard needs a minus (#147). The
+             side follows the type chosen above; the bank's signed figure, when there is one, has
+             already chosen it. The control still holds the signed string the API takes. -->
+        <app-balance-field
+          [fieldId]="id() + '-opening'"
+          [control]="form().controls.openingBalance"
+          [card]="card()"
+          [label]="(card() ? 'accounts.openingOwed' : 'accounts.openingBalance') | t"
+          [hint]="
+            account().balanceAsOf
+              ? ('bank.link.openingHint' | t: { date: (account().balanceAsOf | dateOnly) })
+              : ''
+          "
+        />
+      </div>
+    }
+  }
+</section>

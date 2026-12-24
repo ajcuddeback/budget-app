@@ -143,6 +143,37 @@
       </fieldset>
     }
 
+    @if (isInvestment()) {
+      <fieldset class="field">
+        <legend class="field-label">{{ 'assets.field.valuation' | t }}</legend>
+        <label class="checkbox">
+          <input
+            type="radio"
+            formControlName="valuation"
+            value="HOLDINGS"
+            [attr.disabled]="bankValued() ? true : null"
+          />
+          {{ 'assets.valuation.HOLDINGS' | t }}
+        </label>
+        <label class="checkbox">
+          <input type="radio" formControlName="valuation" value="MANUAL" />
+          {{ 'assets.valuation.MANUAL' | t }}
+        </label>
+        <p class="field-hint">
+          {{ (bankValued() ? 'assets.invest.bankValuedHint' : 'assets.invest.valuationHint') | t }}
+        </p>
+      </fieldset>
+      @if (adding() && !isManual()) {
+        <app-currency-field
+          [control]="form.controls.currency"
+          fieldId="asset-currency"
+          [label]="'assets.field.currency' | t"
+          [hint]="'assets.invest.currencyHint' | t"
+          [emptyLabel]="'assets.field.currencyDefault' | t: { currency: baseCurrency() }"
+        />
+      }
+    }
+
     @if (isManual()) {
       <div class="cluster metal-weight">
         <div class="field">
@@ -179,6 +210,62 @@
           [emptyLabel]="'assets.field.currencyDefault' | t: { currency: baseCurrency() }"
         />
       }
+    }
+
+    @if (indexOffered()) {
+      <fieldset class="field" aria-describedby="asset-index-hint">
+        <legend class="field-label">{{ 'assets.index.legend' | t }}</legend>
+        <label class="checkbox">
+          <input
+            type="checkbox"
+            formControlName="followIndex"
+            [attr.disabled]="!indexLoaded() && !following() ? true : null"
+          />
+          {{ 'assets.index.follow' | t }}
+        </label>
+        <p class="field-hint" id="asset-index-hint">
+          {{
+            (!indexLoaded()
+              ? 'assets.index.notYet'
+              : following()
+                ? 'assets.index.fromValue'
+                : 'assets.index.what'
+            ) | t
+          }}
+        </p>
+        @if (following()) {
+          @if (indexLoaded()) {
+            <div class="cluster metal-weight">
+              <div class="field">
+                <label for="asset-index-area">{{ 'assets.index.area' | t }}</label>
+                <select id="asset-index-area" class="input" formControlName="indexArea">
+                  <option value="STATE">{{ 'assets.index.area.STATE' | t }}</option>
+                  <option value="METRO">{{ 'assets.index.area.METRO' | t }}</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="asset-index-place">{{ 'assets.index.place' | t }}</label>
+                <select
+                  id="asset-index-place"
+                  class="input"
+                  formControlName="indexPlaceId"
+                  aria-describedby="asset-index-place-error"
+                >
+                  <option value="">{{ 'assets.index.choosePlace' | t }}</option>
+                  @for (place of places(); track place.placeId) {
+                    <option [value]="place.placeId">{{ place.name }}</option>
+                  }
+                </select>
+                <app-field-error
+                  [control]="form.controls.indexPlaceId"
+                  errorId="asset-index-place-error"
+                />
+              </div>
+            </div>
+            <p class="field-hint">{{ 'assets.index.typedStops' | t }}</p>
+          }
+        }
+      </fieldset>
     }
 
     <div class="field">

@@ -42,18 +42,22 @@ public record MetalPriceProperties(
     }
 
     static void requireSafe(URI url) {
+        requireSafe(url, "budgetowl.metal-prices.base-url");
+    }
+
+    /** The same rule for any outbound base URL the core holds (ADR-0050, ADR-0071). */
+    static void requireSafe(URI url, String property) {
         if (url == null || !"https".equalsIgnoreCase(url.getScheme())) {
-            throw new IllegalArgumentException("budgetowl.metal-prices.base-url must be https");
+            throw new IllegalArgumentException(property + " must be https");
         }
         if (url.getHost() == null || url.getHost().isBlank()) {
-            throw new IllegalArgumentException("budgetowl.metal-prices.base-url needs a host");
+            throw new IllegalArgumentException(property + " needs a host");
         }
         if (url.getRawUserInfo() != null
                 || url.getRawQuery() != null
                 || url.getRawFragment() != null) {
             throw new IllegalArgumentException(
-                    "budgetowl.metal-prices.base-url may not carry user info, a query or a"
-                            + " fragment");
+                    property + " may not carry user info, a query or a fragment");
         }
     }
 }

@@ -25,6 +25,7 @@ import {
 import { AccountFormValue } from '../data/account-patch';
 import { ACCOUNT_TYPES, Account, AccountType, accountTypeKey } from '../data/account.models';
 import { trimAmount } from '../../../core/money';
+import { BalanceFieldComponent } from './balance-field.component';
 
 /** The server's `CHECK (length(btrim(name)) BETWEEN 1 AND 80)`, mirrored for early feedback. */
 const NAME_MAX_LENGTH = 80;
@@ -54,7 +55,8 @@ export interface ConflictingField {
  *
  * - **The opening balance is a text field, never `type="number"`.** A number input hands you a
  *   `number`, and an amount that has been through a double has already lost whatever it lost
- *   (ADR-0006). It leaves here as the string that was typed.
+ *   (ADR-0006). It leaves here as the string that was typed, with the sign the choice beside it
+ *   gives (`app-balance-field`, #147): a card is asked what it owed, so owing 400 is `-400`.
  * - **An empty digits box is not the same as no digits.** This emits `''` either way;
  *   `buildAccountPatch` is what turns that into *cleared* or *absent*, because only it knows what
  *   the account had (ADR-0028).
@@ -70,6 +72,7 @@ export interface ConflictingField {
     FieldErrorComponent,
     ErrorAlertComponent,
     CurrencyFieldComponent,
+    BalanceFieldComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './account-dialog.component.html',

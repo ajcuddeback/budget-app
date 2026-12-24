@@ -73,6 +73,14 @@
       </div>
     }
 
+    <app-bank-row-offer
+      [legs]="bankLegs()"
+      [error]="error()"
+      (tokens)="bankTokens.set($event)"
+      (looking)="bankLooking.set($event)"
+      (declined)="bankDeclined.set($event)"
+    />
+
     @if (noWayToReceive()) {
       <!-- Nothing to record into and nothing to link: say what to do, rather than leave a dead end. -->
       <p class="field-hint" role="status" id="paycheck-first">
@@ -85,7 +93,7 @@
       <button
         type="submit"
         class="btn btn-primary"
-        [disabled]="busy() || noWayToReceive()"
+        [disabled]="busy() || noWayToReceive() || bankLooking()"
         [attr.aria-describedby]="noWayToReceive() ? 'paycheck-first' : null"
       >
         {{ (busy() ? 'common.saving' : 'bills.income.receive') | t }}
