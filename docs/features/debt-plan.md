@@ -713,10 +713,13 @@ The projection keeps starting from today's balance.
   whole amount rolls on.
 - **A *Let the plan decide* row** joins the month's pool with the plan's extra and goes to the top
   rung, with overflow rolling down. The target is derived on read, never stored, **per month** (#134):
-  it is the first rung, in the selected strategy's order, that takes roll-over and still owes at
-  the start of the row's month in the plan's own projection (opening balance above zero, with the
-  household's planned extras). So the current month's row names today's top rung, and once that
-  rung clears a later month's row names the next one. It is shown as *"Let the plan decide (Visa
+  it is the first rung, in the selected strategy's order, that takes roll-over and still owes
+  **after the plan's own payments** in the row's month, in the plan's own projection with the
+  household's planned extras (a row's closing balance plus what planned extras added to it). That
+  is where the money lands, and it is how the add/edit sheet names its rung too, so in the month
+  the plan's payments clear the top rung, a saved row and the sheet both name the next one (#146;
+  before, a saved row named the rung owing at the month's *start*). So the current month's row
+  names today's top rung, and once that rung clears a later month's row names the next one. It is shown as *"Let the plan decide (Visa
   now)"* for the current month and *"Let the plan decide (Erica Discover in June 2027)"* for a
   later one; when no rung owes in the month it is plain *"Let the plan decide"* and the row is
   *not needed*.
@@ -875,8 +878,8 @@ the server upgrades first.
   that are listed, so a row and a total cannot disagree. The weekly check-in's figure is derived
   from `left` (ADR-0040), so it falls by the same amount in that month and in no other.
 - **`target`** is `{ debtId, name, reason }`: the debt that takes the money (a debt's own row, or
-  for a *Let the plan decide* row the first rung that takes roll-over and still owes at the start
-  of the row's own month, #134), or no `debtId` with
+  for a *Let the plan decide* row the first rung that takes roll-over and still owes after the
+  plan's own payments in the row's own month, #134, #146), or no `debtId` with
   `reason` `no-rung`; a debt's row carries `archived` or `paid-off` (it rolls on to the top rung).
   Never stored.
 - **Routes.** `GET /api/debt-plan/planned-extras` (`debtId`, `month`, `from`, `page`, `size`; the
