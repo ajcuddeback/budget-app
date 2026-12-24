@@ -6,14 +6,14 @@ import com.budgetowl.instance.service.HousePriceIndexSource;
 import java.net.ProxySelector;
 import java.net.http.HttpClient;
 import java.time.Duration;
+import java.time.Instant;
+import org.springframework.beans.factory.DisposableBean;
+import org.springframework.beans.factory.SmartInitializingSingleton;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBooleanProperty;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.scheduling.annotation.EnableScheduling;
-import org.springframework.scheduling.annotation.SchedulingConfigurer;
-import org.springframework.scheduling.config.FixedDelayTask;
-import org.springframework.scheduling.config.ScheduledTaskRegistrar;
+import org.springframework.scheduling.concurrent.ThreadPoolTaskScheduler;
 
 /**
  * Wiring for the house price index (ADR-0072): the HTTP client, and the background check that uses
@@ -45,28 +45,54 @@ public class HousePriceIndexConfig {
      * The test suite turns it off, so no test can make a request whatever it switches on.
      */
     @Configuration
-    @EnableScheduling
     @ConditionalOnBooleanProperty(
             name = "budgetowl.house-price-index.scheduler-enabled",
             matchIfMissing = true)
-    static class Scheduler implements SchedulingConfigurer {
+    static class Scheduler {
+
+        /**
+         * Not a {@code TaskScheduler} bean: Spring's scheduling registrar would find it and run the
+         * other checks on it too, which is the sharing this avoids.
+         */
+        @Bean
+        HousePriceIndexSchedule housePriceIndexSchedule(
+                HomeIndexService homeIndex, HousePriceIndexProperties properties) {
+            return new HousePriceIndexSchedule(homeIndex, properties.checkInterval());
+        }
+    }
+
+    /**
+     * Runs the refresh on a thread of its own, as {@link NetWorthHistoryConfig} does: a download
+     * can take its full two minutes, and on the shared scheduler it would hold up the metal price
+     * check and every other job behind it.
+     */
+    static final class HousePriceIndexSchedule
+            implements SmartInitializingSingleton, DisposableBean {
 
         /** Three minutes after start-up, so a restart loop does not become a download loop. */
         private static final Duration FIRST_CHECK = Duration.ofMinutes(3);
 
         private final HomeIndexService homeIndex;
-        private final HousePriceIndexProperties properties;
+        private final Duration interval;
+        private final ThreadPoolTaskScheduler scheduler = new ThreadPoolTaskScheduler();
 
-        Scheduler(HomeIndexService homeIndex, HousePriceIndexProperties properties) {
+        HousePriceIndexSchedule(HomeIndexService homeIndex, Duration interval) {
             this.homeIndex = homeIndex;
-            this.properties = properties;
+            this.interval = interval;
+            scheduler.setPoolSize(1);
+            scheduler.setThreadNamePrefix("house-price-index-");
         }
 
         @Override
-        public void configureTasks(ScheduledTaskRegistrar registrar) {
-            registrar.addFixedDelayTask(
-                    new FixedDelayTask(
-                            homeIndex::refresh, properties.checkInterval(), FIRST_CHECK));
+        public void afterSingletonsInstantiated() {
+            scheduler.initialize();
+            scheduler.scheduleWithFixedDelay(
+                    homeIndex::refresh, Instant.now().plus(FIRST_CHECK), interval);
+        }
+
+        @Override
+        public void destroy() {
+            scheduler.shutdown();
         }
     }
 }
