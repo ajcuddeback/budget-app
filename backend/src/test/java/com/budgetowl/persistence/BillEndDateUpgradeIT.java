@@ -47,7 +47,7 @@ import org.testcontainers.containers.PostgreSQLContainer;
 @DisplayNameGeneration(DisplayNameGenerator.ReplaceUnderscores.class)
 class BillEndDateUpgradeIT {
 
-    private static final PostgreSQLContainer<?> POSTGRES = PayoffPlanExtraUpgradeIT.container();
+    private static final PostgreSQLContainer<?> POSTGRES = UpgradeDatabase.container();
 
     private static final UUID OWNER = UUID.fromString("00000000-0000-0000-0000-0000000000a1");
     private static final UUID DEMO = UUID.fromString("00000000-0000-0000-0000-0000000000b1");
@@ -62,10 +62,10 @@ class BillEndDateUpgradeIT {
 
     static {
         POSTGRES.start();
-        PayoffPlanExtraUpgradeIT.migrate(POSTGRES, "67");
-        try (Connection owner = PayoffPlanExtraUpgradeIT.connect(POSTGRES)) {
+        UpgradeDatabase.migrate(POSTGRES, "67");
+        try (Connection owner = UpgradeDatabase.connect(POSTGRES)) {
             owner.setAutoCommit(false);
-            PayoffPlanExtraUpgradeIT.household(owner, OWNER, "ada@example.com", DEMO, "Demo");
+            UpgradeDatabase.household(owner, OWNER, "ada@example.com", DEMO, "Demo");
             bill(owner, RENT, "Rent", "1450.00", "'MONTHLY', 1, NULL", true);
             terms(owner, RENT, null, "1450.00");
             terms(owner, RENT, "2026-09-01", "1500.00");
@@ -78,14 +78,14 @@ class BillEndDateUpgradeIT {
             paid(owner, VET, "2026-08-03", "84.50");
             bill(owner, GYM, "Old gym", "45.00", "'MONTHLY', 10, NULL", false);
             terms(owner, GYM, null, "45.00");
-            PayoffPlanExtraUpgradeIT.update(
+            UpgradeDatabase.update(
                     owner,
                     "INSERT INTO scenarios (id, household_id, name, created_by)"
                             + " VALUES (?, ?, 'Cheaper rent', ?)",
                     SCENARIO,
                     DEMO,
                     OWNER);
-            PayoffPlanExtraUpgradeIT.update(
+            UpgradeDatabase.update(
                     owner,
                     "INSERT INTO scenario_changes (id, household_id, scenario_id, seq, kind,"
                             + " target_type, target_id, target_version, target_name, payload)"
@@ -103,7 +103,7 @@ class BillEndDateUpgradeIT {
     private static void bill(
             Connection owner, UUID id, String name, String amount, String schedule, boolean active)
             throws SQLException {
-        PayoffPlanExtraUpgradeIT.update(
+        UpgradeDatabase.update(
                 owner,
                 "INSERT INTO bills (id, household_id, name, expected_amount, schedule, day_of_month,"
                         + " day_of_week, amount_varies, active) VALUES (?, ?, ?, ?::numeric, "
@@ -118,7 +118,7 @@ class BillEndDateUpgradeIT {
 
     private static void terms(Connection owner, UUID bill, String from, String amount)
             throws SQLException {
-        PayoffPlanExtraUpgradeIT.update(
+        UpgradeDatabase.update(
                 owner,
                 "INSERT INTO bill_terms (id, household_id, bill_id, effective_from,"
                         + " expected_amount, amount_varies) VALUES (gen_random_uuid(), ?, ?,"
@@ -131,7 +131,7 @@ class BillEndDateUpgradeIT {
 
     private static void paid(Connection owner, UUID bill, String date, String amount)
             throws SQLException {
-        PayoffPlanExtraUpgradeIT.update(
+        UpgradeDatabase.update(
                 owner,
                 "INSERT INTO bill_occurrences (id, household_id, bill_id, period, due_date,"
                         + " expected_amount, status, actual_amount, paid_date)"

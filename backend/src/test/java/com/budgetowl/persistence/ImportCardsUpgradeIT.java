@@ -42,7 +42,7 @@ import org.testcontainers.containers.PostgreSQLContainer;
 @DisplayNameGeneration(DisplayNameGenerator.ReplaceUnderscores.class)
 class ImportCardsUpgradeIT {
 
-    private static final PostgreSQLContainer<?> POSTGRES = PayoffPlanExtraUpgradeIT.container();
+    private static final PostgreSQLContainer<?> POSTGRES = UpgradeDatabase.container();
 
     private static final UUID OWNER = UUID.fromString("00000000-0000-0000-0000-0000000000a1");
     private static final UUID DEMO = UUID.fromString("00000000-0000-0000-0000-0000000000b1");
@@ -56,18 +56,18 @@ class ImportCardsUpgradeIT {
 
     static {
         POSTGRES.start();
-        PayoffPlanExtraUpgradeIT.migrate(POSTGRES, "46");
-        try (Connection owner = PayoffPlanExtraUpgradeIT.connect(POSTGRES)) {
+        UpgradeDatabase.migrate(POSTGRES, "46");
+        try (Connection owner = UpgradeDatabase.connect(POSTGRES)) {
             owner.setAutoCommit(false);
-            PayoffPlanExtraUpgradeIT.household(owner, OWNER, "ada@example.com", DEMO, "Demo");
-            PayoffPlanExtraUpgradeIT.update(
+            UpgradeDatabase.household(owner, OWNER, "ada@example.com", DEMO, "Demo");
+            UpgradeDatabase.update(
                     owner,
                     "INSERT INTO accounts (id, household_id, name, last_four, type, currency,"
                             + " opening_balance) VALUES (?, ?, 'Checking', '2211', 'CHECKING',"
                             + " 'USD', 1000.00)",
                     CHECKING,
                     DEMO);
-            PayoffPlanExtraUpgradeIT.update(
+            UpgradeDatabase.update(
                     owner,
                     "INSERT INTO accounts (id, household_id, name, last_four, type, currency,"
                             + " opening_balance) VALUES (?, ?, 'Travel Card', '8820',"
@@ -77,7 +77,7 @@ class ImportCardsUpgradeIT {
             spend(owner, "2026-08-09", "-41.2000");
             spend(owner, "2026-08-05", "-62.0000");
             // A payment of 100.00 on 12 August, two legs of one transfer.
-            PayoffPlanExtraUpgradeIT.update(
+            UpgradeDatabase.update(
                     owner,
                     "INSERT INTO transactions (id, household_id, account_id, date, amount,"
                             + " transfer_group_id) VALUES (gen_random_uuid(), ?, ?,"
@@ -85,7 +85,7 @@ class ImportCardsUpgradeIT {
                     DEMO,
                     CHECKING,
                     TRANSFER);
-            PayoffPlanExtraUpgradeIT.update(
+            UpgradeDatabase.update(
                     owner,
                     "INSERT INTO transactions (id, household_id, account_id, date, amount,"
                             + " transfer_group_id) VALUES (gen_random_uuid(), ?, ?,"
@@ -94,7 +94,7 @@ class ImportCardsUpgradeIT {
                     TRAVEL_CARD,
                     TRANSFER);
             // A statement imported into Checking: one batch, two rows carrying their identities.
-            PayoffPlanExtraUpgradeIT.update(
+            UpgradeDatabase.update(
                     owner,
                     "INSERT INTO import_batches (id, household_id, account_id, imported_by, format,"
                             + " imported_count, duplicate_count, excluded_count, unreadable_count,"
@@ -105,7 +105,7 @@ class ImportCardsUpgradeIT {
                     CHECKING,
                     OWNER,
                     "a".repeat(64));
-            PayoffPlanExtraUpgradeIT.update(
+            UpgradeDatabase.update(
                     owner,
                     "INSERT INTO transactions (id, household_id, account_id, date, amount,"
                             + " status, external_id, import_batch_id) VALUES (?, ?, ?,"
@@ -115,7 +115,7 @@ class ImportCardsUpgradeIT {
                     CHECKING,
                     "ofx1:" + "1".repeat(64),
                     BATCH);
-            PayoffPlanExtraUpgradeIT.update(
+            UpgradeDatabase.update(
                     owner,
                     "INSERT INTO transactions (id, household_id, account_id, date, amount,"
                             + " status, external_id, import_batch_id) VALUES (gen_random_uuid(), ?,"
@@ -129,11 +129,11 @@ class ImportCardsUpgradeIT {
             throw new IllegalStateException("could not seed the V46 database", e);
         }
         // The release before this one: V47 to V51 as it shipped them.
-        PayoffPlanExtraUpgradeIT.migrate(POSTGRES, "51");
-        try (Connection owner = PayoffPlanExtraUpgradeIT.connect(POSTGRES)) {
+        UpgradeDatabase.migrate(POSTGRES, "51");
+        try (Connection owner = UpgradeDatabase.connect(POSTGRES)) {
             owner.setAutoCommit(false);
             // A lump sum made by hand with Pay a card, at V51: it has no bank line.
-            PayoffPlanExtraUpgradeIT.update(
+            UpgradeDatabase.update(
                     owner,
                     "INSERT INTO card_payment_groups (id, household_id, from_account_id, date,"
                             + " total, currency) VALUES (?, ?, ?, DATE '2026-08-12', 100.0000,"
@@ -148,7 +148,7 @@ class ImportCardsUpgradeIT {
     }
 
     private static void spend(Connection owner, String on, String amount) throws SQLException {
-        PayoffPlanExtraUpgradeIT.update(
+        UpgradeDatabase.update(
                 owner,
                 "INSERT INTO transactions (id, household_id, account_id, date, amount)"
                         + " VALUES (gen_random_uuid(), ?, ?, ?::date, ?::numeric)",

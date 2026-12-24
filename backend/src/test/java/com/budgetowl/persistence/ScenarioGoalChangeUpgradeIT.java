@@ -46,7 +46,7 @@ import tools.jackson.databind.json.JsonMapper;
 @DisplayNameGeneration(DisplayNameGenerator.ReplaceUnderscores.class)
 class ScenarioGoalChangeUpgradeIT {
 
-    private static final PostgreSQLContainer<?> POSTGRES = PayoffPlanExtraUpgradeIT.container();
+    private static final PostgreSQLContainer<?> POSTGRES = UpgradeDatabase.container();
 
     private static final UUID OWNER = UUID.fromString("00000000-0000-0000-0000-0000000000a1");
     private static final UUID DEMO = UUID.fromString("00000000-0000-0000-0000-0000000000b1");
@@ -65,24 +65,24 @@ class ScenarioGoalChangeUpgradeIT {
 
     static {
         POSTGRES.start();
-        PayoffPlanExtraUpgradeIT.migrate(POSTGRES, "66");
-        try (Connection owner = PayoffPlanExtraUpgradeIT.connect(POSTGRES)) {
+        UpgradeDatabase.migrate(POSTGRES, "66");
+        try (Connection owner = UpgradeDatabase.connect(POSTGRES)) {
             owner.setAutoCommit(false);
-            PayoffPlanExtraUpgradeIT.household(owner, OWNER, "ada@example.com", DEMO, "Demo");
-            PayoffPlanExtraUpgradeIT.update(
+            UpgradeDatabase.household(owner, OWNER, "ada@example.com", DEMO, "Demo");
+            UpgradeDatabase.update(
                     owner,
                     "INSERT INTO goals (id, household_id, name, currency, target_amount)"
                             + " VALUES (?, ?, 'Japan', 'USD', 3500)",
                     GOAL,
                     DEMO);
-            PayoffPlanExtraUpgradeIT.update(
+            UpgradeDatabase.update(
                     owner,
                     "INSERT INTO goal_contribution_steps (id, household_id, goal_id, from_period,"
                             + " monthly_amount) VALUES (gen_random_uuid(), ?, ?, '2026-08-01',"
                             + " 110)",
                     DEMO,
                     GOAL);
-            PayoffPlanExtraUpgradeIT.update(
+            UpgradeDatabase.update(
                     owner,
                     "INSERT INTO scenarios (id, household_id, name, created_by)"
                             + " VALUES (?, ?, 'Before the upgrade', ?)",
@@ -129,7 +129,7 @@ class ScenarioGoalChangeUpgradeIT {
             String name,
             String payload)
             throws SQLException {
-        PayoffPlanExtraUpgradeIT.update(
+        UpgradeDatabase.update(
                 owner,
                 "INSERT INTO scenario_changes (id, household_id, scenario_id, seq, kind,"
                         + " target_type, target_id, target_version, target_name, payload)"

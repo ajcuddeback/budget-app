@@ -36,7 +36,7 @@ import org.testcontainers.containers.PostgreSQLContainer;
 @DisplayNameGeneration(DisplayNameGenerator.ReplaceUnderscores.class)
 class BalanceCorrectionUpgradeIT {
 
-    private static final PostgreSQLContainer<?> POSTGRES = PayoffPlanExtraUpgradeIT.container();
+    private static final PostgreSQLContainer<?> POSTGRES = UpgradeDatabase.container();
 
     private static final UUID OWNER = UUID.fromString("00000000-0000-0000-0000-0000000000a1");
     private static final UUID DEMO = UUID.fromString("00000000-0000-0000-0000-0000000000b1");
@@ -51,15 +51,15 @@ class BalanceCorrectionUpgradeIT {
 
     static {
         POSTGRES.start();
-        PayoffPlanExtraUpgradeIT.migrate(POSTGRES, "64");
-        try (Connection owner = PayoffPlanExtraUpgradeIT.connect(POSTGRES)) {
+        UpgradeDatabase.migrate(POSTGRES, "64");
+        try (Connection owner = UpgradeDatabase.connect(POSTGRES)) {
             owner.setAutoCommit(false);
-            PayoffPlanExtraUpgradeIT.household(owner, OWNER, "ada@example.com", DEMO, "Demo");
+            UpgradeDatabase.household(owner, OWNER, "ada@example.com", DEMO, "Demo");
             account(owner, CHECKING, "Checking", "CHECKING", "1200.0000");
             account(owner, SAVINGS, "Savings", "SAVINGS", "5000.0000");
             account(owner, CASH, "Cash", "CASH", "10.0000");
             account(owner, CARD, "Card", "CREDIT_CARD", "-215.2400");
-            PayoffPlanExtraUpgradeIT.update(
+            UpgradeDatabase.update(
                     owner,
                     "INSERT INTO categories (id, household_id, name, kind) VALUES (?, ?, 'Food',"
                             + " 'EXPENSE')",
@@ -79,7 +79,7 @@ class BalanceCorrectionUpgradeIT {
 
     private static void account(Connection owner, UUID id, String name, String type, String opening)
             throws SQLException {
-        PayoffPlanExtraUpgradeIT.update(
+        UpgradeDatabase.update(
                 owner,
                 "INSERT INTO accounts (id, household_id, name, type, currency, opening_balance)"
                         + " VALUES (?, ?, ?, ?, 'USD', ?::numeric)",
@@ -99,7 +99,7 @@ class BalanceCorrectionUpgradeIT {
             UUID category,
             UUID transfer)
             throws SQLException {
-        PayoffPlanExtraUpgradeIT.update(
+        UpgradeDatabase.update(
                 owner,
                 "INSERT INTO transactions (id, household_id, account_id, date, amount, status,"
                         + " category_id, transfer_group_id)"

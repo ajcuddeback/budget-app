@@ -1,18 +1,20 @@
 package com.budgetowl.persistence;
 
+import static com.budgetowl.persistence.UpgradeDatabase.connect;
+import static com.budgetowl.persistence.UpgradeDatabase.container;
+import static com.budgetowl.persistence.UpgradeDatabase.household;
+import static com.budgetowl.persistence.UpgradeDatabase.migrate;
+import static com.budgetowl.persistence.UpgradeDatabase.update;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.budgetowl.debt.service.PayoffPlanService;
 import com.budgetowl.debt.service.PlanView;
 import java.sql.Connection;
-import java.sql.DriverManager;
-import java.sql.PreparedStatement;
 import java.sql.SQLException;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
 import java.util.UUID;
 import javax.sql.DataSource;
-import org.flywaydb.core.Flyway;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -253,48 +255,6 @@ class PayoffPlanExtraUpgradeIT {
         }
     }
 
-    static PostgreSQLContainer<?> container() {
-        return new PostgreSQLContainer<>("postgres:16-alpine")
-                .withDatabaseName("budgetowl")
-                .withUsername("budgetowl")
-                .withPassword("test-only-not-a-secret");
-    }
-
-    static void migrate(PostgreSQLContainer<?> postgres, String target) {
-        Flyway.configure()
-                .dataSource(postgres.getJdbcUrl(), postgres.getUsername(), postgres.getPassword())
-                .locations("classpath:db/migration")
-                .target(target)
-                .load()
-                .migrate();
-    }
-
-    static Connection connect(PostgreSQLContainer<?> postgres) throws SQLException {
-        return DriverManager.getConnection(
-                postgres.getJdbcUrl(), postgres.getUsername(), postgres.getPassword());
-    }
-
-    static void household(
-            Connection connection, UUID user, String email, UUID household, String name)
-            throws SQLException {
-        update(
-                connection,
-                "INSERT INTO users (id, email, display_name) VALUES (?, ?, 'Ada')",
-                user,
-                email);
-        update(
-                connection,
-                "INSERT INTO households (id, name, base_currency) VALUES (?, ?, 'USD')",
-                household,
-                name);
-        update(
-                connection,
-                "INSERT INTO household_members (id, household_id, user_id, role)"
-                        + " VALUES (gen_random_uuid(), ?, ?, 'OWNER')",
-                household,
-                user);
-    }
-
     static UUID debt(
             Connection connection,
             UUID household,
@@ -376,14 +336,5 @@ class PayoffPlanExtraUpgradeIT {
                 amount,
                 month,
                 interest);
-    }
-
-    static void update(Connection connection, String sql, Object... values) throws SQLException {
-        try (PreparedStatement statement = connection.prepareStatement(sql)) {
-            for (int i = 0; i < values.length; i++) {
-                statement.setObject(i + 1, values[i]);
-            }
-            statement.executeUpdate();
-        }
     }
 }
