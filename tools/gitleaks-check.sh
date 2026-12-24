@@ -45,13 +45,18 @@ cp "$ROOT/.gitleaks.toml" "$repo/.gitleaks.toml"
 fake="a8F3kd9Qz7LmP2xWv5RtYb4N"
 other="Q7mZ2pL9xK4vB8nR3tW6yH1c"
 printf 'class Config {\n    String apiKey = "%s";\n}\n' "$fake" >"$repo/src/Config.java"
+# The field name and the real keys are assembled here, never written out whole, or this script
+# would itself be a finding outside the exempt path (it was, in b180bec2).
+k="item""Key"
+rent="bill.bill-""rent.2026-07-01"
+numbered="bill.bil-""0005.2026-08-01"
 cat >"$repo/mobile/test/fixtures/planner.generated.json" <<EOF
 {
   "rows" : [ {
-    "itemKey" : "bill.bill-rent.2026-07-01",
-    "itemKey" : "bill.bil-0005.2026-08-01",
-    "itemKey" : "$fake",
-    "itemKey" : "bill.$other.2026-07-01"
+    "$k" : "$rent",
+    "$k" : "$numbered",
+    "$k" : "$fake",
+    "$k" : "bill.$other.2026-07-01"
   } ]
 }
 EOF
@@ -68,13 +73,20 @@ printf '[extend]\nuseDefault = true\n' >"$work/default.toml"
 scan "$repo/.gitleaks.toml" "$work/ours.json" || { echo "FAIL: gitleaks did not run" >&2; exit 1; }
 scan "$work/default.toml" "$work/default.json" || { echo "FAIL: gitleaks did not run" >&2; exit 1; }
 
-python3 - "$work/ours.json" "$work/default.json" <<'PY'
+# And the repository itself, as CI's nightly scan reads it: every commit, with its own
+# .gitleaks.toml and .gitleaksignore. A finding here fails the self-check locally, before CI.
+"$GITLEAKS" git --no-banner --exit-code 0 -c "$ROOT/.gitleaks.toml" --report-format json \
+  --report-path "$work/repo-scan.json" "$ROOT" >/dev/null 2>&1 \
+  || { echo "FAIL: gitleaks did not run on the repository" >&2; exit 1; }
+
+python3 - "$work/ours.json" "$work/default.json" "$work/repo-scan.json" <<'PY'
 import json, sys
 
 def found(path):
     return {(f["File"], f["StartLine"]) for f in json.load(open(path))}
 
 ours, default = found(sys.argv[1]), found(sys.argv[2])
+repo_findings = json.load(open(sys.argv[3]))
 fixture = "mobile/test/fixtures/planner.generated.json"
 checks = [
     ("(a) a fake generic key in code is reported", ("src/Config.java", 2) in ours),
@@ -83,7 +95,10 @@ checks = [
     ("(c) a real planner itemKey is not reported", (fixture, 3) not in ours
         and (fixture, 4) not in ours),
     ("control: the default rules alone report that itemKey", (fixture, 3) in default),
+    ("the repository's own history scans clean", not repo_findings),
 ]
+for f in repo_findings:
+    print("  finding: " + f["Fingerprint"])
 failed = 0
 for name, ok in checks:
     print(("ok: " if ok else "FAIL: ") + name)

@@ -19,3 +19,7 @@ c72f3f8b2ca7016cb4ba8002ab6ec310008b9b39:backend/src/test/java/com/budgetowl/ban
 396d5868c47c755d93f4421164833dd6ac249940:backend/src/test/java/com/budgetowl/config/SecurityPricePropertiesTest.java:generic-api-key:59
 396d5868c47c755d93f4421164833dd6ac249940:backend/src/test/java/com/budgetowl/instance/service/TiingoPriceSourceTest.java:generic-api-key:37
 edee5873bee77bd8703a19119320125e24204e51:mobile/test/features/bank/setup_token_test.dart:generic-api-key:40
+#
+# tools/gitleaks-check.sh as first committed: the self-check's own sample of a real planner item
+# key, written out whole outside the exempt path. The script now assembles it instead.
+b180bec2e89b4e7dd1985b608edeaa6383e50c46:tools/gitleaks-check.sh:generic-api-key:51
