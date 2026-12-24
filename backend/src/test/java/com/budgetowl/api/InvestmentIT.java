@@ -421,6 +421,44 @@ class InvestmentIT extends ApiTestBase {
     }
 
     @Test
+    void a_sale_that_lowers_an_investment_already_past_a_trillion_is_allowed() {
+        Household household = seedHousehold();
+        UUID brokerage = create(household.owner(), BROKERAGE);
+        UUID vti =
+                addPosition(
+                        household.owner(),
+                        brokerage,
+                        "{\"symbol\":\"VTI\",\"type\":\"FUND\",\"quantity\":\"500000000\","
+                                + "\"date\":\"%s\",\"price\":\"1500\"}"
+                                        .formatted(TODAY.minusDays(10)));
+        // Past the cap from five days ago, as an older release or the bank could leave it.
+        jdbc.update(
+                "INSERT INTO investment_prices (id, household_id, asset_id, position_id, price_date,"
+                        + " price, source) SELECT gen_random_uuid(), household_id, asset_id, id, ?,"
+                        + " 2500, 'MANUAL' FROM investment_positions WHERE id = ?",
+                TODAY.minusDays(5),
+                vti);
+
+        // Buying more raises the peak: refused.
+        assertRefused(
+                household
+                        .owner()
+                        .post(
+                                "/api/assets/" + brokerage + "/positions/" + vti + "/entries",
+                                bought("1", TODAY)),
+                400,
+                "investment-value-too-large");
+        // Selling lowers today and leaves the peak where it was: allowed.
+        ApiResponse sold =
+                household
+                        .owner()
+                        .post(
+                                "/api/assets/" + brokerage + "/positions/" + vti + "/entries",
+                                sold("100000000", TODAY));
+        assertThat(sold.status()).as(sold.body()).isEqualTo(201);
+    }
+
+    @Test
     void a_phone_a_release_behind_renames_a_holdings_investment_without_switching_it() {
         Household household = seedHousehold();
         UUID brokerage = create(household.owner(), BROKERAGE);

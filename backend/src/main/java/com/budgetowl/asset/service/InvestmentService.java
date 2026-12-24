@@ -252,6 +252,7 @@ public class InvestmentService {
     public PositionView addPosition(UUID actorId, UUID assetId, NewPosition requested) {
         Household household = memberships.requireWriteAccess(actorId).household();
         Asset investment = requireInvestment(assetId, household.id(), true);
+        BigDecimal peakBefore = peak(investment);
         SecurityType type = required(requested.type(), "type");
         if (positions.countByHouseholdIdAndAssetId(household.id(), investment.id())
                 >= MAXIMUM_POSITIONS) {
@@ -304,7 +305,7 @@ public class InvestmentService {
                     InvestmentPrice.of(saved, priceDate, price, InvestmentSource.MANUAL));
         }
         followHoldingsIfTyped(investment);
-        requireWithinMaximum(investment);
+        requireWithinMaximum(investment, peakBefore);
         touch(investment);
         log.info(
                 "investment position added householdId={} assetId={} positionId={} byUserId={}",
@@ -396,6 +397,7 @@ public class InvestmentService {
             String quantityText) {
         Household household = memberships.requireWriteAccess(actorId).household();
         Asset investment = requireInvestment(assetId, household.id(), true);
+        BigDecimal peakBefore = peak(investment);
         InvestmentPosition position = requirePosition(investment, positionId);
         MetalEntryKind given = required(kind, "kind");
         LocalDate day = requireDate(date);
@@ -420,7 +422,7 @@ public class InvestmentService {
         if (given == MetalEntryKind.BOUGHT) {
             followHoldingsIfTyped(investment);
         }
-        requireWithinMaximum(investment);
+        requireWithinMaximum(investment, peakBefore);
         touch(investment);
         log.info(
                 "investment entry added householdId={} assetId={} entryId={} byUserId={}",
@@ -439,6 +441,7 @@ public class InvestmentService {
     public void deleteEntry(UUID actorId, UUID assetId, UUID positionId, UUID entryId) {
         Household household = memberships.requireWriteAccess(actorId).household();
         Asset investment = requireInvestment(assetId, household.id(), true);
+        BigDecimal peakBefore = peak(investment);
         InvestmentPosition position = requirePosition(investment, positionId);
         InvestmentEntry entry =
                 entries.findByIdAndHouseholdIdAndPositionId(entryId, household.id(), position.id())
@@ -452,7 +455,7 @@ public class InvestmentService {
         requireNeverNegative(remaining);
         entries.delete(entry);
         follow(position);
-        requireWithinMaximum(investment);
+        requireWithinMaximum(investment, peakBefore);
         touch(investment);
         log.info(
                 "investment entry deleted householdId={} assetId={} entryId={} byUserId={}",
@@ -473,6 +476,7 @@ public class InvestmentService {
             UUID actorId, UUID assetId, UUID positionId, LocalDate date, String priceText) {
         Household household = memberships.requireWriteAccess(actorId).household();
         Asset investment = requireInvestment(assetId, household.id(), true);
+        BigDecimal peakBefore = peak(investment);
         InvestmentPosition position = requirePosition(investment, positionId);
         if (position.isCash()) {
             throw invalid("cash has no price", "price");
@@ -490,7 +494,7 @@ public class InvestmentService {
             }
             prices.saveAndFlush(InvestmentPrice.of(position, day, price, InvestmentSource.MANUAL));
         }
-        requireWithinMaximum(investment);
+        requireWithinMaximum(investment, peakBefore);
         touch(investment);
         log.info(
                 "investment price typed householdId={} assetId={} positionId={} byUserId={}",
@@ -626,14 +630,22 @@ public class InvestmentService {
                         });
     }
 
+    /** The investment's highest value on any day, before any cap. */
+    private BigDecimal peak(Asset investment) {
+        return books.load(investment.householdId(), List.of(investment))
+                .book(investment.id())
+                .highestValue();
+    }
+
     /**
-     * Refuses a write that would make the investment worth more than {@link
-     * InvestmentBook#MAXIMUM_VALUE} on any day: the whole write rolls back.
+     * Refuses a write that raises the investment's highest value past {@link
+     * InvestmentBook#MAXIMUM_VALUE}: the whole write rolls back. One that leaves the peak where it
+     * was, or lowers it (a sale), is allowed even if some past day is over already, so an
+     * investment over the cap can always be brought back under it.
      */
-    private void requireWithinMaximum(Asset investment) {
-        InvestmentBook book =
-                books.load(investment.householdId(), List.of(investment)).book(investment.id());
-        if (book.highestValue().compareTo(InvestmentBook.MAXIMUM_VALUE) > 0) {
+    private void requireWithinMaximum(Asset investment, BigDecimal peakBefore) {
+        BigDecimal after = peak(investment);
+        if (after.compareTo(InvestmentBook.MAXIMUM_VALUE) > 0 && after.compareTo(peakBefore) > 0) {
             throw new InvalidRequestException(
                     ErrorCode.INVESTMENT_VALUE_TOO_LARGE,
                     "an investment is worth at most "

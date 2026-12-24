@@ -9,8 +9,13 @@ import java.time.LocalDate;
 import java.time.ZoneOffset;
 import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Timeout;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -364,6 +369,162 @@ class BankInvestmentIT extends BankTestBase {
                                 connection))
                 .isZero();
         assertThat(count("asset_values")).isZero();
+    }
+
+    /** A checking account linked beside a GBP brokerage tracked as an investment. */
+    private record Linked(UUID connection, UUID checking, UUID investment, Bank brokerage) {}
+
+    private Linked checkingBesideABrokerage(Household household) {
+        UUID checking = createAccount(household.owner(), "Checking", null);
+        bank("b2", "Everyday").row("t1", daysAgo(1), "-10.00", "Shop");
+        Bank broker = brokerage();
+        broker.currency = "GBP";
+        UUID connection = connect(household.owner());
+        listBankAccounts(household.owner(), connection);
+        ok(
+                save(
+                        household.owner(),
+                        connection,
+                        link("b2", checking, day(30)),
+                        invest("b1", "Brokerage")));
+        return new Linked(connection, checking, investmentOf("b1"), broker);
+    }
+
+    /**
+     * Waits until {@code count} backends wait to lock an account row. The first in line waits on
+     * the holder; any later one waits behind it (Postgres names the first waiter as its blocker),
+     * so both are counted by what they wait for rather than by whom. A sync's investment step,
+     * waiting on the investment row the sale holds, is not counted: only once it has given up and
+     * the sync has gone on to the accounts does the count reach two.
+     */
+    private void awaitAccountWaiters(int count) throws Exception {
+        for (int poll = 0; poll < 600; poll++) {
+            Long waiting =
+                    jdbc.queryForObject(
+                            "SELECT count(*) FROM pg_stat_activity"
+                                    + " WHERE datname = current_database()"
+                                    + " AND wait_event_type = 'Lock'"
+                                    + " AND query ILIKE '%from accounts%for%update%'",
+                            Long.class);
+            if (waiting != null && waiting >= count) {
+                return;
+            }
+            Thread.sleep(50);
+        }
+        throw new AssertionError(count + " never waited for the held account");
+    }
+
+    private static void lockAccount(java.sql.Connection holder, UUID account) throws Exception {
+        try (java.sql.PreparedStatement lock =
+                holder.prepareStatement("SELECT id FROM accounts WHERE id = ? FOR UPDATE")) {
+            lock.setObject(1, account);
+            lock.executeQuery().close();
+        }
+    }
+
+    /**
+     * The order that used to hang (#99): a member's sale holds the investment and waits for the
+     * account it pays into, while a sync wants the investment. Here the account is held by the
+     * test, so the sale is certainly holding the investment and waiting when the sync starts. The
+     * sync records investments before it locks any account, and waits for the investment only
+     * briefly: it skips it, flags it, then waits for the account like the sale. Both finish.
+     */
+    @Test
+    @Timeout(180)
+    void a_sale_into_the_linked_account_during_a_sync_and_the_sync_both_finish() throws Exception {
+        Household household = seedHousehold();
+        Linked linked = checkingBesideABrokerage(household);
+        linked.brokerage().balance = "13000.00";
+        forgetQuota();
+
+        ExecutorService pool = Executors.newFixedThreadPool(2);
+        ApiResponse sold;
+        ApiResponse synced;
+        try (java.sql.Connection holder = jdbc.getDataSource().getConnection()) {
+            holder.setAutoCommit(false);
+            lockAccount(holder, linked.checking());
+            Future<ApiResponse> selling =
+                    pool.submit(
+                            () ->
+                                    household
+                                            .owner()
+                                            .post(
+                                                    "/api/assets/" + linked.investment() + "/sale",
+                                                    ("{\"amount\":\"12500.00\",\"date\":\"%s\","
+                                                                    + "\"intoAccountId\":\"%s\"}")
+                                                            .formatted(TODAY, linked.checking())));
+            awaitAccountWaiters(1);
+            Future<ApiResponse> syncing =
+                    pool.submit(() -> syncNow(household.owner(), linked.connection()));
+            // The sync gave up on the investment and now waits for the account too.
+            awaitAccountWaiters(2);
+            holder.commit();
+            sold = selling.get(60, TimeUnit.SECONDS);
+            synced = syncing.get(60, TimeUnit.SECONDS);
+        } finally {
+            pool.shutdownNow();
+        }
+
+        assertThat(sold.status()).as(sold.body()).isBetween(200, 201);
+        assertThat(synced.status()).as(synced.body()).isEqualTo(200);
+        assertThat(synced.stringField("status")).isEqualTo("PARTIAL");
+        JsonNode link = connection(household.owner()).path("investments").get(0);
+        assertThat(link.path("flag").asString()).isEqualTo("NOT_RECORDED");
+        assertThat(link.path("holdingsSkipped").asInt()).isEqualTo(2);
+        // The checking account's row and the sale's deposit are both there.
+        assertThat(
+                        jdbc.queryForObject(
+                                "SELECT count(*) FROM transactions WHERE account_id = ?",
+                                Long.class,
+                                linked.checking()))
+                .isEqualTo(2);
+    }
+
+    /** The same, for undoing the sale: it too holds the investment, then the account. */
+    @Test
+    @Timeout(180)
+    void undoing_a_sale_during_a_sync_and_the_sync_both_finish() throws Exception {
+        Household household = seedHousehold();
+        Linked linked = checkingBesideABrokerage(household);
+        ok(
+                household
+                        .owner()
+                        .post(
+                                "/api/assets/" + linked.investment() + "/sale",
+                                "{\"amount\":\"12500.00\",\"date\":\"%s\",\"intoAccountId\":\"%s\"}"
+                                        .formatted(TODAY, linked.checking())));
+        forgetQuota();
+
+        ExecutorService pool = Executors.newFixedThreadPool(2);
+        ApiResponse undone;
+        ApiResponse synced;
+        try (java.sql.Connection holder = jdbc.getDataSource().getConnection()) {
+            holder.setAutoCommit(false);
+            lockAccount(holder, linked.checking());
+            Future<ApiResponse> undoing =
+                    pool.submit(
+                            () ->
+                                    household
+                                            .owner()
+                                            .delete(
+                                                    "/api/assets/"
+                                                            + linked.investment()
+                                                            + "/sale"));
+            awaitAccountWaiters(1);
+            Future<ApiResponse> syncing =
+                    pool.submit(() -> syncNow(household.owner(), linked.connection()));
+            awaitAccountWaiters(2);
+            holder.commit();
+            undone = undoing.get(60, TimeUnit.SECONDS);
+            synced = syncing.get(60, TimeUnit.SECONDS);
+        } finally {
+            pool.shutdownNow();
+        }
+
+        assertThat(undone.status()).as(undone.body()).isEqualTo(204);
+        assertThat(synced.status()).as(synced.body()).isEqualTo(200);
+        assertThat(connection(household.owner()).path("investments").get(0).path("flag").asString())
+                .isEqualTo("NOT_RECORDED");
     }
 
     @Test

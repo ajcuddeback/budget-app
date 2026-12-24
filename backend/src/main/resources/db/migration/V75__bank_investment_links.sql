@@ -48,7 +48,7 @@ CREATE TABLE bank_investment_links (
         UNIQUE (household_id, provider_account_hash),
     CONSTRAINT ck_bank_investment_links_hash CHECK (provider_account_hash ~ '^[0-9a-f]{64}$'),
     CONSTRAINT ck_bank_investment_links_flag CHECK (flag IS NULL OR flag IN
-        ('MISSING', 'CURRENCY_MISMATCH', 'NEGATIVE_BALANCE')),
+        ('MISSING', 'CURRENCY_MISMATCH', 'NEGATIVE_BALANCE', 'NOT_RECORDED')),
     CONSTRAINT ck_bank_investment_links_value CHECK ((bank_value IS NULL) = (value_at IS NULL)),
     CONSTRAINT ck_bank_investment_links_holdings
         CHECK (holdings_read BETWEEN 0 AND 1000 AND holdings_skipped BETWEEN 0 AND 1000)

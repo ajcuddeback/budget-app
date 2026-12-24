@@ -2969,6 +2969,10 @@
   "@bank_investment_flag_NEGATIVE_BALANCE": {
     "description": "Web en.json \"bank.investment.flag.NEGATIVE_BALANCE\"."
   },
+  "bank_investment_flag_NOT_RECORDED": "This sync couldn’t record the value. The next one tries again.",
+  "@bank_investment_flag_NOT_RECORDED": {
+    "description": "Web en.json \"bank.investment.flag.NOT_RECORDED\"."
+  },
   "bank_investment_note": "A brokerage’s balance is what it’s worth. Recording it moves no money.",
   "@bank_investment_note": {
     "description": "Web en.json \"bank.investment.note\"."

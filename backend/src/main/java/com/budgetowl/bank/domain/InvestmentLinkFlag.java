@@ -6,5 +6,10 @@ public enum InvestmentLinkFlag {
     MISSING,
     CURRENCY_MISMATCH,
     /** A balance below zero is not a market value an asset can hold. */
-    NEGATIVE_BALANCE
+    NEGATIVE_BALANCE,
+    /**
+     * Recording the value failed (its row was busy past the lock timeout, say): nothing of this
+     * sync was kept for the investment, and its holdings are counted as skipped.
+     */
+    NOT_RECORDED
 }

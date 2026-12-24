@@ -233,3 +233,21 @@ CREATE TABLE security_prices (
 COMMENT ON TABLE security_prices IS
     'Closing prices per share from the opt-in feed, one row per ticker per day. Public market data, '
     'not household data. Written only while instance_settings.security_prices_enabled is on.';
+
+CREATE TABLE security_price_candidates (
+    symbol     text           NOT NULL,
+    price_day  date           NOT NULL,
+    price      numeric(19,4)  NOT NULL,
+    fetched_at timestamptz    NOT NULL,
+    CONSTRAINT pk_security_price_candidates
+        PRIMARY KEY (symbol, price_day),
+    CONSTRAINT ck_security_price_candidates_symbol
+        CHECK (symbol ~ '^[A-Z0-9][A-Z0-9.-]{0,14}$'),
+    CONSTRAINT ck_security_price_candidates_price
+        CHECK (price > 0 AND price < 1000000)
+);
+
+COMMENT ON TABLE security_price_candidates IS
+    'A ticker''s first closing prices that a typed or bank price refused (ADR-0071). Three that agree '
+    'on three days override that price, so a wrong typed price cannot block the feed for ever. Public '
+    'market data, not household data; never used to value anything.';

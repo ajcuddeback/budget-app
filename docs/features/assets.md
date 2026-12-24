@@ -1257,11 +1257,15 @@ both would count the brokerage twice).
   (`^\d{1,7}(\.\d{1,8})?$`, checked before any arithmetic), above zero and below 1,000,000, and a `date`
   that parses and lies within [received − 10 days, received + 1 day]; any other is refused. **A price must lie within ×10 of the lowest
   and of the highest closing price stored for that ticker with a day in the past 7 days** (by
-  `price_day`, not arrival), so a run of steps each under ×10 cannot walk past ×10 within the week. A
-  ticker with no closing price ever stored is judged instead against the latest typed or bank price for
-  it in a USD investment dated in the past 30 days, if there is one (older, it could refuse a real price
-  for ever). A split larger than ×10 waits a week, or a typed price. Tested by `SecurityPriceRefreshIT`
-  (stepwise ×9.9, the anchor). A refused or failed fetch keeps the last good price. Nothing logs a price.
+  `price_day`, not arrival), so a run of steps each under ×10 cannot walk past ×10 within the week.
+  After a gap (prices stored, none in the week) the latest stored one is the reference. A ticker with no
+  closing price ever stored is judged instead against the latest typed or bank price for it in a USD
+  investment dated in the past 30 days, if there is one. **That anchor may refuse a first price, but not
+  for ever:** each refused one is kept (`security_price_candidates`, public market data), and once the
+  feed has said much the same on 3 different days of the past 14 (the highest at most ×1.5 the lowest)
+  the newest is accepted, the candidates are dropped and the override is logged without the ticker. A
+  split larger than ×10 waits a week, or a typed price. Tested by `SecurityPriceRefreshIT` (stepwise
+  ×9.9, the gap, the anchor's block and its override). A refused or failed fetch keeps the last good price. Nothing logs a price.
 - Prices are stored one row per ticker per day (`security_prices`, rounded half-even to 4 decimals),
   instance data with no household; the day's latest replaces an earlier one. A stored price is used
   whether or not the switch is still on.
@@ -1371,16 +1375,22 @@ when they switch.
 - **The bank's holdings** are untrusted input under the same rules as every bank row: bounded counts and
   lengths, ids and tickers used as they are or not at all, text cleaned, amounts read from their text.
 - **Nothing here logs a ticker, a quantity, a price or a value.** Audit lines carry ids.
-- **One investment cannot fail a sync.** A sync records each tracked investment in a transaction of its
-  own (`InvestmentBankService.recordFromSync`, `REQUIRES_NEW`): a failure rolls back that investment's
-  value and holdings only, counts its holdings as skipped and marks the run partial, and every other
-  account's rows still commit. A savepoint was not used: the persistence context would keep the
+- **One investment cannot fail or hang a sync.** A sync records each tracked investment in a
+  transaction of its own (`InvestmentBankService.recordFromSync`, `REQUIRES_NEW`): a failure rolls back
+  that investment's value and holdings only, counts its (distinct) holdings as skipped, flags the link
+  `NOT_RECORDED` and marks the run partial, and every other account's rows still commit. It runs
+  **before the sync locks any account**, and its lock waits are bounded (`SET LOCAL lock_timeout = '2s'`):
+  a member's sale or undo holds the investment while it waits for the account it pays into, so were the
+  sync to hold that account while its second connection waited for the investment, neither could
+  finish and Postgres would see no cycle. Tested by `BankInvestmentIT` (a sale and an undo during a
+  sync, ordered by a held account lock). A savepoint was not used: the persistence context would keep the
   rolled-back rows and flush them at commit. The bank's holdings are also fitted before any write (a
   name cut to 100 characters counted as the database counts them, by code point, so 51–100 emoji are
   not refused as over 100 UTF-16 units).
 - **No overflow.** One investment is worth at most a trillion in its currency
-  (`InvestmentBook.MAXIMUM_VALUE`). A position, entry, deleted entry or price that would pass it on any
-  day is refused `400 investment-value-too-large` and the whole write rolls back; a value past it (from
+  (`InvestmentBook.MAXIMUM_VALUE`). A position, entry, deleted entry or price that would **raise the
+  investment's highest value past it** is refused `400 investment-value-too-large` and the whole write
+  rolls back (a sale that lowers it is allowed even if some past day is already over); a value past it (from
   the bank, say) is held to it when valued. With at most 100 assets a household, no net worth or history
   figure can pass `NUMERIC(19,4)`.
 

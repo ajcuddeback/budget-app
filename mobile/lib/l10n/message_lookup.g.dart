@@ -577,6 +577,7 @@ String? lookupMessage(
     'bank.investment.flag.CURRENCY_MISMATCH' => l.bank_investment_flag_CURRENCY_MISMATCH,
     'bank.investment.flag.MISSING' => l.bank_investment_flag_MISSING,
     'bank.investment.flag.NEGATIVE_BALANCE' => l.bank_investment_flag_NEGATIVE_BALANCE,
+    'bank.investment.flag.NOT_RECORDED' => l.bank_investment_flag_NOT_RECORDED,
     'bank.investment.note' => l.bank_investment_note,
     'bank.investment.skipped' => l.bank_investment_skipped(a('count')),
     'bank.investment.untrack' => l.bank_investment_untrack,

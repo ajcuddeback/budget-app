@@ -3464,6 +3464,12 @@ abstract class AppLocalizations {
   /// **'The bank reported a balance below zero, so it wasn’t recorded.'**
   String get bank_investment_flag_NEGATIVE_BALANCE;
 
+  /// Web en.json "bank.investment.flag.NOT_RECORDED".
+  ///
+  /// In en, this message translates to:
+  /// **'This sync couldn’t record the value. The next one tries again.'**
+  String get bank_investment_flag_NOT_RECORDED;
+
   /// Web en.json "bank.investment.note".
   ///
   /// In en, this message translates to:

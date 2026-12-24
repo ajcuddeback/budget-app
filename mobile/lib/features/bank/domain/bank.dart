@@ -142,7 +142,7 @@ final class InvestmentLink {
   final String bankAccountName;
   final String currency;
 
-  /// `MISSING`, `CURRENCY_MISMATCH` or `NEGATIVE_BALANCE`.
+  /// `MISSING`, `CURRENCY_MISMATCH`, `NEGATIVE_BALANCE` or `NOT_RECORDED`.
   final String? flag;
   final Money? bankValue;
   final DateTime? valueAsOf;

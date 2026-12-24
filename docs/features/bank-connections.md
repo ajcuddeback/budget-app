@@ -602,7 +602,12 @@ Web and phone ship every screen, with existing components and tokens.
   bank. No transactions sync.*, the bank value and its date, a flag in words, how many holdings the
   bank sent that could not be read, and **Stop tracking** (`DELETE /api/bank-investment-links/{id}`,
   no confirmation: the values and positions stay). A note says recording it moves no money.
-- Tests: `BankInvestmentIT` (link new and existing, a sync records a `BANK` value and fills
+- A sync records investments **first**, before it locks any account, each in its own transaction with
+  lock waits bounded at 2 s. One that fails (a member's write held its row too long, say) keeps nothing
+  for that sync, flags the link `NOT_RECORDED` (*This sync couldn't record the value. The next one tries
+  again.*) and counts its holdings as skipped; every account still syncs.
+- Tests: `BankInvestmentIT` (a sale and an undo into the linked account during a sync both finish; link
+  new and existing, a sync records a `BANK` value and fills
   positions, a repeat sync changes nothing, a dropped holding is sold, a bad list fails nothing,
   unlinking keeps values, no ledger row is written), `SimpleFinHoldingsTest`, `link-form.spec.ts`,
   `tools/ui/specs/app/investments.spec.ts`, phone `link_accounts_test.dart` and

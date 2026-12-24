@@ -134,6 +134,16 @@ public class BankSyncWriter {
         SyncCounts total = SyncCounts.NONE;
         boolean partial = !answer.messages().isEmpty() || answer.unreadableAccounts() > 0;
         boolean changed = false;
+        // A brokerage tracked as an investment: its value and holdings, never a row (rule 32a).
+        // FIRST, while this transaction holds only the connection: each is recorded in its own
+        // transaction, which takes the investment's row, and a member's sale holds that row while
+        // it waits for the account it pays into. Were an account locked here already, the two
+        // would wait on each other across two connections, which Postgres cannot see (#99).
+        for (BankInvestmentLink link :
+                investmentLinks.findAllOfConnection(householdId, plan.connectionId())) {
+            partial |= investment(link, byHash.get(link.providerAccountHash()));
+        }
+
         for (BankAccountLink link :
                 lockOrder(links.findAllOfConnection(householdId, plan.connectionId()))) {
             BankSyncPlan.PlannedLink wanted = planned.get(link.id());
@@ -153,12 +163,6 @@ public class BankSyncWriter {
             Outcome outcome = link(plan, link, account, byHash.get(link.providerAccountHash()));
             total = total.plus(outcome.counts());
             partial |= outcome.partial();
-        }
-
-        // A brokerage tracked as an investment: its value and holdings, never a row (rule 32a).
-        for (BankInvestmentLink link :
-                investmentLinks.findAllOfConnection(householdId, plan.connectionId())) {
-            partial |= investment(link, byHash.get(link.providerAccountHash()));
         }
 
         Instant now = clock.instant();
@@ -201,7 +205,8 @@ public class BankSyncWriter {
      * Records the bank's balance as the investment's value for its day, and its holdings, if any.
      * Nothing the bank sends here can fail the sync: what cannot be applied is left out.
      *
-     * @return whether the link fell short (missing, another currency, a balance below zero)
+     * @return whether the link fell short (missing, another currency, a balance below zero, or not
+     *     recorded at all)
      */
     private boolean investment(BankInvestmentLink link, ProviderAccount bank) {
         Asset asset =
@@ -254,8 +259,17 @@ public class BankSyncWriter {
                     link.householdId(),
                     link.id(),
                     failed.getClass().getSimpleName());
-            int sent = holdings.map(List::size).orElse(0);
-            link.holdingsSeen(0, bank.holdingsSkipped() + sent);
+            // The holdings as they would have been applied: the same ticker twice is one.
+            long sent =
+                    holdings.map(
+                                    list ->
+                                            list.stream()
+                                                    .map(InvestmentBankService.BankHolding::symbol)
+                                                    .distinct()
+                                                    .count())
+                            .orElse(0L);
+            link.holdingsSeen(0, bank.holdingsSkipped() + (int) Math.min(sent, 1000));
+            link.flagged(InvestmentLinkFlag.NOT_RECORDED);
             return true;
         }
         int read = Math.max(applied, 0);

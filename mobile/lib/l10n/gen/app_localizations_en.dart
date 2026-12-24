@@ -2009,6 +2009,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'The bank reported a balance below zero, so it wasn’t recorded.';
 
   @override
+  String get bank_investment_flag_NOT_RECORDED =>
+      'This sync couldn’t record the value. The next one tries again.';
+
+  @override
   String get bank_investment_note =>
       'A brokerage’s balance is what it’s worth. Recording it moves no money.';
 

@@ -84,7 +84,7 @@ class SecurityPriceRefreshIT extends ApiTestBase {
         source.answers.clear();
         source.configured = true;
         // The service remembers when it last asked; a fresh table is a fresh start for this test.
-        jdbc.update("TRUNCATE security_prices");
+        jdbc.update("TRUNCATE security_prices, security_price_candidates");
     }
 
     private void switchOn() {
@@ -207,6 +207,76 @@ class SecurityPriceRefreshIT extends ApiTestBase {
         assertThat(priceToday(near))
                 .singleElement()
                 .satisfies(price -> assertThat(price).isEqualByComparingTo("60"));
+    }
+
+    @Test
+    void after_a_gap_the_latest_stored_price_is_the_reference() {
+        Household household = seedHousehold();
+        String jumped = uniqueTicker("GAPX");
+        String moved = uniqueTicker("GAPY");
+        holding(household, jumped, "USD", "HOLDINGS");
+        holding(household, moved, "USD", "HOLDINGS");
+        // Nothing in the past week: the feed was off for a while.
+        stored(jumped, 20, "100");
+        stored(moved, 20, "100");
+        switchOn();
+        source.answers.put(jumped, "1500");
+        source.answers.put(moved, "180");
+
+        assertThat(feed.refreshIfDue()).isEqualTo(1);
+
+        assertThat(priceToday(jumped)).isEmpty();
+        assertThat(priceToday(moved)).hasSize(1);
+    }
+
+    @Test
+    void a_wrong_typed_price_blocks_a_first_price_until_the_feed_agrees_with_itself_three_days() {
+        Household household = seedHousehold();
+        String blocked = uniqueTicker("BLOCK");
+        String agreed = uniqueTicker("AGREE");
+        String scattered = uniqueTicker("SCATTER");
+        holding(household, blocked, "USD", "HOLDINGS", "50");
+        holding(household, agreed, "USD", "HOLDINGS", "50");
+        holding(household, scattered, "USD", "HOLDINGS", "50");
+        // The feed said much the same on two earlier days, and the typed 50 refused both.
+        candidate(agreed, 2, "900");
+        candidate(agreed, 1, "905");
+        // Here it did not agree with itself.
+        candidate(scattered, 2, "900");
+        candidate(scattered, 1, "2000");
+        switchOn();
+        source.answers.put(blocked, "900");
+        source.answers.put(agreed, "910");
+        source.answers.put(scattered, "910");
+
+        assertThat(feed.refreshIfDue()).isEqualTo(1);
+
+        // Refused, and remembered as a candidate.
+        assertThat(priceToday(blocked)).isEmpty();
+        assertThat(candidates(blocked)).isEqualTo(1);
+        // A third day in agreement overrides the typed price, and the candidates go.
+        assertThat(priceToday(agreed))
+                .singleElement()
+                .satisfies(price -> assertThat(price).isEqualByComparingTo("910"));
+        assertThat(candidates(agreed)).isZero();
+        assertThat(priceToday(scattered)).isEmpty();
+    }
+
+    private void candidate(String ticker, int daysAgo, String price) {
+        jdbc.update(
+                "INSERT INTO security_price_candidates (symbol, price_day, price, fetched_at)"
+                        + " VALUES (?, ?, ?::numeric, now() - make_interval(days => ?))",
+                ticker,
+                TODAY.minusDays(daysAgo),
+                price,
+                daysAgo);
+    }
+
+    private long candidates(String ticker) {
+        return jdbc.queryForObject(
+                "SELECT count(*) FROM security_price_candidates WHERE symbol = ?",
+                Long.class,
+                ticker);
     }
 
     private void stored(String ticker, int daysAgo, String price) {

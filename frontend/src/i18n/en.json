@@ -2965,6 +2965,7 @@
   "bank.investment.note": "A brokerage’s balance is what it’s worth. Recording it moves no money.",
   "bank.investment.flag.MISSING": "The bank didn’t send this account last time.",
   "bank.investment.flag.CURRENCY_MISMATCH": "The bank now reports this account in another currency.",
+  "bank.investment.flag.NOT_RECORDED": "This sync couldn’t record the value. The next one tries again.",
   "bank.investment.flag.NEGATIVE_BALANCE": "The bank reported a balance below zero, so it wasn’t recorded.",
   "bank.linkedAccounts": "Linked accounts",
   "bank.syncsFrom": "Syncs from {date}",

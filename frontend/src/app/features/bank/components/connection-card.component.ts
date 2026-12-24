@@ -44,11 +44,12 @@ export class BankConnectionCardComponent {
   protected readonly statusKey = STATUS_KEY;
   protected readonly flagKey = FLAG_KEY;
   protected readonly investFlagKey: Readonly<
-    Record<'MISSING' | 'CURRENCY_MISMATCH' | 'NEGATIVE_BALANCE', MessageKey>
+    Record<'MISSING' | 'CURRENCY_MISMATCH' | 'NEGATIVE_BALANCE' | 'NOT_RECORDED', MessageKey>
   > = {
     MISSING: 'bank.investment.flag.MISSING',
     CURRENCY_MISMATCH: 'bank.investment.flag.CURRENCY_MISMATCH',
     NEGATIVE_BALANCE: 'bank.investment.flag.NEGATIVE_BALANCE',
+    NOT_RECORDED: 'bank.investment.flag.NOT_RECORDED',
   };
 
   protected readonly banks = computed(() =>

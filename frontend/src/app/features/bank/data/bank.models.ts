@@ -68,7 +68,7 @@ export interface InvestmentLink {
   bankName: string;
   bankAccountName: string;
   createdAsset: boolean;
-  flag: 'MISSING' | 'CURRENCY_MISMATCH' | 'NEGATIVE_BALANCE' | null;
+  flag: 'MISSING' | 'CURRENCY_MISMATCH' | 'NEGATIVE_BALANCE' | 'NOT_RECORDED' | null;
   bankValue: string | null;
   currency: string;
   valueAsOf: string | null;

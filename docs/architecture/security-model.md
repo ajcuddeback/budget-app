@@ -264,8 +264,10 @@ the same way, with three differences:
 - **The same untrusted-response rules**, with a 64 KB body cap, a plain-decimal check before any
   `BigDecimal`, a price no older than ten days and no later than tomorrow, and a price outside ×10
   of the lowest or highest stored for that ticker in the past 7 days (by its day) refused, so steps
-  under ×10 cannot walk past it; a ticker's first price is judged against the latest typed or bank
-  price for it in the past 30 days.
+  under ×10 cannot walk past it; after a gap the latest stored price is the reference. A ticker's
+  first price is judged against the latest typed or bank price for it in the past 30 days, which may
+  refuse it but cannot block the feed for ever: three refused prices that agree within ×1.5 on three
+  days of a fortnight override it.
 
 
 ## Database privileges (ADR-0030)

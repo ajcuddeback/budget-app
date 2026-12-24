@@ -13,6 +13,7 @@ import com.budgetowl.asset.domain.SecurityType;
 import com.budgetowl.asset.persistence.AssetRepository;
 import com.budgetowl.asset.persistence.AssetValueRepository;
 import com.budgetowl.asset.persistence.InvestmentEntryRepository;
+import com.budgetowl.asset.persistence.InvestmentLocks;
 import com.budgetowl.asset.persistence.InvestmentPositionRepository;
 import com.budgetowl.asset.persistence.InvestmentPriceRepository;
 import com.budgetowl.common.ConflictException;
@@ -59,6 +60,7 @@ public class InvestmentBankService {
     private final InvestmentPositionRepository positions;
     private final InvestmentEntryRepository entries;
     private final InvestmentPriceRepository prices;
+    private final InvestmentLocks locks;
     private final Clock clock;
 
     public InvestmentBankService(
@@ -68,6 +70,7 @@ public class InvestmentBankService {
             InvestmentPositionRepository positions,
             InvestmentEntryRepository entries,
             InvestmentPriceRepository prices,
+            InvestmentLocks locks,
             Clock clock) {
         this.households = households;
         this.assets = assets;
@@ -75,6 +78,7 @@ public class InvestmentBankService {
         this.positions = positions;
         this.entries = entries;
         this.prices = prices;
+        this.locks = locks;
         this.clock = clock;
     }
 
@@ -165,20 +169,25 @@ public class InvestmentBankService {
     }
 
     /**
-     * {@link #record} for a sync, in a transaction of its own (#99, M1).
+     * {@link #record} for a sync, in a transaction of its own (#99).
      *
      * <p>Whatever one investment's figures do, they must not fail the sync of every other account
      * on the connection. A failure here rolls back only this investment's value and holdings; the
-     * caller counts them as skipped. A savepoint in the sync's own transaction would not do: the
-     * persistence context would keep the rolled-back positions and flush them at commit. The sync
-     * holds no lock on anything written here (it reads the asset without one, and net worth marks
-     * are written at commit), so this cannot wait on its caller. It takes a second connection for
-     * its short life; syncs run one at a time on the schedule, plus a rate-limited Sync now.
+     * caller counts them as skipped and flags the link. A savepoint in the sync's own transaction
+     * would not do: the persistence context would keep the rolled-back positions and flush them at
+     * commit. It takes a second connection for its short life; syncs run one at a time on the
+     * schedule, plus a rate-limited Sync now.
+     *
+     * <p><b>It must not wait on its caller.</b> The sync calls this before it locks any account,
+     * holding only its connection's row, which nothing here touches; and every lock wait here is
+     * bounded ({@link InvestmentLocks}), so a member's sale or undo holding the investment while it
+     * waits for an account the sync might hold fails this fast instead of hanging both.
      *
      * @return as {@link #record}
      */
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public int recordFromSync(UUID householdId, UUID assetId, BankReport report) {
+        locks.waitBrieflyInThisTransaction();
         return apply(householdId, assetId, report);
     }
 

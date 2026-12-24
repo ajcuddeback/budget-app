@@ -74,8 +74,16 @@ and names are never sent.
 
 **Plausibility.** A closing price must lie within ×10 of the lowest and of the highest stored for
 that ticker with a day in the past 7 days, so steps each under ×10 cannot walk past ×10 within a
-week. A ticker's first closing price, with none stored, is judged against the latest typed or bank
-price for it (USD, dated in the past 30 days) when there is one.
+week; after a gap, the latest stored price is the reference. A ticker's first closing price, with
+none stored, is judged against the latest typed or bank price for it (USD, dated in the past 30
+days) when there is one. That anchor can be wrong, so it may refuse but not block: refused first
+prices are kept, and three that agree (within ×1.5) on three days of a fortnight override it.
+
+**The sync and the investment's rows.** A sync records each tracked investment in its own
+transaction so one cannot fail the rest, and does so before it locks any account, with lock waits
+bounded at 2 s: a member's sale holds the investment while it waits for the account it pays into, so
+a sync holding that account while waiting on the investment from a second connection would hang
+both, unseen by Postgres. A record that cannot get its rows is skipped, flagged and tried next sync.
 
 Without a feed and without a bank, a member types a price for a position, or keeps the manual value.
 

@@ -5,6 +5,7 @@ import com.budgetowl.household.service.MembershipService;
 import com.budgetowl.instance.domain.SecurityPrice;
 import com.budgetowl.instance.persistence.HeldTickers;
 import com.budgetowl.instance.persistence.InstanceSettingsRepository;
+import com.budgetowl.instance.persistence.SecurityPriceCandidates;
 import com.budgetowl.instance.persistence.SecurityPriceRepository;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -56,6 +57,15 @@ public class SecurityPriceService {
 
     static final Duration RATIO_WINDOW = Duration.ofDays(7);
 
+    /** Agreeing first prices, on this many days, that override a typed or bank price. */
+    static final int OVERRIDE_DAYS = 3;
+
+    /** How far apart those may be: the highest at most this times the lowest. */
+    static final BigDecimal OVERRIDE_SPREAD = new BigDecimal("1.5");
+
+    /** How far back those are looked for. */
+    static final Duration OVERRIDE_WINDOW = Duration.ofDays(14);
+
     /** How recent a typed or bank price must be to judge a ticker's first closing price. */
     static final Duration ANCHOR_WINDOW = Duration.ofDays(30);
 
@@ -69,6 +79,7 @@ public class SecurityPriceService {
     private final SecurityPriceSource source;
     private final SecurityPriceProperties properties;
     private final HeldTickers held;
+    private final SecurityPriceCandidates candidates;
     private final TransactionTemplate transactions;
     private final Clock clock;
 
@@ -85,6 +96,7 @@ public class SecurityPriceService {
             SecurityPriceSource source,
             SecurityPriceProperties properties,
             HeldTickers held,
+            SecurityPriceCandidates candidates,
             PlatformTransactionManager transactionManager,
             Clock clock) {
         this.prices = prices;
@@ -93,6 +105,7 @@ public class SecurityPriceService {
         this.source = source;
         this.properties = properties;
         this.held = held;
+        this.candidates = candidates;
         this.transactions = new TransactionTemplate(transactionManager);
         this.clock = clock;
     }
@@ -230,14 +243,18 @@ public class SecurityPriceService {
             return false;
         }
         Instant now = clock.instant();
-        Optional<String> refusal = judge(quote.price(), band(ticker, now));
+        // The provider dates a close at midnight UTC; that date is the trading day, whatever the
+        // instance's zone, so it is read in UTC rather than shifted a day west.
+        LocalDate day = LocalDate.ofInstant(quote.takenAt(), ZoneOffset.UTC);
+        Band band = band(ticker, now);
+        Optional<String> refusal = judge(quote.price(), band.prices());
+        if (refusal.isPresent() && band.anchored() && "implausible-move".equals(refusal.get())) {
+            refusal = overrideAnchor(ticker, day, quote.price(), now);
+        }
         if (refusal.isPresent()) {
             log.warn("investment price refused reason={}", refusal.get());
             return false;
         }
-        // The provider dates a close at midnight UTC; that date is the trading day, whatever the
-        // instance's zone, so it is read in UTC rather than shifted a day west.
-        LocalDate day = LocalDate.ofInstant(quote.takenAt(), ZoneOffset.UTC);
         SecurityPrice.Key key = new SecurityPrice.Key(ticker, day);
         Optional<SecurityPrice> sameDay = prices.findByKey(key);
         if (sameDay.isPresent()) {
@@ -245,8 +262,34 @@ public class SecurityPriceService {
         } else {
             prices.save(SecurityPrice.of(ticker, day, quote.price(), quote.takenAt(), now));
         }
+        candidates.forget(ticker);
         return true;
     }
+
+    /**
+     * A first price the anchor refused: kept as a candidate, and accepted once the feed has said
+     * much the same on {@link #OVERRIDE_DAYS} different days of the past {@link #OVERRIDE_WINDOW}
+     * (each within ×{@link #OVERRIDE_SPREAD} of the others). A wrong typed price, or a wrong bank
+     * price refreshed daily, then cannot block the feed for ever. Logged without the ticker.
+     *
+     * @return empty to accept it; the refusal otherwise
+     */
+    private Optional<String> overrideAnchor(
+            String ticker, LocalDate day, BigDecimal price, Instant now) {
+        BigDecimal stored = price.setScale(4, RoundingMode.HALF_EVEN);
+        candidates.keep(ticker, day, stored, now);
+        List<BigDecimal> said = candidates.since(ticker, day.minusDays(OVERRIDE_WINDOW.toDays()));
+        if (said.size() >= OVERRIDE_DAYS
+                && Collections.max(said).compareTo(Collections.min(said).multiply(OVERRIDE_SPREAD))
+                        <= 0) {
+            log.warn("investment price accepted reason=anchor-overridden days={}", said.size());
+            return Optional.empty();
+        }
+        return Optional.of("implausible-move");
+    }
+
+    /** What a price is judged against, and whether that is a typed or bank price standing in. */
+    private record Band(List<BigDecimal> prices, boolean anchored) {}
 
     /**
      * The prices a new one for this ticker is judged against: every stored closing price dated in
@@ -256,18 +299,24 @@ public class SecurityPriceService {
      * cannot set an arbitrary price either. Older than that, a typed price could refuse a real one
      * for ever, and none is used.
      */
-    private List<BigDecimal> band(String ticker, Instant now) {
+    private Band band(String ticker, Instant now) {
         LocalDate today = LocalDate.ofInstant(now, ZoneOffset.UTC);
         List<BigDecimal> recent = new ArrayList<>();
         for (SecurityPrice price :
                 prices.findSince(ticker, today.minusDays(RATIO_WINDOW.toDays()))) {
             recent.add(price.price());
         }
-        if (recent.isEmpty() && prices.findFirstByKeySymbolOrderByKeyDayDesc(ticker).isEmpty()) {
-            held.latestTypedOrBankPrice(ticker, today.minusDays(ANCHOR_WINDOW.toDays()))
-                    .ifPresent(recent::add);
+        if (!recent.isEmpty()) {
+            return new Band(recent, false);
         }
-        return recent;
+        Optional<SecurityPrice> latest = prices.findFirstByKeySymbolOrderByKeyDayDesc(ticker);
+        if (latest.isPresent()) {
+            // After a gap (the feed was off, say), the latest stored price is the reference.
+            return new Band(List.of(latest.get().price()), false);
+        }
+        return held.latestTypedOrBankPrice(ticker, today.minusDays(ANCHOR_WINDOW.toDays()))
+                .map(anchor -> new Band(List.of(anchor), true))
+                .orElseGet(() -> new Band(List.of(), false));
     }
 
     /**
