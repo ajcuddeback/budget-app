@@ -52,6 +52,11 @@ export interface IncomeCandidate {
   amountMatches: boolean;
   suggested: boolean;
   suggestedBy: SuggestedBy | null;
+  /**
+   * Already received with no deposit behind it (#116): linking fills it in, and `plannedAmount` is
+   * what was marked received. Absent from an old server.
+   */
+  receivedWithoutDeposit?: boolean;
 }
 
 export interface PlanCandidates {

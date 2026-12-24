@@ -97,6 +97,14 @@ mvn -f backend/pom.xml test -Dtest=DemoFixtureIT -Dfixtures.write=true
 Read the diff afterwards and recapture the guide screenshots it changes
 (`tools/userguide-check.sh` finds the stale ones).
 
+**One thing, one id, in every generated file.** Each scenario seeds its own household, so the
+same goal or category gets a different id in each run, and `canonicalise` names an id it has no
+name for `gen-NNNN`. A page that joins two fixtures by id then finds nothing: the check-in's
+surplus goal was `gen-0016` while the goals list called it `gol-0002`, so its From box never
+showed (#94). Give the generator the shared name (`stable.put(id, "gol-0002")`), and never patch
+the id in a spec. `specs/harness-fixture-ids.spec.ts` cross-references the files with no app and
+no browser, and runs in `tools/ui-check.sh --selfcheck`.
+
 The Visa is **seeded at an older statement and paid down**, not conjured at its current balance.
 That is what makes the detail page's payment history a real one: six payments the application
 split into interest and principal itself — interest falling, principal rising — and a statement

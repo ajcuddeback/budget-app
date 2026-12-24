@@ -405,6 +405,13 @@ export const DEMO_INSTANCE_SETTINGS = {
   securityPricesEnabled: false as boolean,
   securityPricesConfigured: true as boolean,
   securityPricesSource: 'api.tiingo.com',
+  // The house price index (ADR-0072): off by default, and the host is the shipped default.
+  housePriceIndexEnabled: false as boolean,
+  housePriceIndexSource: 'www.fhfa.gov',
+  housePriceIndexLoadedAt: null as string | null,
+  // VIN lookup (ADR-0073): off by default, and the host is the shipped default.
+  vinLookupEnabled: false as boolean,
+  vinLookupSource: 'vpic.nhtsa.dot.gov',
   // Chosen, so a capture never moves the zone by itself: the console sets an unchosen one from
   // the device it is opened on.
   timeZone: 'America/New_York' as string | null,

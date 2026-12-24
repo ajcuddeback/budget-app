@@ -68,6 +68,37 @@
               />
             </section>
           }
+          @if (current.housePriceIndexSource !== undefined) {
+            <section class="subsection" aria-labelledby="admin-house-price-index-heading">
+              <h3 class="subsection-title" id="admin-house-price-index-heading">
+                {{ 'admin.housePriceIndex.heading' | t }}
+              </h3>
+              <app-house-price-index-switch
+                [enabled]="current.housePriceIndexEnabled === true"
+                [source]="current.housePriceIndexSource"
+                [loadedAt]="indexLoadedAt()"
+                [busy]="indexSaving()"
+                [error]="indexError()"
+                [savedOn]="indexSavedOn()"
+                (toggled)="setHousePriceIndex($event)"
+              />
+            </section>
+          }
+          @if (current.vinLookupSource !== undefined) {
+            <section class="subsection" aria-labelledby="admin-vin-lookup-heading">
+              <h3 class="subsection-title" id="admin-vin-lookup-heading">
+                {{ 'admin.vinLookup.heading' | t }}
+              </h3>
+              <app-vin-lookup-switch
+                [enabled]="current.vinLookupEnabled === true"
+                [source]="current.vinLookupSource"
+                [busy]="vinSaving()"
+                [error]="vinError()"
+                [savedOn]="vinSavedOn()"
+                (toggled)="setVinLookup($event)"
+              />
+            </section>
+          }
         }
       </section>
     }

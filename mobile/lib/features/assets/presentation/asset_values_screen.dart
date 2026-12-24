@@ -16,6 +16,7 @@ import 'package:budget_owl/features/assets/domain/asset_values.dart';
 import 'package:budget_owl/features/assets/domain/metal_history.dart' show MetalRange;
 import 'package:budget_owl/features/assets/presentation/asset_text.dart';
 import 'package:budget_owl/features/assets/presentation/value_history_card.dart';
+import 'package:budget_owl/features/assets/presentation/vehicle_card.dart';
 import 'package:budget_owl/shared/widgets/months_line_chart.dart';
 import 'package:budget_owl/shared/widgets/plan_widgets.dart';
 import 'package:budget_owl/shared/widgets/screen.dart';
@@ -188,6 +189,10 @@ class _AssetValuesScreenState extends ConsumerState<AssetValuesScreen> {
               onDate: _pickDate,
               onAdd: _add,
               onDelete: _delete,
+              onVehicleSaved: (said) => setState(() {
+                _notice = said;
+                _error = null;
+              }),
             ),
     );
   }
@@ -210,6 +215,7 @@ class _Body extends ConsumerWidget {
     required this.onDate,
     required this.onAdd,
     required this.onDelete,
+    required this.onVehicleSaved,
   });
 
   final Asset asset;
@@ -227,6 +233,7 @@ class _Body extends ConsumerWidget {
   final VoidCallback onDate;
   final VoidCallback onAdd;
   final ValueChanged<ValueEntry> onDelete;
+  final ValueChanged<String> onVehicleSaved;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -264,6 +271,9 @@ class _Body extends ConsumerWidget {
             CardNote(kindLabel(l, asset.kind)),
           ],
         ),
+        // A car's details, from a server that sends them (#151).
+        if (asset.kind == 'VEHICLE' && asset.vehicle != null)
+          VehicleCard(asset: asset, canWrite: canWrite, onSaved: onVehicleSaved),
         _Chart(assetId: asset.id, currency: asset.currency, range: range, onRange: onRange),
         if (notice != null) Gutter(child: NoticeBanner(text: notice!, success: true)),
         if (failure != null)
@@ -331,7 +341,10 @@ class _Body extends ConsumerWidget {
               for (final entry in entries)
                 _EntryRow(
                   entry: entry,
-                  canWrite: canWrite,
+                  // A curve point comes straight back while the estimate is on, so it has no
+                  // Delete then (#151).
+                  canWrite:
+                      canWrite && !(entry.source == 'ESTIMATE' && asset.estimate == 'DEPRECIATION'),
                   // The last value is the asset's value: it cannot go.
                   canDelete: !busy && !onlyOne,
                   onDelete: () => onDelete(entry),
@@ -427,9 +440,12 @@ class _EntryRow extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     final amount = context.money(Money.fromWire(entry.value, entry.currency));
     final day = context.date(CalendarDate.parse(entry.date));
-    final source = entry.source == 'MANUAL'
-        ? l.assets_values_source_MANUAL
-        : l.assets_values_source_other;
+    final source = switch (entry.source) {
+      'MANUAL' => l.assets_values_source_MANUAL,
+      'INDEX' => l.assets_values_source_INDEX,
+      'ESTIMATE' => l.assets_values_source_ESTIMATE,
+      _ => l.assets_values_source_other,
+    };
     return Container(
       padding: const EdgeInsetsDirectional.symmetric(vertical: SpaceTokens.s2),
       decoration: BoxDecoration(

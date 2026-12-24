@@ -70,7 +70,9 @@ public class AdminController {
                                 body.metalPricesEnabled(),
                                 body.timeZone(),
                                 body.version(),
-                                body.securityPricesEnabled())));
+                                body.securityPricesEnabled(),
+                                body.housePriceIndexEnabled(),
+                                body.vinLookupEnabled())));
     }
 
     @GetMapping("/time-zones")

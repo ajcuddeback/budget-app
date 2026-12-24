@@ -28,6 +28,7 @@ import com.budgetowl.rule.service.RuleViews.RunView;
 import com.budgetowl.rule.service.RuleViews.UndoView;
 import com.budgetowl.transaction.domain.Transaction;
 import com.budgetowl.transaction.persistence.TransactionRepository;
+import com.budgetowl.transaction.service.TransactionLocks;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.ArrayList;
@@ -253,8 +254,8 @@ public class RuleService {
 
     /**
      * Files the past rows this rule is the first to meet and that still need a category, newest
-     * first, at most {@link #APPLY_LIMIT}. Each row is locked, in id order, and checked again under
-     * its lock: a row someone filed or moved in the meantime is left alone.
+     * first, at most {@link #APPLY_LIMIT}. Each row is locked, in the app's one order, and checked
+     * again under its lock: a row someone filed or moved in the meantime is left alone.
      *
      * @return the run, with how many rows it filed; a run that filed none is not recorded
      */
@@ -275,12 +276,16 @@ public class RuleService {
             renamed =
                     payees.getOrCreate(householdId, List.of(rule.renameTo())).get(rule.renameTo());
         }
-        List<PastRow> byId = new ArrayList<>(chosen);
-        byId.sort((left, right) -> left.id().compareTo(right.id()));
+        // Every row locked first, in the app's one order (TransactionLocks, #149), then read again.
+        List<UUID> ids = new ArrayList<>(chosen.size());
+        chosen.forEach(row -> ids.add(row.id()));
+        Set<UUID> held = TransactionLocks.lockInOrder(transactions, householdId, ids);
         List<RunRow> changed = new ArrayList<>();
-        for (PastRow row : byId) {
+        for (PastRow row : chosen) {
             Optional<Transaction> locked =
-                    transactions.findByIdAndHouseholdIdForUpdate(row.id(), householdId);
+                    held.contains(row.id())
+                            ? transactions.findByIdAndHouseholdId(row.id(), householdId)
+                            : Optional.empty();
             if (locked.isEmpty() || !stillNeedsACategory(householdId, locked.get(), row)) {
                 continue;
             }
@@ -335,9 +340,15 @@ public class RuleService {
         }
         int restored = 0;
         int leftAlone = 0;
-        for (RunRow row : ledger.runRows(householdId, runId)) {
+        List<RunRow> runRows = ledger.runRows(householdId, runId);
+        List<UUID> ids = new ArrayList<>(runRows.size());
+        runRows.forEach(row -> ids.add(row.transactionId()));
+        Set<UUID> held = TransactionLocks.lockInOrder(transactions, householdId, ids);
+        for (RunRow row : runRows) {
             Optional<Transaction> locked =
-                    transactions.findByIdAndHouseholdIdForUpdate(row.transactionId(), householdId);
+                    held.contains(row.transactionId())
+                            ? transactions.findByIdAndHouseholdId(row.transactionId(), householdId)
+                            : Optional.empty();
             if (locked.isEmpty()) {
                 continue;
             }

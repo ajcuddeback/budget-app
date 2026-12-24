@@ -141,20 +141,7 @@ test.describe('the weekly check-in, as an owner', () => {
     viewport,
   }) => {
     const phone = (viewport?.width ?? 1280) < 640;
-    // The generated check-in names its own goal; say where that goal is kept.
-    await page.route('**/api/goals?*', (route) =>
-      route.fulfill({
-        status: 200,
-        contentType: 'application/json',
-        body: JSON.stringify({
-          content: [{ id: 'gen-0016', accountId: 'acc-0002', archived: false }],
-          page: 0,
-          size: 200,
-          totalElements: 1,
-          totalPages: 1,
-        }),
-      }),
-    );
+    // The week's goal is the goals list's Emergency fund, kept in acc-0002 (#94).
     await page.goto('/check-in');
     await page.getByRole('button', { name: 'Start check-in' }).click();
     await expect(page.getByText('In progress')).toBeVisible();

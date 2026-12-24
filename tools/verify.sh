@@ -99,6 +99,18 @@ run "workflow rules refuse each sabotage (tools/workflow-check.sh --selfcheck)" 
 run "copy rule: no on-screen string over 90 characters (tools/copy-check.sh)" tools/copy-check.sh
 run "copy rule refuses a long string (tools/copy-check.sh --selfcheck)" tools/copy-check.sh --selfcheck
 
+# A dev server a UI run starts is stopped with its whole process group, so it frees the port and
+# the caller's lock (tools/dev-server.sh; a leaked one served another worktree's build, 2026-12-24).
+run "a UI run's dev server frees its port when stopped (tools/dev-server.sh --selfcheck)" tools/dev-server.sh --selfcheck
+
+# .gitleaks.toml's exception merges with gitleaks' default rule and stays narrow (#109). CI runs
+# this with the pinned gitleaks; here it runs when gitleaks is installed.
+if command -v gitleaks >/dev/null; then
+  run "the secret scan's one exception is narrow (tools/gitleaks-check.sh --selfcheck)" tools/gitleaks-check.sh --selfcheck
+else
+  skip "secret scan config self-check (tools/gitleaks-check.sh --selfcheck)" "gitleaks is not installed here; CI runs it"
+fi
+
 # The release build runs with the signing key on disk, so every Gradle artifact is hash-checked
 # (ADR-0048). Gradle verifies, strictly, whenever this file exists; nothing may turn that off.
 if [ -d mobile/android ]; then

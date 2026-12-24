@@ -101,7 +101,12 @@
     @if (offersInto()) {
       <div class="field">
         <label for="contribution-into">{{ 'goals.withdraw.into' | t }}</label>
-        <select id="contribution-into" class="input" formControlName="intoAccountId">
+        <select
+          id="contribution-into"
+          class="input"
+          formControlName="intoAccountId"
+          [attr.aria-describedby]="intoHint() ? 'contribution-into-hint' : null"
+        >
           <option value="">{{ 'goals.withdraw.intoNone' | t }}</option>
           @for (account of accounts(); track account.id) {
             <option [value]="account.id" [selected]="account.id === into()">
@@ -109,6 +114,10 @@
             </option>
           }
         </select>
+        @if (intoHint(); as hint) {
+          <!-- #93: another account moves money, so say what it records. -->
+          <p class="field-hint" id="contribution-into-hint">{{ hint.key | t: hint.params }}</p>
+        }
       </div>
     }
 

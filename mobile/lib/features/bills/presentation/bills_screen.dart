@@ -987,6 +987,8 @@ class _PaycheckRow extends StatelessWidget {
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
                 Tag(p.received ? l.bills_income_receivedTag : l.bills_income_plannedTag),
+                // Ticked before receiving recorded or linked a deposit (#116).
+                if (p.receivedWithoutDeposit) Tag(l.bills_income_noDepositTag),
                 if (canWrite)
                   if (p.received)
                     OutlinedButton(

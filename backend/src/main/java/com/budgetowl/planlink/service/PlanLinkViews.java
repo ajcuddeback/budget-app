@@ -163,14 +163,22 @@ public final class PlanLinkViews {
         }
     }
 
-    /** An expected paycheck the deposit could be. */
+    /**
+     * An expected paycheck the deposit could be.
+     *
+     * @param plannedAmount the plan figure, or for {@code receivedWithoutDeposit} what was marked
+     *     received
+     * @param receivedWithoutDeposit already received with no deposit behind it (#116): linking
+     *     fills it in
+     */
     public record IncomeCandidate(
             UUID incomeSourceId,
             String incomeSourceName,
             LocalDate payDate,
             Money plannedAmount,
             boolean amountMatches,
-            SuggestedBy suggestedBy) {
+            SuggestedBy suggestedBy,
+            boolean receivedWithoutDeposit) {
 
         public boolean suggested() {
             return suggestedBy != null;
@@ -178,7 +186,13 @@ public final class PlanLinkViews {
 
         IncomeCandidate suggestedBecause(SuggestedBy by) {
             return new IncomeCandidate(
-                    incomeSourceId, incomeSourceName, payDate, plannedAmount, amountMatches, by);
+                    incomeSourceId,
+                    incomeSourceName,
+                    payDate,
+                    plannedAmount,
+                    amountMatches,
+                    by,
+                    receivedWithoutDeposit);
         }
 
         @Override

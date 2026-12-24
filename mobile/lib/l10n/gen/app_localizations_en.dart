@@ -424,6 +424,56 @@ class AppLocalizationsEn extends AppLocalizations {
   String get admin_health_open => 'Open System health';
 
   @override
+  String get admin_housePriceIndex_heading => 'House price index';
+
+  @override
+  String admin_housePriceIndex_ip(String host) {
+    return '$host sees your server’s IP address.';
+  }
+
+  @override
+  String admin_housePriceIndex_loadedAt(String date) {
+    return 'Last downloaded $date.';
+  }
+
+  @override
+  String get admin_housePriceIndex_notLoaded => 'Not downloaded yet.';
+
+  @override
+  String get admin_housePriceIndex_off => 'Off. This server downloads nothing.';
+
+  @override
+  String get admin_housePriceIndex_on =>
+      'On. This server downloads the house price index once a month.';
+
+  @override
+  String get admin_housePriceIndex_public =>
+      'It is a free public file. Nothing about your household or your homes is sent.';
+
+  @override
+  String get admin_housePriceIndex_savedOff =>
+      'The house price index is off. Nothing more is downloaded.';
+
+  @override
+  String get admin_housePriceIndex_savedOn =>
+      'The house price index is on. The first download starts within a few minutes.';
+
+  @override
+  String get admin_housePriceIndex_turnOff => 'Turn off the house price index';
+
+  @override
+  String get admin_housePriceIndex_turnOn => 'Turn on the house price index';
+
+  @override
+  String admin_housePriceIndex_whatIsSent(String host) {
+    return 'When on, your server downloads FHFA’s House Price Index from $host once a month.';
+  }
+
+  @override
+  String get admin_housePriceIndex_whenOff =>
+      'Off, nothing is downloaded. Homes keep their last estimate, with its date.';
+
+  @override
   String get admin_instanceHeading => 'This instance';
 
   @override
@@ -701,6 +751,49 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get admin_versionLabel => 'Version';
+
+  @override
+  String get admin_vinLookup_heading => 'VIN lookup';
+
+  @override
+  String get admin_vinLookup_off => 'Off. This server sends no VIN anywhere.';
+
+  @override
+  String get admin_vinLookup_on => 'On. Members can look up a car’s VIN.';
+
+  @override
+  String get admin_vinLookup_savedOff => 'VIN lookup is off. Nothing more is sent.';
+
+  @override
+  String get admin_vinLookup_savedOn => 'VIN lookup is on. Members see Look up in a car’s details.';
+
+  @override
+  String admin_vinLookup_sent_ip(String host) {
+    return '$host sees your server’s IP address.';
+  }
+
+  @override
+  String get admin_vinLookup_sent_only =>
+      'Only the VIN is sent. Nothing about the car’s value or your household.';
+
+  @override
+  String admin_vinLookup_sent_when(String host) {
+    return 'Only when a member taps Look up, your server sends the VIN to $host.';
+  }
+
+  @override
+  String admin_vinLookup_sent_who(String host) {
+    return '$host is NHTSA’s free vehicle decoder, run by the US government.';
+  }
+
+  @override
+  String get admin_vinLookup_turnOff => 'Turn off VIN lookup';
+
+  @override
+  String get admin_vinLookup_turnOn => 'Turn on VIN lookup';
+
+  @override
+  String get admin_vinLookup_whenOff => 'Off, nothing is sent. Details already saved stay.';
 
   @override
   String advice_overBy_bank(String amount, String account) {
@@ -1018,6 +1111,16 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String assets_estimated_purchase(String price, String month, String rate) {
+    return 'Estimated: bought for $price in $month, about $rate% a year';
+  }
+
+  @override
+  String assets_estimated_value(String price, String month, String rate) {
+    return 'Estimated from $price in $month, about $rate% a year';
+  }
+
+  @override
   String get assets_field_chooseMetal => 'Choose a metal';
 
   @override
@@ -1271,6 +1374,65 @@ class AppLocalizationsEn extends AppLocalizations {
   String assets_holdingOunces(String quantity, String purity) {
     return '$quantity troy oz, purity $purity';
   }
+
+  @override
+  String get assets_index_area => 'Area';
+
+  @override
+  String get assets_index_area_METRO => 'Metro area';
+
+  @override
+  String get assets_index_area_STATE => 'State';
+
+  @override
+  String get assets_index_choosePlace => 'Choose one';
+
+  @override
+  String assets_index_estimated(String place, String period) {
+    return 'Estimated from the FHFA house price index for $place, through $period';
+  }
+
+  @override
+  String assets_index_estimatedOn(String date) {
+    return 'Estimated from the house price index, $date';
+  }
+
+  @override
+  String get assets_index_follow => 'Follow house prices in your area';
+
+  @override
+  String get assets_index_fromValue =>
+      'It starts from the value and date above, such as what you paid and when.';
+
+  @override
+  String get assets_index_heldBack =>
+      'The latest figures moved this estimate more than expected, so the last one is kept.';
+
+  @override
+  String get assets_index_legend => 'House price index';
+
+  @override
+  String get assets_index_notYet =>
+      'Your server hasn’t downloaded the index yet. Try again in a few minutes.';
+
+  @override
+  String get assets_index_place => 'Place';
+
+  @override
+  String get assets_index_typedStops =>
+      'Typing a new value later stops this. Tick it again to follow from the new value.';
+
+  @override
+  String assets_index_waiting(String place) {
+    return 'Follows house prices in $place. No newer figures yet.';
+  }
+
+  @override
+  String get assets_index_waitingNoPlace => 'Follows the house price index. No newer figures yet.';
+
+  @override
+  String get assets_index_what =>
+      'Your home’s value moves with FHFA’s index for your state or metro area.';
 
   @override
   String get assets_invest_add => 'Add holding';
@@ -1934,6 +2096,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get assets_values_save => 'Add value';
 
   @override
+  String get assets_values_source_ESTIMATE => 'Estimated';
+
+  @override
+  String get assets_values_source_INDEX => 'Estimated from the house price index';
+
+  @override
   String get assets_values_source_MANUAL => 'Entered by you';
 
   @override
@@ -1951,6 +2119,147 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get assets_values_value => 'Value';
+
+  @override
+  String assets_vehicle_bought(String price, String date) {
+    return 'Bought for $price on $date';
+  }
+
+  @override
+  String get assets_vehicle_boughtNew => 'Bought new';
+
+  @override
+  String get assets_vehicle_boughtUsed => 'Bought used';
+
+  @override
+  String get assets_vehicle_cancel => 'Cancel';
+
+  @override
+  String get assets_vehicle_condition_new => 'New';
+
+  @override
+  String get assets_vehicle_condition_unknown => 'Not sure';
+
+  @override
+  String get assets_vehicle_condition_used => 'Used';
+
+  @override
+  String get assets_vehicle_edit => 'Edit details';
+
+  @override
+  String get assets_vehicle_estimate_how =>
+      'Cars lose about 15% a year, and a new one about 20% in its first year.';
+
+  @override
+  String get assets_vehicle_estimate_needsPurchase =>
+      'Add the price paid and the date bought to estimate its value.';
+
+  @override
+  String get assets_vehicle_estimate_note =>
+      'Worked out on your server from what you paid. Nothing is sent anywhere.';
+
+  @override
+  String get assets_vehicle_estimate_toggle => 'Estimate its value for me';
+
+  @override
+  String get assets_vehicle_estimate_typedOff =>
+      'Entering a value yourself turns the estimate off.';
+
+  @override
+  String get assets_vehicle_field_condition => 'Bought new or used?';
+
+  @override
+  String get assets_vehicle_field_make => 'Make';
+
+  @override
+  String get assets_vehicle_field_model => 'Model';
+
+  @override
+  String get assets_vehicle_field_modelYear => 'Model year';
+
+  @override
+  String get assets_vehicle_field_purchaseDate => 'Date bought';
+
+  @override
+  String get assets_vehicle_field_purchasePrice => 'Price paid';
+
+  @override
+  String get assets_vehicle_field_trim => 'Trim';
+
+  @override
+  String get assets_vehicle_field_vin => 'VIN';
+
+  @override
+  String get assets_vehicle_field_vinHint =>
+      '17 letters and digits, on your registration or insurance card.';
+
+  @override
+  String assets_vehicle_field_vinSaved(String ending) {
+    return 'The saved VIN ends in $ending. Type a new one to replace it.';
+  }
+
+  @override
+  String get assets_vehicle_field_yearlyRate => 'Yearly drop (%)';
+
+  @override
+  String get assets_vehicle_field_yearlyRateHint => 'From 5 to 40.';
+
+  @override
+  String get assets_vehicle_forgetVin => 'Forget the saved VIN';
+
+  @override
+  String get assets_vehicle_invalidRate => 'Enter a number from 5 to 40, with at most one decimal.';
+
+  @override
+  String get assets_vehicle_invalidVin => 'A VIN is 17 letters and digits, without I, O or Q.';
+
+  @override
+  String get assets_vehicle_invalidYear => 'Enter a year from 1900 to 2100.';
+
+  @override
+  String get assets_vehicle_lookedUp => 'Filled in from the VIN. Check it, then save.';
+
+  @override
+  String get assets_vehicle_lookup => 'Look up';
+
+  @override
+  String assets_vehicle_lookupNote(String host) {
+    return 'Look up sends only the VIN to $host, the US government’s vehicle decoder.';
+  }
+
+  @override
+  String get assets_vehicle_none => 'No details yet.';
+
+  @override
+  String get assets_vehicle_notEstimated => 'Not estimated. Its value is what you enter.';
+
+  @override
+  String get assets_vehicle_save => 'Save details';
+
+  @override
+  String get assets_vehicle_saved => 'Details saved.';
+
+  @override
+  String assets_vehicle_showsFrom(String date) {
+    return 'Showing the value you entered until the estimate takes over on $date.';
+  }
+
+  @override
+  String get assets_vehicle_startFrom => 'Start from';
+
+  @override
+  String get assets_vehicle_startFrom_PURCHASE => 'What I paid';
+
+  @override
+  String get assets_vehicle_startFrom_VALUE => 'My latest value';
+
+  @override
+  String get assets_vehicle_title => 'About this car';
+
+  @override
+  String assets_vehicle_vinEnding(String ending) {
+    return 'VIN ends in $ending';
+  }
 
   @override
   String get bank_addConnection => 'Add another connection';
@@ -3100,6 +3409,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bills_income_noAccount => 'No account';
+
+  @override
+  String get bills_income_noDepositTag => 'No deposit';
 
   @override
   String get bills_income_noDeposits => 'No unlinked deposit near this date.';
@@ -5675,10 +5987,21 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String debt_balances_removeLabelOther(String date) {
+    return 'Remove the balance from $date';
+  }
+
+  @override
   String get debt_balances_removeTitle => 'Remove this old statement?';
 
   @override
+  String get debt_balances_removeTitleOther => 'Remove this balance?';
+
+  @override
   String get debt_balances_removed => 'Old statement removed.';
+
+  @override
+  String get debt_balances_removedOther => 'Balance removed. Your history no longer reads it.';
 
   @override
   String debt_bothDates(String own, String plan) {
@@ -7594,6 +7917,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Metals have no typed values. Open the holding to sell it or add more.';
 
   @override
+  String get error_asset_value_estimated =>
+      'This is an estimate from the house price index. Stop following the index first.';
+
+  @override
   String get error_asset_value_last =>
       'An asset keeps at least one value, so this one can\'t be deleted.';
 
@@ -7752,6 +8079,18 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get error_goal_plan_period_too_far =>
       'The plan can only change up to two years ahead. Choose an earlier month.';
+
+  @override
+  String get error_house_price_index_no_data =>
+      'The index has no figures for this area that far back. Try the state, or a later value.';
+
+  @override
+  String get error_house_price_index_not_newest =>
+      'A newer value is already recorded. Start from that one, or delete it first.';
+
+  @override
+  String get error_house_price_index_off =>
+      'The house price index is switched off on this server. Ask your administrator.';
 
   @override
   String get error_idempotency_body_too_large =>
@@ -8231,6 +8570,17 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get error_validation_failed_withdrawal =>
       'Money taken out of a goal isn\'t recorded from an account.';
+
+  @override
+  String get error_vin_lookup_off => 'VIN lookup is off on this server.';
+
+  @override
+  String get error_vin_lookup_unavailable =>
+      'The VIN lookup didn’t answer. Try again, or fill in the details yourself.';
+
+  @override
+  String get error_vin_not_decoded =>
+      'Nothing is known about that VIN. Check it, or fill in the details yourself.';
 
   @override
   String get goals_add => 'Add a goal';
@@ -8734,6 +9084,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get goals_withdraw_into => 'Into';
 
   @override
+  String goals_withdraw_intoDepositHint(String account) {
+    return 'Also records the money arriving in $account, so its balance moves.';
+  }
+
+  @override
+  String goals_withdraw_intoHint(String from, String account) {
+    return 'Also records the transfer from $from into $account, so both balances move.';
+  }
+
+  @override
   String get goals_withdraw_intoNone => 'Not into an account';
 
   @override
@@ -8846,6 +9206,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get health_job_BANK_SYNC => 'Bank sync';
 
   @override
+  String get health_job_HOUSE_PRICE_INDEX => 'House price index';
+
+  @override
   String get health_job_IDEMPOTENCY_PURGE => 'Retry record clean-up';
 
   @override
@@ -8859,6 +9222,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get health_job_NET_WORTH_HISTORY => 'Net worth history';
+
+  @override
+  String get health_job_VEHICLE_ESTIMATES => 'Car value estimates';
 
   @override
   String get health_job_unknown => 'A background job';
@@ -10981,6 +11347,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get planLink_phone_suggested => 'Suggested';
 
   @override
+  String get planLink_receivedNoDeposit => 'Received, no deposit';
+
+  @override
   String planLink_recordDebt(String debt) {
     return 'Also record this against $debt';
   }
@@ -12672,6 +13041,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String transactions_planIncomeOption(String name, String date, String amount) {
     return '$name, $date, $amount';
+  }
+
+  @override
+  String transactions_planIncomeOptionReceived(String name, String date, String amount) {
+    return '$name, $date, $amount, received, no deposit';
   }
 
   @override

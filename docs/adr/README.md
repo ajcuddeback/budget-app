@@ -92,4 +92,6 @@ in `memory/gotchas.md`. Reach for an ADR when the _reasoning_ is what needs pres
 | [0066](0066-bank-connections-simplefin-first-credentials-sealed-with-an-instance-key.md) | Bank connections: SimpleFIN first, credentials sealed with an instance key | Accepted | 2026-12-23 |
 | [0070](0070-system-health-is-a-read-only-admin-page-fed-by-fixed-queries-and-a-host-written-record.md) | System health is a read-only admin page, fed by fixed queries and a host-written record | Accepted      | 2026-12-23 |
 | [0071](0071-investments-are-valued-from-holdings-or-the-bank-and-prices-are-an-opt-in-keyed-feed.md) | Investments are valued from their holdings or the bank, and prices are an opt-in keyed feed | Accepted | 2026-12-23 |
+| [0072](0072-a-home-follows-a-public-house-price-index-from-its-newest-typed-value.md) | A home follows a public house price index from its newest typed value, and the estimates are value entries | Accepted | 2026-12-24 |
+| [0073](0073-a-vehicles-value-is-estimated-locally-and-a-vin-is-decoded-only-on-a-tap.md) | A vehicle's value is estimated locally, and a VIN is decoded only on a tap | Accepted | 2026-12-24 |
 | [0076](0076-rules-label-new-imported-and-synced-rows.md) | Rules label new imported and synced rows, and touch past rows only when asked | Accepted | 2026-12-24 |

@@ -48,7 +48,6 @@ import java.util.Set;
 import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -126,7 +125,7 @@ public class CheckInService {
     public Page<HistoryEntry> history(UUID actorId, int page, int size) {
         UUID householdId = memberships.requireMembership(actorId).household().id();
         org.springframework.data.domain.Page<CheckIn> found =
-                checkIns.findHistory(householdId, PageRequest.of(Math.max(page, 0), clamp(size)));
+                checkIns.findHistory(householdId, PageResponse.request(page, size));
         Map<UUID, CheckInAnswer> allocations = new HashMap<>();
         if (!found.isEmpty()) {
             List<UUID> ids = found.getContent().stream().map(CheckIn::id).toList();
@@ -784,10 +783,5 @@ public class CheckInService {
 
     private LocalDate today() {
         return LocalDate.now(clock);
-    }
-
-    private static int clamp(int size) {
-        return Math.clamp(
-                size <= 0 ? PageResponse.DEFAULT_SIZE : size, 1, PageResponse.MAXIMUM_SIZE);
     }
 }

@@ -57,7 +57,10 @@ export interface PlanHistory {
   paidByMonth: PlanMonthPaid[];
 }
 
-/** One kept balance of a debt. `removable` is true for an old statement only. */
+/**
+ * One kept balance of a debt. `removable` is true for all but the current balance (#74); an older
+ * server marks old statements only.
+ */
 export interface KeptBalance {
   id: string;
   /** `YYYY-MM-DD`. */

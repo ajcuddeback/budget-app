@@ -35,6 +35,7 @@ import com.budgetowl.transaction.persistence.TransactionRepository;
 import com.budgetowl.transaction.service.TransactionsCreated;
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
@@ -440,16 +441,24 @@ public class ImportWriter {
                 named.add(part.cardAccountId());
             }
         }
+        return lockAccounts(accounts, householdId, account.id(), named);
+    }
+
+    /**
+     * The import's own account and the cards its answers name, as one set locked in UUID order, the
+     * order every writer takes accounts in ({@code TransactionLockOrderTest}). The own account is
+     * always in it: two commits of one statement queue on it, so the second sees what the first
+     * wrote (and is stale) rather than writing the line again. Taking it first, ahead of the order,
+     * could deadlock with a transfer or a check-in holding one of those cards.
+     *
+     * @throws NotFoundException for an account that is not this household's
+     */
+    public static Map<UUID, Account> lockAccounts(
+            AccountRepository accounts, UUID householdId, UUID own, Collection<UUID> named) {
+        SortedSet<UUID> all = new TreeSet<>(named);
+        all.add(own);
         Map<UUID, Account> locked = new HashMap<>();
-        // The import's own account first, always: two commits of one statement queue here, so the
-        // second sees what the first wrote (and is stale) rather than writing the line again. It is
-        // locked once; when it is a card the answers touch, that is its place too.
-        locked.put(
-                account.id(),
-                accounts.findByIdAndHouseholdIdForUpdate(account.id(), householdId)
-                        .orElseThrow(() -> new NotFoundException("no such account")));
-        named.remove(account.id());
-        for (UUID id : named) {
+        for (UUID id : all) {
             locked.put(
                     id,
                     accounts.findByIdAndHouseholdIdForUpdate(id, householdId)

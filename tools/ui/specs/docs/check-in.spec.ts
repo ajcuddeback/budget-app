@@ -1,6 +1,5 @@
 import { expect, test } from '../../helpers/doc-capture.js';
 import { mockApi } from '../../helpers/mock-api.js';
-import { GOAL_API } from '../../fixtures/goal-api.generated.js';
 import { CHECK_IN_API } from '../../fixtures/check-in-api.generated.js';
 
 /**
@@ -20,18 +19,6 @@ test.beforeEach(async ({ page }) => {
 
 test('@doc the weekly check-in, start to finish', async ({ page, doc }) => {
   doc.guide('do-your-weekly-check-in');
-  // The generated week names the Emergency fund goal gen-0016, and the goals list calls it
-  // gol-0002. The page matches them by id to know the goal is kept in an account, so the list is
-  // answered here with the goal under the week's id.
-  await page.route(/\/api\/goals(\?.*)?$/, (route) => {
-    if (route.request().method() !== 'GET') return route.fallback();
-    const list = structuredClone(GOAL_API['GET /api/goals']) as unknown as {
-      content: Array<{ id: string }>;
-    };
-    for (const goal of list.content) if (goal.id === 'gol-0002') goal.id = 'gen-0016';
-    return route.fulfill({ json: list });
-  });
-
   // Home names the month: the demo's week 34, so the capture is the same every run.
   await page.clock.setFixedTime(new Date('2026-08-20T12:00:00Z'));
   await page.goto('/home');
@@ -122,7 +109,7 @@ test('@doc the weekly check-in, start to finish', async ({ page, doc }) => {
   // allocation, its answer now naming the account. The server fills in nothing else.
   const week = structuredClone(
     (CHECK_IN_API as Record<string, unknown>)[
-      'PUT /api/check-ins/2026-W34/answers/alloc amount=63.00&choice=GOAL&goalId=gen-0016'
+      'PUT /api/check-ins/2026-W34/answers/alloc amount=63.00&choice=GOAL&goalId=gol-0002'
     ],
   ) as unknown as {
     steps: Array<{ items: Array<{ kind: string; answer?: Record<string, unknown> | null }> }>;

@@ -354,6 +354,8 @@ export interface Paycheck {
   received: boolean;
   /** The deposit was written by this receipt (#87), so Undo removes it. Absent from an older server. */
   recordedTransaction?: boolean;
+  /** Received with no deposit behind it (#116): a deposit can still be linked. Absent from an older server. */
+  receivedWithoutDeposit?: boolean;
 }
 
 /**

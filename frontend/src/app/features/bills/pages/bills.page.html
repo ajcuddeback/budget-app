@@ -287,6 +287,10 @@
                             : 'bills.income.plannedTag'
                           ) | t
                         }}</span>
+                        @if (paycheck.receivedWithoutDeposit) {
+                          <!-- Ticked before receiving recorded or linked a deposit (#116). -->
+                          <span class="tag tag-neutral">{{ 'bills.income.noDepositTag' | t }}</span>
+                        }
                         @if (paycheck.recordedTransaction && source.accountName) {
                           <span class="field-hint">{{
                             'bills.income.inAccount' | t: { account: source.accountName }
@@ -399,6 +403,10 @@
                             : 'bills.income.plannedTag'
                           ) | t
                         }}</span>
+                        @if (paycheck.receivedWithoutDeposit) {
+                          <!-- Ticked before receiving recorded or linked a deposit (#116). -->
+                          <span class="tag tag-neutral">{{ 'bills.income.noDepositTag' | t }}</span>
+                        }
                         @if (paycheck.recordedTransaction && source.accountName) {
                           <span class="field-hint">{{
                             'bills.income.inAccount' | t: { account: source.accountName }
