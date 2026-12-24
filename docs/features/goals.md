@@ -116,13 +116,13 @@ ADR-0035 gives for debt payments, which carry over unchanged:
   truth**. It is unique where not null, and deleting the transaction leaves the contribution
   standing with the link cleared: `ON DELETE SET NULL (transaction_id)`, in the column-list form
   `transactions.md` established.
-- **One movement, recorded once.** A transfer's two legs are one movement, so a `transactionId`
-  that is a leg of a transfer whose other leg already carries a contribution, to this goal or
-  another, is `409 conflict`, and pairing two rows that each carry one is too (`money-flow.md`).
-  Both legs are locked before that check, in Java's `UUID` order, the order pairing locks them
-  (`TransactionLocks.lockMovement`, pinned by `TransactionLockOrderTest`, #149), so an attach and a pairing on the same
-  transfer queue rather than deadlock. A row that joined or left a transfer between the look and
-  the lock is `409 stale-version`.
+- **One movement, recorded once.** A transfer's two legs are one movement, so a `transactionId` that
+  is a leg of a transfer whose other leg already carries a contribution, to this goal or another, is
+  `409 conflict`, and pairing two rows that each carry one is too (`money-flow.md`). Both legs are
+  locked before that check, in Java's `UUID` order, the order pairing locks them
+  (`TransactionLocks.lockMovement`, pinned by `TransactionLockOrderTest`, #149), so an attach and a
+  pairing on the same transfer queue rather than deadlock. A row that joined or left a transfer
+  between the look and the lock is `409 stale-version`.
 - **Nothing is recorded on its own.** No job posts the monthly contribution when a month turns.
   Every figure in `saved` traces to something a person recorded. This is the line envelopes
   (ADR-0025's principle) and debt payments (ADR-0035) already hold, and it is why there is no
@@ -1038,8 +1038,8 @@ answer. Each is the smallest change that fixed it, and each is tested.
   account* first). A goal kept in an account opens on that account; a goal kept in no account opens on *Not
   into an account*, and the picker is optional. The body carries `intoAccountId` only on a withdrawal and only
   when an account is chosen; *Set money aside* never offers it (the server refuses it, `400 not-a-withdrawal`).
-- As on the web (#93): the goal's own account or none shows *"Recorded against the goal only"*; another
-  account shows the same two hints as the picker's helper text instead.
+- As on the web (#93): the goal's own account or none shows *"Recorded against the goal only"*;
+  another account shows the same two hints as the picker's helper text instead.
 - The history says **Into {account}** from the response's `intoAccountName`.
 - The check-in's surplus to a goal takes an optional **From** account when the goal is kept in an account, and
   hides the picker when it is kept in none (see `weekly-check-in.md`).

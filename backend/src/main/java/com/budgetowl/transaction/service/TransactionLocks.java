@@ -17,9 +17,10 @@ import java.util.UUID;
 
 /**
  * The one order transaction rows are locked in when more than one is: Java's {@link UUID} order,
- * which pairing, a sync and a check-in use too ({@code TransactionLockOrderTest}). Two writers that
- * each take the same rows in their own order can each wait on the other, and PostgreSQL then aborts
- * one of them (#149).
+ * which pairing and a check-in lock their rows in too ({@code TransactionLockOrderTest}). Accounts
+ * come first, in the same order: a transfer's cards, a check-in's accounts, and a bank sync's
+ * linked accounts ({@code BankLockOrderTest}). Two writers that each take the same rows in their
+ * own order can each wait on the other, and PostgreSQL then aborts one of them (#149).
  */
 public final class TransactionLocks {
 

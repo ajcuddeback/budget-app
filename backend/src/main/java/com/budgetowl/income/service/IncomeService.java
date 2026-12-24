@@ -776,13 +776,14 @@ public class IncomeService {
 
     /**
      * Marks a paycheck received against a deposit that is already in the ledger (#112): the same
-     * save as {@link #receive} with a {@code transactionId}, for a paycheck nobody has received
-     * yet. The received amount is the deposit's own.
+     * save as {@link #receive} with a {@code transactionId}, for a paycheck not yet received, or
+     * received with no deposit. The received amount is the deposit's own.
      *
      * <p>A paycheck already marked received with no deposit behind it is filled in (#116): the same
-     * receipt now names this deposit and its amount, so the paycheck is received once, not twice.
-     * Detaching the deposit later deletes the receipt, as it does for any linked deposit, which is
-     * what un-linking a filled bill does too (it returns to due).
+     * receipt now names this deposit and its amount, so the paycheck is received once, not twice,
+     * and it remembers the amount it was received at ({@code received_before_fill}, V83). Detaching
+     * the deposit later, or deleting it, puts the paycheck back at that amount, received with no
+     * deposit ({@link #releaseDeposit}; ADR-0045).
      *
      * @throws ConflictException {@code conflict} when the paycheck is already received with a
      *     deposit

@@ -611,16 +611,17 @@ history dirty. Web and phone.
   /api/debts/{id}/balances` (paginated, newest date first, every kept balance with `removable`).
   Members write, a `VIEWER` reads (`403 read-only-role`); a debt that is not the household's is
   `404`. The date must be before the debt's current balance date, not before 1900 and not in the
-  future; the balance is a non-negative decimal string. **The statement is stored as typed**: unlike a
-  confirmation it is not adjusted for payments dated on its own day, so that day reads the figure less
-  that day's principal. A card-ledger debt is refused (`409 debt-balance-from-account`); a debt takes at
-  most 240 (`409 past-balance-limit-reached`). Every kept balance but the debt's **current** one is
-  removable (#74): the current one is the latest-written non-old-statement anchor with the debt's own
-  date and balance (else the latest written), worked out under the debt's lock and excluded in the
-  `DELETE`'s own `WHERE`, so it is `409 conflict` and today's balance can never be removed; one that is
-  not the debt's is `404`. Removing a confirmation brings back what it superseded; removing the
-  earliest moves the debt's first day later. Before #74 only a `PAST_STATEMENT` row was removable. Both writes take the debt's row lock
-  (as a confirmation does) and mark the history from the statement's date, in the same transaction.
+  future; the balance is a non-negative decimal string. **The statement is stored as typed**: unlike
+  a confirmation it is not adjusted for payments dated on its own day, so that day reads the figure
+  less that day's principal. A card-ledger debt is refused (`409 debt-balance-from-account`); a debt
+  takes at most 240 (`409 past-balance-limit-reached`). Every kept balance but the debt's
+  **current** one is removable (#74): the current one is the latest-written non-old-statement anchor
+  with the debt's own date and balance (else the latest written), worked out under the debt's lock
+  and excluded in the `DELETE`'s own `WHERE`, so it is `409 conflict` and today's balance can never
+  be removed; one that is not the debt's is `404`. Removing a confirmation brings back what it
+  superseded; removing the earliest moves the debt's first day later. Before #74 only a
+  `PAST_STATEMENT` row was removable. Both writes take the debt's row lock (as a confirmation does)
+  and mark the history from the statement's date, in the same transaction.
 - **The as-of rule** is `DebtTimeline.notSuperseded` + `anchorOn`. The net worth history reads the
   same one.
 
@@ -717,18 +718,18 @@ The projection keeps starting from today's balance.
   to the next rung that takes roll-over, like freed money. If the debt has cleared by then, the
   whole amount rolls on.
 - **A *Let the plan decide* row** joins the month's pool with the plan's extra and goes to the top
-  rung, with overflow rolling down. The target is derived on read, never stored, **per month** (#134):
-  it is the first rung, in the selected strategy's order, that takes roll-over and still owes
-  **after the plan's own payments** in the row's month, in the plan's own projection with the
-  household's planned extras (a row's closing balance plus what planned extras added to it). That
-  is where the money lands, and it is how the add/edit sheet names its rung too, so in the month
-  the plan's payments clear the top rung, a saved row and the sheet both name the next one (#146;
+  rung, with overflow rolling down. The target is derived on read, never stored, **per month**
+  (#134): it is the first rung, in the selected strategy's order, that takes roll-over and still
+  owes **after the plan's own payments** in the row's month, in the plan's own projection with the
+  household's planned extras (a row's closing balance plus what planned extras added to it). That is
+  where the money lands, and it is how the add/edit sheet names its rung too, so in the month the
+  plan's payments clear the top rung, a saved row and the sheet both name the next one (#146;
   before, a saved row named the rung owing at the month's *start*). Naming the next rung in that
-  month is intended, not a fallback: the plan's roll-over goes there, so the extra does too. So the current month's row
-  names today's top rung, and once that rung clears a later month's row names the next one. It is shown as *"Let the plan decide (Visa
-  now)"* for the current month and *"Let the plan decide (Erica Discover in June 2027)"* for a
-  later one; when no rung owes in the month it is plain *"Let the plan decide"* and the row is
-  *not needed*.
+  month is intended, not a fallback: the plan's roll-over goes there, so the extra does too. So the
+  current month's row names today's top rung, and once that rung clears a later month's row names
+  the next one. It is shown as *"Let the plan decide (Visa now)"* for the current month and *"Let
+  the plan decide (Erica Discover in June 2027)"* for a later one; when no rung owes in the month it
+  is plain *"Let the plan decide"* and the row is *not needed*.
 - **Archived debts** don't count their rows until they are unarchived.
 - **No rung left to take it:** the row is not committed, and the plan says *"not needed"*.
 - **Everything follows from that one projection:** payoff dates, interest saved, *Balance to zero*,

@@ -753,12 +753,13 @@ and an older server refuses fields it does not know, so **upgrade the server fir
   there). A paycheck that already has a deposit stays `409 conflict`. The fill remembers the amount
   the paycheck was received at (`income_receipts.received_before_fill`, V83), and **unlinking the
   deposit puts it back**: received, no deposit, at that amount (ADR-0045: undo removes only what it
-  recorded). The deposit stays, and so do the account balance and the income total from before
-  the fill. Deleting the deposit from the ledger does the same, in the database (V83 extends V54's
-  trigger). A re-statement (`PUT` of the paycheck) clears the memory: what it says replaces what
-  the fill did. Receipts from before V83 have none, so unlinking one still deletes it, as before.
-  Money in has no charge rules, so there is no auto-attach for paychecks. Clients tag the row *"No deposit"* on Bills & Income and the
-  candidate *"Received, no deposit"* in both pickers; a server without the field reads as `false`.
+  recorded). The deposit stays, and so do the account balance and the income total from before the
+  fill. Deleting the deposit from the ledger does the same, in the database (V83 extends V54's
+  trigger). A re-statement (`PUT` of the paycheck) clears the memory: what it says replaces what the
+  fill did. Receipts from before V83 have none, so unlinking one still deletes it, as before. Money
+  in has no charge rules, so there is no auto-attach for paychecks. Clients tag the row *"No
+  deposit"* on Bills & Income and the candidate *"Received, no deposit"* in both pickers; a server
+  without the field reads as `false`.
 - **Paid, no transaction.** An occurrence with `paidWithoutTransaction: true` shows that tag and a
   **Link a transaction** action (on the row and under *Correct this*): the same picker, through the
   hand attach, which fills the occurrence in and keeps it paid. A server that does not send the field
