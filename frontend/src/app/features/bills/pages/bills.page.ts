@@ -224,7 +224,16 @@ export class BillsPage {
     return role === 'OWNER' || role === 'MEMBER';
   });
 
-  protected readonly activeBills = computed(() => this.allBills().filter((bill) => bill.active));
+  /**
+   * An ended bill with nothing in this month has left the list (#85): it is listed under Ended
+   * bills, where its end date can be moved or removed. A month it still falls in keeps it here.
+   */
+  protected readonly activeBills = computed(() =>
+    this.allBills().filter((bill) => bill.active && !BillsPage.endedAndGone(bill)),
+  );
+  protected readonly endedBills = computed(() =>
+    this.allBills().filter((bill) => bill.active && BillsPage.endedAndGone(bill)),
+  );
   protected readonly retiredBills = computed(() => this.allBills().filter((bill) => !bill.active));
   protected readonly activeIncome = computed(() =>
     this.allIncome().filter((source) => source.active),
@@ -1357,6 +1366,10 @@ export class BillsPage {
   }
 
   /** Why a bill has no occurrence this month, which depends on the kind of bill it is. */
+  private static endedAndGone(bill: Bill): boolean {
+    return bill.ended === true && bill.occurrences.length === 0;
+  }
+
   protected emptyOccurrencesKey(bill: Bill): MessageKey {
     return bill.schedule.kind === 'IRREGULAR' ? 'bills.noneIrregular' : 'bills.noneThisMonth';
   }

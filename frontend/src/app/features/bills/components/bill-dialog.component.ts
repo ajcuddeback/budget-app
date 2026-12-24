@@ -63,6 +63,24 @@ const DATE = /^(19\d{2}|[2-9]\d{3})-\d{2}-\d{2}$/;
 const fromDateValidator: ValidatorFn = (control) =>
   DATE.test(String(control.value ?? '')) ? null : { fromDate: true };
 
+/**
+ * "Ends on" is never before the bill starts (#85): its start date, or a fortnightly bill's first
+ * payment. ISO dates compare as text. The server checks too, and names the field.
+ */
+const endAfterStartValidator: ValidatorFn = (control) => {
+  const end = String(control.value ?? '');
+  const group = control.parent;
+  if (end === '' || group === null) {
+    return null;
+  }
+  const kind = String(group.get('schedule.kind')?.value ?? '');
+  const start = String(
+    (kind === 'FORTNIGHTLY' ? group.get('schedule.anchorDate') : group.get('startDate'))?.value ??
+      '',
+  );
+  return start !== '' && end < start ? { endBeforeStart: true } : null;
+};
+
 /** The device's own today, `YYYY-MM-DD`: "from today" is a calendar question. */
 function localToday(now: Date = new Date()): string {
   return `${now.getFullYear()}-${`${now.getMonth() + 1}`.padStart(2, '0')}-${`${now.getDate()}`.padStart(2, '0')}`;
@@ -145,6 +163,8 @@ export class BillDialogComponent {
     tolerance: [''],
     schedule: buildScheduleGroup(this.fb),
     startDate: [''],
+    // "Ends on" (#85): the last day it falls due. Empty, it goes on.
+    endDate: ['', [endAfterStartValidator]],
     paidFromAccountId: [''],
     payUrl: ['', [Validators.maxLength(2048), payUrlValidator]],
     // "From when?" (ADR-0056): required, and a real date, only while a dated field has changed.
@@ -199,6 +219,8 @@ export class BillDialogComponent {
   protected readonly showsStartDate = computed(
     () => this.kindNow() !== 'FORTNIGHTLY' && this.kindNow() !== 'ONE_TIME',
   );
+  /** A one-time item's date is its end too, so only a repeating bill asks when it stops. */
+  protected readonly showsEndDate = computed(() => this.kindNow() !== 'ONE_TIME');
 
   constructor() {
     // The kind is the one control that decides which other controls exist. Subscribed before the
@@ -224,9 +246,16 @@ export class BillDialogComponent {
       .pipe(takeUntilDestroyed())
       .subscribe((varies) => this.applyVaries(varies));
 
-    this.form.valueChanges
-      .pipe(takeUntilDestroyed())
-      .subscribe(() => this.formNow.set(this.form.getRawValue()));
+    this.form.valueChanges.pipe(takeUntilDestroyed()).subscribe(() => {
+      // The end is checked against a start that may just have moved, and said at once: the
+      // person moved the other field, so waiting for them to touch this one would hide it.
+      const end = this.form.controls.endDate;
+      end.updateValueAndValidity({ emitEvent: false });
+      if (end.hasError('endBeforeStart')) {
+        end.markAsTouched();
+      }
+      this.formNow.set(this.form.getRawValue());
+    });
 
     this.form.controls.debt.controls.mode.valueChanges
       .pipe(takeUntilDestroyed())
@@ -242,6 +271,7 @@ export class BillDialogComponent {
           amountVaries: bill?.amountVaries ?? false,
           tolerance: bill?.tolerance ? trimAmount(bill.tolerance) : '',
           startDate: bill?.startDate ?? '',
+          endDate: bill?.endDate ?? '',
           paidFromAccountId: bill?.paidFromAccountId ?? '',
           payUrl: bill?.payUrl ?? '',
           effectiveFrom: untracked(this.today) || localToday(),

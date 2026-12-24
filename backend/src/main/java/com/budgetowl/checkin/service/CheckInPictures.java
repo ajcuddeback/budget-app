@@ -1538,7 +1538,8 @@ public class CheckInPictures {
             YearMonth month = YearMonth.from(after);
             YearMonth last = month.plusMonths(12);
             while (dates.size() < count && !month.isAfter(last)) {
-                for (LocalDate date : Bill.datesIn(bill.recurrence(), bill.startDate(), month)) {
+                for (LocalDate date :
+                        Bill.datesIn(bill.recurrence(), bill.startDate(), bill.endDate(), month)) {
                     if (date.isAfter(after) && dates.size() < count) {
                         dates.add(date);
                     }

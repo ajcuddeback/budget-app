@@ -19,6 +19,14 @@
               'planner.change.fromMonth' | t: { month: (from | period) }
             }}</span>
           }
+          @if (row.fromDate; as from) {
+            <span class="row-sub">{{
+              'planner.change.fromDate' | t: { date: (from | dateOnly) }
+            }}</span>
+          }
+          @if (row.endsOn; as end) {
+            <span class="row-sub">{{ 'bills.endsOnLine' | t: { date: (end | dateOnly) } }}</span>
+          }
           @if (row.statusKey; as key) {
             <span class="row-sub">{{ key | t: { name: row.name ?? '' } }}</span>
           }

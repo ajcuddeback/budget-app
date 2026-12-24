@@ -88,6 +88,11 @@ export interface BillOccurrence {
    */
   beforeStart?: boolean;
   /**
+   * Recorded after the bill's end date, and kept: an end date never removes a record (#85).
+   * Optional so a response from an older server still type-checks.
+   */
+  afterEnd?: boolean;
+  /**
    * Set while a card payment's automatic match is what marks this paid (#66, ADR-0058): the
    * payment's transfer and its date. Absent from a server a release behind; marking it by hand
    * clears it.
@@ -123,6 +128,16 @@ export interface Bill {
    * payment. Optional so an older server's response still type-checks; absent reads as none.
    */
   startDate?: string | null;
+  /**
+   * `YYYY-MM-DD`: the last day an occurrence can fall on (#85). Nothing falls after it. Not
+   * retiring: the bill stays active. Absent from an older server, which reads as none.
+   */
+  endDate?: string | null;
+  /**
+   * The end date has gone by today, so the bill reads as ended. The server's answer, in the
+   * household's day. Absent from an older server, which reads as not ended.
+   */
+  ended?: boolean;
   /**
    * "Paid from": the account Mark paid preselects, a card included. Optional so an older server's
    * response still type-checks; absent reads as none. An archived one is still named, and marked.
@@ -200,6 +215,8 @@ export interface CreateBillRequest {
   /** Required when `amountVaries`, refused when not: the server will not guess either way. */
   tolerance?: string;
   startDate?: string;
+  /** The last day it falls due (#85). Absent: it goes on. */
+  endDate?: string;
   paidFromAccountId?: string;
   paysOffDebt?: PaysOffDebtRequest;
   payUrl?: string;
@@ -235,6 +252,11 @@ export interface UpdateBillRequest {
   active?: boolean;
   /** Three-way, as `categoryId` is. */
   startDate?: string | null;
+  /**
+   * Three-way, as `categoryId` is (#85). Sent only when it changed, so an edit that leaves it alone
+   * says nothing about it, as an older phone's edit does.
+   */
+  endDate?: string | null;
   /** Three-way, as `categoryId` is. */
   paidFromAccountId?: string | null;
   paysOffDebt?: PaysOffDebtRequest;

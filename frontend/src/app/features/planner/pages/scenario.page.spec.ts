@@ -128,7 +128,7 @@ describe('ScenarioPage', () => {
     expect(buttonNamed(root(fixture), 'Try again')).toBeTruthy();
   });
 
-  it('sends a bill edit with only the amount that differs, as a string', async () => {
+  it('sends a bill edit with only the amount that differs, as a string, from a date', async () => {
     const fixture = await render({ compared: comparison({ changes: [] }) });
     service.addChange.mockReturnValue(of(change()));
 
@@ -142,7 +142,11 @@ describe('ScenarioPage', () => {
       kind: 'EDIT',
       targetType: 'BILL',
       targetId: 'b1',
-      payload: { expectedAmount: '1500' },
+      // From the date asked, today unless changed: the real bill's rule (#85).
+      payload: {
+        expectedAmount: '1500',
+        effectiveFrom: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/),
+      },
     });
   });
 

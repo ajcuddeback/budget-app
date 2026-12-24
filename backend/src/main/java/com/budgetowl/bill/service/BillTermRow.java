@@ -45,6 +45,62 @@ public record BillTermRow(
         return best;
     }
 
+    /**
+     * Whether a change from {@code changeFrom} replaces a row that started on {@code rowFrom}: the
+     * rows that start on or after it (ADR-0056). The first row, with no date, never is. The live
+     * write ({@code BillTermsHistoryService.change}) and the planner both ask this, so a scenario
+     * changes a bill from a date by the real rule and not by a copy of it (#85).
+     */
+    public static boolean replacedBy(LocalDate rowFrom, LocalDate changeFrom) {
+        return rowFrom != null && !rowFrom.isBefore(changeFrom);
+    }
+
+    /**
+     * One bill's rows after its amount terms change from {@code from}, as values: the rows {@link
+     * #replacedBy} the change go, and one row from {@code from} takes their place, carrying the
+     * figures of the row in force then with whatever was sent laid over them. When that equals the
+     * row in force, nothing changes, as the live write writes nothing.
+     *
+     * @param rows one bill's rows, at least the first
+     * @param amount null to keep the amount
+     * @param amountVaries null to keep it, and the tolerance with it
+     * @param tolerance with {@code amountVaries}
+     */
+    public static List<BillTermRow> changedFrom(
+            List<BillTermRow> rows,
+            LocalDate from,
+            BigDecimal amount,
+            Boolean amountVaries,
+            BigDecimal tolerance) {
+        BillTermRow base = inEffectOn(rows, from);
+        BillTermRow candidate =
+                new BillTermRow(
+                        base.billId,
+                        from,
+                        amount == null ? base.expectedAmount : amount,
+                        amountVaries == null ? base.amountVaries : amountVaries,
+                        amountVaries == null ? base.tolerance : tolerance);
+        if (candidate.sameFiguresAs(base)) {
+            return List.copyOf(rows);
+        }
+        List<BillTermRow> after = new ArrayList<>();
+        for (BillTermRow row : rows) {
+            if (!replacedBy(row.effectiveFrom, from)) {
+                after.add(row);
+            }
+        }
+        after.add(candidate);
+        return List.copyOf(after);
+    }
+
+    private boolean sameFiguresAs(BillTermRow other) {
+        return expectedAmount.compareTo(other.expectedAmount) == 0
+                && amountVaries == other.amountVaries
+                && (tolerance == null
+                        ? other.tolerance == null
+                        : other.tolerance != null && tolerance.compareTo(other.tolerance) == 0);
+    }
+
     private static boolean startsAfter(BillTermRow candidate, BillTermRow current) {
         if (candidate.effectiveFrom == null) {
             return false;

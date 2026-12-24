@@ -50,8 +50,13 @@ export interface ChangeFormValue {
   amount: string;
   schedule: ScheduleFormValue;
   startDate: string;
-  /** "From when" for an income amount, and "Last pay date" for retiring one. */
+  /**
+   * "From when" for an income or bill amount, and "Last pay date" for retiring income. A bill's
+   * is the first due date the new amount applies to, by the real bill's rule (#85).
+   */
   date: string;
+  /** A bill's "Ends on", `YYYY-MM-DD` or `''` for none (#85). */
+  endDate?: string;
   /** A goal's plan changes from this month on, `YYYY-MM` (#136). */
   month?: string;
 }
@@ -75,6 +80,8 @@ export function buildPayload(
   const schedule = buildScheduleRequest(form.schedule);
   // A one-time item's own date is its start; the server ignores one, so none is sent.
   const startDate = schedule.kind === 'ONE_TIME' ? '' : form.startDate;
+  // And its end: only a repeating bill stops on a date (#85).
+  const endDate = targetType === 'BILL' && schedule.kind !== 'ONE_TIME' ? (form.endDate ?? '') : '';
 
   if (targetType === 'DEBT_PLAN') {
     return base !== null && sameAmount(base.amount, amount) ? null : { extraAmount: amount };
@@ -104,6 +111,7 @@ export function buildPayload(
       [amountField]: amount,
       schedule,
       ...(startDate ? { startDate } : {}),
+      ...(endDate ? { endDate } : {}),
     };
   }
 
@@ -113,7 +121,8 @@ export function buildPayload(
   }
   if (base === null || !sameAmount(base.amount, amount)) {
     payload[amountField] = amount;
-    if (targetType === 'INCOME' && form.date) {
+    // From a date, by the real rule (ADR-0044, ADR-0056): the months before it keep theirs.
+    if (form.date) {
       payload.effectiveFrom = form.date;
     }
   }
@@ -123,7 +132,33 @@ export function buildPayload(
   if (startDate && startDate !== (base?.startDate ?? '')) {
     payload.startDate = startDate;
   }
+  if (endDate && endDate !== (base?.endDate ?? '')) {
+    payload.endDate = endDate;
+  }
   return Object.keys(payload).length === 0 ? null : payload;
+}
+
+/**
+ * What a replacement of a bill change must say to clear a date the change had (#85): the server
+ * keeps a date a replacement leaves out, so an older phone never drops one, and only an explicit
+ * `null` removes it. Returns the payload with those `null`s added.
+ */
+export function clearingDates(
+  payload: ChangePayload,
+  existing: ScenarioChange | null,
+  form: ChangeFormValue,
+): ChangePayload {
+  if (existing?.kind !== 'EDIT' || existing.targetType !== 'BILL') {
+    return payload;
+  }
+  const cleared: ChangePayload = { ...payload };
+  if (existing.payload.endDate && !form.endDate) {
+    cleared.endDate = null;
+  }
+  if (existing.payload.effectiveFrom && cleared.expectedAmount !== undefined && !form.date) {
+    cleared.effectiveFrom = null;
+  }
+  return cleared;
 }
 
 /** The amount a payload sets, whichever field its target keeps it in. */
@@ -153,6 +188,7 @@ export interface PreviewRow {
     | 'startDate'
     | 'effectiveFrom'
     | 'endDate'
+    | 'endsOn'
     | 'month'
     | 'fromPeriod';
   /** `null` when there is nothing real to compare to: an add, or a field not on the item. */
@@ -174,7 +210,7 @@ export function previewRows(change: ScenarioChange, live: RealItem | null): Prev
   if (amount !== null) {
     rows.push({ field: 'amount', from: live?.amount ?? null, to: amount });
   }
-  if (payload.effectiveFrom !== undefined) {
+  if (payload.effectiveFrom != null) {
     rows.push({ field: 'effectiveFrom', from: null, to: payload.effectiveFrom });
   }
   if (payload.schedule !== undefined) {
@@ -189,8 +225,13 @@ export function previewRows(change: ScenarioChange, live: RealItem | null): Prev
   if (payload.fromPeriod !== undefined) {
     rows.push({ field: 'fromPeriod', from: null, to: payload.fromPeriod });
   }
-  if (payload.endDate !== undefined) {
-    rows.push({ field: 'endDate', from: null, to: payload.endDate });
+  if (payload.endDate != null) {
+    // A bill's end date (#85) is not income's last pay date, and is worded as its own field.
+    rows.push({
+      field: change.targetType === 'BILL' ? 'endsOn' : 'endDate',
+      from: change.targetType === 'BILL' ? (live?.endDate ?? null) : null,
+      to: payload.endDate,
+    });
   }
   return rows;
 }
@@ -212,6 +253,7 @@ export function addBase(payload: ChangePayload): RealItem {
     amount: payloadAmount(payload) ?? '',
     schedule: payload.schedule ? requestAsSchedule(payload.schedule) : null,
     startDate: payload.startDate ?? null,
+    endDate: payload.endDate ?? null,
     version: 0,
     period: payload.fromPeriod ?? null,
   };
@@ -227,6 +269,8 @@ export function editBase(real: RealItem, payload: ChangePayload | null): RealIte
     amount: payloadAmount(payload) ?? real.amount,
     schedule: payload.schedule ? requestAsSchedule(payload.schedule) : real.schedule,
     startDate: payload.startDate ?? real.startDate,
+    endDate: payload.endDate ?? real.endDate ?? null,
+    effectiveFrom: payload.effectiveFrom ?? null,
     version: real.version,
     period: payload.fromPeriod ?? real.period ?? null,
   };

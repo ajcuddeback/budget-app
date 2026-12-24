@@ -206,4 +206,56 @@ class ChangePayloadsTest {
                                         VALIDATOR))
                 .isInstanceOf(InvalidRequestException.class);
     }
+
+    @Test
+    void a_bill_edit_takes_a_date_for_its_amount_and_an_end_date() {
+        var payload =
+                ChangePayloads.parseForWrite(
+                        TargetType.BILL,
+                        ChangeKind.EDIT,
+                        "{\"expectedAmount\":\"1000.00\",\"effectiveFrom\":\"2027-03-01\","
+                                + "\"endDate\":\"2027-12-31\"}",
+                        VALIDATOR);
+
+        assertThat(payload).isInstanceOf(BillEdit.class);
+        assertThat(((BillEdit) payload).effectiveFrom()).hasToString("2027-03-01");
+        assertThat(((BillEdit) payload).endDate()).hasToString("2027-12-31");
+        assertThat(
+                        ChangePayloads.parseForWrite(
+                                TargetType.BILL,
+                                ChangeKind.EDIT,
+                                "{\"endDate\":\"2027-12-31\"}",
+                                VALIDATOR))
+                .as("an end date alone is a change")
+                .isInstanceOf(BillEdit.class);
+    }
+
+    @Test
+    void a_date_with_no_amount_and_an_end_before_the_start_are_refused() {
+        for (String json :
+                new String[] {
+                    "{\"effectiveFrom\":\"2027-03-01\"}",
+                    "{\"startDate\":\"2027-03-01\",\"endDate\":\"2027-02-28\"}",
+                    "{\"endDate\":\"+10000-01-01\"}"
+                }) {
+            assertThatThrownBy(
+                            () ->
+                                    ChangePayloads.parseForWrite(
+                                            TargetType.BILL, ChangeKind.EDIT, json, VALIDATOR))
+                    .as(json)
+                    .isInstanceOf(InvalidRequestException.class);
+        }
+        assertThatThrownBy(
+                        () ->
+                                ChangePayloads.parseForWrite(
+                                        TargetType.BILL,
+                                        ChangeKind.ADD,
+                                        "{\"name\":\"Gym\",\"expectedAmount\":\"40.00\","
+                                                + "\"schedule\":"
+                                                + MONTHLY
+                                                + ",\"startDate\":\"2027-03-01\","
+                                                + "\"endDate\":\"2027-02-01\"}",
+                                        VALIDATOR))
+                .isInstanceOf(InvalidRequestException.class);
+    }
 }

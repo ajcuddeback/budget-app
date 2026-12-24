@@ -92,6 +92,23 @@
       </div>
     }
 
+    @if (hasEnd()) {
+      <div class="field">
+        <label for="chg-end">{{ 'bills.endsOn' | t }}</label>
+        <input
+          id="chg-end"
+          class="input"
+          type="date"
+          min="1900-01-01"
+          max="9999-12-31"
+          formControlName="endDate"
+          aria-describedby="chg-end-hint chg-end-error"
+        />
+        <p class="field-hint" id="chg-end-hint">{{ 'bills.endsOnHint' | t }}</p>
+        <app-field-error [control]="form.controls.endDate" errorId="chg-end-error" />
+      </div>
+    }
+
     @if (hasDate()) {
       <div class="field">
         <label for="chg-date">{{ dateLabelKey() | t }}</label>

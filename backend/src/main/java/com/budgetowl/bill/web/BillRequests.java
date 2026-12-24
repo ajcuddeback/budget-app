@@ -69,7 +69,12 @@ public final class BillRequests {
             /** "This bill pays off a debt": create one from the bill, or link one. Optional. */
             @Valid PaysOffDebtRequest paysOffDebt,
             /** Where it is paid. Optional; never fetched. */
-            @Size(max = PayUrls.MAX_LENGTH) @PayUrl String payUrl) {
+            @Size(max = PayUrls.MAX_LENGTH) @PayUrl String payUrl,
+            /**
+             * The last day an occurrence can fall on (#85). Optional: absent, the bill goes on.
+             * Checked in the service against the start date.
+             */
+            LocalDate endDate) {
 
         /** Absent means a bill whose amount is what it says it is, which is the common case. */
         public boolean varies() {
@@ -117,6 +122,23 @@ public final class BillRequests {
         private LocalDate startDate;
 
         private boolean startDateMentioned;
+
+        /**
+         * The last day an occurrence can fall on (#85). Three-way: absent leaves it, so a phone
+         * that predates end dates never drops one; null removes it.
+         */
+        private LocalDate endDate;
+
+        private boolean endDateMentioned;
+
+        public void setEndDate(LocalDate endDate) {
+            this.endDate = endDate;
+            this.endDateMentioned = true;
+        }
+
+        public Change<LocalDate> endDateChange() {
+            return Change.of(endDate, endDateMentioned);
+        }
 
         /**
          * The first due date a change to the amount applies to (ADR-0056). Absent is today, so an

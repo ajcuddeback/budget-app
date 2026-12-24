@@ -3706,6 +3706,15 @@
   "@bills_addTitle": {
     "description": "Web en.json \"bills.addTitle\"."
   },
+  "bills_afterEnd": "Recorded after it ends on {date} · kept",
+  "@bills_afterEnd": {
+    "description": "Web en.json \"bills.afterEnd\".",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "bills_amountVaries": "The amount varies",
   "@bills_amountVaries": {
     "description": "Web en.json \"bills.amountVaries\"."
@@ -4050,6 +4059,44 @@
   "bills_emptyReadOnly": "Ask an owner or member of your household to set some up.",
   "@bills_emptyReadOnly": {
     "description": "Web en.json \"bills.emptyReadOnly\"."
+  },
+  "bills_endBeforeStart": "A bill can't end before it starts.",
+  "@bills_endBeforeStart": {
+    "description": "Web en.json \"bills.endBeforeStart\"."
+  },
+  "bills_endedHeading": "Ended bills",
+  "@bills_endedHeading": {
+    "description": "Web en.json \"bills.endedHeading\"."
+  },
+  "bills_endedLine": "Ended {date}",
+  "@bills_endedLine": {
+    "description": "Web en.json \"bills.endedLine\".",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "bills_endedNote": "Nothing is due after the end date; everything recorded is kept.",
+  "@bills_endedNote": {
+    "description": "Web en.json \"bills.endedNote\"."
+  },
+  "bills_endsOn": "Ends on (optional)",
+  "@bills_endsOn": {
+    "description": "Web en.json \"bills.endsOn\"."
+  },
+  "bills_endsOnHint": "Nothing is due after this date. Leave it empty if the bill goes on.",
+  "@bills_endsOnHint": {
+    "description": "Web en.json \"bills.endsOnHint\"."
+  },
+  "bills_endsOnLine": "Ends {date}",
+  "@bills_endsOnLine": {
+    "description": "Web en.json \"bills.endsOnLine\".",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
   },
   "bills_envelopes_allocated": "Set aside this month",
   "@bills_envelopes_allocated": {
@@ -16106,6 +16153,10 @@
   "@planner_apply_field_endDate": {
     "description": "Web en.json \"planner.apply.field.endDate\"."
   },
+  "planner_apply_field_endsOn": "Ends on",
+  "@planner_apply_field_endsOn": {
+    "description": "Web en.json \"planner.apply.field.endsOn\"."
+  },
   "planner_apply_field_fromPeriod": "From",
   "@planner_apply_field_fromPeriod": {
     "description": "Web en.json \"planner.apply.field.fromPeriod\"."
@@ -16294,6 +16345,15 @@
     "description": "Web en.json \"planner.change.editNamed\".",
     "placeholders": {
       "name": {
+        "type": "String"
+      }
+    }
+  },
+  "planner_change_fromDate": "From {date}",
+  "@planner_change_fromDate": {
+    "description": "Web en.json \"planner.change.fromDate\".",
+    "placeholders": {
+      "date": {
         "type": "String"
       }
     }

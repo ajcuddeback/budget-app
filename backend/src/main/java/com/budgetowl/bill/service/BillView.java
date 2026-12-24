@@ -15,6 +15,9 @@ import java.util.UUID;
  *     irregular one or a yearly one outside its month
  * @param tolerance null unless the amount varies
  * @param startDate the first day an occurrence can fall on, or null
+ * @param endDate the last day an occurrence can fall on, or null (#85)
+ * @param ended whether the end date has gone by today: the bill reads as ended. Derived per
+ *     request, never stored
  * @param paidFrom the account Mark paid preselects, or null
  * @param debt the debt this bill pays off, or null
  * @param payUrl where the bill is paid, as stored, or null
@@ -34,6 +37,8 @@ public record BillView(
         BigDecimal tolerance,
         boolean active,
         LocalDate startDate,
+        LocalDate endDate,
+        boolean ended,
         PaidFrom paidFrom,
         LinkedDebt debt,
         String payUrl,

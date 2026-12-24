@@ -4687,6 +4687,33 @@
     "viewport": "1280x720"
   },
   {
+    "name": "stop-a-bill-on-a-date--ended-bills",
+    "file": "userguide/images/stop-a-bill-on-a-date--ended-bills.png",
+    "guide": "stop-a-bill-on-a-date",
+    "caption": "The Ended bills list: Swim club, Ended Jun 30, 2026, with Edit and Delete buttons.",
+    "capturedAt": "2026-12-23",
+    "commit": "a3919f3e",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "stop-a-bill-on-a-date--ends-line",
+    "file": "userguide/images/stop-a-bill-on-a-date--ends-line.png",
+    "guide": "stop-a-bill-on-a-date",
+    "caption": "Council tax in Your bills, saying Ends Mar 31, 2027 under how often it is due.",
+    "capturedAt": "2026-12-23",
+    "commit": "a3919f3e",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "stop-a-bill-on-a-date--ends-on",
+    "file": "userguide/images/stop-a-bill-on-a-date--ends-on.png",
+    "guide": "stop-a-bill-on-a-date",
+    "caption": "The Edit bill window for Council tax, with Ends on set to 30 June 2027 under Starts on.",
+    "capturedAt": "2026-12-23",
+    "commit": "a3919f3e",
+    "viewport": "1280x720"
+  },
+  {
     "name": "sync-your-bank-and-check-balances--card",
     "file": "userguide/images/sync-your-bank-and-check-balances--card.png",
     "guide": "sync-your-bank-and-check-balances",
@@ -4976,6 +5003,15 @@
     "caption": "The Apply to my budget window showing Rent as 1,450.00 now and 1,500.00 after.",
     "capturedAt": "2026-12-19",
     "commit": "97a706b2",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "try-changes-in-the-planner--bill-dated",
+    "file": "userguide/images/try-changes-in-the-planner--bill-dated.png",
+    "guide": "try-changes-in-the-planner",
+    "caption": "The Change a bill window for Phone in a scenario: Amount 140, Ends on 30 June 2027, and Amount applies from 1 March 2027.",
+    "capturedAt": "2026-12-23",
+    "commit": "a3919f3e",
     "viewport": "1280x720"
   },
   {

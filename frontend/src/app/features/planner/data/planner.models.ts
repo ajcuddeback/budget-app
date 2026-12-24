@@ -23,10 +23,16 @@ export interface ChangePayload {
   extraAmount?: string;
   schedule?: ScheduleRequest;
   startDate?: string;
-  /** An income edit's amount takes effect from this date. */
-  effectiveFrom?: string;
-  /** Retiring an income source: its last pay date. */
-  endDate?: string;
+  /**
+   * An income or bill edit's amount takes effect from this date. `null` clears one a bill change
+   * had (#85): left out, the server keeps it.
+   */
+  effectiveFrom?: string | null;
+  /**
+   * Retiring an income source: its last pay date. A bill's end date (#85); `null` clears one a
+   * bill change had, and left out, the server keeps it.
+   */
+  endDate?: string | null;
   /** An added envelope's month, `YYYY-MM`. */
   month?: string;
   /** A goal's plan changes from this month on, `YYYY-MM` (#136). */
@@ -173,6 +179,10 @@ export interface RealItem {
   amount: string;
   schedule: Schedule | null;
   startDate: string | null;
+  /** A bill's last day, `YYYY-MM-DD`, or none (#85). Absent for anything else. */
+  endDate?: string | null;
+  /** The date a bill change's amount applies from, when the form starts from one (#85). */
+  effectiveFrom?: string | null;
   version: number;
   /** A goal's plan: the month the amount is read for, `YYYY-MM` (#136). */
   period?: string | null;

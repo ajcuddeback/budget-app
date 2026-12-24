@@ -22,6 +22,7 @@ public record BillRow(
         Recurrence recurrence,
         boolean active,
         LocalDate startDate,
+        LocalDate endDate,
         UUID paidFromAccountId,
         String payUrl,
         Instant createdAt,
@@ -36,6 +37,7 @@ public record BillRow(
                 bill.recurrence(),
                 bill.isActive(),
                 bill.startDate().orElse(null),
+                bill.endDate().orElse(null),
                 bill.paidFromAccountId().orElse(null),
                 bill.payUrl().orElse(null),
                 bill.createdAt(),
@@ -43,12 +45,25 @@ public record BillRow(
                 bill.version());
     }
 
-    /** The dates the schedule puts in {@code period}, none of them before the start date. */
+    /**
+     * The dates the schedule puts in {@code period}, none of them before the start date or after
+     * the end date.
+     */
     public List<LocalDate> datesIn(YearMonth period) {
-        return Bill.datesIn(recurrence, startDate, period);
+        return Bill.datesIn(recurrence, startDate, endDate, period);
     }
 
     public boolean beforeStart(LocalDate date) {
         return startDate != null && date.isBefore(startDate);
+    }
+
+    /** Whether {@code date} is after the end date: a row recorded there is kept, and marked. */
+    public boolean afterEnd(LocalDate date) {
+        return endDate != null && date.isAfter(endDate);
+    }
+
+    /** Whether the end date has gone by {@code today} (#85): derived, never stored. */
+    public boolean endedBy(LocalDate today) {
+        return endDate != null && endDate.isBefore(today);
     }
 }

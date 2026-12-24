@@ -105,6 +105,9 @@ public class Bill implements HouseholdOwned {
     @Column(name = "start_date")
     private LocalDate startDate;
 
+    @Column(name = "end_date")
+    private LocalDate endDate;
+
     @Column(name = "paid_from_account_id")
     private UUID paidFromAccountId;
 
@@ -182,6 +185,22 @@ public class Bill implements HouseholdOwned {
         return Optional.ofNullable(startDate);
     }
 
+    /**
+     * The last day an occurrence can fall on (#85); empty when the bill goes on. Not retiring: the
+     * bill stays active and keeps every occurrence on or before it.
+     */
+    public Optional<LocalDate> endDate() {
+        return Optional.ofNullable(endDate);
+    }
+
+    /**
+     * Whether the end date has gone by {@code today}: the bill reads as ended. Derived, never
+     * stored, as overdue is (ADR-0032).
+     */
+    public boolean endedBy(LocalDate today) {
+        return endDate != null && endDate.isBefore(today);
+    }
+
     /** The account Mark paid preselects; empty when none is set. */
     public Optional<UUID> paidFromAccountId() {
         return Optional.ofNullable(paidFromAccountId);
@@ -211,24 +230,30 @@ public class Bill implements HouseholdOwned {
         this.payUrl = url;
     }
 
-    /** The dates the schedule puts in {@code period}, none of them before the start date. */
+    /**
+     * The dates the schedule puts in {@code period}, none of them before the start date or after
+     * the end date.
+     */
     public List<LocalDate> datesIn(YearMonth period) {
-        return datesIn(recurrence(), startDate, period);
+        return datesIn(recurrence(), startDate, endDate, period);
     }
 
     /**
-     * The dates {@code recurrence} puts in {@code period} on or after {@code startDate}.
+     * The dates {@code recurrence} puts in {@code period} on or after {@code startDate} and on or
+     * before {@code endDate}.
      *
      * @param startDate null when there is none
+     * @param endDate null when there is none
      */
     public static List<LocalDate> datesIn(
-            Recurrence recurrence, LocalDate startDate, YearMonth period) {
+            Recurrence recurrence, LocalDate startDate, LocalDate endDate, YearMonth period) {
         if (recurrence.kind() == ScheduleKind.ONE_TIME) {
-            // Its date is its own start (#104): a start date never hides it.
+            // Its date is its own start and end (#104): neither date ever hides it.
             return recurrence.datesIn(period);
         }
         return recurrence.datesIn(period).stream()
                 .filter(date -> startDate == null || !date.isBefore(startDate))
+                .filter(date -> endDate == null || !date.isAfter(endDate))
                 .toList();
     }
 
@@ -244,6 +269,21 @@ public class Bill implements HouseholdOwned {
             start = anchorDate;
         }
         this.startDate = start;
+    }
+
+    /**
+     * Sets the end date (#85). A one-time bill's date is its own end, so it takes none.
+     *
+     * @param newEndDate null for none
+     * @throws IllegalArgumentException for an end before the start: the service checks first and
+     *     says which field, and this is the control
+     */
+    public void endOn(LocalDate newEndDate) {
+        LocalDate end = schedule == ScheduleKind.ONE_TIME ? null : newEndDate;
+        if (end != null && startDate != null && end.isBefore(startDate)) {
+            throw new IllegalArgumentException("a bill cannot end before it starts");
+        }
+        this.endDate = end;
     }
 
     public boolean amountVaries() {

@@ -162,7 +162,8 @@ public class NetWorthHistoryWatch
                     "dayOfWeek",
                     "anchorDate",
                     "active",
-                    "startDate");
+                    "startDate",
+                    "endDate");
 
     private static final Set<String> HOUSEHOLD_MOVES_A_BALANCE = Set.of("baseCurrency");
 

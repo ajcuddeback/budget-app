@@ -4376,6 +4376,12 @@ abstract class AppLocalizations {
   /// **'Add a bill'**
   String get bills_addTitle;
 
+  /// Web en.json "bills.afterEnd".
+  ///
+  /// In en, this message translates to:
+  /// **'Recorded after it ends on {date} · kept'**
+  String bills_afterEnd(String date);
+
   /// Web en.json "bills.amountVaries".
   ///
   /// In en, this message translates to:
@@ -4753,6 +4759,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Ask an owner or member of your household to set some up.'**
   String get bills_emptyReadOnly;
+
+  /// Web en.json "bills.endBeforeStart".
+  ///
+  /// In en, this message translates to:
+  /// **'A bill can\'t end before it starts.'**
+  String get bills_endBeforeStart;
+
+  /// Web en.json "bills.endedHeading".
+  ///
+  /// In en, this message translates to:
+  /// **'Ended bills'**
+  String get bills_endedHeading;
+
+  /// Web en.json "bills.endedLine".
+  ///
+  /// In en, this message translates to:
+  /// **'Ended {date}'**
+  String bills_endedLine(String date);
+
+  /// Web en.json "bills.endedNote".
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing is due after the end date; everything recorded is kept.'**
+  String get bills_endedNote;
+
+  /// Web en.json "bills.endsOn".
+  ///
+  /// In en, this message translates to:
+  /// **'Ends on (optional)'**
+  String get bills_endsOn;
+
+  /// Web en.json "bills.endsOnHint".
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing is due after this date. Leave it empty if the bill goes on.'**
+  String get bills_endsOnHint;
+
+  /// Web en.json "bills.endsOnLine".
+  ///
+  /// In en, this message translates to:
+  /// **'Ends {date}'**
+  String bills_endsOnLine(String date);
 
   /// Web en.json "bills.envelopes.allocated".
   ///
@@ -17419,6 +17467,12 @@ abstract class AppLocalizations {
   /// **'Last pay date'**
   String get planner_apply_field_endDate;
 
+  /// Web en.json "planner.apply.field.endsOn".
+  ///
+  /// In en, this message translates to:
+  /// **'Ends on'**
+  String get planner_apply_field_endsOn;
+
   /// Web en.json "planner.apply.field.fromPeriod".
   ///
   /// In en, this message translates to:
@@ -17586,6 +17640,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Edit change to {name}'**
   String planner_change_editNamed(String name);
+
+  /// Web en.json "planner.change.fromDate".
+  ///
+  /// In en, this message translates to:
+  /// **'From {date}'**
+  String planner_change_fromDate(String date);
 
   /// Web en.json "planner.change.fromMonth".
   ///

@@ -226,6 +226,58 @@ void main() {
       expect(patchIsEmpty(billPatch(rent, withStart(null))), isTrue);
     });
 
+    test('an end date is sent, moved and removed, and never dropped by an edit (#85)', () {
+      final end = CalendarDate.parse('2027-06-30');
+      const monthly = ScheduleForm(dayOfMonth: 5);
+      expect(
+        createBillBody(
+          BillForm(name: 'Gym', expectedAmount: '50', schedule: monthly, endDate: end),
+        )['endDate'],
+        '2027-06-30',
+      );
+      final once = createBillBody(
+        BillForm(
+          name: 'Passport',
+          expectedAmount: '90',
+          schedule: ScheduleForm(
+            kind: ScheduleKind.oneTime,
+            anchorDate: CalendarDate.parse('2027-02-01'),
+          ),
+          endDate: end,
+        ),
+      );
+      expect(once.containsKey('endDate'), isFalse, reason: 'its date is its end');
+
+      final rent = bill('plans', 'bil-0001');
+      expect(rent.endDate, isNull, reason: 'an existing bill has none');
+      expect(rent.ended, isFalse);
+      BillForm withEnd(Bill b, CalendarDate? date) => BillForm(
+        name: b.name,
+        expectedAmount: b.expectedAmount,
+        schedule: ScheduleForm.of(b.schedule),
+        categoryId: b.categoryId,
+        startDate: b.startDate,
+        endDate: date,
+      );
+      expect(billPatch(rent, withEnd(rent, end)), {
+        'version': rent.version,
+        'endDate': '2027-06-30',
+      });
+
+      final ending = Bill.fromJson({
+        ...recorded.answer('plans', billsPath).objects('content').first,
+        'endDate': '2027-06-30',
+        'ended': false,
+      });
+      expect(ending.endDate, end);
+      // The sheet starts from the bill's own end, so a rename sends nothing about it.
+      expect(billPatch(ending, withEnd(ending, end)).containsKey('endDate'), isFalse);
+      expect(billPatch(ending, withEnd(ending, null)), {
+        'version': ending.version,
+        'endDate': null,
+      });
+    });
+
     test("a bill's Paid from is sent, set and cleared, and Mark paid uses it first", () {
       const monthly = ScheduleForm(dayOfMonth: 5);
       expect(

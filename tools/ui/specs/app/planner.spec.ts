@@ -251,7 +251,8 @@ for (const theme of ['light', 'dark'] as const) {
         kind: 'EDIT',
         targetType: 'BILL',
         targetId: 'bil-0003',
-        payload: { expectedAmount: '140' },
+        // From the date asked, today unless changed: the real bill's rule (#85).
+        payload: { expectedAmount: '140', effectiveFrom: '2026-08-20' },
       });
       await expect(
         region(page, 'Bills').getByText('Phone').locator('..').getByText('Changed'),

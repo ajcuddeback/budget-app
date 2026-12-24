@@ -1,3 +1,4 @@
+import 'package:budget_owl/core/dates/calendar_date.dart';
 import 'package:budget_owl/core/l10n/l10n.dart';
 import 'package:budget_owl/core/money/money.dart';
 import 'package:budget_owl/core/theme/app_theme.dart';
@@ -127,6 +128,17 @@ class _ChangeRow extends StatelessWidget {
                 style: muted,
               ),
             ),
+          // A bill's dated amount and its end (#85): when the change starts, so a month before it
+          // that looks unchanged reads as it should.
+          if (change.targetType == TargetType.bill &&
+              change.payload.expectedAmount != null &&
+              change.payload.effectiveFrom != null)
+            _SubLine(
+              l.planner_change_fromDate(_dateOf(context, change.payload.effectiveFrom!)),
+              muted,
+            ),
+          if (change.targetType == TargetType.bill && change.payload.endDate != null)
+            _SubLine(l.bills_endsOnLine(_dateOf(context, change.payload.endDate!)), muted),
           if (status != null) ...[
             const SizedBox(height: SpaceTokens.s1),
             Wrap(
@@ -164,4 +176,27 @@ class _ChangeRow extends StatelessWidget {
       ),
     );
   }
+}
+
+/// A payload's date as the household reads it; one that no longer parses is shown as stored.
+String _dateOf(BuildContext context, String iso) {
+  try {
+    return context.date(CalendarDate.parse(iso));
+  } on FormatException {
+    return iso;
+  }
+}
+
+/// One more line under a change, in the muted style the others use.
+class _SubLine extends StatelessWidget {
+  const _SubLine(this.text, this.style);
+
+  final String text;
+  final TextStyle? style;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsetsDirectional.only(top: SpaceTokens.s1),
+    child: Text(text, style: style),
+  );
 }

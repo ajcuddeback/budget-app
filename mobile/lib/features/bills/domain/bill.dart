@@ -183,6 +183,7 @@ final class BillOccurrence {
     this.paidFromAccountName,
     this.recordedTransaction = false,
     this.beforeStart = false,
+    this.afterEnd = false,
     this.paidByCardPayment,
     this.paidWithoutTransaction = false,
   });
@@ -207,6 +208,8 @@ final class BillOccurrence {
       paidFromAccountName: json.stringOrNull('paidFromAccountName'),
       recordedTransaction: json.booleanOr('recordedTransaction', fallback: false),
       beforeStart: json.booleanOr('beforeStart', fallback: false),
+      // Absent from a server a release behind (#85): read as false.
+      afterEnd: json.booleanOr('afterEnd', fallback: false),
       paidByCardPayment: byCard == null ? null : PaidByCardPayment.fromJson(byCard),
       // Absent from a server a release behind (#115): read as false.
       paidWithoutTransaction: json.booleanOr('paidWithoutTransaction', fallback: false),
@@ -223,6 +226,9 @@ final class BillOccurrence {
 
   /// Recorded before the bill's start date, and kept: a start date never removes a record.
   final bool beforeStart;
+
+  /// Recorded after the bill's end date, and kept: an end date never removes a record (#85).
+  final bool afterEnd;
 
   final String billId;
   final CalendarDate dueDate;
@@ -317,6 +323,8 @@ final class Bill {
     this.categoryParentName,
     this.tolerance,
     this.startDate,
+    this.endDate,
+    this.ended = false,
     this.paidFromAccountId,
     this.paidFromAccountName,
     this.paidFromAccountArchived = false,
@@ -336,6 +344,12 @@ final class Bill {
     final start = json.stringOrNull('startDate');
     return Bill(
       startDate: start == null ? null : CalendarDate.parse(start),
+      // Absent from a server a release behind (#85): read as none, and not ended.
+      endDate: switch (json.stringOrNull('endDate')) {
+        final String date => CalendarDate.parse(date),
+        null => null,
+      },
+      ended: json.booleanOr('ended', fallback: false),
       // Absent from a server older than a bill's own Paid from: read as none.
       paidFromAccountId: json.stringOrNull('paidFromAccountId'),
       paidFromAccountName: json.stringOrNull('paidFromAccountName'),
@@ -392,6 +406,15 @@ final class Bill {
 
   /// Nothing falls before it. A fortnightly bill's is never before its first payment.
   final CalendarDate? startDate;
+
+  /// Nothing falls after it (#85). Not retiring: the bill stays active.
+  final CalendarDate? endDate;
+
+  /// The end date has gone by today (the server's answer, in the household's day).
+  final bool ended;
+
+  /// Ended, with nothing in the month shown: listed under Ended bills rather than the month's.
+  bool get endedAndGone => ended && occurrences.isEmpty;
 
   /// "Paid from": the account Mark paid preselects, a card included. An archived one is still
   /// named, and Mark paid asks for another.
@@ -468,6 +491,13 @@ final class BillsPage {
   List<Bill> get active => content.where((b) => b.active).toList();
 
   List<Bill> get retired => content.where((b) => !b.active).toList();
+
+  /// Active and not [Bill.endedAndGone]: the month's list. An ended bill that still falls in the
+  /// month shown stays in it (#85).
+  List<Bill> get listed => content.where((b) => b.active && !b.endedAndGone).toList();
+
+  /// Ended, with nothing this month: listed apart, where the end date can be moved or removed.
+  List<Bill> get ended => content.where((b) => b.active && b.endedAndGone).toList();
 }
 
 /// "On AMEX: Netflix, Spotify, Phone · $187.00 this month". The figure is the server's, by the

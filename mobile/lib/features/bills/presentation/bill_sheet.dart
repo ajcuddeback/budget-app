@@ -66,6 +66,9 @@ class _BillSheetState extends ConsumerState<BillSheet> {
   late String? _categoryId = widget.bill?.categoryId;
   late bool _varies = widget.bill?.amountVaries ?? false;
   late CalendarDate? _startDate = widget.bill?.startDate;
+
+  /// "Ends on" (#85): from the bill, so an edit that leaves it sends nothing about it.
+  late CalendarDate? _endDate = widget.bill?.endDate;
   late String? _paidFrom = widget.bill?.paidFromAccountId;
   late final TextEditingController _payUrl = TextEditingController(text: widget.bill?.payUrl ?? '');
 
@@ -116,6 +119,7 @@ class _BillSheetState extends ConsumerState<BillSheet> {
     amountVaries: _varies,
     tolerance: _varies ? _tolerance.text : '',
     startDate: _startDate,
+    endDate: _endDate,
     paidFromAccountId: _paidFrom,
     debt: withDebt ? _debt : null,
     payUrl: _payUrl.text,
@@ -450,6 +454,69 @@ class _BillSheetState extends ConsumerState<BillSheet> {
     );
   }
 
+  /// The day the bill starts: its own start date, or a fortnightly bill's first payment.
+  CalendarDate? get _startsOn =>
+      _schedule.kind == ScheduleKind.fortnightly ? _schedule.anchorDate : _startDate;
+
+  String? _endProblem() {
+    final end = _endDate;
+    final start = _startsOn;
+    if (end != null && start != null && end.compareTo(start) < 0) {
+      return context.l10n.bills_endBeforeStart;
+    }
+    if (_refused.contains('endDate')) return context.l10n.bills_endBeforeStart;
+    return null;
+  }
+
+  /// "Ends on" (#85): the last day it falls due. Cleared with the button, it goes on.
+  Widget _endField(BuildContext context) {
+    final l = context.l10n;
+    final end = _endDate;
+    return FormField<CalendarDate>(
+      key: const ValueKey('bill-end-date'),
+      validator: (_) => _endProblem(),
+      builder: (field) => InkWell(
+        onTap: _busy
+            ? null
+            : () async {
+                final picked = await showDatePicker(
+                  context: context,
+                  initialDate: (end ?? CalendarDate.of(ref.read(clockProvider)())).forPicker,
+                  firstDate: DateTime(1900),
+                  lastDate: DateTime(2100, 12, 31),
+                );
+                if (picked != null) {
+                  setState(() {
+                    _endDate = CalendarDate.of(picked);
+                    _refused = _refused.difference({'endDate'});
+                  });
+                  field.validate();
+                }
+              },
+        child: InputDecorator(
+          decoration: InputDecoration(
+            labelText: l.bills_endsOn,
+            helperText: l.bills_endsOnHint,
+            helperMaxLines: 3,
+            // Said at once, also when the start moved past it: read from the state.
+            errorText: field.errorText ?? _endProblem(),
+            suffixIcon: end == null
+                ? const Icon(Icons.calendar_today_outlined)
+                : IconButton(
+                    tooltip: MaterialLocalizations.of(context).deleteButtonTooltip,
+                    icon: const Icon(Icons.clear),
+                    onPressed: () => setState(() {
+                      _endDate = null;
+                      _refused = _refused.difference({'endDate'});
+                    }),
+                  ),
+          ),
+          child: Text(end == null ? '' : context.date(end)),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
@@ -492,6 +559,8 @@ class _BillSheetState extends ConsumerState<BillSheet> {
         // A fortnightly bill starts on its first payment, and a one-time bill on its one date, so
         // neither has a separate "Starts on".
         if (_current(withDebt: false).startsOnItsOwn) ...[fieldGap, _startField(context)],
+        // A one-time bill's date is its end too, so only a repeating bill asks when it stops.
+        if (_current(withDebt: false).endsOnItsOwn) ...[fieldGap, _endField(context)],
         fieldGap,
         _paidFromField(context),
         fieldGap,

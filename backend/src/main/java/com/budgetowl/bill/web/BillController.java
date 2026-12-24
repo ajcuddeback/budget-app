@@ -138,7 +138,8 @@ public class BillController {
                                 body.tolerance(),
                                 body.startDate(),
                                 body.paidFromAccountId(),
-                                body.payUrl()),
+                                body.payUrl(),
+                                body.endDate()),
                         debtFor(body.paysOffDebt()));
         return ResponseEntity.created(URI.create("/api/bills/" + created.id()))
                 .body(BillResponse.of(created));
@@ -171,7 +172,8 @@ public class BillController {
                                 body.paidFromAccountIdChange(),
                                 body.payUrlChange(),
                                 body.effectiveFrom(),
-                                body.version()),
+                                body.version(),
+                                body.endDateChange()),
                         debtFor(body.paysOffDebt())));
     }
 

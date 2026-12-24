@@ -171,7 +171,8 @@ public class BillTermsHistoryService {
             terms.save(candidate);
             after = new ArrayList<>();
             for (BillTerms row : rows) {
-                if (row.effectiveFrom().filter(date -> !date.isBefore(from)).isEmpty()) {
+                // The rule the planner applies to its values too (#85).
+                if (!BillTermRow.replacedBy(row.effectiveFrom().orElse(null), from)) {
                     after.add(row);
                 }
             }

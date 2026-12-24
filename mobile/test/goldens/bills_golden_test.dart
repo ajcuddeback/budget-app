@@ -47,6 +47,25 @@ final List<Scenario> scenarios = [
     return phone;
   }),
 
+  // An end date (#85): Gym ends next summer and says so; Electricity ended in July, so August
+  // lists it under Ended bills with Edit and no Restore.
+  Scenario('bills-ended', everyWay, (tester, v) async {
+    final phone = await _endsPhone(tester, v);
+    await _openBills(tester);
+    await scrollTo(tester, 'Ended bills');
+    return phone;
+  }),
+
+  Scenario('bill-edit-ends-on', bothThemes, (tester, v) async {
+    final phone = await _endsPhone(tester, v);
+    await _openBills(tester);
+    await scrollTo(tester, 'Ended bills');
+    await tapVisible(tester, below(tester, find.text('Edit'), 'Ended Jul 31, 2026'));
+    await tester.drag(find.byType(Scrollable).last, const Offset(0, -300));
+    await settle(tester);
+    return phone;
+  }),
+
   Scenario('bills-paid-fold', bothThemes, (tester, v) async {
     final phone = await billsPhone(tester, v);
     await revealIn(tester, find.textContaining('Paid ('));
@@ -244,4 +263,34 @@ Future<TestPhone> _oneTimePhone(WidgetTester tester, Variant v) async {
   await pumpPhone(tester, v, phone);
   await _openBills(tester);
   return phone;
+}
+
+/// Signed in to a server whose bills carry [_withEnds] from the first read: Home reads the month's
+/// bills too, and a transform set after it would leave the cached copy without them.
+Future<TestPhone> _endsPhone(WidgetTester tester, Variant v) {
+  final phone = TestPhone(
+    server: FixtureServer.load('bills', state: 'plans')..transform = _withEnds,
+  )..signedIn('owner');
+  return pumpPhone(tester, v, phone);
+}
+
+/// Gym ends on 30 June 2027; Electricity ended on 31 July 2026, with nothing in August.
+Object? _withEnds(String path, Object? body) {
+  if (path == '/api/bills' && body is Map<String, Object?>) {
+    final bills = body['content'];
+    if (bills is List<Object?>) {
+      for (final bill in bills.cast<Map<String, Object?>>()) {
+        if (bill['name'] == 'Gym') {
+          bill['endDate'] = '2027-06-30';
+          bill['ended'] = false;
+        }
+        if (bill['name'] == 'Electricity') {
+          bill['endDate'] = '2026-07-31';
+          bill['ended'] = true;
+          bill['occurrences'] = <Object?>[];
+        }
+      }
+    }
+  }
+  return body;
 }

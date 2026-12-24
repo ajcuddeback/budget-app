@@ -73,6 +73,9 @@ export class FieldErrorComponent {
     if (errors['fromMonth']) {
       return message('terms.debt.fromInvalid');
     }
+    if (errors['endBeforeStart']) {
+      return message('bills.endBeforeStart');
+    }
     if (errors['payUrl']) {
       return message('bills.payUrlInvalid');
     }
