@@ -13407,6 +13407,10 @@
   "@health_job_IDEMPOTENCY_PURGE": {
     "description": "Web en.json \"health.job.IDEMPOTENCY_PURGE\"."
   },
+  "health_job_INVESTMENT_PRICES": "Investment prices",
+  "@health_job_INVESTMENT_PRICES": {
+    "description": "Web en.json \"health.job.INVESTMENT_PRICES\"."
+  },
   "health_job_METAL_PRICES": "Live metal prices",
   "@health_job_METAL_PRICES": {
     "description": "Web en.json \"health.job.METAL_PRICES\"."

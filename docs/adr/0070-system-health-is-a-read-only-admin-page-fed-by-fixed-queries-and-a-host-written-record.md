@@ -104,7 +104,8 @@ backup record" until it writes the record itself — the format is documented in
 widening of "not a count of them".
 
 **Follow-ups:** the bank sync job (#99/#16) registers itself with a key and the clients add its
-name.
+name. Done in 0.7.0: `BANK_SYNC`, and the investment price check (ADR-0071) as `INVESTMENT_PRICES`,
+Off without its switch or key, failed only for what the provider failed.
 
 **Amendment, same release (owner's request and the security review):** a backup that does not
 finish writes `deploy/status/last-backup-failure` (time and the stage reached, one fixed word,

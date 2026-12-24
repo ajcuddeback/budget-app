@@ -126,6 +126,7 @@ void main() {
 
     test('a job or count it has never heard of gets a generic name, never its key', () {
       expect(jobName(l, 'BANK_SYNC'), 'Bank sync');
+      expect(jobName(l, 'INVESTMENT_PRICES'), 'Investment prices');
       expect(jobName(l, 'SOMETHING_NEW'), 'A background job');
       expect(rowCountLabel(l, 'SOMETHING_NEW'), 'Other rows');
     });

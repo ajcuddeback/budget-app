@@ -61,15 +61,19 @@ read-only, for the administrator only.
    registers a key and its interval in its constructor and wraps its scheduled entry point in
    `JobRecorder.run`. Today: `METAL_PRICES` (every 5 minutes), `METAL_PRICE_COMPRESSION` (6
    hours), `NET_WORTH_HISTORY` (3 minutes), `IDEMPOTENCY_PURGE` (1 hour), `BANK_SYNC` (looks every
-   10 minutes; each connection is due every six hours). Each reports `lastStartedAt`,
+   10 minutes; each connection is due every six hours), `INVESTMENT_PRICES` (every 15 minutes;
+   each ticker is asked at most every 12 hours, ADR-0071). Each reports `lastStartedAt`,
    `lastFinishedAt`, `lastResult`, `lastSucceededAt`, `consecutiveFailures`, `running`,
    `everySeconds`. The record is **in memory**: after a restart a job reads "Not run
    yet", and the page says the list starts with the server.
    - `SUCCEEDED` — it did its work or found none. `SKIPPED` — it is switched off (metal prices
-     until the administrator turns them on; bank sync on a server with no connections key), shown
-     as **Off**. `PARTLY_FAILED` — some of the work failed (one metal refused or unreachable; one
-     household's history not rebuilt; one bank connection the provider failed, or that threw). A
-     bank sync refused for its own reasons (already syncing, paused) is not a failure of the job.
+     until the administrator turns them on; bank sync on a server with no connections key;
+     investment prices until the switch is on and the server has its Tiingo key), shown
+     as **Off**, and an Off job is never overdue because it still runs on time. `PARTLY_FAILED` — some of the work failed (one metal refused or unreachable; one
+     household's history not rebuilt; one bank connection the provider failed, or that threw; one ticker the
+     investment price provider failed, or that threw). A
+     bank sync refused for its own reasons (already syncing, paused) is not a failure of the job,
+     and neither is an investment price the plausibility check refuses: the provider answered.
      `FAILED` — none of it worked, or it threw. A metal price the plausibility check refuses
      counts as a failure; a household waiting out its backoff after a failed rebuild counts as
      still failing.

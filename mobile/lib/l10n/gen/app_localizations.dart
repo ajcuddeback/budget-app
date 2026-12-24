@@ -14444,6 +14444,12 @@ abstract class AppLocalizations {
   /// **'Retry record clean-up'**
   String get health_job_IDEMPOTENCY_PURGE;
 
+  /// Web en.json "health.job.INVESTMENT_PRICES".
+  ///
+  /// In en, this message translates to:
+  /// **'Investment prices'**
+  String get health_job_INVESTMENT_PRICES;
+
   /// Web en.json "health.job.METAL_PRICES".
   ///
   /// In en, this message translates to:

@@ -2610,6 +2610,7 @@
   "health.job.NET_WORTH_HISTORY": "Net worth history",
   "health.job.IDEMPOTENCY_PURGE": "Retry record clean-up",
   "health.job.BANK_SYNC": "Bank sync",
+  "health.job.INVESTMENT_PRICES": "Investment prices",
   "health.job.unknown": "A background job",
   "health.result.SUCCEEDED": "Worked",
   "health.result.PARTLY_FAILED": "Partly failed",

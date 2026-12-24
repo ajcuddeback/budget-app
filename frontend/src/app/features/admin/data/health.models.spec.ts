@@ -23,6 +23,7 @@ describe('health labels', () => {
   it('names the jobs it knows, and a generic name for one a newer server adds', () => {
     expect(jobNameKey('NET_WORTH_HISTORY')).toBe('health.job.NET_WORTH_HISTORY');
     expect(jobNameKey('BANK_SYNC')).toBe('health.job.BANK_SYNC');
+    expect(jobNameKey('INVESTMENT_PRICES')).toBe('health.job.INVESTMENT_PRICES');
     expect(jobNameKey('SOMETHING_NEW')).toBe('health.job.unknown');
     expect(jobNameKey('__proto__')).toBe('health.job.unknown');
   });

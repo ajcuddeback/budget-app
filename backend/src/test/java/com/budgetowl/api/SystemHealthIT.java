@@ -405,6 +405,7 @@ class SystemHealthIT extends ApiTestBase {
                 .contains(
                         "BANK_SYNC",
                         "IDEMPOTENCY_PURGE",
+                        "INVESTMENT_PRICES",
                         "METAL_PRICES",
                         "METAL_PRICE_COMPRESSION",
                         "NET_WORTH_HISTORY");

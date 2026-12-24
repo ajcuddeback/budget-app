@@ -205,6 +205,7 @@ String jobName(AppLocalizations l, String key) => switch (key) {
   'NET_WORTH_HISTORY' => l.health_job_NET_WORTH_HISTORY,
   'IDEMPOTENCY_PURGE' => l.health_job_IDEMPOTENCY_PURGE,
   'BANK_SYNC' => l.health_job_BANK_SYNC,
+  'INVESTMENT_PRICES' => l.health_job_INVESTMENT_PRICES,
   _ => l.health_job_unknown,
 };
 

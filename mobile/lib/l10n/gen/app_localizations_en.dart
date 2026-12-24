@@ -8790,6 +8790,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get health_job_IDEMPOTENCY_PURGE => 'Retry record clean-up';
 
   @override
+  String get health_job_INVESTMENT_PRICES => 'Investment prices';
+
+  @override
   String get health_job_METAL_PRICES => 'Live metal prices';
 
   @override

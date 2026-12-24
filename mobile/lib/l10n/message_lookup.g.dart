@@ -2405,6 +2405,7 @@ String? lookupMessage(
     'health.gigabytes' => l.health_gigabytes(a('count')),
     'health.job.BANK_SYNC' => l.health_job_BANK_SYNC,
     'health.job.IDEMPOTENCY_PURGE' => l.health_job_IDEMPOTENCY_PURGE,
+    'health.job.INVESTMENT_PRICES' => l.health_job_INVESTMENT_PRICES,
     'health.job.METAL_PRICES' => l.health_job_METAL_PRICES,
     'health.job.METAL_PRICE_COMPRESSION' => l.health_job_METAL_PRICE_COMPRESSION,
     'health.job.NET_WORTH_HISTORY' => l.health_job_NET_WORTH_HISTORY,
