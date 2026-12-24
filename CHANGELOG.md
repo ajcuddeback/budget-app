@@ -31,6 +31,8 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 - A new account made from your bank asks for its starting balance the same way, and a card starts on what the bank says you owe.
 - Marking a debt's bill unpaid now removes the debt payment recorded for it, so the balance is right.
 - Deleting a payment the weekly check-in made now also takes it off the debt.
+- A paycheck marked received without its deposit can be linked to it later, and a debt balance with a mistyped date can be removed. (#116, #74)
+- Taking money out of a goal says when it moves another account, the debt plan names the right debt in a payoff month, and a few rare errors are gone. (#93, #146, #78, #149)
 
 ### Upgrading
 

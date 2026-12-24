@@ -24,7 +24,6 @@ import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataIntegrityViolationException;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -61,7 +60,7 @@ public class ChargeRuleService {
     public Page<ChargeRuleView> list(UUID actorId, int page, int size) {
         UUID householdId = memberships.requireMembership(actorId).household().id();
         org.springframework.data.domain.Page<ChargeRule> found =
-                rules.findPage(householdId, PageRequest.of(Math.max(page, 0), clamp(size)));
+                rules.findPage(householdId, PageResponse.request(page, size));
         return new Page<>(
                 views(householdId, found.getContent()),
                 found.getNumber(),
@@ -185,10 +184,5 @@ public class ChargeRuleService {
                             account == null ? null : account.lastFour().orElse(null)));
         }
         return views;
-    }
-
-    private static int clamp(int size) {
-        return Math.clamp(
-                size <= 0 ? PageResponse.DEFAULT_SIZE : size, 1, PageResponse.MAXIMUM_SIZE);
     }
 }

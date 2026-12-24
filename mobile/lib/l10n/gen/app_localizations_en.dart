@@ -3411,6 +3411,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bills_income_noAccount => 'No account';
 
   @override
+  String get bills_income_noDepositTag => 'No deposit';
+
+  @override
   String get bills_income_noDeposits => 'No unlinked deposit near this date.';
 
   @override
@@ -5929,10 +5932,21 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String debt_balances_removeLabelOther(String date) {
+    return 'Remove the balance from $date';
+  }
+
+  @override
   String get debt_balances_removeTitle => 'Remove this old statement?';
 
   @override
+  String get debt_balances_removeTitleOther => 'Remove this balance?';
+
+  @override
   String get debt_balances_removed => 'Old statement removed.';
+
+  @override
+  String get debt_balances_removedOther => 'Balance removed. Your history no longer reads it.';
 
   @override
   String debt_bothDates(String own, String plan) {
@@ -9011,6 +9025,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get goals_withdraw_into => 'Into';
 
   @override
+  String goals_withdraw_intoDepositHint(String account) {
+    return 'Also records the money arriving in $account, so its balance moves.';
+  }
+
+  @override
+  String goals_withdraw_intoHint(String from, String account) {
+    return 'Also records the transfer from $from into $account, so both balances move.';
+  }
+
+  @override
   String get goals_withdraw_intoNone => 'Not into an account';
 
   @override
@@ -11239,6 +11263,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get planLink_phone_suggested => 'Suggested';
 
   @override
+  String get planLink_receivedNoDeposit => 'Received, no deposit';
+
+  @override
   String planLink_recordDebt(String debt) {
     return 'Also record this against $debt';
   }
@@ -12715,6 +12742,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String transactions_planIncomeOption(String name, String date, String amount) {
     return '$name, $date, $amount';
+  }
+
+  @override
+  String transactions_planIncomeOptionReceived(String name, String date, String amount) {
+    return '$name, $date, $amount, received, no deposit';
   }
 
   @override

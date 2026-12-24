@@ -131,7 +131,8 @@ public final class PlanLinkResponses {
             BigDecimal plannedAmount,
             boolean amountMatches,
             boolean suggested,
-            SuggestedBy suggestedBy) {
+            SuggestedBy suggestedBy,
+            boolean receivedWithoutDeposit) {
 
         static IncomeCandidateResponse of(IncomeCandidate view) {
             return new IncomeCandidateResponse(
@@ -141,7 +142,8 @@ public final class PlanLinkResponses {
                     view.plannedAmount().amount(),
                     view.amountMatches(),
                     view.suggested(),
-                    view.suggestedBy());
+                    view.suggestedBy(),
+                    view.receivedWithoutDeposit());
         }
 
         @Override

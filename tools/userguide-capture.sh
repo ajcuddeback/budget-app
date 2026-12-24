@@ -69,15 +69,16 @@ if [ "$SELFCHECK" -eq 1 ]; then
   run_capture specs/docs/guide-selfcheck.spec.ts specs/docs/mock-api-selfcheck.spec.ts
   status=$?
 else
-  SERVER_PID=""
-  cleanup() { [ -n "$SERVER_PID" ] && kill "$SERVER_PID" 2>/dev/null; }
-  trap cleanup EXIT
+  # The server's whole process group is stopped on the way out (tools/dev-server.sh): `kill` of
+  # the subshell alone leaked ng serve, which kept the port and the caller's flock.
+  . "$ROOT/tools/dev-server.sh"
+  trap 'dev_server_stop "$URL"' EXIT
 
   if [ "$SERVE" -eq 1 ]; then
     [ -f "$ROOT/frontend/package.json" ] || { echo "--serve needs frontend/ to exist." >&2; exit 1; }
+    dev_server_refuse_existing "$URL" || exit 1
     echo "Starting the Angular dev server..."
-    (cd "$ROOT/frontend" && npm start >/dev/null 2>&1) &
-    SERVER_PID=$!
+    dev_server_start /dev/null "$ROOT/frontend" || exit 1
   fi
 
   printf 'Waiting for %s ' "$URL"

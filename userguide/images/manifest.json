@@ -265,8 +265,8 @@
     "file": "userguide/images/add-a-one-time-income-or-bill--check-in.png",
     "guide": "add-a-one-time-income-or-bill",
     "caption": "The check-in's What's new step, with a Garage sale income tagged One time under the regular paycheck from Northwind Systems.",
-    "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "capturedAt": "2026-12-24",
+    "commit": "587e83ea",
     "viewport": "1280x900"
   },
   {
@@ -704,8 +704,8 @@
     "file": "userguide/images/answer-bank-questions--checkin.png",
     "guide": "answer-bank-questions",
     "caption": "The weekly check-in, step 1, with the bank questions under Needs you.",
-    "capturedAt": "2026-12-23",
-    "commit": "b67a975c",
+    "capturedAt": "2026-12-24",
+    "commit": "587e83ea",
     "viewport": "1280x720"
   },
   {
@@ -1658,8 +1658,8 @@
     "file": "userguide/images/do-your-weekly-check-in--bills.png",
     "guide": "do-your-weekly-check-in",
     "caption": "Step 3, Bills: a repeating $71.99 from COMCAST XFINITY mapped to the Internet bill, then the table of this month’s bills and $640.99 still to leave this month.",
-    "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "capturedAt": "2026-12-24",
+    "commit": "587e83ea",
     "viewport": "1280x720"
   },
   {
@@ -1667,8 +1667,8 @@
     "file": "userguide/images/do-your-weekly-check-in--categorize.png",
     "guide": "do-your-weekly-check-in",
     "caption": "Step 2, Categorize: three charges given a category, Always file this payee here ticked for SQ *BLUE BOTTLE, and the week in one line: spent $558.99 so far, with the repeating charge still to answer.",
-    "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "capturedAt": "2026-12-24",
+    "commit": "587e83ea",
     "viewport": "1280x720"
   },
   {
@@ -1676,8 +1676,8 @@
     "file": "userguide/images/do-your-weekly-check-in--done.png",
     "guide": "do-your-weekly-check-in",
     "caption": "Check-in done: filed 3 charges, remembered 1 payee, marked Gym prepaid, marked Internet paid and remembered the mapping, recorded $63.00 to Emergency fund, and next week $480.00.",
-    "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "capturedAt": "2026-12-24",
+    "commit": "587e83ea",
     "viewport": "1280x720"
   },
   {
@@ -1685,8 +1685,8 @@
     "file": "userguide/images/do-your-weekly-check-in--finish.png",
     "guide": "do-your-weekly-check-in",
     "caption": "The Finish check-in button at the foot of Next week.",
-    "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "capturedAt": "2026-12-24",
+    "commit": "587e83ea",
     "viewport": "1280x720"
   },
   {
@@ -1694,8 +1694,8 @@
     "file": "userguide/images/do-your-weekly-check-in--mark-received.png",
     "guide": "do-your-weekly-check-in",
     "caption": "The window opened by Mark received: How did it arrive? with Add to Everyday Checking chosen and Use a deposit already recorded beside it, and the amount that arrived.",
-    "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "capturedAt": "2026-12-24",
+    "commit": "587e83ea",
     "viewport": "1280x720"
   },
   {
@@ -1703,8 +1703,8 @@
     "file": "userguide/images/do-your-weekly-check-in--next-week.png",
     "guide": "do-your-weekly-check-in",
     "caption": "Step 4, Next week: you came in $63.00 under, the surplus put towards Emergency fund ($2,340.00 → $2,403.00 of $6,000.00), and next week you can spend $480.00, about $68.57 a day.",
-    "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "capturedAt": "2026-12-24",
+    "commit": "587e83ea",
     "viewport": "1280x720"
   },
   {
@@ -1712,8 +1712,8 @@
     "file": "userguide/images/do-your-weekly-check-in--not-started.png",
     "guide": "do-your-weekly-check-in",
     "caption": "Check-in for week 34, not started yet, with the Start check-in button.",
-    "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "capturedAt": "2026-12-24",
+    "commit": "587e83ea",
     "viewport": "1280x720"
   },
   {
@@ -1721,8 +1721,8 @@
     "file": "userguide/images/do-your-weekly-check-in--overdue-mark-paid.png",
     "guide": "do-your-weekly-check-in",
     "caption": "Step 1, What’s new: the Council tax bill under Not marked paid, after Mark paid, with a Paid from list, a Record it button and a Use a transaction already recorded button.",
-    "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "capturedAt": "2026-12-24",
+    "commit": "587e83ea",
     "viewport": "1280x720"
   },
   {
@@ -1739,8 +1739,8 @@
     "file": "userguide/images/do-your-weekly-check-in--prompt.png",
     "guide": "do-your-weekly-check-in",
     "caption": "The Weekly check-in card at the top of Home: due Sunday, 3 charges waiting on a category, with a Start now button.",
-    "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "capturedAt": "2026-12-24",
+    "commit": "587e83ea",
     "viewport": "1280x720"
   },
   {
@@ -1748,8 +1748,8 @@
     "file": "userguide/images/do-your-weekly-check-in--surplus-from.png",
     "guide": "do-your-weekly-check-in",
     "caption": "Step 4, Next week, with Everyday Checking chosen in From under Emergency fund, and the line under the goal reading Records $63.00 set aside for Emergency fund today, from Everyday Checking.",
-    "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "capturedAt": "2026-12-24",
+    "commit": "587e83ea",
     "viewport": "1280x720"
   },
   {
@@ -1757,8 +1757,8 @@
     "file": "userguide/images/do-your-weekly-check-in--whats-new.png",
     "guide": "do-your-weekly-check-in",
     "caption": "Step 1, What's new: under Needs you, a $126.00 charge from Mountain Strength Co, three times the usual gym bill, answered Yes, prepaid; under For your information, the Northwind Systems paycheck due Aug 20, not marked received yet, with a Mark received button.",
-    "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "capturedAt": "2026-12-24",
+    "commit": "587e83ea",
     "viewport": "1280x720"
   },
   {
@@ -3441,8 +3441,8 @@
     "file": "userguide/images/pay-a-card--check-in.png",
     "guide": "pay-a-card",
     "caption": "The check-in asking Did you pay Travel Card?, with Pay it now and Not yet.",
-    "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "capturedAt": "2026-12-24",
+    "commit": "587e83ea",
     "viewport": "1280x720"
   },
   {
@@ -3914,8 +3914,8 @@
     "file": "userguide/images/save-towards-a-goal--add-button.png",
     "guide": "save-towards-a-goal",
     "caption": "The Add a goal button at the top right of the Goals page.",
-    "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "capturedAt": "2026-12-24",
+    "commit": "be380aea",
     "viewport": "1280x720"
   },
   {
@@ -3923,8 +3923,8 @@
     "file": "userguide/images/save-towards-a-goal--add-dialog.png",
     "guide": "save-towards-a-goal",
     "caption": "The Add a goal window filled in for a new bike: $900 by June 2027 at $75 a month, with the answer underneath saying when that gets there and what it would take to make June.",
-    "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "capturedAt": "2026-12-24",
+    "commit": "be380aea",
     "viewport": "1280x720"
   },
   {
@@ -3932,8 +3932,8 @@
     "file": "userguide/images/save-towards-a-goal--archived.png",
     "guide": "save-towards-a-goal",
     "caption": "The Archived goals section, shown under the list, with the Wedding gift goal and the note that an archived goal is no longer part of the month’s plan.",
-    "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "capturedAt": "2026-12-24",
+    "commit": "be380aea",
     "viewport": "1280x720"
   },
   {
@@ -3941,8 +3941,8 @@
     "file": "userguide/images/save-towards-a-goal--detail.png",
     "guide": "save-towards-a-goal",
     "caption": "The Emergency fund page: how far along it is, the account it is kept in, the plan, and the history with a withdrawal for a vet bill.",
-    "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "capturedAt": "2026-12-24",
+    "commit": "be380aea",
     "viewport": "1280x720"
   },
   {
@@ -3950,8 +3950,8 @@
     "file": "userguide/images/save-towards-a-goal--history.png",
     "guide": "save-towards-a-goal",
     "caption": "The History card: what was already saved when tracking started, then each amount set aside or taken out, with the vet bill marked Withdrawal.",
-    "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "capturedAt": "2026-12-24",
+    "commit": "be380aea",
     "viewport": "1280x720"
   },
   {
@@ -3968,8 +3968,8 @@
     "file": "userguide/images/save-towards-a-goal--list.png",
     "guide": "save-towards-a-goal",
     "caption": "The Goals page: New laptop, Japan and Emergency fund, each with a bar, how much is saved of the target, and a sentence saying when it gets there.",
-    "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "capturedAt": "2026-12-24",
+    "commit": "be380aea",
     "viewport": "1280x720"
   },
   {
@@ -3977,8 +3977,8 @@
     "file": "userguide/images/save-towards-a-goal--progress.png",
     "guide": "save-towards-a-goal",
     "caption": "The How far along card: $2,340.00 of $6,000.00 with its bar, $3,660.00 to go, and the Emergency Fund account’s own balance labelled as the account’s.",
-    "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "capturedAt": "2026-12-24",
+    "commit": "be380aea",
     "viewport": "1280x720"
   },
   {
@@ -3986,8 +3986,8 @@
     "file": "userguide/images/save-towards-a-goal--set-aside-button.png",
     "guide": "save-towards-a-goal",
     "caption": "The Set money aside button under the goal’s name.",
-    "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "capturedAt": "2026-12-24",
+    "commit": "be380aea",
     "viewport": "1280x720"
   },
   {
@@ -3995,8 +3995,8 @@
     "file": "userguide/images/save-towards-a-goal--set-aside-dialog.png",
     "guide": "save-towards-a-goal",
     "caption": "The Set money aside window, filled in with the $100.00 still to come for August 2026, then Date, Note (optional), and From set to Not from an account.",
-    "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "capturedAt": "2026-12-24",
+    "commit": "be380aea",
     "viewport": "1280x720"
   },
   {
@@ -4004,8 +4004,8 @@
     "file": "userguide/images/save-towards-a-goal--set-aside-done.png",
     "guide": "save-towards-a-goal",
     "caption": "The message Money set aside. at the top of the goal page.",
-    "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "capturedAt": "2026-12-24",
+    "commit": "be380aea",
     "viewport": "1280x720"
   },
   {
@@ -4013,8 +4013,8 @@
     "file": "userguide/images/save-towards-a-goal--take-out-dialog.png",
     "guide": "save-towards-a-goal",
     "caption": "The Take money out window with $250 and the note New tyres.",
-    "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "capturedAt": "2026-12-24",
+    "commit": "be380aea",
     "viewport": "1280x720"
   },
   {
@@ -4022,8 +4022,17 @@
     "file": "userguide/images/save-towards-a-goal--take-out-into.png",
     "guide": "save-towards-a-goal",
     "caption": "The Take money out window with the Into box circled, set to the goal’s own account, Emergency Fund.",
-    "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "capturedAt": "2026-12-24",
+    "commit": "be380aea",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "save-towards-a-goal--take-out-into-other",
+    "file": "userguide/images/save-towards-a-goal--take-out-into-other.png",
+    "guide": "save-towards-a-goal",
+    "caption": "The Take money out window with Into set to Everyday Checking, and under it: Also records the transfer from Emergency Fund into Everyday Checking, so both balances move.",
+    "capturedAt": "2026-12-24",
+    "commit": "be380aea",
     "viewport": "1280x720"
   },
   {
@@ -4031,8 +4040,8 @@
     "file": "userguide/images/save-towards-a-goal--viewer.png",
     "guide": "save-towards-a-goal",
     "caption": "The Japan goal as a viewer: every figure, the plan and the history, and no buttons to change anything.",
-    "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "capturedAt": "2026-12-24",
+    "commit": "be380aea",
     "viewport": "1280x720"
   },
   {
@@ -5221,8 +5230,8 @@
     "file": "userguide/images/try-changes-in-the-planner--goal-dialog.png",
     "guide": "try-changes-in-the-planner",
     "caption": "The change window for the goal Roof, with the month November 2026 chosen under From and 0 in Monthly amount.",
-    "capturedAt": "2026-12-19",
-    "commit": "97a706b2",
+    "capturedAt": "2026-12-24",
+    "commit": "be380aea",
     "viewport": "1280x720"
   },
   {
@@ -5230,8 +5239,8 @@
     "file": "userguide/images/try-changes-in-the-planner--goal-paused.png",
     "guide": "try-changes-in-the-planner",
     "caption": "The Goals list in November 2026: Roof shows 0 in the scenario and the words Paused from November 2026.",
-    "capturedAt": "2026-12-19",
-    "commit": "97a706b2",
+    "capturedAt": "2026-12-24",
+    "commit": "be380aea",
     "viewport": "1280x720"
   },
   {
@@ -5239,8 +5248,8 @@
     "file": "userguide/images/try-changes-in-the-planner--goals.png",
     "guide": "try-changes-in-the-planner",
     "caption": "The Goals list: Japan and Roof, each with what it sets aside this month, real beside scenario. Japan is marked Changed, and Roof is marked Changed too because its pause starts in a later month.",
-    "capturedAt": "2026-12-19",
-    "commit": "97a706b2",
+    "capturedAt": "2026-12-24",
+    "commit": "be380aea",
     "viewport": "1280x720"
   },
   {
@@ -5562,8 +5571,8 @@
     "file": "userguide/images/use-the-banks-row--goal.png",
     "guide": "use-the-banks-row",
     "caption": "Setting money aside, with one bank row offered for each account.",
-    "capturedAt": "2026-12-23",
-    "commit": "6b570828",
+    "capturedAt": "2026-12-24",
+    "commit": "be380aea",
     "viewport": "1280x720"
   },
   {

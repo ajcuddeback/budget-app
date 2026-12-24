@@ -26,7 +26,6 @@ import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -100,12 +99,8 @@ public class AssetValueEntryService {
     public AssetViews.Page<EntryView> list(UUID actorId, UUID assetId, int page, int size) {
         Household household = memberships.requireMembership(actorId).household();
         Asset asset = requireValued(assetId, household.id(), false);
-        int clamped =
-                Math.clamp(
-                        size <= 0 ? PageResponse.DEFAULT_SIZE : size, 1, PageResponse.MAXIMUM_SIZE);
         Page<AssetValue> found =
-                values.findHistory(
-                        household.id(), asset.id(), PageRequest.of(Math.max(page, 0), clamped));
+                values.findHistory(household.id(), asset.id(), PageResponse.request(page, size));
         List<EntryView> content = new ArrayList<>(found.getNumberOfElements());
         for (AssetValue row : found.getContent()) {
             content.add(view(asset, row));

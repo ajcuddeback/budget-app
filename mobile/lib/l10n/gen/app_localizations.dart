@@ -5834,6 +5834,12 @@ abstract class AppLocalizations {
   /// **'No account'**
   String get bills_income_noAccount;
 
+  /// Web en.json "bills.income.noDepositTag".
+  ///
+  /// In en, this message translates to:
+  /// **'No deposit'**
+  String get bills_income_noDepositTag;
+
   /// Web en.json "bills.income.noDeposits".
   ///
   /// In en, this message translates to:
@@ -9932,17 +9938,35 @@ abstract class AppLocalizations {
   /// **'Remove the old statement from {date}'**
   String debt_balances_removeLabel(String date);
 
+  /// Web en.json "debt.balances.removeLabelOther".
+  ///
+  /// In en, this message translates to:
+  /// **'Remove the balance from {date}'**
+  String debt_balances_removeLabelOther(String date);
+
   /// Web en.json "debt.balances.removeTitle".
   ///
   /// In en, this message translates to:
   /// **'Remove this old statement?'**
   String get debt_balances_removeTitle;
 
+  /// Web en.json "debt.balances.removeTitleOther".
+  ///
+  /// In en, this message translates to:
+  /// **'Remove this balance?'**
+  String get debt_balances_removeTitleOther;
+
   /// Web en.json "debt.balances.removed".
   ///
   /// In en, this message translates to:
   /// **'Old statement removed.'**
   String get debt_balances_removed;
+
+  /// Web en.json "debt.balances.removedOther".
+  ///
+  /// In en, this message translates to:
+  /// **'Balance removed. Your history no longer reads it.'**
+  String get debt_balances_removedOther;
 
   /// Web en.json "debt.bothDates".
   ///
@@ -14810,6 +14834,18 @@ abstract class AppLocalizations {
   /// **'Into'**
   String get goals_withdraw_into;
 
+  /// Web en.json "goals.withdraw.intoDepositHint".
+  ///
+  /// In en, this message translates to:
+  /// **'Also records the money arriving in {account}, so its balance moves.'**
+  String goals_withdraw_intoDepositHint(String account);
+
+  /// Web en.json "goals.withdraw.intoHint".
+  ///
+  /// In en, this message translates to:
+  /// **'Also records the transfer from {from} into {account}, so both balances move.'**
+  String goals_withdraw_intoHint(String from, String account);
+
   /// Web en.json "goals.withdraw.intoNone".
   ///
   /// In en, this message translates to:
@@ -18547,6 +18583,12 @@ abstract class AppLocalizations {
   /// **'Suggested'**
   String get planLink_phone_suggested;
 
+  /// Web en.json "planLink.receivedNoDeposit".
+  ///
+  /// In en, this message translates to:
+  /// **'Received, no deposit'**
+  String get planLink_receivedNoDeposit;
+
   /// Web en.json "planLink.recordDebt".
   ///
   /// In en, this message translates to:
@@ -21018,6 +21060,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{name}, {date}, {amount}'**
   String transactions_planIncomeOption(String name, String date, String amount);
+
+  /// Web en.json "transactions.planIncomeOptionReceived".
+  ///
+  /// In en, this message translates to:
+  /// **'{name}, {date}, {amount}, received, no deposit'**
+  String transactions_planIncomeOptionReceived(String name, String date, String amount);
 
   /// Web en.json "transactions.planLater".
   ///

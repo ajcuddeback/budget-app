@@ -5075,6 +5075,10 @@
   "@bills_income_noAccount": {
     "description": "Web en.json \"bills.income.noAccount\"."
   },
+  "bills_income_noDepositTag": "No deposit",
+  "@bills_income_noDepositTag": {
+    "description": "Web en.json \"bills.income.noDepositTag\"."
+  },
   "bills_income_noDeposits": "No unlinked deposit near this date.",
   "@bills_income_noDeposits": {
     "description": "Web en.json \"bills.income.noDeposits\"."
@@ -9043,13 +9047,30 @@
       }
     }
   },
+  "debt_balances_removeLabelOther": "Remove the balance from {date}",
+  "@debt_balances_removeLabelOther": {
+    "description": "Web en.json \"debt.balances.removeLabelOther\".",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "debt_balances_removeTitle": "Remove this old statement?",
   "@debt_balances_removeTitle": {
     "description": "Web en.json \"debt.balances.removeTitle\"."
   },
+  "debt_balances_removeTitleOther": "Remove this balance?",
+  "@debt_balances_removeTitleOther": {
+    "description": "Web en.json \"debt.balances.removeTitleOther\"."
+  },
   "debt_balances_removed": "Old statement removed.",
   "@debt_balances_removed": {
     "description": "Web en.json \"debt.balances.removed\"."
+  },
+  "debt_balances_removedOther": "Balance removed. Your history no longer reads it.",
+  "@debt_balances_removedOther": {
+    "description": "Web en.json \"debt.balances.removedOther\"."
   },
   "debt_bothDates": "Gone by {own} on its own payment · {plan} in your plan",
   "@debt_bothDates": {
@@ -13716,6 +13737,27 @@
   "@goals_withdraw_into": {
     "description": "Web en.json \"goals.withdraw.into\"."
   },
+  "goals_withdraw_intoDepositHint": "Also records the money arriving in {account}, so its balance moves.",
+  "@goals_withdraw_intoDepositHint": {
+    "description": "Web en.json \"goals.withdraw.intoDepositHint\".",
+    "placeholders": {
+      "account": {
+        "type": "String"
+      }
+    }
+  },
+  "goals_withdraw_intoHint": "Also records the transfer from {from} into {account}, so both balances move.",
+  "@goals_withdraw_intoHint": {
+    "description": "Web en.json \"goals.withdraw.intoHint\".",
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "account": {
+        "type": "String"
+      }
+    }
+  },
   "goals_withdraw_intoNone": "Not into an account",
   "@goals_withdraw_intoNone": {
     "description": "Web en.json \"goals.withdraw.intoNone\"."
@@ -17125,6 +17167,10 @@
   "@planLink_phone_suggested": {
     "description": "Mobile only (l10n/mobile.en.json \"planLink.phone.suggested\")."
   },
+  "planLink_receivedNoDeposit": "Received, no deposit",
+  "@planLink_receivedNoDeposit": {
+    "description": "Web en.json \"planLink.receivedNoDeposit\"."
+  },
   "planLink_recordDebt": "Also record this against {debt}",
   "@planLink_recordDebt": {
     "description": "Web en.json \"planLink.recordDebt\".",
@@ -19371,6 +19417,21 @@
   "transactions_planIncomeOption": "{name}, {date}, {amount}",
   "@transactions_planIncomeOption": {
     "description": "Web en.json \"transactions.planIncomeOption\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "transactions_planIncomeOptionReceived": "{name}, {date}, {amount}, received, no deposit",
+  "@transactions_planIncomeOptionReceived": {
+    "description": "Web en.json \"transactions.planIncomeOptionReceived\".",
     "placeholders": {
       "name": {
         "type": "String"

@@ -21,7 +21,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -83,12 +82,8 @@ public class ImportHistoryService {
         if (accountId != null) {
             requireAccount(accountId, householdId);
         }
-        int clamped =
-                Math.clamp(
-                        size <= 0 ? PageResponse.DEFAULT_SIZE : size, 1, PageResponse.MAXIMUM_SIZE);
         Page<ImportBatch> found =
-                batches.findHistory(
-                        householdId, accountId, PageRequest.of(Math.max(page, 0), clamped));
+                batches.findHistory(householdId, accountId, PageResponse.request(page, size));
         Map<UUID, Account> named = new HashMap<>();
         List<ImportBatchView> views =
                 found.getContent().stream()
