@@ -50,6 +50,7 @@ A feature doc is the answer to "what is this supposed to do, and what did we alr
 | Net worth history: a daily line rebuilt from the data | Shipped — API, web, phone and user guide (#69, 0.6.0) | [net-worth-history.md](net-worth-history.md) |
 | What's new (release notes from `CHANGELOG.md`), web and phone | Shipped — API, web, phone and user guide | [whats-new.md](whats-new.md) |
 | Planner: what-if scenarios over the real plan, web and phone | Backend and web built (#54, 0.6.0): scenarios, one-month comparison, apply-back, `/planner`. Phone not built | [planner.md](planner.md) |
+| Calendar feed: a private link calendar apps subscribe to (#153) | In progress — 0.7.0 | [calendar-feed.md](calendar-feed.md) |
 | Owl chat (AI insights) | Planned | _not written_ |
 
 Keep this table current — it is the index an agent scans first.

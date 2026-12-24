@@ -39,6 +39,10 @@ public interface InstanceSettingsRepository extends Repository<InstanceSettings,
     @Query("select s.securityPricesEnabled from InstanceSettings s where s.id = 1")
     Optional<Boolean> findSecurityPricesEnabled();
 
+    /** The calendar links switch, read on every feed fetch (ADR-0075). */
+    @Query("select s.calendarFeedsEnabled from InstanceSettings s where s.id = 1")
+    Optional<Boolean> findCalendarFeedsEnabled();
+
     /**
      * Claims first-run setup, once, for the whole life of the instance.
      *

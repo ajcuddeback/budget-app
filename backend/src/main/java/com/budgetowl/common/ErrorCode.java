@@ -597,6 +597,13 @@ public enum ErrorCode {
     SECURITY_PRICES_NO_KEY(
             "security-prices-no-key", 422, "Investment prices need an API key on the server"),
 
+    /**
+     * The instance administrator has not turned calendar links on, so none can be made (ADR-0075).
+     * The feed route itself never says this: it answers a plain {@code 404}.
+     */
+    CALENDAR_FEEDS_OFF(
+            "calendar-feeds-off", 409, "Calendar links are not turned on for this server"),
+
     /** Optimistic lock conflict: somebody else saved first and the caller's copy is stale. */
     STALE_VERSION("stale-version", 409, "This record changed while you were editing it"),
 

@@ -3,6 +3,7 @@ package com.budgetowl.admin.service;
 import com.budgetowl.auth.domain.UserAccount;
 import com.budgetowl.auth.domain.UserSummary;
 import com.budgetowl.auth.persistence.UserAccountRepository;
+import com.budgetowl.calendar.service.CalendarFeedService;
 import com.budgetowl.common.Change;
 import com.budgetowl.common.ConflictException;
 import com.budgetowl.common.ErrorCode;
@@ -57,6 +58,7 @@ public class AdminService {
     private final MetalPriceSource metalPrices;
     private final SecurityPriceSource securityPrices;
     private final InstanceTimeZone timeZone;
+    private final CalendarFeedService calendarFeeds;
     private final String version;
 
     public AdminService(
@@ -66,6 +68,7 @@ public class AdminService {
             MetalPriceSource metalPrices,
             SecurityPriceSource securityPrices,
             InstanceTimeZone timeZone,
+            CalendarFeedService calendarFeeds,
             @Value("${budgetowl.version}") String version) {
         this.administrators = administrators;
         this.settings = settings;
@@ -73,6 +76,7 @@ public class AdminService {
         this.metalPrices = metalPrices;
         this.securityPrices = securityPrices;
         this.timeZone = timeZone;
+        this.calendarFeeds = calendarFeeds;
         this.version = version;
     }
 
@@ -149,6 +153,15 @@ public class AdminService {
                         Map.of("field", "securityPricesEnabled"));
             }
             current.allowSecurityPrices(changes.securityPricesEnabled());
+        }
+
+        if (changes.calendarFeedsEnabled() != null) {
+            if (!changes.calendarFeedsEnabled() && current.isCalendarFeedsEnabled()) {
+                // Off ends every link, in this transaction, so a forgotten or leaked one cannot
+                // come back when the switch is turned on again (ADR-0075).
+                calendarFeeds.deleteEveryLink();
+            }
+            current.allowCalendarFeeds(changes.calendarFeedsEnabled());
         }
 
         if (changes.timeZone() != null) {
@@ -360,6 +373,9 @@ public class AdminService {
         if (changes.securityPricesEnabled() != null) {
             named.add("securityPricesEnabled");
         }
+        if (changes.calendarFeedsEnabled() != null) {
+            named.add("calendarFeedsEnabled");
+        }
         if (changes.timeZone() != null) {
             named.add("timeZone");
         }
@@ -385,7 +401,8 @@ public class AdminService {
                 current.version(),
                 current.isSecurityPricesEnabled(),
                 securityPrices.configured(),
-                securityPrices.host());
+                securityPrices.host(),
+                current.isCalendarFeedsEnabled());
     }
 
     private InstanceSettings require() {

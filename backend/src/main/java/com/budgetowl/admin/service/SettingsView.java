@@ -19,6 +19,7 @@ import java.time.Instant;
  * @param securityPricesConfigured whether the self-hoster has set a key for investment prices; the
  *     key itself is never on this record (ADR-0071)
  * @param securityPricesSource the host the server would ask for closing prices
+ * @param calendarFeedsEnabled whether members may make calendar links (ADR-0075)
  */
 public record SettingsView(
         boolean registrationOpen,
@@ -37,4 +38,5 @@ public record SettingsView(
         long version,
         boolean securityPricesEnabled,
         boolean securityPricesConfigured,
-        String securityPricesSource) {}
+        String securityPricesSource,
+        boolean calendarFeedsEnabled) {}

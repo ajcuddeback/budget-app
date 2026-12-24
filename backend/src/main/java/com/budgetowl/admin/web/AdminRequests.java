@@ -48,6 +48,11 @@ public final class AdminRequests {
         /** Optional; absent leaves investment prices as they are (ADR-0071). */
         private Boolean securityPricesEnabled;
 
+        /**
+         * Optional; absent leaves calendar links as they are. Off deletes every link (ADR-0075).
+         */
+        private Boolean calendarFeedsEnabled;
+
         /** Optional; absent leaves the time zone as it is. Checked against the tz database. */
         @Size(max = 64)
         private String timeZone;
@@ -95,6 +100,14 @@ public final class AdminRequests {
 
         public Boolean securityPricesEnabled() {
             return securityPricesEnabled;
+        }
+
+        public void setCalendarFeedsEnabled(Boolean calendarFeedsEnabled) {
+            this.calendarFeedsEnabled = calendarFeedsEnabled;
+        }
+
+        public Boolean calendarFeedsEnabled() {
+            return calendarFeedsEnabled;
         }
 
         public void setTimeZone(String timeZone) {
