@@ -25,7 +25,7 @@ test('@doc Notifications: the administrator turns them on', async ({ page, doc }
   await doc.capture(
     'admin',
     'Notifications under This instance on the Admin screen: off, what is sent and to whom, a Turn on notifications button, and the list of servers on your own network, with ntfy.lan on it.',
-    { focus: section, highlight: turnOn },
+    { focus: section },
   );
 });
 

@@ -1762,6 +1762,80 @@
     "viewport": "1280x720"
   },
   {
+    "name": "estimate-your-cars-value--admin",
+    "file": "userguide/images/estimate-your-cars-value--admin.png",
+    "guide": "estimate-your-cars-value",
+    "caption": "The VIN lookup part of Admin, switched off: it sends the VIN to vpic.nhtsa.dot.gov only when a member taps Look up, and nothing else.",
+    "capturedAt": "2026-12-24",
+    "commit": "eaf9f410",
+    "viewport": "1280x900"
+  },
+  {
+    "name": "estimate-your-cars-value--card-empty",
+    "file": "userguide/images/estimate-your-cars-value--card-empty.png",
+    "guide": "estimate-your-cars-value",
+    "caption": "About this car on the Subaru Outback’s Value history page: no details yet, not estimated, and an Edit details button.",
+    "capturedAt": "2026-12-24",
+    "commit": "eaf9f410",
+    "viewport": "1280x900"
+  },
+  {
+    "name": "estimate-your-cars-value--estimate",
+    "file": "userguide/images/estimate-your-cars-value--estimate.png",
+    "guide": "estimate-your-cars-value",
+    "caption": "Estimate its value for me ticked: a note that it is worked out on your server, Yearly drop 15, and Start from What I paid.",
+    "capturedAt": "2026-12-24",
+    "commit": "eaf9f410",
+    "viewport": "1280x900"
+  },
+  {
+    "name": "estimate-your-cars-value--list",
+    "file": "userguide/images/estimate-your-cars-value--list.png",
+    "guide": "estimate-your-cars-value",
+    "caption": "Subaru Outback on the Vehicles tab with its estimated value and the line Estimated: bought for $32,000.00 in March 2023, about 15% a year.",
+    "capturedAt": "2026-12-24",
+    "commit": "eaf9f410",
+    "viewport": "1280x900"
+  },
+  {
+    "name": "estimate-your-cars-value--lookup",
+    "file": "userguide/images/estimate-your-cars-value--lookup.png",
+    "guide": "estimate-your-cars-value",
+    "caption": "The details form after Look up: the VIN typed in, the note that only the VIN is sent to vpic.nhtsa.dot.gov, and the year, make and model filled in.",
+    "capturedAt": "2026-12-24",
+    "commit": "eaf9f410",
+    "viewport": "1280x900"
+  },
+  {
+    "name": "estimate-your-cars-value--phone",
+    "file": "userguide/images/estimate-your-cars-value--phone.png",
+    "guide": "estimate-your-cars-value",
+    "caption": "About this car in the app: 2021 Subaru Outback Premium, the end of its VIN, what was paid, the estimate, and Edit details.",
+    "capturedAt": "2026-12-24",
+    "commit": "eaf9f410",
+    "viewport": "390x844",
+    "source": "mobile/test/goldens/png/vehicle-card__light.png"
+  },
+  {
+    "name": "estimate-your-cars-value--phone-estimate",
+    "file": "userguide/images/estimate-your-cars-value--phone-estimate.png",
+    "guide": "estimate-your-cars-value",
+    "caption": "The details sheet in the app, scrolled to the estimate: Estimate its value for me ticked, Yearly drop 15, Start from What I paid, and Save details.",
+    "capturedAt": "2026-12-24",
+    "commit": "eaf9f410",
+    "viewport": "390x844",
+    "source": "mobile/test/goldens/png/vehicle-sheet-estimate__light.png"
+  },
+  {
+    "name": "estimate-your-cars-value--saved",
+    "file": "userguide/images/estimate-your-cars-value--saved.png",
+    "guide": "estimate-your-cars-value",
+    "caption": "About this car after saving: 2021 SUBARU Outback, bought for $32,000.00, and Estimated: bought for $32,000.00 in March 2023, about 15% a year.",
+    "capturedAt": "2026-12-24",
+    "commit": "eaf9f410",
+    "viewport": "1280x900"
+  },
+  {
     "name": "follow-house-prices-for-your-home--before",
     "file": "userguide/images/follow-house-prices-for-your-home--before.png",
     "guide": "follow-house-prices-for-your-home",
@@ -1812,9 +1886,9 @@
     "name": "get-reminders-on-your-phone--admin",
     "file": "userguide/images/get-reminders-on-your-phone--admin.png",
     "guide": "get-reminders-on-your-phone",
-    "caption": "Notifications under This instance on the Admin screen: off, what is sent and to whom, a Turn on notifications button, and the switch for servers on this network.",
+    "caption": "Notifications under This instance on the Admin screen: off, what is sent and to whom, a Turn on notifications button, and the list of servers on your own network, with ntfy.lan on it.",
     "capturedAt": "2026-12-24",
-    "commit": "151966e3",
+    "commit": "2a4ed7dd",
     "viewport": "1280x720"
   },
   {
@@ -5776,79 +5850,5 @@
     "capturedAt": "2026-12-11",
     "commit": "dcb2564e",
     "viewport": "1280x720"
-  },
-  {
-    "name": "estimate-your-cars-value--admin",
-    "file": "userguide/images/estimate-your-cars-value--admin.png",
-    "guide": "estimate-your-cars-value",
-    "caption": "The VIN lookup part of Admin, switched off: it sends the VIN to vpic.nhtsa.dot.gov only when a member taps Look up, and nothing else.",
-    "capturedAt": "2026-12-24",
-    "commit": "eaf9f410",
-    "viewport": "1280x900"
-  },
-  {
-    "name": "estimate-your-cars-value--card-empty",
-    "file": "userguide/images/estimate-your-cars-value--card-empty.png",
-    "guide": "estimate-your-cars-value",
-    "caption": "About this car on the Subaru Outback’s Value history page: no details yet, not estimated, and an Edit details button.",
-    "capturedAt": "2026-12-24",
-    "commit": "eaf9f410",
-    "viewport": "1280x900"
-  },
-  {
-    "name": "estimate-your-cars-value--estimate",
-    "file": "userguide/images/estimate-your-cars-value--estimate.png",
-    "guide": "estimate-your-cars-value",
-    "caption": "Estimate its value for me ticked: a note that it is worked out on your server, Yearly drop 15, and Start from What I paid.",
-    "capturedAt": "2026-12-24",
-    "commit": "eaf9f410",
-    "viewport": "1280x900"
-  },
-  {
-    "name": "estimate-your-cars-value--list",
-    "file": "userguide/images/estimate-your-cars-value--list.png",
-    "guide": "estimate-your-cars-value",
-    "caption": "Subaru Outback on the Vehicles tab with its estimated value and the line Estimated: bought for $32,000.00 in March 2023, about 15% a year.",
-    "capturedAt": "2026-12-24",
-    "commit": "eaf9f410",
-    "viewport": "1280x900"
-  },
-  {
-    "name": "estimate-your-cars-value--lookup",
-    "file": "userguide/images/estimate-your-cars-value--lookup.png",
-    "guide": "estimate-your-cars-value",
-    "caption": "The details form after Look up: the VIN typed in, the note that only the VIN is sent to vpic.nhtsa.dot.gov, and the year, make and model filled in.",
-    "capturedAt": "2026-12-24",
-    "commit": "eaf9f410",
-    "viewport": "1280x900"
-  },
-  {
-    "name": "estimate-your-cars-value--phone",
-    "file": "userguide/images/estimate-your-cars-value--phone.png",
-    "guide": "estimate-your-cars-value",
-    "caption": "About this car in the app: 2021 Subaru Outback Premium, the end of its VIN, what was paid, the estimate, and Edit details.",
-    "capturedAt": "2026-12-24",
-    "commit": "eaf9f410",
-    "viewport": "390x844",
-    "source": "mobile/test/goldens/png/vehicle-card__light.png"
-  },
-  {
-    "name": "estimate-your-cars-value--phone-estimate",
-    "file": "userguide/images/estimate-your-cars-value--phone-estimate.png",
-    "guide": "estimate-your-cars-value",
-    "caption": "The details sheet in the app, scrolled to the estimate: Estimate its value for me ticked, Yearly drop 15, Start from What I paid, and Save details.",
-    "capturedAt": "2026-12-24",
-    "commit": "eaf9f410",
-    "viewport": "390x844",
-    "source": "mobile/test/goldens/png/vehicle-sheet-estimate__light.png"
-  },
-  {
-    "name": "estimate-your-cars-value--saved",
-    "file": "userguide/images/estimate-your-cars-value--saved.png",
-    "guide": "estimate-your-cars-value",
-    "caption": "About this car after saving: 2021 SUBARU Outback, bought for $32,000.00, and Estimated: bought for $32,000.00 in March 2023, about 15% a year.",
-    "capturedAt": "2026-12-24",
-    "commit": "eaf9f410",
-    "viewport": "1280x900"
   }
 ]
