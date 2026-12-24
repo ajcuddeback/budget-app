@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import com.budgetowl.asset.domain.AssetEstimate;
 import com.budgetowl.asset.domain.AssetValueSource;
 import com.budgetowl.asset.service.AssetService;
 import com.budgetowl.asset.service.AssetViews.AssetView;
@@ -34,9 +35,10 @@ import org.testcontainers.containers.PostgreSQLContainer;
  * (#151)"): every asset keeps its kind, valuation, value and history, no vehicle is estimated, the
  * VIN lookup is off, and the checks the migration recreates accept every value the chain allows.
  *
- * <p>The database is migrated to {@code V76}, the last version before these, given a household
+ * <p>The database is migrated to {@code V77}, the last version before these, given a household
  * shaped like the demo one (a home with two values, a car, a typed metal holding and an investment
- * a bank values), and then upgraded by the application's own start-up.
+ * a bank values) and a second home that follows the house price index with an {@code INDEX} entry,
+ * and then upgraded by the application's own start-up.
  */
 @SpringBootTest
 @DisplayNameGeneration(DisplayNameGenerator.ReplaceUnderscores.class)
@@ -50,12 +52,13 @@ class VehicleEstimateUpgradeIT {
     private static final UUID CAR = UUID.fromString("00000000-0000-0000-0000-0000000000c2");
     private static final UUID BARS = UUID.fromString("00000000-0000-0000-0000-0000000000c4");
     private static final UUID BROKERAGE = UUID.fromString("00000000-0000-0000-0000-0000000000c6");
+    private static final UUID COTTAGE = UUID.fromString("00000000-0000-0000-0000-0000000000c7");
 
     private static final LocalDate TODAY = LocalDate.now(ZoneOffset.UTC);
 
     static {
         POSTGRES.start();
-        PayoffPlanExtraUpgradeIT.migrate(POSTGRES, "76");
+        PayoffPlanExtraUpgradeIT.migrate(POSTGRES, "77");
         try (Connection owner = PayoffPlanExtraUpgradeIT.connect(POSTGRES)) {
             owner.setAutoCommit(false);
             PayoffPlanExtraUpgradeIT.household(owner, OWNER, "ada@example.com", DEMO, "Demo");
@@ -68,9 +71,19 @@ class VehicleEstimateUpgradeIT {
             value(owner, BARS, "570.00", TODAY.minusDays(10), "MANUAL");
             asset(owner, BROKERAGE, "Brokerage", "INVESTMENT", null);
             value(owner, BROKERAGE, "52000.00", TODAY.minusDays(1), "BANK");
+            // V77's estimate: a home following the index from its typed value, with one estimate.
+            asset(owner, COTTAGE, "Cottage", "PROPERTY", null);
+            PayoffPlanExtraUpgradeIT.update(
+                    owner,
+                    "UPDATE assets SET estimate = 'HOUSE_PRICE_INDEX', index_area = 'STATE',"
+                            + " index_place_id = 'OH', index_series = 'PURCHASE_ONLY'"
+                            + " WHERE id = ?",
+                    COTTAGE);
+            value(owner, COTTAGE, "200000.00", TODAY.minusDays(200), "MANUAL");
+            value(owner, COTTAGE, "210000.00", TODAY.minusDays(100), "INDEX");
             owner.commit();
         } catch (SQLException e) {
-            throw new IllegalStateException("could not seed the V76 database", e);
+            throw new IllegalStateException("could not seed the V77 database", e);
         }
     }
 
@@ -151,7 +164,33 @@ class VehicleEstimateUpgradeIT {
         assertThat(car.vehicle().vinEnding()).isNull();
         assertThat(car.vehicle().estimateRate()).isNull();
         assertThat(home.vehicle()).isNull();
-        assertThat(netWorth.netWorth(OWNER).assets().amount()).isEqualByComparingTo("479070");
+        // With the cottage's index estimate.
+        assertThat(netWorth.netWorth(OWNER).assets().amount()).isEqualByComparingTo("689070");
+    }
+
+    @Test
+    void a_home_following_the_house_price_index_keeps_its_estimate_and_its_index_entry() {
+        JdbcTemplate jdbc = new JdbcTemplate(dataSource);
+        AssetView cottage = assets.get(OWNER, COTTAGE);
+
+        assertThat(cottage.estimate()).isEqualTo(AssetEstimate.HOUSE_PRICE_INDEX);
+        assertThat(cottage.valueSource()).isEqualTo(AssetValueSource.INDEX);
+        assertThat(cottage.value().amount()).isEqualByComparingTo("210000");
+        assertThat(cottage.valueAsOf()).isEqualTo(TODAY.minusDays(100));
+        assertThat(cottage.vehicle()).isNull();
+        assertThat(
+                        jdbc.queryForList(
+                                "SELECT source FROM asset_values WHERE asset_id = ?"
+                                        + " ORDER BY value_as_of",
+                                String.class,
+                                COTTAGE))
+                .containsExactly("MANUAL", "INDEX");
+        assertThat(
+                        jdbc.queryForObject(
+                                "SELECT index_place_id FROM assets WHERE id = ?",
+                                String.class,
+                                COTTAGE))
+                .isEqualTo("OH");
     }
 
     @Test
@@ -160,7 +199,7 @@ class VehicleEstimateUpgradeIT {
 
         assertThat(estimates.refreshAll()).isZero();
         assertThat(jdbc.queryForObject("SELECT count(*) FROM asset_values", Long.class))
-                .isEqualTo(5);
+                .isEqualTo(7);
         assertThat(
                         jdbc.queryForObject(
                                 "SELECT count(*) FROM asset_values WHERE source = 'ESTIMATE'",

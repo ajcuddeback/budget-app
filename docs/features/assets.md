@@ -1840,7 +1840,7 @@ The job finds nothing to do. A phone a release behind shows an estimated car as 
 with its current (estimated) value and date; renaming it there leaves the estimate on, and typing a new
 value there turns it off, as #63 asks. The server upgrades first; a new phone build shows the details and
 the estimate only when the server sends `vehicle`. Tested by `VehicleEstimateUpgradeIT` against
-demo-shaped data (V76 → V78).
+demo-shaped data with a home already following the house price index (V77 → V78).
 
 ### Security considerations (threat model)
 
@@ -1897,8 +1897,9 @@ demo-shaped data (V76 → V78).
   history and net worth, reconciliation, a changed rate, a start from a typed value, the cap, what turns
   it off and what does not (an older client's rename and echo), the job, and the lookup's switch,
   refusals, limit and admin switch.
-- `VehicleEstimateUpgradeIT`: V76 → V78 against demo-shaped data, and every value the recreated checks
-  allow.
+- `VehicleEstimateUpgradeIT`: V77 → V78 against demo-shaped data and a home following the index with
+  an `INDEX` entry (both kept), and every value the recreated checks allow.
+- `ApplicationRoleRestrictionsIT`: the runtime role writes, revalues and removes an `ESTIMATE` entry.
 
 ### As built (web and phone)
 

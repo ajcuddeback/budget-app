@@ -613,6 +613,76 @@ class ApplicationRoleRestrictionsIT {
                 });
     }
 
+    /**
+     * A car's estimate (V78) is written as this role, by a member's save and by the curve job: the
+     * vehicle's facts on its row, and {@code ESTIMATE} value entries written, revalued and removed.
+     * Rolled back, so the database is as it was.
+     */
+    @Test
+    void canWriteAVehiclesEstimate() {
+        JdbcTemplate jdbc = new JdbcTemplate(dataSource);
+        UUID household = UUID.randomUUID();
+        UUID car = UUID.randomUUID();
+
+        assertThatCode(
+                        () ->
+                                new TransactionTemplate(transactionManager)
+                                        .executeWithoutResult(
+                                                status -> {
+                                                    jdbc.update(
+                                                            "INSERT INTO households (id, name,"
+                                                                    + " base_currency) VALUES (?,"
+                                                                    + " 'Estimated', 'USD')",
+                                                            household);
+                                                    jdbc.update(
+                                                            "INSERT INTO assets (id, household_id,"
+                                                                    + " name, kind, currency,"
+                                                                    + " valuation, estimate,"
+                                                                    + " purchase_price,"
+                                                                    + " purchase_date,"
+                                                                    + " estimate_rate,"
+                                                                    + " estimate_from,"
+                                                                    + " estimate_start_value,"
+                                                                    + " estimate_start_date) VALUES"
+                                                                    + " (?, ?, 'Civic', 'VEHICLE',"
+                                                                    + " 'USD', 'MANUAL',"
+                                                                    + " 'DEPRECIATION', 32000, DATE"
+                                                                    + " '2024-03-15', 15,"
+                                                                    + " 'PURCHASE', 32000, DATE"
+                                                                    + " '2024-03-15')",
+                                                            car,
+                                                            household);
+                                                    jdbc.update(
+                                                            "INSERT INTO asset_values (id,"
+                                                                    + " household_id, asset_id,"
+                                                                    + " value, value_as_of, source)"
+                                                                    + " VALUES (gen_random_uuid(),"
+                                                                    + " ?, ?, 32000, DATE"
+                                                                    + " '2024-03-15', 'ESTIMATE')",
+                                                            household,
+                                                            car);
+                                                    assertThat(
+                                                                    jdbc.update(
+                                                                            "UPDATE asset_values"
+                                                                                    + " SET value ="
+                                                                                    + " 31600 WHERE"
+                                                                                    + " asset_id = ?",
+                                                                            car))
+                                                            .isEqualTo(1);
+                                                    assertThat(
+                                                                    jdbc.update(
+                                                                            "DELETE FROM"
+                                                                                    + " asset_values"
+                                                                                    + " WHERE asset_id"
+                                                                                    + " = ? AND source"
+                                                                                    + " = 'ESTIMATE'",
+                                                                            car))
+                                                            .isEqualTo(1);
+                                                    status.setRollbackOnly();
+                                                }))
+                .doesNotThrowAnyException();
+    }
+
     @Test
     void andTheConstraintsItCannotDropStillRefuseBadData() {
         // The point of the whole arrangement, in one assertion: a CHECK the connection cannot drop
