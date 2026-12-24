@@ -2135,8 +2135,8 @@
       "code" : "validation-failed",
       "correlationId" : "fixture-correlation",
       "params" : {
-        "field" : "warningPercent",
-        "reason" : "thresholds-out-of-order"
+        "reason" : "thresholds-out-of-order",
+        "field" : "warningPercent"
       }
     }
   }, {
@@ -2813,13 +2813,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       } ],
       "total" : "15.9900",
       "outstanding" : "15.9900",
@@ -2887,13 +2890,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       } ],
       "total" : "15.9900",
       "outstanding" : "15.9900",
@@ -3129,13 +3135,16 @@
           "beforeStart" : false,
           "version" : null,
           "paidByCardPayment" : null,
-          "paidWithoutTransaction" : false
+          "paidWithoutTransaction" : false,
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "nextTermsChange" : null,
-        "version" : 0
+        "version" : 0,
+        "endDate" : null,
+        "ended" : false
       } ],
       "total" : "15.9900",
       "outstanding" : "15.9900",
