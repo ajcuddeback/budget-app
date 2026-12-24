@@ -21,6 +21,7 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 - **Where you went over.** When a month goes over, Budget and Home say which account the extra came out of, and which card it sits on. (#30)
 - **Tips to avoid card interest.** Budget, Home and a card's page suggest paying a card before its due date, show the sums, and can be dismissed. (#31)
 - Admin has a new System health page: your last backup and whether it failed, how full your disks are, and whether background tasks ran.
+- **Your home's value can follow house prices in your area.** Once your administrator turns on the house price index, a home can follow it for its state or metro area, starting from what you paid or your last value. A value you type always wins. (#150, #63)
 
 ### Fixed
 
