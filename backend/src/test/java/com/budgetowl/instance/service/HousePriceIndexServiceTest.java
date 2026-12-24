@@ -45,7 +45,7 @@ class HousePriceIndexServiceTest {
     }
 
     @Test
-    void quarters_either_side_of_a_gap_are_not_compared() {
+    void quarters_ten_years_apart_may_have_moved_far() {
         assertThat(
                         HousePriceIndexService.plausible(
                                 series("2015-Q1", "220.45", "2025-Q1", "405.10"), series()))
@@ -69,5 +69,29 @@ class HousePriceIndexServiceTest {
                         HousePriceIndexService.plausible(
                                 series("2026-Q2", "428.30", "2026-Q3", "431.17"), stored))
                 .isTrue();
+    }
+
+    @Test
+    void a_series_that_drops_a_quarter_already_stored_is_refused() {
+        TreeMap<IndexQuarter, BigDecimal> stored =
+                series("2015-Q1", "220.45", "2026-Q2", "428.30", "2026-Q3", "431.17");
+
+        assertThat(
+                        HousePriceIndexService.plausible(
+                                series("2026-Q2", "428.30", "2026-Q3", "431.17"), stored))
+                .isFalse();
+    }
+
+    @Test
+    void across_a_gap_each_missing_quarter_allows_one_more_step() {
+        // Two quarters apart: at most ×1.5², 2.25.
+        assertThat(
+                        HousePriceIndexService.plausible(
+                                series("2026-Q1", "100.00", "2026-Q3", "225.00"), series()))
+                .isTrue();
+        assertThat(
+                        HousePriceIndexService.plausible(
+                                series("2026-Q1", "100.00", "2026-Q3", "225.01"), series()))
+                .isFalse();
     }
 }

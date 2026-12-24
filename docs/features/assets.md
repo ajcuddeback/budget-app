@@ -1447,7 +1447,7 @@ investment.
 
 **Status:** built for 0.7.0, on the server, the web, the phone and in the user guide. #150 is the
 owner's decision (*FHFA, opt-in, a typed value always wins*), and this meets #63's rules for homes.
-The reasoning is ADR-0072. #63's vehicle half is `vehicle-value` (ADR-0073).
+The reasoning is ADR-0072.
 
 ### What it is
 
@@ -1507,8 +1507,9 @@ administrator switches it on.
    it back on, which starts from that typed value. A value typed for an earlier day is history and
    changes nothing.
 5. **An echo is not a typed value.** A `PATCH` whose `value` and `valueAsOf` are exactly the home's
-   current value and its day changes nothing. A client a release behind sends both back with a
-   rename, and that must not stop the estimate.
+   current value and its day, where that value is an `INDEX` estimate, changes nothing, whether
+   the home still follows the index or not. A client a release behind sends both back with a
+   rename, and that must neither stop the estimate nor turn it into a typed value.
 6. **Stopping.** `estimate: null` turns it off. The estimates already recorded stay as history, and
    the area is kept so that turning it on again offers it. Leaving `estimate` out changes nothing,
    which is what every older client does.
@@ -1519,7 +1520,10 @@ administrator switches it on.
 8. **A failed or missing download changes nothing.** The home keeps its last estimate and its date,
    and is never set to zero. An area that a later file no longer carries keeps its stored series.
 9. **A sanity bound** (#63). A refresh that would move a home's newest estimate by more than ×1.25,
-   either way, from the one already recorded is **held back**. The recorded estimates stay, and
+   either way, from the one already recorded, or from the starting value when none is recorded
+   yet, is **held back**. A refresh never removes an estimate: one whose index no longer reaches
+   the starting quarter changes nothing, and one that would drop a recorded quarter is held
+   back. The recorded estimates stay, and
    the home says so: *"The latest figures moved this estimate more than expected, so the last one is
    kept."* (`homeIndex.heldBack`). The next refresh that passes clears it, and so does starting
    again. Starting is not bounded, since the household asked for it.
@@ -1547,19 +1551,21 @@ administrator switches it on.
   kept. **Anything unexpected refuses the whole file**: a line with the wrong number of fields or a
   broken quote, bytes that are not UTF-8, or a kept row whose id, name (1–100 characters, no control
   characters), year (1970–2200), quarter or index is not the shape it must be, or a quarter twice
-  in one series. The index is read from its text, plain decimal (`^\d{1,5}(\.\d{1,6})?$`), before
-  any `BigDecimal` exists, and must be above zero. A blank `index_nsa` (an early quarter FHFA has no
+  in one series, more than 60 states or 1,000 metro areas, or a series longer than 400 quarters.
+  The index is read from its text, plain decimal (`^\d{1,5}(\.\d{1,6})?$`), before any
+  `BigDecimal` exists, and must be above zero and below 100,000 once rounded to four places. A blank `index_nsa` (an early quarter FHFA has no
   figure for) is skipped.
 - **Judged before it is kept** (`HousePriceIndexService.keep`). A file with fewer than 50 state or
   100 metro series is refused whole. Each series is then judged alone. No quarter may move more than
-  ×1.5 from the quarter before, and no quarter already stored may be revised by more than ×1.25. A
-  series that fails keeps the stored one for that place. Only the series a home can follow are
+  ×1.5 from the quarter before, or ×1.5ⁿ across a gap of n quarters. No quarter already stored may
+  be revised by more than ×1.25, or be missing. A series that fails keeps the stored one for that
+  place, and its place keeps its name. A download that stores no series is not recorded as stored. Only the series a home can follow are
   stored: about 110,000 rows.
 - **Then every following home is re-estimated**, each in its own transaction under its row lock,
   so one home that cannot be done does not stop the rest. Each estimate written marks net worth
   history stale through the usual flush watch.
 - **Registered with System health** as `HOUSE_PRICE_INDEX` (ADR-0070). It reads *Off* while the
-  switch is off.
+  switch is off. It runs on a thread of its own, so a slow download holds up no other job.
 
 ### API
 
@@ -1582,7 +1588,7 @@ administrator switches it on.
 
 ### Data model (V77)
 
-- `assets.estimate` (`HOUSE_PRICE_INDEX` or null; V78 adds `DEPRECIATION` for vehicles). The area
+- `assets.estimate` (`HOUSE_PRICE_INDEX` or null). The area
   is `index_area`, `index_place_id` and `index_series`, set together and only on a `PROPERTY`. They
   are kept when the estimate stops. `index_held_back` is a boolean. `ck_assets_house_price_index`
   keeps the estimate to a `MANUAL` home with an area.
@@ -1600,7 +1606,7 @@ An existing install sees no change. The switch is off, every asset keeps its val
 history, every entry keeps its source, and the new tables are empty. Nothing is downloaded until
 the administrator turns the index on. Nothing is backfilled and every check only widens.
 `HomeIndexUpgradeIT` migrates a demo-shaped database to V77 and checks that the assets, entries and
-net worth are unchanged. A phone or browser a release behind shows a following home as a typed
+net worth are unchanged, and that a home from before the upgrade can then follow the index. A phone or browser a release behind shows a following home as a typed
 home with its latest estimate. Renaming it keeps it following. Typing a new value stops it, which
 is rule 4 working as meant.
 
@@ -1663,8 +1669,10 @@ is rule 4 working as meant.
   It also checks that switching the index on in Admin asks for a download at the next check and
   that the settings response names the host, and that System health records the job as skipped
   while the switch is off and as failed after a failed download.
-- `ArchitectureTest` keeps the refresh's one cross-household read (`IndexFollowers`, ids only) off
-  the repositories.
+- `ArchitectureTest` keeps every repository method household-scoped, which is why the refresh's
+  one cross-household read is `IndexFollowers`, a JDBC component returning `(householdId, assetId)`
+  pairs.
+- `ApplicationRoleRestrictionsIT` writes the three index tables as the runtime role.
 - Web: `asset-text.spec.ts` checks the PATCH body (a rename never sends `estimate`; ticking,
   unticking, a typed value with the box cleared or ticked) and the sentences. `admin.page.spec.ts`
   checks the switch. `tools/ui/specs/app/home-index.spec.ts` drives the form, the card, a
@@ -1740,9 +1748,10 @@ needs the VIN, and the lookup never touches the value.
   difference. Saving the same settings twice changes no entry. Points before the curve's start (from an
   earlier curve) are history and stay.
 - **The job** (`VehicleEstimates.refreshAll`, every 6 hours from 15 minutes after start-up, off in the
-  test suite by `budgetowl.vehicle-values.scheduler-enabled`) brings every estimated vehicle up to date,
-  each in a short transaction of its own with the asset's row locked, so a new monthly point appears on
-  its day. It makes no outbound call and is idempotent. It is the System health job
+  test suite by `budgetowl.vehicle-values.scheduler-enabled`, on a thread of its own as the house price
+  refresh is) brings every estimated vehicle up to date, each in a short transaction of its own with the
+  asset's row locked, so a new monthly point appears on its day. It makes no outbound call and is
+  idempotent. It is the System health job
   `VEHICLE_ESTIMATES` (ADR-0070): never off, *Car value estimates* on both clients; a run where every
   car failed is `FAILED`, some `PARTLY_FAILED`.
 - **What a household sees:** *Estimated: bought for $32,000 in Mar 2023, about 15% a year* (or *Estimated
@@ -1866,7 +1875,8 @@ demo-shaped data (V76 → V78).
   9. *A heavy write.* A curve has at most about 540 points and the cap of 1,000 values holds; the job reads
      ids across households (`EstimatedVehicles`) and loads each asset by `(id, householdId)`.
   10. *The estimate overwrites what a member typed.* No point is written on a day with a typed value; a
-      differing typed value turns the estimate off; an older client's unchanged echo does not.
+      differing typed value turns the estimate off; an older client's unchanged echo of the current
+      `ESTIMATE` point (same amount, same day) does not, as a home's `INDEX` echo does not.
   11. *The job and a member race.* Both take the asset's row lock (`SELECT … FOR UPDATE`).
 - **Money.** `BigDecimal` throughout; amounts and the rate are strings on the wire; rounded half-even
   once. An estimate moves no money and records no transaction (CLAUDE.md #13): it is a valuation, and the

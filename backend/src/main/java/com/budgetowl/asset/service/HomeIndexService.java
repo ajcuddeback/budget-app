@@ -12,6 +12,7 @@ import com.budgetowl.common.ConflictException;
 import com.budgetowl.common.ErrorCode;
 import com.budgetowl.common.InvalidRequestException;
 import com.budgetowl.common.Money;
+import com.budgetowl.common.Ratio;
 import com.budgetowl.common.jobs.BackgroundJobs;
 import com.budgetowl.common.jobs.JobRecorder;
 import com.budgetowl.common.jobs.JobResult;
@@ -21,16 +22,17 @@ import com.budgetowl.instance.domain.HousePriceSeries;
 import com.budgetowl.instance.domain.IndexQuarter;
 import com.budgetowl.instance.service.HousePriceIndexService;
 import java.math.BigDecimal;
-import java.math.MathContext;
 import java.math.RoundingMode;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 import java.util.TreeMap;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -39,25 +41,9 @@ import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
- * A home's value from the house price index (#150, #63; docs/features/assets.md, ADR-0072).
- *
- * <p><b>The rule.</b> A home that follows the index starts from its <em>newest typed value</em>,
- * the anchor. For every quarter the stored index has after the anchor's, it is worth anchor × (that
- * quarter's index ÷ the anchor quarter's index), rounded half-even to the currency's minor unit
- * once. Each is a value entry with source {@code INDEX}, dated the quarter's last day, so value
- * history, equity, net worth and its history read it as any value entry. Those entries are the
- * estimate's own: each refresh rewrites the ones after the anchor to match the index as FHFA now
- * publishes it, and touches nothing else.
- *
- * <p><b>A typed value always wins</b> ({@link #typed}). A value typed as the newest one removes the
- * estimates from its day on and stops the estimate, until the household starts it again.
- *
- * <p><b>A refresh is bounded</b>: one that would move the newest estimate by more than {@link
- * #MAXIMUM_CHANGE} either way from the one already recorded is held back, keeping the recorded
- * estimates, and says so on the home. A failed or missing download changes nothing, so a home keeps
- * its last estimate and its date, never zero.
- *
- * <p>Nothing here logs a value or a place: lines carry ids.
+ * A home's value from the house price index (#150, #63): starting it, the typed value that stops
+ * it, and the refresh that rewrites its estimates. The rules are docs/features/assets.md, "Home
+ * value from the house price index", and ADR-0072. Nothing here logs a value or a place.
  */
 @Service
 public class HomeIndexService {
@@ -380,11 +366,13 @@ public class HomeIndexService {
                 newestRecorded = estimate;
             }
         }
-        if (bounded && newestRecorded != null && !wanted.isEmpty()) {
-            BigDecimal next = wanted.getLast().value().amount();
-            if (!within(next, newestRecorded.value())) {
-                asset.holdBackIndex(true);
-                return Outcome.HELD_BACK;
+        if (bounded) {
+            Outcome refused = bound(wanted, recorded, newestRecorded, anchor.get());
+            if (refused != null) {
+                if (refused == Outcome.HELD_BACK) {
+                    asset.holdBackIndex(true);
+                }
+                return refused;
             }
         }
         asset.holdBackIndex(false);
@@ -436,14 +424,30 @@ public class HomeIndexService {
         return values.findBySource(asset.householdId(), asset.id(), AssetValueSource.INDEX);
     }
 
-    static boolean within(BigDecimal value, BigDecimal reference) {
-        if (reference.signum() == 0) {
-            return value.signum() == 0;
+    /**
+     * The sanity bound on a refresh (#63): what it refuses, or null to go ahead. A refresh never
+     * takes away an estimate already recorded: an index that no longer reaches the anchor's quarter
+     * changes nothing, and one that would drop a recorded quarter is held back. The newest estimate
+     * may move at most {@link #MAXIMUM_CHANGE} from the newest one recorded, or from the anchor
+     * when none is, so a first estimate is bounded too.
+     */
+    private static Outcome bound(
+            List<Estimate> wanted,
+            Map<LocalDate, AssetValue> recorded,
+            AssetValue newestRecorded,
+            AssetValue anchor) {
+        if (wanted.isEmpty()) {
+            return recorded.isEmpty() ? Outcome.UNCHANGED : Outcome.NO_DATA;
         }
-        BigDecimal ratio = value.divide(reference, MathContext.DECIMAL64);
-        return ratio.compareTo(MAXIMUM_CHANGE) <= 0
-                && ratio.compareTo(BigDecimal.ONE.divide(MAXIMUM_CHANGE, MathContext.DECIMAL64))
-                        >= 0;
+        Set<LocalDate> days = new HashSet<>();
+        wanted.forEach(estimate -> days.add(estimate.day()));
+        if (!days.containsAll(recorded.keySet())) {
+            return Outcome.HELD_BACK;
+        }
+        BigDecimal reference = newestRecorded != null ? newestRecorded.value() : anchor.value();
+        return Ratio.within(wanted.getLast().value().amount(), reference, MAXIMUM_CHANGE)
+                ? null
+                : Outcome.HELD_BACK;
     }
 
     private static InvalidRequestException invalid(String detail, String field) {

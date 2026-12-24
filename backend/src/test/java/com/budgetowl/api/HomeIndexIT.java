@@ -15,6 +15,7 @@ import com.budgetowl.instance.persistence.InstanceSettingsRepository;
 import com.budgetowl.instance.service.HousePriceIndexFile;
 import com.budgetowl.instance.service.HousePriceIndexService;
 import com.budgetowl.instance.service.HousePriceIndexSource;
+import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.time.Clock;
 import java.util.ArrayList;
@@ -64,6 +65,9 @@ class HomeIndexIT extends ApiTestBase {
 
     /** Ohio's purchase-only index by quarter, which a test may revise or extend. */
     private final Map<String, String> ohio = new LinkedHashMap<>();
+
+    /** Pennsylvania's, empty unless a test gives it quarters. */
+    private final Map<String, String> pennsylvania = new LinkedHashMap<>();
 
     @AfterEach
     void restoreTheSingletonIndex() {
@@ -589,8 +593,174 @@ class HomeIndexIT extends ApiTestBase {
                                 "SELECT due_at IS NOT NULL FROM house_price_index_refresh",
                                 Boolean.class))
                 .isTrue();
-        assertThat(household.member().patch("/api/admin/settings", "{\"version\":0}").status())
+    }
+
+    // ------------------------------------------------------------ the bound cannot be skipped
+
+    @Test
+    void a_series_that_loses_its_older_quarters_does_not_wipe_the_estimates() {
+        Household household = loadedIndex();
+        UUID home = home(household.owner(), "200000.00", BOUGHT_ON);
+        follow(household.owner(), home, "STATE", "OH");
+        ohio.remove("2015-1");
+        ohio.remove("2015-2");
+        due();
+
+        homeIndex.refresh();
+
+        JsonNode after = json(household.owner().get("/api/assets/" + home));
+        assertThat(after.get("value").asString()).isEqualTo("391172.6000");
+        assertThat(sources(household.owner(), home))
+                .containsExactly(
+                        "INDEX@2026-09-30",
+                        "INDEX@2026-06-30",
+                        "INDEX@2015-06-30",
+                        "MANUAL@2015-02-14");
+    }
+
+    @Test
+    void a_first_estimate_after_a_gap_is_bounded_against_the_starting_value() {
+        pennsylvania.put("2026-1", "200.00");
+        Household household = loadedIndex();
+        UUID home = home(household.owner(), "300000.00", "2026-02-01");
+        follow(household.owner(), home, "STATE", "PA");
+        // Q2 is missing, and Q3 is ×1.6: within ×1.5 a quarter across the gap, past ×1.25 on the
+        // home with nothing recorded yet.
+        pennsylvania.put("2026-3", "320.00");
+        due();
+
+        homeIndex.refresh();
+
+        JsonNode after = json(household.owner().get("/api/assets/" + home));
+        assertThat(after.get("value").asString()).isEqualTo("300000.0000");
+        assertThat(after.get("homeIndex").get("heldBack").asBoolean()).isTrue();
+        assertThat(sources(household.owner(), home)).containsExactly("MANUAL@2026-02-01");
+    }
+
+    @Test
+    void a_download_whose_every_series_is_refused_is_not_recorded_as_stored() {
+        loadedIndex();
+        Object loadedBefore =
+                jdbc.queryForObject(
+                        "SELECT loaded_at FROM house_price_index_refresh", Object.class);
+        source.factor = new BigDecimal("2");
+        source.ohioName = "Ohio renamed";
+        due();
+
+        homeIndex.refresh();
+
+        assertThat(
+                        jdbc.queryForObject(
+                                "SELECT loaded_at FROM house_price_index_refresh", Object.class))
+                .isEqualTo(loadedBefore);
+        assertThat(
+                        jdbc.queryForObject(
+                                "SELECT name FROM house_price_index_places WHERE place_id = 'OH'",
+                                String.class))
+                .isEqualTo("Ohio");
+        assertThat(lastResult()).isEqualTo(JobResult.FAILED);
+    }
+
+    @Test
+    void an_echo_of_an_estimate_from_a_home_that_stopped_following_changes_nothing() {
+        Household household = loadedIndex();
+        UUID home = home(household.owner(), "200000.00", BOUGHT_ON);
+        follow(household.owner(), home, "STATE", "OH");
+        household
+                .owner()
+                .patch(
+                        "/api/assets/" + home,
+                        "{\"estimate\":null,\"version\":" + version(household.owner(), home) + "}");
+
+        ApiResponse saved =
+                household
+                        .owner()
+                        .patch(
+                                "/api/assets/" + home,
+                                "{\"name\":\"Our house\",\"valuation\":\"MANUAL\","
+                                        + "\"value\":\"391172.60\",\"valueAsOf\":\"2026-09-30\","
+                                        + "\"version\":"
+                                        + version(household.owner(), home)
+                                        + "}");
+
+        assertThat(saved.status()).isEqualTo(200);
+        assertThat(sources(household.owner(), home))
+                .containsExactly(
+                        "INDEX@2026-09-30",
+                        "INDEX@2026-06-30",
+                        "INDEX@2015-06-30",
+                        "MANUAL@2015-02-14");
+    }
+
+    // ------------------------------------------------------------------------ the transports
+
+    @Test
+    void the_cookie_transport_needs_a_csrf_token_for_the_new_fields() {
+        Household household = loadedIndex();
+        UUID home = home(household.owner(), "200000.00", BOUGHT_ON);
+
+        ApiResponse refused =
+                signIn(OWNER_EMAIL, OWNER_SECRET)
+                        .withoutCsrfToken()
+                        .patch(
+                                "/api/assets/" + home,
+                                "{\"estimate\":\"HOUSE_PRICE_INDEX\",\"indexArea\":\"STATE\","
+                                        + "\"indexPlaceId\":\"OH\",\"version\":"
+                                        + version(household.owner(), home)
+                                        + "}");
+
+        assertThat(refused.status()).isEqualTo(403);
+        assertThat(refused.stringField("code")).isEqualTo("csrf-token-required");
+        assertThat(json(household.owner().get("/api/assets/" + home)).get("estimate").isNull())
+                .isTrue();
+    }
+
+    @Test
+    void the_bearer_transport_starts_it_and_reads_the_areas_identically() {
+        Household household = loadedIndex();
+        UUID home = home(household.owner(), "200000.00", BOUGHT_ON);
+        ApiClient phone = mobile(OWNER_EMAIL, OWNER_SECRET, "Ada's phone");
+        ApiClient viewersPhone = mobile(VIEWER_EMAIL, VIEWER_SECRET, "Alan's phone");
+
+        assertThat(follow(phone, home, "STATE", "OH").status()).isEqualTo(200);
+        assertThat(viewersPhone.get("/api/house-price-index").status()).isEqualTo(200);
+        assertThat(
+                        viewersPhone
+                                .patch(
+                                        "/api/assets/" + home,
+                                        "{\"estimate\":null,\"version\":"
+                                                + version(phone, home)
+                                                + "}")
+                                .status())
                 .isEqualTo(403);
+    }
+
+    @Test
+    void anybody_but_the_administrator_is_refused_and_the_index_stays_off() {
+        Household household = seedHousehold();
+        long settingsVersion =
+                json(household.owner().get("/api/admin/settings")).get("version").asLong();
+
+        ApiResponse refused =
+                household
+                        .member()
+                        .patch(
+                                "/api/admin/settings",
+                                "{\"housePriceIndexEnabled\":true,\"version\":"
+                                        + settingsVersion
+                                        + "}");
+
+        assertThat(refused.status()).isEqualTo(403);
+        assertThat(
+                        jdbc.queryForObject(
+                                "SELECT house_price_index_enabled FROM instance_settings",
+                                Boolean.class))
+                .isFalse();
+        assertThat(
+                        jdbc.queryForObject(
+                                "SELECT due_at IS NULL FROM house_price_index_refresh",
+                                Boolean.class))
+                .isTrue();
     }
 
     // ----------------------------------------------------------------------------- helpers
@@ -739,10 +909,23 @@ class HomeIndexIT extends ApiTestBase {
                             .append(',')
                             .append(parts[1])
                             .append(',')
-                            .append(value)
+                            .append(scaled(value))
                             .append(",\n");
                 });
-        csv.append("traditional,all-transactions,quarterly,State,Ohio,OH,1990,1,120.30,\n");
+        pennsylvania.forEach(
+                (quarter, value) -> {
+                    String[] parts = quarter.split("-");
+                    csv.append("traditional,purchase-only,quarterly,State,Pennsylvania,PA,")
+                            .append(parts[0])
+                            .append(',')
+                            .append(parts[1])
+                            .append(',')
+                            .append(scaled(value))
+                            .append(",\n");
+                });
+        csv.append("traditional,all-transactions,quarterly,State,Ohio,OH,1990,1,")
+                .append(scaled("120.30"))
+                .append(",\n");
         if (source.only == null) {
             for (int i = 0; i < 50; i++) {
                 String code = "" + (char) ('A' + i / 26) + (char) ('A' + i % 26);
@@ -750,22 +933,41 @@ class HomeIndexIT extends ApiTestBase {
                         .append(code)
                         .append(',')
                         .append(code)
-                        .append(",2026,3,100.00,\n");
+                        .append(",2026,3,")
+                        .append(scaled("100.00"))
+                        .append(",\n");
             }
             for (int i = 0; i < 100; i++) {
                 csv.append("traditional,all-transactions,quarterly,MSA,\"Metro ")
                         .append(i)
                         .append(", ZZ\",")
                         .append(20000 + i)
-                        .append(",2026,3,100.00,\n");
+                        .append(",2026,3,")
+                        .append(scaled("100.00"))
+                        .append(",\n");
             }
         }
-        csv.append("traditional,purchase-only,quarterly,MSA,\"Columbus, OH\",18140,2015,1,190,\n");
+        csv.append("traditional,purchase-only,quarterly,MSA,\"Columbus, OH\",18140,2015,1,")
+                .append(scaled("190"))
+                .append(",\n");
         csv.append("traditional,all-transactions,quarterly,MSA,\"Mansfield, OH\",31900,")
-                .append("2015,1,160.75,\n");
+                .append("2015,1,")
+                .append(scaled("160.75"))
+                .append(",\n");
         csv.append("traditional,all-transactions,quarterly,MSA,\"Mansfield, OH\",31900,")
-                .append("2026,3,301.00,\n");
-        return csv.toString();
+                .append("2026,3,")
+                .append(scaled("301.00"))
+                .append(",\n");
+        String text = csv.toString();
+        return source.ohioName == null
+                ? text
+                : text.replace(",Ohio,OH,", "," + source.ohioName + ",OH,");
+    }
+
+    /** An index as the file writes it, times {@link FakeSource#factor} when a test sets one. */
+    private String scaled(String value) {
+        BigDecimal factor = source.factor;
+        return factor == null ? value : new BigDecimal(value).multiply(factor).toPlainString();
     }
 
     /** Serves {@link #file()}, or fails, and counts how often it was asked. */
@@ -773,6 +975,8 @@ class HomeIndexIT extends ApiTestBase {
 
         volatile boolean failing;
         volatile String only;
+        volatile BigDecimal factor;
+        volatile String ohioName;
         volatile int downloads;
 
         @Override

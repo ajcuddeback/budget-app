@@ -563,6 +563,56 @@ class ApplicationRoleRestrictionsIT {
                 .isZero();
     }
 
+    /**
+     * The house price index (V77) is written by the monthly refresh as this role: places upserted,
+     * a series replaced, the one bookkeeping row updated. A grant short of that would fail every
+     * download quietly, on a server where nothing else looks wrong.
+     */
+    @Test
+    void canWriteTheHousePriceIndexTables() {
+        JdbcTemplate jdbc = new JdbcTemplate(dataSource);
+        TransactionTemplate transaction = new TransactionTemplate(transactionManager);
+
+        assertThatCode(
+                        () ->
+                                transaction.executeWithoutResult(
+                                        status -> {
+                                            jdbc.update(
+                                                    "INSERT INTO house_price_index_places (area,"
+                                                            + " place_id, name) VALUES ('STATE',"
+                                                            + " 'OH', 'Ohio') ON CONFLICT (area,"
+                                                            + " place_id) DO UPDATE SET name ="
+                                                            + " EXCLUDED.name");
+                                            jdbc.update(
+                                                    "INSERT INTO house_price_index_values (area,"
+                                                            + " place_id, series, year, quarter,"
+                                                            + " index_value) VALUES ('STATE', 'OH',"
+                                                            + " 'PURCHASE_ONLY', 2026, 3, 431.17)");
+                                            jdbc.update(
+                                                    "UPDATE house_price_index_refresh SET"
+                                                            + " tried_at = now(), loaded_at = now(),"
+                                                            + " due_at = NULL WHERE id = 1");
+                                        }))
+                .doesNotThrowAnyException();
+
+        transaction.executeWithoutResult(
+                status -> {
+                    assertThat(
+                                    jdbc.update(
+                                            "DELETE FROM house_price_index_values WHERE area ="
+                                                    + " 'STATE' AND place_id = 'OH'"))
+                            .isEqualTo(1);
+                    assertThat(
+                                    jdbc.update(
+                                            "DELETE FROM house_price_index_places WHERE area ="
+                                                    + " 'STATE' AND place_id = 'OH'"))
+                            .isEqualTo(1);
+                    jdbc.update(
+                            "UPDATE house_price_index_refresh SET tried_at = NULL, loaded_at ="
+                                    + " NULL WHERE id = 1");
+                });
+    }
+
     @Test
     void andTheConstraintsItCannotDropStillRefuseBadData() {
         // The point of the whole arrangement, in one assertion: a CHECK the connection cannot drop

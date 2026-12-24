@@ -1,5 +1,6 @@
 package com.budgetowl.instance.service;
 
+import com.budgetowl.common.Ratio;
 import com.budgetowl.config.HousePriceIndexProperties;
 import com.budgetowl.household.service.MembershipService;
 import com.budgetowl.instance.domain.HousePriceArea;
@@ -16,9 +17,11 @@ import java.math.BigDecimal;
 import java.math.MathContext;
 import java.time.Clock;
 import java.time.Instant;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.TreeMap;
 import java.util.UUID;
 import org.slf4j.Logger;
@@ -31,16 +34,9 @@ import org.springframework.transaction.support.TransactionTemplate;
 /**
  * The house price index: the stored one, and the monthly download that replaces it (ADR-0072).
  *
- * <p><b>With the administrator's switch off, nothing here makes a request.</b> With it on, the file
- * is downloaded when the last download stored was {@code refreshAfter} ago (a month), or the last
- * try failed {@code retryAfter} ago (a day), or the administrator has just switched it on. Every
- * try counts, whatever came of it. The download runs outside any transaction.
- *
- * <p><b>A file is judged before any of it is kept.</b> It must cover at least {@link
- * #MINIMUM_STATE_SERIES} state and {@link #MINIMUM_METRO_SERIES} metro series, or it is refused
- * whole. Each series is then judged on its own ({@link #plausible}), and one that fails keeps the
- * stored series for that place. A series the file does not carry is kept as stored. So a failed,
- * short or strange download never takes away the index a home already follows.
+ * <p><b>With the administrator's switch off, nothing here makes a request.</b> The download runs
+ * outside any transaction; a file is judged before any of it is kept ({@link #keep}, {@link
+ * #plausible}), so a failed, short or strange download never takes away the index a home follows.
  */
 @Service
 public class HousePriceIndexService {
@@ -59,6 +55,9 @@ public class HousePriceIndexService {
 
     /** The most a quarter already stored may be revised by. FHFA's revisions are a few percent. */
     static final BigDecimal MAXIMUM_REVISION = new BigDecimal("1.25");
+
+    /** Quarters further apart than this are held to this many quarters' steps, no more. */
+    static final int LONGEST_GAP = 40;
 
     private static final Logger log = LoggerFactory.getLogger(HousePriceIndexService.class);
 
@@ -230,23 +229,27 @@ public class HousePriceIndexService {
         }
         int stored = 0;
         int refused = 0;
-        for (Map.Entry<Place, String> place : contents.names().entrySet()) {
-            store.place(place.getKey().area(), place.getKey().placeId(), place.getValue(), now);
-        }
+        Set<Place> named = new HashSet<>();
         for (Map.Entry<Series, TreeMap<IndexQuarter, BigDecimal>> entry :
                 contents.series().entrySet()) {
             Series key = entry.getKey();
+            Place place = key.place();
             TreeMap<IndexQuarter, BigDecimal> current =
-                    store.series(key.place().area(), key.place().placeId(), key.series());
+                    store.series(place.area(), place.placeId(), key.series());
             if (!plausible(entry.getValue(), current)) {
                 refused++;
                 continue;
             }
-            store.replace(
-                    key.place().area(), key.place().placeId(), key.series(), entry.getValue(), now);
+            // A place is named, or renamed, only by a series of its own that was kept.
+            if (named.add(place)) {
+                store.place(place.area(), place.placeId(), contents.names().get(place), now);
+            }
+            store.replace(place.area(), place.placeId(), key.series(), entry.getValue(), now);
             stored++;
         }
-        store.loaded(now);
+        if (stored > 0) {
+            store.loaded(now);
+        }
         log.info(
                 "house price index stored series={} refused={} host={}",
                 stored,
@@ -256,35 +259,30 @@ public class HousePriceIndexService {
     }
 
     /**
-     * Whether a series from the file may replace the stored one: no quarter moves more than {@link
-     * #MAXIMUM_STEP} from the quarter just before it, and no quarter already stored is revised by
-     * more than {@link #MAXIMUM_REVISION}, either way.
+     * Whether a series from the file may replace the stored one. It keeps every quarter already
+     * stored, revises none by more than {@link #MAXIMUM_REVISION}, and moves no more than {@link
+     * #MAXIMUM_STEP} a quarter: {@code MAXIMUM_STEP^n} across {@code n} quarters, up to {@link
+     * #LONGEST_GAP}.
      */
     static boolean plausible(
             TreeMap<IndexQuarter, BigDecimal> incoming, TreeMap<IndexQuarter, BigDecimal> stored) {
         Map.Entry<IndexQuarter, BigDecimal> previous = null;
         for (Map.Entry<IndexQuarter, BigDecimal> point : incoming.entrySet()) {
-            // Only quarters next to each other: across a gap, prices may have moved further.
-            if (previous != null
-                    && previous.getKey().isFollowedBy(point.getKey())
-                    && !within(point.getValue(), previous.getValue(), MAXIMUM_STEP)) {
-                return false;
+            if (previous != null) {
+                int gap = Math.min(previous.getKey().quartersTo(point.getKey()), LONGEST_GAP);
+                BigDecimal limit = MAXIMUM_STEP.pow(gap, MathContext.DECIMAL64);
+                if (!Ratio.within(point.getValue(), previous.getValue(), limit)) {
+                    return false;
+                }
             }
             previous = point;
         }
         for (Map.Entry<IndexQuarter, BigDecimal> known : stored.entrySet()) {
             BigDecimal revised = incoming.get(known.getKey());
-            if (revised != null && !within(revised, known.getValue(), MAXIMUM_REVISION)) {
+            if (revised == null || !Ratio.within(revised, known.getValue(), MAXIMUM_REVISION)) {
                 return false;
             }
         }
         return true;
-    }
-
-    /** {@code value} is within a factor of {@code ratio} of {@code reference}, either way. */
-    static boolean within(BigDecimal value, BigDecimal reference, BigDecimal ratio) {
-        BigDecimal quotient = value.divide(reference, MathContext.DECIMAL64);
-        return quotient.compareTo(ratio) <= 0
-                && quotient.compareTo(BigDecimal.ONE.divide(ratio, MathContext.DECIMAL64)) >= 0;
     }
 }
