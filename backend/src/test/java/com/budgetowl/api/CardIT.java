@@ -5,9 +5,6 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.math.BigDecimal;
 import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -254,7 +251,7 @@ class CardIT extends ApiTestBase {
         ExecutorService pool = Executors.newFixedThreadPool(2);
         try (Connection gate = jdbc.getDataSource().getConnection()) {
             gate.setAutoCommit(false);
-            hold(gate, "accounts", card);
+            holdRow(gate, "accounts", card);
             Future<ApiResponse> first =
                     pool.submit(() -> pay(household.owner(), card, checking, "40.00", item));
             Future<ApiResponse> second =
@@ -302,7 +299,7 @@ class CardIT extends ApiTestBase {
         ExecutorService pool = Executors.newFixedThreadPool(2);
         try (Connection gate = jdbc.getDataSource().getConnection()) {
             gate.setAutoCommit(false);
-            hold(gate, "transactions", later);
+            holdRow(gate, "transactions", later);
             Future<ApiResponse> paying =
                     pool.submit(() -> pay(household.owner(), card, checking, "110.00", item));
             awaitBackendsBlockedBy(gate, 1);
@@ -913,77 +910,6 @@ class CardIT extends ApiTestBase {
                 """,
                 BigDecimal.class,
                 item);
-    }
-
-    /** Takes one row's lock on the gate's connection. The table name is a literal from a test. */
-    private static void hold(Connection gate, String table, UUID id) throws SQLException {
-        try (PreparedStatement select =
-                gate.prepareStatement("SELECT id FROM " + table + " WHERE id = ? FOR UPDATE")) {
-            select.setObject(1, id);
-            select.executeQuery().close();
-        }
-    }
-
-    private static int pidOf(Connection connection) throws SQLException {
-        try (PreparedStatement select = connection.prepareStatement("SELECT pg_backend_pid()");
-                ResultSet row = select.executeQuery()) {
-            row.next();
-            return row.getInt(1);
-        }
-    }
-
-    /**
-     * Waits until {@code count} backends are waiting on the gate, directly or in the queue behind
-     * it: a second waiter for one row waits on the first waiter, not on the row's holder.
-     */
-    private void awaitBackendsBlockedBy(Connection gate, int count) throws Exception {
-        int pid = pidOf(gate);
-        for (int poll = 0; poll < 200; poll++) {
-            Long waiting =
-                    jdbc.queryForObject(
-                            """
-                            WITH RECURSIVE queued(pid) AS (
-                                SELECT pid FROM pg_stat_activity
-                                 WHERE ? = ANY(pg_blocking_pids(pid))
-                                UNION
-                                SELECT a.pid FROM pg_stat_activity a, queued q
-                                 WHERE q.pid = ANY(pg_blocking_pids(a.pid)))
-                            SELECT count(*) FROM queued
-                            """,
-                            Long.class,
-                            pid);
-            if (waiting != null && waiting >= count) {
-                return;
-            }
-            Thread.sleep(50);
-        }
-        throw new AssertionError(count + " requests never waited on the gate");
-    }
-
-    /**
-     * Waits until the request has answered, or is waiting on a lock held by someone other than the
-     * gate — the request the gate is holding up.
-     */
-    private void awaitDoneOrBlockedBehindAnother(Future<ApiResponse> request, Connection gate)
-            throws Exception {
-        int pid = pidOf(gate);
-        for (int poll = 0; poll < 200; poll++) {
-            if (request.isDone()) {
-                return;
-            }
-            Long waiting =
-                    jdbc.queryForObject(
-                            "SELECT count(*) FROM pg_stat_activity"
-                                    + " WHERE cardinality(pg_blocking_pids(pid)) > 0"
-                                    + " AND NOT ? = ANY(pg_blocking_pids(pid))",
-                            Long.class,
-                            pid);
-            if (waiting != null && waiting > 0) {
-                return;
-            }
-            Thread.sleep(50);
-        }
-        throw new AssertionError("the request neither answered nor waited");
     }
 
     private void allocate(UUID item, UUID payment, String amount) {

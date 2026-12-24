@@ -431,6 +431,84 @@ public abstract class ApiTestBase extends PostgresTestBase {
         throw new AssertionError("nothing ever waited on the held row");
     }
 
+    /**
+     * Takes one row's lock on {@code gate}, an open transaction of the test's own, so requests that
+     * need the row queue behind it in the order they arrive. The table name is a literal from a
+     * test.
+     */
+    protected static void holdRow(java.sql.Connection gate, String table, UUID id)
+            throws java.sql.SQLException {
+        try (java.sql.PreparedStatement select =
+                gate.prepareStatement("SELECT id FROM " + table + " WHERE id = ? FOR UPDATE")) {
+            select.setObject(1, id);
+            select.executeQuery().close();
+        }
+    }
+
+    /**
+     * Waits until {@code count} backends are waiting on the gate, directly or in the queue behind
+     * it: a second waiter for one row waits on the first waiter, not on the row's holder.
+     */
+    protected void awaitBackendsBlockedBy(java.sql.Connection gate, int count) throws Exception {
+        int pid = pidOf(gate);
+        for (int poll = 0; poll < 200; poll++) {
+            Long waiting =
+                    jdbc.queryForObject(
+                            """
+                            WITH RECURSIVE queued(pid) AS (
+                                SELECT pid FROM pg_stat_activity
+                                 WHERE ? = ANY(pg_blocking_pids(pid))
+                                UNION
+                                SELECT a.pid FROM pg_stat_activity a, queued q
+                                 WHERE q.pid = ANY(pg_blocking_pids(a.pid)))
+                            SELECT count(*) FROM queued
+                            """,
+                            Long.class,
+                            pid);
+            if (waiting != null && waiting >= count) {
+                return;
+            }
+            Thread.sleep(50);
+        }
+        throw new AssertionError(count + " requests never waited on the gate");
+    }
+
+    /**
+     * Waits until the request has answered, or is waiting on a lock held by someone other than the
+     * gate — the request the gate is holding up.
+     */
+    protected void awaitDoneOrBlockedBehindAnother(
+            java.util.concurrent.Future<ApiResponse> request, java.sql.Connection gate)
+            throws Exception {
+        int pid = pidOf(gate);
+        for (int poll = 0; poll < 200; poll++) {
+            if (request.isDone()) {
+                return;
+            }
+            Long waiting =
+                    jdbc.queryForObject(
+                            "SELECT count(*) FROM pg_stat_activity"
+                                    + " WHERE cardinality(pg_blocking_pids(pid)) > 0"
+                                    + " AND NOT ? = ANY(pg_blocking_pids(pid))",
+                            Long.class,
+                            pid);
+            if (waiting != null && waiting > 0) {
+                return;
+            }
+            Thread.sleep(50);
+        }
+        throw new AssertionError("the request neither answered nor waited");
+    }
+
+    private static int pidOf(java.sql.Connection connection) throws java.sql.SQLException {
+        try (java.sql.PreparedStatement select =
+                        connection.prepareStatement("SELECT pg_backend_pid()");
+                java.sql.ResultSet row = select.executeQuery()) {
+            row.next();
+            return row.getInt(1);
+        }
+    }
+
     /** The three roles, each signed in. */
     protected record Household(ApiClient owner, ApiClient member, ApiClient viewer) {}
 }

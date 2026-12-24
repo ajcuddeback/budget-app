@@ -144,4 +144,48 @@ class BankRaceIT extends BankTestBase {
         assertThat(rows(race.account())).isEqualTo(1);
         assertThat(balance(race.home().owner(), race.account())).isEqualByComparingTo("91.00");
     }
+
+    @Test
+    void aHandEnteredRowDeletedDuringASyncIsNotAskedAboutAndTheBanksRowIsWrittenOnce()
+            throws Exception {
+        Race race = linked();
+        UUID typed = createTransaction(race.home().owner(), race.account(), day(3), "-9.00", null);
+
+        ApiResponse synced =
+                duringASync(
+                        race,
+                        () ->
+                                assertThat(
+                                                race.home()
+                                                        .owner()
+                                                        .delete("/api/transactions/" + typed)
+                                                        .status())
+                                        .isEqualTo(204));
+
+        assertThat(synced.status()).as(synced.body()).isEqualTo(200);
+        assertThat(count("bank_pending_matches")).as("nothing left to ask about").isZero();
+        assertThat(rows(race.account())).isEqualTo(1);
+        assertThat(balance(race.home().owner(), race.account())).isEqualByComparingTo("91.00");
+    }
+
+    @Test
+    void aHandEnteredRowAddedDuringASyncIsAskedAboutRatherThanWrittenTwice() throws Exception {
+        Race race = linked();
+
+        ApiResponse synced =
+                duringASync(
+                        race,
+                        () ->
+                                createTransaction(
+                                        race.home().owner(),
+                                        race.account(),
+                                        day(3),
+                                        "-9.00",
+                                        null));
+
+        assertThat(synced.status()).as(synced.body()).isEqualTo(200);
+        assertThat(count("bank_pending_matches")).as("Same one? is asked").isEqualTo(1);
+        assertThat(rows(race.account())).as("only the hand-entered row").isEqualTo(1);
+        assertThat(balance(race.home().owner(), race.account())).isEqualByComparingTo("91.00");
+    }
 }
