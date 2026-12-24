@@ -78,7 +78,7 @@ else
     [ -f "$ROOT/frontend/package.json" ] || { echo "--serve needs frontend/ to exist." >&2; exit 1; }
     dev_server_refuse_existing "$URL" || exit 1
     echo "Starting the Angular dev server..."
-    dev_server_start /dev/null "$ROOT/frontend"
+    dev_server_start /dev/null "$ROOT/frontend" || exit 1
   fi
 
   printf 'Waiting for %s ' "$URL"

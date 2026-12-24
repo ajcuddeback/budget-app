@@ -24,12 +24,32 @@ dev_server_port() {
 # dev_server_start <log file> <directory> [command...]: runs the command (default `npm start`) in
 # <directory>, as the leader of a new process group. The directory is an argument, never part of
 # a command string, so no path is ever parsed by a shell.
+#
+# The group id is what the child says it is. `$!` is only setsid's own pid, which is not the new
+# group's when setsid has to fork (it does when it starts as a group leader, as it may under job
+# control), so the child writes its own `$$`, which after setsid is the group id.
 dev_server_start() {
-  local log=$1 dir=$2
+  local log=$1 dir=$2 id_file
   shift 2
   [ $# -gt 0 ] || set -- npm start
-  setsid sh -c 'cd "$1" && shift && exec "$@"' sh "$dir" "$@" >"$log" 2>&1 &
-  DEV_SERVER_PGID=$!
+  if ! command -v setsid >/dev/null; then
+    echo "dev-server.sh needs setsid (util-linux) to stop the server cleanly; install it." >&2
+    return 1
+  fi
+  id_file=$(mktemp)
+  : >"$id_file"
+  setsid sh -c 'echo "$$" >"$1" && cd "$2" && shift 2 && exec "$@"' \
+    sh "$id_file" "$dir" "$@" >"$log" 2>&1 &
+  for _ in $(seq 1 50); do
+    [ -s "$id_file" ] && break
+    sleep 0.1
+  done
+  DEV_SERVER_PGID=$(cat "$id_file")
+  rm -f "$id_file"
+  if [ -z "$DEV_SERVER_PGID" ]; then
+    echo "The dev server did not start; see $log." >&2
+    return 1
+  fi
 }
 
 # dev_server_stop <url>: stops the whole group, then waits up to 15 s for <url> to stop answering.
@@ -80,8 +100,12 @@ if [ "${BASH_SOURCE[0]}" = "$0" ]; then
   trap '[ -n "$stand_in" ] && kill -- "-$stand_in" 2>/dev/null; rm -rf "$work"' EXIT
   # Shaped like npm start: a shell whose CHILD holds the port, so killing only the shell leaks it.
   dev_server_start "$work/log" "$work" \
-    sh -c "python3 -m http.server $port --bind 127.0.0.1 & wait"
+    sh -c "python3 -m http.server $port --bind 127.0.0.1 & wait" || exit 1
   stand_in=$DEV_SERVER_PGID
+  if [ "$(ps -o pgid= -p "$stand_in" | tr -d ' ')" != "$stand_in" ]; then
+    echo "FAIL: the recorded id $stand_in is not the stand-in's process group" >&2; exit 1
+  fi
+  echo "ok: the recorded id is the server's own process group"
   for _ in $(seq 1 30); do curl -fsS --max-time 1 "$url" >/dev/null 2>&1 && break; sleep 0.2; done
   if ! curl -fsS --max-time 1 "$url" >/dev/null 2>&1; then
     echo "FAIL: the stand-in server never answered on $url" >&2; exit 1

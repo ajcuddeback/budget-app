@@ -78,7 +78,7 @@ if [ "$SERVE" -eq 1 ]; then
   echo "Starting the Angular dev server..."
   # The log lives beside the artifacts directory, which does not exist until the run creates it.
   mkdir -p "$UI_OUT_DIR"
-  dev_server_start "$UI_OUT_DIR/../dev-server.log" "$ROOT/frontend"
+  dev_server_start "$UI_OUT_DIR/../dev-server.log" "$ROOT/frontend" || exit 1
 fi
 
 # ------------------------------------------------------------ wait for the app
