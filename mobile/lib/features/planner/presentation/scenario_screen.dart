@@ -375,6 +375,11 @@ class _ScenarioScreenState extends ConsumerState<ScenarioScreen> {
     final changes = scenario.data?.changes ?? const <ScenarioChange>[];
     final full = changes.length >= maxChanges;
     final writesOn = online && !full;
+    final needsLook = {
+      for (final change in changes)
+        if (change.status != ChangeStatus.applies)
+          if (change.targetType == TargetType.debtPlan) _debtPlanLine else ?change.targetId,
+    };
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -450,6 +455,7 @@ class _ScenarioScreenState extends ConsumerState<ScenarioScreen> {
                   online: online,
                   addLabel: l.planner_bills_add,
                   onAdd: () => _add(TargetType.bill),
+                  needsLook: needsLook,
                   hasChange: (line) => _findChange(changes, TargetType.bill, line.id) != null,
                   onAction: (line, a) => _onLine(changes, TargetType.bill, line, a),
                 ),
@@ -462,6 +468,7 @@ class _ScenarioScreenState extends ConsumerState<ScenarioScreen> {
                   online: online,
                   addLabel: l.planner_income_add,
                   onAdd: () => _add(TargetType.income),
+                  needsLook: needsLook,
                   hasChange: (line) => _findChange(changes, TargetType.income, line.id) != null,
                   onAction: (line, a) => _onLine(changes, TargetType.income, line, a),
                 ),
@@ -474,6 +481,7 @@ class _ScenarioScreenState extends ConsumerState<ScenarioScreen> {
                   online: online,
                   addLabel: l.planner_envelopes_add,
                   onAdd: () => _add(TargetType.envelope),
+                  needsLook: needsLook,
                   hasChange: (line) => _findChange(changes, TargetType.envelope, line.id) != null,
                   onAction: (line, a) => _onLine(changes, TargetType.envelope, line, a),
                 ),
@@ -493,6 +501,7 @@ class _ScenarioScreenState extends ConsumerState<ScenarioScreen> {
                   writesOn: writesOn,
                   online: online,
                   canRemove: false,
+                  needsLook: needsLook,
                   hasChange: (line) => _findChange(changes, TargetType.goal, line.id) != null,
                   onAction: (line, a) => _onLine(changes, TargetType.goal, line, a),
                 ),
@@ -512,6 +521,7 @@ class _ScenarioScreenState extends ConsumerState<ScenarioScreen> {
                   writesOn: writesOn,
                   online: online,
                   canRemove: false,
+                  needsLook: needsLook,
                   hasChange: (_) => _findChange(changes, TargetType.debtPlan, null) != null,
                   onAction: (line, a) => _onLine(changes, TargetType.debtPlan, line, a),
                 ),

@@ -98,6 +98,22 @@ describe('ScenarioPage', () => {
     expect(root(fixture).querySelector('.tag')?.textContent).toContain('Changed');
   });
 
+  it('calls a line whose change needs a look by the Changes list word, not Changed (#91)', async () => {
+    const fixture = await render({
+      compared: comparison({
+        changes: [change({ status: 'TARGET_CHANGED' })],
+        debtPlanExtra: { real: '0.0000', scenario: '50.0000', mark: 'EDITED' },
+      }),
+    });
+
+    const tags = Array.from(root(fixture).querySelectorAll('.tag')).map((t) =>
+      t.textContent?.trim(),
+    );
+    // Rent's line and its change say the same word; the debt plan's change applies and is Changed.
+    expect(tags.filter((tag) => tag === 'Needs a look')).toHaveLength(2);
+    expect(tags.filter((tag) => tag === 'Changed')).toHaveLength(1);
+  });
+
   it('says the paid-off note as one line', async () => {
     const fixture = await render({
       compared: comparison({ note: { code: 'paid-off-debts-left-out', message: 'x' } }),

@@ -253,6 +253,35 @@ void main() {
       expect(find.text('Needs a look'), findsOneWidget);
     });
 
+    testWidgets('a changed line whose real item moved says Needs a look, as Changes does (#91)', (
+      tester,
+    ) async {
+      await openScenario(
+        tester,
+        month: true,
+        prepare: (s) => s.transform = (path, body) {
+          if (path == '/api/scenarios/$scenario' && body is Map<String, Object?>) {
+            final changes = (body['changes']! as List<Object?>).cast<Map<String, Object?>>();
+            return {
+              ...body,
+              'changes': [
+                for (final change in changes)
+                  change['targetName'] == 'Salary'
+                      ? {...change, 'status': 'TARGET_CHANGED'}
+                      : change,
+              ],
+            };
+          }
+          return null;
+        },
+      );
+
+      await revealIn(tester, find.text('Salary'));
+      expect(find.text('Needs a look'), findsOneWidget);
+      expect(find.text('Changed'), findsNothing);
+      expect(find.text('Added'), findsOneWidget, reason: 'a change that applies keeps its word');
+    });
+
     testWidgets('a rate limit keeps the figures, says when to try again, and offers Try again', (
       tester,
     ) async {

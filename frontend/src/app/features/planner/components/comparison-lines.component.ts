@@ -44,6 +44,11 @@ export class ComparisonLinesComponent {
   readonly full = input(false);
   /** The debt plan's extra can be changed and undone, never removed. */
   readonly removable = input(true);
+  /**
+   * Ids of the lines whose change needs a look (its status is not `APPLIES`). Such a line says
+   * *Needs a look*, the word the Changes list uses, rather than *Changed* (#91).
+   */
+  readonly needsLook = input<ReadonlySet<string>>(new Set());
 
   readonly added = output<void>();
   readonly acted = output<LineEvent>();
@@ -51,7 +56,11 @@ export class ComparisonLinesComponent {
   protected readonly rows = computed(() =>
     this.lines().map((line) => ({
       line,
-      markKey: line.mark === null ? null : MARK_KEY[line.mark],
+      markKey: this.needsLook().has(line.id)
+        ? MARK_KEY.STALE
+        : line.mark === null
+          ? null
+          : MARK_KEY[line.mark],
       canEdit: line.mark !== 'REMOVED' && line.mark !== 'STALE',
       canRemove: this.removable() && (line.mark === null || line.mark === 'EDITED'),
       canUndo: line.mark !== null,

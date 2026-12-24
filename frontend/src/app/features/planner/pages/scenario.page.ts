@@ -153,6 +153,17 @@ export class ScenarioPage {
       ? [{ value: held, name: this.i18n.formatMonth(held) }, ...choices]
       : choices;
   });
+  /** The lines whose change needs a look, so they use the Changes list's word for it (#91). */
+  protected readonly needsLook = computed(
+    () =>
+      new Set(
+        this.changes()
+          .filter((change) => change.status !== 'APPLIES')
+          .map((change) =>
+            change.targetType === 'DEBT_PLAN' ? DEBT_PLAN_LINE : (change.targetId ?? ''),
+          ),
+      ),
+  );
   protected readonly full = computed(() => this.changes().length >= MAX_CHANGES);
   protected readonly maxChanges = MAX_CHANGES;
 
