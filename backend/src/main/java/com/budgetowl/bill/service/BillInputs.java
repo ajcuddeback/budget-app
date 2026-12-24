@@ -68,17 +68,7 @@ public record BillInputs(
                             ? row
                             : row.endingOn(last));
         }
-        return new BillInputs(
-                currency,
-                today,
-                period,
-                List.copyOf(ended),
-                recorded,
-                paidFrom,
-                terms,
-                categories,
-                payingAccounts,
-                linkedDebts);
+        return with(ended, terms);
     }
 
     @Override
