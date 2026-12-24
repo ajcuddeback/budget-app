@@ -20,6 +20,13 @@ c72f3f8b2ca7016cb4ba8002ab6ec310008b9b39:backend/src/test/java/com/budgetowl/ban
 396d5868c47c755d93f4421164833dd6ac249940:backend/src/test/java/com/budgetowl/instance/service/TiingoPriceSourceTest.java:generic-api-key:37
 edee5873bee77bd8703a19119320125e24204e51:mobile/test/features/bank/setup_token_test.dart:generic-api-key:40
 #
+# Test-only values from #152 and #153: NotificationTestBase and NotificationsUpgradeIT's
+# budgetowl.connections.key (base64 of "ABCDEFGHIJKLMNOPQRSTUVWXYZ012345", as BankTestBase), and
+# the calendar card spec's made-up 43-character link token, which exists only in that spec.
+9661c417d850845c72d619881e973da3dc7a82c3:backend/src/test/java/com/budgetowl/notify/service/NotificationTestBase.java:generic-api-key:25
+ae07516876ccfdc8633c2555ef98067b15e7f4f6:backend/src/test/java/com/budgetowl/persistence/NotificationsUpgradeIT.java:generic-api-key:36
+7633277bad8b0c6917083e1b3a2bb8e466ee54fc:frontend/src/app/features/calendar/calendar.spec.ts:generic-api-key:11
+#
 # tools/gitleaks-check.sh as first committed: the self-check's own sample of a real planner item
 # key, written out whole outside the exempt path. The script now assembles it instead.
 b180bec2e89b4e7dd1985b608edeaa6383e50c46:tools/gitleaks-check.sh:generic-api-key:51
