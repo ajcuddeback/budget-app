@@ -25,6 +25,8 @@ account to seeing your first month's budget.
 | [Your display currency and language](features/your-display-settings.md)         | Choose the currency and language you see                                                                         |
 | [See who can sign in to your server](features/see-who-can-sign-in.md)           | The Admin screen: what this server is running, who looks after it, and who has an account                        |
 | [Choose how people sign in](features/choose-how-people-sign-in.md)              | Open registration, email and password sign-in, and using your own sign-in provider                               |
+| [Check your server's health](features/check-your-servers-health.md)            | For the administrator: last backup, disk space, database size and background jobs, read-only                      |
+| [Get reminders on your phone](features/get-reminders-on-your-phone.md)          | Bills and debt payments due, bank sync trouble, through your own ntfy server or a webhook                         |
 | [Give your server an HTTPS address](give-your-server-an-https-address.md)       | For whoever runs the server: what the phone app needs before it will connect, three ways to provide it           |
 | [Use Budget Owl on your phone](features/use-budget-owl-on-your-phone.md)        | Get the app on Android or iPhone, connect to your server, use it without a signal, and sign out a lost phone     |
 | [See how your month is going](features/see-how-your-month-is-going.md)          | Home: what's left, bills coming up, envelopes running low, balances, goals and debt on one page                  |
@@ -36,6 +38,7 @@ account to seeing your first month's budget.
 | [Split a transaction across categories](features/split-a-transaction-across-categories.md) | One payment for two things: give each part its own category, Left to split and Adds up, undo a split, and what can't be split |
 | [Tag your transactions](features/tag-your-transactions.md) | Label transactions across categories, see everything with a tag and its total, and rename, merge or delete a tag |
 | [Organise your categories](features/organise-your-categories.md)                | Rename, group and retire the categories you file things under, and find your tags                                                   |
+| [File new rows with rules](features/file-new-rows-with-rules.md) | Rules that file and rename rows from your bank and imports, their order, making one from a transaction, and filing past rows |
 | [Set up an envelope](features/set-up-an-envelope.md)                            | Set money aside for the spending that changes week to week                                                       |
 | [Log spend in an envelope](features/log-spend-in-an-envelope.md)                | Write down what you spent and see what's left, straight away                                                     |
 | [See what's left this month](features/see-whats-left-this-month.md)             | The one figure the Budget page is for, why paying a bill doesn't change it, and why it drops when you overspend                         |
@@ -44,8 +47,10 @@ account to seeing your first month's budget.
 | [Add your income](features/add-your-income.md)                                  | What arrives on a schedule, and how many times it arrives this month                                             |
 | [Add a one-time income or bill](features/add-a-one-time-income-or-bill.md) | A bonus, a refund or a one-off bill: one date, counted in that month only, and what moves when you mark it received or paid |
 | [Add a bill](features/add-a-bill.md)                                            | Something that leaves on a date, the six kinds of schedule, and retiring one you've stopped paying              |
+| [Turn regular charges into bills](features/turn-regular-charges-into-bills.md) | Looks like a bill on Budget: add a regular charge as a bill, link it to one you have, or say it isn't one |
 | [Change a bill or debt from a date](features/change-a-bill-or-debt-from-a-date.md) | A rent rise, a new escrow figure or a refinance: earlier months keep the old amount, and you can take a change back |
 | [Stop a bill on a date](features/stop-a-bill-on-a-date.md) | A gym that stops in June: nothing is due after the day you choose, and earlier months stay as they were |
+| [Add your bills and paydays to your calendar](features/add-your-bills-to-your-calendar.md) | A private link Google, Apple or Outlook subscribe to, who can read it, and how to end it |
 | [Link a transaction to a bill or paycheck](features/link-a-transaction-to-a-bill-or-paycheck.md) | Pick "Pays a bill" or "Paycheck" on the form, "Already recorded?", link one you recorded earlier, remember a payee, and unlink |
 | [Mark a bill paid](features/mark-a-bill-paid.md)                                | Tick a bill off and say how it was paid, pay a different amount, link an older "Paid, no transaction" bill, skip it, or undo what was recorded                             |
 | [Pay a credit card](features/pay-a-credit-card.md)                              | See what a card owes and what's unpaid, pay it from an account, log interest, and add it to your debt plan       |
@@ -74,11 +79,14 @@ account to seeing your first month's budget.
 | [Track what you own](features/track-what-you-own.md)                            | Add your home, car, gold or silver at a value, link it to its loan, and see your equity                          |
 | [See your metals over time](features/see-your-metals-over-time.md) | The Metals tab: a chart for each metal in its own colour, each metal folded into one row, and the range and table |
 | [Keep the value of your home or car over time](features/keep-the-value-of-your-home-or-car-over-time.md) | The tabs on Assets, Value over time, and a Value history page to add a past value or delete one |
+| [Follow house prices for your home](features/follow-house-prices-for-your-home.md) | Let a home's value follow house prices in its state or city, from what you paid, and type a value to stop |
+| [Estimate your car's value](features/estimate-your-cars-value.md) | Fill in your car's details, look up its VIN, and let Budget Owl estimate what it's worth now |
 | [Sell an asset or part of a holding](features/sell-an-asset-or-part-of-a-holding.md) | Sell some or all of a metal, or a whole home or car, into an account or not; add more; say what you paid; undo |
 | [Track your investments](features/track-your-investments.md) | A brokerage or retirement account by what it holds: each fund or share, buying and selling, prices, and its split by type |
 | [See your net worth](features/see-your-net-worth.md)                            | What you own minus what you owe, each thing counted once, and how it has changed over time                       |
 | [Turn on live metal prices](features/turn-on-live-metal-prices.md)              | For whoever runs the server: let it look up gold and silver prices, and exactly what that sends where            |
 | [Turn on investment prices](features/turn-on-investment-prices.md) | For whoever runs the server: let it look up closing prices for funds and shares, and exactly what that sends where |
+| [Turn on the house price index](features/turn-on-the-house-price-index.md) | For whoever runs the server: let it download FHFA's house price index monthly, and why nothing is sent |
 | [Do your weekly check-in](features/do-your-weekly-check-in.md)                  | Four short steps on a Sunday: what's new, what needs a category, which bills cleared, and what next week can hold |
 | _Recurring transactions_                                                        | Not written yet                                                                                                  |
 | _Reports_                                                                       | Not written yet                                                                                                  |

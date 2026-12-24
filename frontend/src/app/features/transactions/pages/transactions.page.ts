@@ -6,7 +6,7 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Observable, firstValueFrom } from 'rxjs';
 import { ApiError, asApiError, isOldServer } from '../../../core/api-error';
 import { AuthService } from '../../../core/auth.service';
@@ -136,6 +136,7 @@ const FORM_PLAN_DEBOUNCE_MS = 300;
 })
 export class TransactionsPage {
   private readonly service = inject(TransactionsService);
+  private readonly router = inject(Router);
   private readonly planLinks = inject(PlanLinkService);
   private readonly transfersService = inject(TransfersService);
   private readonly accountsService = inject(AccountsService);
@@ -514,6 +515,22 @@ export class TransactionsPage {
     this.payeeSuggestions.set([]);
     this.transferDialog.set(null);
     this.dialog.set({ transaction });
+  }
+
+  /**
+   * #97: the rule form, prefilled with this row's payee and category. The row itself is not
+   * changed; the draft travels in the navigation's state, never in the URL.
+   */
+  protected createRuleFrom(transaction: Transaction | null): void {
+    if (!transaction?.payeeName) {
+      return;
+    }
+    this.closeDialog();
+    void this.router.navigate(['/rules'], {
+      state: {
+        ruleDraft: { matchText: transaction.payeeName, categoryId: transaction.categoryId },
+      },
+    });
   }
 
   protected closeDialog(): void {

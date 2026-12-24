@@ -1,0 +1,63 @@
+/* Spacing, type and colour all come from the design tokens (design/README.md). */
+
+.rule-list,
+.apply-rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.rule {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding-block: var(--space-3);
+}
+
+.rule + .rule {
+  border-block-start: 1px solid var(--color-divider);
+}
+
+.rule-main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.rule-title {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.rule-sub {
+  color: var(--color-muted);
+  overflow-wrap: anywhere;
+}
+
+.rule-actions {
+  gap: var(--space-2);
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.apply-row {
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding-block: var(--space-1);
+}
+
+.apply-amount {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 40rem) {
+  .rule {
+    flex-direction: column;
+  }
+
+  .rule-actions {
+    justify-content: flex-start;
+  }
+}

@@ -26,6 +26,7 @@ import com.budgetowl.transaction.domain.Transaction;
 import com.budgetowl.transaction.domain.TransactionStatus;
 import com.budgetowl.transaction.persistence.TransactionAccount;
 import com.budgetowl.transaction.persistence.TransactionRepository;
+import com.budgetowl.transaction.service.TransactionLocks;
 import com.budgetowl.transaction.service.TransactionService;
 import com.budgetowl.transaction.service.TransactionSplits;
 import com.budgetowl.transaction.service.TransactionView;
@@ -246,8 +247,10 @@ public class TransferService {
         Transaction out = legs.get(0);
         Transaction in = legs.get(1);
 
-        // The card first, as every writer of a card payment takes it (cards, debts, bills).
+        // The card first, as every writer of a card payment takes it (cards, debts, bills); then
+        // both legs, in the shared order, before anything is written (#149 review).
         holdCards(household.id(), legs.stream().map(Transaction::id).toList());
+        holdLegs(household.id(), legs);
         requireCurrentVersion(pairVersion(legs), changes.version());
         if ((changes.amount() != null || changes.amountReceived() != null || changes.date() != null)
                 && cardPayments.hasEffects(household.id(), transferGroupId)) {
@@ -356,6 +359,7 @@ public class TransferService {
 
         List<Transaction> legs = requireLegs(transferGroupId, householdId);
         holdCards(householdId, legs.stream().map(Transaction::id).toList());
+        holdLegs(householdId, legs);
         UUID cardPaymentGroupId = cardPaymentGroupOf(legs);
         Optional<BillService.Reverted> reverted = cardPayments.undo(actorId, transferGroupId);
         // A goal contribution recorded with this transfer is the same movement, so it goes too. One
@@ -589,6 +593,7 @@ public class TransferService {
 
         // Two ordinary rows are not a card payment: what it did is taken back as for an undo.
         holdCards(householdId, legs.stream().map(Transaction::id).toList());
+        holdLegs(householdId, legs);
         UUID cardPaymentGroupId = cardPaymentGroupOf(legs);
         Optional<BillService.Reverted> reverted = cardPayments.undo(actorId, transferGroupId);
         for (Transaction leg : legs) {
@@ -652,6 +657,16 @@ public class TransferService {
                                     accounts.findByIdAndHouseholdIdForUpdate(
                                             card.id(), householdId));
         }
+    }
+
+    /**
+     * Both legs locked {@code FOR UPDATE} in the shared UUID order ({@link TransactionLocks}),
+     * after the cards and before anything is written. Without it the flush took them leaving leg
+     * first, so an edit and a goal attach or a pairing on the same transfer could deadlock.
+     */
+    private void holdLegs(UUID householdId, List<Transaction> legs) {
+        TransactionLocks.lockInOrder(
+                transactions, householdId, legs.stream().map(Transaction::id).toList());
     }
 
     /** Locked {@code FOR UPDATE}; see {@code TransactionRepository}. */

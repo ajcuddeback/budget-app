@@ -154,5 +154,18 @@
   "assets.phone.holdingsFor": "Holdings, {name}",
   "transactions.phone.tagSuggestions": "Your tags",
   "transactions.phone.tagChosen": "Tag: {name}",
-  "tags.phone.mergeConfirm": "Merge {from} into {into}?"
+  "tags.phone.mergeConfirm": "Merge {from} into {into}?",
+  "health.spanDay": "1 day",
+  "health.spanDays": "{count} days",
+  "health.spanHour": "1 hour",
+  "health.spanHours": "{count} hours",
+  "health.spanMinute": "1 minute",
+  "health.spanMinutes": "{count} minutes",
+  "health.spanSeconds": "{count} seconds",
+  "health.bytes": "{count} bytes",
+  "health.kilobytes": "{count} kB",
+  "health.megabytes": "{count} MB",
+  "health.gigabytes": "{count} GB",
+  "health.terabytes": "{count} TB",
+  "health.open": "Storage, backups and background jobs"
 }

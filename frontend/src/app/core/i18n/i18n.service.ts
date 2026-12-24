@@ -309,6 +309,61 @@ export class I18nService {
     }
   }
 
+  /**
+   * "18.9 MB" — a size in bytes, in decimal units as disks are sold, for the active locale.
+   * Storage, never money: a byte count is a plain number and `Intl` is given it as one.
+   */
+  formatBytes(bytes: number | null | undefined): string {
+    if (bytes === null || bytes === undefined || !Number.isFinite(bytes) || bytes < 0) {
+      return '';
+    }
+    const units = ['byte', 'kilobyte', 'megabyte', 'gigabyte', 'terabyte', 'petabyte'] as const;
+    let value = bytes;
+    let unit = 0;
+    while (value >= 1000 && unit < units.length - 1) {
+      value /= 1000;
+      unit++;
+    }
+    return new Intl.NumberFormat(this.locale(), {
+      style: 'unit',
+      unit: units[unit],
+      unitDisplay: unit === 0 ? 'long' : 'short',
+      maximumFractionDigits: unit === 0 ? 0 : 1,
+    }).format(value);
+  }
+
+  /** "1,284" — a count of things, grouped for the active locale. */
+  formatCount(count: number | null | undefined): string {
+    if (count === null || count === undefined || !Number.isFinite(count)) {
+      return '';
+    }
+    return new Intl.NumberFormat(this.locale(), { maximumFractionDigits: 0 }).format(count);
+  }
+
+  /**
+   * "2 days", "4 hours", "12 minutes" — a span in its largest whole unit, rounded down, in the
+   * active locale's own words (`Intl`'s units, so no catalogue strings to translate).
+   */
+  formatSpan(totalSeconds: number | null | undefined): string {
+    if (totalSeconds === null || totalSeconds === undefined || !Number.isFinite(totalSeconds)) {
+      return '';
+    }
+    const seconds = Math.max(0, Math.floor(totalSeconds));
+    const [unit, size] =
+      seconds >= 86_400
+        ? (['day', 86_400] as const)
+        : seconds >= 3_600
+          ? (['hour', 3_600] as const)
+          : seconds >= 60
+            ? (['minute', 60] as const)
+            : (['second', 1] as const);
+    return new Intl.NumberFormat(this.locale(), {
+      style: 'unit',
+      unit,
+      unitDisplay: 'long',
+    }).format(Math.floor(seconds / size));
+  }
+
   /** "5 minutes" for a rate-limit wait, from the seconds the server reports. */
   duration(totalSeconds: number): string {
     const seconds = Math.max(1, Math.ceil(totalSeconds));

@@ -205,8 +205,14 @@
     <!-- Made by naming them on a transaction; renamed, merged and deleted here (#96). -->
     <app-tags-section [canWrite]="canWrite()" />
 
-    <!-- Created only by completing a weekly check-in; listed and removable here. -->
-    <app-payee-rules [canWrite]="canWrite()" />
+    <!-- #97: the payee rules are the rules, kept on their own screen. -->
+    <section class="card" aria-labelledby="rules-link-heading">
+      <h2 class="card-title" id="rules-link-heading">{{ 'rules.title' | t }}</h2>
+      <p class="card-note">{{ 'rules.categoriesNote' | t }}</p>
+      <div>
+        <a class="btn btn-secondary" routerLink="/rules">{{ 'rules.manage' | t }}</a>
+      </div>
+    </section>
   }
 </div>
 

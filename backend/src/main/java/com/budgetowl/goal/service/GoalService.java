@@ -42,6 +42,7 @@ import com.budgetowl.transaction.persistence.TransactionRepository;
 import com.budgetowl.transaction.service.PlannedDeposit;
 import com.budgetowl.transaction.service.RecordedTransactionGuard;
 import com.budgetowl.transaction.service.SettledTransactionGuard;
+import com.budgetowl.transaction.service.TransactionLocks;
 import com.budgetowl.transaction.service.TransactionService;
 import com.budgetowl.transfer.service.NewTransfer;
 import com.budgetowl.transfer.service.TransferService;
@@ -63,7 +64,6 @@ import java.util.stream.Collectors;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataIntegrityViolationException;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -1432,41 +1432,31 @@ public class GoalService {
      *
      * <p><b>One movement, recorded once</b> (money-flow.md): a transfer's two legs are one
      * movement, so a leg whose other leg already carries a contribution is refused too. Both legs
-     * are locked before the check, as pairing locks its rows, so a link to the other leg or a
-     * pairing racing this one waits and is then seen.
+     * are locked before the check, in the order pairing locks its rows ({@link TransactionLocks}),
+     * so a link to the other leg or a pairing racing this one waits and is then seen.
      *
      * @param self the contribution being corrected, which may keep its own link; null on create
      */
     private UUID requireUnattachedTransaction(UUID transactionId, UUID householdId, UUID self) {
-        Transaction named =
-                transactions
-                        .findByIdAndHouseholdIdForUpdate(transactionId, householdId)
-                        .orElseThrow(() -> new NotFoundException("no such transaction"));
-        if (incomeReceipts.existsRecordedBy(householdId, named.id())) {
+        // Both legs locked in the shared UUID order, as pairing locks them (#149).
+        List<UUID> movement =
+                TransactionLocks.lockMovement(transactions, householdId, transactionId);
+        UUID named = movement.get(0);
+        if (incomeReceipts.existsRecordedBy(householdId, named)) {
             throw new ConflictException(
                     ErrorCode.TRANSACTION_RECORDED_BY_INCOME,
                     "a paycheck recorded this transaction");
         }
-        recordedElsewhere.requireNotRecordedByDebtPayment(householdId, named.id());
+        recordedElsewhere.requireNotRecordedByDebtPayment(householdId, named);
         // Locked above, so an attach to a bill or paycheck racing this one waits and is seen
         // (#112).
-        recordedElsewhere.requireNotLinkedToBillOrPaycheck(householdId, named.id());
-        List<UUID> movement = new ArrayList<>(List.of(named.id()));
-        if (named.transferGroupId().isPresent()) {
-            for (Transaction leg :
-                    transactions.findTransferLegs(householdId, named.transferGroupId().get())) {
-                if (!leg.id().equals(named.id())) {
-                    transactions.findByIdAndHouseholdIdForUpdate(leg.id(), householdId);
-                    movement.add(leg.id());
-                }
-            }
-        }
+        recordedElsewhere.requireNotLinkedToBillOrPaycheck(householdId, named);
         for (GoalContribution existing : contributions.findByTransactions(householdId, movement)) {
             if (!existing.id().equals(self)) {
                 throw alreadyAttached();
             }
         }
-        return named.id();
+        return named;
     }
 
     private static ConflictException alreadyAttached() {
@@ -1616,9 +1606,6 @@ public class GoalService {
     }
 
     private static Pageable pageable(int page, int size) {
-        int clamped =
-                Math.clamp(
-                        size <= 0 ? PageResponse.DEFAULT_SIZE : size, 1, PageResponse.MAXIMUM_SIZE);
-        return PageRequest.of(Math.max(page, 0), clamped);
+        return PageResponse.request(page, size);
     }
 }

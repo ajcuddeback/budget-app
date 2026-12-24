@@ -107,15 +107,9 @@ void main() {
 
   Finder text(String value) => find.text(value, skipOffstage: false);
 
-  /// [reveal], then tap: `tapVisible` scrolls the last Scrollable, which in a form is a text
-  /// field's own, not the sheet's.
-  Future<void> revealAndTap(WidgetTester tester, Finder finder) async {
-    await reveal(tester, finder);
-    await tester.ensureVisible(finder);
-    await tester.pumpAndSettle();
-    await tester.tap(finder);
-    await settle(tester);
-  }
+  /// Scrolls the bill sheet down to its Amount history. The sheet is a lazily built list, and the
+  /// history sits below the form fields, so it is not built until the sheet is scrolled to it.
+  Future<void> toHistory(WidgetTester tester) => reveal(tester, find.text('Amount history'));
 
   HistoryAnswer? Function(String, Uri, Object?) acceptPatches(List<Object?> sent) =>
       (method, uri, body) {
@@ -191,9 +185,9 @@ void main() {
       await editPhone(p);
       await type(tester, 'Amount', '48');
       await p.tap('Save');
-      // The refusal scrolls the sheet to its banner; the field is further down (below Ends on).
-      await reveal(tester, text('Choose a date from 1900 on.'));
 
+      // The refusal scrolls the sheet to its banner; the field says why once scrolled back to.
+      await reveal(tester, find.text('From when?'));
       expect(text('Choose a date from 1900 on.'), findsOneWidget);
     });
   });
@@ -207,8 +201,7 @@ void main() {
       await editPhone(p);
 
       expect(p.server.served, contains('GET /api/bills/bil-0002/terms'));
-      // The sheet is a lazy list, and Ends on (#85) put the history below what it builds at first.
-      await reveal(tester, text('From the start'));
+      await toHistory(tester);
       expect(text('Amount history'), findsOneWidget);
       final newest = tester.getTopLeft(text('From Jan 15, 2027'));
       final middle = tester.getTopLeft(text('From Mar 1, 2026'));
@@ -227,8 +220,9 @@ void main() {
     testWidgets('is absent, with no error, from a server a release behind', (tester) async {
       final p = await bills(tester);
       await editPhone(p);
+      // Down to the save button, so the place the history would be is built.
+      await reveal(tester, find.text('Save'));
 
-      await reveal(tester, text('Save'));
       expect(text('Amount history'), findsNothing);
       expect(text('Save'), findsOneWidget);
       expect(find.textContaining("didn't work", skipOffstage: false), findsNothing);
@@ -240,6 +234,8 @@ void main() {
         prepare: (s) => s.billTerms = (m, id, t) => termsList([demoBillTerms().first]),
       );
       await editPhone(p);
+      // Down to the save button, so the place the history would be is built.
+      await reveal(tester, find.text('Save'));
 
       expect(text('Amount history'), findsNothing);
     });
@@ -248,8 +244,9 @@ void main() {
       final handle = tester.ensureSemantics();
       final p = await bills(tester, prepare: withBillTerms);
       await editPhone(p);
+      await toHistory(tester);
 
-      await revealAndTap(tester, removeOf('Remove the change — From Jan 15, 2027'));
+      await tapVisible(tester, removeOf('Remove the change — From Jan 15, 2027'));
       expect(find.text('Remove this change?'), findsOneWidget);
       expect(
         find.text('The amount reverts to the row before it. Recorded payments are untouched.'),
@@ -265,8 +262,9 @@ void main() {
       final handle = tester.ensureSemantics();
       final p = await bills(tester, prepare: withBillTerms);
       await editPhone(p);
+      await toHistory(tester);
 
-      await revealAndTap(tester, removeOf('Remove the change — From Jan 15, 2027'));
+      await tapVisible(tester, removeOf('Remove the change — From Jan 15, 2027'));
       await confirmRemove(tester);
 
       expect(p.writes, ['DELETE /api/bills/bil-0002/terms/bt-3']);
@@ -283,8 +281,9 @@ void main() {
             : (status: 409, body: {'code': 'terms-first-row-required'}),
       );
       await editPhone(p);
+      await toHistory(tester);
 
-      await revealAndTap(tester, removeOf('Remove the change — From Mar 1, 2026'));
+      await tapVisible(tester, removeOf('Remove the change — From Mar 1, 2026'));
       await confirmRemove(tester);
 
       expect(
@@ -472,13 +471,13 @@ void main() {
     testWidgets('Remove asks first, then removes that row by its own id', (tester) async {
       final handle = tester.ensureSemantics();
       final p = await debt(tester, prepare: withDebtTerms, terms: true);
-      await revealAndTap(tester, removeOf('Remove the change — From January 2027'));
+      await tapVisible(tester, removeOf('Remove the change — From January 2027'));
 
       expect(find.text('Remove this change?'), findsOneWidget);
       await tapVisible(tester, find.text('Cancel'));
       expect(p.writes, isEmpty);
 
-      await revealAndTap(tester, removeOf('Remove the change — From January 2027'));
+      await tapVisible(tester, removeOf('Remove the change — From January 2027'));
       await confirmRemove(tester);
 
       expect(p.writes, ['DELETE /api/debts/deb-0001/terms/dt-3']);
@@ -495,7 +494,7 @@ void main() {
             : (status: 409, body: {'code': 'terms-first-row-required'}),
         terms: true,
       );
-      await revealAndTap(tester, removeOf('Remove the change — From January 2027'));
+      await tapVisible(tester, removeOf('Remove the change — From January 2027'));
       await confirmRemove(tester);
 
       expect(

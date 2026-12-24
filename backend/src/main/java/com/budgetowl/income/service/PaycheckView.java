@@ -22,6 +22,15 @@ public record PaycheckView(
         boolean received,
         boolean recordedTransaction) {
 
+    /**
+     * Marked received with no deposit behind it (#116): a tap from before receiving always recorded
+     * or linked one (#115), or one whose deposit was later deleted. A deposit may be linked to it,
+     * which fills it in rather than receiving it twice.
+     */
+    public boolean receivedWithoutDeposit() {
+        return received && transactionId == null;
+    }
+
     /** What the period counts for it: what arrived, else the plan. */
     public Money counted() {
         return received ? receivedAmount : plannedAmount;

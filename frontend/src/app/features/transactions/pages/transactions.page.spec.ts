@@ -568,6 +568,76 @@ describe('TransactionsPage', () => {
       });
     });
 
+    it('offers a paycheck received with no deposit, says so, and links it (#116)', async () => {
+      const deposit: Transaction = { ...SHOP, id: 't9', amount: '1210.0000', payeeName: 'Acme' };
+      const fixture = await render({ transactions: [deposit] });
+      planLinks.candidates.mockReturnValue(
+        of({
+          ...NONE,
+          transactionId: 't9',
+          kind: 'INCOME',
+          reason: null,
+          income: [
+            {
+              incomeSourceId: 'i1',
+              incomeSourceName: 'Acme pay',
+              payDate: '2026-11-11',
+              plannedAmount: '1200.0000',
+              amountMatches: false,
+              suggested: false,
+              suggestedBy: null,
+              receivedWithoutDeposit: true,
+            },
+          ],
+        }),
+      );
+      planLinks.attach.mockReturnValue(of({}));
+
+      buttonNamed(root(fixture), /Link to a paycheck/).click();
+      await settle(fixture);
+
+      expect(text(fixture)).toContain('Received, no deposit');
+      root(fixture).querySelector<HTMLInputElement>('input[type=radio]')!.click();
+      await settle(fixture);
+      buttonNamed(root(fixture), /Mark paycheck received/).click();
+      await settle(fixture);
+
+      expect(planLinks.attach).toHaveBeenCalledWith('t9', {
+        incomeSourceId: 'i1',
+        payDate: '2026-11-11',
+      });
+    });
+
+    it('says nothing extra about a paycheck not yet received', async () => {
+      const deposit: Transaction = { ...SHOP, id: 't9', amount: '1200.0000', payeeName: 'Acme' };
+      const fixture = await render({ transactions: [deposit] });
+      planLinks.candidates.mockReturnValue(
+        of({
+          ...NONE,
+          transactionId: 't9',
+          kind: 'INCOME',
+          reason: null,
+          income: [
+            {
+              incomeSourceId: 'i1',
+              incomeSourceName: 'Acme pay',
+              payDate: '2026-11-11',
+              plannedAmount: '1200.0000',
+              amountMatches: true,
+              suggested: false,
+              suggestedBy: null,
+            },
+          ],
+        }),
+      );
+
+      buttonNamed(root(fixture), /Link to a paycheck/).click();
+      await settle(fixture);
+
+      expect(text(fixture)).toContain('Is this a paycheck you expected?');
+      expect(text(fixture)).not.toContain('Received, no deposit');
+    });
+
     it('shows what a linked row counts as and unlinks it', async () => {
       const linked: Transaction = {
         ...SHOP,

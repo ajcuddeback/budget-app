@@ -1,0 +1,62 @@
+# Turn regular charges into bills
+
+Budget Owl looks through your own transactions for charges that come regularly and aren't a bill
+yet, such as a streaming service or a gym. On **Budget**, it suggests adding them, with the name,
+amount, how often and the next date already filled in.
+
+**Nothing is added unless you add it.** The suggestions are worked out on your own server from
+your own transactions, and nothing is sent anywhere.
+
+## What counts as a regular charge
+
+- The same payee, from the same account, at least 3 times.
+- Weekly, every two weeks, monthly or yearly.
+- Each amount within about 10% of the latest one.
+- Still going: the next one isn't long overdue.
+- No bill covers it yet, and you haven't said it's not a bill.
+
+## Before you start
+
+You need to be an **owner** or a **member** to answer a suggestion. A **viewer** sees them.
+
+## Steps
+
+1. Go to **Budget**. When there's something to suggest, you'll see **Looks like a bill**.
+
+   ![Looks like a bill on Budget: STREAMFLIX.COM, $15.49 monthly, next about Sep 3, 2026, seen 4 times in Everyday Checking; and PEAK FITNESS, $9.50 every two weeks, next about Aug 28, 2026, seen 5 times. Each has Add it, Already have it and Not a bill.](../images/turn-regular-charges-into-bills--card.png)
+
+2. For each charge, choose one:
+
+   - **Add it** opens **Add a bill** with the name, amount and schedule filled in, and the account it's paid from. Change
+     anything you need to, such as the name, and select **Save**. Later charges from that payee
+     count toward the new bill.
+
+     ![The Add a bill window filled in from the charge: STREAMFLIX.COM, 15.49, every month on day 3.](../images/turn-regular-charges-into-bills--add.png)
+
+   - **Already have it** if you added the bill under another name. Choose the bill under **Which
+     bill is it?**, then select **Link it**. You'll see *"Linked. Its charges now count toward that
+     bill."*
+
+     ![Already have it opened under STREAMFLIX.COM: a list of your bills to choose from, with Link it and Cancel.](../images/turn-regular-charges-into-bills--have.png)
+
+   - **Not a bill** if it isn't one. That payee won't be suggested again.
+
+     ![STREAMFLIX.COM won't be suggested again., with an Undo button beside it, above the remaining suggestion.](../images/turn-regular-charges-into-bills--not-a-bill.png)
+
+     Changed your mind? Select **Undo** straight away.
+
+## On your phone
+
+In the mobile app, **Looks like a bill** is on **Budget** too, with the same three buttons.
+
+![Looks like a bill in the mobile app: NETFLIX.COM, $15.49 monthly, next about Sep 3, 2026, seen 3 times in Checking, with Add it, Already have it and Not a bill.](../images/turn-regular-charges-into-bills--phone.png)
+
+## Things that can go wrong
+
+- **A charge you pay isn't suggested.** It needs 3 charges at a steady interval with similar
+  amounts. A bill already named like the payee, or linked to it, covers it. Add the bill yourself:
+  see [Add a bill](add-a-bill.md).
+- **Something that isn't a bill keeps coming up.** Select **Not a bill**. It's remembered for that
+  payee.
+- **The next date is a day or two off.** It's worked out from the latest charge. Change the day
+  when you add the bill.

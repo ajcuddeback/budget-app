@@ -107,3 +107,33 @@ export class LocaleNamePipe implements PipeTransform {
     return this.i18n.localeName(tag);
   }
 }
+
+/** `{{ table.sizeBytes | bytes }}` — "18.9 MB". Storage, never money. */
+@Pipe({ name: 'bytes', pure: false })
+export class BytesPipe implements PipeTransform {
+  private readonly i18n = inject(I18nService);
+
+  transform(bytes: number | null | undefined): string {
+    return this.i18n.formatBytes(bytes);
+  }
+}
+
+/** `{{ rows | count }}` — "1,284". */
+@Pipe({ name: 'count', pure: false })
+export class CountPipe implements PipeTransform {
+  private readonly i18n = inject(I18nService);
+
+  transform(count: number | null | undefined): string {
+    return this.i18n.formatCount(count);
+  }
+}
+
+/** `{{ seconds | span }}` — "2 days". The largest whole unit, rounded down. */
+@Pipe({ name: 'span', pure: false })
+export class SpanPipe implements PipeTransform {
+  private readonly i18n = inject(I18nService);
+
+  transform(seconds: number | null | undefined): string {
+    return this.i18n.formatSpan(seconds);
+  }
+}

@@ -1392,7 +1392,9 @@
       "textCut" : false,
       "csv" : null,
       "cardPayments" : [ ],
-      "cardPaymentsTruncated" : false
+      "cardPaymentsTruncated" : false,
+      "rules" : [ ],
+      "rulesTruncated" : false
     }
   }, {
     "state" : "ready",
@@ -1456,7 +1458,9 @@
         "mappingMatchesSaved" : null
       },
       "cardPayments" : [ ],
-      "cardPaymentsTruncated" : false
+      "cardPaymentsTruncated" : false,
+      "rules" : [ ],
+      "rulesTruncated" : false
     }
   }, {
     "state" : "ready",
@@ -1590,7 +1594,9 @@
         "mappingMatchesSaved" : null
       },
       "cardPayments" : [ ],
-      "cardPaymentsTruncated" : false
+      "cardPaymentsTruncated" : false,
+      "rules" : [ ],
+      "rulesTruncated" : false
     }
   }, {
     "state" : "ready",
@@ -3295,7 +3301,9 @@
       "textCut" : false,
       "csv" : null,
       "cardPayments" : [ ],
-      "cardPaymentsTruncated" : false
+      "cardPaymentsTruncated" : false,
+      "rules" : [ ],
+      "rulesTruncated" : false
     }
   }, {
     "state" : "undone",
@@ -4236,7 +4244,9 @@
       "textCut" : false,
       "csv" : null,
       "cardPayments" : [ ],
-      "cardPaymentsTruncated" : false
+      "cardPaymentsTruncated" : false,
+      "rules" : [ ],
+      "rulesTruncated" : false
     }
   } ]
 }

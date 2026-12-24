@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { Observable, firstValueFrom } from 'rxjs';
 import { ApiError, asApiError } from '../../../core/api-error';
 import { AuthService } from '../../../core/auth.service';
@@ -17,7 +18,6 @@ import {
 } from '../data/category-patch';
 import { CategoryGroup, groupByKind } from '../data/category-tree';
 import { Category, categoryKindKey } from '../data/category.models';
-import { PayeeRulesComponent } from '../../check-in/components/payee-rules.component';
 import { TagsSectionComponent } from './tags-section.component';
 import { CategoriesService } from '../data/categories.service';
 
@@ -57,8 +57,8 @@ interface PendingAction {
     NoHouseholdComponent,
     CategoryDialogComponent,
     ConfirmDialogComponent,
-    PayeeRulesComponent,
     TagsSectionComponent,
+    RouterLink,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './categories.page.html',

@@ -25577,7 +25577,8 @@
       "currency" : "USD",
       "transactionId" : null,
       "received" : true,
-      "recordedTransaction" : false
+      "recordedTransaction" : false,
+      "receivedWithoutDeposit" : true
     },
     "then" : "received"
   }, {

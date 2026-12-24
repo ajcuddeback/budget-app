@@ -4,8 +4,8 @@
     "file": "userguide/images/add-a-bill--bill-actions.png",
     "guide": "add-a-bill",
     "caption": "The Phone bill, with Edit, Retire and Delete beside its name and budgeted amount.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
     "viewport": "1280x720"
   },
   {
@@ -13,8 +13,8 @@
     "file": "userguide/images/add-a-bill--bills-block.png",
     "guide": "add-a-bill",
     "caption": "The Your bills card, with its totals and the Add a bill button.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
     "viewport": "1280x720"
   },
   {
@@ -22,8 +22,8 @@
     "file": "userguide/images/add-a-bill--delete-confirm.png",
     "guide": "add-a-bill",
     "caption": "The Delete Council tax? window, saying your transactions are kept because a bill is a plan, not a payment.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
     "viewport": "1280x720"
   },
   {
@@ -31,8 +31,8 @@
     "file": "userguide/images/add-a-bill--form.png",
     "guide": "add-a-bill",
     "caption": "The Add a bill window with a name and an amount filled in, and When it is due beneath them.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
     "viewport": "1280x720"
   },
   {
@@ -67,8 +67,8 @@
     "file": "userguide/images/add-a-bill--monthly.png",
     "guide": "add-a-bill",
     "caption": "When it is due set to Every month, with Day of the month set to 5 and a note about shorter months.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
     "viewport": "1280x720"
   },
   {
@@ -103,8 +103,8 @@
     "file": "userguide/images/add-a-bill--retire-confirm.png",
     "guide": "add-a-bill",
     "caption": "The Retire Phone? window, saying it stops being listed in new months and keeps what you have recorded.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
     "viewport": "1280x720"
   },
   {
@@ -112,8 +112,8 @@
     "file": "userguide/images/add-a-bill--retired-list.png",
     "guide": "add-a-bill",
     "caption": "The Retired bills list at the foot of the Your bills card, with a Restore button.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
     "viewport": "1280x720"
   },
   {
@@ -139,8 +139,8 @@
     "file": "userguide/images/add-a-debt--add-button.png",
     "guide": "add-a-debt",
     "caption": "The Your debts card with the Add a debt button beside its heading.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
     "viewport": "1280x720"
   },
   {
@@ -148,8 +148,8 @@
     "file": "userguide/images/add-a-debt--balance.png",
     "guide": "add-a-debt",
     "caption": "Balance now filled in with 1240.00 and the date that balance was true set, with the hint that it comes off the statement.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
     "viewport": "1280x720"
   },
   {
@@ -166,8 +166,8 @@
     "file": "userguide/images/add-a-debt--both-dates.png",
     "guide": "add-a-debt",
     "caption": "The line on the Overview tab for the mortgage: its date on its own payment beside its date in your plan, and when roll-over reaches it.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
     "viewport": "1280x720"
   },
   {
@@ -193,8 +193,8 @@
     "file": "userguide/images/add-a-debt--form-top.png",
     "guide": "add-a-debt",
     "caption": "The Add a debt window: What you call it, Type, Who you owe it to, Balance now and the date that balance was true.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
     "viewport": "1280x720"
   },
   {
@@ -202,8 +202,8 @@
     "file": "userguide/images/add-a-debt--formula.png",
     "guide": "add-a-debt",
     "caption": "The Loan terms card for the mortgage on the Terms tab, ending with the line comparing the minimum with the formula for its original terms.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
     "viewport": "1280x720"
   },
   {
@@ -220,8 +220,8 @@
     "file": "userguide/images/add-a-debt--split-answered.png",
     "guide": "add-a-debt",
     "caption": "The What the bill pays card once answered: $1,500.00 of each $2,100.00 payment to the loan, $153.32 of it extra, and $600.00 escrow.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
     "viewport": "1280x720"
   },
   {
@@ -229,8 +229,8 @@
     "file": "userguide/images/add-a-debt--split-question.png",
     "guide": "add-a-debt",
     "caption": "The What the bill pays card: the question about the $2,100.00 bill and the $1,346.68 minimum, with boxes for escrow, mortgage insurance and fees, and Save what the bill pays.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
     "viewport": "1280x720"
   },
   {
@@ -238,8 +238,8 @@
     "file": "userguide/images/add-a-one-time-income-or-bill--add-income-button.png",
     "guide": "add-a-one-time-income-or-bill",
     "caption": "The Add an income source button at the top of the Income card.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
     "viewport": "1280x900"
   },
   {
@@ -247,8 +247,8 @@
     "file": "userguide/images/add-a-one-time-income-or-bill--bill-form.png",
     "guide": "add-a-one-time-income-or-bill",
     "caption": "The Add a bill window with Car registration, 120 and How often set to One time, with a single Date box and the note that it counts in that month only.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
     "viewport": "1280x900"
   },
   {
@@ -256,8 +256,8 @@
     "file": "userguide/images/add-a-one-time-income-or-bill--bill-row.png",
     "guide": "add-a-one-time-income-or-bill",
     "caption": "The Vet visit in Your bills with a One time tag and the line Once, on its date.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
     "viewport": "1280x900"
   },
   {
@@ -266,7 +266,7 @@
     "guide": "add-a-one-time-income-or-bill",
     "caption": "The check-in's What's new step, with a Garage sale income tagged One time under the regular paycheck from Northwind Systems.",
     "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "commit": "587e83ea",
     "viewport": "1280x900"
   },
   {
@@ -274,8 +274,8 @@
     "file": "userguide/images/add-a-one-time-income-or-bill--income-form.png",
     "guide": "add-a-one-time-income-or-bill",
     "caption": "The Add an income source window with Tax refund, 840 and How often set to One time. One Date box replaces the day boxes, and there is no Hourly choice.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
     "viewport": "1280x900"
   },
   {
@@ -302,7 +302,7 @@
     "guide": "add-a-one-time-income-or-bill",
     "caption": "The Add a bill screen in the app with How often set to One time and a single Date.",
     "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "commit": "ff5de2d9",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/bill-add-one-time__light.png"
   },
@@ -312,7 +312,7 @@
     "guide": "add-a-one-time-income-or-bill",
     "caption": "The Budget screen in the app: a Tax refund tagged One time, with Once, on its date and a Received button.",
     "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "commit": "ff5de2d9",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/bills-one-time__light.png"
   },
@@ -322,7 +322,7 @@
     "guide": "add-a-one-time-income-or-bill",
     "caption": "The Add an income source screen in the app with How often set to One time and a single Date.",
     "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "commit": "ff5de2d9",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/income-add-one-time__light.png"
   },
@@ -332,7 +332,7 @@
     "guide": "add-a-one-time-income-or-bill",
     "caption": "The Income list in the app with two one-time sources named Bonus, each with its date beside the name.",
     "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "commit": "ff5de2d9",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/bills-income-same-name__light.png"
   },
@@ -341,8 +341,8 @@
     "file": "userguide/images/add-a-one-time-income-or-bill--planner.png",
     "guide": "add-a-one-time-income-or-bill",
     "caption": "The Add an income window in a Planner scenario, named Bonus, with How often set to One time and a single Date.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-19",
+    "commit": "97a706b2",
     "viewport": "1280x900"
   },
   {
@@ -350,8 +350,8 @@
     "file": "userguide/images/add-a-one-time-income-or-bill--received-dialog.png",
     "guide": "add-a-one-time-income-or-bill",
     "caption": "The Tax refund window with Amount that arrived 840.00 and Add to Everyday Checking ticked.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
     "viewport": "1280x900"
   },
   {
@@ -368,8 +368,8 @@
     "file": "userguide/images/add-a-one-time-income-or-bill--two-bonuses.png",
     "guide": "add-a-one-time-income-or-bill",
     "caption": "The Income card with two one-time sources both named Bonus, each showing its date beside the name.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-17",
+    "commit": "5f7c995d",
     "viewport": "1280x900"
   },
   {
@@ -459,7 +459,7 @@
     "guide": "add-an-account",
     "caption": "The Add an account screen on the phone for a credit card: Owed when you started holds 420.50, with Owed chosen.",
     "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "commit": "ff5de2d9",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/account-add-card__light.png"
   },
@@ -486,8 +486,8 @@
     "file": "userguide/images/add-an-old-statement--added.png",
     "guide": "add-an-old-statement",
     "caption": "The Kept balances card after adding: the new old statement is in the list.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
     "viewport": "1280x720"
   },
   {
@@ -504,8 +504,8 @@
     "file": "userguide/images/add-an-old-statement--kept.png",
     "guide": "add-an-old-statement",
     "caption": "The Kept balances card on a debt’s Payments tab: the balances the history is built from, each with its date, its kind and a Remove button on the old statements, and Add an old statement beside the heading.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
     "viewport": "1280x720"
   },
   {
@@ -514,7 +514,7 @@
     "guide": "add-an-old-statement",
     "caption": "The Kept balances card on a debt's Payments tab on the phone.",
     "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "commit": "ff5de2d9",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/debt-detail-kept__light.png"
   },
@@ -524,7 +524,7 @@
     "guide": "add-an-old-statement",
     "caption": "The Add an old statement sheet on the phone.",
     "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "commit": "ff5de2d9",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/debt-old-statement__light.png"
   },
@@ -533,8 +533,8 @@
     "file": "userguide/images/add-an-old-statement--remove.png",
     "guide": "add-an-old-statement",
     "caption": "The Remove this old statement? window, saying today’s balance and the plan do not change, with Remove and Cancel.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
     "viewport": "1280x720"
   },
   {
@@ -542,8 +542,8 @@
     "file": "userguide/images/add-an-old-statement--sheet.png",
     "guide": "add-an-old-statement",
     "caption": "The Add an old statement window: Statement date and Balance on that date, each with its hint, and Add statement and Cancel.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
     "viewport": "1280x720"
   },
   {
@@ -551,17 +551,64 @@
     "file": "userguide/images/add-an-old-statement--viewer.png",
     "guide": "add-an-old-statement",
     "caption": "The Kept balances card as a viewer: the list of balances, and no Add an old statement or Remove.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
     "viewport": "1280x720"
+  },
+  {
+    "name": "add-your-bills-to-your-calendar--admin-off",
+    "file": "userguide/images/add-your-bills-to-your-calendar--admin-off.png",
+    "guide": "add-your-bills-to-your-calendar",
+    "caption": "The Calendar links part of Admin, switched off, saying what a link lets anyone who has it read.",
+    "capturedAt": "2026-12-24",
+    "commit": "82b2126a",
+    "viewport": "1440x900"
+  },
+  {
+    "name": "add-your-bills-to-your-calendar--made",
+    "file": "userguide/images/add-your-bills-to-your-calendar--made.png",
+    "guide": "add-your-bills-to-your-calendar",
+    "caption": "A new calendar link, shown once with a Copy link button and how to add it to Google, Apple, Outlook or an iPhone.",
+    "capturedAt": "2026-12-24",
+    "commit": "82b2126a",
+    "viewport": "1440x900"
+  },
+  {
+    "name": "add-your-bills-to-your-calendar--none",
+    "file": "userguide/images/add-your-bills-to-your-calendar--none.png",
+    "guide": "add-your-bills-to-your-calendar",
+    "caption": "The Calendar link card in Preferences: who can read a link, the Include amounts tick box, and the Make a calendar link button.",
+    "capturedAt": "2026-12-24",
+    "commit": "82b2126a",
+    "viewport": "1440x900"
+  },
+  {
+    "name": "add-your-bills-to-your-calendar--phone-made",
+    "file": "userguide/images/add-your-bills-to-your-calendar--phone-made.png",
+    "guide": "add-your-bills-to-your-calendar",
+    "caption": "A new calendar link on the phone, with Copy link and how to add it to an iPhone, Google, Apple or Outlook.",
+    "capturedAt": "2026-12-24",
+    "commit": "ff5de2d9",
+    "viewport": "390x844",
+    "source": "mobile/test/goldens/png/calendar-link-made__light.png"
+  },
+  {
+    "name": "add-your-bills-to-your-calendar--phone-none",
+    "file": "userguide/images/add-your-bills-to-your-calendar--phone-none.png",
+    "guide": "add-your-bills-to-your-calendar",
+    "caption": "The Calendar link part of Preferences on the phone, before a link is made, with the Make a calendar link button.",
+    "capturedAt": "2026-12-24",
+    "commit": "ff5de2d9",
+    "viewport": "390x844",
+    "source": "mobile/test/goldens/png/calendar-link-none__light.png"
   },
   {
     "name": "add-your-income--add-to-account",
     "file": "userguide/images/add-your-income--add-to-account.png",
     "guide": "add-your-income",
     "caption": "The window that marks the Salary paycheck received, asking How did it arrive? with Add to Everyday Checking chosen, and Use a deposit already recorded beside it.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
     "viewport": "1280x720"
   },
   {
@@ -569,8 +616,8 @@
     "file": "userguide/images/add-your-income--arrivals.png",
     "guide": "add-your-income",
     "caption": "The Weekend work income source with a row per paycheck: one received, one still planned with a Received button.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
     "viewport": "1280x720"
   },
   {
@@ -578,8 +625,8 @@
     "file": "userguide/images/add-your-income--form.png",
     "guide": "add-your-income",
     "caption": "The Add an income source window with a name, an amount each time, when it arrives and the account it lands in.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
     "viewport": "1280x720"
   },
   {
@@ -587,8 +634,8 @@
     "file": "userguide/images/add-your-income--from-when.png",
     "guide": "add-your-income",
     "caption": "The Edit income source window after changing the amount, asking From when? with a date chosen.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
     "viewport": "1280x720"
   },
   {
@@ -596,8 +643,8 @@
     "file": "userguide/images/add-your-income--hourly.png",
     "guide": "add-your-income",
     "caption": "The Add an income source window set to Hourly, with take-home per hour and the fewest and most hours a week.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
     "viewport": "1280x720"
   },
   {
@@ -605,8 +652,8 @@
     "file": "userguide/images/add-your-income--income-block.png",
     "guide": "add-your-income",
     "caption": "The Income card: what is expected this month, each source, and the Add an income source button.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
     "viewport": "1280x720"
   },
   {
@@ -614,8 +661,8 @@
     "file": "userguide/images/add-your-income--received.png",
     "guide": "add-your-income",
     "caption": "The same window back on Add to Everyday Checking, with 3150.00 typed over the plan in Amount that arrived.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
     "viewport": "1280x720"
   },
   {
@@ -623,8 +670,8 @@
     "file": "userguide/images/add-your-income--received-no-account.png",
     "guide": "add-your-income",
     "caption": "The window that marks a Weekend work paycheck received, for a source with no account: This income has no account. Use a deposit already recorded, and a Deposit list.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
     "viewport": "1280x720"
   },
   {
@@ -632,8 +679,8 @@
     "file": "userguide/images/add-your-income--received-row.png",
     "guide": "add-your-income",
     "caption": "The Salary paycheck tagged Received, showing the plan and what arrived, with In Everyday Checking and an Undo button.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
     "viewport": "1280x720"
   },
   {
@@ -650,8 +697,8 @@
     "file": "userguide/images/add-your-income--retired.png",
     "guide": "add-your-income",
     "caption": "The Retired income sources list, with a Restore button beside the one that is retired.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
     "viewport": "1280x720"
   },
   {
@@ -659,8 +706,8 @@
     "file": "userguide/images/add-your-income--use-deposit.png",
     "guide": "add-your-income",
     "caption": "The same window with Use a deposit already recorded chosen: a Deposit list showing the Northwind Systems deposit, and no Amount that arrived box.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
     "viewport": "1280x720"
   },
   {
@@ -668,8 +715,8 @@
     "file": "userguide/images/answer-bank-questions--after-answered.png",
     "guide": "answer-bank-questions",
     "caption": "Kept yours and removed the bank's copy., with one left.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-23",
+    "commit": "a7041986",
     "viewport": "1280x720"
   },
   {
@@ -677,8 +724,8 @@
     "file": "userguide/images/answer-bank-questions--after-gone.png",
     "guide": "answer-bank-questions",
     "caption": "A question whose recorded row has changed, with only Keep both.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-23",
+    "commit": "a7041986",
     "viewport": "1280x720"
   },
   {
@@ -686,8 +733,8 @@
     "file": "userguide/images/answer-bank-questions--after-list.png",
     "guide": "answer-bank-questions",
     "caption": "Two questions about rows you recorded after the bank brought them in, with their answers.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-23",
+    "commit": "a7041986",
     "viewport": "1280x720"
   },
   {
@@ -695,8 +742,8 @@
     "file": "userguide/images/answer-bank-questions--answered.png",
     "guide": "answer-bank-questions",
     "caption": "Matched to your entry., with one question left.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-23",
+    "commit": "b67a975c",
     "viewport": "1280x720"
   },
   {
@@ -705,7 +752,7 @@
     "guide": "answer-bank-questions",
     "caption": "The weekly check-in, step 1, with the bank questions under Needs you.",
     "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "commit": "587e83ea",
     "viewport": "1280x720"
   },
   {
@@ -713,8 +760,8 @@
     "file": "userguide/images/answer-bank-questions--link.png",
     "guide": "answer-bank-questions",
     "caption": "A connection saying 2 bank transactions need an answer.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-23",
+    "commit": "b67a975c",
     "viewport": "1280x720"
   },
   {
@@ -722,8 +769,8 @@
     "file": "userguide/images/answer-bank-questions--list.png",
     "guide": "answer-bank-questions",
     "caption": "Same one?, with each bank row beside the entry already there, and the answers.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-23",
+    "commit": "b67a975c",
     "viewport": "1280x720"
   },
   {
@@ -732,7 +779,7 @@
     "guide": "answer-bank-questions",
     "caption": "A Same one? question in the app, with Same one, New one and Skip, and a line saying Same one takes the bank's date.",
     "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "commit": "ff5de2d9",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/bank-same-one__light.png"
   },
@@ -742,7 +789,7 @@
     "guide": "answer-bank-questions",
     "caption": "A question in the app saying You recorded this after the bank brought it in, with Keep yours, with the bank's details, Keep both and Remove the bank's copy.",
     "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "commit": "ff5de2d9",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/bank-same-one-after__light.png"
   },
@@ -751,8 +798,8 @@
     "file": "userguide/images/answer-bank-questions--viewer.png",
     "guide": "answer-bank-questions",
     "caption": "Same one? as a Viewer sees it, with no answer buttons.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-23",
+    "commit": "b67a975c",
     "viewport": "1280x720"
   },
   {
@@ -859,8 +906,8 @@
     "file": "userguide/images/change-a-bill-or-debt-from-a-date--debt-changes-over-time.png",
     "guide": "change-a-bill-or-debt-from-a-date",
     "caption": "The Terms tab of the Mortgage: Changes over time lists an escrow change from January 2027 with a Remove button, and the start below it.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
     "viewport": "1280x720"
   },
   {
@@ -868,8 +915,8 @@
     "file": "userguide/images/change-a-bill-or-debt-from-a-date--debt-from-which-month.png",
     "guide": "change-a-bill-or-debt-from-a-date",
     "caption": "The Edit terms window after the escrow was changed to 700: a From which month? box has appeared, set to February 2027.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
     "viewport": "1280x720"
   },
   {
@@ -877,8 +924,8 @@
     "file": "userguide/images/change-what-you-set-aside--change-button.png",
     "guide": "change-what-you-set-aside",
     "caption": "The Change button on the plan card.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
     "viewport": "1280x720"
   },
   {
@@ -886,8 +933,8 @@
     "file": "userguide/images/change-what-you-set-aside--dialog.png",
     "guide": "change-what-you-set-aside",
     "caption": "The Change the plan window with $165 a month starting this month, and the answer underneath saying when that reaches the target.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
     "viewport": "1280x720"
   },
   {
@@ -895,8 +942,8 @@
     "file": "userguide/images/change-what-you-set-aside--next-month.png",
     "guide": "change-what-you-set-aside",
     "caption": "The same window with Next month, September 2026, chosen, and the sentence saying August stays as it is.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
     "viewport": "1280x720"
   },
   {
@@ -904,8 +951,81 @@
     "file": "userguide/images/change-what-you-set-aside--plan.png",
     "guide": "change-what-you-set-aside",
     "caption": "The plan card for Japan: $110.00 a month in August 2026, $165.00 a month from September 2026, when that reaches the target, and $163.13 a month to make November 2027.",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "check-your-servers-health--admin-card",
+    "file": "userguide/images/check-your-servers-health--admin-card.png",
+    "guide": "check-your-servers-health",
+    "caption": "The System health card on the Admin screen, with an Open System health button.",
     "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "commit": "582bf22f",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "check-your-servers-health--backups",
+    "file": "userguide/images/check-your-servers-health--backups.png",
+    "guide": "check-your-servers-health",
+    "caption": "The Backups block: when the last backup finished, its size, that it is encrypted, and how much disk space was free.",
+    "capturedAt": "2026-12-24",
+    "commit": "582bf22f",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "check-your-servers-health--failed",
+    "file": "userguide/images/check-your-servers-health--failed.png",
+    "guide": "check-your-servers-health",
+    "caption": "A Worth a look note saying the last backup failed and when, and the Backups block naming the last attempt and why it stopped.",
+    "capturedAt": "2026-12-24",
+    "commit": "582bf22f",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "check-your-servers-health--jobs",
+    "file": "userguide/images/check-your-servers-health--jobs.png",
+    "guide": "check-your-servers-health",
+    "caption": "The Background jobs block: each job, how often it runs, when it last ran, and Worked or Off.",
+    "capturedAt": "2026-12-24",
+    "commit": "582bf22f",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "check-your-servers-health--no-backup",
+    "file": "userguide/images/check-your-servers-health--no-backup.png",
+    "guide": "check-your-servers-health",
+    "caption": "The Backups block saying No backup record, and that disk space shows after a backup.",
+    "capturedAt": "2026-12-24",
+    "commit": "582bf22f",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "check-your-servers-health--page",
+    "file": "userguide/images/check-your-servers-health--page.png",
+    "guide": "check-your-servers-health",
+    "caption": "The whole System health page: nothing needs a look, then Server, Backups, Database and Background jobs.",
+    "capturedAt": "2026-12-24",
+    "commit": "582bf22f",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "check-your-servers-health--phone-health",
+    "file": "userguide/images/check-your-servers-health--phone-health.png",
+    "guide": "check-your-servers-health",
+    "caption": "The System health screen in the app: nothing needs a look, then Server with the version, how long it has been running, the time zone and the database schema.",
+    "capturedAt": "2026-12-24",
+    "commit": "ff5de2d9",
+    "viewport": "390x844",
+    "source": "mobile/test/goldens/png/system-health__light.png"
+  },
+  {
+    "name": "check-your-servers-health--worth-a-look",
+    "file": "userguide/images/check-your-servers-health--worth-a-look.png",
+    "guide": "check-your-servers-health",
+    "caption": "A Worth a look note: the last backup is more than 2 days old, the database disk is nearly full, and net worth history did not finish its last run.",
+    "capturedAt": "2026-12-24",
+    "commit": "582bf22f",
     "viewport": "1280x720"
   },
   {
@@ -1084,8 +1204,8 @@
     "file": "userguide/images/choose-how-to-clear-your-debts--actual-chart.png",
     "guide": "choose-how-to-clear-your-debts",
     "caption": "The Balance to zero card with a solid Actual line, a labelled Today line the projections carry on from, numbered markers, the 1 year and All buttons, and the Paid each month table under the chart.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
     "viewport": "1280x720"
   },
   {
@@ -1093,8 +1213,8 @@
     "file": "userguide/images/choose-how-to-clear-your-debts--actual-range.png",
     "guide": "choose-how-to-clear-your-debts",
     "caption": "The 1 year and All buttons above the chart, with All in use.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
     "viewport": "1280x720"
   },
   {
@@ -1102,8 +1222,8 @@
     "file": "userguide/images/choose-how-to-clear-your-debts--chart.png",
     "guide": "choose-how-to-clear-your-debts",
     "caption": "The Balance to zero card: one line per order of attack with your extra, a dotted No extra line beside them, a marked month for each debt it clears, the assumption underneath, the headline saying what is left to clear and the debt-free month, and how much sooner and cheaper the extra makes it than with no extra.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
     "viewport": "1280x720"
   },
   {
@@ -1111,8 +1231,8 @@
     "file": "userguide/images/choose-how-to-clear-your-debts--commitment.png",
     "guide": "choose-how-to-clear-your-debts",
     "caption": "The strip at the top of the page: what is committed to debt each month and how much of it is strategic, with Change the extra beside it.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
     "viewport": "1280x720"
   },
   {
@@ -1120,8 +1240,8 @@
     "file": "userguide/images/choose-how-to-clear-your-debts--compare.png",
     "guide": "choose-how-to-clear-your-debts",
     "caption": "The Avalanche or snowball card: two cards side by side, each with its reasoning, its debt-free month, when the first debt goes and the interest along the way, then the sentence that compares them.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
     "viewport": "1280x720"
   },
   {
@@ -1129,8 +1249,8 @@
     "file": "userguide/images/choose-how-to-clear-your-debts--debts.png",
     "guide": "choose-how-to-clear-your-debts",
     "caption": "The Your debts table: rung, debt, balance, rate, progress, when it clears and what it is paying, with Open and Edit terms on each row.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
     "viewport": "1280x720"
   },
   {
@@ -1147,8 +1267,8 @@
     "file": "userguide/images/choose-how-to-clear-your-debts--footer.png",
     "guide": "choose-how-to-clear-your-debts",
     "caption": "The line at the foot of the page saying the minimums are each counted once in Bills and income.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
     "viewport": "1280x720"
   },
   {
@@ -1156,8 +1276,8 @@
     "file": "userguide/images/choose-how-to-clear-your-debts--freed.png",
     "guide": "choose-how-to-clear-your-debts",
     "caption": "The strip at the top of the page once the Visa is paid off: the same monthly commitment, and under it the extra plus the minimum freed from the Visa.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
     "viewport": "1280x720"
   },
   {
@@ -1165,8 +1285,8 @@
     "file": "userguide/images/choose-how-to-clear-your-debts--groups.png",
     "guide": "choose-how-to-clear-your-debts",
     "caption": "The By type card: each kind of debt with its debt-free month, what is owed on it, and the interest it saves.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
     "viewport": "1280x720"
   },
   {
@@ -1174,8 +1294,8 @@
     "file": "userguide/images/choose-how-to-clear-your-debts--no-history.png",
     "guide": "choose-how-to-clear-your-debts",
     "caption": "The Balance to zero card with no Actual line, and the note that the progress line appears once the plan has some history.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
     "viewport": "1280x720"
   },
   {
@@ -1192,8 +1312,8 @@
     "file": "userguide/images/choose-how-to-clear-your-debts--own-order-chart.png",
     "guide": "choose-how-to-clear-your-debts",
     "caption": "The Balance to zero card under Your own order before anything is moved: one line keyed to all three orders.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
     "viewport": "1280x720"
   },
   {
@@ -1210,8 +1330,8 @@
     "file": "userguide/images/choose-how-to-clear-your-debts--own-order-compare.png",
     "guide": "choose-how-to-clear-your-debts",
     "caption": "The Avalanche or snowball card with a line above the two cards saying what your own order costs.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
     "viewport": "1280x720"
   },
   {
@@ -1219,8 +1339,8 @@
     "file": "userguide/images/choose-how-to-clear-your-debts--own-order-moved.png",
     "guide": "choose-how-to-clear-your-debts",
     "caption": "The Your debts table after moving Car loan up: Car loan on rung 1 with the extra, Visa on rung 2, and new dates.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
     "viewport": "1280x720"
   },
   {
@@ -1228,8 +1348,8 @@
     "file": "userguide/images/choose-how-to-clear-your-debts--own-order-moved-chart.png",
     "guide": "choose-how-to-clear-your-debts",
     "caption": "The Balance to zero card after the move: your own order drawn as its own line beside avalanche and snowball.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
     "viewport": "1280x720"
   },
   {
@@ -1237,8 +1357,8 @@
     "file": "userguide/images/choose-how-to-clear-your-debts--own-order-moved-compare.png",
     "guide": "choose-how-to-clear-your-debts",
     "caption": "The Avalanche or snowball card after the move: the line above the cards with the new debt-free month and interest, and the two cards unchanged.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
     "viewport": "1280x720"
   },
   {
@@ -1246,8 +1366,8 @@
     "file": "userguide/images/choose-how-to-clear-your-debts--own-order-moves.png",
     "guide": "choose-how-to-clear-your-debts",
     "caption": "The Your debts table with Move up and Move down on each row, Move up on Car loan circled.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
     "viewport": "1280x720"
   },
   {
@@ -1265,7 +1385,7 @@
     "guide": "choose-how-to-clear-your-debts",
     "caption": "The Balance to zero card on the phone: the Actual line, the Today line, the 1 year and All buttons and the numbered list of changes.",
     "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "commit": "ff5de2d9",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/debt-plan-history-chart__light.png"
   },
@@ -1274,8 +1394,8 @@
     "file": "userguide/images/choose-how-to-clear-your-debts--saved.png",
     "guide": "choose-how-to-clear-your-debts",
     "caption": "The Interest: before and after card: the interest with each debt at its own minimum, the interest in your plan, the subtraction, and two charts comparing them.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
     "viewport": "1280x720"
   },
   {
@@ -1301,8 +1421,8 @@
     "file": "userguide/images/choose-how-to-clear-your-debts--viewer-own-order.png",
     "guide": "choose-how-to-clear-your-debts",
     "caption": "The Your debts table as a viewer when the household uses its own order: the order in a sentence, and no Move up or Move down.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
     "viewport": "1280x720"
   },
   {
@@ -1310,8 +1430,8 @@
     "file": "userguide/images/confirm-what-you-owe--balance.png",
     "guide": "confirm-what-you-owe",
     "caption": "The Balance now card for an estimated balance: the figure, the words estimated — not confirmed, and a Confirm the balance button.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
     "viewport": "1280x720"
   },
   {
@@ -1337,8 +1457,8 @@
     "file": "userguide/images/confirm-what-you-owe--estimate-line.png",
     "guide": "confirm-what-you-owe",
     "caption": "The foot of the Loan terms card, saying the balance is an estimate rolled forward from the figure last confirmed, with the minimum assumed paid and the interest added.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
     "viewport": "1280x720"
   },
   {
@@ -1346,8 +1466,8 @@
     "file": "userguide/images/confirm-what-you-owe--no-line.png",
     "guide": "confirm-what-you-owe",
     "caption": "The Balance over time card with no chart, saying there is no line to draw because the payment is less than the interest the balance builds up.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
     "viewport": "1280x720"
   },
   {
@@ -1364,8 +1484,8 @@
     "file": "userguide/images/confirm-what-you-owe--stale-balance.png",
     "guide": "confirm-what-you-owe",
     "caption": "The Balance now card for a balance estimated for over a year: the last confirmed figure, the words last confirmed over a year ago, and the sentence asking for a statement.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
     "viewport": "1280x720"
   },
   {
@@ -1373,8 +1493,8 @@
     "file": "userguide/images/confirm-what-you-owe--stale-sheet.png",
     "guide": "confirm-what-you-owe",
     "caption": "The Time for a statement window: the last figure confirmed, how many months it has been, and the buttons underneath.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
     "viewport": "1280x720"
   },
   {
@@ -1382,8 +1502,8 @@
     "file": "userguide/images/connect-your-bank--continue.png",
     "guide": "connect-your-bank",
     "caption": "I understand ticked, ready for Continue.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-23",
+    "commit": "6b570828",
     "viewport": "1280x720"
   },
   {
@@ -1391,8 +1511,8 @@
     "file": "userguide/images/connect-your-bank--notice.png",
     "guide": "connect-your-bank",
     "caption": "Bank connections with the Before you connect notice and Banks in the menu.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-23",
+    "commit": "6b570828",
     "viewport": "1280x720"
   },
   {
@@ -1400,8 +1520,8 @@
     "file": "userguide/images/connect-your-bank--off.png",
     "guide": "connect-your-bank",
     "caption": "Bank connections are off, with what the person who runs the server does.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-23",
+    "commit": "6b570828",
     "viewport": "1280x720"
   },
   {
@@ -1409,8 +1529,8 @@
     "file": "userguide/images/connect-your-bank--off-member.png",
     "guide": "connect-your-bank",
     "caption": "Bank connections are off, telling a member to ask whoever runs the server.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-23",
+    "commit": "6b570828",
     "viewport": "1280x720"
   },
   {
@@ -1419,7 +1539,7 @@
     "guide": "connect-your-bank",
     "caption": "Bank connections in the app: the Before you connect notice with an I understand button.",
     "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "commit": "ff5de2d9",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/bank-acknowledgement__light.png"
   },
@@ -1429,7 +1549,7 @@
     "guide": "connect-your-bank",
     "caption": "The app's Connect your bank screen, with the SimpleFIN setup token shown as dots and a Connect button.",
     "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "commit": "ff5de2d9",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/bank-setup-token__light.png"
   },
@@ -1438,8 +1558,8 @@
     "file": "userguide/images/connect-your-bank--token.png",
     "guide": "connect-your-bank",
     "caption": "The SimpleFIN setup token field, showing dots, and Connect.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-23",
+    "commit": "6b570828",
     "viewport": "1280x720"
   },
   {
@@ -1447,8 +1567,8 @@
     "file": "userguide/images/correct-an-account-balance--button.png",
     "guide": "correct-an-account-balance",
     "caption": "The Accounts screen with Correct balance beside Edit on the Everyday Checking row.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-23",
+    "commit": "bb244afe",
     "viewport": "1280x720"
   },
   {
@@ -1465,8 +1585,8 @@
     "file": "userguide/images/correct-an-account-balance--figures.png",
     "guide": "correct-an-account-balance",
     "caption": "The window filled in, with the three figures: what Budget Owl has, the correction, and what today's balance will be.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-23",
+    "commit": "bb244afe",
     "viewport": "1280x720"
   },
   {
@@ -1483,8 +1603,8 @@
     "file": "userguide/images/correct-an-account-balance--matches.png",
     "guide": "correct-an-account-balance",
     "caption": "The window saying Already matches. Nothing to correct., with Correct balance greyed out.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-23",
+    "commit": "bb244afe",
     "viewport": "1280x720"
   },
   {
@@ -1502,7 +1622,7 @@
     "guide": "correct-an-account-balance",
     "caption": "The Correct balance sheet for a credit card on the phone: Owed at the bank, with Owed chosen and the figures read as owed.",
     "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "commit": "ff5de2d9",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/correct-balance-card__light.png"
   },
@@ -1512,7 +1632,7 @@
     "guide": "correct-an-account-balance",
     "caption": "A Balance correction row in the phone's Transactions list.",
     "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "commit": "ff5de2d9",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/ledger-balance-correction__light.png"
   },
@@ -1522,7 +1642,7 @@
     "guide": "correct-an-account-balance",
     "caption": "The Correct balance sheet on the phone, with the bank's balance, the date and a note, and the figures Budget Owl worked out.",
     "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "commit": "ff5de2d9",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/correct-balance-preview__light.png"
   },
@@ -1531,8 +1651,8 @@
     "file": "userguide/images/correct-an-account-balance--saved.png",
     "guide": "correct-an-account-balance",
     "caption": "The Accounts screen after the correction, with Everyday Checking now showing the corrected balance, and the subtotal changed to match.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-23",
+    "commit": "bb244afe",
     "viewport": "1280x720"
   },
   {
@@ -1540,8 +1660,8 @@
     "file": "userguide/images/correct-an-account-balance--sheet.png",
     "guide": "correct-an-account-balance",
     "caption": "The Correct the balance window before anything is typed.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-23",
+    "commit": "bb244afe",
     "viewport": "1280x720"
   },
   {
@@ -1558,8 +1678,8 @@
     "file": "userguide/images/create-your-account--setup-filled.png",
     "guide": "create-your-account",
     "caption": "The setup form filled in.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
     "viewport": "1280x720"
   },
   {
@@ -1567,8 +1687,8 @@
     "file": "userguide/images/create-your-account--setup-form.png",
     "guide": "create-your-account",
     "caption": "The Set up Budget Owl screen with an empty form.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
     "viewport": "1280x720"
   },
   {
@@ -1576,8 +1696,8 @@
     "file": "userguide/images/create-your-account--setup-password-short.png",
     "guide": "create-your-account",
     "caption": "The password field asking for at least 12 characters.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
     "viewport": "1280x720"
   },
   {
@@ -1586,7 +1706,7 @@
     "guide": "do-your-weekly-check-in",
     "caption": "Step 3, Bills: a repeating $71.99 from COMCAST XFINITY mapped to the Internet bill, then the table of this month’s bills and $640.99 still to leave this month.",
     "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "commit": "587e83ea",
     "viewport": "1280x720"
   },
   {
@@ -1595,7 +1715,7 @@
     "guide": "do-your-weekly-check-in",
     "caption": "Step 2, Categorize: three charges given a category, Always file this payee here ticked for SQ *BLUE BOTTLE, and the week in one line: spent $558.99 so far, with the repeating charge still to answer.",
     "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "commit": "587e83ea",
     "viewport": "1280x720"
   },
   {
@@ -1604,7 +1724,7 @@
     "guide": "do-your-weekly-check-in",
     "caption": "Check-in done: filed 3 charges, remembered 1 payee, marked Gym prepaid, marked Internet paid and remembered the mapping, recorded $63.00 to Emergency fund, and next week $480.00.",
     "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "commit": "587e83ea",
     "viewport": "1280x720"
   },
   {
@@ -1613,7 +1733,7 @@
     "guide": "do-your-weekly-check-in",
     "caption": "The Finish check-in button at the foot of Next week.",
     "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "commit": "587e83ea",
     "viewport": "1280x720"
   },
   {
@@ -1622,7 +1742,7 @@
     "guide": "do-your-weekly-check-in",
     "caption": "The window opened by Mark received: How did it arrive? with Add to Everyday Checking chosen and Use a deposit already recorded beside it, and the amount that arrived.",
     "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "commit": "587e83ea",
     "viewport": "1280x720"
   },
   {
@@ -1631,7 +1751,7 @@
     "guide": "do-your-weekly-check-in",
     "caption": "Step 4, Next week: you came in $63.00 under, the surplus put towards Emergency fund ($2,340.00 → $2,403.00 of $6,000.00), and next week you can spend $480.00, about $68.57 a day.",
     "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "commit": "587e83ea",
     "viewport": "1280x720"
   },
   {
@@ -1640,7 +1760,7 @@
     "guide": "do-your-weekly-check-in",
     "caption": "Check-in for week 34, not started yet, with the Start check-in button.",
     "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "commit": "587e83ea",
     "viewport": "1280x720"
   },
   {
@@ -1649,16 +1769,7 @@
     "guide": "do-your-weekly-check-in",
     "caption": "Step 1, What’s new: the Council tax bill under Not marked paid, after Mark paid, with a Paid from list, a Record it button and a Use a transaction already recorded button.",
     "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
-    "viewport": "1280x720"
-  },
-  {
-    "name": "do-your-weekly-check-in--payee-rules",
-    "file": "userguide/images/do-your-weekly-check-in--payee-rules.png",
-    "guide": "do-your-weekly-check-in",
-    "caption": "Payee rules on the Categories page: SQ *BLUE BOTTLE files under Eating Out, with a Remove button.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "commit": "587e83ea",
     "viewport": "1280x720"
   },
   {
@@ -1667,7 +1778,7 @@
     "guide": "do-your-weekly-check-in",
     "caption": "The Weekly check-in card at the top of Home: due Sunday, 3 charges waiting on a category, with a Start now button.",
     "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "commit": "587e83ea",
     "viewport": "1280x720"
   },
   {
@@ -1676,7 +1787,7 @@
     "guide": "do-your-weekly-check-in",
     "caption": "Step 4, Next week, with Everyday Checking chosen in From under Emergency fund, and the line under the goal reading Records $63.00 set aside for Emergency fund today, from Everyday Checking.",
     "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "commit": "587e83ea",
     "viewport": "1280x720"
   },
   {
@@ -1685,7 +1796,246 @@
     "guide": "do-your-weekly-check-in",
     "caption": "Step 1, What's new: under Needs you, a $126.00 charge from Mountain Strength Co, three times the usual gym bill, answered Yes, prepaid; under For your information, the Northwind Systems paycheck due Aug 20, not marked received yet, with a Mark received button.",
     "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "commit": "587e83ea",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "estimate-your-cars-value--admin",
+    "file": "userguide/images/estimate-your-cars-value--admin.png",
+    "guide": "estimate-your-cars-value",
+    "caption": "The VIN lookup part of Admin, switched off: it sends the VIN to vpic.nhtsa.dot.gov only when a member taps Look up, and nothing else.",
+    "capturedAt": "2026-12-24",
+    "commit": "eaf9f410",
+    "viewport": "1280x900"
+  },
+  {
+    "name": "estimate-your-cars-value--card-empty",
+    "file": "userguide/images/estimate-your-cars-value--card-empty.png",
+    "guide": "estimate-your-cars-value",
+    "caption": "About this car on the Subaru Outback’s Value history page: no details yet, not estimated, and an Edit details button.",
+    "capturedAt": "2026-12-24",
+    "commit": "eaf9f410",
+    "viewport": "1280x900"
+  },
+  {
+    "name": "estimate-your-cars-value--estimate",
+    "file": "userguide/images/estimate-your-cars-value--estimate.png",
+    "guide": "estimate-your-cars-value",
+    "caption": "Estimate its value for me ticked: a note that it is worked out on your server, Yearly drop 15, and Start from What I paid.",
+    "capturedAt": "2026-12-24",
+    "commit": "eaf9f410",
+    "viewport": "1280x900"
+  },
+  {
+    "name": "estimate-your-cars-value--list",
+    "file": "userguide/images/estimate-your-cars-value--list.png",
+    "guide": "estimate-your-cars-value",
+    "caption": "Subaru Outback on the Vehicles tab with its estimated value and the line Estimated: bought for $32,000.00 in March 2023, about 15% a year.",
+    "capturedAt": "2026-12-24",
+    "commit": "eaf9f410",
+    "viewport": "1280x900"
+  },
+  {
+    "name": "estimate-your-cars-value--lookup",
+    "file": "userguide/images/estimate-your-cars-value--lookup.png",
+    "guide": "estimate-your-cars-value",
+    "caption": "The details form after Look up: the VIN typed in, the note that only the VIN is sent to vpic.nhtsa.dot.gov, and the year, make and model filled in.",
+    "capturedAt": "2026-12-24",
+    "commit": "eaf9f410",
+    "viewport": "1280x900"
+  },
+  {
+    "name": "estimate-your-cars-value--phone",
+    "file": "userguide/images/estimate-your-cars-value--phone.png",
+    "guide": "estimate-your-cars-value",
+    "caption": "About this car in the app: 2021 Subaru Outback Premium, the end of its VIN, what was paid, the estimate, and Edit details.",
+    "capturedAt": "2026-12-24",
+    "commit": "ff5de2d9",
+    "viewport": "390x844",
+    "source": "mobile/test/goldens/png/vehicle-card__light.png"
+  },
+  {
+    "name": "estimate-your-cars-value--phone-estimate",
+    "file": "userguide/images/estimate-your-cars-value--phone-estimate.png",
+    "guide": "estimate-your-cars-value",
+    "caption": "The details sheet in the app, scrolled to the estimate: Estimate its value for me ticked, Yearly drop 15, Start from What I paid, and Save details.",
+    "capturedAt": "2026-12-24",
+    "commit": "ff5de2d9",
+    "viewport": "390x844",
+    "source": "mobile/test/goldens/png/vehicle-sheet-estimate__light.png"
+  },
+  {
+    "name": "estimate-your-cars-value--saved",
+    "file": "userguide/images/estimate-your-cars-value--saved.png",
+    "guide": "estimate-your-cars-value",
+    "caption": "About this car after saving: 2021 SUBARU Outback, bought for $32,000.00, and Estimated: bought for $32,000.00 in March 2023, about 15% a year.",
+    "capturedAt": "2026-12-24",
+    "commit": "eaf9f410",
+    "viewport": "1280x900"
+  },
+  {
+    "name": "file-new-rows-with-rules--applied",
+    "file": "userguide/images/file-new-rows-with-rules--applied.png",
+    "guide": "file-new-rows-with-rules",
+    "caption": "Past rows filed: 3., with an Undo button beside it.",
+    "capturedAt": "2026-12-24",
+    "commit": "bccd6428",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "file-new-rows-with-rules--apply",
+    "file": "userguide/images/file-new-rows-with-rules--apply.png",
+    "guide": "file-new-rows-with-rules",
+    "caption": "The Apply to past rows? window: 3 rows still need a category and match this rule, listed with their dates, payees and amounts, and a note that rows you already filed are never changed.",
+    "capturedAt": "2026-12-24",
+    "commit": "bccd6428",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "file-new-rows-with-rules--categories-link",
+    "file": "userguide/images/file-new-rows-with-rules--categories-link.png",
+    "guide": "file-new-rows-with-rules",
+    "caption": "The Rules box at the foot of the Categories page, with its Manage rules button circled.",
+    "capturedAt": "2026-12-24",
+    "commit": "bccd6428",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "file-new-rows-with-rules--form",
+    "file": "userguide/images/file-new-rows-with-rules--form.png",
+    "guide": "file-new-rows-with-rules",
+    "caption": "The Add a rule window: Payee is exactly chosen, CITY TRANSIT as the payee text, File under Transport, and Rename the payee to City Transit, with Only in this account and the amount range left empty.",
+    "capturedAt": "2026-12-24",
+    "commit": "bccd6428",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "file-new-rows-with-rules--from-transaction",
+    "file": "userguide/images/file-new-rows-with-rules--from-transaction.png",
+    "guide": "file-new-rows-with-rules",
+    "caption": "Editing the Greenfield Market transaction, with the Create a rule button circled beside Save and Cancel.",
+    "capturedAt": "2026-12-24",
+    "commit": "bccd6428",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "file-new-rows-with-rules--from-transaction-form",
+    "file": "userguide/images/file-new-rows-with-rules--from-transaction-form.png",
+    "guide": "file-new-rows-with-rules",
+    "caption": "The Add a rule window filled in from the transaction: Payee is exactly Greenfield Market. This row has no category, so File under says Don't change the category.",
+    "capturedAt": "2026-12-24",
+    "commit": "bccd6428",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "file-new-rows-with-rules--import",
+    "file": "userguide/images/file-new-rows-with-rules--import.png",
+    "guide": "file-new-rows-with-rules",
+    "caption": "Filed by your rules in the import preview: Greenfield Market on Aug 21, 2026 goes to Groceries, renamed Greenfield Market, and Metro Power on Aug 27, 2026 goes to Utilities, each with a ticked box to keep it.",
+    "capturedAt": "2026-12-24",
+    "commit": "bccd6428",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "file-new-rows-with-rules--list",
+    "file": "userguide/images/file-new-rows-with-rules--list.png",
+    "guide": "file-new-rows-with-rules",
+    "caption": "The Rules page: Payee contains GREENFIELD files under Groceries and renames it to Greenfield Market; Payee starts with METRO POWER files under Utilities, only in Everyday Checking; Payee is exactly SQ *BLUE BOTTLE files under Eating Out, for amounts up to $20.00. Each has Move up, Move down, Edit, Apply to past rows and Delete.",
+    "capturedAt": "2026-12-24",
+    "commit": "bccd6428",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "file-new-rows-with-rules--phone",
+    "file": "userguide/images/file-new-rows-with-rules--phone.png",
+    "guide": "file-new-rows-with-rules",
+    "caption": "The Rules screen in the mobile app: Payee contains KROGER files under Groceries, renames it to Kroger, for amounts of $10.00 or more; and Payee starts with SQ *BLUE files under Groceries.",
+    "capturedAt": "2026-12-24",
+    "commit": "bccd6428",
+    "viewport": "390x844",
+    "source": "mobile/test/goldens/png/rules__light.png"
+  },
+  {
+    "name": "follow-house-prices-for-your-home--before",
+    "file": "userguide/images/follow-house-prices-for-your-home--before.png",
+    "guide": "follow-house-prices-for-your-home",
+    "caption": "The Property tab with the Maple Street house at $372,000.00, updated June 2025, and its Edit button.",
+    "capturedAt": "2026-12-24",
+    "commit": "c3706ab5",
+    "viewport": "1280x900"
+  },
+  {
+    "name": "follow-house-prices-for-your-home--following",
+    "file": "userguide/images/follow-house-prices-for-your-home--following.png",
+    "guide": "follow-house-prices-for-your-home",
+    "caption": "The Maple Street house now at $388,686.18, estimated from the FHFA house price index for Ohio, through 2026 Q3.",
+    "capturedAt": "2026-12-24",
+    "commit": "c3706ab5",
+    "viewport": "1280x900"
+  },
+  {
+    "name": "follow-house-prices-for-your-home--form",
+    "file": "userguide/images/follow-house-prices-for-your-home--form.png",
+    "guide": "follow-house-prices-for-your-home",
+    "caption": "Edit asset with Follow house prices in your area ticked, Area set to State and Place set to Ohio, below the value $372,000 and its date.",
+    "capturedAt": "2026-12-24",
+    "commit": "c3706ab5",
+    "viewport": "1280x900"
+  },
+  {
+    "name": "follow-house-prices-for-your-home--phone-following",
+    "file": "userguide/images/follow-house-prices-for-your-home--phone-following.png",
+    "guide": "follow-house-prices-for-your-home",
+    "caption": "The Property tab in the mobile app: the Maple Street house at $388,686.18, estimated from the FHFA house price index for Ohio, through 2026 Q3.",
+    "capturedAt": "2026-12-24",
+    "commit": "ff5de2d9",
+    "viewport": "390x844",
+    "source": "mobile/test/goldens/png/assets-home-index__light.png"
+  },
+  {
+    "name": "follow-house-prices-for-your-home--phone-form",
+    "file": "userguide/images/follow-house-prices-for-your-home--phone-form.png",
+    "guide": "follow-house-prices-for-your-home",
+    "caption": "Edit asset in the mobile app: the value $372,000 on Jun 1, 2025, Follow house prices in your area ticked, State and Ohio chosen.",
+    "capturedAt": "2026-12-24",
+    "commit": "ff5de2d9",
+    "viewport": "390x844",
+    "source": "mobile/test/goldens/png/asset-edit-home-index__light.png"
+  },
+  {
+    "name": "get-reminders-on-your-phone--admin",
+    "file": "userguide/images/get-reminders-on-your-phone--admin.png",
+    "guide": "get-reminders-on-your-phone",
+    "caption": "Notifications under This instance on the Admin screen: off, what is sent and to whom, a Turn on notifications button, and the list of servers on your own network, with ntfy.lan on it.",
+    "capturedAt": "2026-12-24",
+    "commit": "8ad77c35",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "get-reminders-on-your-phone--failing",
+    "file": "userguide/images/get-reminders-on-your-phone--failing.png",
+    "guide": "get-reminders-on-your-phone",
+    "caption": "A note saying the last try did not arrive because the server said no (HTTP 401), and when it is tried again.",
+    "capturedAt": "2026-12-24",
+    "commit": "e156eb17",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "get-reminders-on-your-phone--form",
+    "file": "userguide/images/get-reminders-on-your-phone--form.png",
+    "guide": "get-reminders-on-your-phone",
+    "caption": "The Notifications card in Preferences with An ntfy server chosen, the server and topic filled in, the token left blank, and Save where to send.",
+    "capturedAt": "2026-12-24",
+    "commit": "e156eb17",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "get-reminders-on-your-phone--saved",
+    "file": "userguide/images/get-reminders-on-your-phone--saved.png",
+    "guide": "get-reminders-on-your-phone",
+    "caption": "The saved destination shown by its host only, a Test sent note, the Send a test, Change and Remove buttons, and the alerts to choose.",
+    "capturedAt": "2026-12-24",
+    "commit": "e156eb17",
     "viewport": "1280x720"
   },
   {
@@ -1729,8 +2079,8 @@
     "file": "userguide/images/import-a-bank-statement--confirm.png",
     "guide": "import-a-bank-statement",
     "caption": "The button at the bottom of the preview, circled: Import 6 transactions into Everyday Checking •4417, beside Start over.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
     "viewport": "1280x720"
   },
   {
@@ -1738,8 +2088,8 @@
     "file": "userguide/images/import-a-bank-statement--csv-mapping.png",
     "guide": "import-a-bank-statement",
     "caption": "How to read it, for a CSV file: Budget Owl's guesses for date format (Month/day/year), separators, and Money out appears as A separate column; then each column with what it holds — Posted is Date, Description is Payee, Debit is Money out, Credit is Money in, Balance is Not used — above the first five rows of the file, and an Update preview button.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
     "viewport": "1280x720"
   },
   {
@@ -1765,8 +2115,8 @@
     "file": "userguide/images/import-a-bank-statement--history.png",
     "guide": "import-a-bank-statement",
     "caption": "Recent imports, listing Everyday Checking · OFX or QFX with nothing left to undo, and an earlier Travel Card · QIF import with an Undo button.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
     "viewport": "1280x720"
   },
   {
@@ -1783,8 +2133,8 @@
     "file": "userguide/images/import-a-bank-statement--needs-a-look.png",
     "guide": "import-a-bank-statement",
     "caption": "Needs a look: an unticked box reading \"Include Aug 20, 2026, Greenfield Market, -$92.15\" with \"Looks like the one already in your ledger on Aug 20, 2026\" beneath, Include all and Leave all out buttons, two rows already in your ledger, and Line 10, \"The date can't be read\", saying 20260231.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
     "viewport": "1280x720"
   },
   {
@@ -1792,8 +2142,8 @@
     "file": "userguide/images/import-a-bank-statement--other-account.png",
     "guide": "import-a-bank-statement",
     "caption": "A warning at the top of the preview: This file looks like it belongs to a different account from Everyday Checking •4417. Check you chose the right one before importing.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
     "viewport": "1280x720"
   },
   {
@@ -1802,7 +2152,7 @@
     "guide": "import-a-bank-statement",
     "caption": "The Import a statement screen on the phone after a file was shared in: Selected: 1 kB, and the note Received from another app. Choose the account, then preview before anything is imported.",
     "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "commit": "ff5de2d9",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/import-shared__light.png"
   },
@@ -1812,7 +2162,7 @@
     "guide": "import-a-bank-statement",
     "caption": "The Import a statement screen on the phone saying That file is larger than 5 MB, the most Budget Owl reads at once.",
     "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "commit": "ff5de2d9",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/import-shared-too-large__light.png"
   },
@@ -1821,8 +2171,8 @@
     "file": "userguide/images/import-a-bank-statement--sample.png",
     "guide": "import-a-bank-statement",
     "caption": "The first rows to be added, laid out like the Transactions list: Greenfield Market -$54.30, City Transit -$2.75, Northwind Systems $2,150.00 and more, each marked Needs a category.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
     "viewport": "1280x720"
   },
   {
@@ -1830,8 +2180,8 @@
     "file": "userguide/images/import-a-bank-statement--summary.png",
     "guide": "import-a-bank-statement",
     "caption": "The summary: 6 new, 2 already in your ledger, 1 looks like one you typed, 1 could not be read; statement dates Aug 18 to Aug 31, 2026; money in $2,150.00 and out -$181.05; $2,480.15 in Budget Owl now and $4,449.10 after this import; and \"Your bank says the balance is $4,449.10. After this import, Budget Owl will say $4,449.10. They match.\"",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
     "viewport": "1280x720"
   },
   {
@@ -1848,8 +2198,8 @@
     "file": "userguide/images/import-card-payments--attention-section.png",
     "guide": "import-card-payments",
     "caption": "The Needs a look section, with its Same one? group.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
     "viewport": "1280x720"
   },
   {
@@ -1857,8 +2207,8 @@
     "file": "userguide/images/import-card-payments--card-choose.png",
     "guide": "import-card-payments",
     "caption": "A card payment with no card chosen.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
     "viewport": "1280x720"
   },
   {
@@ -1866,8 +2216,8 @@
     "file": "userguide/images/import-card-payments--card-split.png",
     "guide": "import-card-payments",
     "caption": "Split across cards, with an amount short.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
     "viewport": "1280x720"
   },
   {
@@ -1875,8 +2225,8 @@
     "file": "userguide/images/import-card-payments--card-split-done.png",
     "guide": "import-card-payments",
     "caption": "Split across cards, adding up.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
     "viewport": "1280x720"
   },
   {
@@ -1884,8 +2234,8 @@
     "file": "userguide/images/import-card-payments--card-suggested.png",
     "guide": "import-card-payments",
     "caption": "A card payment with the Travel Card chosen already.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
     "viewport": "1280x720"
   },
   {
@@ -1893,8 +2243,8 @@
     "file": "userguide/images/import-card-payments--cards-section.png",
     "guide": "import-card-payments",
     "caption": "The Card payments section, with its note about answering.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
     "viewport": "1280x720"
   },
   {
@@ -1902,8 +2252,8 @@
     "file": "userguide/images/import-card-payments--confirm.png",
     "guide": "import-card-payments",
     "caption": "The import button at the bottom of the preview.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
     "viewport": "1280x720"
   },
   {
@@ -1911,8 +2261,8 @@
     "file": "userguide/images/import-card-payments--no-same-one.png",
     "guide": "import-card-payments",
     "caption": "A likely match with only New one and Skip.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
     "viewport": "1280x720"
   },
   {
@@ -1920,8 +2270,8 @@
     "file": "userguide/images/import-card-payments--pair-bank.png",
     "guide": "import-card-payments",
     "caption": "A card payment that is already on the card.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
     "viewport": "1280x720"
   },
   {
@@ -1956,8 +2306,8 @@
     "file": "userguide/images/import-card-payments--same-one.png",
     "guide": "import-card-payments",
     "caption": "The question for a likely match, with Same one, New one and Skip.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
     "viewport": "1280x720"
   },
   {
@@ -1965,8 +2315,8 @@
     "file": "userguide/images/import-card-payments--same-one-chosen.png",
     "guide": "import-card-payments",
     "caption": "Same one chosen, with the note under it.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
     "viewport": "1280x720"
   },
   {
@@ -1974,8 +2324,8 @@
     "file": "userguide/images/import-card-payments--same-payment.png",
     "guide": "import-card-payments",
     "caption": "The card statement asks Same payment.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
     "viewport": "1280x720"
   },
   {
@@ -1983,8 +2333,8 @@
     "file": "userguide/images/import-card-payments--undo-blocked.png",
     "guide": "import-card-payments",
     "caption": "The message when an import cannot be undone.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
     "viewport": "1280x720"
   },
   {
@@ -2010,8 +2360,8 @@
     "file": "userguide/images/invite-someone--invite-filled.png",
     "guide": "invite-someone",
     "caption": "The Invite someone window with an email address and the Viewer role chosen.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
     "viewport": "1280x720"
   },
   {
@@ -2019,8 +2369,8 @@
     "file": "userguide/images/invite-someone--invite-form.png",
     "guide": "invite-someone",
     "caption": "The Invite someone window, before anything is filled in.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
     "viewport": "1280x720"
   },
   {
@@ -2037,8 +2387,8 @@
     "file": "userguide/images/invite-someone--invite-revoked.png",
     "guide": "invite-someone",
     "caption": "The Invite someone window after the link has been revoked.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
     "viewport": "1280x720"
   },
   {
@@ -2046,8 +2396,8 @@
     "file": "userguide/images/join-a-household--join-done.png",
     "guide": "join-a-household",
     "caption": "The welcome screen after joining.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
     "viewport": "1280x720"
   },
   {
@@ -2055,8 +2405,8 @@
     "file": "userguide/images/join-a-household--join-existing.png",
     "guide": "join-a-household",
     "caption": "The invitation screen as someone who already has an account on this instance.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
     "viewport": "1280x720"
   },
   {
@@ -2064,8 +2414,8 @@
     "file": "userguide/images/join-a-household--join-existing-done.png",
     "guide": "join-a-household",
     "caption": "The welcome screen for someone who already had an account.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
     "viewport": "1280x720"
   },
   {
@@ -2073,8 +2423,8 @@
     "file": "userguide/images/join-a-household--join-form.png",
     "guide": "join-a-household",
     "caption": "The invitation screen, with the notice about who can see what you record.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
     "viewport": "1280x720"
   },
   {
@@ -2082,8 +2432,8 @@
     "file": "userguide/images/join-a-household--join-needs-details.png",
     "guide": "join-a-household",
     "caption": "The invitation screen asking for a name and password.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
     "viewport": "1280x720"
   },
   {
@@ -2091,8 +2441,8 @@
     "file": "userguide/images/join-a-household--join-sign-in.png",
     "guide": "join-a-household",
     "caption": "The Sign in screen after joining, with a message that you have joined the household.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
     "viewport": "1280x720"
   },
   {
@@ -2109,8 +2459,8 @@
     "file": "userguide/images/join-a-household--join-unusable.png",
     "guide": "join-a-household",
     "caption": "The message shown when an invitation link has expired, been used, or been cancelled.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
     "viewport": "1280x720"
   },
   {
@@ -2118,8 +2468,8 @@
     "file": "userguide/images/keep-the-value-of-your-home-or-car-over-time--add-form.png",
     "guide": "keep-the-value-of-your-home-or-car-over-time",
     "caption": "The Add a value form with the date 11/01/2025 and 3300 typed in.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
     "viewport": "1280x900"
   },
   {
@@ -2136,8 +2486,8 @@
     "file": "userguide/images/keep-the-value-of-your-home-or-car-over-time--delete.png",
     "guide": "keep-the-value-of-your-home-or-car-over-time",
     "caption": "The Delete this value window, naming the value and its date.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
     "viewport": "1280x900"
   },
   {
@@ -2173,7 +2523,7 @@
     "guide": "keep-the-value-of-your-home-or-car-over-time",
     "caption": "Value history in the app: Value now, Value over time, and the start of the Add a value form.",
     "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "commit": "ff5de2d9",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/asset-values__light.png"
   },
@@ -2183,7 +2533,7 @@
     "guide": "keep-the-value-of-your-home-or-car-over-time",
     "caption": "The Homes and property list in the app, with Value history, Edit and Delete under each home.",
     "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "commit": "ff5de2d9",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/assets-tab-property-assets__light.png"
   },
@@ -2193,7 +2543,7 @@
     "guide": "keep-the-value-of-your-home-or-car-over-time",
     "caption": "The Property tab in the app: the total, then Value over time with a stepped line.",
     "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "commit": "ff5de2d9",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/assets-tab-property__light.png"
   },
@@ -2238,8 +2588,8 @@
     "file": "userguide/images/link-a-transaction-to-a-bill-or-paycheck--bills-button.png",
     "guide": "link-a-transaction-to-a-bill-or-paycheck",
     "caption": "The Council tax row opened under Correct this, with Use a transaction already recorded circled.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
     "viewport": "1280x720"
   },
   {
@@ -2247,8 +2597,8 @@
     "file": "userguide/images/link-a-transaction-to-a-bill-or-paycheck--bills-picker.png",
     "guide": "link-a-transaction-to-a-bill-or-paycheck",
     "caption": "The Use a transaction already recorded window listing nearby payments, such as Greenfield Market and Corner Kitchen.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
     "viewport": "1280x720"
   },
   {
@@ -2319,8 +2669,8 @@
     "file": "userguide/images/link-a-transaction-to-a-bill-or-paycheck--paycheck-question.png",
     "guide": "link-a-transaction-to-a-bill-or-paycheck",
     "caption": "The Is this a paycheck you expected? card with the Salary paycheck picked and a Mark paycheck received button.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
     "viewport": "1280x720"
   },
   {
@@ -2337,8 +2687,8 @@
     "file": "userguide/images/link-a-transaction-to-a-bill-or-paycheck--unlink.png",
     "guide": "link-a-transaction-to-a-bill-or-paycheck",
     "caption": "The Counted in your plan card saying Counted as the Rent bill, with an Unlink button.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
     "viewport": "1280x720"
   },
   {
@@ -2355,8 +2705,8 @@
     "file": "userguide/images/link-your-bank-accounts--earlier.png",
     "guide": "link-your-bank-accounts",
     "caption": "An earlier Sync from date, with the warning about the opening balance.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-23",
+    "commit": "2d130042",
     "viewport": "1280x720"
   },
   {
@@ -2364,8 +2714,8 @@
     "file": "userguide/images/link-your-bank-accounts--existing.png",
     "guide": "link-your-bank-accounts",
     "caption": "Checking set to Link to an existing account, with Account and Sync from.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-23",
+    "commit": "2d130042",
     "viewport": "1280x720"
   },
   {
@@ -2373,8 +2723,8 @@
     "file": "userguide/images/link-your-bank-accounts--invest.png",
     "guide": "link-your-bank-accounts",
     "caption": "Brokerage (2231) set to Track as an investment, with Retirement brokerage chosen and the note that no transactions sync.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-23",
+    "commit": "1ef9cbe4",
     "viewport": "1280x900"
   },
   {
@@ -2382,8 +2732,8 @@
     "file": "userguide/images/link-your-bank-accounts--invested.png",
     "guide": "link-your-bank-accounts",
     "caption": "The connection lists Retirement brokerage as tracked: value from the bank, no transactions sync, and a Stop tracking button.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-23",
+    "commit": "1ef9cbe4",
     "viewport": "1280x900"
   },
   {
@@ -2391,8 +2741,8 @@
     "file": "userguide/images/link-your-bank-accounts--list.png",
     "guide": "link-your-bank-accounts",
     "caption": "Link accounts, listing the bank accounts with Don't sync chosen.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-23",
+    "commit": "2d130042",
     "viewport": "1280x720"
   },
   {
@@ -2400,8 +2750,8 @@
     "file": "userguide/images/link-your-bank-accounts--move.png",
     "guide": "link-your-bank-accounts",
     "caption": "A link changed to another account, with Move rows already synced ticked.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-23",
+    "commit": "1ef9cbe4",
     "viewport": "1280x720"
   },
   {
@@ -2418,8 +2768,8 @@
     "file": "userguide/images/link-your-bank-accounts--notmoved.png",
     "guide": "link-your-bank-accounts",
     "caption": "Some rows stayed where they were, each with why.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-23",
+    "commit": "1ef9cbe4",
     "viewport": "1280x720"
   },
   {
@@ -2427,8 +2777,8 @@
     "file": "userguide/images/link-your-bank-accounts--opened.png",
     "guide": "link-your-bank-accounts",
     "caption": "An account opened with the bank balance: no move tick box, and a note that earlier rows are in it.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-23",
+    "commit": "1ef9cbe4",
     "viewport": "1280x720"
   },
   {
@@ -2437,7 +2787,7 @@
     "guide": "link-your-bank-accounts",
     "caption": "Link accounts in the app: one account linked to Everyday Checking with a Sync from date, and another set to Create a new account.",
     "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "commit": "ff5de2d9",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/bank-link-choices__light.png"
   },
@@ -2447,7 +2797,7 @@
     "guide": "link-your-bank-accounts",
     "caption": "A brokerage in the app set to Track as an investment, with A new investment chosen and its name.",
     "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "commit": "ff5de2d9",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/bank-link-invest__light.png"
   },
@@ -2456,8 +2806,8 @@
     "file": "userguide/images/link-your-bank-accounts--unlink.png",
     "guide": "link-your-bank-accounts",
     "caption": "A linked account set to Don't sync, saying synced transactions stay.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-23",
+    "commit": "1ef9cbe4",
     "viewport": "1280x720"
   },
   {
@@ -2465,8 +2815,8 @@
     "file": "userguide/images/log-a-debt-payment--balance.png",
     "guide": "log-a-debt-payment",
     "caption": "The Balance now card: the figure, when it was confirmed, and how much has been paid off so far.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
     "viewport": "1280x720"
   },
   {
@@ -2474,8 +2824,8 @@
     "file": "userguide/images/log-a-debt-payment--history.png",
     "guide": "log-a-debt-payment",
     "caption": "The Payment history table: date, paid, interest, principal, balance after and how each row got here, with the compounding rule underneath.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
     "viewport": "1280x720"
   },
   {
@@ -2483,8 +2833,8 @@
     "file": "userguide/images/log-a-debt-payment--history-taken-out.png",
     "guide": "log-a-debt-payment",
     "caption": "The Payment history table with one August payment marked Taken out of Everyday Checking.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
     "viewport": "1280x720"
   },
   {
@@ -2510,8 +2860,8 @@
     "file": "userguide/images/log-a-debt-payment--over-time.png",
     "guide": "log-a-debt-payment",
     "caption": "The Balance over time card: what you are paying against the at-the-minimum comparison line, with the sentence saying what the extra is buying.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
     "viewport": "1280x720"
   },
   {
@@ -2564,8 +2914,8 @@
     "file": "userguide/images/log-a-debt-payment--recorded.png",
     "guide": "log-a-debt-payment",
     "caption": "The banner after recording a payment, naming how much went on interest, how much came off the balance, and the balance now.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
     "viewport": "1280x720"
   },
   {
@@ -2573,8 +2923,8 @@
     "file": "userguide/images/log-a-debt-payment--saved.png",
     "guide": "log-a-debt-payment",
     "caption": "The Interest: before and after card for one debt: the interest at its own minimum, the interest in your plan, the subtraction, and the chart of interest paid so far.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
     "viewport": "1280x720"
   },
   {
@@ -2582,8 +2932,8 @@
     "file": "userguide/images/log-a-debt-payment--schedule.png",
     "guide": "log-a-debt-payment",
     "caption": "The Schedule card with its first year open: each month’s payment, interest, principal and what is owed after, and the later years folded under their totals.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
     "viewport": "1280x720"
   },
   {
@@ -2609,8 +2959,8 @@
     "file": "userguide/images/log-a-debt-payment--terms.png",
     "guide": "log-a-debt-payment",
     "caption": "The Loan terms card: what it started at, the balance now, the annual rate, the minimum payment, what you are paying, months left, when it is gone and the interest still to come, with Estimated and From your plan tags.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
     "viewport": "1280x720"
   },
   {
@@ -2618,8 +2968,8 @@
     "file": "userguide/images/log-spend-in-an-envelope--delete-refused.png",
     "guide": "log-spend-in-an-envelope",
     "caption": "The message after trying to delete an envelope entry your bank has matched: This entry is matched to your bank, so it can't be removed here.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
     "viewport": "1280x720"
   },
   {
@@ -2627,8 +2977,8 @@
     "file": "userguide/images/log-spend-in-an-envelope--envelope.png",
     "guide": "log-spend-in-an-envelope",
     "caption": "The Groceries envelope showing $116.70 left, the bar part filled, and the Log spend button circled.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
     "viewport": "1280x720"
   },
   {
@@ -2717,8 +3067,8 @@
     "file": "userguide/images/manage-members--members-remove-confirm.png",
     "guide": "manage-members",
     "caption": "The window asking you to confirm removing Sam Rivera.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
     "viewport": "1280x720"
   },
   {
@@ -2735,8 +3085,8 @@
     "file": "userguide/images/mark-a-bill-paid--ask-how.png",
     "guide": "mark-a-bill-paid",
     "caption": "The Mark Cleaner paid window: the amount and due date, a Paid from list, and the buttons Record it, Use a transaction already recorded and Cancel.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
     "viewport": "1280x720"
   },
   {
@@ -2744,8 +3094,8 @@
     "file": "userguide/images/mark-a-bill-paid--ask-how-chosen.png",
     "guide": "mark-a-bill-paid",
     "caption": "The same window with Everyday Checking chosen in Paid from.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
     "viewport": "1280x720"
   },
   {
@@ -2753,8 +3103,8 @@
     "file": "userguide/images/mark-a-bill-paid--ask-how-remembered.png",
     "guide": "mark-a-bill-paid",
     "caption": "The window opened again for the next Friday, with Everyday Checking already chosen in Paid from and Record it ready.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
     "viewport": "1280x720"
   },
   {
@@ -2762,8 +3112,8 @@
     "file": "userguide/images/mark-a-bill-paid--banner.png",
     "guide": "mark-a-bill-paid",
     "caption": "A banner at the top of the page reading Marked paid.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
     "viewport": "1280x720"
   },
   {
@@ -2771,8 +3121,8 @@
     "file": "userguide/images/mark-a-bill-paid--by-account.png",
     "guide": "mark-a-bill-paid",
     "caption": "Show bills paid from set to Travel Card, with what its bills come to this month underneath.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
     "viewport": "1280x720"
   },
   {
@@ -2780,8 +3130,8 @@
     "file": "userguide/images/mark-a-bill-paid--correct-due.png",
     "guide": "mark-a-bill-paid",
     "caption": "Correct this opened on a row still to pay, showing Paid a different amount, Paid from another account, Use a transaction already recorded and Skip.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
     "viewport": "1280x720"
   },
   {
@@ -2789,8 +3139,8 @@
     "file": "userguide/images/mark-a-bill-paid--correct-open.png",
     "guide": "mark-a-bill-paid",
     "caption": "Correct this opened, showing Paid a different amount, Skip, Mark as due and Forget.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
     "viewport": "1280x720"
   },
   {
@@ -2798,8 +3148,8 @@
     "file": "userguide/images/mark-a-bill-paid--correct-this.png",
     "guide": "mark-a-bill-paid",
     "caption": "The first Cleaner row, with Correct this beneath it.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
     "viewport": "1280x720"
   },
   {
@@ -2807,8 +3157,8 @@
     "file": "userguide/images/mark-a-bill-paid--debt-box.png",
     "guide": "mark-a-bill-paid",
     "caption": "The Mark Car payment paid window with Everyday Checking chosen in Paid from, and the box Also record this against Car loan ticked.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-16",
+    "commit": "3d6e39bf",
     "viewport": "1280x720"
   },
   {
@@ -2825,8 +3175,8 @@
     "file": "userguide/images/mark-a-bill-paid--forget-confirm.png",
     "guide": "mark-a-bill-paid",
     "caption": "The Forget what was recorded? window, explaining it is not the same as marking the bill due.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
     "viewport": "1280x720"
   },
   {
@@ -2843,8 +3193,8 @@
     "file": "userguide/images/mark-a-bill-paid--irregular.png",
     "guide": "mark-a-bill-paid",
     "caption": "The Vet bill, with no dates of its own and a Record a payment button.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
     "viewport": "1280x720"
   },
   {
@@ -2861,8 +3211,8 @@
     "file": "userguide/images/mark-a-bill-paid--link-a-transaction.png",
     "guide": "mark-a-bill-paid",
     "caption": "The Use a transaction already recorded window opened from Link a transaction, listing recent payments with a Use this one button each.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
     "viewport": "1280x720"
   },
   {
@@ -2870,8 +3220,8 @@
     "file": "userguide/images/mark-a-bill-paid--mark-paid.png",
     "guide": "mark-a-bill-paid",
     "caption": "The third week of the Cleaner bill, with its Mark paid button ringed.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
     "viewport": "1280x720"
   },
   {
@@ -2879,8 +3229,8 @@
     "file": "userguide/images/mark-a-bill-paid--marked.png",
     "guide": "mark-a-bill-paid",
     "caption": "The Cleaner bill with the third week now tagged Paid and You recorded this, and no Mark paid button left on that row.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
     "viewport": "1280x720"
   },
   {
@@ -2888,8 +3238,8 @@
     "file": "userguide/images/mark-a-bill-paid--no-account.png",
     "guide": "mark-a-bill-paid",
     "caption": "The Mark Cleaner paid window with no accounts: the line Add an account to record this payment with an Add an account link, and no Record it button.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
     "viewport": "1280x720"
   },
   {
@@ -2897,8 +3247,8 @@
     "file": "userguide/images/mark-a-bill-paid--one-tap.png",
     "guide": "mark-a-bill-paid",
     "caption": "The Cleaner bill after one tap on Mark paid: a banner reading Marked paid, and the row tagged Paid from Everyday Checking.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
     "viewport": "1280x720"
   },
   {
@@ -2915,8 +3265,8 @@
     "file": "userguide/images/mark-a-bill-paid--overdue.png",
     "guide": "mark-a-bill-paid",
     "caption": "The Council tax bill, its row tagged Due and Overdue.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
     "viewport": "1280x720"
   },
   {
@@ -2933,8 +3283,8 @@
     "file": "userguide/images/mark-a-bill-paid--paid-from-row.png",
     "guide": "mark-a-bill-paid",
     "caption": "The Rent row tagged Paid, with Paid from Everyday Checking beside the date it was paid.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
     "viewport": "1280x720"
   },
   {
@@ -2942,8 +3292,8 @@
     "file": "userguide/images/mark-a-bill-paid--paid-no-transaction.png",
     "guide": "mark-a-bill-paid",
     "caption": "The first Cleaner row tagged Paid and Paid, no transaction, with a Link a transaction button beside it.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
     "viewport": "1280x720"
   },
   {
@@ -2951,8 +3301,8 @@
     "file": "userguide/images/mark-a-bill-paid--pay-at.png",
     "guide": "mark-a-bill-paid",
     "caption": "The Car payment bill with Pay at ally.com under its name.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
     "viewport": "1280x720"
   },
   {
@@ -2961,7 +3311,7 @@
     "guide": "mark-a-bill-paid",
     "caption": "The Mark paid sheet on the phone for a bill that pays a debt, with the box Also record this against Car loan ticked.",
     "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "commit": "ff5de2d9",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/mark-paid-debt-sheet__light.png"
   },
@@ -2970,8 +3320,8 @@
     "file": "userguide/images/mark-a-bill-paid--skipped.png",
     "guide": "mark-a-bill-paid",
     "caption": "The last row of the Cleaner bill, now tagged Skipped and You recorded this.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
     "viewport": "1280x720"
   },
   {
@@ -2979,8 +3329,8 @@
     "file": "userguide/images/mark-a-bill-paid--surprising.png",
     "guide": "mark-a-bill-paid",
     "caption": "The Phone bill row showing Budgeted and Paid side by side, tagged Not what was budgeted.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
     "viewport": "1280x720"
   },
   {
@@ -2988,8 +3338,8 @@
     "file": "userguide/images/mark-a-bill-paid--totals.png",
     "guide": "mark-a-bill-paid",
     "caption": "The three totals above the bills list: bills this month, still to pay and overdue.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
     "viewport": "1280x720"
   },
   {
@@ -2997,8 +3347,8 @@
     "file": "userguide/images/mark-a-bill-paid--weekly.png",
     "guide": "mark-a-bill-paid",
     "caption": "The Cleaner bill: one row for each week of the month, each with its own date, status and Mark paid button.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
     "viewport": "1280x720"
   },
   {
@@ -3195,8 +3545,8 @@
     "file": "userguide/images/pair-two-rows-into-a-transfer--paired.png",
     "guide": "pair-two-rows-into-a-transfer",
     "caption": "The banner Paired into a transfer., as it appears above the list.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
     "viewport": "1280x720"
   },
   {
@@ -3249,8 +3599,8 @@
     "file": "userguide/images/pause-reconnect-or-disconnect-your-bank--owner-gone.png",
     "guide": "pause-reconnect-or-disconnect-your-bank",
     "caption": "A connection Paused because its owner is no longer an owner.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-23",
+    "commit": "6b570828",
     "viewport": "1280x720"
   },
   {
@@ -3258,8 +3608,8 @@
     "file": "userguide/images/pause-reconnect-or-disconnect-your-bank--reconnect.png",
     "guide": "pause-reconnect-or-disconnect-your-bank",
     "caption": "The setup token field open under the connection, with Reconnect and Cancel.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-23",
+    "commit": "6b570828",
     "viewport": "1280x720"
   },
   {
@@ -3267,8 +3617,8 @@
     "file": "userguide/images/pause-reconnect-or-disconnect-your-bank--restored.png",
     "guide": "pause-reconnect-or-disconnect-your-bank",
     "caption": "A connection Paused after a restore, with Resume.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-23",
+    "commit": "6b570828",
     "viewport": "1280x720"
   },
   {
@@ -3276,8 +3626,8 @@
     "file": "userguide/images/pause-reconnect-or-disconnect-your-bank--resume.png",
     "guide": "pause-reconnect-or-disconnect-your-bank",
     "caption": "The Resume syncing? window.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-23",
+    "commit": "6b570828",
     "viewport": "1280x720"
   },
   {
@@ -3285,8 +3635,8 @@
     "file": "userguide/images/pause-reconnect-or-disconnect-your-bank--takeover.png",
     "guide": "pause-reconnect-or-disconnect-your-bank",
     "caption": "The Replace their connection? window.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-23",
+    "commit": "6b570828",
     "viewport": "1280x720"
   },
   {
@@ -3294,8 +3644,8 @@
     "file": "userguide/images/pay-a-card--bill-row.png",
     "guide": "pay-a-card",
     "caption": "A bill row tagged Paid by a card payment.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
     "viewport": "1280x720"
   },
   {
@@ -3322,7 +3672,7 @@
     "guide": "pay-a-card",
     "caption": "The check-in asking Did you pay Travel Card?, with Pay it now and Not yet.",
     "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "commit": "587e83ea",
     "viewport": "1280x720"
   },
   {
@@ -3330,8 +3680,8 @@
     "file": "userguide/images/pay-a-card--debt-payment.png",
     "guide": "pay-a-card",
     "caption": "The Visa's payment history with a payment marked From a card payment.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
     "viewport": "1280x720"
   },
   {
@@ -3456,8 +3806,8 @@
     "file": "userguide/images/plan-an-extra-payment--budget-add.png",
     "guide": "plan-an-extra-payment",
     "caption": "The Add a planned extra payment window opened from the Budget page: Which debt is set to Let the plan decide (Visa now), a box shows the Visa still owes $5,552.94 before this extra, and the amount is 250.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-23",
+    "commit": "89b5c8a2",
     "viewport": "1280x960"
   },
   {
@@ -3465,8 +3815,8 @@
     "file": "userguide/images/plan-an-extra-payment--budget-list.png",
     "guide": "plan-an-extra-payment",
     "caption": "The Debt payments line of What is left on the Budget page opened out, with a Planned extra: Visa row and an add button.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-15",
+    "commit": "a8c074ad",
     "viewport": "1280x720"
   },
   {
@@ -3474,8 +3824,8 @@
     "file": "userguide/images/plan-an-extra-payment--budget-row-buttons.png",
     "guide": "plan-an-extra-payment",
     "caption": "The Debt payments line opened out on the Budget page: the Planned extra: Visa row has an Edit and a Delete button at its right.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-15",
+    "commit": "a8c074ad",
     "viewport": "1280x720"
   },
   {
@@ -3483,8 +3833,8 @@
     "file": "userguide/images/plan-an-extra-payment--debt-chart-in-your-plan.png",
     "guide": "plan-an-extra-payment",
     "caption": "The Balance over time chart on the Visa page, with a third line, In your plan, with planned extras, and a note under the chart saying what it adds.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-16",
+    "commit": "7177991c",
     "viewport": "1280x720"
   },
   {
@@ -3501,8 +3851,8 @@
     "file": "userguide/images/plan-an-extra-payment--limit-hint.png",
     "guide": "plan-an-extra-payment",
     "caption": "The Add a planned extra payment window with Let the plan decide chosen. Under Amount it says At most $5,552.94: that clears Visa that month. Below, a box shows Visa in August 2026 before this extra: owed at the start $6,180.00, interest $117.94, the plan pays $445.00, other planned extras $300.00, still owed $5,552.94.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-23",
+    "commit": "89b5c8a2",
     "viewport": "1280x960"
   },
   {
@@ -3519,8 +3869,8 @@
     "file": "userguide/images/plan-an-extra-payment--over-balance.png",
     "guide": "plan-an-extra-payment",
     "caption": "The same window for the Visa with an amount of 6000. A message says it is more than is owed in August 2026 and to plan at most $5,552.94, and Save is greyed out.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-23",
+    "commit": "89b5c8a2",
     "viewport": "1280x960"
   },
   {
@@ -3555,8 +3905,8 @@
     "file": "userguide/images/plan-an-extra-payment--payments-tab.png",
     "guide": "plan-an-extra-payment",
     "caption": "The Payments tab of the Visa: a Planned extra payments card lists August 2026, December 2026 and June 2026, each with its amount and how much is paid.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-15",
+    "commit": "a8c074ad",
     "viewport": "1280x720"
   },
   {
@@ -3565,7 +3915,7 @@
     "guide": "plan-an-extra-payment",
     "caption": "The Budget page on the phone: under Debt payments, each planned extra row has an Edit and a Delete button, including the one set to Let the plan decide.",
     "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "commit": "ff5de2d9",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/planned-extras-budget__light.png"
   },
@@ -3575,7 +3925,7 @@
     "guide": "plan-an-extra-payment",
     "caption": "The debt's page in the app: the Balance over time chart with three lines, including In your plan, with planned extras, and a note that Gone by uses your regular $445.00 a month.",
     "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "commit": "ff5de2d9",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/debt-detail-in-your-plan__light.png"
   },
@@ -3585,7 +3935,7 @@
     "guide": "plan-an-extra-payment",
     "caption": "The Add a planned extra screen in the app. Under Amount it says At most $1,500.00: that clears Visa that month, and a box below shows Visa in August 2026 before this extra, from $1,800.00 owed at the start down to $1,500.00 still owed.",
     "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "commit": "ff5de2d9",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/planned-extra-limit-hint__light.png"
   },
@@ -3603,8 +3953,8 @@
     "file": "userguide/images/plan-an-extra-payment--plan-pay-extra.png",
     "guide": "plan-an-extra-payment",
     "caption": "The Visa row of the Debt plan page with a Pay extra on Visa link.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-15",
+    "commit": "a8c074ad",
     "viewport": "1280x720"
   },
   {
@@ -3630,8 +3980,8 @@
     "file": "userguide/images/plan-an-extra-payment--viewer.png",
     "guide": "plan-an-extra-payment",
     "caption": "The Planned extra payments card as a viewer sees it: the same rows, with no Add, Edit or Delete buttons.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-15",
+    "commit": "a8c074ad",
     "viewport": "1280x720"
   },
   {
@@ -3739,7 +4089,7 @@
     "guide": "record-cash-back",
     "caption": "The Cash back section in the mobile app: $87.08 earned in 2026, $131.20 in 2025, a 1.5% reward rate, about $1.55 this month, and four cash backs with Undo.",
     "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "commit": "ff5de2d9",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/card-cash-back__light.png"
   },
@@ -3749,7 +4099,7 @@
     "guide": "record-cash-back",
     "caption": "Record cash back on Travel Card in the mobile app, with $50.00, Deposit into an account and Everyday Checking •4417 chosen.",
     "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "commit": "ff5de2d9",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/card-cash-back-record__light.png"
   },
@@ -3795,7 +4145,7 @@
     "guide": "save-towards-a-goal",
     "caption": "The Add a goal button at the top right of the Goals page.",
     "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "commit": "be380aea",
     "viewport": "1280x720"
   },
   {
@@ -3804,7 +4154,7 @@
     "guide": "save-towards-a-goal",
     "caption": "The Add a goal window filled in for a new bike: $900 by June 2027 at $75 a month, with the answer underneath saying when that gets there and what it would take to make June.",
     "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "commit": "be380aea",
     "viewport": "1280x720"
   },
   {
@@ -3813,7 +4163,7 @@
     "guide": "save-towards-a-goal",
     "caption": "The Archived goals section, shown under the list, with the Wedding gift goal and the note that an archived goal is no longer part of the month’s plan.",
     "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "commit": "be380aea",
     "viewport": "1280x720"
   },
   {
@@ -3822,7 +4172,7 @@
     "guide": "save-towards-a-goal",
     "caption": "The Emergency fund page: how far along it is, the account it is kept in, the plan, and the history with a withdrawal for a vet bill.",
     "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "commit": "be380aea",
     "viewport": "1280x720"
   },
   {
@@ -3831,7 +4181,7 @@
     "guide": "save-towards-a-goal",
     "caption": "The History card: what was already saved when tracking started, then each amount set aside or taken out, with the vet bill marked Withdrawal.",
     "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "commit": "be380aea",
     "viewport": "1280x720"
   },
   {
@@ -3839,8 +4189,8 @@
     "file": "userguide/images/save-towards-a-goal--history-into.png",
     "guide": "save-towards-a-goal",
     "caption": "The History card with the vet bill withdrawal marked Into Everyday Checking.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
     "viewport": "1280x720"
   },
   {
@@ -3849,7 +4199,7 @@
     "guide": "save-towards-a-goal",
     "caption": "The Goals page: New laptop, Japan and Emergency fund, each with a bar, how much is saved of the target, and a sentence saying when it gets there.",
     "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "commit": "be380aea",
     "viewport": "1280x720"
   },
   {
@@ -3858,7 +4208,7 @@
     "guide": "save-towards-a-goal",
     "caption": "The How far along card: $2,340.00 of $6,000.00 with its bar, $3,660.00 to go, and the Emergency Fund account’s own balance labelled as the account’s.",
     "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "commit": "be380aea",
     "viewport": "1280x720"
   },
   {
@@ -3867,7 +4217,7 @@
     "guide": "save-towards-a-goal",
     "caption": "The Set money aside button under the goal’s name.",
     "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "commit": "be380aea",
     "viewport": "1280x720"
   },
   {
@@ -3876,7 +4226,7 @@
     "guide": "save-towards-a-goal",
     "caption": "The Set money aside window, filled in with the $100.00 still to come for August 2026, then Date, Note (optional), and From set to Not from an account.",
     "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "commit": "be380aea",
     "viewport": "1280x720"
   },
   {
@@ -3885,7 +4235,7 @@
     "guide": "save-towards-a-goal",
     "caption": "The message Money set aside. at the top of the goal page.",
     "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "commit": "be380aea",
     "viewport": "1280x720"
   },
   {
@@ -3894,7 +4244,7 @@
     "guide": "save-towards-a-goal",
     "caption": "The Take money out window with $250 and the note New tyres.",
     "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "commit": "be380aea",
     "viewport": "1280x720"
   },
   {
@@ -3903,7 +4253,16 @@
     "guide": "save-towards-a-goal",
     "caption": "The Take money out window with the Into box circled, set to the goal’s own account, Emergency Fund.",
     "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "commit": "be380aea",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "save-towards-a-goal--take-out-into-other",
+    "file": "userguide/images/save-towards-a-goal--take-out-into-other.png",
+    "guide": "save-towards-a-goal",
+    "caption": "The Take money out window with Into set to Everyday Checking, and under it: Also records the transfer from Emergency Fund into Everyday Checking, so both balances move.",
+    "capturedAt": "2026-12-24",
+    "commit": "be380aea",
     "viewport": "1280x720"
   },
   {
@@ -3912,7 +4271,7 @@
     "guide": "save-towards-a-goal",
     "caption": "The Japan goal as a viewer: every figure, the plan and the history, and no buttons to change anything.",
     "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "commit": "be380aea",
     "viewport": "1280x720"
   },
   {
@@ -3920,8 +4279,8 @@
     "file": "userguide/images/see-how-much-of-your-limit-you-use--accounts.png",
     "guide": "see-how-much-of-your-limit-you-use",
     "caption": "Credit cards on the Accounts screen: each card’s usage under its name, and all cards with a limit together.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-23",
+    "commit": "bb244afe",
     "viewport": "1280x720"
   },
   {
@@ -3957,7 +4316,7 @@
     "guide": "see-how-much-of-your-limit-you-use",
     "caption": "The Travel Card in the mobile app: 6% used, $4,681.56 available, a short bar, the notes in force and Usage notes.",
     "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "commit": "ff5de2d9",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/card-usage__light.png"
   },
@@ -3966,8 +4325,8 @@
     "file": "userguide/images/see-how-your-month-is-going--coming-up.png",
     "guide": "see-how-your-month-is-going",
     "caption": "The Coming up card: Council tax, overdue since Aug 10, 2026, then Cleaner tomorrow and in 8 days.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-19",
+    "commit": "81e8addc",
     "viewport": "1280x720"
   },
   {
@@ -3975,8 +4334,8 @@
     "file": "userguide/images/see-how-your-month-is-going--envelopes.png",
     "guide": "see-how-your-month-is-going",
     "caption": "The Envelopes card: Eating Out over by $11.20, Groceries with $116.70 left of $400.00, Fuel with $58.00 left of $120.00, and a link to all 4 envelopes.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-19",
+    "commit": "81e8addc",
     "viewport": "1280x720"
   },
   {
@@ -4002,8 +4361,8 @@
     "file": "userguide/images/see-how-your-month-is-going--whats-left.png",
     "guide": "see-how-your-month-is-going",
     "caption": "The What’s left card: $25.90 left to spend, and $608.00 of $2,301.10 still to pay.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-19",
+    "commit": "81e8addc",
     "viewport": "1280x720"
   },
   {
@@ -4011,8 +4370,8 @@
     "file": "userguide/images/see-whats-left-this-month--debt-payments.png",
     "guide": "see-whats-left-this-month",
     "caption": "Debt payments opened: the car loan paid by the Car payment bill, the student loan and Visa at their minimums.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
     "viewport": "1280x720"
   },
   {
@@ -4020,8 +4379,8 @@
     "file": "userguide/images/see-whats-left-this-month--envelopes.png",
     "guide": "see-whats-left-this-month",
     "caption": "The Envelopes card at the foot of the page: what is set aside this month, and an Open envelopes button.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
     "viewport": "1280x720"
   },
   {
@@ -4029,8 +4388,8 @@
     "file": "userguide/images/see-whats-left-this-month--envelopes-zero.png",
     "guide": "see-whats-left-this-month",
     "caption": "July 2026, with Envelopes at $0.00 and No envelopes for July 2026., then Groceries repeats from August 2026 and Add one.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
     "viewport": "1280x720"
   },
   {
@@ -4038,8 +4397,8 @@
     "file": "userguide/images/see-whats-left-this-month--month.png",
     "guide": "see-whats-left-this-month",
     "caption": "The month picker at the top of the page, with Previous month and Next month either side of the month name.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
     "viewport": "1280x720"
   },
   {
@@ -4047,8 +4406,8 @@
     "file": "userguide/images/see-whats-left-this-month--outside-plan.png",
     "guide": "see-whats-left-this-month",
     "caption": "Spent outside your plan opened: two transactions with their date, payee and account, and 2 more, then less money taken from goals.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
     "viewport": "1280x720"
   },
   {
@@ -4056,8 +4415,8 @@
     "file": "userguide/images/see-whats-left-this-month--over-envelopes.png",
     "guide": "see-whats-left-this-month",
     "caption": "Spent past envelopes opened: Groceries, spent $460.00 of $400.00, and $60.00 over.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
     "viewport": "1280x720"
   },
   {
@@ -4065,8 +4424,8 @@
     "file": "userguide/images/see-whats-left-this-month--overspent.png",
     "guide": "see-whats-left-this-month",
     "caption": "The What’s left card after overspending: the usual four parts, then Spent past envelopes and Spent outside your plan, and a smaller figure.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
     "viewport": "1280x720"
   },
   {
@@ -4074,8 +4433,8 @@
     "file": "userguide/images/see-whats-left-this-month--owed.png",
     "guide": "see-whats-left-this-month",
     "caption": "The Owed card: owed in all, the minimums a month, how many debts, and the note saying which part of the minimums comes off what is left.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
     "viewport": "1280x720"
   },
   {
@@ -4092,8 +4451,8 @@
     "file": "userguide/images/see-whats-left-this-month--plan-extra.png",
     "guide": "see-whats-left-this-month",
     "caption": "Debt payments opened: the car loan, the student loan and Visa, and Debt plan extra $20.00 as its own row.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
     "viewport": "1280x720"
   },
   {
@@ -4101,8 +4460,8 @@
     "file": "userguide/images/see-whats-left-this-month--short.png",
     "guide": "see-whats-left-this-month",
     "caption": "The same card showing a negative figure labelled short this month, with a note under it.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
     "viewport": "1280x720"
   },
   {
@@ -4119,8 +4478,8 @@
     "file": "userguide/images/see-whats-left-this-month--whats-left.png",
     "guide": "see-whats-left-this-month",
     "caption": "The What’s left this month card: one figure, with income expected, committed this month and its four parts, and still to pay beneath it.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
     "viewport": "1280x720"
   },
   {
@@ -4128,8 +4487,8 @@
     "file": "userguide/images/see-whats-left-this-month--zero-why.png",
     "guide": "see-whats-left-this-month",
     "caption": "Goals at $0.00, with Nothing counts here this month: New laptop, nothing planned for this month, and Wedding gift, archived.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
     "viewport": "1280x720"
   },
   {
@@ -4227,8 +4586,8 @@
     "file": "userguide/images/see-who-can-sign-in--accounts.png",
     "guide": "see-who-can-sign-in",
     "caption": "The Accounts block listing four people, one tagged Administrator, one tagged Disabled.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-23",
+    "commit": "bb244afe",
     "viewport": "1280x720"
   },
   {
@@ -4236,17 +4595,17 @@
     "file": "userguide/images/see-who-can-sign-in--admin-link.png",
     "guide": "see-who-can-sign-in",
     "caption": "The Admin link at the end of the navigation bar.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-23",
+    "commit": "bb244afe",
     "viewport": "1280x720"
   },
   {
     "name": "see-who-can-sign-in--admin-page",
     "file": "userguide/images/see-who-can-sign-in--admin-page.png",
     "guide": "see-who-can-sign-in",
-    "caption": "The whole Administration screen: This instance with Live metal prices, Signing in, and Accounts.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "caption": "The whole Administration screen: This instance with Live metal prices, System health, Signing in, and Accounts.",
+    "capturedAt": "2026-12-23",
+    "commit": "bb244afe",
     "viewport": "1280x720"
   },
   {
@@ -4272,8 +4631,8 @@
     "file": "userguide/images/see-who-can-sign-in--time-zone.png",
     "guide": "see-who-can-sign-in",
     "caption": "The Time zone part of Admin, a list showing America/New_York (UTC−05:00) and a Set time zone button.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-23",
+    "commit": "bb244afe",
     "viewport": "1280x720"
   },
   {
@@ -4335,8 +4694,8 @@
     "file": "userguide/images/see-your-metals-over-time--unfolded.png",
     "guide": "see-your-metals-over-time",
     "caption": "The Gold row opened, with the gold sovereigns underneath and a Buy and sell button beside them.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
     "viewport": "1280x900"
   },
   {
@@ -4353,8 +4712,8 @@
     "file": "userguide/images/see-your-net-worth--home-card.png",
     "guide": "see-your-net-worth",
     "caption": "The Net worth card on Home: $8,585.12, with assets, accounts and debts underneath and a small line of the past year.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
     "viewport": "1280x720"
   },
   {
@@ -4362,8 +4721,8 @@
     "file": "userguide/images/see-your-net-worth--not-in-total.png",
     "guide": "see-your-net-worth",
     "caption": "The Not in this total card listing Berlin Savings in euros.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
     "viewport": "1280x720"
   },
   {
@@ -4381,7 +4740,7 @@
     "guide": "see-your-net-worth",
     "caption": "Net worth over time in the app: the 3 months, 1 year and All switch, a line that crosses a dashed $0.00 line, and the month-end figures underneath.",
     "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "commit": "ff5de2d9",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/net-worth-history__light.png"
   },
@@ -4391,7 +4750,7 @@
     "guide": "see-your-net-worth",
     "caption": "The Net worth card on the app's Home tab, with a small line of the past year and a dashed $0.00 line.",
     "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "commit": "ff5de2d9",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/home-net-worth__light.png"
   },
@@ -4409,8 +4768,8 @@
     "file": "userguide/images/sell-an-asset-or-part-of-a-holding--add-asset-paid.png",
     "guide": "sell-an-asset-or-part-of-a-holding",
     "caption": "The Add an asset window for gold, with What you paid 3900 and From Everyday Checking, and the note that the amount is taken out of that account's balance.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
     "viewport": "1280x900"
   },
   {
@@ -4454,8 +4813,8 @@
     "file": "userguide/images/sell-an-asset-or-part-of-a-holding--delete.png",
     "guide": "sell-an-asset-or-part-of-a-holding",
     "caption": "The Delete this purchase window, saying 20 troy oz is removed and the money goes back into the account.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
     "viewport": "1280x900"
   },
   {
@@ -4509,7 +4868,7 @@
     "guide": "sell-an-asset-or-part-of-a-holding",
     "caption": "The History in the app: a sale into Emergency Fund with a gain, two purchases, and Owned before with Set what you paid.",
     "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "commit": "ff5de2d9",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/holding-history__light.png"
   },
@@ -4519,7 +4878,7 @@
     "guide": "sell-an-asset-or-part-of-a-holding",
     "caption": "The Buy and sell screen in the app: how much you hold, Sell and Add more buttons, and the start of the History.",
     "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "commit": "ff5de2d9",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/holding__light.png"
   },
@@ -4529,7 +4888,7 @@
     "guide": "sell-an-asset-or-part-of-a-holding",
     "caption": "The Sell Gold sovereigns screen in the app, with Into Everyday Checking and the note that the amount is added to that account's balance.",
     "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "commit": "ff5de2d9",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/sell-sheet-into__light.png"
   },
@@ -4539,7 +4898,7 @@
     "guide": "sell-an-asset-or-part-of-a-holding",
     "caption": "The Other tab in the app with only a Sold list: the guitar sold for $4,000.00 into Everyday Checking, with Undo sale.",
     "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "commit": "ff5de2d9",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/assets-sold__light.png"
   },
@@ -4593,8 +4952,8 @@
     "file": "userguide/images/sell-an-asset-or-part-of-a-holding--set-paid.png",
     "guide": "sell-an-asset-or-part-of-a-holding",
     "caption": "The What you paid window with 2500 typed in and the note: This records the price only. No money moves.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
     "viewport": "1280x900"
   },
   {
@@ -4638,8 +4997,8 @@
     "file": "userguide/images/sell-an-asset-or-part-of-a-holding--undo.png",
     "guide": "sell-an-asset-or-part-of-a-holding",
     "caption": "The Undo this sale window, saying 5 troy oz is added back and $150.00 comes out of Everyday Checking.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
     "viewport": "1280x900"
   },
   {
@@ -4665,8 +5024,8 @@
     "file": "userguide/images/set-up-an-envelope--change-which-months.png",
     "guide": "set-up-an-envelope",
     "caption": "Editing Groceries: Change which months? with This month only and This month and later, the second chosen.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
     "viewport": "1280x720"
   },
   {
@@ -4701,8 +5060,8 @@
     "file": "userguide/images/set-up-an-envelope--stop-repeating.png",
     "guide": "set-up-an-envelope",
     "caption": "The Stop repeating Groceries? window, with First month without it set to September 2026.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
     "viewport": "1280x720"
   },
   {
@@ -4710,8 +5069,8 @@
     "file": "userguide/images/sign-in--login-expired.png",
     "guide": "sign-in",
     "caption": "The sign-in screen explaining that your session ended.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
     "viewport": "1280x720"
   },
   {
@@ -4719,8 +5078,8 @@
     "file": "userguide/images/sign-in--login-form.png",
     "guide": "sign-in",
     "caption": "The sign-in screen.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
     "viewport": "1280x720"
   },
   {
@@ -4728,8 +5087,8 @@
     "file": "userguide/images/sign-in--login-too-many.png",
     "guide": "sign-in",
     "caption": "The message asking you to wait before trying to sign in again.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
     "viewport": "1280x720"
   },
   {
@@ -4737,8 +5096,8 @@
     "file": "userguide/images/sign-in--login-wrong-password.png",
     "guide": "sign-in",
     "caption": "The message shown when the email address or password is wrong.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
     "viewport": "1280x720"
   },
   {
@@ -4809,8 +5168,8 @@
     "file": "userguide/images/stop-a-bill-on-a-date--ended-bills.png",
     "guide": "stop-a-bill-on-a-date",
     "caption": "The Ended bills list: Swim club, Ended Jun 30, 2026, with Edit and Delete buttons.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-23",
+    "commit": "a3919f3e",
     "viewport": "1280x720"
   },
   {
@@ -4818,8 +5177,8 @@
     "file": "userguide/images/stop-a-bill-on-a-date--ends-line.png",
     "guide": "stop-a-bill-on-a-date",
     "caption": "Council tax in Your bills, saying Ends Mar 31, 2027 under how often it is due.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-23",
+    "commit": "a3919f3e",
     "viewport": "1280x720"
   },
   {
@@ -4827,8 +5186,8 @@
     "file": "userguide/images/stop-a-bill-on-a-date--ends-on.png",
     "guide": "stop-a-bill-on-a-date",
     "caption": "The Edit bill window for Council tax, with Ends on set to 30 June 2027 under Starts on.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-23",
+    "commit": "a3919f3e",
     "viewport": "1280x720"
   },
   {
@@ -4836,8 +5195,8 @@
     "file": "userguide/images/sync-your-bank-and-check-balances--card.png",
     "guide": "sync-your-bank-and-check-balances",
     "caption": "A connection showing Connected, when it last synced, the linked accounts and Sync now.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-23",
+    "commit": "6b570828",
     "viewport": "1280x720"
   },
   {
@@ -4854,8 +5213,8 @@
     "file": "userguide/images/sync-your-bank-and-check-balances--difference.png",
     "guide": "sync-your-bank-and-check-balances",
     "caption": "Accounts, showing the bank balance, the Budget Owl balance and the difference.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-23",
+    "commit": "6b570828",
     "viewport": "1280x720"
   },
   {
@@ -4863,8 +5222,8 @@
     "file": "userguide/images/sync-your-bank-and-check-balances--held.png",
     "guide": "sync-your-bank-and-check-balances",
     "caption": "Sync now greyed out, with the limit and the time it can run next.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-23",
+    "commit": "6b570828",
     "viewport": "1280x720"
   },
   {
@@ -4882,7 +5241,7 @@
     "guide": "sync-your-bank-and-check-balances",
     "caption": "The app's Accounts tab, with the bank balance, Budget Owl's figure, the difference and Use the bank's balance under Everyday Checking.",
     "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "commit": "ff5de2d9",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/bank-account-difference__light.png"
   },
@@ -4891,8 +5250,8 @@
     "file": "userguide/images/sync-your-bank-and-check-balances--problems.png",
     "guide": "sync-your-bank-and-check-balances",
     "caption": "A connection showing Some problems, a message from SimpleFIN and a row that could not be read.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-23",
+    "commit": "6b570828",
     "viewport": "1280x720"
   },
   {
@@ -4900,8 +5259,8 @@
     "file": "userguide/images/sync-your-bank-and-check-balances--viewer.png",
     "guide": "sync-your-bank-and-check-balances",
     "caption": "Bank connections as a Viewer sees it, with no buttons.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-23",
+    "commit": "6b570828",
     "viewport": "1280x720"
   },
   {
@@ -5017,8 +5376,8 @@
     "file": "userguide/images/track-what-you-own--debt-equity.png",
     "guide": "track-what-you-own",
     "caption": "The car loan’s page, with the line under its balance saying the Subaru Outback’s equity, its value and what the loan owes.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
     "viewport": "1280x720"
   },
   {
@@ -5036,7 +5395,7 @@
     "guide": "track-what-you-own",
     "caption": "The Assets screen in the app: a tab for each kind you hold, the total for that kind, and gold folded into one row with its colour, how many holdings and a total.",
     "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "commit": "ff5de2d9",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/assets__light.png"
   },
@@ -5054,8 +5413,8 @@
     "file": "userguide/images/track-your-investments--add.png",
     "guide": "track-your-investments",
     "caption": "Add a holding, filled in: type Fund, ticker VXUS, a name, 30 shares and the date held since, with Add holding below.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-23",
+    "commit": "1ef9cbe4",
     "viewport": "1280x900"
   },
   {
@@ -5063,8 +5422,8 @@
     "file": "userguide/images/track-your-investments--bank.png",
     "guide": "track-your-investments",
     "caption": "The value of an investment the bank sets: from your bank on a date, with a note that the bank sets this value on every sync.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-23",
+    "commit": "1ef9cbe4",
     "viewport": "1280x900"
   },
   {
@@ -5072,8 +5431,8 @@
     "file": "userguide/images/track-your-investments--by-type.png",
     "guide": "track-your-investments",
     "caption": "By type: Stock 14% $2,694.36, Bond 22% $4,329.00, Fund 58% $11,407.00 and Cash 6% $1,250.00.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-23",
+    "commit": "1ef9cbe4",
     "viewport": "1280x900"
   },
   {
@@ -5081,8 +5440,8 @@
     "file": "userguide/images/track-your-investments--details.png",
     "guide": "track-your-investments",
     "caption": "VTI opened: Bought 2.5 and Bought 40 with their dates, then boxes to add a Bought or Sold entry, set a price and change its type.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-23",
+    "commit": "1ef9cbe4",
     "viewport": "1280x900"
   },
   {
@@ -5090,8 +5449,8 @@
     "file": "userguide/images/track-your-investments--holdings.png",
     "guide": "track-your-investments",
     "caption": "What it holds: AAPL, BND and VTI, each with its shares, its price, where the price came from and when, its value and its change over a month, then the cash line.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-23",
+    "commit": "1ef9cbe4",
     "viewport": "1280x900"
   },
   {
@@ -5099,8 +5458,8 @@
     "file": "userguide/images/track-your-investments--new.png",
     "guide": "track-your-investments",
     "caption": "Add an asset with What it is set to Investments, the name Retirement brokerage, and Value it at set to From what it holds.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-23",
+    "commit": "1ef9cbe4",
     "viewport": "1280x900"
   },
   {
@@ -5109,7 +5468,7 @@
     "guide": "track-your-investments",
     "caption": "What it holds in the app: AAPL, BND and VTI with their shares, price and change, then the cash line, and Add a holding.",
     "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "commit": "ff5de2d9",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/investment-holdings-list__light.png"
   },
@@ -5119,7 +5478,7 @@
     "guide": "track-your-investments",
     "caption": "VTI opened in the app: Bought 2.5 and Bought 40, then Bought or Sold, a date, Shares or units and Add.",
     "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "commit": "ff5de2d9",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/investment-holding-sheet__light.png"
   },
@@ -5128,8 +5487,8 @@
     "file": "userguide/images/track-your-investments--tab.png",
     "guide": "track-your-investments",
     "caption": "The Investments tab on the Assets page: the total, Value over time, and Retirement brokerage with a Holdings link.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-23",
+    "commit": "1ef9cbe4",
     "viewport": "1280x900"
   },
   {
@@ -5137,8 +5496,8 @@
     "file": "userguide/images/track-your-investments--value.png",
     "guide": "track-your-investments",
     "caption": "The value of Retirement brokerage: $19,680.36, from what it holds, with a note to type a price for each holding or ask your administrator about prices.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-23",
+    "commit": "1ef9cbe4",
     "viewport": "1280x900"
   },
   {
@@ -5155,8 +5514,8 @@
     "file": "userguide/images/try-changes-in-the-planner--add-button.png",
     "guide": "try-changes-in-the-planner",
     "caption": "The Add a bill button in the Bills list.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-19",
+    "commit": "97a706b2",
     "viewport": "1280x720"
   },
   {
@@ -5164,8 +5523,8 @@
     "file": "userguide/images/try-changes-in-the-planner--added.png",
     "guide": "try-changes-in-the-planner",
     "caption": "The scenario after saving: Streaming is in the Bills list marked Added, and in the Changes list.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-19",
+    "commit": "97a706b2",
     "viewport": "1280x720"
   },
   {
@@ -5182,8 +5541,8 @@
     "file": "userguide/images/try-changes-in-the-planner--apply-button.png",
     "guide": "try-changes-in-the-planner",
     "caption": "The Apply to my budget button beside the Rent change.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-19",
+    "commit": "97a706b2",
     "viewport": "1280x720"
   },
   {
@@ -5191,8 +5550,8 @@
     "file": "userguide/images/try-changes-in-the-planner--apply-confirm.png",
     "guide": "try-changes-in-the-planner",
     "caption": "The Apply to my budget window showing Rent as 1,450.00 now and 1,500.00 after.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-19",
+    "commit": "97a706b2",
     "viewport": "1280x720"
   },
   {
@@ -5200,8 +5559,8 @@
     "file": "userguide/images/try-changes-in-the-planner--bill-dated.png",
     "guide": "try-changes-in-the-planner",
     "caption": "The Change a bill window for Phone in a scenario: Amount 140, Ends on 30 June 2027, and Amount applies from 1 March 2027.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-23",
+    "commit": "a3919f3e",
     "viewport": "1280x720"
   },
   {
@@ -5227,8 +5586,8 @@
     "file": "userguide/images/try-changes-in-the-planner--debt-bill-removed.png",
     "guide": "try-changes-in-the-planner",
     "caption": "The Bills list with Car payment marked Removed and the note Its debt's minimum goes too, in this scenario only.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-19",
+    "commit": "97a706b2",
     "viewport": "1280x720"
   },
   {
@@ -5236,8 +5595,8 @@
     "file": "userguide/images/try-changes-in-the-planner--figures.png",
     "guide": "try-changes-in-the-planner",
     "caption": "The table of Income, Committed and What's left, with Real, Scenario and Difference columns.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-19",
+    "commit": "97a706b2",
     "viewport": "1280x720"
   },
   {
@@ -5246,7 +5605,7 @@
     "guide": "try-changes-in-the-planner",
     "caption": "The change window for the goal Roof, with the month November 2026 chosen under From and 0 in Monthly amount.",
     "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "commit": "be380aea",
     "viewport": "1280x720"
   },
   {
@@ -5255,7 +5614,7 @@
     "guide": "try-changes-in-the-planner",
     "caption": "The Goals list in November 2026: Roof shows 0 in the scenario and the words Paused from November 2026.",
     "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "commit": "be380aea",
     "viewport": "1280x720"
   },
   {
@@ -5264,7 +5623,7 @@
     "guide": "try-changes-in-the-planner",
     "caption": "The Goals list: Japan and Roof, each with what it sets aside this month, real beside scenario. Japan is marked Changed, and Roof is marked Changed too because its pause starts in a later month.",
     "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "commit": "be380aea",
     "viewport": "1280x720"
   },
   {
@@ -5281,8 +5640,8 @@
     "file": "userguide/images/try-changes-in-the-planner--markers.png",
     "guide": "try-changes-in-the-planner",
     "caption": "The Bills list with an Added, a Changed, a Removed and a Needs a look marker.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-19",
+    "commit": "97a706b2",
     "viewport": "1280x720"
   },
   {
@@ -5317,8 +5676,8 @@
     "file": "userguide/images/try-changes-in-the-planner--overspent.png",
     "guide": "try-changes-in-the-planner",
     "caption": "The comparison table with two more rows, Spent past envelopes and Spent outside your plan, the same on both sides.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-19",
+    "commit": "97a706b2",
     "viewport": "1280x720"
   },
   {
@@ -5336,7 +5695,7 @@
     "guide": "turn-on-investment-prices",
     "caption": "The Investment prices part of Admin, switched off, saying exactly what the server would send and to which address.",
     "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "commit": "8d4401f2",
     "viewport": "1280x900"
   },
   {
@@ -5345,7 +5704,7 @@
     "guide": "turn-on-investment-prices",
     "caption": "Investment prices switched on, with the confirmation and a button to turn them off again.",
     "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "commit": "8d4401f2",
     "viewport": "1280x900"
   },
   {
@@ -5353,8 +5712,8 @@
     "file": "userguide/images/turn-on-live-metal-prices--off.png",
     "guide": "turn-on-live-metal-prices",
     "caption": "The Live metal prices part of Admin, switched off, saying exactly what the server would send and to which address.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
     "viewport": "1280x720"
   },
   {
@@ -5362,9 +5721,73 @@
     "file": "userguide/images/turn-on-live-metal-prices--on.png",
     "guide": "turn-on-live-metal-prices",
     "caption": "Live metal prices switched on, with the confirmation and a button to turn them off again.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
     "viewport": "1280x720"
+  },
+  {
+    "name": "turn-on-the-house-price-index--off",
+    "file": "userguide/images/turn-on-the-house-price-index--off.png",
+    "guide": "turn-on-the-house-price-index",
+    "caption": "The House price index part of Admin, switched off, saying what the server would download, from where, and that nothing is sent.",
+    "capturedAt": "2026-12-24",
+    "commit": "c3706ab5",
+    "viewport": "1280x900"
+  },
+  {
+    "name": "turn-on-the-house-price-index--on",
+    "file": "userguide/images/turn-on-the-house-price-index--on.png",
+    "guide": "turn-on-the-house-price-index",
+    "caption": "The House price index switched on, with the confirmation, \"Not downloaded yet.\" and a button to turn it off again.",
+    "capturedAt": "2026-12-24",
+    "commit": "c3706ab5",
+    "viewport": "1280x900"
+  },
+  {
+    "name": "turn-regular-charges-into-bills--add",
+    "file": "userguide/images/turn-regular-charges-into-bills--add.png",
+    "guide": "turn-regular-charges-into-bills",
+    "caption": "The Add a bill window filled in from the charge: STREAMFLIX.COM, 15.49, every month on day 3.",
+    "capturedAt": "2026-12-24",
+    "commit": "bccd6428",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "turn-regular-charges-into-bills--card",
+    "file": "userguide/images/turn-regular-charges-into-bills--card.png",
+    "guide": "turn-regular-charges-into-bills",
+    "caption": "Looks like a bill on Budget: STREAMFLIX.COM, $15.49 monthly, next about Sep 3, 2026, seen 4 times in Everyday Checking; and PEAK FITNESS, $9.50 every two weeks, next about Aug 28, 2026, seen 5 times. Each has Add it, Already have it and Not a bill.",
+    "capturedAt": "2026-12-24",
+    "commit": "bccd6428",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "turn-regular-charges-into-bills--have",
+    "file": "userguide/images/turn-regular-charges-into-bills--have.png",
+    "guide": "turn-regular-charges-into-bills",
+    "caption": "Already have it opened under STREAMFLIX.COM: a list of your bills to choose from, with Link it and Cancel.",
+    "capturedAt": "2026-12-24",
+    "commit": "bccd6428",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "turn-regular-charges-into-bills--not-a-bill",
+    "file": "userguide/images/turn-regular-charges-into-bills--not-a-bill.png",
+    "guide": "turn-regular-charges-into-bills",
+    "caption": "STREAMFLIX.COM won't be suggested again., with an Undo button beside it, above the remaining suggestion.",
+    "capturedAt": "2026-12-24",
+    "commit": "bccd6428",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "turn-regular-charges-into-bills--phone",
+    "file": "userguide/images/turn-regular-charges-into-bills--phone.png",
+    "guide": "turn-regular-charges-into-bills",
+    "caption": "Looks like a bill in the mobile app: NETFLIX.COM, $15.49 monthly, next about Sep 3, 2026, seen 3 times in Checking, with Add it, Already have it and Not a bill.",
+    "capturedAt": "2026-12-24",
+    "commit": "bccd6428",
+    "viewport": "390x844",
+    "source": "mobile/test/goldens/png/bills-suggestions__light.png"
   },
   {
     "name": "use-budget-owl-on-your-phone--authority-missing",
@@ -5372,7 +5795,7 @@
     "guide": "use-budget-owl-on-your-phone",
     "caption": "The certificate authority this server was trusted through is no longer installed on this phone, and connections will fail until it is.",
     "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "commit": "ff5de2d9",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/connect-choices-pin-missing__light.png"
   },
@@ -5382,7 +5805,7 @@
     "guide": "use-budget-owl-on-your-phone",
     "caption": "The Connect screen saying this phone doesn't trust the server's certificate, so Budget Owl sends nothing to it.",
     "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "commit": "ff5de2d9",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/connect-certificate-untrusted__light.png"
   },
@@ -5392,7 +5815,7 @@
     "guide": "use-budget-owl-on-your-phone",
     "caption": "Connected to owl.example.test, offering Sign in with my account, I have an invitation link and Use a different server.",
     "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "commit": "ff5de2d9",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/connect-choices__light.png"
   },
@@ -5402,7 +5825,7 @@
     "guide": "use-budget-owl-on-your-phone",
     "caption": "The Connect to your server screen, with an empty Server address box and a Connect button.",
     "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "commit": "ff5de2d9",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/connect__light.png"
   },
@@ -5412,7 +5835,7 @@
     "guide": "use-budget-owl-on-your-phone",
     "caption": "The Devices screen, with the row Phone · Android marked This phone and a Sign out here button.",
     "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "commit": "ff5de2d9",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/devices__light.png"
   },
@@ -5422,7 +5845,7 @@
     "guide": "use-budget-owl-on-your-phone",
     "caption": "Transactions, with Envelope: Groceries under two rows and Corner Kitchen still needing a category.",
     "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "commit": "ff5de2d9",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/transactions-chips__light.png"
   },
@@ -5432,7 +5855,7 @@
     "guide": "use-budget-owl-on-your-phone",
     "caption": "Home: Add envelope to this month, the weekly check-in, What's left this month, and the bills coming up, two of them overdue.",
     "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "commit": "ff5de2d9",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/home__light.png"
   },
@@ -5442,7 +5865,7 @@
     "guide": "use-budget-owl-on-your-phone",
     "caption": "Household devices, as an owner sees them: Alan, a Viewer, with a phone and a browser, each with a Sign out button.",
     "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "commit": "ff5de2d9",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/devices-household__light.png"
   },
@@ -5452,7 +5875,7 @@
     "guide": "use-budget-owl-on-your-phone",
     "caption": "An http:// address refused, saying Budget Owl connects only over HTTPS and naming the page Give your server an HTTPS address.",
     "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "commit": "ff5de2d9",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/connect-cleartext-refused__light.png"
   },
@@ -5462,7 +5885,7 @@
     "guide": "use-budget-owl-on-your-phone",
     "caption": "Join a household: who can see your finances, then Your name, Choose a password and Accept and join.",
     "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "commit": "ff5de2d9",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/join-disclosure__light.png"
   },
@@ -5472,7 +5895,7 @@
     "guide": "use-budget-owl-on-your-phone",
     "caption": "The More tab: Check-in, Debt plan, Goals, Assets, Net worth, Envelopes, Categories, Insights, Import, Household, Devices, Preferences, Admin and About, then Server.",
     "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "commit": "ff5de2d9",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/more__light.png"
   },
@@ -5482,7 +5905,7 @@
     "guide": "use-budget-owl-on-your-phone",
     "caption": "The bottom of the More tab: the server, the certificate authority it is trusted through, Change server, and Sign out.",
     "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "commit": "ff5de2d9",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/more-pinned__light.png"
   },
@@ -5492,7 +5915,7 @@
     "guide": "use-budget-owl-on-your-phone",
     "caption": "Transactions with the note Last updated 2 hours ago — you're offline, above the list.",
     "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "commit": "ff5de2d9",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/transactions-offline-stale__light.png"
   },
@@ -5502,7 +5925,7 @@
     "guide": "use-budget-owl-on-your-phone",
     "caption": "Your preferences with Save greyed out and the note You're offline — this needs a connection.",
     "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "commit": "ff5de2d9",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/preferences-offline__light.png"
   },
@@ -5512,7 +5935,7 @@
     "guide": "use-budget-owl-on-your-phone",
     "caption": "The Sign in screen for owl.example.test, with Email address, Password and Name for this phone, set to Phone · Android.",
     "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "commit": "ff5de2d9",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/sign-in__light.png"
   },
@@ -5522,7 +5945,7 @@
     "guide": "use-budget-owl-on-your-phone",
     "caption": "The Transactions tab, with the Record a transaction button and the five tabs along the bottom.",
     "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "commit": "ff5de2d9",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/transactions__light.png"
   },
@@ -5532,7 +5955,7 @@
     "guide": "use-budget-owl-on-your-phone",
     "caption": "Connected to owl.example.test, trusted through a certificate authority installed on this phone: Rivera Household CA, C1:C1:C1:C1.",
     "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "commit": "ff5de2d9",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/connect-choices-pinned__light.png"
   },
@@ -5541,8 +5964,8 @@
     "file": "userguide/images/use-the-banks-row--bill.png",
     "guide": "use-the-banks-row",
     "caption": "Marking a bill paid, with the bank's row chosen.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-23",
+    "commit": "6b570828",
     "viewport": "1280x720"
   },
   {
@@ -5559,8 +5982,8 @@
     "file": "userguide/images/use-the-banks-row--debt.png",
     "guide": "use-the-banks-row",
     "caption": "Logging a debt payment, with the bank row chosen.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-23",
+    "commit": "6b570828",
     "viewport": "1280x720"
   },
   {
@@ -5569,7 +5992,7 @@
     "guide": "use-the-banks-row",
     "caption": "Setting money aside, with one bank row offered for each account.",
     "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "commit": "be380aea",
     "viewport": "1280x720"
   },
   {
@@ -5577,8 +6000,8 @@
     "file": "userguide/images/use-the-banks-row--paycheck.png",
     "guide": "use-the-banks-row",
     "caption": "Marking a paycheck received, with the deposit from the bank chosen.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-23",
+    "commit": "6b570828",
     "viewport": "1280x720"
   },
   {
@@ -5587,7 +6010,7 @@
     "guide": "use-the-banks-row",
     "caption": "Marking a bill paid in the app, with the bank's row chosen and Record a new one below it.",
     "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "commit": "ff5de2d9",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/bank-row-mark-paid__light.png"
   },
@@ -5597,7 +6020,7 @@
     "guide": "use-the-banks-row",
     "caption": "Pay a card in the app, offering a bank row for Everyday Checking and another for Travel Card.",
     "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "commit": "ff5de2d9",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/bank-row-pay-a-card__light.png"
   },
@@ -5615,8 +6038,8 @@
     "file": "userguide/images/where-you-went-over-and-tips--card-spending.png",
     "guide": "where-you-went-over-and-tips",
     "caption": "Two tips: pay the Travel Card, and your card spending outside your plan ($62.00) is more than what's left ($25.90).",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-23",
+    "commit": "bb244afe",
     "viewport": "1280x720"
   },
   {
@@ -5624,8 +6047,8 @@
     "file": "userguide/images/where-you-went-over-and-tips--over-by.png",
     "guide": "where-you-went-over-and-tips",
     "caption": "Under What's left, where the $177.50 over came from: $120.00 out of Everyday Checking, which Emergency Fund could cover, and $57.50 on the Travel Card, due Aug 28.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-23",
+    "commit": "bb244afe",
     "viewport": "1280x720"
   },
   {
@@ -5643,7 +6066,7 @@
     "guide": "where-you-went-over-and-tips",
     "caption": "The phone's Budget tab: Where the $250.00 over came from, naming Everyday Checking, the Travel Card with its due date and a warning, and the part the plan needs.",
     "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "commit": "ff5de2d9",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/advice-over-by__light.png"
   },
@@ -5653,7 +6076,7 @@
     "guide": "where-you-went-over-and-tips",
     "caption": "The phone's Tips card: pay the Travel Card from Everyday Checking with the sums under it, Pay Travel Card and Dismiss, and the card spending tip.",
     "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "commit": "ff5de2d9",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/advice-tips__light.png"
   },
@@ -5662,8 +6085,8 @@
     "file": "userguide/images/where-you-went-over-and-tips--tip.png",
     "guide": "where-you-went-over-and-tips",
     "caption": "A tip to pay the Travel Card $318.44 from Everyday Checking before Aug 28, with the sums under it and the Pay Travel Card and Dismiss buttons.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-23",
+    "commit": "bb244afe",
     "viewport": "1280x720"
   },
   {
@@ -5671,8 +6094,8 @@
     "file": "userguide/images/your-devices--devices.png",
     "guide": "your-devices",
     "caption": "The Devices screen listing this browser, another browser, and a phone.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
     "viewport": "1280x720"
   },
   {
@@ -5689,8 +6112,8 @@
     "file": "userguide/images/your-devices--devices-household.png",
     "guide": "your-devices",
     "caption": "The Household devices list: Sam Rivera with a browser and a phone, and Jordan Rivera with a phone.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
     "viewport": "1280x720"
   },
   {
@@ -5698,8 +6121,8 @@
     "file": "userguide/images/your-devices--devices-household-revoked.png",
     "guide": "your-devices",
     "caption": "Household devices after signing out Sam's iPhone: a green message, and Sam's browser left.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
     "viewport": "1280x720"
   },
   {
@@ -5707,8 +6130,8 @@
     "file": "userguide/images/your-devices--devices-revoked.png",
     "guide": "your-devices",
     "caption": "The Devices screen after signing the other browser out.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-11",
+    "commit": "dcb2564e",
     "viewport": "1280x720"
   },
   {

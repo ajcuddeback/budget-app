@@ -2,6 +2,7 @@ package com.budgetowl.api;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.budgetowl.common.jobs.BackgroundJobs;
 import com.budgetowl.instance.service.MetalPriceCompression;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -191,7 +192,8 @@ class MetalPriceCompressionIT extends ApiTestBase {
         // The instance is now in Auckland (UTC+13), where 23:30Z is already 1 December.
         java.time.Clock auckland = java.time.Clock.system(java.time.ZoneId.of("Pacific/Auckland"));
         MetalPriceCompression elsewhere =
-                new MetalPriceCompression(prices, readingRepo, transactions, auckland);
+                new MetalPriceCompression(
+                        prices, readingRepo, transactions, auckland, new BackgroundJobs(auckland));
 
         elsewhere.compress(TODAY);
         int again = elsewhere.compress(TODAY);

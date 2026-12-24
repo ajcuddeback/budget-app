@@ -268,11 +268,21 @@ final class FixtureServer implements HttpClientAdapter {
     final cashBackRead =
         options.method == 'GET' &&
         RegExp(r'^/api/(accounts/[^/]+/cash-back|reports/cash-back)$').hasMatch(uri.path);
+    // The house price index (#150) is not recorded: the demo household has no home. Its read
+    // answers 404 as a server a release behind does, and the sheet offers no index, unless a
+    // test's [intercept] answers it.
+    final houseIndexRead = options.method == 'GET' && uri.path == '/api/house-price-index';
+    // Rules and "Looks like a bill" (#97, #98) postdate every recording: there their reads answer 404
+    // as a server a release behind does, not a miss, and the phone leaves the section out. A test of
+    // them answers through [intercept] (`rules_shape.dart`).
+    final rulesRead =
+        options.method == 'GET' && RegExp(r'^/api/(rules|bill-suggestions)$').hasMatch(uri.path);
     // Tags (#96) are answered by a test's [intercept] (`tags_shape.dart`): every recording predates
     // them. Unset, the list answers 404 as a server a release behind does: not a miss, and the phone
     // offers neither Split nor Tags.
     final tagsRead = options.method == 'GET' && uri.path == '/api/tags';
-    if (match == null && (planLinkRead || cashBackRead || tagsRead)) {
+    if (match == null &&
+        (planLinkRead || cashBackRead || houseIndexRead || rulesRead || tagsRead)) {
       // The shape ApiExceptionHandler gives a route that does not exist (NoResourceFoundException):
       // code request-rejected. A missing resource is code not-found, which is a different answer.
       return ResponseBody.fromString(

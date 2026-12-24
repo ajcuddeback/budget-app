@@ -18,10 +18,11 @@ Owl** and created the very first account on it. That person, and only that perso
 
    ![The top of Budget Owl with the Admin link at the end of the navigation row, circled and numbered 1.](../images/see-who-can-sign-in--admin-link.png)
 
-   The **Administration** screen opens. It has three blocks: **This instance**, **Signing in**
-   and **Accounts**.
+   The **Administration** screen opens. It has four blocks: **This instance**, **System health**,
+   **Signing in** and **Accounts**. **System health** has its own guide:
+   [Check your server's health](check-your-servers-health.md).
 
-   ![The whole Administration screen, showing the This instance, Signing in and Accounts blocks one under the other.](../images/see-who-can-sign-in--admin-page.png)
+   ![The whole Administration screen, showing the This instance, System health, Signing in and Accounts blocks one under the other.](../images/see-who-can-sign-in--admin-page.png)
 
 ## What This instance tells you
 

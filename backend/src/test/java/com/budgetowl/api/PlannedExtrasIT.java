@@ -2041,6 +2041,43 @@ class PlannedExtrasIT extends ApiTestBase {
         assertThat(exactly.status()).as(exactly.body()).isEqualTo(201);
     }
 
+    @Test
+    void a_saved_let_the_plan_decide_extra_in_a_payoff_month_names_the_debt_its_money_reaches() {
+        Seed seed = seedDemo();
+        ApiClient owner = seed.household().owner();
+        JsonNode selected =
+                json(owner.get("/api/debt-plan")).get("currencies").get(0).get("selected");
+        JsonNode first = null;
+        JsonNode second = null;
+        for (JsonNode rung : selected.get("rungs")) {
+            if (rung.get("rung").asInt() == 1) {
+                first = rung;
+            } else if (rung.get("rung").asInt() == 2) {
+                second = rung;
+            }
+        }
+        assertThat(first).isNotNull();
+        assertThat(second).isNotNull();
+        String next = second.get("debtId").asString();
+        String payoff = first.get("payoffMonth").asString();
+
+        ApiResponse saved = plan(owner, null, payoff, "1.00", null);
+        assertThat(saved.status()).as(saved.body()).isEqualTo(201);
+        UUID id = UUID.fromString(json(saved).get("id").asString());
+
+        // #146: the top rung owes at the month's start, but the plan's own payments clear it, so
+        // the money rolls to the next. The saved row named the top rung; the dialog, the next.
+        JsonNode editing =
+                json(owner.get(BASE + "/limits?month=" + payoff + "&excludeId=" + id))
+                        .get("limits")
+                        .get(0);
+        assertThat(editing.get("targetDebtId").asString()).isEqualTo(next);
+        assertThat(json(saved).get("target").get("debtId").asString()).isEqualTo(next);
+        assertThat(row(owner, id).get("target").get("debtId").asString()).isEqualTo(next);
+        assertThat(row(owner, id).get("target").get("name").asString())
+                .isEqualTo(second.get("name").asString());
+    }
+
     private JsonNode limits(ApiClient client, String month) {
         return json(client.get(BASE + "/limits?month=" + month)).get("limits");
     }

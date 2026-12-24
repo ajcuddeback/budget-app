@@ -11,25 +11,24 @@ import 'package:budget_owl/features/categories/data/categories.dart';
 import 'package:budget_owl/features/categories/domain/requests.dart';
 import 'package:budget_owl/features/categories/presentation/category_sheet.dart';
 import 'package:budget_owl/features/categories/presentation/tags_section.dart';
+import 'package:budget_owl/features/rules/presentation/rules_screen.dart';
 import 'package:budget_owl/features/tags/data/tags.dart';
 import 'package:budget_owl/shared/widgets/grouped_row.dart';
 import 'package:budget_owl/shared/widgets/screen.dart';
 import 'package:budget_owl/shared/widgets/status.dart';
 import 'package:budget_owl/shared/widgets/write_failure.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart' show Bidi;
 import 'package:material_ui/material_ui.dart';
 
-/// How the household classifies what its money was for (categories.md, UI), and the payee rules
-/// a weekly check-in leaves behind (weekly-check-in.md, UI, Rules).
+/// How the household classifies what its money was for (categories.md, UI), with the way to the
+/// rules that file new rows (transaction-rules.md, #97).
 ///
 /// - **Income and spending are separate groups**; children sit under their parent with a rule at
 ///   the start rather than a bullet, so the two levels read without relying on colour.
 /// - **Deleting says your transactions are kept** — and, when it has children, that those go too.
 ///   That is the thing somebody is actually afraid of, answered before they commit.
 /// - **Archived categories are behind a disclosure** that says how many there are.
-/// - **Payee rules are listed and removable, never made here**: completing a check-in is the only
-///   thing that writes one.
+/// - **The rules live on their own screen**, as on the web: the check-in's payee rules are rules.
 /// - **Tags are listed here too** (#96), with Rename, Merge into… and Delete: [TagsSection].
 /// - **A `VIEWER` sees no write control.** The API refuses one regardless.
 class CategoriesScreen extends ConsumerStatefulWidget {
@@ -43,22 +42,14 @@ enum _Action { addChild, edit, archive, unarchive, delete }
 
 class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
   bool _showArchived = false;
-  bool _showRules = false;
   String? _notice;
   String? _actionError;
   String? _actionSubject;
-
-  /// The rules section's own outcome, said beside it as the web does.
-  bool _ruleRemoved = false;
-  String? _ruleError;
-  String? _busyRule;
 
   void _clear() {
     _notice = null;
     _actionError = null;
     _actionSubject = null;
-    _ruleRemoved = false;
-    _ruleError = null;
   }
 
   void _said(String? notice) {
@@ -152,21 +143,6 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
     }
   }
 
-  Future<void> _removeRule(PayeeRule rule) async {
-    setState(() {
-      _clear();
-      _busyRule = rule.id;
-    });
-    try {
-      await ref.read(categoriesWriterProvider).removeRule(rule);
-      if (mounted) setState(() => _ruleRemoved = true);
-    } on AppError catch (error) {
-      if (mounted) setState(() => _ruleError = writeFailureText(context, ref, error));
-    } finally {
-      if (mounted) setState(() => _busyRule = null);
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
@@ -174,7 +150,6 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
     final canWrite = ref.watch(signedInProvider)?.membership?.role.canWrite ?? false;
     final online = canWriteNow(ref);
     final snapshot = ref.watch(categoriesProvider);
-    final rules = ref.watch(payeeRulesProvider);
     final all = snapshot.data ?? const <Category>[];
     final hasActive = all.any((c) => !c.archived);
     final error = _actionError;
@@ -183,7 +158,6 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
       title: l.categories_title,
       onRefresh: () => Future.wait([
         ref.read(categoriesProvider.notifier).refresh(),
-        ref.read(payeeRulesProvider.notifier).refresh(),
         ref.read(tagsProvider.notifier).refresh(),
       ]),
       actions: [
@@ -211,22 +185,17 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
                 if (stale != null) Gutter(child: stale),
                 ..._tree(context, categories, canWrite: canWrite, online: online),
                 TagsSection(canWrite: canWrite),
-                // Created only by completing a weekly check-in; listed and removable here.
-                _RulesSection(
-                  snapshot: rules,
-                  canWrite: canWrite,
-                  online: online,
-                  open: _showRules,
-                  busyRule: _busyRule,
-                  removed: _ruleRemoved,
-                  error: _ruleError,
-                  onToggle: () => setState(() => _showRules = !_showRules),
-                  onRemove: online
-                      ? _removeRule
-                      : (_) => setState(() {
-                          _clear();
-                          _ruleError = writesOffNow(context, ref);
-                        }),
+                // #97: the payee rules are the rules, kept on their own screen.
+                Overline(l.rules_title),
+                Lede(l.rules_categoriesNote),
+                Gutter(
+                  child: Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: OutlinedButton(
+                      onPressed: () => showRulesScreen(context),
+                      child: Text(l.rules_manage),
+                    ),
+                  ),
                 ),
               ],
             ),
@@ -348,111 +317,4 @@ class _KindHeading extends StatelessWidget {
       child: Text(text, style: Theme.of(context).textTheme.titleSmall),
     ),
   );
-}
-
-/// The categories page's **Payee rules** disclosure: *"SQ \*BLUE BOTTLE — files under Eating
-/// Out · Remove"*. A `VIEWER` sees the list with no Remove.
-class _RulesSection extends StatelessWidget {
-  const _RulesSection({
-    required this.snapshot,
-    required this.canWrite,
-    required this.online,
-    required this.open,
-    required this.busyRule,
-    required this.removed,
-    required this.error,
-    required this.onToggle,
-    required this.onRemove,
-  });
-
-  final Snapshot<PayeeRules> snapshot;
-  final bool canWrite;
-  final bool online;
-  final bool open;
-  final String? busyRule;
-  final bool removed;
-  final String? error;
-  final VoidCallback onToggle;
-  final void Function(PayeeRule rule) onRemove;
-
-  @override
-  Widget build(BuildContext context) {
-    final l = context.l10n;
-    final c = context.colors;
-    final failure = error;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Overline(l.checkIn_rules_payeeHeading),
-        Lede(l.checkIn_rules_payeeBody),
-        if (removed) Gutter(child: NoticeBanner(text: l.checkIn_rules_removed, success: true)),
-        if (failure != null) Gutter(child: NoticeBanner(text: failure)),
-        SnapshotView<PayeeRules>(
-          snapshot: snapshot,
-          builder: (context, page, stale) {
-            final rules = page.rules;
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                if (stale != null) Gutter(child: stale),
-                if (rules.isEmpty)
-                  Lede(l.checkIn_rules_payeeEmpty)
-                else ...[
-                  Gutter(
-                    child: Align(
-                      alignment: AlignmentDirectional.centerStart,
-                      child: OutlinedButton(
-                        onPressed: onToggle,
-                        child: Text(
-                          open
-                              ? l.checkIn_rules_hide
-                              : l.checkIn_rules_show('${page.totalElements}'),
-                        ),
-                      ),
-                    ),
-                  ),
-                  if (open) ...[
-                    for (var i = 0; i < rules.length; i++)
-                      GroupedRow(
-                        title: rules[i].payeeName,
-                        titleDirection: Bidi.detectRtlDirectionality(rules[i].payeeName)
-                            ? TextDirection.rtl
-                            : TextDirection.ltr,
-                        semanticLabel: [
-                          rules[i].payeeName,
-                          l.checkIn_rules_files(rules[i].categoryName),
-                          if (rules[i].categoryArchived) l.checkIn_rules_archived,
-                        ].join(', '),
-                        first: i == 0,
-                        last: i == rules.length - 1,
-                        lines: [
-                          RowLine(l.checkIn_rules_files(rules[i].categoryName)),
-                          if (rules[i].categoryArchived)
-                            RowLine(l.checkIn_rules_archived, emphasis: true),
-                        ],
-                        action: canWrite
-                            ? TextButton(
-                                onPressed: busyRule != null ? null : () => onRemove(rules[i]),
-                                style: online
-                                    ? null
-                                    : TextButton.styleFrom(foregroundColor: c.muted),
-                                child: Semantics(
-                                  label: '${l.checkIn_rules_remove} ${rules[i].payeeName}',
-                                  excludeSemantics: true,
-                                  child: Text(l.checkIn_rules_remove),
-                                ),
-                              )
-                            : null,
-                      ),
-                    if (page.totalElements > rules.length)
-                      Lede(l.checkIn_rules_more('${page.totalElements - rules.length}')),
-                  ],
-                ],
-              ],
-            );
-          },
-        ),
-      ],
-    );
-  }
 }

@@ -72,6 +72,19 @@ public interface TransactionRepository extends Repository<Transaction, UUID> {
     Optional<Transaction> findByIdAndHouseholdId(UUID id, UUID householdId);
 
     /**
+     * The transfer group this row is in, read from the database rather than from a row already
+     * loaded: for a caller that looked, then locked, and must know nothing changed between (#149).
+     * Empty for a row in no transfer, and for a row that is not this household's.
+     */
+    @Query(
+            """
+            select t.transferGroupId from Transaction t
+            where t.id = :id and t.householdId = :householdId
+            """)
+    Optional<UUID> findTransferGroupIdOf(
+            @Param("id") UUID id, @Param("householdId") UUID householdId);
+
+    /**
      * The rows that look like one about to be saved (#115): same account, same amount (numeric
      * equality, so {@code 65.00} is {@code 65.0000}), dated within the window, and the same payee,
      * leaving out {@code excludeId} (an id that matches nothing for "none": a null cannot be bound
