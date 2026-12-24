@@ -2,6 +2,10 @@ package com.budgetowl.api;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import ch.qos.logback.classic.Logger;
+import ch.qos.logback.classic.spi.ILoggingEvent;
+import ch.qos.logback.core.read.ListAppender;
+import com.budgetowl.admin.service.AdminService;
 import com.budgetowl.asset.service.VehicleEstimates;
 import com.budgetowl.common.jobs.BackgroundJobs;
 import com.budgetowl.common.jobs.JobResult;
@@ -21,6 +25,7 @@ import org.junit.jupiter.api.DisplayNameGenerator;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Bean;
@@ -966,6 +971,34 @@ class VehicleIT extends ApiTestBase {
         JsonNode settings = JSON.readTree(byAdministrator.body());
         assertThat(settings.path("vinLookupEnabled").asBoolean()).isTrue();
         assertThat(settings.path("vinLookupSource").asString()).isEqualTo("vpic.test");
+    }
+
+    @Test
+    void switching_the_lookup_writes_the_audit_line_naming_the_field_and_who() {
+        Household household = seedHousehold();
+        long version = household.owner().get("/api/admin/settings").numberField("version");
+        ListAppender<ILoggingEvent> audit = new ListAppender<>();
+        Logger adminLog = (Logger) LoggerFactory.getLogger(AdminService.class);
+        audit.start();
+        adminLog.addAppender(audit);
+        try {
+            ApiResponse switched =
+                    household
+                            .owner()
+                            .patch(
+                                    "/api/admin/settings",
+                                    "{\"vinLookupEnabled\":true,\"version\":" + version + "}");
+            assertThat(switched.status()).isEqualTo(200);
+        } finally {
+            adminLog.detachAppender(audit);
+        }
+
+        assertThat(audit.list.stream().map(ILoggingEvent::getFormattedMessage))
+                .singleElement()
+                .asString()
+                .startsWith("instance settings changed")
+                .contains("byUserId=" + userIdOf(OWNER_EMAIL))
+                .endsWith("fields=vinLookupEnabled");
     }
 
     // ------------------------------------------------------------------------------- helpers
