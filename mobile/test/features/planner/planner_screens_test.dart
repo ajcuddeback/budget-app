@@ -260,15 +260,13 @@ void main() {
         tester,
         month: true,
         prepare: (s) => s.transform = (path, body) {
-          if (path == '/api/scenarios/$scenario' && body is Map<String, Object?>) {
-            final changes = (body['changes']! as List<Object?>).cast<Map<String, Object?>>();
+          if (path == '/api/scenarios/$scenario/comparison' && body is Map<String, Object?>) {
+            final income = (body['income']! as List<Object?>).cast<Map<String, Object?>>();
             return {
               ...body,
-              'changes': [
-                for (final change in changes)
-                  change['targetName'] == 'Salary'
-                      ? {...change, 'status': 'TARGET_CHANGED'}
-                      : change,
+              'income': [
+                for (final line in income)
+                  {...line, if (line['name'] == 'Salary') 'needsLook': true},
               ],
             };
           }
@@ -280,6 +278,29 @@ void main() {
       expect(find.text('Needs a look'), findsOneWidget);
       expect(find.text('Changed'), findsNothing);
       expect(find.text('Added'), findsOneWidget, reason: 'a change that applies keeps its word');
+    });
+
+    testWidgets('a server without needsLook leaves a line its own word', (tester) async {
+      await openScenario(
+        tester,
+        month: true,
+        prepare: (s) => s.transform = (path, body) {
+          if (path == '/api/scenarios/$scenario/comparison' && body is Map<String, Object?>) {
+            final income = (body['income']! as List<Object?>).cast<Map<String, Object?>>();
+            return {
+              ...body,
+              'income': [
+                for (final line in income) {...line, 'needsLook': true}..remove('needsLook'),
+              ],
+            };
+          }
+          return null;
+        },
+      );
+
+      await revealIn(tester, find.text('Salary'));
+      expect(find.text('Changed'), findsOneWidget);
+      expect(find.text('Needs a look'), findsNothing);
     });
 
     testWidgets('a rate limit keeps the figures, says when to try again, and offers Try again', (

@@ -92,6 +92,8 @@ public record Comparison(
      *     the scenario (#135). Null otherwise
      * @param pausedFrom on a goal's line whose scenario pauses it (a monthly amount of zero) from a
      *     month at or before this one: that month. Null otherwise (#136)
+     * @param needsLook the line's change no longer applies as written: its target moved or went.
+     *     The change list says the same of the change (#91)
      */
     public record Line(
             UUID id,
@@ -100,17 +102,8 @@ public record Comparison(
             Money scenario,
             Mark mark,
             ChangeView.DebtRemoved debtRemoved,
-            YearMonth pausedFrom) {
-
-        public Line(
-                UUID id,
-                String name,
-                Money real,
-                Money scenario,
-                Mark mark,
-                ChangeView.DebtRemoved debtRemoved) {
-            this(id, name, real, scenario, mark, debtRemoved, null);
-        }
+            YearMonth pausedFrom,
+            boolean needsLook) {
 
         @Override
         public String toString() {
@@ -118,8 +111,8 @@ public record Comparison(
         }
     }
 
-    /** The debt plan's extra on each side. */
-    public record PlanLine(Money real, Money scenario, Mark mark) {}
+    /** The debt plan's extra on each side; {@code needsLook} as on {@link Line}. */
+    public record PlanLine(Money real, Money scenario, Mark mark, boolean needsLook) {}
 
     /**
      * A one-line note for the month, as a code the client words (ADR-0023), with an English

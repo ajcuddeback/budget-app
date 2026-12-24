@@ -471,6 +471,8 @@ the caller's membership. Something that is not the household's is `404`. Collect
   bill that pays a debt. The apply confirmation is built from the change, so there is no separate
   preview. It only adds a field; an older client ignores it and shows the new figures without the
   new wording.
+- **`needsLook` (#91)**, additive: a boolean on every comparison line and on `debtPlanExtra`, true
+  when the line's change is `TARGET_CHANGED` or `TARGET_GONE`. An older client ignores it.
 - **Goals (#136)**, all optional and additive: the comparison has `goals`, a list of lines shaped
   as the others (`id`, `name`, `real`, `scenario`, `mark`, `debtRemoved`) plus `pausedFrom` (a month,
   or null), and `targetType` may now be `GOAL`. An older client ignores `goals`; **an older phone
@@ -584,8 +586,8 @@ takes no parameter but the scenario id.
      summary computes. There is no series and no debt-ladder projection in it.
    - 10 scenarios and 100 changes cap stored data and the work per computation. 8 KB caps each
      payload, in the database as well as the service.
-   - **The 12-month run (#86)** is twelve of those loads and twenty-four computes, each with the
-     debt plan's projection (ADR-0081). It has no parameter: the length is fixed on the server,
+   - **The 12-month run (#86)** is twelve of those loads and computes, and two projections of the
+     debt plan (ADR-0081), one a side: the projection reads the debts and the plan, not the month. It has no parameter: the length is fixed on the server,
      so a request can't ask for 600 months. It counts as one read against the same limit (see
      Accepted risks).
    - The list, one scenario and a comparison each load the household's plan, so they share one
@@ -820,7 +822,7 @@ secondary pages are reached the same way). Strings are `planner.*` in `en.json`.
 - **Lines.** Bills, income, the month's envelopes and the debt plan's extra, each with its real and
   scenario amount and a word: *Added*, *Changed*, *Removed*, *Needs a look* (the `STALE` mark). A line
   whose change no longer applies as written (*TARGET_CHANGED* or *TARGET_GONE*) says *Needs a look*,
-  the Changes list's word, not *Changed* (#91); the client works this out from the change list. A removed
+  the Changes list's word, not *Changed* (#91): the line's `needsLook` says so. A removed
   line offers **Put back**. The `note` is one line under the figures, worded from its code
   (`planner.note.<code>`); an unknown code shows nothing.
 - **Changes.**
@@ -966,7 +968,9 @@ plan: **no account moves** (CLAUDE.md #13).
 
 - **One word.** A line whose change needs a look says *Needs a look*, as its change does; *Changed*
   is kept for a change that still applies. Chosen over a second sentence on the line: one word, and
-  the reason is already in the Changes list. Web and phone alike.
+  the reason is already in the Changes list. The server says it, as `needsLook` on each line and on
+  `debtPlanExtra` (its `mark` stays `EDITED`, so the line stays editable); web and phone read it. A
+  phone a release behind ignores it and says *Changed*, as before.
 - **The month first.** The web scenario page is one column: *One month* (its picker on the heading's
   row), then *Next 12 months*, then *Changes*. At 1280 by 720 the month's figures are on the first
   screen; before, two columns put the change list first and cut the figures off. Rename sits beside

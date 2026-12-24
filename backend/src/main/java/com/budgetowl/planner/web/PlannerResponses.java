@@ -237,6 +237,8 @@ public final class PlannerResponses {
      *     scenario; absent otherwise
      * @param pausedFrom on a goal's line the scenario pauses (a monthly amount of zero) from a
      *     month at or before the one shown, as {@code 2027-03}; absent otherwise (#136)
+     * @param needsLook the line's change no longer applies as written, so the client says <em>Needs
+     *     a look</em> as the change list does; false on a line no change touches (#91)
      */
     public record LineResponse(
             UUID id,
@@ -245,7 +247,8 @@ public final class PlannerResponses {
             BigDecimal scenario,
             String mark,
             DebtRemovedResponse debtRemoved,
-            String pausedFrom) {
+            String pausedFrom,
+            boolean needsLook) {
 
         static LineResponse of(Comparison.Line line) {
             return new LineResponse(
@@ -255,7 +258,8 @@ public final class PlannerResponses {
                     amount(line.scenario()),
                     line.mark() == null ? null : line.mark().name(),
                     DebtRemovedResponse.of(line.debtRemoved()),
-                    line.pausedFrom() == null ? null : line.pausedFrom().toString());
+                    line.pausedFrom() == null ? null : line.pausedFrom().toString(),
+                    line.needsLook());
         }
 
         @Override
@@ -264,13 +268,15 @@ public final class PlannerResponses {
         }
     }
 
-    public record PlanLineResponse(BigDecimal real, BigDecimal scenario, String mark) {
+    public record PlanLineResponse(
+            BigDecimal real, BigDecimal scenario, String mark, boolean needsLook) {
 
         static PlanLineResponse of(Comparison.PlanLine line) {
             return new PlanLineResponse(
                     amount(line.real()),
                     amount(line.scenario()),
-                    line.mark() == null ? null : line.mark().name());
+                    line.mark() == null ? null : line.mark().name(),
+                    line.needsLook());
         }
     }
 

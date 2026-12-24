@@ -316,6 +316,7 @@ final class ComparisonLine {
     this.mark,
     this.debtRemoved,
     this.pausedFrom,
+    this.needsLook = false,
     this.startsLater,
   });
 
@@ -327,6 +328,7 @@ final class ComparisonLine {
     mark: LineMark.parse(json.stringOrNull('mark')),
     debtRemoved: DebtRemoved.maybe(json),
     pausedFrom: json.monthOrNull('pausedFrom'),
+    needsLook: json.booleanOr('needsLook', fallback: false),
   );
 
   final String id;
@@ -341,6 +343,10 @@ final class ComparisonLine {
   /// On a goal the scenario pauses (a monthly amount of zero): the month it is paused from, `YYYY-MM`.
   final String? pausedFrom;
 
+  /// The line's change no longer applies as written, so it says *Needs a look* as the Changes list
+  /// does (#91). False from a server older than that.
+  final bool needsLook;
+
   /// Worked out on the phone from the scenario's changes, never sent: on a goal whose change starts
   /// after the month shown, that change, so the line can say when it starts.
   final GoalChangeAhead? startsLater;
@@ -353,6 +359,7 @@ final class ComparisonLine {
     mark: mark,
     debtRemoved: debtRemoved,
     pausedFrom: pausedFrom,
+    needsLook: needsLook,
     startsLater: ahead,
   );
 }
@@ -389,17 +396,21 @@ Map<String, GoalChangeAhead> goalChangesAfter(List<ScenarioChange> changes, Year
 }
 
 final class DebtPlanLine {
-  const DebtPlanLine({this.real, this.scenario, this.mark});
+  const DebtPlanLine({this.real, this.scenario, this.mark, this.needsLook = false});
 
   factory DebtPlanLine.fromJson(JsonMap json) => DebtPlanLine(
     real: json.amountOrNull('real'),
     scenario: json.amountOrNull('scenario'),
     mark: LineMark.parse(json.stringOrNull('mark')),
+    needsLook: json.booleanOr('needsLook', fallback: false),
   );
 
   final String? real;
   final String? scenario;
   final LineMark? mark;
+
+  /// As on [ComparisonLine.needsLook].
+  final bool needsLook;
 }
 
 final class Comparison {

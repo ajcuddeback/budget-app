@@ -42,10 +42,9 @@
       </div>
     }
 
-    <!-- One column, the month first: at 1280 by 720 the figures are what is read first (#91). -->
+    <!-- The month first, so its figures are on the first screen (#91). -->
     <section class="card" aria-labelledby="month-heading">
       <div class="stack">
-        <!-- The picker shares the heading's row, so the figures start higher (#91). -->
         <div class="cluster section-head">
           <h2 class="card-title" id="month-heading">{{ 'planner.month.heading' | t }}</h2>
           <div class="month-field">
@@ -89,7 +88,6 @@
               [currency]="figures.currency"
               [canWrite]="canWrite()"
               [full]="full()"
-              [needsLook]="needsLook()"
               [addLabel]="'planner.bills.add' | t"
               (added)="openAdd('BILL')"
               (acted)="onLine('BILL', $event)"
@@ -100,7 +98,6 @@
               [currency]="figures.currency"
               [canWrite]="canWrite()"
               [full]="full()"
-              [needsLook]="needsLook()"
               [addLabel]="'planner.income.add' | t"
               (added)="openAdd('INCOME')"
               (acted)="onLine('INCOME', $event)"
@@ -111,7 +108,6 @@
               [currency]="figures.currency"
               [canWrite]="canWrite()"
               [full]="full()"
-              [needsLook]="needsLook()"
               [addLabel]="'planner.envelopes.add' | t"
               (added)="openAdd('ENVELOPE')"
               (acted)="onLine('ENVELOPE', $event)"
@@ -123,7 +119,6 @@
               [currency]="figures.currency"
               [canWrite]="canWrite()"
               [full]="full()"
-              [needsLook]="needsLook()"
               [removable]="false"
               (acted)="onLine('GOAL', $event)"
             />
@@ -133,7 +128,6 @@
               [currency]="figures.currency"
               [canWrite]="canWrite()"
               [full]="full()"
-              [needsLook]="needsLook()"
               [removable]="false"
               (acted)="onLine('DEBT_PLAN', $event)"
             />

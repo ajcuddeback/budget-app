@@ -102,7 +102,17 @@ describe('ScenarioPage', () => {
     const fixture = await render({
       compared: comparison({
         changes: [change({ status: 'TARGET_CHANGED' })],
-        debtPlanExtra: { real: '0.0000', scenario: '50.0000', mark: 'EDITED' },
+        bills: [
+          {
+            id: 'b1',
+            name: 'Rent',
+            real: '1450.0000',
+            scenario: '1500.0000',
+            mark: 'EDITED',
+            needsLook: true,
+          },
+        ],
+        debtPlanExtra: { real: '0.0000', scenario: '50.0000', mark: 'EDITED', needsLook: false },
       }),
     });
 
@@ -112,6 +122,18 @@ describe('ScenarioPage', () => {
     // Rent's line and its change say the same word; the debt plan's change applies and is Changed.
     expect(tags.filter((tag) => tag === 'Needs a look')).toHaveLength(2);
     expect(tags.filter((tag) => tag === 'Changed')).toHaveLength(1);
+  });
+
+  it('keeps a line its own word from a server that does not say needsLook', async () => {
+    const fixture = await render({
+      compared: comparison({ changes: [change({ status: 'TARGET_CHANGED' })] }),
+    });
+
+    const tags = Array.from(root(fixture).querySelectorAll('app-comparison-lines .tag')).map((t) =>
+      t.textContent?.trim(),
+    );
+    expect(tags).toContain('Changed');
+    expect(tags).not.toContain('Needs a look');
   });
 
   it('says the paid-off note as one line', async () => {

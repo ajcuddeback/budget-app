@@ -296,6 +296,7 @@ class ScenarioDifferenceIT extends PlannerTestBase {
         assertThat(compared.get("debtPlanExtra").get("real").asString()).isEqualTo("0.0000");
         assertThat(compared.get("debtPlanExtra").get("scenario").asString()).isEqualTo("200.0000");
         assertThat(compared.get("debtPlanExtra").get("mark").asString()).isEqualTo("EDITED");
+        assertThat(compared.get("debtPlanExtra").get("needsLook").asBoolean()).isFalse();
     }
 
     @Test
@@ -319,6 +320,11 @@ class ScenarioDifferenceIT extends PlannerTestBase {
         assertThat(compared.get("changes").get(0).get("status").asString())
                 .isEqualTo("TARGET_CHANGED");
         assertThat(compared.get("difference").get("left").asString()).isEqualTo("-600.0000");
+        // The line says what the change list says (#91), and stays editable: still EDITED.
+        JsonNode rent = line(compared.get("bills"), "Rent (flat)");
+        assertThat(rent.get("mark").asString()).isEqualTo("EDITED");
+        assertThat(rent.get("needsLook").asBoolean()).isTrue();
+        assertThat(line(compared.get("income"), "Salary").get("needsLook").asBoolean()).isFalse();
     }
 
     @Test

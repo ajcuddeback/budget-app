@@ -31,7 +31,6 @@ class LinesSection extends StatelessWidget {
     this.onAdd,
     this.canRemove = true,
     this.hint,
-    this.needsLook = const {},
     super.key,
   });
 
@@ -58,10 +57,6 @@ class LinesSection extends StatelessWidget {
   /// A line under the title, e.g. that a goal's plan moves no money.
   final String? hint;
 
-  /// Ids of the lines whose change needs a look (its status is not `APPLIES`). Such a line says
-  /// *Needs a look*, the word the Changes list uses, rather than *Changed* (#91).
-  final Set<String> needsLook;
-
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
@@ -81,7 +76,6 @@ class LinesSection extends StatelessWidget {
             writesOn: writesOn,
             online: online,
             hasChange: hasChange(line),
-            needsLook: needsLook.contains(line.id),
             canRemove: canRemove,
             onAction: (action) => onAction(line, action),
           ),
@@ -105,7 +99,6 @@ class _LineRow extends StatelessWidget {
     required this.writesOn,
     required this.online,
     required this.hasChange,
-    required this.needsLook,
     required this.canRemove,
     required this.onAction,
   });
@@ -118,7 +111,6 @@ class _LineRow extends StatelessWidget {
   /// Online, whatever the change count: an undo is allowed at the limit.
   final bool online;
   final bool hasChange;
-  final bool needsLook;
   final bool canRemove;
   final void Function(LineAction action) onAction;
 
@@ -151,7 +143,7 @@ class _LineRow extends StatelessWidget {
             runSpacing: SpaceTokens.s1,
             children: [
               Text(name, style: text.titleSmall),
-              if (needsLook)
+              if (line.needsLook)
                 Tag(l.planner_mark_STALE, strong: true)
               else if (mark != null)
                 Tag(markText(context, mark), strong: mark == LineMark.stale),

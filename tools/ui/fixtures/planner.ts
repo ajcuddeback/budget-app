@@ -371,6 +371,7 @@ export function createPlannerMock(
       mark: string | null;
       debtRemoved: { debtId: string; debtName: string } | null;
       pausedFrom?: string | null;
+      needsLook?: boolean;
     };
     const live = (map: Map<string, RealItem>): Line[] =>
       [...map.values()].map((item) => ({
@@ -491,6 +492,14 @@ export function createPlannerMock(
         left: earned - committed,
       };
     };
+    // As the server says it: a line whose change no longer applies as written (#91).
+    const moved = one.changes.filter((c) => statusOf(c, one) !== 'APPLIES');
+    for (const list of Object.values(lists)) {
+      for (const line of list) {
+        line.needsLook = moved.some((c) => c.targetType !== 'DEBT_PLAN' && c.targetId === line.id);
+      }
+    }
+    const extraNeedsLook = moved.some((c) => c.targetType === 'DEBT_PLAN');
     const real = figures('real');
     const scenario = figures('scenario');
     const asText = (values: Record<string, bigint>): Json =>
@@ -508,7 +517,12 @@ export function createPlannerMock(
       income: lists['INCOME'],
       envelopes: lists['ENVELOPE'],
       goals: lists['GOAL'],
-      debtPlanExtra: { real: plan.extraAmount, scenario: extraScenario, mark: extraMark },
+      debtPlanExtra: {
+        real: plan.extraAmount,
+        scenario: extraScenario,
+        mark: extraMark,
+        needsLook: extraNeedsLook,
+      },
       changes: one.changes.map((c) => changeView(c, one)),
       note:
         month > thisMonth

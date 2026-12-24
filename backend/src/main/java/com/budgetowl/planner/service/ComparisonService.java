@@ -24,9 +24,11 @@ import com.budgetowl.planner.service.Comparison.Note;
 import com.budgetowl.planner.service.Comparison.PlanLine;
 import java.time.YearMonth;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -285,6 +287,7 @@ public class ComparisonService {
             Map<UUID, Item> scenario,
             List<ScenarioOverlay.Resolved> resolved) {
         Map<UUID, Mark> marks = new LinkedHashMap<>();
+        Set<UUID> moved = new HashSet<>();
         Map<UUID, ChangeView.DebtRemoved> debts = new LinkedHashMap<>();
         List<Line> stale = new ArrayList<>();
         for (ScenarioOverlay.Resolved each : resolved) {
@@ -293,6 +296,9 @@ public class ComparisonService {
             }
             if (each.applied()) {
                 marks.put(each.change().targetId(), mark(each.mark()));
+                if (each.status() != ChangeStatus.APPLIES) {
+                    moved.add(each.change().targetId());
+                }
                 if (each.debtRemoved() != null) {
                     debts.put(
                             each.change().targetId(),
@@ -307,7 +313,9 @@ public class ComparisonService {
                                 null,
                                 null,
                                 Mark.STALE,
-                                null));
+                                null,
+                                null,
+                                true));
             }
         }
         Map<UUID, String> ids = new LinkedHashMap<>();
@@ -324,7 +332,9 @@ public class ComparisonService {
                             before == null ? null : before.amount(),
                             after == null ? null : after.amount(),
                             marks.get(id),
-                            debts.get(id)));
+                            debts.get(id),
+                            null,
+                            moved.contains(id)));
         }
         lines.addAll(stale);
         return lines;
@@ -367,7 +377,8 @@ public class ComparisonService {
                                     line.scenario(),
                                     line.mark(),
                                     line.debtRemoved(),
-                                    from));
+                                    from,
+                                    line.needsLook()));
         }
         return marked;
     }
@@ -383,12 +394,14 @@ public class ComparisonService {
     private static PlanLine planLine(
             PeriodSummary real, PeriodSummary scenario, List<ScenarioOverlay.Resolved> resolved) {
         Mark mark = null;
+        boolean needsLook = false;
         for (ScenarioOverlay.Resolved each : resolved) {
             if (each.change().targetType() == TargetType.DEBT_PLAN) {
                 mark = each.applied() ? mark(each.mark()) : Mark.STALE;
+                needsLook = each.status() != ChangeStatus.APPLIES;
             }
         }
-        return new PlanLine(extraOf(real), extraOf(scenario), mark);
+        return new PlanLine(extraOf(real), extraOf(scenario), mark, needsLook);
     }
 
     private static Money extraOf(PeriodSummary summary) {

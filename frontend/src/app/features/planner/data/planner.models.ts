@@ -98,6 +98,8 @@ export interface ComparisonLine {
   debtRemoved?: DebtRemoved | null;
   /** On a goal the scenario pauses (a monthly amount of 0): the month it is paused from, `YYYY-MM`. */
   pausedFrom?: string | null;
+  /** The line's change no longer applies as written (#91). Absent from an older server. */
+  needsLook?: boolean;
   /**
    * Worked out on the client from the scenario's changes, not sent: on a goal whose change starts
    * after the month shown, that change's month and monthly amount (so the line can say so).
@@ -109,6 +111,8 @@ export interface DebtPlanLine {
   real: string | null;
   scenario: string | null;
   mark: LineMark | null;
+  /** As on `ComparisonLine`. */
+  needsLook?: boolean;
 }
 
 /** A code the client words (ADR-0023). The message is an English fallback and is not shown. */

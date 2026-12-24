@@ -228,6 +228,7 @@ class PlannerAuthorizationIT extends PlannerTestBase {
                 .isEqualTo("TARGET_GONE");
         assertThat(compared.get("difference").get("left").asString()).isEqualTo("0.0000");
         assertThat(compared.get("bills").get(0).get("mark").asString()).isEqualTo("STALE");
+        assertThat(compared.get("bills").get(0).get("needsLook").asBoolean()).isTrue();
     }
 
     @Test
