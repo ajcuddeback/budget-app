@@ -15,11 +15,25 @@ import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angula
 import { RouterLink } from '@angular/router';
 import { ApiError } from '../../../core/api-error';
 import { DateOnlyPipe, MoneyPipe } from '../../../core/i18n/format.pipes';
+import { MessageKey } from '../../../core/i18n/messages';
 import { TranslatePipe } from '../../../core/i18n/t.pipe';
 import { ErrorAlertComponent } from '../../../shared/components/error-alert.component';
 import { ModalDirective } from '../../../shared/components/modal.directive';
 import { Account } from '../../accounts/data/account.models';
-import { TransactionCandidate } from '../../transactions/data/plan-link.models';
+import { magnitude } from '../../../core/money';
+import {
+  ExistingPayment,
+  RecordedCandidates,
+  TransactionCandidate,
+} from '../../transactions/data/plan-link.models';
+
+/**
+ * The transaction already recorded that the server points at for this occurrence, with the debt
+ * question as the same answer put it (`debtPrompt`, `existingPayment`; absent from an older server).
+ */
+export interface RecordedOffer extends Pick<RecordedCandidates, 'debtPrompt' | 'existingPayment'> {
+  row: TransactionCandidate;
+}
 import { BankRowOfferComponent } from '../../bank/pages/bank-row-offer.component';
 import { leg, legsOf } from '../../bank/data/bank-legs';
 
@@ -33,7 +47,7 @@ import { leg, legsOf } from '../../bank/data/bank-legs';
  *
  * When the server points at a transaction already recorded for this bill (a charge rule, or the
  * payee's name), that is offered first and chosen, beside *Record a new one*, the way the bank's
- * row is. When the bank's row is that same transaction, only the bank's offer is shown.
+ * row is. The page leaves it out when the bank's row is that same transaction.
  *
  * Presentational: inputs in, outputs out. Nothing is worked out here; the server records it.
  */
@@ -51,7 +65,6 @@ import { leg, legsOf } from '../../bank/data/bank-legs';
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './mark-paid-dialog.component.html',
-  styleUrl: '../../bank/pages/row-offer.css',
 })
 export class MarkPaidDialogComponent {
   private readonly fb = inject(NonNullableFormBuilder);
@@ -72,9 +85,9 @@ export class MarkPaidDialogComponent {
   /** The debt the bill pays, or `null`: the box to also record it there shows only with one. */
   readonly debtName = input<string | null>(null);
   /** A payment already logged that may be this one: the box then starts unticked. */
-  readonly existingPayment = input<{ amount: string; date: string } | null>(null);
-  /** The transaction already recorded that the server suggests for this bill, if any. */
-  readonly recorded = input<TransactionCandidate | null>(null);
+  readonly existingPayment = input<ExistingPayment | null>(null);
+  /** The transaction already recorded to offer first, if any. */
+  readonly recorded = input<RecordedOffer | null>(null);
 
   readonly paidFrom = output<{
     accountId: string;
@@ -102,21 +115,35 @@ export class MarkPaidDialogComponent {
   });
   protected readonly hasAccounts = computed(() => this.accounts().length > 0);
 
-  /** The transactions the bank's offer is showing: one of those is not offered twice. */
-  protected readonly bankOffered = signal<readonly string[]>([]);
-  protected readonly offersRecorded = computed(() => {
-    const recorded = this.recorded();
-    return recorded !== null && !this.bankOffered().includes(recorded.id);
-  });
   /** Chosen when offered; "Record a new one" goes back to Paid from. */
   protected readonly keepRecorded = linkedSignal(() => this.recorded() !== null);
-  protected readonly usingRecorded = computed(() => this.offersRecorded() && this.keepRecorded());
-  /** The debt box needs something to record against: an account, or the transaction kept. */
-  protected readonly debtAsked = computed(() =>
-    this.hasAccounts() || this.usingRecorded() ? this.debtName() : null,
+  protected readonly usingRecorded = computed(
+    () => this.recorded() !== null && this.keepRecorded(),
+  );
+  /**
+   * The debt box: when recording, the bill's debt with an account to record from; when linking,
+   * as the server's answer for that transaction says (an older server's silence asks, as before).
+   */
+  protected readonly debtAsked = computed(() => {
+    const recorded = this.recorded();
+    if (this.usingRecorded() && recorded) {
+      return (recorded.debtPrompt ?? true) ? this.debtName() : null;
+    }
+    return this.hasAccounts() ? this.debtName() : null;
+  });
+  /** The payment already logged on the debt that may be this one: the box then starts unticked. */
+  protected readonly debtLogged = computed(() =>
+    this.usingRecorded() ? (this.recorded()?.existingPayment ?? null) : this.existingPayment(),
   );
   /** Money out, so its size: the sentence already says which way it went. */
-  protected readonly recordedSize = computed(() => this.recorded()?.amount.replace(/^-/, '') ?? '');
+  protected readonly recordedSize = computed(() => magnitude(this.recorded()?.row.amount ?? ''));
+  protected readonly submitKey = computed<MessageKey>(() =>
+    this.busy() ? 'common.saving' : this.usingRecorded() ? 'planLink.linkBill' : 'bills.recordIt',
+  );
+  /** Save waits for the bank's rows only while it would record. */
+  protected readonly held = computed(
+    () => this.busy() || (!this.usingRecorded() && this.bankLooking()),
+  );
 
   constructor() {
     this.form.controls.accountId.valueChanges
@@ -127,19 +154,25 @@ export class MarkPaidDialogComponent {
       const wanted = this.defaultAccountId();
       const fallback = accounts.length === 1 ? accounts[0].id : '';
       const accountId = accounts.some((account) => account.id === wanted) ? wanted : fallback;
-      this.form.reset({ accountId, recordDebt: !this.existingPayment() });
+      this.form.controls.accountId.reset(accountId);
       this.chosen.set(accountId);
-      untracked(() => this.syncDebtBox());
     });
-    // Ticked by default, but a payment needs an account or a transaction to name: with neither the
-    // box is disabled and unticked, and ticks itself again once one is chosen.
+    // Each way of paying asks the debt question afresh: ticked unless a payment already logged may
+    // be this one.
+    effect(() => {
+      const logged = this.debtLogged();
+      untracked(() => {
+        this.form.controls.recordDebt.reset(!logged, { emitEvent: false });
+        this.syncDebtBox();
+      });
+    });
     effect(() => {
       this.chosen();
-      this.usingRecorded();
       untracked(() => this.syncDebtBox());
     });
   }
 
+  /** Recording needs an account to name: with none the box is unticked and off until one is. */
   private syncDebtBox(): void {
     const box = this.form.controls.recordDebt;
     if (!this.usingRecorded() && this.chosen() === '') {
@@ -147,19 +180,19 @@ export class MarkPaidDialogComponent {
       box.disable({ emitEvent: false });
     } else if (box.disabled) {
       box.enable({ emitEvent: false });
-      box.setValue(!this.existingPayment(), { emitEvent: false });
+      box.setValue(!this.debtLogged(), { emitEvent: false });
     }
   }
 
   protected submit(): void {
-    if (this.busy() || this.bankLooking()) {
+    if (this.held()) {
       return;
     }
     const recorded = this.recorded();
     if (this.usingRecorded() && recorded) {
       this.recordedChosen.emit({
-        transactionId: recorded.id,
-        recordDebtPayment: this.debtName() !== null && this.form.controls.recordDebt.value,
+        transactionId: recorded.row.id,
+        recordDebtPayment: this.debtAsked() !== null && this.form.controls.recordDebt.value,
       });
       return;
     }
@@ -172,7 +205,7 @@ export class MarkPaidDialogComponent {
       ...(bankMatchToken ? { bankMatchToken } : {}),
       ...(this.bankDeclined() ? { bankRowsDeclined: true } : {}),
       accountId: this.form.controls.accountId.value,
-      recordDebtPayment: this.debtName() !== null && this.form.controls.recordDebt.value,
+      recordDebtPayment: this.debtAsked() !== null && this.form.controls.recordDebt.value,
     });
   }
 }

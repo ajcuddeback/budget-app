@@ -479,6 +479,8 @@ export class TransactionsPage {
     this.dialog.set(null);
     this.formCandidates.set(null);
     this.formPlanSequence++;
+    this.formPlanAsked = '';
+    this.formPlanPending.set(false);
     this.resetDialogState();
   }
 
@@ -588,8 +590,12 @@ export class TransactionsPage {
   protected readonly formCandidates = signal<PlanCandidates | null>(null);
   /** `false` once the server says it has no such list (an older release): the field goes away. */
   protected readonly formPlanAvailable = signal(true);
+  /** From the moment a re-read is scheduled until its answer: Save holds a pre-filled choice. */
+  protected readonly formPlanPending = signal(false);
   private formPlanTimer: ReturnType<typeof setTimeout> | null = null;
   private formPlanSequence = 0;
+  /** The last question put to the list, so an unchanged form asks nothing again. */
+  private formPlanAsked = '';
   private readonly leaving = inject(DestroyRef).onDestroy(() => {
     // A list asked for after the page is gone would answer nobody.
     this.formPlanSequence++;
@@ -604,6 +610,12 @@ export class TransactionsPage {
    * transaction can be recorded and linked later.
    */
   protected requestFormCandidates(query: PlanCandidateQuery | null): void {
+    // The form says so on every keystroke (a note too); the same question is not asked twice.
+    const asked = JSON.stringify(query);
+    if (asked === this.formPlanAsked) {
+      return;
+    }
+    this.formPlanAsked = asked;
     if (this.formPlanTimer !== null) {
       clearTimeout(this.formPlanTimer);
       this.formPlanTimer = null;
@@ -611,8 +623,10 @@ export class TransactionsPage {
     const sequence = ++this.formPlanSequence;
     if (query === null || !this.formPlanAvailable() || !this.canWrite()) {
       this.formCandidates.set(null);
+      this.formPlanPending.set(false);
       return;
     }
+    this.formPlanPending.set(true);
     this.formPlanTimer = setTimeout(() => {
       this.formPlanTimer = null;
       void this.loadFormCandidates(query, sequence);
@@ -624,12 +638,14 @@ export class TransactionsPage {
       const found = await firstValueFrom(this.planLinks.formCandidates(query));
       if (sequence === this.formPlanSequence) {
         this.formCandidates.set(found);
+        this.formPlanPending.set(false);
       }
     } catch (thrown) {
       if (sequence !== this.formPlanSequence) {
         return;
       }
       this.formCandidates.set(null);
+      this.formPlanPending.set(false);
       if (isOldServer(asApiError(thrown))) {
         this.formPlanAvailable.set(false);
       }

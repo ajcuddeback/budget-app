@@ -281,6 +281,37 @@ select.input {
   accent-color: var(--color-primary);
 }
 
+/* A row already in the ledger offered beside "Record a new one": the bank's row (rule 30) and a
+   transaction already recorded (#115) look the same, so neither is mistaken for the other. */
+.row-offer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-3);
+  border: 1px solid var(--color-divider);
+  border-radius: var(--radius-sm);
+}
+
+.row-offer .checkbox {
+  align-items: flex-start;
+}
+
+.row-offer input[type='radio'] {
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  margin: 0;
+  flex: none;
+  accent-color: var(--color-primary);
+}
+
+.row-offer-text {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
 /* ---- alerts ------------------------------------------------------------------------------ */
 
 .alert {

@@ -4,36 +4,40 @@
       {{ 'bills.markPaidTitle' | t: { name: name() } }}
     </h2>
     <p>
-      {{
-        'bills.markPaidLede'
-          | t: { amount: (amount() | money: currency()), date: (dueDate() | dateOnly) }
-      }}
+      @if (usingRecorded()) {
+        {{ 'bills.useTransactionLede' | t: { name: name() } }}
+      } @else {
+        {{
+          'bills.markPaidLede'
+            | t: { amount: (amount() | money: currency()), date: (dueDate() | dateOnly) }
+        }}
+      }
     </p>
 
     <app-error-alert [error]="error()" />
 
-    @if (offersRecorded() && recorded(); as row) {
+    @if (recorded(); as offer) {
       <!-- The same shape as the bank's row below: one already in the ledger, or a new one. -->
-      <fieldset class="offer">
+      <fieldset class="row-offer">
         <legend class="field-label">{{ 'transactions.duplicateTitle' | t }}</legend>
-        <label class="checkbox choice">
+        <label class="checkbox">
           <input
             type="radio"
             name="mark-paid-recorded"
             [checked]="keepRecorded()"
             (change)="keepRecorded.set(true)"
           />
-          <span class="choice-text">{{
+          <span class="row-offer-text">{{
             'bills.recorded.use'
               | t
                 : {
-                    amount: (recordedSize() | money: row.currency),
-                    payee: row.payeeName ?? row.accountName,
-                    date: (row.date | dateOnly),
+                    amount: (recordedSize() | money: offer.row.currency),
+                    payee: offer.row.payeeName ?? offer.row.accountName,
+                    date: (offer.row.date | dateOnly),
                   }
           }}</span>
         </label>
-        <label class="checkbox choice">
+        <label class="checkbox">
           <input
             type="radio"
             name="mark-paid-recorded"
@@ -73,7 +77,7 @@
 
     @if (debtAsked(); as debt) {
       <div class="field">
-        @if (existingPayment(); as logged) {
+        @if (debtLogged(); as logged) {
           <p>
             {{
               'planLink.alreadyLogged'
@@ -100,24 +104,20 @@
       </div>
     }
 
-    <app-bank-row-offer
-      [legs]="bankLegs()"
-      [error]="error()"
-      [suppressed]="usingRecorded()"
-      (tokens)="bankTokens.set($event)"
-      (looking)="bankLooking.set($event)"
-      (declined)="bankDeclined.set($event)"
-      (offered)="bankOffered.set($event)"
-    />
+    @if (!usingRecorded()) {
+      <app-bank-row-offer
+        [legs]="bankLegs()"
+        [error]="error()"
+        (tokens)="bankTokens.set($event)"
+        (looking)="bankLooking.set($event)"
+        (declined)="bankDeclined.set($event)"
+      />
+    }
 
     <div class="cluster dialog-actions">
-      @if (usingRecorded()) {
-        <button type="submit" class="btn btn-primary" [disabled]="busy() || bankLooking()">
-          {{ (busy() ? 'common.saving' : 'planLink.linkBill') | t }}
-        </button>
-      } @else if (hasAccounts()) {
-        <button type="submit" class="btn btn-primary" [disabled]="busy() || bankLooking()">
-          {{ (busy() ? 'common.saving' : 'bills.recordIt') | t }}
+      @if (usingRecorded() || hasAccounts()) {
+        <button type="submit" class="btn btn-primary" [disabled]="held()">
+          {{ submitKey() | t }}
         </button>
       }
       <button

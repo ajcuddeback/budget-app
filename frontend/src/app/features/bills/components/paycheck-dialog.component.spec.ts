@@ -29,6 +29,7 @@ const PAYCHECK: Paycheck = {
     [paycheck]="paycheck()"
     [accountName]="account()"
     [deposits]="deposits()"
+    [depositsLoading]="loading()"
     (submitted)="sent = $event"
     (depositsWanted)="asked = asked + 1"
   />`,
@@ -37,6 +38,7 @@ class Host {
   readonly paycheck = signal<Paycheck>(PAYCHECK);
   readonly account = signal<string | null>('SoFi');
   readonly deposits = signal<TransactionCandidate[]>([]);
+  readonly loading = signal(false);
   sent: PaycheckSubmission | null = null;
   asked = 0;
 }
@@ -242,6 +244,41 @@ describe('PaycheckDialogComponent deposit choice (#115)', () => {
     fixture.detectChanges();
     await fixture.whenStable();
     expect(radio(el, 'record')?.checked).toBe(true);
+  });
+
+  it('holds Received while the deposits are still being read', async () => {
+    const fixture = await render();
+    fixture.componentInstance.loading.set(true);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const el: HTMLElement = fixture.nativeElement;
+    expect(submitIn(el).disabled).toBe(true);
+    submitIn(el).click();
+    expect(fixture.componentInstance.sent).toBeNull();
+
+    fixture.componentInstance.loading.set(false);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(submitIn(el).disabled).toBe(false);
+  });
+
+  it('treats typing the amount as the choice, so a late suggestion does not switch it', async () => {
+    const fixture = await render();
+    const el: HTMLElement = fixture.nativeElement;
+    const amount = el.querySelector<HTMLInputElement>('#paycheck-amount')!;
+    amount.value = '1050';
+    amount.dispatchEvent(new Event('input'));
+    fixture.componentInstance.deposits.set([{ ...DEPOSIT, suggestedBy: 'RULE_MATCH' }]);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(radio(el, 'record')?.checked).toBe(true);
+    submitIn(el).click();
+    await fixture.whenStable();
+    expect(fixture.componentInstance.sent).toEqual({
+      receivedAmount: '1050',
+      deposit: { kind: 'record' },
+    });
   });
 
   it('pre-selects the suggested deposit for a source with no account', async () => {

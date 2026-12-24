@@ -2,11 +2,12 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable, catchError, map, throwError } from 'rxjs';
 import { asApiError, isOldServer } from '../../../core/api-error';
+import { AuthService } from '../../../core/auth.service';
 import { IdempotentWrites } from '../../../core/idempotent-writes';
 import { daysBetween, shiftDate } from '../../../core/period';
 import {
   AttachRequest,
-  BillTransactionCandidates,
+  RecordedCandidates,
   PlanCandidateQuery,
   PlanCandidates,
   PlanLink,
@@ -27,6 +28,7 @@ export class PlanLinkService {
   private readonly http = inject(HttpClient);
   private readonly writes = inject(IdempotentWrites);
   private readonly transactions = inject(TransactionsService);
+  private readonly auth = inject(AuthService);
 
   candidates(transactionId: string): Observable<PlanCandidates> {
     return this.http.get<PlanCandidates>(
@@ -54,12 +56,9 @@ export class PlanLinkService {
     billId: string,
     dueDate: string,
     accountId?: string,
-  ): Observable<BillTransactionCandidates> {
+  ): Observable<RecordedCandidates> {
     const path = `/api/bills/${encodeURIComponent(billId)}/occurrences/${encodeURIComponent(dueDate)}/transaction-candidates`;
-    return this.http.get<BillTransactionCandidates>(
-      path,
-      accountId ? { params: { accountId } } : {},
-    );
+    return this.http.get<RecordedCandidates>(path, accountId ? { params: { accountId } } : {});
   }
 
   /**
@@ -74,19 +73,20 @@ export class PlanLinkService {
     accountId?: string | null,
   ): Observable<TransactionCandidate[]> {
     const path = `/api/income/${encodeURIComponent(paycheck.incomeSourceId)}/paychecks/${encodeURIComponent(paycheck.payDate)}/deposit-candidates`;
-    return this.http
-      .get<BillTransactionCandidates>(path, accountId ? { params: { accountId } } : {})
-      .pipe(
-        map((found) => found.transactions),
-        catchError((thrown: unknown) =>
-          isOldServer(asApiError(thrown))
-            ? this.ledgerDeposits(paycheck.payDate, accountId)
-            : throwError(() => thrown),
-        ),
-      );
+    return this.http.get<RecordedCandidates>(path, accountId ? { params: { accountId } } : {}).pipe(
+      map((found) => found.transactions),
+      catchError((thrown: unknown) =>
+        isOldServer(asApiError(thrown))
+          ? this.ledgerDeposits(paycheck.payDate, accountId)
+          : throwError(() => thrown),
+      ),
+    );
   }
 
-  /** The older server's way: one ledger page in the window, less what could not be a deposit. */
+  /**
+   * The older server's way: one ledger page in the window, less what could not be a deposit, kept
+   * to the household's currency as the server's own list is.
+   */
   private ledgerDeposits(
     payDate: string,
     accountId?: string | null,
@@ -98,10 +98,12 @@ export class PlanLinkService {
         ...(accountId ? { accountId } : {}),
       })
       .pipe(
-        map((ledger) =>
-          ledger.content
+        map((ledger) => {
+          const currency = this.auth.membership()?.baseCurrency;
+          return ledger.content
             .filter(
               (row) =>
+                (!currency || row.currency === currency) &&
                 !row.amount.trimStart().startsWith('-') &&
                 !row.transfer &&
                 !row.bill &&
@@ -118,8 +120,8 @@ export class PlanLinkService {
               daysFromDue: daysBetween(payDate, row.date),
               suggestedBy: null,
             }))
-            .sort((a, b) => Math.abs(a.daysFromDue) - Math.abs(b.daysFromDue)),
-        ),
+            .sort((a, b) => Math.abs(a.daysFromDue) - Math.abs(b.daysFromDue));
+        }),
       );
   }
 

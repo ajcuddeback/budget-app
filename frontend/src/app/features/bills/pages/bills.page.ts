@@ -21,7 +21,7 @@ import { AccountsService } from '../../accounts/data/accounts.service';
 import { PlanLinkService } from '../../transactions/data/plan-link.service';
 import {
   TransactionCandidate,
-  BillTransactionCandidates,
+  RecordedCandidates,
   suggestedRow,
 } from '../../transactions/data/plan-link.models';
 import { Account } from '../../accounts/data/account.models';
@@ -54,7 +54,7 @@ import {
   PaycheckSubmission,
   receiveRequest,
 } from '../components/paycheck-dialog.component';
-import { MarkPaidDialogComponent } from '../components/mark-paid-dialog.component';
+import { MarkPaidDialogComponent, RecordedOffer } from '../components/mark-paid-dialog.component';
 import { UseTransactionComponent } from '../components/use-transaction.component';
 import { RecordPaymentComponent } from '../components/record-payment.component';
 import { RetireIncomeComponent } from '../components/retire-income.component';
@@ -715,33 +715,24 @@ export class BillsPage {
    * a bank app.
    */
   protected async markPaid(bill: Bill, occurrence: BillOccurrence): Promise<void> {
-    // A payment already typed in or imported is offered before a second one is recorded (#115).
-    this.busyId.set(occurrenceId(occurrence));
-    const recorded = await this.recordedPayment(bill, occurrence);
-    this.busyId.set(null);
-    if (recorded) {
-      this.openMarkPaid(bill, occurrence, recorded);
-      return;
-    }
     // One tap only when the bill itself names an open account in its currency. Anything else asks,
     // with the account last used already chosen: money is never recorded silently into an account
-    // the bill does not name (#115).
+    // the bill does not name (#115). A bill that pays a debt asks too (#127): the box to also
+    // record it there is ticked, and one tap would decide that without showing it.
     const own = bill.paidFromAccountId ?? '';
     const account = this.payableAccounts().some((one) => one.id === own) ? own : '';
-    // A bill that pays a debt asks first (#127): the box to also record it there is ticked, and
-    // one tap would decide that for the person without showing it.
     if (account === '' || bill.debtId) {
-      this.openMarkPaid(bill, occurrence);
+      await this.openMarkPaid(bill, occurrence);
       return;
     }
-    // A row the bank already brought in is offered before a second one is recorded (rule 30).
-    this.busyId.set(occurrenceId(occurrence));
-    const inFromBank =
-      (this.isLinked(account) || (await this.bankService.hasConnection())) &&
-      (await this.bankHasRow(account, occurrence.expectedAmount));
-    this.busyId.set(null);
-    if (inFromBank) {
-      this.openMarkPaid(bill, occurrence);
+    const offer = await this.readMarkPaidOffer(bill, occurrence, account);
+    if (offer === undefined) {
+      return;
+    }
+    // A payment already recorded, or a row the bank brought in (rule 30), is offered before a
+    // second one is recorded.
+    if (offer.recorded || offer.bankRows) {
+      this.showMarkPaid(bill, occurrence, offer.recorded);
       return;
     }
     await this.run(
@@ -757,49 +748,102 @@ export class BillsPage {
     return this.accounts().some((account) => account.id === accountId && !!account.bank);
   }
 
+  /** A Mark paid read is on its way: other taps wait for it rather than open a second sheet. */
+  private markPaidReading = false;
+  /** Bumped whenever a dialog opens or closes, so an answer that lands later is not used. */
+  private markPaidSequence = 0;
+
   /**
-   * The transaction already recorded that the server points at for this occurrence (a charge rule,
-   * or the payee's name), or null. No answer, or an older server that flags nothing, is null.
+   * What "How was it paid?" offers for this occurrence, read before it opens: the transaction
+   * already recorded that the server points at (#115), and whether the bank brought in a row for
+   * the account it would record from (rule 30). Both are asked at once. A row the bank offers is
+   * not offered twice. `undefined` when another read was on its way, or the answer came too late.
    */
-  private async recordedPayment(
+  private async readMarkPaidOffer(
     bill: Bill,
     occurrence: BillOccurrence,
-  ): Promise<TransactionCandidate | null> {
+    accountId: string,
+  ): Promise<{ recorded: RecordedOffer | null; bankRows: boolean } | undefined> {
+    if (this.markPaidReading) {
+      return undefined;
+    }
+    this.markPaidReading = true;
+    const sequence = ++this.markPaidSequence;
+    this.busyId.set(occurrenceId(occurrence));
+    try {
+      const [found, bankRows] = await Promise.all([
+        this.recordedCandidates(bill, occurrence),
+        this.bankRowIds(accountId, occurrence.expectedAmount),
+      ]);
+      if (sequence !== this.markPaidSequence) {
+        return undefined;
+      }
+      const row = found ? suggestedRow(found.transactions) : null;
+      const recorded =
+        found && row && !bankRows.includes(row.id)
+          ? { row, debtPrompt: found.debtPrompt, existingPayment: found.existingPayment }
+          : null;
+      return { recorded, bankRows: bankRows.length > 0 };
+    } finally {
+      this.markPaidReading = false;
+      this.busyId.set(null);
+    }
+  }
+
+  /** The occurrence's recorded rows; nothing for one not due, or when they cannot be read. */
+  private async recordedCandidates(
+    bill: Bill,
+    occurrence: BillOccurrence,
+  ): Promise<RecordedCandidates | null> {
     if (occurrence.status !== 'DUE') {
       return null;
     }
     try {
-      const found = await firstValueFrom(
-        this.planLinks.billTransactions(bill.id, occurrence.dueDate),
-      );
-      return suggestedRow(found.transactions);
+      return await firstValueFrom(this.planLinks.billTransactions(bill.id, occurrence.dueDate));
     } catch {
       return null;
     }
   }
 
-  /** Whether a synced row could be this payment. No answer (an older server) is no. */
-  private async bankHasRow(accountId: string, amount: string): Promise<boolean> {
+  /**
+   * The transactions behind the rows the bank brought in that could be this payment. None without
+   * an account or a connection, and none when they cannot be read (an older server).
+   */
+  private async bankRowIds(accountId: string, amount: string): Promise<readonly string[]> {
+    if (
+      accountId === '' ||
+      !(this.isLinked(accountId) || (await this.bankService.hasConnection()))
+    ) {
+      return [];
+    }
     try {
       const found = await firstValueFrom(
         this.bankService.candidates([{ accountId, amount: `-${amount}`, date: this.today() }]),
       );
-      return (found.legs[0]?.candidates.length ?? 0) > 0;
+      return (found.legs[0]?.candidates ?? []).map((row) => row.transactionId);
     } catch {
-      return false;
+      return [];
     }
   }
 
   // ------------------------------------------------------------- Mark paid, with no account (#115)
 
   protected readonly markPaidDialog = signal<
-    (UseTarget & { recorded: TransactionCandidate | null }) | null
+    (UseTarget & { recorded: RecordedOffer | null }) | null
   >(null);
 
-  protected openMarkPaid(
+  /** "How was it paid?", from any way in: what was already recorded is read first. */
+  protected async openMarkPaid(bill: Bill, occurrence: BillOccurrence): Promise<void> {
+    const offer = await this.readMarkPaidOffer(bill, occurrence, this.paidFromDefault(bill));
+    if (offer !== undefined) {
+      this.showMarkPaid(bill, occurrence, offer.recorded);
+    }
+  }
+
+  private showMarkPaid(
     bill: Bill,
     occurrence: BillOccurrence,
-    recorded: TransactionCandidate | null = null,
+    recorded: RecordedOffer | null,
   ): void {
     this.resetDialogState();
     this.markPaidDialog.set({ bill, occurrence, recorded });
@@ -867,10 +911,9 @@ export class BillsPage {
     }
   }
 
-  /** The account "How was it paid?" opens on: the one this person last paid a bill from. */
-  protected markPaidDefault(): string {
-    const bill = this.markPaidDialog()?.bill;
-    const own = bill?.paidFromAccountId ?? '';
+  /** The account "How was it paid?" opens on: the bill's own, else the one last paid from. */
+  protected paidFromDefault(bill: Bill): string {
+    const own = bill.paidFromAccountId ?? '';
     return this.payableAccounts().some((one) => one.id === own) ? own : this.lastPaidFrom();
   }
 
@@ -1004,7 +1047,7 @@ export class BillsPage {
   protected readonly useRows = signal<readonly TransactionCandidate[]>([]);
   protected readonly useTruncated = signal(false);
   protected readonly useDebt = signal<Pick<
-    BillTransactionCandidates,
+    RecordedCandidates,
     'currency' | 'debtPrompt' | 'existingPayment'
   > | null>(null);
   protected readonly useLoading = signal(false);
@@ -1171,17 +1214,25 @@ export class BillsPage {
   /** "Received": asks what arrived, pre-filled with the plan figure (ADR-0044). */
   protected openReceive(source: IncomeSource, paycheck: Paycheck): void {
     this.resetDialogState();
+    this.depositsSequence++;
     this.deposits.set([]);
+    this.depositsLoading.set(false);
     this.paycheckDialog.set({ source, paycheck });
   }
 
   protected closeReceive(): void {
+    this.depositsSequence++;
     this.paycheckDialog.set(null);
     this.resetDialogState();
   }
 
   protected readonly deposits = signal<readonly TransactionCandidate[]>([]);
   protected readonly depositsLoading = signal(false);
+  /**
+   * Bumped as the dialog opens and closes. A list that answers after the dialog moved to another
+   * paycheck is dropped: its suggested deposit is not this paycheck's, and would be one tap away.
+   */
+  private depositsSequence = 0;
 
   /** Money in near the pay date that nothing owns, for "Use a deposit already recorded" (#115). */
   protected async loadDeposits(): Promise<void> {
@@ -1189,15 +1240,23 @@ export class BillsPage {
     if (!target) {
       return;
     }
+    const sequence = this.depositsSequence;
     this.depositsLoading.set(true);
     try {
-      this.deposits.set(
-        await firstValueFrom(this.planLinks.deposits(target.paycheck, target.source.accountId)),
+      const found = await firstValueFrom(
+        this.planLinks.deposits(target.paycheck, target.source.accountId),
       );
+      if (sequence === this.depositsSequence) {
+        this.deposits.set(found);
+      }
     } catch (thrown) {
-      this.dialogError.set(asApiError(thrown));
+      if (sequence === this.depositsSequence) {
+        this.dialogError.set(asApiError(thrown));
+      }
     } finally {
-      this.depositsLoading.set(false);
+      if (sequence === this.depositsSequence) {
+        this.depositsLoading.set(false);
+      }
     }
   }
 
@@ -1480,6 +1539,7 @@ export class BillsPage {
   }
 
   private resetDialogState(): void {
+    this.markPaidSequence++;
     this.dialogBusy.set(false);
     this.dialogError.set(null);
     this.notice.set(null);

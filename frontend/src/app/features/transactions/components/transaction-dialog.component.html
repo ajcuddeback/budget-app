@@ -133,7 +133,6 @@
             class="input"
             formControlName="envelopeId"
             aria-describedby="transaction-envelope-hint"
-            (change)="envelopePicked($event)"
           >
             <option value="">{{ 'transactions.noEnvelope' | t }}</option>
             @for (envelope of envelopes(); track envelope.id) {
@@ -156,7 +155,6 @@
             class="input"
             formControlName="planChoice"
             aria-describedby="transaction-plan-hint transaction-plan-later"
-            (change)="planPicked()"
           >
             @if (planEmpty()) {
               <option value="">
@@ -268,7 +266,7 @@
     }
 
     <div class="cluster dialog-actions">
-      <button type="submit" class="btn btn-primary" [disabled]="busy()">
+      <button type="submit" class="btn btn-primary" [disabled]="busy() || saveHeld()">
         {{ (busy() ? 'common.saving' : 'common.save') | t }}
       </button>
       <button type="button" class="btn btn-secondary" [disabled]="busy()" (click)="closed.emit()">

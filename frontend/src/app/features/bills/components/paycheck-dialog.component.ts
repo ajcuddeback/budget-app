@@ -21,8 +21,11 @@ import { ErrorAlertComponent } from '../../../shared/components/error-alert.comp
 import { FieldErrorComponent } from '../../../shared/components/field-error.component';
 import { ModalDirective } from '../../../shared/components/modal.directive';
 import { applyServerFieldErrors } from '../../../shared/forms/validators';
-import { MessageKey } from '../../../core/i18n/messages';
-import { TransactionCandidate, suggestedRow } from '../../transactions/data/plan-link.models';
+import {
+  TransactionCandidate,
+  suggestedByKey,
+  suggestedRow,
+} from '../../transactions/data/plan-link.models';
 import { Paycheck, ReceivePaycheckRequest } from '../data/bills.models';
 import { BankRowOfferComponent } from '../../bank/pages/bank-row-offer.component';
 import { leg, legsOf } from '../../bank/data/bank-legs';
@@ -169,19 +172,18 @@ export class PaycheckDialogComponent {
 
   /** Asked once a paycheck; a new paycheck asks again. */
   private askedFor = '';
-  /** The person chose how it arrived, or which deposit: the server's pointer no longer moves it. */
-  private readonly chosen = signal(false);
   private readonly selectedDeposit = toSignal(this.form.controls.transactionId.valueChanges, {
     initialValue: '',
   });
   /** Why the deposit list opened on its row, while that row is still the one chosen. */
-  protected readonly suggestionKey = computed<MessageKey | null>(() => {
+  protected readonly suggestionKey = computed(() => {
     const row = suggestedRow(this.deposits());
-    if (!row || !this.linking() || this.selectedDeposit() !== row.id) {
-      return null;
-    }
-    return row.suggestedBy === 'RULE_MATCH' ? 'planLink.suggestedRule' : 'planLink.suggestedName';
+    return row && this.linking() && this.selectedDeposit() === row.id
+      ? suggestedByKey(row.suggestedBy)
+      : null;
   });
+  /** The deposits are still being read and could be the answer: Received waits for them. */
+  protected readonly waitingForDeposits = computed(() => this.canLink() && this.depositsLoading());
 
   /**
    * No account to record into and no deposit to link: Received would have nothing to do. The deposit
@@ -208,7 +210,6 @@ export class PaycheckDialogComponent {
         mode: this.canRecord() ? 'record' : 'link',
         transactionId: '',
       });
-      this.chosen.set(false);
     });
 
     effect(() => {
@@ -234,7 +235,13 @@ export class PaycheckDialogComponent {
 
     effect(() => {
       const row = suggestedRow(this.deposits());
-      if (row && this.canLink() && !this.paycheck().received && !untracked(this.chosen)) {
+      // Anything the person has done in the dialog, the amount typed too, is their choice.
+      if (
+        row &&
+        this.canLink() &&
+        !this.paycheck().received &&
+        untracked(() => this.form.pristine)
+      ) {
         this.form.patchValue({ mode: 'link', transactionId: row.id });
       }
     });
@@ -247,12 +254,8 @@ export class PaycheckDialogComponent {
     });
   }
 
-  protected choose(): void {
-    this.chosen.set(true);
-  }
-
   protected submit(): void {
-    if (this.busy() || this.bankLooking()) {
+    if (this.busy() || this.bankLooking() || this.waitingForDeposits()) {
       return;
     }
     if (this.linking()) {

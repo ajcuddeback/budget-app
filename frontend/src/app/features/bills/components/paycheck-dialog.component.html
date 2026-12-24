@@ -10,11 +10,11 @@
       <fieldset class="field">
         <legend>{{ 'bills.income.howArrived' | t }}</legend>
         <label class="choice">
-          <input type="radio" formControlName="mode" value="record" (change)="choose()" />
+          <input type="radio" formControlName="mode" value="record" />
           {{ 'bills.income.addToAccount' | t: { account: accountName() ?? '' } }}
         </label>
         <label class="choice">
-          <input type="radio" formControlName="mode" value="link" (change)="choose()" />
+          <input type="radio" formControlName="mode" value="link" />
           {{ 'bills.income.useDeposit' | t }}
         </label>
       </fieldset>
@@ -35,7 +35,6 @@
             class="input"
             formControlName="transactionId"
             [attr.aria-describedby]="suggestionKey() ? 'paycheck-deposit-hint' : null"
-            (change)="choose()"
           >
             <option value="" disabled>{{ 'bills.income.chooseDeposit' | t }}</option>
             @for (row of deposits(); track row.id) {
@@ -102,7 +101,7 @@
       <button
         type="submit"
         class="btn btn-primary"
-        [disabled]="busy() || noWayToReceive() || bankLooking()"
+        [disabled]="busy() || noWayToReceive() || bankLooking() || waitingForDeposits()"
         [attr.aria-describedby]="noWayToReceive() ? 'paycheck-first' : null"
       >
         {{ (busy() ? 'common.saving' : 'bills.income.receive') | t }}

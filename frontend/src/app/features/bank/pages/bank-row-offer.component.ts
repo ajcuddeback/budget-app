@@ -43,9 +43,9 @@ let nextId = 0;
   imports: [TranslatePipe, MoneyPipe, DateOnlyPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    @for (view of shownViews(); track $index; let i = $index) {
+    @for (view of views(); track $index; let i = $index) {
       @if (view.candidates.length > 0) {
-        <fieldset class="offer">
+        <fieldset class="row-offer">
           <legend class="field-label">
             @if (views().length > 1) {
               {{ 'bank.row.headingFor' | t: { account: view.accountName } }}
@@ -54,14 +54,14 @@ let nextId = 0;
             }
           </legend>
           @for (row of view.candidates; track row.token) {
-            <label class="checkbox choice">
+            <label class="checkbox">
               <input
                 type="radio"
                 [name]="name + i"
                 [checked]="view.picked === row.token"
                 (change)="pick(i, row.token)"
               />
-              <span class="choice-text">
+              <span class="row-offer-text">
                 <span>{{
                   'bank.row.use'
                     | t
@@ -76,7 +76,7 @@ let nextId = 0;
               </span>
             </label>
           }
-          <label class="checkbox choice">
+          <label class="checkbox">
             <input
               type="radio"
               [name]="name + i"
@@ -89,7 +89,6 @@ let nextId = 0;
       }
     }
   `,
-  styleUrl: './row-offer.css',
   styles: `
     :host {
       display: contents;
@@ -103,16 +102,12 @@ export class BankRowOfferComponent {
   readonly legs = input.required<readonly BankLeg[]>();
   /** The sheet's refusal: `bank-match-stale` asks again. */
   readonly error = input<ApiError | null>(null);
-  /** Still asked, but not shown, while the sheet offers another way to the same money. */
-  readonly suppressed = input(false);
 
   /** The chosen rows' tokens; empty records new rows. */
   readonly tokens = output<readonly string[]>();
   readonly looking = output<boolean>();
   /** Rows were shown and "Record a new one" chosen for one of them (rule 28a). */
   readonly declined = output<boolean>();
-  /** The transactions behind the rows on offer, so a sheet does not offer one of them twice. */
-  readonly offered = output<readonly string[]>();
 
   protected readonly name = `bank-row-${nextId++}-`;
   private readonly offers = signal<readonly Offer[]>([]);
@@ -148,7 +143,6 @@ export class BankRowOfferComponent {
       };
     });
   });
-  protected readonly shownViews = computed(() => (this.suppressed() ? [] : this.views()));
 
   constructor() {
     effect(() => {
@@ -170,7 +164,6 @@ export class BankRowOfferComponent {
     this.picks.set([]);
     this.tokens.emit([]);
     this.declined.emit(false);
-    this.offered.emit([]);
     if (legs.length === 0) {
       this.looking.emit(false);
       return;
@@ -221,7 +214,6 @@ export class BankRowOfferComponent {
     });
     this.offers.set(offers);
     this.picks.set(picks);
-    this.offered.emit(offers.flatMap((offer) => offer.candidates.map((row) => row.transactionId)));
     this.emit();
     this.looking.emit(false);
   }

@@ -10,7 +10,7 @@ import {
   hasCandidates,
   incomeChoiceKey,
   suggestedCandidate,
-  suggestedKey,
+  suggestedByKey,
   suggestedRow,
 } from './plan-link.models';
 import { PlanLinkService } from './plan-link.service';
@@ -55,13 +55,12 @@ const CANDIDATES: PlanCandidates = {
 };
 
 describe('plan-link models', () => {
-  it('opens on the suggested candidate and on nothing when none is suggested', () => {
-    expect(suggestedKey(CANDIDATES)).toBe(billChoiceKey(CANDIDATES.bills[1]));
-    const unsuggested = {
-      ...CANDIDATES,
-      bills: CANDIDATES.bills.map((b) => ({ ...b, suggested: false })),
-    };
-    expect(suggestedKey(unsuggested)).toBe('');
+  it('says why something was suggested, and nothing for a reason it does not know', () => {
+    expect(suggestedByKey('RULE_MATCH')).toBe('planLink.suggestedRule');
+    expect(suggestedByKey('NAME_MATCH')).toBe('planLink.suggestedName');
+    expect(suggestedByKey(null)).toBeNull();
+    expect(suggestedByKey(undefined)).toBeNull();
+    expect(suggestedByKey('AMOUNT_MATCH' as never)).toBeNull();
   });
 
   it('asks only when there is something to choose from', () => {
@@ -112,7 +111,10 @@ describe('PlanLinkService', () => {
       providers: [
         provideHttpClient(withInterceptors([apiErrorInterceptor])),
         provideHttpClientTesting(),
-        { provide: AuthService, useValue: { sessionEnded: vi.fn() } },
+        {
+          provide: AuthService,
+          useValue: { sessionEnded: vi.fn(), membership: () => ({ baseCurrency: 'GBP' }) },
+        },
       ],
     });
     http = TestBed.inject(HttpTestingController);
@@ -204,10 +206,11 @@ describe('PlanLinkService', () => {
     expect(request.request.params.get('from')).toBe('2026-10-28');
     expect(request.request.params.get('to')).toBe('2026-11-25');
     expect(request.request.params.has('accountId')).toBe(false);
-    const row = { amount: '100.0000', transfer: false, bill: null, income: null };
+    const row = { amount: '100.0000', currency: 'GBP', transfer: false, bill: null, income: null };
     request.flush({
       content: [
         { ...row, id: 'far', date: '2026-11-20' },
+        { ...row, id: 'euros', currency: 'EUR', date: '2026-11-11' },
         { ...row, id: 'near', date: '2026-11-10' },
         { ...row, id: 'out', amount: '-5.0000', date: '2026-11-11' },
         { ...row, id: 'transfer', transfer: true, date: '2026-11-11' },

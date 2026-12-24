@@ -840,6 +840,45 @@ describe('TransactionsPage', () => {
       );
     });
 
+    it('holds Save while a pre-filled bill waits on the list being read again', async () => {
+      const fixture = await render();
+      planLinks.formCandidates.mockReturnValue(of(FORM_BILLS));
+      service.create.mockReturnValue(of(SHOP));
+      await openAdd(fixture);
+      await typeInto(fixture, '#transaction-amount', '42.50');
+      await pause();
+      await settle(fixture);
+      const save = buttonNamed(root(fixture), /^\s*Save\s*$/);
+      expect(save.disabled).toBe(false);
+
+      // A new payee: the pre-filled bill may not be the suggestion any more.
+      planLinks.formCandidates.mockReturnValue(of(UNSUGGESTED));
+      await typeInto(fixture, '#transaction-payee', 'Someone else');
+      expect(save.disabled).toBe(true);
+      save.click();
+      await settle(fixture);
+      expect(service.create).not.toHaveBeenCalled();
+
+      await pause();
+      await settle(fixture);
+      expect(save.disabled).toBe(false);
+      expect(planSelect(fixture)!.value).toBe('');
+      save.click();
+      await settle(fixture);
+      expect(service.create.mock.calls[0][0]).not.toHaveProperty('planLink');
+    });
+
+    it('does not ask again when only the note changes', async () => {
+      const fixture = await render();
+      planLinks.formCandidates.mockReturnValue(of(FORM_BILLS));
+      await openAdd(fixture);
+      const asked = planLinks.formCandidates.mock.calls.length;
+      await typeInto(fixture, '#transaction-note', 'for the hall');
+      await pause();
+      expect(planLinks.formCandidates.mock.calls.length).toBe(asked);
+      expect(buttonNamed(root(fixture), /^\s*Save\s*$/).disabled).toBe(false);
+    });
+
     it('does not pre-fill an edit', async () => {
       const fixture = await render({ transactions: [SHOP] });
       planLinks.formCandidates.mockReturnValue(of(FORM_BILLS));
@@ -959,6 +998,8 @@ describe('TransactionsPage', () => {
 
       await openAdd(fixture);
       await typeInto(fixture, '#transaction-amount', '42.50');
+      await pause();
+      await settle(fixture);
       buttonNamed(root(fixture), /^\s*Save\s*$/).click();
       await settle(fixture);
 

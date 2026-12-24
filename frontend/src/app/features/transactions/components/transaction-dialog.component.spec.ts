@@ -108,6 +108,24 @@ describe('TransactionDialogComponent pre-filled bill (#115)', () => {
     expect(envelope.value).toBe('e1');
   });
 
+  it('pre-fills nothing once Envelope was used, even back to No envelope', async () => {
+    const fixture = await render();
+    const root: HTMLElement = fixture.nativeElement;
+    const envelope = root.querySelector<HTMLSelectElement>('#transaction-envelope')!;
+    envelope.value = 'e1';
+    envelope.dispatchEvent(new Event('change'));
+    envelope.value = '';
+    envelope.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+
+    fixture.componentInstance.candidates.set(SUGGESTED);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(root.querySelector<HTMLSelectElement>('#transaction-plan')!.value).toBe('');
+    expect(root.querySelector('#transaction-plan-hint')?.textContent).not.toContain('Suggested');
+  });
+
   it('pre-fills the suggestion when no envelope is chosen', async () => {
     const fixture = await render();
     fixture.componentInstance.candidates.set(SUGGESTED);

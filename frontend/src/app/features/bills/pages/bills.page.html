@@ -1181,7 +1181,7 @@
     [amount]="target.occurrence.expectedAmount"
     [currency]="target.bill.currency"
     [accounts]="payableAccounts()"
-    [defaultAccountId]="markPaidDefault()"
+    [defaultAccountId]="paidFromDefault(target.bill)"
     [today]="today()"
     [debtName]="target.bill.debtName ?? null"
     [existingPayment]="target.bill.existingPayment ?? null"

@@ -13,6 +13,20 @@ export type PlanLinkReason =
 /** Never the amount alone: a rule for the payee, or a bill named as the payee is. */
 export type SuggestedBy = 'RULE_MATCH' | 'NAME_MATCH';
 
+/** Why the server suggested something, in words; `null` for a reason this client does not know. */
+export function suggestedByKey(
+  by: SuggestedBy | null | undefined,
+): 'planLink.suggestedRule' | 'planLink.suggestedName' | null {
+  switch (by) {
+    case 'RULE_MATCH':
+      return 'planLink.suggestedRule';
+    case 'NAME_MATCH':
+      return 'planLink.suggestedName';
+    default:
+      return null;
+  }
+}
+
 /** An unpaid bill occurrence the transaction could settle. */
 export interface BillCandidate {
   billId: string;
@@ -108,7 +122,11 @@ export function suggestedRow(rows: readonly TransactionCandidate[]): Transaction
   return rows.find((row) => row.suggestedBy) ?? null;
 }
 
-export interface BillTransactionCandidates {
+/**
+ * `transaction-candidates` for a bill and `deposit-candidates` for a paycheck: the recorded rows
+ * nothing owns near the date, nearest first.
+ */
+export interface RecordedCandidates {
   currency: string;
   transactions: TransactionCandidate[];
   truncated: boolean;
@@ -123,16 +141,6 @@ export function billChoiceKey(candidate: BillCandidate): string {
 
 export function incomeChoiceKey(candidate: IncomeCandidate): string {
   return `income|${candidate.incomeSourceId}|${candidate.payDate}`;
-}
-
-/** The candidate to open on: the server's `suggested` one, else nothing (never guessed here). */
-export function suggestedKey(candidates: PlanCandidates): string {
-  const bill = candidates.bills.find((one) => one.suggested);
-  if (bill) {
-    return billChoiceKey(bill);
-  }
-  const income = candidates.income.find((one) => one.suggested);
-  return income ? incomeChoiceKey(income) : '';
 }
 
 /** Whether there is a question worth asking. `NONE`, or nothing to choose from, is silence. */

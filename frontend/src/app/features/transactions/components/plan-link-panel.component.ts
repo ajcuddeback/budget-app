@@ -28,7 +28,9 @@ import {
   buildAttach,
   hasCandidates,
   incomeChoiceKey,
-  suggestedKey,
+  SuggestedBy,
+  suggestedByKey,
+  suggestedCandidate,
 } from '../data/plan-link.models';
 
 /**
@@ -128,6 +130,11 @@ export class PlanLinkPanelComponent {
   protected readonly billKey = billChoiceKey;
   protected readonly incomeKey = incomeChoiceKey;
 
+  /** The tag on the suggested candidate: why, when known, and the name match otherwise. */
+  protected suggestionTag(by: SuggestedBy | null): MessageKey {
+    return suggestedByKey(by) ?? 'planLink.suggestedName';
+  }
+
   /** What the failure says here, where a code means something particular to linking. */
   protected readonly specificError = computed<MessageKey | null>(() => {
     switch (this.error()?.code) {
@@ -146,7 +153,8 @@ export class PlanLinkPanelComponent {
     effect(() => {
       const candidates = this.candidates();
       this.form.reset({
-        choice: candidates ? suggestedKey(candidates) : '',
+        choice:
+          suggestedCandidate(candidates, candidates?.kind === 'INCOME' ? 'IN' : 'OUT')?.key ?? '',
         remember: false,
         recordDebt: false,
       });

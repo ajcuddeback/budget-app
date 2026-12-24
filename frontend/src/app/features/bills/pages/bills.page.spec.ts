@@ -5,7 +5,7 @@ import { BankService } from '../../bank/data/bank.service';
 import { BankLeg, BankRowCandidate } from '../../bank/data/bank.models';
 import { LastAccountService } from '../../../core/last-account.service';
 import { provideRouter } from '@angular/router';
-import { of, throwError } from 'rxjs';
+import { Subject, of, throwError } from 'rxjs';
 import { HouseholdRole } from '../../../core/auth.models';
 import { AuthService } from '../../../core/auth.service';
 import { I18nService } from '../../../core/i18n/i18n.service';
@@ -39,7 +39,7 @@ import {
   PeriodSummary,
 } from '../data/bills.models';
 import { PlanLinkService } from '../../transactions/data/plan-link.service';
-import { TransactionCandidate } from '../../transactions/data/plan-link.models';
+import { RecordedCandidates, TransactionCandidate } from '../../transactions/data/plan-link.models';
 import { BillsService } from '../data/bills.service';
 import { IncomeService } from '../data/income.service';
 import { Schedule } from '../data/schedule.models';
@@ -260,6 +260,7 @@ describe('BillsPage', () => {
     undo: vi.fn(),
   };
   const planLinks = { attach: vi.fn(), billTransactions: vi.fn(), deposits: vi.fn() };
+  const bankCandidates = vi.fn();
   const summaries = { get: vi.fn() };
   const adviceService = { get: vi.fn(), dismiss: vi.fn() };
   const debtPlan = { get: vi.fn(() => throwError(() => ({ status: 404 }))) };
@@ -355,14 +356,12 @@ describe('BillsPage', () => {
     planLinks.billTransactions.mockReturnValue(
       of({ currency: 'GBP', transactions: [], truncated: false }),
     );
+    bankCandidates.mockReset();
+    bankCandidates.mockImplementation((legs: readonly BankLeg[]) =>
+      of({ legs: legs.map((one) => ({ accountId: one.accountId, candidates: options.bankRows })) }),
+    );
     const bank = options.bankRows
-      ? {
-          hasConnection: () => Promise.resolve(true),
-          candidates: (legs: readonly BankLeg[]) =>
-            of({
-              legs: legs.map((one) => ({ accountId: one.accountId, candidates: options.bankRows })),
-            }),
-        }
+      ? { hasConnection: () => Promise.resolve(true), candidates: bankCandidates }
       : { hasConnection: () => Promise.resolve(false) };
 
     // Reset first: a couple of these tests render twice, to compare two shapes of the same row.
@@ -741,6 +740,29 @@ describe('BillsPage', () => {
         transactionId: 'dep1',
         requireDeposit: true,
       });
+    });
+
+    it('drops a deposit list that answers after the dialog moved to another paycheck', async () => {
+      const fixture = await render({ income: [withAccount] });
+      const first = new Subject<TransactionCandidate[]>();
+      planLinks.deposits.mockReturnValueOnce(first).mockReturnValue(of([]));
+      const paychecks = () => root(fixture).querySelectorAll<HTMLElement>('.paycheck');
+
+      buttonNamed(paychecks()[0], /Received/).click();
+      await settle(fixture);
+      buttonNamed(root(fixture).querySelector('dialog')!, /Cancel/).click();
+      await settle(fixture);
+      buttonNamed(paychecks()[1], /Received/).click();
+      await settle(fixture);
+      // The first paycheck's list, with its suggested deposit, lands now.
+      first.next([{ ...DEPOSIT, suggestedBy: 'RULE_MATCH' }]);
+      first.complete();
+      await settle(fixture);
+
+      expect(root(fixture).querySelector<HTMLInputElement>('input[value=record]')!.checked).toBe(
+        true,
+      );
+      expect(root(fixture).querySelector('#paycheck-deposit')).toBeNull();
     });
 
     it('says when no deposit is near, and sends nothing without one chosen', async () => {
@@ -1273,6 +1295,171 @@ describe('BillsPage', () => {
       expect(recordedChoice(dialog)!.querySelector('input')!.checked).toBe(true);
       // Chosen, so the bank's row waits behind "Record a new one".
       expect(dialog.textContent).not.toContain("Use the bank's row");
+    });
+  });
+
+  describe('Mark paid reads what was recorded on every way in (#115 review)', () => {
+    const SUGGESTED: TransactionCandidate = {
+      id: 'tx9',
+      accountId: 'a1',
+      accountName: 'Current',
+      date: '2026-08-14',
+      amount: '-1200.0000',
+      currency: 'GBP',
+      payeeName: 'Landlord Ltd',
+      daysFromDue: -1,
+      suggestedBy: 'NAME_MATCH',
+    };
+    const answer = (extra: Partial<RecordedCandidates> = {}): RecordedCandidates => ({
+      currency: 'GBP',
+      transactions: [SUGGESTED],
+      truncated: false,
+      ...extra,
+    });
+    /** "Already recorded?" in Mark paid, with the suggested row. */
+    const offered = (fixture: ComponentFixture<BillsPageComponent>) =>
+      Array.from(root(fixture).querySelectorAll('dialog legend')).some((legend) =>
+        legend.textContent?.includes('Already recorded?'),
+      );
+    const debtBox = (fixture: ComponentFixture<BillsPageComponent>) =>
+      root(fixture).querySelector<HTMLInputElement>('#mark-paid-record-debt');
+
+    it('offers it from "Paid from another account…" too', async () => {
+      const fixture = await render({ bills: [{ ...RENT, ...REMEMBERED }], accounts: [CURRENT] });
+      planLinks.billTransactions.mockReturnValue(of(answer()));
+
+      buttonNamed(root(fixture), /Paid from another account/).click();
+      await settle(fixture);
+
+      expect(planLinks.billTransactions).toHaveBeenCalledWith('b1', '2026-08-15');
+      expect(offered(fixture)).toBe(true);
+      // With the recorded row chosen there is no list to pick from, and the words say so.
+      const dialog = root(fixture).querySelector('dialog')!;
+      expect(dialog.textContent).toContain('Pick the money out that paid Rent');
+      expect(dialog.textContent).not.toContain('Pick where it came from');
+      dialog.querySelectorAll<HTMLInputElement>('.row-offer input[type=radio]')[1].click();
+      await settle(fixture);
+      expect(dialog.textContent).toContain('Pick where it came from');
+    });
+
+    it('asks for the recorded rows and the bank rows at once on the one-tap path', async () => {
+      const fixture = await render({
+        bills: [{ ...RENT, ...REMEMBERED }],
+        accounts: [CURRENT],
+        bankRows: [],
+      });
+      const recorded = new Subject<RecordedCandidates>();
+      planLinks.billTransactions.mockReturnValue(recorded);
+      bills.record.mockReturnValue(of(due({ status: 'PAID' })));
+
+      buttonNamed(root(fixture), /Mark paid/).click();
+      await settle(fixture);
+      // The bank was asked while the recorded rows were still on their way.
+      expect(bankCandidates).toHaveBeenCalledTimes(1);
+      expect(bills.record).not.toHaveBeenCalled();
+
+      recorded.next(answer({ transactions: [{ ...SUGGESTED, suggestedBy: null }] }));
+      recorded.complete();
+      await settle(fixture);
+      expect(bills.record).toHaveBeenCalledWith(
+        'b1',
+        '2026-08-15',
+        expect.objectContaining({ paidFromAccountId: 'a1' }),
+      );
+    });
+
+    it("asks the debt question as the server's answer says, on the link path", async () => {
+      const fixture = await render({
+        bills: [{ ...RENT, debtId: 'd1', debtName: 'Car loan' }],
+        accounts: [CURRENT],
+      });
+      planLinks.billTransactions.mockReturnValue(
+        of(
+          answer({
+            debtPrompt: true,
+            existingPayment: { amount: '300.0000', date: '2026-08-10' },
+          }),
+        ),
+      );
+      bills.record.mockReturnValue(of(due({ status: 'PAID' })));
+
+      buttonNamed(root(fixture), /Mark paid/).click();
+      await settle(fixture);
+      const dialog = root(fixture).querySelector('dialog')!;
+      expect(dialog.textContent).toContain('£300.00 is already logged for this debt');
+      expect(debtBox(fixture)!.checked).toBe(false);
+      debtBox(fixture)!.click();
+      await settle(fixture);
+      buttonNamed(dialog, /Mark bill paid/).click();
+      await settle(fixture);
+
+      expect(bills.record).toHaveBeenCalledWith(
+        'b1',
+        '2026-08-15',
+        expect.objectContaining({ transactionId: 'tx9', recordDebtPayment: true }),
+      );
+    });
+
+    it('leaves the debt box out of the link when the server says not to ask', async () => {
+      const fixture = await render({
+        bills: [{ ...RENT, debtId: 'd1', debtName: 'Car loan' }],
+        accounts: [CURRENT],
+      });
+      planLinks.billTransactions.mockReturnValue(of(answer({ debtPrompt: false })));
+      bills.record.mockReturnValue(of(due({ status: 'PAID' })));
+
+      buttonNamed(root(fixture), /Mark paid/).click();
+      await settle(fixture);
+      expect(debtBox(fixture)).toBeNull();
+      buttonNamed(root(fixture).querySelector('dialog')!, /Mark bill paid/).click();
+      await settle(fixture);
+
+      expect(bills.record.mock.calls[0][2]).not.toHaveProperty('recordDebtPayment');
+      expect(bills.record.mock.calls[0][2]).toMatchObject({ transactionId: 'tx9' });
+    });
+
+    it('drops an answer that lands after another dialog opened', async () => {
+      const fixture = await render({ bills: [{ ...RENT, ...REMEMBERED }], accounts: [CURRENT] });
+      const recorded = new Subject<RecordedCandidates>();
+      planLinks.billTransactions.mockReturnValue(recorded);
+
+      buttonNamed(root(fixture), /Mark paid/).click();
+      await settle(fixture);
+      buttonNamed(root(fixture).querySelectorAll<HTMLElement>('.paycheck')[0], /Received/).click();
+      await settle(fixture);
+      recorded.next(answer());
+      recorded.complete();
+      await settle(fixture);
+
+      expect(offered(fixture)).toBe(false);
+      expect(root(fixture).querySelectorAll('dialog')).toHaveLength(1);
+      expect(bills.record).not.toHaveBeenCalled();
+    });
+
+    it('ignores a second Mark paid while the first is still reading', async () => {
+      const fixture = await render({
+        bills: [
+          { ...RENT, ...REMEMBERED },
+          { ...CLEANER, ...REMEMBERED },
+        ],
+        accounts: [CURRENT],
+      });
+      const recorded = new Subject<RecordedCandidates>();
+      planLinks.billTransactions.mockReturnValue(recorded);
+
+      const taps = Array.from(root(fixture).querySelectorAll('button')).filter((button) =>
+        /^\s*Mark paid\s*$/.test(button.textContent ?? ''),
+      );
+      taps[0].click();
+      await settle(fixture);
+      taps[taps.length - 1].click();
+      await settle(fixture);
+      expect(planLinks.billTransactions).toHaveBeenCalledTimes(1);
+
+      recorded.next(answer());
+      recorded.complete();
+      await settle(fixture);
+      expect(root(fixture).querySelector('dialog')?.textContent).toContain('Mark Rent paid');
     });
   });
 

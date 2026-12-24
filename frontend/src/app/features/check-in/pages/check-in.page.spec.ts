@@ -2,7 +2,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { of, throwError } from 'rxjs';
+import { Subject, of, throwError } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 import { HouseholdRole } from '../../../core/auth.models';
 import { AuthService } from '../../../core/auth.service';
@@ -16,6 +16,7 @@ import {
   settle,
 } from '../../../testing/helpers';
 import { IncomeService } from '../../bills/data/income.service';
+import { TransactionCandidate } from '../../transactions/data/plan-link.models';
 import { AccountsService } from '../../accounts/data/accounts.service';
 import { Account } from '../../accounts/data/account.models';
 import { GoalsService } from '../../goals/data/goals.service';
@@ -573,6 +574,51 @@ describe('CheckInPage', () => {
       await settle(fixture);
 
       expect(income.receive).not.toHaveBeenCalled();
+    });
+
+    it('drops a deposit list that answers after the dialog moved to another paycheck', async () => {
+      const bonus: IncomeLine = {
+        ...paycheck,
+        incomeSourceId: 'i2',
+        name: 'Bonus',
+        expectedDate: '2026-08-21',
+        transactionId: null,
+      };
+      const fixture = await render({ week: whatsNew([paycheck, bonus]) });
+      income.get.mockReturnValue(of({ accountId: 'a1', accountName: 'SoFi' }));
+      const first = new Subject<TransactionCandidate[]>();
+      planLinks.deposits.mockReturnValueOnce(first).mockReturnValue(of([]));
+      const receive = () =>
+        [...root(fixture).querySelectorAll('button')].filter(
+          (button) => button.textContent?.trim() === 'Mark received',
+        );
+
+      receive()[0].click();
+      await settle(fixture);
+      buttonNamed(root(fixture).querySelector('app-paycheck-dialog')!, 'Cancel').click();
+      await settle(fixture);
+      receive()[1].click();
+      await settle(fixture);
+      first.next([
+        {
+          id: 'dep-a',
+          accountId: 'a1',
+          accountName: 'SoFi',
+          date: '2026-08-20',
+          amount: '2620.0000',
+          currency: 'USD',
+          payeeName: 'Northwind Systems',
+          daysFromDue: 0,
+          suggestedBy: 'RULE_MATCH',
+        },
+      ]);
+      first.complete();
+      await settle(fixture);
+
+      const dialog = root(fixture).querySelector('app-paycheck-dialog')!;
+      expect(dialog.textContent).toContain('Bonus');
+      expect(dialog.querySelector<HTMLInputElement>('input[value=record]')!.checked).toBe(true);
+      expect(dialog.querySelector('#paycheck-deposit')).toBeNull();
     });
 
     it('gives a viewer the paychecks and no Mark received', async () => {
