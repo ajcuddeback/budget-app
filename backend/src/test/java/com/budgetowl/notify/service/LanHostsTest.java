@@ -41,6 +41,7 @@ class LanHostsTest {
                 "ntfy.lan/path",
                 "[::1]:8080",
                 "[fd00:ec2::254]",
+                "[fd20:ce::254]",
                 "two words"
             })
     void refusesAnEntryThatCouldOnlyReachSomewhereAlwaysRefused(String entry) {

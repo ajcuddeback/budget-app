@@ -32,6 +32,16 @@ public final class NotificationAddresses {
     /** Docker's default bridge gateway: the host, as seen from a container. */
     private static final byte[] DOCKER_GATEWAY = {(byte) 172, 17, 0, 1};
 
+    /** {@code fd00:ec2::254}. */
+    private static final byte[] AWS_METADATA_V6 = {
+        (byte) 0xfd, 0, 0x0e, (byte) 0xc2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0x02, 0x54
+    };
+
+    /** {@code fd20:ce::254}. */
+    private static final byte[] GCP_METADATA_V6 = {
+        (byte) 0xfd, 0x20, 0, (byte) 0xce, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0x02, 0x54
+    };
+
     private NotificationAddresses() {}
 
     /**
@@ -119,8 +129,6 @@ public final class NotificationAddresses {
                     || first == 100 && second == 100 && third == 100 && fourth == 200
                     || first == 169 && second == 254;
         }
-        // fd00:ec2::254
-        byte[] ec2 = {(byte) 0xfd, 0, 0x0e, (byte) 0xc2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0x02, 0x54};
-        return Arrays.equals(b, ec2);
+        return Arrays.equals(b, AWS_METADATA_V6) || Arrays.equals(b, GCP_METADATA_V6);
     }
 }

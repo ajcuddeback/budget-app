@@ -18,6 +18,29 @@ class NotificationAddressesTest {
         return InetAddress.getByName(literal);
     }
 
+    /**
+     * Named outright, not left to this machine's routes: on a host whose routing table happens to
+     * cover these, the listed-address test would pass without the rule (it did, in 0.7.0's gate).
+     */
+    @ParameterizedTest
+    @ValueSource(
+            strings = {
+                "169.254.169.254",
+                "168.63.129.16",
+                "100.100.100.200",
+                "fd00:ec2::254",
+                "fd20:ce::254"
+            })
+    void knowsEachCloudMetadataServiceByAddress(String literal) throws Exception {
+        assertThat(NotificationAddresses.isMetadata(at(literal))).isTrue();
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"fd00:ec2::253", "fd20:ce::253", "fd20:cf::254", "192.168.1.10"})
+    void aNeighbourOfAMetadataAddressIsNotOne(String literal) throws Exception {
+        assertThat(NotificationAddresses.isMetadata(at(literal))).isFalse();
+    }
+
     @ParameterizedTest
     @ValueSource(
             strings = {
@@ -40,6 +63,7 @@ class NotificationAddressesTest {
                 "2001:db8::1",
                 "2002:7f00:1::",
                 "ff02::1",
+                "192.0.0.192",
                 "172.17.0.1"
             })
     void refusesLoopbackLinkLocalMetadataTheDockerGatewayAndReservedAddressesEvenWhenListed(
