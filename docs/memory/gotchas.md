@@ -1671,3 +1671,12 @@ applied to database") and the app does not start. Merge and ship them together, 
 later-merged branch above the highest released version before it reaches `main` (bank's `V80` was
 renamed `V69` for this reason). Never turn on
 `outOfOrder` to paper over it: the lower migration would run after schema it did not expect.
+
+## The shared test Postgres runs out of connections
+
+Spring caches every distinct test context, and each keeps its own Hikari pool open against the one
+container in `PostgresTestBase`. With Postgres's default `max_connections=100`, a full
+`mvn verify` failed late with *"FATAL: sorry, too many clients already"* in whichever ITs started a
+new context then (the bank ITs and `ApplicationIT`), not in the tests that caused it. The container
+now starts with `max_connections=300`. A new test that needs its own context should also keep its
+pool small (`spring.datasource.hikari.maximum-pool-size`), as the bank tests do.

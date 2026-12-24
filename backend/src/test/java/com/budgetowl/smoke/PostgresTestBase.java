@@ -17,7 +17,10 @@ public abstract class PostgresTestBase {
             new PostgreSQLContainer<>("postgres:16-alpine")
                     .withDatabaseName("budgetowl")
                     .withUsername("budgetowl")
-                    .withPassword("test-only-not-a-secret");
+                    .withPassword("test-only-not-a-secret")
+                    // Every cached Spring context keeps its own pool open; the default 100 ran out
+                    // late in the suite (docs/memory/gotchas.md).
+                    .withCommand("postgres", "-c", "max_connections=300");
 
     static {
         POSTGRES.start();
