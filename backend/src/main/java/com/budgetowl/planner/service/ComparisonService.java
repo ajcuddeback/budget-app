@@ -126,9 +126,10 @@ public class ComparisonService {
 
     /**
      * The next {@value #RUN_MONTHS} months from next month, each month's figures on both sides
-     * exactly as {@link #compare} gives them (#86). The scenario is read once; each month is loaded
-     * and computed as its own comparison would be, so a month in the run never disagrees with that
-     * month on its own. It counts as one read against the limit.
+     * exactly as {@link #compare} gives them (#86). The scenario is read and the payoff plan
+     * projected once; each month is loaded and computed as its own comparison would be, so a month
+     * in the run never disagrees with that month on its own. It counts as one read against the
+     * limit.
      *
      * @throws com.budgetowl.common.ForbiddenException if the caller is not a member. A {@code
      *     VIEWER} may read this
@@ -142,12 +143,19 @@ public class ComparisonService {
         YearMonth first = reader.currentMonth().plusMonths(1);
         Sides opening = sides(actorId, membership, loaded, first);
         List<ComparisonRun.Month> months = new ArrayList<>(RUN_MONTHS);
-        for (int i = 0; i < RUN_MONTHS; i++) {
+        months.add(runMonth(first, opening));
+        for (int i = 1; i < RUN_MONTHS; i++) {
             YearMonth month = first.plusMonths(i);
-            Sides sides = i == 0 ? opening : sides(actorId, membership, loaded, month);
-            Figures real = figures(sides.realSummary());
-            Figures scenario = figures(sides.scenarioSummary());
-            months.add(new ComparisonRun.Month(month, real, scenario, scenario.minus(real)));
+            PlanInputs real = reader.real(actorId, month);
+            // The projection reads the debts and the plan, never the month, so the opening
+            // month's projections serve every month of the run.
+            Sides sides =
+                    sides(
+                            real,
+                            reader.overlay(actorId, membership, real, loaded.changes()),
+                            opening.realPayoffs(),
+                            opening.scenarioPayoffs());
+            months.add(runMonth(month, sides));
         }
         return new ComparisonRun(
                 opening.realSummary().left().currency(),
@@ -173,10 +181,16 @@ public class ComparisonService {
         PlanInputs real = reader.real(actorId, month);
         ScenarioOverlay.Result overlaid =
                 reader.overlay(actorId, membership, real, loaded.changes());
-        PlanPayoffs realPayoffs = summaries.payoffs(real);
         // Always computed, even with no changes: the identity of an unedited scenario is a fact
         // about the compute, and a shortcut here would make a test of it vacuous.
-        PlanPayoffs scenarioPayoffs = summaries.payoffs(overlaid.inputs());
+        return sides(real, overlaid, summaries.payoffs(real), summaries.payoffs(overlaid.inputs()));
+    }
+
+    private Sides sides(
+            PlanInputs real,
+            ScenarioOverlay.Result overlaid,
+            PlanPayoffs realPayoffs,
+            PlanPayoffs scenarioPayoffs) {
         return new Sides(
                 real,
                 overlaid,
@@ -184,6 +198,12 @@ public class ComparisonService {
                 scenarioPayoffs,
                 summaries.summarise(real, realPayoffs),
                 summaries.summarise(overlaid.inputs(), scenarioPayoffs));
+    }
+
+    private static ComparisonRun.Month runMonth(YearMonth month, Sides sides) {
+        Figures real = figures(sides.realSummary());
+        Figures scenario = figures(sides.scenarioSummary());
+        return new ComparisonRun.Month(month, real, scenario, scenario.minus(real));
     }
 
     private static Figures figures(PeriodSummary summary) {
