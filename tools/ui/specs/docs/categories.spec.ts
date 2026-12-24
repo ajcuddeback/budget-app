@@ -15,7 +15,7 @@ test('@doc the categories screen, and adding one', async ({ page, doc }) => {
   await expect(page.getByRole('heading', { name: 'Categories', level: 1 })).toBeVisible();
   await doc.capture(
     'tree',
-    'The Categories screen: Income and Spending groups, with sub-categories indented under their parent, and the Archived categories, Tags and Payee rules sections below.',
+    'The Categories screen: Income and Spending groups, with sub-categories indented under their parent, and the Archived categories, Tags and Rules sections below.',
     {
       fullPage: true,
       highlight: page.getByRole('button', { name: 'Add a category' }),

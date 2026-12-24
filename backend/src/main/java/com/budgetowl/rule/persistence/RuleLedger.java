@@ -108,8 +108,9 @@ public class RuleLedger {
     /**
      * Rows that still need a category and whose payee meets this rule's text, account and range,
      * newest first. "Still needs a category" is the strictest reading (rule 8): no category, not a
-     * transfer leg, not a balance correction, not part of a card payment, and not filed in an
-     * envelope.
+     * transfer leg, not a balance correction, not part of a card payment, not filed in an envelope,
+     * and not split (#96): a split row has no category of its own because its lines carry them, and
+     * filing it under one would break the split (V84's trigger refuses it at commit).
      *
      * @param folded the rule's text, already lower-cased; the caller re-checks every row in Java,
      *     so a difference between PostgreSQL's {@code lower} and Java's only ever leaves a row out
@@ -149,6 +150,9 @@ public class RuleLedger {
                            AND NOT EXISTS (SELECT 1 FROM envelope_entries e
                                             WHERE e.household_id = t.household_id
                                               AND e.transaction_id = t.id)
+                           AND NOT EXISTS (SELECT 1 FROM transaction_splits s
+                                            WHERE s.household_id = t.household_id
+                                              AND s.transaction_id = t.id)
                            AND\s""");
         sql.append(textTest);
         if (accountId != null) {
@@ -184,6 +188,20 @@ public class RuleLedger {
                 jdbc.queryForObject(
                         """
                         SELECT EXISTS (SELECT 1 FROM envelope_entries
+                                        WHERE household_id = ? AND transaction_id = ?)
+                        """,
+                        Boolean.class,
+                        householdId,
+                        transactionId);
+        return Boolean.TRUE.equals(found);
+    }
+
+    /** Whether the row is split into lines (#96); checked again under the row's lock. */
+    public boolean split(UUID householdId, UUID transactionId) {
+        Boolean found =
+                jdbc.queryForObject(
+                        """
+                        SELECT EXISTS (SELECT 1 FROM transaction_splits
                                         WHERE household_id = ? AND transaction_id = ?)
                         """,
                         Boolean.class,

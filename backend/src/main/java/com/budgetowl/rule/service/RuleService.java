@@ -427,7 +427,8 @@ public class RuleService {
                 && Objects.equals(row.payeeId().orElse(null), seen.payeeId())
                 && row.accountId().equals(seen.accountId())
                 && row.amount().compareTo(seen.amount()) == 0
-                && !ledger.filedInAnEnvelope(householdId, row.id());
+                && !ledger.filedInAnEnvelope(householdId, row.id())
+                && !ledger.split(householdId, row.id());
     }
 
     private PayeeRule require(UUID ruleId, UUID householdId) {

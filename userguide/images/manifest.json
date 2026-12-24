@@ -1879,7 +1879,7 @@
     "guide": "file-new-rows-with-rules",
     "caption": "Past rows filed: 3., with an Undo button beside it.",
     "capturedAt": "2026-12-24",
-    "commit": "bccd6428",
+    "commit": "36f57085",
     "viewport": "1280x720"
   },
   {
@@ -1888,7 +1888,7 @@
     "guide": "file-new-rows-with-rules",
     "caption": "The Apply to past rows? window: 3 rows still need a category and match this rule, listed with their dates, payees and amounts, and a note that rows you already filed are never changed.",
     "capturedAt": "2026-12-24",
-    "commit": "bccd6428",
+    "commit": "36f57085",
     "viewport": "1280x720"
   },
   {
@@ -1897,7 +1897,7 @@
     "guide": "file-new-rows-with-rules",
     "caption": "The Rules box at the foot of the Categories page, with its Manage rules button circled.",
     "capturedAt": "2026-12-24",
-    "commit": "bccd6428",
+    "commit": "36f57085",
     "viewport": "1280x720"
   },
   {
@@ -1906,7 +1906,7 @@
     "guide": "file-new-rows-with-rules",
     "caption": "The Add a rule window: Payee is exactly chosen, CITY TRANSIT as the payee text, File under Transport, and Rename the payee to City Transit, with Only in this account and the amount range left empty.",
     "capturedAt": "2026-12-24",
-    "commit": "bccd6428",
+    "commit": "36f57085",
     "viewport": "1280x720"
   },
   {
@@ -1915,7 +1915,7 @@
     "guide": "file-new-rows-with-rules",
     "caption": "Editing the Greenfield Market transaction, with the Create a rule button circled beside Save and Cancel.",
     "capturedAt": "2026-12-24",
-    "commit": "bccd6428",
+    "commit": "36f57085",
     "viewport": "1280x720"
   },
   {
@@ -1924,7 +1924,7 @@
     "guide": "file-new-rows-with-rules",
     "caption": "The Add a rule window filled in from the transaction: Payee is exactly Greenfield Market. This row has no category, so File under says Don't change the category.",
     "capturedAt": "2026-12-24",
-    "commit": "bccd6428",
+    "commit": "36f57085",
     "viewport": "1280x720"
   },
   {
@@ -1933,7 +1933,7 @@
     "guide": "file-new-rows-with-rules",
     "caption": "Filed by your rules in the import preview: Greenfield Market on Aug 21, 2026 goes to Groceries, renamed Greenfield Market, and Metro Power on Aug 27, 2026 goes to Utilities, each with a ticked box to keep it.",
     "capturedAt": "2026-12-24",
-    "commit": "bccd6428",
+    "commit": "36f57085",
     "viewport": "1280x720"
   },
   {
@@ -1942,7 +1942,7 @@
     "guide": "file-new-rows-with-rules",
     "caption": "The Rules page: Payee contains GREENFIELD files under Groceries and renames it to Greenfield Market; Payee starts with METRO POWER files under Utilities, only in Everyday Checking; Payee is exactly SQ *BLUE BOTTLE files under Eating Out, for amounts up to $20.00. Each has Move up, Move down, Edit, Apply to past rows and Delete.",
     "capturedAt": "2026-12-24",
-    "commit": "bccd6428",
+    "commit": "36f57085",
     "viewport": "1280x720"
   },
   {
@@ -2044,7 +2044,7 @@
     "guide": "give-a-transaction-a-category",
     "caption": "The Edit transaction window with the Category list open.",
     "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "commit": "36f57085",
     "viewport": "1280x720"
   },
   {
@@ -2053,7 +2053,7 @@
     "guide": "give-a-transaction-a-category",
     "caption": "The list narrowed to just the transactions that still need a category.",
     "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "commit": "36f57085",
     "viewport": "1280x720"
   },
   {
@@ -2062,7 +2062,7 @@
     "guide": "give-a-transaction-a-category",
     "caption": "A transaction in the list marked \"Needs a category\", with the Needs a category filter button circled.",
     "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "commit": "36f57085",
     "viewport": "1280x720"
   },
   {
@@ -3501,7 +3501,7 @@
     "guide": "organise-your-categories",
     "caption": "The Add a category window with Childcare typed in the Name box.",
     "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "commit": "36f57085",
     "viewport": "1280x720"
   },
   {
@@ -3510,7 +3510,7 @@
     "guide": "organise-your-categories",
     "caption": "The confirmation for deleting a category, saying your transactions are kept and will need a category again.",
     "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "commit": "36f57085",
     "viewport": "1280x720"
   },
   {
@@ -3519,16 +3519,16 @@
     "guide": "organise-your-categories",
     "caption": "The Add a category window opened from Bills, with Sits under already set to Bills and Kind greyed out.",
     "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "commit": "36f57085",
     "viewport": "1280x720"
   },
   {
     "name": "organise-your-categories--tree",
     "file": "userguide/images/organise-your-categories--tree.png",
     "guide": "organise-your-categories",
-    "caption": "The Categories screen: Income and Spending groups, with sub-categories indented under their parent, and the Archived categories, Tags and Payee rules sections below.",
+    "caption": "The Categories screen: Income and Spending groups, with sub-categories indented under their parent, and the Archived categories, Tags and Rules sections below.",
     "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "commit": "36f57085",
     "viewport": "1280x720"
   },
   {
@@ -3990,7 +3990,7 @@
     "guide": "record-a-transaction",
     "caption": "The list: two Greenfield Market purchases marked Envelope: Groceries, the rent marked Bill: Rent, and Put in envelope on the spending that is in neither.",
     "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "commit": "36f57085",
     "viewport": "1280x720"
   },
   {
@@ -3999,7 +3999,7 @@
     "guide": "record-a-transaction",
     "caption": "The Envelope list under Category, set to Groceries.",
     "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "commit": "36f57085",
     "viewport": "1280x720"
   },
   {
@@ -4008,7 +4008,7 @@
     "guide": "record-a-transaction",
     "caption": "The filled-in window: 18.40 out of Everyday Checking, Greenfield Market, Groceries.",
     "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "commit": "36f57085",
     "viewport": "1280x720"
   },
   {
@@ -4017,7 +4017,7 @@
     "guide": "record-a-transaction",
     "caption": "The Record a transaction window as it opens, with today's date already filled in and Money out chosen.",
     "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "commit": "36f57085",
     "viewport": "1280x720"
   },
   {
@@ -4026,7 +4026,7 @@
     "guide": "record-a-transaction",
     "caption": "The Transactions screen: what has happened to your money, newest first, with the Record a transaction button circled.",
     "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "commit": "36f57085",
     "viewport": "1280x720"
   },
   {
@@ -4035,7 +4035,7 @@
     "guide": "record-a-transaction",
     "caption": "A pending Greenfield Market purchase, with its Mark cleared button circled.",
     "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "commit": "36f57085",
     "viewport": "1280x720"
   },
   {
@@ -4044,7 +4044,7 @@
     "guide": "record-a-transaction",
     "caption": "The Who it was with box with \"Green\" typed, showing Greenfield Market suggested underneath.",
     "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "commit": "36f57085",
     "viewport": "1280x720"
   },
   {
@@ -4053,7 +4053,7 @@
     "guide": "record-a-transaction",
     "caption": "The Put in envelope window for the Corner Kitchen purchase, with Eating Out chosen.",
     "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "commit": "36f57085",
     "viewport": "1280x720"
   },
   {
@@ -4569,7 +4569,7 @@
     "guide": "see-where-your-money-went",
     "caption": "The Tag list above the two Insights cards, set to All transactions.",
     "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "commit": "36f57085",
     "viewport": "1280x720"
   },
   {
@@ -5106,7 +5106,7 @@
     "guide": "split-a-transaction-across-categories",
     "caption": "Both lines filled in, 30 for Groceries and 12.50 for Eating Out, the figure now reading Adds up, and Save ready to select.",
     "capturedAt": "2026-12-24",
-    "commit": "b20b2fe4",
+    "commit": "36f57085",
     "viewport": "1280x720"
   },
   {
@@ -5115,7 +5115,7 @@
     "guide": "split-a-transaction-across-categories",
     "caption": "Editing Metro Power: its two lines, 98.3 for Bills → Utilities and 30 for Transport, adding up, with Add a line and Don't split below them.",
     "capturedAt": "2026-12-24",
-    "commit": "b20b2fe4",
+    "commit": "36f57085",
     "viewport": "1280x720"
   },
   {
@@ -5124,7 +5124,7 @@
     "guide": "split-a-transaction-across-categories",
     "caption": "The Category list with no Split button beside it, because Groceries is chosen under Envelope.",
     "capturedAt": "2026-12-24",
-    "commit": "b20b2fe4",
+    "commit": "36f57085",
     "viewport": "1280x720"
   },
   {
@@ -5133,7 +5133,7 @@
     "guide": "split-a-transaction-across-categories",
     "caption": "The Metro Power transaction in the list, -$128.30 on Aug 15, 2026, with a Split label and then Utilities, Transport where its category would be.",
     "capturedAt": "2026-12-24",
-    "commit": "b20b2fe4",
+    "commit": "36f57085",
     "viewport": "1280x720"
   },
   {
@@ -5142,7 +5142,7 @@
     "guide": "split-a-transaction-across-categories",
     "caption": "The first line filled in as 30 for Groceries, Left to split showing $12.50, and Save greyed out.",
     "capturedAt": "2026-12-24",
-    "commit": "b20b2fe4",
+    "commit": "36f57085",
     "viewport": "1280x720"
   },
   {
@@ -5151,7 +5151,7 @@
     "guide": "split-a-transaction-across-categories",
     "caption": "Split across categories: two empty lines, each with an amount and a category, and Left to split showing the whole $42.50.",
     "capturedAt": "2026-12-24",
-    "commit": "b20b2fe4",
+    "commit": "36f57085",
     "viewport": "1280x720"
   },
   {
@@ -5160,7 +5160,7 @@
     "guide": "split-a-transaction-across-categories",
     "caption": "The Record a transaction window with 42.50 entered, and the Split button beside Category circled.",
     "capturedAt": "2026-12-24",
-    "commit": "b20b2fe4",
+    "commit": "36f57085",
     "viewport": "1280x720"
   },
   {
@@ -5269,7 +5269,7 @@
     "guide": "tag-your-transactions",
     "caption": "The confirmation for deleting the tag reimbursable, saying it comes off 1 transaction and no money moves.",
     "capturedAt": "2026-12-24",
-    "commit": "b20b2fe4",
+    "commit": "36f57085",
     "viewport": "1280x720"
   },
   {
@@ -5278,7 +5278,7 @@
     "guide": "tag-your-transactions",
     "caption": "The Tags box in the Record a transaction window: vacation-2027 already added as a chip, and \"reimb\" being typed for the next one.",
     "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "commit": "36f57085",
     "viewport": "1280x720"
   },
   {
@@ -5287,7 +5287,7 @@
     "guide": "tag-your-transactions",
     "caption": "The Transactions list narrowed to the two transactions tagged vacation-2027, with the total for that tag across all pages: -$103.20.",
     "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "commit": "36f57085",
     "viewport": "1280x720"
   },
   {
@@ -5296,7 +5296,7 @@
     "guide": "tag-your-transactions",
     "caption": "The City Transit transaction in the list, -$62.00 on the Travel Card, with its two tags, reimbursable and vacation-2027, beside its name.",
     "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "commit": "36f57085",
     "viewport": "1280x720"
   },
   {
@@ -5305,7 +5305,7 @@
     "guide": "tag-your-transactions",
     "caption": "The Merge reimbursable into window, with vacation-2027 chosen under Into and a line saying what merging does.",
     "capturedAt": "2026-12-24",
-    "commit": "b20b2fe4",
+    "commit": "36f57085",
     "viewport": "1280x720"
   },
   {
@@ -5314,7 +5314,7 @@
     "guide": "tag-your-transactions",
     "caption": "The Rename vacation-2027 window, with the tag's name in the Name box.",
     "capturedAt": "2026-12-24",
-    "commit": "b20b2fe4",
+    "commit": "36f57085",
     "viewport": "1280x720"
   },
   {
@@ -5323,7 +5323,7 @@
     "guide": "tag-your-transactions",
     "caption": "The Tags section of the Categories page: reimbursable on 1 transaction and vacation-2027 on 2, each with Rename, Merge into and Delete.",
     "capturedAt": "2026-12-24",
-    "commit": "b20b2fe4",
+    "commit": "36f57085",
     "viewport": "1280x720"
   },
   {
@@ -5332,7 +5332,7 @@
     "guide": "tag-your-transactions",
     "caption": "The Tags section as a viewer sees it: the two tags and how many transactions each is on, with no buttons.",
     "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "commit": "36f57085",
     "viewport": "1280x720"
   },
   {
@@ -5749,7 +5749,7 @@
     "guide": "turn-regular-charges-into-bills",
     "caption": "The Add a bill window filled in from the charge: STREAMFLIX.COM, 15.49, every month on day 3.",
     "capturedAt": "2026-12-24",
-    "commit": "bccd6428",
+    "commit": "36f57085",
     "viewport": "1280x720"
   },
   {
@@ -5758,7 +5758,7 @@
     "guide": "turn-regular-charges-into-bills",
     "caption": "Looks like a bill on Budget: STREAMFLIX.COM, $15.49 monthly, next about Sep 3, 2026, seen 4 times in Everyday Checking; and PEAK FITNESS, $9.50 every two weeks, next about Aug 28, 2026, seen 5 times. Each has Add it, Already have it and Not a bill.",
     "capturedAt": "2026-12-24",
-    "commit": "bccd6428",
+    "commit": "36f57085",
     "viewport": "1280x720"
   },
   {
@@ -5767,7 +5767,7 @@
     "guide": "turn-regular-charges-into-bills",
     "caption": "Already have it opened under STREAMFLIX.COM: a list of your bills to choose from, with Link it and Cancel.",
     "capturedAt": "2026-12-24",
-    "commit": "bccd6428",
+    "commit": "36f57085",
     "viewport": "1280x720"
   },
   {
@@ -5776,7 +5776,7 @@
     "guide": "turn-regular-charges-into-bills",
     "caption": "STREAMFLIX.COM won't be suggested again., with an Undo button beside it, above the remaining suggestion.",
     "capturedAt": "2026-12-24",
-    "commit": "bccd6428",
+    "commit": "36f57085",
     "viewport": "1280x720"
   },
   {

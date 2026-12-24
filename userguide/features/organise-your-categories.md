@@ -20,7 +20,7 @@ them, delete the ones you'd never use, and add your own.
 
 1. Select **Categories** in the menu across the top.
 
-   ![The Categories screen: Income and Spending groups, with sub-categories indented under their parent, and the Archived categories, Tags and Payee rules sections below.](../images/organise-your-categories--tree.png)
+   ![The Categories screen: Income and Spending groups, with sub-categories indented under their parent, and the Archived categories, Tags and Rules sections below.](../images/organise-your-categories--tree.png)
 
 2. Select **Add a category**.
 

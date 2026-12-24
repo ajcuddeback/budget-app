@@ -65,7 +65,7 @@ derived from it, envelopes draw down against it, bills match to it, and reportin
    changed through `PATCH` (`409`), and `RECONCILED` cannot be set (`400`). A pending row already
    counts towards the balance, so clearing moves no figure.
 
-## Splits and tags (#96, 0.7.0)
+## Splits and tags (#96, 0.8.0)
 
 One store run is groceries plus household plus a gift. A **split** files one transaction under
 several categories; the account still moves once, by the total. A **tag** is a free-form label
@@ -102,7 +102,8 @@ several categories; the account still moves once, by the total. A **tag** is a f
     finds a split row with a line in that category, and "Needs a category" finds a split row with
     a line that has none. What's left and the check-in's figures never read a category
     (ADR-0064), so a split changes neither. The check-in's *categorise* step asks about unsplit
-    rows only: one answer cannot file several lines.
+    rows only: one answer cannot file several lines, and a rule's *Apply to past rows* (#97)
+    leaves a split row alone for the same reason (`RuleIT`).
 19. **Imports and bank rows** arrive unsplit and can be split afterwards. A re-import matches on
     `external_id` and never touches the lines; undoing an import deletes its rows and their lines.
 

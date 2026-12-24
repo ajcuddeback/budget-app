@@ -56,8 +56,9 @@ Kroger"*, once. New rows from a file import or a bank sync then arrive filed and
    one is changed like any row.
 8. **Apply to past rows** is a separate, previewed action on one rule:
    - It looks only at rows that **still need a category**: no category, not a transfer leg, not a
-     balance correction, not part of a card payment, not filed in an envelope. A row someone has
-     filed is never changed, so a rule cannot overwrite a person's choice.
+     balance correction, not part of a card payment, not filed in an envelope, and not split
+     (#96: a split row's lines carry its categories). A row someone has filed is never changed, so
+     a rule cannot overwrite a person's choice.
    - It files a row only where this rule is the **first** rule that matches it, as rule 3 says.
    - The preview gives the count and up to 20 rows. *Apply* then files up to **2,000** rows,
      newest first, and says how many. Run it again for more.
