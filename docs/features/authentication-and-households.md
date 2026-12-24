@@ -466,10 +466,16 @@ its own origin.
 
 **The invitation token is in the path, and that has a cost.** `POST
 /api/invitations/{token}/accept` is the API the spec asks for, so a request line containing a live
-invitation token exists. Nothing this application logs contains it — asserted in
-`CredentialDisclosureIT` against our own loggers — but Spring's request-line logging at `DEBUG`
-does, and so would any reverse proxy's access log. The shipped level is `INFO`. A deployment that
-fronts the API with nginx should exclude that path from its access log.
+invitation token exists. At `DEBUG`, Spring Security's `FilterChainProxy` ("Securing POST …",
+"Secured …") and Spring MVC's `DispatcherServlet` both log it. `CredentialPathLogFilter`, a Logback
+turbo filter in front of every logger, drops any line whose format string or `String` argument
+holds `api/invitations/` followed by a token-shaped segment, at every level, so this application's
+log never carries one. `CredentialPathLogIT` proves it at root `DEBUG`, and `CredentialDisclosureIT`
+asserts it across a full journey. Logs that do not go through Logback still record the URL: the
+shipped `web` container's nginx access log writes `GET /join/<token>` and the accept request at its
+default level until `frontend/nginx.conf` excludes those paths, and so would Tomcat's access log if
+an operator enabled it. A link that failed to accept stays live for the invitation's lifetime, so
+that log is a credential until then.
 
 **There is no endpoint that lists invitations.** The API table has create and revoke-by-id only, so
 the id comes from the creation response. Not an oversight to fix silently: adding a list endpoint

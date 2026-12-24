@@ -158,13 +158,12 @@ class CredentialDisclosureIT extends ApiTestBase {
      * And with debug logging on, which is what an operator turns on when something is wrong — the
      * worst possible moment for a log to start collecting credentials.
      *
-     * <p>One exception, and it is the framework's rather than ours: Spring MVC and Spring Security
-     * log the request line at {@code DEBUG}, and the invitation-acceptance route carries its token
-     * in the path ({@code POST /api/invitations/{token}/accept}). Nothing this application logs
-     * contains it — asserted below against our own loggers — but an operator running at {@code
-     * DEBUG}, or a reverse proxy writing an access log, will record that URL. That is a property of
-     * putting a credential in a path, it is recorded in the feature doc, and it is why the shipped
-     * level is INFO.
+     * <p>The invitation token is asserted against everything logged, the framework's loggers
+     * included. Spring MVC and Spring Security log the request line at {@code DEBUG}, and {@code
+     * POST /api/invitations/{token}/accept} carries the token in its path; {@code
+     * CredentialPathLogFilter} drops those lines ({@code CredentialPathLogIT} covers that route on
+     * its own). A reverse proxy's access log is outside this application and still records the URL
+     * — the feature doc says so.
      */
     @Test
     void logsNoPasswordOrTokenEvenWithDebugLoggingOn() {
@@ -172,10 +171,6 @@ class CredentialDisclosureIT extends ApiTestBase {
         Journey journey = walkThrough();
 
         String logged = String.join("\n", loggedLines(everything()));
-        String ours =
-                String.join(
-                        "\n",
-                        loggedLines(event -> event.getLoggerName().startsWith("com.budgetowl")));
 
         assertThat(logged)
                 .as("a request body is logged at DEBUG, and a record prints every component")
@@ -183,12 +178,10 @@ class CredentialDisclosureIT extends ApiTestBase {
                 .doesNotContain(JOINER_SECRET)
                 .doesNotContain(storedPasswordHash())
                 .doesNotContain(journey.bearerToken())
+                .doesNotContain(journey.invitationToken())
                 .doesNotContain(journey.sessionId())
                 .doesNotContain(journey.sessionCookie())
                 .doesNotContain("Bearer ");
-        assertThat(ours)
-                .as("nothing this application logs contains an invitation token")
-                .doesNotContain(journey.invitationToken());
     }
 
     @Test

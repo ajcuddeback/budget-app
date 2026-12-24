@@ -1648,3 +1648,20 @@ it answers) and refreshes on every write. `ApiClient` asks once per launch inste
 until it has a yes. A covered write waits for that read (up to 5 s) rather than going without a key; only a failed or timed-out read means no key.
 
 _Added 2026-12-05 — #55 clients._
+
+## A Logback turbo filter added before Spring Boot initialises logging is silently gone
+
+**Symptom.** A turbo filter added from `main`, a static initialiser or an early bean works in a unit
+test and does nothing in the running app or an `@SpringBootTest`: the line it should drop is logged.
+Spring Boot's `LoggingApplicationListener` resets the Logback context on
+`ApplicationEnvironmentPreparedEvent`, and a reset clears every turbo filter. Each new test context
+that initialises logging does it again, so even a filter installed by a bean can vanish from a cached
+context when a later slice test starts.
+
+**What to do.** Install from an `ApplicationListener<ApplicationEnvironmentPreparedEvent>` ordered at
+`LoggingApplicationListener.DEFAULT_ORDER + 1` and registered in `META-INF/spring.factories`, as
+`CredentialLogFilterInstaller` does, and make the install idempotent. Prove the filter with an IT
+that runs with it removed first: `CredentialPathLogIT` fails on the "Securing POST
+/api/invitations/…" line without it.
+
+_Added 2026-12-24 — invitation token in the DEBUG log._

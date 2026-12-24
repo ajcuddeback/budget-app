@@ -11,6 +11,8 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 
 ## [Unreleased]
 
+- Invitation links no longer appear in the server's own log, even with detailed logging turned on.
+
 ## [0.6.11] - 2026-12-22
 
 ### What's new

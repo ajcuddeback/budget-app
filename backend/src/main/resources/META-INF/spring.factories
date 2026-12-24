@@ -1,0 +1,4 @@
+# Runs straight after Spring Boot initialises logging, which resets Logback and clears its turbo
+# filters. See CredentialLogFilterInstaller.
+org.springframework.context.ApplicationListener=\
+com.budgetowl.config.CredentialLogFilterInstaller

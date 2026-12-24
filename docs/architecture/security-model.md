@@ -322,6 +322,28 @@ that combination is rejected by browsers anyway and signals a misunderstanding.
   pins `org.hibernate.orm.core` and that resolver to `INFO`, with the reasoning beside them. If a
   field must not reach a log, the only thing that proves it is a test that captures the log at the
   level an operator will actually use: `CredentialDisclosureIT` and `AccountDisclosureIT` do.
+- **A credential in a URL path is dropped from the log by a filter, not by a level.** `POST
+  /api/invitations/{token}/accept` carries a live invitation link, and at `DEBUG` Spring Security's
+  `FilterChainProxy` and Spring MVC's `DispatcherServlet` log the request line. A level pin would
+  be undone by one environment variable and would miss the next framework logger that prints a
+  path, so `CredentialPathLogFilter` (a Logback turbo filter, installed by
+  `CredentialLogFilterInstaller` straight after Spring Boot initialises logging) denies any event
+  whose format string or `String` argument holds `api/invitations/` and a token-shaped segment —
+  at every level, from every logger. It reads only those strings and never calls `toString()` on
+  an argument, because Logback asks it about every log call. If the backend is not Logback the
+  application refuses to start rather than run unfiltered. `CredentialPathLogIT` is the proof; a
+  new route that puts a credential in its path adds its marker to the filter and a test like it.
+  **Not covered:**
+  - A **bare token** with no path around it. At `TRACE`, `InvocableHandlerMethod` logs the
+    controller's arguments (`Arguments: [<token>, …]`) on the `org.springframework.web.method.HandlerMethod`
+    logger; that is held back only by the `HandlerMethod: INFO` pin in `application.yml`, so that
+    pin now guards the invitation token too.
+  - A path that reaches a log only inside a non-`String` argument or an exception message.
+  - Logs that bypass Logback: Tomcat's `AccessLogValve` (off by default; enabling
+    `server.tomcat.accesslog` writes the request line, token included, to a file), and the shipped
+    `web` container's nginx access log, which records `GET /join/<token>` and `POST
+    /api/invitations/<token>/accept` at its default level until `frontend/nginx.conf` excludes those
+    paths.
 - Error responses are RFC 7807 `application/problem+json` with a generic message. Stack traces,
   SQL, and framework internals never reach the client. The correlation id does — so support can
   find the real error in the logs.

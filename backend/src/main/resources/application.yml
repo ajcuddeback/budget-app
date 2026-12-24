@@ -183,7 +183,9 @@ logging:
     org.hibernate.orm.core: INFO
     org.springframework.web.servlet.mvc.method.annotation.ExceptionHandlerExceptionResolver: INFO
     # The same logger prints the same MethodArgumentNotValidException, rejected value and all, so
-    # pinning only the resolver above was half a control.
+    # pinning only the resolver above was half a control. At TRACE it also prints every handler
+    # argument, which for POST /api/invitations/{token}/accept is the bare invitation token (see
+    # the CredentialPathLogFilter note below).
     org.springframework.web.method.HandlerMethod: INFO
     #
     # Tomcat's request plumbing writes CREDENTIALS, not merely user data, which security-model.md
@@ -203,3 +205,14 @@ logging:
     org.apache.coyote.http11.Http11InputBuffer: INFO
     org.apache.tomcat.util.http.Rfc6265CookieProcessor: INFO
     org.apache.catalina.connector.CoyoteAdapter: INFO
+    #
+    # One credential is NOT handled by a level here: POST /api/invitations/{token}/accept carries a
+    # live invitation link in its path, and at DEBUG Spring Security's FilterChainProxy ("Securing
+    # POST /api/invitations/<token>/accept", "Secured ...") and DispatcherServlet log it. Pinning
+    # those two would silence every request line, and the next framework logger to print a path
+    # would leak it again. CredentialPathLogFilter, a Logback turbo filter installed straight after
+    # logging starts, drops any line carrying that path at every level. CredentialPathLogIT
+    # asserts it with the root logger at DEBUG. It cannot match a BARE token: at TRACE,
+    # InvocableHandlerMethod logs "Arguments: [<token>, ...]" on the HandlerMethod logger, which
+    # the HandlerMethod pin above holds back. Root at TRACE is safe for the invitation token only
+    # while that pin stays.
