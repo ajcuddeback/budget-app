@@ -85,59 +85,6 @@ List<Category> pickableCategories(List<Category> all) {
   return out;
 }
 
-/// One payee rule, as `GET /api/payee-rules` sends it: *"SQ \*BLUE BOTTLE → Eating Out"*.
-///
-/// Created only by completing a weekly check-in; this app lists and removes them, nothing else.
-final class PayeeRule {
-  const PayeeRule({
-    required this.id,
-    required this.payeeName,
-    required this.categoryName,
-    required this.categoryArchived,
-  });
-
-  factory PayeeRule.fromJson(JsonMap json) => PayeeRule(
-    id: json.string('id'),
-    payeeName: json.string('payeeName'),
-    categoryName: json.string('categoryName'),
-    categoryArchived: json.boolean('categoryArchived'),
-  );
-
-  final String id;
-
-  /// From a bank file: any script, so it is drawn in its own direction.
-  final String payeeName;
-  final String categoryName;
-
-  /// A rule on an archived category suggests nothing until the category is restored.
-  final bool categoryArchived;
-}
-
-final class PayeeRules {
-  const PayeeRules(this.rules, {required this.totalElements});
-
-  final List<PayeeRule> rules;
-  final int totalElements;
-}
-
-/// `GET /api/payee-rules`, one page of 200, by payee name — the web's request.
-final class PayeeRulesResource extends CachedResource<PayeeRules> {
-  @override
-  String get path => '/api/payee-rules';
-
-  @override
-  Map<String, String> get query => const {'page': '0', 'size': '200'};
-
-  @override
-  PayeeRules decode(JsonMap json) => PayeeRules([
-    for (final rule in json.objects('content')) PayeeRule.fromJson(rule),
-  ], totalElements: json.integer('totalElements'));
-}
-
-final payeeRulesProvider = NotifierProvider.autoDispose<PayeeRulesResource, Snapshot<PayeeRules>>(
-  PayeeRulesResource.new,
-);
-
 /// Every write the categories screen makes — `TransactionsWriter`'s pattern: sent only when the
 /// last request reached the server, never queued, and followed by every screen re-reading.
 final class CategoriesWriter {
@@ -177,9 +124,6 @@ final class CategoriesWriter {
 
   /// Its children go with it; its transactions stay, needing a category again (categories.md 6).
   Future<void> delete(Category category) => _write('DELETE', _one(category.id));
-
-  Future<void> removeRule(PayeeRule rule) =>
-      _write('DELETE', '/api/payee-rules/${Uri.encodeComponent(rule.id)}');
 }
 
 final categoriesWriterProvider = Provider<CategoriesWriter>(CategoriesWriter.new);

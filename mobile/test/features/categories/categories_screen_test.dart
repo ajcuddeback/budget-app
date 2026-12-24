@@ -11,7 +11,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../support/fixture_server.dart';
 import '../../support/harness.dart';
 
-/// Categories and payee rules (More → Categories) against `categories.generated.json`.
+/// Categories (More → Categories) against `categories.generated.json`. The rules moved to a screen
+/// of their own (#97, `rules_screen_test.dart`); this page links to it.
 void main() {
   final l = AppLocalizationsEn();
   final household =
@@ -19,12 +20,6 @@ void main() {
                   as Map<String, Object?>)['household']!
               as Map<String, Object?>)['householdId']!
           as String;
-  const blueBottle = PayeeRule(
-    id: 'rule-sq-blue-bottle',
-    payeeName: 'SQ *BLUE BOTTLE',
-    categoryName: 'Eating Out',
-    categoryArchived: false,
-  );
 
   Future<(FixtureServer, ProviderContainer)> open(
     WidgetTester tester, {
@@ -56,7 +51,8 @@ void main() {
     expect(find.text('Wedding'), findsNothing);
     await tap(tester, 'Show 1 archived');
     expect(find.text('Wedding'), findsOneWidget);
-    expect(server.served, contains('GET /api/payee-rules?page=0&size=200'));
+    expect(find.text(l.rules_manage), findsOneWidget, reason: 'the rules have their own screen');
+    expect(server.served.where((line) => line.contains('/api/payee-rules')), isEmpty);
   });
 
   testWidgets('adding a top-level category states its kind', (tester) async {
@@ -160,20 +156,6 @@ void main() {
     expect(find.text('Transport'), findsNothing);
   });
 
-  testWidgets('a payee rule is listed and removed, and nothing else', (tester) async {
-    final (server, _) = await open(tester, state: 'category-deleted');
-
-    await tap(tester, 'Show payee rules (2)');
-    expect(find.text('SQ *BLUE BOTTLE'), findsOneWidget);
-    expect(find.text('files under Dining'), findsOneWidget, reason: 'renamed in this story');
-    await tapVisible(tester, find.bySemanticsLabel('Remove SQ *BLUE BOTTLE'));
-
-    expect(writes(server), ['DELETE /api/payee-rules/rule-sq-blue-bottle']);
-    expect(server.state, 'rule-removed');
-    expect(find.text(l.checkIn_rules_removed), findsOneWidget);
-    expect(find.text('SQ *BLUE BOTTLE'), findsNothing);
-  });
-
   group('roles', () {
     testWidgets('a VIEWER reads everything and is offered nothing', (tester) async {
       await open(tester, state: 'categories-viewer', who: 'viewer');
@@ -181,10 +163,6 @@ void main() {
       expect(find.text('Add a category'), findsNothing);
       await tap(tester, 'Transport');
       expect(find.text('Edit'), findsNothing);
-      await tap(tester, 'Show payee rules (3)');
-      expect(find.text('SQ *BLUE BOTTLE'), findsOneWidget);
-      expect(find.text('Remove'), findsNothing);
-      expect(find.text(l.checkIn_rules_archived), findsOneWidget);
     });
 
     testWidgets("a VIEWER's forced write gets the translated 403", (tester) async {
@@ -195,7 +173,6 @@ void main() {
         () => container
             .read(categoriesWriterProvider)
             .create(const CategoryForm(name: 'Pets', kind: 'EXPENSE')),
-        () => container.read(categoriesWriterProvider).removeRule(blueBottle),
       ]) {
         // A real round trip through the shared transport: run outside the test's fake clock.
         await tester.runAsync(() async {
@@ -207,7 +184,7 @@ void main() {
         });
       }
 
-      expect(refusals.map((e) => e.status), [403, 403]);
+      expect(refusals.map((e) => e.status), [403]);
       expect(errorText(l, refusals.first, 'en'), 'Your role in this household is read-only.');
       expect(server.state, 'categories-viewer');
     });
@@ -222,14 +199,13 @@ void main() {
       await tap(tester, 'Add a category');
       expect(find.widgetWithText(AppBar, l.categories_addTitle), findsNothing, reason: 'no sheet');
       expect(find.text(l.offline_write), findsOneWidget);
-      await tap(tester, 'Show payee rules (3)');
-      await tapVisible(tester, find.bySemanticsLabel('Remove SQ *BLUE BOTTLE'));
-      expect(find.text(l.offline_write), findsWidgets);
 
       expect(
         await attempt(
           tester,
-          () => container.read(categoriesWriterProvider).removeRule(blueBottle),
+          () => container
+              .read(categoriesWriterProvider)
+              .create(const CategoryForm(name: 'Pets', kind: 'EXPENSE')),
         ),
         isA<AppError>().having((e) => e.kind, 'kind', AppErrorKind.offline),
       );

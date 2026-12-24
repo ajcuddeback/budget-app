@@ -268,7 +268,12 @@ final class FixtureServer implements HttpClientAdapter {
     final cashBackRead =
         options.method == 'GET' &&
         RegExp(r'^/api/(accounts/[^/]+/cash-back|reports/cash-back)$').hasMatch(uri.path);
-    if (match == null && (planLinkRead || cashBackRead)) {
+    // Rules and "Looks like a bill" (#97, #98) postdate every recording: there their reads answer 404
+    // as a server a release behind does, not a miss, and the phone leaves the section out. A test of
+    // them answers through [intercept] (`rules_shape.dart`).
+    final rulesRead =
+        options.method == 'GET' && RegExp(r'^/api/(rules|bill-suggestions)$').hasMatch(uri.path);
+    if (match == null && (planLinkRead || cashBackRead || rulesRead)) {
       // The shape ApiExceptionHandler gives a route that does not exist (NoResourceFoundException):
       // code request-rejected. A missing resource is code not-found, which is a different answer.
       return ResponseBody.fromString(

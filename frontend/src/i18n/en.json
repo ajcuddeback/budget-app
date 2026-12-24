@@ -359,6 +359,7 @@
   "rules.emptyReadOnly": "Ask an owner or member of your household to add one.",
   "rules.orderNote": "Rules are tried from the top. The first one that matches a row is used.",
   "rules.backToCategories": "Back to Categories",
+  "rules.back": "Back",
   "rules.kind.CONTAINS": "Payee contains",
   "rules.kind.STARTS_WITH": "Payee starts with",
   "rules.kind.EXACT": "Payee is exactly",
