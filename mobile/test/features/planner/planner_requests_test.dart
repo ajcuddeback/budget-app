@@ -254,6 +254,53 @@ void main() {
     });
   });
 
+  group('replacing a dated bill change (#85)', () {
+    ScenarioChange billChange(Map<String, Object?> payload, {String type = 'BILL'}) =>
+        ScenarioChange.fromJson({
+          'id': 'c1',
+          'seq': 1,
+          'kind': 'EDIT',
+          'targetType': type,
+          'targetId': 'b1',
+          'targetName': 'Rent',
+          'status': 'APPLIES',
+          'payload': payload,
+          'createdAt': '2026-12-04T09:00:00Z',
+        });
+    final dated = billChange({
+      'expectedAmount': '1500',
+      'effectiveFrom': '2027-03-01',
+      'endDate': '2027-06-30',
+    });
+
+    test('a date the sheet now leaves empty is cleared with an explicit null', () {
+      expect(clearingDates({'expectedAmount': '1600'}, dated, const ChangeForm(amount: '1600')), {
+        'expectedAmount': '1600',
+        'effectiveFrom': null,
+        'endDate': null,
+      });
+      expect(
+        clearingDates(
+          {'expectedAmount': '1600', 'effectiveFrom': '2027-04-01'},
+          dated,
+          ChangeForm(
+            amount: '1600',
+            date: CalendarDate(2027, 4, 1),
+            endDate: CalendarDate(2027, 6, 30),
+          ),
+        ),
+        {'expectedAmount': '1600', 'effectiveFrom': '2027-04-01'},
+        reason: "what is still on the sheet is the server's to keep",
+      );
+    });
+
+    test('nothing but a bill edit is touched', () {
+      final income = billChange({'amount': '1', 'effectiveFrom': '2027-03-01'}, type: 'INCOME');
+      expect(clearingDates({'amount': '2'}, income, const ChangeForm()), {'amount': '2'});
+      expect(clearingDates({'name': 'x'}, null, const ChangeForm()), {'name': 'x'});
+    });
+  });
+
   group('an add sends everything', () {
     test('a bill', () {
       final payload = buildPayload(

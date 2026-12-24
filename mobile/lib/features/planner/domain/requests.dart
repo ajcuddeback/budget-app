@@ -128,6 +128,29 @@ Map<String, Object?>? buildPayload({
   return payload.isEmpty ? null : payload;
 }
 
+/// What a replacement of a bill change must say to clear a date the change had (#85): the server
+/// keeps a date a replacement leaves out, so a phone a release behind never drops one, and only an
+/// explicit null removes it. Returns [payload] with those nulls added.
+Map<String, Object?> clearingDates(
+  Map<String, Object?> payload,
+  ScenarioChange? existing,
+  ChangeForm form,
+) {
+  if (existing == null ||
+      existing.kind != ChangeKind.edit ||
+      existing.targetType != TargetType.bill) {
+    return payload;
+  }
+  return {
+    ...payload,
+    if (existing.payload.endDate != null && form.endDate == null) 'endDate': null,
+    if (existing.payload.effectiveFrom != null &&
+        payload.containsKey('expectedAmount') &&
+        form.date == null)
+      'effectiveFrom': null,
+  };
+}
+
 /// `POST /api/scenarios/{id}/changes`. The debt plan has no target id.
 Map<String, Object?> createChangeBody({
   required ChangeKind kind,

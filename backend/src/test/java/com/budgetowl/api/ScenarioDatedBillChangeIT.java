@@ -200,6 +200,74 @@ class ScenarioDatedBillChangeIT extends PlannerTestBase {
         assertThat(after.get("difference").get("left").asString()).isEqualTo("0.0000");
     }
 
+    /** CLAUDE.md #11: a phone that predates dated bill changes replaces the whole payload. */
+    @Test
+    void an_older_phone_replacing_a_dated_change_keeps_its_dates_and_only_a_null_clears_them() {
+        ApiClient owner = seedHousehold().owner();
+        Plan plan = seedPlan(owner);
+        UUID scenario = scenario(owner, "Rent up, then stops");
+        YearMonth from = NOW.plusMonths(3);
+        UUID change =
+                change(
+                        owner,
+                        scenario,
+                        "EDIT",
+                        "BILL",
+                        plan.rent(),
+                        "{\"expectedAmount\":\"1000.00\",\"effectiveFrom\":\"%s-01\",\"endDate\":\"%s\"}"
+                                .formatted(from, from.plusMonths(2).atEndOfMonth()));
+
+        // The whole form as an older phone sends it: the amount, a new name, no dates.
+        ApiResponse replaced =
+                owner.patch(
+                        "/api/scenarios/" + scenario + "/changes/" + change,
+                        "{\"payload\":{\"name\":\"Flat\",\"expectedAmount\":\"1050.00\"}}");
+        assertThat(replaced.status()).as(replaced.body()).isEqualTo(200);
+        JsonNode payload = changePayload(owner, scenario, change);
+        assertThat(payload.get("expectedAmount").asString()).isEqualTo("1050.00");
+        assertThat(payload.get("effectiveFrom").asString()).isEqualTo(from + "-01");
+        assertThat(payload.get("endDate").asString())
+                .isEqualTo(from.plusMonths(2).atEndOfMonth().toString());
+        assertThat(difference(owner, scenario, from.minusMonths(1)))
+                .as("the months before the date still keep their amount")
+                .isEqualTo("0.0000");
+        assertThat(difference(owner, scenario, from)).isEqualTo("-150.0000");
+
+        // An explicit null is the only way to clear one.
+        ApiResponse cleared =
+                owner.patch(
+                        "/api/scenarios/" + scenario + "/changes/" + change,
+                        "{\"payload\":{\"expectedAmount\":\"1050.00\",\"endDate\":null}}");
+        assertThat(cleared.status()).as(cleared.body()).isEqualTo(200);
+        JsonNode after = changePayload(owner, scenario, change);
+        assertThat(after.get("effectiveFrom").asString()).isEqualTo(from + "-01");
+        assertThat(after.get("endDate") == null || after.get("endDate").isNull()).isTrue();
+    }
+
+    /** The planner's debt term follows the real rule: a bill that ends carries nothing after it. */
+    @Test
+    void ending_a_bill_that_pays_a_debt_counts_the_debts_minimum_on_its_own_after_the_end() {
+        ApiClient owner = seedHousehold().owner();
+        Plan plan = seedPlan(owner);
+        UUID scenario = scenario(owner, "Car payment by hand");
+        YearMonth last = NOW.plusMonths(2);
+        change(
+                owner,
+                scenario,
+                "EDIT",
+                "BILL",
+                plan.carPayment(),
+                "{\"endDate\":\"%s\"}".formatted(last.atEndOfMonth()));
+
+        JsonNode after = comparison(owner, scenario, last.plusMonths(1));
+        assertThat(after.get("difference").get("billsExcludingDebts").asString())
+                .isEqualTo("0.0000");
+        assertThat(after.get("scenario").get("debtPayments").asString())
+                .as("the loan's minimum is still paid, now on its own")
+                .isEqualTo(after.get("real").get("debtPayments").asString());
+        assertThat(after.get("difference").get("left").asString()).isEqualTo("0.0000");
+    }
+
     @Test
     void a_viewer_cannot_make_a_dated_bill_change() {
         Household household = seedHousehold();
@@ -232,6 +300,15 @@ class ScenarioDatedBillChangeIT extends PlannerTestBase {
 
     private static long billVersion(ApiClient client, UUID bill) {
         return ok(client.get("/api/bills/" + bill + "?period=" + NOW)).get("version").asLong();
+    }
+
+    private static JsonNode changePayload(ApiClient client, UUID scenario, UUID change) {
+        for (JsonNode one : ok(client.get("/api/scenarios/" + scenario)).get("changes")) {
+            if (change.toString().equals(one.get("id").asString())) {
+                return one.get("payload");
+            }
+        }
+        throw new AssertionError("no change " + change);
     }
 
     private static JsonNode line(JsonNode lines, String name) {

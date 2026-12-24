@@ -140,19 +140,20 @@ class _ChangeSheetState extends ConsumerState<ChangeSheet> {
     final scheduleIncomplete = _hasPlanFields && _schedule.missing.isNotEmpty;
     setState(() => _missingDate = retireNeedsDate);
     if (!valid || retireNeedsDate || scheduleIncomplete) return;
+    final form = ChangeForm(
+      name: _name.text,
+      amount: _amount.text,
+      schedule: _schedule,
+      // A one-time item's date is its own start: no start date is sent (#104).
+      startDate: _schedule.kind == ScheduleKind.oneTime ? null : _startDate,
+      date: _date,
+      endDate: _endDate,
+      month: _isGoal ? _goalMonth : null,
+    );
     final payload = buildPayload(
       type: _t.type,
       kind: _t.kind,
-      form: ChangeForm(
-        name: _name.text,
-        amount: _amount.text,
-        schedule: _schedule,
-        // A one-time item's date is its own start: no start date is sent (#104).
-        startDate: _schedule.kind == ScheduleKind.oneTime ? null : _startDate,
-        date: _date,
-        endDate: _endDate,
-        month: _isGoal ? _goalMonth : null,
-      ),
+      form: form,
       real: _t.real,
       month: widget.month.wire,
     );
@@ -169,7 +170,12 @@ class _ChangeSheetState extends ConsumerState<ChangeSheet> {
     try {
       final existing = _t.existing;
       if (existing != null && _t.kind != ChangeKind.remove) {
-        await writer.replaceChange(widget.scenarioId, existing, payload);
+        // A date the change had and the sheet now leaves empty is cleared out loud (#85).
+        await writer.replaceChange(
+          widget.scenarioId,
+          existing,
+          clearingDates(payload, existing, form),
+        );
       } else {
         // One change per item: taking the earlier one out first lets this one stand alone.
         if (existing != null) await writer.removeChange(widget.scenarioId, existing);

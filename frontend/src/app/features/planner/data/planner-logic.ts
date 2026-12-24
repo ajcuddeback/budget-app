@@ -138,6 +138,29 @@ export function buildPayload(
   return Object.keys(payload).length === 0 ? null : payload;
 }
 
+/**
+ * What a replacement of a bill change must say to clear a date the change had (#85): the server
+ * keeps a date a replacement leaves out, so an older phone never drops one, and only an explicit
+ * `null` removes it. Returns the payload with those `null`s added.
+ */
+export function clearingDates(
+  payload: ChangePayload,
+  existing: ScenarioChange | null,
+  form: ChangeFormValue,
+): ChangePayload {
+  if (existing?.kind !== 'EDIT' || existing.targetType !== 'BILL') {
+    return payload;
+  }
+  const cleared: ChangePayload = { ...payload };
+  if (existing.payload.endDate && !form.endDate) {
+    cleared.endDate = null;
+  }
+  if (existing.payload.effectiveFrom && cleared.expectedAmount !== undefined && !form.date) {
+    cleared.effectiveFrom = null;
+  }
+  return cleared;
+}
+
 /** The amount a payload sets, whichever field its target keeps it in. */
 export function payloadAmount(payload: ChangePayload): string | null {
   return (
@@ -187,7 +210,7 @@ export function previewRows(change: ScenarioChange, live: RealItem | null): Prev
   if (amount !== null) {
     rows.push({ field: 'amount', from: live?.amount ?? null, to: amount });
   }
-  if (payload.effectiveFrom !== undefined) {
+  if (payload.effectiveFrom != null) {
     rows.push({ field: 'effectiveFrom', from: null, to: payload.effectiveFrom });
   }
   if (payload.schedule !== undefined) {
@@ -202,7 +225,7 @@ export function previewRows(change: ScenarioChange, live: RealItem | null): Prev
   if (payload.fromPeriod !== undefined) {
     rows.push({ field: 'fromPeriod', from: null, to: payload.fromPeriod });
   }
-  if (payload.endDate !== undefined) {
+  if (payload.endDate != null) {
     // A bill's end date (#85) is not income's last pay date, and is worded as its own field.
     rows.push({
       field: change.targetType === 'BILL' ? 'endsOn' : 'endDate',
@@ -247,6 +270,7 @@ export function editBase(real: RealItem, payload: ChangePayload | null): RealIte
     schedule: payload.schedule ? requestAsSchedule(payload.schedule) : real.schedule,
     startDate: payload.startDate ?? real.startDate,
     endDate: payload.endDate ?? real.endDate ?? null,
+    effectiveFrom: payload.effectiveFrom ?? null,
     version: real.version,
     period: payload.fromPeriod ?? real.period ?? null,
   };

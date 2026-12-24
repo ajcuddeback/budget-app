@@ -386,7 +386,9 @@ for any date the bill cannot fall on).
   field first. Dates are 1900–9999, as the start date's are.
 - **A linked debt's minimum.** "In bills" means this month's bills term carried it, so in a month
   after its bill ends the debt's minimum counts on its own (`debtMinimumsNotInBills`) and `left`
-  does not quietly rise. The payoff ladder still pays the debt on its bill's cadence.
+  does not quietly rise. The debt plan follows the same rule: from the first month the bill no
+  longer falls in, the debt pays its own minimum as if no bill were linked (`debt-plan.md`, "When
+  the bill ends").
 - **API (grows only).** `POST /api/bills` takes an optional `endDate`. `PATCH` takes it three-way:
   absent leaves it, `null` removes it, a date sets it. **An older phone's edit sends no `endDate`,
   so it never drops one**; `BillEndDateIT` pins that with a whole-form edit from a phone a release

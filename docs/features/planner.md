@@ -928,11 +928,20 @@ A scenario changes a bill the way the real bill changes (ADR-0056 and "A bill en
   only with a changed amount) and **Ends on (optional)** on a repeating bill's add or edit (sent
   only when it differs from the real bill's). The change list says *"From 1 Mar 2027"* and *"Ends
   30 Jun 2027"* under the change, so a month before it that looks unchanged reads as it should.
+- **Replacing a dated change keeps its dates.** `PATCH .../changes/{id}` on a bill change whose
+  stored payload has `effectiveFrom` or `endDate` keeps them when the new payload leaves them out,
+  as the real bill's `PATCH` keeps `endDate`: a phone that predates them replaces the whole payload
+  without them and must not drop a date it cannot see. Only an explicit `null` clears one.
+  `effectiveFrom` is kept only beside an amount. The web and the phone send that `null` when a date
+  the change had is emptied on the form (`clearingDates`), and an edit's form starts from the
+  change's own date. `ScenarioDatedBillChangeIT` pins an older phone's whole-form replacement.
+- **A debt the bill pays.** Ending, in a scenario, a bill that pays a debt counts the debt's minimum
+  on its own from the month after, by the summary's rule, so `left` does not rise; the real debt plan
+  does the same after a real end date (`debt-plan.md`, "When the bill ends").
 - **Upgrade.** A change saved before 0.7.0 has neither field and keeps its meaning: an amount with
   no date is still one figure for every date (`BillEndDateUpgradeIT`). The payload grows only, so a
   build that predates it reads such a change (its parser takes the two names already, for income)
-  and applies it through the server. An older phone that *edits* the change sends a payload without
-  them, which replaces it, as for any field it does not know.
+  and applies it through the server.
 - **Moves no money** (CLAUDE.md #13): a planning figure, as every planner line is.
 - Tests: `ScenarioDatedBillChangeIT` (from-a-date, a real change before it kept, an end freeing the
   amount from the month after, an added bill ending, refusals, apply writing the dated row and the

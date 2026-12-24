@@ -381,6 +381,21 @@ escrow included, and the minimum it carries is not counted again. A debt's own `
 money paid outside any bill, so the summary's `planExtra` includes it, beside `left` and never
 subtracted, as the plan's extra is.
 
+**When the bill ends (#85, 0.7.0).** A linked bill with an end date pays the debt on its dates up to
+and including that day. A month in which it has no such date (every month after the end, and the
+end month itself when its date falls after the end) pays the debt's **own minimum**, plus its own
+extra, exactly as if no bill were linked. That is the bills term's own rule: a bill that falls in a
+month carries the debt's minimum there, and one that does not leaves the minimum to be counted on
+its own (`debtMinimumsNotInBills`), so What's left and the plan agree in every month. Before the end
+nothing changes. It applies wherever a month's own payment is read (`OwnPayments.paymentIn`): the
+debt page's projection and schedule, the payoff ladder, the payoff and debt-free months, the
+interest saved and the debt plan's chart. `OwnPayments.mostInAMonth` bounds the minimum as well, so
+the ladder's early exit stays a bound. The Planner reads a month's debt term through the same
+summary rule, so a scenario that ends a debt's bill counts the minimum on its own from the month
+after (`ScenarioDatedBillChangeIT`). `DebtBillEndIT` pins it: the payments either side of the end,
+the payoff month and interest equal to the same loan with no bill paying $100 of its own until that
+month, the debt plan's rung, and What's left's `debtPayments` in both months.
+
 **A payment recorded from a bill records what went to the loan.** The check-in's *"Also record this
 against …"* writes the occurrence's amount less the parts, or, unconfirmed and above the minimum per
 payment, the minimum per payment; nothing when that is zero. A payment logged by hand is the amount

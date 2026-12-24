@@ -202,7 +202,15 @@ public class DebtBalanceService {
                 laterChange = from;
             }
         }
-        return new OwnPayments(minimum, bill.recurrence(), split, extra, billAmountOn, laterChange);
+        // A bill that ends pays the debt up to its end date, and the minimum from then on (#85).
+        return new OwnPayments(
+                minimum,
+                bill.recurrence(),
+                split,
+                extra,
+                billAmountOn,
+                laterChange,
+                bill.endDate().orElse(null));
     }
 
     private Currency baseCurrencyOf(UUID householdId) {

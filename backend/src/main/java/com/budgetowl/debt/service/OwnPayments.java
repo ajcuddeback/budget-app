@@ -31,6 +31,11 @@ import java.util.function.Function;
  * @param laterBillChange the first date after the split's day on which the bill's amount changes,
  *     within the months a projection covers; null when it does not. A change beyond them cannot
  *     move a projection, so it is not recorded here (ADR-0056)
+ * @param billEndDate the linked bill's last day (#85), or null when it goes on. The bill pays the
+ *     debt on its dates up to and including it; a month in which it has no such date, the month it
+ *     ends in included, pays the minimum, exactly as if no bill were linked. That is the month's
+ *     bills term too: a bill that falls in a month carries the debt's minimum there, and one that
+ *     does not leaves it to be counted on its own (bills-and-income.md, "What is left to spend")
  */
 public record OwnPayments(
         Money minimum,
@@ -38,7 +43,19 @@ public record OwnPayments(
         BillSplit split,
         Money extraPerMonth,
         Function<LocalDate, Money> billAmountOn,
-        LocalDate laterBillChange) {
+        LocalDate laterBillChange,
+        LocalDate billEndDate) {
+
+    /** A bill that goes on: every debt before a bill could end. */
+    public OwnPayments(
+            Money minimum,
+            Recurrence cadence,
+            BillSplit split,
+            Money extraPerMonth,
+            Function<LocalDate, Money> billAmountOn,
+            LocalDate laterBillChange) {
+        this(minimum, cadence, split, extraPerMonth, billAmountOn, laterBillChange, null);
+    }
 
     /** A bill amount that is dated, with no change of it known to fall in the projection window. */
     public OwnPayments(
@@ -47,12 +64,12 @@ public record OwnPayments(
             BillSplit split,
             Money extraPerMonth,
             Function<LocalDate, Money> billAmountOn) {
-        this(minimum, cadence, split, extraPerMonth, billAmountOn, null);
+        this(minimum, cadence, split, extraPerMonth, billAmountOn, null, null);
     }
 
     /** Paid at one bill amount on every date: every debt before the bill's amount was dated. */
     public OwnPayments(Money minimum, Recurrence cadence, BillSplit split, Money extraPerMonth) {
-        this(minimum, cadence, split, extraPerMonth, null, null);
+        this(minimum, cadence, split, extraPerMonth, null, null, null);
     }
 
     public OwnPayments {
@@ -76,8 +93,8 @@ public record OwnPayments(
      */
     public Money paymentIn(YearMonth month) {
         Money base = minimum;
-        if (cadence != null) {
-            List<LocalDate> dates = cadence.datesIn(month);
+        List<LocalDate> dates = cadence == null ? List.of() : billDatesIn(month);
+        if (!dates.isEmpty()) {
             if (billAmountOn == null) {
                 base = split.towardTheLoan().times(dates.size());
             } else {
@@ -90,6 +107,19 @@ public record OwnPayments(
             }
         }
         return base.plus(extraPerMonth);
+    }
+
+    /**
+     * The bill's dates in {@code month} that pay the debt: none after its end date (#85). Empty for
+     * a month the bill no longer falls in, which then pays the minimum. Before the end, every date
+     * the cadence gives, as it always was.
+     */
+    private List<LocalDate> billDatesIn(YearMonth month) {
+        List<LocalDate> dates = cadence.datesIn(month);
+        if (billEndDate == null || month.isBefore(YearMonth.from(billEndDate))) {
+            return dates;
+        }
+        return dates.stream().filter(date -> !date.isAfter(billEndDate)).toList();
     }
 
     /**
@@ -109,6 +139,10 @@ public record OwnPayments(
                         case YEARLY, IRREGULAR, ONE_TIME -> 5;
                     };
             base = split.towardTheLoan().times(most);
+            if (billEndDate != null && minimum.compareTo(base) > 0) {
+                // After the bill ends the debt pays its minimum, which may be the larger (#85).
+                base = minimum;
+            }
         }
         return base.plus(extraPerMonth);
     }

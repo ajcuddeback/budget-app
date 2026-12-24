@@ -164,7 +164,8 @@ export class ChangeDialogComponent {
           name: base?.name ?? '',
           amount: base ? trimAmount(base.amount) : '',
           startDate: base?.startDate ?? '',
-          date: this.today(),
+          // An edit of a dated bill change starts from its own date (#85).
+          date: base?.effectiveFrom ?? this.today(),
           endDate: base?.endDate ?? '',
           month: base?.period ?? '',
         },

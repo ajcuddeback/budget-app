@@ -7,6 +7,7 @@ import {
   ChangeFormValue,
   addBase,
   buildPayload,
+  clearingDates,
   canApply,
   defaultMonth,
   directionOf,
@@ -231,6 +232,45 @@ describe('a dated bill change (#85)', () => {
     expect(editBase({ ...RENT, endDate: '2027-09-30' }, { name: 'Flat' }).endDate).toBe(
       '2027-09-30',
     );
+  });
+});
+
+describe('replacing a dated bill change (#85)', () => {
+  const dated = change({
+    payload: { expectedAmount: '1500', effectiveFrom: '2027-03-01', endDate: '2027-06-30' },
+  });
+
+  it('clears a date the form now leaves empty with an explicit null, and keeps the rest out', () => {
+    expect(
+      clearingDates(
+        { expectedAmount: '1600' },
+        dated,
+        form({ amount: '1600', date: '', endDate: '' }),
+      ),
+    ).toEqual({ expectedAmount: '1600', effectiveFrom: null, endDate: null });
+    // Dates still on the form are already in the payload, or are the server's to keep.
+    expect(
+      clearingDates(
+        { expectedAmount: '1600', effectiveFrom: '2027-04-01' },
+        dated,
+        form({ amount: '1600', date: '2027-04-01', endDate: '2027-06-30' }),
+      ),
+    ).toEqual({ expectedAmount: '1600', effectiveFrom: '2027-04-01' });
+  });
+
+  it('touches nothing but a bill edit', () => {
+    const income = change({
+      targetType: 'INCOME',
+      payload: { amount: '1', effectiveFrom: '2027-03-01' },
+    });
+    expect(clearingDates({ amount: '2' }, income, form({ date: '' }))).toEqual({ amount: '2' });
+    expect(clearingDates({ name: 'x' }, null, form())).toEqual({ name: 'x' });
+  });
+
+  it('starts the form from the date the change already has', () => {
+    expect(
+      editBase(RENT, { expectedAmount: '1500', effectiveFrom: '2027-03-01' }).effectiveFrom,
+    ).toBe('2027-03-01');
   });
 });
 
