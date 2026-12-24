@@ -236,8 +236,8 @@ public interface CardItemPaymentRepository extends Repository<CardItemPayment, U
     BigDecimal paidBetween(
             @Param("householdId") UUID householdId,
             @Param("cardId") UUID cardId,
-            @Param("from") java.time.LocalDate from,
-            @Param("to") java.time.LocalDate to);
+            @Param("from") LocalDate from,
+            @Param("to") LocalDate to);
 
     /** The payments that arrived on the card between two dates, oldest first. */
     @Query(
@@ -254,8 +254,8 @@ public interface CardItemPaymentRepository extends Repository<CardItemPayment, U
     List<com.budgetowl.transaction.domain.Transaction> incomingBetween(
             @Param("householdId") UUID householdId,
             @Param("cardId") UUID cardId,
-            @Param("from") java.time.LocalDate from,
-            @Param("to") java.time.LocalDate to);
+            @Param("from") LocalDate from,
+            @Param("to") LocalDate to);
 
     /** Whether any payment arrived on the card dated on or after {@code since}. */
     @Query(
@@ -270,5 +270,5 @@ public interface CardItemPaymentRepository extends Repository<CardItemPayment, U
     boolean paidSince(
             @Param("householdId") UUID householdId,
             @Param("cardId") UUID cardId,
-            @Param("since") java.time.LocalDate since);
+            @Param("since") LocalDate since);
 }

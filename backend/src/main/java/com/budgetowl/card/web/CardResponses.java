@@ -1,9 +1,9 @@
 package com.budgetowl.card.web;
 
 import com.budgetowl.bill.service.BillService;
-import com.budgetowl.card.persistence.CardReminderRow;
 import com.budgetowl.card.service.CardPaymentResult;
 import com.budgetowl.card.service.CardPaymentView;
+import com.budgetowl.card.service.CardReminder;
 import com.budgetowl.card.service.CardView;
 import com.budgetowl.card.service.LumpSumView;
 import com.budgetowl.card.web.CardUsageResponses.CreditUsageResponse;
@@ -249,7 +249,7 @@ public final class CardResponses {
     /** One unpaid item: which, on which card, and its date. */
     public record CardReminderResponse(UUID transactionId, UUID accountId, LocalDate date) {
 
-        public static CardReminderResponse of(CardReminderRow row) {
+        public static CardReminderResponse of(CardReminder row) {
             return new CardReminderResponse(row.transactionId(), row.accountId(), row.date());
         }
     }

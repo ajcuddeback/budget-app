@@ -311,6 +311,8 @@ class MobileAccountsFixtureIT extends ApiTestBase {
         record.send(who, "GET", CARD_USAGE, null);
         record.send(who, "GET", card, null);
         record.send(who, "GET", "/api/bills?period=2026-08&includeInactive=false", null);
+        // What the phone books card reminders from (#23).
+        record.send(who, "GET", "/api/card-reminders", null);
     }
 
     /** As {@link #name}, and the two things only a card story has: its transfer and its debt. */

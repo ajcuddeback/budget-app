@@ -13,7 +13,6 @@ import com.budgetowl.card.domain.CreditUsage;
 import com.budgetowl.card.persistence.CardItemPaymentRepository;
 import com.budgetowl.card.persistence.CardItemRow;
 import com.budgetowl.card.persistence.CardPaymentRow;
-import com.budgetowl.card.persistence.CardReminderRow;
 import com.budgetowl.category.domain.Category;
 import com.budgetowl.category.domain.CategoryKind;
 import com.budgetowl.category.persistence.CategoryRepository;
@@ -153,12 +152,16 @@ public class CardService {
      * card's already shows a member every one.
      */
     @Transactional(readOnly = true)
-    public List<CardReminderRow> reminders(UUID actorId) {
+    public List<CardReminder> reminders(UUID actorId) {
         UUID householdId = memberships.requireMembership(actorId).household().id();
-        return cardItems.unpaidItemsSince(
-                householdId,
-                LocalDate.now(clock).minusDays(REMINDER_WINDOW_DAYS),
-                PageRequest.of(0, MAXIMUM_ITEMS));
+        return cardItems
+                .unpaidItemsSince(
+                        householdId,
+                        LocalDate.now(clock).minusDays(REMINDER_WINDOW_DAYS),
+                        PageRequest.of(0, MAXIMUM_ITEMS))
+                .stream()
+                .map(row -> new CardReminder(row.transactionId(), row.accountId(), row.date()))
+                .toList();
     }
 
     /** The card's page. Any member may read it. */
