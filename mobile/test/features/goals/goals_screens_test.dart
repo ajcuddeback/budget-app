@@ -232,7 +232,7 @@ void main() {
         expect(sent.single.containsKey('intoAccountId'), isFalse);
       });
 
-      testWidgets('the goal\'s own account records the goal only, and says so (#93)', (
+      testWidgets("the goal's own account records the goal only, and says so (#93)", (
         tester,
       ) async {
         final p = await goalPage(tester, 'Emergency fund', state: 'set-aside');
