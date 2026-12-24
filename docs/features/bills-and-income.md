@@ -737,7 +737,12 @@ Before any of that, Mark paid reads `transaction-candidates` for the occurrence;
 2026, already recorded* chosen and *Record a new one* beside it (the bank row offer's look, and only
 the bank's offer when it is that same row). Chosen, it hides Paid from and **Mark bill paid** links it
 through the picker's own path; it works with no account at all. No suggestion, a failed read or an
-older server: exactly as before. The row menu's "Paid from another account…" does not read it.
+older server: exactly as before. Every way into the dialog, "Paid from another account…" included,
+reads it, alongside the bank check rather than after it; an answer that lands after another dialog
+opened is dropped, and further taps wait for it. The server's `debtPrompt` and `existingPayment`
+decide the debt box on this path. While it is chosen the lede reads *Pick the money out that paid
+{name}. No second payment is recorded.* A deposit list that answers after the Received dialog closed
+or moved to another paycheck is dropped too (security review), and Received waits while it loads.
 It offers **Paid from** an account (then remembered for next time) or **Use a transaction already recorded**; with no
 account it says "Add an account to record this payment" and links to Accounts. A row's menu has
 "Paid from another account…". Every paid request sends `requireTransaction: true`; a chosen
