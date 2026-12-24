@@ -99,7 +99,10 @@ public class ImportController {
                                 body.suspectedDuplicates() == SuspectedChoice.INCLUDE,
                                 overrides,
                                 answers(body.answers()),
-                                cardPayments(body.cardPayments())));
+                                cardPayments(body.cardPayments()),
+                                body.skipRules() == null
+                                        ? null
+                                        : new java.util.HashSet<>(body.skipRules())));
         if (!batch.created()) {
             return ResponseEntity.ok(BatchResponse.of(batch));
         }

@@ -90,7 +90,8 @@ class ImportRedactionTest {
                                         4,
                                         CardPaymentKind.SPLIT,
                                         null,
-                                        List.of(new CardPartRequest(UUID.randomUUID(), AMOUNT))))));
+                                        List.of(new CardPartRequest(UUID.randomUUID(), AMOUNT)))),
+                        List.of(3)));
         assertRedacted(options);
         assertRedacted(
                 new SaveMappingRequest(
@@ -152,6 +153,17 @@ class ImportRedactionTest {
         assertRedacted(
                 new ImportPreview.Statement(day, day, amount, FileReading.AccountHint.MATCHES));
         assertRedacted(new ImportPreview.Totals(amount, amount.negate(), "GBP"));
+        assertRedacted(
+                new ImportPreview.RuledRow(
+                        3,
+                        day,
+                        amount,
+                        PAYEE,
+                        UUID.randomUUID(),
+                        PAYEE,
+                        UUID.randomUUID(),
+                        NOTE,
+                        PAYEE));
         assertRedacted(
                 new ImportPreview.Attention(
                         3,

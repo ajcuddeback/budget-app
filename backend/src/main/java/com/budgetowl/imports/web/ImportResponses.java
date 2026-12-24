@@ -57,7 +57,9 @@ public final class ImportResponses {
             boolean textCut,
             CsvResponse csv,
             List<ImportPreview.CardPaymentRow> cardPayments,
-            boolean cardPaymentsTruncated) {
+            boolean cardPaymentsTruncated,
+            List<ImportPreview.RuledRow> rules,
+            boolean rulesTruncated) {
 
         static PreviewResponse of(ImportPreview preview) {
             return new PreviewResponse(
@@ -92,7 +94,9 @@ public final class ImportResponses {
                             ? null
                             : CsvResponse.of(preview.csv(), preview.mappingMatchesSaved()),
                     preview.cardPayments(),
-                    preview.cardPaymentsTruncated());
+                    preview.cardPaymentsTruncated(),
+                    preview.rules(),
+                    preview.rulesTruncated());
         }
 
         @Override
