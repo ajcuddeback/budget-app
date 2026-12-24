@@ -42,7 +42,7 @@ public class PayeeRule implements HouseholdOwned {
     @Column(name = "household_id", nullable = false, updatable = false)
     private UUID householdId;
 
-    @Column(name = "payee_id", nullable = false, updatable = false)
+    @Column(name = "payee_id")
     private UUID payeeId;
 
     @Column(name = "category_id")
