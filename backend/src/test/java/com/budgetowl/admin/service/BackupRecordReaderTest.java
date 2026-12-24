@@ -257,7 +257,9 @@ class BackupRecordReaderTest {
     @Test
     void a_pipe_where_the_record_should_be_is_unreadable_and_does_not_block() throws Exception {
         Path pipe = folder.resolve("last-backup");
-        Process mkfifo = new ProcessBuilder("mkfifo", pipe.toString()).start();
+        Path tool = Path.of("/usr/bin/mkfifo");
+        org.junit.jupiter.api.Assumptions.assumeTrue(Files.isExecutable(tool), "needs mkfifo");
+        Process mkfifo = new ProcessBuilder(tool.toString(), pipe.toString()).start();
         org.junit.jupiter.api.Assumptions.assumeTrue(mkfifo.waitFor() == 0, "needs mkfifo");
 
         long started = System.nanoTime();

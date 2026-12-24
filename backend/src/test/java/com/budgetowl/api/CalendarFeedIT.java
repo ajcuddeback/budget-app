@@ -12,6 +12,7 @@ import com.budgetowl.calendar.service.CalendarFeedService;
 import com.budgetowl.common.OpaqueToken;
 import java.nio.charset.StandardCharsets;
 import java.sql.Connection;
+import java.sql.PreparedStatement;
 import java.sql.Statement;
 import java.time.LocalDate;
 import java.time.YearMonth;
@@ -464,14 +465,19 @@ class CalendarFeedIT extends ApiTestBase {
         ApiResponse fetched;
         try (Connection member = jdbc.getDataSource().getConnection()) {
             member.setAutoCommit(false);
-            try (Statement statement = member.createStatement()) {
+            try (PreparedStatement hold =
+                            member.prepareStatement(
+                                    "SELECT 1 FROM calendar_feeds WHERE id = ? FOR UPDATE");
+                    PreparedStatement turnOff =
+                            member.prepareStatement("DELETE FROM calendar_feeds WHERE id = ?")) {
                 // The member turns the link off at the moment a calendar reads it: the fetch has
                 // found the row and waits to record its use, then finds it gone.
-                statement.execute(
-                        "SELECT 1 FROM calendar_feeds WHERE id = '" + feed + "' FOR UPDATE");
+                hold.setObject(1, feed);
+                hold.execute();
                 Future<ApiResponse> fetching = pool.submit(() -> anonymous().get(path));
                 awaitABackendBlockedBy(member);
-                statement.execute("DELETE FROM calendar_feeds WHERE id = '" + feed + "'");
+                turnOff.setObject(1, feed);
+                turnOff.execute();
                 member.commit();
                 fetched = fetching.get(60, TimeUnit.SECONDS);
             }

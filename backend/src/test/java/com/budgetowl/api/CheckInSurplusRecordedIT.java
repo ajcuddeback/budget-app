@@ -209,9 +209,13 @@ class CheckInSurplusRecordedIT extends CheckInTestBase {
         jdbc.execute(
                 (org.springframework.jdbc.core.ConnectionCallback<Integer>)
                         connection -> {
-                            try (var statement = connection.createStatement()) {
+                            try (var statement = connection.createStatement();
+                                    var delete =
+                                            connection.prepareStatement(
+                                                    "DELETE FROM goals WHERE id = ?")) {
                                 statement.execute("SET session_replication_role = replica");
-                                statement.execute("DELETE FROM goals WHERE id = '" + kept + "'");
+                                delete.setObject(1, kept);
+                                delete.execute();
                                 statement.execute("SET session_replication_role = DEFAULT");
                             }
                             return 0;
