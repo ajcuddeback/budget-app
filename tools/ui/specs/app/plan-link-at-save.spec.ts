@@ -467,6 +467,25 @@ for (const theme of ['light', 'dark'] as const) {
       ui.noErrors();
     });
 
+    test('offers the payment already recorded from “Paid from another account…” too', async ({
+      page,
+      ui,
+    }) => {
+      await mockApi(page, { session: 'owner', recorded: 'suggest' });
+      await page.goto('/bills');
+      const row = cleanerRow(page);
+      await row.getByText('Correct this').click();
+      await row.getByRole('button', { name: 'Paid from another account…' }).click();
+
+      const dialog = page.getByRole('dialog');
+      const group = dialog.getByRole('group', { name: 'Already recorded?' });
+      await expect(group.getByRole('radio', { name: /already recorded/ })).toBeChecked();
+      await ui.shot(`bills-paid-from-other-recorded-${theme}`);
+      expect(await ui.a11y(`paid from another account, recorded offered, ${theme}`)).toBe(0);
+      await ui.noOverflow();
+      ui.noErrors();
+    });
+
     test('shows "Paid, no transaction" with a way to link one', async ({ page, ui }) => {
       const calls = await mockApi(page, { session: 'owner' });
       await page.goto('/bills');

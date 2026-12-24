@@ -946,6 +946,8 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
   };
   /** Correct balance: the rows recorded in this run, newest first, and each account's balance. */
   const corrections: Record<string, unknown>[] = [];
+  /** The date of each transaction a candidates list offered, so linking one paid it that day. */
+  const offeredDates = new Map<string, string>();
   const correctedBalance = new Map<string, bigint>();
   /** Over by and tips: the tips this page has dismissed. */
   const dismissedTips = new Set<string>();
@@ -1971,6 +1973,7 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
         },
         { ...pick('txn-5002', 3, '-41.20', 'Corner Kitchen', 'Travel Card'), suggestedBy: null },
       ];
+      all.forEach((one) => offeredDates.set(one.id, one.date));
       return json(route, 200, {
         currency: 'USD',
         transactions: all.filter((one) => !accountId || one.accountId === accountId),
@@ -2410,7 +2413,14 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
         expectedAmount: bill.expectedAmount,
         status,
         actualAmount,
-        paidDate: paid ? (field('paidDate') ?? dueDate) : null,
+        // Linked, the server dates the payment by the transaction (PlanLinkIT), not by the tap.
+        paidDate: !paid
+          ? null
+          : linkedId !== null
+            ? (offeredDates.get(linkedId) ??
+              DEMO_TRANSACTIONS.find((one) => one.id === linkedId)?.date ??
+              dueDate)
+            : (field('paidDate') ?? dueDate),
         transactionId: paidFrom ? 'txn-0098' : linkedId,
         paidFromAccountId: paidFrom?.id ?? null,
         paidFromAccountName: paidFrom?.name ?? null,
