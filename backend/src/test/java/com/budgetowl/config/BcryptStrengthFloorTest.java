@@ -68,8 +68,7 @@ class BcryptStrengthFloorTest {
                         new SecurityProperties.RateLimit(
                                 3, Duration.ofSeconds(1), Duration.ofMinutes(1)));
 
-        String stored =
-                new SecurityConfig().passwordEncoder(atTwelve).encode("example-passphrase");
+        String stored = new SecurityConfig().passwordEncoder(atTwelve).encode("example-passphrase");
 
         assertThat(stored).startsWith("{bcrypt}$2a$12$");
     }
