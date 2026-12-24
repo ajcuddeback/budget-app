@@ -476,12 +476,17 @@ export class TransactionsPage {
   }
 
   protected closeDialog(): void {
+    this.dismissForm();
+    this.resetDialogState();
+  }
+
+  /** Closes the form and forgets its bill list, keeping the page's notice (a save sets one). */
+  private dismissForm(): void {
     this.dialog.set(null);
     this.formCandidates.set(null);
     this.formPlanSequence++;
     this.formPlanAsked = '';
     this.formPlanPending.set(false);
-    this.resetDialogState();
   }
 
   /** Fetches payee suggestions for what has been typed. A failure is silent: it is a convenience. */
@@ -571,7 +576,7 @@ export class TransactionsPage {
         await firstValueFrom(this.service.update(target.transaction.id, patch));
         this.notice.set(form.planLink ? 'transactions.updatedLinked' : 'transactions.updated');
       }
-      this.dialog.set(null);
+      this.dismissForm();
       await this.reloadLedger();
       // The balances on the accounts screen have moved; this page shows account names from the
       // same list, so it is refreshed rather than left holding a stale copy.

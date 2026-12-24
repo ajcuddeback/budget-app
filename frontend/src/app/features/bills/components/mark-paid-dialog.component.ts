@@ -166,8 +166,10 @@ export class MarkPaidDialogComponent {
         this.syncDebtBox();
       });
     });
+    // Also on switching way: "Record a new one" with no account chosen turns the box off.
     effect(() => {
       this.chosen();
+      this.usingRecorded();
       untracked(() => this.syncDebtBox());
     });
   }

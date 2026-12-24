@@ -2,7 +2,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
-import { of, throwError } from 'rxjs';
+import { of, Subject, throwError } from 'rxjs';
 import { HouseholdRole } from '../../../core/auth.models';
 import { AuthService } from '../../../core/auth.service';
 import { I18nService } from '../../../core/i18n/i18n.service';
@@ -734,6 +734,28 @@ describe('TransactionsPage', () => {
         }),
       );
       expect(text(fixture)).toContain('recorded and linked');
+    });
+
+    it('forgets the bill list after a save, so the next form asks afresh', async () => {
+      const fixture = await render();
+      planLinks.formCandidates.mockReturnValue(of(FORM_BILLS));
+      service.create.mockReturnValue(of(SHOP));
+      await openAdd(fixture);
+      await typeInto(fixture, '#transaction-amount', '42.50');
+      await pause();
+      await settle(fixture);
+      buttonNamed(root(fixture), /^\s*Save\s*$/).click();
+      await settle(fixture);
+      expect(text(fixture)).toContain('recorded and linked');
+
+      // The bill was paid by that save: the next form must not show the old list while it asks.
+      const reread = new Subject<PlanCandidates>();
+      planLinks.formCandidates.mockReturnValue(reread);
+      await openAdd(fixture);
+
+      const options = Array.from(planSelect(fixture)?.options ?? []).map((o) => o.textContent);
+      expect(options.some((label) => label?.includes('Water'))).toBe(false);
+      expect(planSelect(fixture)?.value ?? '').toBe('');
     });
 
     it('pre-fills the bill a charge rule names, and says so', async () => {

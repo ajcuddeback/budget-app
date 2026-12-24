@@ -1418,6 +1418,28 @@ describe('BillsPage', () => {
       expect(bills.record.mock.calls[0][2]).toMatchObject({ transactionId: 'tx9' });
     });
 
+    it('turns the debt box off on "Record a new one" while no account is chosen', async () => {
+      const SAVINGS: Account = { ...CURRENT, id: 'a2', name: 'Savings', lastFour: '0042' };
+      const fixture = await render({
+        bills: [{ ...RENT, debtId: 'd1', debtName: 'Car loan' }],
+        accounts: [CURRENT, SAVINGS],
+      });
+      planLinks.billTransactions.mockReturnValue(of(answer({ debtPrompt: true })));
+
+      buttonNamed(root(fixture), /Mark paid/).click();
+      await settle(fixture);
+      expect(debtBox(fixture)!.checked).toBe(true);
+      expect(debtBox(fixture)!.disabled).toBe(false);
+
+      root(fixture)
+        .querySelectorAll<HTMLInputElement>('input[name="mark-paid-recorded"]')[1]
+        .click();
+      await settle(fixture);
+
+      expect(debtBox(fixture)!.checked).toBe(false);
+      expect(debtBox(fixture)!.disabled).toBe(true);
+    });
+
     it('drops an answer that lands after another dialog opened', async () => {
       const fixture = await render({ bills: [{ ...RENT, ...REMEMBERED }], accounts: [CURRENT] });
       const recorded = new Subject<RecordedCandidates>();
