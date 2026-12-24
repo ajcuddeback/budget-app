@@ -716,29 +716,42 @@
   "@admin_notifications_heading": {
     "description": "Web en.json \"admin.notifications.heading\"."
   },
-  "admin_notifications_lanHint": "Allow it for an ntfy server at home. It also allows http:// to those addresses.",
-  "@admin_notifications_lanHint": {
-    "description": "Web en.json \"admin.notifications.lanHint\"."
+  "admin_notifications_lanAdd": "Add",
+  "@admin_notifications_lanAdd": {
+    "description": "Web en.json \"admin.notifications.lanAdd\"."
+  },
+  "admin_notifications_lanEntry": "Address on your network",
+  "@admin_notifications_lanEntry": {
+    "description": "Web en.json \"admin.notifications.lanEntry\"."
+  },
+  "admin_notifications_lanFormat": "A name or address, with :port if it isn’t the usual one. Up to 10.",
+  "@admin_notifications_lanFormat": {
+    "description": "Web en.json \"admin.notifications.lanFormat\"."
+  },
+  "admin_notifications_lanHeading": "Servers on your own network",
+  "@admin_notifications_lanHeading": {
+    "description": "Web en.json \"admin.notifications.lanHeading\"."
+  },
+  "admin_notifications_lanHelp": "Only these addresses on your own network can receive notifications.",
+  "@admin_notifications_lanHelp": {
+    "description": "Web en.json \"admin.notifications.lanHelp\"."
   },
   "admin_notifications_lanNever": "This server itself and cloud metadata addresses are always refused.",
   "@admin_notifications_lanNever": {
     "description": "Web en.json \"admin.notifications.lanNever\"."
   },
-  "admin_notifications_lanOff": "Servers on this network: not allowed.",
-  "@admin_notifications_lanOff": {
-    "description": "Web en.json \"admin.notifications.lanOff\"."
+  "admin_notifications_lanNone": "None listed.",
+  "@admin_notifications_lanNone": {
+    "description": "Web en.json \"admin.notifications.lanNone\"."
   },
-  "admin_notifications_lanOn": "Servers on this network: allowed.",
-  "@admin_notifications_lanOn": {
-    "description": "Web en.json \"admin.notifications.lanOn\"."
-  },
-  "admin_notifications_lanTurnOff": "Stop allowing servers on this network",
-  "@admin_notifications_lanTurnOff": {
-    "description": "Web en.json \"admin.notifications.lanTurnOff\"."
-  },
-  "admin_notifications_lanTurnOn": "Allow servers on this network",
-  "@admin_notifications_lanTurnOn": {
-    "description": "Web en.json \"admin.notifications.lanTurnOn\"."
+  "admin_notifications_lanRemove": "Remove {host}",
+  "@admin_notifications_lanRemove": {
+    "description": "Web en.json \"admin.notifications.lanRemove\".",
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
   },
   "admin_notifications_noKey": "Needs BUDGETOWL_CONNECTIONS_KEY set on the server first.",
   "@admin_notifications_noKey": {
@@ -16994,9 +17007,14 @@
   "@notifications_kindWebhook": {
     "description": "Web en.json \"notifications.kindWebhook\"."
   },
-  "notifications_lanAllowed": "Your administrator allows servers on this network, and http:// to them.",
+  "notifications_lanAllowed": "On your own network, only these can receive notifications: {hosts}.",
   "@notifications_lanAllowed": {
-    "description": "Web en.json \"notifications.lanAllowed\"."
+    "description": "Web en.json \"notifications.lanAllowed\".",
+    "placeholders": {
+      "hosts": {
+        "type": "String"
+      }
+    }
   },
   "notifications_lastDelivered": "Last delivered {whenValue}.",
   "@notifications_lastDelivered": {

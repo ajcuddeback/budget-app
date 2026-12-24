@@ -526,24 +526,33 @@ class AppLocalizationsEn extends AppLocalizations {
   String get admin_notifications_heading => 'Notifications';
 
   @override
-  String get admin_notifications_lanHint =>
-      'Allow it for an ntfy server at home. It also allows http:// to those addresses.';
+  String get admin_notifications_lanAdd => 'Add';
+
+  @override
+  String get admin_notifications_lanEntry => 'Address on your network';
+
+  @override
+  String get admin_notifications_lanFormat =>
+      'A name or address, with :port if it isn’t the usual one. Up to 10.';
+
+  @override
+  String get admin_notifications_lanHeading => 'Servers on your own network';
+
+  @override
+  String get admin_notifications_lanHelp =>
+      'Only these addresses on your own network can receive notifications.';
 
   @override
   String get admin_notifications_lanNever =>
       'This server itself and cloud metadata addresses are always refused.';
 
   @override
-  String get admin_notifications_lanOff => 'Servers on this network: not allowed.';
+  String get admin_notifications_lanNone => 'None listed.';
 
   @override
-  String get admin_notifications_lanOn => 'Servers on this network: allowed.';
-
-  @override
-  String get admin_notifications_lanTurnOff => 'Stop allowing servers on this network';
-
-  @override
-  String get admin_notifications_lanTurnOn => 'Allow servers on this network';
+  String admin_notifications_lanRemove(String host) {
+    return 'Remove $host';
+  }
 
   @override
   String get admin_notifications_noKey =>
@@ -11190,8 +11199,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notifications_kindWebhook => 'A webhook';
 
   @override
-  String get notifications_lanAllowed =>
-      'Your administrator allows servers on this network, and http:// to them.';
+  String notifications_lanAllowed(String hosts) {
+    return 'On your own network, only these can receive notifications: $hosts.';
+  }
 
   @override
   String notifications_lastDelivered(String whenValue) {

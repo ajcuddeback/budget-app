@@ -18,7 +18,7 @@ void main() {
     'available': available,
     'instanceEnabled': available,
     'keyConfigured': true,
-    'lanAllowed': false,
+    'lanHosts': <String>[],
     'destination': destination,
     'billsDue': destination != null,
     'debtPaymentsDue': destination != null,

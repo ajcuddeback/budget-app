@@ -986,11 +986,35 @@ abstract class AppLocalizations {
   /// **'Notifications'**
   String get admin_notifications_heading;
 
-  /// Web en.json "admin.notifications.lanHint".
+  /// Web en.json "admin.notifications.lanAdd".
   ///
   /// In en, this message translates to:
-  /// **'Allow it for an ntfy server at home. It also allows http:// to those addresses.'**
-  String get admin_notifications_lanHint;
+  /// **'Add'**
+  String get admin_notifications_lanAdd;
+
+  /// Web en.json "admin.notifications.lanEntry".
+  ///
+  /// In en, this message translates to:
+  /// **'Address on your network'**
+  String get admin_notifications_lanEntry;
+
+  /// Web en.json "admin.notifications.lanFormat".
+  ///
+  /// In en, this message translates to:
+  /// **'A name or address, with :port if it isn’t the usual one. Up to 10.'**
+  String get admin_notifications_lanFormat;
+
+  /// Web en.json "admin.notifications.lanHeading".
+  ///
+  /// In en, this message translates to:
+  /// **'Servers on your own network'**
+  String get admin_notifications_lanHeading;
+
+  /// Web en.json "admin.notifications.lanHelp".
+  ///
+  /// In en, this message translates to:
+  /// **'Only these addresses on your own network can receive notifications.'**
+  String get admin_notifications_lanHelp;
 
   /// Web en.json "admin.notifications.lanNever".
   ///
@@ -998,29 +1022,17 @@ abstract class AppLocalizations {
   /// **'This server itself and cloud metadata addresses are always refused.'**
   String get admin_notifications_lanNever;
 
-  /// Web en.json "admin.notifications.lanOff".
+  /// Web en.json "admin.notifications.lanNone".
   ///
   /// In en, this message translates to:
-  /// **'Servers on this network: not allowed.'**
-  String get admin_notifications_lanOff;
+  /// **'None listed.'**
+  String get admin_notifications_lanNone;
 
-  /// Web en.json "admin.notifications.lanOn".
+  /// Web en.json "admin.notifications.lanRemove".
   ///
   /// In en, this message translates to:
-  /// **'Servers on this network: allowed.'**
-  String get admin_notifications_lanOn;
-
-  /// Web en.json "admin.notifications.lanTurnOff".
-  ///
-  /// In en, this message translates to:
-  /// **'Stop allowing servers on this network'**
-  String get admin_notifications_lanTurnOff;
-
-  /// Web en.json "admin.notifications.lanTurnOn".
-  ///
-  /// In en, this message translates to:
-  /// **'Allow servers on this network'**
-  String get admin_notifications_lanTurnOn;
+  /// **'Remove {host}'**
+  String admin_notifications_lanRemove(String host);
 
   /// Web en.json "admin.notifications.noKey".
   ///
@@ -18478,8 +18490,8 @@ abstract class AppLocalizations {
   /// Web en.json "notifications.lanAllowed".
   ///
   /// In en, this message translates to:
-  /// **'Your administrator allows servers on this network, and http:// to them.'**
-  String get notifications_lanAllowed;
+  /// **'On your own network, only these can receive notifications: {hosts}.'**
+  String notifications_lanAllowed(String hosts);
 
   /// Web en.json "notifications.lastDelivered".
   ///

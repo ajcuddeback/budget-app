@@ -25,7 +25,7 @@ final class NotificationSettings {
     required this.available,
     required this.instanceEnabled,
     required this.keyConfigured,
-    required this.lanAllowed,
+    required this.lanHosts,
     required this.destination,
     required this.billsDue,
     required this.debtPaymentsDue,
@@ -48,7 +48,7 @@ final class NotificationSettings {
       available: json.boolean('available'),
       instanceEnabled: json.boolean('instanceEnabled'),
       keyConfigured: json.boolean('keyConfigured'),
-      lanAllowed: json.boolean('lanAllowed'),
+      lanHosts: json.containsKey('lanHosts') ? json.strings('lanHosts') : const [],
       destination: destination == null ? null : NotificationDestination.fromJson(destination),
       billsDue: json.boolean('billsDue'),
       debtPaymentsDue: json.boolean('debtPaymentsDue'),
@@ -72,7 +72,9 @@ final class NotificationSettings {
   final bool available;
   final bool instanceEnabled;
   final bool keyConfigured;
-  final bool lanAllowed;
+
+  /// The hosts on the home network a destination may name, as the administrator lists them.
+  final List<String> lanHosts;
   final NotificationDestination? destination;
   final bool billsDue;
   final bool debtPaymentsDue;

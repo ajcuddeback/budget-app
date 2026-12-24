@@ -386,7 +386,10 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
           inputFormatters: [LengthLimitingTextInputFormatter(2048)],
           decoration: field(l.notifications_webhook, l.notifications_webhookHint),
         ),
-      if (current.lanAllowed) ...[gap, Hint(l.notifications_lanAllowed)],
+      if (current.lanHosts.isNotEmpty) ...[
+        gap,
+        Hint(l.notifications_lanAllowed(current.lanHosts.join(', '))),
+      ],
       if (_formProblem != null) ...[gap, NoticeBanner(text: _formProblem!)],
       gap,
       Wrap(

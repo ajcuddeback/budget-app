@@ -15,6 +15,7 @@ import 'package:budget_owl/l10n/gen/app_localizations.dart';
 import 'package:budget_owl/shared/widgets/plan_widgets.dart' show CardNote, PlanCard, Sentence;
 import 'package:budget_owl/shared/widgets/screen.dart';
 import 'package:budget_owl/shared/widgets/status.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart' show DateFormat, NumberFormat;
@@ -75,6 +76,7 @@ class _AdminScreenState extends ConsumerState<AdminScreen> {
   AppError? _vinError;
   bool? _vinSavedOn;
   bool _notificationsSaving = false;
+  final _lanEntry = TextEditingController();
   AppError? _notificationsError;
   bool _notificationsSaved = false;
   bool _zoneSaving = false;
@@ -128,6 +130,7 @@ class _AdminScreenState extends ConsumerState<AdminScreen> {
     _issuer.dispose();
     _clientId.dispose();
     _secret.dispose();
+    _lanEntry.dispose();
     super.dispose();
   }
 
@@ -738,7 +741,7 @@ class _AdminScreenState extends ConsumerState<AdminScreen> {
   Widget _notifications(BuildContext context, InstanceSettings opened) {
     final l = context.l10n;
     final on = opened.notificationsEnabled ?? false;
-    final lan = opened.notificationsLanAllowed;
+    final lan = opened.notificationsLanHosts;
     final online = canWriteNow(ref);
     final error = _notificationsError;
     final busy = _notificationsSaving || !online;
@@ -785,19 +788,64 @@ class _AdminScreenState extends ConsumerState<AdminScreen> {
                   ),
           ),
         const SizedBox(height: SpaceTokens.s3),
-        CardNote(lan ? l.admin_notifications_lanOn : l.admin_notifications_lanOff),
-        Sentence(l.admin_notifications_lanHint),
-        Sentence(l.admin_notifications_lanNever),
-        const SizedBox(height: SpaceTokens.s2),
-        Align(
-          alignment: AlignmentDirectional.centerStart,
-          child: OutlinedButton(
-            onPressed: busy
-                ? null
-                : () => _setNotifications(opened, {'notificationsLanAllowed': !lan}),
-            child: Text(lan ? l.admin_notifications_lanTurnOff : l.admin_notifications_lanTurnOn),
+        Text(l.admin_notifications_lanHeading, style: Theme.of(context).textTheme.titleSmall),
+        const SizedBox(height: SpaceTokens.s1),
+        Sentence(l.admin_notifications_lanHelp),
+        if (lan.isEmpty) CardNote(l.admin_notifications_lanNone),
+        for (final host in lan)
+          ListTile(
+            contentPadding: EdgeInsetsDirectional.zero,
+            title: Text(host, textDirection: TextDirection.ltr),
+            trailing: IconButton(
+              tooltip: l.admin_notifications_lanRemove(host),
+              icon: const Icon(Icons.close),
+              onPressed: busy
+                  ? null
+                  : () => _setNotifications(opened, {
+                      'notificationsLanHosts': [
+                        for (final entry in lan)
+                          if (entry != host) entry,
+                      ],
+                    }),
+            ),
           ),
-        ),
+        if (lan.length < 10) ...[
+          const SizedBox(height: SpaceTokens.s2),
+          TextField(
+            controller: _lanEntry,
+            enabled: !busy,
+            autocorrect: false,
+            enableSuggestions: false,
+            keyboardType: TextInputType.url,
+            inputFormatters: [LengthLimitingTextInputFormatter(260)],
+            decoration: InputDecoration(
+              labelText: l.admin_notifications_lanEntry,
+              helperText: l.admin_notifications_lanFormat,
+              helperMaxLines: 3,
+            ),
+          ),
+          const SizedBox(height: SpaceTokens.s2),
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: OutlinedButton(
+              onPressed: busy
+                  ? null
+                  : () {
+                      final typed = _lanEntry.text.trim();
+                      if (typed.isEmpty) return;
+                      _lanEntry.clear();
+                      unawaited(
+                        _setNotifications(opened, {
+                          'notificationsLanHosts': [...lan, typed],
+                        }),
+                      );
+                    },
+              child: Text(l.admin_notifications_lanAdd),
+            ),
+          ),
+        ],
+        const SizedBox(height: SpaceTokens.s2),
+        CardNote(l.admin_notifications_lanNever),
       ],
     );
   }

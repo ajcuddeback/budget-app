@@ -62,7 +62,7 @@ final class InstanceSettings {
     this.vinLookupEnabled,
     this.vinLookupSource,
     this.notificationsEnabled,
-    this.notificationsLanAllowed = false,
+    this.notificationsLanHosts = const [],
     this.notificationsConfigured = false,
     this.hasTimeZone = false,
     this.timeZone,
@@ -90,7 +90,9 @@ final class InstanceSettings {
     notificationsEnabled: json['notificationsEnabled'] == null
         ? null
         : json.boolean('notificationsEnabled'),
-    notificationsLanAllowed: json.booleanOr('notificationsLanAllowed', fallback: false),
+    notificationsLanHosts: json.containsKey('notificationsLanHosts')
+        ? json.strings('notificationsLanHosts')
+        : const [],
     notificationsConfigured: json.booleanOr('notificationsConfigured', fallback: false),
     registrationOpen: json.boolean('registrationOpen'),
     passwordLoginEnabled: json.boolean('passwordLoginEnabled'),
@@ -155,8 +157,9 @@ final class InstanceSettings {
   /// release behind, which gets no switch.
   final bool? notificationsEnabled;
 
-  /// Whether a destination may be on this network: private addresses, and http to them.
-  final bool notificationsLanAllowed;
+  /// The hosts on the home network a destination may name, exact `host` or `host:port`, at most
+  /// ten. Only these may be reached on a private address, or over http.
+  final List<String> notificationsLanHosts;
 
   /// Whether the instance key that seals destinations is set. Never the key.
   final bool notificationsConfigured;
