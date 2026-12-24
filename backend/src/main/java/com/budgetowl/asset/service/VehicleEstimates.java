@@ -116,7 +116,7 @@ public class VehicleEstimates {
         // A point on a day the curve still wants is revalued in place, never deleted and written
         // again, so a changed curve cannot collide with ux_asset_values_estimate_day.
         List<AssetValue> stale = new ArrayList<>();
-        List<AssetValue> revalued = new ArrayList<>();
+        Map<AssetValue, Money> revalued = new HashMap<>();
         for (AssetValue existing :
                 values.findOfSourceFrom(
                         householdId, asset.id(), AssetValueSource.ESTIMATE, curve.startDate())) {
@@ -124,8 +124,7 @@ public class VehicleEstimates {
             if (want == null) {
                 stale.add(existing);
             } else if (want.amount().compareTo(existing.value()) != 0) {
-                existing.revalue(asset, want);
-                revalued.add(existing);
+                revalued.put(existing, want);
             }
         }
         if (stale.isEmpty() && revalued.isEmpty() && wanted.isEmpty()) {
@@ -141,7 +140,11 @@ public class VehicleEstimates {
                     "an asset is limited to " + AssetService.MAXIMUM_VALUES_PER_ASSET + " values");
         }
         stale.forEach(values::delete);
-        revalued.forEach(values::save);
+        revalued.forEach(
+                (existing, want) -> {
+                    existing.revalue(asset, want);
+                    values.save(existing);
+                });
         wanted.forEach((day, value) -> values.save(AssetValue.estimated(asset, value, day)));
         asset.touch(clock.instant());
         return true;
@@ -167,6 +170,30 @@ public class VehicleEstimates {
                 "vehicle estimate stopped by a typed value householdId={} assetId={}",
                 asset.householdId(),
                 asset.id());
+    }
+
+    /**
+     * The job's step for one vehicle. A car whose next point would pass the cap on values stops
+     * being estimated, as a typed value stops it, rather than failing every run from then on; its
+     * points so far stay as history.
+     *
+     * @return whether anything changed
+     */
+    private boolean refresh(Asset asset) {
+        try {
+            return reconcile(asset);
+        } catch (ConflictException full) {
+            if (full.errorCode() != ErrorCode.ASSET_LIMIT_REACHED) {
+                throw full;
+            }
+            asset.stopEstimating();
+            asset.touch(clock.instant());
+            log.info(
+                    "vehicle estimate stopped at the cap on values householdId={} assetId={}",
+                    asset.householdId(),
+                    asset.id());
+            return true;
+        }
     }
 
     /**
@@ -204,7 +231,7 @@ public class VehicleEstimates {
                                                         ref.assetId(), ref.householdId())
                                                 .map(
                                                         asset -> {
-                                                            boolean any = reconcile(asset);
+                                                            boolean any = refresh(asset);
                                                             if (any) {
                                                                 assets.saveAndFlush(asset);
                                                             }

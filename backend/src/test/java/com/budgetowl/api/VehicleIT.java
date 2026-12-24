@@ -3,6 +3,9 @@ package com.budgetowl.api;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.budgetowl.asset.service.VehicleEstimates;
+import com.budgetowl.common.jobs.BackgroundJobs;
+import com.budgetowl.common.jobs.JobResult;
+import com.budgetowl.common.jobs.JobStatus;
 import com.budgetowl.instance.service.VinDecoder;
 import com.budgetowl.instance.service.VinDecoder.Decoded;
 import java.math.BigDecimal;
@@ -72,6 +75,7 @@ class VehicleIT extends ApiTestBase {
 
     @Autowired private RecordingDecoder decoder;
     @Autowired private VehicleEstimates estimates;
+    @Autowired private BackgroundJobs jobs;
     @Autowired private PlatformTransactionManager transactionManager;
 
     @TestConfiguration
@@ -801,6 +805,42 @@ class VehicleIT extends ApiTestBase {
         assertThat(estimatePoints(car)).isEqualTo(15);
         assertThat(estimates.refreshAll()).isZero();
         assertThat(estimatePoints(home)).isZero();
+    }
+
+    @Test
+    void a_car_whose_next_point_would_pass_the_cap_stops_being_estimated_and_the_job_succeeds() {
+        Household household = seedHousehold();
+        UUID car = create(household.owner(), CAR);
+        household.owner().put(vehiclePath(car), estimateOn(version(household, car)));
+        UUID householdId =
+                jdbc.queryForObject(
+                        "SELECT household_id FROM assets WHERE id = ?", UUID.class, car);
+        // The newest point goes missing, and the household's own values fill the rest of the cap.
+        jdbc.update(
+                "DELETE FROM asset_values WHERE asset_id = ? AND value_as_of = ?",
+                car,
+                BOUGHT.plusMonths(14));
+        long held =
+                jdbc.queryForObject(
+                        "SELECT count(*) FROM asset_values WHERE asset_id = ?", Long.class, car);
+        jdbc.update(
+                "INSERT INTO asset_values (id, household_id, asset_id, value, value_as_of)"
+                        + " SELECT gen_random_uuid(), ?, ?, 1000, DATE '1950-01-01' + n"
+                        + " FROM generate_series(1, ?) AS n",
+                householdId,
+                car,
+                (int) (1000 - held));
+
+        assertThat(estimates.refreshAll()).isEqualTo(1);
+
+        assertThat(asset(household.owner(), car).path("estimate").isNull()).isTrue();
+        assertThat(estimatePoints(car)).isEqualTo(14);
+        assertThat(jobs.statuses())
+                .filteredOn(status -> status.key().equals(VehicleEstimates.JOB_KEY))
+                .singleElement()
+                .extracting(JobStatus::lastResult)
+                .isEqualTo(JobResult.SUCCEEDED);
+        assertThat(estimates.refreshAll()).isZero();
     }
 
     @Test
