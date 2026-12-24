@@ -6,6 +6,8 @@ import com.budgetowl.asset.persistence.AssetRepository;
 import com.budgetowl.asset.persistence.AssetValueRepository;
 import com.budgetowl.asset.persistence.IndexFollowers;
 import com.budgetowl.asset.service.HomeIndexService;
+import com.budgetowl.common.jobs.BackgroundJobs;
+import com.budgetowl.common.jobs.JobResult;
 import com.budgetowl.config.HousePriceIndexProperties;
 import com.budgetowl.household.service.MembershipService;
 import com.budgetowl.instance.persistence.HousePriceIndexStore;
@@ -57,6 +59,7 @@ class HomeIndexIT extends ApiTestBase {
     @Autowired private Clock clock;
 
     private final FakeSource source = new FakeSource();
+    private BackgroundJobs jobs;
     private HomeIndexService homeIndex;
 
     /** Ohio's purchase-only index by quarter, which a test may revise or extend. */
@@ -80,6 +83,7 @@ class HomeIndexIT extends ApiTestBase {
                         properties,
                         transactionManager,
                         clock);
+        jobs = new BackgroundJobs(clock);
         homeIndex =
                 new HomeIndexService(
                         assetRepository,
@@ -87,6 +91,8 @@ class HomeIndexIT extends ApiTestBase {
                         followers,
                         index,
                         transactionManager,
+                        jobs,
+                        properties,
                         clock);
         ohio.put("2015-1", "220.45");
         ohio.put("2015-2", "224.10");
@@ -502,8 +508,9 @@ class HomeIndexIT extends ApiTestBase {
     }
 
     @Test
-    void with_the_index_off_nothing_is_downloaded() {
+    void with_the_index_off_nothing_is_downloaded_and_system_health_reads_off() {
         loadedIndex();
+        assertThat(lastResult()).isEqualTo(JobResult.SUCCEEDED);
         jdbc.update("UPDATE instance_settings SET house_price_index_enabled = false");
         int before = source.downloads;
         due();
@@ -511,6 +518,26 @@ class HomeIndexIT extends ApiTestBase {
         homeIndex.refresh();
 
         assertThat(source.downloads).isEqualTo(before);
+        assertThat(lastResult()).isEqualTo(JobResult.SKIPPED);
+    }
+
+    @Test
+    void a_failed_download_is_a_failed_run_on_system_health() {
+        loadedIndex();
+        source.failing = true;
+        due();
+
+        homeIndex.refresh();
+
+        assertThat(lastResult()).isEqualTo(JobResult.FAILED);
+    }
+
+    private JobResult lastResult() {
+        return jobs.statuses().stream()
+                .filter(status -> status.key().equals(HomeIndexService.JOB_KEY))
+                .findFirst()
+                .orElseThrow()
+                .lastResult();
     }
 
     @Test

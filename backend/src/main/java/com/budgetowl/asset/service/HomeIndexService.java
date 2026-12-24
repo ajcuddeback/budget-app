@@ -12,6 +12,10 @@ import com.budgetowl.common.ConflictException;
 import com.budgetowl.common.ErrorCode;
 import com.budgetowl.common.InvalidRequestException;
 import com.budgetowl.common.Money;
+import com.budgetowl.common.jobs.BackgroundJobs;
+import com.budgetowl.common.jobs.JobRecorder;
+import com.budgetowl.common.jobs.JobResult;
+import com.budgetowl.config.HousePriceIndexProperties;
 import com.budgetowl.instance.domain.HousePriceArea;
 import com.budgetowl.instance.domain.HousePriceSeries;
 import com.budgetowl.instance.domain.IndexQuarter;
@@ -58,6 +62,9 @@ import org.springframework.transaction.support.TransactionTemplate;
 @Service
 public class HomeIndexService {
 
+    /** The job's name on System health (ADR-0070). */
+    public static final String JOB_KEY = "HOUSE_PRICE_INDEX";
+
     /** How far one refresh may move a home's newest estimate before it is held back. */
     static final BigDecimal MAXIMUM_CHANGE = new BigDecimal("1.25");
 
@@ -68,6 +75,7 @@ public class HomeIndexService {
     private final IndexFollowers followers;
     private final HousePriceIndexService index;
     private final TransactionTemplate transactions;
+    private final JobRecorder job;
     private final Clock clock;
 
     public HomeIndexService(
@@ -76,12 +84,15 @@ public class HomeIndexService {
             IndexFollowers followers,
             HousePriceIndexService index,
             PlatformTransactionManager transactionManager,
+            BackgroundJobs jobs,
+            HousePriceIndexProperties properties,
             Clock clock) {
         this.assets = assets;
         this.values = values;
         this.followers = followers;
         this.index = index;
         this.transactions = new TransactionTemplate(transactionManager);
+        this.job = jobs.register(JOB_KEY, properties.checkInterval());
         this.clock = clock;
     }
 
@@ -259,17 +270,43 @@ public class HomeIndexService {
 
     /**
      * The background job: downloads the index when it is due and, when a download was stored,
-     * re-estimates every home that follows it.
+     * re-estimates every home that follows it. A System health job ({@link #JOB_KEY}): switched
+     * off, each wake is recorded as skipped, which the page shows as Off.
      *
      * @return how many homes' estimates changed
      */
     public int refresh() {
-        return index.downloadIfDue() ? refreshAll() : 0;
+        return job.run(this::refreshNow, Refresh::result).changed();
     }
 
+    /** What one wake did, as System health reads it. */
+    record Refresh(HousePriceIndexService.Download download, int changed, int failed) {
+
+        JobResult result() {
+            return switch (download) {
+                case OFF -> JobResult.SKIPPED;
+                case NOT_DUE -> JobResult.SUCCEEDED;
+                case FAILED -> JobResult.FAILED;
+                case STORED -> failed == 0 ? JobResult.SUCCEEDED : JobResult.PARTLY_FAILED;
+            };
+        }
+    }
+
+    private Refresh refreshNow() {
+        HousePriceIndexService.Download download = index.downloadIfDue();
+        if (download != HousePriceIndexService.Download.STORED) {
+            return new Refresh(download, 0, 0);
+        }
+        Totals totals = refreshEach();
+        return new Refresh(download, totals.changed(), totals.failed());
+    }
+
+    private record Totals(int changed, int failed) {}
+
     /** Re-estimates every home that follows the index, each in its own transaction. */
-    public int refreshAll() {
+    private Totals refreshEach() {
         int changed = 0;
+        int failures = 0;
         for (Follower follower : followers.all()) {
             try {
                 Outcome outcome = transactions.execute(status -> refreshOne(follower));
@@ -277,6 +314,7 @@ public class HomeIndexService {
                     changed++;
                 }
             } catch (RuntimeException failed) {
+                failures++;
                 // One home that cannot be re-estimated must not stop the rest. Its estimates are
                 // unchanged, and the next refresh tries again.
                 log.warn(
@@ -286,7 +324,7 @@ public class HomeIndexService {
                         failed.getClass().getSimpleName());
             }
         }
-        return changed;
+        return new Totals(changed, failures);
     }
 
     private Outcome refreshOne(Follower follower) {

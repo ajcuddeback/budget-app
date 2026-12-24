@@ -167,19 +167,27 @@ public class HousePriceIndexService {
         return Optional.empty();
     }
 
-    /**
-     * The background check. Downloads when due and the switch is on; otherwise does nothing.
-     *
-     * @return whether a download was stored, so the caller re-estimates the homes that follow it
-     */
-    public boolean downloadIfDue() {
+    /** What one wake of the background check came to. */
+    public enum Download {
+        /** The switch is off: nothing was asked. */
+        OFF,
+        /** On, and the last download is recent enough. */
+        NOT_DUE,
+        /** A file was downloaded and at least one series stored. */
+        STORED,
+        /** The download failed, or the file was refused whole. The stored index stands. */
+        FAILED
+    }
+
+    /** The background check. Downloads when due and the switch is on; otherwise does nothing. */
+    public Download downloadIfDue() {
         if (!isEnabled()) {
-            return false;
+            return Download.OFF;
         }
         Instant now = clock.instant();
         Refresh refresh = store.refresh();
         if (!isDue(refresh, now)) {
-            return false;
+            return Download.NOT_DUE;
         }
         transactions.executeWithoutResult(status -> store.tried(now));
         Contents contents;
@@ -190,10 +198,10 @@ public class HousePriceIndexService {
                     "house price index download failed reason={} host={}",
                     unavailable.getMessage(),
                     source.host());
-            return false;
+            return Download.FAILED;
         }
         Integer stored = transactions.execute(status -> keep(contents, now));
-        return stored != null && stored > 0;
+        return stored != null && stored > 0 ? Download.STORED : Download.FAILED;
     }
 
     /** Due when asked for, when never tried, or when its interval since the last try has passed. */
