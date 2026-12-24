@@ -1,6 +1,7 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from '../../helpers/doc-capture.js';
 import { mockApi } from '../../helpers/mock-api.js';
+import { openMore } from '../../helpers/nav.js';
 
 /**
  * Screens for try-changes-in-the-planner. The mock's `planner: 'demo'` option gives two scenarios
@@ -18,11 +19,15 @@ async function open(page: Page, path: string, planner: 'demo' | 'demo-goals' | '
 
 const region = (page: Page, name: string) => page.getByRole('region', { name, exact: true });
 const dialog = (page: Page) => page.getByRole('dialog');
+/** The one-month table; the 12-month run (#86) has a table of its own. */
+const monthTable = (page: Page) =>
+  page.getByRole('region', { name: 'One month', exact: true }).getByRole('table');
 
 test('@doc planner: make a scenario', async ({ page, doc }) => {
   doc.guide('try-changes-in-the-planner');
   await open(page, '/planner');
   await expect(page.getByRole('link', { name: 'New job in March' })).toBeVisible();
+  await openMore(page);
   await doc.capture('list', 'The Planner page: a list of two scenarios, Pay Tesla off early and New job in March, each with how many changes it has.', {
     highlight: page.getByRole('link', { name: 'Planner' }).first(),
     step: 1,
@@ -43,7 +48,7 @@ test('@doc planner: compare a month', async ({ page, doc }) => {
   doc.guide('try-changes-in-the-planner');
   // `demo-goals` is the demo plus two goals, so the whole-page picture shows the Goals list.
   await open(page, '/planner/scn-0002', 'demo-goals');
-  await expect(page.getByRole('table')).toContainText('more left');
+  await expect(monthTable(page)).toContainText('more left');
   await expect(region(page, 'Goals')).toContainText('Japan');
   await doc.capture('comparison', 'The New job in March scenario: Real and Scenario figures for September 2026 side by side, the difference, and the Goals list.', { fullPage: true });
   await doc.capture('month', 'The Month box above the figures.', {
@@ -51,7 +56,7 @@ test('@doc planner: compare a month', async ({ page, doc }) => {
     step: 1,
   });
   await doc.capture('figures', 'The table of Income, Committed and What\'s left, with Real, Scenario and Difference columns.', {
-    highlight: page.getByRole('table'),
+    highlight: monthTable(page),
     step: 2,
   });
   const bills = region(page, 'Bills');
@@ -116,7 +121,7 @@ test('@doc planner: a viewer', async ({ page, doc }) => {
 test('@doc planner: a month with overspending shows both lines', async ({ page, doc }) => {
   doc.guide('try-changes-in-the-planner');
   await open(page, '/planner/scn-0002');
-  await expect(page.getByRole('table')).toContainText('+$525.00 more left');
+  await expect(monthTable(page)).toContainText('+$525.00 more left');
   // The mock's real plan has no overspending, so this month's comparison is answered here:
   // the same figures, with the two ADR-0064 lines added to both sides.
   const real = { income: '3640.0000', billsExcludingDebts: '1959.1000', envelopesAllocated: '700.0000', debtPayments: '645.0000', goalsSetAside: '310.0000', overPlan: '60.0000', notInPlan: '143.4000', committed: '3817.5000', left: '-177.5000' };
@@ -130,9 +135,9 @@ test('@doc planner: a month with overspending shows both lines', async ({ page, 
     }),
   );
   await page.reload();
-  await expect(page.getByRole('table')).toContainText('Spent');
+  await expect(monthTable(page)).toContainText('Spent');
   await doc.capture('overspent', 'The comparison table with two more rows, Spent past envelopes and Spent outside your plan, the same on both sides.', {
-    highlight: page.getByRole('table'),
+    highlight: monthTable(page),
     step: 2,
   });
 });

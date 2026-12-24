@@ -818,7 +818,9 @@ secondary pages are reached the same way). Strings are `planner.*` in `en.json`.
   a tinted ground and an edge bar as well, so colour is never the only signal. A negative What's left
   uses `--color-accent-text`. The browser adds and subtracts no money.
 - **Lines.** Bills, income, the month's envelopes and the debt plan's extra, each with its real and
-  scenario amount and a word: *Added*, *Changed*, *Removed*, *Needs a look* (the `STALE` mark). A removed
+  scenario amount and a word: *Added*, *Changed*, *Removed*, *Needs a look* (the `STALE` mark). A line
+  whose change no longer applies as written (*TARGET_CHANGED* or *TARGET_GONE*) says *Needs a look*,
+  the Changes list's word, not *Changed* (#91); the client works this out from the change list. A removed
   line offers **Put back**. The `note` is one line under the figures, worded from its code
   (`planner.note.<code>`); an unknown code shows nothing.
 - **Changes.**
@@ -959,6 +961,17 @@ plan: **no account moves** (CLAUDE.md #13).
   two at large text), with a block a month built from the month card's own figure block.
 - Both state nothing moves money: the scenario banner and the page's lede already say the real budget
   doesn't change, and nothing in the run writes.
+
+## A less crowded scenario page (#91)
+
+- **One word.** A line whose change needs a look says *Needs a look*, as its change does; *Changed*
+  is kept for a change that still applies. Chosen over a second sentence on the line: one word, and
+  the reason is already in the Changes list. Web and phone alike.
+- **The month first.** The web scenario page is one column: *One month* (its picker on the heading's
+  row), then *Next 12 months*, then *Changes*. At 1280 by 720 the month's figures are on the first
+  screen; before, two columns put the change list first and cut the figures off. Rename sits beside
+  the title. The phone keeps its *Changes* and *Month* segments: nothing was cut off there.
+- **Planner is easy to find.** The web nav is the phone's tabs plus *More* (`dashboard.md`, Web).
 
 ## Dated bill changes (#85)
 

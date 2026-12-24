@@ -660,6 +660,19 @@ export function createPlannerMock(
         return { status: 200, body: compare(one, month) };
       }
 
+      if (parts[1] === 'months') {
+        // Each month exactly as its own comparison, as the server runs it (#86). The demo has no
+        // payoff in the next 12 months on either side, so no debt-free month is named.
+        const months = Array.from({ length: 12 }, (_, i) => {
+          const { month, real, scenario, difference } = compare(one, shiftMonth(thisMonth, i + 1));
+          return { month, real, scenario, difference };
+        });
+        return {
+          status: 200,
+          body: { currency: 'USD', months, realDebtFree: null, scenarioDebtFree: null },
+        };
+      }
+
       if (parts[1] === 'changes') {
         const refused = method === 'GET' ? null : readOnly();
         if (refused) {
