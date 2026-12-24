@@ -150,7 +150,11 @@ rule 9, tier 2), including rows typed by hand, so a hand-entered transaction is 
 statement arrives. It is deliberately looser than the check above: it compares **no payee**,
 because a bank's text is not what a person typed, and requiring it would stop flagging most real
 duplicates. The two share one constant for the window (`DuplicateCheckService.WINDOW_DAYS`, read by
-`ImportClassifier`), and a test fails if they drift.
+`ImportClassifier`), and a test fails if they drift. **Owner's decision 5 says import "uses the
+same check"; it does, as a superset**: every row this check flags is one the import suspects, which
+`ImportIT.every_row_the_entry_forms_check_flags_the_import_suspects_too` proves day by day across
+the window (a typed `ENT` payment against the statement's `ENT CREDIT UNION 0042`). Making the import
+require the payee too would have let exactly that pair in twice.
 
 A `PATCH` of `date` or `amount` on a transaction that is in an envelope carries its entry with it,
 across months too, or is refused with `409 envelope-missing-in-month` (`money-flow.md`, "Linked

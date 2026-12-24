@@ -690,6 +690,24 @@ half, all additive:
   every `PAID` / receipt and never a bare tick. *Deprecation:* the bare tick is deprecated now; a
   later release, once no supported client sends one, makes the refusal the default (the flag
   becomes unnecessary, and a client that truly wants a planning-only tick must say so).
+- **A matching transaction already recorded (0.7.0, owner's decision 3: "The one-tap version
+  pre-picks the bill's usual account, or a matching transaction").** Before 0.7.0 only a bank row
+  was offered before Mark paid recorded a payment (rule 30), so a payment typed by hand or imported
+  from a file was recorded a second time. Each row of `transaction-candidates` now carries an
+  optional `suggestedBy`, on at most one row: the nearest a **charge rule** ties to this bill
+  (`RULE_MATCH`, its payee and account, and the amount fits the occurrence as the check-in judges it)
+  or, with none, the nearest whose **payee is named like this bill and like no other active bill**
+  (`NAME_MATCH`, `NameMatch`'s whole words). Never the amount alone, the same rule as the form's
+  suggestion; an occurrence that is not open (settled with a transaction) suggests nothing. The rows
+  keep their order, nearest first. **`GET /api/income/{id}/paychecks/{payDate}/deposit-candidates`**
+  is the same list for a paycheck: money in, in the household's currency, owned by nothing (the
+  very predicate What's left uses), not a transfer leg or balance correction, within 14 days either
+  side, at most 50, `accountId` optional; `suggestedBy` is only `NAME_MATCH` (money in has no charge
+  rules), by the source's name against the other active sources'. It replaces the clients' own
+  filtering of one ledger page, which offered a deposit a goal or a cash-back owned and missed rows
+  past that page. Any member may read both; a bill, source or account that is not the household's is
+  `404`; the date is in 1900–9999 or a `400`. They write nothing: a chosen row is linked through the
+  occurrence's or paycheck's `PUT {transactionId}` (or the hand attach), with every check above.
 - **The weekly check-in's *Mark paid*** follows the same rule (owner's decision, #115): the answer
   may say how it was paid, `paidFromAccountId` (Finish records the payment, the bill's own "Paid
   from") or `transactionId` (Finish links an existing charge through the hand attach), never both,
@@ -1162,7 +1180,8 @@ settle two bills, for the reason ADR-0031 gives about envelope entries.
 | `DELETE`                            | `/api/income/{id}/paychecks/{date}`  | Undo — back to the plan figure; removes a deposit it recorded |
 | `GET`                               | `/api/periods/{period}/summary`      | Income, bills, envelopes, debts and what is left |
 | `GET`                               | `/api/transactions/{id}/plan-candidates` | The unpaid occurrences or expected paychecks it could settle, one suggested (#112) |
-| `GET`                               | `/api/bills/{id}/occurrences/{date}/transaction-candidates` | The transactions that could have paid it, within 14 days (#112) |
+| `GET`                               | `/api/bills/{id}/occurrences/{date}/transaction-candidates` | The transactions that could have paid it, within 14 days (#112); the one that looks like the payment is `suggestedBy` (#115) |
+| `GET`                               | `/api/income/{id}/paychecks/{date}/deposit-candidates` | The deposits already recorded that could be this paycheck, within 14 days; one named like it is `suggestedBy` (#115) |
 | `GET`                               | `/api/plan-candidates`               | The same, for a transaction not yet saved: within 7 days of `date`, suggested by rule or name only (#115) |
 | `POST`                              | `/api/bank-candidates`               | The bank's rows Mark paid or Mark received could use; commit with `bankMatchToken` on the occurrence or paycheck `PUT` ([bank-connections](bank-connections.md), rule 30) |
 | `POST`                              | `/api/transactions/{id}/plan-link`   | Attach it to an occurrence or a paycheck; `rememberRule` writes the charge rule, `recordDebtPayment` the debt's payment (#112) |
@@ -1284,6 +1303,25 @@ as **Retire** with **Restore** beside the retired list; deleting is separate, de
 ## Security considerations
 
 - Household-scoped throughout; an id from a path is a lookup key and another household's is `404`.
+- **The recorded-row pickers (#115, 0.7.0)**, threat-modelled before building:
+  - *Assets*: the household's unplanned spending and deposits (payee, amount, date, account
+    name) and which bill or paycheck they look like.
+  - *Attacks considered*: another household's bill, source or account id in the path or
+    `accountId` (refused: each is looked up through the caller's membership, `404`, and every
+    query names the household, so `suggestedBy` cannot be reached for a row or name of theirs
+    either); a `VIEWER` reading (allowed, as the ledger already shows them the same rows); a
+    `VIEWER` acting on a pick (the `PUT`s and the attach stay `403`); a forged `transactionId` from
+    the list (the link path re-checks household, direction, currency and ownership, under a row
+    lock); a huge window (fixed at 14 days, 50 rows, never client-sized); an amount or payee in
+    logs (records' `toString`s carry ids and counts only). *Ruled out*: the status codes tell
+    "no such bill" from "no such account" only for ids of the caller's own household, which they
+    can already list.
+  - *Accepted*: a suggestion can be wrong (two charges to one payee in the window); it is only
+    ever pre-selected in a dialog the person confirms, never linked by a tap alone, and a link is
+    undone by detaching (ADR-0045).
+  - *Tests*: `PlanLinkIT` (`…members_only_and_never_reaches_another_household` for both pickers,
+    the `suggestedBy` cases, linking the suggested row leaves the balance unchanged) and the
+    `deposit-candidates` entry in `AuthorizationIT`.
 - A `VIEWER` reads everything and marks nothing paid.
 - **No amounts in logs.** A bill's amount is somebody's rent.
 - The `period` in a path is parsed, not interpolated: a malformed one is a `400`, never a query.
@@ -1330,6 +1368,12 @@ as **Retire** with **Restore** beside the retired list; deleting is separate, de
   drops by the amount), `409` for a second attach, a settled occurrence and an owned row, `403` for a
   `VIEWER`, `404` across households, `400` for a malformed body, CSRF and bearer, detach, and
   auto-attach on create and on import (tolerance, other account, paid and skipped never touched).
+  The recorded-row pickers (#115, 0.7.0): the nearest row named like the bill is `suggestedBy`
+  and a same-amount stranger is not; a charge-rule row that fits beats a nearer name match, and one
+  that does not fit is no reason; a payee named like two bills suggests neither; linking the
+  suggested row (bill or paycheck) leaves the row count and the account balance unchanged and drops
+  it from the list; the deposit list leaves out money out, another currency and rows past 14 days;
+  both lists are members-only and never reach another household.
 - `BillIT` — projection across all five schedules, the clamped month end, overdue derivation,
   idempotent `PUT`, and that a projected period and an untouched one read identically.
 - `BillPaidDateIT` — at 23:00 UTC on Aug 31, a mark-paid sent with `today` Sep 1 is paid on Sep 1,
