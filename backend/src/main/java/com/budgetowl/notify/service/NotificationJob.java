@@ -9,7 +9,6 @@ import com.budgetowl.config.NotificationProperties;
 import com.budgetowl.instance.domain.InstanceSettings;
 import com.budgetowl.instance.persistence.InstanceSettingsRepository;
 import com.budgetowl.notify.domain.DeliveryStatus;
-import com.budgetowl.notify.domain.NotificationDeliveries;
 import com.budgetowl.notify.domain.NotificationEvent;
 import com.budgetowl.notify.domain.NotificationSettings;
 import com.budgetowl.notify.persistence.NotificationRecords;
@@ -45,6 +44,9 @@ import org.springframework.transaction.support.TransactionTemplate;
  */
 @Service
 public class NotificationJob {
+
+    /** After this many failed attempts an alert is given up (rule 16). */
+    static final int MAXIMUM_ATTEMPTS = 5;
 
     /** How old a claim may get before the job forgets it (rule 17). */
     static final Duration KEPT_FOR = Duration.ofDays(90);
@@ -202,7 +204,7 @@ public class NotificationJob {
                         row.householdId(),
                         row.userId(),
                         keys,
-                        NotificationDeliveries.MAXIMUM_ATTEMPTS,
+                        MAXIMUM_ATTEMPTS,
                         retryAt.orElse(now.plus(NotificationSettings.FIRST_BACKOFF)),
                         clock.instant());
                 log.info(
@@ -230,7 +232,7 @@ public class NotificationJob {
                                     row.householdId(),
                                     row.userId(),
                                     alert.key(),
-                                    NotificationDeliveries.MAXIMUM_ATTEMPTS,
+                                    MAXIMUM_ATTEMPTS,
                                     now)
                             : records.claimNew(
                                     row.householdId(),

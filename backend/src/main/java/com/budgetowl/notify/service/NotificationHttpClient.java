@@ -11,7 +11,6 @@ import java.net.URI;
 import java.security.NoSuchAlgorithmException;
 import java.time.Duration;
 import java.util.Map;
-import java.util.Optional;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.FutureTask;
 import java.util.concurrent.TimeUnit;
@@ -136,10 +135,6 @@ public final class NotificationHttpClient {
 
         static Outcome rejected(int status) {
             return new Outcome(false, DeliveryFailure.REJECTED, status);
-        }
-
-        public Optional<DeliveryFailure> failureReason() {
-            return Optional.ofNullable(failure);
         }
     }
 

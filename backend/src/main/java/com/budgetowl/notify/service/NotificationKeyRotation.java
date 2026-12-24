@@ -55,7 +55,7 @@ public class NotificationKeyRotation implements ApplicationRunner {
             return 0;
         }
         int rotated = 0;
-        for (NotificationRecords.Target target : records.everySealed()) {
+        for (NotificationRecords.Target target : records.everyDestination()) {
             Boolean done = transaction.execute(status -> rotate(target));
             if (Objects.requireNonNull(done)) {
                 rotated++;

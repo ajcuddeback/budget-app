@@ -41,11 +41,6 @@ public class NotificationRecords {
                         new Target(row.getObject(1, UUID.class), row.getObject(2, UUID.class)));
     }
 
-    /** Across the instance: every member with sealed values, for the key rotation. */
-    public List<Target> everySealed() {
-        return everyDestination();
-    }
-
     /** How each of these alerts stands for the member, by key; an alert never claimed is absent. */
     public Map<String, DeliveryStatus> statuses(
             UUID householdId, UUID userId, List<String> alertKeys) {
