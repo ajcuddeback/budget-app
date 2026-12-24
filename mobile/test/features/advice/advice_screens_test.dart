@@ -1,5 +1,7 @@
+import 'package:budget_owl/core/cache/cached_resource.dart';
 import 'package:budget_owl/features/accounts/presentation/card_screen.dart';
 import 'package:budget_owl/features/bills/presentation/bills_screen.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -238,6 +240,40 @@ void main() {
         server.verifyNoMisses();
       },
     );
+
+    testWidgets('Pay from a tip elsewhere opens once: a re-read never reopens it', (tester) async {
+      final server = FixtureServer.load('cards', state: 'card')
+        ..advice = adviceAnswer({
+          'overBy': null,
+          'tips': [
+            payCardTip(
+              cardId: 'acc-travel-card',
+              cardName: 'Travel Card',
+              fromId: 'acc-everyday-checking',
+              fromName: 'Everyday Checking',
+            ),
+          ],
+        });
+      await pumpApp(tester, TestPhone(server: server)..signedIn('owner'));
+      await tapVisible(tester, find.widgetWithText(FilledButton, 'Pay Travel Card').first);
+
+      expect(find.byType(PayCardSheet), findsOneWidget);
+      expect(find.widgetWithText(TextFormField, '318.44'), findsOneWidget);
+      Navigator.of(tester.element(find.byType(PayCardSheet))).pop();
+      await settle(tester);
+      expect(find.byType(PayCardSheet), findsNothing);
+
+      // Everything is read again, as after a payment: the sheet stays shut.
+      ProviderScope.containerOf(tester.element(find.byType(CardScreen)))
+          .read(dataRevisionProvider.notifier)
+          .bump();
+      await settle(tester);
+
+      expect(find.byType(CardScreen), findsOneWidget);
+      expect(find.byType(PayCardSheet), findsNothing);
+      expect(server.handBodies, isEmpty);
+      server.verifyNoMisses();
+    });
 
     testWidgets('a server a release behind shows the page as before', (tester) async {
       final server = await openCardPage(tester, advice: false);

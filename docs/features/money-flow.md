@@ -590,7 +590,10 @@ chooses and saves (and that flow records the transfer, above). Tips are only for
      pay expected."*, *"Paid today, it still never drops below $310.00."*
    - **Pay AMEX** opens Pay from on the card's page with that checking account chosen and the whole
      balance ticked (from elsewhere it links to `/accounts/{id}/card?pay={account}`). Offered to an
-     `OWNER` or `MEMBER` only.
+     `OWNER` or `MEMBER` only. `?pay=` is acted on **once** and then taken out of the address
+     (`replaceUrl`), so a reload, Back or the re-read after paying never reopens a sheet prefilled
+     to pay the card again. On the phone it is a one-shot flag on the card screen, with no address
+     to replay.
 2. **Card spending past what's left.** *"Your card spending outside your plan ($250.00) is more than
    what's left ($50.00)."*, with each card's part, when this month's unplanned spending on cards is
    more than a What's left that is not below zero (below zero, Over by says it). It links to *Spent
@@ -639,6 +642,13 @@ For a checking account between today and a due date:
 - Read-only apart from the dismissal row; no transaction, transfer or balance changes
   (`AdviceIT`, `DismissedTipsUpgradeIT` assert the balances).
 - Money is `BigDecimal` throughout; the interest is rounded once, half up, to a whole unit.
+- **Cost.** Every card's unpaid items are read in one query (the newest 2,000 across the
+  household; older ones count as part of the balance no item explains, at 30 days). A dismissal
+  works out only the kind its key names: a card tip reads no month summary, the card-spending tip
+  reads no card, bill or paycheck.
+- **Tested at the edge.** `AuthorizationIT` sweeps both routes for a `401`; `AdviceIT` has a
+  viewer's bearer dismissal refused `403`, a browser dismissal without its CSRF token refused `403`,
+  and a member's bearer dismissal without one accepted `204`, each asserting what was written.
 - Nothing logs a name or an amount; every view's `toString` is redacted.
 
 ### Data model (`V73`, additive)

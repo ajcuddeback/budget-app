@@ -8,7 +8,7 @@ import {
   untracked,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { ApiError, asApiError } from '../../../core/api-error';
@@ -94,8 +94,14 @@ export class CardPage {
   private readonly i18n = inject(I18nService);
   private readonly lastAccount = inject(LastAccountService);
   private readonly adviceService = inject(AdviceService);
-  /** `?pay=<account id>`, from a tip elsewhere: open Pay from on that account, whole balance. */
-  private readonly payAsked = inject(ActivatedRoute).snapshot.queryParamMap.get('pay');
+  private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
+  /**
+   * `?pay=<account id>`, from a tip elsewhere: open Pay from on that account, whole balance —
+   * **once**. It is consumed and taken out of the address as soon as it is acted on, so a reload,
+   * Back, or the re-read after a payment never reopens a sheet prefilled to pay the card again.
+   */
+  private payAsked: string | null = this.route.snapshot.queryParamMap.get('pay');
 
   private readonly id = toSignal(
     inject(ActivatedRoute).paramMap.pipe(map((params) => params.get('id') ?? '')),
@@ -212,8 +218,18 @@ export class CardPage {
     try {
       await this.read(id);
       this.noHousehold.set(false);
-      if (this.payAsked && this.canWrite() && !this.card()?.archived) {
-        this.openPayFrom(this.payAsked);
+      const asked = this.payAsked;
+      if (asked) {
+        this.payAsked = null;
+        void this.router.navigate([], {
+          relativeTo: this.route,
+          queryParams: { pay: null },
+          queryParamsHandling: 'merge',
+          replaceUrl: true,
+        });
+        if (this.canWrite() && !this.card()?.archived) {
+          this.openPayFrom(asked);
+        }
       }
     } catch (thrown) {
       const error = asApiError(thrown);

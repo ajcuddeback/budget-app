@@ -6,6 +6,7 @@ import java.time.LocalDate;
 import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.Repository;
 import org.springframework.data.repository.query.Param;
@@ -70,4 +71,35 @@ public interface AdviceLedgerRepository extends Repository<Transaction, UUID> {
     List<EnvelopeDaySpend> envelopeSpendByDay(
             @Param("householdId") UUID householdId,
             @Param("envelopeIds") Collection<UUID> envelopeIds);
+
+    /**
+     * The unpaid items of the given cards, in one query rather than one card page each: the same
+     * filters as {@code CardItemPaymentRepository.unpaidItems} (money out, not a transfer or a
+     * balance correction, recorded since the card's items were counted, not yet paid in full).
+     * Newest first; the caller's page bounds it.
+     */
+    @Query(
+            """
+            select new com.budgetowl.advice.persistence.UnpaidCardItem(
+                       t.accountId, t.date, t.amount,
+                       (select sum(p.amount) from CardItemPayment p
+                         where p.itemId = t.id and p.householdId = :householdId))
+            from Transaction t
+            join Account a on a.id = t.accountId
+            where t.householdId = :householdId
+              and a.householdId = :householdId
+              and t.accountId in :cardIds
+              and t.amount < 0
+              and t.transferGroupId is null
+              and t.balanceCorrection = false
+              and (a.cardItemsSince is null or t.createdAt >= a.cardItemsSince)
+              and -t.amount > coalesce((select sum(p.amount) from CardItemPayment p
+                                         where p.itemId = t.id
+                                           and p.householdId = :householdId), 0)
+            order by t.date desc, t.id asc
+            """)
+    List<UnpaidCardItem> unpaidCardItems(
+            @Param("householdId") UUID householdId,
+            @Param("cardIds") Collection<UUID> cardIds,
+            Pageable page);
 }

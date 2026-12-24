@@ -247,6 +247,22 @@ class AdviceIT extends ApiTestBase {
     }
 
     @Test
+    void the_card_spending_tip_is_dismissed_for_the_month() {
+        Household household = seedHousehold();
+        UUID checking = account(household.owner(), "SoFi Checking", "CHECKING", "2000.00", "");
+        UUID amex = card(household.owner(), "AMEX", "0", null);
+        salaryInto(household.owner(), "1000.00", checking);
+        bill(household.owner(), "Rent", "700.00");
+        createTransaction(household.owner(), amex, TODAY.toString(), "-250.00", null);
+
+        ApiResponse dismissed = dismiss(household.member(), "card-spending:" + MONTH);
+
+        assertThat(dismissed.status()).as(dismissed.body()).isEqualTo(204);
+        assertThat(advice(household.owner(), MONTH).get("tips").isEmpty()).isTrue();
+        assertThat(balanceOf(household.owner(), amex)).isEqualTo("-250.0000");
+    }
+
+    @Test
     void a_dismissed_tip_is_hidden_for_the_household_and_moves_no_money() {
         Household household = seedHousehold();
         UUID checking = account(household.owner(), "SoFi Checking", "CHECKING", "3000.00", "");
@@ -274,6 +290,56 @@ class AdviceIT extends ApiTestBase {
         assertThat(balanceOf(household.owner(), amex)).isEqualTo("-1240.0000");
     }
 
+    /** A household with a card tip on offer, and that tip's key. */
+    private String tipOnOffer(Household household) {
+        account(household.owner(), "SoFi Checking", "CHECKING", "3000.00", "");
+        UUID amex = card(household.owner(), "AMEX", "0", "24.99");
+        createTransaction(
+                household.owner(), amex, TODAY.minusDays(40).toString(), "-1240.00", null);
+        return advice(household.owner(), MONTH).at("/tips/0/key").asString();
+    }
+
+    private long dismissals() {
+        return jdbc.queryForObject("SELECT count(*) FROM dismissed_tips", Long.class);
+    }
+
+    @Test
+    void a_viewer_on_the_phone_cannot_dismiss_a_tip() {
+        Household household = seedHousehold();
+        String key = tipOnOffer(household);
+        ApiClient phone = mobile(VIEWER_EMAIL, VIEWER_SECRET, "Alan's phone").withoutCsrfToken();
+
+        ApiResponse refused = dismiss(phone, key);
+
+        assertThat(refused.status()).as(refused.body()).isEqualTo(403);
+        assertThat(dismissals()).isZero();
+    }
+
+    @Test
+    void a_browser_dismissal_without_its_csrf_token_is_refused() {
+        Household household = seedHousehold();
+        String key = tipOnOffer(household);
+
+        ApiResponse refused = dismiss(household.member().withoutCsrfToken(), key);
+
+        assertThat(refused.status()).as(refused.body()).isEqualTo(403);
+        assertThat(dismissals()).isZero();
+        assertThat(advice(household.owner(), MONTH).get("tips")).hasSize(1);
+    }
+
+    @Test
+    void a_member_on_the_phone_dismisses_without_a_csrf_token() {
+        Household household = seedHousehold();
+        String key = tipOnOffer(household);
+        ApiClient phone = mobile(MEMBER_EMAIL, MEMBER_SECRET, "Grace's phone").withoutCsrfToken();
+
+        ApiResponse dismissed = dismiss(phone, key);
+
+        assertThat(dismissed.status()).as(dismissed.body()).isEqualTo(204);
+        assertThat(dismissals()).isEqualTo(1);
+        assertThat(advice(household.owner(), MONTH).get("tips").isEmpty()).isTrue();
+    }
+
     @Test
     void only_a_tip_offered_now_can_be_dismissed() {
         Household household = seedHousehold();
@@ -282,9 +348,13 @@ class AdviceIT extends ApiTestBase {
         ApiResponse unknown =
                 dismiss(household.owner(), "card-interest:" + amex + ":" + TODAY.plusMonths(1));
         ApiResponse malformed = dismiss(household.owner(), "Robert'); DROP TABLE tips;--");
+        ApiResponse otherKind = dismiss(household.owner(), "card-something:" + MONTH);
+        ApiResponse noSpending = dismiss(household.owner(), "card-spending:" + MONTH);
 
         assertThat(unknown.status()).as(unknown.body()).isEqualTo(404);
         assertThat(malformed.status()).as(malformed.body()).isEqualTo(400);
+        assertThat(otherKind.status()).as(otherKind.body()).isEqualTo(404);
+        assertThat(noSpending.status()).as(noSpending.body()).isEqualTo(404);
         assertThat(jdbc.queryForObject("SELECT count(*) FROM dismissed_tips", Long.class)).isZero();
     }
 

@@ -15,7 +15,8 @@ import java.util.UUID;
  * @param accountsById every account of the household, archived included
  * @param checking the open checking accounts in the base currency, the most money first: where a
  *     card is paid from
- * @param summary the month's What's left, exactly as the summary endpoint reports it
+ * @param summary the month's What's left, exactly as the summary endpoint reports it; null only for
+ *     a card tip's dismissal, which reads no month figure
  */
 record AdviceContext(
         UUID actorId,

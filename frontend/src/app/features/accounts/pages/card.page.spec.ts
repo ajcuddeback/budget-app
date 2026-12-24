@@ -1,7 +1,7 @@
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
+import { ActivatedRoute, Router, convertToParamMap, provideRouter } from '@angular/router';
 import { of, throwError } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 import { HouseholdRole } from '../../../core/auth.models';
@@ -561,15 +561,43 @@ describe('CardPage', () => {
       expect(cards.pay).not.toHaveBeenCalled();
     });
 
-    it('opens Pay from when a tip elsewhere sent the person here', async () => {
+    it('opens Pay from when a tip elsewhere sent the person here, and takes ?pay= away', async () => {
+      const navigate = vi.spyOn(Router.prototype, 'navigate').mockResolvedValue(true);
       const fixture = await render({ query: { pay: 'acc-0001' } });
       const dialog = root(fixture).querySelector('app-pay-card') as HTMLElement;
 
       expect(dialog).not.toBeNull();
       expect(dialog.querySelector<HTMLSelectElement>('#pay-card-from')?.value).toBe('acc-0001');
+      expect(navigate).toHaveBeenCalledWith(
+        [],
+        expect.objectContaining({ queryParams: { pay: null }, replaceUrl: true }),
+      );
+      navigate.mockRestore();
+    });
+
+    it('never reopens Pay from after the payment it opened for: one ?pay= pays once', async () => {
+      const navigate = vi.spyOn(Router.prototype, 'navigate').mockResolvedValue(true);
+      const fixture = await render({ query: { pay: 'acc-0001' } });
+      cards.pay.mockReturnValue(of(TRAVEL.payments[0]));
+      const dialog = root(fixture).querySelector('app-pay-card') as HTMLElement;
+      buttonNamed(dialog, 'Record payment').click();
+      await settle(fixture);
+
+      expect(cards.pay).toHaveBeenCalledTimes(1);
+      expect(root(fixture).querySelector('app-pay-card')).toBeNull();
+
+      // The page loads again (Try again, or the card changing under it): the sheet stays shut.
+      await (fixture.componentInstance as unknown as { load(): Promise<void> }).load();
+      await settle(fixture);
+
+      expect(root(fixture).querySelector('app-pay-card')).toBeNull();
+      expect(cards.pay).toHaveBeenCalledTimes(1);
+      expect(navigate).toHaveBeenCalledTimes(1);
+      navigate.mockRestore();
     });
 
     it('does not open Pay from for a viewer, and offers no Pay or Dismiss', async () => {
+      const navigate = vi.spyOn(Router.prototype, 'navigate').mockResolvedValue(true);
       const fixture = await render({
         role: 'VIEWER',
         advice: WITH_TIP,
@@ -583,6 +611,9 @@ describe('CardPage', () => {
           /Dismiss|Pay Travel Card/.test(one.textContent ?? ''),
         ),
       ).toBe(false);
+      // A viewer's ?pay= is still taken out of the address: nothing is left to act on later.
+      expect(navigate).toHaveBeenCalledTimes(1);
+      navigate.mockRestore();
     });
 
     it('dismisses a tip and reads the tips again', async () => {

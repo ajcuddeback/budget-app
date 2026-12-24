@@ -70,7 +70,7 @@ public class AdviceService {
     @Transactional(readOnly = true)
     public MoneyAdvice advise(UUID actorId, YearMonth period) {
         HouseholdMember membership = memberships.requireMembership(actorId);
-        AdviceContext context = context(actorId, membership.household(), period);
+        AdviceContext context = context(actorId, membership.household(), period, true);
         List<Piece> unplanned = overBy.unplanned(context);
         List<Tip> tips = tipRules.tips(context, OverByFigures.byAccount(unplanned));
         Set<String> hidden = hidden(context.householdId(), tips);
@@ -100,11 +100,24 @@ public class AdviceService {
     public void dismiss(UUID actorId, String key) {
         HouseholdMember membership = memberships.requireWriteAccess(actorId);
         Household household = membership.household();
-        LocalDate today = LocalDate.now(clock);
-        AdviceContext context = context(actorId, household, YearMonth.from(today));
-        List<Tip> tips = tipRules.tips(context, OverByFigures.byAccount(overBy.unplanned(context)));
-        boolean offered = tips.stream().anyMatch(tip -> tip.key().equals(key));
-        if (!offered) {
+        YearMonth month = YearMonth.from(LocalDate.now(clock));
+        // Only the kind the key names is worked out: a card tip needs no month summary and no
+        // ledger split, and the card-spending tip needs no card, bill or paycheck.
+        List<Tip> offered;
+        if (key.startsWith(TipRules.INTEREST_KEY)) {
+            offered = tipRules.interestTips(context(actorId, household, month, false));
+        } else if (key.startsWith(TipRules.SPENDING_KEY)) {
+            AdviceContext context = context(actorId, household, month, true);
+            offered =
+                    tipRules
+                            .cardSpending(
+                                    context, OverByFigures.byAccount(overBy.unplanned(context)))
+                            .stream()
+                            .toList();
+        } else {
+            offered = List.of();
+        }
+        if (offered.stream().noneMatch(tip -> tip.key().equals(key))) {
             throw new NotFoundException("no current tip has that key");
         }
         dismissed.dismiss(UUID.randomUUID(), household.id(), key, actorId, Instant.now(clock));
@@ -118,9 +131,14 @@ public class AdviceService {
         return new HashSet<>(dismissed.dismissedAmong(householdId, keys));
     }
 
-    private AdviceContext context(UUID actorId, Household household, YearMonth period) {
+    /**
+     * @param withSummary false for a card tip's dismissal, which reads no month figure: the context
+     *     then carries no summary
+     */
+    private AdviceContext context(
+            UUID actorId, Household household, YearMonth period, boolean withSummary) {
         LocalDate today = LocalDate.now(clock);
-        PeriodSummary summary = summaries.summarise(actorId, period);
+        PeriodSummary summary = withSummary ? summaries.summarise(actorId, period) : null;
         Map<UUID, AccountView> byId = new LinkedHashMap<>();
         for (AccountView account :
                 accounts.list(actorId, true, 0, PageResponse.MAXIMUM_SIZE).accounts()) {
