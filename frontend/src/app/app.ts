@@ -18,7 +18,10 @@ import { ThemeService } from './core/theme.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './app.css',
   templateUrl: './app.html',
-  host: { '(document:click)': 'closeMoreOutside($event)' },
+  host: {
+    '(document:click)': 'closeMoreOutside($event)',
+    '(document:keydown.escape)': 'closeMore(true)',
+  },
 })
 export class App {
   private readonly theme = inject(ThemeService);

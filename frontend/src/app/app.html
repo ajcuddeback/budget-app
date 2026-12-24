@@ -21,7 +21,7 @@
       <a routerLink="/accounts" routerLinkActive="active" ariaCurrentWhenActive="page">{{
         'nav.accounts' | t
       }}</a>
-      <details #more class="more" routerLinkActive="active" (keydown.escape)="closeMore(true)">
+      <details #more class="more" routerLinkActive="active">
         <summary>{{ 'nav.more' | t }}</summary>
         <ul class="more-menu">
           <li>
