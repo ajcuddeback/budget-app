@@ -213,6 +213,13 @@ final List<Scenario> scenarios = [
     return phone;
   }),
 
+  // ---- Admin → Notifications (ADR-0074): the switch and the home-network list
+  Scenario('admin-notifications', bothThemes, (tester, v) async {
+    final phone = await openFromMore(tester, v, 'Admin');
+    await scrollTo(tester, 'Servers on your own network');
+    return phone;
+  }),
+
   Scenario('admin-signing-in', bothThemes, (tester, v) async {
     final phone = await openFromMore(tester, v, 'Admin');
     await tapVisible(tester, find.widgetWithText(SwitchListTile, 'Let anyone create an account'));

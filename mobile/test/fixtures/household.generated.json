@@ -1880,7 +1880,7 @@
       "vinLookupEnabled" : false,
       "vinLookupSource" : "vin-lookup.invalid",
       "notificationsEnabled" : false,
-      "notificationsLanAllowed" : false,
+      "notificationsLanHosts" : [ ],
       "notificationsConfigured" : false
     }
   }, {
@@ -2125,7 +2125,7 @@
       "vinLookupEnabled" : false,
       "vinLookupSource" : "vin-lookup.invalid",
       "notificationsEnabled" : false,
-      "notificationsLanAllowed" : false,
+      "notificationsLanHosts" : [ ],
       "notificationsConfigured" : false
     },
     "then" : "zone-from-device"
@@ -2160,7 +2160,7 @@
       "vinLookupEnabled" : false,
       "vinLookupSource" : "vin-lookup.invalid",
       "notificationsEnabled" : false,
-      "notificationsLanAllowed" : false,
+      "notificationsLanHosts" : [ ],
       "notificationsConfigured" : false
     }
   }, {
@@ -2752,7 +2752,7 @@
       "vinLookupEnabled" : false,
       "vinLookupSource" : "vin-lookup.invalid",
       "notificationsEnabled" : false,
-      "notificationsLanAllowed" : false,
+      "notificationsLanHosts" : [ ],
       "notificationsConfigured" : false
     }
   }, {
@@ -2821,7 +2821,7 @@
       "vinLookupEnabled" : false,
       "vinLookupSource" : "vin-lookup.invalid",
       "notificationsEnabled" : false,
-      "notificationsLanAllowed" : false,
+      "notificationsLanHosts" : [ ],
       "notificationsConfigured" : false
     },
     "then" : "zone-picked"
@@ -2856,7 +2856,7 @@
       "vinLookupEnabled" : false,
       "vinLookupSource" : "vin-lookup.invalid",
       "notificationsEnabled" : false,
-      "notificationsLanAllowed" : false,
+      "notificationsLanHosts" : [ ],
       "notificationsConfigured" : false
     }
   }, {
@@ -3448,7 +3448,7 @@
       "vinLookupEnabled" : false,
       "vinLookupSource" : "vin-lookup.invalid",
       "notificationsEnabled" : false,
-      "notificationsLanAllowed" : false,
+      "notificationsLanHosts" : [ ],
       "notificationsConfigured" : false
     }
   }, {
@@ -4079,7 +4079,7 @@
       "vinLookupEnabled" : false,
       "vinLookupSource" : "vin-lookup.invalid",
       "notificationsEnabled" : false,
-      "notificationsLanAllowed" : false,
+      "notificationsLanHosts" : [ ],
       "notificationsConfigured" : false
     }
   }, {
@@ -4862,7 +4862,7 @@
       "vinLookupEnabled" : false,
       "vinLookupSource" : "vin-lookup.invalid",
       "notificationsEnabled" : false,
-      "notificationsLanAllowed" : false,
+      "notificationsLanHosts" : [ ],
       "notificationsConfigured" : false
     }
   }, {
@@ -5633,7 +5633,7 @@
       "vinLookupEnabled" : false,
       "vinLookupSource" : "vin-lookup.invalid",
       "notificationsEnabled" : false,
-      "notificationsLanAllowed" : false,
+      "notificationsLanHosts" : [ ],
       "notificationsConfigured" : false
     }
   }, {
@@ -8656,7 +8656,7 @@
       "vinLookupEnabled" : false,
       "vinLookupSource" : "vin-lookup.invalid",
       "notificationsEnabled" : false,
-      "notificationsLanAllowed" : false,
+      "notificationsLanHosts" : [ ],
       "notificationsConfigured" : false
     },
     "then" : "registration-open"
@@ -8691,7 +8691,7 @@
       "vinLookupEnabled" : false,
       "vinLookupSource" : "vin-lookup.invalid",
       "notificationsEnabled" : false,
-      "notificationsLanAllowed" : false,
+      "notificationsLanHosts" : [ ],
       "notificationsConfigured" : false
     }
   }, {
@@ -8746,7 +8746,7 @@
       "vinLookupEnabled" : false,
       "vinLookupSource" : "vin-lookup.invalid",
       "notificationsEnabled" : false,
-      "notificationsLanAllowed" : false,
+      "notificationsLanHosts" : [ ],
       "notificationsConfigured" : false
     },
     "then" : "oidc-on"
@@ -9324,7 +9324,7 @@
       "vinLookupEnabled" : false,
       "vinLookupSource" : "vin-lookup.invalid",
       "notificationsEnabled" : false,
-      "notificationsLanAllowed" : false,
+      "notificationsLanHosts" : [ ],
       "notificationsConfigured" : false
     }
   }, {
@@ -9393,7 +9393,7 @@
       "vinLookupEnabled" : false,
       "vinLookupSource" : "vin-lookup.invalid",
       "notificationsEnabled" : false,
-      "notificationsLanAllowed" : false,
+      "notificationsLanHosts" : [ ],
       "notificationsConfigured" : false
     },
     "then" : "oidc-off"
@@ -9428,7 +9428,7 @@
       "vinLookupEnabled" : false,
       "vinLookupSource" : "vin-lookup.invalid",
       "notificationsEnabled" : false,
-      "notificationsLanAllowed" : false,
+      "notificationsLanHosts" : [ ],
       "notificationsConfigured" : false
     }
   }, {
@@ -10020,7 +10020,7 @@
       "vinLookupEnabled" : false,
       "vinLookupSource" : "vin-lookup.invalid",
       "notificationsEnabled" : false,
-      "notificationsLanAllowed" : false,
+      "notificationsLanHosts" : [ ],
       "notificationsConfigured" : false
     }
   }, {
@@ -10107,7 +10107,7 @@
       "vinLookupEnabled" : false,
       "vinLookupSource" : "vin-lookup.invalid",
       "notificationsEnabled" : false,
-      "notificationsLanAllowed" : false,
+      "notificationsLanHosts" : [ ],
       "notificationsConfigured" : false
     }
   }, {
@@ -10146,7 +10146,7 @@
       "vinLookupEnabled" : false,
       "vinLookupSource" : "vin-lookup.invalid",
       "notificationsEnabled" : false,
-      "notificationsLanAllowed" : false,
+      "notificationsLanHosts" : [ ],
       "notificationsConfigured" : false
     },
     "then" : "conflict-saved"
@@ -10181,7 +10181,7 @@
       "vinLookupEnabled" : false,
       "vinLookupSource" : "vin-lookup.invalid",
       "notificationsEnabled" : false,
-      "notificationsLanAllowed" : false,
+      "notificationsLanHosts" : [ ],
       "notificationsConfigured" : false
     }
   }, {
@@ -10773,7 +10773,7 @@
       "vinLookupEnabled" : false,
       "vinLookupSource" : "vin-lookup.invalid",
       "notificationsEnabled" : false,
-      "notificationsLanAllowed" : false,
+      "notificationsLanHosts" : [ ],
       "notificationsConfigured" : false
     }
   }, {
@@ -11382,7 +11382,7 @@
       "vinLookupEnabled" : false,
       "vinLookupSource" : "vin-lookup.invalid",
       "notificationsEnabled" : false,
-      "notificationsLanAllowed" : false,
+      "notificationsLanHosts" : [ ],
       "notificationsConfigured" : false
     }
   }, {
@@ -11468,7 +11468,7 @@
       "vinLookupEnabled" : false,
       "vinLookupSource" : "vin-lookup.invalid",
       "notificationsEnabled" : false,
-      "notificationsLanAllowed" : false,
+      "notificationsLanHosts" : [ ],
       "notificationsConfigured" : false
     }
   }, {
@@ -11505,7 +11505,7 @@
       "vinLookupEnabled" : false,
       "vinLookupSource" : "vin-lookup.invalid",
       "notificationsEnabled" : false,
-      "notificationsLanAllowed" : false,
+      "notificationsLanHosts" : [ ],
       "notificationsConfigured" : false
     },
     "then" : "password-off"
@@ -11540,7 +11540,7 @@
       "vinLookupEnabled" : false,
       "vinLookupSource" : "vin-lookup.invalid",
       "notificationsEnabled" : false,
-      "notificationsLanAllowed" : false,
+      "notificationsLanHosts" : [ ],
       "notificationsConfigured" : false
     }
   }, {
