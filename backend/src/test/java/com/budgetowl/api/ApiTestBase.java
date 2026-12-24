@@ -6,6 +6,7 @@ import com.budgetowl.imports.service.ImportRateLimiter;
 import com.budgetowl.instance.service.MetaRateLimiter;
 import com.budgetowl.planner.service.ComparisonRateLimiter;
 import com.budgetowl.smoke.PostgresTestBase;
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
 import java.util.UUID;
@@ -371,6 +372,20 @@ public abstract class ApiTestBase extends PostgresTestBase {
             throw new AssertionError("could not create a debt: " + response.body());
         }
         return UUID.fromString(response.stringField("id"));
+    }
+
+    /**
+     * An account's balance as the API reports it ({@code GET /api/accounts/{id}}), the figure a
+     * person sees. Non-negotiable #13: a money-movement test asserts this, not only the plan item.
+     * Compare with {@code isEqualByComparingTo}: the wire carries four decimal places.
+     */
+    protected static BigDecimal accountBalance(ApiClient client, UUID accountId) {
+        ApiResponse response = client.get("/api/accounts/" + accountId);
+        if (response.status() != 200) {
+            throw new AssertionError(
+                    "could not read account " + accountId + ": " + response.body());
+        }
+        return new BigDecimal(response.stringField("balance"));
     }
 
     protected UUID membershipIdOf(String email) {

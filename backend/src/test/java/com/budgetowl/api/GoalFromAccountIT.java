@@ -63,6 +63,70 @@ class GoalFromAccountIT extends ApiTestBase {
     }
 
     @Test
+    void setting_aside_from_another_account_moves_the_money_into_the_goals_account() {
+        Household household = seedHousehold();
+        UUID checking = createAccount(household.owner(), "Checking", "1111");
+        UUID savings = createAccount(household.owner(), "Savings", "2222");
+        UUID goal = goalKeptIn(household.owner(), savings);
+
+        ApiResponse set = setAside(household.owner(), goal, "30.00", checking);
+
+        assertThat(set.status()).as(set.body()).isEqualTo(201);
+        assertThat(accountBalance(household.owner(), checking)).isEqualByComparingTo("70.00");
+        assertThat(accountBalance(household.owner(), savings)).isEqualByComparingTo("130.00");
+    }
+
+    @Test
+    void removing_a_set_aside_puts_both_balances_back() {
+        Household household = seedHousehold();
+        UUID checking = createAccount(household.owner(), "Checking", "1111");
+        UUID savings = createAccount(household.owner(), "Savings", "2222");
+        UUID goal = goalKeptIn(household.owner(), savings);
+        String contribution =
+                setAside(household.owner(), goal, "30.00", checking).stringField("id");
+
+        ApiResponse removed =
+                household.owner().delete("/api/goals/" + goal + "/contributions/" + contribution);
+
+        assertThat(removed.status()).isEqualTo(204);
+        assertThat(accountBalance(household.owner(), checking)).isEqualByComparingTo("100.00");
+        assertThat(accountBalance(household.owner(), savings)).isEqualByComparingTo("100.00");
+    }
+
+    @Test
+    void an_earmark_in_the_goals_own_account_moves_no_balance_either_way() {
+        Household household = seedHousehold();
+        UUID savings = createAccount(household.owner(), "Savings", "2222");
+        UUID goal = goalKeptIn(household.owner(), savings);
+        String contribution = setAside(household.owner(), goal, "30.00", savings).stringField("id");
+        assertThat(accountBalance(household.owner(), savings)).isEqualByComparingTo("100.00");
+
+        household.owner().delete("/api/goals/" + goal + "/contributions/" + contribution);
+
+        assertThat(accountBalance(household.owner(), savings)).isEqualByComparingTo("100.00");
+    }
+
+    @Test
+    void removing_a_contribution_merely_linked_to_a_transfer_leaves_the_transfer_and_balances() {
+        Household household = seedHousehold();
+        UUID checking = createAccount(household.owner(), "Checking", "1111");
+        UUID savings = createAccount(household.owner(), "Savings", "2222");
+        UUID goal = goalKeptIn(household.owner(), savings);
+        transfer(household.owner(), checking, savings, "80.00", null);
+        String linked =
+                contributionTo(household.owner(), goal, "80.00", leg("amount > 0"))
+                        .stringField("id");
+
+        ApiResponse removed =
+                household.owner().delete("/api/goals/" + goal + "/contributions/" + linked);
+
+        assertThat(removed.status()).isEqualTo(204);
+        assertThat(transactions()).isEqualTo(2);
+        assertThat(accountBalance(household.owner(), checking)).isEqualByComparingTo("20.00");
+        assertThat(accountBalance(household.owner(), savings)).isEqualByComparingTo("180.00");
+    }
+
+    @Test
     void from_is_refused_where_it_cannot_mean_a_movement() {
         Household household = seedHousehold();
         UUID checking = createAccount(household.owner(), "Checking", "1111");

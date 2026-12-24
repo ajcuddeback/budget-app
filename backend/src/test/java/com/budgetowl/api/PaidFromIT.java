@@ -47,7 +47,7 @@ class PaidFromIT extends ApiTestBase {
                 .as("the category comes from the envelope")
                 .isEqualTo(groceriesCategory.toString());
         assertThat(transaction.stringField("envelopeId")).isEqualTo(groceries.toString());
-        assertThat(balanceOf(household.owner(), current)).isEqualTo("13.6000");
+        assertThat(accountBalance(household.owner(), current)).isEqualByComparingTo("13.6000");
         assertThat(spentIn(household.owner(), groceries)).isEqualTo("86.4000");
     }
 
@@ -68,7 +68,7 @@ class PaidFromIT extends ApiTestBase {
                 .contains("\"transactionId\":null")
                 .contains("\"paidFromAccountId\":null")
                 .contains("\"recordedTransaction\":false");
-        assertThat(balanceOf(household.owner(), current)).isEqualTo("100.0000");
+        assertThat(accountBalance(household.owner(), current)).isEqualByComparingTo("100.0000");
     }
 
     @Test
@@ -102,7 +102,7 @@ class PaidFromIT extends ApiTestBase {
                                         .formatted(transaction.numberField("version")));
         assertThat(edited.status()).isEqualTo(200);
         assertThat(spentIn(household.owner(), groceries)).isEqualTo("95.0000");
-        assertThat(balanceOf(household.owner(), current)).isEqualTo("5.0000");
+        assertThat(accountBalance(household.owner(), current)).isEqualByComparingTo("5.0000");
     }
 
     @Test
@@ -150,7 +150,7 @@ class PaidFromIT extends ApiTestBase {
                                 .get("/api/transactions/" + logged.stringField("transactionId"))
                                 .status())
                 .isEqualTo(404);
-        assertThat(balanceOf(household.owner(), current)).isEqualTo("100.0000");
+        assertThat(accountBalance(household.owner(), current)).isEqualByComparingTo("100.0000");
     }
 
     @Test
@@ -197,6 +197,27 @@ class PaidFromIT extends ApiTestBase {
     }
 
     @Test
+    void deleting_an_entry_put_in_an_envelope_leaves_the_transactions_balance() {
+        Household household = seedHousehold();
+        UUID current = createAccount(household.owner(), "Current", null);
+        UUID shop = createTransaction(household.owner(), current, "2026-08-03", "-20.00", null);
+        UUID groceries = envelope(household.owner(), "Groceries", null);
+        String entry =
+                household
+                        .owner()
+                        .post(
+                                "/api/envelopes/" + groceries + "/entries",
+                                "{\"transactionId\":\"%s\"}".formatted(shop))
+                        .stringField("id");
+
+        ApiResponse deleted =
+                household.owner().delete("/api/envelopes/" + groceries + "/entries/" + entry);
+
+        assertThat(deleted.status()).isEqualTo(204);
+        assertThat(accountBalance(household.owner(), current)).isEqualByComparingTo("80.00");
+    }
+
+    @Test
     void an_account_in_another_currency_is_refused_and_nothing_is_written() {
         Household household = seedHousehold();
         UUID dollars = account(household.owner(), "Travel card", "USD");
@@ -207,7 +228,7 @@ class PaidFromIT extends ApiTestBase {
         assertThat(refused.status()).isEqualTo(400);
         assertThat(refused.body()).contains("paidFromAccountId").contains("currency-mismatch");
         assertThat(spentIn(household.owner(), groceries)).isEqualTo("0.0000");
-        assertThat(balanceOf(household.owner(), dollars)).isEqualTo("100.0000");
+        assertThat(accountBalance(household.owner(), dollars)).isEqualByComparingTo("100.0000");
     }
 
     @Test
@@ -252,7 +273,7 @@ class PaidFromIT extends ApiTestBase {
 
         assertThat(paidWith(household.viewer(), groceries, "5.00", current).status())
                 .isEqualTo(403);
-        assertThat(balanceOf(household.owner(), current)).isEqualTo("100.0000");
+        assertThat(accountBalance(household.owner(), current)).isEqualByComparingTo("100.0000");
     }
 
     // ----------------------------------------------------------------------------------- bills
@@ -276,7 +297,7 @@ class PaidFromIT extends ApiTestBase {
         assertThat(transaction.stringField("payeeName")).isEqualTo("Rent");
         assertThat(transaction.stringField("categoryId")).isEqualTo(housing.toString());
         assertThat(transaction.stringField("billId")).isEqualTo(rent.toString());
-        assertThat(balanceOf(household.owner(), current)).isEqualTo("20.0000");
+        assertThat(accountBalance(household.owner(), current)).isEqualByComparingTo("20.0000");
     }
 
     @Test
@@ -304,7 +325,66 @@ class PaidFromIT extends ApiTestBase {
                                 .get("/api/transactions/" + again.stringField("transactionId"))
                                 .status())
                 .isEqualTo(404);
-        assertThat(balanceOf(household.owner(), current)).isEqualTo("100.0000");
+        assertThat(accountBalance(household.owner(), current)).isEqualByComparingTo("100.0000");
+    }
+
+    @Test
+    void marking_a_bill_paid_from_an_account_due_again_puts_the_balance_back() {
+        Household household = seedHousehold();
+        UUID current = createAccount(household.owner(), "Current", null);
+        UUID rent = bill(household.owner(), "Rent", "80.00", null);
+        paidFrom(household.owner(), rent, current);
+        assertThat(accountBalance(household.owner(), current)).isEqualByComparingTo("20.00");
+
+        ApiResponse due =
+                household
+                        .owner()
+                        .put(
+                                "/api/bills/" + rent + "/occurrences/" + RENT_DUE,
+                                "{\"status\":\"DUE\"}");
+
+        assertThat(due.status()).as(due.body()).isEqualTo(200);
+        assertThat(accountBalance(household.owner(), current)).isEqualByComparingTo("100.00");
+    }
+
+    @Test
+    void skipping_a_bill_paid_from_an_account_deletes_its_transaction_and_puts_the_balance_back() {
+        Household household = seedHousehold();
+        UUID current = createAccount(household.owner(), "Current", null);
+        UUID rent = bill(household.owner(), "Rent", "80.00", null);
+        String recorded = paidFrom(household.owner(), rent, current).stringField("transactionId");
+
+        ApiResponse skipped =
+                household
+                        .owner()
+                        .put(
+                                "/api/bills/" + rent + "/occurrences/" + RENT_DUE,
+                                "{\"status\":\"SKIPPED\"}");
+
+        assertThat(skipped.status()).as(skipped.body()).isEqualTo(200);
+        assertThat(household.owner().get("/api/transactions/" + recorded).status()).isEqualTo(404);
+        assertThat(accountBalance(household.owner(), current)).isEqualByComparingTo("100.00");
+    }
+
+    @Test
+    void un_paying_a_bill_merely_linked_to_a_charge_leaves_the_charges_balance() {
+        Household household = seedHousehold();
+        UUID current = createAccount(household.owner(), "Current", null);
+        UUID charge = createTransaction(household.owner(), current, RENT_DUE, "-80.00", null);
+        UUID rent = bill(household.owner(), "Rent", "80.00", null);
+        String path = "/api/bills/" + rent + "/occurrences/" + RENT_DUE;
+        ApiResponse linked =
+                household
+                        .owner()
+                        .put(
+                                path,
+                                "{\"status\":\"PAID\",\"transactionId\":\"%s\"}".formatted(charge));
+        assertThat(linked.status()).as(linked.body()).isEqualTo(200);
+        assertThat(linked.body()).contains("\"recordedTransaction\":false");
+
+        household.owner().put(path, "{\"status\":\"DUE\"}");
+
+        assertThat(accountBalance(household.owner(), current)).isEqualByComparingTo("20.00");
     }
 
     @Test
@@ -361,8 +441,8 @@ class PaidFromIT extends ApiTestBase {
         ApiResponse moved = paidFrom(household.owner(), rent, savings);
 
         assertThat(moved.stringField("paidFromAccountName")).isEqualTo("Savings");
-        assertThat(balanceOf(household.owner(), current)).isEqualTo("100.0000");
-        assertThat(balanceOf(household.owner(), savings)).isEqualTo("20.0000");
+        assertThat(accountBalance(household.owner(), current)).isEqualByComparingTo("100.0000");
+        assertThat(accountBalance(household.owner(), savings)).isEqualByComparingTo("20.0000");
     }
 
     @Test
@@ -461,7 +541,7 @@ class PaidFromIT extends ApiTestBase {
         ApiResponse restated = owner.put(path, "{\"status\":\"PAID\",\"actualAmount\":\"85.00\"}");
         assertThat(restated.status()).isEqualTo(409);
         assertThat(restated.body()).contains("bill-payment-linked");
-        assertThat(balanceOf(owner, savings)).isEqualTo("100.0000");
+        assertThat(accountBalance(owner, savings)).isEqualByComparingTo("100.0000");
         assertThat(owner.get("/api/transactions/" + recorded).stringField("amount"))
                 .isEqualTo("-80.0000");
 
@@ -471,7 +551,7 @@ class PaidFromIT extends ApiTestBase {
         assertThat(owner.get("/api/transactions/" + recorded).status())
                 .as("un-paying only unlinks a transfer half; the transfer stays whole")
                 .isEqualTo(200);
-        assertThat(balanceOf(owner, card)).isEqualTo("180.0000");
+        assertThat(accountBalance(owner, card)).isEqualByComparingTo("180.0000");
     }
 
     @Test
@@ -501,7 +581,7 @@ class PaidFromIT extends ApiTestBase {
         UUID rent = bill(household.owner(), "Rent", "80.00", null);
 
         assertThat(paidFrom(household.viewer(), rent, current).status()).isEqualTo(403);
-        assertThat(balanceOf(household.owner(), current)).isEqualTo("100.0000");
+        assertThat(accountBalance(household.owner(), current)).isEqualByComparingTo("100.0000");
     }
 
     @Test
@@ -511,7 +591,7 @@ class PaidFromIT extends ApiTestBase {
         UUID groceries = envelope(household.owner(), "Groceries", null);
 
         assertThat(intoEnvelope(household.viewer(), current, groceries).status()).isEqualTo(403);
-        assertThat(balanceOf(household.owner(), current)).isEqualTo("100.0000");
+        assertThat(accountBalance(household.owner(), current)).isEqualByComparingTo("100.0000");
         assertThat(spentIn(household.owner(), groceries)).isEqualTo("0.0000");
     }
 
@@ -528,14 +608,14 @@ class PaidFromIT extends ApiTestBase {
         assertThat(paidWith(viewersPhone, groceries, "5.00", current).status()).isEqualTo(403);
         assertThat(paidFrom(viewersPhone, rent, current).status()).isEqualTo(403);
         assertThat(intoEnvelope(viewersPhone, current, groceries).status()).isEqualTo(403);
-        assertThat(balanceOf(phone, current)).isEqualTo("100.0000");
+        assertThat(accountBalance(phone, current)).isEqualByComparingTo("100.0000");
 
         assertThat(paidWith(phone, groceries, "5.00", current).status()).isEqualTo(201);
         ApiResponse paid = paidFrom(phone, rent, current);
         assertThat(paid.status()).isEqualTo(200);
         assertThat(paid.body()).contains("\"recordedTransaction\":true");
         assertThat(intoEnvelope(phone, current, groceries).status()).isEqualTo(201);
-        assertThat(balanceOf(phone, current)).isEqualTo("-27.0000");
+        assertThat(accountBalance(phone, current)).isEqualByComparingTo("-27.0000");
         assertThat(spentIn(phone, groceries)).isEqualTo("47.0000");
     }
 
@@ -587,7 +667,7 @@ class PaidFromIT extends ApiTestBase {
 
         assertThat(refused.status()).isEqualTo(409);
         assertThat(refused.body()).contains("envelope-archived");
-        assertThat(balanceOf(household.owner(), current)).isEqualTo("100.0000");
+        assertThat(accountBalance(household.owner(), current)).isEqualByComparingTo("100.0000");
     }
 
     // ------------------------------------------------------------------------------- fixtures
@@ -683,10 +763,6 @@ class PaidFromIT extends ApiTestBase {
             throw new AssertionError("could not create an account: " + created.body());
         }
         return UUID.fromString(created.stringField("id"));
-    }
-
-    private static String balanceOf(ApiClient client, UUID accountId) {
-        return client.get("/api/accounts/" + accountId).stringField("balance");
     }
 
     private static String spentIn(ApiClient client, UUID envelopeId) {
