@@ -1878,7 +1878,10 @@
       "housePriceIndexSource" : "www.fhfa.gov",
       "housePriceIndexLoadedAt" : null,
       "vinLookupEnabled" : false,
-      "vinLookupSource" : "vin-lookup.invalid"
+      "vinLookupSource" : "vin-lookup.invalid",
+      "notificationsEnabled" : false,
+      "notificationsLanAllowed" : false,
+      "notificationsConfigured" : false
     }
   }, {
     "state" : "household",
@@ -2054,6 +2057,15 @@
         "lastSucceededAt" : "2026-08-20T11:58:00Z",
         "consecutiveFailures" : 0
       }, {
+        "key" : "NOTIFICATIONS",
+        "everySeconds" : 900,
+        "running" : false,
+        "lastStartedAt" : null,
+        "lastFinishedAt" : null,
+        "lastResult" : null,
+        "lastSucceededAt" : null,
+        "consecutiveFailures" : 0
+      }, {
         "key" : "VEHICLE_ESTIMATES",
         "everySeconds" : 21600,
         "running" : false,
@@ -2111,7 +2123,10 @@
       "housePriceIndexSource" : "www.fhfa.gov",
       "housePriceIndexLoadedAt" : null,
       "vinLookupEnabled" : false,
-      "vinLookupSource" : "vin-lookup.invalid"
+      "vinLookupSource" : "vin-lookup.invalid",
+      "notificationsEnabled" : false,
+      "notificationsLanAllowed" : false,
+      "notificationsConfigured" : false
     },
     "then" : "zone-from-device"
   }, {
@@ -2143,7 +2158,10 @@
       "housePriceIndexSource" : "www.fhfa.gov",
       "housePriceIndexLoadedAt" : null,
       "vinLookupEnabled" : false,
-      "vinLookupSource" : "vin-lookup.invalid"
+      "vinLookupSource" : "vin-lookup.invalid",
+      "notificationsEnabled" : false,
+      "notificationsLanAllowed" : false,
+      "notificationsConfigured" : false
     }
   }, {
     "state" : "zone-from-device",
@@ -2732,7 +2750,10 @@
       "housePriceIndexSource" : "www.fhfa.gov",
       "housePriceIndexLoadedAt" : null,
       "vinLookupEnabled" : false,
-      "vinLookupSource" : "vin-lookup.invalid"
+      "vinLookupSource" : "vin-lookup.invalid",
+      "notificationsEnabled" : false,
+      "notificationsLanAllowed" : false,
+      "notificationsConfigured" : false
     }
   }, {
     "state" : "zone-from-device",
@@ -2798,7 +2819,10 @@
       "housePriceIndexSource" : "www.fhfa.gov",
       "housePriceIndexLoadedAt" : null,
       "vinLookupEnabled" : false,
-      "vinLookupSource" : "vin-lookup.invalid"
+      "vinLookupSource" : "vin-lookup.invalid",
+      "notificationsEnabled" : false,
+      "notificationsLanAllowed" : false,
+      "notificationsConfigured" : false
     },
     "then" : "zone-picked"
   }, {
@@ -2830,7 +2854,10 @@
       "housePriceIndexSource" : "www.fhfa.gov",
       "housePriceIndexLoadedAt" : null,
       "vinLookupEnabled" : false,
-      "vinLookupSource" : "vin-lookup.invalid"
+      "vinLookupSource" : "vin-lookup.invalid",
+      "notificationsEnabled" : false,
+      "notificationsLanAllowed" : false,
+      "notificationsConfigured" : false
     }
   }, {
     "state" : "zone-picked",
@@ -3419,7 +3446,10 @@
       "housePriceIndexSource" : "www.fhfa.gov",
       "housePriceIndexLoadedAt" : null,
       "vinLookupEnabled" : false,
-      "vinLookupSource" : "vin-lookup.invalid"
+      "vinLookupSource" : "vin-lookup.invalid",
+      "notificationsEnabled" : false,
+      "notificationsLanAllowed" : false,
+      "notificationsConfigured" : false
     }
   }, {
     "state" : "zone-picked",
@@ -4047,7 +4077,10 @@
       "housePriceIndexSource" : "www.fhfa.gov",
       "housePriceIndexLoadedAt" : null,
       "vinLookupEnabled" : false,
-      "vinLookupSource" : "vin-lookup.invalid"
+      "vinLookupSource" : "vin-lookup.invalid",
+      "notificationsEnabled" : false,
+      "notificationsLanAllowed" : false,
+      "notificationsConfigured" : false
     }
   }, {
     "state" : "health-attention",
@@ -4221,6 +4254,15 @@
         "lastFinishedAt" : "2026-08-20T11:58:00Z",
         "lastResult" : "SUCCEEDED",
         "lastSucceededAt" : "2026-08-20T11:58:00Z",
+        "consecutiveFailures" : 0
+      }, {
+        "key" : "NOTIFICATIONS",
+        "everySeconds" : 900,
+        "running" : false,
+        "lastStartedAt" : null,
+        "lastFinishedAt" : null,
+        "lastResult" : null,
+        "lastSucceededAt" : null,
         "consecutiveFailures" : 0
       }, {
         "key" : "VEHICLE_ESTIMATES",
@@ -4818,7 +4860,10 @@
       "housePriceIndexSource" : "www.fhfa.gov",
       "housePriceIndexLoadedAt" : null,
       "vinLookupEnabled" : false,
-      "vinLookupSource" : "vin-lookup.invalid"
+      "vinLookupSource" : "vin-lookup.invalid",
+      "notificationsEnabled" : false,
+      "notificationsLanAllowed" : false,
+      "notificationsConfigured" : false
     }
   }, {
     "state" : "health-none",
@@ -4984,6 +5029,15 @@
         "lastFinishedAt" : "2026-08-20T11:58:00Z",
         "lastResult" : "SUCCEEDED",
         "lastSucceededAt" : "2026-08-20T11:58:00Z",
+        "consecutiveFailures" : 0
+      }, {
+        "key" : "NOTIFICATIONS",
+        "everySeconds" : 900,
+        "running" : false,
+        "lastStartedAt" : null,
+        "lastFinishedAt" : null,
+        "lastResult" : null,
+        "lastSucceededAt" : null,
         "consecutiveFailures" : 0
       }, {
         "key" : "VEHICLE_ESTIMATES",
@@ -5577,7 +5631,10 @@
       "housePriceIndexSource" : "www.fhfa.gov",
       "housePriceIndexLoadedAt" : null,
       "vinLookupEnabled" : false,
-      "vinLookupSource" : "vin-lookup.invalid"
+      "vinLookupSource" : "vin-lookup.invalid",
+      "notificationsEnabled" : false,
+      "notificationsLanAllowed" : false,
+      "notificationsConfigured" : false
     }
   }, {
     "state" : "health-failed",
@@ -5754,6 +5811,15 @@
         "lastFinishedAt" : "2026-08-20T11:58:00Z",
         "lastResult" : "SUCCEEDED",
         "lastSucceededAt" : "2026-08-20T11:58:00Z",
+        "consecutiveFailures" : 0
+      }, {
+        "key" : "NOTIFICATIONS",
+        "everySeconds" : 900,
+        "running" : false,
+        "lastStartedAt" : null,
+        "lastFinishedAt" : null,
+        "lastResult" : null,
+        "lastSucceededAt" : null,
         "consecutiveFailures" : 0
       }, {
         "key" : "VEHICLE_ESTIMATES",
@@ -8588,7 +8654,10 @@
       "housePriceIndexSource" : "www.fhfa.gov",
       "housePriceIndexLoadedAt" : null,
       "vinLookupEnabled" : false,
-      "vinLookupSource" : "vin-lookup.invalid"
+      "vinLookupSource" : "vin-lookup.invalid",
+      "notificationsEnabled" : false,
+      "notificationsLanAllowed" : false,
+      "notificationsConfigured" : false
     },
     "then" : "registration-open"
   }, {
@@ -8620,7 +8689,10 @@
       "housePriceIndexSource" : "www.fhfa.gov",
       "housePriceIndexLoadedAt" : null,
       "vinLookupEnabled" : false,
-      "vinLookupSource" : "vin-lookup.invalid"
+      "vinLookupSource" : "vin-lookup.invalid",
+      "notificationsEnabled" : false,
+      "notificationsLanAllowed" : false,
+      "notificationsConfigured" : false
     }
   }, {
     "state" : "registration-open",
@@ -8672,7 +8744,10 @@
       "housePriceIndexSource" : "www.fhfa.gov",
       "housePriceIndexLoadedAt" : null,
       "vinLookupEnabled" : false,
-      "vinLookupSource" : "vin-lookup.invalid"
+      "vinLookupSource" : "vin-lookup.invalid",
+      "notificationsEnabled" : false,
+      "notificationsLanAllowed" : false,
+      "notificationsConfigured" : false
     },
     "then" : "oidc-on"
   }, {
@@ -9247,7 +9322,10 @@
       "housePriceIndexSource" : "www.fhfa.gov",
       "housePriceIndexLoadedAt" : null,
       "vinLookupEnabled" : false,
-      "vinLookupSource" : "vin-lookup.invalid"
+      "vinLookupSource" : "vin-lookup.invalid",
+      "notificationsEnabled" : false,
+      "notificationsLanAllowed" : false,
+      "notificationsConfigured" : false
     }
   }, {
     "state" : "oidc-on",
@@ -9313,7 +9391,10 @@
       "housePriceIndexSource" : "www.fhfa.gov",
       "housePriceIndexLoadedAt" : null,
       "vinLookupEnabled" : false,
-      "vinLookupSource" : "vin-lookup.invalid"
+      "vinLookupSource" : "vin-lookup.invalid",
+      "notificationsEnabled" : false,
+      "notificationsLanAllowed" : false,
+      "notificationsConfigured" : false
     },
     "then" : "oidc-off"
   }, {
@@ -9345,7 +9426,10 @@
       "housePriceIndexSource" : "www.fhfa.gov",
       "housePriceIndexLoadedAt" : null,
       "vinLookupEnabled" : false,
-      "vinLookupSource" : "vin-lookup.invalid"
+      "vinLookupSource" : "vin-lookup.invalid",
+      "notificationsEnabled" : false,
+      "notificationsLanAllowed" : false,
+      "notificationsConfigured" : false
     }
   }, {
     "state" : "oidc-off",
@@ -9934,7 +10018,10 @@
       "housePriceIndexSource" : "www.fhfa.gov",
       "housePriceIndexLoadedAt" : null,
       "vinLookupEnabled" : false,
-      "vinLookupSource" : "vin-lookup.invalid"
+      "vinLookupSource" : "vin-lookup.invalid",
+      "notificationsEnabled" : false,
+      "notificationsLanAllowed" : false,
+      "notificationsConfigured" : false
     }
   }, {
     "state" : "admin-stale",
@@ -10018,7 +10105,10 @@
       "housePriceIndexSource" : "www.fhfa.gov",
       "housePriceIndexLoadedAt" : null,
       "vinLookupEnabled" : false,
-      "vinLookupSource" : "vin-lookup.invalid"
+      "vinLookupSource" : "vin-lookup.invalid",
+      "notificationsEnabled" : false,
+      "notificationsLanAllowed" : false,
+      "notificationsConfigured" : false
     }
   }, {
     "state" : "admin-conflict",
@@ -10054,7 +10144,10 @@
       "housePriceIndexSource" : "www.fhfa.gov",
       "housePriceIndexLoadedAt" : null,
       "vinLookupEnabled" : false,
-      "vinLookupSource" : "vin-lookup.invalid"
+      "vinLookupSource" : "vin-lookup.invalid",
+      "notificationsEnabled" : false,
+      "notificationsLanAllowed" : false,
+      "notificationsConfigured" : false
     },
     "then" : "conflict-saved"
   }, {
@@ -10086,7 +10179,10 @@
       "housePriceIndexSource" : "www.fhfa.gov",
       "housePriceIndexLoadedAt" : null,
       "vinLookupEnabled" : false,
-      "vinLookupSource" : "vin-lookup.invalid"
+      "vinLookupSource" : "vin-lookup.invalid",
+      "notificationsEnabled" : false,
+      "notificationsLanAllowed" : false,
+      "notificationsConfigured" : false
     }
   }, {
     "state" : "conflict-saved",
@@ -10675,7 +10771,10 @@
       "housePriceIndexSource" : "www.fhfa.gov",
       "housePriceIndexLoadedAt" : null,
       "vinLookupEnabled" : false,
-      "vinLookupSource" : "vin-lookup.invalid"
+      "vinLookupSource" : "vin-lookup.invalid",
+      "notificationsEnabled" : false,
+      "notificationsLanAllowed" : false,
+      "notificationsConfigured" : false
     }
   }, {
     "state" : "oidc-proven",
@@ -11281,7 +11380,10 @@
       "housePriceIndexSource" : "www.fhfa.gov",
       "housePriceIndexLoadedAt" : null,
       "vinLookupEnabled" : false,
-      "vinLookupSource" : "vin-lookup.invalid"
+      "vinLookupSource" : "vin-lookup.invalid",
+      "notificationsEnabled" : false,
+      "notificationsLanAllowed" : false,
+      "notificationsConfigured" : false
     }
   }, {
     "state" : "proof-withdrawn",
@@ -11364,7 +11466,10 @@
       "housePriceIndexSource" : "www.fhfa.gov",
       "housePriceIndexLoadedAt" : null,
       "vinLookupEnabled" : false,
-      "vinLookupSource" : "vin-lookup.invalid"
+      "vinLookupSource" : "vin-lookup.invalid",
+      "notificationsEnabled" : false,
+      "notificationsLanAllowed" : false,
+      "notificationsConfigured" : false
     }
   }, {
     "state" : "oidc-proven",
@@ -11398,7 +11503,10 @@
       "housePriceIndexSource" : "www.fhfa.gov",
       "housePriceIndexLoadedAt" : null,
       "vinLookupEnabled" : false,
-      "vinLookupSource" : "vin-lookup.invalid"
+      "vinLookupSource" : "vin-lookup.invalid",
+      "notificationsEnabled" : false,
+      "notificationsLanAllowed" : false,
+      "notificationsConfigured" : false
     },
     "then" : "password-off"
   }, {
@@ -11430,7 +11538,10 @@
       "housePriceIndexSource" : "www.fhfa.gov",
       "housePriceIndexLoadedAt" : null,
       "vinLookupEnabled" : false,
-      "vinLookupSource" : "vin-lookup.invalid"
+      "vinLookupSource" : "vin-lookup.invalid",
+      "notificationsEnabled" : false,
+      "notificationsLanAllowed" : false,
+      "notificationsConfigured" : false
     }
   }, {
     "state" : "password-off",
