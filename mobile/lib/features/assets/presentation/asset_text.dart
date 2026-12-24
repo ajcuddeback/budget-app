@@ -1,4 +1,5 @@
 import 'package:budget_owl/core/dates/calendar_date.dart';
+import 'package:budget_owl/core/errors/app_error.dart';
 import 'package:budget_owl/core/l10n/l10n.dart';
 import 'package:budget_owl/core/money/money.dart';
 import 'package:budget_owl/features/assets/domain/asset.dart';
@@ -132,6 +133,14 @@ String? debtEquityText(BuildContext context, Asset asset) {
 String metalQuantityText(AppLocalizations l, String? unit, String quantity) => unit == 'GRAM'
     ? l.assets_entries_qtyGrams(trimDecimal(quantity))
     : l.assets_entries_qtyOunces(trimDecimal(quantity));
+
+/// How much a holding would be short by, in the screen's words ("2 g", "5 shares"), for the
+/// refusal's `{short}` (#90). Empty when the refusal names no shortfall, as an older server's does.
+Map<String, String> shortfall(AppError? error, String Function(String quantity) say) =>
+    switch (error?.params['short']) {
+      final String short when short.isNotEmpty => {'short': say(short)},
+      _ => const {},
+    };
 
 String entryKindLabel(AppLocalizations l, MetalEntryKind kind) => switch (kind) {
   MetalEntryKind.bought => l.assets_entries_kind_BOUGHT,

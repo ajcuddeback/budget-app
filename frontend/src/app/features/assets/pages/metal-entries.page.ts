@@ -23,7 +23,7 @@ import {
   saleSentences,
   weightText,
 } from '../data/asset-sale';
-import { METAL_KEY } from '../data/asset-text';
+import { METAL_KEY, shortfall } from '../data/asset-text';
 import { AssetsService } from '../data/assets.service';
 import { MetalEntry } from '../data/metal-history.models';
 import { MetalHistoryService } from '../data/metal-history.service';
@@ -123,6 +123,10 @@ export class MetalEntriesPage {
     const asset = this.asset();
     return asset?.quantity == null ? null : this.weight(asset, asset.quantity);
   });
+
+  protected readonly failureValues = computed(() =>
+    shortfall(this.failure(), (quantity) => this.weight(this.asset(), quantity)),
+  );
 
   /** A refusal that names a limit is said here, not generically. */
   protected readonly limitReached = computed(

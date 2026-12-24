@@ -132,6 +132,7 @@ final class InvestmentFake {
         'date': '2026-06-03',
         'quantity': '2.50000000',
         'source': 'MANUAL',
+        'opening': false,
         'createdAt': '2026-08-20T12:00:00Z',
       },
       {
@@ -140,6 +141,7 @@ final class InvestmentFake {
         'date': '2026-03-02',
         'quantity': '40.00000000',
         'source': 'MANUAL',
+        'opening': true,
         'createdAt': '2026-08-20T12:00:00Z',
       },
     ],

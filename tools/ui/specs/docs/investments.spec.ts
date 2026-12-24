@@ -64,10 +64,10 @@ test('@doc an investment and its holdings', async ({ page, doc }) => {
 
   await held.getByRole('button', { name: /Details VTI/ }).click();
   const detail = held.locator('#holding-detail-pos-0001');
-  await expect(detail.getByText('Bought 40', { exact: true })).toBeVisible();
+  await expect(detail.getByText('Owned before Mar 2, 2026', { exact: true })).toBeVisible();
   await doc.capture(
     'details',
-    'VTI opened: Bought 2.5 and Bought 40 with their dates, then boxes to add a Bought or Sold entry, set a price and change its type.',
+    'VTI opened: Bought 2.5 with its date, and Owned before Mar 2, 2026 with 40 shares, then boxes to add a Bought or Sold entry, set a price and change its type.',
     { focus: detail },
   );
 

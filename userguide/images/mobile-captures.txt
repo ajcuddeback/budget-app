@@ -56,7 +56,7 @@ answer-bank-questions phone-after bank-same-one-after A question in the app sayi
 use-the-banks-row phone bank-row-mark-paid Marking a bill paid in the app, with the bank's row chosen and Record a new one below it.
 use-the-banks-row phone-card bank-row-pay-a-card Pay a card in the app, offering a bank row for Everyday Checking and another for Travel Card.
 track-your-investments phone investment-holdings-list What it holds in the app: AAPL, BND and VTI with their shares, price and change, then the cash line, and Add a holding.
-track-your-investments phone-holding investment-holding-sheet VTI opened in the app: Bought 2.5 and Bought 40, then Bought or Sold, a date, Shares or units and Add.
+track-your-investments phone-holding investment-holding-sheet VTI opened in the app: Bought 2.5, and Owned before Mar 2, 2026 with 40 shares, then Bought or Sold, a date, Shares or units and Add.
 link-your-bank-accounts phone-invest bank-link-invest A brokerage in the app set to Track as an investment, with A new investment chosen and its name.
 correct-an-account-balance phone-card correct-balance-card The Correct balance sheet for a credit card on the phone: Owed at the bank, with Owed chosen and the figures read as owed.
 add-an-account phone-card account-add-card The Add an account screen on the phone for a credit card: Owed when you started holds 420.50, with Owed chosen.

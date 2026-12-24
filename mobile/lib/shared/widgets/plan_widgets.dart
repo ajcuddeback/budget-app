@@ -223,6 +223,7 @@ class SheetFrame extends ConsumerStatefulWidget {
     required this.busy,
     this.formKey,
     this.error,
+    this.errorValues = const {},
     super.key,
   });
 
@@ -231,6 +232,9 @@ class SheetFrame extends ConsumerStatefulWidget {
   final bool busy;
   final GlobalKey<FormState>? formKey;
   final AppError? error;
+
+  /// The sheet's own words for a param of [error] (see `errorText`).
+  final Map<String, String> errorValues;
 
   @override
   ConsumerState<SheetFrame> createState() => _SheetFrameState();
@@ -280,7 +284,7 @@ class _SheetFrameState extends ConsumerState<SheetFrame> {
             children: [
               if (failure != null) ...[
                 NoticeBanner(
-                  text: writeErrorText(context, reachability, failure),
+                  text: writeErrorText(context, reachability, failure, values: widget.errorValues),
                   icon: Icons.error_outline,
                 ),
                 const SizedBox(height: SpaceTokens.s4),
@@ -315,5 +319,11 @@ String? aboveZeroProblem(BuildContext context, String? typed, {bool required = t
 
 /// The sentence for a write that failed or was refused before it was sent: why writes are off —
 /// offline, or this server's version not confirmed yet this launch — or the problem's own words.
-String writeErrorText(BuildContext context, Reachability reachability, AppError error) =>
-    error.isConnectivity ? writesOffText(context.l10n, reachability) : context.errorMessage(error);
+String writeErrorText(
+  BuildContext context,
+  Reachability reachability,
+  AppError error, {
+  Map<String, String> values = const {},
+}) => error.isConnectivity
+    ? writesOffText(context.l10n, reachability)
+    : context.errorMessage(error, values: values);

@@ -482,6 +482,14 @@ void main() {
           (
             400,
             {
+              'code': 'metal-quantity-negative',
+              'params': {'date': '2026-07-01', 'short': '12.5'},
+            },
+            "You'd be 12.5 g short on Jul 1, 2026. Check the dates and weights.",
+          ),
+          (
+            400,
+            {
               'code': 'validation-failed',
               'params': {'field': 'intoAccountId', 'reason': 'currency-mismatch'},
             },
@@ -733,6 +741,16 @@ void main() {
                   'params': {'date': '2026-07-01'},
                 },
                 "You'd hold less than zero on Jul 1, 2026. Check the dates and weights.",
+              ),
+              (
+                'Delete Bought 40 g, May 12, 2026',
+                'Delete',
+                400,
+                {
+                  'code': 'metal-quantity-negative',
+                  'params': {'date': '2026-07-01', 'short': '30'},
+                },
+                "You'd be 30 g short on Jul 1, 2026. Check the dates and weights.",
               ),
               (
                 'Delete Bought 40 g, May 12, 2026',

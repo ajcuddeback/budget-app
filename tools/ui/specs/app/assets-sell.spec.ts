@@ -136,7 +136,7 @@ test.describe('a metal holding, as an owner', () => {
     ui.noErrors();
   });
 
-  test('a sale that is too big is refused in the dialog, naming the date', async ({ page, ui }) => {
+  test('a sale that is too big is refused in the dialog, saying how much short and when', async ({ page, ui }) => {
     await page.goto('/assets/ast-0002/entries');
     await page.getByRole('button', { name: 'Sell', exact: true }).click();
     const dialog = page.getByRole('dialog');
@@ -145,7 +145,7 @@ test.describe('a metal holding, as an owner', () => {
     await dialog.getByLabel(/What you got/).fill('9000');
     await dialog.getByRole('button', { name: 'Sell', exact: true }).click();
 
-    await expect(dialog.getByRole('alert')).toContainText(/less than zero on .*\d{4}/);
+    await expect(dialog.getByRole('alert')).toContainText(/You'd be 420\.12 g short on .*\d{4}/);
     await expect(page.getByTestId('holding-now')).toHaveText('79.88 g');
     await ui.shot('sell-refused');
     expect(await ui.a11y('sell dialog, refused')).toBe(0);
@@ -503,7 +503,7 @@ test.describe('one open account in the currency is preselected (#105)', () => {
     await dialog.getByLabel(/What you got/).fill('9000');
     await dialog.getByRole('button', { name: 'Sell', exact: true }).click();
 
-    await expect(dialog.getByRole('alert')).toContainText(/less than zero on/);
+    await expect(dialog.getByRole('alert')).toContainText(/420\.12 g short on/);
     await expect(dialog.getByText('This value was not accepted')).toHaveCount(0);
     await ui.shot('sell-refused-once');
     expect(await ui.a11y('sell dialog, refused once')).toBe(0);

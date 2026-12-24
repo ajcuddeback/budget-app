@@ -12,6 +12,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { map } from 'rxjs';
 import { ApiError } from '../../../core/api-error';
+import { I18nService } from '../../../core/i18n/i18n.service';
 import { MessageKey } from '../../../core/i18n/messages';
 import { TranslatePipe } from '../../../core/i18n/t.pipe';
 import { currentDate, shiftDate } from '../../../core/period';
@@ -25,7 +26,8 @@ import {
 } from '../../../shared/forms/validators';
 import { Account } from '../../accounts/data/account.models';
 import { Asset } from '../data/asset.models';
-import { HoldingFormValue, HoldingMode, accountsFor } from '../data/asset-sale';
+import { HoldingFormValue, HoldingMode, accountsFor, weightText } from '../data/asset-sale';
+import { shortfall } from '../data/asset-text';
 
 type FieldName = 'quantity' | 'date' | 'amount' | 'accountId';
 
@@ -68,6 +70,7 @@ const ABOVE_ZERO = /[1-9]/;
 })
 export class HoldingDialogComponent {
   private readonly fb = inject(NonNullableFormBuilder);
+  private readonly i18n = inject(I18nService);
 
   readonly mode = input.required<HoldingMode>();
   readonly asset = input.required<Asset>();
@@ -94,6 +97,11 @@ export class HoldingDialogComponent {
   );
 
   protected readonly isMetal = computed(() => this.asset().kind === 'PRECIOUS_METAL');
+  protected readonly errorValues = computed(() =>
+    shortfall(this.error(), (quantity) =>
+      weightText(this.asset(), quantity, (key, params) => this.i18n.t(key, params)),
+    ),
+  );
   protected readonly showQuantity = computed(() => this.isMetal() && this.mode() !== 'paid');
   protected readonly showDate = computed(() => this.mode() !== 'paid');
   protected readonly showAccount = computed(() => this.mode() !== 'paid');

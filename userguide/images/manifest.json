@@ -4538,9 +4538,9 @@
     "name": "sell-an-asset-or-part-of-a-holding--refused",
     "file": "userguide/images/sell-an-asset-or-part-of-a-holding--refused.png",
     "guide": "sell-an-asset-or-part-of-a-holding",
-    "caption": "The Sell window after a sale that is too large, with a message naming the date you would hold less than zero.",
-    "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "caption": "The Sell window after a sale that is too large, with a message saying you would be 420.12 g short and on which day.",
+    "capturedAt": "2026-12-24",
+    "commit": "1f3e1bd8",
     "viewport": "1280x900"
   },
   {
@@ -4936,9 +4936,9 @@
     "name": "track-your-investments--details",
     "file": "userguide/images/track-your-investments--details.png",
     "guide": "track-your-investments",
-    "caption": "VTI opened: Bought 2.5 and Bought 40 with their dates, then boxes to add a Bought or Sold entry, set a price and change its type.",
-    "capturedAt": "2026-12-23",
-    "commit": "1ef9cbe4",
+    "caption": "VTI opened: Bought 2.5 with its date, and Owned before Mar 2, 2026 with 40 shares, then boxes to add a Bought or Sold entry, set a price and change its type.",
+    "capturedAt": "2026-12-24",
+    "commit": "1f3e1bd8",
     "viewport": "1280x900"
   },
   {
@@ -4973,9 +4973,9 @@
     "name": "track-your-investments--phone-holding",
     "file": "userguide/images/track-your-investments--phone-holding.png",
     "guide": "track-your-investments",
-    "caption": "VTI opened in the app: Bought 2.5 and Bought 40, then Bought or Sold, a date, Shares or units and Add.",
-    "capturedAt": "2026-12-23",
-    "commit": "1ef9cbe4",
+    "caption": "VTI opened in the app: Bought 2.5, and Owned before Mar 2, 2026 with 40 shares, then Bought or Sold, a date, Shares or units and Add.",
+    "capturedAt": "2026-12-24",
+    "commit": "1f3e1bd8",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/investment-holding-sheet__light.png"
   },

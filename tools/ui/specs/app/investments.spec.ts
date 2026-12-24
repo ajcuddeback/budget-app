@@ -60,7 +60,8 @@ test.describe('investment holdings', () => {
 
     await held.getByRole('button', { name: /Details VTI/ }).click();
     await expect(held.getByText('Bought 2.5', { exact: true })).toBeVisible();
-    await expect(held.getByText('Bought 40', { exact: true })).toBeVisible();
+    await expect(held.getByText('Owned before Mar 2, 2026', { exact: true })).toBeVisible();
+    await expect(held.getByText('40 shares', { exact: true })).toBeVisible();
     await expect(held.getByRole('button', { name: 'Set price' })).toBeVisible();
     await check(ui, 'investment-holding-details');
   });
@@ -80,7 +81,7 @@ test.describe('investment holdings', () => {
 
     const held = page.getByRole('region', { name: 'What it holds' });
     await held.getByRole('button', { name: /Details VTI/ }).click();
-    await expect(held.getByText('Bought 40', { exact: true })).toBeVisible();
+    await expect(held.getByText('Owned before Mar 2, 2026', { exact: true })).toBeVisible();
     await expect(held.getByRole('button', { name: /Delete/ })).toHaveCount(0);
     await expect(held.getByRole('button', { name: 'Set price' })).toHaveCount(0);
     await check(ui, 'investment-holdings-viewer');
@@ -166,7 +167,7 @@ test.describe('investments, in the dark theme', () => {
     await expect(page.getByTestId('invest-value')).toHaveText('$19,680.36');
     const held = page.getByRole('region', { name: 'What it holds' });
     await held.getByRole('button', { name: /Details VTI/ }).click();
-    await expect(held.getByText('Bought 40', { exact: true })).toBeVisible();
+    await expect(held.getByText('Owned before Mar 2, 2026', { exact: true })).toBeVisible();
     await check(ui, 'investment-holdings-dark');
   });
 

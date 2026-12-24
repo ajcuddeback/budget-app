@@ -59,7 +59,7 @@
         <p>{{ said }}</p>
       </div>
     }
-    <app-error-alert [error]="failure()" />
+    <app-error-alert [error]="failure()" [values]="failureValues()" />
 
     @if (allocation().length > 0) {
       <section class="card" aria-labelledby="invest-allocation-heading">
@@ -151,7 +151,7 @@
                         <li class="row">
                           <div class="row-main">
                             <span class="row-title">{{ entryTitle(position, entry) }}</span>
-                            <span class="row-sub">{{ entrySub(entry) }}</span>
+                            <span class="row-sub">{{ entrySub(position, entry) }}</span>
                           </div>
                           @if (canWrite()) {
                             <button

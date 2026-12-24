@@ -7822,6 +7822,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String error_investment_quantity_negative_short(String short, String date) {
+    return 'You’d be $short short on $date. Check the dates and amounts.';
+  }
+
+  @override
   String get error_investment_value_too_large =>
       'That would make this investment worth more than a trillion.';
 
@@ -7852,6 +7857,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String error_metal_quantity_negative(String date) {
     return 'You\'d hold less than zero on $date. Check the dates and weights.';
+  }
+
+  @override
+  String error_metal_quantity_negative_short(String short, String date) {
+    return 'You\'d be $short short on $date. Check the dates and weights.';
   }
 
   @override

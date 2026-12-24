@@ -3042,7 +3042,7 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
       if (!metalEntries.has(holding)) {
         return json(route, 404, DEMO_PROBLEMS.notFound, 'application/problem+json');
       }
-      const negative = (date: string) =>
+      const negative = ({ negativeOn: date, short }: { negativeOn: string; short: string }) =>
         json(
           route,
           400,
@@ -3051,7 +3051,7 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
             title: 'Metal quantity would be negative',
             status: 400,
             code: 'metal-quantity-negative',
-            params: { field: 'quantity', date },
+            params: { field: 'quantity', date, short },
             correlationId: 'demo0000000000000000000000000002',
           },
           'application/problem+json',
@@ -3079,7 +3079,7 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
             typeof field('fromAccountId') === 'string' ? String(field('fromAccountId')) : undefined,
         });
         return 'negativeOn' in recorded
-          ? negative(recorded.negativeOn)
+          ? negative(recorded)
           : json(route, 201, { ...recorded.entry, holdingQuantity: recorded.holdingQuantity });
       }
       if (method === 'PATCH' && entryId !== undefined) {
@@ -3102,7 +3102,7 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
       }
       if (method === 'DELETE' && entryId !== undefined) {
         const refused = metalEntries.remove(holding, entryId);
-        return refused ? negative(refused.negativeOn) : route.fulfill({ status: 204 });
+        return refused ? negative(refused) : route.fulfill({ status: 204 });
       }
     }
     // ---- sell an asset, or undo the sale of a non-metal one (#103) -----------------------------
@@ -3151,6 +3151,7 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
             return refuse(400, 'metal-quantity-negative', {
               field: 'quantity',
               date: sold.negativeOn,
+              short: sold.short,
             });
           }
           return json(route, 200, {

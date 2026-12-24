@@ -14,6 +14,7 @@ import 'package:budget_owl/features/assets/data/investment_repository.dart';
 import 'package:budget_owl/features/assets/domain/asset.dart';
 import 'package:budget_owl/features/assets/domain/investment.dart';
 import 'package:budget_owl/features/assets/domain/metal_history.dart';
+import 'package:budget_owl/features/assets/presentation/asset_text.dart';
 import 'package:budget_owl/features/assets/presentation/value_history_card.dart';
 import 'package:budget_owl/l10n/gen/app_localizations.dart';
 import 'package:budget_owl/shared/widgets/plan_widgets.dart';
@@ -502,7 +503,15 @@ class _HoldingSheetState extends ConsumerState<_HoldingSheet> {
     if (mounted && _error == null) Navigator.of(context).pop(_said);
   }
 
+  /// A quantity of this holding: "42.5 shares", or an amount for cash.
+  String _held(AppLocalizations l, String quantity) => widget.position.isCash
+      ? context.money(Money.fromWire(trimDecimal(quantity), widget.currency))
+      : l.assets_invest_shares(trimDecimal(quantity));
+
   String _entryTitle(AppLocalizations l, InvestmentEntry entry) {
+    if (entry.opening) {
+      return l.assets_history2_opening(context.date(CalendarDate.parse(entry.date)));
+    }
     final cash = widget.position.isCash;
     final quantity = cash
         ? context.money(Money.fromWire(trimDecimal(entry.quantity), widget.currency))
@@ -532,6 +541,7 @@ class _HoldingSheetState extends ConsumerState<_HoldingSheet> {
         busy: _busy,
         formKey: _form,
         error: _error,
+        errorValues: shortfall(_error, (quantity) => _held(l, quantity)),
         children: [
           if (_said != null) ...[NoticeBanner(text: _said!, success: true), fieldGap],
           if (_problem != null) ...[
@@ -560,7 +570,10 @@ class _HoldingSheetState extends ConsumerState<_HoldingSheet> {
                               children: [
                                 Text(_entryTitle(l, entry), style: text.bodyLarge),
                                 Text(
-                                  entry.source == 'BANK'
+                                  // The opening entry's title has its date; this says what was held.
+                                  entry.opening
+                                      ? _held(l, entry.quantity)
+                                      : entry.source == 'BANK'
                                       ? l.assets_invest_entry_fromBank(
                                           context.date(CalendarDate.parse(entry.date)),
                                         )

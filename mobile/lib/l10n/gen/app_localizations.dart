@@ -12908,6 +12908,12 @@ abstract class AppLocalizations {
   /// **'You’d hold less than zero on {date}. Check the dates and amounts.'**
   String error_investment_quantity_negative(String date);
 
+  /// Web en.json "error.investment-quantity-negative.short".
+  ///
+  /// In en, this message translates to:
+  /// **'You’d be {short} short on {date}. Check the dates and amounts.'**
+  String error_investment_quantity_negative_short(String short, String date);
+
   /// Web en.json "error.investment-value-too-large".
   ///
   /// In en, this message translates to:
@@ -12955,6 +12961,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You\'d hold less than zero on {date}. Check the dates and weights.'**
   String error_metal_quantity_negative(String date);
+
+  /// Web en.json "error.metal-quantity-negative.short".
+  ///
+  /// In en, this message translates to:
+  /// **'You\'d be {short} short on {date}. Check the dates and weights.'**
+  String error_metal_quantity_negative_short(String short, String date);
 
   /// Web en.json "error.network".
   ///

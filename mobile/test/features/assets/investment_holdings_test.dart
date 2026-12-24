@@ -76,6 +76,18 @@ void main() {
       expect(validTicker('A' * 16), isFalse);
     });
 
+    test('read an entry from a server a release behind as no opening entry', () {
+      final entry = InvestmentEntry.fromJson({
+        'id': 'ive-1',
+        'kind': 'BOUGHT',
+        'date': '2026-03-02',
+        'quantity': '40.00000000',
+        'source': 'MANUAL',
+      });
+
+      expect(entry.opening, isFalse);
+    });
+
     test('state a share as a whole percent, worked out in decimals', () {
       expect(shareText('0.5796', 'en'), '58%');
       expect(shareText('0.0635', 'en'), '6%');
@@ -134,7 +146,10 @@ void main() {
       await revealIn(tester, find.text('VTI'));
       await tapVisible(tester, find.text('VTI'));
       expect(find.text('Bought 2.5'), findsOneWidget);
-      expect(find.text('Bought 40'), findsOneWidget);
+      // The entry it was added with says it was held by then, not that it was bought then (#90).
+      expect(find.text('Owned before Mar 2, 2026'), findsOneWidget);
+      expect(find.text('40 shares'), findsOneWidget);
+      expect(find.text('Bought 40'), findsNothing);
       expect(find.textContaining('No money moves', skipOffstage: false), findsWidgets);
 
       await tester.enterText(find.widgetWithText(TextFormField, 'Shares or units'), '1.25');
@@ -143,6 +158,58 @@ void main() {
       expect(fake.writes.single.$1, 'POST /api/assets/ast-0201/positions/pos-0001/entries');
       expect(fake.writes.single.$2, {'kind': 'BOUGHT', 'date': '2026-08-20', 'quantity': '1.25'});
       expect(find.text('Entry added.'), findsOneWidget);
+    });
+
+    testWidgets('says how many shares an entry would leave it short, and on which day (#90)', (
+      tester,
+    ) async {
+      await open(tester);
+      fake.refuseNext = (
+        status: 400,
+        body: {
+          'code': 'investment-quantity-negative',
+          'params': {'field': 'quantity', 'date': '2026-01-01', 'short': '3.5'},
+        },
+      );
+
+      await revealIn(tester, find.text('VTI'));
+      await tapVisible(tester, find.text('VTI'));
+      await tester.enterText(find.widgetWithText(TextFormField, 'Shares or units'), '500');
+      await tapVisible(tester, find.widgetWithText(FilledButton, 'Add'));
+
+      expect(
+        find.text('You’d be 3.5 shares short on Jan 1, 2026. Check the dates and amounts.'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('says a cash shortfall as an amount, and an older server\'s refusal as before', (
+      tester,
+    ) async {
+      await open(tester);
+      fake.refuseNext = (
+        status: 400,
+        body: {
+          'code': 'investment-quantity-negative',
+          'params': {'field': 'quantity', 'date': '2026-01-01', 'short': '40'},
+        },
+      );
+
+      await revealIn(tester, find.text('Cash').last);
+      await tapVisible(tester, find.text('Cash').last);
+      await tester.enterText(find.byType(TextFormField).first, '5000');
+      await tapVisible(tester, find.widgetWithText(FilledButton, 'Add'));
+      expect(find.textContaining(r'You’d be $40.00 short on Jan 1, 2026.'), findsOneWidget);
+
+      fake.refuseNext = (
+        status: 400,
+        body: {
+          'code': 'investment-quantity-negative',
+          'params': {'field': 'quantity', 'date': '2026-01-01'},
+        },
+      );
+      await tapVisible(tester, find.widgetWithText(FilledButton, 'Add'));
+      expect(find.textContaining('less than zero on Jan 1, 2026'), findsOneWidget);
     });
 
     testWidgets('refuses shares it cannot send, without asking the server', (tester) async {
@@ -182,7 +249,7 @@ void main() {
       expect(find.widgetWithText(FilledButton, 'Add a holding'), findsNothing);
       await revealIn(tester, find.text('VTI'));
       await tapVisible(tester, find.text('VTI'));
-      expect(find.text('Bought 40'), findsOneWidget);
+      expect(find.text('Owned before Mar 2, 2026'), findsOneWidget);
       expect(find.widgetWithText(TextFormField, 'Shares or units'), findsNothing);
       expect(find.text('Delete holding'), findsNothing);
       expect(fake.writes, isEmpty);

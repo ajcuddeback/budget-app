@@ -112,7 +112,10 @@ const fromFour = (value: bigint): string => {
 };
 
 /** The first date the holding would hold less than nothing on, or null. */
-function firstNegativeDate(entries: readonly MockMetalEntry[]): string | null {
+/** The first day the holding ends below zero, and by how much, as the server's `firstShortfall`. */
+function firstShortfall(
+  entries: readonly MockMetalEntry[],
+): { negativeOn: string; short: string } | null {
   const byDate = new Map<string, bigint>();
   for (const entry of entries) {
     const signed =
@@ -125,7 +128,7 @@ function firstNegativeDate(entries: readonly MockMetalEntry[]): string | null {
   for (const date of [...byDate.keys()].sort()) {
     running += byDate.get(date) ?? 0n;
     if (running < 0n) {
-      return date;
+      return { negativeOn: date, short: fromMicro(-running).replace(/\.?0+$/, "") };
     }
   }
   return null;
@@ -275,7 +278,7 @@ export function demoMetalEntries(now: Date = new Date()) {
     },
   ):
     | { entry: MockMetalEntry; holdingQuantity: string }
-    | { negativeOn: string } => {
+    | { negativeOn: string; short: string } => {
     const existing = store.get(id) ?? [];
     const sale = body.kind === "SOLD";
     const cost = sale ? costOf(existing, body.quantity) : null;
@@ -300,9 +303,9 @@ export function demoMetalEntries(now: Date = new Date()) {
           : null,
     };
     const after = [...existing, entry];
-    const negativeOn = firstNegativeDate(after);
-    if (negativeOn !== null) {
-      return { negativeOn };
+    const shortfall = firstShortfall(after);
+    if (shortfall !== null) {
+      return shortfall;
     }
     store.set(id, after);
     return { entry, holdingQuantity: quantityOf(id) };
@@ -344,13 +347,16 @@ export function demoMetalEntries(now: Date = new Date()) {
       entry.amount = fromFour(toFour(amount));
       return entry;
     },
-    remove: (id: string, entryId: string): { negativeOn: string } | null => {
+    remove: (
+      id: string,
+      entryId: string,
+    ): { negativeOn: string; short: string } | null => {
       const after = (store.get(id) ?? []).filter(
         (entry) => entry.id !== entryId,
       );
-      const negativeOn = firstNegativeDate(after);
-      if (negativeOn !== null) {
-        return { negativeOn };
+      const shortfall = firstShortfall(after);
+      if (shortfall !== null) {
+        return shortfall;
       }
       store.set(id, after);
       return null;
