@@ -2155,8 +2155,8 @@
       "code" : "validation-failed",
       "correlationId" : "fixture-correlation",
       "params" : {
-        "reason" : "thresholds-out-of-order",
-        "field" : "warningPercent"
+        "field" : "warningPercent",
+        "reason" : "thresholds-out-of-order"
       }
     }
   }, {
