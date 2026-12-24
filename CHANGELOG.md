@@ -20,7 +20,7 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 - **Card limits.** A card or line of credit with a limit shows how much you've used and what's left, with a short note as it fills up. (#64, #31)
 - **Where you went over.** When a month goes over, Budget and Home say which account the extra came out of, and which card it sits on. (#30)
 - **Tips to avoid card interest.** Budget, Home and a card's page suggest paying a card before its due date, show the sums, and can be dismissed. (#31)
-- **Bills and paydays in your calendar.** Make a private calendar link in Preferences, on the web or your phone, and add it to Google, Apple or Outlook. Your server's administrator turns calendar links on first. (#153)
+- **Bills and paydays in your calendar.** Make a private calendar link in Preferences, on the web or your phone, once your administrator turns calendar links on. (#153)
 - Admin has a new System health page: your last backup and whether it failed, how full your disks are, and whether background tasks ran.
 
 ### Fixed

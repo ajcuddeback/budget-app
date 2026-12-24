@@ -556,6 +556,33 @@
     "viewport": "1280x720"
   },
   {
+    "name": "add-your-bills-to-your-calendar--admin-off",
+    "file": "userguide/images/add-your-bills-to-your-calendar--admin-off.png",
+    "guide": "add-your-bills-to-your-calendar",
+    "caption": "The Calendar links part of Admin, switched off, saying what a link lets anyone who has it read.",
+    "capturedAt": "2026-12-24",
+    "commit": "82b2126a",
+    "viewport": "1440x900"
+  },
+  {
+    "name": "add-your-bills-to-your-calendar--made",
+    "file": "userguide/images/add-your-bills-to-your-calendar--made.png",
+    "guide": "add-your-bills-to-your-calendar",
+    "caption": "A new calendar link, shown once with a Copy link button and how to add it to Google, Apple, Outlook or an iPhone.",
+    "capturedAt": "2026-12-24",
+    "commit": "82b2126a",
+    "viewport": "1440x900"
+  },
+  {
+    "name": "add-your-bills-to-your-calendar--none",
+    "file": "userguide/images/add-your-bills-to-your-calendar--none.png",
+    "guide": "add-your-bills-to-your-calendar",
+    "caption": "The Calendar link card in Preferences: who can read a link, the Include amounts tick box, and the Make a calendar link button.",
+    "capturedAt": "2026-12-24",
+    "commit": "82b2126a",
+    "viewport": "1440x900"
+  },
+  {
     "name": "add-your-bills-to-your-calendar--phone-made",
     "file": "userguide/images/add-your-bills-to-your-calendar--phone-made.png",
     "guide": "add-your-bills-to-your-calendar",
