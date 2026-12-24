@@ -45,6 +45,23 @@ public record BillRow(
                 bill.version());
     }
 
+    /** The same bill ending on {@code last}. */
+    public BillRow endingOn(LocalDate last) {
+        return new BillRow(
+                id,
+                name,
+                categoryId,
+                recurrence,
+                active,
+                startDate,
+                last,
+                paidFromAccountId,
+                payUrl,
+                createdAt,
+                updatedAt,
+                version);
+    }
+
     /**
      * The dates the schedule puts in {@code period}, none of them before the start date or after
      * the end date.

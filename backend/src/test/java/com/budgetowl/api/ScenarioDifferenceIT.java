@@ -322,14 +322,15 @@ class ScenarioDifferenceIT extends PlannerTestBase {
     }
 
     @Test
-    void a_month_after_this_one_carries_the_note_about_todays_debts_and_this_month_does_not() {
+    void a_month_with_no_debt_paid_off_before_it_carries_no_note() {
         ApiClient owner = seedHousehold().owner();
         seedPlan(owner);
         UUID scenario = scenario(owner, "Nothing changed");
 
+        // Neither debt clears within two years at its minimum; DebtPayoffMonthsIT has the note.
         assertThat(comparison(owner, scenario, NOW).get("note").isNull()).isTrue();
-        JsonNode note = comparison(owner, scenario, NOW.plusMonths(1)).get("note");
-        assertThat(note.get("code").asString()).isEqualTo("future-month-counts-todays-debts");
+        assertThat(comparison(owner, scenario, NOW.plusMonths(1)).get("note").isNull()).isTrue();
+        assertThat(comparison(owner, scenario, NOW.plusMonths(24)).get("note").isNull()).isTrue();
     }
 
     @Test

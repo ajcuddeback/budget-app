@@ -32,7 +32,12 @@ public record MonthTerm(Money amount, List<Item> items, List<NotCounted> notCoun
          * No longer produced (#111): a category is a label and covers nothing, so only ownership
          * counts. Kept so a client built against 0.6.2 still parses the value (ADR-0064).
          */
-        COVERED_BY_PLAN
+        COVERED_BY_PLAN,
+        /**
+         * A debt the payoff plan clears before this month, or the bill that paid it (ADR-0081). A
+         * client that predates it shows the name alone.
+         */
+        PAID_OFF_BY_PLAN
     }
 
     public record Item(UUID id, String name, Money amount) {
