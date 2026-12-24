@@ -1,8 +1,10 @@
 package com.budgetowl.asset.web;
 
+import com.budgetowl.asset.domain.AssetEstimate;
 import com.budgetowl.asset.domain.AssetKind;
 import com.budgetowl.asset.domain.AssetValuation;
 import com.budgetowl.asset.domain.AssetValueSource;
+import com.budgetowl.asset.domain.EstimateStart;
 import com.budgetowl.asset.domain.MassUnit;
 import com.budgetowl.asset.service.AssetSaleService.SaleView;
 import com.budgetowl.asset.service.AssetViews.AssetView;
@@ -14,6 +16,7 @@ import com.budgetowl.asset.service.AssetViews.Part;
 import com.budgetowl.asset.service.AssetViews.SpotPrice;
 import com.budgetowl.asset.service.AssetViews.TrendPoint;
 import com.budgetowl.asset.service.AssetViews.ValueView;
+import com.budgetowl.asset.service.AssetViews.VehicleView;
 import com.budgetowl.common.Money;
 import com.budgetowl.instance.domain.Metal;
 import java.math.BigDecimal;
@@ -78,7 +81,9 @@ public final class AssetResponses {
             AssetValueSource valueSource,
             Integer positionCount,
             Integer unpricedPositions,
-            Boolean bankLinked) {
+            Boolean bankLinked,
+            AssetEstimate estimate,
+            VehicleResponse vehicle) {
 
         static AssetResponse of(AssetView view) {
             return new AssetResponse(
@@ -114,12 +119,60 @@ public final class AssetResponses {
                     view.valueSource(),
                     view.positionCount(),
                     view.unpricedPositions(),
-                    view.kind() == AssetKind.INVESTMENT ? view.bankLinked() : null);
+                    view.kind() == AssetKind.INVESTMENT ? view.bankLinked() : null,
+                    view.estimate(),
+                    VehicleResponse.of(view.vehicle()));
         }
 
         @Override
         public String toString() {
             return "AssetResponse[id=" + id + ", version=" + version + "]";
+        }
+    }
+
+    /**
+     * A vehicle's details and its estimate's settings (#151); null for anything else. {@code
+     * vinEnding} is the last six characters of a saved VIN, never the whole of it. {@code
+     * estimateRate} is a percentage a year; {@code newCarFirstYear} says whether the curve's first
+     * year is a new car's bigger drop.
+     */
+    public record VehicleResponse(
+            Integer modelYear,
+            String make,
+            String model,
+            String trim,
+            String vinEnding,
+            BigDecimal purchasePrice,
+            LocalDate purchaseDate,
+            Boolean boughtNew,
+            boolean newCarFirstYear,
+            BigDecimal estimateRate,
+            EstimateStart estimateFrom,
+            BigDecimal estimateStartValue,
+            LocalDate estimateStartDate) {
+
+        static VehicleResponse of(VehicleView view) {
+            return view == null
+                    ? null
+                    : new VehicleResponse(
+                            view.modelYear(),
+                            view.make(),
+                            view.model(),
+                            view.trim(),
+                            view.vinEnding(),
+                            amount(view.purchasePrice()),
+                            view.purchaseDate(),
+                            view.boughtNew(),
+                            view.newCarFirstYear(),
+                            view.estimateRate(),
+                            view.estimateFrom(),
+                            amount(view.estimateStartValue()),
+                            view.estimateStartDate());
+        }
+
+        @Override
+        public String toString() {
+            return "VehicleResponse[redacted]";
         }
     }
 

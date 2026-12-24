@@ -88,6 +88,9 @@ services:
       BUDGETOWL_SECURITY_PRICES_API_KEY:
       # Unset, it is https://api.tiingo.com; the app refuses anything but an https:// address.
       BUDGETOWL_SECURITY_PRICES_BASE_URL:
+      # VIN lookup (ADR-0073): asked nothing until an administrator turns it on. Unset, it is
+      # https://vpic.nhtsa.dot.gov; the app refuses anything but an https:// address.
+      BUDGETOWL_VIN_LOOKUP_BASE_URL:
       # Bank connections (ADR-0066): off unless the key is set. Passed through with no default, so
       # an unset variable stays absent. deploy/upgrade.sh adds a key to .env when there is none.
       BUDGETOWL_CONNECTIONS_KEY:

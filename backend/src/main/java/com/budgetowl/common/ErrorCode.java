@@ -597,6 +597,15 @@ public enum ErrorCode {
     SECURITY_PRICES_NO_KEY(
             "security-prices-no-key", 422, "Investment prices need an API key on the server"),
 
+    /** VIN lookup is switched off on this instance (ADR-0073). */
+    VIN_LOOKUP_OFF("vin-lookup-off", 422, "VIN lookup is switched off"),
+
+    /** The decoder answered, but knew nothing about this VIN. */
+    VIN_NOT_DECODED("vin-not-decoded", 422, "The VIN could not be decoded"),
+
+    /** The decoder could not be reached, was slow, or answered with something unreadable. */
+    VIN_LOOKUP_UNAVAILABLE("vin-lookup-unavailable", 502, "The VIN lookup service is unavailable"),
+
     /** Optimistic lock conflict: somebody else saved first and the caller's copy is stale. */
     STALE_VERSION("stale-version", 409, "This record changed while you were editing it"),
 

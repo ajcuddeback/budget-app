@@ -25,7 +25,8 @@ import { Account } from '../../accounts/data/account.models';
 import { AccountsService } from '../../accounts/data/accounts.service';
 import { HoldingDialogComponent } from '../components/holding-dialog.component';
 import { ValueHistoryComponent } from '../components/value-history.component';
-import { Asset } from '../data/asset.models';
+import { VehicleCardComponent } from '../components/vehicle-card.component';
+import { Asset, VinLookupStatus } from '../data/asset.models';
 import { HoldingFormValue, accountName, buildSellRequest, saleSentences } from '../data/asset-sale';
 import { AssetsService } from '../data/assets.service';
 import { ValueEntry, ValueRange } from '../data/value-history.models';
@@ -58,6 +59,7 @@ function notInFuture(control: AbstractControl): ValidationErrors | null {
     ConfirmDialogComponent,
     ValueHistoryComponent,
     HoldingDialogComponent,
+    VehicleCardComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './value-entries.page.html',
@@ -80,6 +82,8 @@ export class ValueEntriesPage {
   protected readonly notFound = signal(false);
 
   protected readonly asset = signal<Asset | null>(null);
+  /** Whether a car's details may offer Look up (#151); null while unknown or from an older server. */
+  protected readonly vinLookup = signal<VinLookupStatus | null>(null);
   protected readonly entries = signal<readonly ValueEntry[]>([]);
 
   protected readonly busy = signal(false);
@@ -217,6 +221,35 @@ export class ValueEntriesPage {
     this.asset.set(found);
     const page = await firstValueFrom(this.values.entries(this.id()));
     this.entries.set(page.content);
+    if (found.kind === 'VEHICLE' && this.canWrite() && this.vinLookup() === null) {
+      void this.readVinLookup();
+    }
+  }
+
+  /** Only a writer is offered Look up; a server without it (404) offers none. */
+  private async readVinLookup(): Promise<void> {
+    try {
+      this.vinLookup.set(await firstValueFrom(this.assetsService.vinLookupStatus()));
+    } catch {
+      this.vinLookup.set(null);
+    }
+  }
+
+  /** The car's details were saved: its value may have moved with them. */
+  protected async vehicleSaved(): Promise<void> {
+    try {
+      await this.refresh();
+    } catch (thrown) {
+      this.failure.set(asApiError(thrown));
+    }
+  }
+
+  /**
+   * A curve point comes straight back while the estimate is on (the server reconciles it), so it
+   * offers no Delete then.
+   */
+  protected deletable(entry: ValueEntry): boolean {
+    return !(entry.source === 'ESTIMATE' && this.asset()?.estimate === 'DEPRECIATION');
   }
 
   /** Reads the asset and its entries again after a change, without the page's loading state. */
@@ -379,7 +412,14 @@ export class ValueEntriesPage {
 
   /** Where an entry came from; a source this build does not know is said generally. */
   protected sourceKey(entry: ValueEntry): MessageKey {
-    return entry.source === 'MANUAL' ? 'assets.values.source.MANUAL' : 'assets.values.source.other';
+    switch (entry.source) {
+      case 'MANUAL':
+        return 'assets.values.source.MANUAL';
+      case 'ESTIMATE':
+        return 'assets.values.source.ESTIMATE';
+      default:
+        return 'assets.values.source.other';
+    }
   }
 
   protected dateText(iso: string): string {

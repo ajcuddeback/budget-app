@@ -1,8 +1,8 @@
 package com.budgetowl.asset.domain;
 
 /**
- * Where a value entry came from (#102). A price source for homes and vehicles (#63) would add its
- * own, with a migration that widens the column's check.
+ * Where a value entry came from (#102). Each source has its own one-per-day index, so entries from
+ * different sources may share a day.
  */
 public enum AssetValueSource {
     /** Typed by a member of the household. */
@@ -12,5 +12,11 @@ public enum AssetValueSource {
      * An investment's market value, recorded by a bank sync (#99, V74). A valuation, never a ledger
      * row (bank-connections.md rule 32a).
      */
-    BANK
+    BANK,
+
+    /**
+     * A point of a vehicle's depreciation curve, written by the server (#151, V78, ADR-0073). Never
+     * written on a day that has a {@code MANUAL} entry, so a typed value always wins its day.
+     */
+    ESTIMATE
 }

@@ -154,6 +154,16 @@ budgetowl:
     refresh-after: 12h
     connect-timeout: 5s
     request-timeout: 10s
+  # Vehicle values (docs/features/assets.md "Vehicle value", ADR-0073). The curve job keeps estimated
+  # vehicles on their depreciation curve and makes no outbound call; off in the test suite. The VIN
+  # decoder is asked nothing until the administrator switches the lookup on and a member taps Look
+  # up. Its base URL is set here, by the environment, and by nothing a request can reach.
+  vehicle-values:
+    vin-base-url: ${BUDGETOWL_VIN_LOOKUP_BASE_URL:https://vpic.nhtsa.dot.gov}
+    scheduler-enabled: true
+    refresh-every: 6h
+    connect-timeout: 5s
+    request-timeout: 10s
   # Net worth history (docs/features/net-worth-history.md, ADR-0055). The job rebuilds the days a
   # change touched, and everything once a day. Off in the test suite.
   net-worth-history:

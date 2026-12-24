@@ -2,10 +2,10 @@
 
 - **Status:** Shipped — API, web, phone and user guide (#36). Value history (#80, 0.6.0): the
   server is specified and built below; the web and the phone are built too. Investments (#99, 0.7.0):
-  built below
+  built below. Vehicle value (#151, #63, 0.7.0): built below
 - **Owner:** Repository owner
-- **Last updated:** 2026-12-23
-- **Related:** ADR-0071 (investments, the bank's valuation, the price feed), ADR-0050 (live metal
+- **Last updated:** 2026-12-24
+- **Related:** ADR-0073 (vehicle value: the depreciation curve and the VIN lookup), ADR-0071 (investments, the bank's valuation, the price feed), ADR-0050 (live metal
   prices, the core's first outbound call), `bank-connections.md` (rule 32a), ADR-0016 (nothing in
   the core needs a service we operate), ADR-0006 (money), ADR-0017 (households), ADR-0022 (no
   cross-currency sums), ADR-0053 (today is read in the instance's time zone), `debt-plan.md` (debt
@@ -1440,6 +1440,220 @@ Cost basis, tax lots, gain and loss, dividends as income, performance after fees
 are typed or come from the bank), and turning an existing `OTHER` asset or `INVESTMENT` account into an
 investment.
 
+## Vehicle value (#151, #63, 0.7.0)
+
+**Status:** the server, the web, the phone and the user guide are built in one change. The owner asked
+for it on #63 (*an optional daily value refresh for homes and vehicles*) and #151; the reasoning and
+the sources for the curve are ADR-0073. The home half of #63 is *Home value index (#150)*.
+
+### What it is
+
+A **vehicle** can keep an **estimated value**: the server works it out from what was paid, when, and a
+documented depreciation curve, and writes it as the car's value entries, so its value, its history,
+net worth and its history, and the equity against a linked car loan all follow it. **Nothing is sent
+anywhere to do this.** Separately, and optionally, a member can **look up a VIN** through NHTSA's free
+vPIC service to fill in the year, make, model and trim. The two are independent: the estimate never
+needs the VIN, and the lookup never touches the value.
+
+### A vehicle's details
+
+- **Model year** (1900–2100), **make**, **model** and **trim** (each 1–60 characters, blank is none),
+  a **VIN**, what was **paid** (an amount in the asset's currency, not negative, no finer than its minor
+  unit), the **day it was bought** (1900 to today somewhere on Earth), and whether it was **bought new**
+  (yes, no, or not said).
+- **The VIN** is household data. It is stored only when a member saves it, is never logged, and leaves
+  the server only as its **last 6 characters** (`vinEnding`); the screens show it as *Ends in 123456*.
+  It is 17 characters, digits and capitals without I, O or Q (spaces round it are dropped and letters
+  upper-cased first). To change it a member types a new one; to forget it, clears it.
+- Only a `VEHICLE` has any of these (`ck_assets_vehicle_facts`).
+
+### The estimate (`estimate` = `DEPRECIATION`)
+
+- **The curve** (ADR-0073): a declining balance of **15 % a year** by default. A car **bought new**,
+  with the curve starting at its purchase, loses **20 %** in its first year instead (or the yearly rate,
+  if that is more). Between year ends the value falls in **twelve equal monthly steps**. It never falls
+  below **10 % of where it started**. Every figure is exact decimal arithmetic, **rounded half-even to
+  the currency's minor unit once**.
+- **Bought new, not said:** worked out from the model year: new when the model year is the purchase
+  year or later; otherwise used (`newCarFirstYear` says which).
+- **The yearly rate** is the household's to change: **5 % to 40 %**, at most one decimal
+  (`400 validation-failed`, field `yearlyRate`). It is kept when the estimate is off, so turning it back
+  on remembers it.
+- **Where it starts** (`startFrom`): the **purchase** (`PURCHASE`, the default: the price paid on the
+  day bought), or the **latest typed value** (`VALUE`: a typed value as the new starting point; no
+  first-year drop then). `VALUE` with no typed value above zero is `400`, field `startFrom`.
+- **Turning it on needs what was paid and when** (`400`, field `purchasePrice` or `purchaseDate`), and a
+  manually valued vehicle (`ck_assets_depreciation`). The details replace what is stored, so a save that
+  clears the purchase while the estimate is on is refused the same way.
+- **The points.** The curve's value on the start (for `PURCHASE`) and on each monthly anniversary of it
+  up to today, in the instance's zone, each a value entry of source **`ESTIMATE`**, one per asset per day
+  (`ux_asset_values_estimate_day`). A point is written only where the rounded value changes, so the
+  curve stops once it reaches the floor (at 5 % a year, about 540 points; the cap of 1,000 values an
+  asset still applies, `409 asset-limit-reached`, and nothing is written then). **A day that holds a
+  typed value gets no point**: a typed value always wins its day. A sold car gets no point after the day
+  it was sold.
+- **Reconciled, not rewritten.** Turning it on, changing a setting while it is on, or the job compares
+  the points the curve should have from its start with those it has, and deletes or writes only the
+  difference. Saving the same settings twice changes no entry. Points before the curve's start (from an
+  earlier curve) are history and stay.
+- **The job** (`VehicleEstimates.refreshAll`, every 6 hours from 15 minutes after start-up, off in the
+  test suite by `budgetowl.vehicle-values.scheduler-enabled`) brings every estimated vehicle up to date,
+  each in a short transaction of its own with the asset's row locked, so a new monthly point appears on
+  its day. It makes no outbound call and is idempotent. *It is registered with the System health job
+  registry (#70) once that merges.*
+- **What a household sees:** *Estimated: bought for $32,000 in Mar 2023, about 15% a year* (or *Estimated
+  from $18,500 in Jun 2026, about 15% a year* from a typed value), in place of *Updated …*. The history
+  lists each point as *Estimated*.
+
+### What turns it off (#63)
+
+- **A typed value that differs from the current one** — by the edit form (`PATCH value`) or as a past
+  value (`POST value-entries`). The estimate turns off, the points dated **after** the typed value's day
+  are deleted (so the typed value holds from its day on), and the points on or before it stay as
+  history. This matches the home value index.
+- **An explicit `"estimate": null`**, on `PATCH /api/assets/{id}` or `PUT …/vehicle`. Every point stays.
+- **Not** an older client's edit: a rename sends no value, and an edit that sends the value back unchanged
+  (the same amount the asset is worth now) records nothing and leaves the estimate on.
+- A typed value equal to the current one, sent as a past value, is recorded for its day and the curve
+  leaves that day alone; the estimate stays on.
+- Deleting a typed value while the estimate is on lets the curve's point for that day come back. A
+  curve point deleted while the estimate is on comes straight back (the curve is reconciled in the same
+  save), so the history offers no Delete for one then; with the estimate off it is deleted like any.
+
+### VIN lookup (opt-in, ADR-0073)
+
+- **Off by default.** The administrator turns on **VIN lookup** in Admin → This instance. The switch says
+  what is sent and to whom, with the configured host: *When a member taps Look up, your server sends only
+  the VIN to vpic.nhtsa.dot.gov, the US government's free vehicle decoder. Nothing else about the car, its
+  value or your household is sent. NHTSA sees your server's IP address.*
+- **Only on a tap.** `POST /api/vin-lookup` with `vin`. Never sent on its own: not when a VIN is typed,
+  not when it is saved, not by a job. A writer only (`OWNER`/`MEMBER`); a `VIEWER` is `403`. The VIN is
+  checked before anything is sent (`400`, field `vin`); the switch off is `422 vin-lookup-off`.
+- **The server calls, never the browser or the phone.** `GET {base}/api/vehicles/DecodeVinValues/{VIN}
+  ?format=json`, headers `Accept` and `User-Agent: Budget-Owl`; no cookie, no auth header, no body. The
+  base URL is an environment variable only (`BUDGETOWL_VIN_LOOKUP_BASE_URL`, default
+  `https://vpic.nhtsa.dot.gov`), checked at start-up as the metal one is: `https`, a host, no user info,
+  query or fragment. No redirects are followed.
+- **An answer is distrusted:** whole within 10 s (cancelled on expiry), `200`, at most 64 KB, a JSON object
+  read as a stream with small limits, its `Results` a list; only the first result's `ModelYear`, `Make`,
+  `Model` and `Trim` are read, each only as a string. Text is cleaned (control, format and unassigned
+  characters dropped, runs of space made one, cut to 60 characters; blank and *Not Applicable* are none);
+  a year is four plain digits from 1900 to 2100 or none. Nothing known is `422 vin-not-decoded`; any
+  failure is `502 vin-lookup-unavailable`, carrying nothing from the answer.
+- **Nothing is stored by a lookup.** The form fills in what came back; the member may change it, and saves
+  it with the details, or not.
+- **At most 20 lookups a member an hour** (`429 rate-limited` with `Retry-After`), in memory, as the other
+  limiters are, so a loop cannot turn the server into a scraper of a public service.
+- `GET /api/vin-lookup` tells any member whether it is on and its host, so the form can offer Look up.
+
+### API
+
+| Method | Path | Notes | Who |
+|---|---|---|---|
+| `PUT` | `/api/assets/{id}/vehicle` | `modelYear`, `make`, `model`, `trim`, `purchasePrice` (string), `purchaseDate`, `boughtNew` replace what is stored (absent clears); `vin`, `yearlyRate` (string, percent), `startFrom` (`PURCHASE`/`VALUE`) and `estimate` (`DEPRECIATION`/null) are kept when absent; `version` required. Returns the asset. `400` field `kind` for anything but a vehicle | `OWNER`/`MEMBER` |
+| `PATCH` | `/api/assets/{id}` | Gains optional, three-way `estimate`: absent leaves it, `null` off, `DEPRECIATION` on with the stored settings | `OWNER`/`MEMBER` |
+| `GET` | `/api/vin-lookup` | `enabled`, `source` (host) | any member |
+| `POST` | `/api/vin-lookup` | `vin` → `modelYear`, `make`, `model`, `trim` (any may be null). Nothing saved | `OWNER`/`MEMBER` |
+| `GET`/`PATCH` | `/api/admin/settings` | Gain `vinLookupEnabled` (optional on `PATCH`) and `vinLookupSource` | administrator |
+
+The asset response gains, all optional (the API only grows): **`estimate`** (`DEPRECIATION`, or the
+home's `HOUSE_PRICE_INDEX`, or null), and for a vehicle **`vehicle`**: `modelYear`, `make`, `model`,
+`trim`, `vinEnding`, `purchasePrice`, `purchaseDate`, `boughtNew`, `newCarFirstYear`, `estimateRate`
+(percent, `"15.0"`), `estimateFrom`, `estimateStartValue`, `estimateStartDate`; null for anything else.
+`valueSource` gains `ESTIMATE`. Error codes: `vin-lookup-off` (422), `vin-not-decoded` (422),
+`vin-lookup-unavailable` (502), `rate-limited` (429), `validation-failed` (400), `stale-version` (409),
+`asset-limit-reached` (409), `read-only-role` (403), `not-found` (404).
+
+### Data model (V78)
+
+All additive; V77 (the home value index) adds `assets.estimate` and `INDEX`, which V78 builds on.
+
+- `assets`: `model_year`, `vehicle_make`, `vehicle_model`, `vehicle_trim`, `vehicle_vin`,
+  `purchase_price` `NUMERIC(19,4)`, `purchase_date`, `bought_new`, `estimate_rate` `NUMERIC(4,1)`,
+  `estimate_from`, `estimate_start_value` `NUMERIC(19,4)`, `estimate_start_date`, all nullable, with checks
+  on each, `ck_assets_vehicle_facts` (only a vehicle has them) and `ck_assets_depreciation`
+  (`DEPRECIATION` only on a `MANUAL` vehicle with its purchase and its whole curve). `ck_assets_estimate`
+  becomes `('HOUSE_PRICE_INDEX', 'DEPRECIATION')`. A partial index on the estimated vehicles for the job.
+- `asset_values`: `ck_asset_values_source` becomes `('MANUAL', 'BANK', 'INDEX', 'ESTIMATE')`;
+  `ux_asset_values_estimate_day`.
+- `instance_settings.vin_lookup_enabled boolean NOT NULL DEFAULT false`.
+
+### Upgrade
+
+Nothing is backfilled and nothing an existing row means changes. After upgrading, with nothing to do, an
+existing install sees every asset, value, history, equity and net worth unchanged; each car with empty
+details and **Estimate its value** off; and in Admin → This instance a **VIN lookup** switch that is off.
+The job finds nothing to do. A phone a release behind shows an estimated car as an ordinary manual one,
+with its current (estimated) value and date; renaming it there leaves the estimate on, and typing a new
+value there turns it off, as #63 asks. The server upgrades first; a new phone build shows the details and
+the estimate only when the server sends `vehicle`. Tested by `VehicleEstimateUpgradeIT` against
+demo-shaped data (V76 → V78).
+
+### Security considerations (threat model)
+
+- **Assets.** What a car is worth and what was paid, its VIN (which identifies one car, and through
+  registration records its owner), the instance's outbound requests and IP address, the lookup switch.
+- **Actors.** A `VIEWER`; a member naming another household's asset; a hostile page in the browser (CSRF);
+  a member trying to make the server request something else (SSRF) or to use it as a scraper; a hostile or
+  compromised decoder or a network attacker; an operator reading logs.
+- **Entry points.** `PUT /api/assets/{id}/vehicle`, `PATCH /api/assets/{id}`'s `estimate`,
+  `GET`/`POST /api/vin-lookup`, `PATCH /api/admin/settings`'s `vinLookupEnabled`, the curve job, the
+  decoder's answer, `BUDGETOWL_VIN_LOOKUP_BASE_URL`.
+- **Attacks considered.**
+  1. *A `VIEWER` saves details, turns the estimate on or looks up a VIN.* `MembershipService
+     .requireWriteAccess` before anything is looked up or sent: `403`.
+  2. *A member sends another household's asset id.* Found by `(id, householdId-from-membership)`: `404`,
+     the same as a missing one, on both transports.
+  3. *A forged cross-site `PUT` or `POST`.* CSRF is on for every cookie write.
+  4. *A member names a household, a source or a VIN length that breaks a URL.* Unknown properties are
+     refused; the VIN must match `^[A-HJ-NPR-Z0-9]{17}$` before it is sent and again inside the decoder,
+     so nothing but 17 safe characters reaches the path.
+  5. *A member makes the server request an internal address.* The base URL is from the environment only,
+     checked at start-up; nothing in a request changes the host; redirects are not followed.
+  6. *A loop of lookups uses the server against NHTSA.* 20 per member an hour; the switch is off by
+     default; a lookup is only ever a member's tap.
+  7. *A hostile decoder answers with a huge body, deep JSON, control characters or a fake year.* The body is
+     cut off past 64 KB, the parser's limits refuse depth and long strings, only four string fields are
+     read, text is cleaned and bounded, a year must be four plain digits in range; a failure carries no
+     response text. It runs on the request thread with no transaction open, under a 10 s deadline.
+  8. *The VIN leaks.* It is sent only to the configured host and only on a tap, never logged (log lines
+     carry ids and a fixed reason word), never in a `toString`, and returned only as its last 6
+     characters; the decoder's exception carries no cause that could quote the URL.
+  9. *A heavy write.* A curve has at most about 540 points and the cap of 1,000 values holds; the job reads
+     ids across households (`EstimatedVehicles`) and loads each asset by `(id, householdId)`.
+  10. *The estimate overwrites what a member typed.* No point is written on a day with a typed value; a
+      differing typed value turns the estimate off; an older client's unchanged echo does not.
+  11. *The job and a member race.* Both take the asset's row lock (`SELECT … FOR UPDATE`).
+- **Money.** `BigDecimal` throughout; amounts and the rate are strings on the wire; rounded half-even
+  once. An estimate moves no money and records no transaction (CLAUDE.md #13): it is a valuation, and the
+  screen says *Estimated*.
+- **Accepted risks.** NHTSA learns the server's IP address and the VIN asked about (stated beside the
+  switch). The curve is an average and may be far from a particular car's market value; the screen says
+  *Estimated* and *about 15% a year*, and a typed value always wins.
+
+### Testing notes
+
+- `VehicleDepreciationTest`: whole years, a new car's first year, monthly steps, half-even rounding once,
+  yen, the floor, the points and where they stop, month ends, rate bounds, the bought-new rule.
+- `NhtsaVinDecoderTest`, against a loopback server and recorded-shape samples
+  (`src/test/resources/vin/`): the request carries only the VIN, every refusal, the size cap, a redirect
+  not followed, the deadline, cleaning and bounds.
+- `VehicleIT`: the mandatory set (`401`, viewer `403` on both transports with real and unknown ids, CSRF,
+  `404` across households, stale version), every validation, the curve as value entries, equity, value
+  history and net worth, reconciliation, a changed rate, a start from a typed value, the cap, what turns
+  it off and what does not (an older client's rename and echo), the job, and the lookup's switch,
+  refusals, limit and admin switch.
+- `VehicleEstimateUpgradeIT`: V76 → V78 against demo-shaped data, and every value the recreated checks
+  allow.
+
+### Out of scope
+
+A **market value from a keyed provider** (MarketCheck, VinAudit and similar): they need a paid key and send
+the VIN and mileage to a commercial service; a follow-up can add one behind the same `estimate` column.
+Mileage, condition and trim-specific curves; decoding outside the US market (vPIC knows vehicles sold in
+the US); looking up a VIN on the add form before the car exists (the details are on the car once it is
+added).
+
 ## Data model
 
 Migrations (all additive; V53 under *Value history (#80)*, V57 under *(#102)*, V59 under *Sell and Add more*):
@@ -1608,7 +1822,7 @@ A provider key in logs — the default provider is keyless, and no key setting e
 - **A provider API key, or a second provider.** The interface exists for one; nothing else is built.
 - **More than one debt per asset** (a home with a mortgage and a HELOC).
 - **Archiving an asset.** Delete it; a sold car is no longer owned.
-- **Looking up a home or car value.** Only ever typed in.
+- **Looking up a home's value** is *Home value index (#150)*; a car's is estimated locally (*Vehicle value*). A market value from a keyed provider is a follow-up.
 
 ## Open questions
 

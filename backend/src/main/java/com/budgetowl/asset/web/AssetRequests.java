@@ -1,6 +1,7 @@
 package com.budgetowl.asset.web;
 
 import com.budgetowl.asset.domain.Asset;
+import com.budgetowl.asset.domain.AssetEstimate;
 import com.budgetowl.asset.domain.AssetKind;
 import com.budgetowl.asset.domain.AssetValuation;
 import com.budgetowl.asset.domain.MassUnit;
@@ -147,8 +148,25 @@ public final class AssetRequests {
 
         private boolean noteMentioned;
 
+        /**
+         * Three-way (#150, #151): absent leaves the estimate as it is, which is what every older
+         * client sends; null turns it off; a value turns it on.
+         */
+        private AssetEstimate estimate;
+
+        private boolean estimateMentioned;
+
         /** Required: optimistic locking only works if the caller says which version it read. */
         @NotNull private Long version;
+
+        public void setEstimate(AssetEstimate estimate) {
+            this.estimate = estimate;
+            this.estimateMentioned = true;
+        }
+
+        public Change<AssetEstimate> estimateChange() {
+            return Change.of(estimate, estimateMentioned);
+        }
 
         public void setName(String name) {
             this.name = name;

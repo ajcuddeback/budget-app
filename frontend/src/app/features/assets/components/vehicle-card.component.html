@@ -1,0 +1,234 @@
+<section class="card" aria-labelledby="vehicle-heading" data-testid="vehicle-card">
+  <div class="cluster vehicle-head">
+    <h2 class="card-title" id="vehicle-heading">{{ 'assets.vehicle.title' | t }}</h2>
+    @if (canWrite() && !editing()) {
+      <button type="button" class="btn btn-secondary btn-small" (click)="edit()">
+        {{ 'assets.vehicle.edit' | t }}
+      </button>
+    }
+  </div>
+
+  @if (notice(); as said) {
+    <div class="alert alert-success" role="status">
+      <p>{{ said }}</p>
+    </div>
+  }
+
+  @if (!editing()) {
+    @let vehicle = asset().vehicle;
+    <div class="stack-tight" data-testid="vehicle-summary">
+      @if (title(); as named) {
+        <p class="vehicle-title" dir="auto">{{ named }}</p>
+      } @else {
+        <p class="card-note">{{ 'assets.vehicle.none' | t }}</p>
+      }
+      @if (vehicle?.vinEnding; as ending) {
+        <p class="card-note">{{ 'assets.vehicle.vinEnding' | t: { ending: ending } }}</p>
+      }
+      @if (boughtLine(); as bought) {
+        <p class="card-note">
+          {{ bought }}
+          @if (conditionKey(); as key) {
+            · {{ key | t }}
+          }
+        </p>
+      }
+      <p class="estimate-line" data-testid="vehicle-estimate">
+        {{ estimateLine() ?? ('assets.vehicle.notEstimated' | t) }}
+      </p>
+    </div>
+  } @else {
+    <form class="stack" [formGroup]="form" (ngSubmit)="save()" novalidate>
+      <div class="field">
+        <label for="vehicle-vin">{{ 'assets.vehicle.field.vin' | t }}</label>
+        <div class="cluster vin-row">
+          <input
+            id="vehicle-vin"
+            class="input vin-input"
+            type="text"
+            autocomplete="off"
+            autocapitalize="characters"
+            spellcheck="false"
+            maxlength="40"
+            formControlName="vin"
+            aria-describedby="vehicle-vin-hint vehicle-vin-error"
+          />
+          @if (canLookUp()) {
+            <button
+              type="button"
+              class="btn btn-secondary"
+              [disabled]="looking() || busy()"
+              (click)="lookUp()"
+              data-testid="vin-lookup"
+            >
+              {{ 'assets.vehicle.lookup' | t }}
+            </button>
+          }
+        </div>
+        <p class="field-hint" id="vehicle-vin-hint">
+          @if (asset().vehicle?.vinEnding; as ending) {
+            {{ 'assets.vehicle.field.vinSaved' | t: { ending: ending } }}
+          } @else {
+            {{ 'assets.vehicle.field.vinHint' | t }}
+          }
+        </p>
+        @if (canLookUp()) {
+          <p class="field-hint" data-testid="vin-lookup-note">
+            {{ 'assets.vehicle.lookupNote' | t: { host: lookup()!.source } }}
+          </p>
+        }
+        <app-field-error [control]="form.controls.vin" errorId="vehicle-vin-error" />
+        @if (lookedUp()) {
+          <p class="field-hint" role="status">{{ 'assets.vehicle.lookedUp' | t }}</p>
+        }
+        @if (asset().vehicle?.vinEnding) {
+          <label class="checkbox" for="vehicle-forget-vin">
+            <input id="vehicle-forget-vin" type="checkbox" formControlName="forgetVin" />
+            <span>{{ 'assets.vehicle.forgetVin' | t }}</span>
+          </label>
+        }
+      </div>
+
+      <div class="cluster vehicle-fields">
+        <div class="field field-year">
+          <label for="vehicle-year">{{ 'assets.vehicle.field.modelYear' | t }}</label>
+          <input
+            id="vehicle-year"
+            class="input"
+            type="text"
+            inputmode="numeric"
+            autocomplete="off"
+            maxlength="4"
+            formControlName="modelYear"
+            aria-describedby="vehicle-year-error"
+          />
+          <app-field-error [control]="form.controls.modelYear" errorId="vehicle-year-error" />
+        </div>
+        <div class="field">
+          <label for="vehicle-make">{{ 'assets.vehicle.field.make' | t }}</label>
+          <input
+            id="vehicle-make"
+            class="input"
+            type="text"
+            maxlength="60"
+            formControlName="make"
+          />
+        </div>
+        <div class="field">
+          <label for="vehicle-model">{{ 'assets.vehicle.field.model' | t }}</label>
+          <input
+            id="vehicle-model"
+            class="input"
+            type="text"
+            maxlength="60"
+            formControlName="model"
+          />
+        </div>
+        <div class="field">
+          <label for="vehicle-trim">{{ 'assets.vehicle.field.trim' | t }}</label>
+          <input
+            id="vehicle-trim"
+            class="input"
+            type="text"
+            maxlength="60"
+            formControlName="trim"
+          />
+        </div>
+      </div>
+
+      <div class="cluster vehicle-fields">
+        <div class="field">
+          <label for="vehicle-price">
+            {{ 'assets.vehicle.field.purchasePrice' | t }} ({{ asset().currency }})
+          </label>
+          <input
+            id="vehicle-price"
+            class="input"
+            type="text"
+            inputmode="decimal"
+            autocomplete="off"
+            formControlName="purchasePrice"
+            aria-describedby="vehicle-price-error"
+          />
+          <app-field-error [control]="form.controls.purchasePrice" errorId="vehicle-price-error" />
+        </div>
+        <div class="field">
+          <label for="vehicle-date">{{ 'assets.vehicle.field.purchaseDate' | t }}</label>
+          <input
+            id="vehicle-date"
+            class="input"
+            type="date"
+            [max]="today"
+            formControlName="purchaseDate"
+            aria-describedby="vehicle-date-error"
+          />
+          <app-field-error [control]="form.controls.purchaseDate" errorId="vehicle-date-error" />
+        </div>
+        <div class="field">
+          <label for="vehicle-condition">{{ 'assets.vehicle.field.condition' | t }}</label>
+          <select id="vehicle-condition" class="input" formControlName="condition">
+            @for (condition of conditions; track condition) {
+              <option [value]="condition">{{ conditionLabel(condition) }}</option>
+            }
+          </select>
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="checkbox" for="vehicle-estimate">
+          <input id="vehicle-estimate" type="checkbox" formControlName="estimate" />
+          <span>{{ 'assets.vehicle.estimate.toggle' | t }}</span>
+        </label>
+        <p class="field-hint">{{ 'assets.vehicle.estimate.note' | t }}</p>
+      </div>
+
+      @if (estimating()) {
+        <div class="stack-tight estimate-settings" data-testid="estimate-settings">
+          <p class="field-hint">{{ 'assets.vehicle.estimate.how' | t }}</p>
+          <div class="cluster vehicle-fields">
+            <div class="field field-rate">
+              <label for="vehicle-rate">{{ 'assets.vehicle.field.yearlyRate' | t }}</label>
+              <input
+                id="vehicle-rate"
+                class="input"
+                type="text"
+                inputmode="decimal"
+                autocomplete="off"
+                maxlength="4"
+                formControlName="yearlyRate"
+                aria-describedby="vehicle-rate-hint vehicle-rate-error"
+              />
+              <p class="field-hint" id="vehicle-rate-hint">
+                {{ 'assets.vehicle.field.yearlyRateHint' | t }}
+              </p>
+              <app-field-error [control]="form.controls.yearlyRate" errorId="vehicle-rate-error" />
+            </div>
+            <fieldset class="choices stack-tight">
+              <legend class="field-label">{{ 'assets.vehicle.startFrom' | t }}</legend>
+              <div class="cluster">
+                @for (start of starts; track start) {
+                  <label class="checkbox">
+                    <input type="radio" formControlName="startFrom" [value]="start" />
+                    {{ startKey[start] | t }}
+                  </label>
+                }
+              </div>
+            </fieldset>
+          </div>
+          <p class="field-hint">{{ 'assets.vehicle.estimate.typedOff' | t }}</p>
+        </div>
+      }
+
+      <app-error-alert [error]="failure()" />
+
+      <div class="cluster">
+        <button type="submit" class="btn btn-primary" [disabled]="busy()">
+          {{ 'assets.vehicle.save' | t }}
+        </button>
+        <button type="button" class="btn btn-ghost" [disabled]="busy()" (click)="cancel()">
+          {{ 'assets.vehicle.cancel' | t }}
+        </button>
+      </div>
+    </form>
+  }
+</section>

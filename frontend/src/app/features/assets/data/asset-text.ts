@@ -67,8 +67,37 @@ export function trimDecimal(text: string): string {
 /** A day older than this shows its date rather than an age. */
 const DAY_SECONDS = 24 * 60 * 60;
 
+/**
+ * A car kept on its depreciation curve (#151): "Estimated: bought for $32,000.00 in Mar 2023, about
+ * 15% a year". Null when no estimate is on, or a server a release behind sent no details.
+ */
+export function estimateSaid(asset: Asset, f: Formatters): Said | null {
+  const vehicle = asset.vehicle;
+  if (
+    asset.estimate !== 'DEPRECIATION' ||
+    !vehicle ||
+    vehicle.estimateStartValue === null ||
+    vehicle.estimateStartDate === null ||
+    vehicle.estimateRate === null
+  ) {
+    return null;
+  }
+  return {
+    key: vehicle.estimateFrom === 'VALUE' ? 'assets.estimated.value' : 'assets.estimated.purchase',
+    params: {
+      price: f.money(vehicle.estimateStartValue, asset.currency),
+      month: f.month(vehicle.estimateStartDate.slice(0, 7)),
+      rate: trimDecimal(vehicle.estimateRate),
+    },
+  };
+}
+
 /** Where the value came from, and how old it is: "Updated Nov 2026", "Spot $2,341.10/oz, 2 hours ago". */
 export function valueSource(asset: Asset, f: Formatters, now: Date): Said {
+  const estimated = estimateSaid(asset, f);
+  if (estimated !== null) {
+    return estimated;
+  }
   if (asset.valuation === 'LIVE_PRICE') {
     if (asset.price === null) {
       return { key: 'assets.noPriceYet' };

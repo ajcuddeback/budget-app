@@ -1,0 +1,52 @@
+/* Every value here is a design token (design/README.md). */
+
+p {
+  margin: 0;
+}
+
+.vehicle-head {
+  justify-content: space-between;
+  align-items: center;
+}
+
+.vehicle-title {
+  font-weight: 600;
+}
+
+.estimate-line {
+  color: var(--color-text);
+}
+
+.vin-row {
+  flex-wrap: nowrap;
+}
+
+.vin-input {
+  flex: 1 1 12rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.vehicle-fields {
+  align-items: flex-start;
+}
+
+.vehicle-fields > .field,
+.vehicle-fields > .choices {
+  flex: 1 1 10rem;
+}
+
+.vehicle-fields > .field-year,
+.vehicle-fields > .field-rate {
+  flex: 0 1 8rem;
+}
+
+.choices {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.estimate-settings {
+  padding-inline-start: var(--space-4);
+  border-inline-start: 2px solid var(--color-divider);
+}

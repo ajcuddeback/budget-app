@@ -1,6 +1,7 @@
 package com.budgetowl.asset.persistence;
 
 import com.budgetowl.asset.domain.AssetValue;
+import com.budgetowl.asset.domain.AssetValueSource;
 import java.time.LocalDate;
 import java.util.Collection;
 import java.util.List;
@@ -16,6 +17,49 @@ import org.springframework.data.repository.query.Param;
 public interface AssetValueRepository extends Repository<AssetValue, UUID> {
 
     AssetValue saveAndFlush(AssetValue value);
+
+    /** Saved with the transaction's next flush. */
+    AssetValue save(AssetValue value);
+
+    /** One asset's entries of one source dated on or after {@code from}, oldest first (#151). */
+    @Query(
+            """
+            select v from AssetValue v
+            where v.householdId = :householdId and v.assetId = :assetId
+              and v.source = :source and v.valueAsOf >= :from
+            order by v.valueAsOf asc, v.createdAt asc
+            """)
+    List<AssetValue> findOfSourceFrom(
+            @Param("householdId") UUID householdId,
+            @Param("assetId") UUID assetId,
+            @Param("source") AssetValueSource source,
+            @Param("from") LocalDate from);
+
+    /** The days on or after {@code from} that hold a typed value: a curve skips them (#151). */
+    @Query(
+            """
+            select v.valueAsOf from AssetValue v
+            where v.householdId = :householdId and v.assetId = :assetId
+              and v.source = com.budgetowl.asset.domain.AssetValueSource.MANUAL
+              and v.valueAsOf >= :from
+            """)
+    List<LocalDate> findManualDaysFrom(
+            @Param("householdId") UUID householdId,
+            @Param("assetId") UUID assetId,
+            @Param("from") LocalDate from);
+
+    /** The household's latest typed values for an asset, newest first: the first is the one. */
+    @Query(
+            """
+            select v from AssetValue v
+            where v.householdId = :householdId and v.assetId = :assetId
+              and v.source = com.budgetowl.asset.domain.AssetValueSource.MANUAL
+            order by v.valueAsOf desc, v.createdAt desc
+            """)
+    List<AssetValue> findManualNewestFirst(
+            @Param("householdId") UUID householdId,
+            @Param("assetId") UUID assetId,
+            Pageable pageable);
 
     /** The household's own entry for a day: at most one, {@code ux_asset_values_manual_day}. */
     @Query(

@@ -1,8 +1,10 @@
 package com.budgetowl.asset.service;
 
+import com.budgetowl.asset.domain.AssetEstimate;
 import com.budgetowl.asset.domain.AssetKind;
 import com.budgetowl.asset.domain.AssetValuation;
 import com.budgetowl.asset.domain.AssetValueSource;
+import com.budgetowl.asset.domain.EstimateStart;
 import com.budgetowl.asset.domain.MassUnit;
 import com.budgetowl.common.Money;
 import com.budgetowl.instance.domain.Metal;
@@ -48,6 +50,8 @@ public final class AssetViews {
      * @param unpricedPositions an investment valued from its holdings: positions held with no
      *     price, which add nothing; null for anything else
      * @param bankLinked an investment a bank connection values (rule 32a)
+     * @param estimate which estimate keeps the value, or null for none (#150, #151)
+     * @param vehicle what a vehicle is and how its value is estimated; null for anything else
      */
     public record AssetView(
             UUID id,
@@ -79,11 +83,44 @@ public final class AssetViews {
             AssetValueSource valueSource,
             Integer positionCount,
             Integer unpricedPositions,
-            boolean bankLinked) {
+            boolean bankLinked,
+            AssetEstimate estimate,
+            VehicleView vehicle) {
 
         @Override
         public String toString() {
             return "AssetView[id=" + id + ", kind=" + kind + "]";
+        }
+    }
+
+    /**
+     * A vehicle's details and its estimate's settings (#151). The VIN is never here, only its last
+     * six characters.
+     *
+     * @param boughtNew what the household said; null when it did not say
+     * @param newCarFirstYear whether the curve's first year is a new car's bigger drop, as worked
+     *     out from {@code boughtNew} or the model year
+     * @param estimateRate the yearly drop in percent; kept when the estimate is off
+     * @param estimateFrom, estimateStartValue, estimateStartDate where the curve starts
+     */
+    public record VehicleView(
+            Integer modelYear,
+            String make,
+            String model,
+            String trim,
+            String vinEnding,
+            Money purchasePrice,
+            LocalDate purchaseDate,
+            Boolean boughtNew,
+            boolean newCarFirstYear,
+            BigDecimal estimateRate,
+            EstimateStart estimateFrom,
+            Money estimateStartValue,
+            LocalDate estimateStartDate) {
+
+        @Override
+        public String toString() {
+            return "VehicleView[redacted]";
         }
     }
 

@@ -706,4 +706,45 @@ describe('AdminPage', () => {
       expect(text(fixture)).not.toContain('Live metal prices');
     });
   });
+
+  describe('VIN lookup (#151)', () => {
+    const OFF: InstanceSettings = {
+      ...FRESH,
+      vinLookupEnabled: false,
+      vinLookupSource: 'vpic.nhtsa.dot.gov',
+    };
+
+    it('says that only the VIN is sent, to whom and when, before it is turned on', async () => {
+      const fixture = await render({ settings: OFF });
+
+      expect(text(fixture)).toContain('Off. This server sends no VIN anywhere.');
+      expect(text(fixture)).toContain(
+        'Only when a member taps Look up, your server sends the VIN to vpic.nhtsa.dot.gov.',
+      );
+      expect(text(fixture)).toContain('Only the VIN is sent.');
+    });
+
+    it('turns it on with the version it read, and nothing else', async () => {
+      const fixture = await render({ settings: OFF });
+      admin.updateSettings.mockReturnValue(
+        of({ ...OFF, vinLookupEnabled: true, version: OFF.version + 1 }),
+      );
+
+      buttonNamed(root(fixture), 'Turn on VIN lookup').click();
+      await settle(fixture);
+
+      expect(admin.updateSettings).toHaveBeenCalledWith({
+        vinLookupEnabled: true,
+        version: OFF.version,
+      } satisfies UpdateSettingsRequest);
+      expect(text(fixture)).toContain('VIN lookup is on.');
+      expect(buttonNamed(root(fixture), 'Turn off VIN lookup')).toBeTruthy();
+    });
+
+    it('offers no switch to a server that does not have one', async () => {
+      const fixture = await render();
+
+      expect(text(fixture)).not.toContain('VIN lookup');
+    });
+  });
 });

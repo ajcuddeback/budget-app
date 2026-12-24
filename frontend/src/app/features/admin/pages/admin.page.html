@@ -68,6 +68,21 @@
               />
             </section>
           }
+          @if (current.vinLookupSource !== undefined) {
+            <section class="subsection" aria-labelledby="admin-vin-lookup-heading">
+              <h3 class="subsection-title" id="admin-vin-lookup-heading">
+                {{ 'admin.vinLookup.heading' | t }}
+              </h3>
+              <app-vin-lookup-switch
+                [enabled]="current.vinLookupEnabled === true"
+                [source]="current.vinLookupSource"
+                [busy]="vinSaving()"
+                [error]="vinError()"
+                [savedOn]="vinSavedOn()"
+                (toggled)="setVinLookup($event)"
+              />
+            </section>
+          }
         }
       </section>
     }

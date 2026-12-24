@@ -95,7 +95,10 @@ class SchemaMigrationIT extends PersistenceTestBase {
                         "V71__bill_end_date.sql",
                         "V74__investments.sql",
                         "V75__bank_investment_links.sql",
-                        "V76__card_cash_back.sql");
+                        "V76__card_cash_back.sql",
+                        // The stub stands in for home-150's V77 until it merges; drop it then.
+                        "V77__estimate_column_stub.sql",
+                        "V78__vehicle_value_estimate.sql");
 
         Integer failures =
                 jdbc.queryForObject(

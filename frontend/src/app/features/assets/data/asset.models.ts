@@ -68,13 +68,76 @@ export interface Asset {
    * Where the value entry it is worth came from (#99): `BANK` for an investment a bank connection
    * values. Absent from a server a release behind.
    */
-  valueSource?: 'MANUAL' | 'BANK' | null;
+  valueSource?: 'MANUAL' | 'BANK' | 'INDEX' | 'ESTIMATE' | null;
   /** An investment's positions, cash included; `null` for anything else. */
   positionCount?: number | null;
   /** An investment valued from its holdings: positions held with no price. */
   unpricedPositions?: number | null;
   /** An investment a bank connection values; `null` for anything else. */
   bankLinked?: boolean | null;
+  /**
+   * Which estimate keeps the value (#150, #151): `DEPRECIATION` for a car on its curve. Absent from
+   * a server a release behind; `null` for none.
+   */
+  estimate?: AssetEstimate | null;
+  /** A vehicle's details and its estimate's settings (#151); `null` for anything else. */
+  vehicle?: VehicleDetails | null;
+}
+
+export type AssetEstimate = 'HOUSE_PRICE_INDEX' | 'DEPRECIATION';
+export type EstimateStart = 'PURCHASE' | 'VALUE';
+
+/** What a car is, and how its value is estimated. The VIN is only ever its last six characters. */
+export interface VehicleDetails {
+  modelYear: number | null;
+  make: string | null;
+  model: string | null;
+  trim: string | null;
+  vinEnding: string | null;
+  purchasePrice: string | null;
+  purchaseDate: string | null;
+  /** What the household said; `null` when it did not say. */
+  boughtNew: boolean | null;
+  /** Whether the curve's first year is a new car's bigger drop, as the server worked it out. */
+  newCarFirstYear: boolean;
+  /** Percent a year, `"15.0"`. Kept while the estimate is off. */
+  estimateRate: string | null;
+  estimateFrom: EstimateStart | null;
+  estimateStartValue: string | null;
+  estimateStartDate: string | null;
+}
+
+/**
+ * `PUT /api/assets/{id}/vehicle`. The details replace what is stored (absent clears); `vin`,
+ * `yearlyRate`, `startFrom` and `estimate` are kept when absent, and `vin: null` forgets it.
+ */
+export interface UpdateVehicleRequest {
+  modelYear: number | null;
+  make: string | null;
+  model: string | null;
+  trim: string | null;
+  vin?: string | null;
+  purchasePrice: string | null;
+  purchaseDate: string | null;
+  boughtNew: boolean | null;
+  yearlyRate?: string;
+  startFrom?: EstimateStart;
+  estimate?: AssetEstimate | null;
+  version: number;
+}
+
+/** `GET /api/vin-lookup`: whether Look up is offered, and where a VIN would go. */
+export interface VinLookupStatus {
+  enabled: boolean;
+  source: string;
+}
+
+/** What the decoder said; any part may be missing. Nothing is saved by a lookup. */
+export interface VinDecoded {
+  modelYear: number | null;
+  make: string | null;
+  model: string | null;
+  trim: string | null;
 }
 
 export interface Page<T> {

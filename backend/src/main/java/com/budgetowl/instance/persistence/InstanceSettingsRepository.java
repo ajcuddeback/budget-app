@@ -39,6 +39,10 @@ public interface InstanceSettingsRepository extends Repository<InstanceSettings,
     @Query("select s.securityPricesEnabled from InstanceSettings s where s.id = 1")
     Optional<Boolean> findSecurityPricesEnabled();
 
+    /** The VIN lookup switch, read on its own before a decode (ADR-0073). */
+    @Query("select s.vinLookupEnabled from InstanceSettings s where s.id = 1")
+    Optional<Boolean> findVinLookupEnabled();
+
     /**
      * Claims first-run setup, once, for the whole life of the instance.
      *

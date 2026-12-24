@@ -22,6 +22,7 @@ import java.util.Currency;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.regex.Pattern;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
@@ -46,6 +47,15 @@ public class Asset implements HouseholdOwned {
 
     /** The provider's currency. A live-priced holding is in it (ADR-0050). */
     public static final Currency LIVE_PRICE_CURRENCY = Currency.getInstance("USD");
+
+    /** A vehicle's make, model and trim: 1–60 characters each ({@code ck_assets_vehicle_text}). */
+    public static final int VEHICLE_TEXT_MAX_LENGTH = 60;
+
+    /** 17 characters, digits and capitals without I, O or Q ({@code ck_assets_vehicle_vin}). */
+    public static final Pattern VIN = Pattern.compile("^[A-HJ-NPR-Z0-9]{17}$");
+
+    /** How much of a VIN is ever shown or returned. */
+    public static final int VIN_SHOWN = 6;
 
     /** Below the {@code quantity < 1000000000} CHECK. */
     public static final BigDecimal MAXIMUM_QUANTITY = new BigDecimal("1000000000");
@@ -100,6 +110,50 @@ public class Asset implements HouseholdOwned {
 
     @Column(name = "sold_transaction_id")
     private UUID soldTransactionId;
+
+    /** Which estimate keeps the value, if any (V77, V78). */
+    @Enumerated(EnumType.STRING)
+    @Column(name = "estimate")
+    private AssetEstimate estimate;
+
+    @Column(name = "model_year")
+    private Integer modelYear;
+
+    @Column(name = "vehicle_make")
+    private String vehicleMake;
+
+    @Column(name = "vehicle_model")
+    private String vehicleModel;
+
+    @Column(name = "vehicle_trim")
+    private String vehicleTrim;
+
+    /** Household data: never logged, and returned only as its last {@link #VIN_SHOWN}. */
+    @Column(name = "vehicle_vin")
+    private String vehicleVin;
+
+    @Column(name = "purchase_price")
+    private BigDecimal purchasePrice;
+
+    @Column(name = "purchase_date")
+    private LocalDate purchaseDate;
+
+    @Column(name = "bought_new")
+    private Boolean boughtNew;
+
+    /** A percentage a year. Kept when the estimate is turned off, so turning it on remembers. */
+    @Column(name = "estimate_rate")
+    private BigDecimal estimateRate;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "estimate_from")
+    private EstimateStart estimateFrom;
+
+    @Column(name = "estimate_start_value")
+    private BigDecimal estimateStartValue;
+
+    @Column(name = "estimate_start_date")
+    private LocalDate estimateStartDate;
 
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
@@ -422,6 +476,182 @@ public class Asset implements HouseholdOwned {
                         .multiply(spotPerTroyOunce)
                         .divide(unit.perTroyOunce(), minor, RoundingMode.HALF_EVEN);
         return Money.of(value, currency());
+    }
+
+    // ------------------------------------------------------------------------- vehicle (#151)
+
+    public Optional<AssetEstimate> estimate() {
+        return Optional.ofNullable(estimate);
+    }
+
+    public Optional<Integer> modelYear() {
+        return Optional.ofNullable(modelYear);
+    }
+
+    public Optional<String> vehicleMake() {
+        return Optional.ofNullable(vehicleMake);
+    }
+
+    public Optional<String> vehicleModel() {
+        return Optional.ofNullable(vehicleModel);
+    }
+
+    public Optional<String> vehicleTrim() {
+        return Optional.ofNullable(vehicleTrim);
+    }
+
+    /** The last {@link #VIN_SHOWN} characters of the saved VIN: all that ever leaves the server. */
+    public Optional<String> vinEnding() {
+        return Optional.ofNullable(vehicleVin).map(vin -> vin.substring(vin.length() - VIN_SHOWN));
+    }
+
+    public Optional<BigDecimal> purchasePrice() {
+        return Optional.ofNullable(purchasePrice);
+    }
+
+    public Optional<LocalDate> purchaseDate() {
+        return Optional.ofNullable(purchaseDate);
+    }
+
+    /** What the household said; empty when it did not say. */
+    public Optional<Boolean> boughtNew() {
+        return Optional.ofNullable(boughtNew);
+    }
+
+    public Optional<BigDecimal> estimateRate() {
+        return Optional.ofNullable(estimateRate);
+    }
+
+    public Optional<EstimateStart> estimateFrom() {
+        return Optional.ofNullable(estimateFrom);
+    }
+
+    public Optional<BigDecimal> estimateStartValue() {
+        return Optional.ofNullable(estimateStartValue);
+    }
+
+    public Optional<LocalDate> estimateStartDate() {
+        return Optional.ofNullable(estimateStartDate);
+    }
+
+    /**
+     * What the vehicle is. Blank text is none.
+     *
+     * @throws IllegalArgumentException for anything that is not a vehicle, a model year outside
+     *     1900–2100, or text over {@link #VEHICLE_TEXT_MAX_LENGTH}
+     */
+    public void describeVehicle(Integer year, String make, String model, String trim) {
+        requireVehicle();
+        if (year != null && (year < 1900 || year > 2100)) {
+            throw new IllegalArgumentException("a model year is from 1900 to 2100");
+        }
+        this.modelYear = year;
+        this.vehicleMake = vehicleText(make, "make");
+        this.vehicleModel = vehicleText(model, "model");
+        this.vehicleTrim = vehicleText(trim, "trim");
+    }
+
+    /**
+     * Saves the VIN, or forgets it with {@code null}.
+     *
+     * @throws IllegalArgumentException for anything that is not a vehicle or not a VIN
+     */
+    public void identify(String vin) {
+        requireVehicle();
+        if (vin != null && !VIN.matcher(vin).matches()) {
+            throw new IllegalArgumentException("a VIN is 17 letters and digits, without I, O or Q");
+        }
+        this.vehicleVin = vin;
+    }
+
+    /**
+     * What was paid for the vehicle and when; {@code null}s clear them.
+     *
+     * @throws IllegalArgumentException for anything that is not a vehicle, or a negative price
+     */
+    public void purchased(BigDecimal price, LocalDate on, Boolean bought) {
+        requireVehicle();
+        if (price != null && price.signum() < 0) {
+            throw new IllegalArgumentException("a purchase price cannot be negative");
+        }
+        this.purchasePrice = price;
+        this.purchaseDate = on;
+        this.boughtNew = bought;
+    }
+
+    /**
+     * Keeps the value on the depreciation curve from this start. The caller writes the curve's
+     * points.
+     *
+     * @throws IllegalArgumentException for anything that is not a vehicle, an unknown purchase, or
+     *     a curve {@link VehicleDepreciation} refuses
+     */
+    public void depreciate(
+            BigDecimal ratePercent,
+            EstimateStart from,
+            BigDecimal startValue,
+            LocalDate startDate) {
+        requireVehicle();
+        if (purchasePrice == null || purchaseDate == null) {
+            throw new IllegalArgumentException("an estimate needs what was paid and when");
+        }
+        Objects.requireNonNull(from, "from");
+        new VehicleDepreciation(
+                Money.of(startValue, currency()), startDate, ratePercent, false, false);
+        this.estimate = AssetEstimate.DEPRECIATION;
+        this.estimateRate = ratePercent;
+        this.estimateFrom = from;
+        this.estimateStartValue = startValue;
+        this.estimateStartDate = startDate;
+    }
+
+    /** Remembers the yearly rate on its own, so a later turn-on starts from it. */
+    public void rememberRate(BigDecimal ratePercent) {
+        requireVehicle();
+        if (ratePercent != null && !VehicleDepreciation.isRateAllowed(ratePercent)) {
+            throw new IllegalArgumentException("a yearly rate is from 5 to 40 percent");
+        }
+        this.estimateRate = ratePercent;
+    }
+
+    /** No estimate any more; the settings stay, so turning it back on remembers them. */
+    public void stopEstimating() {
+        this.estimate = null;
+    }
+
+    /** The curve the value follows, while a depreciation estimate is on. */
+    public Optional<VehicleDepreciation> depreciation() {
+        if (estimate != AssetEstimate.DEPRECIATION) {
+            return Optional.empty();
+        }
+        return Optional.of(
+                new VehicleDepreciation(
+                        Money.of(estimateStartValue, currency()),
+                        estimateStartDate,
+                        estimateRate,
+                        estimateFrom == EstimateStart.PURCHASE
+                                && VehicleDepreciation.boughtNew(
+                                        boughtNew, modelYear, purchaseDate),
+                        estimateFrom == EstimateStart.PURCHASE));
+    }
+
+    private void requireVehicle() {
+        if (kind != AssetKind.VEHICLE) {
+            throw new IllegalArgumentException("only a vehicle has vehicle details");
+        }
+    }
+
+    private static String vehicleText(String text, String what) {
+        if (text == null || text.isBlank()) {
+            return null;
+        }
+        String trimmed = text.strip();
+        // Counted as the database counts, by code point.
+        if (trimmed.codePointCount(0, trimmed.length()) > VEHICLE_TEXT_MAX_LENGTH) {
+            throw new IllegalArgumentException(
+                    "a " + what + " is at most " + VEHICLE_TEXT_MAX_LENGTH + " characters");
+        }
+        return trimmed;
     }
 
     /** Ids only: a name says what is in the house. */

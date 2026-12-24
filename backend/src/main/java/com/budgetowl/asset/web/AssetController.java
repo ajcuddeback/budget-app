@@ -126,7 +126,8 @@ public class AssetController {
                                 body.purity(),
                                 body.debtIdChange(),
                                 body.noteChange(),
-                                body.version())));
+                                body.version(),
+                                body.estimateChange())));
     }
 
     /**

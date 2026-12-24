@@ -52,16 +52,22 @@ public class AssetValueEntryService {
     private final MembershipService memberships;
     private final AssetRepository assets;
     private final AssetValueRepository values;
+    private final AssetValuer valuer;
+    private final VehicleEstimates estimates;
     private final Clock clock;
 
     public AssetValueEntryService(
             MembershipService memberships,
             AssetRepository assets,
             AssetValueRepository values,
+            AssetValuer valuer,
+            VehicleEstimates estimates,
             Clock clock) {
         this.memberships = memberships;
         this.assets = assets;
         this.values = values;
+        this.valuer = valuer;
+        this.estimates = estimates;
         this.clock = clock;
     }
 
@@ -129,6 +135,10 @@ public class AssetValueEntryService {
         Money value =
                 AssetService.amount(
                         required(requested.value(), "value"), asset.currency(), "value");
+        // Typing a value that differs from the current one stops an estimate (#63); one that does
+        // not is still a typed value for its day, which the curve then leaves alone.
+        boolean differs =
+                asset.estimate().isPresent() && !valuer.isWorth(household.id(), asset, value);
 
         AssetValue entry = values.findManualOnDay(household.id(), asset.id(), date).orElse(null);
         if (entry != null) {
@@ -147,6 +157,11 @@ public class AssetValueEntryService {
             entry = AssetValue.of(asset, value, date);
         }
         AssetValue saved = values.saveAndFlush(entry);
+        if (differs) {
+            estimates.typedValue(asset, date);
+        } else {
+            estimates.reconcile(asset);
+        }
         bump(asset);
         log.info(
                 "asset value entry added householdId={} assetId={} entryId={} byUserId={}",
@@ -173,6 +188,8 @@ public class AssetValueEntryService {
                     ErrorCode.ASSET_VALUE_LAST, "an asset keeps at least one value");
         }
         values.delete(entry);
+        // A day freed of its typed value takes the curve's point again, while an estimate is on.
+        estimates.reconcile(asset);
         bump(asset);
         log.info(
                 "asset value entry deleted householdId={} assetId={} entryId={} byUserId={}",

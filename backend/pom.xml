@@ -236,8 +236,10 @@
           <systemPropertyVariables>
             <budgetowl.metal-prices.scheduler-enabled>false</budgetowl.metal-prices.scheduler-enabled>
             <budgetowl.security-prices.scheduler-enabled>false</budgetowl.security-prices.scheduler-enabled>
+            <budgetowl.vehicle-values.scheduler-enabled>false</budgetowl.vehicle-values.scheduler-enabled>
             <budgetowl.metal-prices.base-url>https://metal-prices.invalid</budgetowl.metal-prices.base-url>
             <budgetowl.security-prices.base-url>https://security-prices.invalid</budgetowl.security-prices.base-url>
+            <budgetowl.vehicle-values.vin-base-url>https://vin-lookup.invalid</budgetowl.vehicle-values.vin-base-url>
             <budgetowl.net-worth-history.scheduler-enabled>false</budgetowl.net-worth-history.scheduler-enabled>
             <budgetowl.idempotency.scheduler-enabled>false</budgetowl.idempotency.scheduler-enabled>
             <budgetowl.connections.scheduler-enabled>false</budgetowl.connections.scheduler-enabled>
@@ -254,8 +256,10 @@
           <systemPropertyVariables>
             <budgetowl.metal-prices.scheduler-enabled>false</budgetowl.metal-prices.scheduler-enabled>
             <budgetowl.security-prices.scheduler-enabled>false</budgetowl.security-prices.scheduler-enabled>
+            <budgetowl.vehicle-values.scheduler-enabled>false</budgetowl.vehicle-values.scheduler-enabled>
             <budgetowl.metal-prices.base-url>https://metal-prices.invalid</budgetowl.metal-prices.base-url>
             <budgetowl.security-prices.base-url>https://security-prices.invalid</budgetowl.security-prices.base-url>
+            <budgetowl.vehicle-values.vin-base-url>https://vin-lookup.invalid</budgetowl.vehicle-values.vin-base-url>
             <budgetowl.net-worth-history.scheduler-enabled>false</budgetowl.net-worth-history.scheduler-enabled>
             <budgetowl.idempotency.scheduler-enabled>false</budgetowl.idempotency.scheduler-enabled>
             <budgetowl.connections.scheduler-enabled>false</budgetowl.connections.scheduler-enabled>

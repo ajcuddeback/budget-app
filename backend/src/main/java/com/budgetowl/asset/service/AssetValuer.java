@@ -76,6 +76,18 @@ public class AssetValuer {
         }
     }
 
+    /**
+     * Whether the asset is worth exactly this now, as every surface shows it: how an edit that
+     * sends the value back unchanged is told from a typed value (#63).
+     */
+    @Transactional(readOnly = true)
+    public boolean isWorth(UUID householdId, Asset asset, Money value) {
+        Valued now = valueAll(householdId, List.of(asset)).get(asset.id());
+        return now != null
+                && now.value() != null
+                && now.value().amount().compareTo(value.amount()) == 0;
+    }
+
     /** Each asset's current value. The caller has resolved {@code householdId} from membership. */
     @Transactional(readOnly = true)
     public Map<UUID, Valued> valueAll(UUID householdId, Collection<Asset> assets) {

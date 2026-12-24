@@ -1,5 +1,6 @@
 package com.budgetowl.api;
 
+import com.budgetowl.asset.service.VinLookupService;
 import com.budgetowl.auth.service.AuthRateLimiter;
 import com.budgetowl.debt.service.TermsSolveRateLimiter;
 import com.budgetowl.imports.service.ImportRateLimiter;
@@ -73,6 +74,9 @@ public abstract class ApiTestBase extends PostgresTestBase {
     /** The planner's comparison limiter, for the same reason: {@code PlannerLimitsIT} fills it. */
     @Autowired private ComparisonRateLimiter comparisonRateLimiter;
 
+    /** The VIN lookup's per-member limit, for the same reason: {@code VehicleIT} fills it. */
+    @Autowired private VinLookupService vinLookup;
+
     protected JdbcTemplate jdbc;
 
     @BeforeEach
@@ -83,6 +87,7 @@ public abstract class ApiTestBase extends PostgresTestBase {
         importRateLimiter.clearAll();
         metaRateLimiter.clearAll();
         comparisonRateLimiter.clearAll();
+        vinLookup.clearLimits();
         jdbc.execute(
                 """
                 TRUNCATE debt_payments, debts, payoff_plan_snapshots, payoff_plans,
@@ -113,6 +118,7 @@ public abstract class ApiTestBase extends PostgresTestBase {
                        oidc_owner_login_at = NULL,
                        metal_prices_enabled = false,
                        security_prices_enabled = false,
+                       vin_lookup_enabled = false,
                        time_zone = NULL,
                        version = 0
                  WHERE id = 1
