@@ -116,6 +116,11 @@ caller's membership, and are what the linked pages already call. **No server cha
 - **Route `/home`**, first in the nav; `/` lands there instead of `/transactions`. Header: "November
   2026 · day 29 of 30" through the i18n date formatters, as the page's `h1`. Each card is a
   `section` named by its `h2`, and the heading is the link to the card's page.
+- **The nav is the phone's tabs (#91):** Home, Transactions, Budget, Accounts and **More**, on one
+  row at every width. More is a `<details>` menu with every other page in the phone's More order
+  (Check-in first, Admin only for the instance admin, What's new last). It closes on Escape (focus
+  back on More), on a click outside and on navigation, and More is underlined while one of its pages
+  is open. Sixteen links on two rows hid the Planner.
 - **Desktop (from 48rem, the debt plan's breakpoint):** two columns. Left: Check-in (full width
   above both columns when shown), What's left, Coming up, Envelopes. Right: Accounts, Goals, Debt.
   **Narrow:** one column in the table's order.

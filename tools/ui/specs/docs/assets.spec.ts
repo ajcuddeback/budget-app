@@ -1,6 +1,7 @@
 import { expect, test } from '../../helpers/doc-capture.js';
 import { mockApi } from '../../helpers/mock-api.js';
 import type { Page } from '@playwright/test';
+import { openMore } from '../../helpers/nav.js';
 
 /**
  * Screens for the assets guides: track-what-you-own, see-your-net-worth and
@@ -25,9 +26,10 @@ test('@doc the Assets page and adding an asset', async ({ page, doc }) => {
   await mockApi(page, { session: 'owner', withHome: true });
 
   await page.goto('/home');
+  await openMore(page);
   const link = page.getByRole('link', { name: 'Assets', exact: true }).first();
   await expect(link).toBeVisible();
-  await doc.capture('assets-link', 'The Assets link in the navigation bar.', {
+  await doc.capture('assets-link', 'The Assets link in the More menu.', {
     highlight: link,
     step: 1,
   });

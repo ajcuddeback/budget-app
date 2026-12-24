@@ -1,7 +1,7 @@
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { Router, provideRouter } from '@angular/router';
 import { App } from './app';
 import { AuthService } from './core/auth.service';
 import { CurrentUser } from './core/auth.models';
@@ -84,6 +84,57 @@ describe('App', () => {
     expect(links).toContain('Household');
   });
 
+  describe('More (#91)', () => {
+    async function signedIn() {
+      const auth = TestBed.inject(AuthService);
+      (auth as unknown as { current: { set(user: CurrentUser): void } }).current.set(OWNER);
+      const fixture = TestBed.createComponent(App);
+      await fixture.whenStable();
+      const more = fixture.nativeElement.querySelector('nav details') as HTMLDetailsElement;
+      return { fixture, more, summary: more.querySelector('summary') as HTMLElement };
+    }
+
+    it('starts shut, so the bar is one row', async () => {
+      const { more } = await signedIn();
+
+      expect(more.open).toBe(false);
+    });
+
+    it('shuts on Escape and gives focus back to More', async () => {
+      const { more, summary } = await signedIn();
+      more.open = true;
+      more
+        .querySelector('a')!
+        .dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+
+      expect(more.open).toBe(false);
+      expect(document.activeElement).toBe(summary);
+    });
+
+    it('shuts on a click outside it and stays open on a click inside it', async () => {
+      const { fixture, more } = await signedIn();
+      more.open = true;
+
+      more.querySelector('ul')!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+      expect(more.open).toBe(true);
+
+      (fixture.nativeElement as HTMLElement)
+        .querySelector('main')!
+        .dispatchEvent(new MouseEvent('click', { bubbles: true }));
+      expect(more.open).toBe(false);
+    });
+
+    it('shuts after a navigation', async () => {
+      const { fixture, more } = await signedIn();
+      more.open = true;
+
+      await TestBed.inject(Router).navigateByUrl('/');
+      await fixture.whenStable();
+
+      expect(more.open).toBe(false);
+    });
+  });
+
   it('offers no household navigation to someone who is signed out', async () => {
     const fixture = TestBed.createComponent(App);
     await fixture.whenStable();
@@ -104,12 +155,13 @@ describe('App', () => {
     const links = Array.from<HTMLAnchorElement>(
       fixture.nativeElement.querySelectorAll('nav a'),
     ).map((link) => link.textContent?.trim());
+    // The phone's four tabs, then More in the phone's order (#91).
     expect(links).toEqual([
       'Home',
       'Transactions',
-      'Check-in',
-      'Accounts',
       'Budget',
+      'Accounts',
+      'Check-in',
       'Planner',
       'Debt plan',
       'Goals',
@@ -121,9 +173,14 @@ describe('App', () => {
       'Devices',
       'Banks',
       'Preferences',
-      "What's new",
       'Admin',
+      "What's new",
     ]);
+    const more = fixture.nativeElement.querySelector('nav details') as HTMLDetailsElement;
+    expect(more.querySelector('summary')?.textContent?.trim()).toBe('More');
+    expect(Array.from(more.querySelectorAll('a')).map((a) => a.textContent?.trim())).toContain(
+      'Planner',
+    );
 
     const signOut = Array.from<HTMLButtonElement>(
       fixture.nativeElement.querySelectorAll('button'),

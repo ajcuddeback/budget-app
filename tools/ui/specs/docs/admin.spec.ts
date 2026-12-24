@@ -1,6 +1,7 @@
 import { DEMO_INSTANCE_SETTINGS_OIDC, DEMO_ME_MEMBER } from '../../fixtures/demo-data.js';
 import { expect, test } from '../../helpers/doc-capture.js';
 import { mockApi } from '../../helpers/mock-api.js';
+import { openMore } from '../../helpers/nav.js';
 
 /**
  * Screens for the slice 9 guides: the Admin screen — who can sign in to this server, and how.
@@ -30,8 +31,9 @@ test.beforeEach(async ({ page }) => {
 test('@doc the Admin screen: see who can sign in to your server', async ({ page, doc }) => {
   doc.guide('see-who-can-sign-in');
   await page.goto('/accounts');
+  await openMore(page);
   await expect(page.getByRole('link', { name: 'Admin' })).toBeVisible();
-  await doc.capture('admin-link', 'The Admin link at the end of the navigation bar.', {
+  await doc.capture('admin-link', 'The Admin link near the end of the More menu.', {
     highlight: page.getByRole('link', { name: 'Admin' }),
     step: 1,
   });
@@ -88,12 +90,13 @@ test('@doc no Admin link for anybody else', async ({ page, doc }) => {
   );
   await page.goto('/accounts');
   await expect(page.getByRole('link', { name: 'Accounts' })).toBeVisible();
+  await openMore(page);
   await expect(page.getByRole('link', { name: 'Admin' })).toHaveCount(0);
   await doc.capture(
     'no-admin-link',
-    'The navigation bar as somebody who is not the administrator: no Admin link.',
+    'The More menu as somebody who is not the administrator: no Admin link.',
     {
-      focus: page.getByRole('navigation'),
+      focus: page.getByRole('navigation', { name: 'Main' }).getByRole('list'),
     },
   );
 

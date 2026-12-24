@@ -15567,7 +15567,7 @@
   },
   "nav_more": "More",
   "@nav_more": {
-    "description": "Mobile only (l10n/mobile.en.json \"nav.more\")."
+    "description": "Web en.json \"nav.more\"."
   },
   "nav_planner": "Planner",
   "@nav_planner": {

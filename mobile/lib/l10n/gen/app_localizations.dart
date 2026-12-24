@@ -16771,7 +16771,7 @@ abstract class AppLocalizations {
   /// **'Main'**
   String get nav_label;
 
-  /// Mobile only (l10n/mobile.en.json "nav.more").
+  /// Web en.json "nav.more".
   ///
   /// In en, this message translates to:
   /// **'More'**

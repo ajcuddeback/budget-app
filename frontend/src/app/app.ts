@@ -1,4 +1,11 @@
-import { Component, ChangeDetectionStrategy, computed, inject } from '@angular/core';
+import {
+  Component,
+  ChangeDetectionStrategy,
+  ElementRef,
+  computed,
+  inject,
+  viewChild,
+} from '@angular/core';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { filter } from 'rxjs';
 import { AuthService } from './core/auth.service';
@@ -11,6 +18,7 @@ import { ThemeService } from './core/theme.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './app.css',
   templateUrl: './app.html',
+  host: { '(document:click)': 'closeMoreOutside($event)' },
 })
 export class App {
   private readonly theme = inject(ThemeService);
@@ -18,6 +26,7 @@ export class App {
 
   protected readonly signedIn = this.auth.isAuthenticated;
   protected readonly instanceAdmin = this.auth.isInstanceAdmin;
+  private readonly more = viewChild<ElementRef<HTMLDetailsElement>>('more');
   protected readonly themeLabel = computed(() =>
     this.theme.mode() === 'dark' ? 'theme.toLight' : 'theme.toDark',
   );
@@ -27,7 +36,28 @@ export class App {
     // content — otherwise a keyboard or screen-reader user is left on the link they just used.
     inject(Router)
       .events.pipe(filter((event) => event instanceof NavigationEnd))
-      .subscribe(() => document.getElementById('main')?.focus({ preventScroll: true }));
+      .subscribe(() => {
+        this.closeMore(false);
+        document.getElementById('main')?.focus({ preventScroll: true });
+      });
+  }
+
+  /** Shuts the More menu; from the keyboard, focus goes back to the control that opened it. */
+  protected closeMore(refocus: boolean): void {
+    const more = this.more()?.nativeElement;
+    if (!more?.open) {
+      return;
+    }
+    more.open = false;
+    if (refocus) {
+      more.querySelector('summary')?.focus();
+    }
+  }
+
+  protected closeMoreOutside(event: Event): void {
+    if (!this.more()?.nativeElement.contains(event.target as Node)) {
+      this.closeMore(false);
+    }
   }
 
   protected skipToMain(): void {
