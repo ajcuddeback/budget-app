@@ -560,8 +560,8 @@
     "file": "userguide/images/add-your-income--add-to-account.png",
     "guide": "add-your-income",
     "caption": "The window that marks the Salary paycheck received, asking How did it arrive? with Add to Everyday Checking chosen, and Use a deposit already recorded beside it.",
-    "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "capturedAt": "2026-12-24",
+    "commit": "c6e2fdf8",
     "viewport": "1280x720"
   },
   {
@@ -569,8 +569,8 @@
     "file": "userguide/images/add-your-income--arrivals.png",
     "guide": "add-your-income",
     "caption": "The Weekend work income source with a row per paycheck: one received, one still planned with a Received button.",
-    "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "capturedAt": "2026-12-24",
+    "commit": "c6e2fdf8",
     "viewport": "1280x720"
   },
   {
@@ -578,8 +578,8 @@
     "file": "userguide/images/add-your-income--form.png",
     "guide": "add-your-income",
     "caption": "The Add an income source window with a name, an amount each time, when it arrives and the account it lands in.",
-    "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "capturedAt": "2026-12-24",
+    "commit": "c6e2fdf8",
     "viewport": "1280x720"
   },
   {
@@ -587,8 +587,8 @@
     "file": "userguide/images/add-your-income--from-when.png",
     "guide": "add-your-income",
     "caption": "The Edit income source window after changing the amount, asking From when? with a date chosen.",
-    "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "capturedAt": "2026-12-24",
+    "commit": "c6e2fdf8",
     "viewport": "1280x720"
   },
   {
@@ -596,8 +596,8 @@
     "file": "userguide/images/add-your-income--hourly.png",
     "guide": "add-your-income",
     "caption": "The Add an income source window set to Hourly, with take-home per hour and the fewest and most hours a week.",
-    "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "capturedAt": "2026-12-24",
+    "commit": "c6e2fdf8",
     "viewport": "1280x720"
   },
   {
@@ -605,17 +605,27 @@
     "file": "userguide/images/add-your-income--income-block.png",
     "guide": "add-your-income",
     "caption": "The Income card: what is expected this month, each source, and the Add an income source button.",
-    "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "capturedAt": "2026-12-24",
+    "commit": "c6e2fdf8",
     "viewport": "1280x720"
+  },
+  {
+    "name": "add-your-income--phone-recorded",
+    "file": "userguide/images/add-your-income--phone-recorded.png",
+    "guide": "add-your-income",
+    "caption": "The phone window for a Salary paycheck with a deposit already recorded offered first and chosen, Suggested: the name matches under it, and Record a new one below.",
+    "capturedAt": "2026-12-24",
+    "commit": "c6e2fdf8",
+    "viewport": "390x844",
+    "source": "mobile/test/goldens/png/receive-paycheck-recorded__light.png"
   },
   {
     "name": "add-your-income--received",
     "file": "userguide/images/add-your-income--received.png",
     "guide": "add-your-income",
     "caption": "The same window back on Add to Everyday Checking, with 3150.00 typed over the plan in Amount that arrived.",
-    "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "capturedAt": "2026-12-24",
+    "commit": "c6e2fdf8",
     "viewport": "1280x720"
   },
   {
@@ -623,8 +633,8 @@
     "file": "userguide/images/add-your-income--received-no-account.png",
     "guide": "add-your-income",
     "caption": "The window that marks a Weekend work paycheck received, for a source with no account: This income has no account. Use a deposit already recorded, and a Deposit list.",
-    "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "capturedAt": "2026-12-24",
+    "commit": "c6e2fdf8",
     "viewport": "1280x720"
   },
   {
@@ -632,8 +642,8 @@
     "file": "userguide/images/add-your-income--received-row.png",
     "guide": "add-your-income",
     "caption": "The Salary paycheck tagged Received, showing the plan and what arrived, with In Everyday Checking and an Undo button.",
-    "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "capturedAt": "2026-12-24",
+    "commit": "c6e2fdf8",
     "viewport": "1280x720"
   },
   {
@@ -641,8 +651,8 @@
     "file": "userguide/images/add-your-income--retire.png",
     "guide": "add-your-income",
     "caption": "The Retire window, asking for the last day the income source counts.",
-    "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "capturedAt": "2026-12-24",
+    "commit": "c6e2fdf8",
     "viewport": "1280x720"
   },
   {
@@ -650,8 +660,8 @@
     "file": "userguide/images/add-your-income--retired.png",
     "guide": "add-your-income",
     "caption": "The Retired income sources list, with a Restore button beside the one that is retired.",
-    "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "capturedAt": "2026-12-24",
+    "commit": "c6e2fdf8",
     "viewport": "1280x720"
   },
   {
@@ -659,8 +669,8 @@
     "file": "userguide/images/add-your-income--use-deposit.png",
     "guide": "add-your-income",
     "caption": "The same window with Use a deposit already recorded chosen: a Deposit list showing the Northwind Systems deposit, and no Amount that arrived box.",
-    "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "capturedAt": "2026-12-24",
+    "commit": "c6e2fdf8",
     "viewport": "1280x720"
   },
   {
@@ -2220,8 +2230,8 @@
     "file": "userguide/images/link-a-transaction-to-a-bill-or-paycheck--already-recorded.png",
     "guide": "link-a-transaction-to-a-bill-or-paycheck",
     "caption": "The Already recorded? window listing a Greenfield Market payment for $92.15, with Save anyway and Cancel buttons.",
-    "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "capturedAt": "2026-12-24",
+    "commit": "c6e2fdf8",
     "viewport": "1280x720"
   },
   {
@@ -2229,8 +2239,8 @@
     "file": "userguide/images/link-a-transaction-to-a-bill-or-paycheck--bill-chosen.png",
     "guide": "link-a-transaction-to-a-bill-or-paycheck",
     "caption": "The same window with Council tax chosen in Pays a bill, and a Remember this for Council box under it.",
-    "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "capturedAt": "2026-12-24",
+    "commit": "c6e2fdf8",
     "viewport": "1280x720"
   },
   {
@@ -2238,8 +2248,8 @@
     "file": "userguide/images/link-a-transaction-to-a-bill-or-paycheck--bills-button.png",
     "guide": "link-a-transaction-to-a-bill-or-paycheck",
     "caption": "The Council tax row opened under Correct this, with Use a transaction already recorded circled.",
-    "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "capturedAt": "2026-12-24",
+    "commit": "c6e2fdf8",
     "viewport": "1280x720"
   },
   {
@@ -2247,8 +2257,8 @@
     "file": "userguide/images/link-a-transaction-to-a-bill-or-paycheck--bills-picker.png",
     "guide": "link-a-transaction-to-a-bill-or-paycheck",
     "caption": "The Use a transaction already recorded window listing nearby payments, such as Greenfield Market and Corner Kitchen.",
-    "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "capturedAt": "2026-12-24",
+    "commit": "c6e2fdf8",
     "viewport": "1280x720"
   },
   {
@@ -2256,8 +2266,8 @@
     "file": "userguide/images/link-a-transaction-to-a-bill-or-paycheck--debt.png",
     "guide": "link-a-transaction-to-a-bill-or-paycheck",
     "caption": "The Record a transaction window with Car payment chosen in Pays a bill and Also record this against Car loan ticked.",
-    "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "capturedAt": "2026-12-24",
+    "commit": "c6e2fdf8",
     "viewport": "1280x720"
   },
   {
@@ -2265,8 +2275,8 @@
     "file": "userguide/images/link-a-transaction-to-a-bill-or-paycheck--linked.png",
     "guide": "link-a-transaction-to-a-bill-or-paycheck",
     "caption": "The message Transaction recorded and linked. at the top of Transactions, after the window closes.",
-    "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "capturedAt": "2026-12-24",
+    "commit": "c6e2fdf8",
     "viewport": "1280x720"
   },
   {
@@ -2274,8 +2284,8 @@
     "file": "userguide/images/link-a-transaction-to-a-bill-or-paycheck--linked-row.png",
     "guide": "link-a-transaction-to-a-bill-or-paycheck",
     "caption": "The Rent transaction in the ledger, showing Bill: Rent.",
-    "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "capturedAt": "2026-12-24",
+    "commit": "c6e2fdf8",
     "viewport": "1280x720"
   },
   {
@@ -2283,8 +2293,8 @@
     "file": "userguide/images/link-a-transaction-to-a-bill-or-paycheck--no-match.png",
     "guide": "link-a-transaction-to-a-bill-or-paycheck",
     "caption": "The Record a transaction window for 12.00 to Corner Shop: Pays a bill is set to Not linked, with no suggestion under it.",
-    "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "capturedAt": "2026-12-24",
+    "commit": "c6e2fdf8",
     "viewport": "1280x720"
   },
   {
@@ -2292,8 +2302,8 @@
     "file": "userguide/images/link-a-transaction-to-a-bill-or-paycheck--none-near.png",
     "guide": "link-a-transaction-to-a-bill-or-paycheck",
     "caption": "The Record a transaction window with the Pays a bill list dimmed and reading No bills due within a week of this date, and You can also link it later from the transaction underneath.",
-    "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "capturedAt": "2026-12-24",
+    "commit": "c6e2fdf8",
     "viewport": "1280x720"
   },
   {
@@ -2301,17 +2311,17 @@
     "file": "userguide/images/link-a-transaction-to-a-bill-or-paycheck--paycheck-button.png",
     "guide": "link-a-transaction-to-a-bill-or-paycheck",
     "caption": "A Northwind Systems deposit in the ledger with its Link to a paycheck button circled.",
-    "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "capturedAt": "2026-12-24",
+    "commit": "c6e2fdf8",
     "viewport": "1280x720"
   },
   {
     "name": "link-a-transaction-to-a-bill-or-paycheck--paycheck-field",
     "file": "userguide/images/link-a-transaction-to-a-bill-or-paycheck--paycheck-field.png",
     "guide": "link-a-transaction-to-a-bill-or-paycheck",
-    "caption": "The Record a transaction window with Money in chosen: the field is called Paycheck, with Looks like Salary and a Link button under it.",
-    "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "caption": "The Record a transaction window with Money in chosen: the field is called Paycheck, already set to Salary, with Suggested: the name matches under it.",
+    "capturedAt": "2026-12-24",
+    "commit": "c6e2fdf8",
     "viewport": "1280x720"
   },
   {
@@ -2319,17 +2329,17 @@
     "file": "userguide/images/link-a-transaction-to-a-bill-or-paycheck--paycheck-question.png",
     "guide": "link-a-transaction-to-a-bill-or-paycheck",
     "caption": "The Is this a paycheck you expected? card with the Salary paycheck picked and a Mark paycheck received button.",
-    "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "capturedAt": "2026-12-24",
+    "commit": "c6e2fdf8",
     "viewport": "1280x720"
   },
   {
     "name": "link-a-transaction-to-a-bill-or-paycheck--pays-a-bill",
     "file": "userguide/images/link-a-transaction-to-a-bill-or-paycheck--pays-a-bill.png",
     "guide": "link-a-transaction-to-a-bill-or-paycheck",
-    "caption": "The Record a transaction window with 186.00 and Council filled in: a Pays a bill list, and under it Looks like Council tax with a Link button.",
-    "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "caption": "The Record a transaction window with 186.00 and Council filled in: Pays a bill already set to Council tax, with Suggested: the name matches under it.",
+    "capturedAt": "2026-12-24",
+    "commit": "c6e2fdf8",
     "viewport": "1280x720"
   },
   {
@@ -2337,8 +2347,8 @@
     "file": "userguide/images/link-a-transaction-to-a-bill-or-paycheck--unlink.png",
     "guide": "link-a-transaction-to-a-bill-or-paycheck",
     "caption": "The Counted in your plan card saying Counted as the Rent bill, with an Unlink button.",
-    "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "capturedAt": "2026-12-24",
+    "commit": "c6e2fdf8",
     "viewport": "1280x720"
   },
   {
@@ -2735,8 +2745,8 @@
     "file": "userguide/images/mark-a-bill-paid--ask-how.png",
     "guide": "mark-a-bill-paid",
     "caption": "The Mark Cleaner paid window: the amount and due date, a Paid from list, and the buttons Record it, Use a transaction already recorded and Cancel.",
-    "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "capturedAt": "2026-12-24",
+    "commit": "c6e2fdf8",
     "viewport": "1280x720"
   },
   {
@@ -2744,8 +2754,8 @@
     "file": "userguide/images/mark-a-bill-paid--ask-how-chosen.png",
     "guide": "mark-a-bill-paid",
     "caption": "The same window with Everyday Checking chosen in Paid from.",
-    "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "capturedAt": "2026-12-24",
+    "commit": "c6e2fdf8",
     "viewport": "1280x720"
   },
   {
@@ -2753,8 +2763,8 @@
     "file": "userguide/images/mark-a-bill-paid--ask-how-remembered.png",
     "guide": "mark-a-bill-paid",
     "caption": "The window opened again for the next Friday, with Everyday Checking already chosen in Paid from and Record it ready.",
-    "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "capturedAt": "2026-12-24",
+    "commit": "c6e2fdf8",
     "viewport": "1280x720"
   },
   {
@@ -2762,8 +2772,8 @@
     "file": "userguide/images/mark-a-bill-paid--banner.png",
     "guide": "mark-a-bill-paid",
     "caption": "A banner at the top of the page reading Marked paid.",
-    "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "capturedAt": "2026-12-24",
+    "commit": "c6e2fdf8",
     "viewport": "1280x720"
   },
   {
@@ -2771,8 +2781,8 @@
     "file": "userguide/images/mark-a-bill-paid--by-account.png",
     "guide": "mark-a-bill-paid",
     "caption": "Show bills paid from set to Travel Card, with what its bills come to this month underneath.",
-    "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "capturedAt": "2026-12-24",
+    "commit": "c6e2fdf8",
     "viewport": "1280x720"
   },
   {
@@ -2780,8 +2790,8 @@
     "file": "userguide/images/mark-a-bill-paid--correct-due.png",
     "guide": "mark-a-bill-paid",
     "caption": "Correct this opened on a row still to pay, showing Paid a different amount, Paid from another account, Use a transaction already recorded and Skip.",
-    "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "capturedAt": "2026-12-24",
+    "commit": "c6e2fdf8",
     "viewport": "1280x720"
   },
   {
@@ -2789,8 +2799,8 @@
     "file": "userguide/images/mark-a-bill-paid--correct-open.png",
     "guide": "mark-a-bill-paid",
     "caption": "Correct this opened, showing Paid a different amount, Skip, Mark as due and Forget.",
-    "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "capturedAt": "2026-12-24",
+    "commit": "c6e2fdf8",
     "viewport": "1280x720"
   },
   {
@@ -2798,8 +2808,8 @@
     "file": "userguide/images/mark-a-bill-paid--correct-this.png",
     "guide": "mark-a-bill-paid",
     "caption": "The first Cleaner row, with Correct this beneath it.",
-    "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "capturedAt": "2026-12-24",
+    "commit": "c6e2fdf8",
     "viewport": "1280x720"
   },
   {
@@ -2807,8 +2817,8 @@
     "file": "userguide/images/mark-a-bill-paid--debt-box.png",
     "guide": "mark-a-bill-paid",
     "caption": "The Mark Car payment paid window with Everyday Checking chosen in Paid from, and the box Also record this against Car loan ticked.",
-    "capturedAt": "2026-12-16",
-    "commit": "3d6e39bf",
+    "capturedAt": "2026-12-24",
+    "commit": "c6e2fdf8",
     "viewport": "1280x720"
   },
   {
@@ -2816,8 +2826,8 @@
     "file": "userguide/images/mark-a-bill-paid--different-no-account.png",
     "guide": "mark-a-bill-paid",
     "caption": "The What did you pay for Cleaner? window with no accounts: the same Add an account line, and Record it dimmed.",
-    "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "capturedAt": "2026-12-24",
+    "commit": "c6e2fdf8",
     "viewport": "1280x720"
   },
   {
@@ -2825,8 +2835,8 @@
     "file": "userguide/images/mark-a-bill-paid--forget-confirm.png",
     "guide": "mark-a-bill-paid",
     "caption": "The Forget what was recorded? window, explaining it is not the same as marking the bill due.",
-    "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "capturedAt": "2026-12-24",
+    "commit": "c6e2fdf8",
     "viewport": "1280x720"
   },
   {
@@ -2834,8 +2844,8 @@
     "file": "userguide/images/mark-a-bill-paid--forget-refused.png",
     "guide": "mark-a-bill-paid",
     "caption": "The message after trying to forget a payment your bank has matched: This payment is matched to your bank, so it can't be undone here.",
-    "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "capturedAt": "2026-12-24",
+    "commit": "c6e2fdf8",
     "viewport": "1280x720"
   },
   {
@@ -2843,8 +2853,8 @@
     "file": "userguide/images/mark-a-bill-paid--irregular.png",
     "guide": "mark-a-bill-paid",
     "caption": "The Vet bill, with no dates of its own and a Record a payment button.",
-    "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "capturedAt": "2026-12-24",
+    "commit": "c6e2fdf8",
     "viewport": "1280x720"
   },
   {
@@ -2852,8 +2862,8 @@
     "file": "userguide/images/mark-a-bill-paid--irregular-form.png",
     "guide": "mark-a-bill-paid",
     "caption": "The Record a payment for Vet window, asking for the date it was due, the amount paid and the date paid.",
-    "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "capturedAt": "2026-12-24",
+    "commit": "c6e2fdf8",
     "viewport": "1280x720"
   },
   {
@@ -2861,8 +2871,8 @@
     "file": "userguide/images/mark-a-bill-paid--link-a-transaction.png",
     "guide": "mark-a-bill-paid",
     "caption": "The Use a transaction already recorded window opened from Link a transaction, listing recent payments with a Use this one button each.",
-    "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "capturedAt": "2026-12-24",
+    "commit": "c6e2fdf8",
     "viewport": "1280x720"
   },
   {
@@ -2870,8 +2880,8 @@
     "file": "userguide/images/mark-a-bill-paid--mark-paid.png",
     "guide": "mark-a-bill-paid",
     "caption": "The third week of the Cleaner bill, with its Mark paid button ringed.",
-    "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "capturedAt": "2026-12-24",
+    "commit": "c6e2fdf8",
     "viewport": "1280x720"
   },
   {
@@ -2879,8 +2889,8 @@
     "file": "userguide/images/mark-a-bill-paid--marked.png",
     "guide": "mark-a-bill-paid",
     "caption": "The Cleaner bill with the third week now tagged Paid and You recorded this, and no Mark paid button left on that row.",
-    "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "capturedAt": "2026-12-24",
+    "commit": "c6e2fdf8",
     "viewport": "1280x720"
   },
   {
@@ -2888,8 +2898,8 @@
     "file": "userguide/images/mark-a-bill-paid--no-account.png",
     "guide": "mark-a-bill-paid",
     "caption": "The Mark Cleaner paid window with no accounts: the line Add an account to record this payment with an Add an account link, and no Record it button.",
-    "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "capturedAt": "2026-12-24",
+    "commit": "c6e2fdf8",
     "viewport": "1280x720"
   },
   {
@@ -2897,8 +2907,8 @@
     "file": "userguide/images/mark-a-bill-paid--one-tap.png",
     "guide": "mark-a-bill-paid",
     "caption": "The Cleaner bill after one tap on Mark paid: a banner reading Marked paid, and the row tagged Paid from Everyday Checking.",
-    "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "capturedAt": "2026-12-24",
+    "commit": "c6e2fdf8",
     "viewport": "1280x720"
   },
   {
@@ -2906,8 +2916,8 @@
     "file": "userguide/images/mark-a-bill-paid--other-amount.png",
     "guide": "mark-a-bill-paid",
     "caption": "The What did you pay for Cleaner? window, with Amount paid and Date paid.",
-    "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "capturedAt": "2026-12-24",
+    "commit": "c6e2fdf8",
     "viewport": "1280x720"
   },
   {
@@ -2915,8 +2925,8 @@
     "file": "userguide/images/mark-a-bill-paid--overdue.png",
     "guide": "mark-a-bill-paid",
     "caption": "The Council tax bill, its row tagged Due and Overdue.",
-    "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "capturedAt": "2026-12-24",
+    "commit": "c6e2fdf8",
     "viewport": "1280x720"
   },
   {
@@ -2924,8 +2934,8 @@
     "file": "userguide/images/mark-a-bill-paid--paid-from.png",
     "guide": "mark-a-bill-paid",
     "caption": "The Paid from list in the same window, set to Everyday Checking.",
-    "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "capturedAt": "2026-12-24",
+    "commit": "c6e2fdf8",
     "viewport": "1280x720"
   },
   {
@@ -2933,8 +2943,8 @@
     "file": "userguide/images/mark-a-bill-paid--paid-from-row.png",
     "guide": "mark-a-bill-paid",
     "caption": "The Rent row tagged Paid, with Paid from Everyday Checking beside the date it was paid.",
-    "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "capturedAt": "2026-12-24",
+    "commit": "c6e2fdf8",
     "viewport": "1280x720"
   },
   {
@@ -2942,8 +2952,8 @@
     "file": "userguide/images/mark-a-bill-paid--paid-no-transaction.png",
     "guide": "mark-a-bill-paid",
     "caption": "The first Cleaner row tagged Paid and Paid, no transaction, with a Link a transaction button beside it.",
-    "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "capturedAt": "2026-12-24",
+    "commit": "c6e2fdf8",
     "viewport": "1280x720"
   },
   {
@@ -2951,8 +2961,8 @@
     "file": "userguide/images/mark-a-bill-paid--pay-at.png",
     "guide": "mark-a-bill-paid",
     "caption": "The Car payment bill with Pay at ally.com under its name.",
-    "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "capturedAt": "2026-12-24",
+    "commit": "c6e2fdf8",
     "viewport": "1280x720"
   },
   {
@@ -2966,12 +2976,22 @@
     "source": "mobile/test/goldens/png/mark-paid-debt-sheet__light.png"
   },
   {
+    "name": "mark-a-bill-paid--phone-recorded",
+    "file": "userguide/images/mark-a-bill-paid--phone-recorded.png",
+    "guide": "mark-a-bill-paid",
+    "caption": "The phone sheet How was Electricity paid? with a $92.15 payment to Metro Power already recorded offered first and chosen, and Record a new one below.",
+    "capturedAt": "2026-12-24",
+    "commit": "c6e2fdf8",
+    "viewport": "390x844",
+    "source": "mobile/test/goldens/png/mark-paid-recorded__light.png"
+  },
+  {
     "name": "mark-a-bill-paid--skipped",
     "file": "userguide/images/mark-a-bill-paid--skipped.png",
     "guide": "mark-a-bill-paid",
     "caption": "The last row of the Cleaner bill, now tagged Skipped and You recorded this.",
-    "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "capturedAt": "2026-12-24",
+    "commit": "c6e2fdf8",
     "viewport": "1280x720"
   },
   {
@@ -2979,8 +2999,8 @@
     "file": "userguide/images/mark-a-bill-paid--surprising.png",
     "guide": "mark-a-bill-paid",
     "caption": "The Phone bill row showing Budgeted and Paid side by side, tagged Not what was budgeted.",
-    "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "capturedAt": "2026-12-24",
+    "commit": "c6e2fdf8",
     "viewport": "1280x720"
   },
   {
@@ -2988,8 +3008,8 @@
     "file": "userguide/images/mark-a-bill-paid--totals.png",
     "guide": "mark-a-bill-paid",
     "caption": "The three totals above the bills list: bills this month, still to pay and overdue.",
-    "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "capturedAt": "2026-12-24",
+    "commit": "c6e2fdf8",
     "viewport": "1280x720"
   },
   {
@@ -2997,8 +3017,8 @@
     "file": "userguide/images/mark-a-bill-paid--weekly.png",
     "guide": "mark-a-bill-paid",
     "caption": "The Cleaner bill: one row for each week of the month, each with its own date, status and Mark paid button.",
-    "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "capturedAt": "2026-12-24",
+    "commit": "c6e2fdf8",
     "viewport": "1280x720"
   },
   {
@@ -3639,8 +3659,8 @@
     "file": "userguide/images/record-a-transaction--chips.png",
     "guide": "record-a-transaction",
     "caption": "The list: two Greenfield Market purchases marked Envelope: Groceries, the rent marked Bill: Rent, and Put in envelope on the spending that is in neither.",
-    "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "capturedAt": "2026-12-24",
+    "commit": "c6e2fdf8",
     "viewport": "1280x720"
   },
   {
@@ -3648,8 +3668,8 @@
     "file": "userguide/images/record-a-transaction--envelope.png",
     "guide": "record-a-transaction",
     "caption": "The Envelope list under Category, set to Groceries.",
-    "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "capturedAt": "2026-12-24",
+    "commit": "c6e2fdf8",
     "viewport": "1280x720"
   },
   {
@@ -3657,8 +3677,8 @@
     "file": "userguide/images/record-a-transaction--filled.png",
     "guide": "record-a-transaction",
     "caption": "The filled-in window: 18.40 out of Everyday Checking, Greenfield Market, Groceries.",
-    "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "capturedAt": "2026-12-24",
+    "commit": "c6e2fdf8",
     "viewport": "1280x720"
   },
   {
@@ -3666,8 +3686,8 @@
     "file": "userguide/images/record-a-transaction--form.png",
     "guide": "record-a-transaction",
     "caption": "The Record a transaction window as it opens, with today's date already filled in and Money out chosen.",
-    "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "capturedAt": "2026-12-24",
+    "commit": "c6e2fdf8",
     "viewport": "1280x720"
   },
   {
@@ -3675,8 +3695,8 @@
     "file": "userguide/images/record-a-transaction--ledger.png",
     "guide": "record-a-transaction",
     "caption": "The Transactions screen: what has happened to your money, newest first, with the Record a transaction button circled.",
-    "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "capturedAt": "2026-12-24",
+    "commit": "c6e2fdf8",
     "viewport": "1280x720"
   },
   {
@@ -3684,8 +3704,8 @@
     "file": "userguide/images/record-a-transaction--mark-cleared.png",
     "guide": "record-a-transaction",
     "caption": "A pending Greenfield Market purchase, with its Mark cleared button circled.",
-    "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "capturedAt": "2026-12-24",
+    "commit": "c6e2fdf8",
     "viewport": "1280x720"
   },
   {
@@ -3693,8 +3713,8 @@
     "file": "userguide/images/record-a-transaction--payee.png",
     "guide": "record-a-transaction",
     "caption": "The Who it was with box with \"Green\" typed, showing Greenfield Market suggested underneath.",
-    "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "capturedAt": "2026-12-24",
+    "commit": "c6e2fdf8",
     "viewport": "1280x720"
   },
   {
@@ -3702,8 +3722,8 @@
     "file": "userguide/images/record-a-transaction--put-in-envelope.png",
     "guide": "record-a-transaction",
     "caption": "The Put in envelope window for the Corner Kitchen purchase, with Eating Out chosen.",
-    "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "capturedAt": "2026-12-24",
+    "commit": "c6e2fdf8",
     "viewport": "1280x720"
   },
   {

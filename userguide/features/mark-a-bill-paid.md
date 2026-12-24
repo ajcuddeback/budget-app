@@ -35,8 +35,10 @@ without one, because that would say money moved when nothing shows it.
 
    ![The Cleaner bill with the Mark paid button on the Dec 18, 2026 row circled.](../images/mark-a-bill-paid--mark-paid.png)
 
-   **Mark paid** means the amount you budgeted, paid today. What happens next depends on whether
-   the bill has its own account:
+   **Mark paid** means the amount you budgeted, paid today. If you've already recorded a payment
+   that matches, it asks about that first. See
+   [If the payment is already in Transactions](#if-the-payment-is-already-in-transactions).
+   Otherwise, what happens next depends on whether the bill has its own account:
 
    - **It has its own account, and doesn't pay a debt.** That's the account you chose in **Paid from** when you
      [added the bill](add-a-bill.md). The payment is recorded in that account at once, with no
@@ -62,6 +64,26 @@ without one, because that would say money moved when nothing shows it.
    For a bill with its own account, the whole thing is one tap:
 
    ![The Cleaner bill after one tap on Mark paid: the Dec 18 row is tagged Paid, with a Paid from Everyday Checking link under the bill's name.](../images/mark-a-bill-paid--one-tap.png)
+
+### If the payment is already in Transactions
+
+If you've already entered or imported a payment that looks like this bill, **Mark paid** always
+opens a window, even for a one-tap bill. Under **Already recorded?** it offers that payment, such as
+**$40.00 to Cleaner on Dec 17, 2026, already recorded**, and it's already chosen.
+
+1. Leave the payment chosen.
+
+2. Select **Mark bill paid**.
+
+   The bill is marked paid using that payment. Nothing new is recorded, so the money is counted once.
+
+If it isn't the same payment, choose **Record a new one** instead. **Paid from** appears, and you
+carry on as in [If Mark paid asks how it was paid](#if-mark-paid-asks-how-it-was-paid).
+
+On the phone, the sheet is titled **How was** and the bill's name **paid?**, and the button is
+**Mark paid**.
+
+![The phone sheet How was Electricity paid? with $92.15 to Metro Power on Aug 19, 2026, already recorded chosen, Suggested: you linked this payee before under it, then Record a new one, and the buttons Mark paid and Use a transaction already recorded.](../images/mark-a-bill-paid--phone-recorded.png)
 
 ### If Mark paid asks how it was paid
 
