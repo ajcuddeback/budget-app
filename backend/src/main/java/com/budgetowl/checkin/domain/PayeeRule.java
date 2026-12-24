@@ -3,11 +3,14 @@ package com.budgetowl.checkin.domain;
 import com.budgetowl.common.HouseholdOwned;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import jakarta.persistence.Version;
+import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.Objects;
 import java.util.UUID;
@@ -15,11 +18,17 @@ import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
 /**
- * {@code payee → category}: "always file this payee here".
+ * A rule (#97, docs/features/transaction-rules.md): a match on payee text, optionally an account
+ * and an amount range; a category to file under and/or a payee name to use.
  *
- * <p><b>Created only by completing a check-in, and it only ever pre-answers a later one</b>
- * (ADR-0041). Import and manual entry never read it. One per payee ({@code
- * uq_payee_rules_household_payee}); a different answer replaces it.
+ * <p>Two shapes share the table, because the payee rules <em>are</em> the rules (V81). One from the
+ * check-in's "always file this payee here" names a {@link #payeeId} and matches that payee's
+ * current name exactly; one per payee ({@code uq_payee_rules_household_payee}), and a different
+ * answer replaces its category. One written on the Rules screen has a {@link #matchKind} and {@link
+ * #matchText} instead.
+ *
+ * <p><b>Rules act on new rows from an import or a bank sync, and on past rows that still need a
+ * category only when a person asks</b> (ADR-0076, amending ADR-0041). They never move money.
  */
 @Entity
 @Table(name = "payee_rules")
@@ -33,11 +42,33 @@ public class PayeeRule implements HouseholdOwned {
     @Column(name = "household_id", nullable = false, updatable = false)
     private UUID householdId;
 
-    @Column(name = "payee_id", nullable = false, updatable = false)
+    @Column(name = "payee_id")
     private UUID payeeId;
 
-    @Column(name = "category_id", nullable = false)
+    @Column(name = "category_id")
     private UUID categoryId;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "match_kind")
+    private RuleMatchKind matchKind;
+
+    @Column(name = "match_text")
+    private String matchText;
+
+    @Column(name = "account_id")
+    private UUID accountId;
+
+    @Column(name = "amount_min")
+    private BigDecimal amountMin;
+
+    @Column(name = "amount_max")
+    private BigDecimal amountMax;
+
+    @Column(name = "rename_to")
+    private String renameTo;
+
+    @Column(name = "position", nullable = false)
+    private int position;
 
     @Column(name = "created_by")
     private UUID createdBy;
@@ -68,6 +99,68 @@ public class PayeeRule implements HouseholdOwned {
         return rule;
     }
 
+    /**
+     * A rule from the Rules screen. Every id has been resolved through the household and the text
+     * checked by the caller; the database's checks are the backstop.
+     */
+    public static PayeeRule matching(UUID householdId, Terms terms, int position, UUID createdBy) {
+        PayeeRule rule = new PayeeRule();
+        rule.householdId = Objects.requireNonNull(householdId, "householdId");
+        rule.replace(terms, false, createdBy);
+        rule.position = position;
+        return rule;
+    }
+
+    /**
+     * Replaces every field, as {@code PATCH /api/rules/{id}} does.
+     *
+     * @param keepPayee the new match is still exactly this rule's payee, so it keeps following the
+     *     payee rather than its name as text
+     */
+    public void replace(Terms terms, boolean keepPayee, UUID by) {
+        Objects.requireNonNull(terms, "terms");
+        if (keepPayee && payeeId != null) {
+            this.matchKind = null;
+            this.matchText = null;
+        } else {
+            this.payeeId = null;
+            this.matchKind = Objects.requireNonNull(terms.matchKind(), "matchKind");
+            this.matchText = Objects.requireNonNull(terms.matchText(), "matchText");
+        }
+        this.accountId = terms.accountId();
+        this.amountMin = terms.amountMin();
+        this.amountMax = terms.amountMax();
+        this.categoryId = terms.categoryId();
+        this.renameTo = terms.renameTo();
+        this.createdBy = by;
+    }
+
+    /** Its place in the order: lower is tried first. */
+    public void moveTo(int newPosition) {
+        this.position = newPosition;
+    }
+
+    /**
+     * What a rule matches and does, already checked.
+     *
+     * @param amountMin a size, never a sign; null for no lower end
+     */
+    public record Terms(
+            RuleMatchKind matchKind,
+            String matchText,
+            UUID accountId,
+            BigDecimal amountMin,
+            BigDecimal amountMax,
+            UUID categoryId,
+            String renameTo) {
+
+        /** Ids only: the text is somebody's payee. */
+        @Override
+        public String toString() {
+            return "Terms[" + matchKind + "]";
+        }
+    }
+
     /** Replaces where the payee files, as a later check-in's different answer does. */
     public void fileUnder(UUID newCategoryId, UUID by) {
         this.categoryId = Objects.requireNonNull(newCategoryId, "categoryId");
@@ -89,6 +182,35 @@ public class PayeeRule implements HouseholdOwned {
 
     public UUID categoryId() {
         return categoryId;
+    }
+
+    /** Null for a rule that names a payee: it matches that payee's name exactly. */
+    public RuleMatchKind matchKind() {
+        return matchKind;
+    }
+
+    public String matchText() {
+        return matchText;
+    }
+
+    public UUID accountId() {
+        return accountId;
+    }
+
+    public BigDecimal amountMin() {
+        return amountMin;
+    }
+
+    public BigDecimal amountMax() {
+        return amountMax;
+    }
+
+    public String renameTo() {
+        return renameTo;
+    }
+
+    public int position() {
+        return position;
     }
 
     public UUID createdBy() {

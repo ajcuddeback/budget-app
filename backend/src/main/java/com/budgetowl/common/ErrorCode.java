@@ -803,6 +803,8 @@ public enum ErrorCode {
 
     PAYEE_RULE_LIMIT_REACHED(
             "payee-rule-limit-reached", 409, "This household has too many payee rules"),
+    /** #97: the payee rules and the rules are one list, with one cap. */
+    RULE_LIMIT_REACHED("rule-limit-reached", 409, "This household has too many rules"),
     CHARGE_RULE_LIMIT_REACHED(
             "charge-rule-limit-reached", 409, "This household has too many charge rules"),
 

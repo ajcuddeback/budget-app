@@ -467,6 +467,113 @@
       }
     </section>
 
+    <!-- #98: steady charges with no bill, offered and never added by themselves. -->
+    @if (suggestions().length > 0 || dismissed()) {
+      <section class="card" aria-labelledby="suggest-heading" data-testid="bill-suggestions">
+        <h2 class="card-title" id="suggest-heading">{{ 'bills.suggest.heading' | t }}</h2>
+        <p class="card-note">{{ 'bills.suggest.intro' | t }}</p>
+        <app-error-alert [error]="suggestionError()" />
+        @if (dismissed(); as gone) {
+          <div class="alert alert-success cluster" role="status">
+            <p>{{ 'bills.suggest.dismissed' | t: { payee: gone.payeeName } }}</p>
+            <button
+              type="button"
+              class="btn btn-secondary btn-small"
+              [disabled]="suggestionBusy()"
+              (click)="undoDismiss()"
+            >
+              {{ 'bills.suggest.undo' | t }}
+            </button>
+          </div>
+        }
+        <ul class="rows">
+          @for (suggestion of suggestions(); track suggestionKey(suggestion)) {
+            <li class="row suggestion">
+              <div class="row-main">
+                <span class="row-title" dir="auto">{{ suggestion.payeeName }}</span>
+                <span class="row-sub">
+                  {{
+                    'bills.suggest.summary'
+                      | t
+                        : {
+                            amount: suggestion.amount | money: currency(),
+                            cadence: cadenceKey(suggestion.cadence) | t,
+                            date: suggestion.nextDate | dateOnly,
+                          }
+                  }}
+                </span>
+                <span class="row-sub">
+                  {{
+                    'bills.suggest.seen'
+                      | t: { count: suggestion.occurrences, account: suggestion.accountName ?? '' }
+                  }}
+                </span>
+              </div>
+              @if (canWrite()) {
+                <div class="cluster row-actions">
+                  <button
+                    type="button"
+                    class="btn btn-primary btn-small"
+                    [disabled]="suggestionBusy()"
+                    (click)="addSuggested(suggestion)"
+                  >
+                    {{ 'bills.suggest.add' | t }}
+                  </button>
+                  @if (activeBills().length > 0) {
+                    <button
+                      type="button"
+                      class="btn btn-secondary btn-small"
+                      [disabled]="suggestionBusy()"
+                      (click)="openLink(suggestion)"
+                    >
+                      {{ 'bills.suggest.have' | t }}
+                    </button>
+                  }
+                  <button
+                    type="button"
+                    class="btn btn-secondary btn-small"
+                    [disabled]="suggestionBusy()"
+                    (click)="dismissSuggestion(suggestion)"
+                  >
+                    {{ 'bills.suggest.notABill' | t }}
+                  </button>
+                </div>
+                @if (linking() === suggestion) {
+                  <div class="cluster suggest-link">
+                    <label class="visually-hidden" for="suggest-link-bill">
+                      {{ 'bills.suggest.whichBill' | t }}
+                    </label>
+                    <select
+                      id="suggest-link-bill"
+                      class="input"
+                      [value]="linkBillId()"
+                      (change)="linkBillId.set($any($event.target).value)"
+                    >
+                      <option value="">{{ 'bills.suggest.whichBill' | t }}</option>
+                      @for (bill of activeBills(); track bill.id) {
+                        <option [value]="bill.id">{{ bill.name }}</option>
+                      }
+                    </select>
+                    <button
+                      type="button"
+                      class="btn btn-primary btn-small"
+                      [disabled]="suggestionBusy() || linkBillId() === ''"
+                      (click)="linkSuggestion()"
+                    >
+                      {{ 'bills.suggest.link' | t }}
+                    </button>
+                    <button type="button" class="btn btn-ghost btn-small" (click)="closeLink()">
+                      {{ 'common.cancel' | t }}
+                    </button>
+                  </div>
+                }
+              }
+            </li>
+          }
+        </ul>
+      </section>
+    }
+
     <!-- 3. Bills, each with this month's occurrences. -->
     <section class="card" aria-labelledby="bills-heading">
       <div class="cluster section-head">
@@ -1108,6 +1215,7 @@
 @if (billDialog(); as target) {
   <app-bill-dialog
     [bill]="target.bill"
+    [draft]="draftOf(target)"
     [categories]="categories()"
     [accounts]="payableAccounts()"
     [debts]="debts()"

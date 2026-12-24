@@ -3928,6 +3928,61 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get bills_suggest_add => 'Add it';
+
+  @override
+  String get bills_suggest_cadence_FORTNIGHTLY => 'every two weeks';
+
+  @override
+  String get bills_suggest_cadence_MONTHLY => 'monthly';
+
+  @override
+  String get bills_suggest_cadence_WEEKLY => 'weekly';
+
+  @override
+  String get bills_suggest_cadence_YEARLY => 'yearly';
+
+  @override
+  String bills_suggest_dismissed(String payee) {
+    return '$payee won\'t be suggested again.';
+  }
+
+  @override
+  String get bills_suggest_have => 'Already have it';
+
+  @override
+  String get bills_suggest_heading => 'Looks like a bill';
+
+  @override
+  String get bills_suggest_intro =>
+      'These charges come regularly and no bill covers them. Nothing is added unless you add it.';
+
+  @override
+  String get bills_suggest_link => 'Link it';
+
+  @override
+  String get bills_suggest_linked => 'Linked. Its charges now count toward that bill.';
+
+  @override
+  String get bills_suggest_notABill => 'Not a bill';
+
+  @override
+  String bills_suggest_seen(String count, String account) {
+    return 'Seen $count times in $account';
+  }
+
+  @override
+  String bills_suggest_summary(String amount, String cadence, String date) {
+    return '$amount $cadence, next about $date';
+  }
+
+  @override
+  String get bills_suggest_undo => 'Undo';
+
+  @override
+  String get bills_suggest_whichBill => 'Which bill is it?';
+
+  @override
   String get bills_surprising => 'Not what was budgeted';
 
   @override
@@ -8351,6 +8406,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get error_rule_limit_reached =>
+      'This household has as many rules as it can hold. Delete one first.';
+
+  @override
   String get error_scenario_change_exists => 'This item already has a change. Edit that one.';
 
   @override
@@ -10153,6 +10212,31 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get import_row_unknown => 'It can\'t be read.';
+
+  @override
+  String import_rules_files(String category) {
+    return '→ $category';
+  }
+
+  @override
+  String import_rules_filesAndRenames(String category, String name) {
+    return '→ $category, renamed $name';
+  }
+
+  @override
+  String get import_rules_heading => 'Filed by your rules';
+
+  @override
+  String get import_rules_intro =>
+      'Your rules will file or rename these rows. Untick a row to save it as the file has it.';
+
+  @override
+  String import_rules_renames(String name) {
+    return '→ renamed $name';
+  }
+
+  @override
+  String get import_rules_truncated => 'More rows are filed by your rules than are listed here.';
 
   @override
   String get import_same_NEW => 'New one';
@@ -12183,6 +12267,218 @@ class AppLocalizationsEn extends AppLocalizations {
   String get role_VIEWER_description => 'can see the household\'s money, but not change it';
 
   @override
+  String get rules_add => 'Add a rule';
+
+  @override
+  String get rules_addTitle => 'Add a rule';
+
+  @override
+  String get rules_amountFrom => 'Amount from';
+
+  @override
+  String get rules_amountTo => 'Amount to';
+
+  @override
+  String get rules_anyAccount => 'Any account';
+
+  @override
+  String rules_applied(String count) {
+    return 'Past rows filed: $count.';
+  }
+
+  @override
+  String get rules_apply => 'Apply to past rows';
+
+  @override
+  String rules_applyAndMore(String count) {
+    return 'And $count more.';
+  }
+
+  @override
+  String get rules_applyConfirm => 'File them';
+
+  @override
+  String get rules_applyHeading => 'Apply to past rows?';
+
+  @override
+  String get rules_applyHint => 'Rows you already filed are never changed. You can undo this.';
+
+  @override
+  String rules_applyMessage(String count) {
+    return 'Rows that still need a category and match this rule: $count.';
+  }
+
+  @override
+  String rules_applyMore(String limit) {
+    return 'Up to $limit are filed at a time. Run it again for the rest.';
+  }
+
+  @override
+  String get rules_applyNone => 'No past rows that still need a category match this rule.';
+
+  @override
+  String rules_atLeast(String amount) {
+    return 'Amounts of $amount or more';
+  }
+
+  @override
+  String rules_atMost(String amount) {
+    return 'Amounts up to $amount';
+  }
+
+  @override
+  String get rules_back => 'Back';
+
+  @override
+  String get rules_backToCategories => 'Back to Categories';
+
+  @override
+  String rules_between(String from, String to) {
+    return 'Amounts from $from to $to';
+  }
+
+  @override
+  String get rules_categoriesNote =>
+      'Rules file and rename new rows from your bank and imported files.';
+
+  @override
+  String get rules_categoryArchived =>
+      'Its category is archived, so it files nothing until you restore it.';
+
+  @override
+  String get rules_created => 'Rule added. It\'s tried first.';
+
+  @override
+  String get rules_edit => 'Edit';
+
+  @override
+  String get rules_editTitle => 'Edit rule';
+
+  @override
+  String get rules_empty =>
+      'No rules yet. A rule files rows like \"KROGER #123\" under Groceries as they arrive.';
+
+  @override
+  String get rules_emptyReadOnly => 'Ask an owner or member of your household to add one.';
+
+  @override
+  String get rules_fileUnder => 'File under';
+
+  @override
+  String rules_filesUnder(String category) {
+    return 'Files under $category';
+  }
+
+  @override
+  String get rules_formLede =>
+      'Rules act on new rows from your bank and imported files. New rules are tried first.';
+
+  @override
+  String get rules_fromRow => 'Create a rule';
+
+  @override
+  String get rules_heading => 'Your rules';
+
+  @override
+  String get rules_kind_CONTAINS => 'Payee contains';
+
+  @override
+  String get rules_kind_EXACT => 'Payee is exactly';
+
+  @override
+  String get rules_kind_STARTS_WITH => 'Payee starts with';
+
+  @override
+  String rules_lastRun(String date, String count) {
+    return 'Filed past rows on $date: $count';
+  }
+
+  @override
+  String get rules_lede => 'Rules file and rename new rows from your bank and from imported files.';
+
+  @override
+  String get rules_manage => 'Manage rules';
+
+  @override
+  String get rules_matchLegend => 'Which rows';
+
+  @override
+  String get rules_matchText => 'Payee text';
+
+  @override
+  String get rules_matchTextHint => 'Capital letters don\'t matter.';
+
+  @override
+  String get rules_moveDown => 'Move down';
+
+  @override
+  String get rules_moveUp => 'Move up';
+
+  @override
+  String get rules_noCategory => 'Don\'t change the category';
+
+  @override
+  String get rules_nothingToDo => 'Choose a category, a new payee name, or both.';
+
+  @override
+  String get rules_onlyIn => 'Only in this account';
+
+  @override
+  String rules_onlyInAccount(String account) {
+    return 'Only in $account';
+  }
+
+  @override
+  String get rules_orderNote =>
+      'Rules are tried from the top. The first one that matches a row is used.';
+
+  @override
+  String get rules_rangeHint =>
+      'Optional. The size of the amount, so a charge and its refund both count.';
+
+  @override
+  String get rules_remove => 'Delete';
+
+  @override
+  String get rules_removeHeading => 'Delete this rule?';
+
+  @override
+  String get rules_removeMessage =>
+      'Rows it already filed keep their category. New rows won\'t be filed by it.';
+
+  @override
+  String get rules_removed => 'Rule deleted.';
+
+  @override
+  String get rules_renameHint =>
+      'Optional. For example, \"SQ *BLUE BOTTLE 0412\" becomes \"Blue Bottle\".';
+
+  @override
+  String get rules_renameTo => 'Rename the payee to';
+
+  @override
+  String get rules_renamesTo => 'Renames it to';
+
+  @override
+  String get rules_title => 'Rules';
+
+  @override
+  String get rules_undo => 'Undo';
+
+  @override
+  String rules_undone(String count) {
+    return 'Put back: $count.';
+  }
+
+  @override
+  String rules_undoneSome(String restored, String left) {
+    return 'Put back: $restored. Left as you changed them since: $left.';
+  }
+
+  @override
+  String get rules_updated => 'Rule saved.';
+
+  @override
   String get setup_accountHeading => 'Your account';
 
   @override
@@ -12462,6 +12758,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get title_preferences => 'Preferences';
+
+  @override
+  String get title_rules => 'Rules';
 
   @override
   String get title_scenario => 'Scenario';

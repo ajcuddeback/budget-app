@@ -260,4 +260,122 @@ class TransactionLockOrderTest {
         order.verify(accounts).findByIdAndHouseholdIdForUpdate(LOW_BYTE, household);
         order.verifyNoMoreInteractions();
     }
+
+    // ----------------------------------------------------------------- rules (#97)
+
+    /** A rule service over mocks, for a household whose rule files KROGER rows. */
+    private record Rules(
+            com.budgetowl.rule.service.RuleService service,
+            TransactionRepository transactions,
+            com.budgetowl.rule.persistence.RuleLedger ledger,
+            UUID household,
+            UUID rule) {}
+
+    private static Rules rules() {
+        TransactionRepository transactions = mock(TransactionRepository.class);
+        MembershipService memberships = mock(MembershipService.class);
+        UUID household = UUID.randomUUID();
+        HouseholdMember member = mock(HouseholdMember.class);
+        Household home = mock(Household.class);
+        when(home.id()).thenReturn(household);
+        when(member.household()).thenReturn(home);
+        when(memberships.requireWriteAccess(any())).thenReturn(member);
+        UUID rule = UUID.randomUUID();
+        com.budgetowl.checkin.persistence.PayeeRuleRepository repository =
+                mock(com.budgetowl.checkin.persistence.PayeeRuleRepository.class);
+        when(repository.findByIdAndHouseholdId(rule, household))
+                .thenReturn(Optional.of(mock(com.budgetowl.checkin.domain.PayeeRule.class)));
+        com.budgetowl.rule.domain.RuleMatcher.Candidate kroger =
+                new com.budgetowl.rule.domain.RuleMatcher.Candidate(
+                        rule,
+                        com.budgetowl.checkin.domain.RuleMatchKind.CONTAINS,
+                        "kroger",
+                        null,
+                        null,
+                        null,
+                        UUID.randomUUID(),
+                        null);
+        com.budgetowl.rule.service.RuleBook book = mock(com.budgetowl.rule.service.RuleBook.class);
+        when(book.load(household))
+                .thenReturn(
+                        new com.budgetowl.rule.service.RuleBook.Book(
+                                com.budgetowl.rule.domain.RuleMatcher.of(List.of(kroger)),
+                                java.util.Map.of(rule, kroger),
+                                java.util.Map.of(rule, "KROGER"),
+                                java.util.Map.of()));
+        com.budgetowl.rule.persistence.RuleLedger ledger =
+                mock(com.budgetowl.rule.persistence.RuleLedger.class);
+        com.budgetowl.rule.service.RuleService service =
+                new com.budgetowl.rule.service.RuleService(
+                        memberships,
+                        repository,
+                        book,
+                        ledger,
+                        mock(com.budgetowl.category.persistence.CategoryRepository.class),
+                        mock(AccountRepository.class),
+                        transactions,
+                        mock(com.budgetowl.imports.persistence.ImportPayees.class));
+        return new Rules(service, transactions, ledger, household, rule);
+    }
+
+    private static com.budgetowl.rule.persistence.RuleLedger.PastRow kroger(UUID id) {
+        return new com.budgetowl.rule.persistence.RuleLedger.PastRow(
+                id,
+                UUID.randomUUID(),
+                java.time.LocalDate.of(2026, 8, 1),
+                java.math.BigDecimal.TEN.negate(),
+                UUID.randomUUID(),
+                "KROGER #1");
+    }
+
+    @Test
+    void applyingARuleToPastRowsLocksThemInUuidOrderNotTheQuerysOrder() {
+        Rules rules = rules();
+        // Newest first from the query, and in PostgreSQL's order: low byte before high byte.
+        when(rules.ledger()
+                        .needingACategory(
+                                any(),
+                                any(),
+                                any(),
+                                any(),
+                                any(),
+                                any(),
+                                org.mockito.ArgumentMatchers.anyInt()))
+                .thenReturn(List.of(kroger(LOW_BYTE), kroger(HIGH_BYTE)));
+
+        rules.service().apply(UUID.randomUUID(), rules.rule());
+
+        InOrder order = inOrder(rules.transactions());
+        order.verify(rules.transactions())
+                .findByIdAndHouseholdIdForUpdate(HIGH_BYTE, rules.household());
+        order.verify(rules.transactions())
+                .findByIdAndHouseholdIdForUpdate(LOW_BYTE, rules.household());
+    }
+
+    @Test
+    void undoingARuleRunLocksItsRowsInUuidOrderNotTheQuerysOrder() {
+        Rules rules = rules();
+        UUID run = UUID.randomUUID();
+        when(rules.ledger().runForUpdate(rules.household(), run))
+                .thenReturn(
+                        Optional.of(
+                                new com.budgetowl.rule.persistence.RuleLedger.Run(
+                                        run, rules.rule(), 2, java.time.Instant.now(), null)));
+        // ORDER BY transaction_id: PostgreSQL's unsigned order, low byte first.
+        when(rules.ledger().runRows(rules.household(), run))
+                .thenReturn(
+                        List.of(
+                                new com.budgetowl.rule.persistence.RuleLedger.RunRow(
+                                        LOW_BYTE, null, UUID.randomUUID(), null),
+                                new com.budgetowl.rule.persistence.RuleLedger.RunRow(
+                                        HIGH_BYTE, null, UUID.randomUUID(), null)));
+
+        rules.service().undo(UUID.randomUUID(), run);
+
+        InOrder order = inOrder(rules.transactions());
+        order.verify(rules.transactions())
+                .findByIdAndHouseholdIdForUpdate(HIGH_BYTE, rules.household());
+        order.verify(rules.transactions())
+                .findByIdAndHouseholdIdForUpdate(LOW_BYTE, rules.household());
+    }
 }

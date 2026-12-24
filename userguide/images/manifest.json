@@ -1726,15 +1726,6 @@
     "viewport": "1280x720"
   },
   {
-    "name": "do-your-weekly-check-in--payee-rules",
-    "file": "userguide/images/do-your-weekly-check-in--payee-rules.png",
-    "guide": "do-your-weekly-check-in",
-    "caption": "Payee rules on the Categories page: SQ *BLUE BOTTLE files under Eating Out, with a Remove button.",
-    "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
-    "viewport": "1280x720"
-  },
-  {
     "name": "do-your-weekly-check-in--prompt",
     "file": "userguide/images/do-your-weekly-check-in--prompt.png",
     "guide": "do-your-weekly-check-in",
@@ -1760,6 +1751,88 @@
     "capturedAt": "2026-12-24",
     "commit": "587e83ea",
     "viewport": "1280x720"
+  },
+  {
+    "name": "file-new-rows-with-rules--applied",
+    "file": "userguide/images/file-new-rows-with-rules--applied.png",
+    "guide": "file-new-rows-with-rules",
+    "caption": "Past rows filed: 3., with an Undo button beside it.",
+    "capturedAt": "2026-12-24",
+    "commit": "bccd6428",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "file-new-rows-with-rules--apply",
+    "file": "userguide/images/file-new-rows-with-rules--apply.png",
+    "guide": "file-new-rows-with-rules",
+    "caption": "The Apply to past rows? window: 3 rows still need a category and match this rule, listed with their dates, payees and amounts, and a note that rows you already filed are never changed.",
+    "capturedAt": "2026-12-24",
+    "commit": "bccd6428",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "file-new-rows-with-rules--categories-link",
+    "file": "userguide/images/file-new-rows-with-rules--categories-link.png",
+    "guide": "file-new-rows-with-rules",
+    "caption": "The Rules box at the foot of the Categories page, with its Manage rules button circled.",
+    "capturedAt": "2026-12-24",
+    "commit": "bccd6428",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "file-new-rows-with-rules--form",
+    "file": "userguide/images/file-new-rows-with-rules--form.png",
+    "guide": "file-new-rows-with-rules",
+    "caption": "The Add a rule window: Payee is exactly chosen, CITY TRANSIT as the payee text, File under Transport, and Rename the payee to City Transit, with Only in this account and the amount range left empty.",
+    "capturedAt": "2026-12-24",
+    "commit": "bccd6428",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "file-new-rows-with-rules--from-transaction",
+    "file": "userguide/images/file-new-rows-with-rules--from-transaction.png",
+    "guide": "file-new-rows-with-rules",
+    "caption": "Editing the Greenfield Market transaction, with the Create a rule button circled beside Save and Cancel.",
+    "capturedAt": "2026-12-24",
+    "commit": "bccd6428",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "file-new-rows-with-rules--from-transaction-form",
+    "file": "userguide/images/file-new-rows-with-rules--from-transaction-form.png",
+    "guide": "file-new-rows-with-rules",
+    "caption": "The Add a rule window filled in from the transaction: Payee is exactly Greenfield Market. This row has no category, so File under says Don't change the category.",
+    "capturedAt": "2026-12-24",
+    "commit": "bccd6428",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "file-new-rows-with-rules--import",
+    "file": "userguide/images/file-new-rows-with-rules--import.png",
+    "guide": "file-new-rows-with-rules",
+    "caption": "Filed by your rules in the import preview: Greenfield Market on Aug 21, 2026 goes to Groceries, renamed Greenfield Market, and Metro Power on Aug 27, 2026 goes to Utilities, each with a ticked box to keep it.",
+    "capturedAt": "2026-12-24",
+    "commit": "bccd6428",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "file-new-rows-with-rules--list",
+    "file": "userguide/images/file-new-rows-with-rules--list.png",
+    "guide": "file-new-rows-with-rules",
+    "caption": "The Rules page: Payee contains GREENFIELD files under Groceries and renames it to Greenfield Market; Payee starts with METRO POWER files under Utilities, only in Everyday Checking; Payee is exactly SQ *BLUE BOTTLE files under Eating Out, for amounts up to $20.00. Each has Move up, Move down, Edit, Apply to past rows and Delete.",
+    "capturedAt": "2026-12-24",
+    "commit": "bccd6428",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "file-new-rows-with-rules--phone",
+    "file": "userguide/images/file-new-rows-with-rules--phone.png",
+    "guide": "file-new-rows-with-rules",
+    "caption": "The Rules screen in the mobile app: Payee contains KROGER files under Groceries, renames it to Kroger, for amounts of $10.00 or more; and Payee starts with SQ *BLUE files under Groceries.",
+    "capturedAt": "2026-12-24",
+    "commit": "bccd6428",
+    "viewport": "390x844",
+    "source": "mobile/test/goldens/png/rules__light.png"
   },
   {
     "name": "follow-house-prices-for-your-home--before",
@@ -5368,6 +5441,52 @@
     "capturedAt": "2026-12-24",
     "commit": "c3706ab5",
     "viewport": "1280x900"
+  },
+  {
+    "name": "turn-regular-charges-into-bills--add",
+    "file": "userguide/images/turn-regular-charges-into-bills--add.png",
+    "guide": "turn-regular-charges-into-bills",
+    "caption": "The Add a bill window filled in from the charge: STREAMFLIX.COM, 15.49, every month on day 3.",
+    "capturedAt": "2026-12-24",
+    "commit": "bccd6428",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "turn-regular-charges-into-bills--card",
+    "file": "userguide/images/turn-regular-charges-into-bills--card.png",
+    "guide": "turn-regular-charges-into-bills",
+    "caption": "Looks like a bill on Budget: STREAMFLIX.COM, $15.49 monthly, next about Sep 3, 2026, seen 4 times in Everyday Checking; and PEAK FITNESS, $9.50 every two weeks, next about Aug 28, 2026, seen 5 times. Each has Add it, Already have it and Not a bill.",
+    "capturedAt": "2026-12-24",
+    "commit": "bccd6428",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "turn-regular-charges-into-bills--have",
+    "file": "userguide/images/turn-regular-charges-into-bills--have.png",
+    "guide": "turn-regular-charges-into-bills",
+    "caption": "Already have it opened under STREAMFLIX.COM: a list of your bills to choose from, with Link it and Cancel.",
+    "capturedAt": "2026-12-24",
+    "commit": "bccd6428",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "turn-regular-charges-into-bills--not-a-bill",
+    "file": "userguide/images/turn-regular-charges-into-bills--not-a-bill.png",
+    "guide": "turn-regular-charges-into-bills",
+    "caption": "STREAMFLIX.COM won't be suggested again., with an Undo button beside it, above the remaining suggestion.",
+    "capturedAt": "2026-12-24",
+    "commit": "bccd6428",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "turn-regular-charges-into-bills--phone",
+    "file": "userguide/images/turn-regular-charges-into-bills--phone.png",
+    "guide": "turn-regular-charges-into-bills",
+    "caption": "Looks like a bill in the mobile app: NETFLIX.COM, $15.49 monthly, next about Sep 3, 2026, seen 3 times in Checking, with Add it, Already have it and Not a bill.",
+    "capturedAt": "2026-12-24",
+    "commit": "bccd6428",
+    "viewport": "390x844",
+    "source": "mobile/test/goldens/png/bills-suggestions__light.png"
   },
   {
     "name": "use-budget-owl-on-your-phone--authority-missing",

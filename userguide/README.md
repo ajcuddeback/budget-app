@@ -35,6 +35,7 @@ account to seeing your first month's budget.
 | [Record a transaction](features/record-a-transaction.md)                        | Write down what you spent or received, and fix it if you get it wrong                                            |
 | [Give a transaction a category](features/give-a-transaction-a-category.md)      | Work through everything you left unfiled                                                                         |
 | [Organise your categories](features/organise-your-categories.md)                | Rename, group and retire the categories you file things under                                                    |
+| [File new rows with rules](features/file-new-rows-with-rules.md) | Rules that file and rename rows from your bank and imports, their order, making one from a transaction, and filing past rows |
 | [Set up an envelope](features/set-up-an-envelope.md)                            | Set money aside for the spending that changes week to week                                                       |
 | [Log spend in an envelope](features/log-spend-in-an-envelope.md)                | Write down what you spent and see what's left, straight away                                                     |
 | [See what's left this month](features/see-whats-left-this-month.md)             | The one figure the Budget page is for, why paying a bill doesn't change it, and why it drops when you overspend                         |
@@ -43,6 +44,7 @@ account to seeing your first month's budget.
 | [Add your income](features/add-your-income.md)                                  | What arrives on a schedule, and how many times it arrives this month                                             |
 | [Add a one-time income or bill](features/add-a-one-time-income-or-bill.md) | A bonus, a refund or a one-off bill: one date, counted in that month only, and what moves when you mark it received or paid |
 | [Add a bill](features/add-a-bill.md)                                            | Something that leaves on a date, the six kinds of schedule, and retiring one you've stopped paying              |
+| [Turn regular charges into bills](features/turn-regular-charges-into-bills.md) | Looks like a bill on Budget: add a regular charge as a bill, link it to one you have, or say it isn't one |
 | [Change a bill or debt from a date](features/change-a-bill-or-debt-from-a-date.md) | A rent rise, a new escrow figure or a refinance: earlier months keep the old amount, and you can take a change back |
 | [Stop a bill on a date](features/stop-a-bill-on-a-date.md) | A gym that stops in June: nothing is due after the day you choose, and earlier months stay as they were |
 | [Link a transaction to a bill or paycheck](features/link-a-transaction-to-a-bill-or-paycheck.md) | Pick "Pays a bill" or "Paycheck" on the form, "Already recorded?", link one you recorded earlier, remember a payee, and unlink |

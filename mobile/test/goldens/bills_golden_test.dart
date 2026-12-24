@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../support/fixture_server.dart';
 import '../support/harness.dart';
 import '../support/one_time_shape.dart';
+import '../support/rules_shape.dart';
 import 'golden_harness.dart';
 import 'plans_golden_helpers.dart';
 
@@ -22,6 +23,17 @@ Future<TestPhone> billsPhone(
 
 final List<Scenario> scenarios = [
   const Scenario('bills', everyWay, billsPhone),
+
+  // #98: "Looks like a bill", with one steady charge answered by hand (`rules_shape.dart`).
+  Scenario('bills-suggestions', everyWay, (tester, v) async {
+    final server = FixtureServer.load('bills', state: 'plans');
+    RulesServer().on(server);
+    final phone = TestPhone(server: server)..signedIn('owner');
+    await pumpPhone(tester, v, phone);
+    await _openBills(tester);
+    await scrollTo(tester, 'Looks like a bill');
+    return phone;
+  }),
 
   Scenario('bills-income', everyWay, (tester, v) async {
     final phone = await billsPhone(tester, v);

@@ -260,10 +260,12 @@ alongside so you decide with context. Writes: category, payee rule."*
   applied when that check-in is completed. A row placed by a rule is not a question, so a week
   where every row is placed skips step 2. The completion summary still lists *"3 rows filed by
   your rules"*.
-- **Rules do not act anywhere else.** Import still never sets a category (`file-import.md`
-  rule 8, decision 8), and neither does recording a transaction by hand. A rule whose category
-  has been archived offers nothing until the category is restored.
-- Rules are listed, and removable, from the categories page. See [UI](#ui).
+- **Since #97 (0.7.0, ADR-0076) payee rules are rules**: they also file and rename new imported and
+  synced rows, and are listed, ordered and edited on the Rules screen
+  ([transaction-rules.md](transaction-rules.md)). Recording a transaction by hand is still never
+  filed by a rule. A rule written here goes first in the order. Step 2 pre-answers from a payee's
+  own rule only; a rule matching text does not pre-answer it. A rule whose category has been
+  archived offers nothing until the category is restored.
 
 *"Owl could not place"* is canvas copy, and the assistant is not involved. Placement is a lookup
 table, as `../product/vision.md` says it should be (*"transaction categorisation, for one — uses a

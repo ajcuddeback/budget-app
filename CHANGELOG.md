@@ -23,6 +23,8 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 - Admin has a new System health page: your last backup and whether it failed, how full your disks are, and whether background tasks ran.
 - **Your home's value can follow house prices in your area**, once your administrator turns it on. A value you type always wins. (#150, #63)
 - **Your car's value can keep itself up to date**, estimated on your own server from what you paid and when. Its details can be filled in from its VIN. (#151)
+- **Rules file and rename new rows** from your bank or an imported file, so they arrive in the right category with a cleaner name. Check-in "always file here" choices count too. (#97)
+- **Looks like a bill.** Bills & Income points out charges that come regularly with no bill, and lets you add one, link it to a bill you have, or say it isn't a bill. (#98)
 
 ### Fixed
 

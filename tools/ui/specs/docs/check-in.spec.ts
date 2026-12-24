@@ -111,7 +111,9 @@ test('@doc the weekly check-in, start to finish', async ({ page, doc }) => {
     (CHECK_IN_API as Record<string, unknown>)[
       'PUT /api/check-ins/2026-W34/answers/alloc amount=63.00&choice=GOAL&goalId=gol-0002'
     ],
-  ) as unknown as { steps: Array<{ items: Array<{ kind: string; answer?: Record<string, unknown> | null }> }> };
+  ) as unknown as {
+    steps: Array<{ items: Array<{ kind: string; answer?: Record<string, unknown> | null }> }>;
+  };
   for (const step of week.steps) {
     for (const item of step.items) {
       if (item.kind === 'ALLOCATION' && item.answer) item.answer.accountId = 'acc-0001';
@@ -193,19 +195,5 @@ test('@doc an overdue bill in the weekly check-in asks how it was paid', async (
     'overdue-mark-paid',
     'Step 1, What’s new: the Council tax bill under Not marked paid, after Mark paid, with a Paid from list, a Record it button and a Use a transaction already recorded button.',
     { focus: whatsNew },
-  );
-});
-
-test('@doc payee rules on the categories page', async ({ page, doc }) => {
-  doc.guide('do-your-weekly-check-in');
-
-  await page.goto('/categories');
-  await page.getByRole('button', { name: /Show payee rules/ }).click();
-  const rules = page.locator('section.card[aria-labelledby="payee-rules-heading"]');
-  await expect(rules.getByText('files under Eating Out')).toBeVisible();
-  await doc.capture(
-    'payee-rules',
-    'Payee rules on the Categories page: SQ *BLUE BOTTLE files under Eating Out, with a Remove button.',
-    { focus: rules },
   );
 });
