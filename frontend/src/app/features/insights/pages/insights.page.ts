@@ -36,6 +36,8 @@ import {
   SpendingByCategory,
 } from '../data/reports.models';
 import { ReportsService } from '../data/reports.service';
+import { Tag } from '../../categories/data/tag.models';
+import { TagsService } from '../../categories/data/tags.service';
 
 /** A translated sentence waiting for its parameters — the template does no logic (style guide). */
 interface Said {
@@ -92,6 +94,7 @@ interface MonthRowView {
 })
 export class InsightsPage {
   private readonly reports = inject(ReportsService);
+  private readonly tagsService = inject(TagsService);
   private readonly auth = inject(AuthService);
   private readonly i18n = inject(I18nService);
 
@@ -110,6 +113,14 @@ export class InsightsPage {
   protected readonly expanded = signal<ReadonlySet<string>>(new Set());
   protected readonly downloading = signal<ReportName | null>(null);
   protected readonly announcement = signal('');
+
+  /** The household's tags; the Tag choice is offered only when there are some (#96). */
+  protected readonly tags = signal<readonly Tag[]>([]);
+  /** `''` counts every row; a tag's id counts only the rows that carry it, in both reports. */
+  protected readonly tagId = signal('');
+  protected readonly tagName = computed(
+    () => this.tags().find((tag) => tag.id === this.tagId())?.name ?? '',
+  );
 
   private readonly income = signal<IncomeAndSpending | null>(null);
   private readonly spending = signal<SpendingByCategory | null>(null);
@@ -393,12 +404,15 @@ export class InsightsPage {
     try {
       const { from, to } = lastMonths(this.range());
       const [income, spending] = await Promise.all([
-        firstValueFrom(this.reports.incomeAndSpending(from, to)),
-        firstValueFrom(this.reports.spendingByCategory(this.month(), this.month())),
+        firstValueFrom(this.reports.incomeAndSpending(from, to, ...this.tagArgs())),
+        firstValueFrom(
+          this.reports.spendingByCategory(this.month(), this.month(), ...this.tagArgs()),
+        ),
       ]);
       this.income.set(income);
       this.spending.set(spending);
       this.noHousehold.set(false);
+      void this.loadTags();
     } catch (thrown) {
       const error = asApiError(thrown);
       if (error.status === 403) {
@@ -420,10 +434,57 @@ export class InsightsPage {
     this.actionError.set(null);
     const { from, to } = lastMonths(months);
     try {
-      this.income.set(await firstValueFrom(this.reports.incomeAndSpending(from, to)));
+      this.income.set(
+        await firstValueFrom(this.reports.incomeAndSpending(from, to, ...this.tagArgs())),
+      );
       this.announcement.set(this.i18n.t('insights.status.range', { range: this.rangeLabel() }));
     } catch (thrown) {
       this.actionError.set(asApiError(thrown));
+    }
+  }
+
+  /**
+   * The Tag choice: both reports are asked again, counting only that tag's rows. It saves nothing,
+   * like a range chip. A failure keeps the figures and the choice that were showing.
+   */
+  protected async chooseTag(tagId: string): Promise<void> {
+    if (tagId === this.tagId()) {
+      return;
+    }
+    this.actionError.set(null);
+    const { from, to } = lastMonths(this.range());
+    const tag: [] | [string] = tagId === '' ? [] : [tagId];
+    try {
+      const [income, spending] = await Promise.all([
+        firstValueFrom(this.reports.incomeAndSpending(from, to, ...tag)),
+        firstValueFrom(this.reports.spendingByCategory(this.month(), this.month(), ...tag)),
+      ]);
+      this.tagId.set(tagId);
+      this.income.set(income);
+      this.spending.set(spending);
+      this.showAll.set(false);
+      this.expanded.set(new Set());
+      this.announcement.set(
+        tagId === ''
+          ? this.i18n.t('insights.status.allTags')
+          : this.i18n.t('insights.status.tag', { name: this.tagName() }),
+      );
+    } catch (thrown) {
+      this.actionError.set(asApiError(thrown));
+    }
+  }
+
+  /** The chosen tag as the reports' last argument, or nothing when every row counts. */
+  private tagArgs(): [] | [string] {
+    return this.tagId() === '' ? [] : [this.tagId()];
+  }
+
+  /** A failure, or an older server, leaves no tags and so no Tag choice: the page is unchanged. */
+  private async loadTags(): Promise<void> {
+    try {
+      this.tags.set((await firstValueFrom(this.tagsService.list())).content);
+    } catch {
+      this.tags.set([]);
     }
   }
 
@@ -438,7 +499,9 @@ export class InsightsPage {
     }
     this.actionError.set(null);
     try {
-      const report = await firstValueFrom(this.reports.spendingByCategory(month, month));
+      const report = await firstValueFrom(
+        this.reports.spendingByCategory(month, month, ...this.tagArgs()),
+      );
       this.month.set(month);
       this.spending.set(report);
       this.showAll.set(false);
@@ -501,7 +564,9 @@ export class InsightsPage {
     this.downloading.set(report);
     this.actionError.set(null);
     try {
-      const file = await firstValueFrom(this.reports.csv(report, period.from, period.to));
+      const file = await firstValueFrom(
+        this.reports.csv(report, period.from, period.to, ...this.tagArgs()),
+      );
       const url = URL.createObjectURL(file);
       const link = document.createElement('a');
       link.href = url;

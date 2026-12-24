@@ -1,10 +1,14 @@
 import {
   CreateTransactionRequest,
+  SplitLineRequest,
   Transaction,
+  TransactionSplit,
   TransactionStatus,
   UpdateTransactionRequest,
+  splitsOf,
+  tagsOf,
 } from './transaction.models';
-import { trimAmount } from '../../../core/money';
+import { sameAmount as sameFigure, trimAmount } from '../../../core/money';
 import { AttachRequest } from './plan-link.models';
 
 /**
@@ -28,6 +32,69 @@ export interface TransactionFormValue {
   envelopeId: string;
   /** The bill or paycheck this pays, built by the form from the server's own list. */
   planLink?: AttachRequest | null;
+  /**
+   * The split lines, unsigned like `amount`; `null` (or fewer than two) when it is filed under one
+   * category, which on an edit of a split row unsplits it. Absent leaves an edited row's lines
+   * alone. When set, `categoryId` is ignored: a split row has no category of its own (rule 13).
+   */
+  splits?: readonly SplitLineValue[] | null;
+  /** Tag names as the person typed them. Absent leaves an edited row's tags alone. */
+  tags?: readonly string[];
+}
+
+/** One line of the split editor: an unsigned amount and a category id (`''` for none). */
+export interface SplitLineValue {
+  amount: string;
+  categoryId: string;
+}
+
+/** A split is 2 to 20 lines (rule 12). */
+export const MIN_SPLIT_LINES = 2;
+export const MAX_SPLIT_LINES = 20;
+
+/** The lines as sent: each signed by the transaction's direction, like the main amount. */
+function splitRequests(
+  lines: readonly SplitLineValue[],
+  direction: TransactionFormValue['direction'],
+): SplitLineRequest[] {
+  return lines.map((line) => {
+    const request: SplitLineRequest = { amount: signedAmount({ amount: line.amount, direction }) };
+    if (line.categoryId !== '') {
+      request.categoryId = line.categoryId;
+    }
+    return request;
+  });
+}
+
+function splitting(form: TransactionFormValue): readonly SplitLineValue[] | null {
+  return form.splits && form.splits.length >= MIN_SPLIT_LINES ? form.splits : null;
+}
+
+/** The unsigned magnitude of a split line, for re-opening it in the form. */
+export function lineMagnitude(line: TransactionSplit): string {
+  return trimAmount(line.amount.trim().replace(/^[+-]/, ''));
+}
+
+/** Whether the wanted lines are the row's lines already: same order, amounts and categories. */
+function sameLines(wanted: readonly SplitLineRequest[], had: readonly TransactionSplit[]): boolean {
+  return (
+    wanted.length === had.length &&
+    wanted.every(
+      (line, index) =>
+        sameFigure(line.amount, had[index].amount) &&
+        (line.categoryId ?? null) === had[index].categoryId,
+    )
+  );
+}
+
+/** Tags compared as the server matches them: ignoring case and order. */
+function sameTags(wanted: readonly string[], had: readonly string[]): boolean {
+  const key = (names: readonly string[]) =>
+    names
+      .map((name) => name.trim().toLocaleLowerCase())
+      .sort()
+      .join('\n');
+  return key(wanted) === key(had);
 }
 
 /**
@@ -64,15 +131,23 @@ export function buildTransactionCreate(form: TransactionFormValue): CreateTransa
   if (form.payeeName.trim() !== '') {
     request.payeeName = form.payeeName.trim();
   }
-  if (form.categoryId !== '') {
+  const lines = splitting(form);
+  if (lines) {
+    // Never with `categoryId`: the lines say where the money went (rule 13).
+    request.splits = splitRequests(lines, form.direction);
+  } else if (form.categoryId !== '') {
     request.categoryId = form.categoryId;
   }
   if (form.note.trim() !== '') {
     request.note = form.note.trim();
   }
+  if (form.tags && form.tags.length > 0) {
+    request.tags = [...form.tags];
+  }
   // Only money leaving can be envelope spending; the field is not offered otherwise, and a value
-  // left behind by switching direction is not sent.
-  if (form.envelopeId !== '' && form.direction === 'out') {
+  // left behind by switching direction is not sent. An envelope owns its whole row, so a split
+  // row is never put in one (rule 15).
+  if (form.envelopeId !== '' && form.direction === 'out' && !lines) {
     request.envelopeId = form.envelopeId;
   } else if (form.planLink) {
     // One owner: an envelope and a bill rule each other out, and the form does not offer both.
@@ -113,7 +188,21 @@ export function buildTransactionPatch(
   }
 
   const category = form.categoryId === '' ? null : form.categoryId;
-  if (category !== original.categoryId) {
+  const lines = splitting(form);
+  const wasSplit = splitsOf(original).length > 0;
+  if (lines) {
+    // A new amount always carries its lines: without them the lines would no longer add up and
+    // the server refuses it (rule 16). No `categoryId`: a split row has none.
+    const wanted = splitRequests(lines, form.direction);
+    if (!wasSplit || patch.amount !== undefined || !sameLines(wanted, splitsOf(original))) {
+      patch.splits = wanted;
+    }
+  } else if (wasSplit && form.splits !== undefined) {
+    // Unsplitting: `null` lines and the category to return to, in one body (rule 17). A form
+    // that says nothing of splits (`undefined`) leaves the lines as they are.
+    patch.splits = null;
+    patch.categoryId = category;
+  } else if (category !== original.categoryId) {
     patch.categoryId = category;
   }
 
@@ -125,6 +214,13 @@ export function buildTransactionPatch(
 
   if (form.status !== original.status) {
     patch.status = form.status;
+  }
+
+  if (form.tags) {
+    const had = tagsOf(original).map((tag) => tag.name);
+    if (!sameTags(form.tags, had)) {
+      patch.tags = form.tags.length > 0 ? [...form.tags] : null;
+    }
   }
 
   if (form.planLink) {

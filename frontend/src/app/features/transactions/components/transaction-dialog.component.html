@@ -105,24 +105,185 @@
         <p class="field-hint" id="transaction-payee-hint">{{ 'transactions.payeeHint' | t }}</p>
       </div>
 
-      <div class="field">
-        <label for="transaction-category">{{ 'transactions.category' | t }}</label>
-        <select id="transaction-category" class="input" formControlName="categoryId">
-          <!-- First, and named: leaving it uncategorised is a choice, not a failure to choose. -->
-          <option value="">{{ 'transactions.needsCategory' | t }}</option>
-          @for (category of choosableCategories(); track category.id) {
-            <option [value]="category.id">
-              @if (category.parentName) {
-                {{
-                  'transactions.categoryPath'
-                    | t: { parent: category.parentName, name: category.name }
-                }}
-              } @else {
-                {{ category.name }}
+      @if (splitting()) {
+        <!-- One purchase filed under several categories (#96). The account still moves once, by
+             the total; the lines only say where the money went. -->
+        <fieldset class="field split" aria-describedby="split-remainder">
+          <legend>{{ 'transactions.splitLegend' | t }}</legend>
+          <p class="field-hint">{{ 'transactions.splitHint' | t }}</p>
+          <ol class="split-lines" formArrayName="splits">
+            @for (line of lines; track line; let index = $index) {
+              <li class="split-line" [formGroupName]="index">
+                <div class="field split-amount">
+                  <label [for]="'split-amount-' + index">
+                    {{ 'transactions.splitAmount' | t: { n: index + 1 } }}
+                  </label>
+                  <!-- Text, never type="number": a number input hands back a double (ADR-0006). -->
+                  <input
+                    [id]="'split-amount-' + index"
+                    type="text"
+                    class="input"
+                    inputmode="decimal"
+                    autocomplete="off"
+                    formControlName="amount"
+                    [attr.aria-describedby]="'split-amount-error-' + index"
+                    [attr.aria-invalid]="
+                      line.controls.amount.invalid && line.controls.amount.touched ? 'true' : null
+                    "
+                  />
+                  <app-field-error
+                    [control]="line.controls.amount"
+                    [errorId]="'split-amount-error-' + index"
+                  />
+                </div>
+                <div class="field split-category">
+                  <label [for]="'split-category-' + index">
+                    {{ 'transactions.splitCategory' | t: { n: index + 1 } }}
+                  </label>
+                  <select
+                    [id]="'split-category-' + index"
+                    class="input"
+                    formControlName="categoryId"
+                  >
+                    <option value="">{{ 'transactions.needsCategory' | t }}</option>
+                    @for (category of choosableCategories(); track category.id) {
+                      <option [value]="category.id">
+                        @if (category.parentName) {
+                          {{
+                            'transactions.categoryPath'
+                              | t: { parent: category.parentName, name: category.name }
+                          }}
+                        } @else {
+                          {{ category.name }}
+                        }
+                      </option>
+                    }
+                  </select>
+                </div>
+                @if (lineCount() > minLines) {
+                  <button
+                    type="button"
+                    class="btn btn-ghost btn-small split-remove"
+                    [attr.aria-label]="'transactions.splitRemoveLine' | t: { n: index + 1 }"
+                    (click)="removeLine(index)"
+                  >
+                    {{ 'transactions.splitRemove' | t }}
+                  </button>
+                }
+              </li>
+            }
+          </ol>
+          <!-- Live, so a screen reader hears the remainder move as the lines fill. -->
+          <p
+            class="split-remainder"
+            id="split-remainder"
+            aria-live="polite"
+            [class.adds-up]="addsUp()"
+          >
+            @if (addsUp()) {
+              <span aria-hidden="true">✓</span> {{ 'transactions.splitAddsUp' | t }}
+            } @else if (remainder(); as left) {
+              {{ 'transactions.splitLeft' | t }}
+              <span class="split-figure">{{ left | money: currency() : true }}</span>
+            } @else {
+              {{ 'transactions.splitUnknown' | t }}
+            }
+          </p>
+          <div class="cluster split-actions">
+            @if (lineCount() < maxLines) {
+              <button type="button" class="btn btn-secondary btn-small" (click)="addLine()">
+                {{ 'transactions.splitAddLine' | t }}
+              </button>
+            } @else {
+              <p class="field-hint">{{ 'transactions.splitMaxLines' | t: { max: maxLines } }}</p>
+            }
+            <button type="button" class="btn btn-secondary btn-small" (click)="stopSplit()">
+              {{ 'transactions.splitStop' | t }}
+            </button>
+          </div>
+        </fieldset>
+      } @else {
+        <div class="field">
+          <label for="transaction-category">{{ 'transactions.category' | t }}</label>
+          <div class="category-row">
+            <select id="transaction-category" class="input" formControlName="categoryId">
+              <!-- First, and named: leaving it uncategorised is a choice, not a failure to choose. -->
+              <option value="">{{ 'transactions.needsCategory' | t }}</option>
+              @for (category of choosableCategories(); track category.id) {
+                <option [value]="category.id">
+                  @if (category.parentName) {
+                    {{
+                      'transactions.categoryPath'
+                        | t: { parent: category.parentName, name: category.name }
+                    }}
+                  } @else {
+                    {{ category.name }}
+                  }
+                </option>
               }
-            </option>
+            </select>
+            @if (offersSplit()) {
+              <button
+                type="button"
+                id="transaction-split"
+                class="btn btn-secondary btn-small"
+                (click)="startSplit()"
+              >
+                {{ 'transactions.splitStart' | t }}
+              </button>
+            }
+          </div>
+        </div>
+      }
+
+      <div class="field">
+        <label for="transaction-tags">{{ 'transactions.tags' | t }}</label>
+        @if (tags().length > 0) {
+          <ul class="cluster tag-chips" [attr.aria-label]="'transactions.tagsChosen' | t">
+            @for (name of tags(); track name) {
+              <li class="tag tag-neutral tag-chip">
+                <bdi dir="auto">{{ name }}</bdi>
+                <button
+                  type="button"
+                  class="tag-remove"
+                  [attr.aria-label]="'transactions.tagRemove' | t: { name }"
+                  (click)="removeTag(name)"
+                >
+                  <span aria-hidden="true">×</span>
+                </button>
+              </li>
+            }
+          </ul>
+        }
+        <input
+          id="transaction-tags"
+          type="text"
+          class="input"
+          autocomplete="off"
+          list="transaction-tag-suggestions"
+          [maxlength]="tagMaxLength"
+          [formControl]="tagDraft"
+          aria-describedby="transaction-tags-hint transaction-tags-error"
+          [attr.aria-invalid]="tagProblem() ? 'true' : null"
+          (keydown)="onTagKey($event)"
+          (input)="onTagInput($any($event.target).value)"
+        />
+        <!-- Native, like payee suggestions: if they never arrive this is still a text field. -->
+        <datalist id="transaction-tag-suggestions">
+          @for (name of tagChoices(); track name) {
+            <option [value]="name"></option>
           }
-        </select>
+        </datalist>
+        <p class="field-hint" id="transaction-tags-hint">
+          {{ 'transactions.tagsHint' | t: { max: tagLimit } }}
+        </p>
+        <div id="transaction-tags-error" aria-live="polite">
+          @if (tagProblem(); as problem) {
+            <p class="field-error">
+              {{ problem | t: { max: tagLimit, length: tagMaxLength } }}
+            </p>
+          }
+        </div>
       </div>
 
       @if (offersEnvelope()) {
@@ -277,7 +438,12 @@
     }
 
     <div class="cluster dialog-actions">
-      <button type="submit" class="btn btn-primary" [disabled]="busy()">
+      <button
+        type="submit"
+        class="btn btn-primary"
+        [disabled]="busy() || saveBlocked()"
+        [attr.aria-describedby]="splitting() ? 'split-remainder' : null"
+      >
         {{ (busy() ? 'common.saving' : 'common.save') | t }}
       </button>
       <button type="button" class="btn btn-secondary" [disabled]="busy()" (click)="closed.emit()">

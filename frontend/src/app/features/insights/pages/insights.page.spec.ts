@@ -17,6 +17,8 @@ import {
   SpendingByCategory,
 } from '../data/reports.models';
 import { ReportsService } from '../data/reports.service';
+import { Tag } from '../../categories/data/tag.models';
+import { TagsService } from '../../categories/data/tags.service';
 import { InsightsPage } from './insights.page';
 
 function month(period: string, overrides: Partial<MonthFigures> = {}): MonthFigures {
@@ -151,6 +153,8 @@ describe('InsightsPage', () => {
       income?: IncomeAndSpending;
       where?: SpendingByCategory;
       failWith?: ApiError;
+      /** The household's tags (#96); none unless given. */
+      tags?: readonly Tag[];
     } = {},
   ): Promise<ComponentFixture<InsightsPage>> {
     const auth = fakeAuth({
@@ -173,6 +177,20 @@ describe('InsightsPage', () => {
         provideHttpClientTesting(),
         { provide: AuthService, useValue: auth },
         { provide: ReportsService, useValue: reports },
+        {
+          provide: TagsService,
+          useValue: {
+            list: vi.fn().mockReturnValue(
+              of({
+                content: [...(options.tags ?? [])],
+                page: 0,
+                size: 200,
+                totalElements: options.tags?.length ?? 0,
+                totalPages: 1,
+              }),
+            ),
+          },
+        },
       ],
     });
     await TestBed.inject(I18nService).use('en-GB');
@@ -476,5 +494,58 @@ describe('InsightsPage', () => {
     });
 
     expect(buttonNamed(root(fixture), /Try again/)).toBeTruthy();
+  });
+  describe('Tag (#96)', () => {
+    const VACATION: Tag = { id: 'g1', name: 'Vacation', transactionCount: 4 };
+
+    async function chooseTag(fixture: ComponentFixture<InsightsPage>, value: string) {
+      const select = root(fixture).querySelector<HTMLSelectElement>('#insights-tag')!;
+      select.value = value;
+      select.dispatchEvent(new Event('change'));
+      await settle(fixture);
+    }
+
+    it('is not offered when the household has no tags', async () => {
+      const fixture = await render();
+
+      expect(root(fixture).querySelector('#insights-tag')).toBeNull();
+    });
+
+    it('asks both reports again with the tag, and says only its rows count', async () => {
+      const fixture = await render({ tags: [VACATION] });
+
+      await chooseTag(fixture, 'g1');
+
+      expect(reports.incomeAndSpending).toHaveBeenLastCalledWith('2025-09', '2026-08', 'g1');
+      expect(reports.spendingByCategory).toHaveBeenLastCalledWith('2026-07', '2026-07', 'g1');
+      expect(text(fixture)).toContain('Only transactions tagged Vacation.');
+      expect(text(fixture)).toContain('Showing transactions tagged Vacation.');
+    });
+
+    it('keeps the tag as the range and the month change, and drops it for All transactions', async () => {
+      const fixture = await render({ tags: [VACATION] });
+      await chooseTag(fixture, 'g1');
+
+      buttonNamed(root(fixture), /^Last 3 months$/).click();
+      await settle(fixture);
+      expect(reports.incomeAndSpending).toHaveBeenLastCalledWith('2026-06', '2026-08', 'g1');
+
+      await chooseTag(fixture, '');
+      expect(reports.incomeAndSpending).toHaveBeenLastCalledWith('2026-06', '2026-08');
+      expect(reports.spendingByCategory).toHaveBeenLastCalledWith('2026-07', '2026-07');
+      expect(text(fixture)).not.toContain('Only transactions tagged');
+    });
+
+    it('keeps the figures and the choice that were showing when the tagged reports fail', async () => {
+      const fixture = await render({ tags: [VACATION] });
+      reports.incomeAndSpending.mockReturnValue(
+        throwError(() => new ApiError(500, 'internal-error')),
+      );
+
+      await chooseTag(fixture, 'g1');
+
+      expect(text(fixture)).not.toContain('Only transactions tagged');
+      expect(root(fixture).querySelector('[role="alert"]')).not.toBeNull();
+    });
   });
 });

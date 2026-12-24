@@ -18,6 +18,7 @@ import {
 import { CategoryGroup, groupByKind } from '../data/category-tree';
 import { Category, categoryKindKey } from '../data/category.models';
 import { PayeeRulesComponent } from '../../check-in/components/payee-rules.component';
+import { TagsSectionComponent } from './tags-section.component';
 import { CategoriesService } from '../data/categories.service';
 
 /** What the dialog is open for. A `null` category means "add one". */
@@ -57,6 +58,7 @@ interface PendingAction {
     CategoryDialogComponent,
     ConfirmDialogComponent,
     PayeeRulesComponent,
+    TagsSectionComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './categories.page.html',

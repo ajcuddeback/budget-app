@@ -45,6 +45,29 @@
       </section>
     }
 
+    @if (tags().length > 0) {
+      <!-- Applies to both cards, so it sits above them rather than in one (#96). -->
+      <div class="tag-choice">
+        <div class="field">
+          <label for="insights-tag">{{ 'insights.tag.label' | t }}</label>
+          <select
+            id="insights-tag"
+            class="input"
+            [value]="tagId()"
+            (change)="chooseTag($any($event.target).value)"
+          >
+            <option value="">{{ 'insights.tag.all' | t }}</option>
+            @for (tag of tags(); track tag.id) {
+              <option [value]="tag.id" [selected]="tag.id === tagId()">{{ tag.name }}</option>
+            }
+          </select>
+        </div>
+        @if (tagName(); as name) {
+          <p class="card-note">{{ 'insights.tag.note' | t: { name } }}</p>
+        }
+      </div>
+    }
+
     <div class="insights-grid">
       <!-- 1. Income vs spending. -->
       <section class="card insights-card" aria-labelledby="insights-income-heading">

@@ -121,6 +121,16 @@ import { CHECK_IN_API } from '../fixtures/check-in-api.generated.js';
 /** A generated response by its key, or undefined. The keys are built at run time from a request. */
 const generated = (key: string): unknown => (DEBT_API as Record<string, unknown>)[key];
 
+/** A ledger row's split lines (#96); a fixture row without any is not split. */
+function splitLinesOf(row: object): readonly { categoryId: string | null }[] {
+  return 'splits' in row && Array.isArray(row.splits) ? row.splits : [];
+}
+
+/** A ledger row's tags (#96); a fixture row without any has none. */
+function tagsOfRow(row: object): readonly { id: string }[] {
+  return 'tags' in row && Array.isArray(row.tags) ? row.tags : [];
+}
+
 /** A two-place amount string as whole cents, so the mock never puts money through a double. */
 function cents(amount: string): bigint {
   const negative = amount.startsWith('-');
@@ -1681,6 +1691,7 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
       const from = url.searchParams.get('from');
       const to = url.searchParams.get('to');
       const search = (url.searchParams.get('search') ?? '').toLowerCase();
+      const tagId = url.searchParams.get('tagId');
 
       // A recorded correction has the fixture rows' shape; the cast keeps their field types.
       const rows = [
@@ -1690,8 +1701,22 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
         if (accountId && one.accountId !== accountId) return false;
         // Transfers have no category and never will: moving money between your own accounts is
         // neither income nor spending, so they stay out of the work queue (the server agrees).
-        if (uncategorised && (one.categoryId !== null || one.transfer)) return false;
-        if (categoryId && one.categoryId !== categoryId) return false;
+        // A split row's lines are its categories (#96, rule 18): it needs one when a line has
+        // none, and a category filter finds it by any line.
+        const lines = splitLinesOf(one);
+        const needs =
+          lines.length > 0
+            ? lines.some((line) => line.categoryId === null)
+            : one.categoryId === null;
+        if (uncategorised && (!needs || one.transfer)) return false;
+        if (
+          categoryId &&
+          (lines.length > 0
+            ? !lines.some((line) => line.categoryId === categoryId)
+            : one.categoryId !== categoryId)
+        )
+          return false;
+        if (tagId && !tagsOfRow(one).some((tag) => tag.id === tagId)) return false;
         if (from && one.date < from) return false;
         if (to && one.date > to) return false;
         if (search) {
@@ -1709,10 +1734,22 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
           ? rows.reduce((sum, one) => sum + Number(one.amount), 0).toFixed(2)
           : null;
 
+      // With a tag, the server also sums every matching row, in cents here so no double is used.
+      const tagTotals = tagId
+        ? {
+            tagTotal:
+              currencies.size === 1
+                ? fromCents(rows.reduce((sum, one) => sum + cents(one.amount), 0n))
+                : null,
+            tagTotalCurrency: currencies.size === 1 ? [...currencies][0] : null,
+          }
+        : {};
+
       return json(route, 200, {
         content: rows,
         pageTotal: total,
         pageTotalCurrency: currencies.size === 1 ? [...currencies][0] : null,
+        ...tagTotals,
         page: 0,
         size: 50,
         totalElements: rows.length,

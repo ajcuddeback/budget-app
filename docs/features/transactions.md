@@ -159,6 +159,20 @@ several categories; the account still moves once, by the total. A **tag** is a f
 - Insights (Reporting) gains a **Tag** choice beside the range; the charts and tables then count
   only that tag's rows.
 
+**Web, as built.** *Left to split* is `core/money` arithmetic (exact `bigint` minor units, never a
+`Number`), display only, and shows up to four places so a remainder of `0.0001` is never shown as
+a zero it is not. A line is an unsigned amount of at most four places, above zero. A split row
+offers no *Put in envelope* or *This is a transfer…* (both refused, rule 15). The Tag filter, and
+Insights' Tag choice, appear only when the household has tags; Insights' sits above both cards,
+since it applies to both, and the CSV downloads take the same `tagId`. A tag's count on the
+Categories page opens the ledger on that tag (`/transactions?tagId=`). A name left typed in the
+Tags box is added on Save rather than lost.
+
+**A newer phone on an older server** offers neither **Split** nor **Tags** (nor the Tag filter or
+choice) until `GET /api/tags` answers: that server would refuse both fields (`400`), so the phone
+sends `splits` and `tags` only when the person used them, and `tags` on `PATCH` only when they
+changed. A tag name still in the box when **Save** is pressed is added, as if Enter had been.
+
 **An older phone** shows a split row at its total and as "Needs a category" (it has no idea of
 lines; there is no category it could show). Its *Categorise* is refused with
 `409 transaction-split`, so nothing it does can break the lines; an update shows the split.

@@ -1544,6 +1544,21 @@ class DemoFixtureIT extends ApiTestBase {
         {"2026-08-20", "-92.15", "acc-0001", null, "PENDING"},
     };
 
+    /**
+     * Rows of {@link #DEMO_LEDGER} the demo household split (#96), by {@code date amount}: each
+     * line's category and amount. {@code txn-0007} is Metro Power, part home and part car charging.
+     * The row's own category in {@code DEMO_LEDGER} is its first line's, which the mobile
+     * household, seeded from the same table and never split, keeps.
+     */
+    static final Map<String, String[][]> DEMO_SPLITS =
+            Map.of(
+                    "2026-08-15 -128.30",
+                    new String[][] {{"cat-0005", "-98.30"}, {"cat-0007", "-30.00"}});
+
+    private static String[][] splitLinesOf(String[] row) {
+        return DEMO_SPLITS.get(row[0] + " " + row[1]);
+    }
+
     /** Transfers, both legs: {@code date, amount, from, to}. August's is DEMO_TRANSFER. */
     static final String[][] DEMO_TRANSFERS = {
         {"2025-10-16", "300.00", "acc-0001", "acc-0002"},
@@ -1664,16 +1679,13 @@ class DemoFixtureIT extends ApiTestBase {
                     owner.post(
                             "/api/transactions",
                             """
-                            {"accountId":"%s","date":"%s","amount":"%s","categoryId":%s,
-                             "status":"%s"}
+                            {"accountId":"%s","date":"%s","amount":"%s",%s,"status":"%s"}
                             """
                                     .formatted(
                                             accounts.get(row[2]),
                                             row[0],
                                             row[1],
-                                            row[3] == null
-                                                    ? "null"
-                                                    : "\"" + categories.get(row[3]) + "\"",
+                                            filing(row, categories),
                                             row[4]));
             if (created.status() != 201) {
                 throw new AssertionError("could not seed a demo transaction: " + created.body());
@@ -1694,6 +1706,23 @@ class DemoFixtureIT extends ApiTestBase {
         categories.forEach((name, id) -> stable.put(id, name));
         accounts.forEach((name, id) -> stable.put(id, name));
         return stable;
+    }
+
+    /** A demo row's {@code categoryId}, or its {@code splits} when the household split it. */
+    private static String filing(String[] row, Map<String, UUID> categories) {
+        String[][] lines = splitLinesOf(row);
+        if (lines == null) {
+            return "\"categoryId\":"
+                    + (row[3] == null ? "null" : "\"" + categories.get(row[3]) + "\"");
+        }
+        StringBuilder splits = new StringBuilder("\"splits\":[");
+        for (int i = 0; i < lines.length; i++) {
+            splits.append(i == 0 ? "" : ",")
+                    .append(
+                            "{\"categoryId\":\"%s\",\"amount\":\"%s\"}"
+                                    .formatted(categories.get(lines[i][0]), lines[i][1]));
+        }
+        return splits.append("]").toString();
     }
 
     /** The demo household's categories, by the stable names {@code demo-data.ts} uses. */
@@ -2705,7 +2734,9 @@ class DemoFixtureIT extends ApiTestBase {
                                     row[0],
                                     row[1],
                                     row[2],
-                                    row[3] == null ? "null" : "\"" + row[3] + "\"",
+                                    row[3] == null || splitLinesOf(row) != null
+                                            ? "null"
+                                            : "\"" + row[3] + "\"",
                                     row[4]));
         }
         for (String[] t : DEMO_TRANSFERS) {

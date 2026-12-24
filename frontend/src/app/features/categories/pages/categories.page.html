@@ -202,6 +202,9 @@
       </section>
     }
 
+    <!-- Made by naming them on a transaction; renamed, merged and deleted here (#96). -->
+    <app-tags-section [canWrite]="canWrite()" />
+
     <!-- Created only by completing a weekly check-in; listed and removable here. -->
     <app-payee-rules [canWrite]="canWrite()" />
   }

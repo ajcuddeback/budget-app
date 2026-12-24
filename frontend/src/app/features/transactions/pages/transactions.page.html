@@ -137,6 +137,26 @@
             />
           </div>
 
+          @if (tags().length > 0 || filterTagId() !== '') {
+            <div class="field">
+              <label for="filter-tag">{{ 'transactions.tagFilter' | t }}</label>
+              <select
+                id="filter-tag"
+                class="input"
+                [value]="filterTagId()"
+                (change)="setTagFilter($any($event.target).value)"
+              >
+                <option value="">{{ 'transactions.allTags' | t }}</option>
+                @for (tag of tags(); track tag.id) {
+                  <!-- [selected] as well: the tags can arrive after the select first renders. -->
+                  <option [value]="tag.id" [selected]="tag.id === filterTagId()">
+                    {{ tag.name }}
+                  </option>
+                }
+              </select>
+            </div>
+          }
+
           <div class="field filter-search">
             <label for="filter-search">{{ 'transactions.search' | t }}</label>
             <input
@@ -217,6 +237,19 @@
               <!-- Mixed currencies. Never a converted figure (ADR-0022). -->
               <p class="ledger-total field-hint">{{ 'transactions.mixedCurrencies' | t }}</p>
             }
+            @if (showsTagTotal()) {
+              <!-- Every matching row across all pages, summed by the server (rule 22). -->
+              @if (tagTotal(); as total) {
+                <p class="ledger-total tag-total">
+                  {{ 'transactions.tagTotal' | t: { name: filterTagName() } }}
+                  <span class="total-amount">{{ total | money: tagTotalCurrency() }}</span>
+                </p>
+              } @else {
+                <p class="ledger-total tag-total field-hint">
+                  {{ 'transactions.tagMixedCurrencies' | t }}
+                </p>
+              }
+            }
           </div>
 
           @if (totalPages() > 1) {
@@ -256,6 +289,7 @@
     [defaultAccountId]="defaultAccountId()"
     [today]="today()"
     [payeeSuggestions]="payeeSuggestions()"
+    [tagSuggestions]="tagNames()"
     [envelopes]="dialogEnvelopes()"
     [planCandidates]="formCandidates()"
     [planAvailable]="formPlanAvailable()"
