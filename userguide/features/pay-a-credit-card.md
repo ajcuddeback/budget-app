@@ -84,6 +84,30 @@ page links to it as **In your debt plan**.
 
 You can also pay a card, or several at once, from **Transactions**. See [Pay a card](pay-a-card.md).
 
+## Get a reminder on your phone
+
+In the mobile app, when a purchase on a card has been unpaid for 5 days, your phone shows one
+notification at 9 in the morning: **Time to pay your card**. It doesn't show the amount or the
+shop, so nobody glancing at your lock screen learns anything. Tap it to open the card's page.
+
+You get one reminder for each purchase, and none for a purchase that's already paid. The first time
+there's something to remind you about, your phone asks whether Budget Owl may send notifications.
+
+To turn reminders off, or back on:
+
+1. In the mobile app, select **More**, then **Preferences**.
+2. Under **Reminders**, switch **Card reminders** off or on.
+
+   ![Preferences in the mobile app, with Card reminders switched on under Reminders.](../images/pay-a-credit-card--phone-reminders.png)
+
+   The setting is for this phone only. If you said no to notifications, the switch stays off and
+   tells you to allow them in your phone's settings.
+
+A **viewer** doesn't get reminders, because they can't pay the card.
+
+A reminder can still arrive for a purchase paid on another device if you haven't opened the app
+on this phone since. Opening the app before then cancels it.
+
 ## Undo a payment
 
 Under **Recent payments**, select **Undo** beside the payment and confirm. The payment is deleted
