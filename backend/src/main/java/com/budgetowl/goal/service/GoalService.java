@@ -63,7 +63,6 @@ import java.util.stream.Collectors;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataIntegrityViolationException;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -1607,9 +1606,6 @@ public class GoalService {
     }
 
     private static Pageable pageable(int page, int size) {
-        int clamped =
-                Math.clamp(
-                        size <= 0 ? PageResponse.DEFAULT_SIZE : size, 1, PageResponse.MAXIMUM_SIZE);
-        return PageRequest.of(Math.max(page, 0), clamped);
+        return PageResponse.request(page, size);
     }
 }
