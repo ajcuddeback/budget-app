@@ -161,6 +161,12 @@ Three blocks:
    and the server's copy is fresh, and says so. The server accepts only the listed names (`400`
    otherwise), applies the new zone to the clock without a restart, and the field is optional
    on the `PATCH`.
+   Under them, **Notifications** (#152, ADR-0074, [notifications.md](notifications.md)): off by
+   default, a Turn on/Turn off button (`notificationsEnabled`), refused `422 notifications-no-key`
+   without the instance key (`notificationsConfigured` says whether it is set), the plain sentences
+   of what is sent and to whom, and a separate **Allow servers on this network** button
+   (`notificationsLanAllowed`) saying it also allows `http://` to those addresses and that the server
+   itself and metadata addresses are always refused. Stored in `instance_settings` (V79).
 2. **Signing in** — registration open or closed; password login; OIDC configuration. The lockout
    rule is stated here, beside the switch it governs.
 3. **Accounts** — who can sign in, their status and when they joined. Read-only in this slice.

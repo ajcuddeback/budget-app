@@ -21,6 +21,7 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 - **Where you went over.** When a month goes over, Budget and Home say which account the extra came out of, and which card it sits on. (#30)
 - **Tips to avoid card interest.** Budget, Home and a card's page suggest paying a card before its due date, show the sums, and can be dismissed. (#31)
 - Admin has a new System health page: your last backup and whether it failed, how full your disks are, and whether background tasks ran.
+- **Reminders on your phone.** Get a nudge before a bill or debt payment is due, or when bank sync needs you, through your own ntfy server or a webhook. Off until your administrator turns it on, and messages leave out names and amounts unless you ask. (#152)
 
 ### Fixed
 

@@ -270,6 +270,20 @@ the same way, with three differences:
   refused prices that agree within ×1.5 on three days of a fortnight override either.
 
 
+**Notifications** (ADR-0074) are the third outbound path, and the first whose destination a
+**member** chooses rather than the environment. Off until the administrator switches them on; then
+each member may name their own ntfy topic or webhook:
+- **The destination is a secret.** The URL (with the topic) and any token are sealed with the
+  instance key (`BUDGETOWL_CONNECTIONS_KEY`), bound to the member, household and purpose, and never
+  returned: the API says only the kind, the host and whether a token is saved.
+- **Every send is address-checked at connection time** on the exact addresses the socket uses:
+  loopback, link-local, metadata and other non-public addresses always refused; private ranges and
+  `http://` (to them only) only with the administrator's second switch. Direct (no proxy), no
+  redirects, one 5-second deadline, at most 4 KB of the answer read and never shown.
+- **The content is minimal by default**: no names or amounts unless the member turns them on; never
+  balances or account numbers. Alerts are worked out as the member, through the services their own
+  screens read. A send is claimed in the database before it is made, so it is never repeated.
+
 ## Database privileges (ADR-0030)
 
 **The application does not connect as the role that owns the schema.** Two roles: the owner runs

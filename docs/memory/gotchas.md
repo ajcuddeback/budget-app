@@ -1671,3 +1671,17 @@ applied to database") and the app does not start. Merge and ship them together, 
 later-merged branch above the highest released version before it reaches `main` (bank's `V80` was
 renamed `V69` for this reason). Never turn on
 `outOfOrder` to paper over it: the lower migration would run after schema it did not expect.
+
+## Two `SecretSealer` callers must not share an AAD shape
+
+(2026-12-24, notifications, ADR-0074.) The bank credential's AAD starts with the ASCII purpose
+`budgetowl:bank-credential` and a provider byte. A second kind of sealed secret under the same key
+uses `SecretBinding`: a leading `0x02` and a length-prefixed purpose, so no binding's AAD can equal a
+bank AAD and one purpose's ciphertext never opens as another's. Add a purpose there; never reuse
+`SecretContext` for something that is not a bank credential.
+
+## A symlinked `node_modules` in a worktree is not ignored
+
+A worktree can borrow the main checkout's `node_modules` with a symlink. `frontend/`'s is ignored,
+but `tools/ui/`'s shows as untracked, because a pattern ending in `/` matches only a directory.
+Exclude it when adding (`git add -A -- . ':!tools/ui/node_modules'`), and never commit the link.

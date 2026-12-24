@@ -1,6 +1,6 @@
 # Feature: Notifications to a self-hosted ntfy server or a webhook
 
-- **Status:** In progress — 0.7.0 (#152)
+- **Status:** Shipped — API, web, phone and user guide (0.7.0, #152)
 - **Owner:** Repository owner
 - **Last updated:** 2026-12-24
 - **Related:** ADR-0074, ADR-0066 (the instance key), ADR-0016, ADR-0050, ADR-0070 (System health),
@@ -81,8 +81,10 @@ something is due, never what or how much.
       `KEY_UNAVAILABLE`, or one that has been `PROVIDER_DOWN`, `PARTIAL` or `RATE_LIMITED` with no
       successful sync for 24 hours.
     - **A System health job failed** — administrator only: a registered background job whose last
-      run failed (ADR-0070). The switch is refused (`403 not-instance-admin`) to anybody else, and the
-      alert stops if the person stops being the administrator.
+      run ended `FAILED` or `PARTLY_FAILED` (ADR-0070), **at most once per job per day** (UTC), since
+      a job failing every ten minutes is one problem and the run records start again at a restart.
+      The switch is refused (`403 not-instance-admin`) to anybody else, and the alert stops if the
+      person stops being the administrator.
 12. **Only what the member may read.** Alerts are worked out through the same household-scoped,
     membership-checked services the member's own screens read (`BillService.list`,
     `BankConnectionService.list`), as that member. A member who has left the household gets nothing.
@@ -180,10 +182,13 @@ destination to test), `notification-token-host-changed` (422), `stale-version` (
 
 ## UI
 
+- **System health** lists the sender as **Notifications** (`NOTIFICATIONS`, every 15 minutes), Off
+  while the switch is off or there is no key.
 - **Admin → This instance → Notifications**: what the switch does, exactly what is sent and to
   whom, a Turn on/Turn off button (or, without the key, how to add one), and under it **Allow servers
   on this network** with its own explanation.
-- **Settings (web: Preferences; phone: Settings → Notifications)**: a Notifications section.
+- **Settings (web: Preferences, a Notifications card; phone: More → Preferences → Notifications,
+  its own screen at `/more/preferences/notifications`)**:
   - Instance off: one line, "Your administrator has not turned notifications on."
   - No destination: choose ntfy or webhook, fill the fields, Save. The help under the server says a
     self-hosted ntfy is recommended and that the public ntfy.sh can read what is sent.
@@ -265,8 +270,14 @@ holding a database backup.
   contains the URL, topic or token, the instance switch, `notifications-no-key`, `keepToken` across
   hosts, `systemHealth` for a non-administrator, test rate limit, both transports.
 - `NotificationJobIT`: a bill due tomorrow is sent once; a second run and a "restart" (a new job
-  object over the same database) send nothing more; a failure backs off and shows on `GET`; content
-  carries no names or amounts unless turned on; nothing is sent with the switch off.
+  object over the same database) send nothing more; a claim left `SENDING` is never resent; a
+  failure backs off and shows on `GET`; content carries no names or amounts unless turned on;
+  nothing is sent with the switch off; System health alerts reach the administrator once and never
+  a member; the sender reads Off on System health while switched off.
+- `NotificationsUpgradeIT`: V79 over a V76 install shaped like the demo household: both switches
+  off, both tables empty, balances unchanged, the sender does nothing.
+- `SecretBindingSealTest`: a bound secret opens only for its member, household and purpose, never
+  as a bank credential, and re-seals under a rotated key.
 
 ### Accepted risks
 
@@ -288,6 +299,11 @@ holding a database backup.
 - A destination sealed under a key that is no longer configured reads `KEY_UNAVAILABLE` and is not
   tried until it is set up again.
 - A month boundary: a lead of 3 days on the 30th reads the next month's bills too.
+- **Key rotation.** `NotificationKeyRotation` re-seals every destination under the current key at
+  start-up, as the bank credentials are (ADR-0066 rule 3c).
+- **Ports.** A URL may name the scheme's own port or any port from 1024 up; 1 to 1023 (mail and
+  other system services) are refused.
+- **Upgrading.** An existing install sees Notifications in Admin, off, and nothing else changes.
 
 ## Out of scope
 
