@@ -23,12 +23,14 @@ import org.springframework.test.context.DynamicPropertySource;
 import org.testcontainers.containers.PostgreSQLContainer;
 
 /**
- * An instance upgrading across {@code V80} (#153, calendar-feed.md, ADR-0075): calendar links are
- * off, nobody has one, the feed route answers nothing, and the bills read as they did.
+ * An instance upgrading from 0.6.11 to 0.7.0 across {@code V80} (#153, calendar-feed.md, ADR-0075):
+ * calendar links are off, nobody has one, the feed route answers nothing, and the bills read as
+ * they did.
  *
- * <p>The database is migrated to {@code V76}, the release before, and given the demo household's
- * bills as {@code tools/ui/fixtures/demo-data.ts} has them: rent on the 1st, which goes up by a
- * dated row, and a weekly cleaner. The application then starts and Flyway applies {@code V80}.
+ * <p>The database is migrated to {@code V67}, the last migration 0.6.11 shipped, and given two of
+ * the demo household's bills ({@code tools/ui/fixtures/demo-data.ts}): rent on the 1st and a weekly
+ * cleaner. The application then starts and Flyway applies everything 0.7.0 adds, {@code V80} among
+ * it.
  */
 @SpringBootTest
 @DisplayNameGeneration(DisplayNameGenerator.ReplaceUnderscores.class)
@@ -43,7 +45,7 @@ class CalendarFeedUpgradeIT {
 
     static {
         POSTGRES.start();
-        PayoffPlanExtraUpgradeIT.migrate(POSTGRES, "76");
+        PayoffPlanExtraUpgradeIT.migrate(POSTGRES, "67");
         try (Connection owner = PayoffPlanExtraUpgradeIT.connect(POSTGRES)) {
             owner.setAutoCommit(false);
             PayoffPlanExtraUpgradeIT.household(owner, OWNER, "ada@example.com", DEMO, "Demo");
@@ -53,7 +55,7 @@ class CalendarFeedUpgradeIT {
             terms(owner, CLEANER, null, "60.00");
             owner.commit();
         } catch (SQLException e) {
-            throw new IllegalStateException("could not seed the V76 database", e);
+            throw new IllegalStateException("could not seed the V67 database", e);
         }
     }
 

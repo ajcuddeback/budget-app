@@ -19,10 +19,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
-/**
- * A member's own calendar link (ADR-0075). Authenticated like every other route; a {@code VIEWER}
- * may use all three, because the link is read-only.
- */
+/** A member's own calendar link (ADR-0075). Any role, {@code VIEWER} included: it is read-only. */
 @RestController
 @RequestMapping("/api/calendar-feeds")
 public class CalendarFeedController {

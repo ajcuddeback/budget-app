@@ -9,23 +9,9 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * Writes an iCalendar document (RFC 5545) of all-day events.
- *
- * <p><b>A pure function of what it is given.</b> No clock, no database, no household: the feed's
- * content is decided elsewhere ({@link CalendarFeedService}), and this only has to get the format
- * right, which is where the security lives for a document assembled from names people typed.
- *
- * <ul>
- *   <li><b>Every {@code TEXT} value is escaped</b> (RFC 5545 §3.3.11): backslash, semicolon, comma
- *       and newline. A bill named {@code "Rent\nEND:VEVENT\nBEGIN:VEVENT"} must stay one summary
- *       rather than becoming a second event, and a comma must not split a value. Any other control
- *       character is dropped: the format has no escape for one, and a calendar app's parser is not
- *       somewhere to find out what a raw {@code \r} or {@code \0} does.
- *   <li><b>Lines are folded at 75 octets</b> (§3.1), counted in UTF-8 bytes rather than Java chars,
- *       and never inside a multi-byte character: a fold through the middle of "é" leaves two halves
- *       that are not UTF-8, and strict parsers reject the whole feed.
- *   <li><b>{@code CRLF}</b> ends every line, the last included.
- * </ul>
+ * Writes an RFC 5545 calendar of all-day events. Every {@code TEXT} value is escaped and control
+ * characters dropped, so a bill name cannot add a property or an event; lines fold at 75 octets
+ * counted in UTF-8, never inside a character, which strict parsers reject.
  */
 public final class IcsWriter {
 

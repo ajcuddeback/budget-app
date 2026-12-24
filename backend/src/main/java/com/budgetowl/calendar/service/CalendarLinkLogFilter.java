@@ -12,24 +12,18 @@ import org.springframework.beans.factory.SmartInitializingSingleton;
 import org.springframework.stereotype.Component;
 
 /**
- * Drops any log line that carries a calendar link, from any logger at any level (ADR-0075).
- *
- * <p>The link's path is its credential and it never expires. Spring Security's {@code
- * FilterChainProxy} writes {@code "Securing GET /cal/<token>.ics"} at {@code DEBUG} and {@code
- * DispatcherServlet} writes the path again, and an operator turns {@code DEBUG} on exactly when
- * something is wrong. A level in {@code application.yml} would be undone by one environment
- * variable and would hide those loggers' useful output for every other route, so this is a filter
- * in front of every logger instead, as {@code HttpClientLogSilencer} is for the bank client.
- *
- * <p>Cheap by construction: a {@code contains} on the message format and on string arguments, and
- * the pattern only when that matches. Objects are never {@code toString}-ed here. {@code
- * CalendarFeedIT.the_token_never_reaches_the_log_even_at_debug} proves it, with the root logger at
- * {@code DEBUG}.
+ * Drops any log line carrying a calendar link, from any logger at any level (ADR-0075). {@code
+ * FilterChainProxy} and {@code DispatcherServlet} print request paths at {@code DEBUG}, and a
+ * logger level would be one environment variable from undone, so this sits in front of all of them,
+ * as {@code HttpClientLogSilencer} does for the bank client. Never {@code toString}s an argument.
  */
 @Component
 public class CalendarLinkLogFilter extends TurboFilter implements SmartInitializingSingleton {
 
     private static final String MARK = "/cal/";
+
+    /** Bounds the walk, so a cycle of causes cannot loop. */
+    private static final int MAXIMUM_CAUSES = 16;
 
     /** A token-length segment after {@code /cal/}: what a link looks like in a request line. */
     private static final Pattern LINK = Pattern.compile("/cal/[A-Za-z0-9_-]{20,}");
@@ -61,6 +55,15 @@ public class CalendarLinkLogFilter extends TurboFilter implements SmartInitializ
                 if (param instanceof CharSequence text && carriesALink(text.toString())) {
                     return FilterReply.DENY;
                 }
+            }
+        }
+        // An exception's message can carry the path too, at any depth of its causes.
+        int depth = 0;
+        for (Throwable cause = failure;
+                cause != null && depth < MAXIMUM_CAUSES;
+                cause = cause.getCause(), depth++) {
+            if (carriesALink(cause.getMessage())) {
+                return FilterReply.DENY;
             }
         }
         return FilterReply.NEUTRAL;

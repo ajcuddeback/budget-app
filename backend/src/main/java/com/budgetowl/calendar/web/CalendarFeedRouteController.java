@@ -13,20 +13,9 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 /**
- * {@code GET /cal/{token}.ics}: the calendar feed (ADR-0075).
- *
- * <p><b>The seventh public route, and the only one whose caller is never authenticated.</b> A
- * calendar app cannot send a cookie or a header, so the token in the path is the credential. It is
- * permitted for {@code GET} only, in {@code SecurityConfig}, and listed in {@code
- * AuthorizationIT}'s public set.
- *
- * <p>Every refusal is the {@code 404} a missing route gets — {@link NoResourceFoundException},
- * answered by {@code ApiExceptionHandler} like any other — so nothing tells a stranger whether the
- * feature is on or a token ever worked. A session cookie sent along is ignored: only the token is
- * read.
- *
- * <p>{@code Cache-Control: private}, so no shared cache keeps a household's calendar, and {@code
- * Referrer-Policy: no-referrer}, so the link never travels in a {@code Referer}.
+ * {@code GET /cal/{token}.ics}, the seventh public route and the only one whose caller is never
+ * authenticated: a calendar app can send neither cookie nor header (ADR-0075). Every refusal is the
+ * {@code 404} of a missing route, so nothing says whether the feature is on or a token worked.
  */
 @RestController
 public class CalendarFeedRouteController {
@@ -52,7 +41,7 @@ public class CalendarFeedRouteController {
                                                 HttpMethod.GET, "/cal/{file}", "/cal/{file}"));
         return ResponseEntity.ok()
                 .contentType(TEXT_CALENDAR)
-                .header(HttpHeaders.CACHE_CONTROL, "private")
+                .header(HttpHeaders.CACHE_CONTROL, "no-store, private")
                 .header("Referrer-Policy", "no-referrer")
                 .body(calendar);
     }
