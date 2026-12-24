@@ -98,8 +98,8 @@ budgetowl:
   # Filled in by Maven at build time (pom.xml, budgetowl.version), so the jar knows its version.
   version: "@budgetowl.version@"
   security:
-    # BCrypt via DelegatingPasswordEncoder, strength >= 12 (security-model.md). Configurable only
-    # so the test suite can run a cheap factor; a deployment has no reason to lower it.
+    # BCrypt via DelegatingPasswordEncoder, strength >= 12 (security-model.md). It may be raised;
+    # SecurityProperties refuses to start below 12. Tests swap the encoder bean instead.
     bcrypt-strength: ${BCRYPT_STRENGTH:12}
     session:
       # Absolute cap, server-enforced, independent of activity.

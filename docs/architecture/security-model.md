@@ -94,6 +94,8 @@ Rules:
 
 - Hash with **BCrypt** (strength ≥ 12) via `DelegatingPasswordEncoder`, so the algorithm can be
   upgraded later without a flag day.
+- The application **refuses to start** with `BCRYPT_STRENGTH` below 12 (`SecurityProperties`). There
+  is no override: the test suite swaps the encoder bean (`FastPasswordHashing`) instead.
 - **Never** log, return, or include a password or hash in any DTO, error, or trace.
 - Minimum length 12, no composition rules, and check against a breached-password list.
   Length beats complexity; NIST agrees.

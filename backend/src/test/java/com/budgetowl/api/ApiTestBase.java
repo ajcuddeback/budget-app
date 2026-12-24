@@ -1,6 +1,7 @@
 package com.budgetowl.api;
 
 import com.budgetowl.auth.service.AuthRateLimiter;
+import com.budgetowl.config.FastPasswordHashing;
 import com.budgetowl.debt.service.TermsSolveRateLimiter;
 import com.budgetowl.imports.service.ImportRateLimiter;
 import com.budgetowl.instance.service.MetaRateLimiter;
@@ -15,8 +16,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
+import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.test.context.TestPropertySource;
 
 /**
  * The application, over real HTTP, against a real PostgreSQL.
@@ -26,14 +27,15 @@ import org.springframework.test.context.TestPropertySource;
  * the session cookie's attributes. A servlet simulation can be configured to pass while the real
  * chain fails, and this is the one feature where that would matter most.
  *
- * <p>Two properties are overridden, both to make the suite runnable rather than to make it pass:
- * BCrypt's cost, because a 250ms hash per login turns this into a suite nobody runs; and the
- * session cookie's {@code Secure} flag, because the tests speak plain HTTP. {@code
+ * <p>Two things are overridden, both to make the suite runnable rather than to make it pass:
+ * BCrypt's cost, because a 250ms hash per login turns this into a suite nobody runs ({@link
+ * FastPasswordHashing}, since configuration cannot lower it); and the session cookie's {@code
+ * Secure} flag, because the tests speak plain HTTP. {@code
  * TransportIT.givesTheBrowserASessionCookieABrowserCanDefend} asserts the shipped default is the
  * opposite.
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
-@TestPropertySource(properties = "budgetowl.security.bcrypt-strength=4")
+@Import(FastPasswordHashing.class)
 public abstract class ApiTestBase extends PostgresTestBase {
 
     protected static final String OWNER_EMAIL = "ada@example.com";

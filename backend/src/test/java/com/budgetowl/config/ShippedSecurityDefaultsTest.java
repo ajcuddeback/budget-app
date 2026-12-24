@@ -18,8 +18,9 @@ class ShippedSecurityDefaultsTest {
 
     @Test
     void anInstallThatSetsNothingHashesPasswordsAtCostTwelveOrMore() throws IOException {
-        // Legacy defect 4 (docs/domain/legacy-app.md): bcrypt cost 10. Tests run at 4 by override
-        // (ApiTestBase), so nothing else would notice the shipped default dropping.
+        // Legacy defect 4 (docs/domain/legacy-app.md): bcrypt cost 10. The suite hashes at 4
+        // (FastPasswordHashing), so nothing else would notice the shipped default dropping;
+        // BcryptStrengthFloorTest covers a value an install sets.
         MutablePropertySources sources = new MutablePropertySources();
         new YamlPropertySourceLoader()
                 .load("application.yml", new ClassPathResource("application.yml"))

@@ -33,6 +33,7 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 - Upgrade the server first, then the phones.
 - Bank linking needs a secret key on your server, which upgrading adds to your settings file. Keep a copy of that file; see the help page on installing.
 - Update the server before the phone: the phone shows where you went over and the tips only once the server has them.
+- The server now refuses to start if `BCRYPT_STRENGTH` is set below 12, which would weaken how passwords are stored. If you set it, remove it.
 
 ## [0.6.11] - 2026-12-22
 

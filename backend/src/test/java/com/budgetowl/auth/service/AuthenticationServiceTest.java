@@ -155,7 +155,7 @@ class AuthenticationServiceTest {
 
     private static SecurityProperties properties() {
         return new SecurityProperties(
-                4,
+                SecurityProperties.MINIMUM_BCRYPT_STRENGTH,
                 new SecurityProperties.Session(Duration.ofHours(12)),
                 new SecurityProperties.Token(Duration.ofDays(30), Duration.ofDays(180)),
                 new SecurityProperties.RateLimit(
