@@ -283,7 +283,7 @@ class InvestmentPositionTest {
 
     @Test
     void following_entries_on_a_stopped_clock_still_moves_the_stamp_forward() {
-        InvestmentPosition position = aSavedPosition();
+        InvestmentPosition position = aSavedPosition("VTI");
 
         position.followEntries(new BigDecimal("1"), NOW);
         position.followEntries(new BigDecimal("2"), NOW);
