@@ -50,12 +50,15 @@ controls are the exception's conditions.** Removing any of them reopens the deci
    numbers, balances, categories, payees, notes, the household's or members' names.
 7. **The token stays out of logs and referrers.** nginx's `location /cal/` has `access_log off`;
    the API never logs the token or its hash (feed id only); error bodies report the matched
-   pattern, never the URI (`ApiProblem.instanceOf`); every response carries `Referrer-Policy:
+   pattern, never the URI (`ApiProblem.instanceOf`); `CalendarLinkLogFilter`, a Logback turbo filter,
+   drops any line carrying a link from any logger, so `FilterChainProxy` and `DispatcherServlet`
+   cannot print one at `DEBUG`; every response carries `Referrer-Policy:
    no-referrer` and `Cache-Control: private`. A test captures the API's log at `DEBUG` around a
    fetch and asserts the token is absent.
 8. **Rate-limited per IP and per token** (`CalendarFeedRateLimiter`, a fixed window like
-   `MetaRateLimiter`: 120 an hour per address, 30 an hour per token), `429` with `Retry-After`,
-   never a lock that does not lift. Unknown tokens count against the address.
+   `MetaRateLimiter`: 30 fetches an hour per token, and 120 misses an hour per address, after
+   which that address is refused outright), `429` with `Retry-After`, never a lock that does not
+   lift. Only misses count per address, because behind the stack's nginx every caller shares one.
 9. **Strict input.** `{file}` must be 43 base64url characters and `.ics`; anything else is the
    same `404` before any lookup. Every `TEXT` value is escaped per RFC 5545, so a bill name cannot
    add a property or an event.

@@ -23,6 +23,12 @@ import org.springframework.stereotype.Component;
  * limit anything. Same refusal ({@link RateLimitedException}, {@code 429} with {@code
  * Retry-After}), and never a lock that does not lift.
  *
+ * <p><b>Only misses count against an address.</b> Behind the stack's nginx every caller can share
+ * one address (deploy/README.md, "the API's socket address is always nginx's"), so counting every
+ * fetch per address would let one busy household — or one stranger — use up everybody's calendars.
+ * Counting misses bounds what a stranger can try without a real calendar ever spending it. An
+ * address over its limit is refused before any lookup, valid token or not.
+ *
  * <p><b>Keyed by the token's hash, never the token</b>: a key outlives its request.
  *
  * <p><b>Accepted risk:</b> in memory and per instance, as the other limiters document (ADR-0026).
@@ -30,7 +36,11 @@ import org.springframework.stereotype.Component;
 @Component
 public class CalendarFeedRateLimiter {
 
-    /** Fetches one address may make per {@link #WINDOW}, whatever tokens it presents. */
+    /**
+     * Fetches one address may make per {@link #WINDOW} that answer no link — unknown, malformed or
+     * dead tokens. A working link never misses, so a real calendar never spends this; see the class
+     * note on why only misses count.
+     */
     public static final int PER_ADDRESS = 120;
 
     /** Fetches of one link per {@link #WINDOW}, from anywhere. */
@@ -49,19 +59,21 @@ public class CalendarFeedRateLimiter {
     }
 
     /**
-     * Counts this fetch against both keys and refuses it if either is over its limit.
+     * Refuses the fetch if the address has missed too often, then counts it against the token.
      *
      * @param clientAddress the caller's address
      * @param tokenHash the SHA-256 of what was presented, or null when it was not even token-shaped
-     *     (only the address is counted then)
      * @throws RateLimitedException with the finite wait until the window rolls
      */
     public void requireAllowed(String clientAddress, String tokenHash) {
         Instant now = clock.instant();
         prune(now);
-        Window address = count("ip:" + clientAddress, now);
-        Duration wait = address.calls() > PER_ADDRESS ? address.until(now) : Duration.ZERO;
-        if (tokenHash != null) {
+        Window address = windows.get(addressKey(clientAddress));
+        Duration wait =
+                address != null && address.endsAfter(now) && address.calls() >= PER_ADDRESS
+                        ? address.until(now)
+                        : Duration.ZERO;
+        if (wait.isZero() && tokenHash != null) {
             Window token = count("token:" + tokenHash, now);
             if (token.calls() > PER_TOKEN && token.until(now).compareTo(wait) > 0) {
                 wait = token.until(now);
@@ -70,6 +82,15 @@ public class CalendarFeedRateLimiter {
         if (!wait.isZero()) {
             throw new RateLimitedException(wait.isNegative() ? Duration.ofSeconds(1) : wait);
         }
+    }
+
+    /** Counts a fetch that answered no link against its address. */
+    public void recordMiss(String clientAddress) {
+        count(addressKey(clientAddress), clock.instant());
+    }
+
+    private static String addressKey(String clientAddress) {
+        return "ip:" + clientAddress;
     }
 
     /** Forgets every window. No HTTP route reaches this; the test suite and a shell do. */

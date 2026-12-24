@@ -17,6 +17,8 @@
         <app-preferences-form [membership]="membership" [busy]="saving()" (saved)="save($event)" />
       </div>
     </section>
+
+    <app-calendar-link-card />
   } @else {
     <app-no-household />
   }

@@ -185,10 +185,10 @@ switch, so a client can explain why there is no button rather than offer one tha
 
 | # | Attack | Verdict and control |
 | - | ------ | ------------------- |
-| A1 | A stranger guesses a token. | 256 bits; infeasible. Rate limit per IP (`CalendarFeedRateLimiter`, 120 an hour) bounds the cost of trying anyway. |
+| A1 | A stranger guesses a token. | 256 bits; infeasible. Rate limit per address (`CalendarFeedRateLimiter`: 120 misses an hour, then every fetch from it is refused until the window rolls) bounds the cost of trying anyway. |
 | A2 | A stranger tells "switch off", "unknown", "revoked" and "member removed" apart to learn that the instance has the feature, or that a token once worked. | One code path answers all four the same `404`, with the framework's own not-found body (`CalendarFeedIT`). |
 | A3 | Timing on the token lookup. | The lookup is an index probe on the SHA-256 of the presented value, and the hash is then compared with `MessageDigest.isEqual`. A timing difference could leak at most a prefix of a hash, which does not lead back to a token. Ruled out, as for mobile tokens (`OpaqueToken`). A valid token takes longer to answer than an invalid one because it builds a calendar; that tells the caller only what the `200` already does. |
-| A4 | The token leaks into a log: nginx's access log, Tomcat or Spring debug logging, an error body's `instance`, our own log lines. | nginx `location /cal/` has `access_log off`; Spring Boot's Tomcat access log is off and stays off; our log lines carry the feed id, never the token or its hash; `ApiProblem.instanceOf` reports the matched pattern `/cal/{file}`, never the URI; `CalendarFeedIT` captures the log at `DEBUG` for a fetch and asserts the token is absent. |
+| A4 | The token leaks into a log: nginx's access log, Tomcat or Spring debug logging, an error body's `instance`, our own log lines. | nginx `location /cal/` has `access_log off`; Spring Boot's Tomcat access log is off and stays off; `CalendarLinkLogFilter` drops any line, from any logger at any level, carrying `/cal/<token>`, since `FilterChainProxy` and `DispatcherServlet` print the path at `DEBUG`; our log lines carry the feed id, never the token or its hash; `ApiProblem.instanceOf` reports the matched pattern `/cal/{file}`, never the URI; `CalendarFeedIT` captures the log at `DEBUG` for a fetch and asserts the token is absent. |
 | A5 | The token leaks through `Referer` or a shared cache. | `Referrer-Policy: no-referrer` and `Cache-Control: private` on every feed response (asserted). The feed is plain text with no links, so a calendar app has nothing to follow. |
 | A6 | A leaked link is used for ever. | Members see last-used and can delete or replace; the admin's switch ends all links; removal from the household ends a member's (FK cascade); a disabled user's link answers `404`. |
 | A7 | A removed member keeps reading the household's bills. | `fk_calendar_feeds_member` deletes the row with the membership, and the fetch re-reads membership through `BillService`/`IncomeService` as the feed's user, which refuses a non-member (`CalendarFeedIT.a_removed_member…`). |
@@ -200,7 +200,7 @@ switch, so a client can explain why there is no button rather than offer one tha
 | A13 | Account names, balances or numbers reach the feed. | The feed is built from bill and income names and dates only; `CalendarFeedIT` seeds an account with a name and last four and asserts neither appears. |
 | A14 | Injection into the `.ics` (a bill name with a newline adds a `VEVENT` or an `ATTACH`). | Every `TEXT` value is escaped (`\n`, `;`, `,`, `\`) and other control characters are dropped (`IcsWriterTest`). |
 | A15 | Host header injection into the link. | The server returns a path; clients add their own origin. |
-| A16 | Denial of service: a loop fetching the feed, which costs 28 month projections. | Per IP 120 an hour and per token 30 an hour, `429` with `Retry-After`, never a lock that does not lift; bounded tracked keys. |
+| A16 | Denial of service: a loop fetching the feed, which costs 28 month projections. | Per token 30 fetches an hour, per address 120 misses an hour; `429` with `Retry-After`, never a lock that does not lift; bounded tracked keys. Only misses count against an address because behind the stack's nginx every caller shares one (deploy/README.md): counting every fetch would let one stranger, or one busy household, stop everyone's calendars. |
 | A17 | A request smuggles a long or odd path into the lookup. | `{file}` must match `^[A-Za-z0-9_-]{43}\.ics$` before anything is looked up; anything else is the same `404`. |
 | A18 | Session fixation or creation by an anonymous fetch. | The route creates no session (`NullRequestCache` already; the controller never touches the session). |
 | A19 | Spoofing the feed's user. | The user and household come from the stored row, never from the request; the token is the only input. |
@@ -224,6 +224,8 @@ Angular interpolation).
   connect error ... request: "GET /cal/... HTTP/1.1"`). nginx has no way to redact that line. It
   is the operator's own box, the API being down is rare, and the token is useless while it is.
 - **Rate limits are in memory and per instance**, as every other limiter's are (ADR-0026).
+- **The address limit is shared behind nginx.** Until forwarded addresses are trusted (deploy/README.md), every caller has nginx's address, so a stranger trying 120 bad tokens refuses every calendar for up to an hour. Calendars keep their last copy and catch up; nothing is lost.
+- **Invitation tokens at `DEBUG`.** The same two loggers print `POST /api/invitations/{token}/accept` at `DEBUG`. Pre-existing, and outside this feature; `CalendarLinkLogFilter` covers calendar links only. Worth the same treatment.
 
 ### Tests (each fails if its control is removed)
 

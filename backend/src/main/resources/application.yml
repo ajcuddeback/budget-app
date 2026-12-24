@@ -214,6 +214,10 @@ logging:
     org.apache.coyote.http11.Http11InputBuffer: INFO
     org.apache.tomcat.util.http.Rfc6265CookieProcessor: INFO
     org.apache.catalina.connector.CoyoteAdapter: INFO
+    #
+    # Calendar links (ADR-0075) carry their credential in the path, which FilterChainProxy and
+    # DispatcherServlet print at DEBUG. They are not pinned here: CalendarLinkLogFilter drops any
+    # line carrying a link, whatever the levels, because a level here is one env var from undone.
   # Bank connections (docs/features/bank-connections.md, ADR-0066). Off unless a key is set. The
   # empty defaults are deliberate: no key is a supported state, not a missing secret. A key that is
   # set but malformed stops start-up.

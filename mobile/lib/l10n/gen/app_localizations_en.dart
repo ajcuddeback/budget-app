@@ -380,6 +380,45 @@ class AppLocalizationsEn extends AppLocalizations {
   String get admin_administratorTag => 'Administrator';
 
   @override
+  String get admin_calendarFeeds_heading => 'Calendar links';
+
+  @override
+  String get admin_calendarFeeds_off => 'Off. No calendar link works.';
+
+  @override
+  String get admin_calendarFeeds_on => 'On. Members can make a private calendar link.';
+
+  @override
+  String get admin_calendarFeeds_savedOff =>
+      'Calendar links are off. Every link has stopped working.';
+
+  @override
+  String get admin_calendarFeeds_savedOn =>
+      'Calendar links are on. Members make theirs in Preferences.';
+
+  @override
+  String get admin_calendarFeeds_turnOff => 'Turn off calendar links';
+
+  @override
+  String get admin_calendarFeeds_turnOn => 'Turn on calendar links';
+
+  @override
+  String get admin_calendarFeeds_what_anyone =>
+      'Anyone who has a link can read it, with no sign-in. Each member makes their own.';
+
+  @override
+  String get admin_calendarFeeds_what_content =>
+      'Names and dates only, and amounts if a member asks. Never accounts or balances.';
+
+  @override
+  String get admin_calendarFeeds_what_link =>
+      'A link lets a calendar app read the household’s bills, debt payments and paydays.';
+
+  @override
+  String get admin_calendarFeeds_what_off =>
+      'This server sends nothing. Turning this off ends every link for good.';
+
+  @override
   String get admin_conflictChanged => 'What changed:';
 
   @override
@@ -3690,6 +3729,116 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bills_variesBy => 'Varies by up to';
+
+  @override
+  String get calendar_amounts => 'Amounts';
+
+  @override
+  String get calendar_amountsHidden => 'Left out';
+
+  @override
+  String get calendar_amountsShown => 'Shown in titles';
+
+  @override
+  String get calendar_copied => 'Copied.';
+
+  @override
+  String get calendar_copy => 'Copy link';
+
+  @override
+  String get calendar_copyManual => 'Selected. Copy it with your keyboard.';
+
+  @override
+  String get calendar_create => 'Make a calendar link';
+
+  @override
+  String get calendar_heading => 'Calendar link';
+
+  @override
+  String get calendar_howApple =>
+      'Apple Calendar: File, then New Calendar Subscription. Paste the link.';
+
+  @override
+  String get calendar_howGoogle =>
+      'Google Calendar: Other calendars, then +, then From URL. Paste the link.';
+
+  @override
+  String get calendar_howHeading => 'Add it to your calendar';
+
+  @override
+  String get calendar_howOutlook =>
+      'Outlook: Add calendar, then Subscribe from web. Paste the link.';
+
+  @override
+  String get calendar_includeAmounts => 'Include amounts in event titles';
+
+  @override
+  String get calendar_includeAmountsHint => 'Off, titles say only what is due, like “Rent due”.';
+
+  @override
+  String get calendar_lastRead => 'Last read by a calendar';
+
+  @override
+  String get calendar_lede =>
+      'See your household’s bills, debt payments and paydays in your calendar app.';
+
+  @override
+  String get calendar_linkLabel => 'Your calendar link';
+
+  @override
+  String get calendar_made =>
+      'Here is your link. It’s shown only now, so copy it before you leave.';
+
+  @override
+  String get calendar_madeOn => 'Made';
+
+  @override
+  String get calendar_neverRead => 'Not yet';
+
+  @override
+  String get calendar_none => 'You don’t have a calendar link.';
+
+  @override
+  String get calendar_off => 'Your server’s administrator hasn’t turned calendar links on.';
+
+  @override
+  String get calendar_privacyAnyone =>
+      'Anyone who has the link can see what it shows, with no sign-in. Keep it to yourself.';
+
+  @override
+  String get calendar_privacyContents =>
+      'It shows last month to a year ahead. Never accounts, numbers or balances.';
+
+  @override
+  String get calendar_privacyProvider =>
+      'Google, Apple or Microsoft keep a copy of what it shows if you add it there.';
+
+  @override
+  String get calendar_reachable =>
+      'Google and Outlook read it from the internet, so your server must be reachable.';
+
+  @override
+  String get calendar_replace => 'Make a new link';
+
+  @override
+  String get calendar_replaceHeading => 'Make a new link?';
+
+  @override
+  String get calendar_replaceMessage =>
+      'Your current link stops working, and calendars using it stop updating.';
+
+  @override
+  String get calendar_turnOff => 'Turn off link';
+
+  @override
+  String get calendar_turnOffHeading => 'Turn off your calendar link?';
+
+  @override
+  String get calendar_turnOffMessage =>
+      'Calendars using it stop updating. You can make a new link at any time.';
+
+  @override
+  String get calendar_turnedOffNotice => 'Your calendar link is off.';
 
   @override
   String get card_addToPlan => 'Add to debt plan';
@@ -7573,6 +7722,9 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get error_bill_payment_transaction_linked =>
       'This payment is matched to your bank, so it can\'t be undone here.';
+
+  @override
+  String get error_calendar_feeds_off => 'Calendar links aren’t turned on for this server.';
 
   @override
   String get error_card_has_debt =>

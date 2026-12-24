@@ -193,12 +193,16 @@ public class CalendarFeedService {
     @Transactional
     public Optional<String> render(String file, String clientAddress) {
         var shape = FEED_FILE.matcher(file == null ? "" : file);
-        if (!shape.matches()) {
-            limiter.requireAllowed(clientAddress, null);
-            return Optional.empty();
-        }
-        String hash = OpaqueToken.sha256Hex(shape.group(1));
+        String hash = shape.matches() ? OpaqueToken.sha256Hex(shape.group(1)) : null;
         limiter.requireAllowed(clientAddress, hash);
+        Optional<String> calendar = hash == null ? Optional.empty() : calendarFor(hash);
+        if (calendar.isEmpty()) {
+            limiter.recordMiss(clientAddress);
+        }
+        return calendar;
+    }
+
+    private Optional<String> calendarFor(String hash) {
         if (!enabled()) {
             return Optional.empty();
         }

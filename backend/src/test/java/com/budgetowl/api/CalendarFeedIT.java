@@ -197,7 +197,7 @@ class CalendarFeedIT extends ApiTestBase {
         switchOn();
         bill(
                 household.owner(),
-                "A bill, with commas; and a name that goes on " + "é".repeat(40),
+                "A bill, with commas; and " + "é".repeat(35),
                 "1.00",
                 monthly(2),
                 null);

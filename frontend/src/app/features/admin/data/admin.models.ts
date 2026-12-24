@@ -55,6 +55,8 @@ export interface InstanceSettings {
   securityPricesConfigured?: boolean;
   /** The host the server would ask for closing prices. */
   securityPricesSource?: string;
+  /** Calendar links (ADR-0075). Optional: absent from a server a release behind, and no switch. */
+  calendarFeedsEnabled?: boolean;
   /**
    * The IANA zone "today" is read in (ADR-0053). `null` until one is chosen, and then the server
    * reads UTC. Absent from a server a release behind.
@@ -116,6 +118,8 @@ export interface UpdateSettingsRequest {
   oidcProvisioningEnabled?: boolean;
   metalPricesEnabled?: boolean;
   securityPricesEnabled?: boolean;
+  /** Off ends every calendar link. */
+  calendarFeedsEnabled?: boolean;
   timeZone?: string;
   version: number;
 }
