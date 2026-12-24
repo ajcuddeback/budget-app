@@ -16,11 +16,11 @@ const OFX_FILE = {
 test.beforeEach(async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 720 });
   await page.clock.setFixedTime(new Date('2026-08-20T12:00:00Z'));
-  await mockApi(page, { session: 'owner', rules: 'demo' });
 });
 
 test('@doc rules: the list, a new rule, and applying one to past rows', async ({ page, doc }) => {
   doc.guide('file-new-rows-with-rules');
+  await mockApi(page, { session: 'owner', rules: 'demo' });
 
   await page.goto('/categories');
   const link = page.getByRole('link', { name: 'Manage rules' });
@@ -73,6 +73,7 @@ test('@doc rules: the list, a new rule, and applying one to past rows', async ({
 
 test('@doc rules: create one from a transaction', async ({ page, doc }) => {
   doc.guide('file-new-rows-with-rules');
+  await mockApi(page, { session: 'owner', rules: 'demo' });
 
   await page.goto('/transactions');
   const row = page.locator('.ledger-row').filter({ hasText: 'Greenfield Market' }).first();
@@ -91,13 +92,14 @@ test('@doc rules: create one from a transaction', async ({ page, doc }) => {
   await expect(form.getByLabel('Payee text')).toHaveValue('Greenfield Market');
   await doc.capture(
     'from-transaction-form',
-    'The Add a rule window filled in from the transaction: Payee is exactly Greenfield Market, filing under its category.',
+    "The Add a rule window filled in from the transaction: Payee is exactly Greenfield Market. This row has no category, so File under says Don't change the category.",
     { focus: form },
   );
 });
 
 test('@doc rules: what they do in an import', async ({ page, doc }) => {
   doc.guide('file-new-rows-with-rules');
+  await mockApi(page, { session: 'owner', rules: 'demo' });
 
   await page.goto('/import');
   await page.getByLabel('Account').selectOption({ label: 'Everyday Checking •4417' });
@@ -114,6 +116,7 @@ test('@doc rules: what they do in an import', async ({ page, doc }) => {
 
 test('@doc looks like a bill', async ({ page, doc }) => {
   doc.guide('turn-regular-charges-into-bills');
+  await mockApi(page, { session: 'owner', rules: 'demo' });
 
   await page.goto('/bills');
   const card = page.getByRole('region', { name: 'Looks like a bill' });
@@ -130,7 +133,7 @@ test('@doc looks like a bill', async ({ page, doc }) => {
   await expect(form.getByLabel('Name')).toHaveValue('STREAMFLIX.COM');
   await doc.capture(
     'add',
-    'The Add a bill window filled in from the charge: STREAMFLIX.COM, 15.49, monthly on day 3, paid from Everyday Checking.',
+    'The Add a bill window filled in from the charge: STREAMFLIX.COM, 15.49, every month on day 3.',
     { focus: form },
   );
   await form.getByRole('button', { name: 'Cancel' }).click();

@@ -27,11 +27,11 @@ You need to be an **owner** or a **member** to answer a suggestion. A **viewer**
 
 2. For each charge, choose one:
 
-   - **Add it** opens **Add a bill** with the name, amount, schedule and account filled in. Change
+   - **Add it** opens **Add a bill** with the name, amount and schedule filled in, and the account it's paid from. Change
      anything you need to, such as the name, and select **Save**. Later charges from that payee
      count toward the new bill.
 
-     ![The Add a bill window filled in from the charge: STREAMFLIX.COM, 15.49, monthly on day 3, paid from Everyday Checking.](../images/turn-regular-charges-into-bills--add.png)
+     ![The Add a bill window filled in from the charge: STREAMFLIX.COM, 15.49, every month on day 3.](../images/turn-regular-charges-into-bills--add.png)
 
    - **Already have it** if you added the bill under another name. Choose the bill under **Which
      bill is it?**, then select **Link it**. You'll see *"Linked. Its charges now count toward that

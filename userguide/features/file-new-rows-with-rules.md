@@ -64,12 +64,13 @@ the one used. Use **Move up** and **Move down** to change the order.
 
    ![Editing the Greenfield Market transaction, with the Create a rule button circled beside Save and Cancel.](../images/file-new-rows-with-rules--from-transaction.png)
 
-   The **Rules** page opens with **Add a rule** filled in: **Payee is exactly** that payee, filing
-   under the row's category.
+   The **Rules** page opens with **Add a rule** filled in: **Payee is exactly** that payee, and the
+   row's category under **File under** if it has one.
 
-   ![The Add a rule window filled in from the transaction: Payee is exactly Greenfield Market, filing under its category.](../images/file-new-rows-with-rules--from-transaction-form.png)
+   ![The Add a rule window filled in from the transaction: Payee is exactly Greenfield Market. This row has no category, so File under says Don't change the category.](../images/file-new-rows-with-rules--from-transaction-form.png)
 
-3. Change anything you need to, and select **Save**. The transaction itself isn't changed.
+3. Choose a category or a new name if it doesn't have one, and select **Save**. The transaction
+   itself isn't changed.
 
 ## File rows you already have
 
