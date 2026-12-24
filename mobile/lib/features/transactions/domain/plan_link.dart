@@ -188,49 +188,21 @@ final class PlanCandidates {
       (kind == PlanLinkKind.bill && bills.isNotEmpty) ||
       (kind == PlanLinkKind.income && income.isNotEmpty);
 
-  /// The choice to open on: the server's `suggested` one, else nothing. Never ranked or guessed here.
-  String? get suggestedKey {
+  /// The server's `suggested` candidate and why, else null: the choice to open on. Never ranked
+  /// or guessed here.
+  ({String key, SuggestedBy? by})? get suggestion {
     for (final bill in bills) {
-      if (bill.suggested) return bill.key;
+      if (bill.suggested) return (key: bill.key, by: bill.suggestedBy);
     }
     for (final paycheck in income) {
-      if (paycheck.suggested) return paycheck.key;
+      if (paycheck.suggested) return (key: paycheck.key, by: paycheck.suggestedBy);
     }
     return null;
   }
 
-  /// Why the server suggested [key]'s candidate; null when it did not suggest that one.
-  SuggestedBy? suggestedByFor(String? key) {
-    for (final bill in bills) {
-      if (bill.key == key && bill.suggested) return bill.suggestedBy ?? SuggestedBy.other;
-    }
-    for (final paycheck in income) {
-      if (paycheck.key == key && paycheck.suggested) {
-        return paycheck.suggestedBy ?? SuggestedBy.other;
-      }
-    }
-    return null;
-  }
-
-  /// The listed candidate's name and date for a chosen key, for the collapsed field's summary.
-  PlanSuggestion? describe(String? key) {
-    for (final bill in bills) {
-      if (bill.key == key) {
-        return PlanSuggestion(key: key!, name: bill.billName, date: bill.dueDate, income: false);
-      }
-    }
-    for (final paycheck in income) {
-      if (paycheck.key == key) {
-        return PlanSuggestion(
-          key: key!,
-          name: paycheck.incomeSourceName,
-          date: paycheck.payDate,
-          income: true,
-        );
-      }
-    }
-    return null;
-  }
+  /// Whether [key] is one of the listed candidates.
+  bool offers(String? key) =>
+      bills.any((bill) => bill.key == key) || income.any((paycheck) => paycheck.key == key);
 
   BillCandidate? billFor(String? key) {
     for (final bill in bills) {
@@ -261,21 +233,6 @@ final class PlanCandidates {
     }
     return const {};
   }
-}
-
-/// A listed candidate's name and date, for the collapsed field's summary.
-final class PlanSuggestion {
-  const PlanSuggestion({
-    required this.key,
-    required this.name,
-    required this.date,
-    required this.income,
-  });
-
-  final String key;
-  final String name;
-  final CalendarDate date;
-  final bool income;
 }
 
 /// One unowned transaction near a bill's due date (money out) or a paycheck's pay date (money in),

@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:budget_owl/core/cache/cached_resource.dart';
 import 'package:budget_owl/core/errors/app_error.dart';
 import 'package:budget_owl/core/l10n/l10n.dart';
 import 'package:budget_owl/core/theme/app_theme.dart';
@@ -10,6 +9,7 @@ import 'package:budget_owl/features/accounts/presentation/account_choice.dart';
 import 'package:budget_owl/features/bills/data/bills_repository.dart';
 import 'package:budget_owl/features/bills/domain/bill.dart';
 import 'package:budget_owl/features/bills/presentation/record_debt_tile.dart';
+import 'package:budget_owl/features/bills/presentation/sheet_write.dart';
 import 'package:budget_owl/features/transactions/data/plan_link_repository.dart';
 import 'package:budget_owl/features/transactions/domain/plan_link.dart';
 import 'package:budget_owl/shared/widgets/plan_widgets.dart';
@@ -39,15 +39,13 @@ class UseTransactionSheet extends ConsumerStatefulWidget {
   ConsumerState<UseTransactionSheet> createState() => _UseTransactionSheetState();
 }
 
-class _UseTransactionSheetState extends ConsumerState<UseTransactionSheet> {
+class _UseTransactionSheetState extends ConsumerState<UseTransactionSheet> with SheetWrite {
   late String _accountId = widget.bill.paidFromAccountId ?? '';
   RecordedCandidates? _found;
   bool _loading = true;
-  bool _busy = false;
 
   /// The person's own choice; until they make one the box follows what the server found.
   bool? _debtChoice;
-  AppError? _error;
 
   /// Already paid, with nothing recording it.
   bool get _paidAlready => widget.occurrence.paidWithoutTransaction;
@@ -71,7 +69,7 @@ class _UseTransactionSheetState extends ConsumerState<UseTransactionSheet> {
   Future<void> _load() async {
     setState(() {
       _loading = true;
-      _error = null;
+      failure = null;
     });
     try {
       final found = await ref
@@ -83,36 +81,21 @@ class _UseTransactionSheetState extends ConsumerState<UseTransactionSheet> {
           );
       if (mounted) setState(() => _found = found);
     } on AppError catch (error) {
-      if (mounted) setState(() => _error = error);
+      if (mounted) setState(() => failure = error);
     } finally {
       if (mounted) setState(() => _loading = false);
     }
   }
 
-  Future<void> _use(TransactionCandidate pick) async {
+  Future<void> _use(TransactionCandidate pick) {
     final l = context.l10n;
     final debt = _asksDebt && _recordDebt;
-    setState(() {
-      _busy = true;
-      _error = null;
+    return write(() async {
+      final recorded = await ref
+          .read(billsWriterProvider)
+          .linkRecorded(widget.bill, widget.occurrence, pick.id, recordDebt: debt);
+      return recorded ? l.planLink_doneBillDebt : l.bills_useTransactionDone;
     });
-    try {
-      final recorded = await linkRecordedPayment(
-        ref,
-        widget.bill,
-        widget.occurrence,
-        pick.id,
-        recordDebt: debt,
-      );
-      if (mounted) {
-        Navigator.of(context).pop(recorded ? l.planLink_doneBillDebt : l.bills_useTransactionDone);
-      }
-    } on AppError catch (error) {
-      if (error.status == 409) ref.read(dataRevisionProvider.notifier).bump();
-      if (mounted) setState(() => _error = error);
-    } finally {
-      if (mounted) setState(() => _busy = false);
-    }
   }
 
   @override
@@ -130,8 +113,8 @@ class _UseTransactionSheetState extends ConsumerState<UseTransactionSheet> {
     final logged = found?.existingPayment;
     return SheetFrame(
       title: _paidAlready ? l.bills_linkATransaction : l.bills_useTransaction,
-      busy: _busy,
-      error: _error,
+      busy: busy,
+      error: failure,
       children: [
         Sentence(l.bills_useTransactionLede(widget.bill.name)),
         fieldGap,
@@ -145,7 +128,7 @@ class _UseTransactionSheetState extends ConsumerState<UseTransactionSheet> {
               for (final account in accounts)
                 DropdownMenuItem(value: account.id, child: Text(account.label)),
             ],
-            onChanged: _busy
+            onChanged: busy
                 ? null
                 : (chosen) {
                     setState(() => _accountId = chosen ?? '');
@@ -161,7 +144,7 @@ class _UseTransactionSheetState extends ConsumerState<UseTransactionSheet> {
             bill: widget.bill,
             logged: logged,
             ticked: _recordDebt,
-            enabled: !_busy,
+            enabled: !busy,
             onChanged: (on) => setState(() => _debtChoice = on),
           ),
         ],
@@ -174,7 +157,7 @@ class _UseTransactionSheetState extends ConsumerState<UseTransactionSheet> {
             _PickRow(
               pick: pick,
               billName: widget.bill.name,
-              enabled: !_busy && online,
+              enabled: !busy && online,
               onUse: () => _use(pick),
             ),
             const SizedBox(height: SpaceTokens.s2),
@@ -246,29 +229,4 @@ class _PickRow extends StatelessWidget {
       ),
     );
   }
-}
-
-/// Marks [occurrence] paid by [transactionId], a transaction already recorded, and says whether a
-/// debt payment was recorded with it. An unpaid occurrence is a `PUT` with the transaction alone
-/// (`requireTransaction`, and the debt payment if asked); one already paid with no transaction is
-/// filled in through the hand attach.
-Future<bool> linkRecordedPayment(
-  WidgetRef ref,
-  Bill bill,
-  BillOccurrence occurrence,
-  String transactionId, {
-  required bool recordDebt,
-}) async {
-  if (occurrence.status == OccurrenceStatus.due) {
-    await ref
-        .read(billsWriterProvider)
-        .linkPaid(bill.id, occurrence.dueDate, transactionId, recordDebtPayment: recordDebt);
-    return recordDebt;
-  }
-  final linked = await ref.read(planLinkApiProvider).attach(transactionId, {
-    'billId': bill.id,
-    'dueDate': occurrence.dueDate.iso,
-    if (recordDebt) 'recordDebtPayment': true,
-  });
-  return linked.debtPaymentRecorded;
 }

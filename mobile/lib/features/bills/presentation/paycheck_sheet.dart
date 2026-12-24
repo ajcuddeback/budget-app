@@ -11,6 +11,7 @@ import 'package:budget_owl/features/bills/data/bills_repository.dart';
 import 'package:budget_owl/features/bills/domain/bill.dart';
 import 'package:budget_owl/features/bills/presentation/income_label.dart';
 import 'package:budget_owl/features/bills/presentation/recorded_offer.dart';
+import 'package:budget_owl/features/bills/presentation/sheet_write.dart';
 import 'package:budget_owl/features/bills/presentation/use_deposit_sheet.dart';
 import 'package:budget_owl/features/transactions/data/plan_link_repository.dart';
 import 'package:budget_owl/features/transactions/domain/plan_link.dart';
@@ -53,31 +54,21 @@ class ReceivePaycheckSheet extends ConsumerStatefulWidget {
   ConsumerState<ReceivePaycheckSheet> createState() => _ReceivePaycheckSheetState();
 }
 
-class _ReceivePaycheckSheetState extends ConsumerState<ReceivePaycheckSheet> {
+class _ReceivePaycheckSheetState extends ConsumerState<ReceivePaycheckSheet> with SheetWrite {
   final _form = GlobalKey<FormState>();
   late final TextEditingController _amount = TextEditingController(
     text: trimAmount(widget.paycheck.receivedAmount ?? widget.paycheck.plannedAmount),
   );
-  AppError? _error;
-  bool _busy = false;
   late final BankRows _bank = BankRows.of(ref, () => mounted ? setState(() {}) : null);
 
+  /// The deposits the server listed, also handed to "Use a deposit already recorded".
   RecordedCandidates? _found;
-  late bool _lookingUp =
-      !widget.paycheck.received &&
-      !_alreadyHasDeposit &&
-      ref.read(planLinkSupportProvider).depositPicker;
+  late bool _lookingUp = !widget.paycheck.received && !_alreadyHasDeposit;
 
   /// Use the suggested deposit (the default while one is offered), or record a new one.
   bool _useRecorded = true;
 
-  /// The suggested deposit, while it is offered: not while the bank's rows are still being asked
-  /// for, nor when they offer the same one.
-  TransactionCandidate? get _offer {
-    final row = _found?.suggested;
-    if (row == null || _bank.looking || RecordedOffer.shownByBank(_bank, row)) return null;
-    return row;
-  }
+  TransactionCandidate? get _offer => RecordedOffer.offerable(_found, _bank);
 
   @override
   void initState() {
@@ -87,19 +78,18 @@ class _ReceivePaycheckSheetState extends ConsumerState<ReceivePaycheckSheet> {
 
   /// Any failure, or an older server, offers nothing: the sheet records as it always has.
   Future<void> _lookUp() async {
-    try {
-      final found = await ref
-          .read(planLinkApiProvider)
-          .depositCandidates(
-            widget.paycheck.incomeSourceId,
-            widget.paycheck.payDate,
-            accountId: widget.accountId,
-          );
-      if (mounted) setState(() => _found = found);
-    } on AppError {
-      // Nothing to offer.
-    } finally {
-      if (mounted) setState(() => _lookingUp = false);
+    final found = await ref
+        .read(planLinkApiProvider)
+        .tryDepositCandidates(
+          widget.paycheck.incomeSourceId,
+          widget.paycheck.payDate,
+          accountId: widget.accountId,
+        );
+    if (mounted) {
+      setState(() {
+        _found = found;
+        _lookingUp = false;
+      });
     }
   }
 
@@ -123,11 +113,7 @@ class _ReceivePaycheckSheetState extends ConsumerState<ReceivePaycheckSheet> {
     if (!(_form.currentState?.validate() ?? false) || _bank.looking || _lookingUp) return;
     final l = context.l10n;
     final token = _bank.tokens.firstOrNull;
-    setState(() {
-      _busy = true;
-      _error = null;
-    });
-    try {
+    await write(() async {
       await ref
           .read(billsWriterProvider)
           .receive(
@@ -138,33 +124,22 @@ class _ReceivePaycheckSheetState extends ConsumerState<ReceivePaycheckSheet> {
             bankMatchToken: token,
             bankRowsDeclined: _bank.declined,
           );
-      if (mounted) Navigator.of(context).pop(l.bills_income_receivedDone);
-    } on AppError catch (error) {
-      if (error.code == 'bank-match-stale') _bank.again();
-      if (error.status == 409) ref.read(dataRevisionProvider.notifier).bump();
-      if (mounted) setState(() => _error = error);
-    } finally {
-      if (mounted) setState(() => _busy = false);
-    }
+      return l.bills_income_receivedDone;
+    }, onRefused: _bankStale);
   }
 
-  Future<void> _link(TransactionCandidate row) async {
+  void _bankStale(AppError error) {
+    if (error.code == 'bank-match-stale') _bank.again();
+  }
+
+  Future<void> _link(TransactionCandidate row) {
     final l = context.l10n;
-    setState(() {
-      _busy = true;
-      _error = null;
-    });
-    try {
+    return write(() async {
       await ref
           .read(billsWriterProvider)
           .linkDeposit(widget.paycheck.incomeSourceId, widget.paycheck.payDate, row.id);
-      if (mounted) Navigator.of(context).pop(l.bills_income_receivedDone);
-    } on AppError catch (error) {
-      if (error.status == 409) ref.read(dataRevisionProvider.notifier).bump();
-      if (mounted) setState(() => _error = error);
-    } finally {
-      if (mounted) setState(() => _busy = false);
-    }
+      return l.bills_income_receivedDone;
+    });
   }
 
   /// Swaps this form for the picker; a deposit linked there closes both.
@@ -177,6 +152,7 @@ class _ReceivePaycheckSheetState extends ConsumerState<ReceivePaycheckSheet> {
         incomeSourceId: widget.paycheck.incomeSourceId,
         payDate: widget.paycheck.payDate,
         accountId: widget.accountId,
+        listed: _found?.transactions,
       ),
     );
     if (notice != null && mounted) Navigator.of(context).pop(notice);
@@ -205,24 +181,24 @@ class _ReceivePaycheckSheetState extends ConsumerState<ReceivePaycheckSheet> {
     final linking = offer != null && _useRecorded;
     return SheetFrame(
       title: l.bills_income_receiveTitle(widget.name, context.date(widget.paycheck.payDate)),
-      busy: _busy,
+      busy: busy,
       formKey: _form,
-      error: _error,
+      error: failure,
       children: [
         if (offer != null) ...[
           RecordedOffer(
             row: offer,
             incoming: true,
             useIt: _useRecorded,
-            enabled: !_busy,
+            enabled: !busy,
             onChanged: (useIt) => setState(() => _useRecorded = useIt),
           ),
           fieldGap,
         ],
         if (linking)
           FilledButton(
-            onPressed: _busy || !online ? null : () => _link(offer),
-            child: Text(_busy ? l.common_saving : l.bills_income_receive),
+            onPressed: busy || !online ? null : () => _link(offer),
+            child: Text(busy ? l.common_saving : l.bills_income_receive),
           )
         else if (mayRecord) ...[
           TextFormField(
@@ -240,10 +216,10 @@ class _ReceivePaycheckSheetState extends ConsumerState<ReceivePaycheckSheet> {
           ),
           if (canRecord) CardNote(l.bills_phone_depositGoesTo(widget.accountName!)),
           fieldGap,
-          BankRowPicker(rows: _bank, enabled: !_busy),
+          BankRowPicker(rows: _bank, enabled: !busy),
           FilledButton(
-            onPressed: _busy || !online || _bank.looking || _lookingUp ? null : _save,
-            child: Text(_busy ? l.common_saving : l.bills_income_receive),
+            onPressed: busy || !online || _bank.looking || _lookingUp ? null : _save,
+            child: Text(busy ? l.common_saving : l.bills_income_receive),
           ),
         ] else ...[
           // No account to put the deposit in: say so, keep the button but off, and offer the one
@@ -257,7 +233,7 @@ class _ReceivePaycheckSheetState extends ConsumerState<ReceivePaycheckSheet> {
           if (mayRecord || linking) fieldGap,
           OutlinedButton(
             style: ButtonStyle(minimumSize: WidgetStateProperty.all(const Size(48, 48))),
-            onPressed: _busy || !online ? null : _useDeposit,
+            onPressed: busy || !online ? null : _useDeposit,
             child: Text(l.bills_income_useDeposit),
           ),
         ],

@@ -8,6 +8,7 @@ import 'package:budget_owl/core/theme/tokens.dart';
 import 'package:budget_owl/features/transactions/data/plan_link_repository.dart';
 import 'package:budget_owl/features/transactions/domain/plan_link.dart';
 import 'package:budget_owl/features/transactions/presentation/plan_candidate_options.dart';
+import 'package:budget_owl/features/transactions/presentation/suggested_by_words.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -81,7 +82,7 @@ class _PlanLinkFieldState extends ConsumerState<PlanLinkField> {
   bool _touched = false;
 
   /// [_choice] is the server's suggestion, chosen for the person.
-  bool _prefilled = false;
+  bool get _prefilled => widget.prefill && !_touched && _choice != null;
   Timer? _debounce;
   int _asked = 0;
   bool _pending = false;
@@ -175,12 +176,10 @@ class _PlanLinkFieldState extends ConsumerState<PlanLinkField> {
       setState(() {
         _candidates = found;
         if (widget.prefill && !_touched) {
-          _choice = found.suggestedKey;
-          _prefilled = _choice != null;
-        } else if (found.describe(_choice) == null) {
+          _choice = found.suggestion?.key;
+        } else if (!found.offers(_choice)) {
           // A choice the new list does not offer is dropped, not carried to another bill.
           _choice = null;
-          _prefilled = false;
           _remember = false;
           _recordDebt = false;
         }
@@ -197,7 +196,6 @@ class _PlanLinkFieldState extends ConsumerState<PlanLinkField> {
     setState(() {
       _candidates = null;
       _choice = null;
-      _prefilled = false;
       _remember = false;
       _recordDebt = false;
     });
@@ -207,7 +205,6 @@ class _PlanLinkFieldState extends ConsumerState<PlanLinkField> {
   void _choose(String? key) {
     setState(() {
       _touched = true;
-      _prefilled = false;
       _choice = key;
       _remember = false;
       _recordDebt = false;
@@ -275,13 +272,9 @@ class _PlanLinkFieldState extends ConsumerState<PlanLinkField> {
     // tag says it, and the hint is the plain one.
     final hint = _open
         ? (widget.outgoing ? l.transactions_planBillHint : l.transactions_planIncomeHint)
-        : !_prefilled
-        ? null
-        : switch (found.suggestedByFor(_choice)) {
-            SuggestedBy.ruleMatch => l.planLink_suggestedRule,
-            SuggestedBy.nameMatch => l.planLink_suggestedName,
-            SuggestedBy.other || null => null,
-          };
+        : _prefilled
+        ? found.suggestion?.by.reason(l)
+        : null;
 
     return Padding(
       // The gap to the next field belongs to the field, so a hidden one leaves none.

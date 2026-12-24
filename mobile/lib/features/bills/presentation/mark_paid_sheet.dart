@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:budget_owl/core/cache/cached_resource.dart';
 import 'package:budget_owl/core/config/environment.dart';
 import 'package:budget_owl/core/dates/calendar_date.dart';
 import 'package:budget_owl/core/errors/app_error.dart';
@@ -13,6 +12,7 @@ import 'package:budget_owl/features/bills/data/bills_repository.dart';
 import 'package:budget_owl/features/bills/domain/bill.dart';
 import 'package:budget_owl/features/bills/presentation/record_debt_tile.dart';
 import 'package:budget_owl/features/bills/presentation/recorded_offer.dart';
+import 'package:budget_owl/features/bills/presentation/sheet_write.dart';
 import 'package:budget_owl/features/bills/presentation/use_transaction_sheet.dart';
 import 'package:budget_owl/features/transactions/data/plan_link_repository.dart';
 import 'package:budget_owl/features/transactions/domain/plan_link.dart';
@@ -38,23 +38,31 @@ import 'package:material_ui/material_ui.dart';
 /// twice; *Record a new one* is the Paid from form. Until the candidates are in, nothing records.
 /// A row the bank's offer already shows is left to that offer.
 class MarkPaidSheet extends ConsumerStatefulWidget {
-  const MarkPaidSheet({required this.bill, required this.occurrence, this.candidates, super.key});
+  const MarkPaidSheet({
+    required this.bill,
+    required this.occurrence,
+    this.candidates,
+    this.candidatesRead = false,
+    super.key,
+  });
 
   final Bill bill;
   final BillOccurrence occurrence;
 
-  /// The bill's transaction candidates when the caller has read them already; else read here.
+  /// The bill's transaction candidates when the caller has read them already.
   final RecordedCandidates? candidates;
+
+  /// The caller has asked for [candidates] already, and null is the answer it got: they are not
+  /// asked again.
+  final bool candidatesRead;
 
   @override
   ConsumerState<MarkPaidSheet> createState() => _MarkPaidSheetState();
 }
 
-class _MarkPaidSheetState extends ConsumerState<MarkPaidSheet> {
+class _MarkPaidSheetState extends ConsumerState<MarkPaidSheet> with SheetWrite {
   final _form = GlobalKey<FormState>();
   String? _paidFrom;
-  AppError? _error;
-  bool _busy = false;
 
   /// The person's own choice; until then a payment already logged leaves the box unticked.
   bool? _debtChoice;
@@ -64,18 +72,12 @@ class _MarkPaidSheetState extends ConsumerState<MarkPaidSheet> {
   late final BankRows _bank = BankRows.of(ref, () => mounted ? setState(() {}) : null);
 
   late RecordedCandidates? _found = widget.candidates;
-  late bool _lookingUp = widget.candidates == null && ref.read(planLinkSupportProvider).billPicker;
+  late bool _lookingUp = widget.candidates == null && !widget.candidatesRead;
 
   /// Use the suggested transaction (the default while one is offered), or record a new one.
   bool _useRecorded = true;
 
-  /// The suggested transaction, while it is offered: not while the bank's rows are still being
-  /// asked for, nor when they offer the same one.
-  TransactionCandidate? get _offer {
-    final row = _found?.suggested;
-    if (row == null || _bank.looking || RecordedOffer.shownByBank(_bank, row)) return null;
-    return row;
-  }
+  TransactionCandidate? get _offer => RecordedOffer.offerable(_found, _bank);
 
   bool get _linking => _useRecorded && _offer != null;
 
@@ -92,15 +94,14 @@ class _MarkPaidSheetState extends ConsumerState<MarkPaidSheet> {
 
   /// Any failure, or an older server, offers nothing: the sheet records as it always has.
   Future<void> _lookUp() async {
-    try {
-      final found = await ref
-          .read(planLinkApiProvider)
-          .billTransactions(widget.bill.id, widget.occurrence.dueDate.iso);
-      if (mounted) setState(() => _found = found);
-    } on AppError {
-      // Nothing to offer.
-    } finally {
-      if (mounted) setState(() => _lookingUp = false);
+    final found = await ref
+        .read(planLinkApiProvider)
+        .tryBillTransactions(widget.bill.id, widget.occurrence.dueDate);
+    if (mounted) {
+      setState(() {
+        _found = found;
+        _lookingUp = false;
+      });
     }
   }
 
@@ -133,11 +134,7 @@ class _MarkPaidSheetState extends ConsumerState<MarkPaidSheet> {
     final paidFrom = _paidFromNow(_payable);
     if (paidFrom.isEmpty || _bank.looking || _lookingUp) return;
     final token = _bank.tokens.firstOrNull;
-    setState(() {
-      _busy = true;
-      _error = null;
-    });
-    try {
+    await write(() async {
       await ref
           .read(billsWriterProvider)
           .markPaid(
@@ -152,40 +149,23 @@ class _MarkPaidSheetState extends ConsumerState<MarkPaidSheet> {
       unawaited(
         ref.read(lastAccountProvider.notifier).remember(AccountAction.billPayment, paidFrom),
       );
-      if (mounted) Navigator.of(context).pop(l.bills_markedPaid);
-    } on AppError catch (error) {
-      if (error.code == 'bank-match-stale') _bank.again();
-      if (error.status == 409) ref.read(dataRevisionProvider.notifier).bump();
-      if (mounted) setState(() => _error = error);
-    } finally {
-      if (mounted) setState(() => _busy = false);
-    }
+      return l.bills_markedPaid;
+    }, onRefused: _bankStale);
   }
 
-  Future<void> _link(TransactionCandidate row) async {
+  void _bankStale(AppError error) {
+    if (error.code == 'bank-match-stale') _bank.again();
+  }
+
+  Future<void> _link(TransactionCandidate row) {
     final l = context.l10n;
     final debt = _linkAsksDebt && _recordDebt;
-    setState(() {
-      _busy = true;
-      _error = null;
+    return write(() async {
+      final recorded = await ref
+          .read(billsWriterProvider)
+          .linkRecorded(widget.bill, widget.occurrence, row.id, recordDebt: debt);
+      return recorded ? l.planLink_doneBillDebt : l.bills_useTransactionDone;
     });
-    try {
-      final recorded = await linkRecordedPayment(
-        ref,
-        widget.bill,
-        widget.occurrence,
-        row.id,
-        recordDebt: debt,
-      );
-      if (mounted) {
-        Navigator.of(context).pop(recorded ? l.planLink_doneBillDebt : l.bills_useTransactionDone);
-      }
-    } on AppError catch (error) {
-      if (error.status == 409) ref.read(dataRevisionProvider.notifier).bump();
-      if (mounted) setState(() => _error = error);
-    } finally {
-      if (mounted) setState(() => _busy = false);
-    }
   }
 
   Future<void> _useTransaction() async {
@@ -228,16 +208,16 @@ class _MarkPaidSheetState extends ConsumerState<MarkPaidSheet> {
     final offer = _offer;
     return SheetFrame(
       title: l.bills_phone_markPaidTitle(widget.bill.name),
-      busy: _busy,
+      busy: busy,
       formKey: _form,
-      error: _error,
+      error: failure,
       children: [
         if (offer != null) ...[
           RecordedOffer(
             row: offer,
             incoming: false,
             useIt: _useRecorded,
-            enabled: !_busy,
+            enabled: !busy,
             onChanged: (useIt) => setState(() {
               _useRecorded = useIt;
               _debtChoice = null;
@@ -250,22 +230,22 @@ class _MarkPaidSheetState extends ConsumerState<MarkPaidSheet> {
             RecordDebtTile(
               bill: widget.bill,
               ticked: _recordDebt,
-              enabled: !_busy,
+              enabled: !busy,
               logged: _found?.existingPayment,
               onChanged: (on) => setState(() => _debtChoice = on),
             ),
             fieldGap,
           ],
           FilledButton(
-            onPressed: _busy || !online ? null : () => _link(offer),
-            child: Text(_busy ? l.common_saving : l.bills_markPaid),
+            onPressed: busy || !online ? null : () => _link(offer),
+            child: Text(busy ? l.common_saving : l.bills_markPaid),
           ),
         ] else if (payable.isEmpty) ...[
           Sentence(l.bills_addAccountToRecord),
           fieldGap,
           FilledButton(
             style: button,
-            onPressed: _busy ? null : _addAccount,
+            onPressed: busy ? null : _addAccount,
             child: Text(l.accounts_add),
           ),
         ] else ...[
@@ -285,22 +265,22 @@ class _MarkPaidSheetState extends ConsumerState<MarkPaidSheet> {
           RecordDebtTile(
             bill: widget.bill,
             ticked: _recordDebt,
-            enabled: !_busy && _paidFromNow(payable).isNotEmpty,
+            enabled: !busy && _paidFromNow(payable).isNotEmpty,
             logged: widget.bill.existingPayment,
             onChanged: (on) => setState(() => _debtChoice = on),
           ),
           if (RecordDebtTile.offeredFor(widget.bill)) fieldGap,
-          BankRowPicker(rows: _bank, enabled: !_busy),
+          BankRowPicker(rows: _bank, enabled: !busy),
           FilledButton(
-            onPressed: _busy || !online || _bank.looking || _lookingUp ? null : _record,
-            child: Text(_busy ? l.common_saving : l.bills_recordIt),
+            onPressed: busy || !online || _bank.looking || _lookingUp ? null : _record,
+            child: Text(busy ? l.common_saving : l.bills_recordIt),
           ),
         ],
         if (pickerOffered) ...[
           fieldGap,
           OutlinedButton(
             style: button,
-            onPressed: _busy || !online ? null : _useTransaction,
+            onPressed: busy || !online ? null : _useTransaction,
             child: Text(l.bills_useTransaction),
           ),
         ],

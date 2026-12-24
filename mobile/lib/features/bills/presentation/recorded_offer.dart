@@ -4,6 +4,7 @@ import 'package:budget_owl/core/theme/app_theme.dart';
 import 'package:budget_owl/core/theme/tokens.dart';
 import 'package:budget_owl/features/bank/presentation/bank_row_offer.dart';
 import 'package:budget_owl/features/transactions/domain/plan_link.dart';
+import 'package:budget_owl/features/transactions/presentation/suggested_by_words.dart';
 import 'package:budget_owl/shared/widgets/plan_widgets.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -28,12 +29,16 @@ class RecordedOffer extends StatelessWidget {
   final ValueChanged<bool> onChanged;
   final bool enabled;
 
-  /// Whether the bank's rows already offer [row]: then only the bank's offer is shown.
-  static bool shownByBank(BankRows bank, TransactionCandidate row) {
+  /// The row to offer from what the server listed: its suggestion, while the bank's rows are not
+  /// still being asked for and do not offer the same transaction (then only the bank's offer is
+  /// shown). Null offers nothing.
+  static TransactionCandidate? offerable(RecordedCandidates? found, BankRows bank) {
+    final row = found?.suggested;
+    if (row == null || bank.looking) return null;
     for (var i = 0; i < bank.legs.length; i++) {
-      if (bank.offered(i).any((offer) => offer.transactionId == row.id)) return true;
+      if (bank.offered(i).any((offer) => offer.transactionId == row.id)) return null;
     }
-    return false;
+    return row;
   }
 
   @override
@@ -42,11 +47,6 @@ class RecordedOffer extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     final amount = context.money(Money(row.amount.amount.abs(), row.amount.currency));
     final date = context.date(row.date);
-    final reason = switch (row.suggestedBy) {
-      SuggestedBy.ruleMatch => l.planLink_suggestedRule,
-      SuggestedBy.nameMatch => l.planLink_suggestedName,
-      SuggestedBy.other || null => null,
-    };
     return Card(
       margin: EdgeInsetsDirectional.zero,
       child: Padding(
@@ -66,9 +66,10 @@ class RecordedOffer extends StatelessWidget {
                       ? l.bills_recorded_useDeposit(amount, row.title, date)
                       : l.bills_recorded_use(amount, row.title, date),
                 ),
-                subtitle: reason == null
-                    ? null
-                    : Text(reason, style: text.bodySmall?.copyWith(color: context.colors.muted)),
+                subtitle: Text(
+                  row.suggestedBy.tag(l),
+                  style: text.bodySmall?.copyWith(color: context.colors.muted),
+                ),
               ),
               RadioListTile<bool>(
                 contentPadding: EdgeInsetsDirectional.zero,

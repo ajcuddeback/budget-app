@@ -36,7 +36,6 @@ import 'package:budget_owl/features/debt/presentation/planned_extra_actions.dart
 import 'package:budget_owl/features/debt/presentation/planned_extra_sheet.dart';
 import 'package:budget_owl/features/transactions/data/plan_link_repository.dart'
     show planLinkApiProvider, planLinkSupportProvider;
-import 'package:budget_owl/features/transactions/domain/plan_link.dart' show RecordedCandidates;
 import 'package:budget_owl/features/transactions/presentation/ledger_focus.dart';
 import 'package:budget_owl/features/transactions/presentation/transactions_screen.dart'
     show canWriteNowFrom;
@@ -252,13 +251,20 @@ class _BillsScreenState extends ConsumerState<BillsScreen> {
     if (_busy != null || _offline()) return;
     setState(() => _busy = _rowId(occurrence));
     final (recorded, inFromBank) = await (
-      _recordedPayments(bill, occurrence),
+      ref.read(planLinkApiProvider).tryBillTransactions(bill.id, occurrence.dueDate),
       _bankHasRow(payable.firstWhere((a) => a.id == own), occurrence),
     ).wait;
     if (!mounted) return;
     setState(() => _busy = null);
     if (recorded?.suggested != null || inFromBank) {
-      await _openSheet(MarkPaidSheet(bill: bill, occurrence: occurrence, candidates: recorded));
+      await _openSheet(
+        MarkPaidSheet(
+          bill: bill,
+          occurrence: occurrence,
+          candidates: recorded,
+          candidatesRead: true,
+        ),
+      );
       return;
     }
     await _run(
@@ -269,16 +275,6 @@ class _BillsScreenState extends ConsumerState<BillsScreen> {
           .markPaid(bill.id, occurrence.dueDate, paidFromAccountId: own),
       context.l10n.bills_markedPaid,
     );
-  }
-
-  /// The bill's transaction candidates, or null on a server without them or a failed read.
-  Future<RecordedCandidates?> _recordedPayments(Bill bill, BillOccurrence occurrence) async {
-    if (!ref.read(planLinkSupportProvider).billPicker) return null;
-    try {
-      return await ref.read(planLinkApiProvider).billTransactions(bill.id, occurrence.dueDate.iso);
-    } on AppError {
-      return null;
-    }
   }
 
   /// Whether a synced row could be this payment. No bank connection, or no answer (an older

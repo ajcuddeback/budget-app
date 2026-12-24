@@ -409,6 +409,32 @@ void main() {
       expect(find.byType(RadioGroup<bool>), findsNothing);
     });
 
+    testWidgets('a read the one tap saw fail is not asked again by the sheet', (tester) async {
+      final s = shape(rows: [metroPower()])..pickerNotFound = true;
+      final bank = BankRowServer();
+      await bills(
+        tester,
+        s,
+        prepare: (server) {
+          ownAccount(server);
+          bank.on(server, answerWrites: false);
+        },
+      );
+
+      await markPaid(tester, 'Electricity');
+      expect(find.text(l.bank_row_heading), findsOneWidget);
+      expect(s.asked.where((q) => q.contains('transaction-candidates')), hasLength(1));
+    });
+
+    testWidgets('a reason this phone has no words for still reads Suggested', (tester) async {
+      final s = shape(rows: [metroPower(by: 'SOMETHING_NEW')]);
+      await bills(tester, s, prepare: ownAccount);
+
+      await markPaid(tester, 'Electricity');
+      expect(find.text(offered()), findsOneWidget);
+      expect(find.text(l.planLink_phone_suggested), findsOneWidget);
+    });
+
     testWidgets("the bank's offer of another row leaves ours on top", (tester) async {
       final s = shape(rows: [metroPower()]);
       final bank = BankRowServer();
@@ -754,7 +780,8 @@ void main() {
       await tapVisible(tester, find.widgetWithText(OutlinedButton, l.bills_income_useDeposit));
 
       expect(find.text(l.bills_useTransactionUse), findsNWidgets(2));
-      expect(s.depositQueries.last['accountId'], isNotNull);
+      // Read once, when Received opened, and handed on rather than asked again.
+      expect(s.depositQueries.single['accountId'], isNotNull);
       // The ledger is not read when the server lists them.
       expect(s.asked.where((q) => q.startsWith('GET /api/transactions?')), isEmpty);
       await tapVisible(tester, find.text(l.bills_useTransactionUse).first);

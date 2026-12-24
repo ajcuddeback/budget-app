@@ -98,7 +98,7 @@ void main() {
       expect(thin.hasQuestion, isTrue);
       expect(thin.bills.single.suggested, isFalse);
       expect(thin.bills.single.debtPrompt, isFalse);
-      expect(thin.suggestedKey, isNull);
+      expect(thin.suggestion, isNull);
     });
 
     test('the income chip reads, and a debt prompt needs a debt to name', () {
@@ -132,8 +132,8 @@ void main() {
           billCandidate(billId: 'b', name: 'Beta', suggested: true, debtName: 'Car loan'),
         ]),
       );
-      expect(found.suggestedKey, 'bill|b|2026-08-18');
-      expect(found.attachBody(found.suggestedKey), {'billId': 'b', 'dueDate': '2026-08-18'});
+      expect(found.suggestion?.key, 'bill|b|2026-08-18');
+      expect(found.attachBody(found.suggestion?.key), {'billId': 'b', 'dueDate': '2026-08-18'});
       expect(found.attachBody('bill|b|2026-08-18', rememberRule: true, recordDebt: true), {
         'billId': 'b',
         'dueDate': '2026-08-18',
@@ -162,9 +162,8 @@ void main() {
       expect(found.bills[2].suggestedBy, SuggestedBy.other);
       expect(SuggestedBy.parse(null), isNull);
       // None of them throws, and the first suggested one is the suggestion.
-      expect(found.suggestedKey, found.bills[0].key);
-      expect(found.suggestedByFor(found.bills[0].key), SuggestedBy.nameMatch);
-      expect(found.suggestedByFor(found.bills[1].key), SuggestedBy.other);
+      expect(found.suggestion?.key, found.bills[0].key);
+      expect(found.suggestion?.by, SuggestedBy.nameMatch);
     });
 
     test('a kind or reason it does not know is no question', () {
@@ -217,7 +216,7 @@ void main() {
       final found = PlanCandidates.fromJson(
         incomeQuestion('t', [incomeCandidate(suggested: true)]),
       );
-      expect(found.attachBody(found.suggestedKey, rememberRule: true, recordDebt: true), {
+      expect(found.attachBody(found.suggestion?.key, rememberRule: true, recordDebt: true), {
         'incomeSourceId': 'inc-0001',
         'payDate': '2026-08-01',
       });

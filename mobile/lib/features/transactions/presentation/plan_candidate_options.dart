@@ -1,6 +1,7 @@
 import 'package:budget_owl/core/l10n/l10n.dart';
 import 'package:budget_owl/core/theme/tokens.dart';
 import 'package:budget_owl/features/transactions/domain/plan_link.dart';
+import 'package:budget_owl/features/transactions/presentation/suggested_by_words.dart';
 import 'package:budget_owl/shared/widgets/plan_widgets.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -146,13 +147,7 @@ Widget? _tags(
       spacing: SpaceTokens.s2,
       runSpacing: SpaceTokens.s1,
       children: [
-        if (suggested)
-          Tag(switch (suggestedBy) {
-            SuggestedBy.ruleMatch => l.planLink_suggestedRule,
-            SuggestedBy.nameMatch => l.planLink_suggestedName,
-            // A reason this phone has no words for is still the server's suggestion.
-            SuggestedBy.other || null => l.planLink_phone_suggested,
-          }, strong: true),
+        if (suggested) Tag(suggestedBy.tag(l), strong: true),
         if (paidWithoutTransaction) Tag(l.bills_paidNoTransaction),
         if (overdue) Tag(l.planLink_overdue),
         if (differs) Tag(l.planLink_amountDiffers),

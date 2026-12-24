@@ -207,6 +207,17 @@ final class PlanLinkApi {
     }
   }
 
+  /// [billTransactions], or null on a server without the route (as learned) or a failed read: for
+  /// an offer that is a convenience, where nothing is said.
+  Future<RecordedCandidates?> tryBillTransactions(String billId, CalendarDate dueDate) async {
+    if (!_ref.read(planLinkSupportProvider).billPicker) return null;
+    try {
+      return await billTransactions(billId, dueDate.iso);
+    } on AppError {
+      return null;
+    }
+  }
+
   /// The paycheck's own picker: unowned money in within 14 days of the pay date, in the
   /// household's currency, nearest first, at most one row `suggestedBy` (#115). A `404
   /// request-rejected` marks the server as one without it.
@@ -226,6 +237,20 @@ final class PlanLinkApi {
       rethrow;
     } on UnexpectedJson {
       throw const AppError.unexpected();
+    }
+  }
+
+  /// [depositCandidates], or null on a server without the route (as learned) or a failed read.
+  Future<RecordedCandidates?> tryDepositCandidates(
+    String sourceId,
+    CalendarDate payDate, {
+    String? accountId,
+  }) async {
+    if (!_ref.read(planLinkSupportProvider).depositPicker) return null;
+    try {
+      return await depositCandidates(sourceId, payDate, accountId: accountId);
+    } on AppError {
+      return null;
     }
   }
 
@@ -264,8 +289,8 @@ final class PlanLinkApi {
           query: LedgerQuery(from: shifted(-14), to: shifted(14)).toQuery(),
         ),
       );
-      int apart(Transaction row) => row.date.forPicker.difference(day).inDays.abs();
-      final kept = [
+      int apart(CalendarDate date) => date.forPicker.difference(day).inDays.abs();
+      return [
         for (final row in ledger.content)
           if (!row.outgoing &&
               row.amount.amount.sign > 0 &&
@@ -275,19 +300,15 @@ final class PlanLinkApi {
               row.income == null &&
               row.goalName == null &&
               row.amount.currency == currency)
-            row,
-      ]..sort((a, b) => apart(a).compareTo(apart(b)));
-      return [
-        for (final row in kept)
-          TransactionCandidate(
-            id: row.id,
-            accountId: row.accountId,
-            accountName: row.accountName,
-            date: row.date,
-            amount: row.amount,
-            payeeName: row.payeeName,
-          ),
-      ];
+            TransactionCandidate(
+              id: row.id,
+              accountId: row.accountId,
+              accountName: row.accountName,
+              date: row.date,
+              amount: row.amount,
+              payeeName: row.payeeName,
+            ),
+      ]..sort((a, b) => apart(a.date).compareTo(apart(b.date)));
     } on UnexpectedJson {
       throw const AppError.unexpected();
     }

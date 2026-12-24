@@ -10,6 +10,7 @@ import 'package:budget_owl/features/bills/domain/bill.dart';
 import 'package:budget_owl/features/bills/domain/requests.dart';
 import 'package:budget_owl/features/bills/domain/terms.dart';
 import 'package:budget_owl/features/debt/data/debt_repository.dart';
+import 'package:budget_owl/features/transactions/data/plan_link_repository.dart';
 import 'package:budget_owl/features/whats_new/data/release_notes.dart';
 import 'package:budget_owl/shared/year_month.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -218,6 +219,27 @@ final class BillsWriter {
     String transactionId, {
     bool recordDebtPayment = false,
   }) => record(billId, dueDate, linkPaidBody(transactionId, recordDebtPayment: recordDebtPayment));
+
+  /// Marks [occurrence] paid by [transactionId], a transaction already recorded, and says whether a
+  /// debt payment was recorded with it. An unpaid occurrence is [linkPaid]; one already paid with no
+  /// transaction is filled in through the hand attach.
+  Future<bool> linkRecorded(
+    Bill bill,
+    BillOccurrence occurrence,
+    String transactionId, {
+    required bool recordDebt,
+  }) async {
+    if (occurrence.status == OccurrenceStatus.due) {
+      await linkPaid(bill.id, occurrence.dueDate, transactionId, recordDebtPayment: recordDebt);
+      return recordDebt;
+    }
+    final linked = await _ref.read(planLinkApiProvider).attach(transactionId, {
+      'billId': bill.id,
+      'dueDate': occurrence.dueDate.iso,
+      if (recordDebt) 'recordDebtPayment': true,
+    });
+    return linked.debtPaymentRecorded;
+  }
 
   /// Forgets what was recorded, so the date reads as its projection again. **Not** marking it due.
   Future<void> forget(String billId, CalendarDate dueDate) =>
