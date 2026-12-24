@@ -20,27 +20,14 @@ import java.util.TreeMap;
 import java.util.regex.Pattern;
 
 /**
- * FHFA's House Price Index master file, read as it arrives (ADR-0072).
+ * FHFA's House Price Index master file, read as it arrives (ADR-0072). Only the quarterly,
+ * traditional purchase-only and all-transactions series for states and metro areas are kept, not
+ * seasonally adjusted. Anything unexpected refuses the whole file; the checks are listed in
+ * docs/features/assets.md, "The download".
  *
- * <p>The file is one CSV, {@code hpi_master.csv}, with a header row naming {@code hpi_type,
- * hpi_flavor, frequency, level, place_name, place_id, yr, period, index_nsa, index_sa}. Every
- * series FHFA publishes is in it: purchase-only, all-transactions and expanded-data, monthly and
- * quarterly, for the nation, census divisions, states and metro areas. <b>Only what a home can
- * follow is kept</b>: the {@code traditional}, {@code quarterly} purchase-only and all-transactions
- * series for {@code State} and {@code MSA}, not seasonally adjusted. Monthly purchase-only exists
- * for the nation and the census divisions only, so quarterly is the one frequency that covers both
- * kinds of area.
- *
- * <p><b>Everything is distrusted, and anything unexpected refuses the whole file</b> rather than
- * keep part of it: a missing column, a line past {@link #MAXIMUM_LINE_LENGTH}, more than {@link
- * #MAXIMUM_LINES} lines, a line with the wrong number of fields or an unclosed quote, bytes that
- * are not UTF-8, a kept row whose id, name, year, quarter or index is not the shape it must be, or
- * the same quarter twice in one series. An index is read from its text, plain decimal only, before
- * any {@link BigDecimal} exists. Rows that are not kept are split into fields and counted, nothing
- * more.
- *
- * <p>Fed bytes in pieces ({@link #accept}), so the download never holds the file in memory; one
- * instance reads one file, from one thread at a time (the HTTP client's subscriber contract).
+ * <p>Fed bytes in pieces ({@link #accept}), so the download never holds the file in memory, and
+ * bounded in lines, line length, places and quarters, so a hostile file cannot hold much either.
+ * One instance reads one file, from one thread at a time (the HTTP client's subscriber contract).
  */
 public final class HousePriceIndexFile {
 
@@ -60,6 +47,18 @@ public final class HousePriceIndexFile {
     static final Pattern PERIOD = Pattern.compile("^[1-4]$");
 
     static final int MAXIMUM_NAME_LENGTH = 100;
+
+    /** The states and DC are 51, so a few to spare. */
+    static final int MAXIMUM_STATES = 60;
+
+    /** About 400 metro areas and divisions, so plenty to spare. */
+    static final int MAXIMUM_METROS = 1_000;
+
+    /** A hundred years of quarters; the longest real series starts in 1975. */
+    static final int MAXIMUM_QUARTERS = 400;
+
+    /** {@code V77}'s ceiling on a stored index, exclusive. */
+    static final BigDecimal MAXIMUM_INDEX = new BigDecimal("100000");
 
     private static final List<String> REQUIRED =
             List.of(
@@ -135,6 +134,10 @@ public final class HousePriceIndexFile {
     private final ByteArrayOutputStream line = new ByteArrayOutputStream(128);
     private final Map<Place, String> names = new HashMap<>();
     private final Map<Series, TreeMap<IndexQuarter, BigDecimal>> series = new HashMap<>();
+
+    /** Places kept so far, by area: what bounds the memory a hostile file can take. */
+    private final int[] placesIn = new int[HousePriceArea.values().length];
+
     private Map<String, Integer> columns;
     private int width;
     private int lines;
@@ -292,11 +295,15 @@ public final class HousePriceIndexFile {
             throw new Refused("bad-index");
         }
         BigDecimal value = new BigDecimal(index).setScale(4, RoundingMode.HALF_EVEN);
-        if (value.signum() <= 0) {
+        // After rounding, so 99999.99995 cannot become the 100000 the database refuses.
+        if (value.signum() <= 0 || value.compareTo(MAXIMUM_INDEX) >= 0) {
             throw new Refused("bad-index");
         }
         Place place = new Place(area, placeId);
         String known = names.putIfAbsent(place, name);
+        if (known == null && ++placesIn[area.ordinal()] > maximumPlaces(area)) {
+            throw new Refused("too-many-places");
+        }
         if (known != null && !known.equals(name)) {
             throw new Refused("place-renamed-within-file");
         }
@@ -305,6 +312,13 @@ public final class HousePriceIndexFile {
         if (points.put(quarter, value) != null) {
             throw new Refused("duplicate-quarter");
         }
+        if (points.size() > MAXIMUM_QUARTERS) {
+            throw new Refused("series-too-long");
+        }
+    }
+
+    private static int maximumPlaces(HousePriceArea area) {
+        return area == HousePriceArea.STATE ? MAXIMUM_STATES : MAXIMUM_METROS;
     }
 
     private String field(List<String> fields, String name) {

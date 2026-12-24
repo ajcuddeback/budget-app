@@ -226,4 +226,75 @@ class HousePriceIndexFileTest {
                 .isInstanceOfSatisfying(
                         Refused.class, refused -> assertThat(refused.reason()).isEqualTo("empty"));
     }
+
+    @Test
+    void an_index_that_rounds_up_to_the_ceiling_is_refused_not_left_to_the_database() {
+        String file =
+                HEADER + "traditional,purchase-only,quarterly,State,Ohio,OH,2026,3,99999.99995,\n";
+
+        assertThatThrownBy(() -> HousePriceIndexFile.read(file.getBytes(StandardCharsets.UTF_8)))
+                .isInstanceOfSatisfying(
+                        Refused.class,
+                        refused -> assertThat(refused.reason()).isEqualTo("bad-index"));
+    }
+
+    @Test
+    void more_states_than_there_are_refuses_the_file() {
+        StringBuilder file = new StringBuilder(HEADER);
+        for (int i = 0; i <= HousePriceIndexFile.MAXIMUM_STATES; i++) {
+            String code = "" + (char) ('A' + i / 26) + (char) ('A' + i % 26);
+            file.append("traditional,purchase-only,quarterly,State,S,")
+                    .append(code)
+                    .append(",2026,3,100,\n");
+        }
+
+        assertThatThrownBy(
+                        () ->
+                                HousePriceIndexFile.read(
+                                        file.toString().getBytes(StandardCharsets.UTF_8)))
+                .isInstanceOfSatisfying(
+                        Refused.class,
+                        refused -> assertThat(refused.reason()).isEqualTo("too-many-places"));
+    }
+
+    @Test
+    void more_metro_areas_than_the_cap_refuses_the_file() {
+        StringBuilder file = new StringBuilder(HEADER);
+        for (int i = 0; i <= HousePriceIndexFile.MAXIMUM_METROS; i++) {
+            file.append("traditional,all-transactions,quarterly,MSA,M,")
+                    .append(10000 + i)
+                    .append(",2026,3,100,\n");
+        }
+
+        assertThatThrownBy(
+                        () ->
+                                HousePriceIndexFile.read(
+                                        file.toString().getBytes(StandardCharsets.UTF_8)))
+                .isInstanceOfSatisfying(
+                        Refused.class,
+                        refused -> assertThat(refused.reason()).isEqualTo("too-many-places"));
+    }
+
+    @Test
+    void a_series_longer_than_the_cap_refuses_the_file() {
+        StringBuilder file = new StringBuilder(HEADER);
+        int quarters = 0;
+        for (int year = 1970; quarters <= HousePriceIndexFile.MAXIMUM_QUARTERS; year++) {
+            for (int quarter = 1; quarter <= 4; quarter++, quarters++) {
+                file.append("traditional,purchase-only,quarterly,State,Ohio,OH,")
+                        .append(year)
+                        .append(',')
+                        .append(quarter)
+                        .append(",100,\n");
+            }
+        }
+
+        assertThatThrownBy(
+                        () ->
+                                HousePriceIndexFile.read(
+                                        file.toString().getBytes(StandardCharsets.UTF_8)))
+                .isInstanceOfSatisfying(
+                        Refused.class,
+                        refused -> assertThat(refused.reason()).isEqualTo("series-too-long"));
+    }
 }
