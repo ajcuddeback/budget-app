@@ -31,10 +31,10 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 ### Fixed
 
 - **Value over time** on Assets shows a new value as soon as you save it, without reloading the page.
-- You can enter an overdrawn or in-credit balance on any keyboard, and a card asks what you owe. (#147)
-- A new account made from your bank asks for its starting balance the same way, and a card starts on what the bank says you owe.
+- You can enter an overdrawn or in-credit balance on any keyboard, a card asks what you owe, and a new account from your bank asks the same way. (#147)
 - Marking a debt's bill unpaid, or deleting a payment the weekly check-in made, now takes that payment off the debt.
 - A paycheck marked received without its deposit can be linked to it later, and a debt balance with a mistyped date can be removed. (#116, #74)
+- Includes a security fix from the framework Budget Owl is built on, which could let some requests skip a permission check.
 - Taking money out of a goal says when it moves another account, the debt plan names the right debt in a payoff month, and a few rare errors are gone. (#93, #146, #78, #149)
 
 ### Upgrading
