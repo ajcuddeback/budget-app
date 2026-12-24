@@ -415,6 +415,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get admin_field_registrationOpen => 'Registration';
 
   @override
+  String get admin_health_heading => 'System health';
+
+  @override
+  String get admin_health_lede => 'Storage, backups and background jobs. Read-only.';
+
+  @override
+  String get admin_health_open => 'Open System health';
+
+  @override
   String get admin_instanceHeading => 'This instance';
 
   @override
@@ -8669,6 +8678,349 @@ class AppLocalizationsEn extends AppLocalizations {
   String get goals_withdraw_intoNone => 'Not into an account';
 
   @override
+  String get health_allWell => 'Nothing needs a look right now.';
+
+  @override
+  String get health_back => 'Back to Admin';
+
+  @override
+  String get health_backupDisk => 'Backup folder\'s disk';
+
+  @override
+  String get health_backupEncrypted => 'Encrypted';
+
+  @override
+  String get health_backupFinished => 'Last backup';
+
+  @override
+  String get health_backupHeading => 'Backups';
+
+  @override
+  String get health_backupLabel => 'Label';
+
+  @override
+  String get health_backupSize => 'Size';
+
+  @override
+  String get health_backupUnreadable => 'There is a backup record, but it could not be read.';
+
+  @override
+  String health_bytes(String count) {
+    return '$count bytes';
+  }
+
+  @override
+  String health_checkedAt(String time) {
+    return 'Checked $time';
+  }
+
+  @override
+  String get health_cuesTitle => 'Worth a look';
+
+  @override
+  String get health_databaseDisk => 'Database disk';
+
+  @override
+  String get health_databaseHeading => 'Database';
+
+  @override
+  String get health_databaseSize => 'Size';
+
+  @override
+  String health_diskFree(String free, String total) {
+    return '$free free of $total';
+  }
+
+  @override
+  String get health_diskHeading => 'Disk space';
+
+  @override
+  String get health_diskNotVisible =>
+      'The app can\'t see the database\'s disk, so disk space shows after a backup.';
+
+  @override
+  String get health_diskNote =>
+      'As the last backup saw it. The app can\'t see the database\'s disk itself.';
+
+  @override
+  String health_diskPercent(String percent) {
+    return '$percent% free';
+  }
+
+  @override
+  String get health_diskUnknown => 'Not recorded';
+
+  @override
+  String health_every(String span) {
+    return 'Every $span';
+  }
+
+  @override
+  String get health_failure_check => 'The copy could not be read back.';
+
+  @override
+  String get health_failure_database => 'Docker or the database wasn\'t running.';
+
+  @override
+  String get health_failure_dump => 'The database could not be copied.';
+
+  @override
+  String get health_failure_rotation =>
+      'The backup was made, but old backups could not be removed.';
+
+  @override
+  String get health_failure_settings =>
+      'A setting or the backup folder was refused before it started.';
+
+  @override
+  String get health_failure_sign => 'The copy could not be signed.';
+
+  @override
+  String get health_failure_unknown => 'It stopped before it finished.';
+
+  @override
+  String health_gigabytes(String count) {
+    return '$count GB';
+  }
+
+  @override
+  String get health_job_BANK_SYNC => 'Bank sync';
+
+  @override
+  String get health_job_IDEMPOTENCY_PURGE => 'Retry record clean-up';
+
+  @override
+  String get health_job_METAL_PRICES => 'Live metal prices';
+
+  @override
+  String get health_job_METAL_PRICE_COMPRESSION => 'Metal price tidy-up';
+
+  @override
+  String get health_job_NET_WORTH_HISTORY => 'Net worth history';
+
+  @override
+  String get health_job_unknown => 'A background job';
+
+  @override
+  String get health_jobsHeading => 'Background jobs';
+
+  @override
+  String get health_jobsNote =>
+      'Since the server last started. A restart clears this list\'s history.';
+
+  @override
+  String health_kilobytes(String count) {
+    return '$count kB';
+  }
+
+  @override
+  String get health_largestTables => 'Largest tables';
+
+  @override
+  String get health_lastAttempt => 'Last attempt';
+
+  @override
+  String health_lastAttemptFailed(String time) {
+    return 'Failed $time';
+  }
+
+  @override
+  String health_lastRun(String time) {
+    return 'Last run $time';
+  }
+
+  @override
+  String get health_lede => 'How this server is doing. Nothing on this page changes anything.';
+
+  @override
+  String health_megabytes(String count) {
+    return '$count MB';
+  }
+
+  @override
+  String get health_no => 'No';
+
+  @override
+  String get health_noBackupHint =>
+      'Backups made with deploy/backup.sh show up here once one has run.';
+
+  @override
+  String get health_noBackupRecord => 'No backup record';
+
+  @override
+  String get health_notRecorded => 'Not recorded';
+
+  @override
+  String get health_open => 'Storage, backups and background jobs';
+
+  @override
+  String get health_postgres => 'PostgreSQL';
+
+  @override
+  String get health_refresh => 'Refresh';
+
+  @override
+  String get health_refreshing => 'Refreshing…';
+
+  @override
+  String get health_result_FAILED => 'Failed';
+
+  @override
+  String get health_result_PARTLY_FAILED => 'Partly failed';
+
+  @override
+  String get health_result_SKIPPED => 'Off';
+
+  @override
+  String get health_result_SUCCEEDED => 'Worked';
+
+  @override
+  String get health_result_notYet => 'Not run yet';
+
+  @override
+  String get health_result_running => 'Running';
+
+  @override
+  String get health_result_unknown => 'Ran';
+
+  @override
+  String get health_rows_DEBT_PAYMENTS => 'Debt payments';
+
+  @override
+  String get health_rows_METAL_PRICE_READINGS => 'Metal price readings';
+
+  @override
+  String get health_rows_NET_WORTH_POINTS => 'Net worth history points';
+
+  @override
+  String get health_rows_PHONE_SIGN_INS => 'Phone sign-ins';
+
+  @override
+  String get health_rows_TRANSACTIONS => 'Transactions';
+
+  @override
+  String get health_rows_WEB_SESSIONS => 'Browser sign-ins';
+
+  @override
+  String get health_rows_unknown => 'Other rows';
+
+  @override
+  String get health_rowsHeading => 'Rows';
+
+  @override
+  String get health_schema => 'Database schema';
+
+  @override
+  String health_schemaApplied(String time) {
+    return 'Applied $time';
+  }
+
+  @override
+  String health_schemaVersion(String version) {
+    return 'Version $version';
+  }
+
+  @override
+  String get health_serverHeading => 'Server';
+
+  @override
+  String health_since(String time) {
+    return 'Since $time';
+  }
+
+  @override
+  String get health_spanDay => '1 day';
+
+  @override
+  String health_spanDays(String count) {
+    return '$count days';
+  }
+
+  @override
+  String get health_spanHour => '1 hour';
+
+  @override
+  String health_spanHours(String count) {
+    return '$count hours';
+  }
+
+  @override
+  String get health_spanMinute => '1 minute';
+
+  @override
+  String health_spanMinutes(String count) {
+    return '$count minutes';
+  }
+
+  @override
+  String health_spanSeconds(String count) {
+    return '$count seconds';
+  }
+
+  @override
+  String health_terabytes(String count) {
+    return '$count TB';
+  }
+
+  @override
+  String get health_timeZone => 'Time zone';
+
+  @override
+  String get health_timeZoneNotChosen => 'Not chosen yet';
+
+  @override
+  String get health_title => 'System health';
+
+  @override
+  String get health_upFor => 'Running for';
+
+  @override
+  String get health_version => 'Version';
+
+  @override
+  String health_warning_BACKUP_DISK_LOW(String percent) {
+    return 'The backup folder\'s disk had less than $percent% free at the last backup.';
+  }
+
+  @override
+  String health_warning_BACKUP_FAILED(String time) {
+    return 'The last backup failed at $time. Run deploy/backup.sh to see why.';
+  }
+
+  @override
+  String health_warning_BACKUP_OLD(String age) {
+    return 'The last backup is more than $age old.';
+  }
+
+  @override
+  String get health_warning_BACKUP_UNREADABLE =>
+      'The backup record could not be read. The next backup replaces it.';
+
+  @override
+  String health_warning_DATABASE_DISK_LOW(String percent) {
+    return 'The database\'s disk had less than $percent% free at the last backup.';
+  }
+
+  @override
+  String health_warning_JOB_FAILED(String job) {
+    return '$job did not finish its last run cleanly. The server\'s log says why.';
+  }
+
+  @override
+  String health_warning_JOB_OVERDUE(String job) {
+    return '$job has not run when it should have. The server\'s log may say why.';
+  }
+
+  @override
+  String get health_warning_NO_BACKUP_RECORD => 'No backup has been recorded here yet.';
+
+  @override
+  String get health_warning_unknown => 'Something on this server is worth a look.';
+
+  @override
+  String get health_yes => 'Yes';
+
+  @override
   String home_accounts_all(String count) {
     return 'All accounts ($count)';
   }
@@ -11744,6 +12096,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get title_setup => 'Set up';
+
+  @override
+  String get title_systemHealth => 'System health';
 
   @override
   String get title_transactions => 'Transactions';

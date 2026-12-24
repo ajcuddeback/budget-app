@@ -1,11 +1,15 @@
 package com.budgetowl.instance.service;
 
+import com.budgetowl.common.jobs.BackgroundJobs;
+import com.budgetowl.common.jobs.JobRecorder;
+import com.budgetowl.common.jobs.JobResult;
 import com.budgetowl.instance.domain.Metal;
 import com.budgetowl.instance.domain.MetalPrice;
 import com.budgetowl.instance.domain.MetalPriceReading;
 import com.budgetowl.instance.persistence.MetalPriceReadingRepository;
 import com.budgetowl.instance.persistence.MetalPriceRepository;
 import java.time.Clock;
+import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.Period;
@@ -47,20 +51,31 @@ public class MetalPriceCompression {
     private final TransactionTemplate transactions;
     private final Clock clock;
 
+    /** The run record System health reads (ADR-0070). */
+    private final JobRecorder job;
+
+    /** This job's key on the wire. */
+    public static final String JOB_KEY = "METAL_PRICE_COMPRESSION";
+
+    /** How often the scheduler runs it: housekeeping, and idempotent. */
+    public static final Duration EVERY = Duration.ofHours(6);
+
     public MetalPriceCompression(
             MetalPriceRepository prices,
             MetalPriceReadingRepository readings,
             PlatformTransactionManager transactionManager,
-            Clock clock) {
+            Clock clock,
+            BackgroundJobs jobs) {
         this.prices = prices;
         this.readings = readings;
         this.transactions = new TransactionTemplate(transactionManager);
         this.clock = clock;
+        this.job = jobs.register(JOB_KEY, EVERY);
     }
 
     /** The scheduled entry point: compresses as of today in the instance's time zone. */
     public int compress() {
-        return compress(LocalDate.now(clock));
+        return job.run(() -> compress(LocalDate.now(clock)), removed -> JobResult.SUCCEEDED);
     }
 
     /**

@@ -2,8 +2,9 @@
 
 - **Status:** In progress — slice 9
 - **Owner:** Repository owner
-- **Last updated:** 2026-11-22
+- **Last updated:** 2026-12-23
 - **Related:** ADR-0016 (self-hosted, no service we operate), ADR-0018 (two transports),
+  ADR-0070 (System health, [system-health.md](system-health.md)),
   ADR-0026 (one household per instance; the owner is the operator),
   ADR-0029 (exactly one instance administrator), ADR-0030 (the runtime cannot change the schema),
   `docs/architecture/security-model.md` (**mandatory** — it specifies most of this)
@@ -49,10 +50,15 @@ is a `403` with its own code, because "you are not the administrator" is a diffe
 
 ### The console holds no financial data
 
-Not one figure. ADR-0026 already establishes that the operator can read the database if they
+Not one figure of money. ADR-0026 already establishes that the operator can read the database if they
 choose — it is their machine — and that is precisely why this must not become a screen that does
 it for them. An operator opening the console to change a login setting should not be shown
 somebody's rent, and a `VIEWER` who becomes administrator should gain no new view of the money.
+
+**Amended by ADR-0070:** [System health](system-health.md) shows row counts of six tables —
+transactions, debt payments, net worth history points, metal price readings and the two kinds of
+sign-in. Those are storage figures (how fast the database grows), not a view of anybody's money:
+no amount, no name, no account, no household.
 
 ### The OIDC client secret is write-only
 
@@ -124,8 +130,9 @@ If this slice needs a column it does not have, that is a migration and an append
 | `PATCH` | `/api/admin/settings` | Partial update. Requires `version`                          |
 | `GET`   | `/api/admin/users`    | Accounts that can sign in. No financial data                |
 | `GET`   | `/api/admin/time-zones` | The zone names `timeZone` accepts, sorted: `{content}`    |
+| `GET`   | `/api/admin/health`   | System health, read-only — [system-health.md](system-health.md) |
 
-All five require the instance administrator. All five are in `AuthorizationIT`'s enumerated list
+All six require the instance administrator. All six are in `AuthorizationIT`'s enumerated list
 and in the `VIEWER`/`OWNER` refusal matrix, because an authorization rule that is only in prose is
 not a rule.
 
@@ -231,8 +238,11 @@ per block, every colour, space and radius a token.
   the instance does so at the machine. Moving the flag is a database operation with no UI.
 - **Suspending or deleting accounts.** What happens to a person's data when their account goes is
   a real decision and not this slice's.
-- **Backups, upgrades, logs, metrics.** The operator's machine already does these better than a
-  web page would, and ADR-0016 means we cannot assume any service to send them to.
+- **Running or configuring backups, upgrades, logs, metrics.** The operator's machine already
+  does these better than a web page would, and ADR-0016 means we cannot assume any service to send
+  them to. **Amended by ADR-0070:** the console now *reports* on backups, storage and background
+  jobs, read-only, in [System health](system-health.md) — it never runs, schedules or configures
+  anything there. Upgrades and logs stay out.
 
 ## Known gaps
 

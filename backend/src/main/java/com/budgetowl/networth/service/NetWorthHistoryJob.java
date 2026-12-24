@@ -1,5 +1,9 @@
 package com.budgetowl.networth.service;
 
+import com.budgetowl.common.jobs.BackgroundJobs;
+import com.budgetowl.common.jobs.JobRecorder;
+import com.budgetowl.common.jobs.JobResult;
+import com.budgetowl.config.NetWorthHistoryProperties;
 import com.budgetowl.networth.persistence.NetWorthDirtyRepository;
 import java.time.Clock;
 import java.time.Duration;
@@ -34,6 +38,12 @@ public class NetWorthHistoryJob {
     private final NetWorthHistoryRebuilder rebuilder;
     private final Clock clock;
 
+    /** The run record System health reads (ADR-0070). */
+    private final JobRecorder job;
+
+    /** This job's key on the wire. */
+    public static final String JOB_KEY = "NET_WORTH_HISTORY";
+
     /** After a failure a household waits this long, and twice as long after each one more. */
     static final Duration FIRST_WAIT = Duration.ofMinutes(3);
 
@@ -49,16 +59,39 @@ public class NetWorthHistoryJob {
     private final Map<UUID, Backoff> failures = new ConcurrentHashMap<>();
 
     public NetWorthHistoryJob(
-            NetWorthDirtyRepository dirty, NetWorthHistoryRebuilder rebuilder, Clock clock) {
+            NetWorthDirtyRepository dirty,
+            NetWorthHistoryRebuilder rebuilder,
+            Clock clock,
+            BackgroundJobs jobs,
+            NetWorthHistoryProperties properties) {
         this.dirty = dirty;
         this.rebuilder = rebuilder;
         this.clock = clock;
+        this.job = jobs.register(JOB_KEY, properties.checkInterval());
     }
 
     /** What the scheduler runs. */
     public void runDueWork() {
-        markEverythingOnANewDay();
-        rebuildStale();
+        job.run(
+                () -> {
+                    markEverythingOnANewDay();
+                    return rebuildStaleCounting();
+                },
+                Pass::result);
+    }
+
+    /**
+     * One pass: how many households were rebuilt and how many failed. Counts only — which household
+     * failed stays in the log, where it already is.
+     */
+    record Pass(int rebuilt, int failed) {
+
+        JobResult result() {
+            if (failed == 0) {
+                return JobResult.SUCCEEDED;
+            }
+            return rebuilt == 0 ? JobResult.FAILED : JobResult.PARTLY_FAILED;
+        }
     }
 
     /**
@@ -96,11 +129,19 @@ public class NetWorthHistoryJob {
      * @return how many were rebuilt
      */
     public int rebuildStale() {
+        return rebuildStaleCounting().rebuilt();
+    }
+
+    private Pass rebuildStaleCounting() {
         int rebuilt = 0;
+        int failed = 0;
         for (NetWorthDirtyRepository.Dirty mark : dirty.findAll()) {
             UUID household = mark.householdId();
             Backoff waiting = failures.get(household);
             if (waiting != null && clock.instant().isBefore(waiting.retryAt())) {
+                // Still stale after a failure, so still failing as far as anybody reading the
+                // job's result is concerned: waiting out its backoff is not having worked.
+                failed++;
                 continue;
             }
             try {
@@ -112,18 +153,19 @@ public class NetWorthHistoryJob {
                 // again next time, up to a limit: a rebuild that can never succeed must not be
                 // retried every few minutes for ever. An Error (out of memory) is not caught: it
                 // is not this household's problem to log and carry on from.
-                int failed = waiting == null ? 1 : waiting.failures() + 1;
-                Duration wait = waitAfter(failed);
-                failures.put(household, new Backoff(failed, clock.instant().plus(wait)));
+                failed++;
+                int times = waiting == null ? 1 : waiting.failures() + 1;
+                Duration wait = waitAfter(times);
+                failures.put(household, new Backoff(times, clock.instant().plus(wait)));
                 log.warn(
                         "net worth history not rebuilt householdId={} type={} failures={}"
                                 + " retryInMinutes={}",
                         household,
                         failure.getClass().getSimpleName(),
-                        failed,
+                        times,
                         wait.toMinutes());
             }
         }
-        return rebuilt;
+        return new Pass(rebuilt, failed);
     }
 }
