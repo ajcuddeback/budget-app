@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
 import { MoneyPipe } from '../../../core/i18n/format.pipes';
 import { MessageKey } from '../../../core/i18n/messages';
 import { TranslatePipe } from '../../../core/i18n/t.pipe';
-import { Direction, directionOf, magnitude } from '../data/planner-logic';
+import { diffKey, directionOf, magnitude, toneOf } from '../data/planner-logic';
 import { Comparison, Figures } from '../data/planner.models';
 
 type FigureName = keyof Figures;
@@ -31,17 +31,6 @@ const ROWS: readonly FigureRow[] = [
   { name: 'notInPlan', labelKey: 'planner.figures.notInPlan', part: true, headline: false },
   { name: 'left', labelKey: 'planner.figures.left', part: false, headline: true },
 ];
-
-/** How a difference reads on What's left: more money in, less committed and more left are good. */
-type Tone = 'good' | 'worse' | 'none';
-
-function toneOf(name: FigureName, direction: Direction): Tone {
-  if (direction === 'same') {
-    return 'none';
-  }
-  const raisesLeft = name === 'income' || name === 'left';
-  return raisesLeft === (direction === 'more') ? 'good' : 'worse';
-}
 
 /**
  * One month, real beside scenario, with the server's difference. Presentational.
@@ -92,14 +81,4 @@ function shown(comparison: Comparison, name: FigureName): boolean {
   }
   const sides = [comparison.real[name], comparison.scenario[name]];
   return sides.some((side) => side !== undefined && directionOf(side) !== 'same');
-}
-
-function diffKey(name: FigureName, direction: Direction): MessageKey {
-  if (direction === 'same') {
-    return 'planner.diff.same';
-  }
-  if (name === 'left') {
-    return direction === 'more' ? 'planner.diff.moreLeft' : 'planner.diff.lessLeft';
-  }
-  return direction === 'more' ? 'planner.diff.more' : 'planner.diff.less';
 }

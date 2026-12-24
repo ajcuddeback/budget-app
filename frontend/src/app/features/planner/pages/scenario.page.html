@@ -153,6 +153,25 @@
         </div>
       </section>
     </div>
+
+    @if (run() || runError()) {
+      <section class="card" aria-labelledby="run-heading">
+        <div class="stack">
+          <h2 class="card-title" id="run-heading">{{ 'planner.run.heading' | t }}</h2>
+          <app-error-alert [error]="runError()" />
+          @if (runError()) {
+            <div>
+              <button type="button" class="btn btn-secondary btn-small" (click)="refreshRun()">
+                {{ 'common.retry' | t }}
+              </button>
+            </div>
+          }
+          @if (run(); as months) {
+            <app-comparison-run [run]="months" />
+          }
+        </div>
+      </section>
+    }
   }
 </div>
 

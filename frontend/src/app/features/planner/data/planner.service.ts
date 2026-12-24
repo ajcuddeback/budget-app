@@ -7,6 +7,7 @@ import {
   ApplyChangeRequest,
   ChangePayload,
   Comparison,
+  ComparisonRun,
   CreateChangeRequest,
   CreateScenarioRequest,
   RenameScenarioRequest,
@@ -50,6 +51,11 @@ export class PlannerService {
   /** @param month `YYYY-MM`, this month to 24 months ahead. */
   comparison(id: string, month: string): Observable<Comparison> {
     return this.http.get<Comparison>(`${this.path(id)}/comparison`, { params: { month } });
+  }
+
+  /** The next 12 months from next month. Shares the comparison's rate limit. */
+  run(id: string): Observable<ComparisonRun> {
+    return this.http.get<ComparisonRun>(`${this.path(id)}/months`);
   }
 
   addChange(id: string, request: CreateChangeRequest): Observable<ScenarioChange> {

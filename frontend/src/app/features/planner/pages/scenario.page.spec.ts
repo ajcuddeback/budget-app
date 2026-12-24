@@ -8,7 +8,7 @@ import { HouseholdRole } from '../../../core/auth.models';
 import { AuthService } from '../../../core/auth.service';
 import { I18nService } from '../../../core/i18n/i18n.service';
 import { currentPeriod, shiftPeriod } from '../../../core/period';
-import { change, comparison, scenario } from '../../../testing/planner';
+import { change, comparison, run, scenario } from '../../../testing/planner';
 import {
   OWNER,
   OWNER_MEMBERSHIP,
@@ -37,6 +37,7 @@ describe('ScenarioPage', () => {
   const service = {
     get: vi.fn(),
     comparison: vi.fn(),
+    run: vi.fn(),
     rename: vi.fn(),
     addChange: vi.fn(),
     replaceChange: vi.fn(),
@@ -55,6 +56,7 @@ describe('ScenarioPage', () => {
     for (const fn of [...Object.values(service), real.read]) fn.mockReset();
     service.get.mockReturnValue(of(scenario()));
     service.comparison.mockReturnValue(of(options.compared ?? comparison()));
+    service.run.mockReturnValue(of(run()));
     real.read.mockReturnValue(of(RENT));
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({
@@ -104,6 +106,46 @@ describe('ScenarioPage', () => {
     expect(text(fixture)).toContain(
       'A debt your plan pays off before this month is left out, with its bill.',
     );
+  });
+
+  it('reads the next 12 months once on arrival and shows them', async () => {
+    const fixture = await render();
+
+    expect(service.run).toHaveBeenCalledTimes(1);
+    expect(service.run).toHaveBeenCalledWith('s1');
+    expect(text(fixture)).toContain('Next 12 months');
+    expect(root(fixture).querySelectorAll('app-comparison-run tbody tr')).toHaveLength(12);
+  });
+
+  it('re-reads the 12 months after a change but not when only the month changes', async () => {
+    const fixture = await render();
+    service.removeChange.mockReturnValue(of(undefined));
+
+    await fixture.componentInstance['pickMonth']({
+      target: { value: shiftPeriod(currentPeriod(), 2) },
+    } as unknown as Event);
+    await settle(fixture);
+    expect(service.run).toHaveBeenCalledTimes(1);
+
+    await fixture.componentInstance['undo'](change());
+    await settle(fixture);
+    expect(service.run).toHaveBeenCalledTimes(2);
+  });
+
+  it('keeps the last 12 months and offers a retry when a re-read fails', async () => {
+    const fixture = await render();
+    service.run.mockReturnValue(throwError(() => apiError(429, 'rate-limited')));
+
+    await fixture.componentInstance['refreshRun']();
+    await settle(fixture);
+
+    const section = root(fixture).querySelector('[aria-labelledby="run-heading"]')!;
+    expect(section.querySelector('[role="alert"]')?.textContent).toContain('Too many');
+    expect(section.querySelectorAll('tbody tr')).toHaveLength(12);
+    service.run.mockReturnValue(of(run()));
+    buttonNamed(section as HTMLElement, 'Try again')!.click();
+    await settle(fixture);
+    expect(section.querySelector('[role="alert"]')).toBeNull();
   });
 
   it('gives a viewer the figures and the changes and no control that writes', async () => {

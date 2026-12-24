@@ -135,6 +135,25 @@ export interface Comparison {
   note: ComparisonNote | null;
 }
 
+/** One month of the run: each side's figures and scenario less real, all from the server. */
+export interface RunMonth {
+  /** `YYYY-MM`. */
+  month: string;
+  real: Figures;
+  scenario: Figures;
+  difference: Figures;
+}
+
+/** The next 12 months, real beside scenario (#86). */
+export interface ComparisonRun {
+  currency: string;
+  /** Next month first. */
+  months: RunMonth[];
+  /** `YYYY-MM`, when the real plan clears its last debt; null when one never clears or none. */
+  realDebtFree: string | null;
+  scenarioDebtFree: string | null;
+}
+
 export interface CreateScenarioRequest {
   name: string;
   copyOf?: string;
