@@ -75,6 +75,9 @@ export class PlanLinkPanelComponent {
     { initialValue: '' },
   );
   /** The debt-plan prompt, as the weekly check-in asks it: only for the chosen bill's debt. */
+  protected readonly loggedAlready = computed(
+    () => billCandidateOf(this.candidates(), this.chosen())?.existingPayment ?? null,
+  );
   protected readonly debtPrompt = computed(() => {
     const bill = billCandidateOf(this.candidates(), this.chosen());
     return bill?.debtPrompt && bill.debtName ? bill.debtName : null;

@@ -21,9 +21,12 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 
 - You can enter an overdrawn or in-credit balance on any keyboard, and a card asks what you owe. (#147)
 - A new account made from your bank asks for its starting balance the same way, and a card starts on what the bank says you owe.
+- Marking a debt's bill unpaid now removes the debt payment recorded for it, so the balance is right.
+- Deleting a payment the weekly check-in made now also takes it off the debt.
 
 ### Upgrading
 
+- Upgrade the server first, then the phones.
 - Bank linking needs a secret key on your server, which upgrading adds to your settings file. Keep a copy of that file; see the help page on installing.
 
 ## [0.6.11] - 2026-12-22

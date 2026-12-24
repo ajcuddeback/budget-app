@@ -2783,6 +2783,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bills_forget => 'Forget';
 
   @override
+  String bills_forgetDebtNote(String debt) {
+    return 'Any debt payment recorded with it on $debt is removed too.';
+  }
+
+  @override
   String get bills_forgetHeading => 'Forget what was recorded?';
 
   @override
@@ -10172,6 +10177,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pairing_title => 'Pair this with the other half of a transfer';
+
+  @override
+  String planLink_alreadyLogged(String amount, String date) {
+    return '$amount is already logged for this debt on $date.';
+  }
 
   @override
   String get planLink_amountDiffers => 'Amount differs';

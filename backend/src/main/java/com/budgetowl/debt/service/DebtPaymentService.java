@@ -677,23 +677,16 @@ public class DebtPaymentService {
     }
 
     /**
-     * Takes back the payment that linking {@code charge} logged for this occurrence (#112): the one
-     * naming that charge, linked to the occurrence, recording no transaction. A payment logged by
-     * hand, one a check-in's MARK_PAID logged, one that records a transaction, one another charge's
-     * linking logged, and any other occurrence's are never touched (ADR-0045). Each is removed as
-     * {@link #delete} removes it, under the debt's lock and with the debt re-settled, so the
-     * balance returns to what it was. Run before the bill is locked.
+     * Takes back the payment that names {@code charge} for this occurrence (#112): linked to the
+     * occurrence, recording no transaction. For re-stating a paid occurrence, which then logs it
+     * afresh; un-paying and deleting the charge take every payment the occurrence logged ({@link
+     * #deleteLoggedForOccurrence}). Each is removed as {@link #delete} removes it, under the debt's
+     * lock and with the debt re-settled. Run before the bill is locked.
+     *
+     * <p>The locks of the payments' debts are taken together with {@code alsoLock} (a debt the
+     * caller will write next) in one global order, so no writer locks two debts out of it.
      *
      * @return how many were removed
-     */
-    @Transactional
-    public int deleteLoggedByLinking(UUID actorId, UUID occurrenceId, UUID charge) {
-        return deleteLoggedByLinking(actorId, occurrenceId, charge, List.of());
-    }
-
-    /**
-     * As above, first taking the locks of the payments' debts together with {@code alsoLock} (a
-     * debt the caller will write next) in one global order, so no writer locks two debts out of it.
      */
     @Transactional
     public int deleteLoggedByLinking(
@@ -711,6 +704,85 @@ public class DebtPaymentService {
             removed++;
         }
         return removed;
+    }
+
+    /**
+     * Takes back whatever this occurrence itself logged, because the bill is no longer paid (#113):
+     * the payment that answers the occurrence and records no transaction of its own, whether a
+     * "Mark paid", an attach or a check-in wrote it. A payment a person added on the debt itself
+     * answers no occurrence and is never touched. Each is removed as {@link #delete} removes it, so
+     * the debt is re-settled and the balance returns. Run before the bill is locked.
+     *
+     * @param alsoLock a debt to lock with the payments' own, in one global order: the bill's, so
+     *     that a writer logging on it has committed, and is seen here, or waits
+     * @return how many were removed
+     */
+    @Transactional
+    public int deleteLoggedForOccurrence(
+            UUID actorId, UUID occurrenceId, Collection<UUID> alsoLock) {
+        UUID householdId = memberships.requireWriteAccess(actorId).household().id();
+        java.util.Set<UUID> toLock = new java.util.HashSet<>(alsoLock);
+        toLock.addAll(payments.findDebtIdsForOccurrence(householdId, occurrenceId));
+        if (!toLock.isEmpty()) {
+            locks.lockInOrder(householdId, toLock);
+        }
+        int removed = 0;
+        for (DebtPayment payment : payments.findLoggedForOccurrence(householdId, occurrenceId)) {
+            delete(actorId, payment.debtId(), payment.id());
+            removed++;
+        }
+        return removed;
+    }
+
+    /** The newest payment logged on this debt in {@code month} that answers no bill (#113). */
+    @Transactional(readOnly = true)
+    public Optional<LoggedOutsideBills> loggedOutsideBills(
+            UUID actorId, UUID debtId, Currency currency, YearMonth month) {
+        UUID householdId = memberships.requireMembership(actorId).household().id();
+        return payments
+                .findLoggedOutsideBills(householdId, debtId, month.atDay(1), month.atEndOfMonth())
+                .stream()
+                .findFirst()
+                .map(
+                        payment ->
+                                new LoggedOutsideBills(
+                                        Money.of(payment.amount(), currency), payment.paidDate()));
+    }
+
+    /** What {@link #loggedOutsideBills} answers with. Redacted: an amount is somebody's money. */
+    public record LoggedOutsideBills(Money amount, LocalDate date) {
+
+        @Override
+        public String toString() {
+            return "LoggedOutsideBills[date=" + date + "]";
+        }
+    }
+
+    /**
+     * Locks the debts of this occurrence's payments, with {@code alsoLock}, before the bill: for a
+     * writer that may {@link #nameLoggedForOccurrence name} one after it.
+     */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void lockForOccurrence(UUID actorId, UUID occurrenceId, Collection<UUID> alsoLock) {
+        UUID householdId = memberships.requireWriteAccess(actorId).household().id();
+        java.util.Set<UUID> toLock = new java.util.HashSet<>(alsoLock);
+        toLock.addAll(payments.findDebtIdsForOccurrence(householdId, occurrenceId));
+        if (!toLock.isEmpty()) {
+            locks.lockInOrder(householdId, toLock);
+        }
+    }
+
+    /**
+     * The occurrence's payment that names no transaction is now about {@code recorded}, the one the
+     * occurrence's mark wrote, so that re-stating or deleting it takes the payment along (#113).
+     */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void nameLoggedForOccurrence(UUID actorId, UUID occurrenceId, UUID recorded) {
+        UUID householdId = memberships.requireWriteAccess(actorId).household().id();
+        for (DebtPayment payment : payments.findUnnamedForOccurrence(householdId, occurrenceId)) {
+            payment.loggedByLinking(recorded);
+            payments.saveAndFlush(payment);
+        }
     }
 
     /**

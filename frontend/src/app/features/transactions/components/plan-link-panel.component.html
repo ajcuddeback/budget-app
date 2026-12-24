@@ -148,6 +148,18 @@
       }
 
       @if (debtPrompt(); as debt) {
+        @if (loggedAlready(); as logged) {
+          <p>
+            {{
+              'planLink.alreadyLogged'
+                | t
+                  : {
+                      amount: (logged.amount | money: transaction().currency),
+                      date: (logged.date | dateOnly),
+                    }
+            }}
+          </p>
+        }
         <label class="checkbox">
           <input type="checkbox" formControlName="recordDebt" />
           {{ 'planLink.recordDebt' | t: { debt } }}

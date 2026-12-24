@@ -268,7 +268,7 @@ void main() {
         below(tester, find.widgetWithText(OutlinedButton, l.bills_linkATransaction), 'Rent'),
       );
       expect(find.text(l.bills_useTransactionLede('Rent')), findsOneWidget);
-      // No debt question: whatever the tick logged stands.
+      // Rent pays no debt, so there is no debt question.
       await tapVisible(tester, find.text(l.bills_useTransactionUse));
 
       expect(s.bodies.single, {'billId': 'bil-0001', 'dueDate': '2026-08-01'});
@@ -276,6 +276,65 @@ void main() {
       // The attach, not a second PUT: the server fills the occurrence in.
       expect(s.puts, isEmpty);
       expect(find.text(l.bills_useTransactionDone), findsOneWidget);
+    });
+
+    Future<PlanLinkShape> openDebtFill(
+      WidgetTester tester, {
+      Map<String, Object?> picker = const {},
+    }) async {
+      final s = shape(
+        rows: [pick('txn-rent', payee: 'Landlord', date: '2026-08-01', amount: '-1450.0000')],
+      )..pickerExtra = picker;
+      await bills(
+        tester,
+        s,
+        prepare: (server) => server.transform = (path, body) {
+          if (path != '/api/bills' || body is! Map<String, Object?>) return null;
+          return {
+            ...body,
+            'content': [
+              for (final bill in body['content']! as List<Object?>)
+                {...bill! as Map<String, Object?>, 'debtId': 'deb-1', 'debtName': 'Car loan'},
+            ],
+          };
+        },
+      );
+      await tapVisible(tester, find.textContaining('Paid ('));
+      await tapVisible(
+        tester,
+        below(tester, find.widgetWithText(OutlinedButton, l.bills_linkATransaction), 'Rent'),
+      );
+      return s;
+    }
+
+    testWidgets('the fill asks the debt question ticked when the server asks, and sends it', (
+      tester,
+    ) async {
+      final s = await openDebtFill(tester, picker: {'debtPrompt': true});
+      expect(find.text(l.bills_markPaid_recordDebt('Car loan')), findsOneWidget);
+      await tapVisible(tester, find.text(l.bills_useTransactionUse));
+      expect(s.bodies.single, containsPair('recordDebtPayment', true));
+    });
+
+    testWidgets('a payment already logged unticks the box and says so', (tester) async {
+      final s = await openDebtFill(
+        tester,
+        picker: {
+          'debtPrompt': true,
+          'existingPayment': {'amount': '445.0000', 'date': '2026-08-01'},
+        },
+      );
+      expect(find.textContaining(r'$445.00 is already logged for this debt on'), findsOneWidget);
+      expect(tester.widget<CheckboxListTile>(find.byType(CheckboxListTile)).value, isFalse);
+      await tapVisible(tester, find.text(l.bills_useTransactionUse));
+      expect(s.bodies.single, isNot(contains('recordDebtPayment')));
+    });
+
+    testWidgets('an older server is never asked about a paid occurrence', (tester) async {
+      final s = await openDebtFill(tester);
+      expect(find.byType(CheckboxListTile), findsNothing);
+      await tapVisible(tester, find.text(l.bills_useTransactionUse));
+      expect(s.bodies.single, isNot(contains('recordDebtPayment')));
     });
 
     testWidgets('an older server omits the field: nothing is said, nothing offered', (

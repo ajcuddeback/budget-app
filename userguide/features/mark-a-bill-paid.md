@@ -124,8 +124,10 @@ debt doesn't show it. You'll see the same box under **Correct this**, whether yo
 **Paid a different amount**, **Paid from another account** or **Use a transaction already recorded**.
 
 **Marking it unpaid takes the debt payment back.** If you use **Mark as due**, **Skip** or **Forget**
-on that row, or delete the transaction it recorded, the debt payment it recorded is removed too.
-Payments you logged on the debt another way stay where they are.
+on that row, the debt payment recorded for that bill date is removed too, including one from a
+linked transaction or the weekly check-in. So the debt's balance goes back up. Deleting a
+transaction that **Paid from** recorded removes it as well. Payments you added on the debt's own
+page stay where they are.
 
 **Payments from before this change aren't updated.** A bill you marked paid earlier didn't touch
 the debt. To fix one, use **Correct this**, select **Mark as due**, then select **Mark paid** again

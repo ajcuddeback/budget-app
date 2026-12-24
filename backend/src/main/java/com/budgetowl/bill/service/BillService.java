@@ -23,6 +23,8 @@ import com.budgetowl.common.MonthTerm;
 import com.budgetowl.common.NotFoundException;
 import com.budgetowl.common.schedule.ScheduleKind;
 import com.budgetowl.debt.domain.Debt;
+import com.budgetowl.debt.domain.DebtPayment;
+import com.budgetowl.debt.persistence.DebtPaymentRepository;
 import com.budgetowl.debt.persistence.DebtRepository;
 import com.budgetowl.household.domain.Household;
 import com.budgetowl.household.domain.HouseholdMember;
@@ -111,6 +113,7 @@ public class BillService {
     private final CategoryRepository categories;
     private final AccountRepository accounts;
     private final DebtRepository debts;
+    private final DebtPaymentRepository debtPayments;
     private final MembershipService memberships;
     private final TransactionService transactions;
     private final RecordedTransactionGuard recordedElsewhere;
@@ -124,6 +127,7 @@ public class BillService {
             CategoryRepository categories,
             AccountRepository accounts,
             DebtRepository debts,
+            DebtPaymentRepository debtPayments,
             MembershipService memberships,
             TransactionService transactions,
             RecordedTransactionGuard recordedElsewhere,
@@ -135,6 +139,7 @@ public class BillService {
         this.categories = categories;
         this.accounts = accounts;
         this.debts = debts;
+        this.debtPayments = debtPayments;
         this.memberships = memberships;
         this.transactions = transactions;
         this.recordedElsewhere = recordedElsewhere;
@@ -1246,6 +1251,7 @@ public class BillService {
                                 account.isArchived(),
                                 account.isCard()));
             }
+            Map<UUID, DebtPayment> logged = loggedInMonth(household.id(), period);
             for (Debt debt : debts.findAllForHousehold(household.id(), true)) {
                 debt.billId()
                         .ifPresent(
@@ -1255,7 +1261,8 @@ public class BillService {
                                                 new BillView.LinkedDebt(
                                                         debt.id(),
                                                         debt.name(),
-                                                        debt.payUrl().orElse(null))));
+                                                        debt.payUrl().orElse(null),
+                                                        loggedOn(logged, debt))));
             }
         }
         return new BillInputs(
@@ -1269,6 +1276,27 @@ public class BillService {
                 categoriesById,
                 payingAccounts,
                 linkedDebts);
+    }
+
+    /** The newest payment per debt that answers no bill, dated in the listed month (#113). */
+    private Map<UUID, DebtPayment> loggedInMonth(UUID householdId, YearMonth period) {
+        Map<UUID, DebtPayment> byDebt = new HashMap<>();
+        if (period != null) {
+            for (DebtPayment payment :
+                    debtPayments.findAllLoggedOutsideBills(
+                            householdId, period.atDay(1), period.atEndOfMonth())) {
+                byDebt.putIfAbsent(payment.debtId(), payment);
+            }
+        }
+        return byDebt;
+    }
+
+    private static BillView.LoggedPayment loggedOn(Map<UUID, DebtPayment> logged, Debt debt) {
+        DebtPayment payment = logged.get(debt.id());
+        return payment == null
+                ? null
+                : new BillView.LoggedPayment(
+                        Money.of(payment.amount(), debt.currency()), payment.paidDate());
     }
 
     private Map<UUID, Category> categoriesFor(UUID householdId, List<Bill> found) {

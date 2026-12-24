@@ -4814,6 +4814,12 @@ abstract class AppLocalizations {
   /// **'Forget'**
   String get bills_forget;
 
+  /// Web en.json "bills.forgetDebtNote".
+  ///
+  /// In en, this message translates to:
+  /// **'Any debt payment recorded with it on {debt} is removed too.'**
+  String bills_forgetDebtNote(String debt);
+
   /// Web en.json "bills.forgetHeading".
   ///
   /// In en, this message translates to:
@@ -16818,6 +16824,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Pair this with the other half of a transfer'**
   String get pairing_title;
+
+  /// Web en.json "planLink.alreadyLogged".
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} is already logged for this debt on {date}.'**
+  String planLink_alreadyLogged(String amount, String date);
 
   /// Web en.json "planLink.amountDiffers".
   ///

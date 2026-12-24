@@ -50,9 +50,7 @@ class PlanCandidateOptions extends StatelessWidget {
     final l = context.l10n;
     final none = noneLabel;
     final bill = candidates.billFor(choice);
-    final debt = bill != null && bill.debtPrompt && !bill.paidWithoutTransaction
-        ? bill.debtName
-        : null;
+    final debt = bill != null && bill.debtPrompt ? bill.debtName : null;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -109,6 +107,13 @@ class PlanCandidateOptions extends StatelessWidget {
             title: Text(l.planLink_remember(payee)),
             subtitle: Text(l.planLink_rememberHint(payee)),
             onChanged: (on) => onRemember(on ?? false),
+          ),
+        if (debt != null && bill!.existingPayment != null)
+          CardNote(
+            l.planLink_alreadyLogged(
+              context.money(bill.existingPayment!.amount),
+              context.date(bill.existingPayment!.date),
+            ),
           ),
         if (debt != null)
           CheckboxListTile(

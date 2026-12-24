@@ -63,6 +63,8 @@ export class MarkPaidDialogComponent {
 
   /** The debt the bill pays, or `null`: the box to also record it there shows only with one. */
   readonly debtName = input<string | null>(null);
+  /** A payment already logged that may be this one: the box then starts unticked. */
+  readonly existingPayment = input<{ amount: string; date: string } | null>(null);
 
   readonly paidFrom = output<{
     accountId: string;
@@ -100,7 +102,7 @@ export class MarkPaidDialogComponent {
       const wanted = this.defaultAccountId();
       const fallback = accounts.length === 1 ? accounts[0].id : '';
       const accountId = accounts.some((account) => account.id === wanted) ? wanted : fallback;
-      this.form.reset({ accountId, recordDebt: true });
+      this.form.reset({ accountId, recordDebt: !this.existingPayment() });
       this.chosen.set(accountId);
       this.syncDebtBox(accountId);
     });
@@ -113,7 +115,7 @@ export class MarkPaidDialogComponent {
       box.disable({ emitEvent: false });
     } else if (box.disabled) {
       box.enable({ emitEvent: false });
-      box.setValue(true, { emitEvent: false });
+      box.setValue(!this.existingPayment(), { emitEvent: false });
     }
   }
 

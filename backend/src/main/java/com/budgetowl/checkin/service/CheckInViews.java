@@ -203,11 +203,29 @@ public final class CheckInViews {
         }
     }
 
-    public record DebtPrompt(UUID debtId, String debtName) {
+    /**
+     * @param existingPayment a payment already logged on the debt in the bill date's month that
+     *     answers no bill, absent otherwise: the box then reads unticked with a note (#113)
+     */
+    public record DebtPrompt(
+            UUID debtId,
+            String debtName,
+            @com.fasterxml.jackson.annotation.JsonInclude(
+                            com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL)
+                    LoggedPayment existingPayment) {
 
         @Override
         public String toString() {
             return "DebtPrompt[debtId=" + debtId + "]";
+        }
+    }
+
+    /** A debt payment already logged that may be the one the prompt would record. */
+    public record LoggedPayment(Money amount, LocalDate date) {
+
+        @Override
+        public String toString() {
+            return "LoggedPayment[date=" + date + "]";
         }
     }
 

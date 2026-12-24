@@ -89,6 +89,18 @@
 
     @if (debtName(); as debt) {
       <div class="field">
+        @if (bill().existingPayment; as logged) {
+          <p>
+            {{
+              'planLink.alreadyLogged'
+                | t
+                  : {
+                      amount: (logged.amount | money: bill().currency),
+                      date: (logged.date | dateOnly),
+                    }
+            }}
+          </p>
+        }
         <label class="checkbox" for="record-debt">
           <input
             id="record-debt"

@@ -20,7 +20,10 @@ import { TermsHistoryRow } from '../../../shared/terms-history';
 import { AccountsService } from '../../accounts/data/accounts.service';
 import { Transaction } from '../../transactions/data/transaction.models';
 import { PlanLinkService } from '../../transactions/data/plan-link.service';
-import { TransactionCandidate } from '../../transactions/data/plan-link.models';
+import {
+  TransactionCandidate,
+  BillTransactionCandidates,
+} from '../../transactions/data/plan-link.models';
 import { Account } from '../../accounts/data/account.models';
 import { Debt } from '../../debt/data/debt.models';
 import { DebtsService } from '../../debt/data/debts.service';
@@ -339,20 +342,24 @@ export class BillsPage {
           action: this.i18n.t('common.delete'),
           tone: 'destructive' as const,
         };
-      case 'forget':
+      case 'forget': {
+        // Forgetting is the absence of an assertion, not an assertion that it is due. A payment
+        // that recorded its transaction takes it with it, and the person is told first.
+        const forgets =
+          action.occurrence.recordedTransaction && action.occurrence.paidFromAccountName
+            ? this.i18n.t('bills.forgetRecordedMessage', {
+                account: action.occurrence.paidFromAccountName,
+              })
+            : this.i18n.t('bills.forgetMessage');
+        // So does a debt payment logged with it (#113).
+        const debt = action.bill.debtName;
         return {
           heading: this.i18n.t('bills.forgetHeading'),
-          // Forgetting is the absence of an assertion, not an assertion that it is due. A payment
-          // that recorded its transaction takes it with it, and the person is told first.
-          message:
-            action.occurrence.recordedTransaction && action.occurrence.paidFromAccountName
-              ? this.i18n.t('bills.forgetRecordedMessage', {
-                  account: action.occurrence.paidFromAccountName,
-                })
-              : this.i18n.t('bills.forgetMessage'),
+          message: debt ? `${forgets} ${this.i18n.t('bills.forgetDebtNote', { debt })}` : forgets,
           action: this.i18n.t('bills.forget'),
           tone: 'destructive' as const,
         };
+      }
       case 'removeTerms':
         return {
           heading: this.i18n.t('terms.bill.removeTitle'),
@@ -910,6 +917,10 @@ export class BillsPage {
   protected readonly useDialog = signal<UseTarget | null>(null);
   protected readonly useRows = signal<readonly TransactionCandidate[]>([]);
   protected readonly useTruncated = signal(false);
+  protected readonly useDebt = signal<Pick<
+    BillTransactionCandidates,
+    'currency' | 'debtPrompt' | 'existingPayment'
+  > | null>(null);
   protected readonly useLoading = signal(false);
   protected readonly useAccountId = signal('');
 
@@ -924,6 +935,7 @@ export class BillsPage {
     this.useAccountId.set(bill.paidFromAccountId ?? '');
     this.useRows.set([]);
     this.useTruncated.set(false);
+    this.useDebt.set(null);
     this.useDialog.set({ bill, occurrence });
     await this.loadUseRows(bill.id, occurrence.dueDate);
   }
@@ -959,6 +971,7 @@ export class BillsPage {
       );
       this.useRows.set(found.transactions);
       this.useTruncated.set(found.truncated);
+      this.useDebt.set(found);
     } catch (thrown) {
       this.dialogError.set(asApiError(thrown));
     } finally {

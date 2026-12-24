@@ -13,6 +13,8 @@ import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angula
 import { RouterLink } from '@angular/router';
 import { ApiError } from '../../../core/api-error';
 import { MessageKey } from '../../../core/i18n/messages';
+import { MoneyPipe } from '../../../core/i18n/format.pipes';
+import { DateOnlyPipe } from '../../../core/i18n/format.pipes';
 import { TranslatePipe } from '../../../core/i18n/t.pipe';
 import { ErrorAlertComponent } from '../../../shared/components/error-alert.component';
 import { FieldErrorComponent } from '../../../shared/components/field-error.component';
@@ -50,6 +52,8 @@ const AMOUNT = /^\d{1,15}(\.\d{1,4})?$/;
     ReactiveFormsModule,
     RouterLink,
     TranslatePipe,
+    DateOnlyPipe,
+    MoneyPipe,
     ModalDirective,
     FieldErrorComponent,
     ErrorAlertComponent,
@@ -157,7 +161,7 @@ export class RecordPaymentComponent {
           : occurrence?.transactionId
             ? ''
             : this.defaultAccountId(),
-        recordDebt: true,
+        recordDebt: !this.bill().existingPayment,
       });
       this.syncDebtBox();
     });
@@ -188,7 +192,7 @@ export class RecordPaymentComponent {
       box.disable({ emitEvent: false });
     } else if (box.disabled) {
       box.enable({ emitEvent: false });
-      box.setValue(true, { emitEvent: false });
+      box.setValue(!this.bill().existingPayment, { emitEvent: false });
     }
   }
 

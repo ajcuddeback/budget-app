@@ -11,6 +11,8 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayNameGeneration;
 import org.junit.jupiter.api.DisplayNameGenerator;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.transaction.PlatformTransactionManager;
 import tools.jackson.databind.JsonNode;
@@ -719,16 +721,29 @@ class PlanLinkAtSaveIT extends ImportApiTestBase {
         assertThat(count("transactions")).isEqualTo(1);
     }
 
-    @Test
-    void a_debt_payment_is_not_recorded_twice_when_a_paid_occurrence_is_filled() {
+    @ParameterizedTest
+    @ValueSource(booleans = {false, true})
+    void filling_a_paid_occurrence_records_one_debt_payment_only_where_it_has_none(
+            boolean tickLoggedOne) {
         Household household = seedHousehold();
         UUID checking = createAccount(household.owner(), "Checking", "1111");
         UUID visaBill = bill(household.owner(), "Visa", "118.00", PAY.getDayOfMonth());
-        createDebt(household.owner(), "Visa", "6180.00", "22.900", "118.00", visaBill);
+        UUID debt = createDebt(household.owner(), "Visa", "6180.00", "22.900", "118.00", visaBill);
         markPaid(household.owner(), visaBill, PAY, "{\"status\":\"PAID\"}");
-        long rows = count("transactions");
+        if (tickLoggedOne) {
+            UUID occurrence = jdbc.queryForObject("SELECT id FROM bill_occurrences", UUID.class);
+            assertThat(
+                            household
+                                    .owner()
+                                    .post(
+                                            "/api/debts/" + debt + "/payments",
+                                            "{\"paidDate\":\"%s\",\"amount\":\"118.00\",\"billOccurrenceId\":\"%s\"}"
+                                                    .formatted(TODAY, occurrence))
+                                    .status())
+                    .isEqualTo(201);
+        }
 
-        ApiResponse refused =
+        ApiResponse filled =
                 create(
                         household.owner(),
                         checking,
@@ -738,9 +753,8 @@ class PlanLinkAtSaveIT extends ImportApiTestBase {
                         "{\"billId\":\"%s\",\"dueDate\":\"%s\",\"recordDebtPayment\":true}"
                                 .formatted(visaBill, PAY));
 
-        assertThat(refused.status()).as(refused.body()).isEqualTo(400);
-        assertThat(count("transactions")).isEqualTo(rows);
-        assertThat(count("debt_payments")).isZero();
+        assertThat(filled.status()).as(filled.body()).isEqualTo(201);
+        assertThat(count("debt_payments")).isEqualTo(1);
     }
 
     // ------------------------------------------------------------------ mark paid, record or link

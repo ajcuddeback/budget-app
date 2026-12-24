@@ -186,16 +186,11 @@ public class PlanLinkService implements OwnedChargeDeletion {
                         transaction.id(),
                         StatusSource.MANUAL);
         UUID occurrenceId = linked.occurrenceId();
-        if (linked.filled() && debt != null) {
-            // Marked paid before anything recorded it (#115): whatever debt payment that tick
-            // logged stands, and a second would count the loan down twice. Rolls the attach back.
-            throw new InvalidRequestException(
-                    ErrorCode.VALIDATION_FAILED,
-                    "this occurrence was already paid; no second debt payment is recorded",
-                    Map.of("field", "recordDebtPayment", "reason", "already-paid"));
-        }
         boolean debtPaymentRecorded = false;
-        if (debt != null) {
+        // A payment already answering the occurrence (a "Mark paid" tick logged it, or one an older
+        // un-pay left behind) stands: a second would count the loan down twice. A bill paid with no
+        // transaction and no payment, as after its recorded one was deleted, gets one here (#113).
+        if (debt != null && !debtPayments.hasPaymentForOccurrence(actorId, occurrenceId)) {
             // The payment the check-in's prompt logs, dated the charge's own day and never later
             // than today, and marked as this attach's own so that detaching removes only it.
             LocalDate paid =
@@ -428,10 +423,10 @@ public class PlanLinkService implements OwnedChargeDeletion {
      *       of its own, so the account is debited once. The debt comes from the bill on the server,
      *       never the request. A payment already answering the occurrence (a repeat, or a
      *       check-in's) stands and no second is written.
-     *   <li><b>Un-paying or skipping</b> (and {@link #forgetOccurrence}): the payment that names
-     *       the transaction this payment recorded goes with it (ADR-0045). A transaction that was
-     *       linked rather than recorded names payments an attach or a check-in logged, and those
-     *       are never touched.
+     *   <li><b>Un-paying or skipping</b> (and {@link #forgetOccurrence} and {@link #detach}): every
+     *       payment the occurrence logged goes, whichever of a mark, an attach or a check-in wrote
+     *       it (#113, ADR-0045). A payment added on the debt itself answers no occurrence and
+     *       stays.
      *   <li><b>Re-stating a paid occurrence</b> rebuilds that payment, so a changed amount, date or
      *       account is followed rather than left stale.
      * </ul>
@@ -460,13 +455,30 @@ public class PlanLinkService implements OwnedChargeDeletion {
                         dueDate,
                         statement,
                         held -> {
+                            if (held != null && !paid) {
+                                debtPayments.deleteLoggedForOccurrence(
+                                        actorId,
+                                        held.occurrenceId(),
+                                        debts.linkedDebtIds(household.id(), billId));
+                                return;
+                            }
                             side.debt =
                                     debts.payingDebtOf(
                                                     household.id(),
                                                     billId,
                                                     household.baseCurrency())
                                             .orElse(null);
+                            if (held != null) {
+                                // Every debt this write can touch, at once, in the global order.
+                                debtPayments.lockForOccurrence(
+                                        actorId,
+                                        held.occurrenceId(),
+                                        debts.linkedDebtIds(household.id(), billId));
+                            }
                             if (held != null && held.ownsTransaction()) {
+                                // One written before the mark named it (#113) follows it too.
+                                debtPayments.nameLoggedForOccurrence(
+                                        actorId, held.occurrenceId(), held.transactionId());
                                 // The old payment's debt and the bill's current one (they differ
                                 // when the bill's debt changed) go in one global order, before
                                 // either is written.
@@ -478,6 +490,15 @@ public class PlanLinkService implements OwnedChargeDeletion {
                                                 side.debt == null
                                                         ? List.of()
                                                         : List.of(side.debt.id()));
+                                if (side.removed > 0 && side.debt == null) {
+                                    // It may have been the payment that paid the debt off.
+                                    side.debt =
+                                            debts.payingDebtOf(
+                                                            household.id(),
+                                                            billId,
+                                                            household.baseCurrency())
+                                                    .orElse(null);
+                                }
                             }
                             if (!paid || !(recordDebtPayment || side.removed > 0)) {
                                 // Nothing to write on the debt after this one.
@@ -502,6 +523,14 @@ public class PlanLinkService implements OwnedChargeDeletion {
                                 debtPayments.lockInOrder(actorId, List.of(side.debt.id()));
                             }
                         });
+        if (paid && view.recordedTransaction() && view.transactionId() != null) {
+            // A payment already answering the occurrence, left by an earlier mark or un-pay, is now
+            // about this transaction (#113).
+            debtPayments.nameLoggedForOccurrence(
+                    actorId,
+                    bills.recordedOccurrenceId(actorId, billId, dueDate),
+                    view.transactionId());
+        }
         if (paid
                 && side.debt != null
                 && view.recordedTransaction()
@@ -529,31 +558,35 @@ public class PlanLinkService implements OwnedChargeDeletion {
     }
 
     /**
-     * {@code DELETE} of an occurrence: forgets it, and the debt payment this mark recorded with it
-     * (#127), as {@link #recordOccurrence} does for un-paying.
+     * {@code DELETE} of an occurrence: forgets it, and the debt payment it logged with it (#113),
+     * as {@link #recordOccurrence} does for un-paying.
      */
     @Transactional
     public void forgetOccurrence(UUID actorId, UUID billId, LocalDate dueDate) {
+        UUID householdId = memberships.requireWriteAccess(actorId).household().id();
         bills.forget(
                 actorId,
                 billId,
                 dueDate,
                 held -> {
-                    if (held != null && held.ownsTransaction()) {
-                        debtPayments.deleteLoggedByLinking(
-                                actorId, held.occurrenceId(), held.transactionId());
+                    if (held != null) {
+                        debtPayments.deleteLoggedForOccurrence(
+                                actorId,
+                                held.occurrenceId(),
+                                debts.linkedDebtIds(householdId, billId));
                     }
                 });
     }
 
     /**
-     * A ledger delete of a charge a bill's mark recorded: the debt payment that names it goes first
-     * (ADR-0045, #127), so the debt is not left credited for money that is gone.
+     * A ledger delete of a charge a bill's mark recorded: the debt payment the occurrence logged
+     * goes first (ADR-0045, #127, #113), so the debt is not left credited for money that is gone.
+     * Found by the occurrence, so one written before check-ins named the charge goes too.
      */
     @Override
     @Transactional(propagation = org.springframework.transaction.annotation.Propagation.MANDATORY)
     public void beforeDelete(UUID actorId, UUID occurrenceId, UUID transactionId) {
-        debtPayments.deleteLoggedByLinking(actorId, occurrenceId, transactionId);
+        debtPayments.deleteLoggedForOccurrence(actorId, occurrenceId, List.of());
     }
 
     /** What the hook decided, for the step after the occurrence is written. */
@@ -617,10 +650,11 @@ public class PlanLinkService implements OwnedChargeDeletion {
                 transactions
                         .findByIdAndHouseholdIdForUpdate(transactionId, household.id())
                         .orElseThrow(() -> new NotFoundException("no such transaction"));
-        // The debt prompt's payment goes first: debts are locked before bills.
+        // The occurrence goes back to due, so what it logged goes first: debts are locked before
+        // bills. A recorded transaction is refused below, which rolls this back.
         occurrences
                 .findIdByTransaction(household.id(), transaction.id())
-                .ifPresent(id -> debtPayments.deleteLoggedByLinking(actorId, id, transaction.id()));
+                .ifPresent(id -> debtPayments.deleteLoggedForOccurrence(actorId, id, List.of()));
         if (bills.releaseTransaction(actorId, transaction.id()).isPresent()
                 || income.releaseDeposit(actorId, transaction.id()).isPresent()) {
             log.info(

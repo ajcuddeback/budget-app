@@ -134,6 +134,8 @@ export interface Bill {
   /** The debt this bill pays off, named. Absent from an older server. */
   debtId?: string | null;
   debtName?: string | null;
+  /** Logged on that debt this month already: ask unticked. Absent from an older server. */
+  existingPayment?: { amount: string; date: string } | null;
   /** "Where to pay", as stored. Absent from an older server. */
   payUrl?: string | null;
   /** The address to show — the bill's own, else its debt's — and its host, the visible text. */

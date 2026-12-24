@@ -224,6 +224,18 @@
             </p>
           }
           @if (debtName(); as debt) {
+            @if (chosenBill()?.existingPayment; as logged) {
+              <p>
+                {{
+                  'planLink.alreadyLogged'
+                    | t
+                      : {
+                          amount: (logged.amount | money: currency()),
+                          date: (logged.date | dateOnly),
+                        }
+                }}
+              </p>
+            }
             <label class="checkbox">
               <input type="checkbox" formControlName="planRecordDebt" />
               {{ 'planLink.recordDebt' | t: { debt } }}

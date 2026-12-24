@@ -219,6 +219,32 @@ void main() {
       expect(p.server.state, 'forgotten');
     });
 
+    testWidgets('Forget on a bill that pays a debt says the debt payment goes too', (tester) async {
+      final p = await bills(
+        tester,
+        state: 'marked-due',
+        paid: true,
+        prepare: (server) => server.transform = (path, body) {
+          if (path != '/api/bills' || body is! Map<String, Object?>) return null;
+          return {
+            ...body,
+            'content': [
+              for (final bill in body['content']! as List<Object?>)
+                {...bill! as Map<String, Object?>, 'debtId': 'deb-1', 'debtName': 'Car loan'},
+            ],
+          };
+        },
+      );
+
+      await correct(tester, 'Phone');
+      await p.tap('Forget');
+
+      expect(
+        find.textContaining('Any debt payment recorded with it on Car loan is removed too.'),
+        findsOneWidget,
+      );
+    });
+
     testWidgets('an irregular bill records a payment on the day it was paid, from an account', (
       tester,
     ) async {

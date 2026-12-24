@@ -46,7 +46,10 @@ class _MarkPaidSheetState extends ConsumerState<MarkPaidSheet> {
   String? _paidFrom;
   AppError? _error;
   bool _busy = false;
-  bool _recordDebt = true;
+
+  /// The person's own choice; until then a payment already logged leaves the box unticked.
+  bool? _debtChoice;
+  bool get _recordDebt => _debtChoice ?? widget.bill.existingPayment == null;
   late final BankRows _bank = BankRows.of(ref, () => mounted ? setState(() {}) : null);
 
   /// What one tap records: the budgeted figure.
@@ -176,7 +179,8 @@ class _MarkPaidSheetState extends ConsumerState<MarkPaidSheet> {
             bill: widget.bill,
             ticked: _recordDebt,
             enabled: !_busy && _paidFromNow(payable).isNotEmpty,
-            onChanged: (on) => setState(() => _recordDebt = on),
+            logged: widget.bill.existingPayment,
+            onChanged: (on) => setState(() => _debtChoice = on),
           ),
           if (RecordDebtTile.offeredFor(widget.bill)) fieldGap,
           BankRowPicker(rows: _bank, enabled: !_busy),
