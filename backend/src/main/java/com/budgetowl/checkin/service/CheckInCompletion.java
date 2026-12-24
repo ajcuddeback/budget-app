@@ -912,7 +912,7 @@ public class CheckInCompletion {
     private void lockAccountFirst(UUID actorId, UUID account) {
         try {
             writers.debtPayments.lockAccountFirst(actorId, account);
-        } catch (NotFoundException gone) {
+        } catch (NotFoundException ignored) {
             // Skipped; see above.
         } catch (DomainException refused) {
             throw CheckInRefusal.stale(List.of(new Stale(null, reasonFor(refused))));
