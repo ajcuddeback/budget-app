@@ -3,6 +3,7 @@ package com.budgetowl.api;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.lang.reflect.Method;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -19,6 +20,7 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockHttpServletRequest;
+import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.method.HandlerMethod;
 import org.springframework.web.servlet.HandlerExecutionChain;
 import org.springframework.web.servlet.mvc.method.RequestMappingInfo;
@@ -420,6 +422,54 @@ class AuthorizationIT extends ApiTestBase {
         assertThat(response.status()).isEqualTo(401);
     }
 
+    @Autowired
+    @Qualifier("requestMappingHandlerMapping")
+    private RequestMappingHandlerMapping routes;
+
+    /**
+     * Every route the running application maps, not the list above: the legacy app's {@code GET
+     * /api/user} handed every user in the database to anybody (docs/domain/legacy-app.md, defect
+     * 2), and it was an endpoint nobody had added to any list. A route added without being added to
+     * {@link #protectedEndpoints()} is exactly that endpoint; this finds it anyway.
+     */
+    @Test
+    void answers401ToAnUnauthenticatedCallerOnEveryRouteTheApplicationMaps() {
+        seedHousehold();
+        UUID any = UUID.fromString("00000000-0000-4000-8000-00000000f00d");
+        List<String> answered = new ArrayList<>();
+
+        for (RequestMappingInfo info : routes.getHandlerMethods().keySet()) {
+            Set<RequestMethod> methods = info.getMethodsCondition().getMethods();
+            for (String pattern : info.getPathPatternsCondition().getPatternValues()) {
+                for (RequestMethod method :
+                        methods.isEmpty() ? Set.of(RequestMethod.GET) : methods) {
+                    String path = pattern.replaceAll("\\{[^}]+\\}", any.toString());
+                    if (!path.startsWith("/api/") || isPublic(method.name(), pattern)) {
+                        continue;
+                    }
+                    String body =
+                            method == RequestMethod.GET || method == RequestMethod.DELETE
+                                    ? null
+                                    : "{}";
+                    int status = browser().send(method.name(), path, body).status();
+                    if (status != 401) {
+                        answered.add(method + " " + pattern + " -> " + status);
+                    }
+                }
+            }
+        }
+
+        assertThat(routes.getHandlerMethods()).hasSizeGreaterThan(100);
+        assertThat(answered).as("routes that did not answer 401 without credentials").isEmpty();
+    }
+
+    /** Whether a mapped route is one of {@link #publicEndpoints()}, the reviewed exceptions. */
+    private static boolean isPublic(String method, String pattern) {
+        String regex = pattern.replaceAll("\\{[^}]+\\}", "[^/]+");
+        return publicEndpoints().stream()
+                .anyMatch(e -> e.method().equals(method) && e.path().matches(regex));
+    }
+
     @ParameterizedTest(name = "{0}")
     @MethodSource("publicEndpoints")
     void doesNotDemandAuthenticationOnThePublicRoutes(Endpoint endpoint) {
@@ -472,12 +522,8 @@ class AuthorizationIT extends ApiTestBase {
         assertThat(unreachable).as("listed endpoints no controller serves").isEmpty();
     }
 
-    @Autowired
-    @Qualifier("requestMappingHandlerMapping")
-    private RequestMappingHandlerMapping handlerMapping;
-
     private Map<RequestMappingInfo, HandlerMethod> ourHandlers() {
-        return handlerMapping.getHandlerMethods().entrySet().stream()
+        return routes.getHandlerMethods().entrySet().stream()
                 .filter(
                         handler ->
                                 handler.getValue()
@@ -515,7 +561,7 @@ class AuthorizationIT extends ApiTestBase {
         }
         ServletRequestPathUtils.parseAndCache(request);
         try {
-            HandlerExecutionChain chain = handlerMapping.getHandler(request);
+            HandlerExecutionChain chain = routes.getHandler(request);
             return chain != null && chain.getHandler() instanceof HandlerMethod handler
                     ? Optional.of(handler.getMethod())
                     : Optional.empty();

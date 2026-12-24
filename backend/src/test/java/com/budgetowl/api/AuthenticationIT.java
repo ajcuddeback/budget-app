@@ -227,6 +227,49 @@ class AuthenticationIT extends ApiTestBase {
     }
 
     @Test
+    void keepsAMembersPasswordWorkingAfterTheyChangeTheirOwnPreferences() {
+        // Legacy defect 7 (docs/domain/legacy-app.md): any profile edit re-hashed the hash.
+        Household household = seedHousehold();
+        String hashBefore = passwordHashOf(MEMBER_EMAIL);
+
+        ApiResponse edited =
+                household
+                        .member()
+                        .patch(
+                                "/api/households/current/members/me",
+                                "{\"displayCurrency\":\"EUR\",\"locale\":\"cy-GB\"}");
+
+        assertThat(edited.status()).isEqualTo(200);
+        assertThat(passwordHashOf(MEMBER_EMAIL)).isEqualTo(hashBefore);
+        assertThat(attemptLogin(MEMBER_EMAIL, MEMBER_SECRET).status()).isEqualTo(200);
+    }
+
+    @Test
+    void keepsAMembersPasswordWorkingAfterTheOwnerChangesTheirRole() {
+        // Legacy defect 7 (docs/domain/legacy-app.md): any update to a user re-hashed the hash.
+        Household household = seedHousehold();
+        String hashBefore = passwordHashOf(MEMBER_EMAIL);
+
+        ApiResponse changed =
+                household
+                        .owner()
+                        .patch(
+                                "/api/households/current/members/" + membershipIdOf(MEMBER_EMAIL),
+                                "{\"role\":\"VIEWER\"}");
+
+        assertThat(changed.status()).isEqualTo(200);
+        assertThat(passwordHashOf(MEMBER_EMAIL)).isEqualTo(hashBefore);
+        assertThat(attemptLogin(MEMBER_EMAIL, MEMBER_SECRET).status()).isEqualTo(200);
+    }
+
+    private String passwordHashOf(String email) {
+        return jdbc.queryForObject(
+                "SELECT password_hash FROM users WHERE email = CAST(? AS citext)",
+                String.class,
+                email);
+    }
+
+    @Test
     void refusesAPasswordChangeWithoutTheCurrentPassword() {
         seedHousehold();
         ApiClient browser = signIn(OWNER_EMAIL, OWNER_SECRET);
