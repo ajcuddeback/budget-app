@@ -59,13 +59,15 @@ controls are the exception's conditions.** Removing any of them reopens the deci
    cannot print one at `DEBUG`; every response carries `Referrer-Policy:
    no-referrer` and `Cache-Control: no-store, private`. A test captures the API's log at `DEBUG` around a
    fetch and asserts the token is absent.
-8. **Rate-limited per token, per address and at nginx.** The lookup runs first. A hit is limited
+8. **Rate-limited per token, and misses per address.** The lookup runs first. A hit is limited
    only per token (120 an hour: three Apple devices refreshing every five minutes make 36); a miss
-   is counted and limited per address (120 an hour). Behind the stack's nginx every caller shares
-   one address, so counting hits there would let a stranger's misses stop every calendar. nginx,
-   which sees the real client, limits each one (`limit_req`, 30 a minute). `429` with
-   `Retry-After`, never a lock that does not lift; the limiter's map has a hard cap and refuses a
-   new key past it rather than grow.
+   is counted and limited per address (120 an hour). Behind a TLS proxy, the documented production
+   setup, **every client shares one address**, at the API and at the stack's nginx alike, which is
+   why a hit is never limited by address: a stranger's misses would otherwise stop every
+   household's calendar. For the same reason there is no `limit_req` on `/cal/`. `429` with
+   `Retry-After`, never a lock that does not lift. Address keys have a hard cap and a new one is
+   refused rather than stored; token keys are made only by a live hit, so a stranger cannot grow
+   them.
    **The switch and a new link cannot race:** the administrator's change locks the settings row
    `FOR UPDATE` and making a link reads it `FOR SHARE`, and a change that says off deletes every
    link whatever the switch said before.

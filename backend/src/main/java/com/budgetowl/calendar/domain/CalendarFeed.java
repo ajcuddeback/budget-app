@@ -94,17 +94,9 @@ public class CalendarFeed implements HouseholdOwned {
         return lastUsedAt;
     }
 
-    /**
-     * Records a fetch, at most once per {@link #LAST_USED_RESOLUTION}.
-     *
-     * @return whether anything changed, so the caller knows whether there is a write
-     */
-    public boolean markUsedAt(Instant now) {
-        if (lastUsedAt != null && lastUsedAt.plus(LAST_USED_RESOLUTION).isAfter(now)) {
-            return false;
-        }
-        this.lastUsedAt = now;
-        return true;
+    /** Whether a fetch now should record itself: at most once per {@link #LAST_USED_RESOLUTION}. */
+    public boolean dueForLastUsedAt(Instant now) {
+        return lastUsedAt == null || !lastUsedAt.plus(LAST_USED_RESOLUTION).isAfter(now);
     }
 
     @Override

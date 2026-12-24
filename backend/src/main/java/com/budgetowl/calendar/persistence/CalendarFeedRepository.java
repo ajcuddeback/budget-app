@@ -2,6 +2,7 @@ package com.budgetowl.calendar.persistence;
 
 import com.budgetowl.auth.domain.UserStatus;
 import com.budgetowl.calendar.domain.CalendarFeed;
+import java.time.Instant;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.data.jpa.repository.Modifying;
@@ -43,6 +44,24 @@ public interface CalendarFeedRepository extends Repository<CalendarFeed, UUID> {
             @Param("tokenHash") String tokenHash,
             @Param("householdId") UUID householdId,
             @Param("active") UserStatus active);
+
+    /**
+     * Records a fetch, as a statement rather than a dirty entity: a link deleted between the lookup
+     * and here updates nothing, which the caller reads as gone, where a flushed entity would fail
+     * the commit with a {@code 500}.
+     *
+     * @return 1, or 0 when the link no longer exists
+     */
+    @Modifying(flushAutomatically = true)
+    @Query(
+            """
+            update CalendarFeed f set f.lastUsedAt = :now
+             where f.id = :id and f.householdId = :householdId
+            """)
+    int recordUse(
+            @Param("id") UUID id,
+            @Param("householdId") UUID householdId,
+            @Param("now") Instant now);
 
     /**
      * Replacing a link removes the old row before the new one is inserted, in one statement, so

@@ -47,26 +47,33 @@ public class CalendarLinkLogFilter extends TurboFilter implements SmartInitializ
             String format,
             Object[] params,
             Throwable failure) {
-        if (carriesALink(format)) {
+        if (carriesALink(format) || throwableCarriesALink(failure)) {
             return FilterReply.DENY;
         }
         if (params != null) {
             for (Object param : params) {
-                if (param instanceof CharSequence text && carriesALink(text.toString())) {
+                // log.error("x {}", a, ex) reaches a turbo filter with the exception among the
+                // arguments, not as the throwable: ApiExceptionHandler logs every 500 that way.
+                if (param instanceof CharSequence text && carriesALink(text.toString())
+                        || param instanceof Throwable thrown && throwableCarriesALink(thrown)) {
                     return FilterReply.DENY;
                 }
             }
         }
-        // An exception's message can carry the path too, at any depth of its causes.
+        return FilterReply.NEUTRAL;
+    }
+
+    /** An exception's message, or any of its causes', bounded so a cycle cannot loop. */
+    private static boolean throwableCarriesALink(Throwable failure) {
         int depth = 0;
         for (Throwable cause = failure;
                 cause != null && depth < MAXIMUM_CAUSES;
                 cause = cause.getCause(), depth++) {
             if (carriesALink(cause.getMessage())) {
-                return FilterReply.DENY;
+                return true;
             }
         }
-        return FilterReply.NEUTRAL;
+        return false;
     }
 
     static boolean carriesALink(String text) {
