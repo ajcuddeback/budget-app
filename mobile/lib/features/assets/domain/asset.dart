@@ -1,5 +1,6 @@
 import 'package:budget_owl/core/dates/calendar_date.dart';
 import 'package:budget_owl/core/json/json.dart';
+import 'package:budget_owl/features/assets/domain/vehicle.dart';
 import 'package:budget_owl/shared/figures.dart';
 
 /// The shapes `AssetController` sends (assets.md, API). **Every amount is a string** beside its
@@ -28,6 +29,12 @@ String? _dayOrNull(JsonMap json, String key) {
     throw UnexpectedJson('$key is not a day');
   }
   return value;
+}
+
+/// A value from a list that grows with the server: one this build does not know reads as null.
+String? _knownOrNull(JsonMap json, String key, List<String> known) {
+  final value = json.stringOrNull(key);
+  return value != null && known.contains(value) ? value : null;
 }
 
 String? _oneOfOrNull(JsonMap json, String key, List<String> allowed) {
@@ -88,10 +95,15 @@ final class Asset {
     this.positionCount,
     this.unpricedPositions,
     this.bankLinked = false,
+    this.estimate,
+    this.homeIndex,
+    this.vehicle,
   });
 
   factory Asset.fromJson(JsonMap json) {
     final price = json.objectOrNull('price');
+    final homeIndex = json.objectOrNull('homeIndex');
+    final vehicle = json.objectOrNull('vehicle');
     return Asset(
       id: json.string('id'),
       name: json.string('name'),
@@ -120,13 +132,19 @@ final class Asset {
       soldAmount: json.amountOrNull('soldAmount'),
       soldTransactionId: json.stringOrNull('soldTransactionId'),
       soldAccountId: json.stringOrNull('soldAccountId'),
-      // A server a release behind sends none of these (#99).
-      valueSource: _oneOfOrNull(json, 'valueSource', const ['MANUAL', 'BANK']),
+      // A server a release behind sends none of these (#99). A source this build does not know,
+      // from a newer server, reads as none rather than refusing the whole list.
+      valueSource: _knownOrNull(json, 'valueSource', const ['MANUAL', 'BANK', 'INDEX', 'ESTIMATE']),
       positionCount: json['positionCount'] == null ? null : json.integer('positionCount'),
       unpricedPositions: json['unpricedPositions'] == null
           ? null
           : json.integer('unpricedPositions'),
       bankLinked: json.booleanOr('bankLinked', fallback: false),
+      // A server a release behind sends none of these (#150, #151); an estimate this build does
+      // not know is shown as a typed value.
+      estimate: _knownOrNull(json, 'estimate', const ['HOUSE_PRICE_INDEX', 'DEPRECIATION']),
+      homeIndex: homeIndex == null ? null : HomeIndex.fromJson(homeIndex),
+      vehicle: vehicle == null ? null : VehicleDetails.fromJson(vehicle),
     );
   }
 
@@ -180,9 +198,90 @@ final class Asset {
   /// An investment a bank connection values.
   final bool bankLinked;
 
+  /// The automatic estimate adding entries to it: `HOUSE_PRICE_INDEX` for a home that follows the
+  /// index (#150), `DEPRECIATION` for a car on its curve (#151). Null for none, or from a server a
+  /// release behind.
+  final String? estimate;
+
+  /// The index area a home follows or last followed; null for one that never has.
+  final HomeIndex? homeIndex;
+
+  /// A vehicle's details and its estimate's settings; null for anything else, and from a server a
+  /// release behind.
+  final VehicleDetails? vehicle;
+
+  bool get followsIndex => estimate == 'HOUSE_PRICE_INDEX';
+
   bool get isLive => valuation == 'LIVE_PRICE';
   bool get isInvestment => kind == 'INVESTMENT';
   bool get fromHoldings => valuation == 'HOLDINGS';
+}
+
+/// The house price index area of a home (ADR-0072).
+final class HomeIndex {
+  const HomeIndex({
+    required this.area,
+    required this.placeId,
+    this.placeName,
+    this.period,
+    this.heldBack = false,
+  });
+
+  factory HomeIndex.fromJson(JsonMap json) => HomeIndex(
+    area: _oneOfOrNull(json, 'area', const ['STATE', 'METRO']) ?? 'STATE',
+    placeId: json.string('placeId'),
+    placeName: json.stringOrNull('placeName'),
+    period: json.stringOrNull('period'),
+    heldBack: json.booleanOr('heldBack', fallback: false),
+  );
+
+  /// `STATE` or `METRO`.
+  final String area;
+
+  /// A state's postal code or a metro area's five-digit code.
+  final String placeId;
+
+  /// FHFA's name; null once no stored index covers the area.
+  final String? placeName;
+
+  /// The quarter the current value was estimated from, `2026-Q3`; null when it was typed.
+  final String? period;
+
+  /// The last refresh moved too far, so the earlier estimate was kept.
+  final bool heldBack;
+}
+
+/// A place a home may follow: a state or a metro area.
+final class HousePricePlace {
+  const HousePricePlace(this.placeId, this.name);
+
+  final String placeId;
+  final String name;
+}
+
+/// `GET /api/house-price-index`: whether it is on, and the areas a home may follow (#150).
+final class HousePriceIndex {
+  const HousePriceIndex({required this.enabled, required this.states, required this.metros});
+
+  factory HousePriceIndex.fromJson(JsonMap json) => HousePriceIndex(
+    enabled: json.boolean('enabled'),
+    states: [
+      for (final p in json.objects('states'))
+        HousePricePlace(p.string('placeId'), p.string('name')),
+    ],
+    metros: [
+      for (final p in json.objects('metros'))
+        HousePricePlace(p.string('placeId'), p.string('name')),
+    ],
+  );
+
+  static const off = HousePriceIndex(enabled: false, states: [], metros: []);
+
+  final bool enabled;
+  final List<HousePricePlace> states;
+  final List<HousePricePlace> metros;
+
+  bool get isLoaded => states.isNotEmpty || metros.isNotEmpty;
 }
 
 final class AssetPage {
@@ -289,6 +388,9 @@ final class AssetForm {
     this.note = '',
     this.paid = '',
     this.paidFromAccountId,
+    this.followIndex = false,
+    this.indexArea = 'STATE',
+    this.indexPlaceId = '',
   });
 
   final String name;
@@ -310,6 +412,11 @@ final class AssetForm {
 
   /// The account the payment left; sent only with [paid].
   final String? paidFromAccountId;
+
+  /// A home only (#150): whether it follows the house price index, and for which area.
+  final bool followIndex;
+  final String indexArea;
+  final String indexPlaceId;
 
   bool get isMetal => kind == 'PRECIOUS_METAL';
   bool get isInvestment => kind == 'INVESTMENT';
@@ -374,5 +481,23 @@ Map<String, Object?> assetPatch(Asset asset, AssetForm form) {
   if (form.debtId != asset.debtId) patch['debtId'] = form.debtId;
   final note = _trimmed(form.note);
   if (note != asset.note) patch['note'] = note;
+  if (asset.kind == 'PROPERTY') patch.addAll(_indexChange(asset, form, patch.containsKey('value')));
   return patch;
+}
+
+/// The house price index part of the PATCH (#150), the web's `indexChange`: sent only when the
+/// member changed it, so a rename never mentions it. A typed value stops the estimate on the
+/// server, so following on from one, or from a new area, sends the start with it.
+Map<String, Object?> _indexChange(Asset asset, AssetForm form, bool typed) {
+  if (!form.followIndex) {
+    return asset.followsIndex && !typed ? const {'estimate': null} : const {};
+  }
+  final sameArea =
+      asset.homeIndex?.area == form.indexArea && asset.homeIndex?.placeId == form.indexPlaceId;
+  if (asset.followsIndex && sameArea && !typed) return const {};
+  return {
+    'estimate': 'HOUSE_PRICE_INDEX',
+    'indexArea': form.indexArea,
+    'indexPlaceId': form.indexPlaceId,
+  };
 }

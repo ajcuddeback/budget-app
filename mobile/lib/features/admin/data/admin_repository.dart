@@ -4,10 +4,11 @@ import 'package:budget_owl/core/http/reachability.dart';
 import 'package:budget_owl/core/json/json.dart';
 import 'package:budget_owl/core/session/session.dart';
 import 'package:budget_owl/features/admin/domain/admin.dart';
+import 'package:budget_owl/features/admin/domain/system_health.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// The four administrator-only routes (`AdminController`), each refused by the server with
+/// The administrator-only routes (`AdminController`), each refused by the server with
 /// `403 not-instance-admin` for anybody but the one administrator — a household `OWNER` exactly
 /// like a `VIEWER` (ADR-0029). Hiding the screen is a courtesy; that refusal is the control.
 ///
@@ -69,6 +70,23 @@ final deviceTimeZoneProvider = Provider<Future<String?> Function()>(
     }
   },
 );
+
+/// `GET /api/admin/health`: System health (ADR-0070). Read-only and takes no parameters. Read only
+/// when its screen opens: it sizes the database and counts rows, which opening Admin should not
+/// cost. Through the encrypted cache like the rest of the console; it holds storage figures, never
+/// money and never anything that names the machine.
+final class SystemHealthResource extends CachedResource<SystemHealth> {
+  @override
+  String get path => '/api/admin/health';
+
+  @override
+  SystemHealth decode(JsonMap json) => SystemHealth.fromJson(json);
+}
+
+final systemHealthProvider =
+    NotifierProvider.autoDispose<SystemHealthResource, Snapshot<SystemHealth>>(
+      SystemHealthResource.new,
+    );
 
 final instanceProvider = NotifierProvider.autoDispose<InstanceResource, Snapshot<InstanceInfo>>(
   InstanceResource.new,

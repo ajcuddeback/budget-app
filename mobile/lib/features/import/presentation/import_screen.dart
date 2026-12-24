@@ -63,6 +63,9 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
   /// #57: what the person answered per likely match. A row not here is Skip.
   Map<int, SameOne> _answers = {};
 
+  /// #97: rows to save as the file has them, with no rule applied.
+  Set<int> _ruleSkipped = {};
+
   /// #65: what the person chose per card question. Beyond it, the server's suggestion stands.
   Map<int, CardChoice> _cardOverrides = {};
 
@@ -104,6 +107,7 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
 
   void _clearAnswers() {
     _answers = {};
+    _ruleSkipped = {};
     _cardOverrides = {};
     _cardCleared = {};
   }
@@ -270,6 +274,7 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
         cardPayments: cardPaymentsFor(cardRows, choices),
       ),
       saveMapping: _saveMapping,
+      skipRules: _ruleSkipped,
     );
     setState(() {
       _busy = _Busy.commit;
@@ -599,6 +604,12 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
             unresolved: unresolved,
             onAnswer: (row, answer) => setState(() => _answers = {..._answers, row: answer}),
             onCardChosen: _chooseCard,
+            ruleSkipped: _ruleSkipped,
+            onRuleToggle: (row) => setState(() {
+              final next = {..._ruleSkipped};
+              if (!next.remove(row)) next.add(row);
+              _ruleSkipped = next;
+            }),
             onToggle: (row) => setState(() {
               if (!_included.remove(row)) _included.add(row);
             }),

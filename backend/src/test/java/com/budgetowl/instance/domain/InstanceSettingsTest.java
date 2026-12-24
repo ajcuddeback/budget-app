@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatNullPointerException;
 
 import java.time.Instant;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -202,6 +203,114 @@ class InstanceSettingsTest {
                 .contains("registrationOpen=false")
                 .contains("passwordLoginEnabled=true")
                 .contains("setupComplete=false");
+    }
+
+    @Test
+    void everyOptInFeatureIsOffOnAFreshInstance() {
+        InstanceSettings settings = fresh();
+
+        assertThat(settings.isMetalPricesEnabled()).isFalse();
+        assertThat(settings.isSecurityPricesEnabled()).isFalse();
+        assertThat(settings.isHousePriceIndexEnabled()).isFalse();
+        assertThat(settings.isVinLookupEnabled()).isFalse();
+        assertThat(settings.isNotificationsEnabled()).isFalse();
+        assertThat(settings.isCalendarFeedsEnabled()).isFalse();
+        assertThat(settings.notificationsLanHosts()).isEmpty();
+    }
+
+    @Test
+    void metalPricesCanBeTurnedOnAndOffAgain() {
+        InstanceSettings settings = fresh();
+
+        settings.allowMetalPrices(true);
+        assertThat(settings.isMetalPricesEnabled()).isTrue();
+
+        settings.allowMetalPrices(false);
+        assertThat(settings.isMetalPricesEnabled()).isFalse();
+    }
+
+    @Test
+    void securityPricesCanBeTurnedOnAndOffAgain() {
+        InstanceSettings settings = fresh();
+
+        settings.allowSecurityPrices(true);
+        assertThat(settings.isSecurityPricesEnabled()).isTrue();
+
+        settings.allowSecurityPrices(false);
+        assertThat(settings.isSecurityPricesEnabled()).isFalse();
+    }
+
+    @Test
+    void theHousePriceIndexCanBeTurnedOnAndOffAgain() {
+        InstanceSettings settings = fresh();
+
+        settings.allowHousePriceIndex(true);
+        assertThat(settings.isHousePriceIndexEnabled()).isTrue();
+
+        settings.allowHousePriceIndex(false);
+        assertThat(settings.isHousePriceIndexEnabled()).isFalse();
+    }
+
+    @Test
+    void vinLookupCanBeTurnedOnAndOffAgain() {
+        InstanceSettings settings = fresh();
+
+        settings.allowVinLookup(true);
+        assertThat(settings.isVinLookupEnabled()).isTrue();
+
+        settings.allowVinLookup(false);
+        assertThat(settings.isVinLookupEnabled()).isFalse();
+    }
+
+    @Test
+    void notificationsCanBeTurnedOnAndOffAgain() {
+        InstanceSettings settings = fresh();
+
+        settings.allowNotifications(true);
+        assertThat(settings.isNotificationsEnabled()).isTrue();
+
+        settings.allowNotifications(false);
+        assertThat(settings.isNotificationsEnabled()).isFalse();
+    }
+
+    @Test
+    void calendarFeedsCanBeTurnedOnAndOffAgain() {
+        InstanceSettings settings = fresh();
+
+        settings.allowCalendarFeeds(true);
+        assertThat(settings.isCalendarFeedsEnabled()).isTrue();
+
+        settings.allowCalendarFeeds(false);
+        assertThat(settings.isCalendarFeedsEnabled()).isFalse();
+    }
+
+    @Test
+    void theNotificationLanHostsAreReplacedInOrder() {
+        InstanceSettings settings = fresh();
+        settings.listNotificationLanHosts(List.of("old.lan"));
+
+        settings.listNotificationLanHosts(List.of("ntfy.lan", "192.168.1.20:8080"));
+
+        assertThat(settings.notificationsLanHosts())
+                .containsExactly("ntfy.lan", "192.168.1.20:8080");
+    }
+
+    @Test
+    void describesTheOptInSwitchesAndCountsTheLanHostsWithoutNamingThem() {
+        InstanceSettings settings = fresh();
+        settings.allowSecurityPrices(true);
+        settings.allowVinLookup(true);
+        settings.allowCalendarFeeds(true);
+        settings.listNotificationLanHosts(List.of("ntfy.lan", "hooks.lan"));
+
+        assertThat(settings.toString())
+                .contains("securityPricesEnabled=true")
+                .contains("housePriceIndexEnabled=false")
+                .contains("vinLookupEnabled=true")
+                .contains("notificationsEnabled=false")
+                .contains("notificationsLanHosts=2")
+                .contains("calendarFeedsEnabled=true")
+                .doesNotContain("ntfy.lan");
     }
 
     private InstanceSettings fresh() {

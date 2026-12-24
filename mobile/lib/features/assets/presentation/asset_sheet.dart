@@ -67,6 +67,9 @@ class _AssetSheetState extends ConsumerState<AssetSheet> {
   final _paid = TextEditingController();
   String? _paidFrom;
   late String _asOf = widget.asset?.valueAsOf ?? '';
+  late bool _followIndex = widget.asset?.followsIndex ?? false;
+  late String _indexArea = widget.asset?.homeIndex?.area ?? 'STATE';
+  late String? _indexPlaceId = widget.asset?.homeIndex?.placeId;
   AppError? _error;
   bool _busy = false;
 
@@ -81,6 +84,32 @@ class _AssetSheetState extends ConsumerState<AssetSheet> {
     super.initState();
     _note.text = widget.asset?.note ?? '';
     if (_asOf.isEmpty) _asOf = CalendarDate.of(ref.read(clockProvider)()).toString();
+    _value.addListener(_valueTyped);
+  }
+
+  /// A typed value stops the estimate (#63): the box clears to say so, and ticking it again
+  /// follows on from the value just typed.
+  void _valueTyped() {
+    final asset = widget.asset;
+    if (asset == null || !asset.followsIndex || !_followIndex) return;
+    if (trimAmount(_value.text.trim()) != trimAmount(asset.value ?? '')) {
+      setState(() => _followIndex = false);
+    }
+  }
+
+  /// A home may follow the house price index while the server has it on; one already following
+  /// keeps the choice, so it can be stopped. Editing only: a new home has no value on record yet.
+  bool _indexOffered(HousePriceIndex index) =>
+      !_adding && _kind == 'PROPERTY' && (index.enabled || (widget.asset?.followsIndex ?? false));
+
+  /// The chosen area's places, with the home's own kept even if the index no longer lists it.
+  List<HousePricePlace> _places(HousePriceIndex index) {
+    final listed = _indexArea == 'STATE' ? index.states : index.metros;
+    final own = widget.asset?.homeIndex;
+    if (own != null && own.area == _indexArea && !listed.any((p) => p.placeId == own.placeId)) {
+      return [HousePricePlace(own.placeId, own.placeName ?? own.placeId), ...listed];
+    }
+    return listed;
   }
 
   @override
@@ -114,6 +143,9 @@ class _AssetSheetState extends ConsumerState<AssetSheet> {
     note: _note.text,
     paid: _paidOffered ? _paid.text : '',
     paidFromAccountId: _paidOffered && _paid.text.trim().isNotEmpty ? _paidFrom : null,
+    followIndex: _followIndex,
+    indexArea: _indexArea,
+    indexPlaceId: _indexPlaceId ?? '',
   );
 
   Future<void> _pickDate() async {
@@ -178,6 +210,9 @@ class _AssetSheetState extends ConsumerState<AssetSheet> {
       _holdingCurrency,
     );
     final from = accountNamed(openAccounts, _paidFrom);
+    final houseIndex = !_adding && _kind == 'PROPERTY'
+        ? ref.watch(housePriceIndexProvider).data ?? HousePriceIndex.off
+        : HousePriceIndex.off;
     return SheetFrame(
       title: _adding ? l.assets_dialog_addTitle : l.assets_dialog_editTitle,
       busy: _busy,
@@ -392,6 +427,7 @@ class _AssetSheetState extends ConsumerState<AssetSheet> {
             ),
           ],
         ],
+        if (_indexOffered(houseIndex)) ..._indexFields(context, houseIndex),
         fieldGap,
         DropdownButtonFormField<String?>(
           initialValue: _debtId,
@@ -425,5 +461,65 @@ class _AssetSheetState extends ConsumerState<AssetSheet> {
         const SizedBox(height: SpaceTokens.s4),
       ],
     );
+  }
+
+  /// Follow house prices in your area (#150): the box, and once ticked the area and the place.
+  List<Widget> _indexFields(BuildContext context, HousePriceIndex index) {
+    final l = context.l10n;
+    final loaded = index.isLoaded;
+    final places = _places(index);
+    return [
+      fieldGap,
+      Text(l.assets_index_legend, style: Theme.of(context).textTheme.titleSmall),
+      CheckboxListTile(
+        value: _followIndex,
+        title: Text(l.assets_index_follow),
+        controlAffinity: ListTileControlAffinity.leading,
+        contentPadding: EdgeInsetsDirectional.zero,
+        onChanged: !loaded && !_followIndex
+            ? null
+            : (on) => setState(() => _followIndex = on ?? false),
+      ),
+      CardNote(
+        !loaded
+            ? l.assets_index_notYet
+            : _followIndex
+            ? l.assets_index_fromValue
+            : l.assets_index_what,
+      ),
+      if (_followIndex && loaded) ...[
+        fieldGap,
+        DropdownButtonFormField<String>(
+          initialValue: _indexArea,
+          isExpanded: true,
+          decoration: InputDecoration(labelText: l.assets_index_area),
+          items: [
+            DropdownMenuItem(value: 'STATE', child: Text(l.assets_index_area_STATE)),
+            DropdownMenuItem(value: 'METRO', child: Text(l.assets_index_area_METRO)),
+          ],
+          onChanged: (area) => setState(() {
+            if (area != null && area != _indexArea) {
+              _indexArea = area;
+              _indexPlaceId = null;
+            }
+          }),
+        ),
+        fieldGap,
+        DropdownButtonFormField<String>(
+          key: ValueKey('index-place-$_indexArea'),
+          initialValue: places.any((p) => p.placeId == _indexPlaceId) ? _indexPlaceId : null,
+          isExpanded: true,
+          decoration: InputDecoration(labelText: l.assets_index_place),
+          hint: Text(l.assets_index_choosePlace),
+          items: [
+            for (final place in places)
+              DropdownMenuItem(value: place.placeId, child: Text(place.name)),
+          ],
+          validator: (id) => id == null ? l.validation_required : null,
+          onChanged: (id) => setState(() => _indexPlaceId = id),
+        ),
+        CardNote(l.assets_index_typedStops),
+      ],
+    ];
   }
 }

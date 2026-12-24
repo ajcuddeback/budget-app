@@ -41,10 +41,13 @@ import org.springframework.security.web.util.matcher.RequestMatcher;
 /**
  * Deny by default (non-negotiable #2), two credential transports, one authorization (ADR-0018).
  *
- * <p><b>The public routes are the six below and nothing else.</b> Setup status, first user, login,
- * token issue, invitation acceptance, and {@code GET /api/meta} (ADR-0042) — each is public because
- * the caller cannot possibly be authenticated yet, and each is rate-limited or single-claim in the
- * service behind it. Adding a seventh is a security change and needs to be reviewed as one.
+ * <p><b>The public routes are the seven below and nothing else.</b> Setup status, first user,
+ * login, token issue, invitation acceptance, and {@code GET /api/meta} (ADR-0042) — each is public
+ * because the caller cannot possibly be authenticated yet, and each is rate-limited or single-claim
+ * in the service behind it. The seventh, {@code GET /cal/{file}} (ADR-0075), is different in kind:
+ * its caller is a calendar app that can never send a session or a header, so the token in its path
+ * is the credential, and ADR-0075 lists the controls that are the condition of its being here.
+ * Adding an eighth is a security change and needs to be reviewed as one.
  *
  * <p><b>CSRF is never disabled.</b> It is exempted for exactly two shapes, both of which carry no
  * ambient credential for a hostile page to ride on: a request authenticated by an {@code
@@ -122,6 +125,13 @@ public class SecurityConfig {
                                                 route.matcher(
                                                         HttpMethod.POST,
                                                         "/api/invitations/{token}/accept"))
+                                        .permitAll()
+                                        // ADR-0075: a calendar app fetching a member's
+                                        // private link. GET only, one path segment, off unless
+                                        // the administrator turned calendar links on — and a
+                                        // refusal is the 404 of a missing route, never a 401.
+                                        .requestMatchers(
+                                                route.matcher(HttpMethod.GET, "/cal/{file}"))
                                         .permitAll()
                                         .anyRequest()
                                         .authenticated())

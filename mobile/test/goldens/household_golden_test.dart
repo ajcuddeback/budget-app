@@ -218,8 +218,63 @@ final List<Scenario> scenarios = [
     return phone;
   }),
 
+  // ---- Calendar link (#153, ADR-0075): before one is made, and the link shown once.
+  Scenario('calendar-link-none', bothThemes, (tester, v) async {
+    final phone = await openFromMore(tester, v, 'Preferences', state: 'calendar-on', who: 'viewer');
+    await scrollTo(tester, 'Make a calendar link');
+    return phone;
+  }),
+
+  Scenario('calendar-link-made', bothThemes, (tester, v) async {
+    final phone = await openFromMore(tester, v, 'Preferences', state: 'calendar-on', who: 'viewer');
+    await scrollTo(tester, 'Make a calendar link');
+    await tapText(tester, 'Make a calendar link');
+    await scrollTo(tester, 'Copy link');
+    return phone;
+  }),
+
   // ---- Admin
   Scenario('admin', everyWay, (tester, v) => openFromMore(tester, v, 'Admin')),
+
+  // ---- Admin → System health (ADR-0070)
+  Scenario('system-health', everyWay, (tester, v) async {
+    final phone = await openFromMore(tester, v, 'Admin');
+    await tapText(tester, 'Open System health');
+    return phone;
+  }),
+
+  Scenario('system-health-jobs', bothThemes, (tester, v) async {
+    final phone = await openFromMore(tester, v, 'Admin');
+    await tapText(tester, 'Open System health');
+    await scrollTo(tester, 'Net worth history');
+    return phone;
+  }),
+
+  Scenario('system-health-attention', everyWay, (tester, v) async {
+    final phone = await openFromMore(tester, v, 'Admin', state: 'health-attention');
+    await tapText(tester, 'Open System health');
+    return phone;
+  }),
+
+  Scenario('system-health-failed', everyWay, (tester, v) async {
+    final phone = await openFromMore(tester, v, 'Admin', state: 'health-failed');
+    await tapText(tester, 'Open System health');
+    return phone;
+  }),
+
+  Scenario('system-health-no-backup', bothThemes, (tester, v) async {
+    final phone = await openFromMore(tester, v, 'Admin', state: 'health-none');
+    await tapText(tester, 'Open System health');
+    await scrollTo(tester, 'No backup record');
+    return phone;
+  }),
+
+  // ---- Admin → Notifications (ADR-0074): the switch and the home-network list
+  Scenario('admin-notifications', bothThemes, (tester, v) async {
+    final phone = await openFromMore(tester, v, 'Admin');
+    await scrollTo(tester, 'Servers on your own network');
+    return phone;
+  }),
 
   Scenario('admin-signing-in', bothThemes, (tester, v) async {
     final phone = await openFromMore(tester, v, 'Admin');

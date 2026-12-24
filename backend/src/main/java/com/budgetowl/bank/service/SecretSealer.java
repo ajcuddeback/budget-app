@@ -2,6 +2,7 @@ package com.budgetowl.bank.service;
 
 import com.budgetowl.bank.domain.SealedSecret;
 import com.budgetowl.bank.domain.Secret;
+import com.budgetowl.bank.domain.SecretBinding;
 import com.budgetowl.bank.domain.SecretContext;
 import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
@@ -27,6 +28,11 @@ import javax.crypto.spec.SecretKeySpec;
  * <p>Each seal draws a fresh random 96-bit nonce. The additional authenticated data is a
  * fixed-length encoding of a purpose, a version, the provider, the connection and the household, so
  * a ciphertext opens only for the row it was sealed for.
+ *
+ * <p>Other secrets (notification destinations, ADR-0074) are sealed under the same key with a
+ * {@link SecretBinding}: its AAD starts with a different version byte and a length-prefixed
+ * purpose, so it can never equal a bank credential's AAD, and one purpose's ciphertext never opens
+ * as another's.
  */
 public final class SecretSealer {
 
@@ -40,6 +46,10 @@ public final class SecretSealer {
     private static final byte[] AAD_PURPOSE =
             "budgetowl:bank-credential".getBytes(StandardCharsets.US_ASCII);
     private static final byte AAD_VERSION = 1;
+
+    /** The version byte of a {@link SecretBinding}'s AAD, which a bank AAD never starts with. */
+    private static final byte BOUND_AAD_VERSION = 2;
+
     private static final byte[] KEY_ID_PURPOSE =
             "budgetowl:connections-key-id:v1".getBytes(StandardCharsets.US_ASCII);
 
@@ -177,12 +187,103 @@ public final class SecretSealer {
         return Optional.of(seal(unseal(sealed, context), context));
     }
 
+    /**
+     * Seals a secret that is not a bank credential, bound to its purpose and row (ADR-0074).
+     *
+     * @throws IllegalStateException with no current key
+     */
+    public SealedSecret seal(Secret secret, SecretBinding binding) {
+        Objects.requireNonNull(binding, "binding");
+        return seal(secret, associatedData(binding));
+    }
+
+    /** Opens what {@link #seal(Secret, SecretBinding)} sealed under the same binding. */
+    public Secret unseal(SealedSecret sealed, SecretBinding binding) throws UnsealException {
+        Objects.requireNonNull(binding, "binding");
+        return unseal(sealed, associatedData(binding));
+    }
+
+    /** As {@link #reseal(SealedSecret, SecretContext)}, for a bound secret. */
+    public Optional<SealedSecret> reseal(SealedSecret sealed, SecretBinding binding)
+            throws UnsealException {
+        if (current.isEmpty() || current.get().id().equals(sealed.keyId())) {
+            return Optional.empty();
+        }
+        return Optional.of(seal(unseal(sealed, binding), binding));
+    }
+
+    private SealedSecret seal(Secret secret, byte[] aad) {
+        Objects.requireNonNull(secret, "secret");
+        Key key =
+                current.orElseThrow(
+                        () -> new IllegalStateException("no connections key is configured"));
+        byte[] nonce = new byte[NONCE_BYTES];
+        random.nextBytes(nonce);
+        byte[] plaintext = secret.reveal().getBytes(StandardCharsets.UTF_8);
+        try {
+            Cipher cipher = cipher(Cipher.ENCRYPT_MODE, key, nonce, aad);
+            return new SealedSecret(cipher.doFinal(plaintext), nonce, key.id());
+        } catch (GeneralSecurityException impossible) {
+            throw new IllegalStateException("AES-256-GCM is unavailable");
+        } finally {
+            Arrays.fill(plaintext, (byte) 0);
+        }
+    }
+
+    private Secret unseal(SealedSecret sealed, byte[] aad) throws UnsealException {
+        Objects.requireNonNull(sealed, "sealed");
+        Key key =
+                current.filter(k -> k.id().equals(sealed.keyId()))
+                        .or(() -> previous.filter(k -> k.id().equals(sealed.keyId())))
+                        .orElseThrow(
+                                () -> new UnsealException(UnsealException.Reason.KEY_UNAVAILABLE));
+        byte[] nonce = sealed.nonce();
+        if (nonce.length != NONCE_BYTES) {
+            throw new UnsealException(UnsealException.Reason.TAMPERED);
+        }
+        try {
+            Cipher cipher = cipher(Cipher.DECRYPT_MODE, key, nonce, aad);
+            byte[] plaintext = cipher.doFinal(sealed.ciphertext());
+            try {
+                return Secret.of(new String(plaintext, StandardCharsets.UTF_8));
+            } finally {
+                Arrays.fill(plaintext, (byte) 0);
+            }
+        } catch (AEADBadTagException altered) {
+            throw new UnsealException(UnsealException.Reason.TAMPERED);
+        } catch (GeneralSecurityException impossible) {
+            throw new IllegalStateException("AES-256-GCM is unavailable");
+        }
+    }
+
     private static Cipher cipher(int mode, Key key, byte[] nonce, SecretContext context)
+            throws GeneralSecurityException {
+        return cipher(mode, key, nonce, associatedData(context));
+    }
+
+    private static Cipher cipher(int mode, Key key, byte[] nonce, byte[] aad)
             throws GeneralSecurityException {
         Cipher cipher = Cipher.getInstance(TRANSFORMATION);
         cipher.init(mode, key.secret(), new GCMParameterSpec(TAG_BITS, nonce));
-        cipher.updateAAD(associatedData(context));
+        cipher.updateAAD(aad);
         return cipher;
+    }
+
+    /**
+     * {@code 0x02}, the purpose's length and bytes, then the subject and the household. A bank AAD
+     * starts with its purpose's first byte ({@code 'b'}), never {@code 0x02}.
+     */
+    static byte[] associatedData(SecretBinding binding) {
+        byte[] purpose = binding.purpose().getBytes(StandardCharsets.US_ASCII);
+        return ByteBuffer.allocate(1 + 1 + purpose.length + 2 * UUID_BYTES)
+                .put(BOUND_AAD_VERSION)
+                .put((byte) purpose.length)
+                .put(purpose)
+                .putLong(binding.subjectId().getMostSignificantBits())
+                .putLong(binding.subjectId().getLeastSignificantBits())
+                .putLong(binding.householdId().getMostSignificantBits())
+                .putLong(binding.householdId().getLeastSignificantBits())
+                .array();
     }
 
     static byte[] associatedData(SecretContext context) {

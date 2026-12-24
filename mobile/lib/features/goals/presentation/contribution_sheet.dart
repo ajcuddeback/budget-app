@@ -168,18 +168,35 @@ class _ContributionSheetState extends ConsumerState<ContributionSheet> {
   List<Account> _accounts() =>
       _offersFrom ? ref.watch(accountsProvider).data ?? const <Account>[] : const <Account>[];
 
+  /// Taking money out into no account, or into the goal's own, where it already is: nothing moves.
+  bool _movesNothingOut(String into) => into.isEmpty || into == widget.goal.accountId;
+
   /// "Into": where a withdrawal's money goes (#89). Optional, and defaulted to the goal's own account.
   List<Widget> _intoField(BuildContext context) {
     if (!_offersInto) return const [];
     final l = context.l10n;
     final choices = _fromChoices(ref.watch(accountsProvider).data ?? const <Account>[]);
     final chosen = _intoNow(choices);
+    // #93: another account moves money, so say what it records. The goal's own account, or none,
+    // gets the "Recorded against the goal only" note instead.
+    final keptId = widget.goal.accountId;
+    final named = choices.where((a) => a.id == chosen).firstOrNull;
+    final keptName = choices.where((a) => a.id == keptId).map((a) => a.name).firstOrNull;
+    final hint = named == null || named.id == keptId
+        ? null
+        : keptId == null
+        ? l.goals_withdraw_intoDepositHint(named.name)
+        : l.goals_withdraw_intoHint(keptName ?? '', named.name);
     return [
       DropdownButtonFormField<String>(
         key: ValueKey('into-$chosen'),
         initialValue: chosen,
         isExpanded: true,
-        decoration: InputDecoration(labelText: l.goals_withdraw_into),
+        decoration: InputDecoration(
+          labelText: l.goals_withdraw_into,
+          helperText: hint,
+          helperMaxLines: 3,
+        ),
         items: [
           DropdownMenuItem(value: '', child: Text(l.goals_withdraw_intoNone)),
           for (final account in choices)
@@ -282,7 +299,9 @@ class _ContributionSheetState extends ConsumerState<ContributionSheet> {
         ..._fromField(context),
         ..._intoField(context),
         if (_offersInto
-            ? _intoNow(_fromChoices(ref.watch(accountsProvider).data ?? const <Account>[])).isEmpty
+            ? _movesNothingOut(
+                _intoNow(_fromChoices(ref.watch(accountsProvider).data ?? const <Account>[])),
+              )
             : (!_offersFrom || _fromNow(_fromChoices(_accounts())).isEmpty))
           CardNote(l.goals_contribute_noLedger),
         fieldGap,

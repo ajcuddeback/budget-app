@@ -461,6 +461,28 @@ void main() {
         );
       });
 
+      testWidgets('removes a replaced balance, such as a mistyped date, in its own words (#74)', (
+        tester,
+      ) async {
+        final p = await payments(
+          tester,
+          prepare: (s) {
+            withKept(s);
+            kept
+              ..removeRange(1, kept.length)
+              ..add(keptBalance('anc-typo', '2002-08-20', '6900.0000', source: 'CONFIRMED'));
+          },
+        );
+
+        expect(find.bySemanticsLabel(RegExp('Remove the balance from')), findsOneWidget);
+        await tapVisible(tester, find.widgetWithText(OutlinedButton, 'Remove').first);
+        expect(text('Remove this balance?'), findsOneWidget);
+        await tapVisible(tester, confirm());
+
+        expect(p.writes, ['DELETE /api/debts/deb-0001/past-balances/anc-typo']);
+        expect(text('Balance removed. Your history no longer reads it.'), findsOneWidget);
+      });
+
       testWidgets('says a refused remove beside the list, in words', (tester) async {
         final p = await payments(
           tester,

@@ -407,9 +407,13 @@ statement's movement on the first screen.
 - **Status: every imported row is `CLEARED`.** A statement lists what the bank processed. QIF's
   `R` and `X` (reconciled) also become `CLEARED`, because `RECONCILED` belongs to reconciliation and
   no caller may set it ([transactions.md](transactions.md) rule 9).
-- **Category: none.** Every imported row arrives in **"Needs a category"**, which is the work queue
-  the ledger already shows (transactions rule 4). The canvas's "Auto-categorize on import" is not
-  in v1 (decision 8).
+- **Category: none, unless a rule files it (#97, 0.7.0).** A plain row (not adopted, not a card
+  payment or pairing) that meets one of the household's rules is filed and/or renamed by the first
+  rule it meets ([transaction-rules.md](transaction-rules.md)); every other row arrives in **"Needs
+  a category"**, the work queue the ledger already shows (transactions rule 4). The preview lists
+  the rows a rule will change (`rules`, bounded like `attention`), and the commit's optional
+  `skipRules: [row]` saves chosen rows as the file has them. A rule changed between preview and
+  commit acts as it stands at commit; the digest does not cover rules.
 - **Archived account:** `409 account-archived` at preview and at commit, the same rule as
   transactions rule 6.
 - **The account is chosen by the user, never inferred from the file.** `accountHint` only warns.
@@ -508,7 +512,8 @@ undo of a batch never removes it.
   import was coming. Import arriving must not reintroduce the automatic match from the other side.
 - **Never creates a transfer, and never guesses that two rows are one.** A person pairs them with
   the ledger action in rule 12 (decision 7).
-- **Never sets a category.** See rule 8 and decision 8.
+- **Never sets a category of its own.** Only the household's rules do, on plain rows, as rule 8
+  says (#97, ADR-0076).
 - **Never contacts anything off the instance** (ADR-0016). No institution lookup, no logo fetch,
   no currency rate, and no URL inside the file is ever dereferenced.
 
@@ -1559,6 +1564,8 @@ Decided 2026-11-25 by the product owner. Each one took the doc's recommendation 
    *Reason:* reporting (13) is then correct from its first day. This differs from the doc's
    recommendation, which was to ship slice 12 without the action and follow up with it later.
 8. **"Auto-categorize on import"?** Not in v1. Imported rows land in "Needs a category".
+   *Superseded in 0.7.0 (#97, ADR-0076):* the household's rules file and rename plain rows at
+   commit, shown in the preview first; see rule 8.
    *Reason:* a category rule is its own feature with its own data, and built inside import it would
    work for imports only.
 9. **One file per preview, or several?** One.

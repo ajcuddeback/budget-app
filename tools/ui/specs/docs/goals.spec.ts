@@ -119,6 +119,15 @@ test('@doc one goal, setting money aside and taking it out', async ({ page, doc 
     'The Take money out window with the Into box circled, set to the goal’s own account, Emergency Fund.',
     { highlight: out.getByLabel('Into'), step: 3 },
   );
+  // #93: another account moves money, and the window says what it records.
+  await out.getByLabel('Into').selectOption({ label: 'Everyday Checking' });
+  const intoHint = out.locator('#contribution-into-hint');
+  await expect(intoHint).toContainText('Also records the transfer from Emergency Fund');
+  await doc.capture(
+    'take-out-into-other',
+    'The Take money out window with Into set to Everyday Checking, and under it: Also records the transfer from Emergency Fund into Everyday Checking, so both balances move.',
+    { highlight: intoHint, step: 3 },
+  );
 });
 
 test('@doc a withdrawal that went into an account', async ({ page, doc }) => {
