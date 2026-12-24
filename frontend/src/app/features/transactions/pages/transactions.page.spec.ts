@@ -671,9 +671,23 @@ describe('TransactionsPage', () => {
   describe('"Pays a bill" on the form (#115)', () => {
     const FORM_BILLS: PlanCandidates = { ...BILLS, transactionId: null };
 
+    const UNSUGGESTED: PlanCandidates = {
+      ...FORM_BILLS,
+      bills: FORM_BILLS.bills.map((bill) => ({ ...bill, suggested: false, suggestedBy: null })),
+    };
+    const BY_RULE: PlanCandidates = {
+      ...FORM_BILLS,
+      bills: FORM_BILLS.bills.map((bill) =>
+        bill.billId === 'b2' ? { ...bill, suggestedBy: 'RULE_MATCH' as const } : bill,
+      ),
+    };
+    const hint = (fixture: ComponentFixture<TransactionsPage>) =>
+      root(fixture).querySelector('#transaction-plan-hint')?.textContent?.trim() ?? '';
+
     it('asks for the list for the date, direction and account, and shows it unselected', async () => {
       const fixture = await render();
-      planLinks.formCandidates.mockReturnValue(of(FORM_BILLS));
+      // An amount that matches is not a reason: with nothing `suggested` the field stays empty.
+      planLinks.formCandidates.mockReturnValue(of(UNSUGGESTED));
 
       await openAdd(fixture);
       await typeInto(fixture, '#transaction-amount', '42.50');
@@ -685,26 +699,28 @@ describe('TransactionsPage', () => {
       expect(root(fixture).querySelector('label[for=transaction-plan]')?.textContent).toContain(
         'Pays a bill',
       );
-      // Nothing is linked unless the person says so, and the suggestion is never taken for them.
       expect(select.value).toBe('');
+      expect(hint(fixture)).toBe('Optional. Marks that bill paid with this payment.');
       const options = Array.from(select.options).map((option) => option.textContent?.trim() ?? '');
       expect(options).toContain('Not linked');
       expect(options.some((label) => label.includes('Water'))).toBe(true);
     });
 
-    it('shows the suggestion as one line with a Link button, and sends the chosen bill', async () => {
+    it("pre-fills the bill the payee's name matches, says why, and sends it", async () => {
       const fixture = await render();
       planLinks.formCandidates.mockReturnValue(of(FORM_BILLS));
       service.create.mockReturnValue(of(SHOP));
 
       await openAdd(fixture);
-      expect(text(fixture)).toContain('Looks like Groceries club');
+      expect(planSelect(fixture)!.value).toContain('b2');
+      expect(hint(fixture)).toBe('Suggested: the name matches');
+      expect(text(fixture)).not.toContain('Looks like');
+      // A bill chosen rules out an envelope.
+      expect(root(fixture).querySelector('#transaction-envelope')).toBeNull();
       await typeInto(fixture, '#transaction-amount', '42.50');
       await typeInto(fixture, '#transaction-payee', 'Tesco');
-      buttonNamed(root(fixture), /^\s*Link\s*$/).click();
+      await pause();
       await settle(fixture);
-      expect(planSelect(fixture)!.value).toContain('b2');
-      expect(text(fixture)).not.toContain('Looks like');
       expect(text(fixture)).toContain('Remember this for Tesco');
       root(fixture).querySelector<HTMLInputElement>('input[type=checkbox]')!.click();
       await settle(fixture);
@@ -718,6 +734,120 @@ describe('TransactionsPage', () => {
         }),
       );
       expect(text(fixture)).toContain('recorded and linked');
+    });
+
+    it('pre-fills the bill a charge rule names, and says so', async () => {
+      const fixture = await render();
+      planLinks.formCandidates.mockReturnValue(of(BY_RULE));
+      await openAdd(fixture);
+      expect(planSelect(fixture)!.value).toContain('b2');
+      expect(hint(fixture)).toBe('Suggested: you linked this payee before');
+    });
+
+    it('pre-fills a suggested paycheck for money in', async () => {
+      const fixture = await render();
+      planLinks.formCandidates.mockImplementation((query: { direction: string }) =>
+        of(
+          query.direction === 'IN'
+            ? {
+                ...NONE,
+                transactionId: null,
+                kind: 'INCOME',
+                reason: null,
+                income: [
+                  {
+                    incomeSourceId: 'i1',
+                    incomeSourceName: 'Acme pay',
+                    payDate: '2026-11-11',
+                    plannedAmount: '1200.0000',
+                    amountMatches: true,
+                    suggested: true,
+                    suggestedBy: 'NAME_MATCH',
+                  },
+                ],
+              }
+            : UNSUGGESTED,
+        ),
+      );
+      await openAdd(fixture);
+      expect(planSelect(fixture)!.value).toBe('');
+      root(fixture).querySelector<HTMLInputElement>('input[value=in]')!.click();
+      await settle(fixture);
+      await pause();
+      await settle(fixture);
+      expect(planSelect(fixture)!.value).toBe('income|i1|2026-11-11');
+    });
+
+    it('clears the pre-filled bill when a re-read no longer suggests it, and follows a new one', async () => {
+      const fixture = await render();
+      planLinks.formCandidates.mockReturnValue(of(FORM_BILLS));
+      await openAdd(fixture);
+      expect(planSelect(fixture)!.value).toContain('b2');
+
+      planLinks.formCandidates.mockReturnValue(of(UNSUGGESTED));
+      await typeInto(fixture, '#transaction-payee', 'Someone else');
+      await pause();
+      await settle(fixture);
+      expect(planSelect(fixture)!.value).toBe('');
+      expect(hint(fixture)).toBe('Optional. Marks that bill paid with this payment.');
+
+      planLinks.formCandidates.mockReturnValue(
+        of({
+          ...UNSUGGESTED,
+          bills: UNSUGGESTED.bills.map((bill) =>
+            bill.billId === 'b1'
+              ? { ...bill, suggested: true, suggestedBy: 'RULE_MATCH' as const }
+              : bill,
+          ),
+        }),
+      );
+      await typeInto(fixture, '#transaction-payee', 'Thames Water');
+      await pause();
+      await settle(fixture);
+      expect(planSelect(fixture)!.value).toContain('b1');
+    });
+
+    it("keeps the person's own choice across a re-read, even Not linked", async () => {
+      const fixture = await render();
+      planLinks.formCandidates.mockReturnValue(of(FORM_BILLS));
+      service.create.mockReturnValue(of(SHOP));
+      await openAdd(fixture);
+      const select = planSelect(fixture)!;
+      select.value = '';
+      select.dispatchEvent(new Event('change'));
+      await settle(fixture);
+
+      await typeInto(fixture, '#transaction-payee', 'Groceries club');
+      await pause();
+      await settle(fixture);
+      expect(planSelect(fixture)!.value).toBe('');
+      expect(hint(fixture)).toBe('Optional. Marks that bill paid with this payment.');
+
+      planSelect(fixture)!.value = planSelect(fixture)!.options[1].value;
+      planSelect(fixture)!.dispatchEvent(new Event('change'));
+      await settle(fixture);
+      await typeInto(fixture, '#transaction-payee', 'Groceries club ltd');
+      await pause();
+      await settle(fixture);
+      expect(planSelect(fixture)!.value).toContain('b1');
+      expect(hint(fixture)).toBe('Optional. Marks that bill paid with this payment.');
+
+      await typeInto(fixture, '#transaction-amount', '42.50');
+      buttonNamed(root(fixture), /^\s*Save\s*$/).click();
+      await settle(fixture);
+      expect(service.create).toHaveBeenCalledWith(
+        expect.objectContaining({ planLink: { billId: 'b1', dueDate: '2026-11-10' } }),
+      );
+    });
+
+    it('does not pre-fill an edit', async () => {
+      const fixture = await render({ transactions: [SHOP] });
+      planLinks.formCandidates.mockReturnValue(of(FORM_BILLS));
+      buttonNamed(root(fixture), /Edit/).click();
+      await settle(fixture);
+      await pause();
+      await settle(fixture);
+      expect(planSelect(fixture)!.value).toBe('');
     });
 
     it('sends no planLink when nothing is chosen, and shows the field disabled when nothing is listed', async () => {
@@ -829,8 +959,6 @@ describe('TransactionsPage', () => {
 
       await openAdd(fixture);
       await typeInto(fixture, '#transaction-amount', '42.50');
-      buttonNamed(root(fixture), /^\s*Link\s*$/).click();
-      await settle(fixture);
       buttonNamed(root(fixture), /^\s*Save\s*$/).click();
       await settle(fixture);
 

@@ -133,6 +133,7 @@
             class="input"
             formControlName="envelopeId"
             aria-describedby="transaction-envelope-hint"
+            (change)="envelopePicked($event)"
           >
             <option value="">{{ 'transactions.noEnvelope' | t }}</option>
             @for (envelope of envelopes(); track envelope.id) {
@@ -146,8 +147,8 @@
       }
 
       @if (offersPlan()) {
-        <!-- Optional and quiet: nothing is linked unless the person says so (#115). The list is the
-             server's own, a week either side of the date. -->
+        <!-- Optional. Empty unless the server names a suggestion by a charge rule or the payee's
+             name, never by amount alone (#115). The list is the server's own, a week either side. -->
         <div class="field">
           <label for="transaction-plan">{{ planLabelKey() | t }}</label>
           <select
@@ -155,6 +156,7 @@
             class="input"
             formControlName="planChoice"
             aria-describedby="transaction-plan-hint transaction-plan-later"
+            (change)="planPicked()"
           >
             @if (planEmpty()) {
               <option value="">
@@ -195,24 +197,13 @@
               }
             }
           </select>
-          @if (suggestion(); as hint) {
-            <p class="field-hint plan-suggestion" id="transaction-plan-hint">
-              {{
-                'transactions.planSuggestion' | t: { name: hint.name, date: (hint.date | dateOnly) }
-              }}
-              <button
-                type="button"
-                class="btn btn-secondary btn-small"
-                (click)="takeSuggestion(hint.key)"
-              >
-                {{ 'transactions.planLinkIt' | t }}
-              </button>
-            </p>
-          } @else {
-            <p class="field-hint" id="transaction-plan-hint">
+          <p class="field-hint" id="transaction-plan-hint">
+            @if (prefillReasonKey(); as reason) {
+              {{ reason | t }}
+            } @else {
               {{ (outgoing() ? 'transactions.planBillHint' : 'transactions.planIncomeHint') | t }}
-            </p>
-          }
+            }
+          </p>
           <p class="field-hint" id="transaction-plan-later">{{ 'transactions.planLater' | t }}</p>
           @if (canRemember()) {
             <label class="checkbox">

@@ -99,6 +99,13 @@ export interface TransactionCandidate {
   payeeName: string | null;
   /** Negative before the due date, positive after. */
   daysFromDue: number;
+  /** The one row a charge rule or the payee's name points at. Absent from an older server. */
+  suggestedBy?: SuggestedBy | null;
+}
+
+/** The row to offer first: the one the server flagged, never one guessed here. */
+export function suggestedRow(rows: readonly TransactionCandidate[]): TransactionCandidate | null {
+  return rows.find((row) => row.suggestedBy) ?? null;
 }
 
 export interface BillTransactionCandidates {
@@ -209,19 +216,18 @@ export interface DuplicateQuery {
   payeeName?: string;
 }
 
-/** The candidate the server flagged `suggested`, bill or paycheck, for the one-line hint. */
+/** The candidate the server flagged `suggested` in the form's direction: the one to pre-fill. */
 export function suggestedCandidate(
   candidates: PlanCandidates | null,
-): { key: string; name: string; date: string } | null {
+  direction: 'OUT' | 'IN',
+): { key: string; by: SuggestedBy | null } | null {
   if (!candidates) {
     return null;
   }
-  const bill = candidates.bills.find((one) => one.suggested);
-  if (bill) {
-    return { key: billChoiceKey(bill), name: bill.billName, date: bill.dueDate };
+  if (direction === 'OUT') {
+    const bill = candidates.bills.find((one) => one.suggested);
+    return bill ? { key: billChoiceKey(bill), by: bill.suggestedBy } : null;
   }
   const income = candidates.income.find((one) => one.suggested);
-  return income
-    ? { key: incomeChoiceKey(income), name: income.incomeSourceName, date: income.payDate }
-    : null;
+  return income ? { key: incomeChoiceKey(income), by: income.suggestedBy } : null;
 }

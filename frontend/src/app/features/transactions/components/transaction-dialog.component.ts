@@ -219,12 +219,26 @@ export class TransactionDialogComponent {
     this.outgoing() ? 'transactions.paysBill' : 'transactions.paycheck',
   );
   protected readonly chosenPlan = computed(() => this.formValue().planChoice ?? '');
-  /** The one line under the field: the server's suggestion, shown until it is taken. */
-  protected readonly suggestion = computed(() =>
-    this.offersPlan() && this.chosenPlan() === ''
-      ? suggestedCandidate(this.planCandidates())
-      : null,
-  );
+  /**
+   * The candidate this form chose for the person from the server's `suggested` one (a charge rule,
+   * or the payee's name; never the amount alone), or `''`. Only on a new transaction, and only until
+   * the person picks anything in the field themselves.
+   */
+  private readonly prefilled = signal('');
+  private readonly planTouched = signal(false);
+  /** Why the field opened on its choice, while it still holds it. */
+  protected readonly prefillReasonKey = computed<MessageKey | null>(() => {
+    const key = this.prefilled();
+    if (key === '' || this.chosenPlan() !== key) {
+      return null;
+    }
+    const by = suggestedCandidate(this.planCandidates(), this.outgoing() ? 'OUT' : 'IN')?.by;
+    return by === 'RULE_MATCH'
+      ? 'planLink.suggestedRule'
+      : by === 'NAME_MATCH'
+        ? 'planLink.suggestedName'
+        : null;
+  });
   protected readonly chosenBill = computed(() =>
     billCandidateOf(this.planCandidates(), this.chosenPlan()),
   );
@@ -278,6 +292,8 @@ export class TransactionDialogComponent {
               planRecordDebt: false,
             },
       );
+      this.prefilled.set('');
+      this.planTouched.set(false);
     });
 
     effect(() => {
@@ -365,6 +381,25 @@ export class TransactionDialogComponent {
     });
 
     effect(() => {
+      // Pre-fill the server's suggestion on a new transaction and follow it across re-reads, so one
+      // that goes away clears the field again. The person's own pick stands.
+      const suggested = this.offersPlan()
+        ? suggestedCandidate(this.planCandidates(), this.outgoing() ? 'OUT' : 'IN')
+        : null;
+      if (this.editing() || this.planTouched()) {
+        return;
+      }
+      // Untouched, the field holds only what this form put there, so it simply follows.
+      untracked(() => {
+        const next = suggested?.key ?? '';
+        this.prefilled.set(next);
+        if (this.form.controls.planChoice.value !== next) {
+          this.form.controls.planChoice.setValue(next);
+        }
+      });
+    });
+
+    effect(() => {
       const typed = this.typedPayee();
       if (typed.length >= 2) {
         // Two characters before asking: one would match most of the household's payees and tell
@@ -374,9 +409,16 @@ export class TransactionDialogComponent {
     });
   }
 
-  /** The suggestion's one-tap "Link": a choice the person makes, never one made for them. */
-  protected takeSuggestion(key: string): void {
-    this.form.controls.planChoice.setValue(key);
+  /** Anything picked in "Pays a bill" / "Paycheck", "Not linked" too, is never changed for them. */
+  protected planPicked(): void {
+    this.planTouched.set(true);
+  }
+
+  /** An envelope chosen rules out a bill: nothing is pre-filled over it later. */
+  protected envelopePicked(event: Event): void {
+    if ((event.target as HTMLSelectElement).value !== '') {
+      this.planTouched.set(true);
+    }
   }
 
   protected onPayeeInput(value: string): void {
