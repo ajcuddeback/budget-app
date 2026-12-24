@@ -31,6 +31,7 @@ class NotificationAddressesTest {
                 "168.63.129.16",
                 "100.100.100.200",
                 "fd00:ec2::254",
+                "fd20:ce::254",
                 "224.0.0.1",
                 "255.255.255.255",
                 "240.0.0.1",
@@ -58,8 +59,7 @@ class NotificationAddressesTest {
                 "172.31.255.254",
                 "192.168.1.10",
                 "100.64.0.1",
-                "100.127.255.1",
-                "fd12:3456::1"
+                "100.127.255.1"
             })
     void refusesPrivateAddressesUnlessTheDestinationIsListed(String literal) throws Exception {
         InetAddress address = at(literal);
@@ -69,7 +69,7 @@ class NotificationAddressesTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"10.0.0.5", "192.168.1.10", "fd12:3456::1"})
+    @ValueSource(strings = {"10.0.0.5", "192.168.1.10"})
     void acceptsPlainHttpToAPrivateAddressOnlyForAListedDestination(String literal)
             throws Exception {
         InetAddress address = at(literal);
@@ -108,6 +108,30 @@ class NotificationAddressesTest {
         for (InetAddress address : own) {
             assertThat(NotificationAddresses.acceptable(address, true, false))
                     .as(address.getHostAddress())
+                    .isFalse();
+        }
+    }
+
+    @Test
+    void aPrivateIpv6AddressIsAllowedWhenListedOnlyIfTheRoutingTableCanBeRead() throws Exception {
+        InetAddress address = at("fd12:3456::1");
+        boolean readable =
+                java.nio.file.Files.isReadable(java.nio.file.Path.of("/proc/net/ipv6_route"));
+
+        assertThat(NotificationAddresses.acceptable(address, true, false))
+                .as("fails closed when this server's IPv6 gateways cannot be known")
+                .isEqualTo(readable);
+        assertThat(NotificationAddresses.acceptable(address, false, false)).isFalse();
+    }
+
+    @Test
+    void refusesThisServersRealDefaultGatewayEvenWhenListed() throws Exception {
+        java.nio.file.Path table = java.nio.file.Path.of("/proc/net/route");
+        org.junit.jupiter.api.Assumptions.assumeTrue(java.nio.file.Files.isReadable(table));
+
+        for (InetAddress gateway : HostNetwork.gatewaysV4(java.nio.file.Files.readString(table))) {
+            assertThat(NotificationAddresses.acceptable(gateway, true, false))
+                    .as(gateway.getHostAddress())
                     .isFalse();
         }
     }

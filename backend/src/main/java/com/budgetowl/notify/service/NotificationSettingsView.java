@@ -12,7 +12,7 @@ import java.util.List;
  * @param available the instance switch is on and the key is set, so a destination can be saved
  * @param kind null with no destination
  * @param host null with no destination
- * @param lanHosts the home-network hosts the administrator lists, which a destination may name
+ * @param lanHosts the home-network hosts the administrator lists; empty for anybody else
  * @param systemHealthOffered the caller is the instance administrator
  */
 public record NotificationSettingsView(

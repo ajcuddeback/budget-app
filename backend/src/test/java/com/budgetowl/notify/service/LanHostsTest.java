@@ -21,7 +21,7 @@ class LanHostsTest {
                                         "ntfy.lan",
                                         "192.168.1.20:08080",
                                         "[FD00::5]:8443")))
-                .containsExactly("ntfy.lan", "192.168.1.20:8080", "[fd00::5]:8443");
+                .containsExactly("ntfy.lan", "192.168.1.20:8080", "[fd00:0:0:0:0:0:0:5]:8443");
     }
 
     @ParameterizedTest
@@ -76,5 +76,20 @@ class LanHostsTest {
         assertThat(LanHosts.of(Collections.emptyList()).isEmpty()).isTrue();
         assertThat(LanHosts.none().lists(new NotificationTarget(true, "ntfy.lan", 443, "/")))
                 .isFalse();
+    }
+
+    @Test
+    void anIpv6EntryMatchesHoweverTheAddressIsWritten() throws Exception {
+        List<String> stored = LanHosts.checked(List.of("[FD00:0:0:0:0:0:0:5]:8443"));
+        LanHosts lan = LanHosts.of(stored);
+
+        assertThat(stored).containsExactly("[fd00:0:0:0:0:0:0:5]:8443");
+        assertThat(lan.lists(new NotificationTarget(true, "fd00::5", 8443, "/"))).isTrue();
+        assertThat(
+                        LanHosts.of(List.of("[fd00::5]:8443"))
+                                .lists(
+                                        new NotificationTarget(
+                                                true, "fd00:0:0:0:0:0:0:5", 8443, "/")))
+                .isTrue();
     }
 }

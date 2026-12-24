@@ -169,27 +169,30 @@ class NotificationIT extends NotificationTestBase {
         Household household = seedHousehold();
         switchNotificationsOn();
 
-        for (String url :
-                new String[] {
-                    "https://127.0.0.1:" + STUB.port() + "/x",
-                    "https://169.254.169.254/latest/meta-data",
-                    "https://10.0.0.5:8443/hook",
-                    "https://[::1]:" + STUB.port() + "/x"
-                }) {
+        java.util.Map<String, String> expected = new java.util.LinkedHashMap<>();
+        expected.put("https://127.0.0.1:" + STUB.port() + "/x", "ADDRESS_REFUSED");
+        expected.put("https://169.254.169.254/latest/meta-data", "ADDRESS_REFUSED");
+        expected.put("https://[::1]:" + STUB.port() + "/x", "ADDRESS_REFUSED");
+        // Private and unlisted reads as unreachable, so a test cannot map internal names.
+        expected.put("https://10.0.0.5:8443/hook", "UNREACHABLE");
+        for (java.util.Map.Entry<String, String> entry : expected.entrySet()) {
             testLimiterReset();
             household
                     .member()
                     .put(
                             "/api/notification-settings/destination",
-                            "{\"kind\":\"WEBHOOK\",\"webhookUrl\":\"%s\"}".formatted(url));
+                            "{\"kind\":\"WEBHOOK\",\"webhookUrl\":\"%s\"}"
+                                    .formatted(entry.getKey()));
 
             ApiResponse test = household.member().post("/api/notification-settings/test", "{}");
 
-            assertThat(test.body()).as(url).contains("\"failure\":\"ADDRESS_REFUSED\"");
+            assertThat(test.body())
+                    .as(entry.getKey())
+                    .contains("\"failure\":\"" + entry.getValue() + "\"");
         }
         assertThat(STUB.requests).isEmpty();
         assertThat(household.member().get("/api/notification-settings").body())
-                .contains("\"lastFailure\":\"ADDRESS_REFUSED\"")
+                .contains("\"lastFailure\":\"UNREACHABLE\"")
                 .contains("\"retryAfter\":\"");
     }
 
@@ -234,10 +237,15 @@ class NotificationIT extends NotificationTestBase {
 
         ApiResponse singleLabel = webhookTo(household.member(), "https://db:8443/hook");
         webhookTo(household.member(), "https://10.0.0.7:8443/hook");
+        long started = System.nanoTime();
         ApiResponse unlisted = household.member().post("/api/notification-settings/test", "{}");
+        java.time.Duration took = java.time.Duration.ofNanos(System.nanoTime() - started);
 
         assertThat(singleLabel.status()).isEqualTo(400);
-        assertThat(unlisted.body()).contains("\"failure\":\"ADDRESS_REFUSED\"");
+        assertThat(unlisted.body()).contains("\"failure\":\"UNREACHABLE\"");
+        assertThat(took)
+                .as("padded like any other unreachable test")
+                .isGreaterThanOrEqualTo(java.time.Duration.ofSeconds(1));
         assertThat(STUB.requests).isEmpty();
     }
 
@@ -292,6 +300,75 @@ class NotificationIT extends NotificationTestBase {
 
         assertThat(downgraded.status()).isEqualTo(422);
         assertThat(downgraded.body()).contains("notification-token-host-changed");
+    }
+
+    @Test
+    void anUnreachableTestAlsoTakesTheFullDeadline() throws Exception {
+        Household household = seedHousehold();
+        switchNotificationsOn();
+        int closed;
+        try (java.net.ServerSocket socket =
+                new java.net.ServerSocket(0, 1, java.net.InetAddress.getLoopbackAddress())) {
+            closed = socket.getLocalPort();
+        }
+        household
+                .member()
+                .put(
+                        "/api/notification-settings/destination",
+                        "{\"kind\":\"NTFY\",\"serverUrl\":\"https://%s:%d\",\"topic\":\"b\"}"
+                                .formatted(StubDestination.HOST, closed));
+
+        long started = System.nanoTime();
+        ApiResponse test = household.member().post("/api/notification-settings/test", "{}");
+        java.time.Duration took = java.time.Duration.ofNanos(System.nanoTime() - started);
+
+        assertThat(test.body()).contains("\"failure\":\"UNREACHABLE\"");
+        assertThat(took).isGreaterThanOrEqualTo(java.time.Duration.ofSeconds(1));
+    }
+
+    @Test
+    void takingAnEntryOffTheListRefusesTheSavedDestinationAtTheNextSend() {
+        Household household = seedHousehold();
+        switchNotificationsOn();
+        listLanHosts(household.owner(), "[\"192.168.1.10:8080\"]");
+        assertThat(webhookTo(household.member(), "http://192.168.1.10:8080/hook").status())
+                .isEqualTo(200);
+
+        listLanHosts(household.owner(), "[]");
+        ApiResponse test = household.member().post("/api/notification-settings/test", "{}");
+
+        assertThat(test.body()).contains("\"failure\":\"ADDRESS_REFUSED\"");
+    }
+
+    @Test
+    void onlyTheAdministratorIsShownTheList() {
+        Household household = seedHousehold();
+        switchNotificationsOn();
+        listLanHosts(household.owner(), "[\"ntfy.lan\"]");
+
+        assertThat(household.owner().get("/api/notification-settings").body())
+                .contains("\"lanHosts\":[\"ntfy.lan\"]");
+        assertThat(household.member().get("/api/notification-settings").body())
+                .contains("\"lanHosts\":[]")
+                .doesNotContain("ntfy.lan");
+        assertThat(household.viewer().get("/api/notification-settings").body())
+                .doesNotContain("ntfy.lan");
+    }
+
+    @Test
+    void theAdministratorListsHostsOverTheBearerTransportToo() {
+        seedHousehold();
+        ApiClient phone = mobile(OWNER_EMAIL, OWNER_SECRET, "Ada's phone");
+        long version = phone.get("/api/admin/settings").numberField("version");
+
+        ApiResponse listed =
+                phone.patch(
+                        "/api/admin/settings",
+                        "{\"notificationsLanHosts\":[\"ntfy.lan:2586\"],\"version\":%d}"
+                                .formatted(version));
+
+        assertThat(listed.status()).isEqualTo(200);
+        assertThat(listed.body()).contains("\"notificationsLanHosts\":[\"ntfy.lan:2586\"]");
     }
 
     @Test

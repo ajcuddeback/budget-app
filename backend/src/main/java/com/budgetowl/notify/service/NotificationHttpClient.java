@@ -53,8 +53,9 @@ import org.apache.hc.core5.util.Timeout;
  *       the name.
  *   <li>Direct: no HTTP or SOCKS proxy, whatever the system properties say.
  *   <li>No redirects, retries, cookies, cached credentials or compression.
- *   <li>One deadline over everything, name lookup to last byte; at most {@link #READ_CAP} bytes of
- *       the answer read, and then thrown away.
+ *   <li>One deadline over everything, name lookup to last byte; the status line and at most 32
+ *       headers of at most 1 KB each, then at most {@link #READ_CAP} bytes of the body, all thrown
+ *       away.
  *   <li>A new client and connection each time, so every send resolves and checks again.
  * </ul>
  *
@@ -164,7 +165,9 @@ public final class NotificationHttpClient {
         boolean listed = lan.lists(request.target());
         HttpClientLogSilencer.install();
         AtomicBoolean connected = new AtomicBoolean();
-        FutureTask<Outcome> task = new FutureTask<>(() -> exchange(request, listed, connected));
+        AtomicBoolean unlistedPrivate = new AtomicBoolean();
+        FutureTask<Outcome> task =
+                new FutureTask<>(() -> exchange(request, listed, connected, unlistedPrivate));
         Thread.ofVirtual().name("notification-send").start(task);
         try {
             return task.get(deadline.toMillis(), TimeUnit.MILLISECONDS);
@@ -179,16 +182,37 @@ public final class NotificationHttpClient {
         } catch (ExecutionException failed) {
             // The cause is not logged or kept: its message can quote the URL.
             return failed.getCause() instanceof NotificationDnsResolver.RefusedAddressException
-                    ? Outcome.failed(DeliveryFailure.ADDRESS_REFUSED)
+                    ? refused(unlistedPrivate.get())
                     : Outcome.unanswered(connected.get());
         }
     }
 
-    private Outcome exchange(Request request, boolean listed, AtomicBoolean connected)
+    /**
+     * A refused address. One refused only for being private and unlisted reads as unreachable, so a
+     * member cannot use a test to learn which names resolve inside the network (threat A12).
+     */
+    private static Outcome refused(boolean unlistedPrivate) {
+        return unlistedPrivate
+                ? Outcome.failed(DeliveryFailure.UNREACHABLE)
+                : Outcome.failed(DeliveryFailure.ADDRESS_REFUSED);
+    }
+
+    private Outcome exchange(
+            Request request, boolean listed, AtomicBoolean connected, AtomicBoolean unlistedPrivate)
             throws IOException {
         NotificationTarget target = request.target();
         boolean plainHttp = !target.https();
-        Predicate<InetAddress> acceptable = address -> rule.acceptable(address, listed, plainHttp);
+        Predicate<InetAddress> acceptable =
+                address -> {
+                    boolean ok = rule.acceptable(address, listed, plainHttp);
+                    if (!ok
+                            && !listed
+                            && NotificationAddresses.isPrivate(address)
+                            && !NotificationAddresses.isAlwaysRefused(address)) {
+                        unlistedPrivate.set(true);
+                    }
+                    return ok;
+                };
         HttpPost post = new HttpPost(URI.create(target.url()));
         post.setHeader("User-Agent", USER_AGENT);
         request.headers().forEach(post::setHeader);
@@ -213,8 +237,8 @@ public final class NotificationHttpClient {
                 return answered;
             }
             return answered;
-        } catch (NotificationDnsResolver.RefusedAddressException refused) {
-            return Outcome.failed(DeliveryFailure.ADDRESS_REFUSED);
+        } catch (NotificationDnsResolver.RefusedAddressException refusal) {
+            return refused(unlistedPrivate.get());
         } finally {
             post.cancel();
             client.close(CloseMode.IMMEDIATE);
@@ -256,8 +280,8 @@ public final class NotificationHttpClient {
                         ManagedHttpClientConnectionFactory.builder()
                                 .http1Config(
                                         Http1Config.custom()
-                                                .setMaxHeaderCount(64)
-                                                .setMaxLineLength(8192)
+                                                .setMaxHeaderCount(32)
+                                                .setMaxLineLength(1024)
                                                 .build())
                                 .build());
         connections.setConnectionConfig(

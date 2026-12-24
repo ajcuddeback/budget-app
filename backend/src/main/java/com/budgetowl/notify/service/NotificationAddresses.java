@@ -15,10 +15,11 @@ import java.util.Enumeration;
  * <ul>
  *   <li><b>Never, even for a listed host:</b> loopback, unspecified, link-local (with {@code
  *       169.254.169.254}), multicast, the cloud metadata services that sit inside otherwise
- *       acceptable ranges ({@code 168.63.129.16}, {@code 100.100.100.200}, {@code fd00:ec2::254}),
- *       the Docker bridge gateway {@code 172.17.0.1}, and every address of this server's own
- *       network interfaces. Anything else {@link PublicAddresses} does not call public and that is
- *       not a private range below is refused too.
+ *       acceptable ranges ({@code 168.63.129.16}, {@code 100.100.100.200}, {@code fd00:ec2::254},
+ *       {@code fd20:ce::254}), the Docker bridge gateway {@code 172.17.0.1}, this server's default
+ *       gateways and the first host of each of its subnets ({@link HostNetwork}), and every address
+ *       of this server's own network interfaces. Anything else {@link PublicAddresses} does not
+ *       call public and that is not a private range below is refused too.
  *   <li><b>Only for a destination the administrator listed</b> ({@link LanHosts}): RFC 1918 ({@code
  *       10/8}, {@code 172.16/12}, {@code 192.168/16}), shared address space {@code 100.64/10},
  *       unique local {@code fc00::/7}.
@@ -49,13 +50,28 @@ public final class NotificationAddresses {
 
     /** Refused whatever the list says. */
     static boolean isAlwaysRefused(InetAddress address) {
+        return isFixedRefusal(address)
+                || isThisServer(address)
+                || HostNetwork.isGatewayOrSubnetFirstHost(address);
+    }
+
+    /**
+     * Never accepted as a typed list entry: as {@link #isAlwaysRefused}, except that a routing
+     * table that cannot be read refuses nothing here. The check at send time still fails closed.
+     */
+    static boolean isNeverAnEntry(InetAddress address) {
+        return isFixedRefusal(address)
+                || isThisServer(address)
+                || HostNetwork.isKnownGatewayOrSubnetFirstHost(address);
+    }
+
+    private static boolean isFixedRefusal(InetAddress address) {
         return isMetadata(address)
                 || address.isLoopbackAddress()
                 || address.isAnyLocalAddress()
                 || address.isLinkLocalAddress()
                 || address.isMulticastAddress()
-                || Arrays.equals(address.getAddress(), DOCKER_GATEWAY)
-                || isThisServer(address);
+                || Arrays.equals(address.getAddress(), DOCKER_GATEWAY);
     }
 
     /** One of the addresses this machine's own interfaces hold. */

@@ -106,7 +106,10 @@ public final class LanHosts {
 
     /** Whether this destination's host and port are an entry, exactly. */
     public boolean lists(NotificationTarget target) {
-        String host = target.host().contains(":") ? "[" + target.host() + "]" : target.host();
+        String host =
+                target.host().contains(":")
+                        ? "[" + canonicalV6(target.host()).orElse(target.host()) + "]"
+                        : target.host();
         String withPort = host + ":" + target.port();
         return entries.contains(withPort)
                 || target.port() == target.defaultPort() && entries.contains(host);
@@ -138,6 +141,11 @@ public final class LanHosts {
             if (!IPV6.matcher(host).matches() || !host.contains(":")) {
                 return Optional.empty();
             }
+            Optional<String> canonical = canonicalV6(host);
+            if (canonical.isEmpty()) {
+                return Optional.empty();
+            }
+            host = canonical.get();
         } else {
             int colon = entry.indexOf(':');
             host = colon < 0 ? entry : entry.substring(0, colon);
@@ -160,6 +168,21 @@ public final class LanHosts {
         return Optional.of(port == null ? shown : shown + ":" + Integer.parseInt(port));
     }
 
+    /**
+     * One spelling per IPv6 address, so {@code fd00::5} and {@code fd00:0:0:0:0:0:0:5} are the same
+     * entry and match the same destination.
+     */
+    private static Optional<String> canonicalV6(String literal) {
+        try {
+            InetAddress address = InetAddress.getByName(literal);
+            return address instanceof java.net.Inet6Address
+                    ? Optional.of(address.getHostAddress())
+                    : Optional.empty();
+        } catch (UnknownHostException notALiteral) {
+            return Optional.empty();
+        }
+    }
+
     private static boolean acceptablePort(String port) {
         if (!port.matches("^[0-9]{1,5}$")) {
             return false;
@@ -177,7 +200,7 @@ public final class LanHosts {
         try {
             InetAddress address = InetAddress.getByName(host);
             return NotificationAddresses.isPrivate(address)
-                    && !NotificationAddresses.isAlwaysRefused(address);
+                    && !NotificationAddresses.isNeverAnEntry(address);
         } catch (UnknownHostException notALiteral) {
             return false;
         }

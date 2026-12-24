@@ -20,6 +20,7 @@ import com.budgetowl.notify.domain.DestinationKind;
 import com.budgetowl.notify.domain.NotificationSettings;
 import com.budgetowl.notify.persistence.NotificationSettingsRepository;
 import java.time.Duration;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
@@ -329,7 +330,8 @@ public class NotificationSettingsService {
                 keyConfigured && current.isNotificationsEnabled(),
                 current.isNotificationsEnabled(),
                 keyConfigured,
-                LanHosts.of(current.notificationsLanHosts()).entries(),
+                // The list is the administrator's: members are not shown it.
+                administrator ? LanHosts.of(current.notificationsLanHosts()).entries() : List.of(),
                 row.kind().orElse(null),
                 row.host().orElse(null),
                 row.hasToken(),

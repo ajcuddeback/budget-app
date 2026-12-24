@@ -177,7 +177,7 @@ class NotificationHttpClientTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"127.0.0.1", "169.254.169.254", "10.0.0.5", "192.168.1.1", "::1"})
+    @ValueSource(strings = {"127.0.0.1", "169.254.169.254", "::1", "172.17.0.1"})
     void theProductionRulesRefuseAHostResolvingToAnInternalAddressAndNeverConnect(String address)
             throws Exception {
         InetAddress internal = InetAddress.getByName(address);
@@ -192,6 +192,46 @@ class NotificationHttpClientTest {
                 client.send(post(StubDestination.HOST, stub.port(), "/budget"), LanHosts.none());
 
         assertThat(outcome.failure()).isEqualTo(DeliveryFailure.ADDRESS_REFUSED);
+        assertThat(outcome.retryable()).isTrue();
+        assertThat(stub.requests).isEmpty();
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"10.0.0.5", "192.168.1.30"})
+    void anUnlistedPrivateAddressReadsAsUnreachableSoItMapsNothingAndIsNeverCalled(String address)
+            throws Exception {
+        InetAddress internal = InetAddress.getByName(address);
+        NotificationHttpClient client =
+                new NotificationHttpClient(
+                        host -> new InetAddress[] {internal},
+                        NotificationAddresses::acceptable,
+                        stub.trusting(),
+                        Duration.ofSeconds(5));
+
+        NotificationHttpClient.Outcome outcome =
+                client.send(post("db.internal", 8443, "/budget"), LanHosts.none());
+
+        assertThat(outcome.failure()).isEqualTo(DeliveryFailure.UNREACHABLE);
+        assertThat(outcome.retryable()).isTrue();
+    }
+
+    @Test
+    void aCertificateTheServerCannotTrustFailsTheHandshakeAndMayBeRetried() throws Exception {
+        NotificationHttpClient client =
+                new NotificationHttpClient(
+                        host ->
+                                new InetAddress[] {
+                                    InetAddress.getByAddress(
+                                            StubDestination.HOST, new byte[] {127, 0, 0, 1})
+                                },
+                        (address, listed, plainHttp) -> true,
+                        javax.net.ssl.SSLContext.getDefault(),
+                        Duration.ofSeconds(5));
+
+        NotificationHttpClient.Outcome outcome =
+                client.send(post(StubDestination.HOST, stub.port(), "/budget"), LanHosts.none());
+
+        assertThat(outcome.failure()).isEqualTo(DeliveryFailure.UNREACHABLE);
         assertThat(outcome.retryable()).isTrue();
         assertThat(stub.requests).isEmpty();
     }
@@ -226,22 +266,28 @@ class NotificationHttpClientTest {
 
     @Test
     void aListedHostResolvingToAPrivateAddressIsCalledAndAnUnlistedOneIsNot() throws Exception {
+        java.util.concurrent.atomic.AtomicBoolean passed =
+                new java.util.concurrent.atomic.AtomicBoolean();
         NotificationHttpClient client =
                 new NotificationHttpClient(
                         host -> new InetAddress[] {InetAddress.getByName("192.168.1.20")},
-                        NotificationAddresses::acceptable,
+                        (address, listed, plainHttp) -> {
+                            boolean ok =
+                                    NotificationAddresses.acceptable(address, listed, plainHttp);
+                            passed.compareAndSet(false, ok);
+                            return ok;
+                        },
                         stub.trusting(),
                         Duration.ofMillis(300));
 
-        NotificationHttpClient.Outcome unlisted =
-                client.send(post("ntfy.lan", 8080, "/a"), listing("other.lan:8080"));
-        NotificationHttpClient.Outcome listed =
-                client.send(post("ntfy.lan", 8080, "/a"), listing("ntfy.lan:8080"));
+        client.send(post("ntfy.lan", 8080, "/a"), listing("other.lan:8080"));
+        boolean unlistedPassed = passed.get();
+        client.send(post("ntfy.lan", 8080, "/a"), listing("ntfy.lan:8080"));
 
-        assertThat(unlisted.failure()).isEqualTo(DeliveryFailure.ADDRESS_REFUSED);
-        assertThat(listed.failure())
+        assertThat(unlistedPassed).isFalse();
+        assertThat(passed.get())
                 .as("allowed through the address check, then no answer from 192.168.1.20 here")
-                .isNotEqualTo(DeliveryFailure.ADDRESS_REFUSED);
+                .isTrue();
     }
 
     @Test
