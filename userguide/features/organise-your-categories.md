@@ -18,7 +18,7 @@ them, delete the ones you'd never use, and add your own.
 
 ### Add a category
 
-1. Select **Categories** in the menu across the top.
+1. Select **More** in the menu across the top, then **Categories**.
 
    ![The Categories screen: Income and Spending groups, with sub-categories indented under their parent.](../images/organise-your-categories--tree.png)
 

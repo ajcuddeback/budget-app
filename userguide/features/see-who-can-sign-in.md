@@ -14,9 +14,9 @@ Owl** and created the very first account on it. That person, and only that perso
 
 ## Open the Admin screen
 
-1. Select **Admin**, at the end of the row of links across the top.
+1. Select **More** in the menu across the top, then **Admin**, near the end of the list.
 
-   ![The top of Budget Owl with the Admin link at the end of the navigation row, circled and numbered 1.](../images/see-who-can-sign-in--admin-link.png)
+   ![The More menu open, with the Admin link near the end circled and numbered 1.](../images/see-who-can-sign-in--admin-link.png)
 
    The **Administration** screen opens. It has three blocks: **This instance**, **Signing in**
    and **Accounts**.
@@ -84,7 +84,7 @@ server and see none of your money until they accept an invitation — see
 Then you are not the person who looks after this server. The link is hidden rather than shown and
 refused, so this is what everybody else's screen looks like:
 
-![The row of links as somebody who is not the administrator: Transactions, Accounts, Bills, Envelopes, Categories, Household, Devices, Preferences, and no Admin.](../images/see-who-can-sign-in--no-admin-link.png)
+![The More menu as somebody who is not the administrator: Preferences, then What's new, and no Admin.](../images/see-who-can-sign-in--no-admin-link.png)
 
 Typing the address in by hand does not get you there either — Budget Owl sends you to your
 transactions instead. Ask whoever set the server up; their name is the one you will find under

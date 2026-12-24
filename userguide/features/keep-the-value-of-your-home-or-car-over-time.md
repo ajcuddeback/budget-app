@@ -15,7 +15,7 @@ An asset can have as many values as you like. The newest one is its value today.
 
 ## See what your assets were worth
 
-1. Select **Assets** in the menu across the top.
+1. Select **More** in the menu across the top, then **Assets**.
 
    The page has a tab for each kind of asset you hold: **Metals**, **Property**, **Vehicles** and
    **Other**. A kind you hold nothing of has no tab.
@@ -44,7 +44,7 @@ dates and jumps on the day of a new value. The note under the chart says so.
 Use this when you learn what something is worth: a new valuation, a quote for the car, or an
 older figure you want in the history.
 
-1. Select **Assets** in the menu across the top, then the asset's tab.
+1. Select **More** in the menu across the top, then **Assets**, then the asset's tab.
 
 2. Select **Value history** on the asset's row.
 

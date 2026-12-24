@@ -16,7 +16,7 @@ the history.
 
 ## Steps
 
-1. Select **Debt plan** in the menu across the top, then **Open** on the debt the statement is for.
+1. Select **More** in the menu across the top, then **Debt plan**, then **Open** on the debt the statement is for.
 
    The page for that debt opens.
 

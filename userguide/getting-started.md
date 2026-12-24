@@ -122,7 +122,7 @@ A category is how you say what money was **for**. You already have about twenty 
 don't have to design a list before you start, and this step is five minutes of tidying rather than
 homework.
 
-1. Select **Categories** in the menu across the top.
+1. Select **More** in the menu across the top, then **Categories**.
 
    They're grouped under **Income** and **Spending**, with sub-categories indented under their
    parent.
@@ -197,7 +197,7 @@ An envelope is money set aside for one kind of spending this month — groceries
 It's for the spending that changes week to week; something owed on a date, like rent, is a bill
 instead (step 6).
 
-1. Select **Envelopes** in the menu across the top, then select **Add an envelope**.
+1. Select **More** in the menu across the top, then **Envelopes**, then select **Add an envelope**.
 
 2. Enter a **Name**, check the **Month**, and enter the **Amount** you're setting aside.
 
@@ -324,7 +324,7 @@ Full steps, correcting one, and deleting one:
 If you owe money on a card or a loan, put it in once and Budget Owl works out when it's gone and
 which one to attack first.
 
-1. Select **Debt plan** in the menu across the top, then select **Add a debt**.
+1. Select **More** in the menu across the top, then **Debt plan**, then select **Add a debt**.
 
 2. Fill in the name, the **Balance now** and **The date that balance was true**, the **Annual rate**
    and the **Minimum payment**.
@@ -366,7 +366,7 @@ Full steps: [Add a debt](features/add-a-debt.md),
 
 A trip, a new laptop, an emergency fund: a goal is money you're putting aside for something.
 
-1. Select **Goals** in the menu across the top, then select **Add a goal**.
+1. Select **More** in the menu across the top, then **Goals**, then select **Add a goal**.
 
 2. Fill in **What it is for** and **How much it needs**, and a **Month you want it by** if you have
    one.

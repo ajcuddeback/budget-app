@@ -32,6 +32,7 @@ test('@doc planner: make a scenario', async ({ page, doc }) => {
     highlight: page.getByRole('link', { name: 'Planner' }).first(),
     step: 1,
   });
+  await page.keyboard.press('Escape');
 
   await page.getByRole('button', { name: 'New scenario' }).click();
   await dialog(page).getByLabel('Name').fill('Raise in October');
@@ -50,7 +51,7 @@ test('@doc planner: compare a month', async ({ page, doc }) => {
   await open(page, '/planner/scn-0002', 'demo-goals');
   await expect(monthTable(page)).toContainText('more left');
   await expect(region(page, 'Goals')).toContainText('Japan');
-  await doc.capture('comparison', 'The New job in March scenario: Real and Scenario figures for September 2026 side by side, the difference, and the Goals list.', { fullPage: true });
+  await doc.capture('comparison', 'The New job in March scenario: the figures for September 2026, real beside scenario, then the next 12 months, then the Changes list.', { fullPage: true });
   await doc.capture('month', 'The Month box above the figures.', {
     highlight: page.getByRole('combobox', { name: 'Month', exact: true }),
     step: 1,
@@ -61,9 +62,20 @@ test('@doc planner: compare a month', async ({ page, doc }) => {
   });
   const bills = region(page, 'Bills');
   await bills.scrollIntoViewIfNeeded();
-  await doc.capture('markers', 'The Bills list with an Added, a Changed, a Removed and a Needs a look marker.', {
+  await doc.capture('markers', 'The Bills list with Added, Removed and Needs a look markers.', {
     highlight: bills,
     step: 3,
+  });
+});
+
+test('@doc planner: the next 12 months', async ({ page, doc }) => {
+  doc.guide('try-changes-in-the-planner');
+  await open(page, '/planner/scn-0002');
+  const run = region(page, 'Next 12 months');
+  await expect(run.getByRole('row')).toHaveCount(13);
+  await run.evaluate((card) => card.scrollIntoView({ block: 'start' }));
+  await doc.capture('run', 'The Next 12 months card: a chart of What\'s left, scenario above real, and a row for each month from September 2026 to August 2027.', {
+    highlight: run,
   });
 });
 

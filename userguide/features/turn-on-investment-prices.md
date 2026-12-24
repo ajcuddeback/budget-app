@@ -8,7 +8,7 @@ turn it on.
 ## Before you start
 
 This is for whoever runs your Budget Owl server: you need to be its **administrator**, the one
-account that sees **Admin** in the menu. See
+account that sees **Admin** under **More** in the menu. See
 [See who can sign in to your server](see-who-can-sign-in.md).
 
 Prices come from **Tiingo**, which asks you for your own free API key. Sign up for a Tiingo account
@@ -38,7 +38,7 @@ Investments your bank values, or that you type the value of, are never asked abo
 
 ## Steps
 
-1. Select **Admin** in the menu across the top.
+1. Select **More** in the menu across the top, then **Admin**.
 
    The **Administration** screen opens.
 

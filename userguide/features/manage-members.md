@@ -22,7 +22,7 @@ if they are not in it at all. Every person you invite is told this before they j
 
 ## See who is in your household
 
-1. Select **Household** in the menu across the top.
+1. Select **More** in the menu across the top, then **Household**.
 
    You'll see the **Household** screen. Under **Members**, each person is listed with their name,
    email address, the date they joined, and their role. You are marked **You**.

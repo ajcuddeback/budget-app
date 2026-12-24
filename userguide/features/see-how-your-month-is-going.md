@@ -92,7 +92,7 @@ a month to see it there.
 
 **The Weekly check-in card isn't there.**
 This week's check-in is already done, or Budget Owl couldn't load it. You can always select
-**Check-in** in the menu across the top.
+**More** in the menu across the top, then **Check-in**.
 
 ## Related
 
