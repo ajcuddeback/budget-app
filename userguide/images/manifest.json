@@ -265,8 +265,8 @@
     "file": "userguide/images/add-a-one-time-income-or-bill--check-in.png",
     "guide": "add-a-one-time-income-or-bill",
     "caption": "The check-in's What's new step, with a Garage sale income tagged One time under the regular paycheck from Northwind Systems.",
-    "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "capturedAt": "2026-12-24",
+    "commit": "587e83ea",
     "viewport": "1280x900"
   },
   {
@@ -704,8 +704,8 @@
     "file": "userguide/images/answer-bank-questions--checkin.png",
     "guide": "answer-bank-questions",
     "caption": "The weekly check-in, step 1, with the bank questions under Needs you.",
-    "capturedAt": "2026-12-23",
-    "commit": "b67a975c",
+    "capturedAt": "2026-12-24",
+    "commit": "587e83ea",
     "viewport": "1280x720"
   },
   {
@@ -1658,8 +1658,8 @@
     "file": "userguide/images/do-your-weekly-check-in--bills.png",
     "guide": "do-your-weekly-check-in",
     "caption": "Step 3, Bills: a repeating $71.99 from COMCAST XFINITY mapped to the Internet bill, then the table of this month’s bills and $640.99 still to leave this month.",
-    "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "capturedAt": "2026-12-24",
+    "commit": "587e83ea",
     "viewport": "1280x720"
   },
   {
@@ -1667,8 +1667,8 @@
     "file": "userguide/images/do-your-weekly-check-in--categorize.png",
     "guide": "do-your-weekly-check-in",
     "caption": "Step 2, Categorize: three charges given a category, Always file this payee here ticked for SQ *BLUE BOTTLE, and the week in one line: spent $558.99 so far, with the repeating charge still to answer.",
-    "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "capturedAt": "2026-12-24",
+    "commit": "587e83ea",
     "viewport": "1280x720"
   },
   {
@@ -1676,8 +1676,8 @@
     "file": "userguide/images/do-your-weekly-check-in--done.png",
     "guide": "do-your-weekly-check-in",
     "caption": "Check-in done: filed 3 charges, remembered 1 payee, marked Gym prepaid, marked Internet paid and remembered the mapping, recorded $63.00 to Emergency fund, and next week $480.00.",
-    "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "capturedAt": "2026-12-24",
+    "commit": "587e83ea",
     "viewport": "1280x720"
   },
   {
@@ -1685,8 +1685,8 @@
     "file": "userguide/images/do-your-weekly-check-in--finish.png",
     "guide": "do-your-weekly-check-in",
     "caption": "The Finish check-in button at the foot of Next week.",
-    "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "capturedAt": "2026-12-24",
+    "commit": "587e83ea",
     "viewport": "1280x720"
   },
   {
@@ -1694,8 +1694,8 @@
     "file": "userguide/images/do-your-weekly-check-in--mark-received.png",
     "guide": "do-your-weekly-check-in",
     "caption": "The window opened by Mark received: How did it arrive? with Add to Everyday Checking chosen and Use a deposit already recorded beside it, and the amount that arrived.",
-    "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "capturedAt": "2026-12-24",
+    "commit": "587e83ea",
     "viewport": "1280x720"
   },
   {
@@ -1703,8 +1703,8 @@
     "file": "userguide/images/do-your-weekly-check-in--next-week.png",
     "guide": "do-your-weekly-check-in",
     "caption": "Step 4, Next week: you came in $63.00 under, the surplus put towards Emergency fund ($2,340.00 → $2,403.00 of $6,000.00), and next week you can spend $480.00, about $68.57 a day.",
-    "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "capturedAt": "2026-12-24",
+    "commit": "587e83ea",
     "viewport": "1280x720"
   },
   {
@@ -1712,8 +1712,8 @@
     "file": "userguide/images/do-your-weekly-check-in--not-started.png",
     "guide": "do-your-weekly-check-in",
     "caption": "Check-in for week 34, not started yet, with the Start check-in button.",
-    "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "capturedAt": "2026-12-24",
+    "commit": "587e83ea",
     "viewport": "1280x720"
   },
   {
@@ -1721,8 +1721,8 @@
     "file": "userguide/images/do-your-weekly-check-in--overdue-mark-paid.png",
     "guide": "do-your-weekly-check-in",
     "caption": "Step 1, What’s new: the Council tax bill under Not marked paid, after Mark paid, with a Paid from list, a Record it button and a Use a transaction already recorded button.",
-    "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "capturedAt": "2026-12-24",
+    "commit": "587e83ea",
     "viewport": "1280x720"
   },
   {
@@ -1739,8 +1739,8 @@
     "file": "userguide/images/do-your-weekly-check-in--prompt.png",
     "guide": "do-your-weekly-check-in",
     "caption": "The Weekly check-in card at the top of Home: due Sunday, 3 charges waiting on a category, with a Start now button.",
-    "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "capturedAt": "2026-12-24",
+    "commit": "587e83ea",
     "viewport": "1280x720"
   },
   {
@@ -1748,8 +1748,8 @@
     "file": "userguide/images/do-your-weekly-check-in--surplus-from.png",
     "guide": "do-your-weekly-check-in",
     "caption": "Step 4, Next week, with Everyday Checking chosen in From under Emergency fund, and the line under the goal reading Records $63.00 set aside for Emergency fund today, from Everyday Checking.",
-    "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "capturedAt": "2026-12-24",
+    "commit": "587e83ea",
     "viewport": "1280x720"
   },
   {
@@ -1757,8 +1757,8 @@
     "file": "userguide/images/do-your-weekly-check-in--whats-new.png",
     "guide": "do-your-weekly-check-in",
     "caption": "Step 1, What's new: under Needs you, a $126.00 charge from Mountain Strength Co, three times the usual gym bill, answered Yes, prepaid; under For your information, the Northwind Systems paycheck due Aug 20, not marked received yet, with a Mark received button.",
-    "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "capturedAt": "2026-12-24",
+    "commit": "587e83ea",
     "viewport": "1280x720"
   },
   {
@@ -3394,8 +3394,8 @@
     "file": "userguide/images/pay-a-card--check-in.png",
     "guide": "pay-a-card",
     "caption": "The check-in asking Did you pay Travel Card?, with Pay it now and Not yet.",
-    "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
+    "capturedAt": "2026-12-24",
+    "commit": "587e83ea",
     "viewport": "1280x720"
   },
   {

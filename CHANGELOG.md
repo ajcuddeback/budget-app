@@ -34,6 +34,7 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 - A paycheck marked received without its deposit can be linked to the deposit later, on the web and your phone, and is counted once. (#116)
 - A debt balance with a mistyped date can be removed from Kept balances, so your net worth history stops showing it. (#74)
 - Taking money out of a goal into another account now says it also moves that account's balance. (#93)
+- The help pages' weekly check-in now uses the same Emergency fund as the goals pages. (#94)
 
 ### Upgrading
 
