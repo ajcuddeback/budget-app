@@ -1665,3 +1665,20 @@ that runs with it removed first: `CredentialPathLogIT` fails on the "Securing PO
 /api/invitations/…" line without it.
 
 _Added 2026-12-24 — invitation token in the DEBUG log._
+
+## One `add_header` in an nginx location drops every server-level header for it
+
+**Symptom.** `frontend/nginx.conf` sets the CSP, `nosniff`, `Referrer-Policy` and COOP at server
+level, yet `curl -I /join/x` or `/` returns only `Cache-Control: no-cache`. nginx inherits
+`add_header` from the enclosing level only if the location defines none, and `location =
+/index.html` defines one. Every SPA route lands there through `try_files`, so the app document has
+been served without the server's headers. Without `Referrer-Policy`, browsers sent `/join/<token>`
+as the Referer on every request the join page made, and nginx copies a Referer into every
+error-log line.
+
+**What to do.** Repeat a header a location needs inside it, as `Referrer-Policy` now is, and assert
+it in `tools/nginx-check.sh`. Don't fix it with `add_header_inherit merge` without a browser pass:
+that also turns the CSP on for the document, and `script-src 'self'` blocks the inline script
+Angular's build uses to swap the stylesheet from `media="print"` to `all`.
+
+_Added 2026-12-24 — invitation links in nginx's logs._

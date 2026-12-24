@@ -12,6 +12,10 @@
 # resolver and proxy_pass are exercised as Compose would: under the cap the body reaches it (200),
 # over the cap nginx answers 413 with the API's own problem code — with and without Content-Length
 # — and other /api routes keep the 1 MiB default.
+#
+# It also proves invitation links never reach nginx's logs: the access log drops every request that
+# carries one (in the path, the query or the Referer) while still logging ordinary requests, and an
+# upstream failure on the accept route writes no error line with the token in it.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -98,5 +102,50 @@ check "nothing spooled to /var/cache/nginx ($spooled files)" "$([ "$spooled" -eq
 buffered=$(docker logs "$name" 2>&1 | grep -c 'buffered to a temporary file' || true)
 check "no import body was buffered to a temporary file ($buffered log lines)" \
   "$([ "$buffered" -eq 0 ] && echo ok)"
+
+# Invitation links are credentials (security-model.md, "Logging and errors"). Each request below
+# carries a token-shaped marker; none may appear in the container's output, stdout or stderr. The
+# ordinary requests must, or the log being empty would pass this vacuously.
+token="InviteTokenCheck$$"
+logs() { docker logs "$name" 2>&1; }
+get() { curl -s -o /dev/null "$@"; }
+
+get "http://127.0.0.1:$port/join/${token}A"
+get -X POST -H 'Content-Type: application/json' --data '{}' \
+  "http://127.0.0.1:$port/api/invitations/${token}B/accept"
+get "http://127.0.0.1:$port/JOIN/${token}C"
+get "http://127.0.0.1:$port//join/${token}D"
+get "http://127.0.0.1:$port/sign-in?returnUrl=%2Fjoin%2F${token}E"
+get -H "Referer: http://budgetowl.local/join/${token}F" "http://127.0.0.1:$port/index.html"
+get "http://127.0.0.1:$port/index.html?ordinary-$$"
+# A request line too long for nginx's buffers is a 414 with an empty $request_uri, but still logged.
+get "http://127.0.0.1:$port/join/${token}L?x=$(head -c 9000 /dev/zero | tr '\0' a)"
+get "http://127.0.0.1:$port/api/accounts?ordinary-$$"
+sleep 0.5
+
+leaked=$(logs | grep -c "$token" || true)
+check "no invitation link in the access log ($leaked lines)" "$([ "$leaked" -eq 0 ] && echo ok)"
+check "  ... while ordinary requests are still logged" \
+  "$([ "$(logs | grep -c "ordinary-$$")" -ge 2 ] && echo ok)"
+
+# The document every SPA route is served from tells the browser to send no Referer, which is what
+# keeps the link out of the `referrer:` field nginx adds to error-log lines for the page's requests.
+policy=$(curl -s -D - -o /dev/null "http://127.0.0.1:$port/join/${token}R" | tr -d '\r' \
+  | { grep -i '^referrer-policy:' || true; } | sed 's/^[^:]*: *//')
+check "the join page sends Referrer-Policy: no-referrer (got '$policy')" \
+  "$([ "$policy" = no-referrer ] && echo ok)"
+
+# An upstream failure is logged at `error` with the request line. Take the API away, then show
+# that such a line is written for an ordinary route and not for the accept route.
+docker rm -f "$upstream" >/dev/null
+get -X POST -H 'Content-Type: application/json' --data '{}' \
+  "http://127.0.0.1:$port/api/invitations/${token}G/accept"
+get "http://127.0.0.1:$port/api/accounts?upstream-gone-$$"
+sleep 0.5
+check "an upstream failure on an ordinary route is in the error log" \
+  "$(logs | grep "upstream-gone-$$" | grep -q '\[error\]' && echo ok)"
+leaked=$(logs | grep -c "$token" || true)
+check "an upstream failure on the accept route logs no link ($leaked lines)" \
+  "$([ "$leaked" -eq 0 ] && echo ok)"
 
 exit "$failed"

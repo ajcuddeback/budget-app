@@ -210,9 +210,10 @@ if [ "$TARGET" = "all" ] || [ "$TARGET" = "packaging" ]; then
     fi
 
     # The import size cap in nginx is tested, not just configured (file-import.md rule 3): a body
-    # just under and just over it, through the real frontend/nginx.conf in the shipped image.
+    # just under and just over it, through the real frontend/nginx.conf in the shipped image. The
+    # same run proves invitation links stay out of nginx's logs (security-model.md).
     if docker info >/dev/null 2>&1; then
-      run "nginx passes a statement under the import cap and refuses one over it" tools/nginx-check.sh
+      run "nginx enforces the import cap and logs no invitation link" tools/nginx-check.sh
     else
       missing "nginx import cap" "Docker is not running"
     fi

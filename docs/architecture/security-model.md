@@ -339,11 +339,27 @@ that combination is rejected by browsers anyway and signals a misunderstanding.
     logger; that is held back only by the `HandlerMethod: INFO` pin in `application.yml`, so that
     pin now guards the invitation token too.
   - A path that reaches a log only inside a non-`String` argument or an exception message.
-  - Logs that bypass Logback: Tomcat's `AccessLogValve` (off by default; enabling
-    `server.tomcat.accesslog` writes the request line, token included, to a file), and the shipped
-    `web` container's nginx access log, which records `GET /join/<token>` and `POST
-    /api/invitations/<token>/accept` at its default level until `frontend/nginx.conf` excludes those
-    paths.
+  - Tomcat's `AccessLogValve`, which bypasses Logback (off by default; enabling
+    `server.tomcat.accesslog` writes the request line, token included, to a file).
+  - A reverse proxy the operator puts in front of the stack: its access log is theirs to configure.
+- **The shipped `web` container keeps the same links out of nginx's logs.** An invitee opens
+  `/join/<token>`, then the app posts to `/api/invitations/<token>/accept`, and the image's default
+  access log writes every request line to `docker compose logs web`. `frontend/nginx.conf` logs
+  through a `map` that drops any request whose line or Referer carries `join/` or
+  `api/invitations/` (case-insensitive, unanchored, `%2F` included). The accept route's
+  `error_log` is `crit`, because an upstream failure is logged at `error` with the request line.
+  The app document sends `Referrer-Policy: no-referrer`, because nginx copies a request's Referer
+  into every error-log line and cannot be told not to. Everything else is logged as before.
+  `tools/nginx-check.sh` proves each part, including that an ordinary request is still logged.
+  **Residual:** a client that ignores Referrer-Policy and sends the join page as Referer on a
+  request that then fails at `error` level (the API down, a missing asset) puts the link in the
+  error log.
+- **The app document carries none of the server-level security headers except the
+  Referrer-Policy above.** `location = /index.html` sets its own `add_header`, which stops nginx
+  inheriting the server's CSP, `nosniff` and COOP, and every SPA route is served from it. Turning
+  the CSP on there is not a one-line fix: Angular's build emits an inline script that swaps the
+  stylesheet from `media="print"` to `all`, and `script-src 'self'` would block it, leaving the app
+  with only its critical CSS. Open, tracked separately.
 - Error responses are RFC 7807 `application/problem+json` with a generic message. Stack traces,
   SQL, and framework internals never reach the client. The correlation id does — so support can
   find the real error in the logs.

@@ -471,11 +471,14 @@ invitation token exists. At `DEBUG`, Spring Security's `FilterChainProxy` ("Secu
 turbo filter in front of every logger, drops any line whose format string or `String` argument
 holds `api/invitations/` followed by a token-shaped segment, at every level, so this application's
 log never carries one. `CredentialPathLogIT` proves it at root `DEBUG`, and `CredentialDisclosureIT`
-asserts it across a full journey. Logs that do not go through Logback still record the URL: the
-shipped `web` container's nginx access log writes `GET /join/<token>` and the accept request at its
-default level until `frontend/nginx.conf` excludes those paths, and so would Tomcat's access log if
-an operator enabled it. A link that failed to accept stays live for the invitation's lifetime, so
-that log is a credential until then.
+asserts it across a full journey. The shipped `web` container's nginx keeps `GET /join/<token>`
+and the accept request out of its access log, and the accept route out of its error log, and the
+join page tells the browser to send no Referer, which `tools/nginx-check.sh` asserts. One residual
+is recorded in the security model: a client that ignores that policy, on a request that fails at
+`error` level, puts the link in nginx's error log. A log the stack does not ship still records the URL: Tomcat's
+access log if an operator enables it, and the access log of any reverse proxy in front of the
+stack. A link that failed to accept stays live for the invitation's lifetime, so such a log holds
+a credential until then: exclude `/join/` and `/api/invitations/` from it.
 
 **There is no endpoint that lists invitations.** The API table has create and revoke-by-id only, so
 the id comes from the creation response. Not an oversight to fix silently: adding a list endpoint
