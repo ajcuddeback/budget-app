@@ -992,6 +992,12 @@ abstract class AppLocalizations {
   /// **'Add'**
   String get admin_notifications_lanAdd;
 
+  /// Web en.json "admin.notifications.lanDns".
+  ///
+  /// In en, this message translates to:
+  /// **'A name trusts your DNS. If you don’t control your DNS, use an IP address.'**
+  String get admin_notifications_lanDns;
+
   /// Web en.json "admin.notifications.lanEntry".
   ///
   /// In en, this message translates to:
@@ -13691,7 +13697,7 @@ abstract class AppLocalizations {
   /// Web en.json "error.notification-destination-invalid".
   ///
   /// In en, this message translates to:
-  /// **'That address is not accepted. Check it and try again.'**
+  /// **'That address isn’t accepted. Check it, or ask your administrator to allow it.'**
   String get error_notification_destination_invalid;
 
   /// Web en.json "error.notification-destination-missing".
@@ -18418,7 +18424,7 @@ abstract class AppLocalizations {
   /// Web en.json "notifications.failure.ADDRESS_REFUSED".
   ///
   /// In en, this message translates to:
-  /// **'That address is not allowed from this server.'**
+  /// **'That address isn’t allowed. Ask your administrator to allow this address.'**
   String get notifications_failure_ADDRESS_REFUSED;
 
   /// Web en.json "notifications.failure.KEY_UNAVAILABLE".
@@ -18436,7 +18442,7 @@ abstract class AppLocalizations {
   /// Web en.json "notifications.failure.UNREACHABLE".
   ///
   /// In en, this message translates to:
-  /// **'The server could not be reached.'**
+  /// **'Couldn’t reach that server. If it’s on your network, ask your administrator.'**
   String get notifications_failure_UNREACHABLE;
 
   /// Web en.json "notifications.heading".

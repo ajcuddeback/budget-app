@@ -720,6 +720,10 @@
   "@admin_notifications_lanAdd": {
     "description": "Web en.json \"admin.notifications.lanAdd\"."
   },
+  "admin_notifications_lanDns": "A name trusts your DNS. If you don’t control your DNS, use an IP address.",
+  "@admin_notifications_lanDns": {
+    "description": "Web en.json \"admin.notifications.lanDns\"."
+  },
   "admin_notifications_lanEntry": "Address on your network",
   "@admin_notifications_lanEntry": {
     "description": "Web en.json \"admin.notifications.lanEntry\"."
@@ -12666,7 +12670,7 @@
   "@error_not_instance_admin": {
     "description": "Web en.json \"error.not-instance-admin\"."
   },
-  "error_notification_destination_invalid": "That address is not accepted. Check it and try again.",
+  "error_notification_destination_invalid": "That address isn’t accepted. Check it, or ask your administrator to allow it.",
   "@error_notification_destination_invalid": {
     "description": "Web en.json \"error.notification-destination-invalid\"."
   },
@@ -16954,7 +16958,7 @@
   "@notifications_debtPaymentsDue": {
     "description": "Web en.json \"notifications.debtPaymentsDue\"."
   },
-  "notifications_failure_ADDRESS_REFUSED": "That address is not allowed from this server.",
+  "notifications_failure_ADDRESS_REFUSED": "That address isn’t allowed. Ask your administrator to allow this address.",
   "@notifications_failure_ADDRESS_REFUSED": {
     "description": "Web en.json \"notifications.failure.ADDRESS_REFUSED\"."
   },
@@ -16971,7 +16975,7 @@
       }
     }
   },
-  "notifications_failure_UNREACHABLE": "The server could not be reached.",
+  "notifications_failure_UNREACHABLE": "Couldn’t reach that server. If it’s on your network, ask your administrator.",
   "@notifications_failure_UNREACHABLE": {
     "description": "Web en.json \"notifications.failure.UNREACHABLE\"."
   },

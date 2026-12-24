@@ -92,12 +92,15 @@ export const MAXIMUM_LAN_HOSTS = 10;
                 spellcheck="false"
                 maxlength="260"
                 placeholder="ntfy.lan or 192.168.1.20:8080"
-                aria-describedby="notifications-lan-format"
+                aria-describedby="notifications-lan-format notifications-lan-dns"
                 [value]="typed()"
                 (input)="typed.set($any($event.target).value)"
               />
               <p class="field-hint" id="notifications-lan-format">
                 {{ 'admin.notifications.lanFormat' | t }}
+              </p>
+              <p class="field-hint" id="notifications-lan-dns">
+                {{ 'admin.notifications.lanDns' | t }}
               </p>
             </div>
             <div>

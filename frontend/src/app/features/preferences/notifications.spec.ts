@@ -168,6 +168,26 @@ describe('NotificationSettingsComponent', () => {
     expect(failing.textContent).toContain('Trying again after');
   });
 
+  it('tells a member whose address is not allowed to ask the administrator', async () => {
+    const fixture = await render({
+      ...SAVED,
+      lastFailureAt: '2026-12-24T09:00:00Z',
+      lastFailure: 'ADDRESS_REFUSED',
+    });
+
+    expect(fixture.nativeElement.textContent).toContain(
+      'Ask your administrator to allow this address.',
+    );
+  });
+
+  it('shows no list of home-network hosts to a member, who is not sent one', async () => {
+    const fixture = await render(SAVED);
+
+    expect(
+      fixture.nativeElement.querySelector('[data-testid="notifications-lan-hosts"]'),
+    ).toBeNull();
+  });
+
   it('asks for a test', async () => {
     const fixture = await render(SAVED);
     const test = vi.fn();

@@ -165,6 +165,7 @@ String? lookupMessage(
     'admin.nothingChanged' => l.admin_nothingChanged,
     'admin.notifications.heading' => l.admin_notifications_heading,
     'admin.notifications.lanAdd' => l.admin_notifications_lanAdd,
+    'admin.notifications.lanDns' => l.admin_notifications_lanDns,
     'admin.notifications.lanEntry' => l.admin_notifications_lanEntry,
     'admin.notifications.lanFormat' => l.admin_notifications_lanFormat,
     'admin.notifications.lanHeading' => l.admin_notifications_lanHeading,

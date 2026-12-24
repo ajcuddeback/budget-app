@@ -127,6 +127,18 @@ void main() {
     expect(find.textContaining('Trying again after'), findsOneWidget);
   });
 
+  testWidgets('an address that is not allowed says to ask the administrator', (tester) async {
+    await open(
+      tester,
+      settings(
+        destination: {'kind': 'WEBHOOK', 'host': 'hooks.example.org', 'tokenSaved': false},
+        lastFailure: 'ADDRESS_REFUSED',
+      ),
+    );
+
+    expect(find.textContaining('Ask your administrator to allow this address.'), findsOneWidget);
+  });
+
   testWidgets('switched off by the administrator, it says so and offers no form', (tester) async {
     await open(tester, settings(available: false));
 

@@ -820,8 +820,8 @@ class _AdminScreenState extends ConsumerState<AdminScreen> {
             inputFormatters: [LengthLimitingTextInputFormatter(260)],
             decoration: InputDecoration(
               labelText: l.admin_notifications_lanEntry,
-              helperText: l.admin_notifications_lanFormat,
-              helperMaxLines: 3,
+              helperText: '${l.admin_notifications_lanFormat}\n${l.admin_notifications_lanDns}',
+              helperMaxLines: 5,
             ),
           ),
           const SizedBox(height: SpaceTokens.s2),

@@ -1198,9 +1198,10 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
     // ---- notifications (#152, ADR-0074) ------------------------------------------------------
     // The URL, topic and token are taken in and never answered back: only the kind and the host.
     if (at === 'GET /api/notification-settings') {
+      // The list is the administrator's: members are not shown it.
       return json(route, 200, {
         ...notificationSettings,
-        lanHosts: adminSettings.notificationsLanHosts,
+        lanHosts: session === 'owner' ? adminSettings.notificationsLanHosts : [],
       });
     }
     if (at === 'PATCH /api/notification-settings') {

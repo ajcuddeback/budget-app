@@ -529,6 +529,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get admin_notifications_lanAdd => 'Add';
 
   @override
+  String get admin_notifications_lanDns =>
+      'A name trusts your DNS. If you don’t control your DNS, use an IP address.';
+
+  @override
   String get admin_notifications_lanEntry => 'Address on your network';
 
   @override
@@ -8288,7 +8292,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get error_notification_destination_invalid =>
-      'That address is not accepted. Check it and try again.';
+      'That address isn’t accepted. Check it, or ask your administrator to allow it.';
 
   @override
   String get error_notification_destination_missing => 'Save where to send notifications first.';
@@ -11159,7 +11163,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notifications_failure_ADDRESS_REFUSED =>
-      'That address is not allowed from this server.';
+      'That address isn’t allowed. Ask your administrator to allow this address.';
 
   @override
   String get notifications_failure_KEY_UNAVAILABLE =>
@@ -11171,7 +11175,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get notifications_failure_UNREACHABLE => 'The server could not be reached.';
+  String get notifications_failure_UNREACHABLE =>
+      'Couldn’t reach that server. If it’s on your network, ask your administrator.';
 
   @override
   String get notifications_heading => 'Notifications';
