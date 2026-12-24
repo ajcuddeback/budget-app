@@ -23,6 +23,7 @@ import java.time.Instant;
  * @param housePriceIndexLoadedAt when the index was last stored; null for never (ADR-0072)
  * @param vinLookupSource the host a VIN would be sent to, which the console names beside the switch
  *     (ADR-0073)
+ * @param calendarFeedsEnabled whether members may make calendar links (ADR-0075)
  */
 public record SettingsView(
         boolean registrationOpen,
@@ -46,4 +47,5 @@ public record SettingsView(
         String housePriceIndexSource,
         Instant housePriceIndexLoadedAt,
         boolean vinLookupEnabled,
-        String vinLookupSource) {}
+        String vinLookupSource,
+        boolean calendarFeedsEnabled) {}

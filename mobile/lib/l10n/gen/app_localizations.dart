@@ -734,6 +734,72 @@ abstract class AppLocalizations {
   /// **'Administrator'**
   String get admin_administratorTag;
 
+  /// Web en.json "admin.calendarFeeds.heading".
+  ///
+  /// In en, this message translates to:
+  /// **'Calendar links'**
+  String get admin_calendarFeeds_heading;
+
+  /// Web en.json "admin.calendarFeeds.off".
+  ///
+  /// In en, this message translates to:
+  /// **'Off. No calendar link works.'**
+  String get admin_calendarFeeds_off;
+
+  /// Web en.json "admin.calendarFeeds.on".
+  ///
+  /// In en, this message translates to:
+  /// **'On. Members can make a private calendar link.'**
+  String get admin_calendarFeeds_on;
+
+  /// Web en.json "admin.calendarFeeds.savedOff".
+  ///
+  /// In en, this message translates to:
+  /// **'Calendar links are off. Every link has stopped working.'**
+  String get admin_calendarFeeds_savedOff;
+
+  /// Web en.json "admin.calendarFeeds.savedOn".
+  ///
+  /// In en, this message translates to:
+  /// **'Calendar links are on. Members make theirs in Preferences.'**
+  String get admin_calendarFeeds_savedOn;
+
+  /// Web en.json "admin.calendarFeeds.turnOff".
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off calendar links'**
+  String get admin_calendarFeeds_turnOff;
+
+  /// Web en.json "admin.calendarFeeds.turnOn".
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on calendar links'**
+  String get admin_calendarFeeds_turnOn;
+
+  /// Web en.json "admin.calendarFeeds.what.anyone".
+  ///
+  /// In en, this message translates to:
+  /// **'Anyone who has a link can read it, with no sign-in. Each member makes their own.'**
+  String get admin_calendarFeeds_what_anyone;
+
+  /// Web en.json "admin.calendarFeeds.what.content".
+  ///
+  /// In en, this message translates to:
+  /// **'Names and dates only, and amounts if a member asks. Never accounts or balances.'**
+  String get admin_calendarFeeds_what_content;
+
+  /// Web en.json "admin.calendarFeeds.what.link".
+  ///
+  /// In en, this message translates to:
+  /// **'A link lets a calendar app read the household’s bills, debt payments and paydays.'**
+  String get admin_calendarFeeds_what_link;
+
+  /// Web en.json "admin.calendarFeeds.what.off".
+  ///
+  /// In en, this message translates to:
+  /// **'This server sends nothing. Turning this off ends every link for good.'**
+  String get admin_calendarFeeds_what_off;
+
   /// Web en.json "admin.conflictChanged".
   ///
   /// In en, this message translates to:
@@ -6937,6 +7003,222 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Varies by up to'**
   String get bills_variesBy;
+
+  /// Web en.json "calendar.amounts".
+  ///
+  /// In en, this message translates to:
+  /// **'Amounts'**
+  String get calendar_amounts;
+
+  /// Web en.json "calendar.amountsHidden".
+  ///
+  /// In en, this message translates to:
+  /// **'Left out'**
+  String get calendar_amountsHidden;
+
+  /// Web en.json "calendar.amountsShown".
+  ///
+  /// In en, this message translates to:
+  /// **'Shown in titles'**
+  String get calendar_amountsShown;
+
+  /// Web en.json "calendar.copied".
+  ///
+  /// In en, this message translates to:
+  /// **'Copied.'**
+  String get calendar_copied;
+
+  /// Web en.json "calendar.copy".
+  ///
+  /// In en, this message translates to:
+  /// **'Copy link'**
+  String get calendar_copy;
+
+  /// Web en.json "calendar.copyManual".
+  ///
+  /// In en, this message translates to:
+  /// **'Selected. Copy it with your keyboard.'**
+  String get calendar_copyManual;
+
+  /// Web en.json "calendar.create".
+  ///
+  /// In en, this message translates to:
+  /// **'Make a calendar link'**
+  String get calendar_create;
+
+  /// Web en.json "calendar.endsWhen".
+  ///
+  /// In en, this message translates to:
+  /// **'Changing your password or leaving the household turns your link off.'**
+  String get calendar_endsWhen;
+
+  /// Web en.json "calendar.heading".
+  ///
+  /// In en, this message translates to:
+  /// **'Calendar link'**
+  String get calendar_heading;
+
+  /// Web en.json "calendar.howApple".
+  ///
+  /// In en, this message translates to:
+  /// **'Apple Calendar: File, then New Calendar Subscription. Paste the link.'**
+  String get calendar_howApple;
+
+  /// Web en.json "calendar.howGoogle".
+  ///
+  /// In en, this message translates to:
+  /// **'Google Calendar: Other calendars, then +, then From URL. Paste the link.'**
+  String get calendar_howGoogle;
+
+  /// Web en.json "calendar.howHeading".
+  ///
+  /// In en, this message translates to:
+  /// **'Add it to your calendar'**
+  String get calendar_howHeading;
+
+  /// Web en.json "calendar.howIphone".
+  ///
+  /// In en, this message translates to:
+  /// **'iPhone: Settings, Calendar, Accounts, Add Account, Other, Add Subscribed Calendar.'**
+  String get calendar_howIphone;
+
+  /// Web en.json "calendar.howOutlook".
+  ///
+  /// In en, this message translates to:
+  /// **'Outlook: Add calendar, then Subscribe from web. Paste the link.'**
+  String get calendar_howOutlook;
+
+  /// Web en.json "calendar.includeAmounts".
+  ///
+  /// In en, this message translates to:
+  /// **'Include amounts in event titles'**
+  String get calendar_includeAmounts;
+
+  /// Web en.json "calendar.includeAmountsHint".
+  ///
+  /// In en, this message translates to:
+  /// **'Off, titles say only what is due, like “Rent due”.'**
+  String get calendar_includeAmountsHint;
+
+  /// Web en.json "calendar.lastRead".
+  ///
+  /// In en, this message translates to:
+  /// **'Last read by a calendar'**
+  String get calendar_lastRead;
+
+  /// Web en.json "calendar.lede".
+  ///
+  /// In en, this message translates to:
+  /// **'See your household’s bills, debt payments and paydays in your calendar app.'**
+  String get calendar_lede;
+
+  /// Web en.json "calendar.linkLabel".
+  ///
+  /// In en, this message translates to:
+  /// **'Your calendar link'**
+  String get calendar_linkLabel;
+
+  /// Web en.json "calendar.made".
+  ///
+  /// In en, this message translates to:
+  /// **'Here is your link. It’s shown only now, so copy it before you leave.'**
+  String get calendar_made;
+
+  /// Web en.json "calendar.madeOn".
+  ///
+  /// In en, this message translates to:
+  /// **'Made'**
+  String get calendar_madeOn;
+
+  /// Web en.json "calendar.neverRead".
+  ///
+  /// In en, this message translates to:
+  /// **'Not yet'**
+  String get calendar_neverRead;
+
+  /// Web en.json "calendar.none".
+  ///
+  /// In en, this message translates to:
+  /// **'You don’t have a calendar link.'**
+  String get calendar_none;
+
+  /// Web en.json "calendar.off".
+  ///
+  /// In en, this message translates to:
+  /// **'Your server’s administrator hasn’t turned calendar links on.'**
+  String get calendar_off;
+
+  /// Web en.json "calendar.plainHttp".
+  ///
+  /// In en, this message translates to:
+  /// **'This server isn’t using https, so your calendar app will fetch this link unencrypted.'**
+  String get calendar_plainHttp;
+
+  /// Web en.json "calendar.privacyAnyone".
+  ///
+  /// In en, this message translates to:
+  /// **'Anyone who has the link can see what it shows, with no sign-in. Keep it to yourself.'**
+  String get calendar_privacyAnyone;
+
+  /// Web en.json "calendar.privacyContents".
+  ///
+  /// In en, this message translates to:
+  /// **'It shows last month to a year ahead. Never accounts, numbers or balances.'**
+  String get calendar_privacyContents;
+
+  /// Web en.json "calendar.privacyProvider".
+  ///
+  /// In en, this message translates to:
+  /// **'Google, Apple or Microsoft keep a copy of what it shows if you add it there.'**
+  String get calendar_privacyProvider;
+
+  /// Web en.json "calendar.reachable".
+  ///
+  /// In en, this message translates to:
+  /// **'Google and Outlook read it from the internet, so your server must be reachable.'**
+  String get calendar_reachable;
+
+  /// Web en.json "calendar.replace".
+  ///
+  /// In en, this message translates to:
+  /// **'Make a new link'**
+  String get calendar_replace;
+
+  /// Web en.json "calendar.replaceHeading".
+  ///
+  /// In en, this message translates to:
+  /// **'Make a new link?'**
+  String get calendar_replaceHeading;
+
+  /// Web en.json "calendar.replaceMessage".
+  ///
+  /// In en, this message translates to:
+  /// **'Your current link stops working, and calendars using it stop updating.'**
+  String get calendar_replaceMessage;
+
+  /// Web en.json "calendar.turnOff".
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off link'**
+  String get calendar_turnOff;
+
+  /// Web en.json "calendar.turnOffHeading".
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off your calendar link?'**
+  String get calendar_turnOffHeading;
+
+  /// Web en.json "calendar.turnOffMessage".
+  ///
+  /// In en, this message translates to:
+  /// **'Calendars using it stop updating. You can make a new link at any time.'**
+  String get calendar_turnOffMessage;
+
+  /// Web en.json "calendar.turnedOffNotice".
+  ///
+  /// In en, this message translates to:
+  /// **'Your calendar link is off.'**
+  String get calendar_turnedOffNotice;
 
   /// Web en.json "card.addToPlan".
   ///
@@ -13177,6 +13459,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This payment is matched to your bank, so it can\'t be undone here.'**
   String get error_bill_payment_transaction_linked;
+
+  /// Web en.json "error.calendar-feeds-off".
+  ///
+  /// In en, this message translates to:
+  /// **'Calendar links aren’t turned on for this server.'**
+  String get error_calendar_feeds_off;
 
   /// Web en.json "error.card-has-debt".
   ///

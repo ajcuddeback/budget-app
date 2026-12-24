@@ -3,6 +3,7 @@ package com.budgetowl.admin.service;
 import com.budgetowl.auth.domain.UserAccount;
 import com.budgetowl.auth.domain.UserSummary;
 import com.budgetowl.auth.persistence.UserAccountRepository;
+import com.budgetowl.calendar.service.CalendarFeedService;
 import com.budgetowl.common.Change;
 import com.budgetowl.common.ConflictException;
 import com.budgetowl.common.ErrorCode;
@@ -61,6 +62,7 @@ public class AdminService {
     private final HousePriceIndexService housePriceIndex;
     private final VinDecoder vinDecoder;
     private final InstanceTimeZone timeZone;
+    private final CalendarFeedService calendarFeeds;
     private final String version;
 
     public AdminService(
@@ -72,6 +74,7 @@ public class AdminService {
             HousePriceIndexService housePriceIndex,
             VinDecoder vinDecoder,
             InstanceTimeZone timeZone,
+            CalendarFeedService calendarFeeds,
             @Value("${budgetowl.version}") String version) {
         this.administrators = administrators;
         this.settings = settings;
@@ -81,6 +84,7 @@ public class AdminService {
         this.housePriceIndex = housePriceIndex;
         this.vinDecoder = vinDecoder;
         this.timeZone = timeZone;
+        this.calendarFeeds = calendarFeeds;
         this.version = version;
     }
 
@@ -126,7 +130,7 @@ public class AdminService {
     @Transactional
     public SettingsView updateSettings(UUID actorId, SettingsChanges changes) {
         UserAccount administrator = administrators.requireAdministrator(actorId);
-        InstanceSettings current = require();
+        InstanceSettings current = requireForUpdate();
 
         if (current.version() != changes.version()) {
             throw new ConflictException(
@@ -169,6 +173,15 @@ public class AdminService {
 
         if (changes.vinLookupEnabled() != null) {
             current.allowVinLookup(changes.vinLookupEnabled());
+        }
+
+        if (changes.calendarFeedsEnabled() != null) {
+            if (!changes.calendarFeedsEnabled()) {
+                // Off ends every link, whatever the switch said before: a PATCH that says off
+                // leaves none behind, even one a racing create slipped in (ADR-0075).
+                calendarFeeds.deleteTheHouseholdsLinks();
+            }
+            current.allowCalendarFeeds(changes.calendarFeedsEnabled());
         }
 
         if (changes.timeZone() != null) {
@@ -386,6 +399,9 @@ public class AdminService {
         if (changes.vinLookupEnabled() != null) {
             named.add("vinLookupEnabled");
         }
+        if (changes.calendarFeedsEnabled() != null) {
+            named.add("calendarFeedsEnabled");
+        }
         if (changes.timeZone() != null) {
             named.add("timeZone");
         }
@@ -416,7 +432,17 @@ public class AdminService {
                 housePriceIndex.sourceHost(),
                 housePriceIndex.loadedAt(),
                 current.isVinLookupEnabled(),
-                vinDecoder.host());
+                vinDecoder.host(),
+                current.isCalendarFeedsEnabled());
+    }
+
+    /** Locked until commit, so a calendar link cannot be made while the switch goes off. */
+    private InstanceSettings requireForUpdate() {
+        return settings.findCurrentForUpdate()
+                .orElseThrow(
+                        () ->
+                                new IllegalStateException(
+                                        "instance_settings has no row; V6 inserts it"));
     }
 
     private InstanceSettings require() {

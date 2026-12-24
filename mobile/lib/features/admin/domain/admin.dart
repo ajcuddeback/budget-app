@@ -61,6 +61,7 @@ final class InstanceSettings {
     this.housePriceIndexLoadedAt,
     this.vinLookupEnabled,
     this.vinLookupSource,
+    this.calendarFeedsEnabled,
     this.hasTimeZone = false,
     this.timeZone,
   });
@@ -84,6 +85,9 @@ final class InstanceSettings {
     housePriceIndexLoadedAt: _instant(json.stringOrNull('housePriceIndexLoadedAt')),
     vinLookupEnabled: json['vinLookupEnabled'] == null ? null : json.boolean('vinLookupEnabled'),
     vinLookupSource: json.stringOrNull('vinLookupSource'),
+    calendarFeedsEnabled: json['calendarFeedsEnabled'] == null
+        ? null
+        : json.boolean('calendarFeedsEnabled'),
     registrationOpen: json.boolean('registrationOpen'),
     passwordLoginEnabled: json.boolean('passwordLoginEnabled'),
     passwordLoginLocked: json.boolean('passwordLoginLocked'),
@@ -142,6 +146,9 @@ final class InstanceSettings {
 
   /// The host a VIN would be sent to, from the server's environment.
   final String? vinLookupSource;
+
+  /// Calendar links (ADR-0075). Null from a server a release behind, which gets no switch.
+  final bool? calendarFeedsEnabled;
 
   /// Whether the server sends a time zone at all. A server a release behind does not, and gets no
   /// row; a server that does and has none chosen sends `null`, which reads as UTC.

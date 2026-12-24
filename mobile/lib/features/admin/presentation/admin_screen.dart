@@ -74,6 +74,9 @@ class _AdminScreenState extends ConsumerState<AdminScreen> {
   bool _vinSaving = false;
   AppError? _vinError;
   bool? _vinSavedOn;
+  bool _calendarSaving = false;
+  AppError? _calendarError;
+  bool? _calendarSavedOn;
   bool _zoneSaving = false;
   AppError? _zoneError;
   String? _zoneSaved;
@@ -322,6 +325,7 @@ class _AdminScreenState extends ConsumerState<AdminScreen> {
                   if (_opened?.securityPricesSource != null) _securityPrices(context, _opened!),
                   if (_opened?.housePriceIndexSource != null) _houseIndex(context, _opened!),
                   if (_opened?.vinLookupSource != null) _vinLookup(context, _opened!),
+                  if (_opened?.calendarFeedsEnabled != null) _calendarFeeds(context, _opened!),
                   if (_opened != null) _signingIn(context, _opened!),
                 ],
               ),
@@ -726,6 +730,88 @@ class _AdminScreenState extends ConsumerState<AdminScreen> {
       if (mounted && latest != null) setState(() => _opened = latest);
     } finally {
       if (mounted) setState(() => _vinSaving = false);
+    }
+  }
+
+  /// Calendar links (ADR-0075): what a link lets anyone who holds it read, and that off ends every
+  /// link. Nothing is sent by the server either way; calendar apps fetch from it.
+  Widget _calendarFeeds(BuildContext context, InstanceSettings opened) {
+    final l = context.l10n;
+    final on = opened.calendarFeedsEnabled ?? false;
+    final online = canWriteNow(ref);
+    final error = _calendarError;
+    return PlanCard(
+      title: l.admin_calendarFeeds_heading,
+      children: [
+        CardNote(on ? l.admin_calendarFeeds_on : l.admin_calendarFeeds_off),
+        const SizedBox(height: SpaceTokens.s2),
+        for (final sentence in [
+          l.admin_calendarFeeds_what_link,
+          l.admin_calendarFeeds_what_anyone,
+          l.admin_calendarFeeds_what_content,
+          l.admin_calendarFeeds_what_off,
+        ])
+          Sentence(sentence),
+        if (error != null)
+          Padding(
+            padding: const EdgeInsetsDirectional.only(top: SpaceTokens.s2),
+            child: NoticeBanner(icon: Icons.error_outline, text: context.errorMessage(error)),
+          ),
+        if (_calendarSavedOn != null)
+          Padding(
+            padding: const EdgeInsetsDirectional.only(top: SpaceTokens.s2),
+            child: NoticeBanner(
+              success: true,
+              text: _calendarSavedOn!
+                  ? l.admin_calendarFeeds_savedOn
+                  : l.admin_calendarFeeds_savedOff,
+            ),
+          ),
+        const SizedBox(height: SpaceTokens.s3),
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: on
+              ? OutlinedButton(
+                  onPressed: _calendarSaving || !online
+                      ? null
+                      : () => _setCalendarFeeds(opened, false),
+                  child: Text(l.admin_calendarFeeds_turnOff),
+                )
+              : FilledButton(
+                  onPressed: _calendarSaving || !online
+                      ? null
+                      : () => _setCalendarFeeds(opened, true),
+                  child: Text(l.admin_calendarFeeds_turnOn),
+                ),
+        ),
+      ],
+    );
+  }
+
+  Future<void> _setCalendarFeeds(InstanceSettings opened, bool on) async {
+    setState(() {
+      _calendarSaving = true;
+      _calendarError = null;
+      _calendarSavedOn = null;
+    });
+    try {
+      final saved = await ref.read(adminWriterProvider).saveSettings({
+        'calendarFeedsEnabled': on,
+        'version': opened.version,
+      });
+      if (!mounted) return;
+      setState(() {
+        _opened = saved;
+        _calendarSavedOn = saved.calendarFeedsEnabled ?? false;
+      });
+    } on AppError catch (error) {
+      if (!mounted) return;
+      setState(() => _calendarError = error);
+      await ref.read(settingsProvider.notifier).refresh();
+      final latest = ref.read(settingsProvider).data;
+      if (mounted && latest != null) setState(() => _opened = latest);
+    } finally {
+      if (mounted) setState(() => _calendarSaving = false);
     }
   }
 

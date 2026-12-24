@@ -412,6 +412,8 @@ export const DEMO_INSTANCE_SETTINGS = {
   // VIN lookup (ADR-0073): off by default, and the host is the shipped default.
   vinLookupEnabled: false as boolean,
   vinLookupSource: 'vpic.nhtsa.dot.gov',
+  // Calendar links (ADR-0075): on, so Preferences can show the card; a spec turns it off.
+  calendarFeedsEnabled: true as boolean,
   // Chosen, so a capture never moves the zone by itself: the console sets an unchosen one from
   // the device it is opened on.
   timeZone: 'America/New_York' as string | null,
@@ -2157,6 +2159,12 @@ export const DEMO_BUDGET = {
 } as const;
 
 /** Everything the mock serves, keyed by the API path it answers. */
+/**
+ * The placeholder a made calendar link carries in captures: a token's shape (43 base64url
+ * characters), and plainly not a real one.
+ */
+export const DEMO_CALENDAR_TOKEN = 'demoCalendarLinkNotARealTokenXXXXXXXXXXXXXX'.slice(0, 43);
+
 export const DEMO_API: Record<string, unknown> = {
   '/api/setup/status': {
     setupComplete: true,

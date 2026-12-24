@@ -22,4 +22,5 @@ public record SettingsChanges(
         long version,
         Boolean securityPricesEnabled,
         Boolean housePriceIndexEnabled,
-        Boolean vinLookupEnabled) {}
+        Boolean vinLookupEnabled,
+        Boolean calendarFeedsEnabled) {}

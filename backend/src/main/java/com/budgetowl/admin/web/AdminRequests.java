@@ -54,6 +54,11 @@ public final class AdminRequests {
         /** Optional; absent leaves VIN lookup as it is (ADR-0073). */
         private Boolean vinLookupEnabled;
 
+        /**
+         * Optional; absent leaves calendar links as they are. Off deletes every link (ADR-0075).
+         */
+        private Boolean calendarFeedsEnabled;
+
         /** Optional; absent leaves the time zone as it is. Checked against the tz database. */
         @Size(max = 64)
         private String timeZone;
@@ -117,6 +122,14 @@ public final class AdminRequests {
 
         public Boolean vinLookupEnabled() {
             return vinLookupEnabled;
+        }
+
+        public void setCalendarFeedsEnabled(Boolean calendarFeedsEnabled) {
+            this.calendarFeedsEnabled = calendarFeedsEnabled;
+        }
+
+        public Boolean calendarFeedsEnabled() {
+            return calendarFeedsEnabled;
         }
 
         public void setTimeZone(String timeZone) {

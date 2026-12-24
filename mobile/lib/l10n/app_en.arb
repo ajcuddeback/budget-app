@@ -523,6 +523,50 @@
   "@admin_administratorTag": {
     "description": "Web en.json \"admin.administratorTag\"."
   },
+  "admin_calendarFeeds_heading": "Calendar links",
+  "@admin_calendarFeeds_heading": {
+    "description": "Web en.json \"admin.calendarFeeds.heading\"."
+  },
+  "admin_calendarFeeds_off": "Off. No calendar link works.",
+  "@admin_calendarFeeds_off": {
+    "description": "Web en.json \"admin.calendarFeeds.off\"."
+  },
+  "admin_calendarFeeds_on": "On. Members can make a private calendar link.",
+  "@admin_calendarFeeds_on": {
+    "description": "Web en.json \"admin.calendarFeeds.on\"."
+  },
+  "admin_calendarFeeds_savedOff": "Calendar links are off. Every link has stopped working.",
+  "@admin_calendarFeeds_savedOff": {
+    "description": "Web en.json \"admin.calendarFeeds.savedOff\"."
+  },
+  "admin_calendarFeeds_savedOn": "Calendar links are on. Members make theirs in Preferences.",
+  "@admin_calendarFeeds_savedOn": {
+    "description": "Web en.json \"admin.calendarFeeds.savedOn\"."
+  },
+  "admin_calendarFeeds_turnOff": "Turn off calendar links",
+  "@admin_calendarFeeds_turnOff": {
+    "description": "Web en.json \"admin.calendarFeeds.turnOff\"."
+  },
+  "admin_calendarFeeds_turnOn": "Turn on calendar links",
+  "@admin_calendarFeeds_turnOn": {
+    "description": "Web en.json \"admin.calendarFeeds.turnOn\"."
+  },
+  "admin_calendarFeeds_what_anyone": "Anyone who has a link can read it, with no sign-in. Each member makes their own.",
+  "@admin_calendarFeeds_what_anyone": {
+    "description": "Web en.json \"admin.calendarFeeds.what.anyone\"."
+  },
+  "admin_calendarFeeds_what_content": "Names and dates only, and amounts if a member asks. Never accounts or balances.",
+  "@admin_calendarFeeds_what_content": {
+    "description": "Web en.json \"admin.calendarFeeds.what.content\"."
+  },
+  "admin_calendarFeeds_what_link": "A link lets a calendar app read the household’s bills, debt payments and paydays.",
+  "@admin_calendarFeeds_what_link": {
+    "description": "Web en.json \"admin.calendarFeeds.what.link\"."
+  },
+  "admin_calendarFeeds_what_off": "This server sends nothing. Turning this off ends every link for good.",
+  "@admin_calendarFeeds_what_off": {
+    "description": "Web en.json \"admin.calendarFeeds.what.off\"."
+  },
   "admin_conflictChanged": "What changed:",
   "@admin_conflictChanged": {
     "description": "Web en.json \"admin.conflictChanged\"."
@@ -6049,6 +6093,150 @@
   "bills_variesBy": "Varies by up to",
   "@bills_variesBy": {
     "description": "Web en.json \"bills.variesBy\"."
+  },
+  "calendar_amounts": "Amounts",
+  "@calendar_amounts": {
+    "description": "Web en.json \"calendar.amounts\"."
+  },
+  "calendar_amountsHidden": "Left out",
+  "@calendar_amountsHidden": {
+    "description": "Web en.json \"calendar.amountsHidden\"."
+  },
+  "calendar_amountsShown": "Shown in titles",
+  "@calendar_amountsShown": {
+    "description": "Web en.json \"calendar.amountsShown\"."
+  },
+  "calendar_copied": "Copied.",
+  "@calendar_copied": {
+    "description": "Web en.json \"calendar.copied\"."
+  },
+  "calendar_copy": "Copy link",
+  "@calendar_copy": {
+    "description": "Web en.json \"calendar.copy\"."
+  },
+  "calendar_copyManual": "Selected. Copy it with your keyboard.",
+  "@calendar_copyManual": {
+    "description": "Web en.json \"calendar.copyManual\"."
+  },
+  "calendar_create": "Make a calendar link",
+  "@calendar_create": {
+    "description": "Web en.json \"calendar.create\"."
+  },
+  "calendar_endsWhen": "Changing your password or leaving the household turns your link off.",
+  "@calendar_endsWhen": {
+    "description": "Web en.json \"calendar.endsWhen\"."
+  },
+  "calendar_heading": "Calendar link",
+  "@calendar_heading": {
+    "description": "Web en.json \"calendar.heading\"."
+  },
+  "calendar_howApple": "Apple Calendar: File, then New Calendar Subscription. Paste the link.",
+  "@calendar_howApple": {
+    "description": "Web en.json \"calendar.howApple\"."
+  },
+  "calendar_howGoogle": "Google Calendar: Other calendars, then +, then From URL. Paste the link.",
+  "@calendar_howGoogle": {
+    "description": "Web en.json \"calendar.howGoogle\"."
+  },
+  "calendar_howHeading": "Add it to your calendar",
+  "@calendar_howHeading": {
+    "description": "Web en.json \"calendar.howHeading\"."
+  },
+  "calendar_howIphone": "iPhone: Settings, Calendar, Accounts, Add Account, Other, Add Subscribed Calendar.",
+  "@calendar_howIphone": {
+    "description": "Web en.json \"calendar.howIphone\"."
+  },
+  "calendar_howOutlook": "Outlook: Add calendar, then Subscribe from web. Paste the link.",
+  "@calendar_howOutlook": {
+    "description": "Web en.json \"calendar.howOutlook\"."
+  },
+  "calendar_includeAmounts": "Include amounts in event titles",
+  "@calendar_includeAmounts": {
+    "description": "Web en.json \"calendar.includeAmounts\"."
+  },
+  "calendar_includeAmountsHint": "Off, titles say only what is due, like “Rent due”.",
+  "@calendar_includeAmountsHint": {
+    "description": "Web en.json \"calendar.includeAmountsHint\"."
+  },
+  "calendar_lastRead": "Last read by a calendar",
+  "@calendar_lastRead": {
+    "description": "Web en.json \"calendar.lastRead\"."
+  },
+  "calendar_lede": "See your household’s bills, debt payments and paydays in your calendar app.",
+  "@calendar_lede": {
+    "description": "Web en.json \"calendar.lede\"."
+  },
+  "calendar_linkLabel": "Your calendar link",
+  "@calendar_linkLabel": {
+    "description": "Web en.json \"calendar.linkLabel\"."
+  },
+  "calendar_made": "Here is your link. It’s shown only now, so copy it before you leave.",
+  "@calendar_made": {
+    "description": "Web en.json \"calendar.made\"."
+  },
+  "calendar_madeOn": "Made",
+  "@calendar_madeOn": {
+    "description": "Web en.json \"calendar.madeOn\"."
+  },
+  "calendar_neverRead": "Not yet",
+  "@calendar_neverRead": {
+    "description": "Web en.json \"calendar.neverRead\"."
+  },
+  "calendar_none": "You don’t have a calendar link.",
+  "@calendar_none": {
+    "description": "Web en.json \"calendar.none\"."
+  },
+  "calendar_off": "Your server’s administrator hasn’t turned calendar links on.",
+  "@calendar_off": {
+    "description": "Web en.json \"calendar.off\"."
+  },
+  "calendar_plainHttp": "This server isn’t using https, so your calendar app will fetch this link unencrypted.",
+  "@calendar_plainHttp": {
+    "description": "Web en.json \"calendar.plainHttp\"."
+  },
+  "calendar_privacyAnyone": "Anyone who has the link can see what it shows, with no sign-in. Keep it to yourself.",
+  "@calendar_privacyAnyone": {
+    "description": "Web en.json \"calendar.privacyAnyone\"."
+  },
+  "calendar_privacyContents": "It shows last month to a year ahead. Never accounts, numbers or balances.",
+  "@calendar_privacyContents": {
+    "description": "Web en.json \"calendar.privacyContents\"."
+  },
+  "calendar_privacyProvider": "Google, Apple or Microsoft keep a copy of what it shows if you add it there.",
+  "@calendar_privacyProvider": {
+    "description": "Web en.json \"calendar.privacyProvider\"."
+  },
+  "calendar_reachable": "Google and Outlook read it from the internet, so your server must be reachable.",
+  "@calendar_reachable": {
+    "description": "Web en.json \"calendar.reachable\"."
+  },
+  "calendar_replace": "Make a new link",
+  "@calendar_replace": {
+    "description": "Web en.json \"calendar.replace\"."
+  },
+  "calendar_replaceHeading": "Make a new link?",
+  "@calendar_replaceHeading": {
+    "description": "Web en.json \"calendar.replaceHeading\"."
+  },
+  "calendar_replaceMessage": "Your current link stops working, and calendars using it stop updating.",
+  "@calendar_replaceMessage": {
+    "description": "Web en.json \"calendar.replaceMessage\"."
+  },
+  "calendar_turnOff": "Turn off link",
+  "@calendar_turnOff": {
+    "description": "Web en.json \"calendar.turnOff\"."
+  },
+  "calendar_turnOffHeading": "Turn off your calendar link?",
+  "@calendar_turnOffHeading": {
+    "description": "Web en.json \"calendar.turnOffHeading\"."
+  },
+  "calendar_turnOffMessage": "Calendars using it stop updating. You can make a new link at any time.",
+  "@calendar_turnOffMessage": {
+    "description": "Web en.json \"calendar.turnOffMessage\"."
+  },
+  "calendar_turnedOffNotice": "Your calendar link is off.",
+  "@calendar_turnedOffNotice": {
+    "description": "Web en.json \"calendar.turnedOffNotice\"."
   },
   "card_addToPlan": "Add to debt plan",
   "@card_addToPlan": {
@@ -12326,6 +12514,10 @@
   "error_bill_payment_transaction_linked": "This payment is matched to your bank, so it can't be undone here.",
   "@error_bill_payment_transaction_linked": {
     "description": "Web en.json \"error.bill-payment-transaction-linked\"."
+  },
+  "error_calendar_feeds_off": "Calendar links aren’t turned on for this server.",
+  "@error_calendar_feeds_off": {
+    "description": "Web en.json \"error.calendar-feeds-off\"."
   },
   "error_card_has_debt": "A debt in your plan already tracks this card. Remove it first to avoid double counting.",
   "@error_card_has_debt": {

@@ -58,6 +58,7 @@ import {
   DEMO_SYSTEM_HEALTH_FAILED,
   DEMO_SYSTEM_HEALTH_NO_BACKUP,
   DEMO_INSTANCE_SETTINGS,
+  DEMO_CALENDAR_TOKEN,
   DEMO_REPORTS,
   DEMO_REPORT_STATES,
   DEMO_PERIOD_SUMMARY_OVERSPENT,
@@ -492,6 +493,8 @@ export type AdminSettingsState = {
   vinLookupEnabled: boolean;
   /** The host a VIN would be sent to; from the server's environment, never settable. */
   vinLookupSource: string;
+  /** Calendar links (ADR-0075). Off ends every member's link. */
+  calendarFeedsEnabled: boolean;
   /** The zone "today" is read in; null until the administrator's browser or they choose one. */
   timeZone: string | null;
   updatedAt: string;
@@ -676,6 +679,13 @@ export type MockOptions = {
   incomeWithoutAccount?: boolean;
   /** Where the admin console's settings start. Merged over `DEMO_INSTANCE_SETTINGS`. */
   adminSettings?: Partial<AdminSettingsState>;
+  /** A calendar link the member already has (ADR-0075); none unless given. */
+  calendarFeed?: {
+    id: string;
+    createdAt: string;
+    lastUsedAt: string | null;
+    includeAmounts: boolean;
+  };
   /** What Admin → System health answers: healthy (default), something to look at, no backup, or a failed one. */
   health?: 'healthy' | 'attention' | 'no-backup' | 'failed';
   /**
@@ -961,6 +971,13 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
    * `passwordLoginLocked` is absent on purpose and derived below — see DEMO_INSTANCE_SETTINGS.
    */
   const adminSettings: AdminSettingsState = { ...DEMO_INSTANCE_SETTINGS, ...options.adminSettings };
+  /** The member's calendar link, if made in this run: never a real token. */
+  let calendarFeed: {
+    id: string;
+    createdAt: string;
+    lastUsedAt: string | null;
+    includeAmounts: boolean;
+  } | null = options.calendarFeed ?? null;
 
   /** What another administrator saved first, held until the next PATCH asks for it. */
   let foreignChange: Partial<AdminSettingsState> | null = options.adminConflict ?? null;
@@ -1121,9 +1138,12 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
       'securityPricesEnabled',
       'housePriceIndexEnabled',
       'vinLookupEnabled',
+      'calendarFeedsEnabled',
     ] as const) {
       if (typeof sent[flag] === 'boolean') adminSettings[flag] = sent[flag];
     }
+    // Off ends every link, as `AdminService` does (ADR-0075).
+    if (sent['calendarFeedsEnabled'] === false) calendarFeed = null;
     for (const text of ['oidcIssuerUri', 'oidcClientId', 'timeZone'] as const) {
       if (typeof sent[text] === 'string') adminSettings[text] = sent[text];
     }
@@ -1321,6 +1341,42 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
       return was === 'anonymous'
         ? problem(route, DEMO_PROBLEMS.notAuthenticated)
         : route.fulfill({ status: 204 });
+    }
+
+    // ---- the member's own calendar link (ADR-0075) ----------------------------------------
+    // Any role may use these. The link is answered once, at creation, as the server does.
+    if (url.pathname === '/api/calendar-feeds' || url.pathname.startsWith('/api/calendar-feeds/')) {
+      if (session === 'anonymous') {
+        return problem(route, DEMO_PROBLEMS.notAuthenticated);
+      }
+      if (at === 'GET /api/calendar-feeds') {
+        return json(route, 200, {
+          available: adminSettings.calendarFeedsEnabled,
+          feeds: calendarFeed ? [calendarFeed] : [],
+        });
+      }
+      if (at === 'POST /api/calendar-feeds') {
+        if (!adminSettings.calendarFeedsEnabled) {
+          return json(route, 409, {
+            status: 409,
+            code: 'calendar-feeds-off',
+            title: 'Calendar links are not turned on for this server',
+            correlationId: 'demo-correlation',
+          });
+        }
+        calendarFeed = {
+          id: 'cal-0001',
+          createdAt: '2026-08-14T09:12:00Z',
+          lastUsedAt: null,
+          includeAmounts: field('includeAmounts') === true,
+        };
+        return json(route, 201, { ...calendarFeed, path: `/cal/${DEMO_CALENDAR_TOKEN}.ics` });
+      }
+      if (method === 'DELETE' && calendarFeed && url.pathname.endsWith(`/${calendarFeed.id}`)) {
+        calendarFeed = null;
+        return route.fulfill({ status: 204 });
+      }
+      return problem(route, DEMO_PROBLEMS.notFound);
     }
 
     // ---- the instance an operator runs ----------------------------------------------------

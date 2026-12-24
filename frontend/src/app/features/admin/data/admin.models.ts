@@ -65,6 +65,8 @@ export interface InstanceSettings {
   vinLookupEnabled?: boolean;
   /** The host a VIN would be sent to, from the server's environment. */
   vinLookupSource?: string;
+  /** Calendar links (ADR-0075). Optional: absent from a server a release behind, and no switch. */
+  calendarFeedsEnabled?: boolean;
   /**
    * The IANA zone "today" is read in (ADR-0053). `null` until one is chosen, and then the server
    * reads UTC. Absent from a server a release behind.
@@ -128,6 +130,8 @@ export interface UpdateSettingsRequest {
   securityPricesEnabled?: boolean;
   housePriceIndexEnabled?: boolean;
   vinLookupEnabled?: boolean;
+  /** Off ends every calendar link. */
+  calendarFeedsEnabled?: boolean;
   timeZone?: string;
   version: number;
 }

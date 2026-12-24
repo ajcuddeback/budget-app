@@ -52,6 +52,7 @@ public final class AdminResponses {
      * @param housePriceIndexSource the host the house price index is downloaded from
      * @param housePriceIndexLoadedAt when the index was last stored; null for never
      * @param vinLookupSource the host a VIN is sent to while the lookup is on
+     * @param calendarFeedsEnabled members may make calendar links (ADR-0075)
      */
     public record SettingsResponse(
             boolean registrationOpen,
@@ -75,7 +76,8 @@ public final class AdminResponses {
             String housePriceIndexSource,
             Instant housePriceIndexLoadedAt,
             boolean vinLookupEnabled,
-            String vinLookupSource) {
+            String vinLookupSource,
+            boolean calendarFeedsEnabled) {
 
         static SettingsResponse of(SettingsView view) {
             return new SettingsResponse(
@@ -100,7 +102,8 @@ public final class AdminResponses {
                     view.housePriceIndexSource(),
                     view.housePriceIndexLoadedAt(),
                     view.vinLookupEnabled(),
-                    view.vinLookupSource());
+                    view.vinLookupSource(),
+                    view.calendarFeedsEnabled());
         }
     }
 

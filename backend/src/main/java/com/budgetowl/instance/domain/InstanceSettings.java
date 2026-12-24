@@ -84,6 +84,10 @@ public class InstanceSettings {
     @Column(name = "vin_lookup_enabled", nullable = false)
     private boolean vinLookupEnabled;
 
+    /** Calendar links (V80, ADR-0075). Off until the administrator turns them on. */
+    @Column(name = "calendar_feeds_enabled", nullable = false)
+    private boolean calendarFeedsEnabled;
+
     /**
      * The zone "today" is read in (V45, ADR-0053); null until chosen, and then UTC. The service
      * checks it is a real one.
@@ -286,6 +290,18 @@ public class InstanceSettings {
         this.vinLookupEnabled = allowed;
     }
 
+    public boolean isCalendarFeedsEnabled() {
+        return calendarFeedsEnabled;
+    }
+
+    /**
+     * Whether members may make calendar links and {@code /cal/{token}.ics} answers. Turning it off
+     * also deletes every link, which is the caller's to do in the same transaction (ADR-0075).
+     */
+    public void allowCalendarFeeds(boolean allowed) {
+        this.calendarFeedsEnabled = allowed;
+    }
+
     public String timeZone() {
         return timeZone;
     }
@@ -345,6 +361,8 @@ public class InstanceSettings {
                 + housePriceIndexEnabled
                 + ", vinLookupEnabled="
                 + vinLookupEnabled
+                + ", calendarFeedsEnabled="
+                + calendarFeedsEnabled
                 + "]";
     }
 }

@@ -177,6 +177,21 @@ final List<Scenario> scenarios = [
     return phone;
   }),
 
+  // ---- Calendar link (#153, ADR-0075): before one is made, and the link shown once.
+  Scenario('calendar-link-none', bothThemes, (tester, v) async {
+    final phone = await openFromMore(tester, v, 'Preferences', state: 'calendar-on', who: 'viewer');
+    await scrollTo(tester, 'Make a calendar link');
+    return phone;
+  }),
+
+  Scenario('calendar-link-made', bothThemes, (tester, v) async {
+    final phone = await openFromMore(tester, v, 'Preferences', state: 'calendar-on', who: 'viewer');
+    await scrollTo(tester, 'Make a calendar link');
+    await tapText(tester, 'Make a calendar link');
+    await scrollTo(tester, 'Copy link');
+    return phone;
+  }),
+
   // ---- Admin
   Scenario('admin', everyWay, (tester, v) => openFromMore(tester, v, 'Admin')),
 

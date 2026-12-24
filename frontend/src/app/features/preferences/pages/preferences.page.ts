@@ -7,11 +7,18 @@ import { ErrorAlertComponent } from '../../../shared/components/error-alert.comp
 import { NoHouseholdComponent } from '../../../shared/components/no-household.component';
 import { OwnPreferences } from '../../household/data/household.models';
 import { HouseholdService } from '../../household/data/household.service';
+import { CalendarLinkCardComponent } from '../../calendar/components/calendar-link-card.component';
 import { PreferencesFormComponent } from '../components/preferences-form.component';
 
 @Component({
   selector: 'app-preferences-page',
-  imports: [TranslatePipe, ErrorAlertComponent, NoHouseholdComponent, PreferencesFormComponent],
+  imports: [
+    TranslatePipe,
+    ErrorAlertComponent,
+    NoHouseholdComponent,
+    PreferencesFormComponent,
+    CalendarLinkCardComponent,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './preferences.page.html',
 })

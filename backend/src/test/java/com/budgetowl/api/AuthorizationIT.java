@@ -221,6 +221,11 @@ class AuthorizationIT extends ApiTestBase {
                 new Endpoint(
                         "PATCH", "/api/transfers/" + any, "{\"amount\":\"1.00\",\"version\":0}"),
                 new Endpoint("DELETE", "/api/transfers/" + any, null),
+                // ADR-0075: a member's own calendar link. Any role may use these, VIEWER included;
+                // CalendarFeedIT proves that, and this proves nobody unauthenticated can.
+                new Endpoint("GET", "/api/calendar-feeds", null),
+                new Endpoint("POST", "/api/calendar-feeds", "{\"includeAmounts\":false}"),
+                new Endpoint("DELETE", "/api/calendar-feeds/" + any, null),
                 new Endpoint("GET", "/api/admin/instance", null),
                 new Endpoint("GET", "/api/admin/settings", null),
                 new Endpoint("PATCH", "/api/admin/settings", "{\"version\":0}"),
@@ -233,7 +238,7 @@ class AuthorizationIT extends ApiTestBase {
                         "GET", "/api/reports/spending-by-category?from=2026-08&to=2026-08", null));
     }
 
-    /** The six exceptions, listed here so that a seventh cannot appear unnoticed. */
+    /** The seven exceptions, listed here so that an eighth cannot appear unnoticed. */
     static List<Endpoint> publicEndpoints() {
         return List.of(
                 new Endpoint("GET", "/api/setup/status", null),
@@ -242,7 +247,9 @@ class AuthorizationIT extends ApiTestBase {
                 new Endpoint("POST", "/api/setup/first-user", "{}"),
                 new Endpoint("POST", "/api/auth/login", "{}"),
                 new Endpoint("POST", "/api/auth/token", "{}"),
-                new Endpoint("POST", "/api/invitations/nothing/accept", "{}"));
+                new Endpoint("POST", "/api/invitations/nothing/accept", "{}"),
+                // ADR-0075: a calendar app fetching a private link. Its refusal is a 404.
+                new Endpoint("GET", "/cal/" + "A".repeat(43) + ".ics", null));
     }
 
     @ParameterizedTest(name = "{0}")
