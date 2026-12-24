@@ -4617,6 +4617,10 @@
   "@bills_income_noAccount": {
     "description": "Web en.json \"bills.income.noAccount\"."
   },
+  "bills_income_noDepositTag": "No deposit",
+  "@bills_income_noDepositTag": {
+    "description": "Web en.json \"bills.income.noDepositTag\"."
+  },
   "bills_income_noDeposits": "No unlinked deposit near this date.",
   "@bills_income_noDeposits": {
     "description": "Web en.json \"bills.income.noDeposits\"."
@@ -16120,6 +16124,10 @@
   "@planLink_phone_suggested": {
     "description": "Mobile only (l10n/mobile.en.json \"planLink.phone.suggested\")."
   },
+  "planLink_receivedNoDeposit": "Received, no deposit",
+  "@planLink_receivedNoDeposit": {
+    "description": "Web en.json \"planLink.receivedNoDeposit\"."
+  },
   "planLink_recordDebt": "Also record this against {debt}",
   "@planLink_recordDebt": {
     "description": "Web en.json \"planLink.recordDebt\".",
@@ -18362,6 +18370,21 @@
   "transactions_planIncomeOption": "{name}, {date}, {amount}",
   "@transactions_planIncomeOption": {
     "description": "Web en.json \"transactions.planIncomeOption\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "transactions_planIncomeOptionReceived": "{name}, {date}, {amount}, received, no deposit",
+  "@transactions_planIncomeOptionReceived": {
+    "description": "Web en.json \"transactions.planIncomeOptionReceived\".",
     "placeholders": {
       "name": {
         "type": "String"

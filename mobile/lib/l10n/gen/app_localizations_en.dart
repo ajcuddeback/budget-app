@@ -3093,6 +3093,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bills_income_noAccount => 'No account';
 
   @override
+  String get bills_income_noDepositTag => 'No deposit';
+
+  @override
   String get bills_income_noDeposits => 'No unlinked deposit near this date.';
 
   @override
@@ -10542,6 +10545,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get planLink_phone_suggested => 'Suggested';
 
   @override
+  String get planLink_receivedNoDeposit => 'Received, no deposit';
+
+  @override
   String planLink_recordDebt(String debt) {
     return 'Also record this against $debt';
   }
@@ -12015,6 +12021,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String transactions_planIncomeOption(String name, String date, String amount) {
     return '$name, $date, $amount';
+  }
+
+  @override
+  String transactions_planIncomeOptionReceived(String name, String date, String amount) {
+    return '$name, $date, $amount, received, no deposit';
   }
 
   @override

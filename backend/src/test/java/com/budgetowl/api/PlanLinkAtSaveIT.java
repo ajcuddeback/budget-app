@@ -6,6 +6,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.time.ZoneOffset;
+import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayNameGeneration;
@@ -1036,6 +1037,82 @@ class PlanLinkAtSaveIT extends ImportApiTestBase {
         household.owner().delete("/api/income/" + salary + "/paychecks/" + payDay);
         ApiResponse bare = receive(household.owner(), salary, payDay, "{}");
         assertThat(bare.status()).as(bare.body()).isEqualTo(200);
+    }
+
+    @Test
+    void a_deposit_fills_a_paycheck_received_without_one_and_counts_it_once() {
+        Household household = seedHousehold();
+        UUID checking = createAccount(household.owner(), "Checking", "1111");
+        UUID salary = salary(household.owner(), "2000.00", checking);
+        LocalDate payDay = MONTH.atDay(1);
+        // An older app's bare tick: received, with nothing behind it.
+        assertThat(receive(household.owner(), salary, payDay, "{}").status()).isEqualTo(200);
+        assertThat(paycheck(household.owner(), payDay).get("receivedWithoutDeposit").asBoolean())
+                .isTrue();
+        BigDecimal incomeBefore = summaryField(household.owner(), "income");
+        UUID deposit = charge(household.owner(), checking, payDay, "2010.00", "Somebody Else");
+        BigDecimal balanceBefore = balance(household.owner(), checking);
+
+        // #116: both pickers offer it, flagged, at the amount it was received at.
+        JsonNode offeredToTransaction =
+                JSON.readTree(
+                        household
+                                .owner()
+                                .get("/api/transactions/" + deposit + "/plan-candidates")
+                                .body());
+        JsonNode offeredToForm =
+                formCandidates(household.owner(), "IN", payDay, "2010.00", checking, null);
+        for (JsonNode offered : List.of(offeredToTransaction, offeredToForm)) {
+            JsonNode paycheck = offered.at("/income/0");
+            assertThat(paycheck.get("incomeSourceId").asString()).isEqualTo(salary.toString());
+            assertThat(paycheck.get("receivedWithoutDeposit").asBoolean()).isTrue();
+            assertThat(paycheck.get("plannedAmount").asString()).isEqualTo("2000.0000");
+            assertThat(paycheck.get("amountMatches").asBoolean()).isFalse();
+        }
+
+        ApiResponse attached =
+                household
+                        .owner()
+                        .post(
+                                "/api/transactions/" + deposit + "/plan-link",
+                                "{\"incomeSourceId\":\"%s\",\"payDate\":\"%s\"}"
+                                        .formatted(salary, payDay));
+
+        assertThat(attached.status()).as(attached.body()).isEqualTo(200);
+        JsonNode filled = paycheck(household.owner(), payDay);
+        assertThat(filled.get("received").asBoolean()).isTrue();
+        assertThat(filled.get("receivedWithoutDeposit").asBoolean()).isFalse();
+        assertThat(filled.get("transactionId").asString()).isEqualTo(deposit.toString());
+        assertThat(filled.get("receivedAmount").asString()).isEqualTo("2010.0000");
+        assertThat(filled.get("recordedTransaction").asBoolean()).isFalse();
+        assertThat(count("income_receipts")).as("no second receipt").isEqualTo(1);
+        assertThat(count("transactions")).as("no second deposit").isEqualTo(1);
+        // Linking moves no money: the deposit was already in the account.
+        assertThat(balance(household.owner(), checking)).isEqualByComparingTo(balanceBefore);
+        // Counted once, at what arrived: 2000 became 2010, not 4010.
+        assertThat(summaryField(household.owner(), "income"))
+                .isEqualByComparingTo(incomeBefore.add(new BigDecimal("10.00")));
+
+        // A paycheck that already has its deposit is still not offered or attachable.
+        UUID another = charge(household.owner(), checking, payDay, "2000.00", "Somebody Else");
+        JsonNode again =
+                JSON.readTree(
+                        household
+                                .owner()
+                                .get("/api/transactions/" + another + "/plan-candidates")
+                                .body());
+        for (JsonNode offered : again.get("income")) {
+            assertThat(offered.get("payDate").asString()).isNotEqualTo(payDay.toString());
+        }
+        assertThat(
+                        household
+                                .owner()
+                                .post(
+                                        "/api/transactions/" + another + "/plan-link",
+                                        "{\"incomeSourceId\":\"%s\",\"payDate\":\"%s\"}"
+                                                .formatted(salary, payDay))
+                                .status())
+                .isEqualTo(409);
     }
 
     // --------------------------------------------------------------------------- duplicate check

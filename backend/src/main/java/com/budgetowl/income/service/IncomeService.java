@@ -779,7 +779,13 @@ public class IncomeService {
      * save as {@link #receive} with a {@code transactionId}, for a paycheck nobody has received
      * yet. The received amount is the deposit's own.
      *
-     * @throws ConflictException {@code conflict} when the paycheck is already received
+     * <p>A paycheck already marked received with no deposit behind it is filled in (#116): the same
+     * receipt now names this deposit and its amount, so the paycheck is received once, not twice.
+     * Detaching the deposit later deletes the receipt, as it does for any linked deposit, which is
+     * what un-linking a filled bill does too (it returns to due).
+     *
+     * @throws ConflictException {@code conflict} when the paycheck is already received with a
+     *     deposit
      * @throws NotFoundException for a source, a pay date or a transaction that is not this
      *     household's, or a date the source projects no paycheck on
      */
@@ -789,7 +795,9 @@ public class IncomeService {
         UUID householdId = memberships.requireWriteAccess(actorId).household().id();
         CalendarRange.within(payDate, "payDate");
         requireLocked(sourceId, householdId);
-        if (receipts.findOne(householdId, sourceId, payDate).isPresent()) {
+        if (receipts.findOne(householdId, sourceId, payDate)
+                .filter(receipt -> receipt.transactionId().isPresent())
+                .isPresent()) {
             throw new ConflictException(
                     ErrorCode.CONFLICT, "this paycheck is already marked received");
         }

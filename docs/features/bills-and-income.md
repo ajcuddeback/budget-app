@@ -742,6 +742,19 @@ and an older server refuses fields it does not know, so **upgrade the server fir
   links to Accounts. Linking a transaction already recorded still works. The *Paid a different
   amount* sheet follows the same rule: it asks for an account, sends `requireTransaction`, and is
   disabled with that note when there is none.
+- **Received, no deposit (#116).** A paycheck that is received with no deposit behind it (ticked by
+  an app older than #115, the weekly check-in's tick, or a recorded deposit later deleted) says
+  `receivedWithoutDeposit: true` on every paycheck response. Both candidate endpoints offer it
+  (`receivedWithoutDeposit` on the income candidate; its `plannedAmount` is what it was received at,
+  and `amountMatches` compares the deposit with exactly that). Attaching a deposit to it, by the
+  hand attach or at save, **fills** it: the same receipt gains the deposit, `receivedAmount` becomes
+  the deposit's, and no second receipt is written, so the paycheck is counted once (a test asserts
+  `income` moves by only the difference and the account balance not at all: the deposit was already
+  there). A paycheck that already has a deposit stays `409 conflict`. Unlinking the deposit deletes
+  the receipt, as it does for any linked deposit, and the paycheck counts its plan again; that is
+  also what unlinking a filled bill does (it returns to due). Money in has no charge rules, so there
+  is no auto-attach for paychecks. Clients tag the row *"No deposit"* on Bills & Income and the
+  candidate *"Received, no deposit"* in both pickers; a server without the field reads as `false`.
 - **Paid, no transaction.** An occurrence with `paidWithoutTransaction: true` shows that tag and a
   **Link a transaction** action (on the row and under *Correct this*): the same picker, through the
   hand attach, which fills the occurrence in and keeps it paid. A server that does not send the field

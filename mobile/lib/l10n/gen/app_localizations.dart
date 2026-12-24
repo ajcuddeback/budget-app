@@ -5294,6 +5294,12 @@ abstract class AppLocalizations {
   /// **'No account'**
   String get bills_income_noAccount;
 
+  /// Web en.json "bills.income.noDepositTag".
+  ///
+  /// In en, this message translates to:
+  /// **'No deposit'**
+  String get bills_income_noDepositTag;
+
   /// Web en.json "bills.income.noDeposits".
   ///
   /// In en, this message translates to:
@@ -17371,6 +17377,12 @@ abstract class AppLocalizations {
   /// **'Suggested'**
   String get planLink_phone_suggested;
 
+  /// Web en.json "planLink.receivedNoDeposit".
+  ///
+  /// In en, this message translates to:
+  /// **'Received, no deposit'**
+  String get planLink_receivedNoDeposit;
+
   /// Web en.json "planLink.recordDebt".
   ///
   /// In en, this message translates to:
@@ -19836,6 +19848,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{name}, {date}, {amount}'**
   String transactions_planIncomeOption(String name, String date, String amount);
+
+  /// Web en.json "transactions.planIncomeOptionReceived".
+  ///
+  /// In en, this message translates to:
+  /// **'{name}, {date}, {amount}, received, no deposit'**
+  String transactions_planIncomeOptionReceived(String name, String date, String amount);
 
   /// Web en.json "transactions.planLater".
   ///

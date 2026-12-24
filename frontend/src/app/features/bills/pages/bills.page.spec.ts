@@ -760,6 +760,24 @@ describe('BillsPage', () => {
     });
   });
 
+  it('tags a paycheck received with no deposit, and no other (#116)', async () => {
+    const fixture = await render({
+      income: [
+        {
+          ...SALARY,
+          paychecks: [
+            paycheck('2026-08-05', { received: true, receivedWithoutDeposit: true }),
+            paycheck('2026-08-19', { received: true, transactionId: 't1' }),
+          ],
+        },
+      ],
+    });
+
+    const rows = Array.from(root(fixture).querySelectorAll<HTMLElement>('.paycheck'));
+    expect(rows[0].textContent).toContain('No deposit');
+    expect(rows[1].textContent).not.toContain('No deposit');
+  });
+
   it('shows what arrived beside the plan, with Undo', async () => {
     const received = {
       ...SALARY,
