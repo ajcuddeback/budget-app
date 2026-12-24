@@ -153,3 +153,43 @@ test.describe('tags, as a viewer', () => {
     ui.noErrors();
   });
 });
+
+test.describe('splits and tags, in the dark theme', () => {
+  test.beforeEach(async ({ page }) => {
+    await mockApi(page, { session: 'owner' });
+    await page.addInitScript(() => localStorage.setItem('budget-owl.theme', 'dark'));
+  });
+
+  test('the split row, the split editor and the tags section stay legible', async ({
+    page,
+    ui,
+  }) => {
+    await page.goto('/transactions');
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+    const metro = page.locator('.ledger-row').filter({ hasText: 'Metro Power' });
+    await expect(metro.getByText('Split', { exact: true })).toBeVisible();
+    await ui.shot('splits-ledger-dark');
+    expect(await ui.a11y('ledger with a split row and tags, in dark')).toBe(0);
+
+    await page.getByRole('button', { name: 'Record a transaction' }).click();
+    const dialog = page.getByRole('dialog');
+    await dialog.getByLabel('Amount', { exact: true }).fill('42.50');
+    await dialog.getByRole('button', { name: 'Split', exact: true }).click();
+    await dialog.getByLabel('Amount 1').fill('30');
+    await dialog.getByLabel('Tags', { exact: true }).fill('vacation-2027');
+    await dialog.getByLabel('Tags', { exact: true }).press('Enter');
+    await expect(dialog.getByText('Left to split')).toBeVisible();
+    await ui.shot('splits-new-left-to-split-dark');
+    expect(await ui.a11y('split editor, in dark')).toBe(0);
+    await ui.noOverflow();
+    await dialog.getByRole('button', { name: 'Cancel' }).click();
+
+    await page.goto('/categories');
+    await expect(
+      page.getByRole('region', { name: 'Tags' }).getByText('vacation-2027'),
+    ).toBeVisible();
+    await ui.shot('tags-section-dark');
+    expect(await ui.a11y('categories page, tags section, in dark')).toBe(0);
+    ui.noErrors();
+  });
+});
