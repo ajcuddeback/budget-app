@@ -723,7 +723,8 @@ The projection keeps starting from today's balance.
   household's planned extras (a row's closing balance plus what planned extras added to it). That
   is where the money lands, and it is how the add/edit sheet names its rung too, so in the month
   the plan's payments clear the top rung, a saved row and the sheet both name the next one (#146;
-  before, a saved row named the rung owing at the month's *start*). So the current month's row
+  before, a saved row named the rung owing at the month's *start*). Naming the next rung in that
+  month is intended, not a fallback: the plan's roll-over goes there, so the extra does too. So the current month's row
   names today's top rung, and once that rung clears a later month's row names the next one. It is shown as *"Let the plan decide (Visa
   now)"* for the current month and *"Let the plan decide (Erica Discover in June 2027)"* for a
   later one; when no rung owes in the month it is plain *"Let the plan decide"* and the row is
