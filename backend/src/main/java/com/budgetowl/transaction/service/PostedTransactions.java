@@ -1,6 +1,7 @@
 package com.budgetowl.transaction.service;
 
 import com.budgetowl.account.service.AccountTransactions;
+import com.budgetowl.card.persistence.CardCashBackRepository;
 import com.budgetowl.common.Money;
 import com.budgetowl.transaction.persistence.AccountTotal;
 import com.budgetowl.transaction.persistence.TransactionRepository;
@@ -31,9 +32,12 @@ import org.springframework.transaction.annotation.Transactional;
 public class PostedTransactions implements AccountTransactions {
 
     private final TransactionRepository transactions;
+    private final CardCashBackRepository cashBacks;
 
-    public PostedTransactions(TransactionRepository transactions) {
+    public PostedTransactions(
+            TransactionRepository transactions, CardCashBackRepository cashBacks) {
         this.transactions = transactions;
+        this.cashBacks = cashBacks;
     }
 
     @Override
@@ -66,5 +70,10 @@ public class PostedTransactions implements AccountTransactions {
             return Set.of();
         }
         return Set.copyOf(transactions.accountIdsWithHistory(householdId, accountIds));
+    }
+
+    @Override
+    public boolean hasCashBack(UUID householdId, UUID accountId) {
+        return cashBacks.existsByHouseholdIdAndCardAccountId(householdId, accountId);
     }
 }

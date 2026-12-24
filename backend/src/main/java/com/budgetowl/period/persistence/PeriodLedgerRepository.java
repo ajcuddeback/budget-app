@@ -29,9 +29,9 @@ public interface PeriodLedgerRepository extends Repository<Transaction, UUID> {
     /**
      * A row that something in the plan already owns, so it is that item's money and not unplanned:
      * a bill payment, a debt payment, a goal contribution or withdrawal, an envelope entry, a
-     * paycheck, or the sale of an asset (money in, and not income). A <em>purchase</em> of an asset
-     * is deliberately not here: gold bought from checking leaves the account and is not free to
-     * spend.
+     * paycheck, the sale of an asset (money in, and not income), or cash back a card earned (money
+     * in, and neither income nor a refund; #148). A <em>purchase</em> of an asset is deliberately
+     * not here: gold bought from checking leaves the account and is not free to spend.
      */
     String OWNED =
             """
@@ -49,7 +49,9 @@ public interface PeriodLedgerRepository extends Repository<Transaction, UUID> {
                         where m.householdId = :householdId and m.transactionId = t.id
                           and m.kind = com.budgetowl.asset.domain.MetalEntryKind.SOLD)
              or exists (select 1 from Asset s
-                        where s.householdId = :householdId and s.soldTransactionId = t.id))
+                        where s.householdId = :householdId and s.soldTransactionId = t.id)
+             or exists (select 1 from CardCashBack k
+                        where k.householdId = :householdId and k.transactionId = t.id))
             """;
 
     /**

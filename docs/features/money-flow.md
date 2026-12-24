@@ -2,7 +2,7 @@
 
 - **Status:** Agreed 2026-11-28 — steps 1 to 3 shipped on the web and the phone; the rest in the order below (#30, #31)
 - **Owner:** Repository owner
-- **Last updated:** 2026-11-30
+- **Last updated:** 2026-12-23 (cash back, #148)
 - **Related:** ADR-0045 (this rule), ADR-0033 (transfers), ADR-0035, ADR-0043, ADR-0044, `transactions.md`,
   `envelopes.md`, `bills-and-income.md`, `goals.md`, `debt-plan.md`, `file-import.md`
 
@@ -517,6 +517,142 @@ this build relies on the new fields and on `POST /api/card-payments` only once t
   `POST /api/card-payments` is hand-written in `test/support/pay_a_card_shape.dart` (the backend's
   fixture generator has not been taught it), so a test reads the body the phone sent.
 
+## Cash back (#148, 0.7.0)
+
+Most of a household's cards pay cash back. **Record cash back** on a card's page says it arrived,
+and records the money where it went (CLAUDE.md #13).
+
+### What a person sees
+
+- On the card's page, a **Cash back** section: what the card earned **this year** and **last
+  year** (calendar years in the instance's time zone), the cash back recorded recently with
+  **Undo**, and **Record cash back** (`OWNER`, `MEMBER`; a `VIEWER` sees the figures only).
+- **Record cash back** asks for the amount, the date and **where it went**:
+  - **Statement credit**: a credit on the card. It owes less; the row is on the card.
+  - **Deposit into**: an account the person chooses, open and in the card's currency. The money
+    arrives there and the card owes what it did.
+- With a bank connection, a synced row that is already the cash back is offered first, as every
+  money action does (bank-connections.md rule 30): *Use the $25.00 from the bank on Dec 3* or
+  *Record a new one*. The account asked about is the card for a statement credit and the chosen
+  account for a deposit.
+- **Reward rate** (optional, e.g. 1.5%): set on the same section. It shows *"About $3.00 from this
+  month's $200.33 of purchases"*, labelled **an estimate that moves no money**. Purchases are this
+  month's spending rows on the card; refunds, interest, fees, payments and balance corrections are
+  not counted. The server works it out (rate × purchases, rounded to the currency's minor unit).
+- **Insights** shows cash back earned this year and last, in total and per card.
+- Points that are not yet cash are out of scope.
+
+### How cash back counts in the plan (decision)
+
+Cash back is **money in**. It is not spending reversed and it is not income from work.
+
+| Figure | Effect | Why |
+|---|---|---|
+| The account's balance | Up by the amount (a card owes less) | It is real money (#13) |
+| What's left | No change | It counts planned income (paychecks, ADR-0049); cash back is not planned, like a gift or a refund |
+| Spent outside your plan | No change | The row is **owned** by its cash back (`PeriodLedgerRepository.OWNED`); money in never counts there anyway (#111) |
+| Insights: income | Up, under the category **Cash back** | It is filed under a built-in **income** category, so `kept` stays the true net movement |
+| Insights: spending, by category | No change | It is never filed under a spending category, so no category's spending falls |
+| Needs a category | Not listed | It has a category (unless the household already has a non-income category of that name, or is at the category limit, when it is left uncategorised rather than refused, as *Interest & fees* is) |
+
+The category is made the first time it is needed, as *Interest & fees* is (`CardService`), and is a
+normal category afterwards: renamed, it is no longer found by name and the next cash back makes a
+new one.
+
+A statement credit lowers what the card owes but **pays no card items**: like a refund, it is not a
+payment, so the unpaid items stay until *Pay from* pays them. A card in the debt plan with its
+balance read from the card (`balance_from_account`) owes less at once.
+
+### The rule it follows (ADR-0045)
+
+- The cash back **owns the row it recorded**. Undo deletes that row and nothing else.
+- A row it **used** from the bank is linked, not recorded: undo leaves the row, an ordinary row
+  again, and takes off the *Cash back* category only if using it put it there.
+- A row it **recorded** that was since matched to a bank or statement line (an `external_id`,
+  after *Same one?*) or reconciled carries the bank's word: undo is refused with
+  `409 cash-back-transaction-linked`, as a bill payment's (`bill-payment-transaction-linked`) and an
+  envelope entry's are. The person deletes the row from the ledger, which takes the cash back with
+  it.
+- Undo locks the row, then reads the cash back again: a second undo of the same cash back, or a
+  stale one racing a newer cash back on the same row, finds nothing (`404`) and changes nothing.
+- A card with cash back stays a card: changing its type is refused with
+  `409 account-has-cash-back` until its cash back is undone, so no cash back belongs to an account
+  that is not a card.
+- Deleting the row from the ledger deletes its cash back (`ON DELETE CASCADE`): there is no cash
+  back without the money.
+- One owner per row. A cash back's row cannot be linked to a bill, paycheck, debt payment, goal or
+  envelope (`409 transaction-already-planned`), paired into a transfer (the same code), moved to
+  another account by a bank relink, or edited to zero or below (`400 validation-failed`, reason
+  `cash-back-money-in`). Its amount and date may be edited, and the cash back follows: totals are
+  read from the row, never copied.
+
+### Data model (`V76`, additive)
+
+- `card_cash_backs`: `id`, `household_id`, `card_account_id` (the card that earned it),
+  `transaction_id` (unique; the money), `recorded_transaction` (true: it wrote the row),
+  `filed_bank_row` (true: using the bank's row filed it under Cash back), timestamps. Composite
+  foreign keys on `(id, household_id)`; the card's deletion and the row's deletion both cascade.
+  A trigger refuses a cash back whose row is not a positive, non-transfer, non-correction row of
+  a card's household, and refuses an update that would make a cash back's row zero or negative,
+  a transfer leg, a correction, or move it to another account (`ck_card_cash_backs_money_in`).
+- `accounts.cash_back_rate numeric(6,3)`: percent, above 0 and at most 100, only on a card (cleared
+  when the type changes away).
+
+### API (only grows)
+
+| Method | Path | Body / answer | Who |
+|---|---|---|---|
+| `GET` | `/api/accounts/{id}/cash-back` | `{cardAccountId, currency, year, thisYear, lastYear, rate, month, purchasesThisMonth, estimateThisMonth, recent[]}` | any member |
+| `POST` | `/api/accounts/{id}/cash-back` | `{amount, date, depositAccountId?, note?, bankMatchToken?, bankRowsDeclined?}` → `201` + `Location`, the cash back. `@Idempotent` | `OWNER`, `MEMBER` |
+| `DELETE` | `/api/accounts/{id}/cash-back/{cashBackId}` | `204` | `OWNER`, `MEMBER` |
+| `PUT` | `/api/accounts/{id}/cash-back-rate` | `{rate: "1.5" \| null}` → the section. Moves no money | `OWNER`, `MEMBER` |
+| `GET` | `/api/reports/cash-back` | `{year, cards[{accountId, name, lastFour, archived, currency, thisYear, lastYear}], totals[{currency, thisYear, lastYear}]}` | any member |
+
+A cash back is `{id, cardAccountId, transactionId, date, amount, currency, accountId, accountName,
+statementCredit, recordedTransaction, fromBank}`. Amounts are strings in the card's currency;
+`amount` is positive. A card that is not this household's, or an account that is not a card, is
+`404`; an archived card or deposit account is `409 account-archived` (reads and undo still work);
+undo of a recorded row since matched or reconciled is `409 cash-back-transaction-linked`;
+an amount not above zero, a date after tomorrow or outside 1900–9999, or a deposit account in
+another currency is `400 validation-failed` naming the field. Totals add only within a currency.
+
+**Locks.** Record locks the card and the deposit account in id order (as *Pay a card* locks its
+accounts), checks both open under the lock, and only then claims a bank row. Undo locks the row.
+
+**Use the bank's row.** As every rule-30 action: `POST /api/bank-candidates` with one leg (the card
+or the deposit account, the positive amount, the date), then `bankMatchToken`. The row keeps its own
+date. Repeating a request that already used the token's row, for the same card, account and amount,
+answers with that cash back and writes nothing; anything else is `409 bank-match-stale`.
+`bankRowsDeclined: true` when the person was shown a bank row and recorded a new one.
+
+### As built (web and phone, #148)
+
+- **Web.** One self-contained section, `accounts/components/cash-back/card-cash-back.component`,
+  placed on the card page after *Recent payments*; it reads its own figures and accounts and says
+  `changed` so the page re-reads what the card owes. `record-cash-back.component` is the dialog
+  (amount, date, *Statement credit on this card* or *Deposit into an account* with *Paid into*, and
+  `app-bank-row-offer` for one leg); `cash-back-rate.component` is the rate dialog, refusing 0, over
+  100 or more than three decimals before sending. Insights shows `insights/components/cash-back-insight`
+  under the two report cards, only when a card has any. A `404` (a server a release behind) draws
+  nothing on either page. `BankRowOfferComponent` gained an `offered` output; the dialog sends
+  `bankRowsDeclined: true` when a row was offered and *Record a new one* is chosen.
+- **Phone.** `features/accounts/presentation/card_cash_back.dart`: the same section on the card
+  screen (`CardCashBack`, with `RecordCashBackSheet` and `CashBackRateSheet`), and
+  `insights/presentation/cash_back_insight.dart` on Insights. `BankRows.declined` says the same as
+  the web's `offered`. Fixtures: `cash-back.generated.json`, recorded by
+  `MobileAccountsFixtureIT`; every other recording predates cash back, so the fake server answers
+  its reads `404` there, as an older server does, and those screens are unchanged.
+- The rate is set from the section, not the account form, so it moves no money and needs no
+  account edit.
+
+### Upgrade
+
+`V76` adds an empty table and a null column. An existing install sees an empty **Cash back**
+section on each card, no rate, and no change to any balance, report, What's left or check-in. A
+phone a release behind never asks for the new endpoints; a new phone against an older server finds
+`GET /api/accounts/{id}/cash-back` missing (`404`) and draws no section. Proved on demo-shaped data
+by `CashBackUpgradeIT`.
+
 ## Planned and unplanned spending
 
 - A spending transaction is **planned** when it is linked to an envelope entry, a bill occurrence,
@@ -667,6 +803,12 @@ Each step ships on its own, with its own migration, tests, user-guide pages and 
    refused on it, so one payment can't be counted by both the ledger and a debt payment row.
 8. **Card terms belong to a card** (agent, pending owner): refused on another type, and cleared
    when a card's type is changed away.
+9. **Cash back is money in, filed under an income category** (agent, pending owner, #148): never
+   spending reversed (an expense category would lower that category's spending in Insights) and
+   never planned income (What's left counts paychecks). Its row is owned by the cash back, so
+   nothing else can claim it and *Spent outside your plan* never sees it. See "Cash back".
+10. **A statement credit pays no card items** (agent, pending owner, #148): it is not a payment,
+    and ticking items with it would mark spending paid that no money from the household paid.
 
 ## Out of scope
 

@@ -235,6 +235,8 @@
       }
     </section>
 
+    <app-card-cash-back [card]="one" (changed)="refresh()" />
+
     @if (rules(); as list) {
       <!-- What imports have learned to suggest for this card (#65). -->
       <app-card-import-rules

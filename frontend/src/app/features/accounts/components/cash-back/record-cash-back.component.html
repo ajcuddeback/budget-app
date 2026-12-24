@@ -1,0 +1,99 @@
+<dialog
+  appModal
+  class="dialog"
+  aria-labelledby="record-cash-back-title"
+  (dismissed)="closed.emit()"
+>
+  <form [formGroup]="form" (ngSubmit)="submit()" class="stack" novalidate>
+    <h2 class="dialog-title" id="record-cash-back-title">
+      {{ 'card.cashBack.recordTitle' | t: { name: card().name } }}
+    </h2>
+
+    <app-error-alert [error]="error()" />
+
+    <div class="field">
+      <label for="cash-back-amount">{{ 'card.cashBack.amount' | t }}</label>
+      <!-- type="text" with inputmode="decimal": a number input hands back a double (ADR-0006). -->
+      <input
+        id="cash-back-amount"
+        class="input"
+        type="text"
+        inputmode="decimal"
+        autocomplete="off"
+        spellcheck="false"
+        dir="ltr"
+        formControlName="amount"
+        aria-describedby="cash-back-amount-error"
+        [attr.aria-invalid]="
+          form.controls.amount.invalid && form.controls.amount.touched ? 'true' : null
+        "
+      />
+      <app-field-error [control]="form.controls.amount" errorId="cash-back-amount-error" />
+    </div>
+
+    <div class="field">
+      <label for="cash-back-date">{{ 'card.cashBack.date' | t }}</label>
+      <input
+        id="cash-back-date"
+        class="input"
+        type="date"
+        formControlName="date"
+        aria-describedby="cash-back-date-error"
+      />
+      <app-field-error [control]="form.controls.date" errorId="cash-back-date-error" />
+    </div>
+
+    <fieldset class="choices stack-tight">
+      <legend class="field-label">{{ 'card.cashBack.where' | t }}</legend>
+      <label class="checkbox">
+        <input type="radio" formControlName="destination" value="CARD" />
+        <span class="choice-text">
+          {{ 'card.cashBack.statementCredit' | t }}
+          <span class="small muted">{{ 'card.cashBack.statementCreditHint' | t }}</span>
+        </span>
+      </label>
+      <label class="checkbox">
+        <input type="radio" formControlName="destination" value="DEPOSIT" />
+        {{ 'card.cashBack.deposit' | t }}
+      </label>
+    </fieldset>
+
+    @if (depositing()) {
+      <div class="field">
+        <label for="cash-back-account">{{ 'card.cashBack.depositAccount' | t }}</label>
+        <select
+          id="cash-back-account"
+          class="input"
+          formControlName="depositAccountId"
+          aria-describedby="cash-back-account-error"
+        >
+          <option value="" disabled>{{ 'card.cashBack.chooseAccount' | t }}</option>
+          @for (account of accounts(); track account.id) {
+            <option [value]="account.id">{{ account.name }}</option>
+          }
+        </select>
+        <app-field-error
+          [control]="form.controls.depositAccountId"
+          errorId="cash-back-account-error"
+        />
+      </div>
+    }
+
+    <app-bank-row-offer
+      [legs]="bankLegs()"
+      [error]="error()"
+      (tokens)="bankTokens.set($event)"
+      (looking)="bankLooking.set($event)"
+      (declined)="bankDeclined.set($event)"
+    />
+
+    <div class="cluster dialog-actions">
+      <button type="submit" class="btn btn-primary" [disabled]="busy() || bankLooking()">
+        {{ (busy() ? 'common.saving' : 'card.cashBack.save') | t }}
+      </button>
+      <button type="button" class="btn btn-secondary" [disabled]="busy()" (click)="closed.emit()">
+        {{ 'common.cancel' | t }}
+      </button>
+    </div>
+  </form>
+</dialog>

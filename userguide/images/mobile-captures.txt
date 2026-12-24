@@ -57,3 +57,5 @@ use-the-banks-row phone bank-row-mark-paid Marking a bill paid in the app, with 
 use-the-banks-row phone-card bank-row-pay-a-card Pay a card in the app, offering a bank row for Everyday Checking and another for Travel Card.
 correct-an-account-balance phone-card correct-balance-card The Correct balance sheet for a credit card on the phone: Owed at the bank, with Owed chosen and the figures read as owed.
 add-an-account phone-card account-add-card The Add an account screen on the phone for a credit card: Owed when you started holds 420.50, with Owed chosen.
+record-cash-back phone card-cash-back The Cash back section in the mobile app: $87.08 earned in 2026, $131.20 in 2025, a 1.5% reward rate, about $1.55 this month, and four cash backs with Undo.
+record-cash-back phone-record card-cash-back-record Record cash back on Travel Card in the mobile app, with $50.00, Deposit into an account and Everyday Checking •4417 chosen.

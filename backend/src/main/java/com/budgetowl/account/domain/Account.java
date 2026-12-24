@@ -112,6 +112,10 @@ public class Account implements HouseholdOwned {
     @Column(name = "apr")
     private BigDecimal apr;
 
+    /** A card's cash back rate in percent, for an estimate that moves no money (V76). */
+    @Column(name = "cash_back_rate")
+    private BigDecimal cashBackRate;
+
     /**
      * Spending recorded before this instant is not a card item. Set by the migration on every
      * account that existed when card items arrived, and never by the application.
@@ -230,6 +234,7 @@ public class Account implements HouseholdOwned {
         this.type = Objects.requireNonNull(newType, "type");
         if (newType != AccountType.CREDIT_CARD) {
             setCardTerms(CardTerms.NONE);
+            this.cashBackRate = null;
         }
     }
 
@@ -253,6 +258,27 @@ public class Account implements HouseholdOwned {
         this.statementDay = terms.statementDay();
         this.dueDay = terms.dueDay();
         this.apr = terms.apr();
+    }
+
+    /** A card's cash back rate in percent ({@code 1.500} is 1.5%), when one was given. */
+    public Optional<BigDecimal> cashBackRate() {
+        return Optional.ofNullable(cashBackRate);
+    }
+
+    /**
+     * @param rate in percent, above zero and at most 100; null clears it
+     * @throws IllegalArgumentException on an account that is not a card, or a rate out of range
+     */
+    public void earnCashBackAt(BigDecimal rate) {
+        if (rate != null) {
+            if (!isCard()) {
+                throw new IllegalArgumentException("only a credit card earns cash back");
+            }
+            if (rate.signum() <= 0 || rate.compareTo(BigDecimal.valueOf(100)) > 0) {
+                throw new IllegalArgumentException("a cash back rate is above 0% and at most 100%");
+            }
+        }
+        this.cashBackRate = rate;
     }
 
     /** Empty for an account created since card items arrived: all its spending counts. */

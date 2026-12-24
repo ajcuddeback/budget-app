@@ -5,6 +5,7 @@ import com.budgetowl.account.persistence.AccountRepository;
 import com.budgetowl.bankmatch.service.ClaimedRows;
 import com.budgetowl.bill.persistence.BillOccurrenceRepository;
 import com.budgetowl.bill.service.BillService;
+import com.budgetowl.card.persistence.CardCashBackRepository;
 import com.budgetowl.card.persistence.CardItemPaymentRepository;
 import com.budgetowl.card.service.CardPaymentEffects;
 import com.budgetowl.common.AmountText;
@@ -95,6 +96,7 @@ public class TransferService {
     private final GoalContributionRepository goalContributions;
     private final CardPaymentEffects cardPayments;
     private final CardItemPaymentRepository cardItems;
+    private final CardCashBackRepository cashBacks;
 
     public TransferService(
             TransactionRepository transactions,
@@ -105,7 +107,9 @@ public class TransferService {
             BillOccurrenceRepository billOccurrences,
             GoalContributionRepository goalContributions,
             CardPaymentEffects cardPayments,
-            CardItemPaymentRepository cardItems) {
+            CardItemPaymentRepository cardItems,
+            CardCashBackRepository cashBacks) {
+        this.cashBacks = cashBacks;
         this.transactions = transactions;
         this.accounts = accounts;
         this.memberships = memberships;
@@ -508,6 +512,11 @@ public class TransferService {
                 throw new ConflictException(
                         ErrorCode.TRANSACTION_RECORDED_BY_GOAL,
                         "a goal contribution recorded one of these rows");
+            }
+            // Cash back is money in that its record owns (#148): as a leg it would be neither.
+            if (cashBacks.existsByHouseholdIdAndTransactionId(householdId, leg.id())) {
+                throw new ConflictException(
+                        ErrorCode.TRANSACTION_ALREADY_PLANNED, "one of these rows is cash back");
             }
             // A bill payment that recorded the row would later move or delete one leg of the
             // pair, or record the payment a second time beside it.

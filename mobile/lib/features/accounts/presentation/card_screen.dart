@@ -10,6 +10,7 @@ import 'package:budget_owl/core/theme/tokens.dart';
 import 'package:budget_owl/features/accounts/data/accounts.dart';
 import 'package:budget_owl/features/accounts/data/cards.dart';
 import 'package:budget_owl/features/accounts/domain/card_payment.dart';
+import 'package:budget_owl/features/accounts/presentation/card_cash_back.dart';
 import 'package:budget_owl/features/accounts/presentation/card_import_rules.dart';
 import 'package:budget_owl/features/bank/presentation/bank_balance_note.dart';
 import 'package:budget_owl/features/bank/presentation/bank_row_offer.dart';
@@ -148,6 +149,13 @@ class _CardScreenState extends ConsumerState<CardScreen> {
                   onCharge: (kind) => _sheet(CardChargeSheet(card: card, kind: kind)),
                   onPlan: () => _sheet(AddCardToPlanSheet(card: card)),
                   onUndo: _undo,
+                  cashBack: CardCashBack(
+                    card: card,
+                    canWrite: canWrite && !card.archived,
+                    onSaid: (said) {
+                      if (mounted) setState(() => _notice = said);
+                    },
+                  ),
                   rules: CardImportRules(
                     accountId: widget.accountId,
                     canWrite: canWrite && !card.archived,
@@ -189,6 +197,7 @@ class _CardBody extends ConsumerWidget {
     required this.onCharge,
     required this.onPlan,
     required this.onUndo,
+    required this.cashBack,
     required this.rules,
   });
 
@@ -199,6 +208,9 @@ class _CardBody extends ConsumerWidget {
   final void Function(String kind) onCharge;
   final VoidCallback onPlan;
   final void Function(CardPayment payment) onUndo;
+
+  /// The cash back section (#148): empty space when the server is a release behind.
+  final Widget cashBack;
 
   /// The import rules (#65): empty space when the server is a release behind.
   final Widget rules;
@@ -295,6 +307,7 @@ class _CardBody extends ConsumerWidget {
               ),
           ],
         ),
+        cashBack,
         rules,
         _BillsOnCard(accountId: card.accountId, today: today),
       ],
