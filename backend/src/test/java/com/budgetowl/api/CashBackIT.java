@@ -619,6 +619,24 @@ class CashBackIT extends ApiTestBase {
         assertThat(balance(owner, card)).isEqualTo("5.0000");
     }
 
+    @Test
+    void a_retried_cash_back_deposit_moves_the_chosen_account_once() {
+        ApiClient owner = seedHousehold().owner();
+        UUID card = card(owner, "Travel Card", "-500.00");
+        UUID checking = createAccount(owner, "Checking", null);
+
+        Retry.twice(
+                owner,
+                "POST",
+                "/api/accounts/" + card + "/cash-back",
+                "{\"amount\":\"40.00\",\"date\":\"%s\",\"depositAccountId\":\"%s\"}"
+                        .formatted(TODAY, checking));
+
+        assertThat(balance(owner, checking)).isEqualTo("140.0000");
+        assertThat(balance(owner, card)).as("the card owes what it did").isEqualTo("-500.0000");
+        assertThat(count("card_cash_backs")).isEqualTo(1);
+    }
+
     // ------------------------------------------------------------------- the bank's own row
 
     @Test

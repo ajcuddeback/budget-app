@@ -730,6 +730,45 @@ class InvestmentIT extends ApiTestBase {
         assertThat(on.stringField("code")).isEqualTo("security-prices-no-key");
     }
 
+    // ------------------------------------------------------------------- retries (ADR-0063)
+
+    @Test
+    void a_retried_new_position_is_added_once_and_the_investment_is_worth_it_once() {
+        Household household = seedHousehold();
+        UUID brokerage = create(household.owner(), BROKERAGE);
+
+        Retry.twice(
+                household.owner(),
+                "POST",
+                "/api/assets/" + brokerage + "/positions",
+                position("VTI", "10", "200.00"));
+
+        assertThat(count("investment_positions")).isEqualTo(1);
+        ApiResponse asset = household.owner().get("/api/assets/" + brokerage);
+        assertThat(asset.numberField("positionCount")).isEqualTo(1);
+        assertThat(asset.stringField("value")).isEqualTo("2000.0000");
+    }
+
+    @Test
+    void a_retried_bought_entry_adds_its_quantity_once() {
+        Household household = seedHousehold();
+        UUID brokerage = create(household.owner(), BROKERAGE);
+        UUID vti = addPosition(household.owner(), brokerage, position("VTI", "10", "200.00"));
+        long entriesBefore = count("investment_entries");
+
+        ApiResponse first =
+                Retry.twice(
+                        household.owner(),
+                        "POST",
+                        "/api/assets/" + brokerage + "/positions/" + vti + "/entries",
+                        bought("2", TODAY));
+
+        assertThat(first.stringField("positionQuantity")).isEqualTo("12.00000000");
+        assertThat(count("investment_entries")).isEqualTo(entriesBefore + 1);
+        assertThat(household.owner().get("/api/assets/" + brokerage).stringField("value"))
+                .isEqualTo("2400.0000");
+    }
+
     // ------------------------------------------------------------------------------- helpers
 
     private record Theirs(UUID asset, UUID position, UUID entry) {}
