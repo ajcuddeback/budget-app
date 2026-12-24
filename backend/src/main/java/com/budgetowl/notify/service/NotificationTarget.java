@@ -32,9 +32,14 @@ public record NotificationTarget(boolean https, String host, int port, String pa
         return scheme() + "://" + authority + pathAndQuery;
     }
 
-    /** Whether a token saved for {@code other} may go here: same host and port (rule 8). */
-    public boolean sameServerAs(String displayHost) {
-        return displayHost().toLowerCase(Locale.ROOT).equals(displayHost.toLowerCase(Locale.ROOT));
+    /**
+     * Whether a token saved for {@code other} may go here: the same scheme, host and port (rule 8),
+     * so a token never moves to another server, nor from {@code https} to {@code http}.
+     */
+    public boolean sameServer(NotificationTarget other) {
+        return https == other.https
+                && port == other.port
+                && host.toLowerCase(Locale.ROOT).equals(other.host.toLowerCase(Locale.ROOT));
     }
 
     @Override

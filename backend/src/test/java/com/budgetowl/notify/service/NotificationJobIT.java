@@ -156,36 +156,89 @@ class NotificationJobIT extends NotificationTestBase {
         assertThat(STUB.requests).isEmpty();
     }
 
+    private static int closedPort() throws Exception {
+        try (java.net.ServerSocket socket =
+                new java.net.ServerSocket(0, 1, java.net.InetAddress.getLoopbackAddress())) {
+            return socket.getLocalPort();
+        }
+    }
+
+    private void clearBackoff() {
+        jdbc.update("UPDATE notification_settings SET retry_after = now() - interval '1 minute'");
+        jdbc.update(
+                "UPDATE notification_deliveries SET next_attempt_at = now() - interval '1 minute'");
+    }
+
     @Test
-    void aFailureBacksOffShowsOnTheSettingsAndIsRetriedOnceDue() {
+    void aSendThatNeverConnectedBacksOffShowsAndIsRetriedOnceDue() throws Exception {
         Household household = seedHousehold();
         switchNotificationsOn();
         billDueTomorrow(household.owner(), "Rent", "1200.00");
-        saveNtfy(household.member(), "budget", null);
-        STUB.answer(new StubDestination.Answer(503, null, java.time.Duration.ZERO, 0));
+        household
+                .member()
+                .put(
+                        "/api/notification-settings/destination",
+                        "{\"kind\":\"NTFY\",\"serverUrl\":\"https://%s:%d\",\"topic\":\"budget\"}"
+                                .formatted(StubDestination.HOST, closedPort()));
 
         NotificationJob.Pass failed = job.runDueWork();
         NotificationJob.Pass backingOff = job.runDueWork();
 
         assertThat(failed.failed()).isEqualTo(1);
         assertThat(backingOff.sent() + backingOff.failed()).isZero();
-        assertThat(STUB.requests).hasSize(1);
         assertThat(household.member().get("/api/notification-settings").body())
-                .contains("\"lastFailure\":\"REJECTED\"")
-                .contains("\"lastFailureStatus\":503")
+                .contains("\"lastFailure\":\"UNREACHABLE\"")
                 .contains("\"retryAfter\":\"");
+        assertThat(jdbc.queryForObject("SELECT status FROM notification_deliveries", String.class))
+                .isEqualTo("FAILED");
 
-        STUB.answer(StubDestination.Answer.ok());
-        jdbc.update("UPDATE notification_settings SET retry_after = now() - interval '1 minute'");
-        jdbc.update(
-                "UPDATE notification_deliveries SET next_attempt_at = now() - interval '1 minute'");
+        saveNtfy(household.member(), "budget", null);
+        clearBackoff();
         NotificationJob.Pass retried = job.runDueWork();
 
         assertThat(retried.sent()).isEqualTo(1);
-        assertThat(STUB.requests).hasSize(2);
+        assertThat(STUB.requests).hasSize(1);
         assertThat(household.member().get("/api/notification-settings").body())
-                .contains("\"lastSuccessAt\":\"")
-                .contains("\"retryAfter\":null");
+                .contains("\"lastSuccessAt\":\"");
+    }
+
+    @Test
+    void aRefusedAnswerIsFinalAndNeverSentAgain() {
+        Household household = seedHousehold();
+        switchNotificationsOn();
+        billDueTomorrow(household.owner(), "Rent", "1200.00");
+        saveNtfy(household.member(), "budget", null);
+        STUB.answer(new StubDestination.Answer(503, null, java.time.Duration.ZERO, 0));
+
+        job.runDueWork();
+        STUB.answer(StubDestination.Answer.ok());
+        clearBackoff();
+        job.runDueWork();
+
+        assertThat(STUB.requests).hasSize(1);
+        assertThat(household.member().get("/api/notification-settings").body())
+                .contains("\"lastFailure\":\"REJECTED\"")
+                .contains("\"lastFailureStatus\":503");
+        assertThat(jdbc.queryForObject("SELECT status FROM notification_deliveries", String.class))
+                .isEqualTo("GAVE_UP");
+    }
+
+    @Test
+    void aLateAnswerMayHaveArrivedSoItIsNeverSentAgain() {
+        Household household = seedHousehold();
+        switchNotificationsOn();
+        billDueTomorrow(household.owner(), "Rent", "1200.00");
+        saveNtfy(household.member(), "budget", null);
+        STUB.answer(new StubDestination.Answer(200, null, java.time.Duration.ofSeconds(8), 2));
+
+        job.runDueWork();
+        STUB.answer(StubDestination.Answer.ok());
+        clearBackoff();
+        job.runDueWork();
+
+        assertThat(STUB.requests).hasSize(1);
+        assertThat(jdbc.queryForObject("SELECT status FROM notification_deliveries", String.class))
+                .isEqualTo("GAVE_UP");
     }
 
     @Test

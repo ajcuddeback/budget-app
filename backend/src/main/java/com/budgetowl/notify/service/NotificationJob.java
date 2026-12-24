@@ -126,10 +126,10 @@ public class NotificationJob {
         }
         Instant now = clock.instant();
         records.purgeBefore(now.minus(KEPT_FOR));
-        boolean lan =
+        LanHosts lan =
                 instance.findCurrent()
-                        .map(InstanceSettings::isNotificationsLanAllowed)
-                        .orElse(false);
+                        .map(settings -> LanHosts.of(settings.notificationsLanHosts()))
+                        .orElse(LanHosts.none());
         int sent = 0;
         int failed = 0;
         for (NotificationRecords.Target target : records.everyDestination()) {
@@ -155,7 +155,7 @@ public class NotificationJob {
         return new Pass(false, sent, failed);
     }
 
-    private Pass runFor(NotificationRecords.Target target, boolean lan, Instant now) {
+    private Pass runFor(NotificationRecords.Target target, LanHosts lan, Instant now) {
         Optional<NotificationSettings> found =
                 readOnly.execute(
                         status ->
@@ -199,7 +199,7 @@ public class NotificationJob {
             if (outcome.delivered()) {
                 records.markSent(row.householdId(), row.userId(), keys, clock.instant());
                 sent++;
-            } else {
+            } else if (outcome.retryable()) {
                 records.markFailed(
                         row.householdId(),
                         row.userId(),
@@ -207,6 +207,11 @@ public class NotificationJob {
                         MAXIMUM_ATTEMPTS,
                         retryAt.orElse(now.plus(NotificationSettings.FIRST_BACKOFF)),
                         clock.instant());
+            } else {
+                // It may have arrived: a late or refused answer is final, never sent again.
+                records.markGivenUp(row.householdId(), row.userId(), keys, clock.instant());
+            }
+            if (!outcome.delivered()) {
                 log.info(
                         "notification not delivered userId={} failure={}",
                         row.userId(),

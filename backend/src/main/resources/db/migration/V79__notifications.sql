@@ -5,7 +5,7 @@
 -- new tables, empty on every existing install. Nothing existing changes meaning.
 --
 --   instance_settings.notifications_enabled      the administrator's switch (rule 1)
---   instance_settings.notifications_lan_allowed  private addresses and http:// (rule 3)
+--   instance_settings.notifications_lan_hosts    the home-network hosts the administrator lists (rule 3)
 --   notification_settings                        one member's alert choices and destination
 --   notification_deliveries                      one row per alert claimed, so nothing is sent twice
 --
@@ -16,14 +16,18 @@
 
 ALTER TABLE instance_settings
     ADD COLUMN notifications_enabled boolean NOT NULL DEFAULT false,
-    ADD COLUMN notifications_lan_allowed boolean NOT NULL DEFAULT false;
+    ADD COLUMN notifications_lan_hosts text[] NOT NULL DEFAULT '{}',
+    ADD CONSTRAINT ck_instance_settings_notifications_lan_hosts
+        CHECK (cardinality(notifications_lan_hosts) <= 10
+               AND array_position(notifications_lan_hosts, NULL) IS NULL);
 
 COMMENT ON COLUMN instance_settings.notifications_enabled IS
     'Whether members may send notifications to their own ntfy topic or webhook (ADR-0074). Off '
     'until the administrator turns it on.';
-COMMENT ON COLUMN instance_settings.notifications_lan_allowed IS
-    'Whether a notification destination may be on a private address, and only then over http '
-    '(ADR-0074). Loopback, link-local and metadata addresses are refused regardless.';
+COMMENT ON COLUMN instance_settings.notifications_lan_hosts IS
+    'At most 10 exact host or host:port entries on the home network that a notification may be '
+    'sent to, and only then over http (ADR-0074). Loopback, link-local, metadata, the server''s own '
+    'and the Docker gateway addresses are refused even when listed.';
 
 CREATE TABLE notification_settings (
     user_id               uuid         PRIMARY KEY,

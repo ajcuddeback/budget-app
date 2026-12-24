@@ -39,11 +39,24 @@ final class StubDestination implements AutoCloseable {
     record Seen(String method, String path, Map<String, String> headers, String body) {}
 
     /** What the stub does with the next request. */
-    record Answer(int status, String location, Duration delay, int bodyBytes) {
+    record Answer(int status, String location, Duration delay, int bodyBytes, boolean drip) {
+        Answer(int status, String location, Duration delay, int bodyBytes) {
+            this(status, location, delay, bodyBytes, false);
+        }
+
         static Answer ok() {
             return new Answer(200, null, Duration.ZERO, 2);
         }
+
+        /** A 200 whose body of {@code bytes} arrives 8 KB every 20 ms. */
+        static Answer drip(int bytes) {
+            return new Answer(200, null, Duration.ZERO, bytes, true);
+        }
     }
+
+    /** Body bytes the stub managed to write, for the read-cap test. */
+    final java.util.concurrent.atomic.AtomicLong written =
+            new java.util.concurrent.atomic.AtomicLong();
 
     final List<Seen> requests = new CopyOnWriteArrayList<>();
     private final HttpServer server;
@@ -170,6 +183,7 @@ final class StubDestination implements AutoCloseable {
 
     void reset() {
         requests.clear();
+        written.set(0);
         answer = Answer.ok();
     }
 

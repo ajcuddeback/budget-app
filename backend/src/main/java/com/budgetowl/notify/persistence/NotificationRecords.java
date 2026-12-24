@@ -143,6 +143,21 @@ public class NotificationRecords {
                 alertKeys.toArray(String[]::new));
     }
 
+    /**
+     * The claimed alerts failed in a way that may have followed a delivery (a late or refused
+     * answer): never tried again, so nothing is sent twice (ADR-0074 decision 6).
+     */
+    public void markGivenUp(UUID householdId, UUID userId, List<String> alertKeys, Instant now) {
+        jdbc.update(
+                "UPDATE notification_deliveries SET status = 'GAVE_UP', next_attempt_at = NULL,"
+                        + " updated_at = ? WHERE household_id = ? AND user_id = ?"
+                        + " AND alert_key = ANY (?) AND status = 'SENDING'",
+                Timestamp.from(now),
+                householdId,
+                userId,
+                alertKeys.toArray(String[]::new));
+    }
+
     /** Across the instance: forgets claims made before {@code before} (rule 17). */
     public int purgeBefore(Instant before) {
         return jdbc.update(

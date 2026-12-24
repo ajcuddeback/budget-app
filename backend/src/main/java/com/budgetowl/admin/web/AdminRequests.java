@@ -3,6 +3,7 @@ package com.budgetowl.admin.web;
 import com.budgetowl.common.Change;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
+import java.util.List;
 
 /**
  * Request bodies for the admin endpoints. Entities are never request bodies.
@@ -57,8 +58,12 @@ public final class AdminRequests {
         /** Optional; absent leaves notifications as they are (ADR-0074). */
         private Boolean notificationsEnabled;
 
-        /** Optional; absent leaves home-network destinations as they are (ADR-0074). */
-        private Boolean notificationsLanAllowed;
+        /**
+         * Optional; absent leaves the home-network hosts as they are, and a list replaces them
+         * (ADR-0074). Each entry is checked again by the service.
+         */
+        @Size(max = 10)
+        private List<@NotNull @Size(max = 260) String> notificationsLanHosts;
 
         /** Optional; absent leaves the time zone as it is. Checked against the tz database. */
         @Size(max = 64)
@@ -133,12 +138,12 @@ public final class AdminRequests {
             return notificationsEnabled;
         }
 
-        public void setNotificationsLanAllowed(Boolean notificationsLanAllowed) {
-            this.notificationsLanAllowed = notificationsLanAllowed;
+        public void setNotificationsLanHosts(List<String> notificationsLanHosts) {
+            this.notificationsLanHosts = notificationsLanHosts;
         }
 
-        public Boolean notificationsLanAllowed() {
-            return notificationsLanAllowed;
+        public List<String> notificationsLanHosts() {
+            return notificationsLanHosts;
         }
 
         public void setTimeZone(String timeZone) {

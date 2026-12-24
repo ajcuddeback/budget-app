@@ -16,6 +16,7 @@ import com.budgetowl.instance.service.InstanceTimeZone;
 import com.budgetowl.instance.service.MetalPriceSource;
 import com.budgetowl.instance.service.SecurityPriceSource;
 import com.budgetowl.instance.service.VinDecoder;
+import com.budgetowl.notify.service.LanHosts;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -187,8 +188,16 @@ public class AdminService {
             current.allowNotifications(changes.notificationsEnabled());
         }
 
-        if (changes.notificationsLanAllowed() != null) {
-            current.allowNotificationsOnLan(changes.notificationsLanAllowed());
+        if (changes.notificationsLanHosts() != null) {
+            try {
+                current.listNotificationLanHosts(LanHosts.checked(changes.notificationsLanHosts()));
+            } catch (LanHosts.Refused refused) {
+                // Which entry, never what it said.
+                throw new InvalidRequestException(
+                        ErrorCode.VALIDATION_FAILED,
+                        "a home-network host is not accepted",
+                        Map.of("field", "notificationsLanHosts", "index", refused.index()));
+            }
         }
 
         if (changes.timeZone() != null) {
@@ -409,8 +418,8 @@ public class AdminService {
         if (changes.notificationsEnabled() != null) {
             named.add("notificationsEnabled");
         }
-        if (changes.notificationsLanAllowed() != null) {
-            named.add("notificationsLanAllowed");
+        if (changes.notificationsLanHosts() != null) {
+            named.add("notificationsLanHosts");
         }
         if (changes.timeZone() != null) {
             named.add("timeZone");
@@ -444,7 +453,7 @@ public class AdminService {
                 current.isVinLookupEnabled(),
                 vinDecoder.host(),
                 current.isNotificationsEnabled(),
-                current.isNotificationsLanAllowed(),
+                current.notificationsLanHosts(),
                 sealer.isConfigured());
     }
 

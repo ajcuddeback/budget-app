@@ -23,6 +23,8 @@ import org.springframework.test.context.TestPropertySource;
 @TestPropertySource(
         properties = {
             "budgetowl.connections.key=QUJDREVGR0hJSktMTU5PUFFSU1RVVldYWVowMTIzNDU=",
+            // The floor an unanswered or refused test is padded to; short, so the suite is quick.
+            "budgetowl.notifications.deadline=1s",
             "spring.datasource.hikari.maximum-pool-size=8",
             "spring.datasource.hikari.minimum-idle=1"
         })

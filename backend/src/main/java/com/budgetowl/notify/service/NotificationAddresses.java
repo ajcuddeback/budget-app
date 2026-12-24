@@ -4,39 +4,77 @@ import com.budgetowl.bank.service.PublicAddresses;
 import java.net.Inet4Address;
 import java.net.Inet6Address;
 import java.net.InetAddress;
+import java.net.NetworkInterface;
+import java.net.SocketException;
+import java.util.Arrays;
+import java.util.Enumeration;
 
 /**
  * Which addresses a notification may be sent to (docs/features/notifications.md rule 3, ADR-0074).
  *
  * <ul>
- *   <li><b>Never:</b> anything {@link PublicAddresses} does not call public and that is not one of
- *       the private ranges below — loopback, unspecified, link-local (with {@code
- *       169.254.169.254}), multicast, reserved, documentation, benchmarking, 6to4, Teredo, mapped
- *       and compatible IPv6 — and the cloud metadata services that sit inside an otherwise
- *       acceptable range: {@code 168.63.129.16}, {@code 100.100.100.200} and {@code fd00:ec2::254}.
- *   <li><b>Only with the administrator's home network switch:</b> RFC 1918 ({@code 10/8}, {@code
- *       172.16/12}, {@code 192.168/16}), shared address space {@code 100.64/10}, unique local
- *       {@code fc00::/7}.
+ *   <li><b>Never, even for a listed host:</b> loopback, unspecified, link-local (with {@code
+ *       169.254.169.254}), multicast, the cloud metadata services that sit inside otherwise
+ *       acceptable ranges ({@code 168.63.129.16}, {@code 100.100.100.200}, {@code fd00:ec2::254}),
+ *       the Docker bridge gateway {@code 172.17.0.1}, and every address of this server's own
+ *       network interfaces. Anything else {@link PublicAddresses} does not call public and that is
+ *       not a private range below is refused too.
+ *   <li><b>Only for a destination the administrator listed</b> ({@link LanHosts}): RFC 1918 ({@code
+ *       10/8}, {@code 172.16/12}, {@code 192.168/16}), shared address space {@code 100.64/10},
+ *       unique local {@code fc00::/7}.
  *   <li><b>Plain {@code http}</b> only to one of those private addresses, so a message or a token
  *       never crosses the internet in clear.
  * </ul>
  */
 public final class NotificationAddresses {
 
+    /** Docker's default bridge gateway: the host, as seen from a container. */
+    private static final byte[] DOCKER_GATEWAY = {(byte) 172, 17, 0, 1};
+
     private NotificationAddresses() {}
 
     /**
-     * @param lanAllowed the administrator's switch
+     * @param listed the destination's host and port are on the administrator's list
      * @param plainHttp whether the request would go without TLS
      */
-    public static boolean acceptable(InetAddress address, boolean lanAllowed, boolean plainHttp) {
-        if (isMetadata(address)) {
+    public static boolean acceptable(InetAddress address, boolean listed, boolean plainHttp) {
+        if (isAlwaysRefused(address)) {
             return false;
         }
         if (isPrivate(address)) {
-            return lanAllowed;
+            return listed;
         }
         return !plainHttp && PublicAddresses.isPublic(address);
+    }
+
+    /** Refused whatever the list says. */
+    static boolean isAlwaysRefused(InetAddress address) {
+        return isMetadata(address)
+                || address.isLoopbackAddress()
+                || address.isAnyLocalAddress()
+                || address.isLinkLocalAddress()
+                || address.isMulticastAddress()
+                || Arrays.equals(address.getAddress(), DOCKER_GATEWAY)
+                || isThisServer(address);
+    }
+
+    /** One of the addresses this machine's own interfaces hold. */
+    static boolean isThisServer(InetAddress address) {
+        try {
+            Enumeration<NetworkInterface> interfaces = NetworkInterface.getNetworkInterfaces();
+            while (interfaces != null && interfaces.hasMoreElements()) {
+                Enumeration<InetAddress> own = interfaces.nextElement().getInetAddresses();
+                while (own.hasMoreElements()) {
+                    if (Arrays.equals(own.nextElement().getAddress(), address.getAddress())) {
+                        return true;
+                    }
+                }
+            }
+            return false;
+        } catch (SocketException unreadable) {
+            // Unable to tell: refuse rather than risk calling this server.
+            return true;
+        }
     }
 
     /** RFC 1918, {@code 100.64/10} and {@code fc00::/7}. */
@@ -67,6 +105,6 @@ public final class NotificationAddresses {
         }
         // fd00:ec2::254
         byte[] ec2 = {(byte) 0xfd, 0, 0x0e, (byte) 0xc2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0x02, 0x54};
-        return java.util.Arrays.equals(b, ec2);
+        return Arrays.equals(b, ec2);
     }
 }

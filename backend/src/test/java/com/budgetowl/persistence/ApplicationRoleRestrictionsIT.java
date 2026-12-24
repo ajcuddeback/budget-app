@@ -683,6 +683,87 @@ class ApplicationRoleRestrictionsIT {
                 .doesNotThrowAnyException();
     }
 
+    /**
+     * Notifications (V79) are written as this role: a member's settings row with its sealed
+     * destination, the delivery ledger's claim ({@code INSERT ... ON CONFLICT DO NOTHING}), its
+     * updates and its purge, and the administrator's home-network list. Rolled back.
+     */
+    @Test
+    void canWriteTheNotificationTables() {
+        JdbcTemplate jdbc = new JdbcTemplate(dataSource);
+        UUID household = UUID.randomUUID();
+        UUID user = UUID.randomUUID();
+
+        assertThatCode(
+                        () ->
+                                new TransactionTemplate(transactionManager)
+                                        .executeWithoutResult(
+                                                status -> {
+                                                    jdbc.update(
+                                                            "INSERT INTO users (id, email,"
+                                                                    + " display_name) VALUES (?,"
+                                                                    + " 'grace@example.com',"
+                                                                    + " 'Grace')",
+                                                            user);
+                                                    jdbc.update(
+                                                            "INSERT INTO households (id, name,"
+                                                                    + " base_currency) VALUES (?,"
+                                                                    + " 'Notified', 'USD')",
+                                                            household);
+                                                    jdbc.update(
+                                                            "INSERT INTO household_members (id,"
+                                                                    + " household_id, user_id,"
+                                                                    + " role) VALUES"
+                                                                    + " (gen_random_uuid(), ?, ?,"
+                                                                    + " 'OWNER')",
+                                                            household,
+                                                            user);
+                                                    jdbc.update(
+                                                            "INSERT INTO notification_settings"
+                                                                    + " (user_id, household_id,"
+                                                                    + " bills_due, destination_kind,"
+                                                                    + " destination_host,"
+                                                                    + " target_secret, target_nonce,"
+                                                                    + " target_key_id) VALUES (?, ?,"
+                                                                    + " true, 'NTFY', 'ntfy.lan',"
+                                                                    + " '\\x01'::bytea,"
+                                                                    + " '\\x000000000000000000000000'::bytea,"
+                                                                    + " 'k')",
+                                                            user,
+                                                            household);
+                                                    String claim =
+                                                            "INSERT INTO notification_deliveries"
+                                                                    + " (id, user_id, household_id,"
+                                                                    + " kind, alert_key, status,"
+                                                                    + " attempts) VALUES"
+                                                                    + " (gen_random_uuid(), ?, ?,"
+                                                                    + " 'BILL_DUE', 'BILL:x:2026-12-25',"
+                                                                    + " 'SENDING', 1) ON CONFLICT"
+                                                                    + " (user_id, alert_key) DO"
+                                                                    + " NOTHING";
+                                                    assertThat(jdbc.update(claim, user, household))
+                                                            .isEqualTo(1);
+                                                    assertThat(jdbc.update(claim, user, household))
+                                                            .isZero();
+                                                    jdbc.update(
+                                                            "UPDATE notification_deliveries SET"
+                                                                    + " status = 'SENT' WHERE"
+                                                                    + " user_id = ?",
+                                                            user);
+                                                    jdbc.update(
+                                                            "DELETE FROM notification_deliveries"
+                                                                    + " WHERE user_id = ?",
+                                                            user);
+                                                    jdbc.update(
+                                                            "UPDATE instance_settings SET"
+                                                                    + " notifications_lan_hosts ="
+                                                                    + " ARRAY['ntfy.lan'] WHERE id"
+                                                                    + " = 1");
+                                                    status.setRollbackOnly();
+                                                }))
+                .doesNotThrowAnyException();
+    }
+
     @Test
     void andTheConstraintsItCannotDropStillRefuseBadData() {
         // The point of the whole arrangement, in one assertion: a CHECK the connection cannot drop

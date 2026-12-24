@@ -5,17 +5,21 @@ import com.budgetowl.auth.persistence.UserAccountRepository;
 import com.budgetowl.bank.domain.SealedSecret;
 import com.budgetowl.bank.domain.Secret;
 import com.budgetowl.bank.service.SecretSealer;
+import com.budgetowl.bank.service.UnsealException;
 import com.budgetowl.common.ConflictException;
 import com.budgetowl.common.ErrorCode;
 import com.budgetowl.common.ForbiddenException;
 import com.budgetowl.common.InvalidRequestException;
+import com.budgetowl.config.NotificationProperties;
 import com.budgetowl.household.domain.HouseholdMember;
 import com.budgetowl.household.service.MembershipService;
 import com.budgetowl.instance.domain.InstanceSettings;
 import com.budgetowl.instance.persistence.InstanceSettingsRepository;
+import com.budgetowl.notify.domain.DeliveryFailure;
 import com.budgetowl.notify.domain.DestinationKind;
 import com.budgetowl.notify.domain.NotificationSettings;
 import com.budgetowl.notify.persistence.NotificationSettingsRepository;
+import java.time.Duration;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
@@ -47,6 +51,7 @@ public class NotificationSettingsService {
     private final NotificationOutcomes outcomes;
     private final NotificationTestRateLimiter tests;
     private final TransactionTemplate transaction;
+    private final Duration testFloor;
 
     public NotificationSettingsService(
             NotificationSettingsRepository settings,
@@ -57,7 +62,8 @@ public class NotificationSettingsService {
             NotificationSender sender,
             NotificationOutcomes outcomes,
             NotificationTestRateLimiter tests,
-            PlatformTransactionManager transactions) {
+            PlatformTransactionManager transactions,
+            NotificationProperties properties) {
         this.settings = settings;
         this.memberships = memberships;
         this.instance = instance;
@@ -67,6 +73,7 @@ public class NotificationSettingsService {
         this.outcomes = outcomes;
         this.tests = tests;
         this.transaction = new TransactionTemplate(transactions);
+        this.testFloor = properties.deadline();
     }
 
     @Transactional(readOnly = true)
@@ -130,7 +137,7 @@ public class NotificationSettingsService {
         InstanceSettings current = requireAvailable();
         UUID householdId = memberships.requireMembership(actorId).household().id();
         boolean administrator = isAdministrator(actorId);
-        boolean lan = current.isNotificationsLanAllowed();
+        LanHosts lan = LanHosts.of(current.notificationsLanHosts());
         NotificationTarget target = target(destination, lan);
 
         Optional<NotificationSettings> existing =
@@ -149,7 +156,7 @@ public class NotificationSettingsService {
             } else if (destination.keepToken() && row.hasToken()) {
                 boolean sameServer =
                         row.kind().orElse(null) == DestinationKind.NTFY
-                                && row.host().map(target::sameServerAs).orElse(false);
+                                && savedTarget(row, lan).map(target::sameServer).orElse(false);
                 if (!sameServer) {
                     throw new InvalidRequestException(
                             ErrorCode.NOTIFICATION_TOKEN_HOST_CHANGED,
@@ -203,15 +210,51 @@ public class NotificationSettingsService {
                                                                     "no destination saved"));
                                 }));
         tests.requireAllowed(actorId);
-        boolean lan = currentInstance().isNotificationsLanAllowed();
+        LanHosts lan = LanHosts.of(currentInstance().notificationsLanHosts());
+        long started = System.nanoTime();
         NotificationHttpClient.Outcome outcome = sender.send(row, NotificationContent.test(), lan);
         outcomes.record(row.userId(), row.householdId(), outcome);
+        padToFloor(outcome, started);
         return outcome;
+    }
+
+    /**
+     * An unreachable or refused test always takes the full deadline, so how long the answer took
+     * says nothing about what is at the address (threat A12).
+     */
+    private void padToFloor(NotificationHttpClient.Outcome outcome, long startedNanos) {
+        if (outcome.failure() != DeliveryFailure.UNREACHABLE
+                && outcome.failure() != DeliveryFailure.REJECTED) {
+            return;
+        }
+        long left = testFloor.toNanos() - (System.nanoTime() - startedNanos);
+        if (left <= 0) {
+            return;
+        }
+        try {
+            Thread.sleep(Duration.ofNanos(left));
+        } catch (InterruptedException interrupted) {
+            Thread.currentThread().interrupt();
+        }
+    }
+
+    /** The URL saved now, read back to compare a new one with; empty if it cannot be opened. */
+    private Optional<NotificationTarget> savedTarget(NotificationSettings row, LanHosts lan) {
+        Optional<SealedSecret> sealed = row.sealedTarget();
+        if (sealed.isEmpty()) {
+            return Optional.empty();
+        }
+        try {
+            return NotificationUrlPolicy.stored(
+                    sealer.unseal(sealed.get(), row.targetBinding()).reveal(), lan);
+        } catch (UnsealException unreadable) {
+            return Optional.empty();
+        }
     }
 
     // ----------------------------------------------------------------------------- helpers
 
-    private static NotificationTarget target(NewDestination destination, boolean lan) {
+    private static NotificationTarget target(NewDestination destination, LanHosts lan) {
         try {
             return switch (destination.kind()) {
                 case NTFY -> {
@@ -286,7 +329,7 @@ public class NotificationSettingsService {
                 keyConfigured && current.isNotificationsEnabled(),
                 current.isNotificationsEnabled(),
                 keyConfigured,
-                current.isNotificationsLanAllowed(),
+                LanHosts.of(current.notificationsLanHosts()).entries(),
                 row.kind().orElse(null),
                 row.host().orElse(null),
                 row.hasToken(),

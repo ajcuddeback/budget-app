@@ -74,7 +74,7 @@ public class AdminController {
                                 body.housePriceIndexEnabled(),
                                 body.vinLookupEnabled(),
                                 body.notificationsEnabled(),
-                                body.notificationsLanAllowed())));
+                                body.notificationsLanHosts())));
     }
 
     @GetMapping("/time-zones")

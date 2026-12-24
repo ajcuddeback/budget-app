@@ -122,7 +122,7 @@ public abstract class ApiTestBase extends PostgresTestBase {
                        house_price_index_enabled = false,
                        vin_lookup_enabled = false,
                        notifications_enabled = false,
-                       notifications_lan_allowed = false,
+                       notifications_lan_hosts = '{}',
                        time_zone = NULL,
                        version = 0
                  WHERE id = 1

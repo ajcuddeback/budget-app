@@ -15,12 +15,14 @@ import java.util.concurrent.ExecutionException;
 import java.util.concurrent.FutureTask;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Predicate;
 import javax.net.ssl.SSLContext;
 import org.apache.hc.client5.http.classic.methods.HttpPost;
 import org.apache.hc.client5.http.config.ConnectionConfig;
 import org.apache.hc.client5.http.config.RequestConfig;
 import org.apache.hc.client5.http.config.TlsConfig;
+import org.apache.hc.client5.http.impl.ChainElement;
 import org.apache.hc.client5.http.impl.DefaultSchemePortResolver;
 import org.apache.hc.client5.http.impl.classic.CloseableHttpClient;
 import org.apache.hc.client5.http.impl.classic.HttpClients;
@@ -72,7 +74,7 @@ public final class NotificationHttpClient {
     /** Which addresses a target may reach; {@link NotificationAddresses} in production. */
     @FunctionalInterface
     interface AddressRule {
-        boolean acceptable(InetAddress address, boolean lanAllowed, boolean plainHttp);
+        boolean acceptable(InetAddress address, boolean listed, boolean plainHttp);
     }
 
     private final NotificationDnsResolver.Lookup lookup;
@@ -122,57 +124,77 @@ public final class NotificationHttpClient {
         }
     }
 
-    /** How a send ended. {@code status} is the HTTP status of a {@code REJECTED} answer. */
-    public record Outcome(boolean delivered, DeliveryFailure failure, Integer status) {
+    /**
+     * How a send ended. {@code status} is the HTTP status of a {@code REJECTED} answer.
+     *
+     * @param mayHaveArrived the connection was made, so the request may have been written and acted
+     *     on. A failed send that may have arrived is final, never retried (ADR-0074 decision 6): at
+     *     most once. One that failed before the connection (an address refused, no route, a failed
+     *     TLS handshake) cannot have arrived, and may be tried again
+     */
+    public record Outcome(
+            boolean delivered, DeliveryFailure failure, Integer status, boolean mayHaveArrived) {
 
         static Outcome ok() {
-            return new Outcome(true, null, null);
+            return new Outcome(true, null, null, true);
         }
 
         static Outcome failed(DeliveryFailure failure) {
-            return new Outcome(false, failure, null);
+            return new Outcome(false, failure, null, false);
+        }
+
+        static Outcome unanswered(boolean connected) {
+            return new Outcome(false, DeliveryFailure.UNREACHABLE, null, connected);
         }
 
         static Outcome rejected(int status) {
-            return new Outcome(false, DeliveryFailure.REJECTED, status);
+            return new Outcome(false, DeliveryFailure.REJECTED, status, true);
+        }
+
+        /** Whether a failed send may be tried again without risking a second delivery. */
+        public boolean retryable() {
+            return !delivered && !mayHaveArrived;
         }
     }
 
     /**
-     * @param lanAllowed the administrator's home network switch, as it is now
+     * @param lan the administrator's list of home-network hosts, as it is now
      */
-    public Outcome send(Request request, boolean lanAllowed) {
+    public Outcome send(Request request, LanHosts lan) {
+        boolean listed = lan.lists(request.target());
         HttpClientLogSilencer.install();
-        FutureTask<Outcome> task = new FutureTask<>(() -> exchange(request, lanAllowed));
+        AtomicBoolean connected = new AtomicBoolean();
+        FutureTask<Outcome> task = new FutureTask<>(() -> exchange(request, listed, connected));
         Thread.ofVirtual().name("notification-send").start(task);
         try {
             return task.get(deadline.toMillis(), TimeUnit.MILLISECONDS);
         } catch (TimeoutException late) {
             // Interrupting a virtual thread closes the socket it is blocked on.
             task.cancel(true);
-            return Outcome.failed(DeliveryFailure.UNREACHABLE);
+            return Outcome.unanswered(connected.get());
         } catch (InterruptedException interrupted) {
             task.cancel(true);
             Thread.currentThread().interrupt();
-            return Outcome.failed(DeliveryFailure.UNREACHABLE);
+            return Outcome.unanswered(connected.get());
         } catch (ExecutionException failed) {
             // The cause is not logged or kept: its message can quote the URL.
             return failed.getCause() instanceof NotificationDnsResolver.RefusedAddressException
                     ? Outcome.failed(DeliveryFailure.ADDRESS_REFUSED)
-                    : Outcome.failed(DeliveryFailure.UNREACHABLE);
+                    : Outcome.unanswered(connected.get());
         }
     }
 
-    private Outcome exchange(Request request, boolean lanAllowed) throws IOException {
+    private Outcome exchange(Request request, boolean listed, AtomicBoolean connected)
+            throws IOException {
         NotificationTarget target = request.target();
         boolean plainHttp = !target.https();
-        Predicate<InetAddress> acceptable =
-                address -> rule.acceptable(address, lanAllowed, plainHttp);
+        Predicate<InetAddress> acceptable = address -> rule.acceptable(address, listed, plainHttp);
         HttpPost post = new HttpPost(URI.create(target.url()));
         post.setHeader("User-Agent", USER_AGENT);
         request.headers().forEach(post::setHeader);
         post.setEntity(new ByteArrayEntity(request.body(), request.contentType()));
-        CloseableHttpClient client = client(new NotificationDnsResolver(lookup, acceptable));
+        CloseableHttpClient client =
+                client(new NotificationDnsResolver(lookup, acceptable), connected);
         try {
             // Not closed on its own: closing would read the rest of a body that may be huge. The
             // connection is thrown away instead.
@@ -182,7 +204,11 @@ public final class NotificationHttpClient {
                             post,
                             null);
             int status = response.getCode();
-            drain(response);
+            try {
+                readCapped(response);
+            } catch (IOException cutShort) {
+                // The status line already answered; a server that hangs up after it still did.
+            }
             return status >= 200 && status < 300 ? Outcome.ok() : Outcome.rejected(status);
         } catch (NotificationDnsResolver.RefusedAddressException refused) {
             return Outcome.failed(DeliveryFailure.ADDRESS_REFUSED);
@@ -192,22 +218,27 @@ public final class NotificationHttpClient {
         }
     }
 
-    /** Reads at most {@link #READ_CAP} bytes so a server is not cut off mid-answer, then stops. */
-    private static void drain(ClassicHttpResponse response) throws IOException {
+    /**
+     * Reads at most {@link #READ_CAP} bytes and stops. The stream is deliberately not closed: a
+     * normal close may read the rest of the body. The caller cancels the request and closes the
+     * client with {@code CloseMode.IMMEDIATE}, which drops the connection unread.
+     */
+    private static void readCapped(ClassicHttpResponse response) throws IOException {
         HttpEntity entity = response.getEntity();
         if (entity == null) {
             return;
         }
-        try (InputStream content = entity.getContent()) {
-            if (content != null) {
-                content.readNBytes(READ_CAP);
-            }
-        } catch (IOException ignored) {
-            // The answer is never used; a server that resets after its status line still answered.
+        InputStream content = entity.getContent();
+        if (content != null) {
+            content.readNBytes(READ_CAP);
         }
     }
 
-    private CloseableHttpClient client(NotificationDnsResolver resolver) {
+    /**
+     * @param connected set once the connection (and its TLS handshake) is made, just before the
+     *     request is written: from then on a failure may follow a delivery
+     */
+    private CloseableHttpClient client(NotificationDnsResolver resolver, AtomicBoolean connected) {
         Timeout timeout = Timeout.ofMilliseconds(deadline.toMillis());
         TlsSocketStrategy strategy = new DefaultClientTlsStrategy(tls);
         BasicHttpClientConnectionManager connections =
@@ -242,6 +273,13 @@ public final class NotificationHttpClient {
                                 .setResponseTimeout(timeout)
                                 .build())
                 .setConnectionReuseStrategy((req, resp, context) -> false)
+                .addExecInterceptorAfter(
+                        ChainElement.CONNECT.name(),
+                        "budgetowl-connected",
+                        (req, scope, chain) -> {
+                            connected.set(true);
+                            return chain.proceed(req, scope);
+                        })
                 .disableRedirectHandling()
                 .disableAutomaticRetries()
                 .disableCookieManagement()

@@ -6,8 +6,11 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import jakarta.persistence.Version;
 import java.time.Instant;
+import java.util.List;
 import java.util.Objects;
+import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.annotations.UpdateTimestamp;
+import org.hibernate.type.SqlTypes;
 
 /**
  * The runtime configuration of this instance: one row, forever.
@@ -90,9 +93,14 @@ public class InstanceSettings {
     @Column(name = "notifications_enabled", nullable = false)
     private boolean notificationsEnabled;
 
-    /** Whether a notification destination may be on a private address, and then over http (V79). */
-    @Column(name = "notifications_lan_allowed", nullable = false)
-    private boolean notificationsLanAllowed;
+    /**
+     * The home-network hosts a notification may be sent to (V79, ADR-0074): exact {@code host} or
+     * {@code host:port} entries, at most ten, checked by the notification service before they are
+     * stored.
+     */
+    @JdbcTypeCode(SqlTypes.ARRAY)
+    @Column(name = "notifications_lan_hosts", nullable = false)
+    private String[] notificationsLanHosts = new String[0];
 
     /**
      * The zone "today" is read in (V45, ADR-0053); null until chosen, and then UTC. The service
@@ -308,13 +316,13 @@ public class InstanceSettings {
         this.notificationsEnabled = allowed;
     }
 
-    public boolean isNotificationsLanAllowed() {
-        return notificationsLanAllowed;
+    public List<String> notificationsLanHosts() {
+        return List.of(notificationsLanHosts);
     }
 
-    /** Private addresses, and http to them, for notification destinations (ADR-0074). */
-    public void allowNotificationsOnLan(boolean allowed) {
-        this.notificationsLanAllowed = allowed;
+    /** Replaces the home-network hosts notifications may go to; already checked by the caller. */
+    public void listNotificationLanHosts(List<String> hosts) {
+        this.notificationsLanHosts = hosts.toArray(String[]::new);
     }
 
     public String timeZone() {
@@ -378,8 +386,8 @@ public class InstanceSettings {
                 + vinLookupEnabled
                 + ", notificationsEnabled="
                 + notificationsEnabled
-                + ", notificationsLanAllowed="
-                + notificationsLanAllowed
+                + ", notificationsLanHosts="
+                + notificationsLanHosts.length
                 + "]";
     }
 }

@@ -12,8 +12,10 @@ import java.util.regex.Pattern;
  * every send.
  *
  * <ul>
- *   <li>{@code https}, or {@code http} only with the home network switch on.
- *   <li>A DNS name (not {@code localhost}), an IPv4 literal or a bracketed IPv6 literal.
+ *   <li>{@code https}, or {@code http} only to a host the administrator listed ({@link LanHosts}).
+ *   <li>A DNS name (not {@code localhost}), an IPv4 literal or a bracketed IPv6 literal. A
+ *       single-label name ({@code db}, {@code api}: what a container network answers to) only when
+ *       it is listed exactly.
  *   <li>The scheme's port, or a port from 1024 up: no request to a mail or other system service.
  *   <li>No user name or password, no fragment; a query only on a webhook.
  *   <li>At most 2,048 printable ASCII characters.
@@ -69,7 +71,7 @@ public final class NotificationUrlPolicy {
      *
      * @throws Refused naming {@code serverUrl} or {@code topic}
      */
-    public static NotificationTarget ntfy(String serverUrl, String topic, boolean lanAllowed)
+    public static NotificationTarget ntfy(String serverUrl, String topic, LanHosts lan)
             throws Refused {
         if (topic == null || !TOPIC.matcher(topic).matches()) {
             throw new Refused("topic");
@@ -79,7 +81,7 @@ public final class NotificationUrlPolicy {
             trimmed = trimmed.substring(0, trimmed.length() - 1);
         }
         NotificationTarget server =
-                parse(trimmed, lanAllowed, false).orElseThrow(() -> new Refused("serverUrl"));
+                parse(trimmed, lan, false).orElseThrow(() -> new Refused("serverUrl"));
         String path = server.pathAndQuery().equals("/") ? "" : server.pathAndQuery();
         return new NotificationTarget(
                 server.https(), server.host(), server.port(), path + "/" + topic);
@@ -88,17 +90,17 @@ public final class NotificationUrlPolicy {
     /**
      * @throws Refused naming {@code webhookUrl}
      */
-    public static NotificationTarget webhook(String url, boolean lanAllowed) throws Refused {
-        return parse(url == null ? null : url.strip(), lanAllowed, true)
+    public static NotificationTarget webhook(String url, LanHosts lan) throws Refused {
+        return parse(url == null ? null : url.strip(), lan, true)
                 .orElseThrow(() -> new Refused("webhookUrl"));
     }
 
     /**
-     * A URL that was sealed, read back for a send: the same rules, with the home network switch as
+     * A URL that was sealed, read back for a send: the same rules, with the administrator's list as
      * it is now. Empty if it no longer passes.
      */
-    public static Optional<NotificationTarget> stored(String url, boolean lanAllowed) {
-        return parse(url, lanAllowed, true);
+    public static Optional<NotificationTarget> stored(String url, LanHosts lan) {
+        return parse(url, lan, true);
     }
 
     /**
@@ -111,7 +113,7 @@ public final class NotificationUrlPolicy {
     }
 
     private static Optional<NotificationTarget> parse(
-            String text, boolean lanAllowed, boolean queryAllowed) {
+            String text, LanHosts lan, boolean queryAllowed) {
         if (text == null
                 || text.isEmpty()
                 || text.length() > MAXIMUM_URL_LENGTH
@@ -126,7 +128,7 @@ public final class NotificationUrlPolicy {
         }
         String scheme = uri.getScheme() == null ? "" : uri.getScheme().toLowerCase(Locale.ROOT);
         boolean https = "https".equals(scheme);
-        if (!https && !("http".equals(scheme) && lanAllowed)) {
+        if (!https && !"http".equals(scheme)) {
             return Optional.empty();
         }
         if (uri.getRawUserInfo() != null
@@ -147,7 +149,13 @@ public final class NotificationUrlPolicy {
         String path =
                 uri.getRawPath() == null || uri.getRawPath().isEmpty() ? "/" : uri.getRawPath();
         String query = uri.getRawQuery() == null ? "" : "?" + uri.getRawQuery();
-        return Optional.of(new NotificationTarget(https, host.get(), port, path + query));
+        NotificationTarget target = new NotificationTarget(https, host.get(), port, path + query);
+        boolean listed = lan.lists(target);
+        boolean singleLabel = !host.get().contains(".") && !host.get().contains(":");
+        if (!https && !listed || singleLabel && !listed) {
+            return Optional.empty();
+        }
+        return Optional.of(target);
     }
 
     private static Optional<String> host(String host) {

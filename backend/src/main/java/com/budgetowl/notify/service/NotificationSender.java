@@ -44,10 +44,10 @@ public class NotificationSender {
     /**
      * @param settings read in a transaction that has ended; only its sealed values and kind are
      *     used
-     * @param lanAllowed the administrator's home network switch, as it is now
+     * @param lan the administrator's list of home-network hosts, as it is now
      */
     public NotificationHttpClient.Outcome send(
-            NotificationSettings settings, NotificationMessage message, boolean lanAllowed) {
+            NotificationSettings settings, NotificationMessage message, LanHosts lan) {
         Optional<DestinationKind> kind = settings.kind();
         Optional<SealedSecret> sealedTarget = settings.sealedTarget();
         if (kind.isEmpty() || sealedTarget.isEmpty()) {
@@ -66,10 +66,9 @@ public class NotificationSender {
         } catch (UnsealException unreadable) {
             return NotificationHttpClient.Outcome.failed(DeliveryFailure.KEY_UNAVAILABLE);
         }
-        Optional<NotificationTarget> target =
-                NotificationUrlPolicy.stored(url.reveal(), lanAllowed);
+        Optional<NotificationTarget> target = NotificationUrlPolicy.stored(url.reveal(), lan);
         if (target.isEmpty()) {
-            // Saved under a home network switch that has since been turned off, say.
+            // Saved for a listed host the administrator has since taken off the list, say.
             return NotificationHttpClient.Outcome.failed(DeliveryFailure.ADDRESS_REFUSED);
         }
         NotificationHttpClient.Request request =
@@ -77,7 +76,7 @@ public class NotificationSender {
                     case NTFY -> ntfy(target.get(), token, message);
                     case WEBHOOK -> webhook(target.get(), message);
                 };
-        return client.send(request, lanAllowed);
+        return client.send(request, lan);
     }
 
     private static NotificationHttpClient.Request ntfy(

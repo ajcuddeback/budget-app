@@ -3,7 +3,12 @@ package com.budgetowl.notify.service;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.net.InetAddress;
+import java.net.NetworkInterface;
 import java.net.UnknownHostException;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
@@ -33,9 +38,10 @@ class NotificationAddressesTest {
                 "198.18.0.1",
                 "2001:db8::1",
                 "2002:7f00:1::",
-                "ff02::1"
+                "ff02::1",
+                "172.17.0.1"
             })
-    void refusesLoopbackLinkLocalMetadataAndReservedAddressesEvenWithTheHomeNetworkSwitch(
+    void refusesLoopbackLinkLocalMetadataTheDockerGatewayAndReservedAddressesEvenWhenListed(
             String literal) throws Exception {
         InetAddress address = at(literal);
 
@@ -55,8 +61,7 @@ class NotificationAddressesTest {
                 "100.127.255.1",
                 "fd12:3456::1"
             })
-    void refusesPrivateAddressesUnlessTheAdministratorAllowsTheHomeNetwork(String literal)
-            throws Exception {
+    void refusesPrivateAddressesUnlessTheDestinationIsListed(String literal) throws Exception {
         InetAddress address = at(literal);
 
         assertThat(NotificationAddresses.acceptable(address, false, false)).isFalse();
@@ -65,7 +70,7 @@ class NotificationAddressesTest {
 
     @ParameterizedTest
     @ValueSource(strings = {"10.0.0.5", "192.168.1.10", "fd12:3456::1"})
-    void acceptsPlainHttpToAPrivateAddressOnlyWithTheHomeNetworkSwitch(String literal)
+    void acceptsPlainHttpToAPrivateAddressOnlyForAListedDestination(String literal)
             throws Exception {
         InetAddress address = at(literal);
 
@@ -90,5 +95,20 @@ class NotificationAddressesTest {
         InetAddress address = at(literal);
 
         assertThat(NotificationAddresses.isPrivate(address)).isFalse();
+    }
+
+    @Test
+    void refusesEveryAddressOfThisServersOwnInterfacesEvenWhenListed() throws Exception {
+        List<InetAddress> own = new ArrayList<>();
+        for (NetworkInterface face : Collections.list(NetworkInterface.getNetworkInterfaces())) {
+            own.addAll(Collections.list(face.getInetAddresses()));
+        }
+
+        assertThat(own).isNotEmpty();
+        for (InetAddress address : own) {
+            assertThat(NotificationAddresses.acceptable(address, true, false))
+                    .as(address.getHostAddress())
+                    .isFalse();
+        }
     }
 }

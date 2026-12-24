@@ -78,7 +78,7 @@ public final class AdminResponses {
             boolean vinLookupEnabled,
             String vinLookupSource,
             boolean notificationsEnabled,
-            boolean notificationsLanAllowed,
+            List<String> notificationsLanHosts,
             boolean notificationsConfigured) {
 
         static SettingsResponse of(SettingsView view) {
@@ -106,7 +106,7 @@ public final class AdminResponses {
                     view.vinLookupEnabled(),
                     view.vinLookupSource(),
                     view.notificationsEnabled(),
-                    view.notificationsLanAllowed(),
+                    view.notificationsLanHosts(),
                     view.notificationsConfigured());
         }
     }

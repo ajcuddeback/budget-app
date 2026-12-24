@@ -56,7 +56,7 @@ class NotificationIT extends NotificationTestBase {
         assertThat(on.status()).isEqualTo(200);
         assertThat(on.body())
                 .contains("\"notificationsEnabled\":true")
-                .contains("\"notificationsLanAllowed\":false")
+                .contains("\"notificationsLanHosts\":[]")
                 .contains("\"notificationsConfigured\":true");
         assertThat(household.member().get("/api/notification-settings").body())
                 .contains("\"available\":true");
@@ -193,33 +193,120 @@ class NotificationIT extends NotificationTestBase {
                 .contains("\"retryAfter\":\"");
     }
 
+    private ApiResponse listLanHosts(ApiClient owner, String json) {
+        long version = owner.get("/api/admin/settings").numberField("version");
+        return owner.patch(
+                "/api/admin/settings",
+                "{\"notificationsLanHosts\":%s,\"version\":%d}".formatted(json, version));
+    }
+
+    private ApiResponse webhookTo(ApiClient member, String url) {
+        return member.put(
+                "/api/notification-settings/destination",
+                "{\"kind\":\"WEBHOOK\",\"webhookUrl\":\"%s\"}".formatted(url));
+    }
+
     @Test
-    void plainHttpIsRefusedUnlessTheHomeNetworkIsAllowed() {
+    void plainHttpIsRefusedUnlessTheHostAndPortAreListed() {
         Household household = seedHousehold();
         switchNotificationsOn();
 
-        ApiResponse refused =
-                household
-                        .member()
-                        .put(
-                                "/api/notification-settings/destination",
-                                "{\"kind\":\"NTFY\",\"serverUrl\":\"http://192.168.1.10\","
-                                        + "\"topic\":\"a\"}");
-        jdbc.update("UPDATE instance_settings SET notifications_lan_allowed = true WHERE id = 1");
-        ApiResponse allowed =
-                household
-                        .member()
-                        .put(
-                                "/api/notification-settings/destination",
-                                "{\"kind\":\"NTFY\",\"serverUrl\":\"http://192.168.1.10\","
-                                        + "\"topic\":\"a\"}");
+        ApiResponse refused = webhookTo(household.member(), "http://192.168.1.10:8080/hook");
+        ApiResponse listed = listLanHosts(household.owner(), "[\"192.168.1.10:8080\"]");
+        ApiResponse allowed = webhookTo(household.member(), "http://192.168.1.10:8080/hook");
+        ApiResponse otherPort = webhookTo(household.member(), "http://192.168.1.10:8081/hook");
 
         assertThat(refused.status()).isEqualTo(400);
         assertThat(refused.body())
                 .contains("notification-destination-invalid")
-                .contains("serverUrl")
+                .contains("webhookUrl")
                 .doesNotContain("192.168");
+        assertThat(listed.body()).contains("\"notificationsLanHosts\":[\"192.168.1.10:8080\"]");
         assertThat(allowed.status()).isEqualTo(200);
+        assertThat(otherPort.status()).isEqualTo(400);
+    }
+
+    @Test
+    void anUnlistedPrivateHostAndASingleLabelNameAreRefused() {
+        Household household = seedHousehold();
+        switchNotificationsOn();
+        listLanHosts(household.owner(), "[\"ntfy.lan\"]");
+
+        ApiResponse singleLabel = webhookTo(household.member(), "https://db:8443/hook");
+        webhookTo(household.member(), "https://10.0.0.7:8443/hook");
+        ApiResponse unlisted = household.member().post("/api/notification-settings/test", "{}");
+
+        assertThat(singleLabel.status()).isEqualTo(400);
+        assertThat(unlisted.body()).contains("\"failure\":\"ADDRESS_REFUSED\"");
+        assertThat(STUB.requests).isEmpty();
+    }
+
+    @Test
+    void theAdministratorCannotListTheDockerGatewayLoopbackOrAPublicAddress() {
+        Household household = seedHousehold();
+
+        for (String entry : new String[] {"172.17.0.1:2375", "127.0.0.1", "8.8.8.8", "localhost"}) {
+            ApiResponse refused =
+                    listLanHosts(household.owner(), "[\"ntfy.lan\",\"%s\"]".formatted(entry));
+
+            assertThat(refused.status()).as(entry).isEqualTo(400);
+            assertThat(refused.body()).contains("notificationsLanHosts").doesNotContain(entry);
+        }
+    }
+
+    @Test
+    void onlyTheAdministratorListsHomeNetworkHosts() {
+        Household household = seedHousehold();
+        long version = household.owner().get("/api/admin/settings").numberField("version");
+
+        ApiResponse member =
+                household
+                        .member()
+                        .patch(
+                                "/api/admin/settings",
+                                "{\"notificationsLanHosts\":[\"ntfy.lan\"],\"version\":%d}"
+                                        .formatted(version));
+
+        assertThat(member.status()).isEqualTo(403);
+    }
+
+    @Test
+    void aSavedTokenIsNeverKeptFromHttpsToHttpOnTheSameHostAndPort() {
+        Household household = seedHousehold();
+        switchNotificationsOn();
+        listLanHosts(household.owner(), "[\"192.168.1.10:8443\"]");
+        household
+                .member()
+                .put(
+                        "/api/notification-settings/destination",
+                        "{\"kind\":\"NTFY\",\"serverUrl\":\"https://192.168.1.10:8443\","
+                                + "\"topic\":\"a\",\"token\":\"tk_SENTINEL\"}");
+
+        ApiResponse downgraded =
+                household
+                        .member()
+                        .put(
+                                "/api/notification-settings/destination",
+                                "{\"kind\":\"NTFY\",\"serverUrl\":\"http://192.168.1.10:8443\","
+                                        + "\"topic\":\"a\",\"keepToken\":true}");
+
+        assertThat(downgraded.status()).isEqualTo(422);
+        assertThat(downgraded.body()).contains("notification-token-host-changed");
+    }
+
+    @Test
+    void anUnansweredOrRefusedTestAlwaysTakesTheFullDeadline() {
+        Household household = seedHousehold();
+        switchNotificationsOn();
+        saveNtfy(household.member(), "budget", null);
+        STUB.answer(new StubDestination.Answer(401, null, java.time.Duration.ZERO, 0));
+
+        long started = System.nanoTime();
+        ApiResponse test = household.member().post("/api/notification-settings/test", "{}");
+        java.time.Duration took = java.time.Duration.ofNanos(System.nanoTime() - started);
+
+        assertThat(test.body()).contains("\"failure\":\"REJECTED\"");
+        assertThat(took).isGreaterThanOrEqualTo(java.time.Duration.ofSeconds(1));
     }
 
     @Test

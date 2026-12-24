@@ -5,6 +5,7 @@ import com.budgetowl.notify.domain.DestinationKind;
 import com.budgetowl.notify.service.NotificationHttpClient;
 import com.budgetowl.notify.service.NotificationSettingsView;
 import java.time.Instant;
+import java.util.List;
 
 /** Response bodies. <b>No URL, topic or token, ever</b>: the host and "token saved" only. */
 public final class NotificationResponses {
@@ -13,6 +14,8 @@ public final class NotificationResponses {
 
     /**
      * @param available the administrator has switched notifications on and the key is set
+     * @param lanHosts the home-network hosts a destination may name, as the administrator lists
+     *     them
      * @param destination null with none saved
      * @param systemHealthOffered the caller is the instance administrator
      * @param lastFailure why the last send failed, when the last send failed
@@ -22,7 +25,7 @@ public final class NotificationResponses {
             boolean available,
             boolean instanceEnabled,
             boolean keyConfigured,
-            boolean lanAllowed,
+            List<String> lanHosts,
             Destination destination,
             boolean billsDue,
             boolean debtPaymentsDue,
@@ -43,7 +46,7 @@ public final class NotificationResponses {
                     view.available(),
                     view.instanceEnabled(),
                     view.keyConfigured(),
-                    view.lanAllowed(),
+                    view.lanHosts(),
                     view.kind() == null
                             ? null
                             : new Destination(view.kind(), view.host(), view.tokenSaved()),
