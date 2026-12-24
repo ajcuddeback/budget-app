@@ -9,7 +9,7 @@ import 'package:material_ui/material_ui.dart';
 /// and behave alike.
 ///
 /// It opens on nothing: the caller passes the choice, and only the server's `suggested` candidate
-/// is ever chosen for a person (and the form does not even do that). Presentational: the owner
+/// is ever chosen for a person. Presentational: the owner
 /// holds the choice, the two ticks and the request.
 class PlanCandidateOptions extends StatelessWidget {
   const PlanCandidateOptions({

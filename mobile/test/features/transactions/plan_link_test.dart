@@ -162,7 +162,9 @@ void main() {
       expect(found.bills[2].suggestedBy, SuggestedBy.other);
       expect(SuggestedBy.parse(null), isNull);
       // None of them throws, and the first suggested one is the suggestion.
-      expect(found.suggestion?.name, 'Electricity');
+      expect(found.suggestedKey, found.bills[0].key);
+      expect(found.suggestedByFor(found.bills[0].key), SuggestedBy.nameMatch);
+      expect(found.suggestedByFor(found.bills[1].key), SuggestedBy.other);
     });
 
     test('a kind or reason it does not know is no question', () {

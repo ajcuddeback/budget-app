@@ -13,11 +13,15 @@ import 'package:material_ui/material_ui.dart';
 
 /// "Pays a bill" (money out) or "Paycheck" (money in), on the entry form (#115).
 ///
-/// **Optional, collapsed and quiet, and it opens on nothing linked.** The options come from the
-/// server's `GET /api/plan-candidates` for the form as it stands (the date, direction, account and
-/// payee), asked again a moment after any of them changes. The list is the server's: a week either
-/// side of the date, short. If the server names one as `suggested`, one line says so under the field
-/// with a **Link** button. Nothing is ever chosen for the person.
+/// **Optional, collapsed and quiet.** The options come from the server's `GET /api/plan-candidates`
+/// for the form as it stands (the date, direction, account and payee), asked again a moment after
+/// any of them changes. The list is the server's: a week either side of the date, short.
+///
+/// **Pre-filled only with the server's suggestion** (#115), which it makes only for a charge rule
+/// or a payee named like the bill, never on the amount alone, and only while [prefill] holds (a new
+/// transaction with no envelope chosen) and the person has not touched the field. The reason is the
+/// field's hint. A re-read that no longer suggests it puts the field back on the new suggestion, or
+/// on *Not linked*. Once the person chooses anything, *Not linked* included, it is theirs.
 ///
 /// The choice goes back as [onChanged]: the body of `planLink`, built from what the server listed,
 /// or null for nothing linked. The field is **hidden** (and reports null) when there is nothing to
@@ -34,9 +38,13 @@ class PlanLinkField extends ConsumerStatefulWidget {
     required this.amount,
     required this.payeeName,
     required this.onChanged,
+    this.prefill = false,
     this.onPending,
     super.key,
   });
+
+  /// Whether the server's suggestion may be chosen for the person: a new transaction, no envelope.
+  final bool prefill;
 
   final CalendarDate date;
   final bool outgoing;
@@ -68,6 +76,12 @@ class _PlanLinkFieldState extends ConsumerState<PlanLinkField> {
   bool _remember = false;
   bool _recordDebt = false;
   bool _open = false;
+
+  /// The person has chosen, or ticked something, themselves: nothing is chosen for them again.
+  bool _touched = false;
+
+  /// [_choice] is the server's suggestion, chosen for the person.
+  bool _prefilled = false;
   Timer? _debounce;
   int _asked = 0;
   bool _pending = false;
@@ -160,9 +174,13 @@ class _PlanLinkFieldState extends ConsumerState<PlanLinkField> {
       if (!mounted || turn != _asked) return;
       setState(() {
         _candidates = found;
-        // A choice the new list does not offer is dropped, not carried to another bill.
-        if (found.describe(_choice) == null) {
+        if (widget.prefill && !_touched) {
+          _choice = found.suggestedKey;
+          _prefilled = _choice != null;
+        } else if (found.describe(_choice) == null) {
+          // A choice the new list does not offer is dropped, not carried to another bill.
           _choice = null;
+          _prefilled = false;
           _remember = false;
           _recordDebt = false;
         }
@@ -179,6 +197,7 @@ class _PlanLinkFieldState extends ConsumerState<PlanLinkField> {
     setState(() {
       _candidates = null;
       _choice = null;
+      _prefilled = false;
       _remember = false;
       _recordDebt = false;
     });
@@ -187,6 +206,8 @@ class _PlanLinkFieldState extends ConsumerState<PlanLinkField> {
 
   void _choose(String? key) {
     setState(() {
+      _touched = true;
+      _prefilled = false;
       _choice = key;
       _remember = false;
       _recordDebt = false;
@@ -234,7 +255,6 @@ class _PlanLinkFieldState extends ConsumerState<PlanLinkField> {
         ),
       );
     }
-    final suggestion = found.suggestion;
     final title = widget.outgoing ? l.transactions_paysBill : l.transactions_paycheck;
     final bill = found.billFor(_choice);
     final paycheck = found.income.where((one) => one.key == _choice).firstOrNull;
@@ -251,6 +271,17 @@ class _PlanLinkFieldState extends ConsumerState<PlanLinkField> {
             context.money(paycheck.plannedAmount),
           )
         : l.transactions_planNone;
+    // Collapsed on a choice made for the person, the hint says why; opened, the chosen row's own
+    // tag says it, and the hint is the plain one.
+    final hint = _open
+        ? (widget.outgoing ? l.transactions_planBillHint : l.transactions_planIncomeHint)
+        : !_prefilled
+        ? null
+        : switch (found.suggestedByFor(_choice)) {
+            SuggestedBy.ruleMatch => l.planLink_suggestedRule,
+            SuggestedBy.nameMatch => l.planLink_suggestedName,
+            SuggestedBy.other || null => null,
+          };
 
     return Padding(
       // The gap to the next field belongs to the field, so a hidden one leaves none.
@@ -285,11 +316,8 @@ class _PlanLinkFieldState extends ConsumerState<PlanLinkField> {
               ),
             ),
           ),
-          if (_open) ...[
-            Text(
-              widget.outgoing ? l.transactions_planBillHint : l.transactions_planIncomeHint,
-              style: text.bodySmall?.copyWith(color: c.muted),
-            ),
+          if (hint != null) Text(hint, style: text.bodySmall?.copyWith(color: c.muted)),
+          if (_open)
             PlanCandidateOptions(
               candidates: found,
               choice: _choice,
@@ -299,45 +327,21 @@ class _PlanLinkFieldState extends ConsumerState<PlanLinkField> {
               payee: widget.payeeName.trim(),
               remember: _remember,
               onRemember: (on) {
-                setState(() => _remember = on);
+                setState(() {
+                  _touched = true;
+                  _remember = on;
+                });
                 _report();
               },
               recordDebt: _recordDebt,
               onRecordDebt: (on) {
-                setState(() => _recordDebt = on);
+                setState(() {
+                  _touched = true;
+                  _recordDebt = on;
+                });
                 _report();
               },
               noneLabel: l.transactions_planNone,
-            ),
-          ] else if (_choice == null && suggestion != null)
-            Padding(
-              padding: const EdgeInsetsDirectional.only(top: SpaceTokens.s1),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      suggestion.income
-                          ? l.transactions_phone_planSuggestionIncome(
-                              suggestion.name,
-                              context.date(suggestion.date),
-                            )
-                          : l.transactions_planSuggestion(
-                              suggestion.name,
-                              context.date(suggestion.date),
-                            ),
-                      style: text.bodyMedium,
-                    ),
-                  ),
-                  TextButton(
-                    style: ButtonStyle(minimumSize: WidgetStateProperty.all(const Size(48, 48))),
-                    onPressed: () {
-                      setState(() => _open = true);
-                      _choose(suggestion.key);
-                    },
-                    child: Text(l.transactions_planLinkIt),
-                  ),
-                ],
-              ),
             ),
           Text(l.transactions_planLater, style: text.bodySmall?.copyWith(color: c.muted)),
         ],

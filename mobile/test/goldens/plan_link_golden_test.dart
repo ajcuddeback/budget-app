@@ -79,7 +79,6 @@ Future<TestPhone> _form(
   Variant v,
   PlanLinkShape shape, {
   bool open = false,
-  bool link = false,
   bool save = false,
 }) async {
   final phone = await _ledger(tester, v, shape);
@@ -102,11 +101,7 @@ Future<TestPhone> _form(
     await tester.pumpAndSettle();
   }
 
-  if (link) {
-    await reveal(find.text('Link'));
-    await tester.tap(find.text('Link'));
-    await settle(tester);
-  } else if (open) {
+  if (open) {
     await reveal(find.text('Pays a bill'));
     await tester.tap(find.text('Pays a bill'));
     await settle(tester);
@@ -275,7 +270,8 @@ final List<Scenario> scenarios = [
     return phone;
   }),
 
-  // The entry form's "Pays a bill": collapsed, with the server's one suggestion and its Link button.
+  // The entry form's "Pays a bill": collapsed, pre-filled with the server's suggestion (by name),
+  // and the reason as its hint.
   Scenario('pays-a-bill-suggestion', everyWay, (tester, v) => _form(tester, v, _formShape())),
 
   // Nothing due near the date: the field stays, off, and says so.
@@ -285,12 +281,13 @@ final List<Scenario> scenarios = [
     (tester, v) => _form(tester, v, PlanLinkShape(answerSaves: true)..form = formQuestion()),
   ),
 
-  // Opened and linked: every candidate with its tags, "remember this payee" and the debt option.
+  // Opened on the pre-filled bill: every candidate with its tags, "remember this payee" and the
+  // debt option.
   Scenario('pays-a-bill-open', [
     light,
     dark,
     large,
-  ], (tester, v) => _form(tester, v, _formShape(), link: true)),
+  ], (tester, v) => _form(tester, v, _formShape(), open: true)),
 
   // "Already recorded?" before a new save.
   Scenario(

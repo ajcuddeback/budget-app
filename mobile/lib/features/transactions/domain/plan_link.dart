@@ -199,26 +199,14 @@ final class PlanCandidates {
     return null;
   }
 
-  /// The server's one suggestion, for the single line under the form's field. Never ranked here.
-  PlanSuggestion? get suggestion {
+  /// Why the server suggested [key]'s candidate; null when it did not suggest that one.
+  SuggestedBy? suggestedByFor(String? key) {
     for (final bill in bills) {
-      if (bill.suggested) {
-        return PlanSuggestion(
-          key: bill.key,
-          name: bill.billName,
-          date: bill.dueDate,
-          income: false,
-        );
-      }
+      if (bill.key == key && bill.suggested) return bill.suggestedBy ?? SuggestedBy.other;
     }
     for (final paycheck in income) {
-      if (paycheck.suggested) {
-        return PlanSuggestion(
-          key: paycheck.key,
-          name: paycheck.incomeSourceName,
-          date: paycheck.payDate,
-          income: true,
-        );
+      if (paycheck.key == key && paycheck.suggested) {
+        return paycheck.suggestedBy ?? SuggestedBy.other;
       }
     }
     return null;
@@ -275,7 +263,7 @@ final class PlanCandidates {
   }
 }
 
-/// What the one-line "Looks like Electric, due Dec 12" says.
+/// A listed candidate's name and date, for the collapsed field's summary.
 final class PlanSuggestion {
   const PlanSuggestion({
     required this.key,
