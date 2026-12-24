@@ -20,6 +20,7 @@ import java.util.UUID;
  * @param accountId optional. The debt's currency <b>is</b> that account's where it is set
  * @param billId optional, and the only thing that keeps a minimum from being counted twice. Named
  *     by the household, never inferred
+ * @param creditLimit optional, on a revolving debt not held at a card (#64)
  */
 public record NewDebt(
         String name,
@@ -38,7 +39,8 @@ public record NewDebt(
         UUID accountId,
         UUID billId,
         String payUrl,
-        OptionalTerms optional) {
+        OptionalTerms optional,
+        String creditLimit) {
 
     public NewDebt {
         optional = optional == null ? OptionalTerms.none() : optional;

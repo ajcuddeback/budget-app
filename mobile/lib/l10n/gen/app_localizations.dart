@@ -8150,6 +8150,150 @@ abstract class AppLocalizations {
   /// **'Connect to your server'**
   String get connect_title;
 
+  /// Web en.json "creditUsage.available".
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} available'**
+  String creditUsage_available(String amount);
+
+  /// Web en.json "creditUsage.debtLimitHint".
+  ///
+  /// In en, this message translates to:
+  /// **'Optional. With a limit, the plan shows how much of it you\'re using.'**
+  String get creditUsage_debtLimitHint;
+
+  /// Web en.json "creditUsage.high".
+  ///
+  /// In en, this message translates to:
+  /// **'Over {percent} used. This is close to the limit.'**
+  String creditUsage_high(String percent);
+
+  /// Web en.json "creditUsage.highPercent".
+  ///
+  /// In en, this message translates to:
+  /// **'Strong warning above (%)'**
+  String get creditUsage_highPercent;
+
+  /// Web en.json "creditUsage.levels".
+  ///
+  /// In en, this message translates to:
+  /// **'Usage notes'**
+  String get creditUsage_levels;
+
+  /// Web en.json "creditUsage.levelsHint".
+  ///
+  /// In en, this message translates to:
+  /// **'Whole numbers from 1 to 100, each higher than the one before.'**
+  String get creditUsage_levelsHint;
+
+  /// Web en.json "creditUsage.levelsLede".
+  ///
+  /// In en, this message translates to:
+  /// **'These apply to every card and line of credit in the household.'**
+  String get creditUsage_levelsLede;
+
+  /// Web en.json "creditUsage.levelsOffSummary".
+  ///
+  /// In en, this message translates to:
+  /// **'Usage notes are off.'**
+  String get creditUsage_levelsOffSummary;
+
+  /// Web en.json "creditUsage.levelsOn".
+  ///
+  /// In en, this message translates to:
+  /// **'Show a note as a card fills up'**
+  String get creditUsage_levelsOn;
+
+  /// Web en.json "creditUsage.levelsSaved".
+  ///
+  /// In en, this message translates to:
+  /// **'Usage notes saved.'**
+  String get creditUsage_levelsSaved;
+
+  /// Web en.json "creditUsage.levelsSummary".
+  ///
+  /// In en, this message translates to:
+  /// **'Notes above {note}, {warning} and {high} of a limit.'**
+  String creditUsage_levelsSummary(String note, String warning, String high);
+
+  /// Web en.json "creditUsage.levelsTitle".
+  ///
+  /// In en, this message translates to:
+  /// **'When to note card usage'**
+  String get creditUsage_levelsTitle;
+
+  /// Web en.json "creditUsage.limitOnCard".
+  ///
+  /// In en, this message translates to:
+  /// **'The limit is the card\'s. Change it on the accounts page.'**
+  String get creditUsage_limitOnCard;
+
+  /// Web en.json "creditUsage.meterLabel".
+  ///
+  /// In en, this message translates to:
+  /// **'Credit used'**
+  String get creditUsage_meterLabel;
+
+  /// Web en.json "creditUsage.meterLabelNamed".
+  ///
+  /// In en, this message translates to:
+  /// **'{name}: credit used'**
+  String creditUsage_meterLabelNamed(String name);
+
+  /// Web en.json "creditUsage.meterText".
+  ///
+  /// In en, this message translates to:
+  /// **'{percent} of the limit used'**
+  String creditUsage_meterText(String percent);
+
+  /// Web en.json "creditUsage.note".
+  ///
+  /// In en, this message translates to:
+  /// **'Over {percent} used. Keeping it lower can help your credit score.'**
+  String creditUsage_note(String percent);
+
+  /// Web en.json "creditUsage.notePercent".
+  ///
+  /// In en, this message translates to:
+  /// **'Gentle note above (%)'**
+  String get creditUsage_notePercent;
+
+  /// Web en.json "creditUsage.overBy".
+  ///
+  /// In en, this message translates to:
+  /// **'Over the limit by {amount}'**
+  String creditUsage_overBy(String amount);
+
+  /// Web en.json "creditUsage.overLimit".
+  ///
+  /// In en, this message translates to:
+  /// **'Over the limit. New spending may be declined.'**
+  String get creditUsage_overLimit;
+
+  /// Web en.json "creditUsage.total".
+  ///
+  /// In en, this message translates to:
+  /// **'Cards with a limit: {percent} used of {limit}, {available} available'**
+  String creditUsage_total(String percent, String limit, String available);
+
+  /// Web en.json "creditUsage.used".
+  ///
+  /// In en, this message translates to:
+  /// **'{percent} used'**
+  String creditUsage_used(String percent);
+
+  /// Web en.json "creditUsage.warning".
+  ///
+  /// In en, this message translates to:
+  /// **'Over {percent} used. Paying some of it off soon would help.'**
+  String creditUsage_warning(String percent);
+
+  /// Web en.json "creditUsage.warningPercent".
+  ///
+  /// In en, this message translates to:
+  /// **'Warning above (%)'**
+  String get creditUsage_warningPercent;
+
   /// Web en.json "debt.add".
   ///
   /// In en, this message translates to:
@@ -8665,6 +8809,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Debt added.'**
   String get debt_created;
+
+  /// Web en.json "debt.creditLimit".
+  ///
+  /// In en, this message translates to:
+  /// **'Credit limit'**
+  String get debt_creditLimit;
 
   /// Web en.json "debt.detail.back".
   ///
@@ -12272,6 +12422,12 @@ abstract class AppLocalizations {
   /// **'The ticked items come to more than the amount.'**
   String get error_validation_failed_items_exceed_amount;
 
+  /// Web en.json "error.validation-failed.limit-on-card".
+  ///
+  /// In en, this message translates to:
+  /// **'This debt is a card\'s. Set its limit on the card.'**
+  String get error_validation_failed_limit_on_card;
+
   /// Web en.json "error.validation-failed.needs-paid-from".
   ///
   /// In en, this message translates to:
@@ -12302,6 +12458,12 @@ abstract class AppLocalizations {
   /// **'Into an account is only for money taken out of a goal.'**
   String get error_validation_failed_not_a_withdrawal;
 
+  /// Web en.json "error.validation-failed.not-revolving".
+  ///
+  /// In en, this message translates to:
+  /// **'Only a card or a line of credit has a credit limit.'**
+  String get error_validation_failed_not_revolving;
+
   /// Web en.json "error.validation-failed.one-or-the-other".
   ///
   /// In en, this message translates to:
@@ -12331,6 +12493,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'A card can\'t be paid from a card. Choose a bank or cash account.'**
   String get error_validation_failed_source_is_card;
+
+  /// Web en.json "error.validation-failed.thresholds-out-of-order".
+  ///
+  /// In en, this message translates to:
+  /// **'Each level must be higher than the one before it.'**
+  String get error_validation_failed_thresholds_out_of_order;
 
   /// Web en.json "error.validation-failed.withdrawal".
   ///

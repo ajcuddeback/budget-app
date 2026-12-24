@@ -39,7 +39,8 @@ class DebtPaymentSplitUpgradeIT {
                     "balance_from_account",
                     "original_term_months",
                     "no_roll_over",
-                    "pay_url");
+                    "pay_url",
+                    "credit_limit");
 
     @Test
     void theDemoDebtsKeepTheirRowsAndCarryNothingNew() throws SQLException {

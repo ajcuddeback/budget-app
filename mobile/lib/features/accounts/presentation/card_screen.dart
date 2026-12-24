@@ -9,15 +9,18 @@ import 'package:budget_owl/core/theme/app_theme.dart';
 import 'package:budget_owl/core/theme/tokens.dart';
 import 'package:budget_owl/features/accounts/data/accounts.dart';
 import 'package:budget_owl/features/accounts/data/cards.dart';
+import 'package:budget_owl/features/accounts/data/credit_usage.dart';
 import 'package:budget_owl/features/accounts/domain/card_payment.dart';
 import 'package:budget_owl/features/accounts/presentation/card_cash_back.dart';
 import 'package:budget_owl/features/accounts/presentation/card_import_rules.dart';
+import 'package:budget_owl/features/accounts/presentation/usage_thresholds_sheet.dart';
 import 'package:budget_owl/features/bank/presentation/bank_balance_note.dart';
 import 'package:budget_owl/features/bank/presentation/bank_row_offer.dart';
 import 'package:budget_owl/features/bills/data/bills_repository.dart';
 import 'package:budget_owl/features/bills/presentation/schedule_fields.dart';
 import 'package:budget_owl/features/import/data/imports_repository.dart';
 import 'package:budget_owl/features/import/domain/import_questions.dart';
+import 'package:budget_owl/shared/widgets/credit_usage_view.dart';
 import 'package:budget_owl/shared/widgets/plan_widgets.dart';
 import 'package:budget_owl/shared/widgets/screen.dart';
 import 'package:budget_owl/shared/widgets/status.dart';
@@ -148,6 +151,7 @@ class _CardScreenState extends ConsumerState<CardScreen> {
                   onPay: () => _sheet(PayCardSheet(card: card)),
                   onCharge: (kind) => _sheet(CardChargeSheet(card: card, kind: kind)),
                   onPlan: () => _sheet(AddCardToPlanSheet(card: card)),
+                  onLevels: (levels) => _sheet(UsageThresholdsSheet(thresholds: levels)),
                   onUndo: _undo,
                   cashBack: CardCashBack(
                     card: card,
@@ -197,6 +201,7 @@ class _CardBody extends ConsumerWidget {
     required this.onCharge,
     required this.onPlan,
     required this.onUndo,
+    required this.onLevels,
     required this.cashBack,
     required this.rules,
   });
@@ -208,6 +213,9 @@ class _CardBody extends ConsumerWidget {
   final void Function(String kind) onCharge;
   final VoidCallback onPlan;
   final void Function(CardPayment payment) onUndo;
+
+  /// Opens **Usage notes** with the household's thresholds as they stand (#31).
+  final void Function(UsageThresholds levels) onLevels;
 
   /// The cash back section (#148): empty space when the server is a release behind.
   final Widget cashBack;
@@ -252,6 +260,31 @@ class _CardBody extends ConsumerWidget {
               FigureLine(label: l.card_paidThisMonth, figure: AmountText(paid)),
             if (card.paidLastMonth case final paid?)
               FigureLine(label: l.card_paidLastMonth, figure: AmountText(paid)),
+            if (card.usage case final usage?) ...[
+              const SizedBox(height: SpaceTokens.s4),
+              CreditUsageView(usage: usage),
+              // The thresholds are read beside the card: failing to read them (a server a
+              // release behind) only leaves the summary and Usage notes out.
+              if (ref.watch(cardUsageProvider).data?.thresholds case final levels?) ...[
+                CardNote(
+                  levels.warningsOn
+                      ? l.creditUsage_levelsSummary(
+                          wholePercent(context, levels.notePercent),
+                          wholePercent(context, levels.warningPercent),
+                          wholePercent(context, levels.highPercent),
+                        )
+                      : l.creditUsage_levelsOffSummary,
+                ),
+                if (canWrite)
+                  Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: TextButton(
+                      onPressed: () => onLevels(levels),
+                      child: Text(l.creditUsage_levels),
+                    ),
+                  ),
+              ],
+            ],
           ],
         ),
         if (canWrite)

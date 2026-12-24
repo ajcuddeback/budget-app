@@ -79,6 +79,46 @@ function formFor(debt: Debt, changes: Partial<DebtFormValue> = {}): DebtFormValu
   return { ...debtFormFrom(debt), ...changes };
 }
 
+describe('a revolving debt’s own credit limit (#64)', () => {
+  const LOC: Debt = { ...VISA, type: 'LINE_OF_CREDIT', creditLimit: '1000.0000' };
+
+  it('sets, keeps and clears the limit three ways', () => {
+    expect(buildDebtPatch(LOC, formFor(LOC, { creditLimit: '1500' })).creditLimit).toBe('1500');
+    expect('creditLimit' in buildDebtPatch(LOC, formFor(LOC, { creditLimit: '1000' }))).toBe(false);
+    expect(buildDebtPatch(LOC, formFor(LOC, { creditLimit: '' })).creditLimit).toBeNull();
+  });
+
+  it('says nothing when the form does not offer it, or the debt is becoming a loan', () => {
+    expect('creditLimit' in buildDebtPatch(LOC, formFor(LOC, { creditLimit: undefined }))).toBe(
+      false,
+    );
+    const loan = buildDebtPatch(LOC, formFor(LOC, { type: 'PERSONAL_LOAN', creditLimit: '' }));
+    expect('creditLimit' in loan).toBe(false);
+  });
+
+  it('reads an older server’s debt, which has no limit, as none', () => {
+    const older = { ...VISA } as Partial<Debt>;
+    delete older.creditLimit;
+    expect(debtFormFrom(older as Debt).creditLimit).toBe('');
+  });
+
+  it('sends a limit on a new revolving debt and never on a loan', () => {
+    const form = {
+      ...newDebtForm(),
+      name: 'Overdraft',
+      type: 'LINE_OF_CREDIT' as const,
+      balance: '600',
+      balanceDate: '2026-09-01',
+      apr: '19.9',
+      minimumPayment: '25',
+      creditLimit: '1000',
+    };
+    expect(buildDebtCreate(form).creditLimit).toBe('1000');
+    expect('creditLimit' in buildDebtCreate({ ...form, type: 'CAR_LOAN' })).toBe(false);
+    expect('creditLimit' in buildDebtCreate({ ...form, creditLimit: '' })).toBe(false);
+  });
+});
+
 describe('heldFlat', () => {
   it('holds a running total at its last figure for the months the longer series runs on', () => {
     const plan = [

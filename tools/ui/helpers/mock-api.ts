@@ -105,6 +105,14 @@ import {
   nextDebtChange,
 } from '../fixtures/terms-history.js';
 import { GOAL_API } from '../fixtures/goal-api.generated.js';
+import {
+  CardUsageMode,
+  DEFAULT_THRESHOLDS,
+  FULL_SECOND_CARD,
+  FULL_TRAVEL_OWED,
+  plus,
+  usageOf,
+} from '../fixtures/card-usage.js';
 import { CHECK_IN_API } from '../fixtures/check-in-api.generated.js';
 
 /** A generated response by its key, or undefined. The keys are built at run time from a request. */
@@ -575,6 +583,14 @@ export type MockOptions = {
    */
   cashBack?: 'demo' | 'unsupported';
   /**
+   * Credit limits and usage (#64, #31). `unsupported` (default) sends no `usage` on the card's
+   * page and answers `/api/card-usage` with 404, as a server a release behind does, so every other
+   * capture is what it was; `demo` has the Travel Card's usage and the default thresholds, kept per
+   * page so moving them shows; `full` has the Travel Card past 90% and, with `payACard: 'demo'`, a
+   * second card with a limit (see `fixtures/card-usage.ts`).
+   */
+  cardUsage?: CardUsageMode;
+  /**
    * Correct balance (#133): the two `balance-corrections` routes. `demo` is stateful per page, so
    * a recorded correction changes the account's balance in `GET /api/accounts` and adds a
    * `balanceCorrection` row to `GET /api/transactions`, and a repeat answers
@@ -868,6 +884,34 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
   };
   const cashBackReport = structuredClone(DEMO_CASH_BACK_REPORT);
   const payACard = options.payACard ?? 'unsupported';
+  const cardUsage = options.cardUsage ?? 'unsupported';
+  let thresholds = { ...DEFAULT_THRESHOLDS };
+  if (cardUsage === 'full') {
+    card.owed = FULL_TRAVEL_OWED;
+    card.utilization = usageOf(FULL_TRAVEL_OWED, '5000.00', DEFAULT_THRESHOLDS).utilization;
+  }
+  /** The Travel Card's usage as it now stands, or nothing on a server that has none. */
+  const travelUsage = () =>
+    card.creditLimit === null ? null : usageOf(card.owed, card.creditLimit, thresholds);
+  const householdUsage = () => {
+    const travel = travelUsage();
+    const cards = travel ? [{ accountId: card.accountId, archived: false, usage: travel }] : [];
+    if (cardUsage === 'full' && payACard === 'demo') {
+      cards.push({
+        accountId: FULL_SECOND_CARD.accountId,
+        archived: false,
+        usage: usageOf(FULL_SECOND_CARD.owed, FULL_SECOND_CARD.creditLimit, thresholds),
+      });
+    }
+    const owed = cards.reduce((sum, one) => plus(sum, one.usage.owed), '0.00');
+    const limit = cards.reduce((sum, one) => plus(sum, one.usage.creditLimit), '0.00');
+    return {
+      thresholds,
+      cards,
+      totals:
+        cards.length === 0 ? [] : [{ usage: usageOf(owed, limit, thresholds), cardCount: cards.length }],
+    };
+  };
   /** Correct balance: the rows recorded in this run, newest first, and each account's balance. */
   const corrections: Record<string, unknown>[] = [];
   const correctedBalance = new Map<string, bigint>();
@@ -884,14 +928,17 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
   if (payACard === 'demo') {
     (card.payments as unknown[]).unshift({ ...LUMP_SUM_PAYMENT });
   }
-  const travelPage = () =>
-    payACard === 'demo'
-      ? {
-          ...card,
-          ...TRAVEL_CARD_FIGURES,
-          paidThisMonth: fromCents(cents(TRAVEL_CARD_FIGURES.paidThisMonth) + paidNow),
-        }
-      : card;
+  const travelPage = () => {
+    const page =
+      payACard === 'demo'
+        ? {
+            ...card,
+            ...TRAVEL_CARD_FIGURES,
+            paidThisMonth: fromCents(cents(TRAVEL_CARD_FIGURES.paidThisMonth) + paidNow),
+          }
+        : card;
+    return cardUsage === 'unsupported' ? page : { ...page, usage: travelUsage() };
+  };
   /** The Bills step with the cards still to ask about; every other step as it was. */
   const withCardQuestions = (week: unknown): unknown => {
     if (typeof week !== 'object' || week === null) {
@@ -1168,9 +1215,14 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
     if (at === 'GET /api/accounts') {
       const all = url.searchParams.get('includeArchived') === 'true';
       const listed = all ? DEMO_ACCOUNTS : DEMO_ACCOUNTS_ACTIVE;
-      const withCard = (payACard === 'demo' ? [...listed, AMEX_ACCOUNT] : listed).map((row) =>
-        withCorrectedBalance(row),
-      );
+      const withCard = (payACard === 'demo' ? [...listed, AMEX_ACCOUNT] : listed)
+        .map((row) => withCorrectedBalance(row))
+        .map((row) =>
+          // `full`: the list says what the card page owes.
+          cardUsage === 'full' && row.id === card.accountId
+            ? { ...row, balance: `-${FULL_TRAVEL_OWED}` }
+            : row,
+        );
       // `oneUsdAccount`: Everyday Checking is the household's only open dollar account (#105).
       const rows = options.oneUsdAccount
         ? withCard.filter((account) => account.currency !== 'USD' || account.id === 'acc-0001')
@@ -1357,6 +1409,46 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
         }
         return json(route, 200, cashBack);
       }
+    }
+
+    // ---- credit usage (#64, #31) ----------------------------------------------------------
+    if (at === 'GET /api/card-usage' || at === 'PUT /api/card-usage/thresholds') {
+      if (cardUsage === 'unsupported') {
+        return problem(route, DEMO_PROBLEMS.notFound);
+      }
+      if (method === 'GET') {
+        return json(route, 200, householdUsage());
+      }
+      if (session === 'viewer') {
+        return problem(route, DEMO_PROBLEMS.notAMember);
+      }
+      const asked = {
+        warningsOn: Boolean(field('warningsOn')),
+        notePercent: Number(field('notePercent')),
+        warningPercent: Number(field('warningPercent')),
+        highPercent: Number(field('highPercent')),
+      };
+      const outOfOrder =
+        asked.warningPercent <= asked.notePercent
+          ? 'warningPercent'
+          : asked.highPercent <= asked.warningPercent
+            ? 'highPercent'
+            : null;
+      if (outOfOrder) {
+        return json(
+          route,
+          400,
+          {
+            title: 'Invalid',
+            status: 400,
+            code: 'validation-failed',
+            params: { field: outOfOrder, reason: 'thresholds-out-of-order' },
+          },
+          'application/problem+json',
+        );
+      }
+      thresholds = asked;
+      return json(route, 200, thresholds);
     }
 
     // ---- a card's page -------------------------------------------------------------------

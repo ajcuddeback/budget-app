@@ -2,7 +2,7 @@
 
 - **Status:** Agreed 2026-11-28 — steps 1 to 3 shipped on the web and the phone; the rest in the order below (#30, #31)
 - **Owner:** Repository owner
-- **Last updated:** 2026-12-23 (cash back, #148)
+- **Last updated:** 2026-12-23 (cash back, #148; card limits, #64)
 - **Related:** ADR-0045 (this rule), ADR-0033 (transfers), ADR-0035, ADR-0043, ADR-0044, `transactions.md`,
   `envelopes.md`, `bills-and-income.md`, `goals.md`, `debt-plan.md`, `file-import.md`
 
@@ -115,7 +115,9 @@ that already existed (put in an envelope, a check-in's charge).
   different category of that name or is at its category limit), marked with what it is. Both are
   card items like any other.
 - A card has an optional **credit limit**, **statement day**, **due day** and **APR** (#31). Its
-  page shows what it owes, the limit, and owed ÷ limit (*"34% of your $5,000.00 limit"*).
+  page shows what it owes, the limit, and owed ÷ limit (*"34% of your $5,000.00 limit"*), and,
+  since 0.7.0, the available credit, a usage bar and the household's note for it (below, *Credit
+  limits and usage*).
 - The card's page (web `/accounts/{id}/card`; the phone opens it from the account) shows those
   figures, the unpaid items with their ages, the recent payments with **Undo**, and **Pay from**,
   **Log interest**, **Log annual fee** and **Add to debt plan** (or *In your debt plan*). A
@@ -178,6 +180,114 @@ service; the trigger holds the item and payment rows (`FOR UPDATE`) while it jud
 that skips the service still queues. No amount, name or digit is logged; log lines carry ids. Not addressed: who made a payment
 (the same gap transfers have), and `Idempotency-Key`, which no money endpoint has yet: a retried
 **Pay from** after a timeout can record a second payment, which the person can see and undo.
+
+## Credit limits and usage (#64, #31 parts 1–2, 0.7.0)
+
+How much of a limit is used, where the household can see it, and a short note when a card fills up.
+Tips (#31 part 3) are separate and built on the same figures.
+
+### What a person sees
+
+- **A card's page**, under its figures, when the card has a limit: *"34% used"*, *"$3,275.00
+  available"* (or *"Over the limit by $100.00"*), and a bar. Under the bar, the household's note for
+  the level reached, if any:
+
+  | Above (default) | Level | Says |
+  | --- | --- | --- |
+  | 30% | `NOTE` | *"Over 30% used. Keeping it lower can help your credit score."* (small, muted) |
+  | 50% | `WARNING` | *"Over 50% used. Paying some of it off soon would help."* (a tinted block) |
+  | 90% | `HIGH` | *"Over 90% used. This is close to the limit."*; past 100%, *"Over the limit. New spending may be declined."* |
+
+  "Above" is strict: a card at exactly 30% gets no note. Then *"Notes above 30%, 50% and 90% of a
+  limit."* (or *"Usage notes are off."*) and, for an `OWNER`/`MEMBER`, **Usage notes**.
+- **Usage notes** (web dialog, phone sheet): *Show a note as a card fills up*, and the three whole
+  percentages, each above the last, 1 to 100. They are the **household's**, for every card and line
+  of credit; any `OWNER` or `MEMBER` may move them, and a `VIEWER` reads them.
+- **The accounts list**: each card with a limit shows *"34% used · $3,275.00 available"* and a thin
+  bar under its type. Under *Credit cards*, when two or more cards in one currency have a limit:
+  *"Cards with a limit: 20% used of $10,000.00, $8,000.00 available"* — the household's figure.
+  One figure per currency, never added across currencies (ADR-0022), open cards only; a card in
+  credit counts as owing nothing.
+- **A debt's page** (Overview, under the balance) shows the same bar for a revolving debt (*Credit
+  card*, *Line of credit / overdraft*) with a limit: the debt's balance against the card's limit
+  when it is held at a card, else against its own.
+- **A debt's form** offers **Credit limit** on a revolving debt that is **not** held at a card. On
+  one held at a card it says *"The limit is the card's. Change it on the accounts page."* instead.
+- **Nothing new without a limit**: a card or debt with none shows exactly what it did.
+- The bar is a `meter` (web) / one semantic sentence (phone): *"Credit used, 34% of the limit
+  used"*; the level is in words, never colour alone. Fill: olive below the warning, the accent
+  above it, the deep accent above the high threshold. Tokens only.
+
+### Where the limit lives (entered once)
+
+- **A card's limit is its account's** (`accounts.credit_limit`, V25), set with **Edit** on the
+  accounts page, as before.
+- **A revolving debt with no card behind it** — a line of credit, an overdraft, a card the household
+  tracks only in the plan — has its own, `debts.credit_limit` (V72).
+- **A revolving debt held at a card** (`account_id` is a `CREDIT_CARD` account, card-ledger or
+  manually tracked) uses the card's, and refuses one of its own (`400`, reason `limit-on-card`). A
+  limit it had before it was linked is kept, ignored while linked, and used again if unlinked.
+- Changing a debt's type to an installment one clears its limit; setting one on an installment debt
+  is `400`, reason `not-revolving`.
+- A debt held at a card shows its own **balance** against the card's limit. For a card-ledger debt
+  the two are the card's own figures; for a manually tracked one the balance is the plan's.
+
+### Data model (`V72`, additive)
+
+- `debts.credit_limit numeric(19,4) NULL`, `ck_debts_credit_limit`: null, or positive on the
+  revolving kind only.
+- `card_usage_settings`: `household_id` (primary key, `ON DELETE CASCADE`), `warnings_on`,
+  `note_percent`, `warning_percent`, `high_percent` (`smallint`, defaults 30/50/90),
+  `ck_card_usage_settings_order` (1 ≤ note < warning < high ≤ 100), `created_at`, `updated_at`. **No
+  row means the defaults**; the row is written by one upsert, so two members saving at once never
+  collide.
+
+### API (only grows)
+
+| Method | Path | |
+| ------ | ---- | - |
+| `GET` | `/api/accounts/{id}/card` | adds `usage`: a `CreditUsage`, or null with no limit |
+| `GET` | `/api/card-usage` | any member: `{thresholds: {warningsOn, notePercent, warningPercent, highPercent}, cards: [{accountId, archived, usage}], totals: [{usage, cardCount}]}`. `cards`: every card with a limit, archived marked; `totals`: per currency, open cards only, the base currency first |
+| `PUT` | `/api/card-usage/thresholds` | `OWNER`/`MEMBER`: the four fields, all required → the thresholds. `400 validation-failed` naming the field, reason `thresholds-out-of-order`, checked after the role |
+| `POST` · `PATCH` | `/api/debts`, `/api/debts/{id}` | optional `creditLimit` (amount string); on `PATCH` absent keeps, `null` clears. Reasons `not-revolving`, `limit-on-card` |
+| `GET` | debts | each adds `creditLimit` (its own, or null), `creditLimitFromCard`, `creditUsage` (or null) |
+
+`CreditUsage` is one shape everywhere: `{currency, owed, creditLimit, available, utilization,
+level, levelPercent}`. `owed` is positive while owing; `available` = limit − owed, negative past the
+limit; `utilization` = max(owed, 0) ÷ limit to four places, half-even; `level` is `NONE`, `NOTE`,
+`WARNING` or `HIGH` (`NONE` when the notes are off; a client treats an unknown value as `NONE`);
+`levelPercent` the threshold it is above, or null. Worked out in one place, `CreditUsage.of` with
+`UsageThresholds.levelOf` (card domain), served through `CardUsageService`.
+
+### Security
+
+The limit and the thresholds are household data: every read resolves the household from the
+caller's membership, ids through it. A `VIEWER` gets `403` on `PUT /api/card-usage/thresholds` and
+on a debt's limit, before the body is judged, under the session and the bearer alike; CSRF applies
+to the session. Amounts are `BigDecimal`, strings on the wire; nothing logs an amount or a limit.
+
+### Upgrade
+
+`V72` writes no settings row and gives every debt a null limit. An existing card with a limit shows
+its usage at the default thresholds straight after the upgrade; a card without one shows nothing
+new; no debt shows usage unless it is held at a card with a limit. Proved on the demo household by
+`CardUsageUpgradeIT`. A phone a release behind ignores the new fields; a new phone against an old
+server gets `404` on `/api/card-usage` and no `usage`, and shows what it did before. Server first.
+
+#### As built (#64, #31 parts 1–2)
+
+- Backend: `card/domain` `CreditUsage`, `UsageThresholds`, `UsageLevel`, `CardUsageSettings`;
+  `CardUsageService` (`thresholds(householdId)`, `usage(householdId, owed, limit)`, `household`,
+  `setThresholds`); `CardUsageController`; `DebtService` validates and shows a debt's limit. Tests:
+  `CreditUsageTest`, `UsageThresholdsTest`, `CardUsageIT`, `CardUsageUpgradeIT`.
+- Web: `shared/credit-usage.ts` (models) and `shared/components/credit-usage.component.ts`
+  (`app-credit-usage`, `compact` for lists); `UsageThresholdsComponent`; the card page, the accounts
+  list, the debt dialog and detail. UI harness: `cardUsage` mock option (`fixtures/card-usage.ts`,
+  hand-written shape), `specs/app/card-usage.spec.ts`.
+- Phone: `features/accounts/data/credit_usage.dart` (models, `cardUsageProvider`,
+  `cardUsageWriterProvider`), `shared/widgets/credit_usage_view.dart` (`CreditUsageView`),
+  `UsageThresholdsSheet`; the card screen, the accounts list, the debt sheet and detail. The fixture
+  server answers an unrecorded `GET /api/card-usage` with `404`, as a server a release behind.
 
 ## Goals: From an account, and Counts toward a goal
 
@@ -809,6 +919,14 @@ Each step ships on its own, with its own migration, tests, user-guide pages and 
    nothing else can claim it and *Spent outside your plan* never sees it. See "Cash back".
 10. **A statement credit pays no card items** (agent, pending owner, #148): it is not a payment,
     and ticking items with it would mark spending paid that no money from the household paid.
+11. **A limit is entered once** (#64, agent, pending owner): on the card's account; on the debt only
+    for a revolving debt with no card behind it. A debt held at a card refuses its own.
+12. **Usage thresholds are the household's** (#31, agent, pending owner), not each member's: a note
+    is about the household's card. Any `OWNER` or `MEMBER` may move them, and they can be switched
+    off; usage itself always shows where a limit exists.
+13. **The household's figure is cards only** (#64, agent, pending owner), on the accounts list
+    under *Credit cards*: a line of credit tracked only as a debt is not an account on that page, so
+    it shows its usage on its own debt page and is not in the total.
 
 ## Out of scope
 

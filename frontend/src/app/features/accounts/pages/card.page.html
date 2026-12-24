@@ -85,6 +85,28 @@
           </div>
         }
       </dl>
+      @if (one.usage; as usage) {
+        <!-- How full the limit is (#64), and the household's note for it (#31). -->
+        <div class="usage">
+          <app-credit-usage [usage]="usage" />
+          @if (thresholds(); as levels) {
+            <div class="usage-levels">
+              <p class="small muted">
+                @if (levels.warningsOn) {
+                  {{ 'creditUsage.levelsSummary' | t: levelsParams(levels) }}
+                } @else {
+                  {{ 'creditUsage.levelsOffSummary' | t }}
+                }
+              </p>
+              @if (canWrite()) {
+                <button type="button" class="btn btn-secondary btn-small" (click)="openLevels()">
+                  {{ 'creditUsage.levels' | t }}
+                </button>
+              }
+            </div>
+          }
+        </div>
+      }
       @if (one.creditLimit === null && canWrite()) {
         <p class="small muted">{{ 'card.noLimit' | t }}</p>
       }
@@ -288,6 +310,16 @@
     [busy]="dialogBusy()"
     [error]="dialogError()"
     (submitted)="addToPlan($event)"
+    (closed)="close()"
+  />
+}
+
+@if (editingLevels() && thresholds(); as levels) {
+  <app-usage-thresholds
+    [thresholds]="levels"
+    [busy]="dialogBusy()"
+    [error]="dialogError()"
+    (submitted)="saveLevels($event)"
     (closed)="close()"
   />
 }

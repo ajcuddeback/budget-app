@@ -1398,6 +1398,11 @@ predate `type`:
 
 The type is never logged, like the servicer: *Medical* says something about somebody's health.
 
+**A revolving debt may have a credit limit** (#64, 0.7.0): its own (`debts.credit_limit`) when no
+card is behind it, the card's when it is held at one. With a limit, the debt's Overview shows its
+balance against it — *"34% used · $3,275.00 available"*, a bar and the household's usage note.
+Moving to an installment type clears it. See `money-flow.md`, *Credit limits and usage*.
+
 ### Money rules
 
 `BigDecimal` in Java, `NUMERIC(19,4)` in Postgres, **strings over the wire** — amounts and `apr`

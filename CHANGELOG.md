@@ -15,6 +15,7 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 
 - **Link your bank.** Connect it through SimpleFIN, on the web or your phone, and new transactions arrive by themselves. A payment the bank already brought in can be used instead of adding it again.
 - **Record cash back from your credit cards**, as a credit on the card or money into an account, and see what each card earned this year and last.
+- **Card limits.** A card or line of credit with a limit shows how much you've used and what's left, with a short note as it fills up. (#64, #31)
 
 ### Fixed
 
