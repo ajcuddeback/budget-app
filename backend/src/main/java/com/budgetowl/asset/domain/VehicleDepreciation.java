@@ -18,8 +18,8 @@ import java.util.Objects;
  * purchase, loses {@link #NEW_FIRST_YEAR_DROP} (or the yearly rate, if that is more) in its first
  * year instead. Between two year ends the value falls in twelve equal monthly steps, so every
  * figure is exact {@link BigDecimal} arithmetic with no root and no {@code double}. It never falls
- * below {@link #FLOOR} of the starting value. Each point is rounded half-even to the currency's
- * minor unit once, at the end.
+ * below {@link #FLOOR} of the starting value, or one minor unit. Each point is rounded half-even to
+ * the currency's minor unit once, at the end.
  *
  * <p><b>The points.</b> One on each monthly anniversary of the start ({@link LocalDate#plusMonths},
  * so the 31st becomes the month's last day), and on the start itself when the start is the
@@ -95,9 +95,14 @@ public record VehicleDepreciation(
         return modelYear != null && purchased != null && modelYear >= purchased.getYear();
     }
 
-    /** The lowest it is ever estimated at: {@link #FLOOR} of the start, rounded once. */
+    /**
+     * The lowest it is ever estimated at: {@link #FLOOR} of the start, rounded once, and never less
+     * than one minor unit, so a tiny start never rounds to an estimate of nothing.
+     */
     public Money floor() {
-        return rounded(start.amount().multiply(FLOOR));
+        BigDecimal floor = start.amount().multiply(FLOOR);
+        BigDecimal oneUnit = BigDecimal.ONE.movePointLeft(minorDigits());
+        return rounded(floor.max(oneUnit));
     }
 
     /** The estimate a whole number of months after the start. */
@@ -112,7 +117,9 @@ public record VehicleDepreciation(
                         .multiply(BigDecimal.valueOf(months % 12), PRECISION)
                         .divide(TWELVE, PRECISION);
         BigDecimal exact = start.amount().multiply(from.add(step, PRECISION), PRECISION);
-        return rounded(exact.max(start.amount().multiply(FLOOR)));
+        Money value = rounded(exact);
+        Money floor = floor();
+        return value.compareTo(floor) < 0 ? floor : value;
     }
 
     /** Every point dated on or before {@code through}, oldest first; empty before the start. */
@@ -152,8 +159,11 @@ public record VehicleDepreciation(
     }
 
     private Money rounded(BigDecimal amount) {
-        int minor = Math.max(start.currency().getDefaultFractionDigits(), 0);
-        return Money.of(amount.setScale(minor, RoundingMode.HALF_EVEN), start.currency());
+        return Money.of(amount.setScale(minorDigits(), RoundingMode.HALF_EVEN), start.currency());
+    }
+
+    private int minorDigits() {
+        return Math.max(start.currency().getDefaultFractionDigits(), 0);
     }
 
     /** No amount: an estimate says what a car is worth. */

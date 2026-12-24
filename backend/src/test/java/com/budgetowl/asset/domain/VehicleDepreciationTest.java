@@ -104,6 +104,29 @@ class VehicleDepreciationTest {
     }
 
     @Test
+    void a_floor_that_would_round_to_nothing_is_one_minor_unit() {
+        VehicleDepreciation cents = used("0.04", "40");
+        VehicleDepreciation yen =
+                new VehicleDepreciation(
+                        Money.of(new BigDecimal("4"), Currency.getInstance("JPY")),
+                        BOUGHT,
+                        new BigDecimal("40"),
+                        false,
+                        true);
+
+        assertThat(cents.floor().amount()).isEqualByComparingTo("0.01");
+        assertThat(yen.floor().amount()).isEqualByComparingTo("1");
+        assertThat(after(cents, 12 * 30)).isEqualByComparingTo("0.01");
+        assertThat(after(yen, 12 * 30)).isEqualByComparingTo("1");
+        // The curve still ends, and never on zero.
+        for (VehicleDepreciation curve : List.of(cents, yen)) {
+            List<Point> points = curve.pointsThrough(BOUGHT.plusYears(60));
+            assertThat(points).allSatisfy(p -> assertThat(p.value().amount()).isPositive());
+            assertThat(points.getLast().value()).isEqualTo(curve.floor());
+        }
+    }
+
+    @Test
     void points_fall_on_each_monthly_anniversary_from_the_purchase() {
         List<Point> points = used("32000", "15").pointsThrough(BOUGHT.plusMonths(3));
 
