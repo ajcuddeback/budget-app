@@ -101,8 +101,8 @@ void main() {
 
   group('when a share may be shown', () {
     test('never while starting, signed out, or locked', () {
-      expect(canDeliverShare(const SessionStarting(), locked: false), isFalse);
-      expect(canDeliverShare(const SessionNoServer(), locked: false), isFalse);
+      expect(canOpenFromOutside(const SessionStarting(), locked: false), isFalse);
+      expect(canOpenFromOutside(const SessionNoServer(), locked: false), isFalse);
     });
   });
 

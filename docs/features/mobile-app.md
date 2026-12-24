@@ -1244,7 +1244,7 @@ the manifest, Kotlin, Swift and plist for each):
 | iOS: only a file inside our own `Documents/Inbox` or `tmp/<bundle id>-Inbox`; deleted after reading; both Inboxes swept at launch (except the file the launch was opened with) | `SharedStatement` | the same |
 | Expected failures are typed answers, not exceptions | `read` catches, answers `unreadable` | `shared_file_test` (channel) |
 | A replayed intent (recreated activity, reopened from recents) is not offered twice; the activity's own intent is blanked | `MainActivity.onCreate`, `acceptShare` | the same |
-| Cleared on sign-out, lock; consumed once; never routed before sign-in | `SharedFileInbox`, `canDeliverShare` | `shared_file_test`, `shared_import_test` |
+| Cleared on sign-out, lock; consumed once; never routed before sign-in | `SharedFileInbox`, `canOpenFromOutside` | `shared_file_test`, `shared_import_test` |
 
 Not verified here: no Android SDK or Xcode, so the Kotlin and Swift have not been compiled, and no
 device has shown the share sheet. See the PR for what to check by hand (share a CSV from a bank app
