@@ -154,7 +154,10 @@ public final class BillResponses {
             Instant createdAt,
             Instant updatedAt,
             LocalDate nextTermsChange,
-            long version) {
+            long version,
+            @com.fasterxml.jackson.annotation.JsonInclude(
+                            com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL)
+                    LoggedPaymentResponse existingPayment) {
 
         /** Redacted — amounts are financial data. */
         @Override
@@ -200,7 +203,23 @@ public final class BillResponses {
                     view.createdAt(),
                     view.updatedAt(),
                     view.nextTermsChange(),
-                    view.version());
+                    view.version(),
+                    debt == null ? null : LoggedPaymentResponse.of(debt.logged()));
+        }
+    }
+
+    /** A debt payment already logged that month which may be the one a mark would record. */
+    public record LoggedPaymentResponse(BigDecimal amount, LocalDate date) {
+
+        static LoggedPaymentResponse of(BillView.LoggedPayment view) {
+            return view == null
+                    ? null
+                    : new LoggedPaymentResponse(view.amount().amount(), view.date());
+        }
+
+        @Override
+        public String toString() {
+            return "LoggedPaymentResponse[date=" + date + "]";
         }
     }
 

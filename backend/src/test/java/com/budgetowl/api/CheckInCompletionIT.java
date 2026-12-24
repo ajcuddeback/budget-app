@@ -339,6 +339,28 @@ class CheckInCompletionIT extends CheckInTestBase {
                 .isEqualByComparingTo(accountPaid);
     }
 
+    @Test
+    void the_overdue_prompt_says_a_payment_is_already_logged_on_the_debt() {
+        Canvas canvas = canvasWeek();
+        ApiClient owner = canvas.household().owner();
+        UUID storeCard = bill(owner, "Store card", "25.00", 19, null);
+        UUID storeDebt =
+                debt(owner, "Store card", "CREDIT_CARD", "400.00", "9.90", "25.00", storeCard);
+        ok(
+                owner.post(
+                        "/api/debts/" + storeDebt + "/payments",
+                        "{\"paidDate\":\"2026-08-03\",\"amount\":\"25.00\"}"),
+                201);
+        ok(owner.put(W34, null), 201);
+
+        JsonNode prompt = item(json(owner.get(W34)), "bill." + storeCard + ".2026-08-19");
+
+        assertThat(prompt.at("/debtPrompt/existingPayment/amount/amount").asString())
+                .isEqualTo("25.0000");
+        assertThat(prompt.at("/debtPrompt/existingPayment/date").asString())
+                .isEqualTo("2026-08-03");
+    }
+
     private static JsonNode billCandidate(JsonNode candidates, UUID bill) {
         for (JsonNode each : candidates.get("bills")) {
             if (bill.toString().equals(each.get("billId").asString())

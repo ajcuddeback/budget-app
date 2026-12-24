@@ -64,7 +64,10 @@ class _RecordPaymentSheetState extends ConsumerState<RecordPaymentSheet> {
   );
   AppError? _error;
   bool _busy = false;
-  bool _recordDebt = true;
+
+  /// The person's own choice; until then a payment already logged leaves the box unticked.
+  bool? _debtChoice;
+  bool get _recordDebt => _debtChoice ?? widget.bill.existingPayment == null;
 
   /// "Paid from", once the person has chosen; until then [_paidFromNow] decides.
   String? _paidFrom;
@@ -302,7 +305,8 @@ class _RecordPaymentSheetState extends ConsumerState<RecordPaymentSheet> {
             bill: widget.bill,
             ticked: _recordDebt,
             enabled: !_busy && _debtEnabled(_paidFromNow(payable)),
-            onChanged: (on) => setState(() => _recordDebt = on),
+            logged: widget.bill.existingPayment,
+            onChanged: (on) => setState(() => _debtChoice = on),
           ),
           fieldGap,
         ],

@@ -166,12 +166,9 @@ class _UseTransactionSheetState extends ConsumerState<UseTransactionSheet> {
         if (offerDebt) ...[
           // Above the rows, because picking one sends it: the answer is given first. Picking a row
           // is choosing the transaction, so the box is always usable here.
-          if (logged != null)
-            CardNote(
-              l.planLink_alreadyLogged(context.money(logged.amount), context.date(logged.date)),
-            ),
           RecordDebtTile(
             bill: widget.bill,
+            logged: logged,
             ticked: _recordDebt,
             enabled: !_busy,
             onChanged: (on) => setState(() => _debtChoice = on),

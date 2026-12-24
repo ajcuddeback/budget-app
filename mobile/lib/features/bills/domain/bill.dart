@@ -3,6 +3,7 @@ import 'package:budget_owl/core/json/json.dart';
 import 'package:budget_owl/core/money/money.dart';
 import 'package:budget_owl/core/server/release_gate.dart';
 import 'package:budget_owl/features/debt/domain/planned_extra.dart' show BreakdownPlannedExtra;
+import 'package:budget_owl/features/transactions/domain/plan_link.dart' show ExistingPayment;
 import 'package:budget_owl/shared/figures.dart';
 import 'package:decimal/decimal.dart';
 
@@ -322,6 +323,7 @@ final class Bill {
     this.paidFromCard = false,
     this.debtId,
     this.debtName,
+    this.existingPayment,
     this.payUrl,
     this.payAtUrl,
     this.payAtHost,
@@ -341,6 +343,7 @@ final class Bill {
       paidFromCard: json.booleanOr('paidFromCard', fallback: false),
       debtId: json.stringOrNull('debtId'),
       debtName: json.stringOrNull('debtName'),
+      existingPayment: ExistingPayment.fromJson(json, currency),
       payUrl: json.stringOrNull('payUrl'),
       payAtUrl: json.stringOrNull('payAtUrl'),
       payAtHost: json.stringOrNull('payAtHost'),
@@ -400,6 +403,9 @@ final class Bill {
   /// The debt this bill pays off, named. Absent from an older server.
   final String? debtId;
   final String? debtName;
+
+  /// Logged on that debt in the listed month already: ask about the debt unticked (#113).
+  final ExistingPayment? existingPayment;
 
   /// "Where to pay", as stored; and the address to show (the bill's own, else its debt's) with its
   /// host, the visible text. Absent from an older server.

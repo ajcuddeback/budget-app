@@ -583,6 +583,25 @@ class BillPaidDebtPaymentIT extends ImportApiTestBase {
             }
         }
         assertThat(seen).isTrue();
+        // The Mark paid sheets decide from the bill list, so it says so too.
+        JsonNode bill =
+                JSON.readTree(
+                        s.household
+                                .owner()
+                                .get("/api/bills/" + s.bill + "?period=" + YearMonth.from(DUE))
+                                .body());
+        JsonNode otherMonth =
+                JSON.readTree(
+                        s.household
+                                .owner()
+                                .get(
+                                        "/api/bills/"
+                                                + s.bill
+                                                + "?period="
+                                                + YearMonth.from(DUE).plusMonths(1))
+                                .body());
+        assertThat(bill.at("/existingPayment/amount").asString()).isEqualTo("118.0000");
+        assertThat(otherMonth.has("existingPayment")).isFalse();
 
         ApiResponse linked =
                 s.household

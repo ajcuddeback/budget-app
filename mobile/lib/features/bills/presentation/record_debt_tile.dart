@@ -1,6 +1,8 @@
 import 'package:budget_owl/core/l10n/l10n.dart';
 import 'package:budget_owl/core/theme/app_theme.dart';
 import 'package:budget_owl/features/bills/domain/bill.dart';
+import 'package:budget_owl/features/transactions/domain/plan_link.dart' show ExistingPayment;
+import 'package:budget_owl/shared/widgets/plan_widgets.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// "Also record this against {debt}" (#127): shown on every flow that marks a bill's occurrence
@@ -17,8 +19,12 @@ class RecordDebtTile extends StatelessWidget {
     required this.ticked,
     required this.enabled,
     required this.onChanged,
+    this.logged,
     super.key,
   });
+
+  /// A payment already logged that may be this one, said above the box.
+  final ExistingPayment? logged;
 
   final Bill bill;
   final bool ticked;
@@ -33,7 +39,7 @@ class RecordDebtTile extends StatelessWidget {
     final debt = bill.debtName;
     if (bill.debtId == null || debt == null) return const SizedBox.shrink();
     final l = context.l10n;
-    return CheckboxListTile(
+    final tile = CheckboxListTile(
       value: enabled && ticked,
       contentPadding: EdgeInsetsDirectional.zero,
       controlAffinity: ListTileControlAffinity.leading,
@@ -43,6 +49,17 @@ class RecordDebtTile extends StatelessWidget {
         style: Theme.of(context).textTheme.bodySmall?.copyWith(color: context.colors.muted),
       ),
       onChanged: enabled ? (on) => onChanged(on ?? false) : null,
+    );
+    final already = logged;
+    if (already == null) return tile;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        CardNote(
+          l.planLink_alreadyLogged(context.money(already.amount), context.date(already.date)),
+        ),
+        tile,
+      ],
     );
   }
 }

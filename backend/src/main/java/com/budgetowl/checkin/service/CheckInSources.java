@@ -192,6 +192,15 @@ public class CheckInSources {
                 .toList();
     }
 
+    /** A payment already logged on the debt that month, for the prompt to say so (#113). */
+    @Transactional(readOnly = true)
+    public Optional<CheckInViews.LoggedPayment> loggedOnDebt(
+            UUID actorId, DebtView debt, YearMonth month) {
+        return payments.loggedOutsideBills(
+                        actorId, debt.id(), java.util.Currency.getInstance(debt.currency()), month)
+                .map(logged -> new CheckInViews.LoggedPayment(logged.amount(), logged.date()));
+    }
+
     @Transactional(readOnly = true)
     public boolean hasPlan(UUID actorId) {
         return plans.hasPlan(actorId);

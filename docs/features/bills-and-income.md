@@ -564,6 +564,12 @@ with the box unticked. Nothing is refused; ticking it records the payment. The b
 also carries `debtPrompt`, which decides whether the box shows; a server that omits it is asked only
 for an unpaid occurrence.
 
+The same guard is on **Mark paid** and **Paid a different amount** (`existingPayment` on each bill
+in the listed month) and on the weekly check-in's prompt (`debtPrompt.existingPayment`, whose box
+starts unticked as it always has). **The window is the bill date's calendar month**: a payment
+logged in another month, even a day either side, is not noticed. That was chosen over a wider
+window, which would take last month's payment for this one.
+
 **API payments with a `billOccurrenceId`.** Decided: they are the occurrence's and are removed on
 un-pay like any it logged.
 

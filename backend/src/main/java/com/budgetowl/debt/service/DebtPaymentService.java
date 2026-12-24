@@ -28,6 +28,7 @@ import java.util.Collection;
 import java.util.Currency;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -671,6 +672,30 @@ public class DebtPaymentService {
             removed++;
         }
         return removed;
+    }
+
+    /** The newest payment logged on this debt in {@code month} that answers no bill (#113). */
+    @Transactional(readOnly = true)
+    public Optional<LoggedOutsideBills> loggedOutsideBills(
+            UUID actorId, UUID debtId, Currency currency, YearMonth month) {
+        UUID householdId = memberships.requireMembership(actorId).household().id();
+        return payments
+                .findLoggedOutsideBills(householdId, debtId, month.atDay(1), month.atEndOfMonth())
+                .stream()
+                .findFirst()
+                .map(
+                        payment ->
+                                new LoggedOutsideBills(
+                                        Money.of(payment.amount(), currency), payment.paidDate()));
+    }
+
+    /** What {@link #loggedOutsideBills} answers with. Redacted: an amount is somebody's money. */
+    public record LoggedOutsideBills(Money amount, LocalDate date) {
+
+        @Override
+        public String toString() {
+            return "LoggedOutsideBills[date=" + date + "]";
+        }
     }
 
     /**

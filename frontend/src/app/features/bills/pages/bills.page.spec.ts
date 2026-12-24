@@ -1025,6 +1025,25 @@ describe('BillsPage', () => {
       });
     });
 
+    it('starts unticked, saying so, when a payment is already logged (#113)', async () => {
+      const fixture = await render({
+        bills: [{ ...DEBT_BILL, existingPayment: { amount: '445.0000', date: '2026-08-04' } }],
+        accounts: [CURRENT],
+      });
+      bills.record.mockReturnValue(of(due({ status: 'PAID' })));
+
+      buttonNamed(root(fixture), /Mark paid/).click();
+      await settle(fixture);
+      const dialog = root(fixture).querySelector('dialog')!;
+      expect(dialog.textContent).toContain('£445.00 is already logged for this debt on');
+      expect(checkbox(fixture)!.checked).toBe(false);
+
+      buttonNamed(dialog, /Record it/).click();
+      await settle(fixture);
+
+      expect(bills.record.mock.calls[0][2]).not.toHaveProperty('recordDebtPayment');
+    });
+
     it('asks even with a remembered account, rather than deciding on one tap', async () => {
       const fixture = await render({
         bills: [{ ...DEBT_BILL, ...REMEMBERED }],

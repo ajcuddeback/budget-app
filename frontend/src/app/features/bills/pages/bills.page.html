@@ -1102,6 +1102,7 @@
     [accounts]="payableAccounts()"
     [defaultAccountId]="markPaidDefault()"
     [debtName]="target.bill.debtName ?? null"
+    [existingPayment]="target.bill.existingPayment ?? null"
     [busy]="dialogBusy()"
     [error]="dialogError()"
     (paidFrom)="submitMarkPaid($event)"

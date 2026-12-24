@@ -291,6 +291,29 @@ void main() {
       expect(find.text(l.planLink_doneBill), findsOneWidget);
     });
 
+    testWidgets('a payment already logged is said, and the debt box starts unticked (#113)', (
+      tester,
+    ) async {
+      final shape = PlanLinkShape(
+        candidates: {
+          greenfield: billQuestion(greenfield, [
+            {
+              ...billCandidate(suggested: true, debtName: 'Car loan'),
+              'existingPayment': {'amount': '445.0000', 'date': '2026-08-04'},
+            },
+          ]),
+        },
+      );
+      await ledger(tester, shape);
+
+      await openRow(tester, 'Greenfield Market');
+      await tapVisible(tester, find.text(l.planLink_open_bill));
+
+      expect(find.text(l.planLink_alreadyLogged(r'$445.00', 'Aug 4, 2026')), findsOneWidget);
+      await tapVisible(tester, find.widgetWithText(FilledButton, l.planLink_linkBill));
+      expect(shape.bodies.single, {'billId': 'bil-0003', 'dueDate': '2026-08-18'});
+    });
+
     testWidgets('money in: "Link to a paycheck", no rule to remember', (tester) async {
       final shape = PlanLinkShape(
         candidates: {

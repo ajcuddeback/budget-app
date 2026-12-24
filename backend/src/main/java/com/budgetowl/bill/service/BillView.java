@@ -54,11 +54,24 @@ public record BillView(
     }
 
     /** The debt a bill pays off (debts.bill_id), named, with its own pay address. */
-    public record LinkedDebt(UUID debtId, String name, String payUrl) {
+    public record LinkedDebt(UUID debtId, String name, String payUrl, LoggedPayment logged) {
 
         @Override
         public String toString() {
             return "LinkedDebt[debtId=" + debtId + "]";
+        }
+    }
+
+    /**
+     * A payment logged on the debt in the listed month that answers no bill: it may be the one
+     * "Mark paid" would record, so clients ask unticked (#113).
+     */
+    public record LoggedPayment(Money amount, LocalDate date) {
+
+        /** Redacted: an amount is somebody's money. */
+        @Override
+        public String toString() {
+            return "LoggedPayment[date=" + date + "]";
         }
     }
 
