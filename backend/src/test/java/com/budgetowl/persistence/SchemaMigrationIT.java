@@ -93,6 +93,8 @@ class SchemaMigrationIT extends PersistenceTestBase {
                         "V68__bank_connections.sql",
                         "V69__bank_row_unpaired_payee_and_category.sql",
                         "V71__bill_end_date.sql",
+                        "V72__card_usage.sql",
+                        "V73__dismissed_tips.sql",
                         "V74__investments.sql",
                         "V75__bank_investment_links.sql",
                         "V76__card_cash_back.sql",

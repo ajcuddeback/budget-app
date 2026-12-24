@@ -111,7 +111,14 @@ backups features, not afterthoughts. This is that feature.
       `.meta` and its `.sig`, renamed, can never pass for a backup and its `.sig`. Each `.meta`
       vouches for exactly one dump.
 
-    All are `0600`, written as `.partial` and renamed only once the dump succeeded and
+    Then, **outside the backup folder**, `deploy/status/last-backup` (mode `0644`): the finish
+    time, size, encrypted or not, label, and both disks' free and total bytes, for Admin → System
+    health. It holds no path, host or key, is mounted into the api read-only, and failing to write
+    it never fails the backup ([system-health.md](system-health.md), ADR-0070). A backup that does
+    not finish writes `deploy/status/last-backup-failure` instead — the time and the stage it
+    reached, one fixed word — and a good one removes it. `--label` is at most 64 characters.
+
+    The backup and the files beside it are `0600`, written as `.partial` and renamed only once the dump succeeded and
     `pg_restore --list` read it back from the same stream. **An existing backup is never
     overwritten**: two backups in the same second would share a name, so the second waits for
     the next second, and gives up rather than replacing the first.

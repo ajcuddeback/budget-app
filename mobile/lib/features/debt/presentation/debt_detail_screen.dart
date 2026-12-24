@@ -36,6 +36,7 @@ import 'package:budget_owl/features/transactions/presentation/transactions_scree
     show canWriteNowFrom;
 import 'package:budget_owl/shared/said.dart';
 import 'package:budget_owl/shared/snapshots.dart';
+import 'package:budget_owl/shared/widgets/credit_usage_view.dart';
 import 'package:budget_owl/shared/widgets/months_line_chart.dart';
 import 'package:budget_owl/shared/widgets/pay_link.dart';
 import 'package:budget_owl/shared/widgets/plan_widgets.dart';
@@ -518,6 +519,11 @@ class _DetailBody extends ConsumerWidget {
                 if (bothDatesOf(debt, f) case final said?) ...[
                   const SizedBox(height: SpaceTokens.s2),
                   Sentence(context.said(said), style: text.titleSmall),
+                ],
+                // The balance against the limit: the card's when held at one, else its own (#64).
+                if (debt.creditUsage case final usage?) ...[
+                  const SizedBox(height: SpaceTokens.s4),
+                  CreditUsageView(usage: usage),
                 ],
               ],
             ),

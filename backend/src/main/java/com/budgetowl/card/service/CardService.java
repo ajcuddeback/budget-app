@@ -9,6 +9,7 @@ import com.budgetowl.bankmatch.service.ClaimedRows;
 import com.budgetowl.card.domain.CardItemPayment;
 import com.budgetowl.card.domain.CardItems;
 import com.budgetowl.card.domain.CardsDue;
+import com.budgetowl.card.domain.CreditUsage;
 import com.budgetowl.card.persistence.CardItemPaymentRepository;
 import com.budgetowl.card.persistence.CardItemRow;
 import com.budgetowl.card.persistence.CardPaymentRow;
@@ -39,7 +40,6 @@ import com.budgetowl.transfer.service.NewTransfer;
 import com.budgetowl.transfer.service.TransferService;
 import com.budgetowl.transfer.service.TransferView;
 import java.math.BigDecimal;
-import java.math.RoundingMode;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.time.YearMonth;
@@ -98,6 +98,7 @@ public class CardService {
     private final DebtRepository debts;
     private final CardPaymentEffects effects;
     private final CardDebtLinks debtLinks;
+    private final CardUsageService usage;
     private final Clock clock;
 
     private final BankRows bankRows;
@@ -117,6 +118,7 @@ public class CardService {
             DebtRepository debts,
             CardPaymentEffects effects,
             CardDebtLinks debtLinks,
+            CardUsageService usage,
             Clock clock,
             BankRows bankRows,
             CardPaymentRepeats repeats) {
@@ -134,6 +136,7 @@ public class CardService {
         this.debts = debts;
         this.effects = effects;
         this.debtLinks = debtLinks;
+        this.usage = usage;
         this.clock = clock;
     }
 
@@ -148,12 +151,8 @@ public class CardService {
         java.util.Currency currency = card.currency();
         Money owed = account.balance().negated();
         BigDecimal limit = card.cardTerms().creditLimit();
-        BigDecimal utilization =
-                limit == null
-                        ? null
-                        : owed.isPositive()
-                                ? owed.amount().divide(limit, 4, RoundingMode.HALF_EVEN)
-                                : BigDecimal.ZERO.setScale(4);
+        CreditUsage used =
+                usage.usage(householdId, owed, limit == null ? null : Money.of(limit, currency));
 
         List<CardItemRow> unpaid =
                 cardItems.unpaidItems(
@@ -193,7 +192,7 @@ public class CardService {
                 card.isArchived(),
                 owed,
                 limit == null ? null : Money.of(limit, currency),
-                utilization,
+                used == null ? null : used.utilization(),
                 card.cardTerms().statementDay(),
                 card.cardTerms().dueDay(),
                 card.cardTerms().apr(),
@@ -208,7 +207,8 @@ public class CardService {
                 paidIn(householdId, card, thisMonth),
                 paidIn(householdId, card, thisMonth.minusMonths(1)),
                 debtLinks.minimumPayment(householdId, card.id(), thisMonth).orElse(null),
-                dueDay == null ? null : CardsDue.nextDueDate(today, dueDay));
+                dueDay == null ? null : CardsDue.nextDueDate(today, dueDay),
+                used);
     }
 
     /**

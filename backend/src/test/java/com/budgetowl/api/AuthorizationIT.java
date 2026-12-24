@@ -199,6 +199,9 @@ class AuthorizationIT extends ApiTestBase {
                 new Endpoint("PATCH", "/api/income/" + any, "{\"version\":0,\"name\":\"Renamed\"}"),
                 new Endpoint("DELETE", "/api/income/" + any, null),
                 new Endpoint("GET", "/api/periods/2099-03/summary", null),
+                // Over by and tips (#30, #31).
+                new Endpoint("GET", "/api/periods/2099-03/advice", null),
+                new Endpoint("POST", "/api/tips/dismissals", "{\"key\":\"card-spending:2099-03\"}"),
                 new Endpoint(
                         "POST",
                         "/api/transfers",
@@ -221,6 +224,7 @@ class AuthorizationIT extends ApiTestBase {
                 new Endpoint("PATCH", "/api/admin/settings", "{\"version\":0}"),
                 new Endpoint("GET", "/api/admin/users", null),
                 new Endpoint("GET", "/api/admin/time-zones", null),
+                new Endpoint("GET", "/api/admin/health", null),
                 new Endpoint(
                         "GET", "/api/reports/income-and-spending?from=2026-08&to=2026-08", null),
                 new Endpoint(

@@ -110,7 +110,8 @@ public class DebtController {
                                         body.accountId(),
                                         body.billId(),
                                         body.payUrl(),
-                                        body.optional())));
+                                        body.optional(),
+                                        body.creditLimit())));
         return ResponseEntity.created(URI.create("/api/debts/" + created.debt().id()))
                 .body(created);
     }
@@ -153,7 +154,8 @@ public class DebtController {
                                 body.payUrlChange(),
                                 body.optional(),
                                 body.effectiveMonth(),
-                                body.version())));
+                                body.version(),
+                                body.creditLimitChange())));
     }
 
     /** Takes the debt and its own payment history. No transactions, ever (ADR-0035). */

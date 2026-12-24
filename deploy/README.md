@@ -45,6 +45,19 @@ deploy/test-restore.sh BACKUP                  # into a separate copy on :8481; 
   5. take an encrypted safety backup;
   6. swap the two databases in one transaction, keeping the old one until the app is healthy.
 
+- **A note for System health.** After each good backup, `backup.sh` writes
+  `deploy/status/last-backup`: when it finished, its size, whether it is encrypted, its label,
+  and how full the database's disk and the backup folder's disk were. No path, no host, no key.
+  `docker-compose.yml` mounts `deploy/status/` into the api **read-only**, and Admin → System
+  health shows it (`docs/features/system-health.md`, ADR-0070). Writing it is best effort: if it
+  cannot be written, the backup still succeeds, with a warning. `deploy/status/` is tracked in git
+  and ignores its own contents.
+- **And a note when it fails.** A backup that does not finish writes
+  `deploy/status/last-backup-failure`: when it stopped, and the stage it had reached as one word
+  (`settings`, `database`, `dump`, `check`, `sign`, `rotation`). Never the error message, a path or
+  a key; the exit code is unchanged. Admin → System health says "The last backup failed at …"
+  straight away, and the next good backup removes the note. A mistyped option records nothing.
+
 `tools/deploy-check.sh` proves all of it, including the refusals, against the real stack. It is
 part of `tools/verify.sh packaging` and CI.
 

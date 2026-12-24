@@ -84,3 +84,13 @@
 .row-bank {
   flex: 1 0 100%;
 }
+
+/* A card's usage under its name (#64): the figure and a thin bar, no note. */
+.row-usage {
+  margin-block-start: var(--space-2);
+}
+
+.usage-total {
+  margin: 0 0 var(--space-2);
+  color: var(--color-muted);
+}

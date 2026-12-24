@@ -90,5 +90,6 @@ in `memory/gotchas.md`. Reach for an ADR when the _reasoning_ is what needs pres
 | [0064](0064-whats-left-counts-what-was-spent-past-the-plan.md) | What's left counts what was spent past the plan | Accepted      | 2026-12-07 |
 | [0065](0065-a-balance-correction-is-a-marked-ledger-row.md) | A balance correction is a marked ledger row | Accepted      | 2026-12-18 |
 | [0066](0066-bank-connections-simplefin-first-credentials-sealed-with-an-instance-key.md) | Bank connections: SimpleFIN first, credentials sealed with an instance key | Accepted | 2026-12-23 |
+| [0070](0070-system-health-is-a-read-only-admin-page-fed-by-fixed-queries-and-a-host-written-record.md) | System health is a read-only admin page, fed by fixed queries and a host-written record | Accepted      | 2026-12-23 |
 | [0071](0071-investments-are-valued-from-holdings-or-the-bank-and-prices-are-an-opt-in-keyed-feed.md) | Investments are valued from their holdings or the bank, and prices are an opt-in keyed feed | Accepted | 2026-12-23 |
 | [0075](0075-a-calendar-feed-is-a-public-route-behind-a-hashed-per-member-token.md) | A calendar feed is a public, read-only route behind a hashed per-member token, off by default | Accepted | 2026-12-24 |

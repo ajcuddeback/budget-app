@@ -118,7 +118,8 @@ public final class DebtRequests {
             @Pattern(regexp = AMOUNT, message = AMOUNT_MESSAGE) String extraPerMonth,
             Boolean billSplitConfirmed,
             @Min(1) @Max(600) Integer originalTermMonths,
-            Boolean noRollOver) {
+            Boolean noRollOver,
+            @Pattern(regexp = AMOUNT, message = AMOUNT_MESSAGE) String creditLimit) {
 
         /** The optional figures, each absent or set: a create has nothing to clear. */
         public OptionalTerms optional() {
@@ -441,6 +442,24 @@ public final class DebtRequests {
 
         public Change<String> payUrlChange() {
             return Change.of(payUrl, payUrlMentioned);
+        }
+
+        /**
+         * A revolving debt's own limit (#64). Three-way: absent keeps, null clears. Refused on a
+         * debt held at a card, whose limit is the card's.
+         */
+        @Pattern(regexp = AMOUNT, message = AMOUNT_MESSAGE)
+        private String creditLimit;
+
+        private boolean creditLimitMentioned;
+
+        public void setCreditLimit(String creditLimit) {
+            this.creditLimit = creditLimit;
+            this.creditLimitMentioned = true;
+        }
+
+        public Change<String> creditLimitChange() {
+            return Change.of(creditLimit, creditLimitMentioned);
         }
 
         /** Redacted — see the class Javadoc. */

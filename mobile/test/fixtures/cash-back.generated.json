@@ -765,7 +765,16 @@
       "paidThisMonth" : "0.0000",
       "paidLastMonth" : "0.0000",
       "minimumPayment" : null,
-      "nextDueDate" : "2026-08-28"
+      "nextDueDate" : "2026-08-28",
+      "usage" : {
+        "currency" : "USD",
+        "owed" : "162.5600",
+        "creditLimit" : "5000.0000",
+        "available" : "4837.4400",
+        "utilization" : "0.0325",
+        "level" : "NONE",
+        "levelPercent" : null
+      }
     }
   }, {
     "state" : "cash-back",
@@ -1599,7 +1608,16 @@
       "paidThisMonth" : "0.0000",
       "paidLastMonth" : "0.0000",
       "minimumPayment" : null,
-      "nextDueDate" : "2026-08-28"
+      "nextDueDate" : "2026-08-28",
+      "usage" : {
+        "currency" : "USD",
+        "owed" : "162.5600",
+        "creditLimit" : "5000.0000",
+        "available" : "4837.4400",
+        "utilization" : "0.0325",
+        "level" : "NONE",
+        "levelPercent" : null
+      }
     }
   }, {
     "state" : "cash-back-viewer",
@@ -2479,7 +2497,16 @@
       "paidThisMonth" : "0.0000",
       "paidLastMonth" : "0.0000",
       "minimumPayment" : null,
-      "nextDueDate" : "2026-08-28"
+      "nextDueDate" : "2026-08-28",
+      "usage" : {
+        "currency" : "USD",
+        "owed" : "150.1600",
+        "creditLimit" : "5000.0000",
+        "available" : "4849.8400",
+        "utilization" : "0.0300",
+        "level" : "NONE",
+        "levelPercent" : null
+      }
     }
   }, {
     "state" : "cash-back-credited",
@@ -3380,7 +3407,16 @@
       "paidThisMonth" : "0.0000",
       "paidLastMonth" : "0.0000",
       "minimumPayment" : null,
-      "nextDueDate" : "2026-08-28"
+      "nextDueDate" : "2026-08-28",
+      "usage" : {
+        "currency" : "USD",
+        "owed" : "150.1600",
+        "creditLimit" : "5000.0000",
+        "available" : "4849.8400",
+        "utilization" : "0.0300",
+        "level" : "NONE",
+        "levelPercent" : null
+      }
     }
   }, {
     "state" : "cash-back-deposited",
@@ -4338,7 +4374,16 @@
       "paidThisMonth" : "0.0000",
       "paidLastMonth" : "0.0000",
       "minimumPayment" : null,
-      "nextDueDate" : "2026-08-28"
+      "nextDueDate" : "2026-08-28",
+      "usage" : {
+        "currency" : "USD",
+        "owed" : "150.1600",
+        "creditLimit" : "5000.0000",
+        "available" : "4849.8400",
+        "utilization" : "0.0300",
+        "level" : "NONE",
+        "levelPercent" : null
+      }
     }
   }, {
     "state" : "cash-back-rated",
@@ -5208,7 +5253,16 @@
       "paidThisMonth" : "0.0000",
       "paidLastMonth" : "0.0000",
       "minimumPayment" : null,
-      "nextDueDate" : "2026-08-28"
+      "nextDueDate" : "2026-08-28",
+      "usage" : {
+        "currency" : "USD",
+        "owed" : "162.5600",
+        "creditLimit" : "5000.0000",
+        "available" : "4837.4400",
+        "utilization" : "0.0325",
+        "level" : "NONE",
+        "levelPercent" : null
+      }
     }
   }, {
     "state" : "cash-back-undone",

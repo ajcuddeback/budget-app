@@ -156,6 +156,12 @@
             @if (bothDates(); as said) {
               <p class="both-dates">{{ said.key | t: said.params }}</p>
             }
+            @if (one.creditUsage; as usage) {
+              <!-- The balance against the limit: the card's when held at one, else its own (#64). -->
+              <div class="credit-usage-block">
+                <app-credit-usage [usage]="usage" />
+              </div>
+            }
           </section>
           <!-- 3. Balance over time. The second line is the COMPARISON, and says so. -->
           <section class="card" aria-labelledby="over-time-heading">

@@ -8,7 +8,7 @@ import {
   untracked,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { ApiError, asApiError } from '../../../core/api-error';
@@ -48,6 +48,12 @@ import {
   unpaidAge,
 } from '../data/card.models';
 import { CardsService } from '../data/cards.service';
+import { CreditUsageComponent } from '../../../shared/components/credit-usage.component';
+import { UsageThresholds, percentRatio } from '../../../shared/credit-usage';
+import { UsageThresholdsComponent } from '../components/usage-thresholds.component';
+import { AdviceService } from '../../advice/data/advice.service';
+import { MoneyAdvice, Tip, overByLineFor, tipsForCard } from '../../advice/data/advice.models';
+import { CardAdviceComponent } from '../../advice/components/card-advice.component';
 import { NoticeTools, payFromNotice } from '../data/card-payment.models';
 
 interface Said {
@@ -77,6 +83,9 @@ interface Said {
     AddCardToPlanComponent,
     CardImportRulesComponent,
     CardCashBackComponent,
+    CreditUsageComponent,
+    UsageThresholdsComponent,
+    CardAdviceComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './card.page.html',
@@ -91,6 +100,15 @@ export class CardPage {
   private readonly auth = inject(AuthService);
   private readonly i18n = inject(I18nService);
   private readonly lastAccount = inject(LastAccountService);
+  private readonly adviceService = inject(AdviceService);
+  private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
+  /**
+   * `?pay=<account id>`, from a tip elsewhere: open Pay from on that account, whole balance —
+   * **once**. It is consumed and taken out of the address as soon as it is acted on, so a reload,
+   * Back, or the re-read after a payment never reopens a sheet prefilled to pay the card again.
+   */
+  private payAsked: string | null = this.route.snapshot.queryParamMap.get('pay');
 
   private readonly id = toSignal(
     inject(ActivatedRoute).paramMap.pipe(map((params) => params.get('id') ?? '')),
@@ -114,6 +132,12 @@ export class CardPage {
   protected readonly charging = signal<CardCharge | null>(null);
   protected readonly planning = signal(false);
   protected readonly undoing = signal<CardPayment | null>(null);
+  /**
+   * The household's usage thresholds (#31), or `null` when they could not be read (a server a
+   * release behind): then the summary and **Usage notes** are not offered.
+   */
+  protected readonly thresholds = signal<UsageThresholds | null>(null);
+  protected readonly editingLevels = signal(false);
   protected readonly dialogBusy = signal(false);
   protected readonly dialogError = signal<ApiError | null>(null);
   protected readonly notice = signal<readonly string[]>([]);
@@ -121,6 +145,17 @@ export class CardPage {
   protected readonly pageError = signal<ApiError | null>(null);
 
   protected readonly today = localToday();
+
+  /** Over by and tips, or `null` when they could not be read: a convenience beside the card. */
+  private readonly advice = signal<MoneyAdvice | null>(null);
+  protected readonly adviceCurrency = computed(() => this.advice()?.currency ?? '');
+  protected readonly cardTips = computed(() => tipsForCard(this.advice()?.tips ?? [], this.id()));
+  protected readonly overByLine = computed(() =>
+    overByLineFor(this.advice()?.overBy ?? null, this.id()),
+  );
+  protected readonly tipBusy = signal<string | null>(null);
+  /** Set when Pay from was opened from a tip: its account, and the whole balance. */
+  protected readonly payFrom = signal<string | null>(null);
 
   protected readonly canWrite = computed(() => {
     const role = this.auth.membership()?.role;
@@ -196,6 +231,19 @@ export class CardPage {
     try {
       await this.read(id);
       this.noHousehold.set(false);
+      const asked = this.payAsked;
+      if (asked) {
+        this.payAsked = null;
+        void this.router.navigate([], {
+          relativeTo: this.route,
+          queryParams: { pay: null },
+          queryParamsHandling: 'merge',
+          replaceUrl: true,
+        });
+        if (this.canWrite() && !this.card()?.archived) {
+          this.openPayFrom(asked);
+        }
+      }
     } catch (thrown) {
       const error = asApiError(thrown);
       if (error.status === 403) {
@@ -222,11 +270,83 @@ export class CardPage {
     );
     // Not awaited: the rules are a convenience beside the card, and never hold the page up.
     void this.readRules(id);
+    if (card.usage) {
+      void this.readThresholds();
+    }
+    void this.readAdvice();
+  }
+
+  /** Beside the card, as the rules are: failing to read them never fails the page. */
+  private async readThresholds(): Promise<void> {
+    try {
+      this.thresholds.set((await firstValueFrom(this.cards.usage())).thresholds);
+    } catch {
+      this.thresholds.set(null);
+    }
+  }
+
+  protected levelsParams(levels: UsageThresholds): MessageParams {
+    return {
+      note: this.i18n.formatPercent(percentRatio(levels.notePercent)),
+      warning: this.i18n.formatPercent(percentRatio(levels.warningPercent)),
+      high: this.i18n.formatPercent(percentRatio(levels.highPercent)),
+    };
+  }
+
+  protected openLevels(): void {
+    this.reset();
+    this.editingLevels.set(true);
+  }
+
+  protected async saveLevels(levels: UsageThresholds): Promise<void> {
+    await this.run(async () => {
+      this.thresholds.set(await firstValueFrom(this.cards.setThresholds(levels)));
+      return [this.i18n.t('creditUsage.levelsSaved')];
+    });
   }
 
   /** Cash back moved money (#148): what the card owes is read again, quietly. */
   protected refresh(): void {
     void this.read(this.id()).catch(() => undefined);
+  }
+
+  /** Over by and tips: failing to read them never fails the page. */
+  private async readAdvice(): Promise<void> {
+    try {
+      this.advice.set(await firstValueFrom(this.adviceService.get(currentPeriod())));
+    } catch {
+      this.advice.set(null);
+    }
+  }
+
+  /**
+   * Opens Pay from as a tip suggests: from its checking account, the whole balance ticked. The
+   * person still chooses and saves; the tip itself records nothing.
+   */
+  protected payFromTip(tip: Tip): void {
+    this.openPayFrom(tip.fromAccountId);
+  }
+
+  private openPayFrom(accountId: string | null): void {
+    this.reset();
+    const source = this.sources().find((account) => account.id === accountId);
+    this.payFrom.set(source ? source.id : null);
+    this.paying.set(true);
+  }
+
+  /** Hides a tip for the household. It moves no money; the tips are read again. */
+  protected async dismissTip(key: string): Promise<void> {
+    this.tipBusy.set(key);
+    this.pageError.set(null);
+    try {
+      await firstValueFrom(this.adviceService.dismiss(key));
+      this.notice.set([this.i18n.t('advice.tips.dismissed')]);
+      await this.readAdvice();
+    } catch (thrown) {
+      this.pageError.set(asApiError(thrown));
+    } finally {
+      this.tipBusy.set(null);
+    }
   }
 
   /** A convenience beside the card: failing to read it never fails the page. */
@@ -372,9 +492,11 @@ export class CardPage {
   private reset(): void {
     this.pageError.set(null);
     this.paying.set(false);
+    this.payFrom.set(null);
     this.charging.set(null);
     this.planning.set(false);
     this.undoing.set(null);
+    this.editingLevels.set(false);
     this.dialogError.set(null);
   }
 

@@ -381,4 +381,58 @@ void main() {
       expect(monthsBetween(null, '2029-04'), isNull);
     });
   });
+
+  group('a revolving debt’s own credit limit (#64)', () {
+    DebtForm withLimit(DebtForm form, String? limit, {DebtType? type}) => DebtForm(
+      name: form.name,
+      type: type ?? form.type,
+      servicer: form.servicer,
+      currency: form.currency,
+      balance: form.balance,
+      balanceDate: form.balanceDate,
+      apr: form.apr,
+      aprSolved: form.aprSolved,
+      minimumPayment: form.minimumPayment,
+      originalBalance: form.originalBalance,
+      accountId: form.accountId,
+      billId: form.billId,
+      payUrl: form.payUrl,
+      extraPerMonth: form.extraPerMonth,
+      originalTermMonths: form.originalTermMonths,
+      noRollOver: form.noRollOver,
+      creditLimit: limit,
+    );
+
+    test('an older server’s debt reads as having no limit and no usage', () {
+      final visa = debt('payment-logged', 'deb-0001');
+      expect(visa.creditLimit, isNull);
+      expect(visa.creditUsage, isNull);
+      expect(DebtForm.of(visa).creditLimit, '');
+    });
+
+    test('sets and clears it, and says nothing when the sheet does not offer it', () {
+      final visa = debt('payment-logged', 'deb-0001');
+      final form = DebtForm.of(visa);
+      expect(debtPatch(visa, withLimit(form, '5000'))['creditLimit'], '5000');
+      expect(debtPatch(visa, withLimit(form, '')).containsKey('creditLimit'), isFalse);
+      expect(debtPatch(visa, withLimit(form, null)).containsKey('creditLimit'), isFalse);
+    });
+
+    test('a new debt sends it only on a revolving type', () {
+      final form = DebtForm(
+        name: 'Overdraft',
+        type: DebtType.lineOfCredit,
+        balance: '600',
+        balanceDate: CalendarDate.parse('2026-08-01'),
+        minimumPayment: '25',
+        apr: '19.9',
+        creditLimit: '1000',
+      );
+      expect(createDebtBody(form)['creditLimit'], '1000');
+      expect(
+        createDebtBody(withLimit(form, '1000', type: DebtType.carLoan)),
+        isNot(contains('creditLimit')),
+      );
+    });
+  });
 }

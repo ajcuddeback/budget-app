@@ -1,7 +1,7 @@
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ActivatedRoute, provideRouter } from '@angular/router';
+import { ActivatedRoute, Router, convertToParamMap, provideRouter } from '@angular/router';
 import { of, throwError } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 import { HouseholdRole } from '../../../core/auth.models';
@@ -25,6 +25,8 @@ import { Card } from '../data/card.models';
 import { CardsService } from '../data/cards.service';
 import { ImportCardRulesService } from '../../import/data/import-card-rules.service';
 import { CardPage } from './card.page';
+import { AdviceService } from '../../advice/data/advice.service';
+import { MoneyAdvice, Tip } from '../../advice/data/advice.models';
 
 const TRAVEL: Card = {
   accountId: 'acc-0003',
@@ -99,14 +101,67 @@ function choose(root: HTMLElement, selector: string, value: string): void {
   select.dispatchEvent(new Event('change', { bubbles: true }));
 }
 
+/** The Travel Card's usage as the server words it: 34.5% of 5,000, past the 30% note. */
+const USAGE = {
+  currency: 'USD',
+  owed: '1725.0000',
+  creditLimit: '5000.0000',
+  available: '3275.0000',
+  utilization: '0.3450',
+  level: 'NOTE',
+  levelPercent: 30,
+};
+
+const HOUSEHOLD_USAGE = {
+  thresholds: { warningsOn: true, notePercent: 30, warningPercent: 50, highPercent: 90 },
+  cards: [{ accountId: 'acc-0003', archived: false, usage: USAGE }],
+  totals: [{ usage: USAGE, cardCount: 1 }],
+};
+
+const NO_ADVICE: MoneyAdvice = {
+  period: '2026-08',
+  currency: 'USD',
+  today: '2026-08-15',
+  overBy: null,
+  tips: [],
+};
+
+const PAY_TIP: Tip = {
+  key: 'card-interest:acc-0003:2026-08-28',
+  kind: 'PAY_CARD_TO_AVOID_INTEREST',
+  accountId: 'acc-0003',
+  accountName: 'Travel Card',
+  fromAccountId: 'acc-0001',
+  fromAccountName: 'Everyday Checking',
+  amount: '1725.0000',
+  dueDate: '2026-08-28',
+  interest: '34.0000',
+  apr: '22.900',
+  days: 31,
+  fromBalance: '1000.0000',
+  billsBefore: '0.0000',
+  incomeBefore: '2000.0000',
+  lowestBalance: '0.0000',
+  left: null,
+  cards: [],
+};
+
 const EUROS: Account = { ...CHECKING, id: 'acc-0004', name: 'Berlin', currency: 'EUR' };
 
 describe('CardPage', () => {
-  const cards = { get: vi.fn(), pay: vi.fn(), charge: vi.fn(), addToPlan: vi.fn() };
+  const cards = {
+    get: vi.fn(),
+    pay: vi.fn(),
+    charge: vi.fn(),
+    addToPlan: vi.fn(),
+    usage: vi.fn(),
+    setThresholds: vi.fn(),
+  };
   const accounts = { list: vi.fn() };
   const transfers = { remove: vi.fn() };
   const bills = { list: vi.fn() };
   const rules = { list: vi.fn(), remove: vi.fn() };
+  const advice = { get: vi.fn(), dismiss: vi.fn() };
   const RULE = {
     id: 'r1',
     cardAccountId: 'acc-0003',
@@ -115,7 +170,14 @@ describe('CardPage', () => {
   };
 
   async function render(
-    options: { role?: HouseholdRole; card?: Card; bills?: BillsPage } = {},
+    options: {
+      role?: HouseholdRole;
+      card?: Card;
+      bills?: BillsPage;
+      usageFails?: boolean;
+      advice?: MoneyAdvice;
+      query?: Record<string, string>;
+    } = {},
   ): Promise<ComponentFixture<CardPage>> {
     for (const fn of [
       ...Object.values(cards),
@@ -142,6 +204,12 @@ describe('CardPage', () => {
       ),
     );
     cards.get.mockReturnValue(of(options.card ?? TRAVEL));
+    cards.usage.mockReturnValue(
+      options.usageFails ? throwError(() => apiError(404, 'not-found')) : of(HOUSEHOLD_USAGE),
+    );
+    advice.get.mockReset();
+    advice.dismiss.mockReset();
+    advice.get.mockReturnValue(of(options.advice ?? NO_ADVICE));
     accounts.list.mockReturnValue(
       of({ content: [CHECKING, EUROS], page: 0, size: 200, totalElements: 2, totalPages: 1 }),
     );
@@ -165,7 +233,14 @@ describe('CardPage', () => {
         { provide: ImportCardRulesService, useValue: rules },
         {
           provide: ActivatedRoute,
-          useValue: { paramMap: of(new Map([['id', 'acc-0003']])) } as unknown as ActivatedRoute,
+          useValue: {
+            paramMap: of(new Map([['id', 'acc-0003']])),
+            snapshot: { queryParamMap: convertToParamMap(options.query ?? {}) },
+          } as unknown as ActivatedRoute,
+        },
+        {
+          provide: AdviceService,
+          useValue: advice,
         },
       ],
     });
@@ -468,5 +543,192 @@ describe('CardPage', () => {
     await settle(fixture);
     expect(root(fixture).textContent).toContain('Travel Card');
     expect(root(fixture).textContent).not.toContain('Import rules');
+  });
+  it('shows the available credit, a meter and the gentle note above 30%', async () => {
+    const fixture = await render({ card: { ...TRAVEL, usage: USAGE } });
+    const page = root(fixture);
+    const meter = page.querySelector('[role="meter"]');
+
+    expect(page.textContent).toContain('$3,275.00 available');
+    expect(page.textContent).toContain('35% used');
+    expect(page.textContent).toContain(
+      'Over 30% used. Keeping it lower can help your credit score.',
+    );
+    expect(page.textContent).toContain('Notes above 30%, 50% and 90% of a limit.');
+    expect(meter?.getAttribute('aria-valuenow')).toBe('35');
+    expect(meter?.getAttribute('aria-valuetext')).toBe('35% of the limit used');
+  });
+
+  it('says when a card is over its limit, and by how much', async () => {
+    const over = {
+      ...USAGE,
+      owed: '5100.0000',
+      available: '-100.0000',
+      utilization: '1.0200',
+      level: 'HIGH',
+      levelPercent: 90,
+    };
+    const fixture = await render({ card: { ...TRAVEL, usage: over } });
+    const page = root(fixture);
+
+    expect(page.textContent).toContain('Over the limit by $100.00');
+    expect(page.textContent).toContain('Over the limit. New spending may be declined.');
+    expect(page.querySelector('[role="meter"]')?.getAttribute('aria-valuenow')).toBe('100');
+  });
+
+  it('draws no usage for a card without a limit, and does not ask for the thresholds', async () => {
+    const fixture = await render({
+      card: { ...TRAVEL, creditLimit: null, utilization: null, usage: null },
+    });
+
+    expect(root(fixture).querySelector('app-credit-usage')).toBeNull();
+    expect(cards.usage).not.toHaveBeenCalled();
+  });
+
+  it('moves the usage notes for the household, and a viewer is not offered it', async () => {
+    const fixture = await render({ card: { ...TRAVEL, usage: USAGE } });
+    cards.setThresholds.mockReturnValue(
+      of({ warningsOn: true, notePercent: 20, warningPercent: 50, highPercent: 80 }),
+    );
+    buttonNamed(root(fixture), 'Usage notes').click();
+    await settle(fixture);
+    const dialog = root(fixture).querySelector('app-usage-thresholds') as HTMLElement;
+
+    type(dialog, '#usage-notePercent', '20');
+    type(dialog, '#usage-highPercent', '80');
+    buttonNamed(dialog, 'Save').click();
+    await settle(fixture);
+
+    expect(cards.setThresholds).toHaveBeenCalledWith({
+      warningsOn: true,
+      notePercent: 20,
+      warningPercent: 50,
+      highPercent: 80,
+    });
+    expect(root(fixture).textContent).toContain('Usage notes saved.');
+
+    const viewer = await render({ role: 'VIEWER', card: { ...TRAVEL, usage: USAGE } });
+    expect(root(viewer).textContent).toContain('Notes above 30%, 50% and 90% of a limit.');
+    expect(() => buttonNamed(root(viewer), 'Usage notes')).toThrow();
+  });
+
+  it('still shows the usage when the thresholds cannot be read', async () => {
+    const fixture = await render({ card: { ...TRAVEL, usage: USAGE }, usageFails: true });
+
+    expect(root(fixture).textContent).toContain('$3,275.00 available');
+    expect(() => buttonNamed(root(fixture), 'Usage notes')).toThrow();
+  });
+
+  describe('tips and Over by (#30, #31)', () => {
+    const WITH_TIP: MoneyAdvice = {
+      ...NO_ADVICE,
+      overBy: {
+        amount: '90.0000',
+        fromSpending: '90.0000',
+        planned: '0.0000',
+        notFromAnAccount: '0.0000',
+        accounts: [
+          {
+            accountId: 'acc-0003',
+            accountName: 'Travel Card',
+            accountType: 'CREDIT_CARD',
+            amount: '90.0000',
+            coverFrom: null,
+            dueDate: '2026-08-28',
+            owed: '1725.0000',
+            incomeCovers: false,
+          },
+        ],
+      },
+      tips: [PAY_TIP],
+    };
+
+    it("shows the card's share of Over by and its tip with the arithmetic", async () => {
+      const fixture = await render({ advice: WITH_TIP });
+      const text = root(fixture).textContent ?? '';
+
+      expect(text).toContain('$90.00 more than planned is on Travel Card');
+      expect(text).toContain('so interest may start');
+      expect(text).toContain('Pay Travel Card $1,725.00 from Everyday Checking');
+      expect(text).toContain('A tip never moves money.');
+    });
+
+    it('opens Pay from on the tip’s account with the whole balance ticked, and pays nothing itself', async () => {
+      const fixture = await render({ advice: WITH_TIP });
+      buttonNamed(root(fixture), 'Pay Travel Card').click();
+      await settle(fixture);
+      const dialog = root(fixture).querySelector('app-pay-card') as HTMLElement;
+
+      expect(dialog.querySelector<HTMLSelectElement>('#pay-card-from')?.value).toBe('acc-0001');
+      expect(dialog.querySelector<HTMLInputElement>('#pay-card-amount')?.value).toBe('1725');
+      expect(cards.pay).not.toHaveBeenCalled();
+    });
+
+    it('opens Pay from when a tip elsewhere sent the person here, and takes ?pay= away', async () => {
+      const navigate = vi.spyOn(Router.prototype, 'navigate').mockResolvedValue(true);
+      const fixture = await render({ query: { pay: 'acc-0001' } });
+      const dialog = root(fixture).querySelector('app-pay-card') as HTMLElement;
+
+      expect(dialog).not.toBeNull();
+      expect(dialog.querySelector<HTMLSelectElement>('#pay-card-from')?.value).toBe('acc-0001');
+      expect(navigate).toHaveBeenCalledWith(
+        [],
+        expect.objectContaining({ queryParams: { pay: null }, replaceUrl: true }),
+      );
+      navigate.mockRestore();
+    });
+
+    it('never reopens Pay from after the payment it opened for: one ?pay= pays once', async () => {
+      const navigate = vi.spyOn(Router.prototype, 'navigate').mockResolvedValue(true);
+      const fixture = await render({ query: { pay: 'acc-0001' } });
+      cards.pay.mockReturnValue(of(TRAVEL.payments[0]));
+      const dialog = root(fixture).querySelector('app-pay-card') as HTMLElement;
+      buttonNamed(dialog, 'Record payment').click();
+      await settle(fixture);
+
+      expect(cards.pay).toHaveBeenCalledTimes(1);
+      expect(root(fixture).querySelector('app-pay-card')).toBeNull();
+
+      // The page loads again (Try again, or the card changing under it): the sheet stays shut.
+      await (fixture.componentInstance as unknown as { load(): Promise<void> }).load();
+      await settle(fixture);
+
+      expect(root(fixture).querySelector('app-pay-card')).toBeNull();
+      expect(cards.pay).toHaveBeenCalledTimes(1);
+      expect(navigate).toHaveBeenCalledTimes(1);
+      navigate.mockRestore();
+    });
+
+    it('does not open Pay from for a viewer, and offers no Pay or Dismiss', async () => {
+      const navigate = vi.spyOn(Router.prototype, 'navigate').mockResolvedValue(true);
+      const fixture = await render({
+        role: 'VIEWER',
+        advice: WITH_TIP,
+        query: { pay: 'acc-0001' },
+      });
+
+      expect(root(fixture).querySelector('app-pay-card')).toBeNull();
+      expect(root(fixture).textContent).toContain('Pay Travel Card $1,725.00');
+      expect(
+        Array.from(root(fixture).querySelectorAll('button')).some((one) =>
+          /Dismiss|Pay Travel Card/.test(one.textContent ?? ''),
+        ),
+      ).toBe(false);
+      // A viewer's ?pay= is still taken out of the address: nothing is left to act on later.
+      expect(navigate).toHaveBeenCalledTimes(1);
+      navigate.mockRestore();
+    });
+
+    it('dismisses a tip and reads the tips again', async () => {
+      const fixture = await render({ advice: WITH_TIP });
+      advice.dismiss.mockReturnValue(of(undefined));
+      advice.get.mockReturnValue(of(NO_ADVICE));
+      buttonNamed(root(fixture), 'Dismiss').click();
+      await settle(fixture);
+
+      expect(advice.dismiss).toHaveBeenCalledWith(PAY_TIP.key);
+      expect(root(fixture).textContent).toContain('Tip dismissed.');
+      expect(root(fixture).textContent).not.toContain('Pay Travel Card $1,725.00');
+    });
   });
 });
