@@ -365,7 +365,7 @@ class RuleIT extends ImportApiTestBase {
         Household household = seedHousehold();
         UUID account = createAccount(household.owner(), "Current", "2211");
         UUID food = createCategory(household.owner(), "Food", "EXPENSE", null);
-        UUID other = createCategory(household.owner(), "Other", "EXPENSE", null);
+        UUID other = createCategory(household.owner(), "Odds and ends", "EXPENSE", null);
         List<String> ids = new ArrayList<>();
         ids.add(transaction(household.owner(), account, "-10.00", "KROGER #1", null));
         ids.add(transaction(household.owner(), account, "-20.00", "KROGER #2", null));
