@@ -1145,7 +1145,7 @@ describe('BillsPage', () => {
       expect(bills.record).not.toHaveBeenCalled();
     });
 
-    it('never asks the debt question for a fill, which the server refuses', async () => {
+    it('asks the debt question for a fill too: the server writes no second payment (#113)', async () => {
       const fixture = await render({
         bills: [{ ...NO_TRANSACTION, debtId: 'd1', debtName: 'Car loan' }],
         paidOpen: true,
@@ -1157,7 +1157,7 @@ describe('BillsPage', () => {
       buttonNamed(root(fixture), /Link a transaction/).click();
       await settle(fixture);
 
-      expect(text(fixture)).not.toContain('Also record this against Car loan');
+      expect(text(fixture)).toContain('Also record this against Car loan');
     });
 
     it('shows nothing extra for a paid occurrence with a transaction, or from an older server', async () => {

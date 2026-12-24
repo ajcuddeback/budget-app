@@ -80,7 +80,7 @@ class _PlanLinkCardState extends State<PlanLinkCard> {
 
   String? get _debt {
     final bill = widget.candidates?.billFor(_choice);
-    return bill != null && bill.debtPrompt && !bill.paidWithoutTransaction ? bill.debtName : null;
+    return bill != null && bill.debtPrompt ? bill.debtName : null;
   }
 
   void _submit() {

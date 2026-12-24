@@ -277,9 +277,7 @@ public class PlanLinkCandidateService {
         // The debts a payment can be recorded on, each looked up once.
         Map<UUID, String> debtNames = new HashMap<>();
         for (Open each : open) {
-            if (each.debtId() != null
-                    && !each.paidWithoutTransaction()
-                    && !debtNames.containsKey(each.debtId())) {
+            if (each.debtId() != null && !debtNames.containsKey(each.debtId())) {
                 debtNames.put(
                         each.debtId(),
                         debts.inPlan(household.id(), each.debtId(), household.baseCurrency())
@@ -294,9 +292,13 @@ public class PlanLinkCandidateService {
                     charge != null
                             && ChargeDetection.withinTolerance(
                                     charge, each.expected().amount(), each.tolerance());
-            // A paid occurrence's debt payment, if any, was recorded when it was marked paid.
+            // A paid occurrence whose tick logged a debt payment is not asked again; one with none
+            // (its recorded transaction was deleted, or nobody ticked the box) is (#113).
             boolean asksDebt =
-                    !each.paidWithoutTransaction() && debtNames.get(each.debtId()) != null;
+                    debtNames.get(each.debtId()) != null
+                            && !(each.paidWithoutTransaction()
+                                    && debts.alreadyLogged(
+                                            household.id(), each.billId(), each.dueDate()));
             BillCandidate candidate =
                     new BillCandidate(
                             each.billId(),

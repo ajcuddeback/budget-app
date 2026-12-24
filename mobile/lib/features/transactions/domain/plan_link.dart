@@ -240,8 +240,7 @@ final class PlanCandidates {
         'billId': bill.billId,
         'dueDate': bill.dueDate.iso,
         if (rememberRule) 'rememberRule': true,
-        if (recordDebt && bill.debtPrompt && !bill.paidWithoutTransaction)
-          'recordDebtPayment': true,
+        if (recordDebt && bill.debtPrompt) 'recordDebtPayment': true,
       };
     }
     for (final paycheck in income) {

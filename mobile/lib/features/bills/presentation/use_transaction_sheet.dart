@@ -47,7 +47,7 @@ class _UseTransactionSheetState extends ConsumerState<UseTransactionSheet> {
   bool _recordDebt = true;
   AppError? _error;
 
-  /// Already paid, with nothing recording it: no debt payment is offered, the tick logged it.
+  /// Already paid, with nothing recording it.
   bool get _paidAlready => widget.occurrence.paidWithoutTransaction;
 
   @override
@@ -79,7 +79,8 @@ class _UseTransactionSheetState extends ConsumerState<UseTransactionSheet> {
 
   Future<void> _use(TransactionCandidate pick) async {
     final l = context.l10n;
-    final debt = RecordDebtTile.offeredFor(widget.bill) && _recordDebt && !_paidAlready;
+    // Offered for a paid one too: the server writes no second payment where there is one (#113).
+    final debt = RecordDebtTile.offeredFor(widget.bill) && _recordDebt;
     setState(() {
       _busy = true;
       _error = null;
@@ -123,7 +124,7 @@ class _UseTransactionSheetState extends ConsumerState<UseTransactionSheet> {
       widget.bill.currency,
     );
     final found = _found;
-    final offerDebt = RecordDebtTile.offeredFor(widget.bill) && !_paidAlready;
+    final offerDebt = RecordDebtTile.offeredFor(widget.bill);
     return SheetFrame(
       title: _paidAlready ? l.bills_linkATransaction : l.bills_useTransaction,
       busy: _busy,

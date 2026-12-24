@@ -581,13 +581,15 @@ half, all additive:
   later deleted) says `paidWithoutTransaction: true` on every occurrence response, so a client can
   show "Paid, no transaction". It is **not** that when a card payment's auto match paid it (the
   transfer is its record). Such an occurrence is offered by both candidate endpoints
-  (`paidWithoutTransaction` on the candidate; its `expectedAmount` is what it was paid at, and no
-  debt prompt is offered) and by auto-attach. Attaching it, by any route, **fills** it: it gains the
+  (`paidWithoutTransaction` on the candidate; its `expectedAmount` is what it was paid at, and the
+  debt prompt is offered when it has no debt payment) and by auto-attach, which records none. Attaching it, by any route, **fills** it: it gains the
   transaction and `actualAmount` becomes the transaction's size, and it stays `PAID` with its
   `statusSource` and `paidDate` as they were. No second occurrence is written, and because the
   transaction is now owned it stops counting as unplanned, so the bill is counted once (a test
-  asserts `committed` moves by only the difference). `recordDebtPayment` on a fill is `400`
-  (`reason: already-paid`): whatever debt payment the tick logged stands. A paid occurrence that
+  asserts `committed` moves by only the difference). `recordDebtPayment` on a fill
+  records the debt payment as any attach does, unless the occurrence already has one, which stands
+  (`debtPaymentRecorded: false`); so a bill whose recorded transaction was deleted can be linked to
+  a replacement charge and credit the debt again (#113). A paid occurrence that
   already has a transaction stays off-limits (`409 conflict`). **Accepted as designed (security review of #115):** a charge rule
   fills a hand-paid occurrence on its own, with no question asked, because the match is the same
   narrow one that settles an unpaid bill and the fill changes neither the status nor who said it;

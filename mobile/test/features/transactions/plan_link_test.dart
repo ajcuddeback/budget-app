@@ -188,13 +188,26 @@ void main() {
         'USD',
       );
       expect(older.paidWithoutTransaction, isFalse);
-      // A paid occurrence is filled in, and no debt payment is offered with it.
+      // A paid occurrence follows the server's debtPrompt like any other (#113): an older server
+      // sends false for a fill, so nothing is sent to it.
       final found = PlanCandidates.fromJson(
         billQuestion('t', [billCandidate(paidWithoutTransaction: true, debtName: 'Car loan')]),
       );
       expect(
-        found.attachBody(found.bills.single.key, recordDebt: true).containsKey('recordDebtPayment'),
-        isFalse,
+        found.attachBody(found.bills.single.key, recordDebt: true),
+        containsPair('recordDebtPayment', true),
+      );
+      final refused = PlanCandidates.fromJson(
+        billQuestion('t', [
+          {
+            ...billCandidate(paidWithoutTransaction: true, debtName: 'Car loan'),
+            'debtPrompt': false,
+          },
+        ]),
+      );
+      expect(
+        refused.attachBody(refused.bills.single.key, recordDebt: true),
+        isNot(contains('recordDebtPayment')),
       );
     });
 

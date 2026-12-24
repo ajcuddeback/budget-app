@@ -174,17 +174,10 @@ public class PlanLinkService implements OwnedChargeDeletion {
                         transaction.id(),
                         StatusSource.MANUAL);
         UUID occurrenceId = linked.occurrenceId();
-        if (linked.filled() && debt != null) {
-            // Marked paid before anything recorded it (#115): whatever debt payment that tick
-            // logged stands, and a second would count the loan down twice. Rolls the attach back.
-            throw new InvalidRequestException(
-                    ErrorCode.VALIDATION_FAILED,
-                    "this occurrence was already paid; no second debt payment is recorded",
-                    Map.of("field", "recordDebtPayment", "reason", "already-paid"));
-        }
         boolean debtPaymentRecorded = false;
-        // A payment already answering the occurrence (left behind by an un-pay before #113) stands:
-        // a second would count the loan down twice.
+        // A payment already answering the occurrence (a "Mark paid" tick logged it, or one an older
+        // un-pay left behind) stands: a second would count the loan down twice. A bill paid with no
+        // transaction and no payment, as after its recorded one was deleted, gets one here (#113).
         if (debt != null && !debtPayments.hasPaymentForOccurrence(actorId, occurrenceId)) {
             // The payment the check-in's prompt logs, dated the charge's own day and never later
             // than today, and marked as this attach's own so that detaching removes only it.

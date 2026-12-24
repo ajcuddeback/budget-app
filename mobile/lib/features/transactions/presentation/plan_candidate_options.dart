@@ -50,9 +50,7 @@ class PlanCandidateOptions extends StatelessWidget {
     final l = context.l10n;
     final none = noneLabel;
     final bill = candidates.billFor(choice);
-    final debt = bill != null && bill.debtPrompt && !bill.paidWithoutTransaction
-        ? bill.debtName
-        : null;
+    final debt = bill != null && bill.debtPrompt ? bill.debtName : null;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
