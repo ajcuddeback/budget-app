@@ -5,8 +5,10 @@ import static org.assertj.core.api.Assertions.assertThat;
 import ch.qos.logback.classic.Level;
 import ch.qos.logback.classic.Logger;
 import ch.qos.logback.classic.spi.ILoggingEvent;
+import ch.qos.logback.classic.spi.IThrowableProxy;
 import ch.qos.logback.core.read.ListAppender;
 import com.budgetowl.calendar.service.CalendarFeedRateLimiter;
+import com.budgetowl.calendar.service.CalendarFeedService;
 import com.budgetowl.common.OpaqueToken;
 import java.nio.charset.StandardCharsets;
 import java.sql.Connection;
@@ -451,6 +453,82 @@ class CalendarFeedIT extends ApiTestBase {
         assertThat(phone.get("/api/calendar-feeds").body()).contains("\"feeds\":[]");
     }
 
+    @Test
+    void a_link_deleted_while_its_fetch_is_answered_is_gone_not_a_500() throws Exception {
+        Household household = seedHousehold();
+        switchOn();
+        String path = createFeed(household.member(), false).stringField("path");
+        UUID feed = feedId(household.member());
+
+        ExecutorService pool = Executors.newSingleThreadExecutor();
+        ApiResponse fetched;
+        try (Connection member = jdbc.getDataSource().getConnection()) {
+            member.setAutoCommit(false);
+            try (Statement statement = member.createStatement()) {
+                // The member turns the link off at the moment a calendar reads it: the fetch has
+                // found the row and waits to record its use, then finds it gone.
+                statement.execute(
+                        "SELECT 1 FROM calendar_feeds WHERE id = '" + feed + "' FOR UPDATE");
+                Future<ApiResponse> fetching = pool.submit(() -> anonymous().get(path));
+                awaitABackendBlockedBy(member);
+                statement.execute("DELETE FROM calendar_feeds WHERE id = '" + feed + "'");
+                member.commit();
+                fetched = fetching.get(60, TimeUnit.SECONDS);
+            }
+        } finally {
+            pool.shutdownNow();
+        }
+
+        assertRefusedLikeAnUnknownLink(fetched);
+    }
+
+    @Test
+    void the_switch_off_audit_line_is_written_only_when_the_change_commits() {
+        Household household = seedHousehold();
+        switchOn();
+        createFeed(household.viewer(), false);
+        ListAppender<ILoggingEvent> audit = new ListAppender<>();
+        Logger service = (Logger) LoggerFactory.getLogger(CalendarFeedService.class);
+        audit.start();
+        service.addAppender(audit);
+        try {
+            // Off, with a time zone the server refuses: the links are deleted inside the change,
+            // then the whole change rolls back.
+            ApiResponse refused =
+                    household
+                            .owner()
+                            .patch(
+                                    "/api/admin/settings",
+                                    "{\"version\":"
+                                            + settingsVersion()
+                                            + ",\"calendarFeedsEnabled\":false,"
+                                            + "\"timeZone\":\"Mars/Olympus_Mons\"}");
+            assertThat(refused.status()).isEqualTo(400);
+            assertThat(jdbc.queryForObject("SELECT count(*) FROM calendar_feeds", Long.class))
+                    .isEqualTo(1L);
+            assertThat(audit.list)
+                    .noneMatch(event -> event.getFormattedMessage().contains("switched off"));
+
+            ApiResponse off =
+                    household
+                            .owner()
+                            .patch(
+                                    "/api/admin/settings",
+                                    "{\"version\":"
+                                            + settingsVersion()
+                                            + ",\"calendarFeedsEnabled\":false}");
+            assertThat(off.status()).isEqualTo(200);
+        } finally {
+            service.detachAppender(audit);
+        }
+
+        assertThat(audit.list)
+                .anyMatch(
+                        event ->
+                                event.getFormattedMessage()
+                                        .equals("calendar feeds switched off count=1"));
+    }
+
     // ------------------------------------------------------------------------- rate limits
 
     @Test
@@ -527,8 +605,19 @@ class CalendarFeedIT extends ApiTestBase {
 
         assertThat(captured.list).isNotEmpty();
         assertThat(captured.list)
-                .noneMatch(event -> event.getFormattedMessage().contains(token))
-                .noneMatch(event -> event.getFormattedMessage().contains(hash));
+                .noneMatch(event -> everythingWritten(event).contains(token))
+                .noneMatch(event -> everythingWritten(event).contains(hash));
+    }
+
+    /** The message and every message of the exception attached to it, causes included. */
+    private static String everythingWritten(ILoggingEvent event) {
+        StringBuilder written = new StringBuilder(event.getFormattedMessage());
+        for (IThrowableProxy thrown = event.getThrowableProxy();
+                thrown != null;
+                thrown = thrown.getCause()) {
+            written.append('\n').append(thrown.getMessage());
+        }
+        return written.toString();
     }
 
     // -------------------------------------------------------------------- the member's own

@@ -223,13 +223,16 @@ public class CalendarFeedService {
         Locale locale =
                 memberships.find(feed.userId()).flatMap(HouseholdMember::locale).orElse(Locale.US);
         Instant now = clock.instant();
-        String calendar =
-                IcsWriter.write(
-                        CALENDAR_NAME, now, events(feed.userId(), feed.includesAmounts(), locale));
-        if (feed.markUsedAt(now)) {
+        if (feed.dueForLastUsedAt(now)) {
+            if (feeds.recordUse(feed.id(), feed.householdId(), now) == 0) {
+                // Deleted since the lookup: answered as gone, like any other dead link.
+                return Optional.empty();
+            }
             log.info("calendar feed fetched feedId={}", feed.id());
         }
-        return Optional.of(calendar);
+        return Optional.of(
+                IcsWriter.write(
+                        CALENDAR_NAME, now, events(feed.userId(), feed.includesAmounts(), locale)));
     }
 
     /** Last month, this month and the next twelve, read as the Bills and Income pages read them. */
