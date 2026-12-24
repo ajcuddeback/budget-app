@@ -1318,6 +1318,9 @@ class PlanLinkIT extends ImportApiTestBase {
         JsonNode settled = occurrence(household.owner(), gym, DUE);
         assertThat(settled.get("status").asString()).isEqualTo("PAID");
         assertThat(settled.get("transactionId").asString()).isEqualTo(suggested);
+        assertThat(settled.get("paidDate").asString())
+                .as("the date the money left, not the tap's")
+                .isEqualTo(DUE.minusDays(1).toString());
         assertThat(count("transactions")).isEqualTo(rowsBefore);
         assertThat(balance(household.owner(), checking)).isEqualTo(before);
         // Linked, so it is no longer offered for the next one.
