@@ -91,6 +91,12 @@ import {
 import { ASSET_API } from '../fixtures/asset-api.generated.js';
 import { type AdviceMode, demoAdvice } from '../fixtures/advice.js';
 import { DEMO_CASH_BACK, DEMO_CASH_BACK_REPORT } from '../fixtures/cash-back.js';
+import {
+  DEMO_BILL_SUGGESTIONS,
+  DEMO_IMPORT_RULED,
+  DEMO_RULES,
+  DEMO_RULE_APPLY_PREVIEW,
+} from '../fixtures/rules.js';
 import { INVESTMENT_API } from '../fixtures/investment-api.generated.js';
 import { demoAssetSales, demoSoldAssets } from '../fixtures/asset-sales.js';
 import { DEMO_HOME, demoAssetValues } from '../fixtures/asset-values.js';
@@ -601,6 +607,13 @@ export type MockOptions = {
    */
   cashBack?: 'demo' | 'unsupported';
   /**
+   * Rules (#97) and "Looks like a bill" (#98). `unsupported` (default) answers their routes with
+   * 404, as a server a release behind does, so every other capture is what it was; `demo` has
+   * three rules, two steady charges and an import preview with two rows a rule files
+   * (`fixtures/rules.ts`), stateful per page.
+   */
+  rules?: 'demo' | 'unsupported';
+  /**
    * Credit limits and usage (#64, #31). `unsupported` (default) sends no `usage` on the card's
    * page and answers `/api/card-usage` with 404, as a server a release behind does, so every other
    * capture is what it was; `demo` has the Travel Card's usage and the default thresholds, kept per
@@ -903,6 +916,16 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
   const card = structuredClone(DEMO_CARD);
   /** The Travel Card's cash back, moved by Record cash back, Undo and the rate. */
   const cashBackMode = options.cashBack ?? 'unsupported';
+  const rulesMode = options.rules ?? 'unsupported';
+  let rules = structuredClone(DEMO_RULES) as Record<string, unknown>[];
+  let billSuggestions = structuredClone(DEMO_BILL_SUGGESTIONS) as Record<string, unknown>[];
+  const rulesPage = () => ({
+    content: rules,
+    page: 0,
+    size: Math.max(rules.length, 1),
+    totalElements: rules.length,
+    totalPages: 1,
+  });
   const cashBack = structuredClone(DEMO_CASH_BACK) as {
     thisYear: string;
     rate: string | null;
@@ -937,7 +960,9 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
       thresholds,
       cards,
       totals:
-        cards.length === 0 ? [] : [{ usage: usageOf(owed, limit, thresholds), cardCount: cards.length }],
+        cards.length === 0
+          ? []
+          : [{ usage: usageOf(owed, limit, thresholds), cardCount: cards.length }],
     };
   };
   /** Correct balance: the rows recorded in this run, newest first, and each account's balance. */
@@ -1092,6 +1117,106 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
       typeof body === 'object' && body !== null
         ? (body as Record<string, unknown>)[name]
         : undefined;
+
+    // ---- rules (#97) and "Looks like a bill" (#98) --------------------------------------------
+    if (/^\/api\/(rules|rule-runs|bill-suggestions)(\/|$)/.test(url.pathname)) {
+      if (rulesMode === 'unsupported') {
+        return json(
+          route,
+          404,
+          { status: 404, code: 'request-rejected', title: 'Request rejected' },
+          'application/problem+json',
+        );
+      }
+      if (session === 'viewer' && method !== 'GET') {
+        return json(
+          route,
+          403,
+          { status: 403, code: 'read-only-role', title: 'Read-only role' },
+          'application/problem+json',
+        );
+      }
+      if (at === 'GET /api/rules') return json(route, 200, rulesPage());
+      if (at === 'PUT /api/rules/order') {
+        const ids = (field('ids') as string[] | undefined) ?? [];
+        rules = ids.map((id, position) => ({
+          ...(rules.find((one) => one['id'] === id) ?? {}),
+          position,
+        }));
+        return json(route, 200, rulesPage());
+      }
+      if (at === 'POST /api/rules') {
+        const created = {
+          ...DEMO_RULES[0],
+          id: `rule-new-${rules.length + 1}`,
+          position: -1,
+          matchKind: field('matchKind'),
+          matchText: field('matchText'),
+          categoryId: field('categoryId') ?? null,
+          categoryName: field('categoryId') ? 'Groceries' : null,
+          renameTo: field('renameTo') ?? null,
+          accountId: field('accountId') ?? null,
+          amountMin: field('amountMin') ?? null,
+          amountMax: field('amountMax') ?? null,
+        };
+        rules = [created, ...rules];
+        return json(route, 201, created);
+      }
+      const ruleAction = /^\/api\/rules\/([^/]+)(?:\/(apply-preview|apply))?$/.exec(url.pathname);
+      if (ruleAction && ruleAction[2] === 'apply-preview') {
+        return json(route, 200, DEMO_RULE_APPLY_PREVIEW);
+      }
+      if (ruleAction && ruleAction[2] === 'apply') {
+        const run = {
+          id: 'run-0001',
+          filed: DEMO_RULE_APPLY_PREVIEW.count,
+          createdAt: '2026-08-20T12:00:00Z',
+        };
+        rules = rules.map((one) => (one['id'] === ruleAction[1] ? { ...one, lastRun: run } : one));
+        return json(route, 200, run);
+      }
+      if (ruleAction && method === 'DELETE') {
+        rules = rules.filter((one) => one['id'] !== ruleAction[1]);
+        return route.fulfill({ status: 204 });
+      }
+      if (ruleAction && method === 'PATCH') {
+        const edited = {
+          ...(rules.find((one) => one['id'] === ruleAction[1]) ?? {}),
+          ...(body as object),
+        };
+        rules = rules.map((one) => (one['id'] === ruleAction[1] ? edited : one));
+        return json(route, 200, edited);
+      }
+      if (/^\/api\/rule-runs\/[^/]+\/undo$/.test(url.pathname)) {
+        rules = rules.map((one) => ({ ...one, lastRun: null }));
+        return json(route, 200, { restored: DEMO_RULE_APPLY_PREVIEW.count, leftAlone: 0 });
+      }
+      if (at === 'GET /api/bill-suggestions') {
+        return json(route, 200, {
+          content: billSuggestions,
+          page: 0,
+          size: Math.max(billSuggestions.length, 1),
+          totalElements: billSuggestions.length,
+          totalPages: 1,
+        });
+      }
+      if (
+        at === 'POST /api/bill-suggestions/dismissals' ||
+        at === 'POST /api/bill-suggestions/links'
+      ) {
+        billSuggestions = billSuggestions.filter((one) => one['payeeId'] !== field('payeeId'));
+        return route.fulfill({ status: 204 });
+      }
+      const undismissed = /^\/api\/bill-suggestions\/dismissals\/([^/]+)$/.exec(url.pathname);
+      if (undismissed && method === 'DELETE') {
+        const back = DEMO_BILL_SUGGESTIONS.find((one) => one.payeeId === undismissed[1]);
+        if (back && !billSuggestions.some((one) => one['payeeId'] === back.payeeId)) {
+          billSuggestions = [structuredClone(back), ...billSuggestions];
+        }
+        return route.fulfill({ status: 204 });
+      }
+      return problem(route, DEMO_PROBLEMS.notFound);
+    }
 
     // ---- the Planner (#54, ADR-0061) --------------------------------------------------------
     // Registered first, ahead of the real bills, income and envelopes it also reads, so a write
@@ -2183,7 +2308,11 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
           options['columns'] === undefined ? DEMO_IMPORT_CSV_ASKING : DEMO_IMPORT_CSV_PREVIEW,
         );
       }
-      return json(route, 200, { ...DEMO_IMPORT_PREVIEW, format: field('format') ?? 'OFX' });
+      return json(route, 200, {
+        ...DEMO_IMPORT_PREVIEW,
+        format: field('format') ?? 'OFX',
+        ...(rulesMode === 'demo' ? { rules: DEMO_IMPORT_RULED, rulesTruncated: false } : {}),
+      });
     }
     if (at === 'POST /api/imports') {
       // What the decisions sent would write: the new rows, plus each suspected one included.
@@ -2474,7 +2603,9 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
         return problem(route, DEMO_PROBLEMS.notAMember);
       }
       const key = String(field('key') ?? '');
-      const offered = demoAdvice(mode, '2026-08', dismissedTips).tips.some((tip) => tip.key === key);
+      const offered = demoAdvice(mode, '2026-08', dismissedTips).tips.some(
+        (tip) => tip.key === key,
+      );
       if (!offered) {
         return problem(route, DEMO_PROBLEMS.notFound);
       }
@@ -2483,7 +2614,12 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
     }
 
     const summaryRoute = /^\/api\/periods\/([^/]+)\/summary$/.exec(url.pathname);
-    if (summaryRoute && method === 'GET' && options.advice === 'over' && summaryRoute[1] === '2026-08') {
+    if (
+      summaryRoute &&
+      method === 'GET' &&
+      options.advice === 'over' &&
+      summaryRoute[1] === '2026-08'
+    ) {
       return json(route, 200, DEMO_PERIOD_SUMMARY_OVERSPENT);
     }
     if (summaryRoute && method === 'GET') {

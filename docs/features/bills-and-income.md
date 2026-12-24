@@ -757,6 +757,48 @@ and an older server refuses fields it does not know, so **upgrade the server fir
 - **Errors** `bill-paid-needs-transaction` and `paycheck-needs-deposit` have their own sentences;
   `plan-link-not-applicable` and `transaction-already-planned` keep the ones the link flow has.
 
+### Looks like a bill (#98, 0.7.0)
+
+Steady charges nobody entered as a bill are offered as one. **Nothing is added unless the
+person adds it**, and nothing leaves the instance: it is plain date and amount arithmetic over the
+household's own ledger (ADR-0016, ADR-0076).
+
+**What counts** (`RecurringDetection`, worked out on read, no job — ADR-0032):
+
+- Outflows with a payee, in accounts of the household's own currency (a bill's), not transfer legs
+  and not balance corrections, over the last 800 days, at most 20,000 rows, grouped by **payee
+  and account**.
+- Walk back from the latest charge while each gap fits one cadence: **weekly** (6–8 days), **every
+  two weeks** (12–16), **monthly** (27–34) or **yearly** (358–372). Quarterly is not offered: a
+  bill has no quarterly schedule.
+- **At least 3 charges** in that run, each **within 10% of the latest** (the check-in's band).
+- **Still going**: the next date after the latest is not more than a grace period overdue (4, 7,
+  10 or 31 days by cadence). A subscription that stopped is not a bill.
+- **Not already covered**: no charge rule for that payee and account, none of its charges since
+  the window began attached to a bill occurrence, no active bill named like the payee (ignoring
+  case), and the payee not answered *Not a bill*.
+
+**What is offered**, soonest next date first, at most 20: *"NETFLIX.COM · $15.49 monthly, next
+about Jan 3 · Seen 3 times in Checking"*, with the amount the latest charge's, *amount varies*
+with a tolerance when the charges differed (the widest difference, rounded up to the cent), the
+latest charge's category, and a schedule from the latest charge's date (its day of the month; its
+month and day; its weekday; or its weekday counted from it).
+
+**The answers:**
+
+- **Add it** opens the ordinary bill form, filled in. Saving it creates the bill as any bill is
+  created, then links the payee and account to it (a charge rule, so later charges attach as #112
+  describes and it is not offered again). The link failing does not fail the save.
+- **Already have it** picks one of the active bills and writes that charge rule.
+- **Not a bill** is remembered per payee (`recurring_dismissals`, V82) and never asked again, with
+  an *Undo* right after.
+
+A `VIEWER` sees the suggestions and no buttons.
+
+**Not built yet (#98 follow-ups):** flagging a change on an existing bill (*"Spotify went up from
+$11.99 to $12.99"*) and a charge not seen yet (*"expected Jan 3"*); the check-in's Bills step keeps
+its own recurring question (weekly-check-in.md, step 3).
+
 ### Income is a plan too
 
 ADR-0044. An `IncomeSource` is money arriving on a schedule: a name, its **pay terms**, a schedule,
@@ -1120,6 +1162,9 @@ bill and Add income. Built in `mobile/lib/features/bills/` and `planner/presenta
 
 ## Data model
 
+`recurring_dismissals` (`V82`, #98): household, payee (`ON DELETE CASCADE`), who, when; unique per
+payee.
+
 `bills`, `bill_occurrences` and `income_sources` (`V14__bills_and_income.sql`).
 
 - `bills`: `name`, `categoryId` (nullable), `expectedAmount`, `schedule` + its parameters,
@@ -1157,6 +1202,10 @@ settle two bills, for the reason ADR-0031 gives about envelope entries.
 | `PATCH`                             | `/api/bills/{id}`                    | A changed amount takes `effectiveFrom` (#61); `endDate` is three-way (#85) |
 | `GET`                               | `/api/bills/{id}/terms`              | The amount history, oldest first (#61)        |
 | `DELETE`                            | `/api/bills/{id}/terms/{termsId}`    | Remove a row; the first stays (#61)           |
+| `GET`                               | `/api/bill-suggestions?today=`       | "Looks like a bill" (#98): at most 20, one page; any member |
+| `POST`                              | `/api/bill-suggestions/dismissals`   | `{payeeId}`: *Not a bill*. `204`; `OWNER`, `MEMBER` |
+| `DELETE`                            | `/api/bill-suggestions/dismissals/{payeeId}` | Its undo. `204`; `OWNER`, `MEMBER` |
+| `POST`                              | `/api/bill-suggestions/links`        | `{payeeId, accountId, billId}`: *Already have it*, a charge rule. `204`; `OWNER`, `MEMBER` |
 | `GET` · `POST` · `PATCH` · `DELETE` | `/api/income[/{id}]`                 | `PATCH` with terms takes `effectiveFrom`      |
 | `PUT`                               | `/api/income/{id}/paychecks/{date}`  | Mark received. Idempotent; creates the row; `recordDeposit` records the deposit (#87), `transactionId` links one, `requireDeposit` refuses a bare tick (#115) |
 | `DELETE`                            | `/api/income/{id}/paychecks/{date}`  | Undo — back to the plan figure; removes a deposit it recorded |

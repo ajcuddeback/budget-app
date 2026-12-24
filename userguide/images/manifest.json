@@ -1726,15 +1726,6 @@
     "viewport": "1280x720"
   },
   {
-    "name": "do-your-weekly-check-in--payee-rules",
-    "file": "userguide/images/do-your-weekly-check-in--payee-rules.png",
-    "guide": "do-your-weekly-check-in",
-    "caption": "Payee rules on the Categories page: SQ *BLUE BOTTLE files under Eating Out, with a Remove button.",
-    "capturedAt": "2026-12-11",
-    "commit": "dcb2564e",
-    "viewport": "1280x720"
-  },
-  {
     "name": "do-your-weekly-check-in--prompt",
     "file": "userguide/images/do-your-weekly-check-in--prompt.png",
     "guide": "do-your-weekly-check-in",

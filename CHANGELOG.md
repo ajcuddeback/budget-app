@@ -21,6 +21,8 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 - **Where you went over.** When a month goes over, Budget and Home say which account the extra came out of, and which card it sits on. (#30)
 - **Tips to avoid card interest.** Budget, Home and a card's page suggest paying a card before its due date, show the sums, and can be dismissed. (#31)
 - Admin has a new System health page: your last backup and whether it failed, how full your disks are, and whether background tasks ran.
+- **Rules file and rename new rows.** Rows from your bank or an imported file can arrive in the right category with a cleaner name. Your "always file here" choices from the check-in now do this too. (#97)
+- **Looks like a bill.** Bills & Income points out charges that come regularly with no bill, and lets you add one, link it to a bill you have, or say it isn't a bill. (#98)
 
 ### Fixed
 

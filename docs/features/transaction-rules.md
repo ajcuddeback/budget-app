@@ -1,6 +1,7 @@
 # Feature: Rules (file and rename new rows)
 
-- **Status:** Shipped in 0.7.0 — API, web, phone and user guide (#97)
+- **Status:** Shipped in 0.7.0 — API, web, phone and user guide (#97). Ships with "Looks like a
+  bill" (#98, [bills-and-income.md](bills-and-income.md))
 - **Owner:** Repository owner
 - **Last updated:** 2026-12-24
 - **Related:** ADR-0076 (rules act on new rows), ADR-0041 (payee rules, amended), ADR-0016,
@@ -141,18 +142,26 @@ Error codes: `rule-limit-reached` (`409`), `validation-failed`, `stale-version`,
 
 ## UI
 
-- **Rules** (`/rules` on the web, *Categories → Rules* on the phone, and linked from the
-  Categories page where the payee rules used to be). In order, each reads *"Payee contains KROGER ·
-  Groceries · renamed Kroger"*, with the account and range when set. Move up and down, Edit,
-  Delete, *Apply to past rows*. An empty state says what a rule is for. A `VIEWER` sees the list
-  and no buttons.
-- **Rule form**: match (three choices) and text; *Only in* an account; *Amount from / to*; *File
-  under* a category; *Rename to*. It says *"New rules are tried first."*
-- **Apply to past rows**: a confirmation with the count and the rows; then *"Filed 37 rows ·
-  Undo"*.
-- **Transaction**: *Create a rule* in the edit dialog (web) and sheet (phone), prefilled.
-- **Import review**: a *Filed by your rules* section listing each row with a *Don't apply*
-  switch.
+- **Rules** — web `/rules` (`features/rules`), phone *More → Categories → Manage rules*
+  (`features/rules/presentation/rules_screen.dart`). The Categories page's old *Payee rules*
+  disclosure is replaced, on both, by a short note and **Manage rules**. In order, each rule reads
+  *"Payee contains KROGER · Files under Groceries · Renames it to Kroger · Amounts of $10.00 or
+  more"*, with the account when set and *"Filed past rows on {date}: {count} · Undo"* after an
+  Apply. Web: Move up, Move down, Edit, Apply to past rows, Delete on each row. Phone: the same
+  behind a tap on the row. An empty state says what a rule is for. A `VIEWER` sees the list and
+  no write control.
+- **Rule form** (dialog on the web, full-screen sheet on the phone): *Which rows* (three choices),
+  *Payee text*, *File under*, *Rename the payee to*, *Only in this account*, *Amount from / to*.
+  It says *"New rules are tried first."* and refuses a rule with nothing to do before sending.
+- **Apply to past rows**: a confirmation with the count (and, on the web, up to 20 of the rows);
+  then *"Past rows filed: 37."* with **Undo**.
+- **Create a rule**: in the transaction dialog (web) and sheet (phone), for a row with a payee
+  that is not a transfer or a balance correction. It opens the Rules screen with the form filled
+  in (*is exactly*, the payee, the row's category). The draft travels in navigation state, never
+  in a URL.
+- **Import review**: *Filed by your rules* lists each row a rule will change with a tick to keep;
+  unticking saves that row as the file has it. The sample's *Needs a category* reads the rule's
+  category instead.
 
 ## Security considerations
 

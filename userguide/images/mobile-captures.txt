@@ -66,3 +66,5 @@ see-how-much-of-your-limit-you-use phone-card card-usage The Travel Card in the 
 where-you-went-over-and-tips phone-over-by advice-over-by The phone's Budget tab: Where the $250.00 over came from, naming Everyday Checking, the Travel Card with its due date and a warning, and the part the plan needs.
 where-you-went-over-and-tips phone-tips advice-tips The phone's Tips card: pay the Travel Card from Everyday Checking with the sums under it, Pay Travel Card and Dismiss, and the card spending tip.
 check-your-servers-health phone-health system-health The System health screen in the app: nothing needs a look, then Server with the version, how long it has been running, the time zone and the database schema.
+file-new-rows-with-rules phone rules The Rules screen in the mobile app: Payee contains KROGER files under Groceries, renames it to Kroger, for amounts of $10.00 or more; and Payee starts with SQ *BLUE files under Groceries.
+turn-regular-charges-into-bills phone bills-suggestions Looks like a bill in the mobile app: NETFLIX.COM, $15.49 monthly, next about Sep 3, 2026, seen 3 times in Checking, with Add it, Already have it and Not a bill.

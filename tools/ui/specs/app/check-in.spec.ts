@@ -254,13 +254,12 @@ test.describe('the weekly check-in, as an owner', () => {
     ui.noErrors();
   });
 
-  test('lists payee rules on the categories page and offers Remove', async ({ page, ui }) => {
+  test('links to the rules from the categories page', async ({ page, ui }) => {
+    // #97: the payee rules are the rules, on their own screen.
     await page.goto('/categories');
-    await page.getByRole('button', { name: /Show payee rules/ }).click();
-    await expect(page.getByText('files under Eating Out')).toBeVisible();
-    await expect(page.getByRole('button', { name: /Remove/ })).toBeVisible();
-    await ui.shot('categories-payee-rules');
-    expect(await ui.a11y('categories, payee rules')).toBe(0);
+    const link = page.getByRole('link', { name: 'Manage rules' });
+    await expect(link).toBeVisible();
+    await expect(link).toHaveAttribute('href', '/rules');
     ui.noErrors();
   });
 });
@@ -288,11 +287,10 @@ test.describe('the weekly check-in, as a viewer', () => {
     ui.noErrors();
   });
 
-  test('sees payee rules with no Remove', async ({ page, ui }) => {
+  test('is pointed to the rules too, which it can read', async ({ page, ui }) => {
+    // #97: a viewer's view of the rules themselves is in rules.spec.ts.
     await page.goto('/categories');
-    await page.getByRole('button', { name: /Show payee rules/ }).click();
-    await expect(page.getByText('files under Eating Out')).toBeVisible();
-    await expect(page.getByRole('button', { name: /^Remove/ })).toHaveCount(0);
+    await expect(page.getByRole('link', { name: 'Manage rules' })).toBeVisible();
     ui.noErrors();
   });
 });
