@@ -19,7 +19,7 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 - **Bills can end on a date**, like a gym that stops in June, and the Planner can try a bill that changes or stops from a date.
 - **Card limits.** A card or line of credit with a limit shows how much you've used and what's left, with a short note as it fills up. (#64, #31)
 - **Where you went over.** When a month goes over, Budget and Home say which account the extra came out of, and which card it sits on. (#30)
-- **Bills and paychecks you already recorded are found for you.** Adding a transaction picks the bill or paycheck it matches by name or by a rule you saved, and Mark paid and Received offer a payment already in your transactions instead of adding it twice. (#115)
+- **No more paying a bill twice.** A new transaction picks the bill it matches by name or rule, and Mark paid and Received offer a payment you already recorded. (#115)
 - **Tips to avoid card interest.** Budget, Home and a card's page suggest paying a card before its due date, show the sums, and can be dismissed. (#31)
 
 ### Fixed
