@@ -54,7 +54,7 @@ class _PaidSheetState extends ConsumerState<PaidSheet> {
   String? _paidFrom;
   bool _listing = false;
   bool _loading = false;
-  BillTransactionCandidates? _found;
+  RecordedCandidates? _found;
   AppError? _error;
 
   String get _currency => widget.item.amount?.currency ?? '';

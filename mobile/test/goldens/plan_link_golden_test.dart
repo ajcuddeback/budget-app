@@ -313,6 +313,29 @@ final List<Scenario> scenarios = [
     return phone;
   }),
 
+  // A payment already recorded (#115): offered first, chosen, so one tap links it.
+  Scenario('mark-paid-recorded', everyWay, (tester, v) async {
+    final phone = await _bills(
+      tester,
+      v,
+      shape: PlanLinkShape(
+        answerPuts: true,
+        pickerRows: [
+          pick(
+            'txn-a',
+            payee: 'Metro Power',
+            date: '2026-08-19',
+            amount: '-92.1500',
+            daysFromDue: 1,
+            suggestedBy: 'RULE_MATCH',
+          ),
+        ],
+      ),
+    );
+    await tapVisible(tester, below(tester, find.text('Mark paid'), 'Electricity'));
+    return phone;
+  }),
+
   // A bill that pays a debt (#127): the box, ticked, beneath Paid from.
   Scenario('mark-paid-debt-sheet', everyWay, (tester, v) async {
     final phone = await _bills(tester, v);
@@ -366,6 +389,30 @@ final List<Scenario> scenarios = [
     return phone;
   }),
 
+  // A deposit already recorded (#115): offered first, chosen, so one confirm links it.
+  Scenario('receive-paycheck-recorded', [light, dark, large], (tester, v) async {
+    final phone = await _bills(
+      tester,
+      v,
+      state: 'unmapped',
+      shape: PlanLinkShape(answerPuts: true)
+        ..depositRows = [
+          pick(
+            'dep-a',
+            payee: 'Acme Payroll',
+            date: '2026-08-14',
+            amount: '1850.0000',
+            suggestedBy: 'NAME_MATCH',
+          ),
+        ],
+    );
+    await tapVisible(
+      tester,
+      below(tester, find.widgetWithText(FilledButton, 'Received'), 'Salary'),
+    );
+    return phone;
+  }),
+
   Scenario('receive-paycheck-no-account', bothThemes, (tester, v) async {
     final phone = await _bills(tester, v, state: 'unmapped');
     await tapVisible(
@@ -381,7 +428,7 @@ final List<Scenario> scenarios = [
       tester,
       v,
       state: 'unmapped',
-      shape: PlanLinkShape(answerPuts: true)..deposits = <Map<String, Object?>>[],
+      shape: PlanLinkShape(answerPuts: true)..depositRows = <Map<String, Object?>>[],
     );
     await tapVisible(
       tester,

@@ -278,7 +278,8 @@ final class PlanSuggestion {
   final bool income;
 }
 
-/// One unowned money-out transaction near a bill's due date, for the bill's own picker.
+/// One unowned transaction near a bill's due date (money out) or a paycheck's pay date (money in),
+/// for the bill's or the paycheck's own picker.
 final class TransactionCandidate {
   const TransactionCandidate({
     required this.id,
@@ -287,6 +288,7 @@ final class TransactionCandidate {
     required this.date,
     required this.amount,
     this.payeeName,
+    this.suggestedBy,
   });
 
   factory TransactionCandidate.fromJson(JsonMap json) => TransactionCandidate(
@@ -296,6 +298,8 @@ final class TransactionCandidate {
     date: CalendarDate.parse(json.string('date')),
     amount: Money.fromWire(json.string('amount'), json.string('currency')),
     payeeName: json.stringOrNull('payeeName'),
+    // Absent from a server a release behind: nothing is suggested.
+    suggestedBy: SuggestedBy.parse(json.stringOrNull('suggestedBy')),
   );
 
   final String id;
@@ -305,18 +309,23 @@ final class TransactionCandidate {
   final Money amount;
   final String? payeeName;
 
+  /// Set on at most one row: the one Mark paid or Received offers to use (#115).
+  final SuggestedBy? suggestedBy;
+
   String get title => payeeName ?? accountName;
 }
 
-final class BillTransactionCandidates {
-  const BillTransactionCandidates({
+/// `GET .../transaction-candidates` (a bill) or `.../deposit-candidates` (a paycheck): the same
+/// shape, nearest first.
+final class RecordedCandidates {
+  const RecordedCandidates({
     required this.transactions,
     required this.truncated,
     this.debtPrompt,
     this.existingPayment,
   });
 
-  factory BillTransactionCandidates.fromJson(JsonMap json) => BillTransactionCandidates(
+  factory RecordedCandidates.fromJson(JsonMap json) => RecordedCandidates(
     transactions: json['transactions'] == null
         ? const []
         : [for (final one in json.objects('transactions')) TransactionCandidate.fromJson(one)],
@@ -331,6 +340,10 @@ final class BillTransactionCandidates {
 
   final List<TransactionCandidate> transactions;
   final bool truncated;
+
+  /// The row the server suggests using, never picked here by amount or date.
+  TransactionCandidate? get suggested =>
+      transactions.where((row) => row.suggestedBy != null).firstOrNull;
 }
 
 /// What an attach answered. Only whether a debt payment was written matters to the screen.

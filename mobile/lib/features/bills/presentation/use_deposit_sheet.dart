@@ -8,7 +8,7 @@ import 'package:budget_owl/core/theme/app_theme.dart';
 import 'package:budget_owl/core/theme/tokens.dart';
 import 'package:budget_owl/features/bills/data/bills_repository.dart';
 import 'package:budget_owl/features/transactions/data/plan_link_repository.dart';
-import 'package:budget_owl/features/transactions/domain/transaction.dart';
+import 'package:budget_owl/features/transactions/domain/plan_link.dart';
 import 'package:budget_owl/shared/widgets/plan_widgets.dart';
 import 'package:budget_owl/shared/widgets/status.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -16,7 +16,8 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// "Use a deposit already recorded" (#115): receive a paycheck from money in that is already in
-/// the ledger, rather than recording a second deposit beside it.
+/// the ledger, rather than recording a second deposit beside it. The server lists them
+/// (`deposit-candidates`); a server a release behind has the ledger read instead.
 ///
 /// Picking a row only names it: the server marks the paycheck received from that deposit as it
 /// stands, so no amount is typed or worked out here, and nothing is written but the link. Pops with
@@ -27,6 +28,7 @@ class UseDepositSheet extends ConsumerStatefulWidget {
     required this.currency,
     required this.incomeSourceId,
     required this.payDate,
+    this.accountId,
     super.key,
   });
 
@@ -35,12 +37,15 @@ class UseDepositSheet extends ConsumerStatefulWidget {
   final String incomeSourceId;
   final CalendarDate payDate;
 
+  /// The source's own account, to narrow the list to it as the server allows.
+  final String? accountId;
+
   @override
   ConsumerState<UseDepositSheet> createState() => _UseDepositSheetState();
 }
 
 class _UseDepositSheetState extends ConsumerState<UseDepositSheet> {
-  List<Transaction>? _found;
+  List<TransactionCandidate>? _found;
   bool _loading = true;
   bool _busy = false;
   AppError? _error;
@@ -55,7 +60,12 @@ class _UseDepositSheetState extends ConsumerState<UseDepositSheet> {
     try {
       final found = await ref
           .read(planLinkApiProvider)
-          .deposits(widget.payDate, currency: widget.currency);
+          .deposits(
+            widget.incomeSourceId,
+            widget.payDate,
+            currency: widget.currency,
+            accountId: widget.accountId,
+          );
       if (mounted) setState(() => _found = found);
     } on AppError catch (error) {
       if (mounted) setState(() => _error = error);
@@ -64,7 +74,7 @@ class _UseDepositSheetState extends ConsumerState<UseDepositSheet> {
     }
   }
 
-  Future<void> _use(Transaction pick) async {
+  Future<void> _use(TransactionCandidate pick) async {
     final l = context.l10n;
     setState(() {
       _busy = true;
@@ -142,7 +152,7 @@ class _DepositRow extends StatelessWidget {
     required this.onUse,
   });
 
-  final Transaction pick;
+  final TransactionCandidate pick;
   final String name;
   final bool enabled;
   final VoidCallback onUse;
@@ -153,7 +163,7 @@ class _DepositRow extends StatelessWidget {
     final c = context.colors;
     final text = Theme.of(context).textTheme;
     final date = context.date(pick.date);
-    final title = pick.payeeName ?? pick.accountName;
+    final title = pick.title;
     return Container(
       padding: const EdgeInsetsDirectional.all(SpaceTokens.s3),
       decoration: BoxDecoration(

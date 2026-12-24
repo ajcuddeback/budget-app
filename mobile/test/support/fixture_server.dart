@@ -260,7 +260,7 @@ final class FixtureServer implements HttpClientAdapter {
     final planLinkRead =
         options.method == 'GET' &&
         RegExp(
-          r'^/api/(transactions/[^/]+/plan-candidates|plan-candidates|transactions/duplicates|bills/[^/]+/occurrences/[^/]+/transaction-candidates)$',
+          r'^/api/(transactions/[^/]+/plan-candidates|plan-candidates|transactions/duplicates|bills/[^/]+/occurrences/[^/]+/transaction-candidates|income/[^/]+/paychecks/[^/]+/deposit-candidates)$',
         ).hasMatch(uri.path);
     // Cash back (#148) is recorded only in `cash-back`. Every other recording predates it, so there
     // its reads answer 404 as a server a release behind does: not a miss, and the section is left

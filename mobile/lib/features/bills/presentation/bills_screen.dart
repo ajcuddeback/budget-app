@@ -35,7 +35,8 @@ import 'package:budget_owl/features/debt/domain/planned_extra.dart';
 import 'package:budget_owl/features/debt/presentation/planned_extra_actions.dart';
 import 'package:budget_owl/features/debt/presentation/planned_extra_sheet.dart';
 import 'package:budget_owl/features/transactions/data/plan_link_repository.dart'
-    show planLinkSupportProvider;
+    show planLinkApiProvider, planLinkSupportProvider;
+import 'package:budget_owl/features/transactions/domain/plan_link.dart' show RecordedCandidates;
 import 'package:budget_owl/features/transactions/presentation/ledger_focus.dart';
 import 'package:budget_owl/features/transactions/presentation/transactions_screen.dart'
     show canWriteNowFrom;
@@ -228,6 +229,10 @@ class _BillsScreenState extends ConsumerState<BillsScreen> {
   /// to pay from (open, in the bill's currency). Otherwise it opens "How was it paid?" with the
   /// account this person last paid a bill from pre-selected, so one more tap confirms: money is
   /// never recorded silently into an account the bill does not name.
+  ///
+  /// Before the one tap records anything it asks whether the payment is **already recorded**: a
+  /// transaction the server suggests, or a row the bank brought in (rule 30), opens the sheet with
+  /// it offered instead.
   Future<void> _markPaid(Bill bill, BillOccurrence occurrence) async {
     final own = bill.paidFromAccountId;
     final payable = payableAccounts(
@@ -243,15 +248,17 @@ class _BillsScreenState extends ConsumerState<BillsScreen> {
       await _openSheet(MarkPaidSheet(bill: bill, occurrence: occurrence));
       return;
     }
-    // A row the bank already brought in is offered before a second one is recorded (rule 30).
-    // The row is busy while the bank's rows are asked for, so a second tap does nothing.
-    if (_busy != null) return;
+    // The row is busy while it asks, so a second tap does nothing.
+    if (_busy != null || _offline()) return;
     setState(() => _busy = _rowId(occurrence));
-    final inFromBank = await _bankHasRow(payable.firstWhere((a) => a.id == own), occurrence);
+    final (recorded, inFromBank) = await (
+      _recordedPayments(bill, occurrence),
+      _bankHasRow(payable.firstWhere((a) => a.id == own), occurrence),
+    ).wait;
     if (!mounted) return;
     setState(() => _busy = null);
-    if (inFromBank) {
-      await _openSheet(MarkPaidSheet(bill: bill, occurrence: occurrence));
+    if (recorded?.suggested != null || inFromBank) {
+      await _openSheet(MarkPaidSheet(bill: bill, occurrence: occurrence, candidates: recorded));
       return;
     }
     await _run(
@@ -262,6 +269,16 @@ class _BillsScreenState extends ConsumerState<BillsScreen> {
           .markPaid(bill.id, occurrence.dueDate, paidFromAccountId: own),
       context.l10n.bills_markedPaid,
     );
+  }
+
+  /// The bill's transaction candidates, or null on a server without them or a failed read.
+  Future<RecordedCandidates?> _recordedPayments(Bill bill, BillOccurrence occurrence) async {
+    if (!ref.read(planLinkSupportProvider).billPicker) return null;
+    try {
+      return await ref.read(planLinkApiProvider).billTransactions(bill.id, occurrence.dueDate.iso);
+    } on AppError {
+      return null;
+    }
   }
 
   /// Whether a synced row could be this payment. No bank connection, or no answer (an older

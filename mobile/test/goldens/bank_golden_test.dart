@@ -5,6 +5,7 @@ import '../support/bank_row_shape.dart';
 import '../support/bank_shape.dart';
 import '../support/fixture_server.dart';
 import '../support/harness.dart';
+import '../support/plan_link_shape.dart';
 import 'golden_harness.dart';
 import 'plans_golden_helpers.dart' show below, settlePreview;
 
@@ -221,6 +222,8 @@ final List<Scenario> scenarios = [
   // **Use the bank's row** (rule 30), on the sheets that record money.
   Scenario('bank-row-mark-paid', everyWay, (tester, v) async {
     final server = FixtureServer.load('bills', state: 'plans');
+    // A current server: the bill's picker is there, and suggests nothing already recorded.
+    PlanLinkShape().on(server);
     BankRowServer().on(server);
     final phone = await pumpPhone(tester, v, TestPhone(server: server)..signedIn('owner'));
     await tapText(tester, 'Budget');

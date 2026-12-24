@@ -23,6 +23,7 @@ final class PlanLinkSupport {
     this.billPicker = true,
     this.formCandidates = true,
     this.duplicates = true,
+    this.depositPicker = true,
   });
 
   /// `GET /api/transactions/{id}/plan-candidates` and `.../plan-link`.
@@ -37,16 +38,22 @@ final class PlanLinkSupport {
   /// `GET /api/transactions/duplicates`, "Already recorded?" (#115).
   final bool duplicates;
 
+  /// `GET /api/income/{id}/paychecks/{date}/deposit-candidates` (#115). Without it the deposits
+  /// are read from the ledger.
+  final bool depositPicker;
+
   PlanLinkSupport copyWith({
     bool? candidates,
     bool? billPicker,
     bool? formCandidates,
     bool? duplicates,
+    bool? depositPicker,
   }) => PlanLinkSupport(
     candidates: candidates ?? this.candidates,
     billPicker: billPicker ?? this.billPicker,
     formCandidates: formCandidates ?? this.formCandidates,
     duplicates: duplicates ?? this.duplicates,
+    depositPicker: depositPicker ?? this.depositPicker,
   );
 }
 
@@ -64,6 +71,8 @@ final class PlanLinkSupportNotifier extends Notifier<PlanLinkSupport> {
   void formCandidatesMissing() => state = state.copyWith(formCandidates: false);
 
   void duplicatesMissing() => state = state.copyWith(duplicates: false);
+
+  void depositPickerMissing() => state = state.copyWith(depositPicker: false);
 }
 
 final planLinkSupportProvider = NotifierProvider<PlanLinkSupportNotifier, PlanLinkSupport>(
@@ -179,7 +188,7 @@ final class PlanLinkApi {
   }
 
   /// The bill's own picker: unowned money out within 14 days of the due date, nearest first.
-  Future<BillTransactionCandidates> billTransactions(
+  Future<RecordedCandidates> billTransactions(
     String billId,
     String dueDate, {
     String? accountId,
@@ -187,7 +196,7 @@ final class PlanLinkApi {
     final path =
         '/api/bills/${Uri.encodeComponent(billId)}/occurrences/${Uri.encodeComponent(dueDate)}/transaction-candidates';
     try {
-      return BillTransactionCandidates.fromJson(
+      return RecordedCandidates.fromJson(
         await _api.getJson(path, query: {'accountId': ?accountId}),
       );
     } on AppError catch (error) {
@@ -198,11 +207,53 @@ final class PlanLinkApi {
     }
   }
 
-  /// Money in within 14 days either side of [around], nothing owning it, in [currency], nearest
-  /// first: the deposits a paycheck could be received from (#115). There is no server route for
-  /// this, so it reads the ledger and keeps what could be linked; the server still refuses the rest
-  /// (`409 transaction-already-planned`, `422 plan-link-not-applicable`).
-  Future<List<Transaction>> deposits(CalendarDate around, {required String currency}) async {
+  /// The paycheck's own picker: unowned money in within 14 days of the pay date, in the
+  /// household's currency, nearest first, at most one row `suggestedBy` (#115). A `404
+  /// request-rejected` marks the server as one without it.
+  Future<RecordedCandidates> depositCandidates(
+    String sourceId,
+    CalendarDate payDate, {
+    String? accountId,
+  }) async {
+    final path =
+        '/api/income/${Uri.encodeComponent(sourceId)}/paychecks/${Uri.encodeComponent(payDate.iso)}/deposit-candidates';
+    try {
+      return RecordedCandidates.fromJson(
+        await _api.getJson(path, query: {'accountId': ?accountId}),
+      );
+    } on AppError catch (error) {
+      if (isNoSuchRoute(error)) _ref.read(planLinkSupportProvider.notifier).depositPickerMissing();
+      rethrow;
+    } on UnexpectedJson {
+      throw const AppError.unexpected();
+    }
+  }
+
+  /// The deposits a paycheck could be received from: [depositCandidates], or on a server without
+  /// that route, the ledger read and filtered here.
+  Future<List<TransactionCandidate>> deposits(
+    String sourceId,
+    CalendarDate payDate, {
+    required String currency,
+    String? accountId,
+  }) async {
+    if (_ref.read(planLinkSupportProvider).depositPicker) {
+      try {
+        return (await depositCandidates(sourceId, payDate, accountId: accountId)).transactions;
+      } on AppError catch (error) {
+        if (!isNoSuchRoute(error)) rethrow;
+      }
+    }
+    return await _ledgerDeposits(payDate, currency: currency);
+  }
+
+  /// A server a release behind lists no deposits, so one ledger page is read and what could be
+  /// linked is kept; the server still refuses the rest (`409 transaction-already-planned`,
+  /// `422 plan-link-not-applicable`).
+  Future<List<TransactionCandidate>> _ledgerDeposits(
+    CalendarDate around, {
+    required String currency,
+  }) async {
     final day = around.forPicker;
     CalendarDate shifted(int days) =>
         CalendarDate.of(DateTime(day.year, day.month, day.day + days));
@@ -214,7 +265,7 @@ final class PlanLinkApi {
         ),
       );
       int apart(Transaction row) => row.date.forPicker.difference(day).inDays.abs();
-      return [
+      final kept = [
         for (final row in ledger.content)
           if (!row.outgoing &&
               row.amount.amount.sign > 0 &&
@@ -226,6 +277,17 @@ final class PlanLinkApi {
               row.amount.currency == currency)
             row,
       ]..sort((a, b) => apart(a).compareTo(apart(b)));
+      return [
+        for (final row in kept)
+          TransactionCandidate(
+            id: row.id,
+            accountId: row.accountId,
+            accountName: row.accountName,
+            date: row.date,
+            amount: row.amount,
+            payeeName: row.payeeName,
+          ),
+      ];
     } on UnexpectedJson {
       throw const AppError.unexpected();
     }

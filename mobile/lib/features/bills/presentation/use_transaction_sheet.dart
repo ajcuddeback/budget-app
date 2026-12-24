@@ -41,7 +41,7 @@ class UseTransactionSheet extends ConsumerStatefulWidget {
 
 class _UseTransactionSheetState extends ConsumerState<UseTransactionSheet> {
   late String _accountId = widget.bill.paidFromAccountId ?? '';
-  BillTransactionCandidates? _found;
+  RecordedCandidates? _found;
   bool _loading = true;
   bool _busy = false;
 
@@ -97,24 +97,15 @@ class _UseTransactionSheetState extends ConsumerState<UseTransactionSheet> {
       _error = null;
     });
     try {
-      if (widget.occurrence.status == OccurrenceStatus.due) {
-        // The PUT takes the debt payment itself (#127), so a ticked box is still one request.
-        await ref
-            .read(billsWriterProvider)
-            .linkPaid(widget.bill.id, widget.occurrence.dueDate, pick.id, recordDebtPayment: debt);
-        if (mounted) {
-          Navigator.of(context).pop(debt ? l.planLink_doneBillDebt : l.bills_useTransactionDone);
-        }
-        return;
-      }
-      final linked = await ref.read(planLinkApiProvider).attach(pick.id, {
-        'billId': widget.bill.id,
-        'dueDate': widget.occurrence.dueDate.iso,
-        if (debt) 'recordDebtPayment': true,
-      });
+      final recorded = await linkRecordedPayment(
+        ref,
+        widget.bill,
+        widget.occurrence,
+        pick.id,
+        recordDebt: debt,
+      );
       if (mounted) {
-        Navigator.of(context)
-            .pop(linked.debtPaymentRecorded ? l.planLink_doneBillDebt : l.bills_useTransactionDone);
+        Navigator.of(context).pop(recorded ? l.planLink_doneBillDebt : l.bills_useTransactionDone);
       }
     } on AppError catch (error) {
       if (error.status == 409) ref.read(dataRevisionProvider.notifier).bump();
@@ -255,4 +246,29 @@ class _PickRow extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Marks [occurrence] paid by [transactionId], a transaction already recorded, and says whether a
+/// debt payment was recorded with it. An unpaid occurrence is a `PUT` with the transaction alone
+/// (`requireTransaction`, and the debt payment if asked); one already paid with no transaction is
+/// filled in through the hand attach.
+Future<bool> linkRecordedPayment(
+  WidgetRef ref,
+  Bill bill,
+  BillOccurrence occurrence,
+  String transactionId, {
+  required bool recordDebt,
+}) async {
+  if (occurrence.status == OccurrenceStatus.due) {
+    await ref
+        .read(billsWriterProvider)
+        .linkPaid(bill.id, occurrence.dueDate, transactionId, recordDebtPayment: recordDebt);
+    return recordDebt;
+  }
+  final linked = await ref.read(planLinkApiProvider).attach(transactionId, {
+    'billId': bill.id,
+    'dueDate': occurrence.dueDate.iso,
+    if (recordDebt) 'recordDebtPayment': true,
+  });
+  return linked.debtPaymentRecorded;
 }
