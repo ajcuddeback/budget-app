@@ -24,6 +24,7 @@ import com.budgetowl.goal.persistence.GoalContributionRepository;
 import com.budgetowl.household.domain.Household;
 import com.budgetowl.household.domain.HouseholdMember;
 import com.budgetowl.household.service.MembershipService;
+import com.budgetowl.imports.service.ImportWriter;
 import com.budgetowl.transaction.domain.Transaction;
 import com.budgetowl.transaction.persistence.TransactionAccount;
 import com.budgetowl.transaction.persistence.TransactionRepository;
@@ -239,6 +240,24 @@ class TransactionLockOrderTest {
         order.verify(lockAccount).accept(LOW_BYTE);
         order.verify(ledger).lock(household, HIGH_BYTE);
         order.verify(ledger).lock(household, LOW_BYTE);
+        order.verifyNoMoreInteractions();
+    }
+
+    // ----------------------------------------------------------------------------- an import
+
+    @Test
+    void anImportLocksItsOwnAccountAndItsCardsAsOneSetInUuidOrder() {
+        AccountRepository accounts = mock(AccountRepository.class);
+        UUID household = UUID.randomUUID();
+        when(accounts.findByIdAndHouseholdIdForUpdate(any(), any()))
+                .thenAnswer(call -> Optional.of(mock(Account.class)));
+
+        // The import's own account is the low byte; the card it pays sorts first.
+        ImportWriter.lockAccounts(accounts, household, LOW_BYTE, List.of(HIGH_BYTE, LOW_BYTE));
+
+        InOrder order = inOrder(accounts);
+        order.verify(accounts).findByIdAndHouseholdIdForUpdate(HIGH_BYTE, household);
+        order.verify(accounts).findByIdAndHouseholdIdForUpdate(LOW_BYTE, household);
         order.verifyNoMoreInteractions();
     }
 }
