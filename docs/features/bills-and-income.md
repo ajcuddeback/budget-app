@@ -376,6 +376,11 @@ for any date the bill cannot fall on).
   remove the end) and **Delete**, and no Restore: it was never retired. In a month it still falls
   in, it stays in the month's list. A bill that ends later says *"Ends Jun 30, 2027"* under its
   name, and *"Ended Jun 30, 2026"* once it has.
+- **A bill that pays a debt the plan clears** (#84, ADR-0081). In a month after the debt's payoff
+  month, the month's summary counts the bill as if it ended on the last day of that month, and lists
+  it under the bills as not counted, *"paid off by then in your debt plan"*. The bill itself is not
+  changed, and the bills list still shows its occurrences: it is the household's to end or retire
+  once the debt is paid for real.
 - **A recorded occurrence is never removed by an end date.** One dated after it (paid, skipped or
   linked) is still listed, counted as before, and marked `afterEnd`: *"Recorded after it ends on 30
   Jun · kept"*. Like a row recorded before the start, it never takes the slot of an occurrence the

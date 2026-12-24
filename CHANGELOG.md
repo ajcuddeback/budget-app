@@ -20,6 +20,7 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 - **Card limits.** A card or line of credit with a limit shows how much you've used and what's left, with a short note as it fills up. (#64, #31)
 - **Where you went over.** When a month goes over, Budget and Home say which account the extra came out of, and which card it sits on. (#30)
 - **Tips to avoid card interest.** Budget, Home and a card's page suggest paying a card before its due date, show the sums, and can be dismissed. (#31)
+- **Later months follow your debt plan.** Once your plan pays a debt off, the months after it leave out that debt and its bill, and What's left goes up when the plan has nothing left to pay. The Planner shows the same. (#84)
 
 ### Fixed
 

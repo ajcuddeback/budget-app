@@ -5,13 +5,14 @@
   shipped, and what did not, is under [As built](#as-built), [As built (web,
   #54)](#as-built-web-54) and [As built (phone, #54)](#as-built-phone-54).
 - **Owner:** Repository owner
-- **Last updated:** 2026-12-23 (dated bill changes, #85)
+- **Last updated:** 2026-12-24 (future months leave out paid-off debts, #84)
 - **Related:** ADR-0032 (occurrences are projected), ADR-0044 (income is effective-dated),
   ADR-0049 (What's left is income less committed), ADR-0051 (repeating envelopes), ADR-0052 (the
   plan's extra is committed), ADR-0036 / ADR-0043 / ADR-0046 / ADR-0047 (the ladder's rules),
   ADR-0053 (today in the instance's time zone), ADR-0006 (money), ADR-0017 / ADR-0026 (household
   scoping), `bills-and-income.md`, `envelopes.md`, `goals.md`, `debt-plan.md`, `money-flow.md`,
-  `dashboard.md`, `mobile-app.md`, ADR-0061 (a scenario is an overlay of changes)
+  `dashboard.md`, `mobile-app.md`, ADR-0061 (a scenario is an overlay of changes), ADR-0081 (a
+  future month leaves out the debts the plan has cleared)
 - **Designs:** none. The canvas has no Planner artboard. The screens below are built from
   components that already exist (the What's left card and its committed breakdown, the debt plan's
   group rows) and use only tokens (`design/README.md`).
@@ -57,9 +58,10 @@ Final. The model options below were weighed before these; the choices are record
 - **One month at a time.** The comparison takes a `month` (`YYYY-MM`), this month or up to 24
   months ahead, and defaults to next month. No series, no per-debt debt-free dates, no interest
   saved.
-- **Future What's left keeps today's rule.** A month after this one still counts the debts that
-  are unpaid today, in the real plan and in the scenario. The comparison carries a `note` for it
-  so a client can show one line. Changing the rule is #84.
+- **Future What's left follows the payoff plan** (#84, ADR-0081). A month after a debt's payoff
+  month leaves the debt and its bill out, on each side by that side's own plan, because the real
+  summary does. The comparison's `note` says so in the months where it happens. (Until #84 a future
+  month counted every debt unpaid today.)
 - **Dated bill changes** (#85, 0.7.0): "rent goes up in March" and "the gym stops in June" came to
   bills first (ADR-0056, and a bill's end date), and the planner uses the real rules. See
   [Dated bill changes](#dated-bill-changes-85).
@@ -308,17 +310,20 @@ read, each change has a `status`:
   shown only as what it does to the month's money.
 - **Changes.** Every change with its `status` ([Stale changes](#stale-changes)), and `debtRemoved` on
   the removal of a bill that pays a debt (#135).
-- **Note.** For a month after this one, in a plan with a debt, `note` is `{code:
-  "future-month-counts-todays-debts", message}`. The client words it (ADR-0023). Otherwise null.
+- **Note.** When a debt the payoff plan clears before the month is left out of it, on either side,
+  `note` is `{code: "paid-off-debts-left-out", message}` (#84). The client words it (ADR-0023).
+  Otherwise null. (`future-month-counts-todays-debts`, sent before #84, is no longer sent.)
 - **The planner never calls `EnvelopeService.fill`.** The live summary endpoint writes repeating
   envelope copies into the month it reads (ADR-0051). The planner reads months ahead and must write
   nothing. The envelope compute counts the repeats the month has not been given, as the live
   figure does, without the write. An architecture rule and `PlannerIsolationIT` hold this.
 
-**Future months count today's debts, as the real plan does.** The live summary's debt term
-(`DebtService.figuresFor`) has no month. In March 2027 it counts every debt that is unpaid today,
-even one the ladder clears in January. The planner shows the real rule, because a planner-only rule
-would be the second copy of the maths. #84 changes the real rule, and the planner inherits it.
+**Future months follow the payoff plan, as the real plan does** (#84, ADR-0081). The summary reads
+each debt's payoff month from the ladder `/debt-plan` draws, projected from the side's own inputs:
+from the month after it, the debt asks for no minimum and its bill stops, and what it paid rolls on
+in the plan's extra while another debt takes it. A scenario with a bigger extra therefore drops a
+debt sooner than the real column does. There is no planner-only rule: `ComparisonService` projects
+each side once and passes it to the same `summarise` and `bills` the Budget page runs.
 ### Apply one change back
 
 - **One change at a time, each confirmed.** No endpoint applies more than one change, and there is
@@ -616,8 +621,6 @@ The ten endpoints above. Only `POST .../apply` writes to live tables.
 - **Removing a real bill's end date in a scenario** ("what if the gym doesn't stop?"). A change
   can set or move an end date; an absent field follows the real bill, so there is no way to say
   "none" yet. Removing it on the real bill is one Edit.
-- **Freeing a cleared debt's minimum in future months' What's left.** The real summary doesn't do
-  it, so the planner doesn't (owner question 2).
 - **Editing recorded facts**: payments, receipts, contributions, transactions, transfers, account
   balances. A scenario is a plan, not a ledger.
 - **Applying many changes at once.** The issue rules it out, and it would be a bulk overwrite with
@@ -639,8 +642,8 @@ The ten endpoints above. Only `POST .../apply` writes to live tables.
 All five were answered on the issue (#54). The answers are under [Decisions](#decisions-owner-54).
 
 1. **Shared or private?** Shared with the household. A `VIEWER` reads and never writes.
-2. **Future What's left and cleared debts.** Keep today's rule; the comparison carries a `note`.
-   Changing the rule is #84.
+2. **Future What's left and cleared debts.** Kept today's rule for #54; #84 then changed the real
+   rule (ADR-0081) and the planner follows it.
 3. **Bills that change or stop on a date.** Out of scope for #54; built in #85 (0.7.0), bills first.
 4. **Follow the real plan or freeze it?** Follow it: a scenario stores only its changes.
 5. **Limits and horizon.** 10 scenarios, 100 changes, 30 comparison reads a minute. The horizon

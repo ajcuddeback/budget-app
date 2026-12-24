@@ -5,7 +5,7 @@
   the **Owed** card, the demo fixtures and the user guide have all shipped. See
   [What slice 10 has built](#what-slice-10-has-built) and [Known gaps](#known-gaps)
 - **Owner:** Repository owner
-- **Last updated:** 2026-12-02 (actual progress, Today line and old statements, #73; the detail page's sections are tabs, #59; a bill pays its debt on its cadence; groups by type; interest saved; roll-over in words; no saving without a rate; the baseline starts at the next payment month)
+- **Last updated:** 2026-12-24 (future months leave out debts the plan has cleared, #84); 2026-12-02 (actual progress, Today line and old statements, #73; the detail page's sections are tabs, #59; a bill pays its debt on its cadence; groups by type; interest saved; roll-over in words; no saving without a rate; the baseline starts at the next payment month)
 - **Depends on:** accounts (3), transactions (5), bills & income (7)
 - **Related:** ADR-0006 (money), ADR-0017 (households), ADR-0022 (currency), ADR-0025 (a plan
   record is not a transaction), ADR-0031 (one transaction, one entry), ADR-0032 (projected, not
@@ -395,6 +395,27 @@ summary rule, so a scenario that ends a debt's bill counts the minimum on its ow
 after (`ScenarioDatedBillChangeIT`). `DebtBillEndIT` pins it: the payments either side of the end,
 the payoff month and interest equal to the same loan with no bill paying $100 of its own until that
 month, the debt plan's rung, and What's left's `debtPayments` in both months.
+
+**A future month leaves out a debt the plan has cleared** (#84, ADR-0081). What's left for a month
+after this one reads each debt's payoff month from this page's own projection (`PlanPayoffs`, the
+selected strategy, the extra and the planned extras). From the month after a debt's payoff month:
+
+- it asks for no minimum and has no share; the debt payments list it as not counted, *"paid off by
+  then in your debt plan"* (`PAID_OFF_BY_PLAN`);
+- its linked bill stops, as if it ended on the last day of the payoff month (#85), listed with the
+  same reason; a recorded occurrence still counts;
+- what it paid of its own (`OwnPayments.paymentIn`: the bill's payments toward the loan, or the
+  minimum, plus its own extra) rolls on inside the plan's extra while a ranked debt that takes
+  roll-over still owes, exactly as the ladder rolls it. **What's left does not rise while the money
+  moves to the next debt;**
+- once no debt that takes roll-over owes (the month after the debt-free month, or only debts that
+  refuse roll-over are left), the plan's extra, freed minimums and rolled payments leave the month,
+  and What's left rises by them.
+
+The payoff month itself, this month and past months count the debt as before. A household with no
+plan row is projected at its minimums, which roll on in the same way. The Planner runs the same rule
+on each side's own plan. `DebtPayoffMonthsIT` pins the agreement month by month, with an extra, a
+planned extra, no plan row, and a scenario's extra against `/debt-plan/projection`.
 
 **A payment recorded from a bill records what went to the loan.** The check-in's *"Also record this
 against …"* writes the occurrence's amount less the parts, or, unconfirmed and above the minimum per
