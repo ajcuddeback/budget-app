@@ -1762,6 +1762,42 @@
     "viewport": "1280x720"
   },
   {
+    "name": "get-reminders-on-your-phone--admin",
+    "file": "userguide/images/get-reminders-on-your-phone--admin.png",
+    "guide": "get-reminders-on-your-phone",
+    "caption": "Notifications under This instance on the Admin screen: off, what is sent and to whom, a Turn on notifications button, and the switch for servers on this network.",
+    "capturedAt": "2026-12-24",
+    "commit": "151966e3",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "get-reminders-on-your-phone--failing",
+    "file": "userguide/images/get-reminders-on-your-phone--failing.png",
+    "guide": "get-reminders-on-your-phone",
+    "caption": "A note saying the last try did not arrive because the server said no (HTTP 401), and when it is tried again.",
+    "capturedAt": "2026-12-24",
+    "commit": "e156eb17",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "get-reminders-on-your-phone--form",
+    "file": "userguide/images/get-reminders-on-your-phone--form.png",
+    "guide": "get-reminders-on-your-phone",
+    "caption": "The Notifications card in Preferences with An ntfy server chosen, the server and topic filled in, the token left blank, and Save where to send.",
+    "capturedAt": "2026-12-24",
+    "commit": "e156eb17",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "get-reminders-on-your-phone--saved",
+    "file": "userguide/images/get-reminders-on-your-phone--saved.png",
+    "guide": "get-reminders-on-your-phone",
+    "caption": "The saved destination shown by its host only, a Test sent note, the Send a test, Change and Remove buttons, and the alerts to choose.",
+    "capturedAt": "2026-12-24",
+    "commit": "e156eb17",
+    "viewport": "1280x720"
+  },
+  {
     "name": "give-a-transaction-a-category--choose",
     "file": "userguide/images/give-a-transaction-a-category--choose.png",
     "guide": "give-a-transaction-a-category",
