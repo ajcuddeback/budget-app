@@ -133,7 +133,8 @@ public class DebtAnchorRepository {
      * household and debt as well as id.
      *
      * @param currentId the anchor {@code debts} holds today, worked out under the debt's lock, or
-     *     null when the debt keeps none but old statements
+     *     null when the debt keeps none but old statements; then only an old statement can go, so a
+     *     caller that lost track of the current anchor can never remove a confirmed one
      * @return the removed row's date, or empty when no such anchor exists or it is the current one
      */
     public Optional<LocalDate> deleteSuperseded(
@@ -141,12 +142,15 @@ public class DebtAnchorRepository {
         List<LocalDate> removed =
                 jdbc.query(
                         "DELETE FROM debt_anchors WHERE id = ? AND household_id = ?"
-                                + " AND debt_id = ? AND id IS DISTINCT FROM ? RETURNING anchor_date",
+                                + " AND debt_id = ? AND id IS DISTINCT FROM ?"
+                                + " AND (?::uuid IS NOT NULL OR source = ?) RETURNING anchor_date",
                         (row, number) -> row.getObject("anchor_date", LocalDate.class),
                         anchorId,
                         householdId,
                         debtId,
-                        currentId);
+                        currentId,
+                        currentId,
+                        PAST_STATEMENT);
         return removed.stream().findFirst();
     }
 

@@ -2,6 +2,7 @@ package com.budgetowl.api;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.budgetowl.debt.persistence.DebtAnchorRepository;
 import com.budgetowl.networth.persistence.NetWorthDirtyRepository;
 import com.budgetowl.networth.service.NetWorthHistoryJob;
 import java.math.BigDecimal;
@@ -42,6 +43,7 @@ class DebtPastBalanceIT extends ApiTestBase {
     @Autowired private NetWorthHistoryJob job;
     @Autowired private NetWorthDirtyRepository dirty;
     @Autowired private PlatformTransactionManager transactionManager;
+    @Autowired private DebtAnchorRepository anchorRows;
 
     @BeforeEach
     void followRealTimeUntilTheHouseholdIsSeeded() {
@@ -354,6 +356,34 @@ class DebtPastBalanceIT extends ApiTestBase {
         // Today's balance is the confirmation's, as it was.
         JsonNode debt = JSON.readTree(owner.get("/api/debts/" + seed.debt()).body());
         assertThat(debt.toString()).contains("2026-08-15");
+    }
+
+    @Test
+    void a_debt_keeping_only_old_statements_can_remove_one_and_never_a_confirmed_one() {
+        Seed seed = seed();
+        ApiClient owner = seed.household().owner();
+        UUID old =
+                UUID.fromString(
+                        addPastBalance(owner, seed.debt(), "2026-07-25", "600.00")
+                                .stringField("id"));
+        UUID confirmed =
+                jdbc.queryForObject(
+                        "SELECT id FROM debt_anchors WHERE debt_id = ? AND source <> ?",
+                        UUID.class,
+                        seed.debt(),
+                        DebtAnchorRepository.PAST_STATEMENT);
+
+        // With no current anchor named, the SQL itself removes only an old statement (#74 review).
+        assertThat(anchorRows.deleteSuperseded(seed.householdId(), seed.debt(), confirmed, null))
+                .isEmpty();
+        assertThat(count("debt_anchors")).isEqualTo(2L);
+
+        // A debt that keeps only old statements (its own balance's row gone, as no release writes
+        // it but a hand-edited database could): the old statement can still be removed.
+        jdbc.update("DELETE FROM debt_anchors WHERE id = ?", confirmed);
+        assertThat(owner.delete("/api/debts/" + seed.debt() + "/past-balances/" + old).status())
+                .isEqualTo(204);
+        assertThat(count("debt_anchors")).isZero();
     }
 
     @Test
