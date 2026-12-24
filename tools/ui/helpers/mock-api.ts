@@ -98,6 +98,7 @@ import {
   DEMO_HOUSE_PRICE_INDEX,
   DEMO_HOUSE_PRICE_INDEX_OFF,
   followingHome,
+  homeIndexEntries,
   purchasedHome,
 } from '../fixtures/home-index.js';
 import { demoMetalEntries, demoMetalHistory, MetalHistoryMode } from '../fixtures/metal-history.js';
@@ -775,6 +776,13 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
   let homeIndexArea: { area: 'STATE' | 'METRO'; placeId: string } | null =
     options.homeIndex === 'following' ? { area: 'STATE', placeId: 'OH' } : null;
   let homeFollowing = options.homeIndex === 'following';
+  // Its value history matches: the typed start, and the estimates once it follows.
+  const homeEntries = () => {
+    if (options.homeIndex) {
+      assetValues.replace(DEMO_HOME.id, homeIndexEntries(homeFollowing));
+    }
+  };
+  homeEntries();
   const indexHome = () => {
     if (homeFollowing && homeIndexArea) {
       return followingHome(homeIndexArea.area, homeIndexArea.placeId);
@@ -3860,6 +3868,7 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
         // A typed value stops the estimate (#63).
         homeFollowing = false;
       }
+      homeEntries();
       return json(route, 200, indexHome());
     }
     if (at === 'GET /api/release-notes') {
