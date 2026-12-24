@@ -1452,10 +1452,15 @@ when they switch.
   stays quiet, as since #105.
 - **V88** adds `investment_entries.opening boolean NOT NULL DEFAULT false`, a check that only a Bought
   is one, and a unique partial index (one per position). It backfills each position's first entry by
-  `created_at` when that is a Bought.
+  `created_at` when that is a Bought: the typed Bought it was added with, or for a position the bank
+  keeps, its first sync's figure, as a sync after the upgrade marks a new one. A later sync's
+  differences are never opening entries and are refused by nothing new: a sync still skips, not
+  refuses, a figure that would go below zero. As V59 for metals, a position whose first entry was
+  deleted by hand before the upgrade labels its next-earliest one: a wrong caption, nothing more.
 - **Upgrade.** Nothing else changes: quantities, dates and values are what they were. After upgrading,
-  each holding's oldest entry reads _Owned before {date}_ with its shares. Tested by
-  `InvestmentOpeningUpgradeIT` against the demo brokerage. The API only grows: an older phone ignores
+  each holding's first entry reads _Owned before {date}_ with its shares. Tested by
+  `InvestmentOpeningUpgradeIT` against the demo brokerage migrated to V83 (0.7.0), with a bank-kept
+  position and a sync after the upgrade. The API only grows: an older phone ignores
   `opening` and `short`; a new phone against an older server reads every entry as before and shows the
   earlier sentence.
 - **Choices.** The issue offered a label or an editable date for the opening entry; #103 chose the
