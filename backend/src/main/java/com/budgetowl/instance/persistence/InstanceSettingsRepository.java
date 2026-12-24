@@ -39,6 +39,10 @@ public interface InstanceSettingsRepository extends Repository<InstanceSettings,
     @Query("select s.securityPricesEnabled from InstanceSettings s where s.id = 1")
     Optional<Boolean> findSecurityPricesEnabled();
 
+    /** The house price index switch, read on its own by the background check (ADR-0072). */
+    @Query("select s.housePriceIndexEnabled from InstanceSettings s where s.id = 1")
+    Optional<Boolean> findHousePriceIndexEnabled();
+
     /**
      * Claims first-run setup, once, for the whole life of the instance.
      *

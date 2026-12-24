@@ -52,16 +52,19 @@ public class AssetValueEntryService {
     private final MembershipService memberships;
     private final AssetRepository assets;
     private final AssetValueRepository values;
+    private final HomeIndexService homeIndex;
     private final Clock clock;
 
     public AssetValueEntryService(
             MembershipService memberships,
             AssetRepository assets,
             AssetValueRepository values,
+            HomeIndexService homeIndex,
             Clock clock) {
         this.memberships = memberships;
         this.assets = assets;
         this.values = values;
+        this.homeIndex = homeIndex;
         this.clock = clock;
     }
 
@@ -147,6 +150,8 @@ public class AssetValueEntryService {
             entry = AssetValue.of(asset, value, date);
         }
         AssetValue saved = values.saveAndFlush(entry);
+        // A home's newest typed value wins over the index's estimates (#63, ADR-0072).
+        homeIndex.typed(asset, date);
         bump(asset);
         log.info(
                 "asset value entry added householdId={} assetId={} entryId={} byUserId={}",
@@ -168,10 +173,14 @@ public class AssetValueEntryService {
         AssetValue entry =
                 values.findByIdAndHouseholdIdAndAssetId(entryId, household.id(), asset.id())
                         .orElseThrow(() -> new NotFoundException("no such value entry"));
-        if (values.countByHouseholdIdAndAssetId(household.id(), asset.id()) <= 1) {
+        // Deleting a home's starting value stops its estimate and takes the estimates made from it.
+        List<AssetValue> alongside = homeIndex.deleting(asset, entry);
+        if (values.countByHouseholdIdAndAssetId(household.id(), asset.id())
+                <= 1 + alongside.size()) {
             throw new ConflictException(
                     ErrorCode.ASSET_VALUE_LAST, "an asset keeps at least one value");
         }
+        alongside.forEach(values::delete);
         values.delete(entry);
         bump(asset);
         log.info(

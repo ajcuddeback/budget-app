@@ -76,6 +76,10 @@ public class InstanceSettings {
     @Column(name = "security_prices_enabled", nullable = false)
     private boolean securityPricesEnabled;
 
+    /** The house price index (V77, ADR-0072). Off until the administrator turns it on. */
+    @Column(name = "house_price_index_enabled", nullable = false)
+    private boolean housePriceIndexEnabled;
+
     /**
      * The zone "today" is read in (V45, ADR-0053); null until chosen, and then UTC. The service
      * checks it is a real one.
@@ -254,6 +258,18 @@ public class InstanceSettings {
         this.securityPricesEnabled = allowed;
     }
 
+    public boolean isHousePriceIndexEnabled() {
+        return housePriceIndexEnabled;
+    }
+
+    /**
+     * Whether this server may download the house price index, a public file. Off means no request
+     * at all; the index already stored stays, and homes keep their last estimate with its date.
+     */
+    public void allowHousePriceIndex(boolean allowed) {
+        this.housePriceIndexEnabled = allowed;
+    }
+
     public String timeZone() {
         return timeZone;
     }
@@ -309,6 +325,8 @@ public class InstanceSettings {
                 + metalPricesEnabled
                 + ", securityPricesEnabled="
                 + securityPricesEnabled
+                + ", housePriceIndexEnabled="
+                + housePriceIndexEnabled
                 + "]";
     }
 }

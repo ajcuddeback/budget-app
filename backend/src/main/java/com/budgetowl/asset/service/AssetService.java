@@ -1,10 +1,12 @@
 package com.budgetowl.asset.service;
 
 import com.budgetowl.asset.domain.Asset;
+import com.budgetowl.asset.domain.AssetEstimate;
 import com.budgetowl.asset.domain.AssetKind;
 import com.budgetowl.asset.domain.AssetStatus;
 import com.budgetowl.asset.domain.AssetValuation;
 import com.budgetowl.asset.domain.AssetValue;
+import com.budgetowl.asset.domain.AssetValueSource;
 import com.budgetowl.asset.domain.MassUnit;
 import com.budgetowl.asset.persistence.AssetRepository;
 import com.budgetowl.asset.persistence.AssetValueRepository;
@@ -15,6 +17,7 @@ import com.budgetowl.asset.service.AssetCommands.NewAsset;
 import com.budgetowl.asset.service.AssetValuer.Valued;
 import com.budgetowl.asset.service.AssetViews.AssetView;
 import com.budgetowl.asset.service.AssetViews.EquityReason;
+import com.budgetowl.asset.service.AssetViews.HomeIndexView;
 import com.budgetowl.asset.service.AssetViews.Page;
 import com.budgetowl.asset.service.AssetViews.ValueView;
 import com.budgetowl.common.AmountText;
@@ -32,6 +35,8 @@ import com.budgetowl.debt.service.DebtBalanceService;
 import com.budgetowl.debt.service.DebtFacts;
 import com.budgetowl.household.domain.Household;
 import com.budgetowl.household.service.MembershipService;
+import com.budgetowl.instance.domain.HousePriceArea;
+import com.budgetowl.instance.domain.IndexQuarter;
 import com.budgetowl.instance.domain.Metal;
 import com.budgetowl.instance.service.MetalPriceService;
 import com.budgetowl.transaction.service.TransactionService;
@@ -89,6 +94,7 @@ public class AssetService {
     private final TransactionService ledger;
     private final InvestmentPositionRepository investmentPositions;
     private final InvestmentLinkLookup investmentLinks;
+    private final HomeIndexService homeIndex;
     private final Clock clock;
 
     public AssetService(
@@ -103,6 +109,7 @@ public class AssetService {
             TransactionService ledger,
             InvestmentPositionRepository investmentPositions,
             InvestmentLinkLookup investmentLinks,
+            HomeIndexService homeIndex,
             Clock clock) {
         this.memberships = memberships;
         this.assets = assets;
@@ -115,6 +122,7 @@ public class AssetService {
         this.ledger = ledger;
         this.investmentPositions = investmentPositions;
         this.investmentLinks = investmentLinks;
+        this.homeIndex = homeIndex;
         this.clock = clock;
     }
 
@@ -290,7 +298,8 @@ public class AssetService {
                         || changes.unit() != null
                         || changes.purity() != null
                         || changes.value() != null
-                        || changes.valueAsOf() != null;
+                        || changes.valueAsOf() != null
+                        || !(changes.estimate() instanceof Change.Unchanged<AssetEstimate>);
         Asset asset =
                 locks
                         ? assets.findByIdAndHouseholdIdForUpdate(assetId, household.id())
@@ -374,17 +383,34 @@ public class AssetService {
                     asset.secures(requireFreeDebt(linked.value(), household.id(), asset.id()));
         }
 
-        if (changes.value() != null || changes.valueAsOf() != null) {
+        boolean starts = changes.estimate() instanceof Change.SetTo<AssetEstimate>;
+        if ((changes.value() != null || changes.valueAsOf() != null)
+                && !echoesEstimate(household.id(), asset, changes)) {
             if (asset.isLivePriced()) {
                 throw invalid("a live-priced holding takes its value from the spot price", "value");
             }
-            recordValue(
-                    asset,
-                    amount(required(changes.value(), "value"), asset.currency(), "value"),
-                    requireDate(changes.valueAsOf()));
+            LocalDate asOf = requireDate(changes.valueAsOf());
+            Money typed = amount(required(changes.value(), "value"), asset.currency(), "value");
+            if (starts) {
+                requireNewestTyped(asset, asOf);
+            }
+            recordValue(asset, typed, asOf);
+            homeIndex.typed(asset, asOf);
         } else if (asset.valuation() == AssetValuation.MANUAL
                 && values.countByHouseholdIdAndAssetId(household.id(), asset.id()) == 0) {
             throw invalid("a manual asset needs a value", "value");
+        }
+
+        switch (changes.estimate()) {
+            case Change.Unchanged<AssetEstimate> ignored -> {
+                // Not mentioned: an older client, or nothing to change.
+            }
+            case Change.Cleared<AssetEstimate> ignored -> asset.stopEstimating();
+            case Change.SetTo<AssetEstimate> ignored -> {
+                // The house price index is the one estimate a home can follow.
+                homeIndex.follow(asset, changes.indexArea(), changes.indexPlaceId());
+                asset.touch(clock.instant());
+            }
         }
 
         Asset saved = save(asset);
@@ -429,6 +455,48 @@ public class AssetService {
                     "an asset is limited to " + MAXIMUM_VALUES_PER_ASSET + " values");
         }
         values.saveAndFlush(AssetValue.of(asset, value, asOf));
+    }
+
+    /**
+     * Whether a value in a {@code PATCH} only repeats what an estimated home already shows: the
+     * same amount on the same day. A client that knows nothing of estimates sends the value back
+     * with a rename, and that is not a value typed by hand, so it does not stop the estimate.
+     */
+    private boolean echoesEstimate(UUID householdId, Asset asset, AssetChanges changes) {
+        if (asset.estimate().isEmpty() || changes.value() == null || changes.valueAsOf() == null) {
+            return false;
+        }
+        Valued current = valuer.valueAll(householdId, List.of(asset)).get(asset.id());
+        if (current == null || current.value() == null || current.valueAsOf() == null) {
+            return false;
+        }
+        try {
+            return new BigDecimal(changes.value().strip()).compareTo(current.value().amount()) == 0
+                    && changes.valueAsOf().equals(current.valueAsOf());
+        } catch (NumberFormatException malformed) {
+            return false;
+        }
+    }
+
+    /**
+     * The value a home starts following the index from is its newest typed one, so a value typed
+     * with the start may not be older than one already recorded (ADR-0072).
+     */
+    private void requireNewestTyped(Asset asset, LocalDate asOf) {
+        homeIndex
+                .newestTyped(asset)
+                .filter(newest -> newest.valueAsOf().isAfter(asOf))
+                .ifPresent(
+                        newest -> {
+                            throw new InvalidRequestException(
+                                    ErrorCode.HOUSE_PRICE_INDEX_NOT_NEWEST,
+                                    "a newer value is already recorded",
+                                    Map.of(
+                                            "field",
+                                            "valueAsOf",
+                                            "date",
+                                            newest.valueAsOf().toString()));
+                        });
     }
 
     private void applyValuation(Asset asset, AssetValuation valuation) {
@@ -559,16 +627,19 @@ public class AssetService {
                     .forEach(position -> positionCounts.merge(position.assetId(), 1, Integer::sum));
             bankLinked = investmentLinks.linked(householdId);
         }
+        Map<HousePriceArea, Map<String, String>> placeNames = homeIndex.placeNames(found);
         List<AssetView> views = new ArrayList<>(found.size());
         for (Asset asset : found) {
+            Valued value = valued.get(asset.id());
             views.add(
                     view(
                             asset,
-                            valued.get(asset.id()),
+                            value,
                             secured,
                             soldAccounts,
                             positionCounts,
-                            bankLinked.contains(asset.id())));
+                            bankLinked.contains(asset.id()),
+                            homeIndexView(asset, value, placeNames)));
         }
         return List.copyOf(views);
     }
@@ -589,7 +660,8 @@ public class AssetService {
             Map<UUID, DebtFacts> secured,
             Map<UUID, UUID> soldAccounts,
             Map<UUID, Integer> positionCounts,
-            boolean bankLinked) {
+            boolean bankLinked,
+            HomeIndexView homeIndexView) {
         boolean investment = asset.kind() == AssetKind.INVESTMENT;
         DebtFacts debt = asset.debtId().map(secured::get).orElse(null);
         Money equity = null;
@@ -633,7 +705,30 @@ public class AssetService {
                 valued.valueSource(),
                 investment ? positionCounts.getOrDefault(asset.id(), 0) : null,
                 investment && asset.isValuedFromHoldings() ? valued.unpriced() : null,
-                bankLinked);
+                bankLinked,
+                asset.estimate().orElse(null),
+                homeIndexView);
+    }
+
+    /** The area a home follows or followed, with the quarter its value was estimated from. */
+    private static HomeIndexView homeIndexView(
+            Asset asset, Valued valued, Map<HousePriceArea, Map<String, String>> placeNames) {
+        if (asset.indexArea().isEmpty() || asset.indexPlaceId().isEmpty()) {
+            return null;
+        }
+        HousePriceArea area = asset.indexArea().get();
+        String placeId = asset.indexPlaceId().get();
+        boolean estimated =
+                valued != null
+                        && valued.valueSource() == AssetValueSource.INDEX
+                        && valued.valueAsOf() != null;
+        return new HomeIndexView(
+                area,
+                placeId,
+                placeNames.getOrDefault(area, Map.of()).get(placeId),
+                asset.indexSeries().orElse(null),
+                estimated ? IndexQuarter.of(valued.valueAsOf()) : null,
+                asset.isIndexHeldBack());
     }
 
     private Asset require(UUID assetId, UUID householdId) {

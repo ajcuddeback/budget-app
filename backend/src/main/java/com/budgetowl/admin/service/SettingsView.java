@@ -19,6 +19,8 @@ import java.time.Instant;
  * @param securityPricesConfigured whether the self-hoster has set a key for investment prices; the
  *     key itself is never on this record (ADR-0071)
  * @param securityPricesSource the host the server would ask for closing prices
+ * @param housePriceIndexSource the host the server would download the house price index from
+ * @param housePriceIndexLoadedAt when the index was last stored; null for never (ADR-0072)
  */
 public record SettingsView(
         boolean registrationOpen,
@@ -37,4 +39,7 @@ public record SettingsView(
         long version,
         boolean securityPricesEnabled,
         boolean securityPricesConfigured,
-        String securityPricesSource) {}
+        String securityPricesSource,
+        boolean housePriceIndexEnabled,
+        String housePriceIndexSource,
+        Instant housePriceIndexLoadedAt) {}

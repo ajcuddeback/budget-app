@@ -1,10 +1,14 @@
 package com.budgetowl.asset.service;
 
+import com.budgetowl.asset.domain.AssetEstimate;
 import com.budgetowl.asset.domain.AssetKind;
 import com.budgetowl.asset.domain.AssetValuation;
 import com.budgetowl.asset.domain.AssetValueSource;
 import com.budgetowl.asset.domain.MassUnit;
 import com.budgetowl.common.Money;
+import com.budgetowl.instance.domain.HousePriceArea;
+import com.budgetowl.instance.domain.HousePriceSeries;
+import com.budgetowl.instance.domain.IndexQuarter;
 import com.budgetowl.instance.domain.Metal;
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -48,6 +52,8 @@ public final class AssetViews {
      * @param unpricedPositions an investment valued from its holdings: positions held with no
      *     price, which add nothing; null for anything else
      * @param bankLinked an investment a bank connection values (rule 32a)
+     * @param estimate the automatic estimate adding value entries to it, or null (V77)
+     * @param homeIndex the house price index area a home follows or last followed, or null
      */
     public record AssetView(
             UUID id,
@@ -79,13 +85,32 @@ public final class AssetViews {
             AssetValueSource valueSource,
             Integer positionCount,
             Integer unpricedPositions,
-            boolean bankLinked) {
+            boolean bankLinked,
+            AssetEstimate estimate,
+            HomeIndexView homeIndex) {
 
         @Override
         public String toString() {
             return "AssetView[id=" + id + ", kind=" + kind + "]";
         }
     }
+
+    /**
+     * The house price index area a home follows, or followed (ADR-0072).
+     *
+     * @param placeName FHFA's name for it, or null once no stored index covers it
+     * @param period the quarter the home's current value was estimated from; null when its value is
+     *     not an estimate
+     * @param heldBack the last refresh moved further than the sanity bound, so the earlier
+     *     estimates were kept
+     */
+    public record HomeIndexView(
+            HousePriceArea area,
+            String placeId,
+            String placeName,
+            HousePriceSeries series,
+            IndexQuarter period,
+            boolean heldBack) {}
 
     /** One value a household typed. */
     public record ValueView(Money value, LocalDate valueAsOf, Instant createdAt) {

@@ -2,10 +2,10 @@
 
 - **Status:** Shipped — API, web, phone and user guide (#36). Value history (#80, 0.6.0): the
   server is specified and built below; the web and the phone are built too. Investments (#99, 0.7.0):
-  built below
+  built below. Home value from the house price index (#150, #63, 0.7.0): built below
 - **Owner:** Repository owner
-- **Last updated:** 2026-12-23
-- **Related:** ADR-0071 (investments, the bank's valuation, the price feed), ADR-0050 (live metal
+- **Last updated:** 2026-12-24
+- **Related:** ADR-0072 (a home follows the house price index), ADR-0071 (investments, the bank's valuation, the price feed), ADR-0050 (live metal
   prices, the core's first outbound call), `bank-connections.md` (rule 32a), ADR-0016 (nothing in
   the core needs a service we operate), ADR-0006 (money), ADR-0017 (households), ADR-0022 (no
   cross-currency sums), ADR-0053 (today is read in the instance's time zone), `debt-plan.md` (debt
@@ -1440,6 +1440,236 @@ Cost basis, tax lots, gain and loss, dividends as income, performance after fees
 are typed or come from the bank), and turning an existing `OTHER` asset or `INVESTMENT` account into an
 investment.
 
+## Home value from the house price index (#150, #63, 0.7.0)
+
+**Status:** built for 0.7.0, on the server, the web, the phone and in the user guide. #150 is the
+owner's decision (*FHFA, opt-in, a typed value always wins*), and this meets #63's rules for homes.
+The reasoning is ADR-0072. #63's vehicle half is `vehicle-value` (ADR-0073).
+
+### What it is
+
+A home (a `PROPERTY` asset) can **follow the FHFA House Price Index** for its state or metro area.
+It starts from a value the household knows and the day it was true: the price paid, an appraisal,
+or the last value typed. From then on its value moves with the index. *"Estimated from the FHFA
+house price index for Ohio, through 2026 Q3."* The index is a free public file. The server
+downloads the whole file once a month and **sends nothing about the household**. It is off until the
+administrator switches it on.
+
+### The estimate
+
+- **The anchor is the home's newest typed value** (`source` `MANUAL`), by date and then by when it
+  was typed. A typed value always wins, so the newest one is where the estimate starts.
+- **The area** is a state (`indexArea` `STATE`, `indexPlaceId` the postal code, `OH`) or a metro
+  area (`METRO`, the five-digit CBSA code, `18140`). Any area the stored index covers can be chosen.
+- **The series.** Quarterly and not seasonally adjusted. **Purchase-only** is used when it reaches
+  back to the anchor's quarter, and **all-transactions** otherwise. Purchase-only is built from
+  sales alone and covers every state and DC, and the 100 largest metro areas, from 1991.
+  All-transactions covers every metro area, from as early as 1975. FHFA's monthly purchase-only
+  index covers only the nation and its nine census divisions, so quarterly is the one frequency for
+  both kinds of area. The series is chosen when the home starts following and recorded on it
+  (`indexSeries`).
+- **The value.** For each quarter *Q* the stored series has after the anchor's quarter *A*:
+  `anchor × index(Q) ÷ index(A)`, rounded half-even to the currency's minor unit, once. It is
+  recorded as a **value entry** with `source` `INDEX`, dated the last day of *Q*. While the index
+  has no quarter after *A* (an anchor from this quarter), the home is worth its anchor.
+- **These entries belong to the estimate.** Each refresh rewrites a home's `INDEX` entries after
+  its anchor to match the index as FHFA now publishes it, because FHFA revises past quarters. It
+  touches no other entry. `INDEX` entries dated on or before the anchor are older history and stay.
+- **History is kept as a manual change keeps it** (#63). Value history, *What your assets were
+  worth*, the trend, equity, net worth and its history all read entries, so they all show the
+  estimate by the quarter with no change of their own.
+- **The currency** is the home's own. The index is a ratio, so it applies in any currency, though
+  it describes US house prices.
+
+### Rules
+
+1. **Off by default (ADR-0016).** The administrator turns on **House price index** in Admin → This
+   instance. The switch says: *"Your server will download FHFA's House Price Index, a free public
+   file, from www.fhfa.gov once a month. Nothing about your household or your homes is sent. FHFA
+   sees your server's IP address."* The host shown is the configured one.
+2. **Each home opts in on its own** (#63). In a home's edit form, **Follow house prices in your
+   area** with an area and a place (`PATCH /api/assets/{id}` with `estimate` `HOUSE_PRICE_INDEX`,
+   `indexArea` and `indexPlaceId`). It is offered only for a home, only while the index is on,
+   and only once the index has been downloaded.
+3. **Starting needs the index on** (`422 house-price-index-off`), an unsold home with a typed
+   value, and a stored series for the area that reaches back to the anchor's quarter
+   (`422 house-price-index-no-data`, field `indexPlaceId` for an area with no data, `valueAsOf` for
+   one that does not reach back so far). A value typed in the same request becomes the anchor, so
+   *"start from what we paid in 2015"* is one save. It may not be older than a value already typed
+   (`422 house-price-index-not-newest`, with `date`, the newest typed value's day): the household
+   deletes the newer one first, or starts from it.
+4. **A typed value always wins** (#63). A value typed as the home's newest typed value, whether in
+   the edit form or as an entry in the value history, removes the estimates dated on or after its
+   day and **turns the estimate off** for that home. The home stays off until the household turns
+   it back on, which starts from that typed value. A value typed for an earlier day is history and
+   changes nothing.
+5. **An echo is not a typed value.** A `PATCH` whose `value` and `valueAsOf` are exactly the home's
+   current value and its day changes nothing. A client a release behind sends both back with a
+   rename, and that must not stop the estimate.
+6. **Stopping.** `estimate: null` turns it off. The estimates already recorded stay as history, and
+   the area is kept so that turning it on again offers it. Leaving `estimate` out changes nothing,
+   which is what every older client does.
+7. **Deleting.** An `INDEX` entry cannot be deleted while the home follows the index
+   (`409 asset-value-estimated`): the next refresh would write it back. Deleting the anchor turns
+   the estimate off and takes with it the estimates made from it (`409 asset-value-last` if nothing
+   would be left).
+8. **A failed or missing download changes nothing.** The home keeps its last estimate and its date,
+   and is never set to zero. An area that a later file no longer carries keeps its stored series.
+9. **A sanity bound** (#63). A refresh that would move a home's newest estimate by more than ×1.25,
+   either way, from the one already recorded is **held back**. The recorded estimates stay, and
+   the home says so: *"The latest figures moved this estimate more than expected, so the last one is
+   kept."* (`homeIndex.heldBack`). The next refresh that passes clears it, and so does starting
+   again. Starting is not bounded, since the household asked for it.
+10. **A sold home** stops being estimated from its sale day. The refresh skips it, and no estimate
+    is dated on or after the sale.
+11. **Roles.** Any member reads. `OWNER` and `MEMBER` start and stop the estimate; a `VIEWER` gets
+    `403`. The switch is the administrator's alone (ADR-0029).
+
+### The download
+
+- **One `GET`** of `BUDGETOWL_HOUSE_PRICE_INDEX_URL` (default
+  `https://www.fhfa.gov/hpi/download/monthly/hpi_master.csv`). It has no query, no cookie, no key
+  and a generic `User-Agent`. The URL is checked at start-up as every outbound URL is: `https`, a
+  host, no user info, query or fragment. Redirects are not followed.
+- **When.** A background check runs every 10 minutes and calls nothing while the switch is off.
+  With it on, the file is downloaded 30 days after the last stored download, a day after a failed
+  or refused one, and at the next check after the administrator switches it on. Every try counts.
+  It runs outside any transaction and never inside a user's request.
+- **Bounded.** A 10 s connect timeout and one 120 s deadline over the whole exchange, body
+  included, with the exchange cancelled on expiry. The body is read as it arrives and is never held
+  whole. It is refused past 64 MB, past 2,000,000 lines, or on any line over 512 bytes.
+- **Parsed defensively** (`HousePriceIndexFile`). The header must name `hpi_type`, `hpi_flavor`,
+  `frequency`, `level`, `place_name`, `place_id`, `yr`, `period` and `index_nsa`, found by name.
+  Only `traditional`, `quarterly`, `purchase-only` or `all-transactions`, `State` or `MSA` rows are
+  kept. **Anything unexpected refuses the whole file**: a line with the wrong number of fields or a
+  broken quote, bytes that are not UTF-8, or a kept row whose id, name (1–100 characters, no control
+  characters), year (1970–2200), quarter or index is not the shape it must be, or a quarter twice
+  in one series. The index is read from its text, plain decimal (`^\d{1,5}(\.\d{1,6})?$`), before
+  any `BigDecimal` exists, and must be above zero. A blank `index_nsa` (an early quarter FHFA has no
+  figure for) is skipped.
+- **Judged before it is kept** (`HousePriceIndexService.keep`). A file with fewer than 50 state or
+  100 metro series is refused whole. Each series is then judged alone. No quarter may move more than
+  ×1.5 from the quarter before, and no quarter already stored may be revised by more than ×1.25. A
+  series that fails keeps the stored one for that place. Only the series a home can follow are
+  stored: about 110,000 rows.
+- **Then every following home is re-estimated**, each in its own transaction under its row lock,
+  so one home that cannot be done does not stop the rest. Each estimate written marks net worth
+  history stale through the usual flush watch.
+- **Registered with System health** as `HOUSE_PRICE_INDEX` (ADR-0070). It reads *Off* while the
+  switch is off.
+
+### API
+
+- `GET /api/house-price-index` (any member): `enabled`, `source` (the host), `loadedAt`, `latest`
+  (`2026-Q3`), and `states` and `metros`, each `[{placeId, name}]` by name. Public statistics, no
+  household data.
+- `PATCH /api/assets/{id}` gains three optional fields. `estimate` is three-way like `debtId`:
+  absent leaves it, `null` stops it, `HOUSE_PRICE_INDEX` starts it. `indexArea` (`STATE` or
+  `METRO`) and `indexPlaceId` go with a start. Unknown fields are refused, as everywhere.
+- An asset response gains `estimate` (`HOUSE_PRICE_INDEX` or null) and `homeIndex`, which is null
+  for a home that never followed. `homeIndex` is `{area, placeId, placeName, series, period,
+  heldBack}`. `period` is the quarter the current value was estimated from (`2026-Q3`), or null when
+  the current value is not an estimate. `valueSource` may now be `INDEX`, and so may an entry's
+  `source` in `GET /api/assets/{id}/value-entries`.
+- `PATCH /api/admin/settings` takes `housePriceIndexEnabled`. The settings response gains
+  `housePriceIndexEnabled`, `housePriceIndexSource` and `housePriceIndexLoadedAt`.
+- **The API only grows.** `valuation` stays `MANUAL` for a home that follows the index, so a client
+  that knows nothing of estimates shows and edits it as a typed home. Its rename sends no value,
+  and an echoed value changes nothing (rule 5).
+
+### Data model (V77)
+
+- `assets.estimate` (`HOUSE_PRICE_INDEX` or null; V78 adds `DEPRECIATION` for vehicles). The area
+  is `index_area`, `index_place_id` and `index_series`, set together and only on a `PROPERTY`. They
+  are kept when the estimate stops. `index_held_back` is a boolean. `ck_assets_house_price_index`
+  keeps the estimate to a `MANUAL` home with an area.
+- `asset_values.source` widens to `INDEX`. `ux_asset_values_index_day` allows one estimate per home
+  per day.
+- `instance_settings.house_price_index_enabled`, default false.
+- `house_price_index_places (area, place_id, name)`, `house_price_index_values (area, place_id,
+  series, year, quarter, index_value NUMERIC(12,4))` and the one-row
+  `house_price_index_refresh (tried_at, loaded_at, due_at)`. These are public statistics with no
+  `household_id`, like `metal_prices`.
+
+### Upgrade
+
+An existing install sees no change. The switch is off, every asset keeps its valuation, value and
+history, every entry keeps its source, and the new tables are empty. Nothing is downloaded until
+the administrator turns the index on. Nothing is backfilled and every check only widens.
+`HomeIndexUpgradeIT` migrates a demo-shaped database to V77 and checks that the assets, entries and
+net worth are unchanged. A phone or browser a release behind shows a following home as a typed
+home with its latest estimate. Renaming it keeps it following. Typing a new value stops it, which
+is rule 4 working as meant.
+
+### Security considerations (threat model)
+
+- **Assets.** A household's homes, their values and their areas. The area is coarse (a state or a
+  metro of a million people) but is still household data. The instance's network position is also
+  at stake: the download must not become a request to somewhere else.
+- **Actors.** A member or `VIEWER` of another household. A `VIEWER` of this one. Whoever controls
+  the response, whether FHFA, a network path or a compromised mirror. Whoever sets the
+  environment.
+- **Nothing about a household leaves the server.** The request takes no argument
+  (`HousePriceIndexSource.download()`). It is the same `GET` of the same public file from every
+  instance, so it says nothing about which areas are followed, how many homes there are, or that
+  any home follows at all. The provider sees the server's IP address and that the index is on, as
+  the switch says.
+- **SSRF.** The URL comes from the environment only and is checked at start-up. No request, form
+  or admin field reaches it, and redirects are not followed.
+- **A hostile file** is bounded in time, bytes, lines and line length, streamed, parsed by name
+  with every kept field shape-checked, and refused whole on anything unexpected. Each series is
+  then judged against itself and against what is stored. What gets in is a number per area per
+  quarter that only scales a household's own value. The worst it can do is move an estimate, and
+  the per-home ×1.25 bound and the per-series checks limit that. Every estimate is labelled as one.
+- **Scoping.** Every household read and write goes through the caller's verified membership, and
+  another household's asset is `404`. The refresh is the one cross-household reader: it lists
+  `(household_id, asset_id)` pairs and then takes each home by both, under its row lock, as the
+  bank sync does. It never moves data between households, because an estimate is computed from
+  that home's own anchor and public numbers.
+- **Roles.** A `VIEWER` gets `403` before the asset is looked up, as on every asset write. The
+  switch is the administrator's.
+- **Races.** Starting, stopping, typing, deleting and the refresh all take the home's row lock, so
+  the anchor cannot change under a refresh.
+- **Logging.** Lines carry ids, a fixed reason word and counts. No value, area or place name is
+  logged, and no file text either: a refusal is a fixed word.
+- **Money.** `BigDecimal` throughout, one rounding, strings on the wire, `NUMERIC(19,4)` entries.
+  The index is `NUMERIC(12,4)`, under 100,000.
+- **Accepted.** The estimate is only as good as the index. FHFA describes areas, not houses, and
+  the screen says it is an estimate. A legitimate move past ×1.25 between two monthly downloads is
+  held back until the household starts again. In the index's history no area has moved that much
+  in a quarter.
+
+### Testing notes
+
+- `HousePriceIndexFileTest` reads the checked-in sample (`house-price-index/hpi_master_sample.csv`):
+  what is kept and what is ignored, quoted names, CRLF, a byte-order mark, blank indexes, and the
+  file fed in pieces. It also covers every refusal: missing column, wrong field count, broken
+  quote, not UTF-8, long line, bad id, name, period or index, an exponent, and a duplicate quarter.
+- `FhfaIndexSourceTest` runs against a local HTTP server: the request carries nothing, and a
+  non-200, a redirect, an oversized body, a stalled body and a refused file are each refused.
+- `HousePriceIndexServiceTest` covers when a download is due, the per-series judgement and the
+  whole-file minimums.
+- `HomeIndexServiceTest` covers the estimate rule: one rounding, quarters after the anchor only, a
+  sale stops it, an anchor in the newest quarter, and the ×1.25 bound.
+- `HomeIndexIT` exercises the endpoints and the refresh on a real database with a fake source.
+  Starting stores estimates, and net worth, equity and value history read them. It checks that a
+  typed value wins, that a 0.6.x-shaped `PATCH` (a rename, and a rename echoing the value) keeps
+  the estimate, that stopping keeps history, and that delete rules hold. A failed or refused
+  download keeps everything, a revision rewrites estimates, and the bound holds one back. It also
+  checks every refusal, `401`, a `VIEWER` `403`, CSRF, and `404` across households.
+- `AdminSettingsIT` checks that switching the index on asks for a download, and that the settings
+  response names the host.
+- `HomeIndexUpgradeIT` covers the upgrade above.
+
+### Out of scope
+
+- **A property-specific estimate (an AVM such as RentCast)**, keyed by the self-hoster. It would
+  send the home's address to a third party, so it needs its own decision and its own disclosure. It
+  is noted as a follow-up on #150.
+- Seasonally adjusted series, the expanded-data index, ZIP-code or county indexes (FHFA publishes
+  them as separate files), and indexes outside the US.
+- Choosing the series by hand.
+
 ## Data model
 
 Migrations (all additive; V53 under *Value history (#80)*, V57 under *(#102)*, V59 under *Sell and Add more*):
@@ -1608,7 +1838,8 @@ A provider key in logs — the default provider is keyless, and no key setting e
 - **A provider API key, or a second provider.** The interface exists for one; nothing else is built.
 - **More than one debt per asset** (a home with a mortgage and a HELOC).
 - **Archiving an asset.** Delete it; a sold car is no longer owned.
-- **Looking up a home or car value.** Only ever typed in.
+- **A property-specific home value (an AVM such as RentCast).** A home can follow the FHFA index for
+  its area (#150, above); an estimate for the house itself would send its address to a third party.
 
 ## Open questions
 

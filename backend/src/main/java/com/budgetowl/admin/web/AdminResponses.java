@@ -49,6 +49,8 @@ public final class AdminResponses {
      *     the rule beside it instead of offering a control that fails
      * @param metalPricesSource the host the server asks for spot prices while they are on
      * @param securityPricesConfigured a key for investment prices is set (never the key itself)
+     * @param housePriceIndexSource the host the house price index is downloaded from
+     * @param housePriceIndexLoadedAt when the index was last stored; null for never
      */
     public record SettingsResponse(
             boolean registrationOpen,
@@ -67,7 +69,10 @@ public final class AdminResponses {
             long version,
             boolean securityPricesEnabled,
             boolean securityPricesConfigured,
-            String securityPricesSource) {
+            String securityPricesSource,
+            boolean housePriceIndexEnabled,
+            String housePriceIndexSource,
+            Instant housePriceIndexLoadedAt) {
 
         static SettingsResponse of(SettingsView view) {
             return new SettingsResponse(
@@ -87,7 +92,10 @@ public final class AdminResponses {
                     view.version(),
                     view.securityPricesEnabled(),
                     view.securityPricesConfigured(),
-                    view.securityPricesSource());
+                    view.securityPricesSource(),
+                    view.housePriceIndexEnabled(),
+                    view.housePriceIndexSource(),
+                    view.housePriceIndexLoadedAt());
         }
     }
 

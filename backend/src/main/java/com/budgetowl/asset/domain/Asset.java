@@ -3,6 +3,8 @@ package com.budgetowl.asset.domain;
 import com.budgetowl.common.HouseholdOwned;
 import com.budgetowl.common.Money;
 import com.budgetowl.household.domain.Household;
+import com.budgetowl.instance.domain.HousePriceArea;
+import com.budgetowl.instance.domain.HousePriceSeries;
 import com.budgetowl.instance.domain.Metal;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -100,6 +102,24 @@ public class Asset implements HouseholdOwned {
 
     @Column(name = "sold_transaction_id")
     private UUID soldTransactionId;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "estimate")
+    private AssetEstimate estimate;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "index_area")
+    private HousePriceArea indexArea;
+
+    @Column(name = "index_place_id")
+    private String indexPlaceId;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "index_series")
+    private HousePriceSeries indexSeries;
+
+    @Column(name = "index_held_back", nullable = false)
+    private boolean indexHeldBack;
 
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
@@ -210,6 +230,36 @@ public class Asset implements HouseholdOwned {
     public boolean isSold() {
         return soldOn != null
                 || (kind == AssetKind.PRECIOUS_METAL && quantity != null && quantity.signum() == 0);
+    }
+
+    /** The automatic estimate adding value entries to it, if any (V77). */
+    public Optional<AssetEstimate> estimate() {
+        return Optional.ofNullable(estimate);
+    }
+
+    public boolean followsHousePriceIndex() {
+        return estimate == AssetEstimate.HOUSE_PRICE_INDEX;
+    }
+
+    /**
+     * The area a home follows, or last followed: kept when it stops, so starting again offers the
+     * same one. Empty for a home that never has.
+     */
+    public Optional<HousePriceArea> indexArea() {
+        return Optional.ofNullable(indexArea);
+    }
+
+    public Optional<String> indexPlaceId() {
+        return Optional.ofNullable(indexPlaceId);
+    }
+
+    public Optional<HousePriceSeries> indexSeries() {
+        return Optional.ofNullable(indexSeries);
+    }
+
+    /** The last refresh moved further than the sanity bound, so the earlier estimates were kept. */
+    public boolean isIndexHeldBack() {
+        return indexHeldBack;
     }
 
     public Instant createdAt() {
@@ -379,6 +429,47 @@ public class Asset implements HouseholdOwned {
         }
         this.valuation = AssetValuation.LIVE_PRICE;
         this.currency = LIVE_PRICE_CURRENCY.getCurrencyCode();
+    }
+
+    /**
+     * Follows the house price index for a place, under the series chosen for its starting value
+     * (ADR-0072). Whether the index is switched on and covers the place is the service's question;
+     * whether this asset can follow one is this class's.
+     *
+     * @throws IllegalStateException for anything but a home valued by its entries, or a sold one
+     * @throws IllegalArgumentException for a place id that is not the area's shape
+     */
+    public void followHousePriceIndex(
+            HousePriceArea area, String placeId, HousePriceSeries series) {
+        if (kind != AssetKind.PROPERTY || valuation != AssetValuation.MANUAL) {
+            throw new IllegalStateException("only a home follows the house price index");
+        }
+        if (soldOn != null) {
+            throw new IllegalStateException("a sold home does not follow the house price index");
+        }
+        Objects.requireNonNull(area, "area");
+        if (!area.isPlaceId(placeId)) {
+            throw new IllegalArgumentException("not a place id for " + area);
+        }
+        this.estimate = AssetEstimate.HOUSE_PRICE_INDEX;
+        this.indexArea = area;
+        this.indexPlaceId = placeId;
+        this.indexSeries = Objects.requireNonNull(series, "series");
+        this.indexHeldBack = false;
+    }
+
+    /**
+     * Stops any estimate. The estimates already recorded stay as history, and the area is kept so
+     * that starting again offers it.
+     */
+    public void stopEstimating() {
+        this.estimate = null;
+        this.indexHeldBack = false;
+    }
+
+    /** Whether the last refresh was held back by the sanity bound (ADR-0072). */
+    public void holdBackIndex(boolean heldBack) {
+        this.indexHeldBack = heldBack;
     }
 
     /**

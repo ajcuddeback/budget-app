@@ -1,5 +1,6 @@
 package com.budgetowl.asset.web;
 
+import com.budgetowl.asset.domain.AssetEstimate;
 import com.budgetowl.asset.domain.AssetKind;
 import com.budgetowl.asset.domain.AssetValuation;
 import com.budgetowl.asset.domain.AssetValueSource;
@@ -7,6 +8,7 @@ import com.budgetowl.asset.domain.MassUnit;
 import com.budgetowl.asset.service.AssetSaleService.SaleView;
 import com.budgetowl.asset.service.AssetViews.AssetView;
 import com.budgetowl.asset.service.AssetViews.EquityReason;
+import com.budgetowl.asset.service.AssetViews.HomeIndexView;
 import com.budgetowl.asset.service.AssetViews.KindTotal;
 import com.budgetowl.asset.service.AssetViews.NetWorthView;
 import com.budgetowl.asset.service.AssetViews.NotInTotal;
@@ -15,6 +17,8 @@ import com.budgetowl.asset.service.AssetViews.SpotPrice;
 import com.budgetowl.asset.service.AssetViews.TrendPoint;
 import com.budgetowl.asset.service.AssetViews.ValueView;
 import com.budgetowl.common.Money;
+import com.budgetowl.instance.domain.HousePriceArea;
+import com.budgetowl.instance.domain.HousePriceSeries;
 import com.budgetowl.instance.domain.Metal;
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -34,6 +38,32 @@ public final class AssetResponses {
     private AssetResponses() {}
 
     /** A spot price per troy ounce, and when it was true. */
+    /**
+     * The house price index area a home follows, or followed (ADR-0072). {@code period} is the
+     * quarter its current value was estimated from, {@code 2026-Q3}, or null when that value is not
+     * an estimate; {@code placeName} is null once no stored index covers the area.
+     */
+    public record HomeIndexResponse(
+            HousePriceArea area,
+            String placeId,
+            String placeName,
+            HousePriceSeries series,
+            String period,
+            boolean heldBack) {
+
+        static HomeIndexResponse of(HomeIndexView view) {
+            return view == null
+                    ? null
+                    : new HomeIndexResponse(
+                            view.area(),
+                            view.placeId(),
+                            view.placeName(),
+                            view.series(),
+                            view.period() == null ? null : view.period().toString(),
+                            view.heldBack());
+        }
+    }
+
     public record PriceResponse(BigDecimal price, String currency, Instant takenAt) {
 
         static PriceResponse of(SpotPrice price) {
@@ -78,7 +108,9 @@ public final class AssetResponses {
             AssetValueSource valueSource,
             Integer positionCount,
             Integer unpricedPositions,
-            Boolean bankLinked) {
+            Boolean bankLinked,
+            AssetEstimate estimate,
+            HomeIndexResponse homeIndex) {
 
         static AssetResponse of(AssetView view) {
             return new AssetResponse(
@@ -114,7 +146,9 @@ public final class AssetResponses {
                     view.valueSource(),
                     view.positionCount(),
                     view.unpricedPositions(),
-                    view.kind() == AssetKind.INVESTMENT ? view.bankLinked() : null);
+                    view.kind() == AssetKind.INVESTMENT ? view.bankLinked() : null,
+                    view.estimate(),
+                    HomeIndexResponse.of(view.homeIndex()));
         }
 
         @Override

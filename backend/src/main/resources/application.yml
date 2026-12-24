@@ -154,6 +154,19 @@ budgetowl:
     refresh-after: 12h
     connect-timeout: 5s
     request-timeout: 10s
+  # The house price index (docs/features/assets.md "Home value from the house price index",
+  # ADR-0072). Nothing is downloaded until the administrator switches it on. The URL is set here, by
+  # the environment, and by nothing a request can reach: https only, checked at start-up. One GET of
+  # FHFA's public file a month; nothing about the household is sent.
+  house-price-index:
+    url: ${BUDGETOWL_HOUSE_PRICE_INDEX_URL:https://www.fhfa.gov/hpi/download/monthly/hpi_master.csv}
+    scheduler-enabled: true
+    check-interval: 10m
+    refresh-after: 30d
+    retry-after: 1d
+    connect-timeout: 10s
+    request-timeout: 120s
+    maximum-size: 64MB
   # Net worth history (docs/features/net-worth-history.md, ADR-0055). The job rebuilds the days a
   # change touched, and everything once a day. Off in the test suite.
   net-worth-history:

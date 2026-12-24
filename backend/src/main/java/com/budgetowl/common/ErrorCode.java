@@ -522,6 +522,36 @@ public enum ErrorCode {
     METAL_PRICES_OFF("metal-prices-off", 422, "Live metal prices are switched off"),
 
     /**
+     * A home can start following the house price index only while the instance administrator has it
+     * switched on (ADR-0072). A typed value is always available.
+     */
+    HOUSE_PRICE_INDEX_OFF("house-price-index-off", 422, "The house price index is switched off"),
+
+    /**
+     * The stored house price index does not cover the area asked for, or not back to the quarter of
+     * the home's value. Params: {@code field} ({@code indexPlaceId} or {@code valueAsOf}).
+     */
+    HOUSE_PRICE_INDEX_NO_DATA(
+            "house-price-index-no-data",
+            422,
+            "The house price index has no figures for this area and date"),
+
+    /**
+     * The value a home would start following the index from is older than a value the household
+     * already typed. A typed value always wins, so the newest one is the start. Params: {@code
+     * field} ({@code valueAsOf}) and {@code date}, the newest typed value's day.
+     */
+    HOUSE_PRICE_INDEX_NOT_NEWEST(
+            "house-price-index-not-newest", 422, "A newer value is already recorded"),
+
+    /**
+     * An estimate from the house price index cannot be deleted while the home follows it: the next
+     * refresh would only write it back (ADR-0072). Stop following the index first.
+     */
+    ASSET_VALUE_ESTIMATED(
+            "asset-value-estimated", 409, "This value is an estimate from the house price index"),
+
+    /**
      * A Bought or Sold entry, added or deleted, would take a metal holding below zero on some date
      * (#80): selling what had not been bought yet, or removing a purchase a later sale relies on.
      * Params: {@code field} ({@code quantity}) and {@code date}, the first date it would go
