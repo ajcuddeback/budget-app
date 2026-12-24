@@ -35,16 +35,20 @@ controls are the exception's conditions.** Removing any of them reopens the deci
 3. **The token is a credential and is treated as one.** 32 bytes from `SecureRandom`, base64url
    (`OpaqueToken`, as for mobile tokens and invitations). Only its SHA-256 is stored, with a
    `CHECK` that makes a plaintext token unwritable; the link is shown once, at creation. Lookup is
-   an index probe on the hash followed by `MessageDigest.isEqual`, so no timing difference can
-   lead back to a token.
+   an index probe on the hash of what was presented, so a timing difference could reveal at most a
+   prefix of a hash, which leads nowhere.
 4. **One answer for every refusal.** Unknown, malformed, deleted, replaced, a removed member's, a
    disabled user's, and any token while the switch is off: all the same `404`, with the body a
    missing route gets. Nothing tells a stranger whether the feature is on or a token ever worked.
+   Each costs the same too: every request runs the same two queries, the household and one lookup
+   that checks the switch, the token, the membership and the active user together.
 5. **The feed is its member, read-only.** The row names the member; on every fetch the feed is
    built by `BillService` and `IncomeService` **as that member**, so membership is re-checked and
    the feed can never show more than its member could read. `fk_calendar_feeds_member` cascades
    from `household_members`, so removing the member or deleting the household deletes the link
-   itself. `GET` only; it writes nothing but a coarse last-used time (at most hourly).
+   itself. A **password change** deletes it too (`DeviceService.revokeEverythingFor`), like every
+   other credential the member holds. `GET` only; it writes nothing but a coarse last-used time
+   (at most hourly).
 6. **Minimum content.** Names and dates of bills, debt payments (bills linked to a debt) and
    paydays. **No amounts unless the member chose them** when making the link. Never accounts,
    numbers, balances, categories, payees, notes, the household's or members' names.
@@ -53,12 +57,18 @@ controls are the exception's conditions.** Removing any of them reopens the deci
    pattern, never the URI (`ApiProblem.instanceOf`); `CalendarLinkLogFilter`, a Logback turbo filter,
    drops any line carrying a link from any logger, so `FilterChainProxy` and `DispatcherServlet`
    cannot print one at `DEBUG`; every response carries `Referrer-Policy:
-   no-referrer` and `Cache-Control: private`. A test captures the API's log at `DEBUG` around a
+   no-referrer` and `Cache-Control: no-store, private`. A test captures the API's log at `DEBUG` around a
    fetch and asserts the token is absent.
-8. **Rate-limited per IP and per token** (`CalendarFeedRateLimiter`, a fixed window like
-   `MetaRateLimiter`: 30 fetches an hour per token, and 120 misses an hour per address, after
-   which that address is refused outright), `429` with `Retry-After`, never a lock that does not
-   lift. Only misses count per address, because behind the stack's nginx every caller shares one.
+8. **Rate-limited per token, per address and at nginx.** The lookup runs first. A hit is limited
+   only per token (120 an hour: three Apple devices refreshing every five minutes make 36); a miss
+   is counted and limited per address (120 an hour). Behind the stack's nginx every caller shares
+   one address, so counting hits there would let a stranger's misses stop every calendar. nginx,
+   which sees the real client, limits each one (`limit_req`, 30 a minute). `429` with
+   `Retry-After`, never a lock that does not lift; the limiter's map has a hard cap and refuses a
+   new key past it rather than grow.
+   **The switch and a new link cannot race:** the administrator's change locks the settings row
+   `FOR UPDATE` and making a link reads it `FOR SHARE`, and a change that says off deletes every
+   link whatever the switch said before.
 9. **Strict input.** `{file}` must be 43 base64url characters and `.ics`; anything else is the
    same `404` before any lookup. Every `TEXT` value is escaped per RFC 5545, so a bill name cannot
    add a property or an event.
@@ -94,7 +104,9 @@ is handled like the two others the product already has.
   LAN-only instance works only with a calendar app that fetches from the device itself.
 - A bearer credential with no expiry exists in a place we do not control. Its blast radius is a
   read-only, minimised view; its lifetime is the member's to end.
-- A password change does not end a link (an accepted risk, `calendar-feed.md`).
+- A password change ends the member's link, so their calendar stops updating until they make a new
+  one. That is the point: a member changing a password they fear leaked expects nothing to keep
+  working on the old credentials. Preferences says so beside the link.
 - nginx's error log may include the request line when the API is unreachable; nginx cannot redact
   it.
 - `SecurityConfig`'s list of public routes is now seven, and its comment says why the seventh is

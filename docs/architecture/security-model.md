@@ -276,9 +276,10 @@ the same way, with three differences:
 token in its path is the credential, and ADR-0075's controls are the condition of the route
 existing: off by default at the instance (and turning it off deletes every link), opt-in per
 member, only a SHA-256 stored, one `404` for every refusal, the feed built as its member through
-the ordinary household-scoped services, no amounts unless chosen and never an account, the token
+the ordinary household-scoped services, deleted on a password change like every other credential,
+no amounts unless chosen and never an account, the token
 kept out of nginx's access log, the API's log (`CalendarLinkLogFilter` drops any line carrying a link, so
-`FilterChainProxy` and `DispatcherServlet` cannot print one at `DEBUG`) and every `Referer`, and rate limits per token and per address.
+`FilterChainProxy` and `DispatcherServlet` cannot print one at `DEBUG`) and every `Referer`, and rate limits per token, per address for misses only, and per client at nginx.
 Removing any one of them reopens the decision.
 
 ## Database privileges (ADR-0030)

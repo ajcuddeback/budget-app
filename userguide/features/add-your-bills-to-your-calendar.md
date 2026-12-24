@@ -18,6 +18,9 @@ Read this before you make a link:
 - **Google, Apple or Microsoft keep a copy** of what it shows once you add it to their calendar.
 - It shows the names and dates of bills and paydays, and amounts only if you ask for them. It
   never shows account names, account numbers or balances.
+- If your server's address starts with `http://` rather than `https://`, the card warns you that
+  your calendar app will fetch the link unencrypted, so anyone on the network between them could
+  read it.
 
 ## Steps
 
@@ -72,7 +75,8 @@ If you've lost track of where you pasted your link, or think someone else has it
 - Or select **Turn off link**, then **Turn off link** to confirm. You'll see _"Your calendar link
   is off."_
 
-You have one link at a time. Removing someone from the household turns their link off too.
+You have one link at a time. Changing your password turns your link off, and so does leaving the
+household or being removed from it: make a new one and add it again.
 
 ## Turn on calendar links for everyone
 
@@ -102,8 +106,8 @@ your home. If it isn't, use a calendar app on your phone or computer that reads 
 such as Apple Calendar or your iPhone's calendar on your home network.
 
 **My calendar stopped updating.**
-Your link was turned off: you made a new one, turned it off, were removed from the household, or
-your administrator turned calendar links off. Make a new link in **Preferences** and add it again.
+Your link was turned off: you made a new one, turned it off, changed your password, were removed
+from the household, or your administrator turned calendar links off. Make a new link in **Preferences** and add it again.
 
 **There's no Make a calendar link button.**
 Your administrator hasn't turned calendar links on. Ask them.

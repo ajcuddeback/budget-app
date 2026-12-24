@@ -69,9 +69,12 @@ opening the app.
     (`fk_calendar_feeds_member` cascades from `household_members (household_id, user_id)`, so the
     row itself is gone); when the household is deleted (the same cascade, through
     `household_members`); and when the member's user is **disabled** (checked on every fetch).
-11. A member's **password change does not end their link.** The link is a separate, read-only
-    credential, listed with its last fetch in Preferences and revocable there, and ending it on a
-    password change would silently freeze the member's calendar. Recorded as an accepted risk.
+11. A member's **password change ends their link** (`DeviceService.revokeEverythingFor`), with
+    their sessions and phone tokens: a member changing a password they fear leaked expects nothing
+    to keep working. Their calendar stops updating until they make a new link, and Preferences
+    says so beside the link (_"Changing your password or leaving the household turns your link
+    off."_). Neither client has a password-change screen yet; when one is built it must say _"Your
+    calendar link has stopped. Make a new one in Preferences."_
 
 ### What the feed contains
 
@@ -190,11 +193,11 @@ switch, so a client can explain why there is no button rather than offer one tha
 
 | # | Attack | Verdict and control |
 | - | ------ | ------------------- |
-| A1 | A stranger guesses a token. | 256 bits; infeasible. Rate limit per address (`CalendarFeedRateLimiter`: 120 misses an hour, then every fetch from it is refused until the window rolls) bounds the cost of trying anyway. |
+| A1 | A stranger guesses a token. | 256 bits; infeasible. Misses are limited per address (`CalendarFeedRateLimiter`: 120 an hour) and nginx limits each real client (30 a minute), which bounds the cost of trying anyway. |
 | A2 | A stranger tells "switch off", "unknown", "revoked" and "member removed" apart to learn that the instance has the feature, or that a token once worked. | One code path answers all four the same `404`, with the framework's own not-found body (`CalendarFeedIT`). |
-| A3 | Timing on the token lookup. | The lookup is an index probe on the SHA-256 of the presented value, and the hash is then compared with `MessageDigest.isEqual`. A timing difference could leak at most a prefix of a hash, which does not lead back to a token. Ruled out, as for mobile tokens (`OpaqueToken`). A valid token takes longer to answer than an invalid one because it builds a calendar; that tells the caller only what the `200` already does. |
+| A3 | Timing tells the refusals apart, or leaks the token. | Every request, malformed or not, runs the same two queries: the household, then one lookup (`CalendarFeedRepository.findLive`) that checks the switch, the token's hash, the membership and the active user together, so no refusal is cheaper than another. The lookup is an index probe on a SHA-256, so a timing difference could leak at most a prefix of a hash, which leads nowhere. A valid token takes longer because it builds a calendar; that tells the caller only what the `200` already does. |
 | A4 | The token leaks into a log: nginx's access log, Tomcat or Spring debug logging, an error body's `instance`, our own log lines. | nginx `location /cal/` has `access_log off`; Spring Boot's Tomcat access log is off and stays off; `CalendarLinkLogFilter` drops any line, from any logger at any level, carrying `/cal/<token>`, since `FilterChainProxy` and `DispatcherServlet` print the path at `DEBUG`; our log lines carry the feed id, never the token or its hash; `ApiProblem.instanceOf` reports the matched pattern `/cal/{file}`, never the URI; `CalendarFeedIT` captures the log at `DEBUG` for a fetch and asserts the token is absent. |
-| A5 | The token leaks through `Referer` or a shared cache. | `Referrer-Policy: no-referrer` and `Cache-Control: private` on every feed response (asserted). The feed is plain text with no links, so a calendar app has nothing to follow. |
+| A5 | The token leaks through `Referer` or a cache. | `Referrer-Policy: no-referrer` and `Cache-Control: no-store, private` on every feed response (asserted). The feed is plain text with no links, so a calendar app has nothing to follow. |
 | A6 | A leaked link is used for ever. | Members see last-used and can delete or replace; the admin's switch ends all links; removal from the household ends a member's (FK cascade); a disabled user's link answers `404`. |
 | A7 | A removed member keeps reading the household's bills. | `fk_calendar_feeds_member` deletes the row with the membership, and the fetch re-reads membership through `BillService`/`IncomeService` as the feed's user, which refuses a non-member (`CalendarFeedIT.a_removed_member…`). |
 | A8 | A member reads or deletes another member's link. | Every query is `(id, household from membership, user from the security context)`; the list shows only the caller's own; `DELETE` of someone else's is `404` (`CalendarFeedIT`). |
@@ -205,7 +208,8 @@ switch, so a client can explain why there is no button rather than offer one tha
 | A13 | Account names, balances or numbers reach the feed. | The feed is built from bill and income names and dates only; `CalendarFeedIT` seeds an account with a name and last four and asserts neither appears. |
 | A14 | Injection into the `.ics` (a bill name with a newline adds a `VEVENT` or an `ATTACH`). | Every `TEXT` value is escaped (`\n`, `;`, `,`, `\`) and other control characters are dropped (`IcsWriterTest`). |
 | A15 | Host header injection into the link. | The server returns a path; clients add their own origin. |
-| A16 | Denial of service: a loop fetching the feed, which costs 28 month projections. | Per token 30 fetches an hour, per address 120 misses an hour; `429` with `Retry-After`, never a lock that does not lift; bounded tracked keys. Only misses count against an address because behind the stack's nginx every caller shares one (deploy/README.md): counting every fetch would let one stranger, or one busy household, stop everyone's calendars. |
+| A16 | Denial of service: a loop fetching the feed, which costs 28 month projections; or a stranger's misses shutting every calendar out. | The lookup runs first: a hit is limited per token only (120 an hour), a miss per address (120 an hour), and nginx limits each real client (30 a minute). Behind the stack's nginx every caller shares one address (deploy/README.md), so a stranger's misses never refuse a working link (`CalendarFeedIT.a_strangers_misses…`). `429` with `Retry-After`, never a lock that does not lift; the limiter refuses a new key past its hard cap rather than grow. |
+| A21 | A link made while the administrator switches links off outlives the switch. | The administrator's change locks `instance_settings` `FOR UPDATE`; making a link reads it `FOR SHARE`, so it waits and is refused; a `PATCH` that says off deletes every link whatever the switch was (`CalendarFeedIT.a_link_made_while_the_switch_goes_off…`). |
 | A17 | A request smuggles a long or odd path into the lookup. | `{file}` must match `^[A-Za-z0-9_-]{43}\.ics$` before anything is looked up; anything else is the same `404`. |
 | A18 | Session fixation or creation by an anonymous fetch. | The route creates no session (`NullRequestCache` already; the controller never touches the session). |
 | A19 | Spoofing the feed's user. | The user and household come from the stored row, never from the request; the token is the only input. |
@@ -224,12 +228,12 @@ Angular interpolation).
   and the screen says so plainly before the link is made. Off by default, at two levels.
 - **The link has no expiry.** Calendar subscriptions are expected to keep working; an expiring
   link would silently freeze a calendar. Mitigated by last-used, delete, replace and the switch.
-- **A password change does not end the link** (rule 11).
 - **nginx's error log** can include the request line when the API container is down (`upstream
   connect error ... request: "GET /cal/... HTTP/1.1"`). nginx has no way to redact that line. It
   is the operator's own box, the API being down is rare, and the token is useless while it is.
 - **Rate limits are in memory and per instance**, as every other limiter's are (ADR-0026).
-- **The address limit is shared behind nginx.** Until forwarded addresses are trusted (deploy/README.md), every caller has nginx's address, so a stranger trying 120 bad tokens refuses every calendar for up to an hour. Calendars keep their last copy and catch up; nothing is lost.
+- **The miss limit is shared behind nginx.** Every caller has nginx's address at the API, so a stranger's misses can use up the address's misses for an hour. Only misses are refused then; a working link still answers, and nginx's own per-client limit stops the stranger first.
+- **Tomcat's access log would record links.** It is off; an operator who turns it on (`server.tomcat.accesslog.enabled`) writes every link to disk. `deploy/README.md` says so.
 - **Invitation tokens at `DEBUG`.** The same two loggers print `POST /api/invitations/{token}/accept` at `DEBUG`. Pre-existing, and outside this feature; `CalendarLinkLogFilter` covers calendar links only. Worth the same treatment.
 
 ### Tests (each fails if its control is removed)
@@ -240,8 +244,12 @@ Angular interpolation).
   payment as all-day events and stable UIDs; no amounts by default and amounts when asked; no
   account name, last four or balance; revoked, replaced, unknown, malformed, switch-off and
   removed-member tokens all answer the identical `404`; disabled user `404`; switching off deletes
-  links; `Cache-Control: private` and `Referrer-Policy: no-referrer`; the rate limit per token
-  and per IP answers `429`; the token is absent from a `DEBUG` log of the fetch; a bill's end
+  links, and so does a `PATCH` that says off when it was already off; a link made while the switch
+  goes off waits and is refused; a password change ends the link; the disabled-user and
+  removed-member `404`s match an unknown token's body and headers; `Cache-Control: no-store,
+  private` and `Referrer-Policy: no-referrer`; the rate limit per token and per address answers
+  `429`, and a stranger's misses never stop a working link; CSRF is required to make or end a
+  link from a browser, and a phone does both with its bearer token; the token is absent from a `DEBUG` log of the fetch; a bill's end
   date stops its events; a `VIEWER` may create a link; another member's link is `404` to `DELETE`
   and absent from the list; creating while off is `409`.
 - `AuthorizationIT`: the three management endpoints refuse an unauthenticated caller with `401`;
