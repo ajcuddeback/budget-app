@@ -626,3 +626,64 @@ export interface NotInPlanLine {
 export function isNegative(amount: string): boolean {
   return amount.trimStart().startsWith('-');
 }
+
+/** How often a steady charge comes (#98). A bill has no quarterly schedule, so none is offered. */
+export type SuggestionCadence = 'WEEKLY' | 'FORTNIGHTLY' | 'MONTHLY' | 'YEARLY';
+
+/**
+ * "Looks like a bill" (#98, `docs/features/bills-and-income.md`): one payee's steady charges on one
+ * account, with no bill covering them. Worked out by the server from the household's own rows;
+ * nothing is created until the person adds it. Amounts are strings (ADR-0006).
+ */
+export interface BillSuggestion {
+  payeeId: string;
+  payeeName: string;
+  accountId: string;
+  accountName: string | null;
+  amount: string;
+  amountVaries: boolean;
+  tolerance: string | null;
+  cadence: SuggestionCadence;
+  occurrences: number;
+  lastDate: string;
+  nextDate: string;
+  categoryId: string | null;
+  schedule: Schedule;
+}
+
+/** What "Add it" fills the bill form with. */
+export interface BillDraft {
+  name: string;
+  expectedAmount: string;
+  amountVaries: boolean;
+  tolerance: string | null;
+  categoryId: string | null;
+  paidFromAccountId: string | null;
+  schedule: Schedule;
+}
+
+export function cadenceKey(cadence: SuggestionCadence): MessageKey {
+  switch (cadence) {
+    case 'WEEKLY':
+      return 'bills.suggest.cadence.WEEKLY';
+    case 'FORTNIGHTLY':
+      return 'bills.suggest.cadence.FORTNIGHTLY';
+    case 'MONTHLY':
+      return 'bills.suggest.cadence.MONTHLY';
+    case 'YEARLY':
+      return 'bills.suggest.cadence.YEARLY';
+  }
+}
+
+/** The bill form's starting point for a suggestion: its name, amount and schedule. */
+export function draftFrom(suggestion: BillSuggestion): BillDraft {
+  return {
+    name: suggestion.payeeName.slice(0, 60),
+    expectedAmount: suggestion.amount,
+    amountVaries: suggestion.amountVaries,
+    tolerance: suggestion.tolerance,
+    categoryId: suggestion.categoryId,
+    paidFromAccountId: suggestion.accountId,
+    schedule: suggestion.schedule,
+  };
+}

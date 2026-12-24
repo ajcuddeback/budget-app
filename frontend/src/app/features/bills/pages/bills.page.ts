@@ -75,6 +75,7 @@ import {
 import {
   AccountBills,
   Bill,
+  BillSuggestion,
   BillOccurrence,
   BillTermsRow,
   IncomeSource,
@@ -84,6 +85,8 @@ import {
   occurrenceStatusKey,
   sourceOfTruthKey,
   statusSourceKey,
+  cadenceKey,
+  draftFrom,
 } from '../data/bills.models';
 import { billTermsHistory } from '../data/bill-terms';
 import { BillsService } from '../data/bills.service';
@@ -99,6 +102,8 @@ import { MoneyTipsComponent } from '../../advice/components/money-tips.component
 
 interface BillTarget {
   bill: Bill | null;
+  /** #98: the steady charge this new bill was started from, linked to it once saved. */
+  suggestion?: BillSuggestion;
 }
 
 interface IncomeTarget {
@@ -324,6 +329,19 @@ export class BillsPage {
   protected readonly actionError = signal<ApiError | null>(null);
   protected readonly actionErrorSubject = signal<string | null>(null);
   protected readonly notice = signal<MessageKey | null>(null);
+
+  // ------------------------------------------------------------------ looks like a bill (#98)
+
+  /** Steady charges with no bill, worked out by the server. Empty from an older server. */
+  protected readonly suggestions = signal<readonly BillSuggestion[]>([]);
+  protected readonly cadenceKey = cadenceKey;
+  protected readonly suggestionBusy = signal(false);
+  protected readonly suggestionError = signal<ApiError | null>(null);
+  /** The payee just answered "Not a bill", for its Undo. */
+  protected readonly dismissed = signal<BillSuggestion | null>(null);
+  /** The suggestion whose "Already have it" picker is open, and the bill chosen in it. */
+  protected readonly linking = signal<BillSuggestion | null>(null);
+  protected readonly linkBillId = signal('');
   protected readonly pending = signal<PendingAction | null>(null);
 
   /** Today as `YYYY-MM-DD`, in the viewer's own calendar — a date is a calendar question. */
@@ -424,6 +442,7 @@ export class BillsPage {
       this.debts.set(debts?.debts ?? []);
       await this.readPeriod();
       this.noHousehold.set(false);
+      void this.loadSuggestions();
     } catch (thrown) {
       const error = asApiError(thrown);
       if (error.status === 403) {
@@ -603,6 +622,85 @@ export class BillsPage {
     this.billDialog.set({ bill: null });
   }
 
+  /** Its own request, and never a reason to fail the page: an older server has none. */
+  private async loadSuggestions(): Promise<void> {
+    const page = await firstValueFrom(this.bills.suggestions(this.today())).catch(() => null);
+    this.suggestions.set(page?.content ?? []);
+  }
+
+  protected suggestionKey(suggestion: BillSuggestion): string {
+    return `${suggestion.payeeId}:${suggestion.accountId}`;
+  }
+
+  /** "Add it": the ordinary bill form, filled in. Nothing is saved until the person saves it. */
+  protected addSuggested(suggestion: BillSuggestion): void {
+    this.resetDialogState();
+    this.billDialog.set({ bill: null, suggestion });
+  }
+
+  protected draftOf(target: BillTarget) {
+    return target.suggestion ? draftFrom(target.suggestion) : null;
+  }
+
+  protected async dismissSuggestion(suggestion: BillSuggestion): Promise<void> {
+    await this.answerSuggestion(async () => {
+      await firstValueFrom(this.bills.dismissSuggestion(suggestion.payeeId));
+      this.dismissed.set(suggestion);
+    });
+  }
+
+  protected async undoDismiss(): Promise<void> {
+    const suggestion = this.dismissed();
+    if (!suggestion) {
+      return;
+    }
+    await this.answerSuggestion(async () => {
+      await firstValueFrom(this.bills.undismissSuggestion(suggestion.payeeId));
+      this.dismissed.set(null);
+    });
+  }
+
+  protected openLink(suggestion: BillSuggestion): void {
+    this.linking.set(suggestion);
+    this.linkBillId.set('');
+  }
+
+  protected closeLink(): void {
+    this.linking.set(null);
+  }
+
+  protected async linkSuggestion(): Promise<void> {
+    const suggestion = this.linking();
+    const billId = this.linkBillId();
+    if (!suggestion || billId === '') {
+      return;
+    }
+    await this.answerSuggestion(async () => {
+      await firstValueFrom(
+        this.bills.linkSuggestion(suggestion.payeeId, suggestion.accountId, billId),
+      );
+      this.linking.set(null);
+      this.notice.set('bills.suggest.linked');
+      await this.reload();
+    });
+  }
+
+  private async answerSuggestion(action: () => Promise<void>): Promise<void> {
+    if (!this.canWrite() || this.suggestionBusy()) {
+      return;
+    }
+    this.suggestionBusy.set(true);
+    this.suggestionError.set(null);
+    try {
+      await action();
+      await this.loadSuggestions();
+    } catch (thrown) {
+      this.suggestionError.set(asApiError(thrown));
+    } finally {
+      this.suggestionBusy.set(false);
+    }
+  }
+
   protected openEditBill(bill: Bill): void {
     this.resetDialogState();
     this.billDialog.set({ bill });
@@ -680,8 +778,17 @@ export class BillsPage {
     this.dialogError.set(null);
     try {
       if (target.bill === null) {
-        await firstValueFrom(this.bills.create(buildBillCreate(form)));
+        const created = await firstValueFrom(this.bills.create(buildBillCreate(form)));
         this.notice.set('bills.created');
+        if (target.suggestion) {
+          // The bill exists either way; the link only stops it being offered again and lets later
+          // charges attach themselves, so a refusal here is not the save's failure.
+          const from = target.suggestion;
+          await firstValueFrom(
+            this.bills.linkSuggestion(from.payeeId, from.accountId, created.id),
+          ).catch(() => undefined);
+          void this.loadSuggestions();
+        }
       } else {
         const patch = buildBillPatch(target.bill, form);
         if (patchIsEmpty(patch)) {

@@ -283,6 +283,18 @@
       <button type="button" class="btn btn-secondary" [disabled]="busy()" (click)="closed.emit()">
         {{ 'common.cancel' | t }}
       </button>
+      @if (transaction(); as row) {
+        @if (row.payeeName && !row.transfer && !isCorrection()) {
+          <button
+            type="button"
+            class="btn btn-ghost"
+            [disabled]="busy()"
+            (click)="ruleRequested.emit()"
+          >
+            {{ 'rules.fromRow' | t }}
+          </button>
+        }
+      }
     </div>
   </form>
 </dialog>

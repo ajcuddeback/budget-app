@@ -87,6 +87,11 @@ export const routes: Routes = [
           import('./features/categories/categories.routes').then((m) => m.CATEGORIES_ROUTES),
       },
       {
+        path: 'rules',
+        title: 'title.rules',
+        loadChildren: () => import('./features/rules/rules.routes').then((m) => m.RULES_ROUTES),
+      },
+      {
         path: 'accounts',
         title: 'title.accounts',
         loadChildren: () =>

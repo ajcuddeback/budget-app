@@ -267,6 +267,47 @@
     </section>
   }
 
+  @if (ruled().length > 0) {
+    <!-- #97: what the household's rules will do, before anything is saved. -->
+    <section class="stack" aria-labelledby="import-rules-heading" data-testid="import-rules">
+      <h3 class="card-title" id="import-rules-heading">{{ 'import.rules.heading' | t }}</h3>
+      <p class="card-note">{{ 'import.rules.intro' | t }}</p>
+      <ul class="attention">
+        @for (row of ruled(); track row.row) {
+          <li class="attention-row">
+            <label class="checkbox">
+              <input
+                type="checkbox"
+                [checked]="!ruleSkipped().has(row.row)"
+                (change)="ruleToggled.emit(row.row)"
+              />
+              <span>
+                <span class="nowrap">{{ row.date | dateOnly }}</span> ·
+                <bdi dir="auto">{{ row.payeeName }}</bdi> ·
+                <span class="amount nowrap">{{ row.amount | money: currency() }}</span>
+                <span class="muted">
+                  @if (row.categoryName && row.renameTo) {
+                    {{
+                      'import.rules.filesAndRenames'
+                        | t: { category: row.categoryName, name: row.renameTo }
+                    }}
+                  } @else if (row.categoryName) {
+                    {{ 'import.rules.files' | t: { category: row.categoryName } }}
+                  } @else {
+                    {{ 'import.rules.renames' | t: { name: row.renameTo ?? '' } }}
+                  }
+                </span>
+              </span>
+            </label>
+          </li>
+        }
+      </ul>
+      @if (p.rulesTruncated) {
+        <p class="card-note">{{ 'import.rules.truncated' | t }}</p>
+      }
+    </section>
+  }
+
   @if (p.sample.length > 0) {
     <section aria-labelledby="import-sample-heading">
       <h3 class="card-title" id="import-sample-heading">{{ 'import.sample' | t }}</h3>
@@ -290,7 +331,11 @@
               <p class="row-secondary">
                 <span>{{ row.date | dateOnly }}</span>
                 <span class="row-sep" aria-hidden="true">·</span>
-                <span class="needs-category">{{ 'transactions.needsCategory' | t }}</span>
+                @if (ruleCategory(row.row); as category) {
+                  <span>{{ category }}</span>
+                } @else {
+                  <span class="needs-category">{{ 'transactions.needsCategory' | t }}</span>
+                }
               </p>
               @if (row.note) {
                 <p class="row-note">
