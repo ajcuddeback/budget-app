@@ -5,7 +5,7 @@ import { BankService } from '../../bank/data/bank.service';
 import { LastAccountService } from '../../../core/last-account.service';
 import { provideRouter } from '@angular/router';
 import { of, throwError } from 'rxjs';
-import { HouseholdRole } from '../../../core/auth.models';
+import { HouseholdRole, Page } from '../../../core/auth.models';
 import { AuthService } from '../../../core/auth.service';
 import { I18nService } from '../../../core/i18n/i18n.service';
 import {
@@ -31,6 +31,7 @@ import {
   Bill,
   BillOccurrence,
   BillsPage,
+  BillSuggestion,
   BillTermsRow,
   IncomeList,
   IncomeSource,
@@ -194,6 +195,14 @@ const billsPage = (bills: readonly Bill[]): BillsPage => ({
   currency: 'GBP',
 });
 
+const suggestionsPage = (content: readonly BillSuggestion[]): Page<BillSuggestion> => ({
+  content: [...content],
+  page: 0,
+  size: 20,
+  totalElements: content.length,
+  totalPages: content.length > 0 ? 1 : 0,
+});
+
 const incomeList = (sources: readonly IncomeSource[]): IncomeList => ({
   content: [...sources],
   total: '2200.0000',
@@ -236,6 +245,23 @@ const RAISE: BillTermsRow = {
   expectedAmount: '1250.0000',
 };
 
+/** Three £15.49 charges to the same payee from Current, a month apart, with no bill for them. */
+const NETFLIX: BillSuggestion = {
+  payeeId: 'p1',
+  payeeName: 'NETFLIX.COM',
+  accountId: 'a1',
+  accountName: 'Current',
+  amount: '15.4900',
+  amountVaries: false,
+  tolerance: null,
+  cadence: 'MONTHLY',
+  occurrences: 3,
+  lastDate: '2026-09-03',
+  nextDate: '2026-10-03',
+  categoryId: null,
+  schedule: { ...MONTHLY, dayOfMonth: 3 },
+};
+
 describe('BillsPage', () => {
   let auth: FakeAuth;
   const bills = {
@@ -248,6 +274,10 @@ describe('BillsPage', () => {
     forget: vi.fn(),
     termsHistory: vi.fn(),
     removeTerms: vi.fn(),
+    suggestions: vi.fn(),
+    dismissSuggestion: vi.fn(),
+    undismissSuggestion: vi.fn(),
+    linkSuggestion: vi.fn(),
   };
   const income = {
     list: vi.fn(),
@@ -292,6 +322,8 @@ describe('BillsPage', () => {
       paidOpen?: boolean;
       /** Over by and tips; none by default. `'fails'` is a server that cannot answer. */
       advice?: MoneyAdvice | 'fails';
+      /** "Looks like a bill"; none by default. `'fails'` is a server a release behind (404). */
+      suggestions?: readonly BillSuggestion[] | 'fails';
     } = {},
   ): Promise<ComponentFixture<BillsPageComponent>> {
     // The account last paid from is remembered per browser; one test's choice is not the next's.
@@ -318,6 +350,11 @@ describe('BillsPage', () => {
       options.terms === null
         ? throwError(() => apiError(404, 'not-found'))
         : of(options.terms ?? [START]),
+    );
+    bills.suggestions.mockReturnValue(
+      options.suggestions === 'fails'
+        ? throwError(() => apiError(404, 'not-found'))
+        : of(suggestionsPage(options.suggestions ?? [])),
     );
     income.list.mockReturnValue(of(incomeList(options.income ?? [SALARY])));
     summaries.get.mockReturnValue(of(options.summary ?? SHORT));
@@ -2528,6 +2565,154 @@ describe('BillsPage', () => {
 
       expect(root(fixture).querySelector('#tips-heading')).toBeNull();
       expect(text(fixture)).toContain('short this month');
+    });
+  });
+
+  describe('Looks like a bill (#98)', () => {
+    const card = (fixture: ComponentFixture<BillsPageComponent>): HTMLElement | null =>
+      root(fixture).querySelector('section[aria-labelledby="suggest-heading"]');
+
+    it('offers a steady charge with its amount, cadence, next date and where it was seen', async () => {
+      const fixture = await render({ suggestions: [NETFLIX] });
+
+      const offered = card(fixture)?.textContent ?? '';
+      expect(offered).toContain('NETFLIX.COM');
+      expect(offered).toContain('£15.49 monthly, next about 3 Oct 2026');
+      expect(offered).toContain('Seen 3 times in Current');
+    });
+
+    it('shows no card when nothing looks like a bill', async () => {
+      const fixture = await render({ suggestions: [] });
+
+      expect(card(fixture)).toBeNull();
+      expect(text(fixture)).not.toContain('Looks like a bill');
+    });
+
+    it('reads the page as before when the server has no suggestions to give', async () => {
+      const fixture = await render({ suggestions: 'fails' });
+
+      expect(card(fixture)).toBeNull();
+      expect(text(fixture)).toContain('Rent');
+      expect(text(fixture)).toContain('-£180.00');
+      expect(text(fixture)).not.toContain('Something went wrong');
+    });
+
+    it('opens the bill form filled in from the charge, and saves nothing until Save', async () => {
+      const fixture = await render({ suggestions: [NETFLIX], accounts: [CURRENT] });
+
+      buttonNamed(card(fixture)!, /Add it/).click();
+      await settle(fixture);
+
+      expect(field(fixture, '#bill-name')?.value).toBe('NETFLIX.COM');
+      expect(field(fixture, '#bill-amount')?.value).toBe('15.49');
+      expect(field(fixture, '#bill-paid-from')?.value).toBe('a1');
+      expect(field(fixture, '#bill-day-of-month')?.value).toBe('3');
+      expect(bills.create).not.toHaveBeenCalled();
+      expect(bills.linkSuggestion).not.toHaveBeenCalled();
+    });
+
+    it('links the charge to the bill it saves, so it is not offered again', async () => {
+      const fixture = await render({ suggestions: [NETFLIX], accounts: [CURRENT] });
+      bills.create.mockReturnValue(of({ ...RENT, id: 'b9', name: 'NETFLIX.COM' }));
+      bills.linkSuggestion.mockReturnValue(of(undefined));
+      buttonNamed(card(fixture)!, /Add it/).click();
+      await settle(fixture);
+
+      buttonNamed(root(fixture).querySelector('dialog')!, /^\s*Save\s*$/).click();
+      await settle(fixture);
+
+      expect(bills.create).toHaveBeenCalledWith(
+        expect.objectContaining({
+          name: 'NETFLIX.COM',
+          expectedAmount: '15.49',
+          paidFromAccountId: 'a1',
+          schedule: { kind: 'MONTHLY', dayOfMonth: 3 },
+        }),
+      );
+      expect(bills.linkSuggestion).toHaveBeenCalledWith('p1', 'a1', 'b9');
+    });
+
+    it('saves what the person typed over the filled-in values', async () => {
+      const fixture = await render({ suggestions: [NETFLIX], accounts: [CURRENT] });
+      bills.create.mockReturnValue(of({ ...RENT, id: 'b9', name: 'Netflix' }));
+      bills.linkSuggestion.mockReturnValue(of(undefined));
+      buttonNamed(card(fixture)!, /Add it/).click();
+      await settle(fixture);
+
+      enter(fixture, '#bill-name', 'Netflix');
+      await settle(fixture);
+      buttonNamed(root(fixture).querySelector('dialog')!, /^\s*Save\s*$/).click();
+      await settle(fixture);
+
+      expect(bills.create).toHaveBeenCalledWith(expect.objectContaining({ name: 'Netflix' }));
+    });
+
+    it('keeps the saved bill when linking the charge to it is refused', async () => {
+      const fixture = await render({ suggestions: [NETFLIX], accounts: [CURRENT] });
+      bills.create.mockReturnValue(of({ ...RENT, id: 'b9', name: 'NETFLIX.COM' }));
+      bills.linkSuggestion.mockReturnValue(throwError(() => apiError(409, 'conflict')));
+      buttonNamed(card(fixture)!, /Add it/).click();
+      await settle(fixture);
+
+      buttonNamed(root(fixture).querySelector('dialog')!, /^\s*Save\s*$/).click();
+      await settle(fixture);
+
+      expect(root(fixture).querySelector('dialog')).toBeNull();
+      expect(text(fixture)).toContain('Bill added.');
+    });
+
+    it('remembers Not a bill for the payee and says it will not be suggested again', async () => {
+      const fixture = await render({ suggestions: [NETFLIX] });
+      bills.dismissSuggestion.mockReturnValue(of(undefined));
+      bills.suggestions.mockReturnValue(of(suggestionsPage([])));
+
+      buttonNamed(card(fixture)!, /Not a bill/).click();
+      await settle(fixture);
+
+      expect(bills.dismissSuggestion).toHaveBeenCalledWith('p1');
+      expect(card(fixture)?.textContent).toContain("NETFLIX.COM won't be suggested again.");
+      expect(buttonNamedOrNull(card(fixture)!, /Add it/)).toBeNull();
+    });
+
+    it('offers the charge again after Undo on Not a bill', async () => {
+      const fixture = await render({ suggestions: [NETFLIX] });
+      bills.dismissSuggestion.mockReturnValue(of(undefined));
+      bills.suggestions.mockReturnValue(of(suggestionsPage([])));
+      buttonNamed(card(fixture)!, /Not a bill/).click();
+      await settle(fixture);
+      bills.undismissSuggestion.mockReturnValue(of(undefined));
+      bills.suggestions.mockReturnValue(of(suggestionsPage([NETFLIX])));
+
+      buttonNamed(card(fixture)!, /Undo/).click();
+      await settle(fixture);
+
+      expect(bills.undismissSuggestion).toHaveBeenCalledWith('p1');
+      expect(card(fixture)?.textContent).not.toContain("won't be suggested again");
+      expect(buttonNamedOrNull(card(fixture)!, /Add it/)).not.toBeNull();
+    });
+
+    it('links the charge to a bill the household already has', async () => {
+      const fixture = await render({ suggestions: [NETFLIX], bills: [RENT] });
+      bills.linkSuggestion.mockReturnValue(of(undefined));
+      buttonNamed(card(fixture)!, /Already have it/).click();
+      await settle(fixture);
+      const which = root(fixture).querySelector<HTMLSelectElement>('#suggest-link-bill')!;
+      which.value = 'b1';
+      which.dispatchEvent(new Event('change'));
+      await settle(fixture);
+
+      buttonNamed(card(fixture)!, /Link it/).click();
+      await settle(fixture);
+
+      expect(bills.linkSuggestion).toHaveBeenCalledWith('p1', 'a1', 'b1');
+      expect(text(fixture)).toContain('Linked. Its charges now count toward that bill.');
+    });
+
+    it('shows a viewer the suggestion and no way to answer it', async () => {
+      const fixture = await render({ suggestions: [NETFLIX], role: 'VIEWER' });
+
+      expect(card(fixture)?.textContent).toContain('NETFLIX.COM');
+      expect(buttonNamedOrNull(card(fixture)!, /Add it|Already have it|Not a bill/)).toBeNull();
     });
   });
 });

@@ -1215,7 +1215,7 @@
 @if (billDialog(); as target) {
   <app-bill-dialog
     [bill]="target.bill"
-    [draft]="draftOf(target)"
+    [draft]="billDraft()"
     [categories]="categories()"
     [accounts]="payableAccounts()"
     [debts]="debts()"

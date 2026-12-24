@@ -638,9 +638,11 @@ export class BillsPage {
     this.billDialog.set({ bill: null, suggestion });
   }
 
-  protected draftOf(target: BillTarget) {
-    return target.suggestion ? draftFrom(target.suggestion) : null;
-  }
+  /** One object per open dialog: a fresh one each check would re-fill the form over the person's edits. */
+  protected readonly billDraft = computed(() => {
+    const suggestion = this.billDialog()?.suggestion;
+    return suggestion ? draftFrom(suggestion) : null;
+  });
 
   protected async dismissSuggestion(suggestion: BillSuggestion): Promise<void> {
     await this.answerSuggestion(async () => {

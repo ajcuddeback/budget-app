@@ -101,7 +101,8 @@ public class CalendarFeed implements HouseholdOwned {
 
     @Override
     public boolean equals(Object other) {
-        return other instanceof CalendarFeed feed && id != null && id.equals(feed.id);
+        return this == other
+                || other instanceof CalendarFeed feed && id != null && id.equals(feed.id);
     }
 
     @Override
