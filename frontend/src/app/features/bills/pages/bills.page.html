@@ -1185,9 +1185,11 @@
     [today]="today()"
     [debtName]="target.bill.debtName ?? null"
     [existingPayment]="target.bill.existingPayment ?? null"
+    [recorded]="target.recorded"
     [busy]="dialogBusy()"
     [error]="dialogError()"
     (paidFrom)="submitMarkPaid($event)"
+    (recordedChosen)="useRecordedFromMarkPaid($event)"
     (useTransactionRequested)="useTransactionFromMarkPaid()"
     (closed)="closeMarkPaid()"
   />

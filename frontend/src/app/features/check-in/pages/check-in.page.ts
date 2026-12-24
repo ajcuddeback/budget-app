@@ -36,7 +36,6 @@ import { GoalsService } from '../../goals/data/goals.service';
 import { LastAccountService } from '../../../core/last-account.service';
 import { PlanLinkService } from '../../transactions/data/plan-link.service';
 import { TransactionCandidate } from '../../transactions/data/plan-link.models';
-import { Transaction } from '../../transactions/data/transaction.models';
 import { BillsService } from '../../bills/data/bills.service';
 import { IncomeService } from '../../bills/data/income.service';
 import { CategoriesService } from '../../categories/data/categories.service';
@@ -210,7 +209,7 @@ export class CheckInPage {
     this.accounts().some((account) => account.id === this.receiveAccountId() && !!account.bank),
   );
   /** Money in near the pay date that nothing owns, for "Use a deposit already recorded" (#115). */
-  protected readonly deposits = signal<readonly Transaction[]>([]);
+  protected readonly deposits = signal<readonly TransactionCandidate[]>([]);
   protected readonly depositsLoading = signal(false);
 
   /**
@@ -657,9 +656,7 @@ export class CheckInPage {
     this.depositsLoading.set(true);
     try {
       this.deposits.set(
-        await firstValueFrom(
-          this.planLinks.deposits(target.paycheck.payDate, this.receiveAccountId()),
-        ),
+        await firstValueFrom(this.planLinks.deposits(target.paycheck, this.receiveAccountId())),
       );
     } catch (thrown) {
       this.receiveError.set(asApiError(thrown));

@@ -18,11 +18,11 @@ import { PayLinkComponent } from '../../../shared/components/pay-link.component'
 import { HelpToggleComponent } from '../../../shared/components/help-toggle.component';
 import { TermsHistoryRow } from '../../../shared/terms-history';
 import { AccountsService } from '../../accounts/data/accounts.service';
-import { Transaction } from '../../transactions/data/transaction.models';
 import { PlanLinkService } from '../../transactions/data/plan-link.service';
 import {
   TransactionCandidate,
   BillTransactionCandidates,
+  suggestedRow,
 } from '../../transactions/data/plan-link.models';
 import { Account } from '../../accounts/data/account.models';
 import { Debt } from '../../debt/data/debt.models';
@@ -715,6 +715,14 @@ export class BillsPage {
    * a bank app.
    */
   protected async markPaid(bill: Bill, occurrence: BillOccurrence): Promise<void> {
+    // A payment already typed in or imported is offered before a second one is recorded (#115).
+    this.busyId.set(occurrenceId(occurrence));
+    const recorded = await this.recordedPayment(bill, occurrence);
+    this.busyId.set(null);
+    if (recorded) {
+      this.openMarkPaid(bill, occurrence, recorded);
+      return;
+    }
     // One tap only when the bill itself names an open account in its currency. Anything else asks,
     // with the account last used already chosen: money is never recorded silently into an account
     // the bill does not name (#115).
@@ -749,6 +757,27 @@ export class BillsPage {
     return this.accounts().some((account) => account.id === accountId && !!account.bank);
   }
 
+  /**
+   * The transaction already recorded that the server points at for this occurrence (a charge rule,
+   * or the payee's name), or null. No answer, or an older server that flags nothing, is null.
+   */
+  private async recordedPayment(
+    bill: Bill,
+    occurrence: BillOccurrence,
+  ): Promise<TransactionCandidate | null> {
+    if (occurrence.status !== 'DUE') {
+      return null;
+    }
+    try {
+      const found = await firstValueFrom(
+        this.planLinks.billTransactions(bill.id, occurrence.dueDate),
+      );
+      return suggestedRow(found.transactions);
+    } catch {
+      return null;
+    }
+  }
+
   /** Whether a synced row could be this payment. No answer (an older server) is no. */
   private async bankHasRow(accountId: string, amount: string): Promise<boolean> {
     try {
@@ -763,11 +792,30 @@ export class BillsPage {
 
   // ------------------------------------------------------------- Mark paid, with no account (#115)
 
-  protected readonly markPaidDialog = signal<UseTarget | null>(null);
+  protected readonly markPaidDialog = signal<
+    (UseTarget & { recorded: TransactionCandidate | null }) | null
+  >(null);
 
-  protected openMarkPaid(bill: Bill, occurrence: BillOccurrence): void {
+  protected openMarkPaid(
+    bill: Bill,
+    occurrence: BillOccurrence,
+    recorded: TransactionCandidate | null = null,
+  ): void {
     this.resetDialogState();
-    this.markPaidDialog.set({ bill, occurrence });
+    this.markPaidDialog.set({ bill, occurrence, recorded });
+  }
+
+  /** "Already recorded?" answered with the offered row: linked, exactly as the picker links. */
+  protected async useRecordedFromMarkPaid(pick: {
+    transactionId: string;
+    recordDebtPayment: boolean;
+  }): Promise<void> {
+    const target = this.markPaidDialog();
+    if (target) {
+      await this.linkTransaction(target, pick.transactionId, pick.recordDebtPayment, () =>
+        this.markPaidDialog.set(null),
+      );
+    }
   }
 
   protected closeMarkPaid(): void {
@@ -1023,9 +1071,19 @@ export class BillsPage {
     recordDebt: boolean;
   }): Promise<void> {
     const target = this.useDialog();
-    if (!target) {
-      return;
+    if (target) {
+      await this.linkTransaction(target, pick.transaction.id, pick.recordDebt, () =>
+        this.useDialog.set(null),
+      );
     }
+  }
+
+  private async linkTransaction(
+    target: UseTarget,
+    transactionId: string,
+    recordDebt: boolean,
+    close: () => void,
+  ): Promise<void> {
     this.dialogBusy.set(true);
     this.dialogError.set(null);
     try {
@@ -1039,21 +1097,21 @@ export class BillsPage {
           this.bills.record(
             target.bill.id,
             target.occurrence.dueDate,
-            buildLinkRecord(pick.transaction.id, new Date(), pick.recordDebt),
+            buildLinkRecord(transactionId, new Date(), recordDebt),
           ),
         );
-        debtRecorded = pick.recordDebt;
+        debtRecorded = recordDebt;
       } else {
         const linked = await firstValueFrom(
-          this.planLinks.attach(pick.transaction.id, {
+          this.planLinks.attach(transactionId, {
             billId: target.bill.id,
             dueDate: target.occurrence.dueDate,
-            ...(pick.recordDebt ? { recordDebtPayment: true } : {}),
+            ...(recordDebt ? { recordDebtPayment: true } : {}),
           }),
         );
         debtRecorded = linked.debtPaymentRecorded;
       }
-      this.useDialog.set(null);
+      close();
       this.notice.set(debtRecorded ? 'planLink.doneBillDebt' : 'bills.useTransactionDone');
       await this.reload();
       await this.refreshDebts(debtRecorded);
@@ -1122,7 +1180,7 @@ export class BillsPage {
     this.resetDialogState();
   }
 
-  protected readonly deposits = signal<readonly Transaction[]>([]);
+  protected readonly deposits = signal<readonly TransactionCandidate[]>([]);
   protected readonly depositsLoading = signal(false);
 
   /** Money in near the pay date that nothing owns, for "Use a deposit already recorded" (#115). */
@@ -1134,9 +1192,7 @@ export class BillsPage {
     this.depositsLoading.set(true);
     try {
       this.deposits.set(
-        await firstValueFrom(
-          this.planLinks.deposits(target.paycheck.payDate, target.source.accountId),
-        ),
+        await firstValueFrom(this.planLinks.deposits(target.paycheck, target.source.accountId)),
       );
     } catch (thrown) {
       this.dialogError.set(asApiError(thrown));

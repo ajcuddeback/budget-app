@@ -1,15 +1,18 @@
-import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
+import { AuthService } from '../../../core/auth.service';
+import { apiErrorInterceptor } from '../../../core/http.interceptors';
 import {
   PlanCandidates,
   billChoiceKey,
   buildAttach,
   hasCandidates,
+  incomeChoiceKey,
   suggestedCandidate,
   suggestedKey,
+  suggestedRow,
 } from './plan-link.models';
-import { shiftDate } from './plan-link.service';
 import { PlanLinkService } from './plan-link.service';
 
 const CANDIDATES: PlanCandidates = {
@@ -106,7 +109,11 @@ describe('PlanLinkService', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [provideHttpClient(), provideHttpClientTesting()],
+      providers: [
+        provideHttpClient(withInterceptors([apiErrorInterceptor])),
+        provideHttpClientTesting(),
+        { provide: AuthService, useValue: { sessionEnded: vi.fn() } },
+      ],
     });
     http = TestBed.inject(HttpTestingController);
     service = TestBed.inject(PlanLinkService);
@@ -168,43 +175,107 @@ describe('PlanLinkService', () => {
     request.flush({});
   });
 
-  it('lists deposits near a pay date: money in that nothing owns, in a 14 day window', () => {
+  const PAYCHECK = { incomeSourceId: 'i 1', payDate: '2026-11-11' };
+
+  it("lists deposits from the paycheck's own candidates, for the source's account", () => {
     let seen: string[] = [];
-    service.deposits('2026-11-11', 'a1').subscribe((rows) => (seen = rows.map((row) => row.id)));
+    service.deposits(PAYCHECK, 'a1').subscribe((rows) => (seen = rows.map((row) => row.id)));
+    const request = http.expectOne(
+      (one) => one.url === '/api/income/i%201/paychecks/2026-11-11/deposit-candidates',
+    );
+    expect(request.request.params.get('accountId')).toBe('a1');
+    request.flush({
+      currency: 'GBP',
+      transactions: [{ id: 'd1', suggestedBy: 'RULE_MATCH' }, { id: 'd2' }],
+      truncated: false,
+      debtPrompt: false,
+      existingPayment: null,
+    });
+    expect(seen).toEqual(['d1', 'd2']);
+  });
+
+  it('reads the ledger in a 14 day window only when the server is a release behind', () => {
+    let seen: { id: string; daysFromDue: number; suggestedBy?: unknown }[] = [];
+    service.deposits(PAYCHECK).subscribe((rows) => (seen = rows));
+    http
+      .expectOne((one) => one.url.endsWith('/deposit-candidates'))
+      .flush({ code: 'request-rejected' }, { status: 404, statusText: 'Not Found' });
     const request = http.expectOne((one) => one.url === '/api/transactions');
     expect(request.request.params.get('from')).toBe('2026-10-28');
     expect(request.request.params.get('to')).toBe('2026-11-25');
-    expect(request.request.params.get('accountId')).toBe('a1');
+    expect(request.request.params.has('accountId')).toBe(false);
     const row = { amount: '100.0000', transfer: false, bill: null, income: null };
     request.flush({
       content: [
-        { ...row, id: 'in' },
-        { ...row, id: 'out', amount: '-5.0000' },
-        { ...row, id: 'transfer', transfer: true },
+        { ...row, id: 'far', date: '2026-11-20' },
+        { ...row, id: 'near', date: '2026-11-10' },
+        { ...row, id: 'out', amount: '-5.0000', date: '2026-11-11' },
+        { ...row, id: 'transfer', transfer: true, date: '2026-11-11' },
         {
           ...row,
           id: 'owned',
+          date: '2026-11-11',
           income: { incomeSourceId: 'i', name: 'Pay', payDate: '2026-11-11' },
         },
-        { ...row, id: 'billed', bill: { billId: 'b', name: 'Rent', dueDate: '2026-11-01' } },
+        {
+          ...row,
+          id: 'billed',
+          date: '2026-11-11',
+          bill: { billId: 'b', name: 'Rent', dueDate: '2026-11-01' },
+        },
       ],
     });
-    expect(seen).toEqual(['in']);
+    expect(seen.map((one) => [one.id, one.daysFromDue, one.suggestedBy])).toEqual([
+      ['near', -1, null],
+      ['far', 9, null],
+    ]);
   });
 
-  it('shifts dates by whole days across a month and a year', () => {
-    expect(shiftDate('2026-12-30', 5)).toBe('2027-01-04');
-    expect(shiftDate('2026-03-01', -1)).toBe('2026-02-28');
+  it('does not fall back on a 404 that is a real error', () => {
+    let failed = false;
+    service.deposits(PAYCHECK).subscribe({ error: () => (failed = true) });
+    http
+      .expectOne((one) => one.url.endsWith('/deposit-candidates'))
+      .flush({ code: 'not-found' }, { status: 404, statusText: 'Not Found' });
+    expect(failed).toBe(true);
   });
 
-  it('picks the suggestion for the one-line hint, or nothing', () => {
-    expect(suggestedCandidate(null)).toBeNull();
-    expect(suggestedCandidate(CANDIDATES)).toEqual({
+  it("picks the suggestion in the form's direction, or nothing", () => {
+    expect(suggestedCandidate(null, 'OUT')).toBeNull();
+    expect(suggestedCandidate(CANDIDATES, 'OUT')).toEqual({
       key: billChoiceKey(CANDIDATES.bills[1]),
-      name: 'Rent',
-      date: '2026-12-01',
+      by: 'RULE_MATCH',
     });
-    expect(suggestedCandidate({ ...CANDIDATES, bills: [CANDIDATES.bills[0]] })).toBeNull();
+    expect(suggestedCandidate(CANDIDATES, 'IN')).toBeNull();
+    expect(suggestedCandidate({ ...CANDIDATES, bills: [CANDIDATES.bills[0]] }, 'OUT')).toBeNull();
+    const pay = {
+      incomeSourceId: 'i1',
+      incomeSourceName: 'Pay',
+      payDate: '2026-11-11',
+      plannedAmount: '1.0000',
+      amountMatches: false,
+      suggested: true,
+      suggestedBy: 'NAME_MATCH' as const,
+    };
+    expect(suggestedCandidate({ ...CANDIDATES, income: [pay] }, 'IN')).toEqual({
+      key: incomeChoiceKey(pay),
+      by: 'NAME_MATCH',
+    });
+  });
+
+  it('offers the flagged recorded row first, and none when an older server flags nothing', () => {
+    const row = {
+      id: 't1',
+      accountId: 'a1',
+      accountName: 'Current',
+      date: '2026-11-11',
+      amount: '-9.9900',
+      currency: 'GBP',
+      payeeName: 'Netflix',
+      daysFromDue: 0,
+    };
+    expect(suggestedRow([row, { ...row, id: 't2', suggestedBy: 'NAME_MATCH' }])?.id).toBe('t2');
+    expect(suggestedRow([row, { ...row, id: 't2', suggestedBy: null }])).toBeNull();
   });
 
   it('detaches with a DELETE', () => {

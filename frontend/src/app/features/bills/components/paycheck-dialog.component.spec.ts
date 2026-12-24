@@ -3,7 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { describe, expect, it } from 'vitest';
 import { I18nService } from '../../../core/i18n/i18n.service';
-import { Transaction } from '../../transactions/data/transaction.models';
+import { TransactionCandidate } from '../../transactions/data/plan-link.models';
 import { Paycheck } from '../data/bills.models';
 import {
   PaycheckDialogComponent,
@@ -36,7 +36,7 @@ const PAYCHECK: Paycheck = {
 class Host {
   readonly paycheck = signal<Paycheck>(PAYCHECK);
   readonly account = signal<string | null>('SoFi');
-  readonly deposits = signal<Transaction[]>([]);
+  readonly deposits = signal<TransactionCandidate[]>([]);
   sent: PaycheckSubmission | null = null;
   asked = 0;
 }
@@ -99,7 +99,12 @@ describe('PaycheckDialogComponent deposit choice (#115)', () => {
 
     // A deposit to link brings the button back.
     fixture.componentInstance.deposits.set([
-      { id: 't1', date: '2026-08-19', amount: '1100.0000', currency: 'USD' } as Transaction,
+      {
+        id: 't1',
+        date: '2026-08-19',
+        amount: '1100.0000',
+        currency: 'USD',
+      } as TransactionCandidate,
     ]);
     fixture.detectChanges();
     await fixture.whenStable();
@@ -107,8 +112,9 @@ describe('PaycheckDialogComponent deposit choice (#115)', () => {
     expect(el.textContent).not.toContain('Record the deposit in Transactions first');
   });
 
-  it('asks the page for the deposits when the person chooses to use one, then sends its id', async () => {
+  it('asks the page for the deposits as it opens, once, then sends the chosen id', async () => {
     const fixture = await render();
+    expect(fixture.componentInstance.asked).toBe(1);
     radio(fixture.nativeElement, 'link')!.click();
     fixture.detectChanges();
     await fixture.whenStable();
@@ -122,7 +128,7 @@ describe('PaycheckDialogComponent deposit choice (#115)', () => {
         amount: '1100.0000',
         currency: 'USD',
         payeeName: 'Acme',
-      } as Transaction,
+      } as TransactionCandidate,
     ]);
     fixture.detectChanges();
     await fixture.whenStable();
@@ -149,7 +155,7 @@ describe('PaycheckDialogComponent deposit choice (#115)', () => {
         date: '2026-08-19',
         amount: '1',
         currency: 'USD',
-      } as Transaction,
+      } as TransactionCandidate,
     ]);
     fixture.detectChanges();
     await fixture.whenStable();
@@ -171,6 +177,81 @@ describe('PaycheckDialogComponent deposit choice (#115)', () => {
     expect(radio(fixture.nativeElement, 'link')).toBeNull();
     fixture.nativeElement.querySelector('button[type=submit]').click();
     expect(fixture.componentInstance.sent?.deposit).toEqual({ kind: 'keep' });
+  });
+
+  const DEPOSIT: TransactionCandidate = {
+    id: 't5',
+    accountId: 'a1',
+    accountName: 'SoFi',
+    date: '2026-08-19',
+    amount: '1100.0000',
+    currency: 'USD',
+    payeeName: 'Acme',
+    daysFromDue: 0,
+    suggestedBy: null,
+  };
+  const submitIn = (el: HTMLElement) => el.querySelector<HTMLButtonElement>('button[type=submit]')!;
+
+  it('opens on the deposit the server suggests, says why, and links it with one confirm', async () => {
+    const fixture = await render();
+    fixture.componentInstance.deposits.set([
+      { ...DEPOSIT, id: 't4', date: '2026-08-18', daysFromDue: -1 },
+      { ...DEPOSIT, suggestedBy: 'NAME_MATCH' },
+    ]);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const el: HTMLElement = fixture.nativeElement;
+    expect(radio(el, 'link')?.checked).toBe(true);
+    expect(el.querySelector<HTMLSelectElement>('#paycheck-deposit')!.value).toBe('t5');
+    expect(el.querySelector('#paycheck-deposit-hint')?.textContent).toContain(
+      'Suggested: the name matches',
+    );
+
+    submitIn(el).click();
+    await fixture.whenStable();
+    expect(fixture.componentInstance.sent).toEqual({
+      receivedAmount: '',
+      deposit: { kind: 'link', transactionId: 't5' },
+    });
+  });
+
+  it('can still switch from the suggested deposit back to recording one', async () => {
+    const fixture = await render();
+    fixture.componentInstance.deposits.set([{ ...DEPOSIT, suggestedBy: 'RULE_MATCH' }]);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const el: HTMLElement = fixture.nativeElement;
+    radio(el, 'record')!.click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    submitIn(el).click();
+    await fixture.whenStable();
+    expect(fixture.componentInstance.sent?.deposit).toEqual({ kind: 'record' });
+  });
+
+  it('stays on recording the deposit when nothing is suggested, or the person already chose', async () => {
+    const fixture = await render();
+    fixture.componentInstance.deposits.set([DEPOSIT]);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const el: HTMLElement = fixture.nativeElement;
+    expect(radio(el, 'record')?.checked).toBe(true);
+
+    radio(el, 'record')!.dispatchEvent(new Event('change'));
+    fixture.componentInstance.deposits.set([{ ...DEPOSIT, suggestedBy: 'RULE_MATCH' }]);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(radio(el, 'record')?.checked).toBe(true);
+  });
+
+  it('pre-selects the suggested deposit for a source with no account', async () => {
+    const fixture = await render();
+    fixture.componentInstance.account.set(null);
+    fixture.componentInstance.deposits.set([{ ...DEPOSIT, suggestedBy: 'RULE_MATCH' }]);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const el: HTMLElement = fixture.nativeElement;
+    expect(el.querySelector<HTMLSelectElement>('#paycheck-deposit')!.value).toBe('t5');
   });
 
   it('builds the request from the choice, always requiring a deposit', () => {

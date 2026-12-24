@@ -10,11 +10,11 @@
       <fieldset class="field">
         <legend>{{ 'bills.income.howArrived' | t }}</legend>
         <label class="choice">
-          <input type="radio" formControlName="mode" value="record" />
+          <input type="radio" formControlName="mode" value="record" (change)="choose()" />
           {{ 'bills.income.addToAccount' | t: { account: accountName() ?? '' } }}
         </label>
         <label class="choice">
-          <input type="radio" formControlName="mode" value="link" />
+          <input type="radio" formControlName="mode" value="link" (change)="choose()" />
           {{ 'bills.income.useDeposit' | t }}
         </label>
       </fieldset>
@@ -30,7 +30,13 @@
         } @else if (deposits().length === 0) {
           <p class="field-hint">{{ 'bills.income.noDeposits' | t }}</p>
         } @else {
-          <select id="paycheck-deposit" class="input" formControlName="transactionId">
+          <select
+            id="paycheck-deposit"
+            class="input"
+            formControlName="transactionId"
+            [attr.aria-describedby]="suggestionKey() ? 'paycheck-deposit-hint' : null"
+            (change)="choose()"
+          >
             <option value="" disabled>{{ 'bills.income.chooseDeposit' | t }}</option>
             @for (row of deposits(); track row.id) {
               <option [value]="row.id">
@@ -46,6 +52,9 @@
               </option>
             }
           </select>
+          @if (suggestionKey(); as reason) {
+            <p class="field-hint" id="paycheck-deposit-hint">{{ reason | t }}</p>
+          }
         }
       </div>
     } @else {

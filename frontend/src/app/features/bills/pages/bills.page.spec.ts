@@ -2,6 +2,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { BankService } from '../../bank/data/bank.service';
+import { BankLeg, BankRowCandidate } from '../../bank/data/bank.models';
 import { LastAccountService } from '../../../core/last-account.service';
 import { provideRouter } from '@angular/router';
 import { of, throwError } from 'rxjs';
@@ -292,6 +293,8 @@ describe('BillsPage', () => {
       paidOpen?: boolean;
       /** Over by and tips; none by default. `'fails'` is a server that cannot answer. */
       advice?: MoneyAdvice | 'fails';
+      /** A bank connection, and the synced rows it offers for any action (rule 30). */
+      bankRows?: readonly BankRowCandidate[];
     } = {},
   ): Promise<ComponentFixture<BillsPageComponent>> {
     // The account last paid from is remembered per browser; one test's choice is not the next's.
@@ -349,6 +352,18 @@ describe('BillsPage', () => {
       }),
     );
     planLinks.deposits.mockReturnValue(of([]));
+    planLinks.billTransactions.mockReturnValue(
+      of({ currency: 'GBP', transactions: [], truncated: false }),
+    );
+    const bank = options.bankRows
+      ? {
+          hasConnection: () => Promise.resolve(true),
+          candidates: (legs: readonly BankLeg[]) =>
+            of({
+              legs: legs.map((one) => ({ accountId: one.accountId, candidates: options.bankRows })),
+            }),
+        }
+      : { hasConnection: () => Promise.resolve(false) };
 
     // Reset first: a couple of these tests render twice, to compare two shapes of the same row.
     TestBed.resetTestingModule();
@@ -368,8 +383,8 @@ describe('BillsPage', () => {
         { provide: DebtsService, useValue: debtsService },
         { provide: DebtPlanService, useValue: debtPlan },
         { provide: PlannedExtrasService, useValue: plannedExtras },
-        // No bank connection: Mark paid is one tap, and no sheet looks for the bank's row.
-        { provide: BankService, useValue: { hasConnection: () => Promise.resolve(false) } },
+        // No bank connection unless asked: Mark paid is one tap, and no sheet looks for the bank's row.
+        { provide: BankService, useValue: bank },
       ],
     });
     await TestBed.inject(I18nService).use('en-GB');
@@ -636,8 +651,12 @@ describe('BillsPage', () => {
   describe('receiving records a deposit or links one (#115)', () => {
     const withAccount = { ...SALARY, accountId: 'a1', accountName: 'SoFi' };
 
-    async function openDialog(source: IncomeSource) {
+    async function openDialog(
+      source: IncomeSource,
+      deposits: readonly TransactionCandidate[] = [],
+    ) {
       const fixture = await render({ income: [source] });
+      planLinks.deposits.mockReturnValue(of(deposits));
       income.receive.mockReturnValue(of(paycheck('2026-08-19', { received: true })));
       buttonNamed(root(fixture).querySelectorAll<HTMLElement>('.paycheck')[1], /Received/).click();
       await settle(fixture);
@@ -669,41 +688,53 @@ describe('BillsPage', () => {
       });
     });
 
+    const DEPOSIT: TransactionCandidate = {
+      id: 'dep1',
+      accountId: 'a1',
+      accountName: 'SoFi',
+      date: '2026-08-19',
+      amount: '1062.4000',
+      currency: 'GBP',
+      payeeName: 'Acme',
+      daysFromDue: 0,
+    };
+
     it('lists the deposits near the pay date and links the one chosen, by id alone', async () => {
-      planLinks.deposits.mockReturnValue(
-        of([
-          {
-            id: 'dep1',
-            accountName: 'SoFi',
-            date: '2026-08-19',
-            amount: '1062.4000',
-            currency: 'GBP',
-            payeeName: 'Acme',
-          },
-        ]),
-      );
-      const fixture = await openDialog(withAccount);
-      planLinks.deposits.mockReturnValue(
-        of([
-          {
-            id: 'dep1',
-            accountName: 'SoFi',
-            date: '2026-08-19',
-            amount: '1062.4000',
-            currency: 'GBP',
-            payeeName: 'Acme',
-          },
-        ]),
-      );
+      const fixture = await openDialog(withAccount, [DEPOSIT]);
 
       await useDeposit(fixture);
-      expect(planLinks.deposits).toHaveBeenCalledWith('2026-08-19', 'a1');
+      expect(planLinks.deposits).toHaveBeenCalledWith(
+        expect.objectContaining({ incomeSourceId: 'i1', payDate: '2026-08-19' }),
+        'a1',
+      );
       expect(root(fixture).querySelector('#paycheck-amount')).toBeNull();
       const select = root(fixture).querySelector<HTMLSelectElement>('#paycheck-deposit')!;
       expect(select.textContent).toContain('Acme');
       select.value = 'dep1';
       select.dispatchEvent(new Event('change'));
       await settle(fixture);
+      await submit(fixture);
+
+      expect(income.receive).toHaveBeenCalledWith('i1', '2026-08-19', {
+        transactionId: 'dep1',
+        requireDeposit: true,
+      });
+    });
+
+    it('reads the deposits as it opens and links the suggested one with one confirm', async () => {
+      const fixture = await openDialog(withAccount, [
+        { ...DEPOSIT, id: 'dep0', date: '2026-08-18', daysFromDue: -1 },
+        { ...DEPOSIT, suggestedBy: 'RULE_MATCH' },
+      ]);
+
+      expect(planLinks.deposits).toHaveBeenCalledTimes(1);
+      expect(root(fixture).querySelector<HTMLInputElement>('input[value=link]')!.checked).toBe(
+        true,
+      );
+      expect(root(fixture).querySelector<HTMLSelectElement>('#paycheck-deposit')!.value).toBe(
+        'dep1',
+      );
+      expect(text(fixture)).toContain('Suggested: you linked this payee before');
       await submit(fixture);
 
       expect(income.receive).toHaveBeenCalledWith('i1', '2026-08-19', {
@@ -1062,6 +1093,186 @@ describe('BillsPage', () => {
       await settle(fixture);
 
       expect(text(fixture)).toContain('needs a payment');
+    });
+  });
+
+  describe('Mark paid offers a transaction already recorded (#115)', () => {
+    const LANDLORD: TransactionCandidate = {
+      id: 'tx9',
+      accountId: 'a1',
+      accountName: 'Current',
+      date: '2026-08-14',
+      amount: '-1200.0000',
+      currency: 'GBP',
+      payeeName: 'Landlord Ltd',
+      daysFromDue: -1,
+      suggestedBy: 'RULE_MATCH',
+    };
+    const rows = (...transactions: TransactionCandidate[]) =>
+      of({ currency: 'GBP', transactions, truncated: false });
+    const recordedChoice = (dialog: HTMLElement) =>
+      Array.from(dialog.querySelectorAll<HTMLLabelElement>('label')).find((label) =>
+        label.textContent?.includes('already recorded'),
+      );
+
+    async function tap(fixture: ComponentFixture<BillsPageComponent>): Promise<HTMLElement> {
+      buttonNamed(root(fixture), /Mark paid/).click();
+      await settle(fixture);
+      return root(fixture).querySelector('dialog')!;
+    }
+
+    it('asks instead of recording when one is suggested, chosen, and links it on confirm', async () => {
+      const fixture = await render({ bills: [{ ...RENT, ...REMEMBERED }], accounts: [CURRENT] });
+      planLinks.billTransactions.mockReturnValue(
+        rows({ ...LANDLORD, id: 'tx8', suggestedBy: null }, LANDLORD),
+      );
+      bills.record.mockReturnValue(of(due({ status: 'PAID' })));
+
+      const dialog = await tap(fixture);
+      // Read for the due date across every account, before anything is recorded.
+      expect(planLinks.billTransactions).toHaveBeenCalledWith('b1', '2026-08-15');
+      expect(bills.record).not.toHaveBeenCalled();
+      const choice = recordedChoice(dialog)!;
+      expect(choice.textContent).toContain(
+        '£1,200.00 to Landlord Ltd on 14 Aug 2026, already recorded',
+      );
+      expect(choice.querySelector('input')!.checked).toBe(true);
+      expect(dialog.querySelector('#mark-paid-account')).toBeNull();
+      buttonNamed(dialog, /Mark bill paid/).click();
+      await settle(fixture);
+
+      expect(bills.record).toHaveBeenCalledTimes(1);
+      expect(bills.record).toHaveBeenCalledWith('b1', '2026-08-15', {
+        status: 'PAID',
+        today: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/),
+        transactionId: 'tx9',
+        requireTransaction: true,
+      });
+      expect(text(fixture)).toContain('Linked. The bill is marked paid.');
+    });
+
+    it('records a new one from Paid from when the person says so', async () => {
+      const fixture = await render({ bills: [{ ...RENT, ...REMEMBERED }], accounts: [CURRENT] });
+      planLinks.billTransactions.mockReturnValue(rows(LANDLORD));
+      bills.record.mockReturnValue(of(due({ status: 'PAID' })));
+
+      const dialog = await tap(fixture);
+      const fresh = Array.from(dialog.querySelectorAll<HTMLLabelElement>('label')).find((label) =>
+        label.textContent?.includes('Record a new one'),
+      )!;
+      fresh.querySelector('input')!.click();
+      await settle(fixture);
+      expect(dialog.querySelector<HTMLSelectElement>('#mark-paid-account')!.value).toBe('a1');
+      buttonNamed(dialog, /Record it/).click();
+      await settle(fixture);
+
+      expect(bills.record).toHaveBeenCalledWith(
+        'b1',
+        '2026-08-15',
+        expect.objectContaining({ paidFromAccountId: 'a1', requireTransaction: true }),
+      );
+      expect(bills.record.mock.calls[0][2]).not.toHaveProperty('transactionId');
+    });
+
+    it('still records with one tap when nothing is suggested, or the read fails', async () => {
+      const fixture = await render({ bills: [{ ...RENT, ...REMEMBERED }], accounts: [CURRENT] });
+      planLinks.billTransactions.mockReturnValue(rows({ ...LANDLORD, suggestedBy: undefined }));
+      bills.record.mockReturnValue(of(due({ status: 'PAID' })));
+
+      buttonNamed(root(fixture), /Mark paid/).click();
+      await settle(fixture);
+      expect(root(fixture).querySelector('dialog')).toBeNull();
+      expect(bills.record).toHaveBeenCalledWith(
+        'b1',
+        '2026-08-15',
+        expect.objectContaining({ paidFromAccountId: 'a1' }),
+      );
+
+      bills.record.mockClear();
+      planLinks.billTransactions.mockReturnValue(
+        throwError(() => apiError(404, 'request-rejected')),
+      );
+      buttonNamed(root(fixture), /Mark paid/).click();
+      await settle(fixture);
+      expect(root(fixture).querySelector('dialog')).toBeNull();
+      expect(bills.record).toHaveBeenCalledTimes(1);
+    });
+
+    it('offers it in "How was it paid?" too, and works with no account at all', async () => {
+      const fixture = await render();
+      planLinks.billTransactions.mockReturnValue(rows(LANDLORD));
+      bills.record.mockReturnValue(of(due({ status: 'PAID' })));
+
+      const dialog = await tap(fixture);
+      expect(recordedChoice(dialog)!.querySelector('input')!.checked).toBe(true);
+      expect(dialog.textContent).not.toContain('Add an account to record this payment');
+      buttonNamed(dialog, /Mark bill paid/).click();
+      await settle(fixture);
+
+      expect(bills.record).toHaveBeenCalledWith(
+        'b1',
+        '2026-08-15',
+        expect.objectContaining({ transactionId: 'tx9' }),
+      );
+    });
+
+    it("shows only the bank's offer when the bank's row is the same transaction", async () => {
+      const fixture = await render({
+        bills: [{ ...RENT, ...REMEMBERED }],
+        accounts: [CURRENT],
+        bankRows: [
+          {
+            token: 'tok1',
+            transactionId: 'tx9',
+            date: '2026-08-14',
+            amount: '-1200.0000',
+            currency: 'GBP',
+            payeeName: 'Landlord Ltd',
+            note: null,
+          },
+        ],
+      });
+      planLinks.billTransactions.mockReturnValue(rows(LANDLORD));
+      bills.record.mockReturnValue(of(due({ status: 'PAID' })));
+
+      const dialog = await tap(fixture);
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      await settle(fixture);
+      expect(recordedChoice(dialog)).toBeUndefined();
+      expect(dialog.textContent).toContain("Use the bank's row");
+      buttonNamed(dialog, /Record it/).click();
+      await settle(fixture);
+      expect(bills.record).toHaveBeenCalledWith(
+        'b1',
+        '2026-08-15',
+        expect.objectContaining({ bankMatchToken: 'tok1' }),
+      );
+    });
+
+    it("keeps its own offer beside the bank's when the bank's row is another transaction", async () => {
+      const fixture = await render({
+        bills: [{ ...RENT, ...REMEMBERED }],
+        accounts: [CURRENT],
+        bankRows: [
+          {
+            token: 'tok2',
+            transactionId: 'tx-other',
+            date: '2026-08-14',
+            amount: '-1200.0000',
+            currency: 'GBP',
+            payeeName: null,
+            note: null,
+          },
+        ],
+      });
+      planLinks.billTransactions.mockReturnValue(rows(LANDLORD));
+
+      const dialog = await tap(fixture);
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      await settle(fixture);
+      expect(recordedChoice(dialog)!.querySelector('input')!.checked).toBe(true);
+      // Chosen, so the bank's row waits behind "Record a new one".
+      expect(dialog.textContent).not.toContain("Use the bank's row");
     });
   });
 
