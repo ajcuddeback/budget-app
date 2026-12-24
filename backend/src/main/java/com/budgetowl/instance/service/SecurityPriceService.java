@@ -1,5 +1,8 @@
 package com.budgetowl.instance.service;
 
+import com.budgetowl.common.jobs.BackgroundJobs;
+import com.budgetowl.common.jobs.JobRecorder;
+import com.budgetowl.common.jobs.JobResult;
 import com.budgetowl.config.SecurityPriceProperties;
 import com.budgetowl.household.service.MembershipService;
 import com.budgetowl.instance.domain.SecurityPrice;
@@ -44,6 +47,9 @@ import org.springframework.transaction.support.TransactionTemplate;
  *
  * <p><b>A price is judged before it is kept</b> ({@link #judge}). A refusal keeps the last good
  * price. Nothing here logs a ticker or a price: a ticker says what a household holds.
+ *
+ * <p>The background check is a System health job ({@link #JOB_KEY}, ADR-0070). Switched off, or
+ * with no key, each wake is recorded as {@link JobResult#SKIPPED}, which the page shows as Off.
  */
 @Service
 public class SecurityPriceService {
@@ -71,6 +77,9 @@ public class SecurityPriceService {
 
     private static final Duration DAY = Duration.ofHours(24);
 
+    /** This job's key on the wire (System health, ADR-0070). */
+    public static final String JOB_KEY = "INVESTMENT_PRICES";
+
     private static final Logger log = LoggerFactory.getLogger(SecurityPriceService.class);
 
     private final SecurityPriceRepository prices;
@@ -82,6 +91,9 @@ public class SecurityPriceService {
     private final SecurityPriceCandidates candidates;
     private final TransactionTemplate transactions;
     private final Clock clock;
+
+    /** The run record System health reads (ADR-0070). */
+    private final JobRecorder job;
 
     /** When each ticker was last asked for, whatever the answer. */
     private final Map<String, Instant> triedAt = new ConcurrentHashMap<>();
@@ -98,7 +110,8 @@ public class SecurityPriceService {
             HeldTickers held,
             SecurityPriceCandidates candidates,
             PlatformTransactionManager transactionManager,
-            Clock clock) {
+            Clock clock,
+            BackgroundJobs jobs) {
         this.prices = prices;
         this.settings = settings;
         this.memberships = memberships;
@@ -108,6 +121,7 @@ public class SecurityPriceService {
         this.candidates = candidates;
         this.transactions = new TransactionTemplate(transactionManager);
         this.clock = clock;
+        this.job = jobs.register(JOB_KEY, properties.checkInterval());
     }
 
     /**
@@ -165,14 +179,45 @@ public class SecurityPriceService {
      * @return how many prices were stored
      */
     public int refreshIfDue() {
+        return job.run(this::refresh, Refresh::result).stored();
+    }
+
+    /**
+     * What one wake of the background check did. A ticker the provider failed (unreachable, slow,
+     * refusing, an answer that cannot be read) or that threw counts as failed, as an unreachable
+     * metal price and a failed bank sync do. A price this service refused as implausible was
+     * answered, so it counts as neither: the last good price stands and the feed is working.
+     */
+    record Refresh(boolean enabled, int stored, int failed) {
+
+        JobResult result() {
+            if (!enabled) {
+                return JobResult.SKIPPED;
+            }
+            if (failed == 0) {
+                return JobResult.SUCCEEDED;
+            }
+            return stored == 0 ? JobResult.FAILED : JobResult.PARTLY_FAILED;
+        }
+    }
+
+    /** How one ticker's try ended. */
+    enum Outcome {
+        STORED,
+        REFUSED,
+        FAILED
+    }
+
+    private Refresh refresh() {
         if (!isEnabled()) {
-            return 0;
+            return new Refresh(false, 0, 0);
         }
         List<String> tickers = transactions.execute(status -> held.forFeed(properties.perDay()));
         if (tickers == null) {
-            return 0;
+            return new Refresh(true, 0, 0);
         }
         int stored = 0;
+        int failed = 0;
         int asked = 0;
         for (String ticker : tickers) {
             if (asked >= properties.perRun() || !underDailyLimit()) {
@@ -180,12 +225,16 @@ public class SecurityPriceService {
             }
             if (isDue(ticker)) {
                 asked++;
-                if (fetchAndStore(ticker)) {
-                    stored++;
+                switch (fetchAndStore(ticker)) {
+                    case STORED -> stored++;
+                    case FAILED -> failed++;
+                    case REFUSED -> {
+                        // Answered and judged: not a failure of the job.
+                    }
                 }
             }
         }
-        return stored;
+        return new Refresh(true, stored, failed);
     }
 
     private synchronized boolean underDailyLimit() {
@@ -219,21 +268,23 @@ public class SecurityPriceService {
     }
 
     /** One try. Any failure is logged by a fixed reason only, and counts as the try. */
-    private boolean fetchAndStore(String ticker) {
+    private Outcome fetchAndStore(String ticker) {
         Instant now = clock.instant();
         triedAt.put(ticker, now);
         counted(now);
         try {
             SecurityPriceSource.Quote quote = source.fetch(ticker);
-            return Boolean.TRUE.equals(transactions.execute(status -> keep(ticker, quote)));
+            return Boolean.TRUE.equals(transactions.execute(status -> keep(ticker, quote)))
+                    ? Outcome.STORED
+                    : Outcome.REFUSED;
         } catch (SecurityPriceSource.Unavailable unavailable) {
             log.warn("investment price not fetched reason={}", unavailable.getMessage());
-            return false;
+            return Outcome.FAILED;
         } catch (RuntimeException unexpected) {
             log.warn(
                     "investment price not fetched reason=unexpected type={}",
                     unexpected.getClass().getSimpleName());
-            return false;
+            return Outcome.FAILED;
         }
     }
 

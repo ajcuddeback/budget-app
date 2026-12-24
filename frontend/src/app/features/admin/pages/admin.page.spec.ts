@@ -198,6 +198,16 @@ describe('AdminPage', () => {
     expect(text(fixture)).not.toMatch(/[$£€¥]/);
   });
 
+  it('links to System health without reading it, so opening the console costs nothing', async () => {
+    const fixture = await render();
+
+    const link = [...root(fixture).querySelectorAll('a')].find(
+      (a) => a.textContent?.trim() === 'Open System health',
+    );
+    expect(link?.getAttribute('href')).toMatch(/health$/);
+    expect(Object.keys(admin)).not.toContain('health');
+  });
+
   it('says when setup has no recorded date rather than showing an empty fact', async () => {
     const fixture = await render({ instance: { ...INSTANCE, setupCompletedAt: null } });
 
