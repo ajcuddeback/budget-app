@@ -148,6 +148,24 @@ void main() {
       expect(writes(server), isEmpty);
     });
 
+    testWidgets('VIN lookup is off and says only the VIN would be sent, and to whom', (
+      tester,
+    ) async {
+      final (server, _) = await openConsole(tester);
+
+      await revealIn(tester, find.text('VIN lookup'));
+      expect(find.text('Off. This server sends no VIN anywhere.'), findsOneWidget);
+      expect(
+        find.textContaining(
+          'Only when a member taps Look up, your server sends the VIN to vin-lookup.invalid',
+        ),
+        findsOneWidget,
+      );
+      expect(find.textContaining('Only the VIN is sent.'), findsOneWidget);
+      await revealIn(tester, find.text('Turn on VIN lookup'));
+      expect(writes(server), isEmpty);
+    });
+
     testWidgets('opening registration says so first, then sends only it, with the version', (
       tester,
     ) async {

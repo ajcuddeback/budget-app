@@ -68,6 +68,8 @@ String valueSource(BuildContext context, Asset asset, DateTime now) {
       return asset.value == null ? l.assets_invest_noneYet : l.assets_invest_fromHoldings;
     }
   }
+  final estimated = estimateText(context, asset);
+  if (estimated != null) return estimated;
   final asOf = asset.valueAsOf;
   if (asOf == null) return l.assets_noValue;
   if (asset.valueSource == 'BANK') {
@@ -75,6 +77,22 @@ String valueSource(BuildContext context, Asset asset, DateTime now) {
     return l.assets_invest_fromBank(context.date(CalendarDate.parse(asOf)));
   }
   return l.assets_updated(monthText(asOf.substring(0, 7), context.localeName));
+}
+
+/// A car on its depreciation curve (#151): "Estimated: bought for $32,000.00 in March 2023, about
+/// 15% a year". Null with no estimate on, or from a server a release behind.
+String? estimateText(BuildContext context, Asset asset) {
+  final l = context.l10n;
+  final v = asset.vehicle;
+  final start = v?.estimateStartValue;
+  final on = v?.estimateStartDate;
+  final rate = v?.estimateRate;
+  if (asset.estimate != 'DEPRECIATION' || start == null || on == null || rate == null) return null;
+  final price = _money(context, start, asset.currency);
+  final month = monthText(on.substring(0, 7), context.localeName);
+  return v!.estimateFrom == 'VALUE'
+      ? l.assets_estimated_value(price, month, trimDecimal(rate))
+      : l.assets_estimated_purchase(price, month, trimDecimal(rate));
 }
 
 /// "79.88 g, purity 0.9167 · Gold", or null for anything that is not a metal holding.

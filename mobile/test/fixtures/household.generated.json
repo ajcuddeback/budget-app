@@ -1873,7 +1873,9 @@
       "version" : 0,
       "securityPricesEnabled" : false,
       "securityPricesConfigured" : false,
-      "securityPricesSource" : "security-prices.invalid"
+      "securityPricesSource" : "security-prices.invalid",
+      "vinLookupEnabled" : false,
+      "vinLookupSource" : "vin-lookup.invalid"
     }
   }, {
     "state" : "household",
@@ -2039,6 +2041,15 @@
         "lastResult" : "SUCCEEDED",
         "lastSucceededAt" : "2026-08-20T11:58:00Z",
         "consecutiveFailures" : 0
+      }, {
+        "key" : "VEHICLE_ESTIMATES",
+        "everySeconds" : 21600,
+        "running" : false,
+        "lastStartedAt" : null,
+        "lastFinishedAt" : null,
+        "lastResult" : null,
+        "lastSucceededAt" : null,
+        "consecutiveFailures" : 0
       } ],
       "warnings" : [ ],
       "thresholds" : {
@@ -2083,7 +2094,9 @@
       "version" : 1,
       "securityPricesEnabled" : false,
       "securityPricesConfigured" : false,
-      "securityPricesSource" : "security-prices.invalid"
+      "securityPricesSource" : "security-prices.invalid",
+      "vinLookupEnabled" : false,
+      "vinLookupSource" : "vin-lookup.invalid"
     },
     "then" : "zone-from-device"
   }, {
@@ -2110,7 +2123,9 @@
       "version" : 1,
       "securityPricesEnabled" : false,
       "securityPricesConfigured" : false,
-      "securityPricesSource" : "security-prices.invalid"
+      "securityPricesSource" : "security-prices.invalid",
+      "vinLookupEnabled" : false,
+      "vinLookupSource" : "vin-lookup.invalid"
     }
   }, {
     "state" : "zone-from-device",
@@ -2694,7 +2709,9 @@
       "version" : 1,
       "securityPricesEnabled" : false,
       "securityPricesConfigured" : false,
-      "securityPricesSource" : "security-prices.invalid"
+      "securityPricesSource" : "security-prices.invalid",
+      "vinLookupEnabled" : false,
+      "vinLookupSource" : "vin-lookup.invalid"
     }
   }, {
     "state" : "zone-from-device",
@@ -2755,7 +2772,9 @@
       "version" : 1,
       "securityPricesEnabled" : false,
       "securityPricesConfigured" : false,
-      "securityPricesSource" : "security-prices.invalid"
+      "securityPricesSource" : "security-prices.invalid",
+      "vinLookupEnabled" : false,
+      "vinLookupSource" : "vin-lookup.invalid"
     },
     "then" : "zone-picked"
   }, {
@@ -2782,7 +2801,9 @@
       "version" : 1,
       "securityPricesEnabled" : false,
       "securityPricesConfigured" : false,
-      "securityPricesSource" : "security-prices.invalid"
+      "securityPricesSource" : "security-prices.invalid",
+      "vinLookupEnabled" : false,
+      "vinLookupSource" : "vin-lookup.invalid"
     }
   }, {
     "state" : "zone-picked",
@@ -3366,7 +3387,9 @@
       "version" : 1,
       "securityPricesEnabled" : false,
       "securityPricesConfigured" : false,
-      "securityPricesSource" : "security-prices.invalid"
+      "securityPricesSource" : "security-prices.invalid",
+      "vinLookupEnabled" : false,
+      "vinLookupSource" : "vin-lookup.invalid"
     }
   }, {
     "state" : "zone-picked",
@@ -3989,7 +4012,9 @@
       "version" : 0,
       "securityPricesEnabled" : false,
       "securityPricesConfigured" : false,
-      "securityPricesSource" : "security-prices.invalid"
+      "securityPricesSource" : "security-prices.invalid",
+      "vinLookupEnabled" : false,
+      "vinLookupSource" : "vin-lookup.invalid"
     }
   }, {
     "state" : "health-attention",
@@ -4154,6 +4179,15 @@
         "lastFinishedAt" : "2026-08-20T11:58:00Z",
         "lastResult" : "SUCCEEDED",
         "lastSucceededAt" : "2026-08-20T11:58:00Z",
+        "consecutiveFailures" : 0
+      }, {
+        "key" : "VEHICLE_ESTIMATES",
+        "everySeconds" : 21600,
+        "running" : false,
+        "lastStartedAt" : null,
+        "lastFinishedAt" : null,
+        "lastResult" : null,
+        "lastSucceededAt" : null,
         "consecutiveFailures" : 0
       } ],
       "warnings" : [ {
@@ -4737,7 +4771,9 @@
       "version" : 0,
       "securityPricesEnabled" : false,
       "securityPricesConfigured" : false,
-      "securityPricesSource" : "security-prices.invalid"
+      "securityPricesSource" : "security-prices.invalid",
+      "vinLookupEnabled" : false,
+      "vinLookupSource" : "vin-lookup.invalid"
     }
   }, {
     "state" : "health-none",
@@ -4894,6 +4930,15 @@
         "lastFinishedAt" : "2026-08-20T11:58:00Z",
         "lastResult" : "SUCCEEDED",
         "lastSucceededAt" : "2026-08-20T11:58:00Z",
+        "consecutiveFailures" : 0
+      }, {
+        "key" : "VEHICLE_ESTIMATES",
+        "everySeconds" : 21600,
+        "running" : false,
+        "lastStartedAt" : null,
+        "lastFinishedAt" : null,
+        "lastResult" : null,
+        "lastSucceededAt" : null,
         "consecutiveFailures" : 0
       } ],
       "warnings" : [ {
@@ -5473,7 +5518,9 @@
       "version" : 0,
       "securityPricesEnabled" : false,
       "securityPricesConfigured" : false,
-      "securityPricesSource" : "security-prices.invalid"
+      "securityPricesSource" : "security-prices.invalid",
+      "vinLookupEnabled" : false,
+      "vinLookupSource" : "vin-lookup.invalid"
     }
   }, {
     "state" : "health-failed",
@@ -5641,6 +5688,15 @@
         "lastFinishedAt" : "2026-08-20T11:58:00Z",
         "lastResult" : "SUCCEEDED",
         "lastSucceededAt" : "2026-08-20T11:58:00Z",
+        "consecutiveFailures" : 0
+      }, {
+        "key" : "VEHICLE_ESTIMATES",
+        "everySeconds" : 21600,
+        "running" : false,
+        "lastStartedAt" : null,
+        "lastFinishedAt" : null,
+        "lastResult" : null,
+        "lastSucceededAt" : null,
         "consecutiveFailures" : 0
       } ],
       "warnings" : [ {
@@ -8461,7 +8517,9 @@
       "version" : 1,
       "securityPricesEnabled" : false,
       "securityPricesConfigured" : false,
-      "securityPricesSource" : "security-prices.invalid"
+      "securityPricesSource" : "security-prices.invalid",
+      "vinLookupEnabled" : false,
+      "vinLookupSource" : "vin-lookup.invalid"
     },
     "then" : "registration-open"
   }, {
@@ -8488,7 +8546,9 @@
       "version" : 1,
       "securityPricesEnabled" : false,
       "securityPricesConfigured" : false,
-      "securityPricesSource" : "security-prices.invalid"
+      "securityPricesSource" : "security-prices.invalid",
+      "vinLookupEnabled" : false,
+      "vinLookupSource" : "vin-lookup.invalid"
     }
   }, {
     "state" : "registration-open",
@@ -8535,7 +8595,9 @@
       "version" : 2,
       "securityPricesEnabled" : false,
       "securityPricesConfigured" : false,
-      "securityPricesSource" : "security-prices.invalid"
+      "securityPricesSource" : "security-prices.invalid",
+      "vinLookupEnabled" : false,
+      "vinLookupSource" : "vin-lookup.invalid"
     },
     "then" : "oidc-on"
   }, {
@@ -9105,7 +9167,9 @@
       "version" : 2,
       "securityPricesEnabled" : false,
       "securityPricesConfigured" : false,
-      "securityPricesSource" : "security-prices.invalid"
+      "securityPricesSource" : "security-prices.invalid",
+      "vinLookupEnabled" : false,
+      "vinLookupSource" : "vin-lookup.invalid"
     }
   }, {
     "state" : "oidc-on",
@@ -9166,7 +9230,9 @@
       "version" : 3,
       "securityPricesEnabled" : false,
       "securityPricesConfigured" : false,
-      "securityPricesSource" : "security-prices.invalid"
+      "securityPricesSource" : "security-prices.invalid",
+      "vinLookupEnabled" : false,
+      "vinLookupSource" : "vin-lookup.invalid"
     },
     "then" : "oidc-off"
   }, {
@@ -9193,7 +9259,9 @@
       "version" : 3,
       "securityPricesEnabled" : false,
       "securityPricesConfigured" : false,
-      "securityPricesSource" : "security-prices.invalid"
+      "securityPricesSource" : "security-prices.invalid",
+      "vinLookupEnabled" : false,
+      "vinLookupSource" : "vin-lookup.invalid"
     }
   }, {
     "state" : "oidc-off",
@@ -9777,7 +9845,9 @@
       "version" : 3,
       "securityPricesEnabled" : false,
       "securityPricesConfigured" : false,
-      "securityPricesSource" : "security-prices.invalid"
+      "securityPricesSource" : "security-prices.invalid",
+      "vinLookupEnabled" : false,
+      "vinLookupSource" : "vin-lookup.invalid"
     }
   }, {
     "state" : "admin-stale",
@@ -9856,7 +9926,9 @@
       "version" : 4,
       "securityPricesEnabled" : false,
       "securityPricesConfigured" : false,
-      "securityPricesSource" : "security-prices.invalid"
+      "securityPricesSource" : "security-prices.invalid",
+      "vinLookupEnabled" : false,
+      "vinLookupSource" : "vin-lookup.invalid"
     }
   }, {
     "state" : "admin-conflict",
@@ -9887,7 +9959,9 @@
       "version" : 5,
       "securityPricesEnabled" : false,
       "securityPricesConfigured" : false,
-      "securityPricesSource" : "security-prices.invalid"
+      "securityPricesSource" : "security-prices.invalid",
+      "vinLookupEnabled" : false,
+      "vinLookupSource" : "vin-lookup.invalid"
     },
     "then" : "conflict-saved"
   }, {
@@ -9914,7 +9988,9 @@
       "version" : 5,
       "securityPricesEnabled" : false,
       "securityPricesConfigured" : false,
-      "securityPricesSource" : "security-prices.invalid"
+      "securityPricesSource" : "security-prices.invalid",
+      "vinLookupEnabled" : false,
+      "vinLookupSource" : "vin-lookup.invalid"
     }
   }, {
     "state" : "conflict-saved",
@@ -10498,7 +10574,9 @@
       "version" : 5,
       "securityPricesEnabled" : false,
       "securityPricesConfigured" : false,
-      "securityPricesSource" : "security-prices.invalid"
+      "securityPricesSource" : "security-prices.invalid",
+      "vinLookupEnabled" : false,
+      "vinLookupSource" : "vin-lookup.invalid"
     }
   }, {
     "state" : "oidc-proven",
@@ -11099,7 +11177,9 @@
       "version" : 5,
       "securityPricesEnabled" : false,
       "securityPricesConfigured" : false,
-      "securityPricesSource" : "security-prices.invalid"
+      "securityPricesSource" : "security-prices.invalid",
+      "vinLookupEnabled" : false,
+      "vinLookupSource" : "vin-lookup.invalid"
     }
   }, {
     "state" : "proof-withdrawn",
@@ -11177,7 +11257,9 @@
       "version" : 5,
       "securityPricesEnabled" : false,
       "securityPricesConfigured" : false,
-      "securityPricesSource" : "security-prices.invalid"
+      "securityPricesSource" : "security-prices.invalid",
+      "vinLookupEnabled" : false,
+      "vinLookupSource" : "vin-lookup.invalid"
     }
   }, {
     "state" : "oidc-proven",
@@ -11206,7 +11288,9 @@
       "version" : 6,
       "securityPricesEnabled" : false,
       "securityPricesConfigured" : false,
-      "securityPricesSource" : "security-prices.invalid"
+      "securityPricesSource" : "security-prices.invalid",
+      "vinLookupEnabled" : false,
+      "vinLookupSource" : "vin-lookup.invalid"
     },
     "then" : "password-off"
   }, {
@@ -11233,7 +11317,9 @@
       "version" : 6,
       "securityPricesEnabled" : false,
       "securityPricesConfigured" : false,
-      "securityPricesSource" : "security-prices.invalid"
+      "securityPricesSource" : "security-prices.invalid",
+      "vinLookupEnabled" : false,
+      "vinLookupSource" : "vin-lookup.invalid"
     }
   }, {
     "state" : "password-off",

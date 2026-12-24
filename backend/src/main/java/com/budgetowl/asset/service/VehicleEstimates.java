@@ -12,6 +12,10 @@ import com.budgetowl.asset.persistence.EstimatedVehicles;
 import com.budgetowl.common.ConflictException;
 import com.budgetowl.common.ErrorCode;
 import com.budgetowl.common.Money;
+import com.budgetowl.common.jobs.BackgroundJobs;
+import com.budgetowl.common.jobs.JobRecorder;
+import com.budgetowl.common.jobs.JobResult;
+import com.budgetowl.config.VehicleValueProperties;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -40,14 +44,18 @@ import org.springframework.transaction.support.TransactionTemplate;
  * <p>A day that holds a typed value gets no point: a typed value always wins its day.
  *
  * <p>Every method here runs inside a caller's transaction, with the asset's row already locked, or
- * (the job) in one short transaction of its own per asset. <b>Nothing here logs an amount or a
- * date.</b>
+ * (the job) in one short transaction of its own per asset. The job is a System health job ({@link
+ * #JOB_KEY}, ADR-0070); it is never switched off, and with nothing estimated it finds nothing to
+ * do. <b>Nothing here logs an amount or a date.</b>
  */
 @Component
 public class VehicleEstimates {
 
     /** At most this many vehicles a run; a household has at most 100 assets. */
     static final int PER_RUN = 5_000;
+
+    /** This job's key on the wire. */
+    public static final String JOB_KEY = "VEHICLE_ESTIMATES";
 
     private static final Logger log = LoggerFactory.getLogger(VehicleEstimates.class);
 
@@ -57,17 +65,23 @@ public class VehicleEstimates {
     private final TransactionTemplate transactions;
     private final Clock clock;
 
+    /** The run record System health reads (ADR-0070). */
+    private final JobRecorder job;
+
     public VehicleEstimates(
             AssetRepository assets,
             AssetValueRepository values,
             EstimatedVehicles estimated,
             PlatformTransactionManager transactionManager,
-            Clock clock) {
+            Clock clock,
+            BackgroundJobs jobs,
+            VehicleValueProperties properties) {
         this.assets = assets;
         this.values = values;
         this.estimated = estimated;
         this.transactions = new TransactionTemplate(transactionManager);
         this.clock = clock;
+        this.job = jobs.register(JOB_KEY, properties.refreshEvery());
     }
 
     /**
@@ -163,8 +177,25 @@ public class VehicleEstimates {
      * @return how many vehicles gained or lost a point
      */
     public int refreshAll() {
+        return job.run(this::refreshEach, Run::result).changed();
+    }
+
+    /** One run's tally: what moved, what could not be brought up to date, out of how many. */
+    private record Run(int changed, int failed, int seen) {
+
+        JobResult result() {
+            if (failed == 0) {
+                return JobResult.SUCCEEDED;
+            }
+            return failed == seen ? JobResult.FAILED : JobResult.PARTLY_FAILED;
+        }
+    }
+
+    private Run refreshEach() {
         int changed = 0;
-        for (EstimatedVehicles.Ref ref : estimated.forJob(PER_RUN)) {
+        int failed = 0;
+        List<EstimatedVehicles.Ref> due = estimated.forJob(PER_RUN);
+        for (EstimatedVehicles.Ref ref : due) {
             try {
                 Boolean moved =
                         transactions.execute(
@@ -183,18 +214,19 @@ public class VehicleEstimates {
                 if (Boolean.TRUE.equals(moved)) {
                     changed++;
                 }
-            } catch (RuntimeException failed) {
+            } catch (RuntimeException refused) {
+                failed++;
                 // The type only: a message could carry a value.
                 log.warn(
                         "vehicle estimate not refreshed householdId={} assetId={} reason={}",
                         ref.householdId(),
                         ref.assetId(),
-                        failed.getClass().getSimpleName());
+                        refused.getClass().getSimpleName());
             }
         }
         if (changed > 0) {
             log.info("vehicle estimates refreshed vehicles={}", changed);
         }
-        return changed;
+        return new Run(changed, failed, due.size());
     }
 }

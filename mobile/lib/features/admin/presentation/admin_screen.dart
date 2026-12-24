@@ -68,6 +68,9 @@ class _AdminScreenState extends ConsumerState<AdminScreen> {
   bool _securitySaving = false;
   AppError? _securityError;
   bool? _securitySavedOn;
+  bool _vinSaving = false;
+  AppError? _vinError;
+  bool? _vinSavedOn;
   bool _zoneSaving = false;
   AppError? _zoneError;
   String? _zoneSaved;
@@ -314,6 +317,7 @@ class _AdminScreenState extends ConsumerState<AdminScreen> {
                   if (stale != null && !instance.isStale) Gutter(child: stale),
                   if (_opened?.metalPricesSource != null) _metalPrices(context, _opened!),
                   if (_opened?.securityPricesSource != null) _securityPrices(context, _opened!),
+                  if (_opened?.vinLookupSource != null) _vinLookup(context, _opened!),
                   if (_opened != null) _signingIn(context, _opened!),
                 ],
               ),
@@ -554,6 +558,84 @@ class _AdminScreenState extends ConsumerState<AdminScreen> {
       if (mounted && latest != null) setState(() => _opened = latest);
     } finally {
       if (mounted) setState(() => _securitySaving = false);
+    }
+  }
+
+  /// VIN lookup (ADR-0073): that only the VIN is sent, to whom and when, said whether it is on or
+  /// off.
+  Widget _vinLookup(BuildContext context, InstanceSettings opened) {
+    final l = context.l10n;
+    final on = opened.vinLookupEnabled ?? false;
+    final host = opened.vinLookupSource ?? '';
+    final online = canWriteNow(ref);
+    final error = _vinError;
+    return PlanCard(
+      title: l.admin_vinLookup_heading,
+      children: [
+        CardNote(on ? l.admin_vinLookup_on : l.admin_vinLookup_off),
+        const SizedBox(height: SpaceTokens.s2),
+        for (final sentence in [
+          l.admin_vinLookup_sent_when(host),
+          l.admin_vinLookup_sent_who(host),
+          l.admin_vinLookup_sent_only,
+          l.admin_vinLookup_sent_ip(host),
+        ])
+          Sentence(sentence),
+        CardNote(l.admin_vinLookup_whenOff),
+        if (error != null)
+          Padding(
+            padding: const EdgeInsetsDirectional.only(top: SpaceTokens.s2),
+            child: NoticeBanner(icon: Icons.error_outline, text: context.errorMessage(error)),
+          ),
+        if (_vinSavedOn != null)
+          Padding(
+            padding: const EdgeInsetsDirectional.only(top: SpaceTokens.s2),
+            child: NoticeBanner(
+              success: true,
+              text: _vinSavedOn! ? l.admin_vinLookup_savedOn : l.admin_vinLookup_savedOff,
+            ),
+          ),
+        const SizedBox(height: SpaceTokens.s3),
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: on
+              ? OutlinedButton(
+                  onPressed: _vinSaving || !online ? null : () => _setVinLookup(opened, false),
+                  child: Text(l.admin_vinLookup_turnOff),
+                )
+              : FilledButton(
+                  onPressed: _vinSaving || !online ? null : () => _setVinLookup(opened, true),
+                  child: Text(l.admin_vinLookup_turnOn),
+                ),
+        ),
+      ],
+    );
+  }
+
+  Future<void> _setVinLookup(InstanceSettings opened, bool on) async {
+    setState(() {
+      _vinSaving = true;
+      _vinError = null;
+      _vinSavedOn = null;
+    });
+    try {
+      final saved = await ref.read(adminWriterProvider).saveSettings({
+        'vinLookupEnabled': on,
+        'version': opened.version,
+      });
+      if (!mounted) return;
+      setState(() {
+        _opened = saved;
+        _vinSavedOn = saved.vinLookupEnabled ?? false;
+      });
+    } on AppError catch (error) {
+      if (!mounted) return;
+      setState(() => _vinError = error);
+      await ref.read(settingsProvider.notifier).refresh();
+      final latest = ref.read(settingsProvider).data;
+      if (mounted && latest != null) setState(() => _opened = latest);
+    } finally {
+      if (mounted) setState(() => _vinSaving = false);
     }
   }
 

@@ -939,6 +939,69 @@
   "@admin_versionLabel": {
     "description": "Web en.json \"admin.versionLabel\"."
   },
+  "admin_vinLookup_heading": "VIN lookup",
+  "@admin_vinLookup_heading": {
+    "description": "Web en.json \"admin.vinLookup.heading\"."
+  },
+  "admin_vinLookup_off": "Off. This server sends no VIN anywhere.",
+  "@admin_vinLookup_off": {
+    "description": "Web en.json \"admin.vinLookup.off\"."
+  },
+  "admin_vinLookup_on": "On. Members can look up a car’s VIN.",
+  "@admin_vinLookup_on": {
+    "description": "Web en.json \"admin.vinLookup.on\"."
+  },
+  "admin_vinLookup_savedOff": "VIN lookup is off. Nothing more is sent.",
+  "@admin_vinLookup_savedOff": {
+    "description": "Web en.json \"admin.vinLookup.savedOff\"."
+  },
+  "admin_vinLookup_savedOn": "VIN lookup is on. Members see Look up in a car’s details.",
+  "@admin_vinLookup_savedOn": {
+    "description": "Web en.json \"admin.vinLookup.savedOn\"."
+  },
+  "admin_vinLookup_sent_ip": "{host} sees your server’s IP address.",
+  "@admin_vinLookup_sent_ip": {
+    "description": "Web en.json \"admin.vinLookup.sent.ip\".",
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
+  "admin_vinLookup_sent_only": "Only the VIN is sent. Nothing about the car’s value or your household.",
+  "@admin_vinLookup_sent_only": {
+    "description": "Web en.json \"admin.vinLookup.sent.only\"."
+  },
+  "admin_vinLookup_sent_when": "Only when a member taps Look up, your server sends the VIN to {host}.",
+  "@admin_vinLookup_sent_when": {
+    "description": "Web en.json \"admin.vinLookup.sent.when\".",
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
+  "admin_vinLookup_sent_who": "{host} is NHTSA’s free vehicle decoder, run by the US government.",
+  "@admin_vinLookup_sent_who": {
+    "description": "Web en.json \"admin.vinLookup.sent.who\".",
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
+  "admin_vinLookup_turnOff": "Turn off VIN lookup",
+  "@admin_vinLookup_turnOff": {
+    "description": "Web en.json \"admin.vinLookup.turnOff\"."
+  },
+  "admin_vinLookup_turnOn": "Turn on VIN lookup",
+  "@admin_vinLookup_turnOn": {
+    "description": "Web en.json \"admin.vinLookup.turnOn\"."
+  },
+  "admin_vinLookup_whenOff": "Off, nothing is sent. Details already saved stay.",
+  "@admin_vinLookup_whenOff": {
+    "description": "Web en.json \"admin.vinLookup.whenOff\"."
+  },
   "advice_overBy_bank": "{amount} more than planned came out of {account}.",
   "@advice_overBy_bank": {
     "description": "Web en.json \"advice.overBy.bank\".",
@@ -1500,6 +1563,36 @@
         "type": "String"
       },
       "debt": {
+        "type": "String"
+      }
+    }
+  },
+  "assets_estimated_purchase": "Estimated: bought for {price} in {month}, about {rate}% a year",
+  "@assets_estimated_purchase": {
+    "description": "Web en.json \"assets.estimated.purchase\".",
+    "placeholders": {
+      "price": {
+        "type": "String"
+      },
+      "month": {
+        "type": "String"
+      },
+      "rate": {
+        "type": "String"
+      }
+    }
+  },
+  "assets_estimated_value": "Estimated from {price} in {month}, about {rate}% a year",
+  "@assets_estimated_value": {
+    "description": "Web en.json \"assets.estimated.value\".",
+    "placeholders": {
+      "price": {
+        "type": "String"
+      },
+      "month": {
+        "type": "String"
+      },
+      "rate": {
         "type": "String"
       }
     }
@@ -2970,6 +3063,10 @@
   "@assets_values_save": {
     "description": "Web en.json \"assets.values.save\"."
   },
+  "assets_values_source_ESTIMATE": "Estimated",
+  "@assets_values_source_ESTIMATE": {
+    "description": "Web en.json \"assets.values.source.ESTIMATE\"."
+  },
   "assets_values_source_MANUAL": "Entered by you",
   "@assets_values_source_MANUAL": {
     "description": "Web en.json \"assets.values.source.MANUAL\"."
@@ -2993,6 +3090,193 @@
   "assets_values_value": "Value",
   "@assets_values_value": {
     "description": "Web en.json \"assets.values.value\"."
+  },
+  "assets_vehicle_bought": "Bought for {price} on {date}",
+  "@assets_vehicle_bought": {
+    "description": "Web en.json \"assets.vehicle.bought\".",
+    "placeholders": {
+      "price": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "assets_vehicle_boughtNew": "Bought new",
+  "@assets_vehicle_boughtNew": {
+    "description": "Web en.json \"assets.vehicle.boughtNew\"."
+  },
+  "assets_vehicle_boughtUsed": "Bought used",
+  "@assets_vehicle_boughtUsed": {
+    "description": "Web en.json \"assets.vehicle.boughtUsed\"."
+  },
+  "assets_vehicle_cancel": "Cancel",
+  "@assets_vehicle_cancel": {
+    "description": "Web en.json \"assets.vehicle.cancel\"."
+  },
+  "assets_vehicle_condition_new": "New",
+  "@assets_vehicle_condition_new": {
+    "description": "Web en.json \"assets.vehicle.condition.new\"."
+  },
+  "assets_vehicle_condition_unknown": "Not sure",
+  "@assets_vehicle_condition_unknown": {
+    "description": "Web en.json \"assets.vehicle.condition.unknown\"."
+  },
+  "assets_vehicle_condition_used": "Used",
+  "@assets_vehicle_condition_used": {
+    "description": "Web en.json \"assets.vehicle.condition.used\"."
+  },
+  "assets_vehicle_edit": "Edit details",
+  "@assets_vehicle_edit": {
+    "description": "Web en.json \"assets.vehicle.edit\"."
+  },
+  "assets_vehicle_estimate_how": "Cars lose about 15% a year, and a new one about 20% in its first year.",
+  "@assets_vehicle_estimate_how": {
+    "description": "Web en.json \"assets.vehicle.estimate.how\"."
+  },
+  "assets_vehicle_estimate_needsPurchase": "Add the price paid and the date bought to estimate its value.",
+  "@assets_vehicle_estimate_needsPurchase": {
+    "description": "Web en.json \"assets.vehicle.estimate.needsPurchase\"."
+  },
+  "assets_vehicle_estimate_note": "Worked out on your server from what you paid. Nothing is sent anywhere.",
+  "@assets_vehicle_estimate_note": {
+    "description": "Web en.json \"assets.vehicle.estimate.note\"."
+  },
+  "assets_vehicle_estimate_toggle": "Estimate its value for me",
+  "@assets_vehicle_estimate_toggle": {
+    "description": "Web en.json \"assets.vehicle.estimate.toggle\"."
+  },
+  "assets_vehicle_estimate_typedOff": "Entering a value yourself turns the estimate off.",
+  "@assets_vehicle_estimate_typedOff": {
+    "description": "Web en.json \"assets.vehicle.estimate.typedOff\"."
+  },
+  "assets_vehicle_field_condition": "Bought new or used?",
+  "@assets_vehicle_field_condition": {
+    "description": "Web en.json \"assets.vehicle.field.condition\"."
+  },
+  "assets_vehicle_field_make": "Make",
+  "@assets_vehicle_field_make": {
+    "description": "Web en.json \"assets.vehicle.field.make\"."
+  },
+  "assets_vehicle_field_model": "Model",
+  "@assets_vehicle_field_model": {
+    "description": "Web en.json \"assets.vehicle.field.model\"."
+  },
+  "assets_vehicle_field_modelYear": "Model year",
+  "@assets_vehicle_field_modelYear": {
+    "description": "Web en.json \"assets.vehicle.field.modelYear\"."
+  },
+  "assets_vehicle_field_purchaseDate": "Date bought",
+  "@assets_vehicle_field_purchaseDate": {
+    "description": "Web en.json \"assets.vehicle.field.purchaseDate\"."
+  },
+  "assets_vehicle_field_purchasePrice": "Price paid",
+  "@assets_vehicle_field_purchasePrice": {
+    "description": "Web en.json \"assets.vehicle.field.purchasePrice\"."
+  },
+  "assets_vehicle_field_trim": "Trim",
+  "@assets_vehicle_field_trim": {
+    "description": "Web en.json \"assets.vehicle.field.trim\"."
+  },
+  "assets_vehicle_field_vin": "VIN",
+  "@assets_vehicle_field_vin": {
+    "description": "Web en.json \"assets.vehicle.field.vin\"."
+  },
+  "assets_vehicle_field_vinHint": "17 letters and digits, on your registration or insurance card.",
+  "@assets_vehicle_field_vinHint": {
+    "description": "Web en.json \"assets.vehicle.field.vinHint\"."
+  },
+  "assets_vehicle_field_vinSaved": "The saved VIN ends in {ending}. Type a new one to replace it.",
+  "@assets_vehicle_field_vinSaved": {
+    "description": "Web en.json \"assets.vehicle.field.vinSaved\".",
+    "placeholders": {
+      "ending": {
+        "type": "String"
+      }
+    }
+  },
+  "assets_vehicle_field_yearlyRate": "Yearly drop (%)",
+  "@assets_vehicle_field_yearlyRate": {
+    "description": "Web en.json \"assets.vehicle.field.yearlyRate\"."
+  },
+  "assets_vehicle_field_yearlyRateHint": "From 5 to 40.",
+  "@assets_vehicle_field_yearlyRateHint": {
+    "description": "Web en.json \"assets.vehicle.field.yearlyRateHint\"."
+  },
+  "assets_vehicle_forgetVin": "Forget the saved VIN",
+  "@assets_vehicle_forgetVin": {
+    "description": "Web en.json \"assets.vehicle.forgetVin\"."
+  },
+  "assets_vehicle_invalidRate": "Enter a number from 5 to 40, with at most one decimal.",
+  "@assets_vehicle_invalidRate": {
+    "description": "Web en.json \"assets.vehicle.invalidRate\"."
+  },
+  "assets_vehicle_invalidVin": "A VIN is 17 letters and digits, without I, O or Q.",
+  "@assets_vehicle_invalidVin": {
+    "description": "Web en.json \"assets.vehicle.invalidVin\"."
+  },
+  "assets_vehicle_invalidYear": "Enter a year from 1900 to 2100.",
+  "@assets_vehicle_invalidYear": {
+    "description": "Web en.json \"assets.vehicle.invalidYear\"."
+  },
+  "assets_vehicle_lookedUp": "Filled in from the VIN. Check it, then save.",
+  "@assets_vehicle_lookedUp": {
+    "description": "Web en.json \"assets.vehicle.lookedUp\"."
+  },
+  "assets_vehicle_lookup": "Look up",
+  "@assets_vehicle_lookup": {
+    "description": "Web en.json \"assets.vehicle.lookup\"."
+  },
+  "assets_vehicle_lookupNote": "Look up sends only the VIN to {host}, the US government’s vehicle decoder.",
+  "@assets_vehicle_lookupNote": {
+    "description": "Web en.json \"assets.vehicle.lookupNote\".",
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
+  "assets_vehicle_none": "No details yet.",
+  "@assets_vehicle_none": {
+    "description": "Web en.json \"assets.vehicle.none\"."
+  },
+  "assets_vehicle_notEstimated": "Not estimated. Its value is what you enter.",
+  "@assets_vehicle_notEstimated": {
+    "description": "Web en.json \"assets.vehicle.notEstimated\"."
+  },
+  "assets_vehicle_save": "Save details",
+  "@assets_vehicle_save": {
+    "description": "Web en.json \"assets.vehicle.save\"."
+  },
+  "assets_vehicle_saved": "Details saved.",
+  "@assets_vehicle_saved": {
+    "description": "Web en.json \"assets.vehicle.saved\"."
+  },
+  "assets_vehicle_startFrom": "Start from",
+  "@assets_vehicle_startFrom": {
+    "description": "Web en.json \"assets.vehicle.startFrom\"."
+  },
+  "assets_vehicle_startFrom_PURCHASE": "What I paid",
+  "@assets_vehicle_startFrom_PURCHASE": {
+    "description": "Web en.json \"assets.vehicle.startFrom.PURCHASE\"."
+  },
+  "assets_vehicle_startFrom_VALUE": "My latest value",
+  "@assets_vehicle_startFrom_VALUE": {
+    "description": "Web en.json \"assets.vehicle.startFrom.VALUE\"."
+  },
+  "assets_vehicle_title": "About this car",
+  "@assets_vehicle_title": {
+    "description": "Web en.json \"assets.vehicle.title\"."
+  },
+  "assets_vehicle_vinEnding": "VIN ends in {ending}",
+  "@assets_vehicle_vinEnding": {
+    "description": "Web en.json \"assets.vehicle.vinEnding\".",
+    "placeholders": {
+      "ending": {
+        "type": "String"
+      }
+    }
   },
   "bank_addConnection": "Add another connection",
   "@bank_addConnection": {
@@ -12427,6 +12711,18 @@
   "@error_validation_failed_withdrawal": {
     "description": "Web en.json \"error.validation-failed.withdrawal\"."
   },
+  "error_vin_lookup_off": "VIN lookup is off on this server.",
+  "@error_vin_lookup_off": {
+    "description": "Web en.json \"error.vin-lookup-off\"."
+  },
+  "error_vin_lookup_unavailable": "The VIN lookup didn’t answer. Try again, or fill in the details yourself.",
+  "@error_vin_lookup_unavailable": {
+    "description": "Web en.json \"error.vin-lookup-unavailable\"."
+  },
+  "error_vin_not_decoded": "Nothing is known about that VIN. Check it, or fill in the details yourself.",
+  "@error_vin_not_decoded": {
+    "description": "Web en.json \"error.vin-not-decoded\"."
+  },
   "goals_add": "Add a goal",
   "@goals_add": {
     "description": "Web en.json \"goals.add\"."
@@ -13422,6 +13718,10 @@
   "health_job_NET_WORTH_HISTORY": "Net worth history",
   "@health_job_NET_WORTH_HISTORY": {
     "description": "Web en.json \"health.job.NET_WORTH_HISTORY\"."
+  },
+  "health_job_VEHICLE_ESTIMATES": "Car value estimates",
+  "@health_job_VEHICLE_ESTIMATES": {
+    "description": "Web en.json \"health.job.VEHICLE_ESTIMATES\"."
   },
   "health_job_unknown": "A background job",
   "@health_job_unknown": {

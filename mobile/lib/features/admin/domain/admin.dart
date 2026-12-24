@@ -56,6 +56,8 @@ final class InstanceSettings {
     this.securityPricesEnabled,
     this.securityPricesConfigured = false,
     this.securityPricesSource,
+    this.vinLookupEnabled,
+    this.vinLookupSource,
     this.hasTimeZone = false,
     this.timeZone,
   });
@@ -72,6 +74,8 @@ final class InstanceSettings {
         : json.boolean('securityPricesEnabled'),
     securityPricesConfigured: json.booleanOr('securityPricesConfigured', fallback: false),
     securityPricesSource: json.stringOrNull('securityPricesSource'),
+    vinLookupEnabled: json['vinLookupEnabled'] == null ? null : json.boolean('vinLookupEnabled'),
+    vinLookupSource: json.stringOrNull('vinLookupSource'),
     registrationOpen: json.boolean('registrationOpen'),
     passwordLoginEnabled: json.boolean('passwordLoginEnabled'),
     passwordLoginLocked: json.boolean('passwordLoginLocked'),
@@ -115,6 +119,12 @@ final class InstanceSettings {
 
   /// The host the server would ask for closing prices.
   final String? securityPricesSource;
+
+  /// VIN lookup (ADR-0073). Null from a server a release behind, which gets no switch.
+  final bool? vinLookupEnabled;
+
+  /// The host a VIN would be sent to, from the server's environment.
+  final String? vinLookupSource;
 
   /// Whether the server sends a time zone at all. A server a release behind does not, and gets no
   /// row; a server that does and has none chosen sends `null`, which reads as UTC.

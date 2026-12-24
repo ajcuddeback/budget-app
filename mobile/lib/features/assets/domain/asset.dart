@@ -1,5 +1,6 @@
 import 'package:budget_owl/core/dates/calendar_date.dart';
 import 'package:budget_owl/core/json/json.dart';
+import 'package:budget_owl/features/assets/domain/vehicle.dart';
 import 'package:budget_owl/shared/figures.dart';
 
 /// The shapes `AssetController` sends (assets.md, API). **Every amount is a string** beside its
@@ -8,6 +9,7 @@ import 'package:budget_owl/shared/figures.dart';
 const List<String> assetKinds = ['PROPERTY', 'VEHICLE', 'PRECIOUS_METAL', 'INVESTMENT', 'OTHER'];
 const List<String> metals = ['GOLD', 'SILVER', 'PLATINUM', 'PALLADIUM'];
 const List<String> massUnits = ['TROY_OUNCE', 'GRAM'];
+const List<String> valueSources = ['MANUAL', 'BANK', 'INDEX', 'ESTIMATE'];
 
 /// A decimal string with up to six places — a weight or a purity. Refused at the boundary otherwise.
 String? _decimalOrNull(JsonMap json, String key) {
@@ -88,10 +90,15 @@ final class Asset {
     this.positionCount,
     this.unpricedPositions,
     this.bankLinked = false,
+    this.estimate,
+    this.vehicle,
   });
 
   factory Asset.fromJson(JsonMap json) {
     final price = json.objectOrNull('price');
+    final vehicle = json.objectOrNull('vehicle');
+    final estimate = json.stringOrNull('estimate');
+    final source = json.stringOrNull('valueSource');
     return Asset(
       id: json.string('id'),
       name: json.string('name'),
@@ -121,12 +128,17 @@ final class Asset {
       soldTransactionId: json.stringOrNull('soldTransactionId'),
       soldAccountId: json.stringOrNull('soldAccountId'),
       // A server a release behind sends none of these (#99).
-      valueSource: _oneOfOrNull(json, 'valueSource', const ['MANUAL', 'BANK']),
+      // A source this build does not know is said generally, not refused (#150, #151).
+      valueSource: valueSources.contains(source) ? source : null,
       positionCount: json['positionCount'] == null ? null : json.integer('positionCount'),
       unpricedPositions: json['unpricedPositions'] == null
           ? null
           : json.integer('unpricedPositions'),
       bankLinked: json.booleanOr('bankLinked', fallback: false),
+      // A server a release behind sends neither (#151); an estimate this build does not know is
+      // still an estimate, so it is kept as said.
+      estimate: estimate,
+      vehicle: vehicle == null ? null : VehicleDetails.fromJson(vehicle),
     );
   }
 
@@ -179,6 +191,14 @@ final class Asset {
 
   /// An investment a bank connection values.
   final bool bankLinked;
+
+  /// Which estimate keeps the value: `DEPRECIATION` for a car on its curve (#151), the home's
+  /// `HOUSE_PRICE_INDEX` (#150), or null for none.
+  final String? estimate;
+
+  /// A vehicle's details and its estimate's settings; null for anything else, and from a server a
+  /// release behind.
+  final VehicleDetails? vehicle;
 
   bool get isLive => valuation == 'LIVE_PRICE';
   bool get isInvestment => kind == 'INVESTMENT';

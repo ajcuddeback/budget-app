@@ -703,6 +703,49 @@ class AppLocalizationsEn extends AppLocalizations {
   String get admin_versionLabel => 'Version';
 
   @override
+  String get admin_vinLookup_heading => 'VIN lookup';
+
+  @override
+  String get admin_vinLookup_off => 'Off. This server sends no VIN anywhere.';
+
+  @override
+  String get admin_vinLookup_on => 'On. Members can look up a car’s VIN.';
+
+  @override
+  String get admin_vinLookup_savedOff => 'VIN lookup is off. Nothing more is sent.';
+
+  @override
+  String get admin_vinLookup_savedOn => 'VIN lookup is on. Members see Look up in a car’s details.';
+
+  @override
+  String admin_vinLookup_sent_ip(String host) {
+    return '$host sees your server’s IP address.';
+  }
+
+  @override
+  String get admin_vinLookup_sent_only =>
+      'Only the VIN is sent. Nothing about the car’s value or your household.';
+
+  @override
+  String admin_vinLookup_sent_when(String host) {
+    return 'Only when a member taps Look up, your server sends the VIN to $host.';
+  }
+
+  @override
+  String admin_vinLookup_sent_who(String host) {
+    return '$host is NHTSA’s free vehicle decoder, run by the US government.';
+  }
+
+  @override
+  String get admin_vinLookup_turnOff => 'Turn off VIN lookup';
+
+  @override
+  String get admin_vinLookup_turnOn => 'Turn on VIN lookup';
+
+  @override
+  String get admin_vinLookup_whenOff => 'Off, nothing is sent. Details already saved stay.';
+
+  @override
   String advice_overBy_bank(String amount, String account) {
     return '$amount more than planned came out of $account.';
   }
@@ -1015,6 +1058,16 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String assets_equityNoValue(String owed, String debt) {
     return 'Owes $owed on $debt. Equity appears once this has a value.';
+  }
+
+  @override
+  String assets_estimated_purchase(String price, String month, String rate) {
+    return 'Estimated: bought for $price in $month, about $rate% a year';
+  }
+
+  @override
+  String assets_estimated_value(String price, String month, String rate) {
+    return 'Estimated from $price in $month, about $rate% a year';
   }
 
   @override
@@ -1934,6 +1987,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get assets_values_save => 'Add value';
 
   @override
+  String get assets_values_source_ESTIMATE => 'Estimated';
+
+  @override
   String get assets_values_source_MANUAL => 'Entered by you';
 
   @override
@@ -1951,6 +2007,142 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get assets_values_value => 'Value';
+
+  @override
+  String assets_vehicle_bought(String price, String date) {
+    return 'Bought for $price on $date';
+  }
+
+  @override
+  String get assets_vehicle_boughtNew => 'Bought new';
+
+  @override
+  String get assets_vehicle_boughtUsed => 'Bought used';
+
+  @override
+  String get assets_vehicle_cancel => 'Cancel';
+
+  @override
+  String get assets_vehicle_condition_new => 'New';
+
+  @override
+  String get assets_vehicle_condition_unknown => 'Not sure';
+
+  @override
+  String get assets_vehicle_condition_used => 'Used';
+
+  @override
+  String get assets_vehicle_edit => 'Edit details';
+
+  @override
+  String get assets_vehicle_estimate_how =>
+      'Cars lose about 15% a year, and a new one about 20% in its first year.';
+
+  @override
+  String get assets_vehicle_estimate_needsPurchase =>
+      'Add the price paid and the date bought to estimate its value.';
+
+  @override
+  String get assets_vehicle_estimate_note =>
+      'Worked out on your server from what you paid. Nothing is sent anywhere.';
+
+  @override
+  String get assets_vehicle_estimate_toggle => 'Estimate its value for me';
+
+  @override
+  String get assets_vehicle_estimate_typedOff =>
+      'Entering a value yourself turns the estimate off.';
+
+  @override
+  String get assets_vehicle_field_condition => 'Bought new or used?';
+
+  @override
+  String get assets_vehicle_field_make => 'Make';
+
+  @override
+  String get assets_vehicle_field_model => 'Model';
+
+  @override
+  String get assets_vehicle_field_modelYear => 'Model year';
+
+  @override
+  String get assets_vehicle_field_purchaseDate => 'Date bought';
+
+  @override
+  String get assets_vehicle_field_purchasePrice => 'Price paid';
+
+  @override
+  String get assets_vehicle_field_trim => 'Trim';
+
+  @override
+  String get assets_vehicle_field_vin => 'VIN';
+
+  @override
+  String get assets_vehicle_field_vinHint =>
+      '17 letters and digits, on your registration or insurance card.';
+
+  @override
+  String assets_vehicle_field_vinSaved(String ending) {
+    return 'The saved VIN ends in $ending. Type a new one to replace it.';
+  }
+
+  @override
+  String get assets_vehicle_field_yearlyRate => 'Yearly drop (%)';
+
+  @override
+  String get assets_vehicle_field_yearlyRateHint => 'From 5 to 40.';
+
+  @override
+  String get assets_vehicle_forgetVin => 'Forget the saved VIN';
+
+  @override
+  String get assets_vehicle_invalidRate => 'Enter a number from 5 to 40, with at most one decimal.';
+
+  @override
+  String get assets_vehicle_invalidVin => 'A VIN is 17 letters and digits, without I, O or Q.';
+
+  @override
+  String get assets_vehicle_invalidYear => 'Enter a year from 1900 to 2100.';
+
+  @override
+  String get assets_vehicle_lookedUp => 'Filled in from the VIN. Check it, then save.';
+
+  @override
+  String get assets_vehicle_lookup => 'Look up';
+
+  @override
+  String assets_vehicle_lookupNote(String host) {
+    return 'Look up sends only the VIN to $host, the US government’s vehicle decoder.';
+  }
+
+  @override
+  String get assets_vehicle_none => 'No details yet.';
+
+  @override
+  String get assets_vehicle_notEstimated => 'Not estimated. Its value is what you enter.';
+
+  @override
+  String get assets_vehicle_save => 'Save details';
+
+  @override
+  String get assets_vehicle_saved => 'Details saved.';
+
+  @override
+  String get assets_vehicle_startFrom => 'Start from';
+
+  @override
+  String get assets_vehicle_startFrom_PURCHASE => 'What I paid';
+
+  @override
+  String get assets_vehicle_startFrom_VALUE => 'My latest value';
+
+  @override
+  String get assets_vehicle_title => 'About this car';
+
+  @override
+  String assets_vehicle_vinEnding(String ending) {
+    return 'VIN ends in $ending';
+  }
 
   @override
   String get bank_addConnection => 'Add another connection';
@@ -8174,6 +8366,17 @@ class AppLocalizationsEn extends AppLocalizations {
       'Money taken out of a goal isn\'t recorded from an account.';
 
   @override
+  String get error_vin_lookup_off => 'VIN lookup is off on this server.';
+
+  @override
+  String get error_vin_lookup_unavailable =>
+      'The VIN lookup didn’t answer. Try again, or fill in the details yourself.';
+
+  @override
+  String get error_vin_not_decoded =>
+      'Nothing is known about that VIN. Check it, or fill in the details yourself.';
+
+  @override
   String get goals_add => 'Add a goal';
 
   @override
@@ -8800,6 +9003,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get health_job_NET_WORTH_HISTORY => 'Net worth history';
+
+  @override
+  String get health_job_VEHICLE_ESTIMATES => 'Car value estimates';
 
   @override
   String get health_job_unknown => 'A background job';
