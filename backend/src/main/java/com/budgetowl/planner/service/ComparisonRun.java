@@ -20,6 +20,18 @@ public record ComparisonRun(
         months = List.copyOf(months);
     }
 
+    /** Figures are a household's money; a log line gets the length only. */
+    @Override
+    public String toString() {
+        return "ComparisonRun[months=" + months.size() + "]";
+    }
+
     /** One month's figures on each side, and scenario less real. */
-    public record Month(YearMonth month, Figures real, Figures scenario, Figures difference) {}
+    public record Month(YearMonth month, Figures real, Figures scenario, Figures difference) {
+
+        @Override
+        public String toString() {
+            return "Month[" + month + "]";
+        }
+    }
 }
