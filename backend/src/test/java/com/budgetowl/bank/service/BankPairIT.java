@@ -199,6 +199,45 @@ class BankPairIT extends BankTestBase {
     }
 
     @Test
+    void aRowADebtPaymentNamesIsNeitherPairedNorAskedAbout() {
+        // #170 with #162: a synced row "Match to a bill or debt" made a loan's payment is that
+        // payment's money, so the matcher never takes it as half of a transfer.
+        Linked linked = linked();
+        bank("b1", "Everyday").row("o1", daysAgo(2), "-80.00", "TO SAVINGS");
+        sync(linked);
+        UUID out = rowIn(linked.checking(), "o1");
+        UUID loan =
+                UUID.fromString(
+                        ok(linked.home()
+                                        .owner()
+                                        .post(
+                                                "/api/debts",
+                                                """
+                                                {"name":"Car loan","kind":"INSTALLMENT",
+                                                 "type":"CAR_LOAN","balance":"5000.00",
+                                                 "balanceDate":"%s","apr":"6","minimumPayment":"80"}
+                                                """
+                                                        .formatted(day(30))))
+                                .stringField("id"));
+        ApiResponse linkedPayment =
+                linked.home()
+                        .owner()
+                        .post(
+                                "/api/debts/" + loan + "/payments",
+                                ("{\"paidDate\":\"%s\",\"amount\":\"80.00\","
+                                                + "\"transactionId\":\"%s\",\"recordTransaction\":false}")
+                                        .formatted(day(2), out));
+        assertThat(linkedPayment.status()).as(linkedPayment.body()).isEqualTo(201);
+
+        bank("b2", "Saver").row("i1", daysAgo(1), "80.00", "FROM CHECKING");
+        sync(linked);
+
+        assertThat(groupOf(out)).isNull();
+        assertThat(count("bank_auto_pairs")).isZero();
+        assertThat(overview(linked.home().viewer()).toString()).doesNotContain(out.toString());
+    }
+
+    @Test
     void aTransferToSavingsPairsTooAndATypedRowNeverDoes() {
         Linked linked = linked();
         bank("b1", "Everyday").row("o1", daysAgo(2), "-80.00", "TO SAVINGS");
