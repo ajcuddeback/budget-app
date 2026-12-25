@@ -2576,7 +2576,7 @@ beside it in code:
 | Bound | Value | Where |
 |---|---|---|
 | Debts per household | 50 | `DebtService.MAXIMUM_PER_HOUSEHOLD`, `409 debt-limit-reached` |
-| Payments per debt | 2,000 | `DebtService.MAXIMUM_PAYMENTS_PER_DEBT`, `409 conflict` |
+| Payments per debt | 2,000, not counting a bank loan's corrections (one a day at most, rule 32b of bank-connections.md) | `DebtService.MAXIMUM_PAYMENTS_PER_DEBT`, `409 conflict` |
 | Points in one chart line | 60 | `PayoffPlanService.MAXIMUM_SERIES_POINTS` |
 | Estimated months | 12 | `DebtBalanceService.MAXIMUM_ESTIMATED_MONTHS`, then **stale** |
 | Solves per caller per minute | 60 | `TermsSolveRateLimiter`, `429` with `Retry-After` |

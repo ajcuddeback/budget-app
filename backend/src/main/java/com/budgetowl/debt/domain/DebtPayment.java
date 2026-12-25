@@ -130,6 +130,13 @@ public class DebtPayment implements HouseholdOwned {
     @Column(name = "card_payment_transfer_group_id", updatable = false)
     private UUID cardPaymentTransferGroupId;
 
+    /**
+     * A statement correction a bank loan link wrote (V87, rule 32b): at most one per debt per day,
+     * and outside the payments a debt may hold. Set once, when it is written.
+     */
+    @Column(name = "from_bank", nullable = false, updatable = false)
+    private boolean fromBank;
+
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
@@ -364,6 +371,19 @@ public class DebtPayment implements HouseholdOwned {
         }
         this.plannedExtraId = newPlannedExtraId;
         this.plannedExtraPart = part == null ? null : part.amount();
+    }
+
+    /** Marks a new statement correction as the bank's (rule 32b). */
+    public DebtPayment fromTheBank() {
+        if (provenance != PaymentProvenance.STATEMENT_CORRECTION || id != null) {
+            throw new IllegalStateException("only a new statement correction comes from a bank");
+        }
+        this.fromBank = true;
+        return this;
+    }
+
+    public boolean fromBank() {
+        return fromBank;
     }
 
     /** A blank note is cleared rather than stored: {@code ck_debt_payments_note} refuses one. */

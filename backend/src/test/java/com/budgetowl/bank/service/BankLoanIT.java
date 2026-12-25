@@ -4,11 +4,23 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.budgetowl.api.ApiClient;
 import com.budgetowl.api.ApiResponse;
+import com.budgetowl.debt.service.DebtService;
 import java.math.BigDecimal;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.time.Duration;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.TimeUnit;
+import javax.sql.DataSource;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
 
 /**
  * A loan at the bank tracked as a debt (#165, rule 32b, ADR-0078): each sync records what the bank
@@ -17,6 +29,106 @@ import org.junit.jupiter.api.Test;
 class BankLoanIT extends BankTestBase {
 
     private static final String LOAN = "loan1";
+    private static final String THEIR_HOUSEHOLD = "Lovelace";
+
+    @Autowired private PlatformTransactionManager transactionManager;
+    @Autowired private DataSource dataSource;
+
+    @AfterEach
+    void restoreTheSingletonIndex() {
+        jdbc.update("DELETE FROM households WHERE name = ?", THEIR_HOUSEHOLD);
+        jdbc.execute("DROP INDEX IF EXISTS uq_households_singleton");
+        jdbc.execute("CREATE UNIQUE INDEX uq_households_singleton ON households ((true))");
+    }
+
+    /** Their loan and their real link to it, on a copy of this household's connection. */
+    private record Theirs(UUID debt, UUID link) {}
+
+    private Theirs seedTheirTrackedLoan() {
+        jdbc.execute("DROP INDEX IF EXISTS uq_households_singleton");
+        UUID household = UUID.randomUUID();
+        UUID owner = UUID.randomUUID();
+        UUID debt = UUID.randomUUID();
+        UUID connection = UUID.randomUUID();
+        UUID link = UUID.randomUUID();
+        new TransactionTemplate(transactionManager)
+                .executeWithoutResult(
+                        status -> {
+                            jdbc.update(
+                                    "INSERT INTO users (id, email, display_name)"
+                                            + " VALUES (?, 'ada-elsewhere@example.com', 'Ada')",
+                                    owner);
+                            jdbc.update(
+                                    "INSERT INTO households (id, name, base_currency)"
+                                            + " VALUES (?, ?, 'GBP')",
+                                    household,
+                                    THEIR_HOUSEHOLD);
+                            jdbc.update(
+                                    "INSERT INTO household_members (id, household_id, user_id,"
+                                            + " role) VALUES (?, ?, ?, 'OWNER')",
+                                    UUID.randomUUID(),
+                                    household,
+                                    owner);
+                            jdbc.update(
+                                    "INSERT INTO debts (id, household_id, name, kind, type,"
+                                            + " currency, apr, minimum_payment, anchor_balance,"
+                                            + " anchor_date, balance_source) VALUES (?, ?,"
+                                            + " 'Her loan', 'INSTALLMENT', 'PERSONAL_LOAN', 'GBP',"
+                                            + " 9.5, 150, 3000, CURRENT_DATE, 'CONFIRMED')",
+                                    debt,
+                                    household);
+                            jdbc.update(
+                                    "INSERT INTO bank_connections (id, household_id, provider,"
+                                            + " secret, nonce, key_id, status, confirmed_marker,"
+                                            + " created_by) SELECT ?, ?, provider, secret, nonce,"
+                                            + " key_id, 'OK', gen_random_uuid(), ?"
+                                            + " FROM bank_connections LIMIT 1",
+                                    connection,
+                                    household,
+                                    owner);
+                            jdbc.update(
+                                    "INSERT INTO bank_loan_links (id, household_id,"
+                                            + " connection_id, debt_id, provider_account_hash,"
+                                            + " bank_name, account_name)"
+                                            + " VALUES (?, ?, ?, ?, repeat('c', 64), 'Bank',"
+                                            + " 'Her loan')",
+                                    link,
+                                    household,
+                                    connection,
+                                    debt);
+                        });
+        return new Theirs(debt, link);
+    }
+
+    private long bankCorrections(UUID debt) {
+        return jdbc.queryForObject(
+                "SELECT count(*) FROM debt_payments WHERE debt_id = ? AND from_bank",
+                Long.class,
+                debt);
+    }
+
+    /** Rows dated before the debt's anchor, so they leave its balance alone. */
+    private void seedRows(UUID debt, int count, String provenance, boolean fromBank) {
+        jdbc.update(
+                """
+                INSERT INTO debt_payments (id, household_id, debt_id, paid_date, amount, interest,
+                                           principal, balance_after, provenance, from_bank)
+                SELECT gen_random_uuid(), household_id, id, CURRENT_DATE - 60 - n, 10.0000,
+                       0.0000, 10.0000, 100.0000, ?, ?
+                  FROM debts, generate_series(1, ?) AS n
+                 WHERE id = ?
+                """,
+                provenance,
+                fromBank,
+                count,
+                debt);
+    }
+
+    private ApiResponse logPayment(ApiClient client, UUID debt) {
+        return client.post(
+                "/api/debts/" + debt + "/payments",
+                "{\"paidDate\":\"" + LocalDate.now(ZoneOffset.UTC) + "\",\"amount\":\"150.0000\"}");
+    }
 
     private UUID createLoan(ApiClient client, String name, String balance) {
         ApiResponse made =
@@ -258,5 +370,184 @@ class BankLoanIT extends BankTestBase {
         assertThat(listed.body())
                 .contains("\"linkableDebts\":[{\"debtId\":\"" + debt + "\"")
                 .doesNotContain("\"name\":\"Card\"");
+    }
+
+    /**
+     * A loan with daily interest differs from the arithmetic every day. However often the figure
+     * changes in a day, that day keeps one correction, and a figure back at the arithmetic keeps
+     * none (rule 32b).
+     */
+    @Test
+    void keepsOneBankCorrectionADay() {
+        Household home = seedHousehold();
+        UUID debt = createLoan(home.owner(), "Loan", "5000.00");
+        Bank loan = loanAtTheBank("-4800.00");
+        UUID connection = connect(home.owner());
+        listBankAccounts(home.owner(), connection);
+        ok(save(home.owner(), connection, trackAsLoan(debt)));
+        assertThat(bankCorrections(debt)).isEqualTo(1);
+
+        loan.balance = "-4790.00";
+        forgetQuota();
+        ok(syncNow(home.owner(), connection));
+        loan.balance = "-4785.50";
+        forgetQuota();
+        ok(syncNow(home.owner(), connection));
+
+        assertThat(bankCorrections(debt)).as("one a day").isEqualTo(1);
+        assertThat(debtBalance(home.owner(), debt)).isEqualByComparingTo("4785.50");
+        assertThat(
+                        jdbc.queryForObject(
+                                "SELECT balance_after FROM debt_payments"
+                                        + " WHERE debt_id = ? AND from_bank",
+                                BigDecimal.class,
+                                debt))
+                .isEqualByComparingTo("4785.50");
+
+        loan.balance = "-5000.00";
+        forgetQuota();
+        ok(syncNow(home.owner(), connection));
+
+        assertThat(bankCorrections(debt)).as("back at the arithmetic").isZero();
+        assertThat(debtBalance(home.owner(), debt)).isEqualByComparingTo("5000.00");
+    }
+
+    /** A bank's corrections never fill the cap a household's payments are held to (rule 32b). */
+    @Test
+    void aDebtFullOfBankCorrectionsStillTakesAPaymentAndTheBanksFigure() {
+        Household home = seedHousehold();
+        UUID debt = createLoan(home.owner(), "Loan", "5000.00");
+        Bank loan = loanAtTheBank("-4800.00");
+        UUID connection = connect(home.owner());
+        listBankAccounts(home.owner(), connection);
+        ok(save(home.owner(), connection, trackAsLoan(debt)));
+        seedRows(debt, DebtService.MAXIMUM_PAYMENTS_PER_DEBT, "STATEMENT_CORRECTION", true);
+
+        loan.balance = "-4700.00";
+        forgetQuota();
+        ok(syncNow(home.owner(), connection));
+        assertThat(debtBalance(home.owner(), debt)).isEqualByComparingTo("4700.00");
+
+        ApiResponse paid = logPayment(home.owner(), debt);
+        assertThat(paid.status()).as(paid.body()).isEqualTo(201);
+    }
+
+    @Test
+    void aDebtAtTheCapStillTakesTheBanksFigure() {
+        Household home = seedHousehold();
+        UUID debt = createLoan(home.owner(), "Loan", "5000.00");
+        Bank loan = loanAtTheBank("-4800.00");
+        UUID connection = connect(home.owner());
+        listBankAccounts(home.owner(), connection);
+        ok(save(home.owner(), connection, trackAsLoan(debt)));
+        seedRows(debt, DebtService.MAXIMUM_PAYMENTS_PER_DEBT, "USER_LOGGED", false);
+
+        loan.balance = "-4700.00";
+        forgetQuota();
+        ok(syncNow(home.owner(), connection));
+
+        assertThat(debtBalance(home.owner(), debt)).isEqualByComparingTo("4700.00");
+        assertThat(source(home.owner(), debt)).isEqualTo("LINKED_STATEMENT");
+        assertThat(logPayment(home.owner(), debt).status())
+                .as("the household's own payments are still capped")
+                .isEqualTo(409);
+    }
+
+    /**
+     * A debt deleted while the bank is being asked takes its loan link with it. The sync never
+     * holds that link's row, so it cannot go stale under it: every other account still syncs
+     * (ADR-0078 §4). The sync is held on the debt's lock, deterministically, while it goes.
+     */
+    @Test
+    void aDebtDeletedMidSyncLeavesTheRestOfTheSyncStanding() throws Exception {
+        Household home = seedHousehold();
+        UUID debt = createLoan(home.owner(), "Loan", "5000.00");
+        Bank loan = loanAtTheBank("-4800.00");
+        UUID account = createAccount(home.owner(), "Checking", null);
+        Bank everyday = bank("b1", "Everyday");
+        UUID connection = connect(home.owner());
+        listBankAccounts(home.owner(), connection);
+        ok(save(home.owner(), connection, trackAsLoan(debt), link("b1", account, day(30))));
+        long before = rows(account);
+        loan.balance = "-4790.00";
+        everyday.row("t-mid", daysAgo(1), "-12.50", "Corner shop");
+        forgetQuota();
+
+        try (Connection holder = dataSource.getConnection()) {
+            holder.setAutoCommit(false);
+            try (PreparedStatement lock =
+                    holder.prepareStatement("SELECT id FROM debts WHERE id = ? FOR UPDATE")) {
+                lock.setObject(1, debt);
+                lock.executeQuery().close();
+            }
+            CompletableFuture<ApiResponse> sync =
+                    CompletableFuture.supplyAsync(() -> syncNow(home.owner(), connection));
+            awaitALockWait();
+            try (PreparedStatement delete =
+                    holder.prepareStatement("DELETE FROM debts WHERE id = ?")) {
+                delete.setObject(1, debt);
+                assertThat(delete.executeUpdate()).isEqualTo(1);
+            }
+            holder.commit();
+
+            ApiResponse done = sync.get(60, TimeUnit.SECONDS);
+            assertThat(done.status()).as(done.body()).isEqualTo(200);
+        }
+        assertThat(count("bank_loan_links")).as("gone with its debt").isZero();
+        assertThat(rows(account)).as("the account still synced").isEqualTo(before + 1);
+    }
+
+    /** Waits until a session is waiting on a row lock: the sync, held on the debt. */
+    private void awaitALockWait() throws InterruptedException {
+        Instant deadline = Instant.now().plus(Duration.ofSeconds(30));
+        while (Instant.now().isBefore(deadline)) {
+            Long waiting =
+                    jdbc.queryForObject(
+                            "SELECT count(*) FROM pg_stat_activity"
+                                    + " WHERE wait_event_type = 'Lock'"
+                                    + " AND datname = current_database()",
+                            Long.class);
+            if (waiting != null && waiting > 0) {
+                return;
+            }
+            Thread.sleep(50);
+        }
+        throw new AssertionError("the sync never reached the debt's lock");
+    }
+
+    /** Another household's real debt and link are not found, not merely refused (ADR-0017). */
+    @Test
+    void answersNotFoundForAnotherHouseholdsRealDebtAndLink() {
+        Household home = seedHousehold();
+        loanAtTheBank("-4800.00");
+        UUID connection = connect(home.owner());
+        listBankAccounts(home.owner(), connection);
+        Theirs theirs = seedTheirTrackedLoan();
+
+        ApiResponse intoTheirs = save(home.owner(), connection, trackAsLoan(theirs.debt()));
+        ApiResponse unlinkTheirs = home.owner().delete("/api/bank-loan-links/" + theirs.link());
+
+        assertThat(intoTheirs.status()).as(intoTheirs.body()).isEqualTo(404);
+        assertThat(unlinkTheirs.status()).isEqualTo(404);
+        assertThat(
+                        jdbc.queryForObject(
+                                "SELECT count(*) FROM bank_loan_links WHERE id = ?",
+                                Long.class,
+                                theirs.link()))
+                .as("their link stands")
+                .isEqualTo(1);
+        assertThat(
+                        jdbc.queryForObject(
+                                "SELECT count(*) FROM bank_loan_links WHERE debt_id = ?",
+                                Long.class,
+                                theirs.debt()))
+                .isEqualTo(1);
+        assertThat(
+                        jdbc.queryForObject(
+                                "SELECT anchor_balance FROM debts WHERE id = ?",
+                                BigDecimal.class,
+                                theirs.debt()))
+                .as("their debt untouched")
+                .isEqualByComparingTo("3000");
     }
 }

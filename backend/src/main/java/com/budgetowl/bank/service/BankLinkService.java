@@ -815,15 +815,12 @@ public class BankLinkService {
         if (requested == null) {
             return DebtType.PERSONAL_LOAN;
         }
-        try {
-            DebtType type = DebtType.valueOf(requested);
-            if (DebtBankService.LOAN_TYPES.contains(type)) {
-                return type;
-            }
-        } catch (IllegalArgumentException unknown) {
-            // Refused below, as any other type a loan cannot take.
-        }
-        throw invalid("a loan from the bank is an installment debt", "debtType");
+        // An unknown name is refused as any other type a loan cannot take.
+        return DebtBankService.LOAN_TYPES.stream()
+                .filter(type -> type.name().equals(requested))
+                .findFirst()
+                .orElseThrow(
+                        () -> invalid("a loan from the bank is an installment debt", "debtType"));
     }
 
     /** Whether the investment link goes: anything but tracking it as the same investment. */

@@ -1705,7 +1705,9 @@ public class DebtService {
         DebtFacts before = balances.factsFor(debt);
         Money derived = before.balance();
         Money difference = confirmed.minus(derived);
-        if (!difference.isZero()) {
+        if (source == BalanceSource.LINKED_STATEMENT) {
+            bankCorrection(householdId, debt, asOf, difference, derived);
+        } else if (!difference.isZero()) {
             // This writes a payment row, so it is bound by the same cap as logging one. Checked
             // only inside the `if`: a confirmation that agrees with the derived figure writes
             // nothing, and refusing it at the cap would make a debt at 2,000 payments impossible
@@ -1740,6 +1742,45 @@ public class DebtService {
             debt.settle(before.clearedAt().orElseGet(balances::now));
         }
         return !difference.isZero();
+    }
+
+    /**
+     * The bank's correction for its day (rule 32b): at most one row per debt per day, so a second
+     * differing figure that day amends the first rather than adding to it, and a figure that comes
+     * back to the arithmetic removes it. Outside the payments cap, so no bank fills it.
+     */
+    private void bankCorrection(
+            UUID householdId, Debt debt, LocalDate asOf, Money difference, Money derived) {
+        Currency currency = debt.currency();
+        Optional<DebtPayment> sameDay =
+                payments.findByHouseholdIdAndDebtIdAndPaidDateAndFromBankTrue(
+                        householdId, debt.id(), asOf);
+        if (sameDay.isEmpty()) {
+            if (!difference.isZero()) {
+                payments.saveAndFlush(
+                        DebtPayment.of(
+                                        debt,
+                                        asOf,
+                                        difference.negated(),
+                                        Money.zero(currency),
+                                        derived,
+                                        PaymentProvenance.STATEMENT_CORRECTION)
+                                .fromTheBank());
+            }
+            return;
+        }
+        if (difference.isZero()) {
+            return;
+        }
+        DebtPayment row = sameDay.get();
+        Money amended = Money.of(row.amount(), currency).minus(difference);
+        if (amended.isZero()) {
+            // Flushed by the anchor's own query below, which reads this table.
+            payments.delete(row);
+        } else {
+            row.correctAmount(amended);
+            payments.saveAndFlush(row);
+        }
     }
 
     /** A balance's date: see {@link DebtDates} — not before 1900, not after today anywhere. */

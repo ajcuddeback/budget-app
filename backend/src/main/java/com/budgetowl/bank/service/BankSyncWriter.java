@@ -83,6 +83,7 @@ public class BankSyncWriter {
     private final BankInvestmentLinkRepository investmentLinks;
     private final BankLoanLinkRepository loanLinks;
     private final DebtBankService debtsBank;
+    private final BankLoanRecorder loans;
     private final AssetRepository assets;
     private final InvestmentBankService investments;
     private final Clock clock;
@@ -100,6 +101,7 @@ public class BankSyncWriter {
             BankInvestmentLinkRepository investmentLinks,
             BankLoanLinkRepository loanLinks,
             DebtBankService debtsBank,
+            BankLoanRecorder loans,
             AssetRepository assets,
             InvestmentBankService investments,
             Clock clock) {
@@ -115,6 +117,7 @@ public class BankSyncWriter {
         this.investmentLinks = investmentLinks;
         this.loanLinks = loanLinks;
         this.debtsBank = debtsBank;
+        this.loans = loans;
         this.assets = assets;
         this.investments = investments;
         this.clock = clock;
@@ -306,13 +309,15 @@ public class BankSyncWriter {
 
     /**
      * Records what the bank says is owed as the debt's balance for its day. Nothing the bank sends
-     * here can fail the sync: what cannot be applied is flagged and left out.
+     * here can fail the sync: what cannot be applied is flagged and left out. Every write, the
+     * link's included, is in the debt's own transaction ({@link BankLoanRecorder}): this one never
+     * holds a loan link's row, so a debt deleted meanwhile cannot roll the sync back.
      *
      * @return whether the link fell short (missing, another currency, or not recorded)
      */
     private boolean loan(BankLoanLink link, ProviderAccount bank) {
         if (bank == null || bank.balance().isEmpty()) {
-            link.flagged(LoanLinkFlag.MISSING);
+            loans.flag(link, LoanLinkFlag.MISSING);
             return true;
         }
         Money balance = bank.balance().get();
@@ -322,7 +327,7 @@ public class BankSyncWriter {
             return false;
         }
         if (currency.filter(debtCurrency.get()::equals).isEmpty()) {
-            link.flagged(LoanLinkFlag.CURRENCY_MISMATCH);
+            loans.flag(link, LoanLinkFlag.CURRENCY_MISMATCH);
             return true;
         }
         Money owed = LoanBalance.owed(balance);
@@ -330,7 +335,7 @@ public class BankSyncWriter {
         LocalDate day = LocalDate.ofInstant(at, clock.getZone());
         DebtBankService.Recorded recorded;
         try {
-            recorded = debtsBank.recordFromSync(link.householdId(), link.debtId(), owed, day);
+            recorded = loans.record(link, owed, day, at);
         } catch (RuntimeException failed) {
             // Its own transaction rolled back, and only that: every other account still syncs.
             // Ids only; the exception's text could carry a figure.
@@ -339,15 +344,10 @@ public class BankSyncWriter {
                     link.householdId(),
                     link.id(),
                     failed.getClass().getSimpleName());
-            link.flagged(LoanLinkFlag.NOT_RECORDED);
+            loans.flag(link, LoanLinkFlag.NOT_RECORDED);
             return true;
         }
-        if (recorded == DebtBankService.Recorded.NOT_ALLOWED) {
-            link.flagged(LoanLinkFlag.NOT_RECORDED);
-            return true;
-        }
-        link.bankSays(owed, at);
-        return false;
+        return recorded == DebtBankService.Recorded.NOT_ALLOWED;
     }
 
     /** Accounts are locked one by one as the links are walked, so their order matters. */

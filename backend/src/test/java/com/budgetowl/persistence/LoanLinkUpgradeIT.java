@@ -47,6 +47,8 @@ class LoanLinkUpgradeIT {
             PayoffPlanExtraUpgradeIT.household(owner, OWNER, "ada@example.com", DEMO, "Demo");
             debt(owner, LOAN, "Personal loan", "INSTALLMENT", "PERSONAL_LOAN", "4800.0000");
             debt(owner, CARD, "Travel card", "CREDIT_CARD", "CREDIT_CARD", "320.0000");
+            payment(owner, "USER_LOGGED", "150.0000");
+            payment(owner, "STATEMENT_CORRECTION", "-4.1000");
             owner.commit();
         } catch (SQLException e) {
             throw new IllegalStateException("could not seed the V83 database", e);
@@ -69,6 +71,23 @@ class LoanLinkUpgradeIT {
                 type,
                 balance,
                 STATED);
+    }
+
+    /** A payment and a correction the household made, after the anchor so they count. */
+    private static void payment(Connection owner, String provenance, String amount)
+            throws SQLException {
+        PayoffPlanExtraUpgradeIT.update(
+                owner,
+                "INSERT INTO debt_payments (id, household_id, debt_id, paid_date, amount,"
+                        + " interest, principal, balance_after, provenance)"
+                        + " VALUES (gen_random_uuid(), ?, ?, ?, ?::numeric, 0, ?::numeric, 4650,"
+                        + " ?)",
+                DEMO,
+                LOAN,
+                STATED.plusDays(1),
+                amount,
+                amount,
+                provenance);
     }
 
     @Autowired private JdbcTemplate jdbc;
@@ -100,6 +119,35 @@ class LoanLinkUpgradeIT {
         assertThat(debts.list(OWNER, false).debts())
                 .hasSize(2)
                 .allSatisfy(view -> assertThat(view.balanceSource()).isEqualTo("CONFIRMED"));
+    }
+
+    @Test
+    void every_existing_payment_is_the_households_and_counts_toward_the_cap() {
+        assertThat(
+                        jdbc.queryForList(
+                                "SELECT from_bank FROM debt_payments WHERE debt_id = ?",
+                                Boolean.class,
+                                LOAN))
+                .hasSize(2)
+                .containsOnly(false);
+        assertThat(
+                        jdbc.queryForObject(
+                                """
+                                SELECT count(*) FROM pg_indexes
+                                 WHERE tablename = 'debt_payments'
+                                   AND indexname = 'ux_debt_payments_bank_day'
+                                """,
+                                Integer.class))
+                .isEqualTo(1);
+        assertThat(
+                        jdbc.queryForObject(
+                                """
+                                SELECT count(*) FROM pg_constraint
+                                 WHERE conrelid = 'debt_payments'::regclass
+                                   AND conname = 'ck_debt_payments_from_bank_correction'
+                                """,
+                                Integer.class))
+                .isEqualTo(1);
     }
 
     @Test

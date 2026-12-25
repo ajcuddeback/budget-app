@@ -268,6 +268,7 @@ class AuthorizationIT extends ApiTestBase {
                 new Endpoint("DELETE", "/api/bank-account-links/" + any, null),
                 new Endpoint("DELETE", "/api/bank-account-links/" + any + "/unreadable-rows", null),
                 new Endpoint("DELETE", "/api/bank-investment-links/" + any, null),
+                new Endpoint("DELETE", "/api/bank-loan-links/" + any, null),
                 new Endpoint("GET", "/api/admin/bank-connections/events", null));
     }
 

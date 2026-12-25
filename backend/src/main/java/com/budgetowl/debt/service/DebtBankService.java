@@ -169,22 +169,13 @@ public class DebtBankService {
         return debts.findByIdAndHouseholdId(debtId, householdId).map(Debt::currency);
     }
 
-    /** Records the bank's figure inside the caller's transaction: a link being saved. */
+    /**
+     * Records the bank's figure inside the caller's transaction: a link being saved, or a sync's
+     * own transaction for this one debt (the bank's {@code BankLoanRecorder}), so a refusal or a
+     * busy row leaves every other account's sync as it was.
+     */
     @Transactional(propagation = Propagation.MANDATORY)
     public Recorded record(UUID householdId, UUID debtId, Money owed, LocalDate asOf) {
-        return apply(householdId, debtId, owed, asOf);
-    }
-
-    /**
-     * Records the bank's figure from a sync, in its own transaction, so a refusal or a busy row
-     * leaves every other account's sync as it was.
-     */
-    @Transactional(propagation = Propagation.REQUIRES_NEW)
-    public Recorded recordFromSync(UUID householdId, UUID debtId, Money owed, LocalDate asOf) {
-        return apply(householdId, debtId, owed, asOf);
-    }
-
-    private Recorded apply(UUID householdId, UUID debtId, Money owed, LocalDate asOf) {
         Objects.requireNonNull(owed, "owed");
         if (owed.isNegative()) {
             throw new IllegalArgumentException("what is owed is never negative");

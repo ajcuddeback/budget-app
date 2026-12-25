@@ -9,7 +9,8 @@
 -- LINKED_STATEMENT, legal in debts.balance_source since V20 and kept in debt_anchors). The link
 -- service keeps a bank account in at most one of the three tables, under the connection's lock.
 --
--- Additive: a new table, empty on every existing install, so nothing an installed release reads
+-- Additive: a new table, empty on every existing install, and a debt_payments column whose default
+-- is what every existing row is (none came from a bank), so nothing an installed release reads
 -- changes. Scoped as every bank table is: composite foreign keys on (id, household_id), so a link
 -- cannot point into another household. Disconnecting (deleting the connection) or deleting the
 -- debt deletes the link and nothing else; the debt and its recorded balances stay.
@@ -57,3 +58,18 @@ CREATE INDEX ix_bank_loan_links_connection_id ON bank_loan_links (connection_id)
 COMMENT ON TABLE bank_loan_links IS
     'A loan at the bank tracked as a debt: each sync records what the bank says is owed as the '
     'debt''s balance for its day. It never writes a ledger row (rule 32b).';
+
+-- A correction the bank's figure wrote (rule 32b). At most one per debt per day: a second
+-- differing figure that day amends it, so a daily-interest loan adds a row a day at most. These
+-- rows do not count toward the payments a debt may hold (DebtService.MAXIMUM_PAYMENTS_PER_DEBT),
+-- so the bank can never stop the household logging a payment.
+ALTER TABLE debt_payments ADD COLUMN from_bank boolean NOT NULL DEFAULT false;
+
+ALTER TABLE debt_payments ADD CONSTRAINT ck_debt_payments_from_bank_correction
+    CHECK (NOT from_bank OR provenance = 'STATEMENT_CORRECTION');
+
+CREATE UNIQUE INDEX ux_debt_payments_bank_day ON debt_payments (debt_id, paid_date)
+    WHERE from_bank;
+
+COMMENT ON COLUMN debt_payments.from_bank IS
+    'A statement correction written by a bank loan link: one per debt per day, outside the cap.';

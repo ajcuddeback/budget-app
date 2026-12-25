@@ -1248,7 +1248,9 @@ public class DebtPaymentService {
      */
     static void requireRoomForAPayment(
             DebtPaymentRepository payments, UUID householdId, UUID debtId) {
-        if (payments.countByHouseholdIdAndDebtId(householdId, debtId)
+        // A bank's corrections are left out: a daily-interest loan would otherwise fill the cap
+        // and stop the household logging a payment (rule 32b).
+        if (payments.countByHouseholdIdAndDebtIdAndFromBankFalse(householdId, debtId)
                 >= DebtService.MAXIMUM_PAYMENTS_PER_DEBT) {
             throw new ConflictException(
                     ErrorCode.CONFLICT, "this debt already has the most payments we allow");

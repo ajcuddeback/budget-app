@@ -66,7 +66,7 @@ class DebtBankServiceTest {
         derived("4900.00");
 
         DebtBankService.Recorded recorded =
-                bank.recordFromSync(HOUSEHOLD, DEBT, usd("4800.00"), TODAY.minusDays(1));
+                bank.record(HOUSEHOLD, DEBT, usd("4800.00"), TODAY.minusDays(1));
 
         assertThat(recorded).isEqualTo(DebtBankService.Recorded.RECORDED);
         verify(service)
@@ -102,7 +102,7 @@ class DebtBankServiceTest {
         when(debt.balanceSource()).thenReturn(BalanceSource.LINKED_STATEMENT);
         derived("4800.00");
 
-        assertThat(bank.recordFromSync(HOUSEHOLD, DEBT, usd("4800.0000"), TODAY))
+        assertThat(bank.record(HOUSEHOLD, DEBT, usd("4800.0000"), TODAY))
                 .isEqualTo(DebtBankService.Recorded.UNCHANGED);
         verify(service, never()).reanchor(any(), any(), any(), any(), any(), any());
         verify(debts, never()).saveAndFlush(any());
@@ -114,13 +114,13 @@ class DebtBankServiceTest {
         when(debt.balanceSource()).thenReturn(BalanceSource.LINKED_STATEMENT);
         derived("4800.00");
 
-        assertThat(bank.recordFromSync(HOUSEHOLD, DEBT, usd("4650.00"), TODAY))
+        assertThat(bank.record(HOUSEHOLD, DEBT, usd("4650.00"), TODAY))
                 .isEqualTo(DebtBankService.Recorded.RECORDED);
     }
 
     @Test
     void leavesALaterAnchorStanding() {
-        assertThat(bank.recordFromSync(HOUSEHOLD, DEBT, usd("4800.00"), TODAY.minusDays(8)))
+        assertThat(bank.record(HOUSEHOLD, DEBT, usd("4800.00"), TODAY.minusDays(8)))
                 .isEqualTo(DebtBankService.Recorded.OLDER);
         verify(service, never()).reanchor(any(), any(), any(), any(), any(), any());
     }
@@ -128,17 +128,17 @@ class DebtBankServiceTest {
     @Test
     void refusesADebtThatCanNoLongerBeKept() {
         when(debt.isArchived()).thenReturn(true);
-        assertThat(bank.recordFromSync(HOUSEHOLD, DEBT, usd("1"), TODAY))
+        assertThat(bank.record(HOUSEHOLD, DEBT, usd("1"), TODAY))
                 .isEqualTo(DebtBankService.Recorded.NOT_ALLOWED);
 
         when(debt.isArchived()).thenReturn(false);
         when(debt.isBalanceFromAccount()).thenReturn(true);
-        assertThat(bank.recordFromSync(HOUSEHOLD, DEBT, usd("1"), TODAY))
+        assertThat(bank.record(HOUSEHOLD, DEBT, usd("1"), TODAY))
                 .isEqualTo(DebtBankService.Recorded.NOT_ALLOWED);
 
         when(debt.isBalanceFromAccount()).thenReturn(false);
         when(debt.kind()).thenReturn(DebtKind.CREDIT_CARD);
-        assertThat(bank.recordFromSync(HOUSEHOLD, DEBT, usd("1"), TODAY))
+        assertThat(bank.record(HOUSEHOLD, DEBT, usd("1"), TODAY))
                 .isEqualTo(DebtBankService.Recorded.NOT_ALLOWED);
         verify(service, never()).reanchor(any(), any(), any(), any(), any(), any());
     }
@@ -146,7 +146,7 @@ class DebtBankServiceTest {
     @Test
     void refusesAFigureInAnotherCurrency() {
         assertThat(
-                        bank.recordFromSync(
+                        bank.record(
                                 HOUSEHOLD,
                                 DEBT,
                                 Money.of(BigDecimal.ONE, Currency.getInstance("EUR")),
@@ -156,7 +156,7 @@ class DebtBankServiceTest {
 
     @Test
     void refusesANegativeFigure() {
-        assertThatThrownBy(() -> bank.recordFromSync(HOUSEHOLD, DEBT, usd("-1"), TODAY))
+        assertThatThrownBy(() -> bank.record(HOUSEHOLD, DEBT, usd("-1"), TODAY))
                 .isInstanceOf(IllegalArgumentException.class);
     }
 

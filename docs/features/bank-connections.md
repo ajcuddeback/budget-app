@@ -374,12 +374,15 @@ on `POST /api/transfers`.
     is owed as the debt's balance for the bank's day: the sign is dropped (SimpleFIN gives a
     liability as negative; some banks send what is owed as positive), the figure becomes the debt's
     anchor with the source `LINKED_STATEMENT` through the step Confirm balance takes (a figure that
-    disagrees with the arithmetic writes a correction row; every anchor is kept for the history), a
+    disagrees with the arithmetic writes a correction row, one a day at most, which a second
+    differing figure that day amends and which never counts toward the debt's payments cap; every
+    anchor is kept for the history), a
     figure older than the debt's anchor is not recorded, one dated ahead is recorded for today, and
     the same figure for the same day writes nothing. It writes **no ledger row**: the loan's rows
     are the other side of payments already recorded from checking. Another currency, no balance, or
     a debt that can no longer be kept (archived, held at a card) flags the link and never fails the
-    sync. One debt is kept by one bank loan at most. Unlinking (**Don't sync**, or `DELETE
+    sync; the link's figure and flag are written in the debt's own transaction, so a debt deleted
+    mid-sync fails nothing else. One debt is kept by one bank loan at most. Unlinking (**Don't sync**, or `DELETE
     /api/bank-loan-links/{id}`) keeps the debt and every balance recorded. The debt page says
     *"Updated from your bank on {date}"*; the payoff plan, net worth and history read the anchors as
     they already do. A household's own Confirm balance is replaced by the next sync's figure.
