@@ -133,7 +133,7 @@ class BankConnectionsConfigTest {
         order.verify(statement)
                 .execute(
                         "SELECT pg_advisory_xact_lock("
-                                + BankConnectionsConfig.KEY_DECISION_LOCK
+                                + BankConnectionsConfig.STARTUP_DECISION_LOCK
                                 + ")");
         order.verify(statement).executeQuery(StoredSealedKeys.KEY_IDS);
         order.verify(connection).commit();

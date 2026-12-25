@@ -36,7 +36,7 @@ public class BankConnectionsConfig {
      * Fixed key of the Postgres advisory lock start-up decides under, so two servers starting on
      * one database never both find nothing sealed and each make a key. "BowlKey" and a 1.
      */
-    static final long KEY_DECISION_LOCK = 0x426F776C4B657901L;
+    static final long STARTUP_DECISION_LOCK = 0x426F776C4B657901L;
 
     private static final Logger log = LoggerFactory.getLogger(BankConnectionsConfig.class);
 
@@ -79,7 +79,7 @@ public class BankConnectionsConfig {
             try {
                 JdbcTemplate jdbc =
                         new JdbcTemplate(new SingleConnectionDataSource(connection, true));
-                jdbc.execute("SELECT pg_advisory_xact_lock(" + KEY_DECISION_LOCK + ")");
+                jdbc.execute("SELECT pg_advisory_xact_lock(" + STARTUP_DECISION_LOCK + ")");
                 SecretSealer chosen = decide(properties, () -> StoredSealedKeys.read(jdbc));
                 connection.commit();
                 return chosen;
