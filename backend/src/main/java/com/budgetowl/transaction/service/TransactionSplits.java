@@ -187,6 +187,10 @@ public class TransactionSplits {
         if (cashBacks.existsByHouseholdIdAndTransactionId(householdId, transaction.id())) {
             throw split("this transaction is a card's cash back", "cash-back");
         }
+        // A debt payment that names the row (#170) counted the loan down by all of it.
+        if (splits.isDebtPayment(householdId, transaction.id())) {
+            throw split("a debt payment holds the whole of this transaction", "debt-payment");
+        }
         // Money moved to or from an investment (#161) is neither spending nor income as a whole,
         // so there is no category to share out. Take it out of the investment first.
         if (investmentMoves.existsByHouseholdIdAndTransactionId(householdId, transaction.id())) {

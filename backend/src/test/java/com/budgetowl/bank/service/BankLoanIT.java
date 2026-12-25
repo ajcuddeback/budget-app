@@ -201,6 +201,57 @@ class BankLoanIT extends BankTestBase {
     }
 
     @Test
+    void aPaymentLinkedToARowIsNotCountedTwiceAgainstTheBanksFigure() {
+        // #170: a debt payment linked to a row the household recorded, then a sync whose figure
+        // already has that payment in it. The bank's figure is the balance; the payment is not
+        // taken off it a second time, and the account never moves for the link.
+        Household home = seedHousehold();
+        UUID debt = createLoan(home.owner(), "Car repair loan", "5000.00");
+        Bank loan = loanAtTheBank("-4800.00");
+        UUID connection = connect(home.owner());
+        listBankAccounts(home.owner(), connection);
+        ok(save(home.owner(), connection, trackAsLoan(debt)));
+        assertThat(debtBalance(home.owner(), debt)).isEqualByComparingTo("4800.00");
+        UUID checking = createAccount(home.owner(), "Checking", null);
+        String today = LocalDate.now(ZoneOffset.UTC).toString();
+        UUID row = createTransaction(home.owner(), checking, today, "-150.00", null);
+        BigDecimal account =
+                new BigDecimal(
+                        ok(home.owner().get("/api/accounts/" + checking)).stringField("balance"));
+
+        ApiResponse linked =
+                home.owner()
+                        .post(
+                                "/api/debts/" + debt + "/payments",
+                                ("{\"paidDate\":\"%s\",\"amount\":\"150.00\","
+                                                + "\"transactionId\":\"%s\",\"recordTransaction\":false}")
+                                        .formatted(today, row));
+        assertThat(linked.status()).as(linked.body()).isEqualTo(201);
+        assertThat(debtBalance(home.owner(), debt)).isLessThan(new BigDecimal("4800.00"));
+
+        loan.balance = "-4650.00";
+        forgetQuota();
+        ok(syncNow(home.owner(), connection));
+
+        assertThat(debtBalance(home.owner(), debt))
+                .as("the bank's figure, with the payment in it once")
+                .isEqualByComparingTo("4650.00");
+        assertThat(
+                        new BigDecimal(
+                                ok(home.owner().get("/api/accounts/" + checking))
+                                        .stringField("balance")))
+                .isEqualByComparingTo(account);
+        assertThat(
+                        jdbc.queryForObject(
+                                "SELECT count(*) FROM debt_payments WHERE debt_id = ?"
+                                        + " AND transaction_id = ?",
+                                Long.class,
+                                debt,
+                                row))
+                .isEqualTo(1);
+    }
+
+    @Test
     void readsAPositiveFigureAsWhatIsOwedToo() {
         Household home = seedHousehold();
         UUID debt = createLoan(home.owner(), "Student loan", "2000.00");

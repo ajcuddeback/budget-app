@@ -219,10 +219,27 @@ public class DebtPaymentService {
         Currency currency = debt.currency();
         Money amount =
                 AmountText.parse(requested.amount(), currency, AmountText.Sign.POSITIVE, "amount");
-        // The bank's row says when the money moved, as a linked transaction does for a bill.
-        LocalDate paidDate =
-                requireNotInTheFuture(
-                        bankRow == null ? requested.paidDate() : bankRow.date(), "paidDate");
+        // The row the payment names, typed, imported or synced (#170), checked under its lock and
+        // the debt's: money out in the debt's currency that nothing else owns, and at least as much
+        // as the payment says went to the loan.
+        Transaction linkedRow =
+                requested.transactionId() == null
+                        ? null
+                        : links.requireSpendingRow(
+                                requested.transactionId(), household.id(), currency);
+        if (linkedRow != null && amount.amount().compareTo(linkedRow.amount().negate()) > 0) {
+            throw new InvalidRequestException(
+                    ErrorCode.VALIDATION_FAILED,
+                    "a payment cannot be more than the transaction it names",
+                    Map.of("field", "amount", "reason", "more-than-the-row"));
+        }
+        // The bank's row says when the money moved, as a linked transaction does for a bill, and so
+        // does a row the household recorded.
+        LocalDate movedOn =
+                bankRow != null
+                        ? bankRow.date()
+                        : linkedRow != null ? linkedRow.date() : requested.paidDate();
+        LocalDate paidDate = requireNotInTheFuture(movedOn, "paidDate");
         if (expected != null && requested.billOccurrenceId() != null) {
             // What the bill carries is the debt's terms in the month the payment is dated in
             // (ADR-0056), and the bill's amount on the day.
@@ -241,8 +258,8 @@ public class DebtPaymentService {
 
         DebtPayment payment = draft(debt, paidDate, amount, PaymentProvenance.USER_LOGGED).row();
         payment.annotate(requested.note());
-        if (requested.transactionId() != null) {
-            payment.settledBy(link(requested.transactionId(), household.id(), payment.id()));
+        if (linkedRow != null) {
+            payment.settledBy(link(linkedRow.id(), household.id(), payment.id()));
         }
         if (bankRow != null) {
             if (!links.requireAccount(bankRow.accountId(), household.id())
@@ -517,7 +534,13 @@ public class DebtPaymentService {
             }
             case Change.Cleared<UUID> ignored -> payment.settledBy(null);
             case Change.SetTo<UUID> settled ->
-                    payment.settledBy(link(settled.value(), household.id(), payment.id()));
+                    payment.settledBy(
+                            link(
+                                    links.requireSpendingRow(
+                                                    settled.value(), household.id(), currency)
+                                            .id(),
+                                    household.id(),
+                                    payment.id()));
         }
         switch (changes.paidFromAccountId()) {
             case Change.Unchanged<UUID> ignored -> {

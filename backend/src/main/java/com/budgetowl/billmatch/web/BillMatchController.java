@@ -78,7 +78,12 @@ public class BillMatchController {
     }
 
     /** Mark paid, from a question: one of its choices. */
-    public record MarkPaidRequest(@NotNull UUID billId, @NotNull LocalDate dueDate) {}
+    /**
+     * One of the item's choices. {@code countExtra} answers "Count the extra $X toward {Month}'s
+     * planned extra?" (#170): optional, and without it the answer is the plain Mark paid.
+     */
+    public record MarkPaidRequest(
+            @NotNull UUID billId, @NotNull LocalDate dueDate, Boolean countExtra) {}
 
     /** The marks Home's line listed. */
     public record ReviewedRequest(@NotNull @Size(max = 100) List<@NotNull UUID> ids) {}
@@ -147,11 +152,41 @@ public class BillMatchController {
             BigDecimal amount,
             String payeeName,
             String accountName,
-            List<ChoiceResponse> choices) {
+            List<ChoiceResponse> choices,
+            CountExtraResponse countExtra) {
 
         @Override
         public String toString() {
             return "AskResponse[" + id + "]";
+        }
+    }
+
+    /**
+     * "Count the extra $X toward {Month}'s planned extra?" (#170): on an out-of-range question
+     * about a debt's bill paid by more than it was due, in a month with a planned extra for that
+     * debt that still has something left. Null on every other question, which a client that does
+     * not know this field shows as before.
+     *
+     * @param month {@code YYYY-MM}
+     * @param amount a plain money string: what of the payment would count toward it
+     */
+    public record CountExtraResponse(
+            UUID plannedExtraId, String month, BigDecimal amount, UUID debtId, String debtName) {
+
+        static CountExtraResponse of(BillMatchInbox.CountExtra offer) {
+            return offer == null
+                    ? null
+                    : new CountExtraResponse(
+                            offer.plannedExtraId(),
+                            offer.month().toString(),
+                            offer.amount(),
+                            offer.debtId(),
+                            offer.debtName());
+        }
+
+        @Override
+        public String toString() {
+            return "CountExtraResponse[" + plannedExtraId + "]";
         }
     }
 
@@ -269,7 +304,8 @@ public class BillMatchController {
                                                                                 choice.high(),
                                                                                 choice
                                                                                         .amountVaries()))
-                                                        .toList()))
+                                                        .toList(),
+                                                CountExtraResponse.of(ask.countExtra())))
                         .toList(),
                 found.asksTotal(),
                 found.currency());
@@ -287,7 +323,8 @@ public class BillMatchController {
             TransportAuthentication caller,
             @PathVariable UUID id,
             @Valid @RequestBody MarkPaidRequest request) {
-        inbox.markPaid(caller.userId(), id, request.billId(), request.dueDate());
+        inbox.markPaid(
+                caller.userId(), id, request.billId(), request.dueDate(), request.countExtra());
     }
 
     @PostMapping("/api/bill-matches/{id}/not-this-bill")

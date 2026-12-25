@@ -9,6 +9,7 @@ import com.budgetowl.bill.service.BillsForPeriod;
 import com.budgetowl.billmatch.domain.AskReason;
 import com.budgetowl.billmatch.domain.BillMatchOutcome;
 import com.budgetowl.billmatch.domain.BillMatchOutcome.Kind;
+import com.budgetowl.billmatch.domain.ExtraCount;
 import com.budgetowl.billmatch.domain.StatementMatch;
 import com.budgetowl.billmatch.domain.StatementMatch.Names;
 import com.budgetowl.billmatch.domain.StatementMatch.OpenDate;
@@ -17,11 +18,14 @@ import com.budgetowl.billmatch.persistence.BillMatchOutcomeRepository;
 import com.budgetowl.common.ConflictException;
 import com.budgetowl.common.ErrorCode;
 import com.budgetowl.common.NotFoundException;
+import com.budgetowl.debt.domain.Debt;
+import com.budgetowl.debt.service.PlannedExtraService;
 import com.budgetowl.household.domain.Household;
 import com.budgetowl.household.domain.HouseholdMember;
 import com.budgetowl.household.service.MembershipService;
 import com.budgetowl.planlink.service.OpenBillOccurrences;
 import com.budgetowl.planlink.service.PlanLinkService;
+import com.budgetowl.planlink.service.PlanLinkViews;
 import com.budgetowl.transaction.persistence.TransactionRepository;
 import com.budgetowl.transaction.service.TransactionLocks;
 import java.math.BigDecimal;
@@ -63,6 +67,9 @@ public class BillMatchInbox {
     /** At most two bills are offered for a name several bills share. */
     static final int MAXIMUM_CHOICES = 2;
 
+    /** One month's planned extras, read in one page: a household holds at most 600 in all. */
+    private static final int MAXIMUM_PLANNED_READ = 200;
+
     /** A bill a question offers: its name, the date Mark paid links to (or none), and its range. */
     public record Choice(
             UUID billId,
@@ -87,11 +94,28 @@ public class BillMatchInbox {
             BigDecimal amount,
             String payeeName,
             String accountName,
-            List<Choice> choices) {
+            List<Choice> choices,
+            CountExtra countExtra) {
 
         @Override
         public String toString() {
             return "Ask[" + id + "]";
+        }
+    }
+
+    /**
+     * The extra an out-of-range payment of a debt's bill could count toward (#170): "Count the
+     * extra $X toward December's planned extra?". Null on every other question.
+     *
+     * @param amount what of the payment counts toward the planned extra: what it paid beyond the
+     *     scheduled amount, capped at what is left
+     */
+    public record CountExtra(
+            UUID plannedExtraId, YearMonth month, BigDecimal amount, UUID debtId, String debtName) {
+
+        @Override
+        public String toString() {
+            return "CountExtra[" + plannedExtraId + "]";
         }
     }
 
@@ -125,6 +149,7 @@ public class BillMatchInbox {
     private final BillService billService;
     private final PlanLinkService planLinks;
     private final OpenBillOccurrences openBills;
+    private final PlannedExtraService plannedExtras;
     private final Clock clock;
 
     public BillMatchInbox(
@@ -138,7 +163,9 @@ public class BillMatchInbox {
             BillService billService,
             PlanLinkService planLinks,
             OpenBillOccurrences openBills,
+            PlannedExtraService plannedExtras,
             Clock clock) {
+        this.plannedExtras = plannedExtras;
         this.memberships = memberships;
         this.outcomes = outcomes;
         this.ledger = ledger;
@@ -201,12 +228,14 @@ public class BillMatchInbox {
         // One pass of each month's bills per request, however many questions share it.
         OpenDates open = new OpenDates(actorId, householdId);
         Names names = askedRows.isEmpty() ? null : decider.names(householdId);
+        Extras extras = new Extras(actorId, household);
         List<Ask> asks = new ArrayList<>();
         for (BillMatchOutcome outcome : askedRows) {
             BillMatchLedger.Row row = rows.get(outcome.transactionId());
             if (row == null) {
                 continue;
             }
+            List<Choice> choices = choices(outcome, row, names, billsById, open);
             asks.add(
                     new Ask(
                             outcome.id(),
@@ -216,7 +245,8 @@ public class BillMatchInbox {
                             row.amount().abs(),
                             row.payeeName(),
                             row.accountName(),
-                            choices(outcome, row, names, billsById, open)));
+                            choices,
+                            countExtra(outcome, row, choices, open, extras)));
         }
         return new Inbox(
                 List.copyOf(marked),
@@ -271,6 +301,22 @@ public class BillMatchInbox {
      */
     @Transactional
     public void markPaid(UUID actorId, UUID id, UUID billId, LocalDate dueDate) {
+        markPaid(actorId, id, billId, dueDate, null);
+    }
+
+    /**
+     * Mark paid, answering "Count the extra $X toward {Month}'s planned extra?" when {@code
+     * countExtra} is set (#170). Either answer marks the bill paid with the row and records the
+     * debt payment at the row's whole amount, linked to the row, writing no transaction; {@code
+     * true} also counts the question's {@code X} toward the planned extra, {@code false} does not.
+     * Null is the plain Mark paid, exactly as before.
+     *
+     * @throws ConflictException {@code conflict} when the question no longer offers it: the bill or
+     *     date changed, or (with {@code countExtra}) the planned extra is gone or has nothing left
+     */
+    @Transactional
+    public void markPaid(
+            UUID actorId, UUID id, UUID billId, LocalDate dueDate, Boolean countExtra) {
         Locked locked = lock(actorId, id);
         BillMatchOutcome outcome = locked.outcome();
         if (outcome.kind() != Kind.ASKED) {
@@ -281,14 +327,11 @@ public class BillMatchInbox {
                 ledger.rows(householdId, List.of(outcome.transactionId())).stream()
                         .findFirst()
                         .orElseThrow(() -> new NotFoundException("no such item"));
+        OpenDates open = new OpenDates(actorId, householdId);
+        List<Choice> choices =
+                choices(outcome, row, decider.names(householdId), billsOf(householdId), open);
         boolean offered =
-                choices(
-                                outcome,
-                                row,
-                                decider.names(householdId),
-                                billsOf(householdId),
-                                new OpenDates(actorId, householdId))
-                        .stream()
+                choices.stream()
                         .anyMatch(
                                 choice ->
                                         choice.billId().equals(billId)
@@ -296,7 +339,41 @@ public class BillMatchInbox {
         if (!offered) {
             throw stale();
         }
-        planLinks.attachToBill(actorId, outcome.transactionId(), billId, dueDate, false, false);
+        if (countExtra == null) {
+            planLinks.attachToBill(actorId, outcome.transactionId(), billId, dueDate, false, false);
+        } else {
+            // Worked out again now, under the row's and the item's locks: what the person was
+            // shown may have been paid or deleted since. The planned extra's own lock, taken when
+            // the payment links to it, is where its sum is checked.
+            CountExtra offer =
+                    countExtra(
+                            outcome,
+                            row,
+                            choices,
+                            open,
+                            new Extras(
+                                    actorId, memberships.requireWriteAccess(actorId).household()));
+            if (offer == null || !billId.equals(choices.getFirst().billId())) {
+                throw stale();
+            }
+            PlanLinkViews.Attached attached =
+                    planLinks.attachToBill(
+                            actorId,
+                            outcome.transactionId(),
+                            billId,
+                            dueDate,
+                            false,
+                            true,
+                            countExtra
+                                    ? new PlanLinkService.PlannedExtraPart(
+                                            offer.plannedExtraId(), offer.amount())
+                                    : null);
+            if (!attached.debtPaymentRecorded()) {
+                // A payment already answered the date, so nothing would count toward the extra:
+                // nothing is written, and the question is asked again.
+                throw stale();
+            }
+        }
         outcome.settled(billId, dueDate, actorId);
         outcomes.saveAndFlush(outcome);
         log.info(
@@ -382,6 +459,48 @@ public class BillMatchInbox {
         return choices;
     }
 
+    /**
+     * The "Count the extra" offer for a question (#170), or null for the usual one: an out-of-range
+     * question about one bill, with a date to mark, that pays a debt in the plan (not a card's),
+     * the row above the top of the range, and a planned extra for that debt in the row's month with
+     * something left.
+     */
+    private CountExtra countExtra(
+            BillMatchOutcome outcome,
+            BillMatchLedger.Row row,
+            List<Choice> choices,
+            OpenDates open,
+            Extras extras) {
+        if (outcome.reason().orElse(null) != AskReason.OUT_OF_RANGE
+                || choices.size() != 1
+                || choices.getFirst().dueDate() == null) {
+            return null;
+        }
+        Choice choice = choices.getFirst();
+        Debt debt = extras.debtOf(choice.billId());
+        if (debt == null) {
+            return null;
+        }
+        OpenDate date =
+                StatementMatch.choiceFor(open.of(choice.billId(), row.date()), row.date())
+                        .filter(found -> found.dueDate().equals(choice.dueDate()))
+                        .orElse(null);
+        if (date == null) {
+            return null;
+        }
+        YearMonth month = YearMonth.from(row.date());
+        return ExtraCount.offer(row.amount().abs(), date, extras.in(month), debt.id())
+                .map(
+                        offer ->
+                                new CountExtra(
+                                        offer.plannedExtraId(),
+                                        month,
+                                        offer.amount(),
+                                        debt.id(),
+                                        debt.name()))
+                .orElse(null);
+    }
+
     private Map<UUID, Bill> billsOf(UUID householdId) {
         Map<UUID, Bill> found = new HashMap<>();
         for (Bill bill : bills.findAllForHousehold(householdId, true)) {
@@ -427,6 +546,56 @@ public class BillMatchInbox {
                     byDate.computeIfAbsent(
                             date, day -> openBills.around(actorId, householdId, day, 1, months));
             return BillMatchDecider.datesOf(found, billId);
+        }
+    }
+
+    /**
+     * The debts bills pay and each month's planned extras, read once per request however many
+     * questions share them. Only base-currency installment debts in the plan: a card's payments are
+     * matched as card payments, never as a bill's.
+     */
+    private final class Extras {
+
+        private final UUID actorId;
+        private final Household household;
+        private final Map<UUID, Optional<Debt>> debtOfBill = new HashMap<>();
+        private final Map<YearMonth, List<ExtraCount.Planned>> months = new HashMap<>();
+
+        Extras(UUID actorId, Household household) {
+            this.actorId = actorId;
+            this.household = household;
+        }
+
+        Debt debtOf(UUID billId) {
+            return debtOfBill
+                    .computeIfAbsent(
+                            billId,
+                            bill ->
+                                    planLinks
+                                            .debtPaidBy(
+                                                    household.id(), bill, household.baseCurrency())
+                                            .filter(debt -> !debt.isBalanceFromAccount()))
+                    .orElse(null);
+        }
+
+        List<ExtraCount.Planned> in(YearMonth month) {
+            return months.computeIfAbsent(
+                    month,
+                    asked ->
+                            plannedExtras
+                                    .list(actorId, null, asked, null, 0, MAXIMUM_PLANNED_READ)
+                                    .content()
+                                    .stream()
+                                    .map(
+                                            view ->
+                                                    new ExtraCount.Planned(
+                                                            view.id(),
+                                                            view.debtId(),
+                                                            view.target() == null
+                                                                    ? null
+                                                                    : view.target().debtId(),
+                                                            view.remaining().amount()))
+                                    .toList());
         }
     }
 

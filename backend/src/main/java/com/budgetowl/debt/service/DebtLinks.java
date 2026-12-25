@@ -8,10 +8,15 @@ import com.budgetowl.bill.persistence.BillOccurrenceRepository;
 import com.budgetowl.bill.persistence.BillRepository;
 import com.budgetowl.common.ConflictException;
 import com.budgetowl.common.ErrorCode;
+import com.budgetowl.common.InvalidRequestException;
 import com.budgetowl.common.NotFoundException;
+import com.budgetowl.debt.persistence.DebtLinkableRows;
 import com.budgetowl.income.persistence.IncomeReceiptRepository;
+import com.budgetowl.transaction.domain.Transaction;
 import com.budgetowl.transaction.persistence.TransactionRepository;
 import com.budgetowl.transaction.service.RecordedTransactionGuard;
+import java.util.Currency;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
@@ -42,6 +47,7 @@ public class DebtLinks {
     private final BillOccurrenceRepository occurrences;
     private final IncomeReceiptRepository incomeReceipts;
     private final RecordedTransactionGuard recorded;
+    private final DebtLinkableRows linkable;
 
     public DebtLinks(
             AccountRepository accounts,
@@ -49,7 +55,9 @@ public class DebtLinks {
             TransactionRepository transactions,
             BillOccurrenceRepository occurrences,
             IncomeReceiptRepository incomeReceipts,
-            RecordedTransactionGuard recorded) {
+            RecordedTransactionGuard recorded,
+            DebtLinkableRows linkable) {
+        this.linkable = linkable;
         this.accounts = accounts;
         this.bills = bills;
         this.transactions = transactions;
@@ -178,6 +186,66 @@ public class DebtLinks {
         recorded.requireNotRecordedByGoal(householdId, resolved);
         recorded.requireNotLinkedToBillOrPaycheck(householdId, resolved);
         return resolved;
+    }
+
+    /**
+     * The row a payment names as its own movement, when it can be one (#170): resolved and checked
+     * as {@link #requireTransaction} does, and then money out, in the debt's currency, not half of
+     * a transfer or a card payment, not a card's interest or fee, not split, and owned by nothing
+     * else in the plan. The caller holds the row's lock (taken before the debt's).
+     *
+     * <p>Any row the household recorded passes: typed, imported or synced alike. What it may not be
+     * is money something else already accounts for, because then the loan would be counted down by
+     * money the plan counts somewhere else too.
+     *
+     * @throws NotFoundException for a row that is not this household's
+     * @throws InvalidRequestException {@code plan-link-not-applicable} with {@code params.reason}
+     *     {@code WRONG_DIRECTION}, {@code TRANSFER}, {@code CARD_PAYMENT}, {@code CARD_CHARGE} or
+     *     {@code FOREIGN_CURRENCY}
+     * @throws ConflictException {@code transaction-already-planned}, {@code transaction-split}, or
+     *     the codes {@link #requireTransaction} answers
+     */
+    public Transaction requireSpendingRow(
+            UUID transactionId, UUID householdId, Currency debtCurrency) {
+        UUID resolved = requireTransaction(transactionId, householdId);
+        Transaction row =
+                transactions
+                        .findByIdAndHouseholdId(resolved, householdId)
+                        .orElseThrow(() -> new NotFoundException("no such transaction"));
+        if (row.isTransfer()) {
+            throw notApplicable("TRANSFER");
+        }
+        if (row.cardPaymentGroupId().isPresent()) {
+            throw notApplicable("CARD_PAYMENT");
+        }
+        if (row.cardCharge().isPresent()) {
+            throw notApplicable("CARD_CHARGE");
+        }
+        if (row.amount().signum() >= 0) {
+            throw notApplicable("WRONG_DIRECTION");
+        }
+        if (!requireAccount(row.accountId(), householdId).currency().equals(debtCurrency)) {
+            throw notApplicable("FOREIGN_CURRENCY");
+        }
+        if (linkable.isSplit(householdId, resolved)) {
+            throw new ConflictException(
+                    ErrorCode.TRANSACTION_SPLIT,
+                    "a split row is several categories' spending; unsplit it first",
+                    Map.of("reason", "split"));
+        }
+        if (linkable.isOwnedElsewhere(householdId, resolved)) {
+            throw new ConflictException(
+                    ErrorCode.TRANSACTION_ALREADY_PLANNED,
+                    "something in the plan already owns this transaction");
+        }
+        return row;
+    }
+
+    private static InvalidRequestException notApplicable(String reason) {
+        return new InvalidRequestException(
+                ErrorCode.PLAN_LINK_NOT_APPLICABLE,
+                "this transaction cannot be a debt payment",
+                Map.of("field", "transactionId", "reason", reason));
     }
 
     /** The bill occurrence a payment was recorded from. Same resolution, same reason. */

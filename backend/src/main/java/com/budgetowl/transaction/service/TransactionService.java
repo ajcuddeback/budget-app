@@ -21,6 +21,8 @@ import com.budgetowl.common.InvalidRequestException;
 import com.budgetowl.common.Money;
 import com.budgetowl.common.NotFoundException;
 import com.budgetowl.common.web.PageResponse;
+import com.budgetowl.debt.persistence.DebtPaymentRepository;
+import com.budgetowl.debt.persistence.SettlingPayment;
 import com.budgetowl.envelope.domain.EnvelopeEntry;
 import com.budgetowl.envelope.persistence.EnvelopeEntryRepository;
 import com.budgetowl.envelope.persistence.FiledEntry;
@@ -135,6 +137,7 @@ public class TransactionService {
     private final TransactionSplits splits;
     private final TagService tags;
     private final InvestmentMoveRepository investmentMoves;
+    private final DebtPaymentRepository debtPayments;
 
     public TransactionService(
             TransactionRepository transactions,
@@ -157,7 +160,9 @@ public class TransactionService {
             CardCashBackRepository cashBacks,
             TransactionSplits splits,
             TagService tags,
-            InvestmentMoveRepository investmentMoves) {
+            InvestmentMoveRepository investmentMoves,
+            DebtPaymentRepository debtPayments) {
+        this.debtPayments = debtPayments;
         this.cashBacks = cashBacks;
         this.splits = splits;
         this.tags = tags;
@@ -1173,6 +1178,17 @@ public class TransactionService {
                             moved.recordedTransaction()));
         }
 
+        Map<UUID, TransactionView.DebtLink> debtsById = new HashMap<>();
+        for (SettlingPayment settling : debtPayments.findSettling(householdId, ids)) {
+            debtsById.put(
+                    settling.transactionId(),
+                    new TransactionView.DebtLink(
+                            settling.debtId(),
+                            settling.debtName(),
+                            settling.paymentId(),
+                            settling.recordedTransaction()));
+        }
+
         List<TransactionView> views = new ArrayList<>(found.size());
         for (Transaction transaction : found) {
             UUID id = transaction.id();
@@ -1190,7 +1206,8 @@ public class TransactionService {
                                     incomeById.get(id),
                                     linesById.getOrDefault(id, List.of()),
                                     tagsById.getOrDefault(id, List.of()),
-                                    movesById.get(id))));
+                                    movesById.get(id),
+                                    debtsById.get(id))));
         }
         return views;
     }
@@ -1314,7 +1331,8 @@ public class TransactionService {
                                                 Money.of(line.amount(), account.currency())))
                         .toList(),
                 links.tags(),
-                links.investment());
+                links.investment(),
+                links.debt());
     }
 
     /** What one row is attached to, divided into and labelled with, read in a batch per page. */
@@ -1326,7 +1344,8 @@ public class TransactionService {
             IncomeLink income,
             List<SplitLineRow> splits,
             List<TagView> tags,
-            InvestmentLink investment) {}
+            InvestmentLink investment,
+            TransactionView.DebtLink debt) {}
 
     /** Every row the filter matches, on any page, when they are all in one currency. */
     private Money tagTotal(UUID householdId, LedgerFilter filter, UUID tagId) {

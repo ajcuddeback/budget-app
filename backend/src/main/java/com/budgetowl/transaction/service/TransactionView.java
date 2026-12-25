@@ -29,6 +29,7 @@ import java.util.UUID;
  *     as income or expense
  * @param envelope the envelope entry this transaction fills, or null — the row's chip
  * @param bill the bill occurrence this transaction pays, or null — the row's chip
+ * @param debt the debt payment this row is the money of, or null — the row's chip (#170)
  * @param income the paycheck this deposit was received as, or null — the row's chip
  * @param balanceCorrection true for the row Correct balance recorded (#133): neither income nor
  *     spending, labelled as such, and only its note can be edited
@@ -64,7 +65,15 @@ public record TransactionView(
         boolean synced,
         List<SplitLine> splits,
         List<TagView> tags,
-        InvestmentLink investment) {
+        InvestmentLink investment,
+        DebtLink debt) {
+
+    /**
+     * The debt payment this row is the money of (#170): the row's chip. {@code recorded} when the
+     * payment wrote the row, so deleting the payment deletes it; otherwise the payment only names
+     * the row and deleting it keeps the row.
+     */
+    public record DebtLink(UUID debtId, String name, UUID paymentId, boolean recorded) {}
 
     /**
      * One line of a split (#96): part of the amount, in the account's currency, and its category.
