@@ -32,6 +32,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -111,9 +112,13 @@ public class BillMatchDecider {
 
     /**
      * Decides the row. {@code actorId} is a member with write access in {@code household}, already
-     * checked by the caller.
+     * checked by the caller, and every check runs as them.
+     *
+     * @param decidedBy who the decision is recorded as made by: the member who wrote or asked about
+     *     the row, or null for Budget Owl itself (a bank sync, which no member started)
      */
-    public Result decide(UUID actorId, Household household, UUID transactionId, Names known) {
+    public Result decide(
+            UUID actorId, Household household, UUID transactionId, Names known, UUID decidedBy) {
         UUID householdId = household.id();
         if (!TransactionLocks.lockInOrder(transactions, householdId, List.of(transactionId))
                         .contains(transactionId)
@@ -158,25 +163,27 @@ public class BillMatchDecider {
                     householdId,
                     row,
                     new Decision.Ask(AskReason.SEVERAL_BILLS, eligible.getFirst(), null),
-                    actorId);
+                    decidedBy);
         }
         UUID billId = eligible.getFirst();
         List<OpenDate> open = openDates(actorId, householdId, row.date(), billId);
         Decision decision = StatementMatch.decide(billId, open, row.date(), row.amount());
         if (decision instanceof Decision.Ask asked) {
-            return ask(householdId, row, asked, actorId);
+            return ask(householdId, row, asked, decidedBy);
         }
         Decision.Mark mark = (Decision.Mark) decision;
         BigDecimal charge = row.amount().negate();
-        boolean attached =
-                billService.autoAttach(
+        // What it did is read under the bill's lock: a person marking the bill paid between the
+        // read above and this is what the undo must put back, not what was read before.
+        Optional<BillService.AutoAttached> attached =
+                billService.autoAttached(
                         actorId,
                         billId,
                         mark.date().dueDate(),
                         Money.of(charge, household.baseCurrency()),
                         row.date(),
                         row.id());
-        if (!attached) {
+        if (attached.isEmpty()) {
             // The bill or its date changed under us: leave the row for a person, quietly.
             return Result.NONE;
         }
@@ -186,8 +193,8 @@ public class BillMatchDecider {
                         row.id(),
                         billId,
                         mark.date().dueDate(),
-                        mark.date().paidWithoutTransaction() ? mark.date().expected() : null,
-                        actorId));
+                        attached.get().paidBefore(),
+                        decidedBy));
         log.info(
                 "bill marked paid by its statement name householdId={} transactionId={} billId={}",
                 householdId,
@@ -198,8 +205,13 @@ public class BillMatchDecider {
 
     /** The bill's unpaid dates around the row: its month and the month either side. */
     List<OpenDate> openDates(UUID actorId, UUID householdId, LocalDate date, UUID billId) {
+        return datesOf(openBills.around(actorId, householdId, date, 1), billId);
+    }
+
+    /** One bill's dates among every bill's open ones. */
+    static List<OpenDate> datesOf(List<Open> every, UUID billId) {
         List<OpenDate> open = new ArrayList<>();
-        for (Open each : openBills.around(actorId, householdId, date, 1)) {
+        for (Open each : every) {
             if (each.billId().equals(billId)) {
                 open.add(
                         new OpenDate(
@@ -212,7 +224,7 @@ public class BillMatchDecider {
         return open;
     }
 
-    private Result ask(UUID householdId, Transaction row, Decision.Ask asked, UUID actorId) {
+    private Result ask(UUID householdId, Transaction row, Decision.Ask asked, UUID decidedBy) {
         outcomes.saveAndFlush(
                 BillMatchOutcome.asked(
                         householdId,
@@ -220,7 +232,7 @@ public class BillMatchDecider {
                         asked.reason(),
                         asked.billId(),
                         asked.dueDate(),
-                        actorId));
+                        decidedBy));
         log.info(
                 "bill match asked householdId={} transactionId={} reason={}",
                 householdId,

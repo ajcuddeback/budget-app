@@ -88,6 +88,12 @@ class BankBillMatchIT extends BankTestBase {
                 .contains("\"billName\":\"TECO\"")
                 .contains("\"amount\":\"65.0000\"");
         assertThat(PUBLISHED).as("still no TransactionsCreated from a sync").isEmpty();
+        assertThat(
+                        jdbc.queryForObject(
+                                "SELECT count(*) FROM bill_match_outcomes WHERE decided_by IS NULL",
+                                Long.class))
+                .as("a sync's decision is Budget Owl's own, not the owner's")
+                .isEqualTo(1);
     }
 
     @Test

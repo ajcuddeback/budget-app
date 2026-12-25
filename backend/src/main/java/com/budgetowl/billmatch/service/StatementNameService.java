@@ -260,7 +260,11 @@ public class StatementNameService {
                 transactionId == null
                         ? BillMatchDecider.Result.NONE
                         : decider.decide(
-                                actorId, household, transactionId, decider.names(householdId));
+                                actorId,
+                                household,
+                                transactionId,
+                                decider.names(householdId),
+                                actorId);
         return new Added(views(householdId, List.of(name)).getFirst(), decided);
     }
 

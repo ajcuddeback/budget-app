@@ -104,6 +104,7 @@ CREATE TABLE bill_match_outcomes (
     paid_before_fill numeric(19,4),
     -- MARKED only: when someone dismissed Home's "marked N bills paid" line.
     reviewed_at      timestamptz,
+    -- The member who wrote or asked about the row; NULL for Budget Owl itself (a bank sync).
     decided_by       uuid,
     created_at       timestamptz   NOT NULL DEFAULT now(),
     updated_at       timestamptz   NOT NULL DEFAULT now(),

@@ -298,6 +298,101 @@ class BillStatementNameIT extends ApiTestBase {
     }
 
     @Test
+    void undo_of_a_fill_the_person_moved_to_another_date_is_refused_and_touches_neither() {
+        // The audit's repro: the fill of this month's "Paid, no transaction" at 60 is undone after
+        // the person moved the row by hand to next month's date.
+        Household home = seedHousehold();
+        UUID checking = createAccount(home.owner(), "Checking", null);
+        UUID teco = names(home.owner(), bill(home.owner(), "TECO", "65.00", ""), "teco");
+        assertThat(
+                        home.owner()
+                                .put(
+                                        "/api/bills/" + teco + "/occurrences/" + DUE,
+                                        "{\"status\":\"PAID\",\"actualAmount\":\"60.00\","
+                                                + "\"paidDate\":\""
+                                                + DUE
+                                                + "\"}")
+                                .status())
+                .isEqualTo(200);
+        UUID row = charge(home.owner(), checking, DUE, "-60.00", "TECO");
+        assertThat(occurrence(teco).get("transaction_id")).as("filled").isEqualTo(row);
+        String id = inbox(home.owner()).get("marked").get(0).get("id").asString();
+
+        assertThat(home.owner().delete("/api/transactions/" + row + "/plan-link").status())
+                .isEqualTo(204);
+        LocalDate next = DUE.plusMonths(1);
+        ApiResponse moved =
+                home.owner()
+                        .post(
+                                "/api/transactions/" + row + "/plan-link",
+                                "{\"billId\":\"" + teco + "\",\"dueDate\":\"" + next + "\"}");
+        assertThat(moved.status()).as(moved.body()).isLessThan(300);
+
+        ApiResponse undone = home.owner().post("/api/bill-matches/" + id + "/undo", null);
+
+        assertThat(undone.status()).as("the mark no longer describes the link").isEqualTo(409);
+        assertThat(occurrence(teco).get("status")).as("this month untouched").isEqualTo("DUE");
+        assertThat(
+                        jdbc.queryForObject(
+                                "SELECT transaction_id FROM bill_occurrences WHERE bill_id = ?"
+                                        + " AND due_date = ?",
+                                UUID.class,
+                                teco,
+                                next))
+                .as("the person's own link stands")
+                .isEqualTo(row);
+        assertThat(inbox(home.owner()).get("marked")).as("and it leaves Home").isEmpty();
+    }
+
+    @Test
+    void undo_never_detaches_a_link_the_person_made_again_by_hand() {
+        Household home = seedHousehold();
+        UUID checking = createAccount(home.owner(), "Checking", null);
+        UUID teco = names(home.owner(), bill(home.owner(), "TECO", "65.00", ""), "teco");
+        UUID row = charge(home.owner(), checking, DUE, "-65.00", "TECO");
+        String id = inbox(home.owner()).get("marked").get(0).get("id").asString();
+        home.owner().delete("/api/transactions/" + row + "/plan-link");
+        home.owner()
+                .post(
+                        "/api/transactions/" + row + "/plan-link",
+                        "{\"billId\":\"" + teco + "\",\"dueDate\":\"" + DUE + "\"}");
+
+        assertThat(home.owner().post("/api/bill-matches/" + id + "/undo", null).status())
+                .isEqualTo(409);
+        assertThat(occurrence(teco).get("transaction_id")).isEqualTo(row);
+        assertThat(occurrence(teco).get("status_source")).isEqualTo("MANUAL");
+    }
+
+    @Test
+    void a_question_count_leaves_out_rows_attached_since() {
+        Household home = seedHousehold();
+        UUID checking = createAccount(home.owner(), "Checking", null);
+        UUID teco = names(home.owner(), bill(home.owner(), "TECO", "65.00", ""), "teco");
+        UUID linked = charge(home.owner(), checking, DUE, "-99.00", "TECO");
+        charge(home.owner(), checking, DUE.minusDays(1), "-98.00", "TECO");
+        home.owner()
+                .post(
+                        "/api/transactions/" + linked + "/plan-link",
+                        "{\"billId\":\"" + teco + "\",\"dueDate\":\"" + DUE + "\"}");
+
+        JsonNode inbox = inbox(home.owner());
+
+        assertThat(inbox.get("asksTotal").asInt()).isEqualTo(1);
+        assertThat(inbox.get("asks")).hasSize(1);
+    }
+
+    @Test
+    void a_typed_decision_is_recorded_as_the_member_who_typed_it() {
+        Household home = seedHousehold();
+        UUID checking = createAccount(home.owner(), "Checking", null);
+        names(home.owner(), bill(home.owner(), "TECO", "65.00", ""), "teco");
+        charge(home.member(), checking, DUE, "-65.00", "TECO");
+
+        assertThat(jdbc.queryForObject("SELECT decided_by FROM bill_match_outcomes", UUID.class))
+                .isEqualTo(userIdOf(MEMBER_EMAIL));
+    }
+
+    @Test
     void reviewed_marks_leave_the_line_and_stay_paid() {
         Household home = seedHousehold();
         UUID checking = createAccount(home.owner(), "Checking", null);

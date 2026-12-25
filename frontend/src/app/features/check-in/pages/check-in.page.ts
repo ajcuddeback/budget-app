@@ -1151,11 +1151,19 @@ export class CheckInPage {
   }
 
   protected heading(step: Step): Said {
-    return stepHeading(step, this.formatters);
+    return stepHeading(this.withBillQuestions(step), this.formatters);
   }
 
   protected statusOf(step: Step): Said {
-    return stepStatus(step);
+    return stepStatus(this.withBillQuestions(step));
+  }
+
+  /** What's new counts the bill questions in its Needs you too (#163); the server's count has none. */
+  private withBillQuestions(step: Step): Step {
+    const asks = this.billMatches.asksTotal();
+    return step.step === 'WHATS_NEW' && asks > 0
+      ? { ...step, questions: step.questions + asks }
+      : step;
   }
 
   protected reasonOf(item: Item): Said | null {

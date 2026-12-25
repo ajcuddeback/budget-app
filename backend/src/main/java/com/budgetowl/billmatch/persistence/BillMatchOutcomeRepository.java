@@ -2,6 +2,7 @@ package com.budgetowl.billmatch.persistence;
 
 import com.budgetowl.billmatch.domain.BillMatchOutcome;
 import com.budgetowl.billmatch.domain.BillMatchOutcome.Kind;
+import com.budgetowl.period.persistence.PeriodLedgerRepository;
 import jakarta.persistence.LockModeType;
 import java.util.Collection;
 import java.util.List;
@@ -50,6 +51,24 @@ public interface BillMatchOutcomeRepository extends Repository<BillMatchOutcome,
             @Param("kind") Kind kind,
             @Param("unreviewedOnly") boolean unreviewedOnly,
             Pageable page);
+
+    /** Open questions: asked, about a row nothing in the plan owns now. Newest row first. */
+    String OPEN_ASKS =
+            """
+            from BillMatchOutcome o, Transaction t
+            where o.householdId = :householdId
+              and t.householdId = :householdId
+              and t.id = o.transactionId
+              and o.kind = com.budgetowl.billmatch.domain.BillMatchOutcome.Kind.ASKED
+              and not\s
+            """
+                    + PeriodLedgerRepository.OWNED;
+
+    @Query("select o " + OPEN_ASKS + " order by t.date desc, o.id asc")
+    List<BillMatchOutcome> findOpenAsks(@Param("householdId") UUID householdId, Pageable page);
+
+    @Query("select count(o) " + OPEN_ASKS)
+    long countOpenAsks(@Param("householdId") UUID householdId);
 
     @Query(
             """

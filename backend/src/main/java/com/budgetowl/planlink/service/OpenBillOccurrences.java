@@ -6,6 +6,7 @@ import com.budgetowl.bill.service.BillService;
 import com.budgetowl.bill.service.BillTermsHistoryService;
 import com.budgetowl.bill.service.BillTermsTimeline;
 import com.budgetowl.bill.service.BillView;
+import com.budgetowl.bill.service.BillsForPeriod;
 import com.budgetowl.bill.service.OccurrenceView;
 import com.budgetowl.common.Money;
 import com.budgetowl.common.schedule.ScheduleKind;
@@ -15,8 +16,10 @@ import java.time.YearMonth;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import org.springframework.stereotype.Component;
@@ -68,12 +71,26 @@ public class OpenBillOccurrences {
      * being (docs/features/bills-and-income.md), unless something is already recorded there.
      */
     public List<Open> around(UUID actorId, UUID householdId, LocalDate date, int sides) {
+        return around(actorId, householdId, date, sides, new HashMap<>());
+    }
+
+    /**
+     * {@link #around(UUID, UUID, LocalDate, int)}, reading each month's bills at most once across
+     * the calls that share {@code months}: one request asking about many dates (#163).
+     */
+    public List<Open> around(
+            UUID actorId,
+            UUID householdId,
+            LocalDate date,
+            int sides,
+            Map<YearMonth, BillsForPeriod> months) {
         YearMonth month = YearMonth.from(date);
         List<Pending> found = new ArrayList<>();
         Set<UUID> billIds = new HashSet<>();
         for (int offset = -sides; offset <= sides; offset++) {
             YearMonth each = month.plusMonths(offset);
-            for (BillView bill : bills.list(actorId, each, false).bills()) {
+            for (BillView bill :
+                    months.computeIfAbsent(each, m -> bills.list(actorId, m, false)).bills()) {
                 if (!bill.active()) {
                     continue;
                 }

@@ -29,8 +29,9 @@ import org.springframework.transaction.support.TransactionTemplate;
  * before that auto-attach ({@link Order}), so a row both could settle is marked here, once, and
  * listed with its Undo.
  *
- * <p><b>Who it acts as.</b> A typed or imported row: the member who wrote it. A synced row has no
- * member behind it, so the household's first owner, through the same role checks a person passes.
+ * <p><b>Who it acts as.</b> A typed or imported row: the member who wrote it, recorded as theirs. A
+ * synced row has no member behind it: it is checked as the household's first owner, through the
+ * same role checks a person passes, and recorded as Budget Owl's own ({@code decided_by} null).
  */
 @Service
 public class BillAutoMark {
@@ -58,7 +59,7 @@ public class BillAutoMark {
     @Order(Ordered.HIGHEST_PRECEDENCE)
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
     public void onCreated(TransactionsCreated event) {
-        run(event.householdId(), event.actorId(), event.transactionIds());
+        run(event.householdId(), event.actorId(), event.transactionIds(), event.actorId());
     }
 
     /** Never throws. */
@@ -75,11 +76,12 @@ public class BillAutoMark {
             return;
         }
         if (owner != null) {
-            run(event.householdId(), owner, event.transactionIds());
+            // Checked as the first owner; recorded as Budget Owl's own decision (decided_by null).
+            run(event.householdId(), owner, event.transactionIds(), null);
         }
     }
 
-    private void run(UUID householdId, UUID actorId, List<UUID> transactionIds) {
+    private void run(UUID householdId, UUID actorId, List<UUID> transactionIds, UUID decidedBy) {
         if (actorId == null || transactionIds.isEmpty()) {
             return;
         }
@@ -107,7 +109,7 @@ public class BillAutoMark {
                         status -> {
                             Household household = household(actorId, householdId);
                             if (household != null) {
-                                decider.decide(actorId, household, transactionId, names);
+                                decider.decide(actorId, household, transactionId, names, decidedBy);
                             }
                         });
             } catch (RuntimeException failed) { // NOPMD - by design: a match must never fail a save

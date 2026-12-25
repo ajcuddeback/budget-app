@@ -70,6 +70,8 @@ void main() {
     await revealIn(tester, find.text(r'Metro Power: $142.10 on Aug 3, 2026'));
     expect(find.text(r'Usually $60.00–$80.00. Is it this bill?'), findsOneWidget);
     expect(find.text('Not this bill'), findsOneWidget);
+    // The step's heading counts the bill question with the server's own (#163).
+    expect(find.text('2 things to look at'), findsOneWidget);
     await tapVisible(tester, find.text('Mark paid'));
     expect(shape.writes.single.$1, 'POST /api/bill-matches/q-1/mark-paid');
     expect(shape.writes.single.$2, {'billId': 'bil-0002', 'dueDate': '2026-08-01'});

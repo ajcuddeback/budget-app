@@ -1,0 +1,221 @@
+package com.budgetowl.api;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.util.UUID;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.DisplayNameGeneration;
+import org.junit.jupiter.api.DisplayNameGenerator;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
+
+/**
+ * <b>Another household's bill, item, account or row is indistinguishable from one that never
+ * existed</b> on every statement-name route (#163): a real signed-in owner sending real ids of a
+ * second household gets {@code 404 not-found}, never {@code 403}, and nothing of theirs changes.
+ *
+ * <p>Seeding the second household drops {@code uq_households_singleton} for the test and puts it
+ * back after, as {@code AccountCrossHouseholdIT} does and for the reasons it gives.
+ */
+@DisplayNameGeneration(DisplayNameGenerator.ReplaceUnderscores.class)
+class BillMatchCrossHouseholdIT extends ApiTestBase {
+
+    private static final String THEIR_HOUSEHOLD = "Hopper";
+
+    @Autowired private PlatformTransactionManager transactionManager;
+
+    /** Their bill, account, row, a question and a mark. */
+    private record Theirs(UUID bill, UUID account, UUID row, UUID asked, UUID marked) {}
+
+    @AfterEach
+    void restoreTheSingletonIndex() {
+        jdbc.update("DELETE FROM households WHERE name = ?", THEIR_HOUSEHOLD);
+        jdbc.execute("DROP INDEX IF EXISTS uq_households_singleton");
+        jdbc.execute("CREATE UNIQUE INDEX uq_households_singleton ON households ((true))");
+    }
+
+    private static void notFound(ApiResponse response) {
+        assertThat(response.status()).as(response.body()).isEqualTo(404);
+        assertThat(response.stringField("code")).isEqualTo("not-found");
+    }
+
+    @Test
+    void their_bill_is_not_found_on_every_statement_name_route() {
+        Household home = seedHousehold();
+        Theirs theirs = seedTheirs();
+
+        notFound(home.owner().get("/api/bills/" + theirs.bill() + "/statement-names"));
+        notFound(
+                home.owner()
+                        .put(
+                                "/api/bills/" + theirs.bill() + "/statement-names",
+                                "{\"names\":[{\"matchText\":\"TECO\"}]}"));
+        notFound(
+                home.owner()
+                        .post(
+                                "/api/bills/" + theirs.bill() + "/statement-names",
+                                "{\"matchText\":\"TECO\"}"));
+        assertThat(count("bill_statement_names")).isZero();
+    }
+
+    @Test
+    void their_items_are_not_found_and_stay_as_they_were() {
+        Household home = seedHousehold();
+        Theirs theirs = seedTheirs();
+
+        notFound(home.owner().post("/api/bill-matches/" + theirs.marked() + "/undo", null));
+        notFound(
+                home.owner()
+                        .post(
+                                "/api/bill-matches/" + theirs.asked() + "/mark-paid",
+                                "{\"billId\":\""
+                                        + theirs.bill()
+                                        + "\",\"dueDate\":\"2026-11-01\"}"));
+        notFound(home.owner().post("/api/bill-matches/" + theirs.asked() + "/not-this-bill", null));
+        notFound(
+                home.owner()
+                        .post(
+                                "/api/bill-matches/reviewed",
+                                "{\"ids\":[\"" + theirs.marked() + "\"]}"));
+
+        assertThat(
+                        jdbc.queryForList(
+                                "SELECT kind FROM bill_match_outcomes WHERE household_id <> ?"
+                                        + " AND reviewed_at IS NULL ORDER BY kind",
+                                String.class,
+                                householdIdOf()))
+                .containsExactly("ASKED", "MARKED");
+        assertThat(home.owner().get("/api/bill-matches").body())
+                .doesNotContain(theirs.asked().toString())
+                .doesNotContain(theirs.marked().toString());
+    }
+
+    @Test
+    void their_account_and_row_are_not_found_when_matching_a_bill_of_ours() {
+        Household home = seedHousehold();
+        Theirs theirs = seedTheirs();
+        ApiResponse ours =
+                home.owner()
+                        .post(
+                                "/api/bills",
+                                """
+                                {"name":"TECO","expectedAmount":"65.00",
+                                 "schedule":{"kind":"MONTHLY","dayOfMonth":1}}
+                                """);
+        assertThat(ours.status()).as(ours.body()).isEqualTo(201);
+        String bill = ours.stringField("id");
+
+        notFound(
+                home.owner()
+                        .post(
+                                "/api/bills/" + bill + "/statement-names",
+                                "{\"matchText\":\"TECO\",\"accountId\":\""
+                                        + theirs.account()
+                                        + "\"}"));
+        notFound(
+                home.owner()
+                        .post(
+                                "/api/bills/" + bill + "/statement-names",
+                                "{\"matchText\":\"TECO\",\"transactionId\":\""
+                                        + theirs.row()
+                                        + "\"}"));
+        notFound(
+                home.owner()
+                        .put(
+                                "/api/bills/" + bill + "/statement-names",
+                                "{\"names\":[{\"matchText\":\"TECO\",\"accountId\":\""
+                                        + theirs.account()
+                                        + "\"}]}"));
+        assertThat(count("bill_statement_names")).isZero();
+        assertThat(count("bill_match_outcomes")).as("only theirs").isEqualTo(2);
+    }
+
+    @Test
+    void really_has_two_households() {
+        seedHousehold();
+        seedTheirs();
+
+        assertThat(count("households")).isEqualTo(2);
+    }
+
+    private UUID householdIdOf() {
+        return jdbc.queryForObject(
+                "SELECT id FROM households WHERE name <> ?", UUID.class, THEIR_HOUSEHOLD);
+    }
+
+    private long count(String table) {
+        return jdbc.queryForObject("SELECT count(*) FROM " + table, Long.class);
+    }
+
+    private Theirs seedTheirs() {
+        jdbc.execute("DROP INDEX IF EXISTS uq_households_singleton");
+        UUID household = UUID.randomUUID();
+        UUID owner = UUID.randomUUID();
+        Theirs theirs =
+                new Theirs(
+                        UUID.randomUUID(),
+                        UUID.randomUUID(),
+                        UUID.randomUUID(),
+                        UUID.randomUUID(),
+                        UUID.randomUUID());
+        UUID markedRow = UUID.randomUUID();
+        new TransactionTemplate(transactionManager)
+                .executeWithoutResult(
+                        status -> {
+                            jdbc.update(
+                                    "INSERT INTO users (id, email, display_name)"
+                                            + " VALUES (?, 'grace-elsewhere@example.com', 'Grace')",
+                                    owner);
+                            jdbc.update(
+                                    "INSERT INTO households (id, name, base_currency)"
+                                            + " VALUES (?, ?, 'GBP')",
+                                    household,
+                                    THEIR_HOUSEHOLD);
+                            jdbc.update(
+                                    "INSERT INTO household_members (id, household_id, user_id,"
+                                            + " role) VALUES (?, ?, ?, 'OWNER')",
+                                    UUID.randomUUID(),
+                                    household,
+                                    owner);
+                            jdbc.update(
+                                    "INSERT INTO accounts (id, household_id, name, type, currency,"
+                                            + " opening_balance) VALUES (?, ?, 'Grace''s checking',"
+                                            + " 'CHECKING', 'GBP', 100.0000)",
+                                    theirs.account(),
+                                    household);
+                            jdbc.update(
+                                    "INSERT INTO bills (id, household_id, name, expected_amount,"
+                                            + " schedule, day_of_month) VALUES (?, ?, 'TECO',"
+                                            + " 65.0000, 'MONTHLY', 1)",
+                                    theirs.bill(),
+                                    household);
+                            jdbc.update(
+                                    "INSERT INTO transactions (id, household_id, account_id, date,"
+                                            + " amount) VALUES (?, ?, ?, DATE '2026-11-03',"
+                                            + " -142.1000), (?, ?, ?, DATE '2026-10-02', -65.0000)",
+                                    theirs.row(),
+                                    household,
+                                    theirs.account(),
+                                    markedRow,
+                                    household,
+                                    theirs.account());
+                            jdbc.update(
+                                    "INSERT INTO bill_match_outcomes (id, household_id,"
+                                            + " transaction_id, kind, reason, bill_id, due_date)"
+                                            + " VALUES (?, ?, ?, 'ASKED', 'OUT_OF_RANGE', ?,"
+                                            + " DATE '2026-11-01'), (?, ?, ?, 'MARKED', NULL, ?,"
+                                            + " DATE '2026-10-01')",
+                                    theirs.asked(),
+                                    household,
+                                    theirs.row(),
+                                    theirs.bill(),
+                                    theirs.marked(),
+                                    household,
+                                    markedRow,
+                                    theirs.bill());
+                        });
+        return theirs;
+    }
+}

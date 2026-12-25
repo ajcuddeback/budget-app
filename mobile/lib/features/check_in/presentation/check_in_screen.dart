@@ -635,6 +635,7 @@ class _CheckInScreenState extends ConsumerState<CheckInScreen> implements CheckI
               billChoices: week.stepNamed(StepName.bills)?.billChoices ?? const [],
               oneTime: _oneTime,
               bankQuestions: _bankQuestions,
+              billQuestions: ref.watch(billMatchesProvider).data?.asksTotal ?? 0,
               actions: this,
             ),
             _footer(context, words, steps, screen),

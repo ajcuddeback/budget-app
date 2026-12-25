@@ -916,9 +916,11 @@ own per row, so it never fails a sync or a save. Each row is decided **once**: t
 row in `bill_match_outcomes`, unique per transaction, written under the row's lock
 (`TransactionLocks.lockInOrder`), so repeated or concurrent syncs and the charge rules' auto-attach
 (which runs after it on typed and imported rows) mark it at most once. A bank sync has no member
-behind it (a scheduled one never does), so its rows are decided as the household's first owner
-(the earliest to join), through the same role checks a person passes; a typed or imported row is
-decided as the member who wrote it.
+behind it (a scheduled one never does), so its rows are checked as the household's first owner
+(the earliest to join), through the same role checks a person passes, and recorded as Budget Owl's
+own decision (`decided_by` null); a typed or imported row is decided as, and recorded as, the member
+who wrote it. Questions are counted and listed in the query only while nothing owns their row, and
+one request reads each month's bills once however many questions share it.
 
 **Asked: one item in *Needs you*.** The weekly check-in's *Needs you* list (step 1, and its own card
 on a completed check-in) holds the bill questions beside the bank's *Same one?*, answered at once,
@@ -940,8 +942,10 @@ deleted. A `VIEWER` sees the items and no answers.
 **Quiet when it works.** Home shows one line while there are marks nobody has reviewed: *"Budget
 Owl marked 2 bills paid · Review"*. Review lists each, *"Marked TECO paid: $65.00 from Checking on
 Nov 3"*, with **Undo**; **Done** clears the line. *Undo* unlinks the row (the occurrence back to
-due, or back to *Paid, no transaction* at its old amount and date when the row had filled it), and
-that row is never marked or asked about again.
+due, or back to *Paid, no transaction* at the amount it had when the row filled it, read under the
+bill's lock), and that row is never marked or asked about again. It acts only on the link the mark
+made: the same bill and due date, and for a mark that did not fill, still `AUTO_MATCHED`. A row the
+person has moved or re-linked by hand since answers `409 conflict`, and the mark leaves Home.
 
 **Where statement names are set** (web and phone):
 

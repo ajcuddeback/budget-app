@@ -84,8 +84,12 @@ class StepSection extends StatelessWidget {
     required this.actions,
     this.oneTime = const {},
     this.bankQuestions = false,
+    this.billQuestions = 0,
     super.key,
   });
+
+  /// Open bill questions (#163), counted in What's new's heading and status.
+  final int billQuestions;
 
   /// The bank has asked "Same one?" since this screen opened.
   final bool bankQuestions;
@@ -100,6 +104,8 @@ class StepSection extends StatelessWidget {
   final bool soFar;
   final List<BillChoice> billChoices;
   final CheckInActions actions;
+
+  int get _extra => step.step == StepName.whatsNew ? billQuestions : 0;
 
   @override
   Widget build(BuildContext context) {
@@ -122,11 +128,14 @@ class StepSection extends StatelessWidget {
                   style: text.labelLarge?.copyWith(color: context.colors.muted),
                 ),
               ),
-              Tag(words.stepStatus(step)),
+              Tag(words.stepStatus(step, extra: _extra)),
             ],
           ),
           const SizedBox(height: SpaceTokens.s2),
-          Semantics(header: true, child: Text(words.heading(step), style: text.titleLarge)),
+          Semantics(
+            header: true,
+            child: Text(words.heading(step, extra: _extra), style: text.titleLarge),
+          ),
           const SizedBox(height: SpaceTokens.s3),
           // The theme gives cards no margin, so the step spaces its parts.
           Column(
