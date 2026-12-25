@@ -10,7 +10,9 @@ import 'package:budget_owl/features/accounts/presentation/accounts_screen.dart'
 import 'package:budget_owl/features/categories/data/categories.dart';
 import 'package:budget_owl/features/categories/domain/requests.dart';
 import 'package:budget_owl/features/categories/presentation/category_sheet.dart';
+import 'package:budget_owl/features/categories/presentation/tags_section.dart';
 import 'package:budget_owl/features/rules/presentation/rules_screen.dart';
+import 'package:budget_owl/features/tags/data/tags.dart';
 import 'package:budget_owl/shared/widgets/grouped_row.dart';
 import 'package:budget_owl/shared/widgets/screen.dart';
 import 'package:budget_owl/shared/widgets/status.dart';
@@ -27,6 +29,7 @@ import 'package:material_ui/material_ui.dart';
 ///   That is the thing somebody is actually afraid of, answered before they commit.
 /// - **Archived categories are behind a disclosure** that says how many there are.
 /// - **The rules live on their own screen**, as on the web: the check-in's payee rules are rules.
+/// - **Tags are listed here too** (#96), with Rename, Merge into… and Delete: [TagsSection].
 /// - **A `VIEWER` sees no write control.** The API refuses one regardless.
 class CategoriesScreen extends ConsumerStatefulWidget {
   const CategoriesScreen({super.key});
@@ -153,7 +156,10 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
 
     return Screen(
       title: l.categories_title,
-      onRefresh: () => ref.read(categoriesProvider.notifier).refresh(),
+      onRefresh: () => Future.wait([
+        ref.read(categoriesProvider.notifier).refresh(),
+        ref.read(tagsProvider.notifier).refresh(),
+      ]),
       actions: [
         if (canWrite && hasActive)
           TextButton.icon(
@@ -178,6 +184,7 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
               children: [
                 if (stale != null) Gutter(child: stale),
                 ..._tree(context, categories, canWrite: canWrite, online: online),
+                TagsSection(canWrite: canWrite),
                 // #97: the payee rules are the rules, kept on their own screen.
                 Overline(l.rules_title),
                 Lede(l.rules_categoriesNote),

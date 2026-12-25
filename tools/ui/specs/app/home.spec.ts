@@ -76,7 +76,7 @@ test.describe('home, as an owner', () => {
     });
     await expect(spendingRows.getByRole('listitem')).toHaveCount(4);
     await expect(spendingRows.getByRole('listitem').first()).toContainText('Bills');
-    await expect(spendingRows.getByRole('listitem').first()).toContainText('$1,578.30');
+    await expect(spendingRows.getByRole('listitem').first()).toContainText('$1,548.30');
     await expect(spendingRows.getByText('Bills', { exact: true })).toHaveAttribute('dir', 'auto');
     await expect(
       spending.getByRole('link', { name: '$92.15 needs a category (1)' }),

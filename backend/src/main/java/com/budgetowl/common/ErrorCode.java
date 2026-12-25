@@ -906,6 +906,20 @@ public enum ErrorCode {
     /** An edit would rewrite the amount or date of a row the bank sent. */
     BANK_ROW_FIXED("bank-row-fixed", 409, "The bank's amount and date cannot be changed"),
 
+    /**
+     * The transaction is split across categories (#96): its lines say where the money went, so a
+     * single category, a new amount without new lines, an envelope, a transfer or cash back would
+     * contradict them. {@code params.reason} names the owner when one blocks the split.
+     */
+    TRANSACTION_SPLIT("transaction-split", 409, "This transaction is split across categories"),
+
+    /** The split lines do not add up to the amount; {@code params.remainder} is what is left. */
+    SPLIT_SUM_MISMATCH("split-sum-mismatch", 422, "The split does not add up to the amount"),
+
+    TAG_NAME_TAKEN("tag-name-taken", 409, "Another tag already has that name"),
+    TAG_LIMIT_REACHED("tag-limit-reached", 409, "This household has as many tags as it can have"),
+    TAG_MERGE_SELF("tag-merge-self", 422, "A tag cannot be merged into itself"),
+
     RATE_LIMITED("rate-limited", 429, "Too many attempts"),
     INTERNAL_ERROR("internal-error", 500, "Internal error");
 

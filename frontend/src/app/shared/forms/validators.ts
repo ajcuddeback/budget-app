@@ -1,6 +1,6 @@
 import { AbstractControl, ValidationErrors, ValidatorFn } from '@angular/forms';
 import { ApiError } from '../../core/api-error';
-import { compareAmounts, isAmount } from '../../core/money';
+import { compareAmounts, isAmount, isUnsignedAmount } from '../../core/money';
 
 /**
  * The server's password ceiling is BCrypt's 72 *bytes*, not characters — an emoji is four. The
@@ -60,7 +60,7 @@ export function positiveAmount(control: AbstractControl): ValidationErrors | nul
   if (typeof value !== 'string' || value === '') {
     return null;
   }
-  return /^[0-9]{1,15}(\.[0-9]{1,4})?$/.test(value.trim()) ? null : { positiveAmount: true };
+  return isUnsignedAmount(value.trim()) ? null : { positiveAmount: true };
 }
 
 /**
@@ -108,12 +108,16 @@ export function issuerUrl(control: AbstractControl): ValidationErrors | null {
  * Marks the controls the server rejected. Client validation mirrors the server's rules for quick
  * feedback and never replaces them, so the server can still say no to something the form let
  * through — and when it does, the field it named should say so.
+ *
+ * @param fields the names to mark in `group`; the error's own by default. A form with nested
+ *     groups passes the part of a name that belongs to one (`amount` of `splits[1].amount`).
  */
 export function applyServerFieldErrors(
   group: { controls: Record<string, AbstractControl> },
   error: ApiError,
+  fields: readonly string[] = error.fields,
 ): void {
-  for (const name of error.fields) {
+  for (const name of fields) {
     const control = Object.hasOwn(group.controls, name) ? group.controls[name] : undefined;
     if (control) {
       control.setErrors({ ...control.errors, server: true });

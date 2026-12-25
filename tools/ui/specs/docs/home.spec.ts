@@ -39,7 +39,7 @@ test('@doc Home, and what each card shows', async ({ page, doc }) => {
 
   await doc.capture(
     'spending',
-    'The Spending by category card: $1,872.65 spent so far in August 2026 and $1,943.10 in all in July 2026, then bars for Bills $1,578.30, Groceries $191.15, Transport $62.00 and Eating Out $41.20, and a link saying $92.15 needs a category.',
+    'The Spending by category card: $1,872.65 spent so far in August 2026 and $1,943.10 in all in July 2026, then bars for Bills $1,548.30, Groceries $191.15, Transport $92.00 and Eating Out $41.20, and a link saying $92.15 needs a category.',
     { focus: card(page, 'Spending by category') },
   );
 

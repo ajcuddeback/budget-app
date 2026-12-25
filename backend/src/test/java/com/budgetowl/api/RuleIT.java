@@ -471,6 +471,56 @@ class RuleIT extends ImportApiTestBase {
     }
 
     @Test
+    void apply_to_past_rows_leaves_a_split_row_whose_lines_carry_its_categories() {
+        Household household = seedHousehold();
+        UUID account = createAccount(household.owner(), "Current", "2211");
+        UUID food = createCategory(household.owner(), "Food", "EXPENSE", null);
+        UUID home = createCategory(household.owner(), "Household goods", "EXPENSE", null);
+        String plain = transaction(household.owner(), account, "-10.00", "KROGER #1", null);
+        String split = transaction(household.owner(), account, "-30.00", "KROGER #2", null);
+        // One line with no category: the row still "needs a category" in the ledger, yet it has
+        // no category of its own to give, so a rule must leave it.
+        ApiResponse divided =
+                household
+                        .owner()
+                        .patch(
+                                "/api/transactions/" + split,
+                                "{\"version\":0,\"splits\":[{\"amount\":\"-20.00\",\"categoryId\":\""
+                                        + home
+                                        + "\"},{\"amount\":\"-10.00\",\"categoryId\":null}]}");
+        assertThat(divided.status()).as(divided.body()).isEqualTo(200);
+        String balanceBefore =
+                household.owner().get("/api/accounts/" + account).stringField("balance");
+        UUID rule =
+                createRule(
+                        household.owner(),
+                        "{\"matchKind\":\"CONTAINS\",\"matchText\":\"kroger\",\"categoryId\":\""
+                                + food
+                                + "\"}");
+
+        JsonNode previewed =
+                read(household.owner().post("/api/rules/" + rule + "/apply-preview", null));
+        assertThat(previewed.get("count").asInt()).as("only the unsplit row").isEqualTo(1);
+        ApiResponse applied = household.owner().post("/api/rules/" + rule + "/apply", null);
+
+        assertThat(applied.status()).as(applied.body()).isEqualTo(200);
+        assertThat(applied.numberField("filed")).isEqualTo(1);
+        assertThat(categoryOf(plain)).isEqualTo(food);
+        assertThat(categoryOf(split)).as("a split row keeps no category of its own").isNull();
+        assertThat(
+                        jdbc.queryForList(
+                                "SELECT category_id FROM transaction_splits"
+                                        + " WHERE transaction_id = ?::uuid ORDER BY position",
+                                UUID.class,
+                                split))
+                .as("its lines are as the person left them")
+                .containsExactly(home, null);
+        assertThat(household.owner().get("/api/accounts/" + account).stringField("balance"))
+                .as("a rule moves no money")
+                .isEqualTo(balanceBefore);
+    }
+
+    @Test
     void undo_leaves_a_row_that_has_since_been_filed_in_an_envelope() {
         Household household = seedHousehold();
         UUID account = createAccount(household.owner(), "Current", "2211");

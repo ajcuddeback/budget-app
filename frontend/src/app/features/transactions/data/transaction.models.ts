@@ -117,6 +117,58 @@ export interface Transaction {
   balanceCorrection?: boolean;
   /** Came from a bank connection. Absent otherwise, and from an older server. */
   synced?: boolean;
+  /**
+   * The lines a split row is filed under (#96), in the order entered; `[]` when not split. A split
+   * row's own `categoryId` is `null`: the lines say where the money went. Absent from an older
+   * server, which reads as not split. Read through {@link splitsOf}.
+   */
+  splits?: readonly TransactionSplit[];
+  /** The household's labels on this row, by name; `[]` when none. Read through {@link tagsOf}. */
+  tags?: readonly TransactionTag[];
+}
+
+/** One line of a split: a share of the amount and where it went. */
+export interface TransactionSplit {
+  id: string;
+  categoryId: string | null;
+  categoryName: string | null;
+  categoryParentName: string | null;
+  /** Signed like the transaction's own amount, at the server's scale. A string (ADR-0006). */
+  amount: string;
+}
+
+/** A tag on a transaction. */
+export interface TransactionTag {
+  id: string;
+  name: string;
+}
+
+/** A row's split lines, `[]` when it is not split or the server is older than splits. */
+export function splitsOf(transaction: Transaction): readonly TransactionSplit[] {
+  return transaction.splits ?? [];
+}
+
+/** Whether a row is filed under several categories. */
+export function isSplit(transaction: Transaction): boolean {
+  return splitsOf(transaction).length > 0;
+}
+
+export function tagsOf(transaction: Transaction): readonly TransactionTag[] {
+  return transaction.tags ?? [];
+}
+
+/**
+ * Whether a row is in "Needs a category": unsplit with none, or split with a line that has none.
+ * A transfer or a balance correction is never asked for one; no category could be right for it.
+ */
+export function needsCategory(transaction: Transaction): boolean {
+  if (transaction.transfer || transaction.balanceCorrection === true) {
+    return false;
+  }
+  const lines = splitsOf(transaction);
+  return lines.length > 0
+    ? lines.some((line) => line.categoryId === null)
+    : transaction.categoryId === null;
 }
 
 /** The goal a transaction counts toward. */
@@ -177,6 +229,12 @@ export interface Ledger {
   content: Transaction[];
   pageTotal: string | null;
   pageTotalCurrency: string | null;
+  /**
+   * With `tagId` in the query: every matching row summed across all pages, `null` when they mix
+   * currencies (never converted, ADR-0022). Absent without a tag.
+   */
+  tagTotal?: string | null;
+  tagTotalCurrency?: string | null;
   page: number;
   size: number;
   totalElements: number;
@@ -195,7 +253,18 @@ export interface LedgerQuery {
   from?: string;
   to?: string;
   search?: string;
+  /** Only rows carrying this tag; the answer then carries `tagTotal`. */
+  tagId?: string;
   page?: number;
+}
+
+/**
+ * A split line as sent. `amount` is signed by the transaction's direction; a missing `categoryId`
+ * is a line that needs a category.
+ */
+export interface SplitLineRequest {
+  categoryId?: string | null;
+  amount: string;
 }
 
 export interface CreateTransactionRequest {
@@ -216,6 +285,10 @@ export interface CreateTransactionRequest {
    * with `envelopeId`: a transaction has one owner.
    */
   planLink?: AttachRequest;
+  /** 2–20 lines adding up exactly to `amount`. Never sent with `categoryId`. */
+  splits?: SplitLineRequest[];
+  /** Tag names, at most ten. A name the household has is matched case-insensitively. */
+  tags?: string[];
 }
 
 /**
@@ -239,4 +312,8 @@ export interface UpdateTransactionRequest {
   status?: TransactionStatus;
   /** Attached after the edit is applied; a refusal undoes the edit. */
   planLink?: AttachRequest;
+  /** Three-way: absent leaves the lines, `null` unsplits (send `categoryId` with it), a list replaces. */
+  splits?: SplitLineRequest[] | null;
+  /** Three-way: absent leaves the tags, `null` clears them, a list replaces them. */
+  tags?: string[] | null;
 }

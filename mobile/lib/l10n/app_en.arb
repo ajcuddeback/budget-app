@@ -13159,9 +13159,25 @@
   "@error_setup_already_complete": {
     "description": "Web en.json \"error.setup-already-complete\"."
   },
+  "error_split_sum_mismatch": "The lines don't add up to the amount. Check Left to split.",
+  "@error_split_sum_mismatch": {
+    "description": "Web en.json \"error.split-sum-mismatch\"."
+  },
   "error_stale_version": "Somebody else changed this while you were editing it. Nothing has been saved.",
   "@error_stale_version": {
     "description": "Web en.json \"error.stale-version\"."
+  },
+  "error_tag_limit_reached": "That's too many tags: 10 on a transaction, 200 in a household.",
+  "@error_tag_limit_reached": {
+    "description": "Web en.json \"error.tag-limit-reached\"."
+  },
+  "error_tag_merge_self": "A tag can't be merged into itself.",
+  "@error_tag_merge_self": {
+    "description": "Web en.json \"error.tag-merge-self\"."
+  },
+  "error_tag_name_taken": "Another tag already has that name.",
+  "@error_tag_name_taken": {
+    "description": "Web en.json \"error.tag-name-taken\"."
   },
   "error_terms_first_row_required": "The first terms have always applied, so they stay. Remove a later change instead.",
   "@error_terms_first_row_required": {
@@ -13190,6 +13206,18 @@
   "error_transaction_recorded_by_income": "A paycheck recorded this deposit, so it can't be linked to anything else.",
   "@error_transaction_recorded_by_income": {
     "description": "Web en.json \"error.transaction-recorded-by-income\"."
+  },
+  "error_transaction_split": "This transaction is split. Change its lines from Edit, or undo the split.",
+  "@error_transaction_split": {
+    "description": "Web en.json \"error.transaction-split\"."
+  },
+  "error_transaction_split_cash_back": "Cash back can't be split.",
+  "@error_transaction_split_cash_back": {
+    "description": "Web en.json \"error.transaction-split.cash-back\"."
+  },
+  "error_transaction_split_envelope": "A transaction in an envelope can't be split. Take it out first.",
+  "@error_transaction_split_envelope": {
+    "description": "Web en.json \"error.transaction-split.envelope\"."
   },
   "error_transfer_leg_in_envelope": "One row is in an envelope. A transfer isn't spending; take it out first.",
   "@error_transfer_leg_in_envelope": {
@@ -13290,6 +13318,10 @@
   "error_validation_failed_source_is_card": "A card can't be paid from a card. Choose a bank or cash account.",
   "@error_validation_failed_source_is_card": {
     "description": "Web en.json \"error.validation-failed.source-is-card\"."
+  },
+  "error_validation_failed_split": "A split transaction has no category of its own. Choose one or the other.",
+  "@error_validation_failed_split": {
+    "description": "Web en.json \"error.validation-failed.split\"."
   },
   "error_validation_failed_thresholds_out_of_order": "Each level must be higher than the one before it.",
   "@error_validation_failed_thresholds_out_of_order": {
@@ -16380,6 +16412,10 @@
       }
     }
   },
+  "insights_status_allTags": "Showing all transactions.",
+  "@insights_status_allTags": {
+    "description": "Web en.json \"insights.status.allTags\"."
+  },
   "insights_status_month": "Showing where {month} went.",
   "@insights_status_month": {
     "description": "Web en.json \"insights.status.month\".",
@@ -16394,6 +16430,32 @@
     "description": "Web en.json \"insights.status.range\".",
     "placeholders": {
       "range": {
+        "type": "String"
+      }
+    }
+  },
+  "insights_status_tag": "Showing transactions tagged {name}.",
+  "@insights_status_tag": {
+    "description": "Web en.json \"insights.status.tag\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "insights_tag_all": "All transactions",
+  "@insights_tag_all": {
+    "description": "Web en.json \"insights.tag.all\"."
+  },
+  "insights_tag_label": "Tag",
+  "@insights_tag_label": {
+    "description": "Web en.json \"insights.tag.label\"."
+  },
+  "insights_tag_note": "Only transactions tagged {name}.",
+  "@insights_tag_note": {
+    "description": "Web en.json \"insights.tag.note\".",
+    "placeholders": {
+      "name": {
         "type": "String"
       }
     }
@@ -19649,6 +19711,168 @@
   "@signOut_incomplete": {
     "description": "Mobile only (l10n/mobile.en.json \"signOut.incomplete\")."
   },
+  "tags_count": "{count} transactions",
+  "@tags_count": {
+    "description": "Web en.json \"tags.count\".",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "tags_countOne": "1 transaction",
+  "@tags_countOne": {
+    "description": "Web en.json \"tags.countOne\"."
+  },
+  "tags_deleteAction": "Delete tag",
+  "@tags_deleteAction": {
+    "description": "Web en.json \"tags.deleteAction\"."
+  },
+  "tags_deleteFor": "Delete {name}",
+  "@tags_deleteFor": {
+    "description": "Web en.json \"tags.deleteFor\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "tags_deleteHeading": "Delete the tag {name}?",
+  "@tags_deleteHeading": {
+    "description": "Web en.json \"tags.deleteHeading\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "tags_deleteMessage": "It comes off {count} transactions. No money moves.",
+  "@tags_deleteMessage": {
+    "description": "Web en.json \"tags.deleteMessage\".",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "tags_deleteMessageOne": "It comes off 1 transaction. No money moves.",
+  "@tags_deleteMessageOne": {
+    "description": "Web en.json \"tags.deleteMessageOne\"."
+  },
+  "tags_deleted": "Tag deleted. No money moved.",
+  "@tags_deleted": {
+    "description": "Web en.json \"tags.deleted\"."
+  },
+  "tags_empty": "No tags yet. Add one when you record a transaction.",
+  "@tags_empty": {
+    "description": "Web en.json \"tags.empty\"."
+  },
+  "tags_heading": "Tags",
+  "@tags_heading": {
+    "description": "Web en.json \"tags.heading\"."
+  },
+  "tags_lede": "Labels you add to transactions. Changing them moves no money.",
+  "@tags_lede": {
+    "description": "Web en.json \"tags.lede\"."
+  },
+  "tags_merge": "Merge into…",
+  "@tags_merge": {
+    "description": "Web en.json \"tags.merge\"."
+  },
+  "tags_mergeAction": "Merge",
+  "@tags_mergeAction": {
+    "description": "Web en.json \"tags.mergeAction\"."
+  },
+  "tags_mergeFor": "Merge {name} into another tag",
+  "@tags_mergeFor": {
+    "description": "Web en.json \"tags.mergeFor\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "tags_mergeHint": "Its transactions move to that tag, and {name} goes.",
+  "@tags_mergeHint": {
+    "description": "Web en.json \"tags.mergeHint\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "tags_mergeInstead": "Merge into {name} instead",
+  "@tags_mergeInstead": {
+    "description": "Web en.json \"tags.mergeInstead\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "tags_mergeInto": "Into",
+  "@tags_mergeInto": {
+    "description": "Web en.json \"tags.mergeInto\"."
+  },
+  "tags_mergeTitle": "Merge {name} into…",
+  "@tags_mergeTitle": {
+    "description": "Web en.json \"tags.mergeTitle\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "tags_merged": "Tags merged.",
+  "@tags_merged": {
+    "description": "Web en.json \"tags.merged\"."
+  },
+  "tags_name": "Name",
+  "@tags_name": {
+    "description": "Web en.json \"tags.name\"."
+  },
+  "tags_noOther": "There's no other tag to merge into.",
+  "@tags_noOther": {
+    "description": "Web en.json \"tags.noOther\"."
+  },
+  "tags_phone_mergeConfirm": "Merge {from} into {into}?",
+  "@tags_phone_mergeConfirm": {
+    "description": "Mobile only (l10n/mobile.en.json \"tags.phone.mergeConfirm\").",
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "into": {
+        "type": "String"
+      }
+    }
+  },
+  "tags_rename": "Rename",
+  "@tags_rename": {
+    "description": "Web en.json \"tags.rename\"."
+  },
+  "tags_renameFor": "Rename {name}",
+  "@tags_renameFor": {
+    "description": "Web en.json \"tags.renameFor\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "tags_renameTitle": "Rename {name}",
+  "@tags_renameTitle": {
+    "description": "Web en.json \"tags.renameTitle\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "tags_renamed": "Tag renamed.",
+  "@tags_renamed": {
+    "description": "Web en.json \"tags.renamed\"."
+  },
   "terms_bill_changesFrom": "Changes from {date}",
   "@terms_bill_changesFrom": {
     "description": "Web en.json \"terms.bill.changesFrom\".",
@@ -20050,6 +20274,10 @@
   "@transactions_allCategories": {
     "description": "Web en.json \"transactions.allCategories\"."
   },
+  "transactions_allTags": "All tags",
+  "@transactions_allTags": {
+    "description": "Web en.json \"transactions.allTags\"."
+  },
   "transactions_amount": "Amount",
   "@transactions_amount": {
     "description": "Web en.json \"transactions.amount\"."
@@ -20371,6 +20599,19 @@
       }
     }
   },
+  "transactions_phone_tagChosen": "Tag: {name}",
+  "@transactions_phone_tagChosen": {
+    "description": "Mobile only (l10n/mobile.en.json \"transactions.phone.tagChosen\").",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "transactions_phone_tagSuggestions": "Your tags",
+  "@transactions_phone_tagSuggestions": {
+    "description": "Mobile only (l10n/mobile.en.json \"transactions.phone.tagSuggestions\")."
+  },
   "transactions_planBillHint": "Optional. Marks that bill paid with this payment.",
   "@transactions_planBillHint": {
     "description": "Web en.json \"transactions.planBillHint\"."
@@ -20512,6 +20753,103 @@
   "@transactions_split": {
     "description": "Web en.json \"transactions.split\"."
   },
+  "transactions_splitAddLine": "Add a line",
+  "@transactions_splitAddLine": {
+    "description": "Web en.json \"transactions.splitAddLine\"."
+  },
+  "transactions_splitAddsUp": "Adds up",
+  "@transactions_splitAddsUp": {
+    "description": "Web en.json \"transactions.splitAddsUp\"."
+  },
+  "transactions_splitAmount": "Amount {n}",
+  "@transactions_splitAmount": {
+    "description": "Web en.json \"transactions.splitAmount\".",
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "transactions_splitBadge": "Split",
+  "@transactions_splitBadge": {
+    "description": "Web en.json \"transactions.splitBadge\"."
+  },
+  "transactions_splitCategory": "Category {n}",
+  "@transactions_splitCategory": {
+    "description": "Web en.json \"transactions.splitCategory\".",
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "transactions_splitHint": "Amounts without a sign. They add up to the total.",
+  "@transactions_splitHint": {
+    "description": "Web en.json \"transactions.splitHint\"."
+  },
+  "transactions_splitLeft": "Left to split",
+  "@transactions_splitLeft": {
+    "description": "Web en.json \"transactions.splitLeft\"."
+  },
+  "transactions_splitLegend": "Split across categories",
+  "@transactions_splitLegend": {
+    "description": "Web en.json \"transactions.splitLegend\"."
+  },
+  "transactions_splitMaxLines": "{max} lines is the most.",
+  "@transactions_splitMaxLines": {
+    "description": "Web en.json \"transactions.splitMaxLines\".",
+    "placeholders": {
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "transactions_splitMore": "{names} +{count}",
+  "@transactions_splitMore": {
+    "description": "Web en.json \"transactions.splitMore\".",
+    "placeholders": {
+      "names": {
+        "type": "String"
+      },
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "transactions_splitNames": "{names}",
+  "@transactions_splitNames": {
+    "description": "Web en.json \"transactions.splitNames\".",
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "transactions_splitRemove": "Remove",
+  "@transactions_splitRemove": {
+    "description": "Web en.json \"transactions.splitRemove\"."
+  },
+  "transactions_splitRemoveLine": "Remove line {n}",
+  "@transactions_splitRemoveLine": {
+    "description": "Web en.json \"transactions.splitRemoveLine\".",
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "transactions_splitStart": "Split",
+  "@transactions_splitStart": {
+    "description": "Web en.json \"transactions.splitStart\"."
+  },
+  "transactions_splitStop": "Don't split",
+  "@transactions_splitStop": {
+    "description": "Web en.json \"transactions.splitStop\"."
+  },
+  "transactions_splitUnknown": "Left to split: check the amounts.",
+  "@transactions_splitUnknown": {
+    "description": "Web en.json \"transactions.splitUnknown\"."
+  },
   "transactions_status_CLEARED": "Cleared",
   "@transactions_status_CLEARED": {
     "description": "Web en.json \"transactions.status.CLEARED\"."
@@ -20535,6 +20873,71 @@
   "transactions_statusLabel": "Status",
   "@transactions_statusLabel": {
     "description": "Web en.json \"transactions.statusLabel\"."
+  },
+  "transactions_tagFilter": "Tag",
+  "@transactions_tagFilter": {
+    "description": "Web en.json \"transactions.tagFilter\"."
+  },
+  "transactions_tagLimit": "Up to {max} tags on a transaction.",
+  "@transactions_tagLimit": {
+    "description": "Web en.json \"transactions.tagLimit\".",
+    "placeholders": {
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "transactions_tagMixedCurrencies": "No tag total — these mix currencies.",
+  "@transactions_tagMixedCurrencies": {
+    "description": "Web en.json \"transactions.tagMixedCurrencies\"."
+  },
+  "transactions_tagRemove": "Remove tag {name}",
+  "@transactions_tagRemove": {
+    "description": "Web en.json \"transactions.tagRemove\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "transactions_tagTooLong": "A tag is 1 to {length} characters.",
+  "@transactions_tagTooLong": {
+    "description": "Web en.json \"transactions.tagTooLong\".",
+    "placeholders": {
+      "length": {
+        "type": "String"
+      }
+    }
+  },
+  "transactions_tagTotal": "Tagged {name}, all pages:",
+  "@transactions_tagTotal": {
+    "description": "Web en.json \"transactions.tagTotal\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "transactions_tags": "Tags",
+  "@transactions_tags": {
+    "description": "Web en.json \"transactions.tags\"."
+  },
+  "transactions_tagsChosen": "Tags on this transaction",
+  "@transactions_tagsChosen": {
+    "description": "Web en.json \"transactions.tagsChosen\"."
+  },
+  "transactions_tagsHint": "Press Enter or a comma to add one. Up to {max}.",
+  "@transactions_tagsHint": {
+    "description": "Web en.json \"transactions.tagsHint\".",
+    "placeholders": {
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "transactions_tagsSaid": "Tags:",
+  "@transactions_tagsSaid": {
+    "description": "Web en.json \"transactions.tagsSaid\"."
   },
   "transactions_title": "Transactions",
   "@transactions_title": {

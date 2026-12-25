@@ -466,7 +466,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-16-acc-0002-in-500",
         "accountId" : "acc-0002",
@@ -493,7 +495,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-16-acc-0001-out-500",
         "accountId" : "acc-0001",
@@ -520,7 +524,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-15-acc-0001-out-128.3",
         "accountId" : "acc-0001",
@@ -547,7 +553,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-12-acc-0001-out-104.75",
         "accountId" : "acc-0001",
@@ -574,7 +582,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-09-acc-0003-out-41.2",
         "accountId" : "acc-0003",
@@ -608,7 +618,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-05-acc-0003-out-62",
         "accountId" : "acc-0003",
@@ -642,7 +654,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-03-acc-0001-out-86.4",
         "accountId" : "acc-0001",
@@ -669,7 +683,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-01-acc-0001-out-1450",
         "accountId" : "acc-0001",
@@ -696,7 +712,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-01-acc-0001-in-3200",
         "accountId" : "acc-0001",
@@ -723,7 +741,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-24-acc-0003-out-33.15",
         "accountId" : "acc-0003",
@@ -757,7 +777,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-17-acc-0001-out-126.85",
         "accountId" : "acc-0001",
@@ -784,7 +806,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-16-acc-0002-in-300",
         "accountId" : "acc-0002",
@@ -811,7 +835,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-16-acc-0001-out-300",
         "accountId" : "acc-0001",
@@ -838,7 +864,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-15-acc-0001-out-101.3",
         "accountId" : "acc-0001",
@@ -865,7 +893,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-11-acc-0003-out-71.2",
         "accountId" : "acc-0003",
@@ -899,7 +929,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-05-acc-0003-out-62",
         "accountId" : "acc-0003",
@@ -933,7 +965,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-03-acc-0001-out-98.6",
         "accountId" : "acc-0001",
@@ -960,7 +994,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-01-acc-0001-out-1450",
         "accountId" : "acc-0001",
@@ -987,7 +1023,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-01-acc-0001-in-3200",
         "accountId" : "acc-0001",
@@ -1014,14 +1052,18 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       } ],
       "pageTotal" : "2492.1000",
       "pageTotalCurrency" : "USD",
       "page" : 0,
       "size" : 50,
       "totalElements" : 20,
-      "totalPages" : 1
+      "totalPages" : 1,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null
     }
   }, {
     "state" : "demo",
@@ -1057,7 +1099,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-16-acc-0001-out-500",
         "accountId" : "acc-0001",
@@ -1084,7 +1128,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-15-acc-0001-out-128.3",
         "accountId" : "acc-0001",
@@ -1111,7 +1157,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-12-acc-0001-out-104.75",
         "accountId" : "acc-0001",
@@ -1138,7 +1186,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-03-acc-0001-out-86.4",
         "accountId" : "acc-0001",
@@ -1165,7 +1215,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-01-acc-0001-out-1450",
         "accountId" : "acc-0001",
@@ -1192,7 +1244,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-01-acc-0001-in-3200",
         "accountId" : "acc-0001",
@@ -1219,7 +1273,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-17-acc-0001-out-126.85",
         "accountId" : "acc-0001",
@@ -1246,7 +1302,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-16-acc-0001-out-300",
         "accountId" : "acc-0001",
@@ -1273,7 +1331,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-15-acc-0001-out-101.3",
         "accountId" : "acc-0001",
@@ -1300,7 +1360,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-03-acc-0001-out-98.6",
         "accountId" : "acc-0001",
@@ -1327,7 +1389,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-01-acc-0001-out-1450",
         "accountId" : "acc-0001",
@@ -1354,7 +1418,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-01-acc-0001-in-3200",
         "accountId" : "acc-0001",
@@ -1381,14 +1447,18 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       } ],
       "pageTotal" : "1961.6500",
       "pageTotalCurrency" : "USD",
       "page" : 0,
       "size" : 50,
       "totalElements" : 13,
-      "totalPages" : 1
+      "totalPages" : 1,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null
     }
   }, {
     "state" : "demo",
@@ -1786,7 +1856,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-05-acc-0003-out-62",
         "accountId" : "acc-0003",
@@ -1820,7 +1892,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-24-acc-0003-out-33.15",
         "accountId" : "acc-0003",
@@ -1854,7 +1928,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-11-acc-0003-out-71.2",
         "accountId" : "acc-0003",
@@ -1888,7 +1964,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-05-acc-0003-out-62",
         "accountId" : "acc-0003",
@@ -1922,14 +2000,18 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       } ],
       "pageTotal" : "-269.5500",
       "pageTotalCurrency" : "USD",
       "page" : 0,
       "size" : 50,
       "totalElements" : 5,
-      "totalPages" : 1
+      "totalPages" : 1,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null
     }
   }, {
     "state" : "demo",
@@ -1965,14 +2047,18 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       } ],
       "pageTotal" : "-92.1500",
       "pageTotalCurrency" : "USD",
       "page" : 0,
       "size" : 50,
       "totalElements" : 1,
-      "totalPages" : 1
+      "totalPages" : 1,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null
     }
   }, {
     "state" : "demo",
@@ -2008,7 +2094,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-03-acc-0001-out-86.4",
         "accountId" : "acc-0001",
@@ -2035,7 +2123,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-17-acc-0001-out-126.85",
         "accountId" : "acc-0001",
@@ -2062,7 +2152,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-03-acc-0001-out-98.6",
         "accountId" : "acc-0001",
@@ -2089,14 +2181,18 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       } ],
       "pageTotal" : "-416.6000",
       "pageTotalCurrency" : "USD",
       "page" : 0,
       "size" : 50,
       "totalElements" : 4,
-      "totalPages" : 1
+      "totalPages" : 1,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null
     }
   }, {
     "state" : "demo",
@@ -2132,7 +2228,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-16-acc-0002-in-500",
         "accountId" : "acc-0002",
@@ -2159,7 +2257,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-16-acc-0001-out-500",
         "accountId" : "acc-0001",
@@ -2186,7 +2286,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-15-acc-0001-out-128.3",
         "accountId" : "acc-0001",
@@ -2213,7 +2315,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-12-acc-0001-out-104.75",
         "accountId" : "acc-0001",
@@ -2240,7 +2344,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-09-acc-0003-out-41.2",
         "accountId" : "acc-0003",
@@ -2274,7 +2380,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-05-acc-0003-out-62",
         "accountId" : "acc-0003",
@@ -2308,7 +2416,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-03-acc-0001-out-86.4",
         "accountId" : "acc-0001",
@@ -2335,7 +2445,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-01-acc-0001-out-1450",
         "accountId" : "acc-0001",
@@ -2362,7 +2474,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-01-acc-0001-in-3200",
         "accountId" : "acc-0001",
@@ -2389,14 +2503,18 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       } ],
       "pageTotal" : "1235.2000",
       "pageTotalCurrency" : "USD",
       "page" : 0,
       "size" : 50,
       "totalElements" : 10,
-      "totalPages" : 1
+      "totalPages" : 1,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null
     }
   }, {
     "state" : "demo",
@@ -2432,7 +2550,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-12-acc-0001-out-104.75",
         "accountId" : "acc-0001",
@@ -2459,7 +2579,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-03-acc-0001-out-86.4",
         "accountId" : "acc-0001",
@@ -2486,7 +2608,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-17-acc-0001-out-126.85",
         "accountId" : "acc-0001",
@@ -2513,7 +2637,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-03-acc-0001-out-98.6",
         "accountId" : "acc-0001",
@@ -2540,14 +2666,18 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       } ],
       "pageTotal" : "-508.7500",
       "pageTotalCurrency" : "USD",
       "page" : 0,
       "size" : 50,
       "totalElements" : 5,
-      "totalPages" : 1
+      "totalPages" : 1,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null
     }
   }, {
     "state" : "demo",
@@ -3024,7 +3154,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-16-acc-0002-in-500",
         "accountId" : "acc-0002",
@@ -3051,7 +3183,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-16-acc-0001-out-500",
         "accountId" : "acc-0001",
@@ -3078,7 +3212,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-15-acc-0001-out-128.3",
         "accountId" : "acc-0001",
@@ -3105,7 +3241,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-12-acc-0001-out-104.75",
         "accountId" : "acc-0001",
@@ -3132,7 +3270,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-09-acc-0003-out-41.2",
         "accountId" : "acc-0003",
@@ -3166,7 +3306,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-05-acc-0003-out-62",
         "accountId" : "acc-0003",
@@ -3200,7 +3342,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-03-acc-0001-out-86.4",
         "accountId" : "acc-0001",
@@ -3227,7 +3371,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-01-acc-0001-out-1450",
         "accountId" : "acc-0001",
@@ -3254,7 +3400,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-01-acc-0001-in-3200",
         "accountId" : "acc-0001",
@@ -3281,7 +3429,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-24-acc-0003-out-33.15",
         "accountId" : "acc-0003",
@@ -3315,7 +3465,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-17-acc-0001-out-126.85",
         "accountId" : "acc-0001",
@@ -3342,7 +3494,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-16-acc-0002-in-300",
         "accountId" : "acc-0002",
@@ -3369,7 +3523,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-16-acc-0001-out-300",
         "accountId" : "acc-0001",
@@ -3396,7 +3552,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-15-acc-0001-out-101.3",
         "accountId" : "acc-0001",
@@ -3423,7 +3581,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-11-acc-0003-out-71.2",
         "accountId" : "acc-0003",
@@ -3457,7 +3617,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-05-acc-0003-out-62",
         "accountId" : "acc-0003",
@@ -3491,7 +3653,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-03-acc-0001-out-98.6",
         "accountId" : "acc-0001",
@@ -3518,7 +3682,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-01-acc-0001-out-1450",
         "accountId" : "acc-0001",
@@ -3545,7 +3711,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-01-acc-0001-in-3200",
         "accountId" : "acc-0001",
@@ -3572,14 +3740,18 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       } ],
       "pageTotal" : "2492.1000",
       "pageTotalCurrency" : "USD",
       "page" : 0,
       "size" : 50,
       "totalElements" : 20,
-      "totalPages" : 1
+      "totalPages" : 1,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null
     }
   }, {
     "state" : "viewer",
@@ -3615,7 +3787,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-16-acc-0001-out-500",
         "accountId" : "acc-0001",
@@ -3642,7 +3816,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-15-acc-0001-out-128.3",
         "accountId" : "acc-0001",
@@ -3669,7 +3845,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-12-acc-0001-out-104.75",
         "accountId" : "acc-0001",
@@ -3696,7 +3874,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-03-acc-0001-out-86.4",
         "accountId" : "acc-0001",
@@ -3723,7 +3903,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-01-acc-0001-out-1450",
         "accountId" : "acc-0001",
@@ -3750,7 +3932,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-01-acc-0001-in-3200",
         "accountId" : "acc-0001",
@@ -3777,7 +3961,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-17-acc-0001-out-126.85",
         "accountId" : "acc-0001",
@@ -3804,7 +3990,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-16-acc-0001-out-300",
         "accountId" : "acc-0001",
@@ -3831,7 +4019,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-15-acc-0001-out-101.3",
         "accountId" : "acc-0001",
@@ -3858,7 +4048,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-03-acc-0001-out-98.6",
         "accountId" : "acc-0001",
@@ -3885,7 +4077,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-01-acc-0001-out-1450",
         "accountId" : "acc-0001",
@@ -3912,7 +4106,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-01-acc-0001-in-3200",
         "accountId" : "acc-0001",
@@ -3939,14 +4135,18 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       } ],
       "pageTotal" : "1961.6500",
       "pageTotalCurrency" : "USD",
       "page" : 0,
       "size" : 50,
       "totalElements" : 13,
-      "totalPages" : 1
+      "totalPages" : 1,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null
     }
   }, {
     "state" : "viewer",
@@ -4396,7 +4596,9 @@
       "version" : 0,
       "goal" : null,
       "income" : null,
-      "planLink" : null
+      "planLink" : null,
+      "splits" : [ ],
+      "tags" : [ ]
     },
     "then" : "added"
   }, {
@@ -4781,7 +4983,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-20-acc-0001-out-4.5",
         "accountId" : "acc-0001",
@@ -4808,7 +5012,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-16-acc-0002-in-500",
         "accountId" : "acc-0002",
@@ -4835,7 +5041,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-16-acc-0001-out-500",
         "accountId" : "acc-0001",
@@ -4862,7 +5070,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-15-acc-0001-out-128.3",
         "accountId" : "acc-0001",
@@ -4889,7 +5099,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-12-acc-0001-out-104.75",
         "accountId" : "acc-0001",
@@ -4916,7 +5128,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-09-acc-0003-out-41.2",
         "accountId" : "acc-0003",
@@ -4950,7 +5164,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-05-acc-0003-out-62",
         "accountId" : "acc-0003",
@@ -4984,7 +5200,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-03-acc-0001-out-86.4",
         "accountId" : "acc-0001",
@@ -5011,7 +5229,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-01-acc-0001-out-1450",
         "accountId" : "acc-0001",
@@ -5038,7 +5258,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-01-acc-0001-in-3200",
         "accountId" : "acc-0001",
@@ -5065,7 +5287,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-24-acc-0003-out-33.15",
         "accountId" : "acc-0003",
@@ -5099,7 +5323,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-17-acc-0001-out-126.85",
         "accountId" : "acc-0001",
@@ -5126,7 +5352,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-16-acc-0002-in-300",
         "accountId" : "acc-0002",
@@ -5153,7 +5381,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-16-acc-0001-out-300",
         "accountId" : "acc-0001",
@@ -5180,7 +5410,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-15-acc-0001-out-101.3",
         "accountId" : "acc-0001",
@@ -5207,7 +5439,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-11-acc-0003-out-71.2",
         "accountId" : "acc-0003",
@@ -5241,7 +5475,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-05-acc-0003-out-62",
         "accountId" : "acc-0003",
@@ -5275,7 +5511,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-03-acc-0001-out-98.6",
         "accountId" : "acc-0001",
@@ -5302,7 +5540,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-01-acc-0001-out-1450",
         "accountId" : "acc-0001",
@@ -5329,7 +5569,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-01-acc-0001-in-3200",
         "accountId" : "acc-0001",
@@ -5356,14 +5598,18 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       } ],
       "pageTotal" : "2487.6000",
       "pageTotalCurrency" : "USD",
       "page" : 0,
       "size" : 50,
       "totalElements" : 21,
-      "totalPages" : 1
+      "totalPages" : 1,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null
     }
   }, {
     "state" : "added",
@@ -5399,7 +5645,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-20-acc-0001-out-4.5",
         "accountId" : "acc-0001",
@@ -5426,7 +5674,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-16-acc-0001-out-500",
         "accountId" : "acc-0001",
@@ -5453,7 +5703,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-15-acc-0001-out-128.3",
         "accountId" : "acc-0001",
@@ -5480,7 +5732,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-12-acc-0001-out-104.75",
         "accountId" : "acc-0001",
@@ -5507,7 +5761,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-03-acc-0001-out-86.4",
         "accountId" : "acc-0001",
@@ -5534,7 +5790,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-01-acc-0001-out-1450",
         "accountId" : "acc-0001",
@@ -5561,7 +5819,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-01-acc-0001-in-3200",
         "accountId" : "acc-0001",
@@ -5588,7 +5848,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-17-acc-0001-out-126.85",
         "accountId" : "acc-0001",
@@ -5615,7 +5877,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-16-acc-0001-out-300",
         "accountId" : "acc-0001",
@@ -5642,7 +5906,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-15-acc-0001-out-101.3",
         "accountId" : "acc-0001",
@@ -5669,7 +5935,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-03-acc-0001-out-98.6",
         "accountId" : "acc-0001",
@@ -5696,7 +5964,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-01-acc-0001-out-1450",
         "accountId" : "acc-0001",
@@ -5723,7 +5993,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-01-acc-0001-in-3200",
         "accountId" : "acc-0001",
@@ -5750,14 +6022,18 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       } ],
       "pageTotal" : "1957.1500",
       "pageTotalCurrency" : "USD",
       "page" : 0,
       "size" : 50,
       "totalElements" : 14,
-      "totalPages" : 1
+      "totalPages" : 1,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null
     }
   }, {
     "state" : "added",
@@ -6530,7 +6806,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-16-acc-0002-in-500",
         "accountId" : "acc-0002",
@@ -6557,7 +6835,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-16-acc-0001-out-500",
         "accountId" : "acc-0001",
@@ -6584,7 +6864,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-15-acc-0001-out-128.3",
         "accountId" : "acc-0001",
@@ -6611,7 +6893,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-12-acc-0001-out-104.75",
         "accountId" : "acc-0001",
@@ -6638,7 +6922,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-09-acc-0003-out-41.2",
         "accountId" : "acc-0003",
@@ -6672,7 +6958,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-05-acc-0003-out-62",
         "accountId" : "acc-0003",
@@ -6706,7 +6994,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-03-acc-0001-out-86.4",
         "accountId" : "acc-0001",
@@ -6733,7 +7023,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-01-acc-0001-out-1450",
         "accountId" : "acc-0001",
@@ -6760,7 +7052,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-01-acc-0001-in-3200",
         "accountId" : "acc-0001",
@@ -6787,7 +7081,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-24-acc-0003-out-33.15",
         "accountId" : "acc-0003",
@@ -6821,7 +7117,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-17-acc-0001-out-126.85",
         "accountId" : "acc-0001",
@@ -6848,7 +7146,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-16-acc-0002-in-300",
         "accountId" : "acc-0002",
@@ -6875,7 +7175,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-16-acc-0001-out-300",
         "accountId" : "acc-0001",
@@ -6902,7 +7204,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-15-acc-0001-out-101.3",
         "accountId" : "acc-0001",
@@ -6929,7 +7233,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-11-acc-0003-out-71.2",
         "accountId" : "acc-0003",
@@ -6963,7 +7269,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-05-acc-0003-out-62",
         "accountId" : "acc-0003",
@@ -6997,7 +7305,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-03-acc-0001-out-98.6",
         "accountId" : "acc-0001",
@@ -7024,7 +7334,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-01-acc-0001-out-1450",
         "accountId" : "acc-0001",
@@ -7051,7 +7363,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-01-acc-0001-in-3200",
         "accountId" : "acc-0001",
@@ -7078,14 +7392,18 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       } ],
       "pageTotal" : "2492.1000",
       "pageTotalCurrency" : "USD",
       "page" : 0,
       "size" : 50,
       "totalElements" : 20,
-      "totalPages" : 1
+      "totalPages" : 1,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null
     }
   }, {
     "state" : "deleted",
@@ -7121,7 +7439,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-16-acc-0001-out-500",
         "accountId" : "acc-0001",
@@ -7148,7 +7468,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-15-acc-0001-out-128.3",
         "accountId" : "acc-0001",
@@ -7175,7 +7497,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-12-acc-0001-out-104.75",
         "accountId" : "acc-0001",
@@ -7202,7 +7526,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-03-acc-0001-out-86.4",
         "accountId" : "acc-0001",
@@ -7229,7 +7555,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-01-acc-0001-out-1450",
         "accountId" : "acc-0001",
@@ -7256,7 +7584,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-01-acc-0001-in-3200",
         "accountId" : "acc-0001",
@@ -7283,7 +7613,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-17-acc-0001-out-126.85",
         "accountId" : "acc-0001",
@@ -7310,7 +7642,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-16-acc-0001-out-300",
         "accountId" : "acc-0001",
@@ -7337,7 +7671,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-15-acc-0001-out-101.3",
         "accountId" : "acc-0001",
@@ -7364,7 +7700,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-03-acc-0001-out-98.6",
         "accountId" : "acc-0001",
@@ -7391,7 +7729,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-01-acc-0001-out-1450",
         "accountId" : "acc-0001",
@@ -7418,7 +7758,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-01-acc-0001-in-3200",
         "accountId" : "acc-0001",
@@ -7445,14 +7787,18 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       } ],
       "pageTotal" : "1961.6500",
       "pageTotalCurrency" : "USD",
       "page" : 0,
       "size" : 50,
       "totalElements" : 13,
-      "totalPages" : 1
+      "totalPages" : 1,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null
     }
   }, {
     "state" : "deleted",
@@ -7845,7 +8191,9 @@
       "version" : 1,
       "goal" : null,
       "income" : null,
-      "planLink" : null
+      "planLink" : null,
+      "splits" : [ ],
+      "tags" : [ ]
     },
     "then" : "categorised"
   }, {
@@ -8230,7 +8578,9 @@
         "version" : 1,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-16-acc-0002-in-500",
         "accountId" : "acc-0002",
@@ -8257,7 +8607,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-16-acc-0001-out-500",
         "accountId" : "acc-0001",
@@ -8284,7 +8636,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-15-acc-0001-out-128.3",
         "accountId" : "acc-0001",
@@ -8311,7 +8665,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-12-acc-0001-out-104.75",
         "accountId" : "acc-0001",
@@ -8338,7 +8694,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-09-acc-0003-out-41.2",
         "accountId" : "acc-0003",
@@ -8372,7 +8730,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-05-acc-0003-out-62",
         "accountId" : "acc-0003",
@@ -8406,7 +8766,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-03-acc-0001-out-86.4",
         "accountId" : "acc-0001",
@@ -8433,7 +8795,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-01-acc-0001-out-1450",
         "accountId" : "acc-0001",
@@ -8460,7 +8824,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-01-acc-0001-in-3200",
         "accountId" : "acc-0001",
@@ -8487,7 +8853,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-24-acc-0003-out-33.15",
         "accountId" : "acc-0003",
@@ -8521,7 +8889,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-17-acc-0001-out-126.85",
         "accountId" : "acc-0001",
@@ -8548,7 +8918,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-16-acc-0002-in-300",
         "accountId" : "acc-0002",
@@ -8575,7 +8947,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-16-acc-0001-out-300",
         "accountId" : "acc-0001",
@@ -8602,7 +8976,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-15-acc-0001-out-101.3",
         "accountId" : "acc-0001",
@@ -8629,7 +9005,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-11-acc-0003-out-71.2",
         "accountId" : "acc-0003",
@@ -8663,7 +9041,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-05-acc-0003-out-62",
         "accountId" : "acc-0003",
@@ -8697,7 +9077,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-03-acc-0001-out-98.6",
         "accountId" : "acc-0001",
@@ -8724,7 +9106,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-01-acc-0001-out-1450",
         "accountId" : "acc-0001",
@@ -8751,7 +9135,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-01-acc-0001-in-3200",
         "accountId" : "acc-0001",
@@ -8778,14 +9164,18 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       } ],
       "pageTotal" : "2492.1000",
       "pageTotalCurrency" : "USD",
       "page" : 0,
       "size" : 50,
       "totalElements" : 20,
-      "totalPages" : 1
+      "totalPages" : 1,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null
     }
   }, {
     "state" : "categorised",
@@ -8821,7 +9211,9 @@
         "version" : 1,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-16-acc-0001-out-500",
         "accountId" : "acc-0001",
@@ -8848,7 +9240,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-15-acc-0001-out-128.3",
         "accountId" : "acc-0001",
@@ -8875,7 +9269,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-12-acc-0001-out-104.75",
         "accountId" : "acc-0001",
@@ -8902,7 +9298,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-03-acc-0001-out-86.4",
         "accountId" : "acc-0001",
@@ -8929,7 +9327,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-01-acc-0001-out-1450",
         "accountId" : "acc-0001",
@@ -8956,7 +9356,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-01-acc-0001-in-3200",
         "accountId" : "acc-0001",
@@ -8983,7 +9385,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-17-acc-0001-out-126.85",
         "accountId" : "acc-0001",
@@ -9010,7 +9414,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-16-acc-0001-out-300",
         "accountId" : "acc-0001",
@@ -9037,7 +9443,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-15-acc-0001-out-101.3",
         "accountId" : "acc-0001",
@@ -9064,7 +9472,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-03-acc-0001-out-98.6",
         "accountId" : "acc-0001",
@@ -9091,7 +9501,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-01-acc-0001-out-1450",
         "accountId" : "acc-0001",
@@ -9118,7 +9530,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-01-acc-0001-in-3200",
         "accountId" : "acc-0001",
@@ -9145,14 +9559,18 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       } ],
       "pageTotal" : "1961.6500",
       "pageTotalCurrency" : "USD",
       "page" : 0,
       "size" : 50,
       "totalElements" : 13,
-      "totalPages" : 1
+      "totalPages" : 1,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null
     }
   }, {
     "state" : "categorised",
@@ -9514,7 +9932,9 @@
       "version" : 2,
       "goal" : null,
       "income" : null,
-      "planLink" : null
+      "planLink" : null,
+      "splits" : [ ],
+      "tags" : [ ]
     },
     "then" : "cleared"
   }, {
@@ -9899,7 +10319,9 @@
         "version" : 2,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-16-acc-0002-in-500",
         "accountId" : "acc-0002",
@@ -9926,7 +10348,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-16-acc-0001-out-500",
         "accountId" : "acc-0001",
@@ -9953,7 +10377,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-15-acc-0001-out-128.3",
         "accountId" : "acc-0001",
@@ -9980,7 +10406,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-12-acc-0001-out-104.75",
         "accountId" : "acc-0001",
@@ -10007,7 +10435,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-09-acc-0003-out-41.2",
         "accountId" : "acc-0003",
@@ -10041,7 +10471,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-05-acc-0003-out-62",
         "accountId" : "acc-0003",
@@ -10075,7 +10507,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-03-acc-0001-out-86.4",
         "accountId" : "acc-0001",
@@ -10102,7 +10536,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-01-acc-0001-out-1450",
         "accountId" : "acc-0001",
@@ -10129,7 +10565,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-01-acc-0001-in-3200",
         "accountId" : "acc-0001",
@@ -10156,7 +10594,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-24-acc-0003-out-33.15",
         "accountId" : "acc-0003",
@@ -10190,7 +10630,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-17-acc-0001-out-126.85",
         "accountId" : "acc-0001",
@@ -10217,7 +10659,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-16-acc-0002-in-300",
         "accountId" : "acc-0002",
@@ -10244,7 +10688,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-16-acc-0001-out-300",
         "accountId" : "acc-0001",
@@ -10271,7 +10717,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-15-acc-0001-out-101.3",
         "accountId" : "acc-0001",
@@ -10298,7 +10746,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-11-acc-0003-out-71.2",
         "accountId" : "acc-0003",
@@ -10332,7 +10782,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-05-acc-0003-out-62",
         "accountId" : "acc-0003",
@@ -10366,7 +10818,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-03-acc-0001-out-98.6",
         "accountId" : "acc-0001",
@@ -10393,7 +10847,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-01-acc-0001-out-1450",
         "accountId" : "acc-0001",
@@ -10420,7 +10876,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-01-acc-0001-in-3200",
         "accountId" : "acc-0001",
@@ -10447,14 +10905,18 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       } ],
       "pageTotal" : "2492.1000",
       "pageTotalCurrency" : "USD",
       "page" : 0,
       "size" : 50,
       "totalElements" : 20,
-      "totalPages" : 1
+      "totalPages" : 1,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null
     }
   }, {
     "state" : "cleared",
@@ -10490,7 +10952,9 @@
         "version" : 2,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-16-acc-0001-out-500",
         "accountId" : "acc-0001",
@@ -10517,7 +10981,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-15-acc-0001-out-128.3",
         "accountId" : "acc-0001",
@@ -10544,7 +11010,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-12-acc-0001-out-104.75",
         "accountId" : "acc-0001",
@@ -10571,7 +11039,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-03-acc-0001-out-86.4",
         "accountId" : "acc-0001",
@@ -10598,7 +11068,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-01-acc-0001-out-1450",
         "accountId" : "acc-0001",
@@ -10625,7 +11097,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-01-acc-0001-in-3200",
         "accountId" : "acc-0001",
@@ -10652,7 +11126,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-17-acc-0001-out-126.85",
         "accountId" : "acc-0001",
@@ -10679,7 +11155,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-16-acc-0001-out-300",
         "accountId" : "acc-0001",
@@ -10706,7 +11184,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-15-acc-0001-out-101.3",
         "accountId" : "acc-0001",
@@ -10733,7 +11213,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-03-acc-0001-out-98.6",
         "accountId" : "acc-0001",
@@ -10760,7 +11242,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-01-acc-0001-out-1450",
         "accountId" : "acc-0001",
@@ -10787,7 +11271,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-01-acc-0001-in-3200",
         "accountId" : "acc-0001",
@@ -10814,14 +11300,18 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       } ],
       "pageTotal" : "1961.6500",
       "pageTotalCurrency" : "USD",
       "page" : 0,
       "size" : 50,
       "totalElements" : 13,
-      "totalPages" : 1
+      "totalPages" : 1,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null
     }
   }, {
     "state" : "cleared",
@@ -11544,7 +12034,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-20-acc-0001-out-92.15",
         "accountId" : "acc-0001",
@@ -11571,7 +12063,9 @@
         "version" : 2,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-20-acc-0001-out-200",
         "accountId" : "acc-0001",
@@ -11598,7 +12092,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-16-acc-0002-in-500",
         "accountId" : "acc-0002",
@@ -11625,7 +12121,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-16-acc-0001-out-500",
         "accountId" : "acc-0001",
@@ -11652,7 +12150,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-15-acc-0001-out-128.3",
         "accountId" : "acc-0001",
@@ -11679,7 +12179,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-12-acc-0001-out-104.75",
         "accountId" : "acc-0001",
@@ -11706,7 +12208,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-09-acc-0003-out-41.2",
         "accountId" : "acc-0003",
@@ -11740,7 +12244,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-05-acc-0003-out-62",
         "accountId" : "acc-0003",
@@ -11774,7 +12280,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-03-acc-0001-out-86.4",
         "accountId" : "acc-0001",
@@ -11801,7 +12309,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-01-acc-0001-out-1450",
         "accountId" : "acc-0001",
@@ -11828,7 +12338,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-01-acc-0001-in-3200",
         "accountId" : "acc-0001",
@@ -11855,7 +12367,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-24-acc-0003-out-33.15",
         "accountId" : "acc-0003",
@@ -11889,7 +12403,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-17-acc-0001-out-126.85",
         "accountId" : "acc-0001",
@@ -11916,7 +12432,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-16-acc-0002-in-300",
         "accountId" : "acc-0002",
@@ -11943,7 +12461,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-16-acc-0001-out-300",
         "accountId" : "acc-0001",
@@ -11970,7 +12490,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-15-acc-0001-out-101.3",
         "accountId" : "acc-0001",
@@ -11997,7 +12519,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-11-acc-0003-out-71.2",
         "accountId" : "acc-0003",
@@ -12031,7 +12555,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-05-acc-0003-out-62",
         "accountId" : "acc-0003",
@@ -12065,7 +12591,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-03-acc-0001-out-98.6",
         "accountId" : "acc-0001",
@@ -12092,7 +12620,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-01-acc-0001-out-1450",
         "accountId" : "acc-0001",
@@ -12119,7 +12649,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-01-acc-0001-in-3200",
         "accountId" : "acc-0001",
@@ -12146,14 +12678,18 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       } ],
       "pageTotal" : "2492.1000",
       "pageTotalCurrency" : "USD",
       "page" : 0,
       "size" : 50,
       "totalElements" : 22,
-      "totalPages" : 1
+      "totalPages" : 1,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null
     }
   }, {
     "state" : "moved",
@@ -12189,7 +12725,9 @@
         "version" : 2,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-20-acc-0001-out-200",
         "accountId" : "acc-0001",
@@ -12216,7 +12754,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-16-acc-0001-out-500",
         "accountId" : "acc-0001",
@@ -12243,7 +12783,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-15-acc-0001-out-128.3",
         "accountId" : "acc-0001",
@@ -12270,7 +12812,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-12-acc-0001-out-104.75",
         "accountId" : "acc-0001",
@@ -12297,7 +12841,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-03-acc-0001-out-86.4",
         "accountId" : "acc-0001",
@@ -12324,7 +12870,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-01-acc-0001-out-1450",
         "accountId" : "acc-0001",
@@ -12351,7 +12899,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-01-acc-0001-in-3200",
         "accountId" : "acc-0001",
@@ -12378,7 +12928,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-17-acc-0001-out-126.85",
         "accountId" : "acc-0001",
@@ -12405,7 +12957,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-16-acc-0001-out-300",
         "accountId" : "acc-0001",
@@ -12432,7 +12986,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-15-acc-0001-out-101.3",
         "accountId" : "acc-0001",
@@ -12459,7 +13015,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-03-acc-0001-out-98.6",
         "accountId" : "acc-0001",
@@ -12486,7 +13044,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-01-acc-0001-out-1450",
         "accountId" : "acc-0001",
@@ -12513,7 +13073,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-01-acc-0001-in-3200",
         "accountId" : "acc-0001",
@@ -12540,14 +13102,18 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       } ],
       "pageTotal" : "1761.6500",
       "pageTotalCurrency" : "USD",
       "page" : 0,
       "size" : 50,
       "totalElements" : 14,
-      "totalPages" : 1
+      "totalPages" : 1,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null
     }
   }, {
     "state" : "moved",
@@ -13294,7 +13860,9 @@
         "version" : 1,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-20-acc-0001-out-92.15",
         "accountId" : "acc-0001",
@@ -13321,7 +13889,9 @@
         "version" : 2,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-20-acc-0001-out-200",
         "accountId" : "acc-0001",
@@ -13348,7 +13918,9 @@
         "version" : 1,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-16-acc-0002-in-500",
         "accountId" : "acc-0002",
@@ -13375,7 +13947,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-16-acc-0001-out-500",
         "accountId" : "acc-0001",
@@ -13402,7 +13976,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-15-acc-0001-out-128.3",
         "accountId" : "acc-0001",
@@ -13429,7 +14005,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-12-acc-0001-out-104.75",
         "accountId" : "acc-0001",
@@ -13456,7 +14034,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-09-acc-0003-out-41.2",
         "accountId" : "acc-0003",
@@ -13490,7 +14070,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-05-acc-0003-out-62",
         "accountId" : "acc-0003",
@@ -13524,7 +14106,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-03-acc-0001-out-86.4",
         "accountId" : "acc-0001",
@@ -13551,7 +14135,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-01-acc-0001-out-1450",
         "accountId" : "acc-0001",
@@ -13578,7 +14164,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-01-acc-0001-in-3200",
         "accountId" : "acc-0001",
@@ -13605,7 +14193,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-24-acc-0003-out-33.15",
         "accountId" : "acc-0003",
@@ -13639,7 +14229,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-17-acc-0001-out-126.85",
         "accountId" : "acc-0001",
@@ -13666,7 +14258,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-16-acc-0002-in-300",
         "accountId" : "acc-0002",
@@ -13693,7 +14287,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-16-acc-0001-out-300",
         "accountId" : "acc-0001",
@@ -13720,7 +14316,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-15-acc-0001-out-101.3",
         "accountId" : "acc-0001",
@@ -13747,7 +14345,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-11-acc-0003-out-71.2",
         "accountId" : "acc-0003",
@@ -13781,7 +14381,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-05-acc-0003-out-62",
         "accountId" : "acc-0003",
@@ -13815,7 +14417,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-03-acc-0001-out-98.6",
         "accountId" : "acc-0001",
@@ -13842,7 +14446,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-01-acc-0001-out-1450",
         "accountId" : "acc-0001",
@@ -13869,7 +14475,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-01-acc-0001-in-3200",
         "accountId" : "acc-0001",
@@ -13896,14 +14504,18 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       } ],
       "pageTotal" : "2492.1000",
       "pageTotalCurrency" : "USD",
       "page" : 0,
       "size" : 50,
       "totalElements" : 22,
-      "totalPages" : 1
+      "totalPages" : 1,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null
     }
   }, {
     "state" : "transfer-edited",
@@ -13939,7 +14551,9 @@
         "version" : 2,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-20-acc-0001-out-200",
         "accountId" : "acc-0001",
@@ -13966,7 +14580,9 @@
         "version" : 1,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-16-acc-0001-out-500",
         "accountId" : "acc-0001",
@@ -13993,7 +14609,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-15-acc-0001-out-128.3",
         "accountId" : "acc-0001",
@@ -14020,7 +14638,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-12-acc-0001-out-104.75",
         "accountId" : "acc-0001",
@@ -14047,7 +14667,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-03-acc-0001-out-86.4",
         "accountId" : "acc-0001",
@@ -14074,7 +14696,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-01-acc-0001-out-1450",
         "accountId" : "acc-0001",
@@ -14101,7 +14725,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-01-acc-0001-in-3200",
         "accountId" : "acc-0001",
@@ -14128,7 +14754,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-17-acc-0001-out-126.85",
         "accountId" : "acc-0001",
@@ -14155,7 +14783,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-16-acc-0001-out-300",
         "accountId" : "acc-0001",
@@ -14182,7 +14812,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-15-acc-0001-out-101.3",
         "accountId" : "acc-0001",
@@ -14209,7 +14841,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-03-acc-0001-out-98.6",
         "accountId" : "acc-0001",
@@ -14236,7 +14870,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-01-acc-0001-out-1450",
         "accountId" : "acc-0001",
@@ -14263,7 +14899,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-01-acc-0001-in-3200",
         "accountId" : "acc-0001",
@@ -14290,14 +14928,18 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       } ],
       "pageTotal" : "1711.6500",
       "pageTotalCurrency" : "USD",
       "page" : 0,
       "size" : 50,
       "totalElements" : 14,
-      "totalPages" : 1
+      "totalPages" : 1,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null
     }
   }, {
     "state" : "transfer-edited",
@@ -14995,7 +15637,9 @@
         "version" : 2,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-16-acc-0002-in-500",
         "accountId" : "acc-0002",
@@ -15022,7 +15666,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-16-acc-0001-out-500",
         "accountId" : "acc-0001",
@@ -15049,7 +15695,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-15-acc-0001-out-128.3",
         "accountId" : "acc-0001",
@@ -15076,7 +15724,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-12-acc-0001-out-104.75",
         "accountId" : "acc-0001",
@@ -15103,7 +15753,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-09-acc-0003-out-41.2",
         "accountId" : "acc-0003",
@@ -15137,7 +15789,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-05-acc-0003-out-62",
         "accountId" : "acc-0003",
@@ -15171,7 +15825,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-03-acc-0001-out-86.4",
         "accountId" : "acc-0001",
@@ -15198,7 +15854,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-01-acc-0001-out-1450",
         "accountId" : "acc-0001",
@@ -15225,7 +15883,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-01-acc-0001-in-3200",
         "accountId" : "acc-0001",
@@ -15252,7 +15912,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-24-acc-0003-out-33.15",
         "accountId" : "acc-0003",
@@ -15286,7 +15948,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-17-acc-0001-out-126.85",
         "accountId" : "acc-0001",
@@ -15313,7 +15977,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-16-acc-0002-in-300",
         "accountId" : "acc-0002",
@@ -15340,7 +16006,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-16-acc-0001-out-300",
         "accountId" : "acc-0001",
@@ -15367,7 +16035,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-15-acc-0001-out-101.3",
         "accountId" : "acc-0001",
@@ -15394,7 +16064,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-11-acc-0003-out-71.2",
         "accountId" : "acc-0003",
@@ -15428,7 +16100,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-05-acc-0003-out-62",
         "accountId" : "acc-0003",
@@ -15462,7 +16136,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-03-acc-0001-out-98.6",
         "accountId" : "acc-0001",
@@ -15489,7 +16165,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-01-acc-0001-out-1450",
         "accountId" : "acc-0001",
@@ -15516,7 +16194,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-01-acc-0001-in-3200",
         "accountId" : "acc-0001",
@@ -15543,14 +16223,18 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       } ],
       "pageTotal" : "2492.1000",
       "pageTotalCurrency" : "USD",
       "page" : 0,
       "size" : 50,
       "totalElements" : 20,
-      "totalPages" : 1
+      "totalPages" : 1,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null
     }
   }, {
     "state" : "transfer-deleted",
@@ -15586,7 +16270,9 @@
         "version" : 2,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-16-acc-0001-out-500",
         "accountId" : "acc-0001",
@@ -15613,7 +16299,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-15-acc-0001-out-128.3",
         "accountId" : "acc-0001",
@@ -15640,7 +16328,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-12-acc-0001-out-104.75",
         "accountId" : "acc-0001",
@@ -15667,7 +16357,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-03-acc-0001-out-86.4",
         "accountId" : "acc-0001",
@@ -15694,7 +16386,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-01-acc-0001-out-1450",
         "accountId" : "acc-0001",
@@ -15721,7 +16415,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-01-acc-0001-in-3200",
         "accountId" : "acc-0001",
@@ -15748,7 +16444,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-17-acc-0001-out-126.85",
         "accountId" : "acc-0001",
@@ -15775,7 +16473,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-16-acc-0001-out-300",
         "accountId" : "acc-0001",
@@ -15802,7 +16502,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-15-acc-0001-out-101.3",
         "accountId" : "acc-0001",
@@ -15829,7 +16531,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-03-acc-0001-out-98.6",
         "accountId" : "acc-0001",
@@ -15856,7 +16560,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-01-acc-0001-out-1450",
         "accountId" : "acc-0001",
@@ -15883,7 +16589,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-01-acc-0001-in-3200",
         "accountId" : "acc-0001",
@@ -15910,14 +16618,18 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       } ],
       "pageTotal" : "1961.6500",
       "pageTotalCurrency" : "USD",
       "page" : 0,
       "size" : 50,
       "totalElements" : 13,
-      "totalPages" : 1
+      "totalPages" : 1,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null
     }
   }, {
     "state" : "transfer-deleted",
@@ -16640,7 +17352,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-20-acc-0001-out-92.15",
         "accountId" : "acc-0001",
@@ -16667,7 +17381,9 @@
         "version" : 2,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-20-acc-0001-out-100",
         "accountId" : "acc-0001",
@@ -16694,7 +17410,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-16-acc-0002-in-500",
         "accountId" : "acc-0002",
@@ -16721,7 +17439,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-16-acc-0001-out-500",
         "accountId" : "acc-0001",
@@ -16748,7 +17468,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-15-acc-0001-out-128.3",
         "accountId" : "acc-0001",
@@ -16775,7 +17497,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-12-acc-0001-out-104.75",
         "accountId" : "acc-0001",
@@ -16802,7 +17526,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-09-acc-0003-out-41.2",
         "accountId" : "acc-0003",
@@ -16836,7 +17562,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-05-acc-0003-out-62",
         "accountId" : "acc-0003",
@@ -16870,7 +17598,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-03-acc-0001-out-86.4",
         "accountId" : "acc-0001",
@@ -16897,7 +17627,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-01-acc-0001-out-1450",
         "accountId" : "acc-0001",
@@ -16924,7 +17656,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-01-acc-0001-in-3200",
         "accountId" : "acc-0001",
@@ -16951,7 +17685,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-24-acc-0003-out-33.15",
         "accountId" : "acc-0003",
@@ -16985,7 +17721,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-17-acc-0001-out-126.85",
         "accountId" : "acc-0001",
@@ -17012,7 +17750,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-16-acc-0002-in-300",
         "accountId" : "acc-0002",
@@ -17039,7 +17779,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-16-acc-0001-out-300",
         "accountId" : "acc-0001",
@@ -17066,7 +17808,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-15-acc-0001-out-101.3",
         "accountId" : "acc-0001",
@@ -17093,7 +17837,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-11-acc-0003-out-71.2",
         "accountId" : "acc-0003",
@@ -17127,7 +17873,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-05-acc-0003-out-62",
         "accountId" : "acc-0003",
@@ -17161,7 +17909,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-03-acc-0001-out-98.6",
         "accountId" : "acc-0001",
@@ -17188,7 +17938,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-01-acc-0001-out-1450",
         "accountId" : "acc-0001",
@@ -17215,7 +17967,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-01-acc-0001-in-3200",
         "accountId" : "acc-0001",
@@ -17242,14 +17996,18 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       } ],
       "pageTotal" : null,
       "pageTotalCurrency" : null,
       "page" : 0,
       "size" : 50,
       "totalElements" : 22,
-      "totalPages" : 1
+      "totalPages" : 1,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null
     }
   }, {
     "state" : "crossed",
@@ -17285,7 +18043,9 @@
         "version" : 2,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-20-acc-0001-out-100",
         "accountId" : "acc-0001",
@@ -17312,7 +18072,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-16-acc-0001-out-500",
         "accountId" : "acc-0001",
@@ -17339,7 +18101,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-15-acc-0001-out-128.3",
         "accountId" : "acc-0001",
@@ -17366,7 +18130,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-12-acc-0001-out-104.75",
         "accountId" : "acc-0001",
@@ -17393,7 +18159,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-03-acc-0001-out-86.4",
         "accountId" : "acc-0001",
@@ -17420,7 +18188,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-01-acc-0001-out-1450",
         "accountId" : "acc-0001",
@@ -17447,7 +18217,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-01-acc-0001-in-3200",
         "accountId" : "acc-0001",
@@ -17474,7 +18246,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-17-acc-0001-out-126.85",
         "accountId" : "acc-0001",
@@ -17501,7 +18275,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-16-acc-0001-out-300",
         "accountId" : "acc-0001",
@@ -17528,7 +18304,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-15-acc-0001-out-101.3",
         "accountId" : "acc-0001",
@@ -17555,7 +18333,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-03-acc-0001-out-98.6",
         "accountId" : "acc-0001",
@@ -17582,7 +18362,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-01-acc-0001-out-1450",
         "accountId" : "acc-0001",
@@ -17609,7 +18391,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-01-acc-0001-in-3200",
         "accountId" : "acc-0001",
@@ -17636,14 +18420,18 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       } ],
       "pageTotal" : "1861.6500",
       "pageTotalCurrency" : "USD",
       "page" : 0,
       "size" : 50,
       "totalElements" : 14,
-      "totalPages" : 1
+      "totalPages" : 1,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null
     }
   }, {
     "state" : "crossed",
@@ -18040,7 +18828,9 @@
         "version" : 1,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-16-acc-0002-in-500",
         "accountId" : "acc-0002",
@@ -18067,7 +18857,9 @@
         "version" : 1,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       } ]
     },
     "then" : "split"
@@ -18453,7 +19245,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-20-acc-0001-out-92.15",
         "accountId" : "acc-0001",
@@ -18480,7 +19274,9 @@
         "version" : 2,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-20-acc-0001-out-100",
         "accountId" : "acc-0001",
@@ -18507,7 +19303,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-16-acc-0002-in-500",
         "accountId" : "acc-0002",
@@ -18534,7 +19332,9 @@
         "version" : 1,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-16-acc-0001-out-500",
         "accountId" : "acc-0001",
@@ -18561,7 +19361,9 @@
         "version" : 1,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-15-acc-0001-out-128.3",
         "accountId" : "acc-0001",
@@ -18588,7 +19390,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-12-acc-0001-out-104.75",
         "accountId" : "acc-0001",
@@ -18615,7 +19419,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-09-acc-0003-out-41.2",
         "accountId" : "acc-0003",
@@ -18649,7 +19455,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-05-acc-0003-out-62",
         "accountId" : "acc-0003",
@@ -18683,7 +19491,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-03-acc-0001-out-86.4",
         "accountId" : "acc-0001",
@@ -18710,7 +19520,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-01-acc-0001-out-1450",
         "accountId" : "acc-0001",
@@ -18737,7 +19549,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-01-acc-0001-in-3200",
         "accountId" : "acc-0001",
@@ -18764,7 +19578,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-24-acc-0003-out-33.15",
         "accountId" : "acc-0003",
@@ -18798,7 +19614,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-17-acc-0001-out-126.85",
         "accountId" : "acc-0001",
@@ -18825,7 +19643,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-16-acc-0002-in-300",
         "accountId" : "acc-0002",
@@ -18852,7 +19672,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-16-acc-0001-out-300",
         "accountId" : "acc-0001",
@@ -18879,7 +19701,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-15-acc-0001-out-101.3",
         "accountId" : "acc-0001",
@@ -18906,7 +19730,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-11-acc-0003-out-71.2",
         "accountId" : "acc-0003",
@@ -18940,7 +19766,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-05-acc-0003-out-62",
         "accountId" : "acc-0003",
@@ -18974,7 +19802,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-03-acc-0001-out-98.6",
         "accountId" : "acc-0001",
@@ -19001,7 +19831,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-01-acc-0001-out-1450",
         "accountId" : "acc-0001",
@@ -19028,7 +19860,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-01-acc-0001-in-3200",
         "accountId" : "acc-0001",
@@ -19055,14 +19889,18 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       } ],
       "pageTotal" : null,
       "pageTotalCurrency" : null,
       "page" : 0,
       "size" : 50,
       "totalElements" : 22,
-      "totalPages" : 1
+      "totalPages" : 1,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null
     }
   }, {
     "state" : "split",
@@ -19098,7 +19936,9 @@
         "version" : 2,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-20-acc-0001-out-100",
         "accountId" : "acc-0001",
@@ -19125,7 +19965,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-16-acc-0001-out-500",
         "accountId" : "acc-0001",
@@ -19152,7 +19994,9 @@
         "version" : 1,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-15-acc-0001-out-128.3",
         "accountId" : "acc-0001",
@@ -19179,7 +20023,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-12-acc-0001-out-104.75",
         "accountId" : "acc-0001",
@@ -19206,7 +20052,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-03-acc-0001-out-86.4",
         "accountId" : "acc-0001",
@@ -19233,7 +20081,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-01-acc-0001-out-1450",
         "accountId" : "acc-0001",
@@ -19260,7 +20110,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-01-acc-0001-in-3200",
         "accountId" : "acc-0001",
@@ -19287,7 +20139,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-17-acc-0001-out-126.85",
         "accountId" : "acc-0001",
@@ -19314,7 +20168,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-16-acc-0001-out-300",
         "accountId" : "acc-0001",
@@ -19341,7 +20197,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-15-acc-0001-out-101.3",
         "accountId" : "acc-0001",
@@ -19368,7 +20226,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-03-acc-0001-out-98.6",
         "accountId" : "acc-0001",
@@ -19395,7 +20255,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-01-acc-0001-out-1450",
         "accountId" : "acc-0001",
@@ -19422,7 +20284,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-01-acc-0001-in-3200",
         "accountId" : "acc-0001",
@@ -19449,14 +20313,18 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       } ],
       "pageTotal" : "1861.6500",
       "pageTotalCurrency" : "USD",
       "page" : 0,
       "size" : 50,
       "totalElements" : 14,
-      "totalPages" : 1
+      "totalPages" : 1,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null
     }
   }, {
     "state" : "split",
@@ -20263,7 +21131,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-20-acc-0001-out-92.15",
         "accountId" : "acc-0001",
@@ -20290,7 +21160,9 @@
         "version" : 2,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-20-acc-0001-out-100",
         "accountId" : "acc-0001",
@@ -20317,7 +21189,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-16-acc-0002-in-500",
         "accountId" : "acc-0002",
@@ -20344,7 +21218,9 @@
         "version" : 2,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-16-acc-0001-out-500",
         "accountId" : "acc-0001",
@@ -20371,7 +21247,9 @@
         "version" : 2,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-15-acc-0001-out-128.3",
         "accountId" : "acc-0001",
@@ -20398,7 +21276,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-12-acc-0001-out-104.75",
         "accountId" : "acc-0001",
@@ -20425,7 +21305,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-09-acc-0003-out-41.2",
         "accountId" : "acc-0003",
@@ -20459,7 +21341,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-05-acc-0003-out-62",
         "accountId" : "acc-0003",
@@ -20493,7 +21377,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-03-acc-0001-out-86.4",
         "accountId" : "acc-0001",
@@ -20520,7 +21406,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-01-acc-0001-out-1450",
         "accountId" : "acc-0001",
@@ -20547,7 +21435,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-01-acc-0001-in-3200",
         "accountId" : "acc-0001",
@@ -20574,7 +21464,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-24-acc-0003-out-33.15",
         "accountId" : "acc-0003",
@@ -20608,7 +21500,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-17-acc-0001-out-126.85",
         "accountId" : "acc-0001",
@@ -20635,7 +21529,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-16-acc-0002-in-300",
         "accountId" : "acc-0002",
@@ -20662,7 +21558,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-16-acc-0001-out-300",
         "accountId" : "acc-0001",
@@ -20689,7 +21587,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-15-acc-0001-out-101.3",
         "accountId" : "acc-0001",
@@ -20716,7 +21616,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-11-acc-0003-out-71.2",
         "accountId" : "acc-0003",
@@ -20750,7 +21652,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-05-acc-0003-out-62",
         "accountId" : "acc-0003",
@@ -20784,7 +21688,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-03-acc-0001-out-98.6",
         "accountId" : "acc-0001",
@@ -20811,7 +21717,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-01-acc-0001-out-1450",
         "accountId" : "acc-0001",
@@ -20838,7 +21746,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-01-acc-0001-in-3200",
         "accountId" : "acc-0001",
@@ -20865,14 +21775,18 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       } ],
       "pageTotal" : null,
       "pageTotalCurrency" : null,
       "page" : 0,
       "size" : 50,
       "totalElements" : 22,
-      "totalPages" : 1
+      "totalPages" : 1,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null
     }
   }, {
     "state" : "paired",
@@ -20908,7 +21822,9 @@
         "version" : 2,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-20-acc-0001-out-100",
         "accountId" : "acc-0001",
@@ -20935,7 +21851,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-16-acc-0001-out-500",
         "accountId" : "acc-0001",
@@ -20962,7 +21880,9 @@
         "version" : 2,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-15-acc-0001-out-128.3",
         "accountId" : "acc-0001",
@@ -20989,7 +21909,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-12-acc-0001-out-104.75",
         "accountId" : "acc-0001",
@@ -21016,7 +21938,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-03-acc-0001-out-86.4",
         "accountId" : "acc-0001",
@@ -21043,7 +21967,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-01-acc-0001-out-1450",
         "accountId" : "acc-0001",
@@ -21070,7 +21996,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-08-01-acc-0001-in-3200",
         "accountId" : "acc-0001",
@@ -21097,7 +22025,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-17-acc-0001-out-126.85",
         "accountId" : "acc-0001",
@@ -21124,7 +22054,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-16-acc-0001-out-300",
         "accountId" : "acc-0001",
@@ -21151,7 +22083,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-15-acc-0001-out-101.3",
         "accountId" : "acc-0001",
@@ -21178,7 +22112,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-03-acc-0001-out-98.6",
         "accountId" : "acc-0001",
@@ -21205,7 +22141,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-01-acc-0001-out-1450",
         "accountId" : "acc-0001",
@@ -21232,7 +22170,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "row-2026-07-01-acc-0001-in-3200",
         "accountId" : "acc-0001",
@@ -21259,14 +22199,18 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       } ],
       "pageTotal" : "1861.6500",
       "pageTotalCurrency" : "USD",
       "page" : 0,
       "size" : 50,
       "totalElements" : 14,
-      "totalPages" : 1
+      "totalPages" : 1,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null
     }
   }, {
     "state" : "paired",

@@ -93,6 +93,7 @@ final class CsvExporter {
     ReportName report, {
     required String from,
     required String to,
+    String? tagId,
     Rect? origin,
   }) async {
     final api = _ref.read(apiClientProvider);
@@ -100,7 +101,8 @@ final class CsvExporter {
     final name = csvFileName(report, from, to);
     final text = await api.getText(
       '/api/reports/${report.path}',
-      query: {'from': from, 'to': to},
+      // The tag the screen is showing, so the file and the screen cannot disagree.
+      query: {'from': from, 'to': to, 'tagId': ?tagId},
       headers: const {'Accept': 'text/csv'},
     );
     final temporary = await _ref.read(temporaryDirectoryProvider.future);

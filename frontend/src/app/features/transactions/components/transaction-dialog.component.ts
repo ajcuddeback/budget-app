@@ -1,6 +1,8 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  Injector,
+  afterNextRender,
   computed,
   effect,
   inject,
@@ -9,9 +11,17 @@ import {
   signal,
   untracked,
 } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import {
+  FormControl,
+  FormGroup,
+  NonNullableFormBuilder,
+  ReactiveFormsModule,
+  Validators,
+} from '@angular/forms';
 import { ApiError } from '../../../core/api-error';
+import { addAmounts, compareAmounts, isUnsignedAmount, subtractAmounts } from '../../../core/money';
 import { DateOnlyPipe, MoneyPipe } from '../../../core/i18n/format.pipes';
 import { MessageKey } from '../../../core/i18n/messages';
 import { TranslatePipe } from '../../../core/i18n/t.pipe';
@@ -19,12 +29,20 @@ import { ErrorAlertComponent } from '../../../shared/components/error-alert.comp
 import { FieldErrorComponent } from '../../../shared/components/field-error.component';
 import { ModalDirective } from '../../../shared/components/modal.directive';
 import {
+  aboveZero,
   amount as amountValidator,
   applyServerFieldErrors,
+  positiveAmount,
 } from '../../../shared/forms/validators';
 import { Account } from '../../accounts/data/account.models';
 import { Category } from '../../categories/data/category.models';
 import { pickableCategories } from '../../categories/data/category-tree';
+import {
+  TAGS_PER_TRANSACTION,
+  TAG_NAME_MAX_LENGTH,
+  cleanTagName,
+  hasTagName,
+} from '../../categories/data/tag.models';
 import { Envelope } from '../../envelopes/data/envelope.models';
 import {
   PlanCandidateQuery,
@@ -35,13 +53,31 @@ import {
   billChoiceKey,
   suggestedCandidate,
 } from '../data/plan-link.models';
-import { TransactionFormValue, directionOf, magnitudeOf } from '../data/transaction-patch';
+import {
+  MAX_SPLIT_LINES,
+  MIN_SPLIT_LINES,
+  SplitLineValue,
+  TransactionFormValue,
+  directionOf,
+  magnitudeOf,
+} from '../data/transaction-patch';
 import {
   SETTABLE_TRANSACTION_STATUSES,
   Transaction,
   TransactionStatus,
+  splitsOf,
+  tagsOf,
   transactionStatusKey,
 } from '../data/transaction.models';
+
+/** One line of the split editor. */
+type SplitLineGroup = FormGroup<{
+  amount: FormControl<string>;
+  categoryId: FormControl<string>;
+}>;
+
+/** A field the server names on a line, `splits[2].amount`, so the line itself can say so. */
+const SPLIT_FIELD = /^splits\[(\d+)\]\.(amount|categoryId)$/;
 
 /** The server's `CHECK (length(btrim(note)) BETWEEN 1 AND 500)`, mirrored for early feedback. */
 const NOTE_MAX_LENGTH = 500;
@@ -69,6 +105,7 @@ const NOTE_MAX_LENGTH = 500;
 @Component({
   selector: 'app-transaction-dialog',
   imports: [
+    NgTemplateOutlet,
     ReactiveFormsModule,
     TranslatePipe,
     MoneyPipe,
@@ -79,9 +116,11 @@ const NOTE_MAX_LENGTH = 500;
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './transaction-dialog.component.html',
+  styleUrl: './transaction-dialog.component.css',
 })
 export class TransactionDialogComponent {
   private readonly fb = inject(NonNullableFormBuilder);
+  private readonly injector = inject(Injector);
 
   /** The transaction being corrected, or `null` to record one. */
   readonly transaction = input<Transaction | null>(null);
@@ -93,6 +132,8 @@ export class TransactionDialogComponent {
   /** Today, as `YYYY-MM-DD`, supplied by the page so this component has no clock of its own. */
   readonly today = input.required<string>();
   readonly payeeSuggestions = input<readonly string[]>([]);
+  /** The household's tag names, suggested as a tag is typed. */
+  readonly tagSuggestions = input<readonly string[]>([]);
   /** The open envelopes of the month the date is in, for "Envelope". */
   readonly envelopes = input<readonly Envelope[]>([]);
   /**
@@ -143,10 +184,16 @@ export class TransactionDialogComponent {
     planChoice: [''],
     planRemember: [false],
     planRecordDebt: [false],
+    /** The split lines; empty unless {@link splitting}. */
+    splits: this.fb.array<SplitLineGroup>([]),
   });
 
+  /** What is being typed into Tags, before Enter or a comma makes it a chip. */
+  readonly tagDraft = this.fb.control('');
+
   private readonly formValue = toSignal(this.form.valueChanges, {
-    initialValue: this.form.getRawValue() as Partial<TransactionFormValue> & {
+    initialValue: this.form.getRawValue() as Partial<Omit<TransactionFormValue, 'splits'>> & {
+      splits?: Partial<SplitLineValue>[];
       planChoice?: string;
       planRemember?: boolean;
       planRecordDebt?: boolean;
@@ -175,6 +222,8 @@ export class TransactionDialogComponent {
       this.formValue().direction === 'out' &&
       this.envelopes().length > 0 &&
       this.currency() === this.envelopes()[0].currency &&
+      // A split row is never in an envelope (rule 15).
+      !this.splitting() &&
       (this.formValue().planChoice ?? '') === '',
   );
 
@@ -243,6 +292,195 @@ export class TransactionDialogComponent {
 
   private readonly typedPayee = signal('');
 
+  // ------------------------------------------------------------------------- splits (#96)
+
+  protected readonly maxLines = MAX_SPLIT_LINES;
+  protected readonly minLines = MIN_SPLIT_LINES;
+  protected readonly lineCount = computed(() => (this.formValue().splits ?? []).length);
+
+  /**
+   * Filed under several categories rather than the one category field: there are lines. Opening
+   * a split adds two and **Don't split** clears them, so the lines are the whole of the state.
+   */
+  protected readonly splitting = computed(() => this.lineCount() > 0);
+
+  /**
+   * Whether **Split** is offered: money in or out on a row that can be split. Not a balance
+   * correction, and not a row in an envelope (an envelope owns the whole of its row, rule 15) —
+   * nor a new one about to be put in one. A transfer never reaches this form.
+   */
+  protected readonly offersSplit = computed(() => {
+    const transaction = this.transaction();
+    return (
+      !this.isCorrection() &&
+      !transaction?.transfer &&
+      !transaction?.envelope &&
+      (this.formValue().envelopeId ?? '') === ''
+    );
+  });
+
+  /**
+   * **Left to split**: the amount minus the lines, exactly, or `null` while either cannot be read.
+   *
+   * Exact `bigint` minor units through `core/money`, never a `Number` (ADR-0006). Display only —
+   * the server checks the sum itself and refuses one that does not add up (`422
+   * split-sum-mismatch`). An empty line counts as nothing yet, so the figure moves as lines fill.
+   */
+  protected readonly remainder = computed<string | null>(() => {
+    if (!this.splitting()) {
+      return null;
+    }
+    const value = this.formValue();
+    const total = magnitudeOf({ amount: value.amount ?? '' });
+    const lines = (value.splits ?? []).map((line) => (line.amount ?? '').trim());
+    if (!isUnsignedAmount(total) || lines.some((line) => line !== '' && !isUnsignedAmount(line))) {
+      return null;
+    }
+    const sum = addAmounts(lines.map((line) => (line === '' ? '0' : line)));
+    return sum === null ? null : subtractAmounts(total, sum);
+  });
+
+  /** At zero the remainder reads *Adds up*, and **Save** is ready. */
+  protected readonly addsUp = computed(() => {
+    const left = this.remainder();
+    return left !== null && compareAmounts(left, '0') === 0;
+  });
+
+  /** Save waits for a split that adds up. */
+  protected readonly saveBlocked = computed(() => this.splitting() && !this.addsUp());
+
+  protected get lines(): SplitLineGroup[] {
+    return this.form.controls.splits.controls;
+  }
+
+  /** Opens two lines; the first keeps the category already chosen. */
+  protected startSplit(): void {
+    this.setLines([
+      { amount: '', categoryId: this.form.controls.categoryId.value },
+      { amount: '', categoryId: '' },
+    ]);
+    this.focusLater('split-amount-0');
+  }
+
+  protected addLine(): void {
+    if (this.lines.length >= MAX_SPLIT_LINES) {
+      return;
+    }
+    this.form.controls.splits.push(this.lineGroup({ amount: '', categoryId: '' }));
+    this.focusLater(`split-amount-${this.lines.length - 1}`);
+  }
+
+  protected removeLine(index: number): void {
+    if (this.lines.length <= MIN_SPLIT_LINES) {
+      return;
+    }
+    this.form.controls.splits.removeAt(index);
+    this.focusLater(`split-amount-${Math.min(index, this.lines.length - 1)}`);
+  }
+
+  /** **Don't split**: back to the single category field, holding the first line's category. */
+  protected stopSplit(): void {
+    const first = this.lines[0]?.controls.categoryId.value ?? '';
+    this.setLines([]);
+    this.form.controls.categoryId.setValue(first);
+    this.focusLater('transaction-split');
+  }
+
+  private setLines(lines: readonly SplitLineValue[]): void {
+    const array = this.form.controls.splits;
+    array.clear({ emitEvent: false });
+    for (const line of lines) {
+      array.push(this.lineGroup(line), { emitEvent: false });
+    }
+    array.updateValueAndValidity();
+  }
+
+  private lineGroup(line: SplitLineValue): SplitLineGroup {
+    return this.fb.group({
+      amount: [line.amount, [Validators.required, positiveAmount, aboveZero]],
+      categoryId: [line.categoryId],
+    });
+  }
+
+  private focusLater(id: string): void {
+    afterNextRender(
+      () => {
+        const target = globalThis.document?.getElementById(id);
+        target?.focus();
+      },
+      { injector: this.injector },
+    );
+  }
+
+  // --------------------------------------------------------------------------- tags (#96)
+
+  protected readonly tags = signal<readonly string[]>([]);
+  /** Why the typed tag was not added, or `null`. */
+  protected readonly tagProblem = signal<MessageKey | null>(null);
+  protected readonly tagLimit = TAGS_PER_TRANSACTION;
+  protected readonly tagMaxLength = TAG_NAME_MAX_LENGTH;
+  /** Suggestions not already on the row. */
+  protected readonly tagChoices = computed(() =>
+    this.tagSuggestions().filter((name) => !hasTagName(this.tags(), name)),
+  );
+
+  /** Enter or a comma makes what was typed a chip. Enter never submits the form from here. */
+  protected onTagKey(event: KeyboardEvent): void {
+    if (event.key === 'Enter' || event.key === ',') {
+      event.preventDefault();
+      this.addTag();
+    }
+  }
+
+  /** A pasted `a, b` becomes two chips; a comma is never part of a name typed here. */
+  protected onTagInput(value: string): void {
+    if (!value.includes(',')) {
+      this.tagProblem.set(null);
+      return;
+    }
+    const parts = value.split(',');
+    const rest = parts.pop() ?? '';
+    for (const part of parts) {
+      if (!this.addTag(part)) {
+        this.tagDraft.setValue(part.trim());
+        return;
+      }
+    }
+    this.tagDraft.setValue(rest);
+  }
+
+  /** @returns whether nothing is left in the box that would be lost */
+  protected addTag(typed: string = this.tagDraft.value): boolean {
+    if (typed.trim() === '') {
+      this.tagDraft.setValue('');
+      return true;
+    }
+    const name = cleanTagName(typed);
+    if (name === null) {
+      this.tagProblem.set('transactions.tagTooLong');
+      return false;
+    }
+    if (hasTagName(this.tags(), name)) {
+      this.tagDraft.setValue('');
+      this.tagProblem.set(null);
+      return true;
+    }
+    if (this.tags().length >= TAGS_PER_TRANSACTION) {
+      this.tagProblem.set('transactions.tagLimit');
+      return false;
+    }
+    this.tags.update((tags) => [...tags, name]);
+    this.tagDraft.setValue('');
+    this.tagProblem.set(null);
+    return true;
+  }
+
+  protected removeTag(name: string): void {
+    this.tags.update((tags) => tags.filter((one) => one !== name));
+    this.tagProblem.set(null);
+    this.focusLater('transaction-tags');
+  }
+
   constructor() {
     effect(() => {
       const transaction = this.transaction();
@@ -280,6 +518,19 @@ export class TransactionDialogComponent {
               planRecordDebt: false,
             },
       );
+      // An edit of a split row opens with its lines; anything else with the one category field.
+      const lines = transaction ? splitsOf(transaction) : [];
+      untracked(() => {
+        this.setLines(
+          lines.map((line) => ({
+            amount: magnitudeOf(line),
+            categoryId: line.categoryId ?? '',
+          })),
+        );
+        this.tags.set(transaction ? tagsOf(transaction).map((tag) => tag.name) : []);
+        this.tagDraft.setValue('');
+        this.tagProblem.set(null);
+      });
     });
 
     effect(() => {
@@ -296,6 +547,14 @@ export class TransactionDialogComponent {
       const failure = this.error();
       if (failure) {
         applyServerFieldErrors(this.form, failure);
+        // A line the server named (`splits[1].amount`) is marked on that line.
+        for (const field of failure.fields) {
+          const match = SPLIT_FIELD.exec(field);
+          const line = match ? untracked(() => this.lines[Number(match[1])]) : undefined;
+          if (match && line) {
+            applyServerFieldErrors(line, failure, [match[2]]);
+          }
+        }
       }
     });
 
@@ -389,7 +648,9 @@ export class TransactionDialogComponent {
     if (this.busy()) {
       return;
     }
-    if (this.form.invalid) {
+    // A name left in the Tags box is meant, not abandoned.
+    const tagged = this.isCorrection() || this.addTag();
+    if (this.form.invalid || !tagged || this.saveBlocked()) {
       this.form.markAllAsTouched();
       return;
     }
@@ -406,6 +667,13 @@ export class TransactionDialogComponent {
             this.debtName() !== null && value.planRecordDebt,
           )
         : null;
-    this.submitted.emit({ ...value, planLink: link });
+    const { splits, ...rest } = value;
+    this.submitted.emit({
+      ...rest,
+      planLink: link,
+      splits: this.splitting() ? splits : null,
+      // A balance correction has only its note; its tags are not this form's to change.
+      ...(this.isCorrection() ? {} : { tags: this.tags() }),
+    });
   }
 }

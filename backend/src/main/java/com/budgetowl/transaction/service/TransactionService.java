@@ -35,10 +35,15 @@ import com.budgetowl.income.persistence.PayingReceipt;
 import com.budgetowl.payee.domain.Payee;
 import com.budgetowl.payee.persistence.PayeeRepository;
 import com.budgetowl.payee.service.PayeeService;
+import com.budgetowl.tag.service.TagService;
+import com.budgetowl.tag.service.TagView;
 import com.budgetowl.transaction.domain.Transaction;
 import com.budgetowl.transaction.domain.TransactionStatus;
+import com.budgetowl.transaction.persistence.CurrencyTotal;
+import com.budgetowl.transaction.persistence.SplitLineRow;
 import com.budgetowl.transaction.persistence.TransactionAccount;
 import com.budgetowl.transaction.persistence.TransactionRepository;
+import com.budgetowl.transaction.service.TransactionSplits.SplitLine;
 import com.budgetowl.transaction.service.TransactionView.BillLink;
 import com.budgetowl.transaction.service.TransactionView.CardItemLink;
 import com.budgetowl.transaction.service.TransactionView.EnvelopeLink;
@@ -123,6 +128,8 @@ public class TransactionService {
     private final org.springframework.beans.factory.ObjectProvider<OwnedChargeDeletion>
             ownedChargeDeletion;
     private final CardCashBackRepository cashBacks;
+    private final TransactionSplits splits;
+    private final TagService tags;
 
     public TransactionService(
             TransactionRepository transactions,
@@ -142,8 +149,12 @@ public class TransactionService {
             IncomeReceiptRepository incomeReceipts,
             org.springframework.beans.factory.ObjectProvider<OwnedChargeDeletion>
                     ownedChargeDeletion,
-            CardCashBackRepository cashBacks) {
+            CardCashBackRepository cashBacks,
+            TransactionSplits splits,
+            TagService tags) {
         this.cashBacks = cashBacks;
+        this.splits = splits;
+        this.tags = tags;
         this.transactions = transactions;
         this.accounts = accounts;
         this.categories = categories;
@@ -168,16 +179,19 @@ public class TransactionService {
         HouseholdMember membership = memberships.requireMembership(actorId);
         UUID householdId = membership.household().id();
 
-        Pageable pageable = pageable(page, size);
+        Pageable pageable = PageResponse.request(page, size);
         // One query with every filter bound, including the work queue. An earlier version routed
         // "uncategorised" to a method of its own, which silently discarded the account, date and
         // search the caller had also set — a data bug on a financial screen, found in review.
+        UUID tagId = filter.tagId();
+        tags.requireTagIfAny(householdId, tagId);
         Page<Transaction> found =
                 transactions.findLedger(
                         householdId,
                         filter.accountId(),
                         filter.categoryId(),
                         filter.uncategorisedOnly(),
+                        tagId,
                         filter.fromOrEarliest(),
                         filter.toOrLatest(),
                         likePattern(filter.search()),
@@ -190,7 +204,8 @@ public class TransactionService {
                 found.getNumber(),
                 found.getSize(),
                 found.getTotalElements(),
-                found.getTotalPages());
+                found.getTotalPages(),
+                tagId == null ? null : tagTotal(householdId, filter, tagId));
     }
 
     @Transactional(readOnly = true)
@@ -244,6 +259,12 @@ public class TransactionService {
         transaction.annotate(requested.note());
 
         Transaction saved = transactions.saveAndFlush(transaction);
+        if (!requested.splits().isEmpty()) {
+            splits.split(saved, account.currency(), requested.splits());
+        }
+        if (!requested.tags().isEmpty()) {
+            tags.tag(householdId, saved.id(), requested.tags());
+        }
         // A charge rule may settle a bill with it (#112), in this same database transaction.
         if (mayAutoAttach) {
             events.publishEvent(new TransactionsCreated(householdId, actorId, List.of(saved.id())));
@@ -308,6 +329,8 @@ public class TransactionService {
             }
             transaction.correctAmount(amount, account.currency());
         }
+        boolean split = splits.isSplit(transaction);
+        requireLinesKept(split, transaction.amount().compareTo(previousAmount) != 0, changes);
         switch (changes.payeeName()) {
             case Change.Unchanged<String> ignored -> {
                 // Not mentioned.
@@ -315,6 +338,9 @@ public class TransactionService {
             case Change.Cleared<String> ignored -> transaction.payTo(null);
             case Change.SetTo<String> named ->
                     transaction.payTo(resolvePayee(household, named.value()));
+        }
+        if (changes.splits() instanceof Change.Cleared<List<SplitLine>> && split) {
+            splits.unsplit(transaction);
         }
         switch (changes.categoryId()) {
             case Change.Unchanged<UUID> ignored -> {
@@ -324,6 +350,24 @@ public class TransactionService {
             case Change.Cleared<UUID> ignored -> transaction.fileUnder(null);
             case Change.SetTo<UUID> filed ->
                     transaction.fileUnder(requireCategory(filed.value(), householdId).id());
+        }
+        if (changes.splits() instanceof Change.SetTo<List<SplitLine>> lines) {
+            splits.split(transaction, account.currency(), lines.value());
+        }
+        switch (changes.tags()) {
+            case Change.Unchanged<List<String>> ignored -> {
+                // Not mentioned.
+            }
+            case Change.Cleared<List<String>> ignored ->
+                    tags.tag(householdId, transaction.id(), List.of());
+            case Change.SetTo<List<String>> named ->
+                    tags.tag(householdId, transaction.id(), named.value());
+        }
+        if (!(changes.splits() instanceof Change.Unchanged<List<SplitLine>>)
+                || !(changes.tags() instanceof Change.Unchanged<List<String>>)) {
+            // Lines and tags live in their own tables; the row's version still has to move, or a
+            // second person's stale edit of them would land silently.
+            transaction.touch();
         }
         switch (changes.note()) {
             case Change.Unchanged<String> ignored -> {
@@ -382,6 +426,7 @@ public class TransactionService {
         requireNotHalfOfATransfer(transaction);
         requireNotBalanceCorrection(transaction);
         requireCurrentVersion(transaction, expectedVersion);
+        splits.requireNotSplit(transaction);
         Category category = requireCategory(categoryId, householdId);
         if (category.isArchived()) {
             throw new ConflictException(
@@ -636,6 +681,7 @@ public class TransactionService {
         if (sameAmount && (settled || transaction.date().equals(date))) {
             return;
         }
+        splits.requireAmountKept(transaction, corrected);
         if (!sameAmount && settled) {
             throw new ConflictException(
                     refusal,
@@ -696,6 +742,7 @@ public class TransactionService {
         if (sameAmount && (settled || transaction.date().equals(date))) {
             return;
         }
+        splits.requireAmountKept(transaction, corrected);
         if (!sameAmount && settled) {
             throw new ConflictException(
                     ErrorCode.INCOME_DEPOSIT_LINKED,
@@ -731,7 +778,8 @@ public class TransactionService {
      * Keeps a transaction a plan item recorded in step with the plan item after it changed.
      *
      * @throws ConflictException {@code transfer-leg-not-separate} for half of a transfer, which the
-     *     caller should have treated as merely linked ({@link #isTransferHalf})
+     *     caller should have treated as merely linked ({@link #isTransferHalf}); {@code
+     *     transaction-split} for a new amount on a split row, whose lines would no longer add up
      */
     @Transactional
     public void amendRecorded(
@@ -747,6 +795,7 @@ public class TransactionService {
                     ErrorCode.BANK_ROW_FIXED,
                     "this transaction came from the bank; its amount and date are fixed");
         }
+        splits.requireAmountKept(transaction, corrected);
         transaction.on(date);
         transaction.correctAmount(corrected, account.currency());
         transaction.payTo(payeeId);
@@ -953,12 +1002,40 @@ public class TransactionService {
                         || !(changes.payeeName() instanceof Change.Unchanged<String>
                                 || changes.payeeName() instanceof Change.Cleared<String>)
                         || !(changes.categoryId() instanceof Change.Unchanged<UUID>
-                                || changes.categoryId() instanceof Change.Cleared<UUID>);
+                                || changes.categoryId() instanceof Change.Cleared<UUID>)
+                        || changes.splits() instanceof Change.SetTo<List<SplitLine>>
+                        || changes.tags() instanceof Change.SetTo<List<String>>;
         if (otherField) {
             throw new ConflictException(
                     ErrorCode.BALANCE_CORRECTION_FIXED,
                     "a balance correction can only have its note changed; delete it and correct"
                             + " again");
+        }
+    }
+
+    /**
+     * On a split row the lines say where the money went (#96, rule 16): a single category, or a new
+     * amount the lines no longer add up to, is refused unless the same request replaces or removes
+     * the lines. {@code categoryId: null} is what the row already says, so an older client that
+     * sends it with an edit of the date or the note is not refused. A request that sends lines and
+     * a category together contradicts itself.
+     */
+    private static void requireLinesKept(
+            boolean split, boolean newAmount, TransactionChanges changes) {
+        boolean newLines = changes.splits() instanceof Change.SetTo<List<SplitLine>>;
+        if (newLines && changes.categoryId() instanceof Change.SetTo<UUID>) {
+            throw new InvalidRequestException(
+                    ErrorCode.VALIDATION_FAILED,
+                    "a split transaction has no category of its own",
+                    Map.of("field", "categoryId", "reason", "split"));
+        }
+        if (!split || newLines || changes.splits() instanceof Change.Cleared<List<SplitLine>>) {
+            return;
+        }
+        if (changes.categoryId() instanceof Change.SetTo<UUID> || newAmount) {
+            throw new ConflictException(
+                    ErrorCode.TRANSACTION_SPLIT,
+                    "this transaction is split; send its lines, or unsplit it, with this change");
         }
     }
 
@@ -1067,19 +1144,26 @@ public class TransactionService {
                     new GoalLink(funding.goalId(), funding.goalName(), funding.contributionId()));
         }
 
+        Map<UUID, List<SplitLineRow>> linesById = splits.linesOf(householdId, ids);
+        Map<UUID, List<TagView>> tagsById = tags.tagsOf(householdId, ids);
+
         List<TransactionView> views = new ArrayList<>(found.size());
         for (Transaction transaction : found) {
+            UUID id = transaction.id();
             views.add(
                     view(
                             transaction,
                             accountsById,
                             categoriesById,
                             payeeNames,
-                            envelopesById.get(transaction.id()),
-                            billsById.get(transaction.id()),
-                            cardItemsById.get(transaction.id()),
-                            goalsById.get(transaction.id()),
-                            incomeById.get(transaction.id())));
+                            new Links(
+                                    envelopesById.get(id),
+                                    billsById.get(id),
+                                    cardItemsById.get(id),
+                                    goalsById.get(id),
+                                    incomeById.get(id),
+                                    linesById.getOrDefault(id, List.of()),
+                                    tagsById.getOrDefault(id, List.of()))));
         }
         return views;
     }
@@ -1143,11 +1227,7 @@ public class TransactionService {
             Map<UUID, Account> accountsById,
             Map<UUID, Category> categoriesById,
             Map<UUID, String> payeeNames,
-            EnvelopeLink envelope,
-            BillLink bill,
-            CardItemLink cardItem,
-            GoalLink goal,
-            IncomeLink income) {
+            Links links) {
 
         Account account = accountsById.get(transaction.accountId());
         // Unreachable through the API — fk_transactions_account guarantees the row exists and
@@ -1185,17 +1265,57 @@ public class TransactionService {
                 transaction.status(),
                 transaction.transferGroupId().orElse(null),
                 transaction.isTransfer(),
-                envelope,
-                bill,
-                cardItem,
+                links.envelope(),
+                links.bill(),
+                links.cardItem(),
                 transaction.cardCharge().orElse(null),
                 transaction.createdAt(),
                 transaction.updatedAt(),
                 transaction.version(),
-                goal,
-                income,
+                links.goal(),
+                links.income(),
                 transaction.isBalanceCorrection(),
-                transaction.externalId().filter(id -> id.startsWith("sfin1:")).isPresent());
+                transaction.externalId().filter(id -> id.startsWith("sfin1:")).isPresent(),
+                links.splits().stream()
+                        .map(
+                                line ->
+                                        new TransactionView.SplitLine(
+                                                line.id(),
+                                                line.categoryId(),
+                                                line.categoryName(),
+                                                line.categoryParentName(),
+                                                Money.of(line.amount(), account.currency())))
+                        .toList(),
+                links.tags());
+    }
+
+    /** What one row is attached to, divided into and labelled with, read in a batch per page. */
+    private record Links(
+            EnvelopeLink envelope,
+            BillLink bill,
+            CardItemLink cardItem,
+            GoalLink goal,
+            IncomeLink income,
+            List<SplitLineRow> splits,
+            List<TagView> tags) {}
+
+    /** Every row the filter matches, on any page, when they are all in one currency. */
+    private Money tagTotal(UUID householdId, LedgerFilter filter, UUID tagId) {
+        List<CurrencyTotal> totals =
+                transactions.ledgerTotals(
+                        householdId,
+                        filter.accountId(),
+                        filter.categoryId(),
+                        filter.uncategorisedOnly(),
+                        tagId,
+                        filter.fromOrEarliest(),
+                        filter.toOrLatest(),
+                        likePattern(filter.search()));
+        if (totals.size() != 1) {
+            return null;
+        }
+        CurrencyTotal only = totals.getFirst();
+        return Money.of(only.total(), Currency.getInstance(only.currency()));
     }
 
     /**
@@ -1239,10 +1359,6 @@ public class TransactionService {
         String escaped =
                 search.strip().replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_");
         return ("%" + escaped + "%").toLowerCase(Locale.ROOT);
-    }
-
-    private static Pageable pageable(int page, int size) {
-        return PageResponse.request(page, size);
     }
 
     private static TransactionStatus status(String name) {

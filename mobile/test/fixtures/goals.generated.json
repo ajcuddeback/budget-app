@@ -299,7 +299,9 @@
       "page" : 0,
       "size" : 50,
       "totalElements" : 0,
-      "totalPages" : 0
+      "totalPages" : 0,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null
     }
   }, {
     "state" : "empty",
@@ -895,14 +897,18 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       } ],
       "pageTotal" : "-60.0000",
       "pageTotalCurrency" : "USD",
       "page" : 0,
       "size" : 50,
       "totalElements" : 1,
-      "totalPages" : 1
+      "totalPages" : 1,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null
     }
   }, {
     "state" : "plans",
@@ -6412,14 +6418,18 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       } ],
       "pageTotal" : "-60.0000",
       "pageTotalCurrency" : "USD",
       "page" : 0,
       "size" : 50,
       "totalElements" : 1,
-      "totalPages" : 1
+      "totalPages" : 1,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null
     }
   }, {
     "state" : "viewer",
@@ -11579,14 +11589,18 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       } ],
       "pageTotal" : "-60.0000",
       "pageTotalCurrency" : "USD",
       "page" : 0,
       "size" : 50,
       "totalElements" : 1,
-      "totalPages" : 1
+      "totalPages" : 1,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null
     }
   }, {
     "state" : "goal-added",
@@ -16749,14 +16763,18 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       } ],
       "pageTotal" : "-60.0000",
       "pageTotalCurrency" : "USD",
       "page" : 0,
       "size" : 50,
       "totalElements" : 1,
-      "totalPages" : 1
+      "totalPages" : 1,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null
     }
   }, {
     "state" : "goal-added",
@@ -22013,14 +22031,18 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       } ],
       "pageTotal" : "-60.0000",
       "pageTotalCurrency" : "USD",
       "page" : 0,
       "size" : 50,
       "totalElements" : 1,
-      "totalPages" : 1
+      "totalPages" : 1,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null
     }
   }, {
     "state" : "set-aside",
@@ -27295,14 +27317,18 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       } ],
       "pageTotal" : "-60.0000",
       "pageTotalCurrency" : "USD",
       "page" : 0,
       "size" : 50,
       "totalElements" : 1,
-      "totalPages" : 1
+      "totalPages" : 1,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null
     }
   }, {
     "state" : "taken-out",
@@ -32664,14 +32690,18 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       } ],
       "pageTotal" : "-60.0000",
       "pageTotalCurrency" : "USD",
       "page" : 0,
       "size" : 50,
       "totalElements" : 1,
-      "totalPages" : 1
+      "totalPages" : 1,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null
     }
   }, {
     "state" : "goal-edited",
@@ -38035,14 +38065,18 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       } ],
       "pageTotal" : "-60.0000",
       "pageTotalCurrency" : "USD",
       "page" : 0,
       "size" : 50,
       "totalElements" : 1,
-      "totalPages" : 1
+      "totalPages" : 1,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null
     }
   }, {
     "state" : "plan-changed",
@@ -43292,14 +43326,18 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       } ],
       "pageTotal" : "-60.0000",
       "pageTotalCurrency" : "USD",
       "page" : 0,
       "size" : 50,
       "totalElements" : 1,
-      "totalPages" : 1
+      "totalPages" : 1,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null
     }
   }, {
     "state" : "contribution-removed",
@@ -48561,14 +48599,18 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       } ],
       "pageTotal" : "-60.0000",
       "pageTotalCurrency" : "USD",
       "page" : 0,
       "size" : 50,
       "totalElements" : 1,
-      "totalPages" : 1
+      "totalPages" : 1,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null
     }
   }, {
     "state" : "archived",
@@ -53830,14 +53872,18 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       } ],
       "pageTotal" : "-60.0000",
       "pageTotalCurrency" : "USD",
       "page" : 0,
       "size" : 50,
       "totalElements" : 1,
-      "totalPages" : 1
+      "totalPages" : 1,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null
     }
   }, {
     "state" : "unarchived",
@@ -59070,14 +59116,18 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       } ],
       "pageTotal" : "-60.0000",
       "pageTotalCurrency" : "USD",
       "page" : 0,
       "size" : 50,
       "totalElements" : 1,
-      "totalPages" : 1
+      "totalPages" : 1,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null
     }
   }, {
     "state" : "deleted",

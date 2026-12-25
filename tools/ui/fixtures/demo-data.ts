@@ -946,6 +946,10 @@ export const DEMO_CATEGORIES_ACTIVE = DEMO_CATEGORIES.filter((category) => !cate
  *   income or expense (`txn-0008`, `txn-0009`), and both carry the same `transferGroupId`: that id
  *   is what lets a ledger row edit or delete the *pair*, which is the only thing either half can
  *   be written to as (ADR-0033).
+ * - **A split row has no category of its own** (#96): `txn-0007` is filed by its `splits` lines
+ *   (Utilities and Transport), which add up exactly to its amount. Rows without `splits` or
+ *   `tags` read as unsplit and untagged, as an older server's do.
+ * - **Tags** are on the Travel Card's rows (`txn-0004`, `txn-0005`); `DEMO_TAGS` counts them.
  */
 export const DEMO_TRANSACTIONS = [
   {
@@ -1017,13 +1021,30 @@ export const DEMO_TRANSACTIONS = [
     currency: 'USD',
     payeeId: 'pay-0006',
     payeeName: 'Metro Power',
-    categoryId: 'cat-0005',
-    categoryName: 'Utilities',
-    categoryParentName: 'Bills',
-    note: null,
+    // Split (#96): a split row has no category of its own; its lines say where the money went.
+    categoryId: null,
+    categoryName: null,
+    categoryParentName: null,
+    note: 'home and car charging',
     status: 'CLEARED',
     transfer: false,
     transferGroupId: null,
+    splits: [
+      {
+        id: 'spl-0001',
+        categoryId: 'cat-0005',
+        categoryName: 'Utilities',
+        categoryParentName: 'Bills',
+        amount: '-98.3000',
+      },
+      {
+        id: 'spl-0002',
+        categoryId: 'cat-0007',
+        categoryName: 'Transport',
+        categoryParentName: null,
+        amount: '-30.0000',
+      },
+    ],
     createdAt: '2026-08-15T09:00:00Z',
     updatedAt: '2026-08-15T09:00:00Z',
     version: 0,
@@ -1066,6 +1087,7 @@ export const DEMO_TRANSACTIONS = [
     status: 'CLEARED',
     transfer: false,
     transferGroupId: null,
+    tags: [{ id: 'tag-0002', name: 'vacation-2027' }],
     createdAt: '2026-08-09T20:05:00Z',
     updatedAt: '2026-08-09T20:05:00Z',
     version: 0,
@@ -1086,6 +1108,10 @@ export const DEMO_TRANSACTIONS = [
     status: 'CLEARED',
     transfer: false,
     transferGroupId: null,
+    tags: [
+      { id: 'tag-0001', name: 'reimbursable' },
+      { id: 'tag-0002', name: 'vacation-2027' },
+    ],
     createdAt: '2026-08-05T08:40:00Z',
     updatedAt: '2026-08-05T08:40:00Z',
     version: 0,
@@ -1194,6 +1220,20 @@ export const DEMO_TRANSFER = {
  * here and the screen says so rather than converting (ADR-0022).
  */
 export const DEMO_LEDGER_PAGE_TOTAL = '1235.20';
+
+/**
+ * The household's tags (#96), as `GET /api/tags` sends them: by name, each with how many of
+ * `DEMO_TRANSACTIONS` carry it.
+ */
+export const DEMO_TAGS = [
+  { id: 'tag-0001', name: 'reimbursable' },
+  { id: 'tag-0002', name: 'vacation-2027' },
+].map((tag) => ({
+  ...tag,
+  transactionCount: DEMO_TRANSACTIONS.filter(
+    (row) => 'tags' in row && row.tags.some((one) => one.id === tag.id),
+  ).length,
+}));
 
 /** Payee names the entry form suggests. The server returns names only; it resolves the id. */
 export const DEMO_PAYEE_SUGGESTIONS = [
@@ -2224,6 +2264,13 @@ export const DEMO_API: Record<string, unknown> = {
     totalPages: 1,
   },
   '/api/transactions/payee-suggestions': DEMO_PAYEE_SUGGESTIONS,
+  '/api/tags': {
+    content: DEMO_TAGS,
+    page: 0,
+    size: 200,
+    totalElements: DEMO_TAGS.length,
+    totalPages: 1,
+  },
   '/api/envelopes/periods': DEMO_ENVELOPE_PERIODS,
   '/api/budgets/2026-08': DEMO_BUDGET,
   '/api/periods/2026-08/summary': DEMO_PERIOD_SUMMARY,

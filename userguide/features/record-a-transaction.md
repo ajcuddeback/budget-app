@@ -70,6 +70,13 @@ the thing you'll do most, so it's built to be quick — and you never have to ti
    it — see [Give a transaction a category](give-a-transaction-a-category.md). Getting it written
    down matters more than getting it filed.
 
+   If one payment was for two different things, select **Split** beside **Category** to give each
+   part its own category — see
+   [Split a transaction across categories](split-a-transaction-across-categories.md).
+
+   Under **Category** is **Tags**, for a label of your own like `vacation-2027`. It's optional:
+   type a name and press **Enter**. See [Tag your transactions](tag-your-transactions.md).
+
 9. Choose an **Envelope** if it came out of one.
 
    ![The Envelope list under Category, set to Groceries.](../images/record-a-transaction--envelope.png)

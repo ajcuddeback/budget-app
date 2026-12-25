@@ -9,12 +9,14 @@ import java.util.UUID;
  * @param uncategorisedOnly the one filter that is not simply a value: a null {@code categoryId}
  *     already means "any category", so "has no category" needs its own flag. It is also the filter
  *     a person actually acts on — the work queue that turns a pile of transactions into a budget
+ * @param tagId only the rows carrying this tag (#96)
  * @param search matched case-insensitively against the note and the payee's name
  */
 public record LedgerFilter(
         UUID accountId,
         UUID categoryId,
         boolean uncategorisedOnly,
+        UUID tagId,
         LocalDate from,
         LocalDate to,
         String search) {
@@ -31,7 +33,7 @@ public record LedgerFilter(
     public static final LocalDate LATEST = LocalDate.of(9999, 12, 31);
 
     public static LedgerFilter everything() {
-        return new LedgerFilter(null, null, false, null, null, null);
+        return new LedgerFilter(null, null, false, null, null, null, null);
     }
 
     /** The lower bound to query with: what the caller asked for, or the open bound. */

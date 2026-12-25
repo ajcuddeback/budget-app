@@ -4,7 +4,18 @@ import { DateOnlyPipe, MoneyPipe } from '../../../core/i18n/format.pipes';
 import { MessageKey } from '../../../core/i18n/messages';
 import { TranslatePipe } from '../../../core/i18n/t.pipe';
 import { CardCharge, localToday, unpaidAge } from '../../accounts/data/card.models';
-import { Transaction, transactionStatusKey, transferGroupIdOf } from '../data/transaction.models';
+import {
+  Transaction,
+  isSplit,
+  needsCategory,
+  splitsOf,
+  tagsOf,
+  transactionStatusKey,
+  transferGroupIdOf,
+} from '../data/transaction.models';
+
+/** How many line categories a split row names before it says "+N". */
+const SPLIT_NAMES_SHOWN = 2;
 
 /**
  * The ledger.
@@ -63,6 +74,36 @@ export class TransactionListComponent {
     return transaction.balanceCorrection === true;
   }
 
+  protected readonly isSplit = isSplit;
+  protected readonly needsCategory = needsCategory;
+  protected readonly tagsOf = tagsOf;
+
+  /**
+   * "Groceries, Household +1": the categories a split row's lines are filed under, each named
+   * once, in the order entered. A line with no category is not named; the row says "Needs a
+   * category" for it instead.
+   */
+  protected splitSummary(transaction: Transaction): { names: string; more: number } {
+    const names: string[] = [];
+    for (const line of splitsOf(transaction)) {
+      if (line.categoryName !== null && !names.includes(line.categoryName)) {
+        names.push(line.categoryName);
+      }
+    }
+    return {
+      names: names.slice(0, SPLIT_NAMES_SHOWN).join(', '),
+      more: Math.max(0, names.length - SPLIT_NAMES_SHOWN),
+    };
+  }
+
+  /**
+   * "Add a category" is for an unsplit row with none. A split row's missing line is fixed from
+   * Edit, where the lines are: one category cannot file several lines.
+   */
+  protected canCategorise(transaction: Transaction): boolean {
+    return !transaction.transfer && !isSplit(transaction) && transaction.categoryId === null;
+  }
+
   protected readonly statusKey = transactionStatusKey;
 
   /**
@@ -93,6 +134,8 @@ export class TransactionListComponent {
       this.outgoing(transaction) &&
       !transaction.envelope &&
       !transaction.bill &&
+      // An envelope owns the whole of its row, so a split row is never put in one (rule 15).
+      !isSplit(transaction) &&
       transaction.currency === this.envelopeCurrency()
     );
   }

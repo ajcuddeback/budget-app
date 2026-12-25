@@ -17,6 +17,9 @@ const SCALE = 4;
 /** The server's own shape for an amount: signed, at most 15 integer digits and 4 decimals. */
 const AMOUNT = /^-?[0-9]{1,15}(\.[0-9]{1,4})?$/;
 
+/** The same shape with no sign: a magnitude, as a transfer amount or a split line is typed. */
+const UNSIGNED_AMOUNT = /^[0-9]{1,15}(\.[0-9]{1,4})?$/;
+
 /**
  * A string of digits that is a decimal number — the shape `Intl.NumberFormat` will format without
  * a `number` ever existing. Narrowing to it is how {@link isAmount} hands that proof to `Intl`
@@ -27,6 +30,11 @@ export type Amount = `${number}`;
 /** True for a string the API or a form may legitimately carry as an amount. */
 export function isAmount(value: string | null | undefined): value is Amount {
   return typeof value === 'string' && AMOUNT.test(value);
+}
+
+/** True for an amount with no sign — a magnitude, which {@link isAmount} also accepts. */
+export function isUnsignedAmount(value: string | null | undefined): value is Amount {
+  return typeof value === 'string' && UNSIGNED_AMOUNT.test(value);
 }
 
 /**

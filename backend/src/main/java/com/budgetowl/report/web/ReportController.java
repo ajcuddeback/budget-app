@@ -7,6 +7,7 @@ import com.budgetowl.report.web.ReportResponses.SpendingByCategoryResponse;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import java.time.YearMonth;
+import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.CacheControl;
@@ -79,10 +80,11 @@ public class ReportController {
             @RequestParam(required = false)
                     @NotNull
                     @Pattern(regexp = PERIOD, message = PERIOD_MESSAGE)
-                    String to) {
+                    String to,
+            @RequestParam(required = false) UUID tagId) {
         return IncomeAndSpendingResponse.of(
                 reports.incomeAndSpending(
-                        caller.userId(), YearMonth.parse(from), YearMonth.parse(to)));
+                        caller.userId(), YearMonth.parse(from), YearMonth.parse(to), tagId));
     }
 
     /** Report 1 as a CSV file: one record per currency per month. */
@@ -96,11 +98,15 @@ public class ReportController {
             @RequestParam(required = false)
                     @NotNull
                     @Pattern(regexp = PERIOD, message = PERIOD_MESSAGE)
-                    String to) {
+                    String to,
+            @RequestParam(required = false) UUID tagId) {
         IncomeAndSpendingResponse report =
                 IncomeAndSpendingResponse.of(
                         reports.incomeAndSpending(
-                                caller.userId(), YearMonth.parse(from), YearMonth.parse(to)));
+                                caller.userId(),
+                                YearMonth.parse(from),
+                                YearMonth.parse(to),
+                                tagId));
         exported("income-and-spending", caller, report.from(), report.to());
         return csv(
                 "income-and-spending",
@@ -120,10 +126,11 @@ public class ReportController {
             @RequestParam(required = false)
                     @NotNull
                     @Pattern(regexp = PERIOD, message = PERIOD_MESSAGE)
-                    String to) {
+                    String to,
+            @RequestParam(required = false) UUID tagId) {
         return SpendingByCategoryResponse.of(
                 reports.spendingByCategory(
-                        caller.userId(), YearMonth.parse(from), YearMonth.parse(to)));
+                        caller.userId(), YearMonth.parse(from), YearMonth.parse(to), tagId));
     }
 
     /** Report 2 as a CSV file: one record per category row, then the uncategorised outflow. */
@@ -137,11 +144,15 @@ public class ReportController {
             @RequestParam(required = false)
                     @NotNull
                     @Pattern(regexp = PERIOD, message = PERIOD_MESSAGE)
-                    String to) {
+                    String to,
+            @RequestParam(required = false) UUID tagId) {
         SpendingByCategoryResponse report =
                 SpendingByCategoryResponse.of(
                         reports.spendingByCategory(
-                                caller.userId(), YearMonth.parse(from), YearMonth.parse(to)));
+                                caller.userId(),
+                                YearMonth.parse(from),
+                                YearMonth.parse(to),
+                                tagId));
         exported("spending-by-category", caller, report.from(), report.to());
         return csv(
                 "spending-by-category",

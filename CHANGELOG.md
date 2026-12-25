@@ -11,6 +11,10 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 
 ## [Unreleased]
 
+### What's new
+
+- **Split a transaction across categories**, such as one shop that was part groceries and part household, and **tag transactions** with your own labels to find and total them later. (#96)
+
 ## [0.7.0] - 2026-12-24
 
 ### What's new

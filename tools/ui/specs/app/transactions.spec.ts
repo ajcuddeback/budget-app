@@ -40,7 +40,7 @@ test.describe('the ledger, as an owner', () => {
     await expect(rows.getByText('-$1,450.00')).toBeVisible();
     await expect(rows.getByText('$3,200.00')).toBeVisible();
     // A child category is composed from parent and name, never pre-joined by the server.
-    await expect(rows.getByText('Bills → Utilities')).toBeVisible();
+    await expect(rows.getByText('Bills → Rent')).toBeVisible();
     await expect(rows.getByText('big shop')).toBeVisible();
 
     await ui.shot('transactions-ledger');

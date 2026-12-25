@@ -1,0 +1,112 @@
+/* Every value here is a design token (design/README.md). */
+
+/* The category select and its Split button share a line, and wrap on a narrow screen. */
+.category-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.category-row select {
+  flex: 1 1 12rem;
+  inline-size: auto;
+}
+
+.split {
+  border: 1px solid var(--color-divider);
+  border-radius: var(--radius-md);
+  padding: var(--space-3) var(--space-4);
+  margin: 0;
+}
+
+.split legend {
+  font-weight: 600;
+  padding-inline: var(--space-1);
+}
+
+.split-lines {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+/* Amount, category and remove on one line where there is room; stacked on a phone. */
+.split-line {
+  display: grid;
+  grid-template-columns: minmax(7rem, 1fr) minmax(10rem, 2fr) auto;
+  align-items: end;
+  gap: var(--space-2);
+}
+
+.split-remove {
+  align-self: end;
+}
+
+.split-remainder {
+  margin: 0;
+  font-weight: 600;
+}
+
+/* Said in words and a tick as well as colour. */
+.split-remainder.adds-up {
+  color: var(--color-accent-2-text);
+}
+
+.split-figure {
+  font-variant-numeric: tabular-nums;
+}
+
+.split-actions {
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.tag-chips {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.tag-chip {
+  gap: var(--space-1);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+/* A real button with a 24px target (WCAG 2.5.8), drawn quietly inside the chip. */
+.tag-remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: 1.5rem;
+  min-block-size: 1.5rem;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.tag-remove:hover {
+  color: var(--color-text);
+}
+
+@media (max-width: 40rem) {
+  .split-line {
+    grid-template-columns: 1fr;
+    padding-block-end: var(--space-2);
+    border-block-end: 1px solid var(--color-divider);
+  }
+
+  .split-remove {
+    justify-self: start;
+  }
+}

@@ -56,6 +56,9 @@ export class TransactionsService {
     if (query.search && query.search.trim() !== '') {
       params = params.set('search', query.search.trim());
     }
+    if (query.tagId) {
+      params = params.set('tagId', query.tagId);
+    }
 
     return this.http.get<Ledger>(BASE, { params });
   }

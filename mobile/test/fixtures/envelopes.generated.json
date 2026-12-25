@@ -341,14 +341,18 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       } ],
       "pageTotal" : "-54.2000",
       "pageTotalCurrency" : "USD",
       "page" : 0,
       "size" : 50,
       "totalElements" : 1,
-      "totalPages" : 1
+      "totalPages" : 1,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null
     }
   }, {
     "state" : "envelopes",
@@ -1630,14 +1634,18 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       } ],
       "pageTotal" : "-54.2000",
       "pageTotalCurrency" : "USD",
       "page" : 0,
       "size" : 50,
       "totalElements" : 1,
-      "totalPages" : 1
+      "totalPages" : 1,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null
     }
   }, {
     "state" : "envelopes-viewer",
@@ -2682,14 +2690,18 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       } ],
       "pageTotal" : "-54.2000",
       "pageTotalCurrency" : "USD",
       "page" : 0,
       "size" : 50,
       "totalElements" : 1,
-      "totalPages" : 1
+      "totalPages" : 1,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null
     }
   }, {
     "state" : "entry-logged",
@@ -3732,14 +3744,18 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       } ],
       "pageTotal" : "-54.2000",
       "pageTotalCurrency" : "USD",
       "page" : 0,
       "size" : 50,
       "totalElements" : 1,
-      "totalPages" : 1
+      "totalPages" : 1,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null
     }
   }, {
     "state" : "entry-edited",
@@ -4762,14 +4778,18 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       } ],
       "pageTotal" : "-54.2000",
       "pageTotalCurrency" : "USD",
       "page" : 0,
       "size" : 50,
       "totalElements" : 1,
-      "totalPages" : 1
+      "totalPages" : 1,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null
     }
   }, {
     "state" : "entry-deleted",
@@ -5798,14 +5818,18 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       } ],
       "pageTotal" : "-54.2000",
       "pageTotalCurrency" : "USD",
       "page" : 0,
       "size" : 50,
       "totalElements" : 1,
-      "totalPages" : 1
+      "totalPages" : 1,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null
     }
   }, {
     "state" : "envelope-added",
@@ -6875,14 +6899,18 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       } ],
       "pageTotal" : "-54.2000",
       "pageTotalCurrency" : "USD",
       "page" : 0,
       "size" : 50,
       "totalElements" : 1,
-      "totalPages" : 1
+      "totalPages" : 1,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null
     }
   }, {
     "state" : "envelope-edited",
@@ -7949,14 +7977,18 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       } ],
       "pageTotal" : "-54.2000",
       "pageTotalCurrency" : "USD",
       "page" : 0,
       "size" : 50,
       "totalElements" : 1,
-      "totalPages" : 1
+      "totalPages" : 1,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null
     }
   }, {
     "state" : "envelope-archived",
@@ -9024,14 +9056,18 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       } ],
       "pageTotal" : "-54.2000",
       "pageTotalCurrency" : "USD",
       "page" : 0,
       "size" : 50,
       "totalElements" : 1,
-      "totalPages" : 1
+      "totalPages" : 1,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null
     }
   }, {
     "state" : "envelope-unarchived",
@@ -10072,14 +10108,18 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       } ],
       "pageTotal" : "-54.2000",
       "pageTotalCurrency" : "USD",
       "page" : 0,
       "size" : 50,
       "totalElements" : 1,
-      "totalPages" : 1
+      "totalPages" : 1,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null
     }
   }, {
     "state" : "envelope-deleted",
@@ -11033,7 +11073,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "txn-2026-08-15-everyday-checking-54-2000",
         "accountId" : "acc-everyday-checking",
@@ -11065,14 +11107,18 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       } ],
       "pageTotal" : "-78.0000",
       "pageTotalCurrency" : "USD",
       "page" : 0,
       "size" : 50,
       "totalElements" : 2,
-      "totalPages" : 1
+      "totalPages" : 1,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null
     }
   }, {
     "state" : "money-flow",
@@ -12086,7 +12132,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "txn-2026-08-18-everyday-checking-23-8000",
         "accountId" : "acc-everyday-checking",
@@ -12113,7 +12161,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "txn-2026-08-15-everyday-checking-54-2000",
         "accountId" : "acc-everyday-checking",
@@ -12145,14 +12195,18 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       } ],
       "pageTotal" : "-90.5000",
       "pageTotalCurrency" : "USD",
       "page" : 0,
       "size" : 50,
       "totalElements" : 3,
-      "totalPages" : 1
+      "totalPages" : 1,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null
     }
   }, {
     "state" : "paid-with",
@@ -12865,7 +12919,9 @@
       "version" : 0,
       "goal" : null,
       "income" : null,
-      "planLink" : null
+      "planLink" : null,
+      "splits" : [ ],
+      "tags" : [ ]
     }
   }, {
     "state" : "paid-with",
@@ -12906,14 +12962,18 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       } ],
       "pageTotal" : "-12.5000",
       "pageTotalCurrency" : "USD",
       "page" : 0,
       "size" : 50,
       "totalElements" : 1,
-      "totalPages" : 1
+      "totalPages" : 1,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null
     }
   }, {
     "state" : "paid-with",
@@ -13269,7 +13329,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "txn-2026-08-18-everyday-checking-23-8000",
         "accountId" : "acc-everyday-checking",
@@ -13301,7 +13363,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "txn-2026-08-15-everyday-checking-54-2000",
         "accountId" : "acc-everyday-checking",
@@ -13333,14 +13397,18 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       } ],
       "pageTotal" : "-90.5000",
       "pageTotalCurrency" : "USD",
       "page" : 0,
       "size" : 50,
       "totalElements" : 3,
-      "totalPages" : 1
+      "totalPages" : 1,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null
     }
   }, {
     "state" : "put-in",
@@ -14093,7 +14161,9 @@
       "version" : 0,
       "goal" : null,
       "income" : null,
-      "planLink" : null
+      "planLink" : null,
+      "splits" : [ ],
+      "tags" : [ ]
     },
     "then" : "recorded-in-envelope"
   }, {
@@ -14422,7 +14492,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "txn-2026-08-20-everyday-checking-12-5000",
         "accountId" : "acc-everyday-checking",
@@ -14454,7 +14526,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "txn-2026-08-18-everyday-checking-23-8000",
         "accountId" : "acc-everyday-checking",
@@ -14486,7 +14560,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "txn-2026-08-15-everyday-checking-54-2000",
         "accountId" : "acc-everyday-checking",
@@ -14518,14 +14594,18 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       } ],
       "pageTotal" : "-100.2500",
       "pageTotalCurrency" : "USD",
       "page" : 0,
       "size" : 50,
       "totalElements" : 4,
-      "totalPages" : 1
+      "totalPages" : 1,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null
     }
   }, {
     "state" : "recorded-in-envelope",
@@ -15584,7 +15664,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "txn-2026-08-20-everyday-checking-12-5000",
         "accountId" : "acc-everyday-checking",
@@ -15616,7 +15698,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "txn-2026-08-18-everyday-checking-23-8000",
         "accountId" : "acc-everyday-checking",
@@ -15648,7 +15732,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "txn-2026-08-15-everyday-checking-54-2000",
         "accountId" : "acc-everyday-checking",
@@ -15680,14 +15766,18 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       } ],
       "pageTotal" : "-100.2500",
       "pageTotalCurrency" : "USD",
       "page" : 0,
       "size" : 50,
       "totalElements" : 4,
-      "totalPages" : 1
+      "totalPages" : 1,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null
     }
   }, {
     "state" : "repeating",
@@ -16779,7 +16869,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "txn-2026-08-20-everyday-checking-12-5000",
         "accountId" : "acc-everyday-checking",
@@ -16811,7 +16903,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "txn-2026-08-18-everyday-checking-23-8000",
         "accountId" : "acc-everyday-checking",
@@ -16843,7 +16937,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "txn-2026-08-15-everyday-checking-54-2000",
         "accountId" : "acc-everyday-checking",
@@ -16875,14 +16971,18 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       } ],
       "pageTotal" : "-100.2500",
       "pageTotalCurrency" : "USD",
       "page" : 0,
       "size" : 50,
       "totalElements" : 4,
-      "totalPages" : 1
+      "totalPages" : 1,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null
     }
   }, {
     "state" : "repeat-added",
@@ -18108,7 +18208,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "txn-2026-08-20-everyday-checking-12-5000",
         "accountId" : "acc-everyday-checking",
@@ -18140,7 +18242,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "txn-2026-08-18-everyday-checking-23-8000",
         "accountId" : "acc-everyday-checking",
@@ -18172,7 +18276,9 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       }, {
         "id" : "txn-2026-08-15-everyday-checking-54-2000",
         "accountId" : "acc-everyday-checking",
@@ -18204,14 +18310,18 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ]
       } ],
       "pageTotal" : "-100.2500",
       "pageTotalCurrency" : "USD",
       "page" : 0,
       "size" : 50,
       "totalElements" : 4,
-      "totalPages" : 1
+      "totalPages" : 1,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null
     }
   }, {
     "state" : "repeat-stopped",

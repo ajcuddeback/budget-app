@@ -1,6 +1,7 @@
 import 'package:budget_owl/core/dates/calendar_date.dart';
 import 'package:budget_owl/core/money/money.dart';
 import 'package:budget_owl/features/transactions/domain/transaction.dart';
+import 'package:decimal/decimal.dart';
 
 /// Which way the money went. Chosen, never typed: nobody writing down a £42 shop types a minus
 /// sign, and asking them to is how a month of income ends up recorded as spending.
@@ -19,6 +20,8 @@ final class TransactionForm {
     this.status = TransactionStatus.cleared,
     this.envelopeId,
     this.planLink,
+    this.splits,
+    this.tags,
   });
 
   /// An existing row, for editing it.
@@ -33,6 +36,16 @@ final class TransactionForm {
     status: t.status == TransactionStatus.pending
         ? TransactionStatus.pending
         : TransactionStatus.cleared,
+    splits: t.isSplit
+        ? [
+            for (final line in t.splits)
+              SplitForm(
+                categoryId: line.categoryId,
+                amount: ValidAmount(magnitudeOf(line.wireAmount)),
+              ),
+          ]
+        : null,
+    tags: [for (final tag in t.tags) tag.name],
   );
 
   final String accountId;
@@ -55,7 +68,70 @@ final class TransactionForm {
   /// [envelopeId]**: one owner per transaction.
   final Map<String, Object>? planLink;
 
-  String get signedAmount => direction == Direction.out ? '-${amount.text}' : amount.text;
+  /// The lines of a split, each typed unsigned and taking [direction]; null is not split. Never
+  /// sent with a `categoryId` (transactions.md rule 13).
+  final List<SplitForm>? splits;
+
+  /// Tag names as typed. **Null is "the form has no tags field"** (a server older than #96), and
+  /// nothing is sent: that server refuses a property it does not know.
+  final List<String>? tags;
+
+  String get signedAmount => _signed(amount.text);
+
+  String _signed(String magnitude) => direction == Direction.out ? '-$magnitude' : magnitude;
+
+  /// The split's lines as the API takes them, signed with the transaction.
+  List<Map<String, Object?>>? get splitBody => switch (splits) {
+    final List<SplitForm> lines => [
+      for (final line in lines)
+        {'categoryId': ?line.categoryId, 'amount': _signed(line.amount.text)},
+    ],
+    null => null,
+  };
+}
+
+/// One line of the split as typed: an unsigned magnitude and a category (or none).
+final class SplitForm {
+  const SplitForm({required this.amount, this.categoryId});
+
+  final ValidAmount amount;
+  final String? categoryId;
+}
+
+/// The most lines a split may have, and the fewest (rule 12).
+const int maxSplitLines = 20;
+const int minSplitLines = 2;
+
+/// The most tags one transaction carries, and the longest name (rule 20).
+const int maxTagsPerTransaction = 10;
+const int maxTagLength = 40;
+
+/// **Left to split**: the amount less the lines, both unsigned, as the person typed them — in
+/// [Decimal], never a `double`. Null while the amount or any line is not an amount yet. Negative
+/// when the lines come to more than the amount.
+Decimal? splitRemainder(String amount, List<String> lines) {
+  final total = parseAmountInput(amount, allowSign: true);
+  if (total is! ValidAmount) return null;
+  var left = Decimal.parse(total.text);
+  for (final line in lines) {
+    final typed = parseAmountInput(line);
+    if (typed is! ValidAmount) return null;
+    left -= Decimal.parse(typed.text);
+  }
+  return left;
+}
+
+/// The tag names a person typed, in order, trimmed, without blanks and without a second copy of a
+/// name in another case: "Trip, trip" is one tag, as the server would make it.
+List<String> addTagNames(List<String> chosen, String typed) {
+  final out = [...chosen];
+  for (final part in typed.split(',')) {
+    final name = part.trim();
+    if (name.isEmpty || name.length > maxTagLength) continue;
+    if (out.any((t) => t.toLowerCase() == name.toLowerCase())) continue;
+    out.add(name);
+  }
+  return out;
 }
 
 /// The body for `POST /api/transactions`, exactly as the web builds it: optional fields omitted
@@ -67,7 +143,10 @@ Map<String, Object?> createTransactionBody(TransactionForm form) => {
   'amount': form.signedAmount,
   'status': form.status.wire,
   if (form.payeeName.trim().isNotEmpty) 'payeeName': form.payeeName.trim(),
-  if (form.categoryId != null) 'categoryId': form.categoryId,
+  // A split files the money by its lines; the row itself has no category (rule 13).
+  if (form.categoryId != null && form.splits == null) 'categoryId': form.categoryId,
+  'splits': ?form.splitBody,
+  if (form.tags case final List<String> tags when tags.isNotEmpty) 'tags': tags,
   if (form.note.trim().isNotEmpty) 'note': form.note.trim(),
   // Only money leaving can be envelope spending: a choice left behind by switching direction is
   // not sent.
@@ -89,7 +168,18 @@ Map<String, Object?> transactionPatch(Transaction original, TransactionForm form
   if (!sameAmount(form.signedAmount, original.wireAmount)) patch['amount'] = form.signedAmount;
   final payee = form.payeeName.trim();
   if (payee != (original.payeeName ?? '')) patch['payeeName'] = payee.isEmpty ? null : payee;
-  if (form.categoryId != original.categoryId) patch['categoryId'] = form.categoryId;
+  final lines = form.splitBody;
+  if (lines != null) {
+    // A new amount on a split row needs its lines with it (rule 16), and lines that changed are
+    // sent whole. The row's category is the server's to clear: none is sent beside them.
+    if (patch.containsKey('amount') || !_sameLines(original.splits, lines)) patch['splits'] = lines;
+  } else {
+    // Unsplitting is `splits: null` with the category to return to, or none (rule 17).
+    if (original.isSplit) patch['splits'] = null;
+    if (form.categoryId != original.categoryId) patch['categoryId'] = form.categoryId;
+  }
+  final tags = form.tags;
+  if (tags != null && !_sameTags(original.tags, tags)) patch['tags'] = tags;
   final note = form.note.trim();
   if (note != (original.note ?? '')) patch['note'] = note.isEmpty ? null : note;
   final originalStatus = original.status == TransactionStatus.pending
@@ -101,6 +191,22 @@ Map<String, Object?> transactionPatch(Transaction original, TransactionForm form
   // The edit is applied first and the attach judged on what was corrected (transactions.md).
   if (form.planLink != null) patch['planLink'] = form.planLink;
   return patch;
+}
+
+bool _sameLines(List<SplitLine> original, List<Map<String, Object?>> lines) {
+  if (original.length != lines.length) return false;
+  for (var i = 0; i < lines.length; i++) {
+    if (original[i].categoryId != lines[i]['categoryId']) return false;
+    if (!sameAmount(original[i].wireAmount, lines[i]['amount']! as String)) return false;
+  }
+  return true;
+}
+
+/// The same names in any order: the server keeps them by name, and case is the tag's own.
+bool _sameTags(List<TagChip> original, List<String> names) {
+  if (original.length != names.length) return false;
+  final had = {for (final t in original) t.name};
+  return names.every(had.contains);
 }
 
 /// Whether a patch would change anything beyond the version it carries. An untouched sheet sends

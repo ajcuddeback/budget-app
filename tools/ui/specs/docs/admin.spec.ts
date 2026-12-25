@@ -46,7 +46,7 @@ test('@doc the Admin screen: see who can sign in to your server', async ({ page,
 
   await doc.capture(
     'instance',
-    'The This instance block: version, when the server was set up, who administers it, how many accounts exist, and the Live metal prices switch.',
+    'The This instance block: version, when the server was set up, who administers it, how many accounts exist, then the Time zone, Live metal prices and Investment prices sections, both price lookups off.',
     {
       focus: page
         .locator('section')

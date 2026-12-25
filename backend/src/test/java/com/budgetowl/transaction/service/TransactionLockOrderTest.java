@@ -166,7 +166,8 @@ class TransactionLockOrderTest {
                         mock(GoalContributionRepository.class),
                         cardPayments,
                         mock(CardItemPaymentRepository.class),
-                        mock(CardCashBackRepository.class));
+                        mock(CardCashBackRepository.class),
+                        mock(TransactionSplits.class));
         return new Transfer(service, transactions, accounts, household);
     }
 

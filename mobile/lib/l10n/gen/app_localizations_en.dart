@@ -8689,8 +8689,22 @@ class AppLocalizationsEn extends AppLocalizations {
       'This instance has already been set up. Sign in instead.';
 
   @override
+  String get error_split_sum_mismatch =>
+      'The lines don\'t add up to the amount. Check Left to split.';
+
+  @override
   String get error_stale_version =>
       'Somebody else changed this while you were editing it. Nothing has been saved.';
+
+  @override
+  String get error_tag_limit_reached =>
+      'That\'s too many tags: 10 on a transaction, 200 in a household.';
+
+  @override
+  String get error_tag_merge_self => 'A tag can\'t be merged into itself.';
+
+  @override
+  String get error_tag_name_taken => 'Another tag already has that name.';
 
   @override
   String get error_terms_first_row_required =>
@@ -8719,6 +8733,17 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get error_transaction_recorded_by_income =>
       'A paycheck recorded this deposit, so it can\'t be linked to anything else.';
+
+  @override
+  String get error_transaction_split =>
+      'This transaction is split. Change its lines from Edit, or undo the split.';
+
+  @override
+  String get error_transaction_split_cash_back => 'Cash back can\'t be split.';
+
+  @override
+  String get error_transaction_split_envelope =>
+      'A transaction in an envelope can\'t be split. Take it out first.';
 
   @override
   String get error_transfer_leg_in_envelope =>
@@ -8815,6 +8840,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get error_validation_failed_source_is_card =>
       'A card can\'t be paid from a card. Choose a bank or cash account.';
+
+  @override
+  String get error_validation_failed_split =>
+      'A split transaction has no category of its own. Choose one or the other.';
 
   @override
   String get error_validation_failed_thresholds_out_of_order =>
@@ -10810,6 +10839,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get insights_status_allTags => 'Showing all transactions.';
+
+  @override
   String insights_status_month(String month) {
     return 'Showing where $month went.';
   }
@@ -10817,6 +10849,22 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String insights_status_range(String range) {
     return 'Showing $range.';
+  }
+
+  @override
+  String insights_status_tag(String name) {
+    return 'Showing transactions tagged $name.';
+  }
+
+  @override
+  String get insights_tag_all => 'All transactions';
+
+  @override
+  String get insights_tag_label => 'Tag';
+
+  @override
+  String insights_tag_note(String name) {
+    return 'Only transactions tagged $name.';
   }
 
   @override
@@ -12950,6 +12998,106 @@ class AppLocalizationsEn extends AppLocalizations {
       'This phone couldn\'t finish signing out. Try again, or remove Budget Owl from the phone.';
 
   @override
+  String tags_count(String count) {
+    return '$count transactions';
+  }
+
+  @override
+  String get tags_countOne => '1 transaction';
+
+  @override
+  String get tags_deleteAction => 'Delete tag';
+
+  @override
+  String tags_deleteFor(String name) {
+    return 'Delete $name';
+  }
+
+  @override
+  String tags_deleteHeading(String name) {
+    return 'Delete the tag $name?';
+  }
+
+  @override
+  String tags_deleteMessage(String count) {
+    return 'It comes off $count transactions. No money moves.';
+  }
+
+  @override
+  String get tags_deleteMessageOne => 'It comes off 1 transaction. No money moves.';
+
+  @override
+  String get tags_deleted => 'Tag deleted. No money moved.';
+
+  @override
+  String get tags_empty => 'No tags yet. Add one when you record a transaction.';
+
+  @override
+  String get tags_heading => 'Tags';
+
+  @override
+  String get tags_lede => 'Labels you add to transactions. Changing them moves no money.';
+
+  @override
+  String get tags_merge => 'Merge into…';
+
+  @override
+  String get tags_mergeAction => 'Merge';
+
+  @override
+  String tags_mergeFor(String name) {
+    return 'Merge $name into another tag';
+  }
+
+  @override
+  String tags_mergeHint(String name) {
+    return 'Its transactions move to that tag, and $name goes.';
+  }
+
+  @override
+  String tags_mergeInstead(String name) {
+    return 'Merge into $name instead';
+  }
+
+  @override
+  String get tags_mergeInto => 'Into';
+
+  @override
+  String tags_mergeTitle(String name) {
+    return 'Merge $name into…';
+  }
+
+  @override
+  String get tags_merged => 'Tags merged.';
+
+  @override
+  String get tags_name => 'Name';
+
+  @override
+  String get tags_noOther => 'There\'s no other tag to merge into.';
+
+  @override
+  String tags_phone_mergeConfirm(String from, String into) {
+    return 'Merge $from into $into?';
+  }
+
+  @override
+  String get tags_rename => 'Rename';
+
+  @override
+  String tags_renameFor(String name) {
+    return 'Rename $name';
+  }
+
+  @override
+  String tags_renameTitle(String name) {
+    return 'Rename $name';
+  }
+
+  @override
+  String get tags_renamed => 'Tag renamed.';
+
+  @override
   String terms_bill_changesFrom(String date) {
     return 'Changes from $date';
   }
@@ -13234,6 +13382,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get transactions_allCategories => 'All categories';
 
   @override
+  String get transactions_allTags => 'All tags';
+
+  @override
   String get transactions_amount => 'Amount';
 
   @override
@@ -13451,6 +13602,14 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String transactions_phone_tagChosen(String name) {
+    return 'Tag: $name';
+  }
+
+  @override
+  String get transactions_phone_tagSuggestions => 'Your tags';
+
+  @override
   String get transactions_planBillHint => 'Optional. Marks that bill paid with this payment.';
 
   @override
@@ -13528,6 +13687,66 @@ class AppLocalizationsEn extends AppLocalizations {
   String get transactions_split => 'Split into two rows';
 
   @override
+  String get transactions_splitAddLine => 'Add a line';
+
+  @override
+  String get transactions_splitAddsUp => 'Adds up';
+
+  @override
+  String transactions_splitAmount(String n) {
+    return 'Amount $n';
+  }
+
+  @override
+  String get transactions_splitBadge => 'Split';
+
+  @override
+  String transactions_splitCategory(String n) {
+    return 'Category $n';
+  }
+
+  @override
+  String get transactions_splitHint => 'Amounts without a sign. They add up to the total.';
+
+  @override
+  String get transactions_splitLeft => 'Left to split';
+
+  @override
+  String get transactions_splitLegend => 'Split across categories';
+
+  @override
+  String transactions_splitMaxLines(String max) {
+    return '$max lines is the most.';
+  }
+
+  @override
+  String transactions_splitMore(String names, String count) {
+    return '$names +$count';
+  }
+
+  @override
+  String transactions_splitNames(String names) {
+    return '$names';
+  }
+
+  @override
+  String get transactions_splitRemove => 'Remove';
+
+  @override
+  String transactions_splitRemoveLine(String n) {
+    return 'Remove line $n';
+  }
+
+  @override
+  String get transactions_splitStart => 'Split';
+
+  @override
+  String get transactions_splitStop => 'Don\'t split';
+
+  @override
+  String get transactions_splitUnknown => 'Left to split: check the amounts.';
+
+  @override
   String get transactions_status_CLEARED => 'Cleared';
 
   @override
@@ -13545,6 +13764,46 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get transactions_statusLabel => 'Status';
+
+  @override
+  String get transactions_tagFilter => 'Tag';
+
+  @override
+  String transactions_tagLimit(String max) {
+    return 'Up to $max tags on a transaction.';
+  }
+
+  @override
+  String get transactions_tagMixedCurrencies => 'No tag total — these mix currencies.';
+
+  @override
+  String transactions_tagRemove(String name) {
+    return 'Remove tag $name';
+  }
+
+  @override
+  String transactions_tagTooLong(String length) {
+    return 'A tag is 1 to $length characters.';
+  }
+
+  @override
+  String transactions_tagTotal(String name) {
+    return 'Tagged $name, all pages:';
+  }
+
+  @override
+  String get transactions_tags => 'Tags';
+
+  @override
+  String get transactions_tagsChosen => 'Tags on this transaction';
+
+  @override
+  String transactions_tagsHint(String max) {
+    return 'Press Enter or a comma to add one. Up to $max.';
+  }
+
+  @override
+  String get transactions_tagsSaid => 'Tags:';
 
   @override
   String get transactions_title => 'Transactions';

@@ -69,7 +69,20 @@ public interface CheckInLedgerRepository extends Repository<Transaction, UUID> {
               and (t.payeeId is null or p.householdId = :householdId)
             """;
 
-    /** Step 2's queue: the ledger's "Needs a category" predicate, bounded by date. */
+    /**
+     * Not split (#96): a split row's lines carry its categories, and one answer cannot file several
+     * lines, so the categorise step never asks about one.
+     */
+    String NOT_SPLIT =
+            """
+            not exists (select 1 from TransactionSplit s
+                        where s.householdId = :householdId and s.transactionId = t.id)
+            """;
+
+    /**
+     * Step 2's queue: the ledger's "Needs a category" predicate for an unsplit row, bounded by
+     * date.
+     */
     @Query(
             ROW
                     + """
@@ -78,6 +91,10 @@ public interface CheckInLedgerRepository extends Repository<Transaction, UUID> {
                       and t.transferGroupId is null
                       and t.balanceCorrection = false
                       and t.date >= :from and t.date <= :to
+                      and
+                    """
+                    + NOT_SPLIT
+                    + """
                     order by t.date desc, t.id desc
                     """)
     List<LedgerRow> uncategorised(
@@ -98,7 +115,9 @@ public interface CheckInLedgerRepository extends Repository<Transaction, UUID> {
               and t.transferGroupId is null
               and t.balanceCorrection = false
               and t.date >= :from and t.date <= :to
-            """)
+              and
+            """
+                    + NOT_SPLIT)
     long countUncategorised(
             @Param("householdId") UUID householdId,
             @Param("currency") String currency,

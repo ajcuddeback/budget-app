@@ -19,11 +19,26 @@ String rowCategory(BuildContext context, Transaction t) {
   final l = context.l10n;
   if (t.transfer) return l.transactions_betweenAccounts;
   if (t.balanceCorrection) return l.transactions_balanceCorrectionHint;
+  if (t.isSplit) return '${l.transactions_splitBadge} · ${splitSummary(context, t)}';
   final name = t.categoryName;
   if (name == null) return l.transactions_needsCategory;
   final parent = t.categoryParentName;
   // "›", not the web's "→": the bundled Figtree has no U+2192, and "›" mirrors in RTL.
   return parent == null ? name : l.transactions_categoryTrail(parent, name);
+}
+
+/// A split's line categories, for its row: "Groceries, Household +1". Each category once, in the
+/// order entered; a line with none says so, since it is what the row needs.
+String splitSummary(BuildContext context, Transaction t) {
+  final l = context.l10n;
+  final names = <String>[];
+  for (final line in t.splits) {
+    final name = line.categoryName ?? l.transactions_needsCategory;
+    if (!names.contains(name)) names.add(name);
+  }
+  const shown = 2;
+  final head = names.take(shown).join(', ');
+  return names.length > shown ? l.transactions_splitMore(head, '${names.length - shown}') : head;
 }
 
 /// One ledger row, as the mobile artboard draws it: an initial on a circle, the payee and its
@@ -127,7 +142,8 @@ class LedgerRow extends StatelessWidget {
                 label:
                     '${rowTitle(context, t)}, $amount, $secondary, ${context.date(t.date)}'
                     '${badges.isEmpty ? '' : ', ${badges.join(', ')}'}'
-                    '${fulfils.isEmpty ? '' : ', ${fulfils.join(', ')}'}',
+                    '${fulfils.isEmpty ? '' : ', ${fulfils.join(', ')}'}'
+                    '${t.tags.isEmpty ? '' : ', ${l.transactions_tagsSaid} ${t.tags.map((tag) => tag.name).join(', ')}'}',
                 excludeSemantics: true,
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(minHeight: 48),
@@ -145,6 +161,18 @@ class LedgerRow extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(rowTitle(context, t), style: text.titleMedium),
+                          // Typed by a person: drawn as text, never interpreted.
+                          if (t.tags.isNotEmpty)
+                            Padding(
+                              padding: const EdgeInsetsDirectional.symmetric(
+                                vertical: SpaceTokens.s1 / 2,
+                              ),
+                              child: Wrap(
+                                spacing: SpaceTokens.s1,
+                                runSpacing: SpaceTokens.s1,
+                                children: [for (final tag in t.tags) Tag(tag.name)],
+                              ),
+                            ),
                           Text(
                             secondary,
                             style: text.bodySmall?.copyWith(

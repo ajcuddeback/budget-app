@@ -33,8 +33,12 @@ export class DateOnlyPipe implements PipeTransform {
 export class MoneyPipe implements PipeTransform {
   private readonly i18n = inject(I18nService);
 
-  transform(amount: string | null | undefined, currency: string): string {
-    return this.i18n.formatMoney(amount, currency);
+  /**
+   * @param exact show up to four places when the figure has them, so a remainder of `0.0001` is
+   *     never shown as a zero that it is not (the split editor's "Left to split")
+   */
+  transform(amount: string | null | undefined, currency: string, exact = false): string {
+    return this.i18n.formatMoney(amount, currency, exact);
   }
 }
 

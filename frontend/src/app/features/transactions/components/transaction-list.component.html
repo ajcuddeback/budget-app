@@ -18,6 +18,17 @@
             } @else {
               <span class="unnamed">{{ 'transactions.noPayee' | t }}</span>
             }
+            @if (tagsOf(transaction).length > 0) {
+              <!-- After the payee, small: a label a person chose, rendered as text. -->
+              <span class="row-tags">
+                <span class="visually-hidden">{{ 'transactions.tagsSaid' | t }}</span>
+                @for (tag of tagsOf(transaction); track tag.id) {
+                  <span class="tag tag-neutral row-tag"
+                    ><bdi dir="auto">{{ tag.name }}</bdi></span
+                  >
+                }
+              </span>
+            }
           </span>
           <span
             class="row-amount"
@@ -44,6 +55,22 @@
                  Saying "needs a category" here would put an unanswerable task in front of
                  somebody; the badge below says what it actually is. -->
             <span class="row-category">{{ 'transactions.betweenAccounts' | t }}</span>
+          } @else if (isSplit(transaction)) {
+            <!-- Where its category would be: Split, then where the lines went (#96). -->
+            @let summary = splitSummary(transaction);
+            <span class="row-category">
+              <span class="badge">{{ 'transactions.splitBadge' | t }}</span>
+              @if (summary.names) {
+                {{
+                  (summary.more > 0 ? 'transactions.splitMore' : 'transactions.splitNames')
+                    | t: { names: summary.names, count: summary.more }
+                }}
+              }
+            </span>
+            @if (needsCategory(transaction)) {
+              <span class="row-sep" aria-hidden="true">·</span>
+              <span class="needs-category">{{ 'transactions.needsCategory' | t }}</span>
+            }
           } @else if (transaction.categoryName) {
             <span class="row-category">
               @if (transaction.categoryParentName) {
@@ -245,7 +272,7 @@
                 {{ 'transactions.markCleared' | t }}
               </button>
             }
-            @if (!transaction.categoryId && !transaction.transfer) {
+            @if (canCategorise(transaction)) {
               <button
                 type="button"
                 class="btn btn-secondary btn-small"
@@ -263,14 +290,17 @@
             >
               {{ 'common.edit' | t }}
             </button>
-            <button
-              type="button"
-              class="btn btn-secondary btn-small"
-              [disabled]="busyId() === transaction.id"
-              (click)="pairRequested.emit(transaction)"
-            >
-              {{ 'transactions.pair' | t }}
-            </button>
+            @if (!isSplit(transaction)) {
+              <!-- A split row is never paired into a transfer (rule 15). -->
+              <button
+                type="button"
+                class="btn btn-secondary btn-small"
+                [disabled]="busyId() === transaction.id"
+                (click)="pairRequested.emit(transaction)"
+              >
+                {{ 'transactions.pair' | t }}
+              </button>
+            }
             <button
               type="button"
               class="btn btn-danger btn-small"

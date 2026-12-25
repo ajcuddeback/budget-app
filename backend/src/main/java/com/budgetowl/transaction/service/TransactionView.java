@@ -1,11 +1,13 @@
 package com.budgetowl.transaction.service;
 
 import com.budgetowl.common.Money;
+import com.budgetowl.tag.service.TagView;
 import com.budgetowl.transaction.domain.CardCharge;
 import com.budgetowl.transaction.domain.TransactionStatus;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.YearMonth;
+import java.util.List;
 import java.util.UUID;
 
 /**
@@ -58,7 +60,24 @@ public record TransactionView(
         GoalLink goal,
         IncomeLink income,
         boolean balanceCorrection,
-        boolean synced) {
+        boolean synced,
+        List<SplitLine> splits,
+        List<TagView> tags) {
+
+    /**
+     * One line of a split (#96): part of the amount, in the account's currency, and its category.
+     */
+    public record SplitLine(
+            UUID id,
+            UUID categoryId,
+            String categoryName,
+            String categoryParentName,
+            Money amount) {
+        @Override
+        public String toString() {
+            return "SplitLine[id=" + id + "]";
+        }
+    }
 
     /** The goal contribution a transaction is linked to: the row's goal chip. */
     public record GoalLink(UUID goalId, String name, UUID contributionId) {}

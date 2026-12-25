@@ -24,6 +24,8 @@ import { DebtsService } from '../../debt/data/debts.service';
 import { Category } from '../../categories/data/category.models';
 import { CategoriesService } from '../../categories/data/categories.service';
 import { pickableCategories } from '../../categories/data/category-tree';
+import { Tag, hasTagName } from '../../categories/data/tag.models';
+import { TagsService } from '../../categories/data/tags.service';
 import { Envelope } from '../../envelopes/data/envelope.models';
 import { EnvelopesService } from '../../envelopes/data/envelopes.service';
 import { GoalsService } from '../../goals/data/goals.service';
@@ -139,6 +141,7 @@ export class TransactionsPage {
   private readonly transfersService = inject(TransfersService);
   private readonly accountsService = inject(AccountsService);
   private readonly categoriesService = inject(CategoriesService);
+  private readonly tagsService = inject(TagsService);
   private readonly debtsService = inject(DebtsService);
   private readonly envelopesService = inject(EnvelopesService);
   private readonly goalsService = inject(GoalsService);
@@ -168,7 +171,16 @@ export class TransactionsPage {
   protected readonly filterFrom = signal('');
   protected readonly filterTo = signal('');
   protected readonly filterSearch = signal('');
+  /** Only rows with this tag; the ledger then also says the tag's total across every page. */
+  protected readonly filterTagId = signal('');
   protected readonly page = signal(0);
+
+  /** The household's tags, for the filter and the form's suggestions. Empty on an older server. */
+  protected readonly tags = signal<readonly Tag[]>([]);
+  protected readonly tagNames = computed(() => this.tags().map((tag) => tag.name));
+  protected readonly filterTagName = computed(
+    () => this.tags().find((tag) => tag.id === this.filterTagId())?.name ?? '',
+  );
 
   protected readonly canWrite = computed(() => {
     const role = this.auth.membership()?.role;
@@ -180,6 +192,12 @@ export class TransactionsPage {
   protected readonly totalPages = computed(() => this.ledger()?.totalPages ?? 0);
   protected readonly pageTotal = computed(() => this.ledger()?.pageTotal ?? null);
   protected readonly pageTotalCurrency = computed(() => this.ledger()?.pageTotalCurrency ?? '');
+  /** Whether the answer is about a tag, so the line under the list can say its total. */
+  protected readonly showsTagTotal = computed(
+    () => this.filterTagId() !== '' && this.ledger()?.tagTotal !== undefined,
+  );
+  protected readonly tagTotal = computed(() => this.ledger()?.tagTotal ?? null);
+  protected readonly tagTotalCurrency = computed(() => this.ledger()?.tagTotalCurrency ?? '');
 
   /** Only unarchived accounts may take a new transaction. */
   protected readonly openAccounts = computed(() =>
@@ -195,7 +213,8 @@ export class TransactionsPage {
       this.filterUncategorised() ||
       this.filterFrom() !== '' ||
       this.filterTo() !== '' ||
-      this.filterSearch().trim() !== '',
+      this.filterSearch().trim() !== '' ||
+      this.filterTagId() !== '',
   );
 
   /** With the ledger filtered to one account, the per-row account column is noise. */
@@ -328,6 +347,11 @@ export class TransactionsPage {
     if (wanted) {
       this.filterAccountId.set(wanted);
     }
+    // `?tagId=`, from a tag's count on the Categories page. Scoped by the server like any filter.
+    const tagged = query.get('tagId');
+    if (tagged) {
+      this.filterTagId.set(tagged);
+    }
     void this.load(query.get('transaction'));
   }
 
@@ -353,6 +377,8 @@ export class TransactionsPage {
         this.filterFrom.set(shown.date);
         this.filterTo.set(shown.date);
       }
+      // Alongside the rest, not after it: nothing waits on tags, and a failure leaves none.
+      void this.loadTags();
       const [ledger, accounts, categories] = await Promise.all([
         firstValueFrom(this.service.list(this.query())),
         firstValueFrom(this.accountsService.list()),
@@ -374,6 +400,14 @@ export class TransactionsPage {
     }
   }
 
+  /**
+   * The household's tags. A failure leaves none: the filter is then not offered and the form's
+   * Tags field still takes names, which the server matches or creates.
+   */
+  private async loadTags(): Promise<void> {
+    this.tags.set(await firstValueFrom(this.tagsService.listOrNone()));
+  }
+
   /** Re-queries the ledger alone, leaving the accounts and categories already in hand. */
   private async reloadLedger(): Promise<void> {
     try {
@@ -391,6 +425,7 @@ export class TransactionsPage {
       from: this.filterFrom() || undefined,
       to: this.filterTo() || undefined,
       search: this.filterSearch() || undefined,
+      tagId: this.filterTagId() || undefined,
       page: this.page(),
     };
   }
@@ -436,6 +471,11 @@ export class TransactionsPage {
     await this.refilter();
   }
 
+  protected async setTagFilter(value: string): Promise<void> {
+    this.filterTagId.set(value);
+    await this.refilter();
+  }
+
   protected async clearFilters(): Promise<void> {
     this.filterAccountId.set('');
     this.filterCategoryId.set('');
@@ -443,6 +483,7 @@ export class TransactionsPage {
     this.filterFrom.set('');
     this.filterTo.set('');
     this.filterSearch.set('');
+    this.filterTagId.set('');
     await this.refilter();
   }
 
@@ -587,10 +628,15 @@ export class TransactionsPage {
         this.notice.set(form.planLink ? 'transactions.updatedLinked' : 'transactions.updated');
       }
       this.dialog.set(null);
-      await this.reloadLedger();
-      // The balances on the accounts screen have moved; this page shows account names from the
-      // same list, so it is refreshed rather than left holding a stale copy.
-      await this.refreshAccounts();
+      const known = this.tagNames();
+      await Promise.all([
+        this.reloadLedger(),
+        // A name typed on the form that the household has no tag for has just become one.
+        (form.tags ?? []).some((name) => !hasTagName(known, name)) ? this.loadTags() : null,
+        // The balances on the accounts screen have moved; this page shows account names from the
+        // same list, so it is refreshed rather than left holding a stale copy.
+        this.refreshAccounts(),
+      ]);
     } catch (thrown) {
       // Nothing was saved (a refused link rolls the whole request back), so the form stays open
       // and filled in.

@@ -6,6 +6,7 @@ import 'package:budget_owl/core/dates/calendar_date.dart';
 import 'package:budget_owl/core/errors/app_error.dart';
 import 'package:budget_owl/core/http/reachability.dart';
 import 'package:budget_owl/core/l10n/l10n.dart';
+import 'package:budget_owl/core/money/money.dart';
 import 'package:budget_owl/core/session/last_account.dart';
 import 'package:budget_owl/core/session/session.dart';
 import 'package:budget_owl/core/theme/app_theme.dart';
@@ -15,6 +16,7 @@ import 'package:budget_owl/features/accounts/data/cards.dart' show cardPaymentsU
 import 'package:budget_owl/features/accounts/domain/card_payment.dart' show isOpenCard;
 import 'package:budget_owl/features/accounts/presentation/pay_a_card_sheet.dart';
 import 'package:budget_owl/features/categories/data/categories.dart';
+import 'package:budget_owl/features/tags/data/tags.dart';
 import 'package:budget_owl/features/transactions/data/plan_link_repository.dart';
 import 'package:budget_owl/features/transactions/data/transactions_repository.dart';
 import 'package:budget_owl/features/transactions/domain/transaction.dart';
@@ -66,9 +68,13 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
   @override
   void initState() {
     super.initState();
+    // Opened from a tag's count: start on that tag, rather than reading the whole ledger first.
+    final tagId = ref.read(ledgerTagFocusProvider);
+    if (tagId != null) _query = LedgerQuery(tagId: tagId);
     // Asked for before this screen was first built: shown once it is.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) unawaited(_focus(ref.read(ledgerFocusProvider)));
+      if (mounted) _focusTag(ref.read(ledgerTagFocusProvider));
     });
   }
 
@@ -91,6 +97,14 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
     } on AppError catch (error) {
       if (mounted) setState(() => _actionError = context.errorMessage(error));
     }
+  }
+
+  /// Opens the ledger filtered to [tagId] alone, as the web's `/transactions?tagId=` does.
+  void _focusTag(String? tagId) {
+    if (tagId == null) return;
+    ref.read(ledgerTagFocusProvider.notifier).tagId = null;
+    _search.clear();
+    _filter(LedgerQuery(tagId: tagId));
   }
 
   void _filter(LedgerQuery next) => setState(() {
@@ -238,6 +252,7 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
     final categories = categoriesSnapshot.data ?? const <Category>[];
     final open = accounts.where((a) => !a.archived).toList();
     ref.listen<String?>(ledgerFocusProvider, (_, next) => unawaited(_focus(next)));
+    ref.listen<String?>(ledgerTagFocusProvider, (_, next) => _focusTag(next));
     // A new transaction opens on the filtered account, else the one this person recorded
     // against last on this phone.
     ref.watch(lastAccountProvider);
@@ -359,6 +374,17 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
                     _query.copyWith(uncategorised: on, categoryId: on ? () => null : null),
                   ),
                 ),
+                // The tag being totalled, named so the total below it reads as what it is.
+                if (_query.tagId case final String tagId)
+                  InputChip(
+                    label: Text(
+                      l.transactions_phone_tagChosen(
+                        ref.watch(tagsProvider).data?.byId(tagId)?.name ?? l.transactions_tags,
+                      ),
+                    ),
+                    deleteButtonTooltipMessage: l.transactions_allTags,
+                    onDeleted: () => _filter(_query.copyWith(tagId: () => null)),
+                  ),
                 if (_query.filtered)
                   ActionChip(
                     label: Text(l.transactions_clearFilters),
@@ -382,6 +408,9 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
               page: page,
               stale: stale,
               query: _query,
+              tagName: _query.tagId == null
+                  ? null
+                  : ref.watch(tagsProvider).data?.byId(_query.tagId)?.name,
               canWrite: canWrite,
               noAccounts: accountsSnapshot.hasData && accounts.isEmpty,
               onRow: canWrite
@@ -471,6 +500,7 @@ class _LedgerBody extends StatelessWidget {
     required this.page,
     required this.stale,
     required this.query,
+    required this.tagName,
     required this.canWrite,
     required this.noAccounts,
     required this.onRow,
@@ -481,6 +511,9 @@ class _LedgerBody extends StatelessWidget {
   final Ledger page;
   final Widget? stale;
   final LedgerQuery query;
+
+  /// The filtered tag's name, for its total's sentence; null while not known.
+  final String? tagName;
   final bool canWrite;
   final bool noAccounts;
   final void Function(Transaction row)? onRow;
@@ -546,6 +579,19 @@ class _LedgerBody extends StatelessWidget {
                     l.transactions_mixedCurrencies,
                     style: text.bodySmall?.copyWith(color: muted),
                   ),
+                // Across every page, by the server: what the tag came to (rule 22).
+                if (query.tagId != null)
+                  if (page.tagTotal case final Money total)
+                    Text(
+                      '${l.transactions_tagTotal(tagName ?? l.transactions_tags)} '
+                      '${context.money(total)}',
+                      style: text.titleSmall,
+                    )
+                  else
+                    Text(
+                      l.transactions_tagMixedCurrencies,
+                      style: text.bodySmall?.copyWith(color: muted),
+                    ),
               ],
             ),
           ),
@@ -643,7 +689,8 @@ class _RowActionsSheet extends StatelessWidget {
                 danger: true,
               ),
             ] else ...[
-              if (row.needsCategory)
+              // A split's missing category is in a line: the fix is Edit, which opens the lines.
+              if (row.needsCategory && !row.isSplit)
                 action(_RowAction.categorise, Icons.category_outlined, l.transactions_categorise),
               if (canPutInEnvelope)
                 action(_RowAction.putInEnvelope, Icons.mail_outline, l.transactions_putInEnvelope),
@@ -654,7 +701,8 @@ class _RowActionsSheet extends StatelessWidget {
                   planLinkActionLabel(context, row),
                 ),
               action(_RowAction.edit, Icons.edit_outlined, l.common_edit),
-              action(_RowAction.pair, Icons.link, l.transactions_pair),
+              // A split row is never half of a transfer (rule 15).
+              if (!row.isSplit) action(_RowAction.pair, Icons.link, l.transactions_pair),
               action(_RowAction.delete, Icons.delete_outline, l.common_delete, danger: true),
             ],
             if (!online) const Gutter(child: OfflineNote()),
@@ -694,6 +742,9 @@ class _FilterSheetState extends ConsumerState<_FilterSheet> {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final choosable = pickableCategories(widget.categories);
+    // Offered once the server has listed some: an older one has no tags to filter by.
+    final tags = ref.watch(tagsProvider).data?.tags ?? const <HouseholdTag>[];
+    final chosenTag = _draft.tagId;
     return SafeArea(
       child: Padding(
         padding: EdgeInsetsDirectional.only(
@@ -731,6 +782,22 @@ class _FilterSheetState extends ConsumerState<_FilterSheet> {
                 ),
               ),
             ),
+            if (tags.isNotEmpty || chosenTag != null) ...[
+              const SizedBox(height: SpaceTokens.s3),
+              DropdownButtonFormField<String?>(
+                initialValue: chosenTag,
+                isExpanded: true,
+                decoration: InputDecoration(labelText: l.transactions_tagFilter),
+                items: [
+                  DropdownMenuItem<String?>(child: Text(l.transactions_allTags)),
+                  for (final tag in tags)
+                    DropdownMenuItem<String?>(value: tag.id, child: Text(tag.name)),
+                  if (chosenTag != null && tags.every((tag) => tag.id != chosenTag))
+                    DropdownMenuItem<String?>(value: chosenTag, child: Text(l.transactions_tags)),
+                ],
+                onChanged: (id) => setState(() => _draft = _draft.copyWith(tagId: () => id)),
+              ),
+            ],
             const SizedBox(height: SpaceTokens.s3),
             Row(
               children: [
