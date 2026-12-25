@@ -215,6 +215,19 @@ class BankInvestmentIT extends BankTestBase {
         assertThat(held.path("positions").toString()).contains("\"quantity\":\"0.00000000\"");
         assertThat(held.path("cash").path("value").asString()).isEqualTo("250.0000");
         assertThat(count("transactions")).isZero();
+        // Each position's first figure from the bank is its opening entry; the differences are not.
+        assertThat(
+                        jdbc.queryForList(
+                                "SELECT p.symbol, count(e.id) FILTER (WHERE e.opening) AS openings"
+                                        + " FROM investment_positions p JOIN investment_entries e"
+                                        + " ON e.position_id = p.id GROUP BY p.symbol"))
+                .isNotEmpty()
+                .allSatisfy(row -> assertThat(((Number) row.get("openings")).longValue()).isOne());
+        assertThat(
+                        jdbc.queryForObject(
+                                "SELECT count(*) FROM investment_entries WHERE NOT opening",
+                                Long.class))
+                .isPositive();
     }
 
     @Test

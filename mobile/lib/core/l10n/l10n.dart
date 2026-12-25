@@ -28,5 +28,6 @@ extension L10nRead on BuildContext {
 
   String date(CalendarDate value) => value.medium(localeName);
 
-  String errorMessage(AppError error) => errorText(l10n, error, localeName);
+  String errorMessage(AppError error, {Map<String, String> values = const {}}) =>
+      errorText(l10n, error, localeName, values: values);
 }

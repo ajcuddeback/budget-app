@@ -2454,6 +2454,15 @@
       }
     }
   },
+  "assets_invest_entry_heldFromBank": "{held} · from your bank",
+  "@assets_invest_entry_heldFromBank": {
+    "description": "Web en.json \"assets.invest.entry.heldFromBank\".",
+    "placeholders": {
+      "held": {
+        "type": "String"
+      }
+    }
+  },
   "assets_invest_entry_sold": "Sold {quantity}",
   "@assets_invest_entry_sold": {
     "description": "Web en.json \"assets.invest.entry.sold\".",
@@ -12893,6 +12902,18 @@
       }
     }
   },
+  "error_investment_quantity_negative_short": "You’d be {short} short on {date}. Check the dates and amounts.",
+  "@error_investment_quantity_negative_short": {
+    "description": "Web en.json \"error.investment-quantity-negative.short\".",
+    "placeholders": {
+      "short": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "error_investment_value_too_large": "That would make this investment worth more than a trillion.",
   "@error_investment_value_too_large": {
     "description": "Web en.json \"error.investment-value-too-large\"."
@@ -12925,6 +12946,18 @@
   "@error_metal_quantity_negative": {
     "description": "Web en.json \"error.metal-quantity-negative\".",
     "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "error_metal_quantity_negative_short": "You'd be {short} short on {date}. Check the dates and weights.",
+  "@error_metal_quantity_negative_short": {
+    "description": "Web en.json \"error.metal-quantity-negative.short\".",
+    "placeholders": {
+      "short": {
+        "type": "String"
+      },
       "date": {
         "type": "String"
       }

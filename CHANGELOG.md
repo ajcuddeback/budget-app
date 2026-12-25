@@ -20,6 +20,8 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 
 - Invitation links are no longer written to the server's logs, even when detailed logging is on. (#157)
 - Entering a balance now says "Money in it" or "Below zero", and on a card "I owe this", instead of accounting terms.
+- When a sale or a deleted entry would leave a metal or an investment below zero, the message says how much you'd be short and on which day. (#90)
+- An investment holding's first entry reads "Owned before" its date, as a metal's does, rather than saying you bought it that day. (#90)
 
 ## [0.7.0] - 2026-12-24
 

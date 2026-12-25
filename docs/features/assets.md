@@ -1163,13 +1163,17 @@ both would count the brokerage twice).
   `NUMERIC(19,8)`.
 - **Entries** are metals' rules, unchanged: Bought adds, Sold subtracts, entries on one date are taken
   together, the quantity **never goes below zero on any date** (`400 investment-quantity-negative`,
-  params `field` `quantity` and `date`), the same check refuses deleting a Bought that a later Sold
+  params `field` `quantity`, `date` and, since #90, `short`), the same check refuses deleting a Bought that a later Sold
   relies on, selling everything is allowed (the position stays at zero), dates from 1900 to tomorrow,
   an entry is never edited (delete and enter again). **No price and no money**: an entry records
   shares, not a purchase; moving money into or out of the brokerage is a transfer the household
   records as it always has (CLAUDE.md #13 applies to money, and an entry moves none, which the form says).
 - **A new position** is created with its first Bought entry (quantity and date, default today) and,
   optionally, a typed price.
+- **Opening entry (#90).** Every entry carries `opening`: true for the entry a position was created
+  with (a typed position's first Bought, or the bank's first figure for a position a sync adds) and no
+  other. Clients show it as **"Owned before {date}"** with what was held, as for a metal, never as a
+  purchase. Deleting it is allowed as for any entry; nothing becomes the opening entry after it.
 - **Typed prices:** a date (1900 to tomorrow) and a price above zero, below 1,000,000, at most 4
   decimals (`NUMERIC(19,4)`). A second typed price for the same day replaces the first. Not for cash.
 - A position's name and type may be changed (`PATCH`); its ticker may not (delete and add it again).
@@ -1284,7 +1288,7 @@ both would count the brokerage twice).
 | `POST` | `/api/assets/{id}/positions` | `201`. `symbol` (not for cash), `name?`, `type`, `quantity` (string), `date?` (today), `price?` (string, not for cash). Returns the position | `OWNER`/`MEMBER` |
 | `PATCH` | `/api/assets/{id}/positions/{positionId}` | `name` (three-way) and `type`; not `CASH` either way | `OWNER`/`MEMBER` |
 | `DELETE` | `/api/assets/{id}/positions/{positionId}` | `204`, with its entries and prices | `OWNER`/`MEMBER` |
-| `GET` | `/api/assets/{id}/positions/{positionId}/entries?page=&size=` | Newest first: `id`, `kind`, `date`, `quantity`, `source`, `createdAt` | any member |
+| `GET` | `/api/assets/{id}/positions/{positionId}/entries?page=&size=` | Newest first: `id`, `kind`, `date`, `quantity`, `source`, `opening` (#90), `createdAt` | any member |
 | `POST` | `/api/assets/{id}/positions/{positionId}/entries` | `201`. `kind`, `date`, `quantity`. Returns the entry and `positionQuantity` | `OWNER`/`MEMBER` |
 | `DELETE` | `/api/assets/{id}/positions/{positionId}/entries/{entryId}` | `204`; `400 investment-quantity-negative` | `OWNER`/`MEMBER` |
 | `POST` | `/api/assets/{id}/positions/{positionId}/prices` | `201`. `date`, `price`. Replaces that day's typed price | `OWNER`/`MEMBER` |
@@ -1435,6 +1439,39 @@ when they switch.
   same choices. An unknown security type from a newer server reads as Other. Widget tests:
   `investment_holdings_test.dart`, `link_accounts_test.dart`, `bank_screen_test.dart`, `admin_test.dart`;
   goldens `investments_golden_test.dart` and `bank-link-invest`, `bank-settings-investment`.
+
+### Shortfall and opening entry (#90, V88)
+
+- **The refusal says how much.** `metal-quantity-negative` and `investment-quantity-negative` gain
+  the param `short`: how much the holding would be below zero at the end of `date`, a plain decimal
+  string in the holding's unit (`"420.12"`; shares, or the currency for cash). One place builds it
+  (`HoldingShortfall`, from `MetalMovements.firstShortfall`). Web and phone say _"You'd be 420.12 g
+  short on Dec 24, 2026. Check the dates and weights."_ (`error.<code>.short`), with the amount in the
+  screen's words; a server without `short`, or a screen that gives no unit, gets the earlier
+  sentence, so a bare number without its unit is never shown. The field under the weight
+  stays quiet, as since #105.
+- **V88** adds `investment_entries.opening boolean NOT NULL DEFAULT false`, a check that only a Bought
+  is one, and a unique partial index (one per position). It backfills a position's first entry by
+  `created_at` only when that is a Bought **saved with the position itself** (within a minute of the
+  position's `created_at`): the typed Bought it was added with, or for a position a sync added, the
+  bank's first figure, as a sync after the upgrade marks a new one. A position whose original entry
+  was deleted by hand before the upgrade gets no opening entry, as the application does after a
+  delete (unlike V59 for metals). The one entry it leaves unlabelled that the application would mark
+  is a bank position's first figure that arrived on a later sync than the position; it keeps reading
+  as the bank's Bought. A later sync's differences are never opening entries and are refused by
+  nothing new: a sync still skips, not refuses, a figure that would go below zero.
+- **Bank-kept opening entry.** Its second line keeps the bank's word: _"40 shares · from your bank"_
+  (`assets.invest.entry.heldFromBank`), on web and phone, as every other bank entry's
+  _"{date} · from your bank"_.
+- **Upgrade.** Nothing else changes: quantities, dates and values are what they were. After upgrading,
+  each holding's first entry reads _Owned before {date}_ with its shares. Tested by
+  `InvestmentOpeningUpgradeIT` against the demo brokerage migrated to V83 (0.7.0), with a bank-kept
+  position and a sync after the upgrade. The API only grows: an older phone ignores
+  `opening` and `short`; a new phone against an older server reads every entry as before and shows the
+  earlier sentence.
+- **Choices.** The issue offered a label or an editable date for the opening entry; #103 chose the
+  label, and investments follow it (no new edit route). No threat model: no money moves and no
+  boundary changes; reads and writes keep their household and role checks.
 
 ### Out of scope
 

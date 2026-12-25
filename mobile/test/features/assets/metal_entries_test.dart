@@ -298,6 +298,33 @@ void main() {
       expect(row('Bought 40 g'), findsOneWidget);
     });
 
+    testWidgets("says the shortfall in the holding's unit when the server names it (#90)", (
+      tester,
+    ) async {
+      await open(tester);
+      fake.refuseNext = (
+        status: 400,
+        body: {
+          'code': 'metal-quantity-negative',
+          'params': {'field': 'quantity', 'date': '2026-07-01', 'short': '2'},
+        },
+      );
+
+      await tapVisible(tester, find.bySemanticsLabel('Delete Bought 40 g, May 12, 2026'));
+      await tapVisible(
+        tester,
+        find.descendant(of: find.byType(AlertDialog), matching: find.text('Delete')),
+      );
+
+      expect(
+        find.text(
+          "You'd be 2 g short on Jul 1, 2026. Check the dates and weights.",
+          skipOffstage: false,
+        ),
+        findsOneWidget,
+      );
+    });
+
     testWidgets('is read-only for a VIEWER: the entries, and no form and no Delete', (
       tester,
     ) async {

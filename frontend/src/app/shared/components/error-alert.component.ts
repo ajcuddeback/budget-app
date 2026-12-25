@@ -22,7 +22,7 @@ import { TranslatePipe } from '../../core/i18n/t.pipe';
             <strong>{{ named }}</strong>
             {{ '&mdash;' }}
           }
-          {{ failure | errorText }}
+          {{ failure | errorText: values() }}
         </p>
         @if (failure.correlationId && failure.status >= 500) {
           <p class="small muted">{{ 'error.reference' | t: { id: failure.correlationId } }}</p>
@@ -41,4 +41,7 @@ export class ErrorAlertComponent {
    * the difference between "this account has transactions" and knowing which of five it refused.
    */
   readonly subject = input<string | null>(null);
+
+  /** The page's own words for a param, passed to {@link errorMessage}. */
+  readonly values = input<Readonly<Record<string, string>>>({});
 }

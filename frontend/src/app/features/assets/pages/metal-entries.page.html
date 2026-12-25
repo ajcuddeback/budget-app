@@ -76,7 +76,7 @@
           <p>{{ 'assets.entries.limit' | t }}</p>
         </div>
       } @else {
-        <app-error-alert [error]="problem" />
+        <app-error-alert [error]="problem" [values]="failureValues()" />
       }
     }
 

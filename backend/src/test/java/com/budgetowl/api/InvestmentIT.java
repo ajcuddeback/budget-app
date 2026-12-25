@@ -568,6 +568,28 @@ class InvestmentIT extends ApiTestBase {
     // -------------------------------------------------------------------------- the entries
 
     @Test
+    void the_entry_a_position_is_added_with_is_its_opening_entry_and_later_ones_are_not() {
+        Household household = seedHousehold();
+        UUID brokerage = create(household.owner(), BROKERAGE);
+        UUID vti =
+                addPosition(
+                        household.owner(),
+                        brokerage,
+                        "{\"symbol\":\"VTI\",\"type\":\"FUND\",\"quantity\":\"10\",\"date\":\"%s\"}"
+                                .formatted(TODAY.minusDays(10)));
+        String path = "/api/assets/" + brokerage + "/positions/" + vti + "/entries";
+
+        ApiResponse added = household.owner().post(path, bought("2", TODAY));
+
+        assertThat(json(added).path("entry").path("opening").asBoolean()).isFalse();
+        JsonNode content = entries(household.owner(), brokerage, vti).path("content");
+        assertThat(content.get(0).path("opening").asBoolean()).isFalse();
+        assertThat(content.get(1).path("opening").asBoolean()).isTrue();
+        assertThat(content.get(1).path("date").asString())
+                .isEqualTo(TODAY.minusDays(10).toString());
+    }
+
+    @Test
     void entries_move_the_quantity_and_a_position_never_goes_below_zero_on_any_date() {
         Household household = seedHousehold();
         UUID brokerage = create(household.owner(), BROKERAGE);
@@ -586,7 +608,8 @@ class InvestmentIT extends ApiTestBase {
         ApiResponse oversold = household.owner().post(entries, sold("1", TODAY.minusDays(20)));
         assertThat(oversold.status()).isEqualTo(400);
         assertThat(oversold.stringField("code")).isEqualTo("investment-quantity-negative");
-        assertThat(oversold.body()).contains(TODAY.minusDays(20).toString());
+        assertThat(oversold.stringField("date")).isEqualTo(TODAY.minusDays(20).toString());
+        assertThat(oversold.stringField("short")).isEqualTo("1");
 
         UUID opening =
                 UUID.fromString(
@@ -598,6 +621,7 @@ class InvestmentIT extends ApiTestBase {
         ApiResponse needed = household.owner().delete(entries + "/" + opening);
         assertThat(needed.status()).isEqualTo(400);
         assertThat(needed.stringField("code")).isEqualTo("investment-quantity-negative");
+        assertThat(needed.stringField("short")).isEqualTo("4");
 
         ApiResponse everything = household.owner().post(entries, sold("6.00000000", TODAY));
         assertThat(everything.status()).isEqualTo(201);

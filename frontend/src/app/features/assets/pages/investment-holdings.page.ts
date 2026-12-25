@@ -13,7 +13,7 @@ import { ConfirmDialogComponent } from '../../../shared/components/confirm-dialo
 import { ErrorAlertComponent } from '../../../shared/components/error-alert.component';
 import { NoHouseholdComponent } from '../../../shared/components/no-household.component';
 import { Asset, SecurityPrices } from '../data/asset.models';
-import { trimDecimal } from '../data/asset-text';
+import { shortfall, trimDecimal } from '../data/asset-text';
 import { AssetsService } from '../data/assets.service';
 import {
   CreatePositionRequest,
@@ -208,6 +208,15 @@ export class InvestmentHoldingsPage {
   protected readonly openRow = computed(
     () => this.rows().find((row) => row.position.id === this.openId()) ?? null,
   );
+
+  /** An entry is refused for the open holding, so its shortfall is in that holding's terms. */
+  protected readonly failureValues = computed(() => {
+    const failure = this.failure();
+    const position = this.openRow()?.position;
+    return failure && position
+      ? shortfall(failure, (quantity) => this.held(position, quantity))
+      : {};
+  });
 
   protected readonly deleteText = computed(() => {
     const position = this.deleting();
@@ -449,6 +458,9 @@ export class InvestmentHoldingsPage {
   }
 
   protected entryTitle(position: Position, entry: InvestmentEntry): string {
+    if (entry.opening) {
+      return this.t('assets.history2.opening', { date: this.i18n.formatDate(entry.date) });
+    }
     const cash = position.type === 'CASH';
     const key: MessageKey =
       entry.kind === 'BOUGHT'
@@ -458,30 +470,40 @@ export class InvestmentHoldingsPage {
         : cash
           ? 'assets.invest.entry.takenOut'
           : 'assets.invest.entry.sold';
-    const quantity = cash
-      ? this.money(entry.quantity, this.currency())
-      : trimDecimal(entry.quantity);
-    return this.t(key, { quantity });
+    return this.t(key, { quantity: this.amount(position, entry.quantity) });
   }
 
-  protected entrySub(entry: InvestmentEntry): string {
+  /** The opening entry's title has its date, so its second line is what was held then. */
+  protected entrySub(position: Position, entry: InvestmentEntry): string {
+    if (entry.opening) {
+      const held = this.held(position, entry.quantity);
+      return entry.source === 'BANK' ? this.t('assets.invest.entry.heldFromBank', { held }) : held;
+    }
     const date = this.i18n.formatDate(entry.date);
     return entry.source === 'BANK' ? this.t('assets.invest.entry.fromBank', { date }) : date;
   }
 
   protected entryName(position: Position, entry: InvestmentEntry): string {
-    return `${this.title(position)}, ${this.entryTitle(position, entry)}, ${this.i18n.formatDate(entry.date)}`;
+    return `${this.title(position)}, ${this.entryTitle(position, entry)}, ${this.entrySub(position, entry)}`;
   }
 
   protected title(position: Position): string {
     return position.type === 'CASH' ? this.t('assets.invest.cash') : (position.symbol ?? '');
   }
 
+  /** A quantity of this holding as a bare figure: "42.5", or an amount for cash. */
+  private amount(position: Position, quantity: string): string {
+    return position.type === 'CASH' ? this.money(quantity, this.currency()) : trimDecimal(quantity);
+  }
+
+  /** A quantity of this holding: "42.5 shares", or an amount for cash. */
+  private held(position: Position, quantity: string): string {
+    const amount = this.amount(position, quantity);
+    return position.type === 'CASH' ? amount : this.t('assets.invest.shares', { quantity: amount });
+  }
+
   private row(position: Position, currency: string): Row {
     const cash = position.type === 'CASH';
-    const quantity = cash
-      ? this.money(position.quantity, currency)
-      : trimDecimal(position.quantity);
     const price = cash
       ? ''
       : position.price === null
@@ -502,7 +524,7 @@ export class InvestmentHoldingsPage {
       position,
       title: this.title(position),
       sub,
-      quantity: cash ? '' : this.t('assets.invest.shares', { quantity }),
+      quantity: cash ? '' : this.held(position, position.quantity),
       price,
       value:
         position.value === null

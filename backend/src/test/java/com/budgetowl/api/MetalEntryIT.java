@@ -358,6 +358,7 @@ class MetalEntryIT extends ApiTestBase {
         assertThat(refused.status()).isEqualTo(400);
         assertThat(refused.stringField("code")).isEqualTo("metal-quantity-negative");
         assertThat(refused.stringField("date")).isEqualTo(TODAY.toString());
+        assertThat(refused.stringField("short")).isEqualTo("0.000001");
         assertThat(refused.body()).contains("\"quantity\"");
         assertThat(entries(household.owner(), gold).path("content")).hasSize(1);
         assertThat(household.owner().get("/api/assets/" + gold).stringField("quantity"))
@@ -389,6 +390,7 @@ class MetalEntryIT extends ApiTestBase {
         assertThat(refused.status()).isEqualTo(400);
         assertThat(refused.stringField("code")).isEqualTo("metal-quantity-negative");
         assertThat(refused.stringField("date")).isEqualTo(TODAY.minusDays(10).toString());
+        assertThat(refused.stringField("short")).isEqualTo("1");
         // Before the holding was first bought there was nothing to sell.
         ApiResponse tooEarly =
                 household

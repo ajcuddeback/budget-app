@@ -277,7 +277,15 @@ class _Body extends ConsumerWidget {
               icon: Icons.error_outline,
               text: limit
                   ? l.assets_entries_limit
-                  : writeErrorText(context, ref.watch(reachabilityProvider), failure),
+                  : writeErrorText(
+                      context,
+                      ref.watch(reachabilityProvider),
+                      failure,
+                      values: shortfall(
+                        failure,
+                        (quantity) => metalQuantityText(l, asset.unit, quantity),
+                      ),
+                    ),
             ),
           ),
         if (canWrite)

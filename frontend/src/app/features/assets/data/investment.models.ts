@@ -68,6 +68,8 @@ export interface InvestmentEntry {
   date: string;
   quantity: string;
   source: 'MANUAL' | 'BANK';
+  /** The entry the holding was created with: shown as "Owned before", never as a purchase (#90). */
+  opening: boolean;
   createdAt: string;
 }
 

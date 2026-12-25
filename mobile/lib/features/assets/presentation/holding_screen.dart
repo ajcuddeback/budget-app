@@ -241,7 +241,15 @@ class _Body extends ConsumerWidget {
           Gutter(
             child: NoticeBanner(
               icon: Icons.error_outline,
-              text: writeErrorText(context, ref.watch(reachabilityProvider), failure),
+              text: writeErrorText(
+                context,
+                ref.watch(reachabilityProvider),
+                failure,
+                values: shortfall(
+                  failure,
+                  (quantity) => metalQuantityText(l, asset.unit, quantity),
+                ),
+              ),
             ),
           ),
         if (canWrite)

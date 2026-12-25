@@ -554,8 +554,8 @@ public enum ErrorCode {
     /**
      * A Bought or Sold entry, added or deleted, would take a metal holding below zero on some date
      * (#80): selling what had not been bought yet, or removing a purchase a later sale relies on.
-     * Params: {@code field} ({@code quantity}) and {@code date}, the first date it would go
-     * negative.
+     * Params: {@code field} ({@code quantity}), {@code date}, the first date it would go negative,
+     * and {@code short}, how much it would be below zero then, in the holding's unit (#90).
      */
     METAL_QUANTITY_NEGATIVE(
             "metal-quantity-negative", 400, "A holding cannot go below zero on any date"),
@@ -598,7 +598,7 @@ public enum ErrorCode {
     /**
      * A Bought or Sold entry, added or deleted, would take an investment position below zero on
      * some date (#99), as {@link #METAL_QUANTITY_NEGATIVE} for a metal. Params: {@code field}
-     * ({@code quantity}) and {@code date}, the first date it would go negative.
+     * ({@code quantity}), {@code date} and {@code short}, in shares (or the currency, for cash).
      */
     INVESTMENT_QUANTITY_NEGATIVE(
             "investment-quantity-negative", 400, "A position cannot go below zero on any date"),

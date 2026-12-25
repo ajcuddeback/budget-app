@@ -124,14 +124,16 @@ final class InvestmentFake {
     'bankLinked': bank,
   };
 
-  static const _entries = {
+  /// VTI's entries: typed, or for a bank-valued investment, the bank's (#90).
+  Map<String, List<Map<String, Object?>>> get _entries => {
     'pos-0001': [
       {
         'id': 'ive-2',
         'kind': 'BOUGHT',
         'date': '2026-06-03',
         'quantity': '2.50000000',
-        'source': 'MANUAL',
+        'source': bank ? 'BANK' : 'MANUAL',
+        'opening': false,
         'createdAt': '2026-08-20T12:00:00Z',
       },
       {
@@ -139,7 +141,8 @@ final class InvestmentFake {
         'kind': 'BOUGHT',
         'date': '2026-03-02',
         'quantity': '40.00000000',
-        'source': 'MANUAL',
+        'source': bank ? 'BANK' : 'MANUAL',
+        'opening': true,
         'createdAt': '2026-08-20T12:00:00Z',
       },
     ],

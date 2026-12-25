@@ -1248,6 +1248,12 @@ the manifest, Kotlin, Swift and plist for each):
 | A replayed intent (recreated activity, reopened from recents) is not offered twice; the activity's own intent is blanked | `MainActivity.onCreate`, `acceptShare` | the same |
 | Cleared on sign-out, lock; consumed once; never routed before sign-in | `SharedFileInbox`, `canOpenFromOutside` | `shared_file_test`, `shared_import_test` |
 
-Not verified here: no Android SDK or Xcode, so the Kotlin and Swift have not been compiled, and no
-device has shown the share sheet. See the PR for what to check by hand (share a CSV from a bank app
-on a phone cold and warm; a `file://` share from a test app; a 6 MB file; a UTI on iOS).
+What has been verified: the Kotlin compiles. The Release APK workflow has built signed APKs from
+v0.6.5 on, and a debug APK built on a cloud machine on 2026-12-24 (#119 follow-up, Android SDK 36,
+dependency verification on). That APK's packaged manifest has exactly the twelve statement MIME
+types on `SEND` and `VIEW`, `content` only on `VIEW`, `singleTask` with `taskAffinity=""`, and no
+exported provider; `text/plain` appears only in share_plus's `<queries>`. `tools/verify.sh` builds
+the debug APK whenever an Android SDK is present. **Not verified:** no device or emulator has shown
+the share sheet (the cloud machine has no KVM), and the Swift has not been compiled (no Xcode). By
+hand on a phone: share a CSV from a bank app cold and warm, a `file://` share from a test app, a 6 MB
+file, and on iOS each UTI.

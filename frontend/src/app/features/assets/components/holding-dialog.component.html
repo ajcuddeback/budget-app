@@ -4,7 +4,7 @@
       {{ titleKey() | t: { name: asset().name } }}
     </h2>
 
-    <app-error-alert [error]="error()" />
+    <app-error-alert [error]="error()" [values]="errorValues()" />
 
     @if (showQuantity()) {
       <div class="field">

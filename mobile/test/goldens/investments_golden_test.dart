@@ -78,6 +78,14 @@ final List<Scenario> scenarios = [
     light,
   ], (tester, v) => _holdings(tester, v, fake: InvestmentFake(bank: true))),
 
+  // A bank-kept holding open: its opening entry is the bank's first figure, and says so (#90).
+  Scenario('investment-holding-sheet-bank', [light], (tester, v) async {
+    final phone = await _holdings(tester, v, fake: InvestmentFake(bank: true));
+    await revealIn(tester, find.text('VTI'));
+    await tapVisible(tester, find.text('VTI'));
+    return phone;
+  }),
+
   // Nothing held yet.
   Scenario('investment-holdings-empty', [
     light,

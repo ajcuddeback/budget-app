@@ -175,6 +175,7 @@ final class InvestmentEntry {
     required this.date,
     required this.quantity,
     required this.source,
+    this.opening = false,
   });
 
   factory InvestmentEntry.fromJson(JsonMap json) => InvestmentEntry(
@@ -183,6 +184,8 @@ final class InvestmentEntry {
     date: _day(json, 'date'),
     quantity: _shares(json, 'quantity'),
     source: _oneOf(json, 'source', const ['MANUAL', 'BANK']),
+    // A server a release behind sends none: every entry then reads as before.
+    opening: json.booleanOr('opening', fallback: false),
   );
 
   final String id;
@@ -190,6 +193,9 @@ final class InvestmentEntry {
   final String date;
   final String quantity;
   final String source;
+
+  /// The entry the holding was created with: "Owned before {date}", never a purchase (#90).
+  final bool opening;
 }
 
 final class InvestmentEntryPage {
