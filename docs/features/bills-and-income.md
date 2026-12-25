@@ -872,6 +872,112 @@ A `VIEWER` sees the suggestions and no buttons.
 $11.99 to $12.99"*) and a charge not seen yet (*"expected Jan 3"*); the check-in's Bills step keeps
 its own recurring question (weekly-check-in.md, step 3).
 
+### How it shows on your statement (#163, 0.8.0)
+
+The owner's design (ADR-0083): *"This name on statement = this bill"*, and a bill whose amount is
+over or under its range is asked about rather than marked. **Never matched on amount alone, and
+never a guess between two bills.**
+
+**Statement names.** A bill has up to 10: text (1–80 characters) that the payee name of a row must
+**contain** (the default), **start with** or **be exactly**, ignoring case, optionally only in one
+account. They are matched with the rules' own `RuleMatcher` against the payee name the row has in
+the ledger (after any rule renamed it), so what the bill form's preview shows is what matches. A
+household has at most 1,000.
+
+**Marked paid on its own** (`BillStatementMatcher`) only when every one of these holds:
+
+1. The row is money out with a payee, in the household's currency, not a transfer leg or balance
+   correction, owned by nothing (rule 30's *unattached*: no bill, debt payment, goal, envelope,
+   paycheck, card payment or cash back), and not dated after today.
+2. Its statement names point at **exactly one active bill**. Two bills: asked (*Several bills*).
+3. The bill names no *Paid from* account, or the row is in it. A row in another account is not this
+   bill's, and nothing is said.
+4. The bill has **exactly one unpaid date** with a due date from **10 days before the row's date to
+   5 days after it**. Bank rows post a few days after the charge (rule 18), autopay often charges on
+   or after the due date, and a person pays a few days early; a monthly bill's next date is at least
+   28 days away, so the window never holds two of them. None: asked (*No unpaid date*). Two (a
+   weekly bill behind on payments): asked (*Two unpaid dates*). An unpaid date is `DUE` with no
+   transaction, or *Paid, no transaction* (#115), which the row then fills in rather than counting
+   the bill twice.
+5. The amount is **in the bill's range** on the terms in force on that due date: exactly the
+   expected amount for a fixed bill, or within its *give or take* (`tolerance`) when the amount
+   varies (no tolerance: exact). No new column: expected ± tolerance is the range. Outside it:
+   asked (*Out of range*), with the range in the question.
+
+Then the row is **linked** as that date's payment through the hand attach (`attachToBill`): linked,
+not recorded (ADR-0045), so no second row is written and no balance moves; the occurrence is `PAID`
+at the row's amount and date with `statusSource AUTO_MATCHED`. A debt payment is never recorded by
+it, as no auto-attach records one.
+
+**When it runs.** After a bank sync writes rows (`BankRowsWritten`, a new event from
+`BankRowWriter`; rule 27 is amended for this only), and after a row is typed or a file import
+writes plain rows (`TransactionsCreated`). After the writer has committed, in a transaction of its
+own per row, so it never fails a sync or a save. Each row is decided **once**: the decision is a
+row in `bill_match_outcomes`, unique per transaction, written under the row's lock
+(`TransactionLocks.lockInOrder`), so repeated or concurrent syncs and the charge rules' auto-attach
+(which runs first on typed and imported rows) mark it at most once. A scheduled sync has no member
+behind it, so it acts as the household's first owner (the earliest to join); a *Sync now* acts as
+the member who asked.
+
+**Asked: one item in *Needs you*.** The weekly check-in's *Needs you* list (step 1, and its own card
+on a completed check-in) holds the bill questions beside the bank's *Same one?*, answered at once,
+outside the draft. Home shows only the count, in the check-in card, which now also shows on a
+completed week while something needs you. Each item, nearest date first:
+
+- *Out of range:* **"TECO: $142.10 on Nov 3"** · *"Usually $60.00–$80.00. Is it this bill?"*
+- *Two unpaid dates:* **"TECO: $65.00 on Nov 3"** · *"TECO has 2 unpaid dates near then."*
+- *No unpaid date:* **"TECO: $65.00 on Nov 3"** · *"No unpaid TECO bill near then."*
+- *Several bills:* **"$65.00 to TECO PEOPLES on Nov 3"** · *"It matches TECO and TECO Gas."*
+
+The answers, each one tap: **Mark paid** links this row to the date shown (the only one in range,
+the earliest of two, or the nearest unpaid one within the month either side; with none, only *Not
+this bill* is offered). For several bills, one **Mark {bill} paid** per bill, at most two.
+**Not this bill** stops asking about that row and never marks it. A wrong range is fixed in the
+bill's own form. A question goes away by itself once the row is attached some other way or
+deleted. A `VIEWER` sees the items and no answers.
+
+**Quiet when it works.** Home shows one line while there are marks nobody has reviewed: *"Budget
+Owl marked 2 bills paid · Review"*. Review lists each, *"Marked TECO paid: $65.00 from Checking on
+Nov 3"*, with **Undo**; **Done** clears the line. *Undo* unlinks the row (the occurrence back to
+due, or back to *Paid, no transaction* at its old amount and date when the row had filled it), and
+that row is never marked or asked about again.
+
+**Where statement names are set** (web and phone):
+
+- **The bill form**: *How it shows on your statement*, one text box, filled with the payee of the
+  bill's latest linked payment when the bill has none yet, with a live preview of up to 5 recent
+  money-out rows it matches (*"Matches 3 recent rows: TECO PEOPLES GAS · $65.00 · Nov 3"*). The
+  kind and the account sit behind **More options**. Adding more than one name is done there too.
+- **A transaction**: *Match to a bill* on a money-out row with a payee opens a list of bills; the
+  choice saves *is exactly* that payee (in any account) and then decides that row at once.
+
+**Carried over (V91).** Every charge rule (the check-in's *Always*, *Link to a bill*'s *Remember*
+and "Looks like a bill"'s *Add it* / *Already have it*) becomes an *is exactly* statement name for
+its bill, the payee's current name, limited to its account. Charge rules stay, and the check-in and
+the typed-row auto-attach still read them; each new one writes its statement name too. *Unmap* on a
+bill removes the charge rule and its statement name; removing that name in the bill form removes the
+charge rule too. Nothing in the ledger changes on upgrade, and no past row is marked: only rows
+written after the upgrade are decided.
+
+**API** (all household-scoped from the caller's membership; any id from a request is a lookup key,
+another household's is `404`; writes are `OWNER`/`MEMBER`, `requireWriteAccess` first):
+
+| Method | Path | Purpose |
+|---|---|---|
+| `GET` | `/api/bills/{id}/statement-names` | The bill's names |
+| `PUT` | `/api/bills/{id}/statement-names` | `{names: [{matchText, matchKind?, accountId?}]}`, at most 10, replaces them |
+| `POST` | `/api/bills/{id}/statement-names` | One more, `{matchText, matchKind?, accountId?, transactionId?}`; with a row, decides it at once |
+| `GET` | `/api/statement-names/preview?matchText=&matchKind=&accountId=` | Up to 5 money-out rows of the last 120 days it matches (any member) |
+| `GET` | `/api/bill-matches` | `{marked: [...], asks: [...], asksTotal}`: unreviewed marks, open questions (at most 50) |
+| `POST` | `/api/bill-matches/{id}/undo` | Undo a mark |
+| `POST` | `/api/bill-matches/{id}/mark-paid` | `{billId, dueDate}`, one of the item's choices |
+| `POST` | `/api/bill-matches/{id}/not-this-bill` | Stop asking |
+| `POST` | `/api/bill-matches/reviewed` | `{ids}`, at most 100: the marks were seen |
+
+A name: `{id, matchKind, matchText, accountId, accountName}`. Errors: `statement-name-limit-reached`
+(`409`), `validation-failed`, `not-found`, `conflict` (the item is no longer open), and the hand
+attach's own (`transaction-already-planned`, `plan-link-not-applicable`).
+
 ### Income is a plan too
 
 ADR-0044. An `IncomeSource` is money arriving on a schedule: a name, its **pay terms**, a schedule,
