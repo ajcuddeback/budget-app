@@ -968,11 +968,21 @@ person has moved or re-linked by hand since answers `409 conflict`, and the mark
   only as the placeholder, so nothing is matched that nobody typed. The names are sent with `PUT`
   after the bill is saved, and only when they changed; a refusal there keeps the bill and says
   *"The bill is saved, but not how it shows on your statement."*
-- **A transaction**: *Match to a bill* (web: beside *Create a rule* in the transaction dialog;
-  phone: under it in the transaction sheet) on a money-out row with a payee opens a list of the
-  month's active bills; the choice saves *is exactly* that payee (in any account) and then decides
-  that row at once, saying in one line what happened (*"Saved. TECO is marked paid with this
-  row."*).
+- **A transaction**: *Match to a bill or debt* (web: beside *Create a rule* in the transaction
+  dialog; phone: under it in the transaction sheet; renamed by #170). On a money-out row with a
+  payee it lists the month's active bills; a bill choice saves *is exactly* that payee (in any
+  account) and then decides that row at once, saying in one line what happened (*"Saved. TECO is
+  marked paid with this row."*). The same picker lists the household's open debts; a debt choice
+  records the debt's payment from the row and saves no name ([debt-plan.md](debt-plan.md), *Match
+  a row to a debt*).
+
+**Count the extra (#170).** An out-of-range question about a **debt's** bill paid above its range,
+in a month with a planned extra for that debt that has something left, is asked as *"Count the
+extra $X toward {Month}'s planned extra?"* with *Yes, count it* and *No, just mark paid*, and *Not
+this bill* under *Other answers*. Both answers mark the date paid and record the debt payment at
+the row's whole amount; Yes also counts X toward the planned extra. The wire keeps `reason:
+OUT_OF_RANGE` and adds an optional `countExtra`; `mark-paid` takes an optional `countExtra`. The
+rules are in [debt-plan.md](debt-plan.md), *Match a row to a debt, and Count the extra*.
 
 **As built.** Web: `StatementNamesFieldComponent` in the bill dialog, `BillQuestionListComponent`
 in the check-in's Needs you and on the *Needs you* page, on the shared `app-inbox-item` (two answers:
@@ -1007,7 +1017,7 @@ another household's is `404`; writes are `OWNER`/`MEMBER`, `requireWriteAccess` 
 | `POST` | `/api/statement-names/preview` | `{matchText, matchKind?, accountId?}`: up to 5 money-out rows of the last 120 days it matches, and how many. Writes nothing; any member. A `POST` so the text being typed never lands in a URL |
 | `GET` | `/api/bill-matches` | `{marked: [...], asks: [...], asksTotal}`: unreviewed marks, open questions (at most 50) |
 | `POST` | `/api/bill-matches/{id}/undo` | Undo a mark |
-| `POST` | `/api/bill-matches/{id}/mark-paid` | `{billId, dueDate}`, one of the item's choices |
+| `POST` | `/api/bill-matches/{id}/mark-paid` | `{billId, dueDate, countExtra?}`, one of the item's choices; `countExtra` answers *Count the extra?* (#170) |
 | `POST` | `/api/bill-matches/{id}/not-this-bill` | Stop asking |
 | `POST` | `/api/bill-matches/reviewed` | `{ids}`, at most 100: the marks were seen |
 

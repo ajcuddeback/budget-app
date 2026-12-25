@@ -86,9 +86,8 @@ public class DebtLinks {
      * The card accounts among [accountIds] that are this household's, by id, in one query: what the
      * revolving debts of one request are held at (#64).
      */
-    public java.util.Map<UUID, Account> cardsAmong(
-            UUID householdId, java.util.Collection<UUID> accountIds) {
-        java.util.Map<UUID, Account> cards = new java.util.HashMap<>();
+    public Map<UUID, Account> cardsAmong(UUID householdId, java.util.Collection<UUID> accountIds) {
+        Map<UUID, Account> cards = new java.util.HashMap<>();
         if (accountIds.isEmpty()) {
             return cards;
         }
@@ -132,9 +131,8 @@ public class DebtLinks {
     }
 
     /** The names of these accounts, for the ones that are this household's. */
-    public java.util.Map<UUID, String> accountNames(
-            UUID householdId, java.util.Collection<UUID> accountIds) {
-        java.util.Map<UUID, String> names = new java.util.HashMap<>();
+    public Map<UUID, String> accountNames(UUID householdId, java.util.Collection<UUID> accountIds) {
+        Map<UUID, String> names = new java.util.HashMap<>();
         if (!accountIds.isEmpty()) {
             for (Account account : accounts.findAllByHouseholdIdAndIdIn(householdId, accountIds)) {
                 names.put(account.id(), account.name());

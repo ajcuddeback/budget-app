@@ -40,7 +40,9 @@ transaction is recorded, and your balance doesn't change.
 4. Select **Save**.
 
 You can also start from a transaction: go to **Transactions**, select **Edit** on a payment, then
-**Match to a bill**. Choose the bill and select **Save**. That payment is matched straight away.
+**Match to a bill or debt**. Choose the bill under **Bills** and select **Save**. That payment is
+matched straight away. To make it a debt payment instead, choose the debt under **Debts**; see
+[Plan an extra payment](plan-an-extra-payment.md).
 
 ## When a bill is marked paid for you
 
@@ -85,11 +87,15 @@ Answer with one tap:
 
 If a bill really costs more now, change its amount, or its **give or take**, in the bill itself.
 
+If the bill pays a debt and that month has a planned extra, a payment above the usual amount is
+asked differently: *"Count the extra $108.00 toward August 2026's planned extra?"* See
+[Plan an extra payment](plan-an-extra-payment.md).
+
 ## On your phone
 
 It works the same way in the mobile app. On **Budget**, open the bill's actions and select
-**Edit** to find **How it shows on your statement**. On a transaction, **Match to a bill** is under
-**Create a rule**.
+**Edit** to find **How it shows on your statement**. On a transaction, **Match to a bill or debt**
+is under **Create a rule**.
 
 ![Editing a bill in the app: How it shows on your statement says METRO POWER, with the rows it matches under it and More options opened.](../images/match-bills-to-your-bank-statement--phone-form.png)
 

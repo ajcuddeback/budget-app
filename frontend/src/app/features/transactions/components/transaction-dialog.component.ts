@@ -169,7 +169,7 @@ export class TransactionDialogComponent {
   readonly closed = output<void>();
   /** #97: "Create a rule from this row", for a row with a payee that is not a transfer. */
   readonly ruleRequested = output<void>();
-  /** #163: "Match to a bill" saved a statement name and decided this row; the ledger may differ. */
+  /** #163, #170: "Match to a bill or debt" matched a bill or a debt; the ledger may differ. */
   readonly billMatched = output<void>();
 
   /** Money out: a bill is only ever paid by one. */

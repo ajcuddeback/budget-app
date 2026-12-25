@@ -1,3 +1,4 @@
+import { DEMO_BILL_MATCHES } from '../../fixtures/bill-matches.js';
 import { mockApi } from '../../helpers/mock-api.js';
 import { expect, test } from '../../helpers/ui-test.js';
 
@@ -107,3 +108,158 @@ test('a viewer reads the line and the question and has no action', async ({ page
   await expect(ask.getByRole('button')).toHaveCount(0);
   ui.noErrors();
 });
+
+/**
+ * #170: "Match to a bill or debt" on a row, and "Count the extra" in Needs you. The rules a redesign
+ * must not drop:
+ *
+ * - **One button** on the transaction form; its picker holds the bills and the open debts.
+ * - **A debt's payment from a row writes no second row**: `recordTransaction` false, the row named.
+ * - **"Count the extra?" is one inbox item with two answers**; Not this bill is one tap further in.
+ */
+const COUNT_EXTRA_ASK = {
+  ...DEMO_BILL_MATCHES.asks[0],
+  id: 'ask-0170',
+  transactionId: 'txn-9170',
+  amount: '450.0000',
+  payeeName: 'ALLY AUTO',
+  choices: [
+    {
+      billId: 'bil-0004',
+      billName: 'Car payment',
+      dueDate: '2026-08-15',
+      low: '342.0000',
+      high: '342.0000',
+      amountVaries: false,
+    },
+  ],
+  countExtra: {
+    plannedExtraId: 'pex-0170',
+    month: '2026-08',
+    amount: '108.0000',
+    debtId: 'deb-0002',
+    debtName: 'Car loan',
+  },
+};
+
+for (const theme of ['light', 'dark'] as const) {
+  test.describe(`Match to a bill or debt and Count the extra (#170), ${theme}`, () => {
+    test.beforeEach(async ({ page }) => {
+      await page.clock.setFixedTime(DEMO_NOW);
+      if (theme === 'dark') {
+        await page.addInitScript(() => localStorage.setItem('budget-owl.theme', 'dark'));
+      }
+    });
+
+    test('Count the extra: two answers, Not this bill one tap further in', async ({ page, ui }) => {
+      const calls = await mockApi(page, { session: 'owner', billMatches: 'demo' });
+      let answered = false;
+      await page.route('**/api/bill-matches', (route) =>
+        route.request().method() === 'GET'
+          ? route.fulfill({
+              json: {
+                ...DEMO_BILL_MATCHES,
+                asks: answered ? [] : [COUNT_EXTRA_ASK],
+                asksTotal: answered ? 0 : 1,
+              },
+            })
+          : route.fallback(),
+      );
+      await page.route('**/api/bill-matches/ask-0170/mark-paid', (route) => {
+        answered = true;
+        return route.fallback();
+      });
+      await page.goto('/check-in');
+
+      const ask = page
+        .getByRole('listitem')
+        .filter({ hasText: "Count the extra $108.00 toward August 2026's planned extra?" });
+      await expect(ask).toBeVisible();
+      await expect(
+        ask.getByText('Car payment: $450.00 on Aug 19, 2026. Usually $342.00.'),
+      ).toBeVisible();
+      await expect(ask.getByRole('button', { name: 'Not this bill' })).toBeHidden();
+      await ask.scrollIntoViewIfNeeded();
+      await ui.shot(`check-in-count-extra-${theme}`);
+      expect(await ui.a11y(`count the extra, ${theme}`)).toBe(0);
+      await ui.noOverflow();
+
+      await ask.getByText('Other answers').click();
+      await expect(ask.getByRole('button', { name: 'Not this bill' })).toBeVisible();
+
+      await ask.getByRole('button', { name: 'Yes, count it' }).click();
+      await expect(page.getByText('Count the extra $108.00')).toHaveCount(0);
+      const sent = calls.find((call) => call.path === '/api/bill-matches/ask-0170/mark-paid');
+      expect(sent?.body).toEqual({ billId: 'bil-0004', dueDate: '2026-08-15', countExtra: true });
+      ui.noErrors();
+    });
+
+    test('Match to a bill or debt: a debt records its payment from the row', async ({
+      page,
+      ui,
+    }) => {
+      await mockApi(page, { session: 'owner', billMatches: 'demo' });
+      let sent: unknown = null;
+      await page.route('**/api/debt-plan/planned-extras?**', (route) =>
+        route.fulfill({
+          json: {
+            content: [
+              {
+                id: 'pex-0170',
+                debtId: 'deb-0002',
+                debtName: 'Car loan',
+                month: '2026-08',
+                currency: 'USD',
+                amount: '500.0000',
+                note: null,
+                paid: '0.0000',
+                remaining: '500.0000',
+                counted: '500.0000',
+                target: { debtId: 'deb-0002', name: 'Car loan', reason: null },
+                version: 0,
+              },
+            ],
+            page: 0,
+            size: 100,
+            totalElements: 1,
+            totalPages: 1,
+          },
+        }),
+      );
+      await page.route('**/api/debts/deb-0002/payments', (route) => {
+        if (route.request().method() !== 'POST') {
+          return route.fallback();
+        }
+        sent = route.request().postDataJSON();
+        return route.fulfill({ status: 201, json: { id: 'pay-0170' } });
+      });
+      await page.goto('/transactions');
+      await page
+        .locator('.ledger')
+        .getByRole('listitem')
+        .filter({ hasText: 'Greenfield Market' })
+        .getByRole('button', { name: /^Edit/ })
+        .first()
+        .click();
+      const dialog = page.getByRole('dialog');
+      await dialog.getByRole('button', { name: 'Match to a bill or debt' }).click();
+      const picker = dialog.getByLabel('Match this row to');
+      await expect(picker.locator('optgroup')).toHaveCount(2);
+      await picker.selectOption({ label: 'Car loan' });
+      await dialog.getByLabel("Counts toward August 2026's planned extra").check();
+      await picker.scrollIntoViewIfNeeded();
+      await ui.shot(`transaction-match-debt-${theme}`);
+      expect(await ui.a11y(`match to a bill or debt, ${theme}`)).toBe(0);
+      await ui.noOverflow();
+
+      await dialog.locator('.match').getByRole('button', { name: 'Save', exact: true }).click();
+      await expect(dialog.getByText('Saved. This row is a payment on Car loan.')).toBeVisible();
+      expect(sent).toMatchObject({
+        transactionId: expect.any(String),
+        recordTransaction: false,
+        plannedExtraId: 'pex-0170',
+      });
+      ui.noErrors();
+    });
+  });
+}

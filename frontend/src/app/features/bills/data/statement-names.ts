@@ -113,7 +113,7 @@ export class StatementNamesService {
     );
   }
 
-  /** "Match to a bill" on a row: saves the name, then decides that row. */
+  /** "Match to a bill or debt" with a bill chosen: saves the name, then decides that row. */
   add(
     billId: string,
     matchText: string,

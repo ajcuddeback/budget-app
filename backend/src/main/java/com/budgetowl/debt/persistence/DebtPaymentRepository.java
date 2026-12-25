@@ -131,7 +131,7 @@ public interface DebtPaymentRepository extends Repository<DebtPayment, UUID> {
             """)
     List<DebtPayment> findLoggedByCardPayments(
             @Param("householdId") UUID householdId,
-            @Param("transferGroupIds") java.util.Collection<UUID> transferGroupIds);
+            @Param("transferGroupIds") Collection<UUID> transferGroupIds);
 
     /**
      * Rolls every anchor in the household forward in <b>one</b> query, rather than one query per
