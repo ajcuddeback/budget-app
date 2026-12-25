@@ -1,10 +1,13 @@
 package com.budgetowl.billmatch.service;
 
 import com.budgetowl.bill.domain.Bill;
+import com.budgetowl.bill.domain.BillTerms;
 import com.budgetowl.bill.domain.StatusSource;
 import com.budgetowl.bill.persistence.BillOccurrenceRepository;
 import com.budgetowl.bill.persistence.BillRepository;
 import com.budgetowl.bill.service.BillService;
+import com.budgetowl.bill.service.BillTermsHistoryService;
+import com.budgetowl.bill.service.BillTermsTimeline;
 import com.budgetowl.bill.service.BillsForPeriod;
 import com.budgetowl.billmatch.domain.AskReason;
 import com.budgetowl.billmatch.domain.BillMatchOutcome;
@@ -125,6 +128,7 @@ public class BillMatchInbox {
     private final BillService billService;
     private final PlanLinkService planLinks;
     private final OpenBillOccurrences openBills;
+    private final BillTermsHistoryService billTerms;
     private final Clock clock;
 
     public BillMatchInbox(
@@ -138,6 +142,7 @@ public class BillMatchInbox {
             BillService billService,
             PlanLinkService planLinks,
             OpenBillOccurrences openBills,
+            BillTermsHistoryService billTerms,
             Clock clock) {
         this.memberships = memberships;
         this.outcomes = outcomes;
@@ -149,6 +154,7 @@ public class BillMatchInbox {
         this.billService = billService;
         this.planLinks = planLinks;
         this.openBills = openBills;
+        this.billTerms = billTerms;
         this.clock = clock;
     }
 
@@ -367,14 +373,16 @@ public class BillMatchInbox {
             List<OpenDate> dates = open.of(billId, row.date());
             Optional<OpenDate> target = StatementMatch.choiceFor(dates, row.date());
             OpenDate range = target.orElse(dates.isEmpty() ? null : dates.getFirst());
+            // The terms in force on the row's day (ADR-0056), never the bill's mirror columns.
+            BillTerms terms = open.terms().inForce(billId, row.date());
             choices.add(
                     new Choice(
                             billId,
                             bill.name(),
                             target.map(OpenDate::dueDate).orElse(null),
-                            range == null ? bill.expectedAmount() : range.low(),
-                            range == null ? bill.expectedAmount() : range.high(),
-                            bill.amountVaries()));
+                            range == null ? terms.expectedAmount() : range.low(),
+                            range == null ? terms.expectedAmount() : range.high(),
+                            terms.amountVaries()));
             if (choices.size() == MAXIMUM_CHOICES) {
                 break;
             }
@@ -416,6 +424,7 @@ public class BillMatchInbox {
         private final UUID householdId;
         private final Map<LocalDate, List<OpenBillOccurrences.Open>> byDate = new HashMap<>();
         private final Map<YearMonth, BillsForPeriod> months = new HashMap<>();
+        private BillTermsTimeline timeline;
 
         OpenDates(UUID actorId, UUID householdId) {
             this.actorId = actorId;
@@ -427,6 +436,14 @@ public class BillMatchInbox {
                     byDate.computeIfAbsent(
                             date, day -> openBills.around(actorId, householdId, day, 1, months));
             return BillMatchDecider.datesOf(found, billId);
+        }
+
+        /** Every bill's terms, read once per request (BillTermsHistoryService, ADR-0056). */
+        BillTermsTimeline terms() {
+            if (timeline == null) {
+                timeline = billTerms.timeline(householdId);
+            }
+            return timeline;
         }
     }
 
