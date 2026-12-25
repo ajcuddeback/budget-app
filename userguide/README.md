@@ -46,6 +46,7 @@ account to seeing your first month's budget.
 | [Add a one-time income or bill](features/add-a-one-time-income-or-bill.md) | A bonus, a refund or a one-off bill: one date, counted in that month only, and what moves when you mark it received or paid |
 | [Add a bill](features/add-a-bill.md)                                            | Something that leaves on a date, the six kinds of schedule, and retiring one you've stopped paying              |
 | [Turn regular charges into bills](features/turn-regular-charges-into-bills.md) | Looks like a bill on Budget: add a regular charge as a bill, link it to one you have, or say it isn't one |
+| [Match bills to your bank statement](features/match-bills-to-your-bank-statement.md) | Tell a bill how it shows on your statement, so it's marked paid when your bank syncs, or asked about when the amount looks off |
 | [Change a bill or debt from a date](features/change-a-bill-or-debt-from-a-date.md) | A rent rise, a new escrow figure or a refinance: earlier months keep the old amount, and you can take a change back |
 | [Stop a bill on a date](features/stop-a-bill-on-a-date.md) | A gym that stops in June: nothing is due after the day you choose, and earlier months stay as they were |
 | [Add your bills and paydays to your calendar](features/add-your-bills-to-your-calendar.md) | A private link Google, Apple or Outlook subscribe to, who can read it, and how to end it |

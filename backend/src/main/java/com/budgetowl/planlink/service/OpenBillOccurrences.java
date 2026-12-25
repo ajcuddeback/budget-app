@@ -27,7 +27,7 @@ import org.springframework.stereotype.Component;
  * what those pages show. No transaction of its own: it joins the caller's.
  */
 @Component
-class OpenBillOccurrences {
+public class OpenBillOccurrences {
 
     /**
      * One unpaid occurrence.
@@ -37,7 +37,7 @@ class OpenBillOccurrences {
      * @param paidWithoutTransaction already {@code PAID} with nothing recording it (#115); {@code
      *     expected} is then what it was paid at
      */
-    record Open(
+    public record Open(
             UUID billId,
             String billName,
             LocalDate dueDate,
@@ -67,7 +67,7 @@ class OpenBillOccurrences {
      * nothing, so it offers one occurrence on {@code date} itself, which attaching brings into
      * being (docs/features/bills-and-income.md), unless something is already recorded there.
      */
-    List<Open> around(UUID actorId, UUID householdId, LocalDate date, int sides) {
+    public List<Open> around(UUID actorId, UUID householdId, LocalDate date, int sides) {
         YearMonth month = YearMonth.from(date);
         List<Pending> found = new ArrayList<>();
         Set<UUID> billIds = new HashSet<>();

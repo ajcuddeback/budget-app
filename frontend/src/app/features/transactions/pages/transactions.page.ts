@@ -480,6 +480,11 @@ export class TransactionsPage {
    * #97: the rule form, prefilled with this row's payee and category. The row itself is not
    * changed; the draft travels in the navigation's state, never in the URL.
    */
+  /** #163: a row matched to a bill may now be its payment; its chip shows after a re-read. */
+  protected reloadAfterBillMatch(): void {
+    void this.reloadLedger();
+  }
+
   protected createRuleFrom(transaction: Transaction | null): void {
     if (!transaction?.payeeName) {
       return;

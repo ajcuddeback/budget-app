@@ -17,6 +17,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Component;
 
 /**
@@ -24,8 +25,9 @@ import org.springframework.stereotype.Component;
  * by the household's rules where one matches (#97, docs/features/transaction-rules.md rule 4) and
  * otherwise in "Needs a category".
  *
- * <p>It publishes no event, on purpose: {@code TransactionsCreated} is what lets a plan item claim
- * a new row, and a synced row is never claimed by itself (rule 27, control C17).
+ * <p>It publishes no {@code TransactionsCreated}, on purpose: that is what lets a plan item claim a
+ * new row, and a synced row is never claimed by itself (rule 27, control C17). The one exception is
+ * a bill's statement name (ADR-0083), which hears {@link BankRowsWritten} instead.
  */
 @Component
 class BankRowWriter {
@@ -41,11 +43,17 @@ class BankRowWriter {
     private final ImportLedgerRepository ledger;
     private final ImportPayees payees;
     private final RuleBook rules;
+    private final ApplicationEventPublisher events;
 
-    BankRowWriter(ImportLedgerRepository ledger, ImportPayees payees, RuleBook rules) {
+    BankRowWriter(
+            ImportLedgerRepository ledger,
+            ImportPayees payees,
+            RuleBook rules,
+            ApplicationEventPublisher events) {
         this.ledger = ledger;
         this.payees = payees;
         this.rules = rules;
+        this.events = events;
     }
 
     /** The rows written, in the order given, already flushed. */
@@ -96,6 +104,9 @@ class BankRowWriter {
             written.add(ledger.save(row));
         }
         ledger.saveAndFlush(written.getLast());
+        events.publishEvent(
+                new BankRowsWritten(
+                        account.householdId(), written.stream().map(Transaction::id).toList()));
         return written;
     }
 }

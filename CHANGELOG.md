@@ -14,6 +14,7 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 ### What's new
 
 - **No more paying a bill twice.** A new transaction picks the bill it matches by name or rule, and Mark paid and Received offer a payment you already recorded. (#115)
+- **Tell a bill how it shows on your statement**, and it's marked paid when your bank syncs — or flagged on Home if the amount looks off. (#163)
 
 ## [0.7.0] - 2026-12-24
 

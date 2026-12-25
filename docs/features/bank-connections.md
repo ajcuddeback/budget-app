@@ -190,7 +190,11 @@ It uses your own SimpleFIN account, can only read, and your instance talks to Si
 26. **Uncategorised synced rows** (no rule matched) appear in the check-in's existing Categorize
     step and the ledger's "Needs a category" queue, with no new behavior.
 27. **Never attaches** to a bill, envelope or debt payment
-    ([file-import.md rule 10](file-import.md#10-what-import-never-does)).
+    ([file-import.md rule 10](file-import.md#10-what-import-never-does)). **Amended (0.8.0, #163,
+    ADR-0083):** a synced row a bill's statement name points at is linked to that bill when the
+    amount and the date leave no doubt, and asked about in *Needs you* otherwise
+    ([bills-and-income.md](bills-and-income.md#how-it-shows-on-your-statement-163-080)). Envelopes,
+    debt payments and goals are still never attached.
 28. **Never creates a transfer.** Money moved between two linked accounts arrives as two rows, and
     the existing pairing action joins them ([rule 12](file-import.md#12-pairing-two-rows-into-a-transfer)).
     The same applies to card payments; sync asks no card-payment question.

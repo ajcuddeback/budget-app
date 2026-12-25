@@ -17,6 +17,7 @@ import { MessageKey } from '../../../core/i18n/messages';
 import { TranslatePipe } from '../../../core/i18n/t.pipe';
 import { ErrorAlertComponent } from '../../../shared/components/error-alert.component';
 import { FieldErrorComponent } from '../../../shared/components/field-error.component';
+import { MatchToBillComponent } from '../../bills/components/match-to-bill.component';
 import { ModalDirective } from '../../../shared/components/modal.directive';
 import {
   amount as amountValidator,
@@ -77,6 +78,7 @@ const NOTE_MAX_LENGTH = 500;
     ModalDirective,
     FieldErrorComponent,
     ErrorAlertComponent,
+    MatchToBillComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './transaction-dialog.component.html',
@@ -117,6 +119,13 @@ export class TransactionDialogComponent {
   readonly closed = output<void>();
   /** #97: "Create a rule from this row", for a row with a payee that is not a transfer. */
   readonly ruleRequested = output<void>();
+  /** #163: "Match to a bill" saved a statement name and decided this row; the ledger may differ. */
+  readonly billMatched = output<void>();
+
+  /** Money out: a bill is only ever paid by one. */
+  protected isOutflow(amount: string): boolean {
+    return amount.trim().startsWith('-');
+  }
 
   /** Not every status: see {@link SETTABLE_TRANSACTION_STATUSES}. */
   protected readonly statuses = SETTABLE_TRANSACTION_STATUSES;

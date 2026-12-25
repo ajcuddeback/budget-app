@@ -31,7 +31,7 @@ public class PlanLinkGate {
         this.links = links;
     }
 
-    Optional<Refusal> refusal(Household household, Transaction transaction) {
+    public Optional<Refusal> refusal(Household household, Transaction transaction) {
         Optional<Refusal> structural = structuralRefusal(household, transaction);
         if (structural.isPresent()) {
             return structural;

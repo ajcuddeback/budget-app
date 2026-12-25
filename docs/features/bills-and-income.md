@@ -915,9 +915,10 @@ writes plain rows (`TransactionsCreated`). After the writer has committed, in a 
 own per row, so it never fails a sync or a save. Each row is decided **once**: the decision is a
 row in `bill_match_outcomes`, unique per transaction, written under the row's lock
 (`TransactionLocks.lockInOrder`), so repeated or concurrent syncs and the charge rules' auto-attach
-(which runs first on typed and imported rows) mark it at most once. A scheduled sync has no member
-behind it, so it acts as the household's first owner (the earliest to join); a *Sync now* acts as
-the member who asked.
+(which runs after it on typed and imported rows) mark it at most once. A bank sync has no member
+behind it (a scheduled one never does), so its rows are decided as the household's first owner
+(the earliest to join), through the same role checks a person passes; a typed or imported row is
+decided as the member who wrote it.
 
 **Asked: one item in *Needs you*.** The weekly check-in's *Needs you* list (step 1, and its own card
 on a completed check-in) holds the bill questions beside the bank's *Same one?*, answered at once,
@@ -944,12 +945,30 @@ that row is never marked or asked about again.
 
 **Where statement names are set** (web and phone):
 
-- **The bill form**: *How it shows on your statement*, one text box, filled with the payee of the
-  bill's latest linked payment when the bill has none yet, with a live preview of up to 5 recent
-  money-out rows it matches (*"Matches 3 recent rows: TECO PEOPLES GAS · $65.00 · Nov 3"*). The
-  kind and the account sit behind **More options**. Adding more than one name is done there too.
-- **A transaction**: *Match to a bill* on a money-out row with a payee opens a list of bills; the
-  choice saves *is exactly* that payee (in any account) and then decides that row at once.
+- **The bill form**: *How it shows on your statement*, one text box (the bill's first name), with
+  a live preview 300 ms after typing of the recent money-out rows it matches (*"Matches 3 recent
+  rows, like TECO PEOPLES GAS · $65.00 · Nov 3"*). The kind, the account and more names sit behind
+  **More options**. A bill added from "Looks like a bill" starts with what its link will save
+  (*is exactly* the payee, in its account); any other new bill starts empty, with the bill's name
+  only as the placeholder, so nothing is matched that nobody typed. The names are sent with `PUT`
+  after the bill is saved, and only when they changed; a refusal there keeps the bill and says
+  *"The bill is saved, but not how it shows on your statement."*
+- **A transaction**: *Match to a bill* (web: beside *Create a rule* in the transaction dialog;
+  phone: under it in the transaction sheet) on a money-out row with a payee opens a list of the
+  month's active bills; the choice saves *is exactly* that payee (in any account) and then decides
+  that row at once, saying in one line what happened (*"Saved. TECO is marked paid with this
+  row."*).
+
+**As built.** Web: `StatementNamesFieldComponent` in the bill dialog, `BillQuestionListComponent`
+in the check-in's Needs you (both places it is drawn), the count in `CheckInPromptComponent`,
+`BillMarksLineComponent` on Home, `MatchToBillComponent` in the transaction dialog; data in
+`features/bills/data/statement-names.ts` and `bill-matches.store.ts`. Phone: `StatementNamesField`
+in the bill sheet, `BillQuestionsSection` beside `BankQuestionsSection` in the check-in,
+`BillMarksLine` and the count in Home's check-in card, `MatchToBill` in the transaction sheet;
+data in `features/bills/data/statement_names.dart`. A server without the routes (`404
+request-rejected`) shows none of it on either. New on screen: the bill form gains one field (and
+*More options*); Home gains one line, only while there are marks to review; Needs you gains
+items; the transaction form gains one button.
 
 **Carried over (V91).** Every charge rule (the check-in's *Always*, *Link to a bill*'s *Remember*
 and "Looks like a bill"'s *Add it* / *Already have it*) becomes an *is exactly* statement name for
@@ -967,7 +986,7 @@ another household's is `404`; writes are `OWNER`/`MEMBER`, `requireWriteAccess` 
 | `GET` | `/api/bills/{id}/statement-names` | The bill's names |
 | `PUT` | `/api/bills/{id}/statement-names` | `{names: [{matchText, matchKind?, accountId?}]}`, at most 10, replaces them |
 | `POST` | `/api/bills/{id}/statement-names` | One more, `{matchText, matchKind?, accountId?, transactionId?}`; with a row, decides it at once |
-| `GET` | `/api/statement-names/preview?matchText=&matchKind=&accountId=` | Up to 5 money-out rows of the last 120 days it matches (any member) |
+| `POST` | `/api/statement-names/preview` | `{matchText, matchKind?, accountId?}`: up to 5 money-out rows of the last 120 days it matches, and how many. Writes nothing; any member. A `POST` so the text being typed never lands in a URL |
 | `GET` | `/api/bill-matches` | `{marked: [...], asks: [...], asksTotal}`: unreviewed marks, open questions (at most 50) |
 | `POST` | `/api/bill-matches/{id}/undo` | Undo a mark |
 | `POST` | `/api/bill-matches/{id}/mark-paid` | `{billId, dueDate}`, one of the item's choices |

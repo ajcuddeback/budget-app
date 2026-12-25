@@ -158,6 +158,53 @@ class BillOccurrenceTest {
     }
 
     @Test
+    void unfillingPutsItBackPaidWithNoTransactionAtItsOldAmount() {
+        // #163: Undo of a statement name's mark removes only what the mark did (ADR-0045).
+        BillOccurrence occurrence =
+                occurrence(bill(household(), "42.00", Recurrence.monthly(1)), "42.00");
+        occurrence.markPaid(Money.of("40.00", "GBP"), DUE, null, false, StatusSource.MANUAL, GBP);
+        occurrence.fillTransaction(Money.of("45.00", "GBP"), UUID.randomUUID(), GBP);
+
+        occurrence.unfill(new java.math.BigDecimal("40.00"));
+
+        assertThat(occurrence.isPaidWithoutTransaction()).isTrue();
+        assertThat(occurrence.statusSource()).isEqualTo(StatusSource.MANUAL);
+        assertThat(occurrence.paidDate()).contains(DUE);
+        assertThat(occurrence.actualAmount())
+                .hasValueSatisfying(a -> assertThat(a).isEqualByComparingTo("40.00"));
+    }
+
+    @Test
+    void onlyAPaidOccurrenceWithALinkedRowIsUnfilledAndNeverToANegativeAmount() {
+        BillOccurrence due = occurrence(bill(household(), "42.00", Recurrence.monthly(1)), "42.00");
+        BillOccurrence bare =
+                occurrence(bill(household(), "42.00", Recurrence.monthly(1)), "42.00");
+        bare.markPaid(Money.of("42.00", "GBP"), DUE, null, false, StatusSource.MANUAL, GBP);
+        BillOccurrence recorded =
+                occurrence(bill(household(), "42.00", Recurrence.monthly(1)), "42.00");
+        recorded.markPaid(
+                Money.of("42.00", "GBP"), DUE, UUID.randomUUID(), true, StatusSource.MANUAL, GBP);
+        BillOccurrence linked =
+                occurrence(bill(household(), "42.00", Recurrence.monthly(1)), "42.00");
+        linked.markPaid(
+                Money.of("42.00", "GBP"), DUE, UUID.randomUUID(), false, StatusSource.MANUAL, GBP);
+        java.math.BigDecimal forty = new java.math.BigDecimal("40.00");
+
+        org.assertj.core.api.Assertions.assertThatIllegalStateException()
+                .isThrownBy(() -> due.unfill(forty));
+        org.assertj.core.api.Assertions.assertThatIllegalStateException()
+                .isThrownBy(() -> bare.unfill(forty));
+        org.assertj.core.api.Assertions.assertThatIllegalStateException()
+                .isThrownBy(() -> recorded.unfill(forty));
+        org.assertj.core.api.Assertions.assertThatIllegalArgumentException()
+                .isThrownBy(() -> linked.unfill(new java.math.BigDecimal("-1")));
+        org.assertj.core.api.Assertions.assertThatIllegalArgumentException()
+                .isThrownBy(() -> linked.unfill(null));
+        linked.unfill(java.math.BigDecimal.ZERO);
+        assertThat(linked.isPaidWithoutTransaction()).isTrue();
+    }
+
+    @Test
     void aFilledOccurrenceKeepsItsPaymentWhenItsTransactionIsDeleted() {
         BillOccurrence occurrence =
                 occurrence(bill(household(), "42.00", Recurrence.monthly(1)), "42.00");

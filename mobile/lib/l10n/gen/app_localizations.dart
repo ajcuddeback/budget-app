@@ -5210,6 +5210,264 @@ abstract class AppLocalizations {
   /// **'{count} bank row couldn\'t be read. Type it by hand.'**
   String bank_unreadableOne(String count);
 
+  /// Web en.json "billMatch.account.any".
+  ///
+  /// In en, this message translates to:
+  /// **'Any account'**
+  String get billMatch_account_any;
+
+  /// Web en.json "billMatch.account.label".
+  ///
+  /// In en, this message translates to:
+  /// **'Only in this account'**
+  String get billMatch_account_label;
+
+  /// Web en.json "billMatch.action.markBill".
+  ///
+  /// In en, this message translates to:
+  /// **'Mark {bill} paid'**
+  String billMatch_action_markBill(String bill);
+
+  /// Web en.json "billMatch.action.markPaid".
+  ///
+  /// In en, this message translates to:
+  /// **'Mark paid'**
+  String get billMatch_action_markPaid;
+
+  /// Web en.json "billMatch.action.notThisBill".
+  ///
+  /// In en, this message translates to:
+  /// **'Not this bill'**
+  String get billMatch_action_notThisBill;
+
+  /// Web en.json "billMatch.add".
+  ///
+  /// In en, this message translates to:
+  /// **'Add another name'**
+  String get billMatch_add;
+
+  /// Web en.json "billMatch.ask.fixed".
+  ///
+  /// In en, this message translates to:
+  /// **'Usually {amount}. Is it this bill?'**
+  String billMatch_ask_fixed(String amount);
+
+  /// Web en.json "billMatch.ask.noDate".
+  ///
+  /// In en, this message translates to:
+  /// **'No unpaid {bill} bill near then.'**
+  String billMatch_ask_noDate(String bill);
+
+  /// Web en.json "billMatch.ask.range".
+  ///
+  /// In en, this message translates to:
+  /// **'Usually {low}–{high}. Is it this bill?'**
+  String billMatch_ask_range(String low, String high);
+
+  /// Web en.json "billMatch.ask.severalBills".
+  ///
+  /// In en, this message translates to:
+  /// **'It matches {first} and {second}.'**
+  String billMatch_ask_severalBills(String first, String second);
+
+  /// Web en.json "billMatch.ask.title".
+  ///
+  /// In en, this message translates to:
+  /// **'{bill}: {amount} on {date}'**
+  String billMatch_ask_title(String bill, String amount, String date);
+
+  /// Web en.json "billMatch.ask.titlePayee".
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} to {payee} on {date}'**
+  String billMatch_ask_titlePayee(String amount, String payee, String date);
+
+  /// Web en.json "billMatch.ask.twoDates".
+  ///
+  /// In en, this message translates to:
+  /// **'{bill} has 2 unpaid dates near then.'**
+  String billMatch_ask_twoDates(String bill);
+
+  /// Web en.json "billMatch.field.hint".
+  ///
+  /// In en, this message translates to:
+  /// **'When a bank row has this name and the amount fits, the bill is marked paid.'**
+  String get billMatch_field_hint;
+
+  /// Web en.json "billMatch.field.label".
+  ///
+  /// In en, this message translates to:
+  /// **'How it shows on your statement'**
+  String get billMatch_field_label;
+
+  /// Web en.json "billMatch.field.placeholder".
+  ///
+  /// In en, this message translates to:
+  /// **'For example, {name}'**
+  String billMatch_field_placeholder(String name);
+
+  /// Web en.json "billMatch.field.saveFailed".
+  ///
+  /// In en, this message translates to:
+  /// **'The bill is saved, but not how it shows on your statement. Try again.'**
+  String get billMatch_field_saveFailed;
+
+  /// Web en.json "billMatch.field.text".
+  ///
+  /// In en, this message translates to:
+  /// **'Name on the statement'**
+  String get billMatch_field_text;
+
+  /// Web en.json "billMatch.home.marked".
+  ///
+  /// In en, this message translates to:
+  /// **'Budget Owl marked {count} bills paid'**
+  String billMatch_home_marked(String count);
+
+  /// Web en.json "billMatch.home.markedOne".
+  ///
+  /// In en, this message translates to:
+  /// **'Budget Owl marked 1 bill paid'**
+  String get billMatch_home_markedOne;
+
+  /// Web en.json "billMatch.home.review".
+  ///
+  /// In en, this message translates to:
+  /// **'Review'**
+  String get billMatch_home_review;
+
+  /// Web en.json "billMatch.kind.CONTAINS".
+  ///
+  /// In en, this message translates to:
+  /// **'Contains this'**
+  String get billMatch_kind_CONTAINS;
+
+  /// Web en.json "billMatch.kind.EXACT".
+  ///
+  /// In en, this message translates to:
+  /// **'Is exactly this'**
+  String get billMatch_kind_EXACT;
+
+  /// Web en.json "billMatch.kind.STARTS_WITH".
+  ///
+  /// In en, this message translates to:
+  /// **'Starts with this'**
+  String get billMatch_kind_STARTS_WITH;
+
+  /// Web en.json "billMatch.kind.label".
+  ///
+  /// In en, this message translates to:
+  /// **'Match when the name'**
+  String get billMatch_kind_label;
+
+  /// Web en.json "billMatch.more".
+  ///
+  /// In en, this message translates to:
+  /// **'More options'**
+  String get billMatch_more;
+
+  /// Web en.json "billMatch.others".
+  ///
+  /// In en, this message translates to:
+  /// **'Another name'**
+  String get billMatch_others;
+
+  /// Web en.json "billMatch.preview.none".
+  ///
+  /// In en, this message translates to:
+  /// **'No recent rows have this name.'**
+  String get billMatch_preview_none;
+
+  /// Web en.json "billMatch.preview.one".
+  ///
+  /// In en, this message translates to:
+  /// **'Matches 1 recent row: {payee} · {amount} · {date}'**
+  String billMatch_preview_one(String payee, String amount, String date);
+
+  /// Web en.json "billMatch.preview.some".
+  ///
+  /// In en, this message translates to:
+  /// **'Matches {count} recent rows, like {payee} · {amount} · {date}'**
+  String billMatch_preview_some(String count, String payee, String amount, String date);
+
+  /// Web en.json "billMatch.remove".
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get billMatch_remove;
+
+  /// Web en.json "billMatch.review.done".
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get billMatch_review_done;
+
+  /// Web en.json "billMatch.review.empty".
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing left to review.'**
+  String get billMatch_review_empty;
+
+  /// Web en.json "billMatch.review.item".
+  ///
+  /// In en, this message translates to:
+  /// **'Marked {bill} paid: {amount} from {account} on {date}'**
+  String billMatch_review_item(String bill, String amount, String account, String date);
+
+  /// Web en.json "billMatch.review.title".
+  ///
+  /// In en, this message translates to:
+  /// **'Marked paid for you'**
+  String get billMatch_review_title;
+
+  /// Web en.json "billMatch.review.undo".
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get billMatch_review_undo;
+
+  /// Web en.json "billMatch.review.undoFor".
+  ///
+  /// In en, this message translates to:
+  /// **'Undo {bill}'**
+  String billMatch_review_undoFor(String bill);
+
+  /// Web en.json "billMatch.row.action".
+  ///
+  /// In en, this message translates to:
+  /// **'Match to a bill'**
+  String get billMatch_row_action;
+
+  /// Web en.json "billMatch.row.asked".
+  ///
+  /// In en, this message translates to:
+  /// **'Saved. Check it under Needs you in the check-in.'**
+  String get billMatch_row_asked;
+
+  /// Web en.json "billMatch.row.label".
+  ///
+  /// In en, this message translates to:
+  /// **'Always match “{payee}” to'**
+  String billMatch_row_label(String payee);
+
+  /// Web en.json "billMatch.row.marked".
+  ///
+  /// In en, this message translates to:
+  /// **'Saved. {bill} is marked paid with this row.'**
+  String billMatch_row_marked(String bill);
+
+  /// Web en.json "billMatch.row.noBills".
+  ///
+  /// In en, this message translates to:
+  /// **'Add a bill on Budget first.'**
+  String get billMatch_row_noBills;
+
+  /// Web en.json "billMatch.row.saved".
+  ///
+  /// In en, this message translates to:
+  /// **'Saved. New rows with this name will be matched.'**
+  String get billMatch_row_saved;
+
   /// Web en.json "bills.actualAmount".
   ///
   /// In en, this message translates to:
@@ -14371,6 +14629,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Somebody else changed this while you were editing it. Nothing has been saved.'**
   String get error_stale_version;
+
+  /// Web en.json "error.statement-name-limit-reached".
+  ///
+  /// In en, this message translates to:
+  /// **'This household has as many statement names as it can hold.'**
+  String get error_statement_name_limit_reached;
 
   /// Web en.json "error.terms-first-row-required".
   ///

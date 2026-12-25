@@ -1,0 +1,305 @@
+package com.budgetowl.billmatch.domain;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+import com.budgetowl.billmatch.domain.StatementMatch.Decision;
+import com.budgetowl.billmatch.domain.StatementMatch.MatchedBill;
+import com.budgetowl.billmatch.domain.StatementMatch.Names;
+import com.budgetowl.billmatch.domain.StatementMatch.OpenDate;
+import com.budgetowl.checkin.domain.RuleMatchKind;
+import com.budgetowl.rule.domain.RuleMatcher;
+import com.budgetowl.rule.domain.RuleMatcher.Candidate;
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import org.junit.jupiter.api.Nested;
+import org.junit.jupiter.api.Test;
+
+class StatementMatchTest {
+
+    private static final UUID TECO = UUID.fromString("00000000-0000-4000-8000-000000000001");
+    private static final UUID GAS = UUID.fromString("00000000-0000-4000-8000-000000000002");
+    private static final UUID CHECKING = UUID.fromString("00000000-0000-4000-8000-0000000000c1");
+    private static final UUID SAVINGS = UUID.fromString("00000000-0000-4000-8000-0000000000c2");
+    private static final LocalDate DUE = LocalDate.of(2026, 11, 1);
+
+    private static OpenDate fixed(LocalDate due, String amount) {
+        return new OpenDate(due, new BigDecimal(amount), null, false);
+    }
+
+    private static OpenDate varies(LocalDate due, String amount, String giveOrTake) {
+        return new OpenDate(due, new BigDecimal(amount), new BigDecimal(giveOrTake), false);
+    }
+
+    private static Candidate name(UUID id, RuleMatchKind kind, String text, UUID account) {
+        return new Candidate(id, kind, RuleMatcher.fold(text), account, null, null, null, null);
+    }
+
+    @Nested
+    class TheNamePicksTheBill {
+
+        private final UUID contains = UUID.randomUUID();
+        private final UUID starts = UUID.randomUUID();
+        private final UUID exactly = UUID.randomUUID();
+        private final UUID onlyInSavings = UUID.randomUUID();
+
+        private final Names names =
+                Names.of(
+                        List.of(
+                                name(contains, RuleMatchKind.CONTAINS, "teco", null),
+                                name(starts, RuleMatchKind.STARTS_WITH, "Tampa Elec", null),
+                                name(exactly, RuleMatchKind.EXACT, "PEOPLES GAS", null),
+                                name(onlyInSavings, RuleMatchKind.CONTAINS, "gas co", SAVINGS)),
+                        Map.of(contains, TECO, starts, TECO, exactly, GAS, onlyInSavings, GAS));
+
+        @Test
+        void contains_ignores_case_and_where_the_text_falls() {
+            assertThat(names.billsFor("Pmt TECO Peoples 1103", CHECKING)).containsExactly(TECO);
+            assertThat(names.billsFor("tEcO", CHECKING)).containsExactly(TECO);
+        }
+
+        @Test
+        void starts_with_needs_the_start() {
+            assertThat(names.billsFor("TAMPA ELECTRIC CO", CHECKING)).containsExactly(TECO);
+            assertThat(names.billsFor("PMT TAMPA ELECTRIC", CHECKING)).isEmpty();
+        }
+
+        @Test
+        void is_exactly_needs_the_whole_name_trimmed() {
+            assertThat(names.billsFor("  peoples gas ", CHECKING)).containsExactly(GAS);
+            assertThat(names.billsFor("PEOPLES GAS 1103", CHECKING)).isEmpty();
+        }
+
+        @Test
+        void a_name_limited_to_an_account_matches_only_there() {
+            assertThat(names.billsFor("Metro Gas Co", SAVINGS)).containsExactly(GAS);
+            assertThat(names.billsFor("Metro Gas Co", CHECKING)).isEmpty();
+        }
+
+        @Test
+        void two_names_of_one_bill_are_one_bill_and_a_row_both_bills_name_is_both() {
+            assertThat(names.billsFor("TAMPA ELECTRIC TECO", CHECKING)).containsExactly(TECO);
+            assertThat(names.billsFor("TECO PEOPLES GAS", CHECKING)).containsExactly(TECO);
+            assertThat(names.billsFor("PEOPLES GAS", CHECKING)).containsExactly(GAS);
+            Names shared =
+                    Names.of(
+                            List.of(
+                                    name(contains, RuleMatchKind.CONTAINS, "teco", null),
+                                    name(exactly, RuleMatchKind.CONTAINS, "teco", null)),
+                            Map.of(contains, TECO, exactly, GAS));
+            assertThat(shared.billsFor("TECO", CHECKING)).containsExactly(TECO, GAS);
+        }
+
+        @Test
+        void no_payee_and_no_name_match_nothing() {
+            assertThat(names.billsFor(null, CHECKING)).isEmpty();
+            assertThat(names.billsFor("  ", CHECKING)).isEmpty();
+            assertThat(names.billsFor("ENT", CHECKING))
+                    .as("never the amount, never a guess")
+                    .isEmpty();
+            assertThat(Names.of(List.of(), Map.of()).billsFor("TECO", CHECKING)).isEmpty();
+        }
+
+        @Test
+        void a_name_with_no_bill_is_skipped() {
+            Names orphan =
+                    Names.of(
+                            List.of(name(contains, RuleMatchKind.CONTAINS, "teco", null)),
+                            Map.of());
+            assertThat(orphan.billsFor("TECO", CHECKING)).isEmpty();
+        }
+    }
+
+    @Nested
+    class TheBillsOwnAccount {
+
+        @Test
+        void a_bill_paid_from_another_account_is_not_this_rows() {
+            assertThat(StatementMatch.eligible(List.of(new MatchedBill(TECO, SAVINGS)), CHECKING))
+                    .isEmpty();
+        }
+
+        @Test
+        void a_bill_paid_from_this_account_or_none_is() {
+            assertThat(
+                            StatementMatch.eligible(
+                                    List.of(
+                                            new MatchedBill(TECO, CHECKING),
+                                            new MatchedBill(GAS, null)),
+                                    CHECKING))
+                    .containsExactly(TECO, GAS);
+        }
+
+        @Test
+        void the_same_bill_twice_is_one() {
+            assertThat(
+                            StatementMatch.eligible(
+                                    List.of(
+                                            new MatchedBill(TECO, null),
+                                            new MatchedBill(TECO, null)),
+                                    CHECKING))
+                    .containsExactly(TECO);
+        }
+
+        @Test
+        void a_bill_needs_an_id() {
+            assertThatThrownBy(() -> new MatchedBill(null, null))
+                    .isInstanceOf(NullPointerException.class);
+        }
+    }
+
+    @Nested
+    class TheWindow {
+
+        @Test
+        void a_due_date_up_to_ten_days_before_the_row_is_in_and_eleven_is_out() {
+            assertThat(StatementMatch.inWindow(DUE, DUE.plusDays(10))).isTrue();
+            assertThat(StatementMatch.inWindow(DUE, DUE.plusDays(11))).isFalse();
+        }
+
+        @Test
+        void a_due_date_up_to_five_days_after_the_row_is_in_and_six_is_out() {
+            assertThat(StatementMatch.inWindow(DUE, DUE.minusDays(5))).isTrue();
+            assertThat(StatementMatch.inWindow(DUE, DUE.minusDays(6))).isFalse();
+        }
+
+        @Test
+        void the_due_date_itself_is_in() {
+            assertThat(StatementMatch.inWindow(DUE, DUE)).isTrue();
+        }
+    }
+
+    @Nested
+    class Deciding {
+
+        @Test
+        void one_date_and_the_exact_amount_is_a_mark() {
+            OpenDate only = fixed(DUE, "65.00");
+            Decision decision =
+                    StatementMatch.decide(
+                            TECO, List.of(only), DUE.plusDays(2), new BigDecimal("-65.00"));
+            assertThat(decision).isEqualTo(new Decision.Mark(TECO, only));
+        }
+
+        @Test
+        void a_fixed_amount_a_cent_off_either_way_is_asked() {
+            List<OpenDate> open = List.of(fixed(DUE, "65.00"));
+            assertThat(StatementMatch.decide(TECO, open, DUE, new BigDecimal("-65.01")))
+                    .isEqualTo(new Decision.Ask(AskReason.OUT_OF_RANGE, TECO, DUE));
+            assertThat(StatementMatch.decide(TECO, open, DUE, new BigDecimal("-64.99")))
+                    .isEqualTo(new Decision.Ask(AskReason.OUT_OF_RANGE, TECO, DUE));
+        }
+
+        @Test
+        void an_amount_that_varies_is_in_at_both_ends_and_out_past_them() {
+            List<OpenDate> open = List.of(varies(DUE, "70.00", "10.00"));
+            assertThat(StatementMatch.decide(TECO, open, DUE, new BigDecimal("-60.00")))
+                    .isInstanceOf(Decision.Mark.class);
+            assertThat(StatementMatch.decide(TECO, open, DUE, new BigDecimal("-80.00")))
+                    .isInstanceOf(Decision.Mark.class);
+            assertThat(StatementMatch.decide(TECO, open, DUE, new BigDecimal("-59.99")))
+                    .isEqualTo(new Decision.Ask(AskReason.OUT_OF_RANGE, TECO, DUE));
+            assertThat(StatementMatch.decide(TECO, open, DUE, new BigDecimal("-80.01")))
+                    .isEqualTo(new Decision.Ask(AskReason.OUT_OF_RANGE, TECO, DUE));
+        }
+
+        @Test
+        void the_owners_case_142_on_a_60_to_80_bill_is_asked() {
+            List<OpenDate> open = List.of(varies(DUE, "70.00", "10.00"));
+            assertThat(
+                            StatementMatch.decide(
+                                    TECO, open, DUE.plusDays(2), new BigDecimal("-142.10")))
+                    .isEqualTo(new Decision.Ask(AskReason.OUT_OF_RANGE, TECO, DUE));
+        }
+
+        @Test
+        void two_dates_in_the_window_are_asked_about_the_earlier() {
+            List<OpenDate> open = List.of(fixed(DUE.plusDays(7), "20.00"), fixed(DUE, "20.00"));
+            assertThat(StatementMatch.decide(TECO, open, DUE.plusDays(4), new BigDecimal("-20.00")))
+                    .isEqualTo(new Decision.Ask(AskReason.TWO_DATES, TECO, DUE));
+        }
+
+        @Test
+        void no_date_in_the_window_is_asked_even_with_dates_further_off() {
+            List<OpenDate> open =
+                    List.of(fixed(DUE.minusMonths(1), "65.00"), fixed(DUE.plusMonths(1), "65.00"));
+            assertThat(StatementMatch.decide(TECO, open, DUE, new BigDecimal("-65.00")))
+                    .isEqualTo(new Decision.Ask(AskReason.NO_DATE, TECO, null));
+            assertThat(StatementMatch.decide(TECO, List.of(), DUE, new BigDecimal("-65.00")))
+                    .isEqualTo(new Decision.Ask(AskReason.NO_DATE, TECO, null));
+        }
+
+        @Test
+        void a_monthly_bill_has_one_date_in_the_window_whatever_the_day() {
+            for (int day = 0; day < 31; day++) {
+                LocalDate row = DUE.plusDays(day - 15);
+                List<OpenDate> open =
+                        List.of(
+                                fixed(DUE.minusMonths(1), "65.00"),
+                                fixed(DUE, "65.00"),
+                                fixed(DUE.plusMonths(1), "65.00"));
+                assertThat(StatementMatch.decide(TECO, open, row, new BigDecimal("-65.00")))
+                        .as("row on %s", row)
+                        .isNotEqualTo(
+                                new Decision.Ask(AskReason.TWO_DATES, TECO, DUE.minusMonths(1)))
+                        .isNotEqualTo(new Decision.Ask(AskReason.TWO_DATES, TECO, DUE));
+            }
+        }
+    }
+
+    @Nested
+    class TheRange {
+
+        @Test
+        void a_fixed_range_is_one_amount() {
+            OpenDate date = fixed(DUE, "65.00");
+            assertThat(date.low()).isEqualByComparingTo("65.00");
+            assertThat(date.high()).isEqualByComparingTo("65.00");
+        }
+
+        @Test
+        void a_range_never_goes_below_zero() {
+            OpenDate date = varies(DUE, "5.00", "10.00");
+            assertThat(date.low()).isEqualByComparingTo("0");
+            assertThat(date.high()).isEqualByComparingTo("15.00");
+        }
+
+        @Test
+        void an_open_date_needs_its_date_and_amount() {
+            assertThatThrownBy(() -> new OpenDate(null, BigDecimal.ONE, null, false))
+                    .isInstanceOf(NullPointerException.class);
+            assertThatThrownBy(() -> new OpenDate(DUE, null, null, false))
+                    .isInstanceOf(NullPointerException.class);
+        }
+    }
+
+    @Nested
+    class TheQuestionsChoice {
+
+        @Test
+        void is_the_one_in_the_window_or_the_earliest_there() {
+            OpenDate first = fixed(DUE, "20.00");
+            OpenDate second = fixed(DUE.plusDays(7), "20.00");
+            assertThat(StatementMatch.choiceFor(List.of(second, first), DUE.plusDays(4)))
+                    .contains(first);
+        }
+
+        @Test
+        void else_the_nearest_at_all_and_the_earlier_of_two_as_near() {
+            OpenDate before = fixed(DUE.minusDays(20), "65.00");
+            OpenDate after = fixed(DUE.plusDays(20), "65.00");
+            OpenDate further = fixed(DUE.plusDays(30), "65.00");
+            assertThat(StatementMatch.choiceFor(List.of(further, after, before), DUE))
+                    .contains(before);
+            assertThat(StatementMatch.choiceFor(List.of(further, after), DUE)).contains(after);
+        }
+
+        @Test
+        void is_nothing_with_no_unpaid_date() {
+            assertThat(StatementMatch.choiceFor(List.of(), DUE)).isEmpty();
+        }
+    }
+}

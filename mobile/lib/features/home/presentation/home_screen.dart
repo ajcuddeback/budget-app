@@ -20,7 +20,9 @@ import 'package:budget_owl/features/assets/domain/asset.dart';
 import 'package:budget_owl/features/assets/domain/net_worth_history.dart';
 import 'package:budget_owl/features/assets/presentation/net_worth_history_card.dart';
 import 'package:budget_owl/features/bills/data/bills_repository.dart';
+import 'package:budget_owl/features/bills/data/statement_names.dart';
 import 'package:budget_owl/features/bills/domain/bill.dart';
+import 'package:budget_owl/features/bills/presentation/bill_marks_line.dart';
 import 'package:budget_owl/features/categories/data/categories.dart';
 import 'package:budget_owl/features/check_in/data/check_in_repository.dart';
 import 'package:budget_owl/features/check_in/domain/check_in.dart';
@@ -146,7 +148,13 @@ class HomeScreen extends ConsumerWidget {
                 label: Text(l.envelopes_addToThisMonth),
               ),
             ),
-          _CheckInCard(snapshot: checkIn, canWrite: canWrite),
+          _CheckInCard(
+            snapshot: checkIn,
+            canWrite: canWrite,
+            billAsks: ref.watch(billMatchesProvider).data?.asksTotal ?? 0,
+          ),
+          // One quiet line when bills were marked paid on their own (#163); nothing otherwise.
+          const BillMarksLine(),
           _LeftCard(snapshot: summary, period: period),
           // #30, #31: Home writes nothing, so its tips offer Pay and no Dismiss.
           MonthAdvice(period: period, canWrite: canWrite, dismissible: false),
@@ -291,24 +299,27 @@ class _Read<T> extends ConsumerWidget {
   }
 }
 
-/// 1. Check-in: the prompt that used to sit above the ledger. Hidden on a completed week and on
-/// any failure — a convenience, never a gate.
+/// 1. Check-in: the prompt that used to sit above the ledger. Hidden on a completed week, unless
+/// something still needs you (bank and bill questions, #163: Home's one count of the one Needs you
+/// list), and on any failure — a convenience, never a gate.
 class _CheckInCard extends StatelessWidget {
-  const _CheckInCard({required this.snapshot, required this.canWrite});
+  const _CheckInCard({required this.snapshot, required this.canWrite, this.billAsks = 0});
 
   final Snapshot<Week> snapshot;
   final bool canWrite;
+  final int billAsks;
 
   @override
   Widget build(BuildContext context) {
     final week = snapshot.data;
-    if (week == null || snapshot.error != null || week.status == CheckInStatus.completed) {
+    final completed = week?.status == CheckInStatus.completed;
+    final fromBank = (week?.stepNamed(StepName.whatsNew)?.bankQuestions ?? 0) + billAsks;
+    if (week == null || snapshot.error != null || (completed && fromBank == 0)) {
       return const SizedBox.shrink();
     }
     final l = context.l10n;
     final step = week.stepNamed(StepName.categorize);
-    final uncategorised = step == null ? 0 : step.questions - step.answeredCount;
-    final fromBank = week.stepNamed(StepName.whatsNew)?.bankQuestions ?? 0;
+    final uncategorised = completed || step == null ? 0 : step.questions - step.answeredCount;
     final waiting = (uncategorised < 0 ? 0 : uncategorised) + fromBank;
     final count = intl.NumberFormat.decimalPattern(context.localeName).format(waiting);
     final line = waiting <= 0
@@ -319,7 +330,7 @@ class _CheckInCard extends StatelessWidget {
         : waiting == 1
         ? l.checkIn_prompt_waitingOne
         : l.checkIn_prompt_waiting(count);
-    final action = !canWrite
+    final action = !canWrite || completed
         ? l.debt_open
         : week.status == CheckInStatus.draft
         ? l.checkIn_prompt_continue
@@ -327,7 +338,7 @@ class _CheckInCard extends StatelessWidget {
     return _HomeCard(
       title: l.checkIn_prompt_label,
       children: [
-        Sentence('${l.checkIn_prompt_due} $line'),
+        Sentence(completed ? line : '${l.checkIn_prompt_due} $line'),
         const SizedBox(height: SpaceTokens.s3),
         Align(
           alignment: AlignmentDirectional.centerStart,

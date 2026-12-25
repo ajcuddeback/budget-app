@@ -53,6 +53,21 @@ public final class RuleMatcher {
         return Optional.empty();
     }
 
+    /**
+     * Every rule the row meets, in order. A bill's statement names ask this rather than {@link
+     * #first}: a name two bills share must be seen as two, never settled by order (ADR-0083).
+     *
+     * @param amount signed; the range is on its size
+     */
+    public List<Candidate> all(String payee, UUID accountId, BigDecimal amount) {
+        if (payee == null || payee.isBlank()) {
+            return List.of();
+        }
+        String text = fold(payee);
+        BigDecimal size = amount == null ? null : amount.abs();
+        return ordered.stream().filter(rule -> rule.meets(text, accountId, size)).toList();
+    }
+
     /** How text is compared: trimmed and lower-cased, the same for a rule and a row. */
     public static String fold(String text) {
         return text.strip().toLowerCase(Locale.ROOT);

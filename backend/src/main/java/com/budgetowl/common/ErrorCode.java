@@ -838,6 +838,9 @@ public enum ErrorCode {
     RULE_LIMIT_REACHED("rule-limit-reached", 409, "This household has too many rules"),
     CHARGE_RULE_LIMIT_REACHED(
             "charge-rule-limit-reached", 409, "This household has too many charge rules"),
+    /** #163: a bill's statement names, capped per household. */
+    STATEMENT_NAME_LIMIT_REACHED(
+            "statement-name-limit-reached", 409, "This household has too many statement names"),
 
     /** The planner (ADR-0061, docs/features/planner.md). */
     SCENARIO_LIMIT_REACHED("scenario-limit-reached", 409, "This household has too many scenarios"),

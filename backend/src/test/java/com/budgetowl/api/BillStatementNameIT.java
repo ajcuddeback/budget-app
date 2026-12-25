@@ -1,0 +1,611 @@
+package com.budgetowl.api;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.ZoneOffset;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import org.junit.jupiter.api.DisplayNameGeneration;
+import org.junit.jupiter.api.DisplayNameGenerator;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
+
+/**
+ * A bill matched by how it shows on the statement (#163, ADR-0083), over real HTTP: typed rows (the
+ * bank's own path is {@code BankBillMatchIT}), the questions and their answers, Undo, the charge
+ * rules carried over, and who may do what.
+ */
+@DisplayNameGeneration(DisplayNameGenerator.ReplaceUnderscores.class)
+class BillStatementNameIT extends ApiTestBase {
+
+    private static final JsonMapper JSON = JsonMapper.builder().build();
+
+    private static final LocalDate TODAY = LocalDate.now(ZoneOffset.UTC);
+
+    /** A date at most three days ago whose day of the month every month has. */
+    static final LocalDate DUE = TODAY.getDayOfMonth() <= 28 ? TODAY : TODAY.withDayOfMonth(28);
+
+    static List<AuthorizationIT.Endpoint> everyRoute() {
+        UUID any = UUID.fromString("00000000-0000-4000-8000-00000000f00d");
+        return List.of(
+                new AuthorizationIT.Endpoint("GET", "/api/bills/" + any + "/statement-names", null),
+                new AuthorizationIT.Endpoint(
+                        "PUT",
+                        "/api/bills/" + any + "/statement-names",
+                        "{\"names\":[{\"matchText\":\"TECO\"}]}"),
+                new AuthorizationIT.Endpoint(
+                        "POST",
+                        "/api/bills/" + any + "/statement-names",
+                        "{\"matchText\":\"TECO\"}"),
+                new AuthorizationIT.Endpoint(
+                        "POST", "/api/statement-names/preview", "{\"matchText\":\"TECO\"}"),
+                new AuthorizationIT.Endpoint("GET", "/api/bill-matches", null),
+                new AuthorizationIT.Endpoint("POST", "/api/bill-matches/" + any + "/undo", null),
+                new AuthorizationIT.Endpoint(
+                        "POST",
+                        "/api/bill-matches/" + any + "/mark-paid",
+                        "{\"billId\":\"" + any + "\",\"dueDate\":\"2026-11-01\"}"),
+                new AuthorizationIT.Endpoint(
+                        "POST", "/api/bill-matches/" + any + "/not-this-bill", null),
+                new AuthorizationIT.Endpoint(
+                        "POST", "/api/bill-matches/reviewed", "{\"ids\":[\"" + any + "\"]}"));
+    }
+
+    static List<AuthorizationIT.Endpoint> writes() {
+        return everyRoute().stream()
+                .filter(route -> !route.method().equals("GET"))
+                .filter(route -> !route.path().endsWith("/preview"))
+                .toList();
+    }
+
+    // ------------------------------------------------------------------------------- helpers
+
+    private UUID bill(ApiClient client, String name, String amount, String extra) {
+        ApiResponse made =
+                client.post(
+                        "/api/bills",
+                        """
+                        {"name":"%s","expectedAmount":"%s",
+                         "schedule":{"kind":"MONTHLY","dayOfMonth":%d}%s}
+                        """
+                                .formatted(name, amount, DUE.getDayOfMonth(), extra));
+        assertThat(made.status()).as(made.body()).isEqualTo(201);
+        return UUID.fromString(made.stringField("id"));
+    }
+
+    private UUID names(ApiClient client, UUID bill, String... texts) {
+        StringBuilder body = new StringBuilder("{\"names\":[");
+        for (int i = 0; i < texts.length; i++) {
+            body.append(i == 0 ? "" : ",")
+                    .append("{\"matchText\":\"")
+                    .append(texts[i])
+                    .append("\"}");
+        }
+        ApiResponse put = client.put("/api/bills/" + bill + "/statement-names", body + "]}");
+        assertThat(put.status()).as(put.body()).isEqualTo(200);
+        return bill;
+    }
+
+    private UUID charge(
+            ApiClient client, UUID account, LocalDate date, String amount, String payee) {
+        ApiResponse created =
+                client.post(
+                        "/api/transactions",
+                        """
+                        {"accountId":"%s","date":"%s","amount":"%s","payeeName":"%s"}
+                        """
+                                .formatted(account, date, amount, payee));
+        assertThat(created.status()).as(created.body()).isEqualTo(201);
+        return UUID.fromString(created.stringField("id"));
+    }
+
+    private JsonNode inbox(ApiClient client) {
+        ApiResponse listed = client.get("/api/bill-matches");
+        assertThat(listed.status()).as(listed.body()).isEqualTo(200);
+        return JSON.readTree(listed.body());
+    }
+
+    private Map<String, Object> occurrence(UUID bill) {
+        List<Map<String, Object>> rows =
+                jdbc.queryForList(
+                        "SELECT status, transaction_id, actual_amount, status_source,"
+                                + " recorded_transaction FROM bill_occurrences"
+                                + " WHERE bill_id = ? AND due_date = ?",
+                        bill,
+                        DUE);
+        return rows.isEmpty() ? Map.of("status", "DUE") : rows.getFirst();
+    }
+
+    private BigDecimal balance(ApiClient client, UUID account) {
+        return new BigDecimal(client.get("/api/accounts/" + account).stringField("balance"));
+    }
+
+    private long rows(UUID account) {
+        return jdbc.queryForObject(
+                "SELECT count(*) FROM transactions WHERE account_id = ?", Long.class, account);
+    }
+
+    // --------------------------------------------------------------------------------- marks
+
+    @Test
+    void a_row_named_like_the_bill_in_range_is_linked_once_and_listed() {
+        Household home = seedHousehold();
+        UUID checking = createAccount(home.owner(), "Checking", null);
+        UUID teco = names(home.owner(), bill(home.owner(), "TECO", "65.00", ""), "teco");
+
+        UUID row = charge(home.owner(), checking, DUE, "-65.00", "TECO PEOPLES GAS");
+
+        Map<String, Object> paid = occurrence(teco);
+        assertThat(paid.get("status")).isEqualTo("PAID");
+        assertThat(paid.get("transaction_id")).isEqualTo(row);
+        assertThat(paid.get("status_source")).isEqualTo("AUTO_MATCHED");
+        assertThat(paid.get("recorded_transaction")).isEqualTo(false);
+        assertThat(rows(checking)).as("linked, never a second row").isEqualTo(1);
+        assertThat(balance(home.owner(), checking)).isEqualByComparingTo("35.00");
+        JsonNode marked = inbox(home.viewer()).get("marked");
+        assertThat(marked).hasSize(1);
+        assertThat(marked.get(0).get("billName").asString()).isEqualTo("TECO");
+        assertThat(marked.get(0).get("amount").asString()).isEqualTo("65.0000");
+        assertThat(marked.get(0).get("accountName").asString()).isEqualTo("Checking");
+    }
+
+    @Test
+    void an_amount_that_varies_is_marked_within_its_give_or_take_and_asked_beyond_it() {
+        Household home = seedHousehold();
+        UUID checking = createAccount(home.owner(), "Checking", null);
+        UUID power =
+                names(
+                        home.owner(),
+                        bill(
+                                home.owner(),
+                                "Metro Power",
+                                "70.00",
+                                ",\"amountVaries\":true,\"tolerance\":\"10.00\""),
+                        "metro power");
+
+        charge(home.owner(), checking, DUE.minusDays(2), "-142.10", "METRO POWER");
+
+        assertThat(occurrence(power).get("status")).isEqualTo("DUE");
+        JsonNode asks = inbox(home.owner()).get("asks");
+        assertThat(asks).hasSize(1);
+        JsonNode ask = asks.get(0);
+        assertThat(ask.get("reason").asString()).isEqualTo("OUT_OF_RANGE");
+        assertThat(ask.get("choices").get(0).get("low").asString()).isEqualTo("60.0000");
+        assertThat(ask.get("choices").get(0).get("high").asString()).isEqualTo("80.0000");
+        assertThat(ask.get("choices").get(0).get("dueDate").asString()).isEqualTo(DUE.toString());
+
+        UUID second = createAccount(home.owner(), "Joint", null);
+        charge(home.owner(), second, DUE, "-80.00", "METRO POWER");
+        assertThat(occurrence(power).get("status"))
+                .as("the top of the range is in")
+                .isEqualTo("PAID");
+    }
+
+    @Test
+    void mark_paid_from_a_question_links_that_same_row_and_writes_nothing_else() {
+        Household home = seedHousehold();
+        UUID checking = createAccount(home.owner(), "Checking", null);
+        UUID teco = names(home.owner(), bill(home.owner(), "TECO", "65.00", ""), "teco");
+        UUID row = charge(home.owner(), checking, DUE, "-142.10", "TECO");
+        JsonNode ask = inbox(home.owner()).get("asks").get(0);
+        String id = ask.get("id").asString();
+
+        ApiResponse viewer =
+                home.viewer()
+                        .post(
+                                "/api/bill-matches/" + id + "/mark-paid",
+                                "{\"billId\":\"" + teco + "\",\"dueDate\":\"" + DUE + "\"}");
+        assertThat(viewer.status()).isEqualTo(403);
+        ApiResponse wrongDate =
+                home.owner()
+                        .post(
+                                "/api/bill-matches/" + id + "/mark-paid",
+                                "{\"billId\":\""
+                                        + teco
+                                        + "\",\"dueDate\":\""
+                                        + DUE.plusMonths(1)
+                                        + "\"}");
+        assertThat(wrongDate.status()).as("only the date offered").isEqualTo(409);
+
+        ApiResponse paid =
+                home.owner()
+                        .post(
+                                "/api/bill-matches/" + id + "/mark-paid",
+                                "{\"billId\":\"" + teco + "\",\"dueDate\":\"" + DUE + "\"}");
+
+        assertThat(paid.status()).as(paid.body()).isEqualTo(204);
+        assertThat(occurrence(teco).get("transaction_id")).isEqualTo(row);
+        assertThat(occurrence(teco).get("status_source")).isEqualTo("MANUAL");
+        assertThat(rows(checking)).isEqualTo(1);
+        assertThat(balance(home.owner(), checking)).isEqualByComparingTo("-42.10");
+        assertThat(inbox(home.owner()).get("asks")).isEmpty();
+        assertThat(
+                        home.owner()
+                                .post(
+                                        "/api/bill-matches/" + id + "/mark-paid",
+                                        "{\"billId\":\"" + teco + "\",\"dueDate\":\"" + DUE + "\"}")
+                                .status())
+                .as("answered once")
+                .isEqualTo(409);
+    }
+
+    @Test
+    void undo_unlinks_only_and_the_row_is_never_marked_again() {
+        Household home = seedHousehold();
+        UUID checking = createAccount(home.owner(), "Checking", null);
+        UUID teco = names(home.owner(), bill(home.owner(), "TECO", "65.00", ""), "teco");
+        UUID row = charge(home.owner(), checking, DUE, "-65.00", "TECO");
+        String id = inbox(home.owner()).get("marked").get(0).get("id").asString();
+
+        assertThat(home.viewer().post("/api/bill-matches/" + id + "/undo", null).status())
+                .isEqualTo(403);
+        ApiResponse undone = home.member().post("/api/bill-matches/" + id + "/undo", null);
+
+        assertThat(undone.status()).as(undone.body()).isEqualTo(204);
+        assertThat(occurrence(teco).get("status")).isEqualTo("DUE");
+        assertThat(occurrence(teco).get("transaction_id")).isNull();
+        assertThat(rows(checking)).as("the row stays").isEqualTo(1);
+        assertThat(balance(home.owner(), checking)).isEqualByComparingTo("35.00");
+        assertThat(inbox(home.owner()).get("marked")).isEmpty();
+        assertThat(home.owner().post("/api/bill-matches/" + id + "/undo", null).status())
+                .isEqualTo(409);
+
+        ApiResponse again =
+                home.owner()
+                        .post(
+                                "/api/bills/" + teco + "/statement-names",
+                                "{\"matchText\":\"TECO\",\"matchKind\":\"EXACT\",\"transactionId\":\""
+                                        + row
+                                        + "\"}");
+        assertThat(again.status()).as(again.body()).isEqualTo(201);
+        assertThat(again.stringField("decided")).isEqualTo("NONE");
+        assertThat(occurrence(teco).get("status")).as("never re-marked").isEqualTo("DUE");
+    }
+
+    @Test
+    void a_paid_bill_with_no_row_is_filled_and_undo_puts_it_back_as_it_was() {
+        Household home = seedHousehold();
+        UUID checking = createAccount(home.owner(), "Checking", null);
+        UUID teco = names(home.owner(), bill(home.owner(), "TECO", "65.00", ""), "teco");
+        ApiResponse tick =
+                home.owner()
+                        .put(
+                                "/api/bills/" + teco + "/occurrences/" + DUE,
+                                "{\"status\":\"PAID\",\"actualAmount\":\"64.00\",\"paidDate\":\""
+                                        + DUE
+                                        + "\"}");
+        assertThat(tick.status()).as(tick.body()).isEqualTo(200);
+
+        UUID row = charge(home.owner(), checking, DUE, "-64.00", "TECO");
+
+        assertThat(occurrence(teco).get("transaction_id")).isEqualTo(row);
+        assertThat(occurrence(teco).get("status_source"))
+                .as("a person's paid stays theirs")
+                .isEqualTo("MANUAL");
+        String id = inbox(home.owner()).get("marked").get(0).get("id").asString();
+        assertThat(home.owner().post("/api/bill-matches/" + id + "/undo", null).status())
+                .isEqualTo(204);
+        Map<String, Object> back = occurrence(teco);
+        assertThat(back.get("status")).isEqualTo("PAID");
+        assertThat(back.get("transaction_id")).isNull();
+        assertThat((BigDecimal) back.get("actual_amount")).isEqualByComparingTo("64.00");
+    }
+
+    @Test
+    void reviewed_marks_leave_the_line_and_stay_paid() {
+        Household home = seedHousehold();
+        UUID checking = createAccount(home.owner(), "Checking", null);
+        UUID teco = names(home.owner(), bill(home.owner(), "TECO", "65.00", ""), "teco");
+        charge(home.owner(), checking, DUE, "-65.00", "TECO");
+        String id = inbox(home.owner()).get("marked").get(0).get("id").asString();
+
+        assertThat(
+                        home.viewer()
+                                .post("/api/bill-matches/reviewed", "{\"ids\":[\"" + id + "\"]}")
+                                .status())
+                .isEqualTo(403);
+        assertThat(
+                        home.owner()
+                                .post("/api/bill-matches/reviewed", "{\"ids\":[\"" + id + "\"]}")
+                                .status())
+                .isEqualTo(204);
+
+        assertThat(inbox(home.owner()).get("marked")).isEmpty();
+        assertThat(occurrence(teco).get("status")).isEqualTo("PAID");
+    }
+
+    // ------------------------------------------------------------------------------- asking
+
+    @Test
+    void a_name_two_bills_share_is_asked_never_guessed() {
+        Household home = seedHousehold();
+        UUID checking = createAccount(home.owner(), "Checking", null);
+        UUID electric = names(home.owner(), bill(home.owner(), "TECO", "65.00", ""), "teco");
+        UUID gas = names(home.owner(), bill(home.owner(), "TECO Gas", "65.00", ""), "teco");
+
+        charge(home.owner(), checking, DUE, "-65.00", "TECO PEOPLES");
+
+        assertThat(occurrence(electric).get("status")).isEqualTo("DUE");
+        assertThat(occurrence(gas).get("status")).isEqualTo("DUE");
+        JsonNode ask = inbox(home.owner()).get("asks").get(0);
+        assertThat(ask.get("reason").asString()).isEqualTo("SEVERAL_BILLS");
+        assertThat(ask.get("choices")).hasSize(2);
+        assertThat(ask.get("payeeName").asString()).isEqualTo("TECO PEOPLES");
+    }
+
+    @Test
+    void a_bill_with_no_unpaid_date_near_the_row_is_asked() {
+        Household home = seedHousehold();
+        UUID checking = createAccount(home.owner(), "Checking", null);
+        names(home.owner(), bill(home.owner(), "TECO", "65.00", ""), "teco");
+
+        charge(home.owner(), checking, DUE.minusDays(12), "-65.00", "TECO");
+
+        JsonNode ask = inbox(home.owner()).get("asks").get(0);
+        assertThat(ask.get("reason").asString()).isIn("NO_DATE", "TWO_DATES");
+    }
+
+    @Test
+    void money_in_another_account_than_the_bills_own_and_unnamed_rows_are_left_alone() {
+        Household home = seedHousehold();
+        UUID checking = createAccount(home.owner(), "Checking", null);
+        UUID savings = createAccount(home.owner(), "Savings", null);
+        UUID teco =
+                names(
+                        home.owner(),
+                        bill(
+                                home.owner(),
+                                "TECO",
+                                "65.00",
+                                ",\"paidFromAccountId\":\"" + checking + "\""),
+                        "teco");
+
+        charge(home.owner(), savings, DUE, "-65.00", "TECO");
+        charge(home.owner(), checking, DUE, "65.00", "TECO REFUND");
+        charge(home.owner(), checking, DUE, "-65.00", "ENT");
+
+        assertThat(occurrence(teco).get("status")).isEqualTo("DUE");
+        JsonNode inbox = inbox(home.owner());
+        assertThat(inbox.get("asks")).isEmpty();
+        assertThat(inbox.get("marked")).isEmpty();
+        assertThat(count("bill_match_outcomes")).isZero();
+    }
+
+    @Test
+    void not_this_bill_stops_asking_about_that_row() {
+        Household home = seedHousehold();
+        UUID checking = createAccount(home.owner(), "Checking", null);
+        UUID teco = names(home.owner(), bill(home.owner(), "TECO", "65.00", ""), "teco");
+        charge(home.owner(), checking, DUE, "-99.00", "TECO");
+        String id = inbox(home.owner()).get("asks").get(0).get("id").asString();
+
+        assertThat(home.viewer().post("/api/bill-matches/" + id + "/not-this-bill", null).status())
+                .isEqualTo(403);
+        assertThat(home.owner().post("/api/bill-matches/" + id + "/not-this-bill", null).status())
+                .isEqualTo(204);
+
+        assertThat(inbox(home.owner()).get("asks")).isEmpty();
+        assertThat(occurrence(teco).get("status")).isEqualTo("DUE");
+        assertThat(home.owner().post("/api/bill-matches/" + id + "/not-this-bill", null).status())
+                .isEqualTo(409);
+    }
+
+    @Test
+    void a_question_goes_away_once_the_row_is_linked_some_other_way() {
+        Household home = seedHousehold();
+        UUID checking = createAccount(home.owner(), "Checking", null);
+        UUID teco = names(home.owner(), bill(home.owner(), "TECO", "65.00", ""), "teco");
+        UUID row = charge(home.owner(), checking, DUE, "-99.00", "TECO");
+        assertThat(inbox(home.owner()).get("asks")).hasSize(1);
+
+        ApiResponse linked =
+                home.owner()
+                        .post(
+                                "/api/transactions/" + row + "/plan-link",
+                                "{\"billId\":\"" + teco + "\",\"dueDate\":\"" + DUE + "\"}");
+        assertThat(linked.status()).as(linked.body()).isLessThan(300);
+
+        assertThat(inbox(home.owner()).get("asks")).isEmpty();
+    }
+
+    // -------------------------------------------------------------------------- statement names
+
+    @Test
+    void names_are_replaced_listed_previewed_and_checked() {
+        Household home = seedHousehold();
+        UUID checking = createAccount(home.owner(), "Checking", null);
+        UUID teco = bill(home.owner(), "TECO", "65.00", "");
+        charge(home.owner(), checking, DUE.minusMonths(1), "-64.00", "TECO PEOPLES GAS");
+        charge(home.owner(), checking, DUE.minusMonths(1), "-12.00", "Corner shop");
+
+        ApiResponse put =
+                home.owner()
+                        .put(
+                                "/api/bills/" + teco + "/statement-names",
+                                "{\"names\":[{\"matchText\":\"  teco \"},{\"matchText\":\"TECO\"},"
+                                        + "{\"matchText\":\"TAMPA ELECTRIC\",\"matchKind\":\"STARTS_WITH\","
+                                        + "\"accountId\":\""
+                                        + checking
+                                        + "\"}]}");
+        assertThat(put.status()).as(put.body()).isEqualTo(200);
+        JsonNode listed =
+                JSON.readTree(home.viewer().get("/api/bills/" + teco + "/statement-names").body());
+        assertThat(listed.get("names")).as("the same name once, trimmed").hasSize(2);
+        assertThat(listed.get("names").get(0).get("matchKind").asString()).isEqualTo("CONTAINS");
+        assertThat(listed.get("names").get(1).get("accountName").asString()).isEqualTo("Checking");
+
+        JsonNode preview =
+                JSON.readTree(
+                        home.viewer().get("/api/statement-names/preview?matchText=teco").body());
+        assertThat(preview.get("matched").asInt()).isEqualTo(1);
+        assertThat(preview.get("rows").get(0).get("payeeName").asString())
+                .isEqualTo("TECO PEOPLES GAS");
+
+        assertThat(
+                        home.owner()
+                                .put(
+                                        "/api/bills/" + teco + "/statement-names",
+                                        "{\"names\":[{\"matchText\":\"" + "x".repeat(81) + "\"}]}")
+                                .status())
+                .isEqualTo(400);
+        assertThat(
+                        home.owner()
+                                .put(
+                                        "/api/bills/" + teco + "/statement-names",
+                                        "{\"names\":[{\"matchText\":\"   \"}]}")
+                                .status())
+                .isEqualTo(400);
+        assertThat(
+                        home.owner()
+                                .put(
+                                        "/api/bills/" + UUID.randomUUID() + "/statement-names",
+                                        "{\"names\":[]}")
+                                .status())
+                .isEqualTo(404);
+        assertThat(
+                        home.owner()
+                                .put(
+                                        "/api/bills/" + teco + "/statement-names",
+                                        "{\"names\":[{\"matchText\":\"x\",\"accountId\":\""
+                                                + UUID.randomUUID()
+                                                + "\"}]}")
+                                .status())
+                .isEqualTo(404);
+        StringBuilder eleven = new StringBuilder("{\"names\":[");
+        for (int i = 0; i < 11; i++) {
+            eleven.append(i == 0 ? "" : ",").append("{\"matchText\":\"n").append(i).append("\"}");
+        }
+        assertThat(
+                        home.owner()
+                                .put("/api/bills/" + teco + "/statement-names", eleven + "]}")
+                                .status())
+                .isEqualTo(400);
+
+        assertThat(
+                        home.owner()
+                                .put("/api/bills/" + teco + "/statement-names", "{\"names\":[]}")
+                                .status())
+                .isEqualTo(200);
+        assertThat(count("bill_statement_names")).isZero();
+    }
+
+    @Test
+    void match_to_a_bill_from_a_row_saves_the_name_and_decides_that_row() {
+        Household home = seedHousehold();
+        UUID checking = createAccount(home.owner(), "Checking", null);
+        UUID teco = bill(home.owner(), "TECO", "65.00", "");
+        UUID row = charge(home.owner(), checking, DUE, "-65.00", "TECO");
+        assertThat(occurrence(teco).get("status")).isEqualTo("DUE");
+
+        ApiResponse added =
+                home.owner()
+                        .post(
+                                "/api/bills/" + teco + "/statement-names",
+                                "{\"matchText\":\"TECO\",\"matchKind\":\"EXACT\",\"transactionId\":\""
+                                        + row
+                                        + "\"}");
+
+        assertThat(added.status()).as(added.body()).isEqualTo(201);
+        assertThat(added.stringField("decided")).isEqualTo("MARKED");
+        assertThat(occurrence(teco).get("transaction_id")).isEqualTo(row);
+        assertThat(
+                        home.owner()
+                                .post(
+                                        "/api/bills/" + teco + "/statement-names",
+                                        "{\"matchText\":\"TECO\",\"transactionId\":\""
+                                                + UUID.randomUUID()
+                                                + "\"}")
+                                .status())
+                .isEqualTo(404);
+    }
+
+    @Test
+    void every_charge_rule_keeps_a_statement_name_and_takes_it_when_it_goes() {
+        Household home = seedHousehold();
+        UUID checking = createAccount(home.owner(), "Checking", null);
+        UUID teco = bill(home.owner(), "TECO", "65.00", "");
+        UUID row = charge(home.owner(), checking, DUE.minusMonths(1), "-65.00", "TECO PEOPLES");
+        UUID payee =
+                jdbc.queryForObject(
+                        "SELECT payee_id FROM transactions WHERE id = ?", UUID.class, row);
+
+        ApiResponse linked =
+                home.owner()
+                        .post(
+                                "/api/bill-suggestions/links",
+                                "{\"payeeId\":\"%s\",\"accountId\":\"%s\",\"billId\":\"%s\"}"
+                                        .formatted(payee, checking, teco));
+        assertThat(linked.status()).as(linked.body()).isEqualTo(204);
+
+        JsonNode listed =
+                JSON.readTree(home.owner().get("/api/bills/" + teco + "/statement-names").body());
+        assertThat(listed.get("names")).hasSize(1);
+        assertThat(listed.get("names").get(0).get("matchKind").asString()).isEqualTo("EXACT");
+        assertThat(listed.get("names").get(0).get("matchText").asString())
+                .isEqualTo("TECO PEOPLES");
+        assertThat(listed.get("names").get(0).get("accountId").asString())
+                .isEqualTo(checking.toString());
+
+        UUID rule = jdbc.queryForObject("SELECT id FROM charge_rules", UUID.class);
+        assertThat(home.owner().delete("/api/charge-rules/" + rule).status()).isEqualTo(204);
+        assertThat(count("bill_statement_names")).as("unmapped, both go").isZero();
+
+        home.owner()
+                .post(
+                        "/api/bill-suggestions/links",
+                        "{\"payeeId\":\"%s\",\"accountId\":\"%s\",\"billId\":\"%s\"}"
+                                .formatted(payee, checking, teco));
+        assertThat(
+                        home.owner()
+                                .put("/api/bills/" + teco + "/statement-names", "{\"names\":[]}")
+                                .status())
+                .isEqualTo(200);
+        assertThat(count("charge_rules")).as("removing the name removes its rule").isZero();
+    }
+
+    // --------------------------------------------------------------------------------- access
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("writes")
+    void a_viewer_is_refused_every_write(AuthorizationIT.Endpoint endpoint) {
+        Household home = seedHousehold();
+
+        assertThat(endpoint.callWith(home.viewer()).status()).isEqualTo(403);
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("writes")
+    void a_session_write_needs_its_csrf_token(AuthorizationIT.Endpoint endpoint) {
+        Household home = seedHousehold();
+
+        ApiResponse response = endpoint.callWith(home.owner().withoutCsrfToken());
+
+        assertThat(response.status()).isEqualTo(403);
+        assertThat(response.stringField("code")).isEqualTo("csrf-token-required");
+    }
+
+    @Test
+    void the_phone_reads_and_writes_with_its_bearer_token_and_no_csrf_token() {
+        Household home = seedHousehold();
+        UUID teco = bill(home.owner(), "TECO", "65.00", "");
+        ApiClient phone = mobile(OWNER_EMAIL, OWNER_SECRET, "Ada's phone").withoutCsrfToken();
+
+        assertThat(
+                        phone.put(
+                                        "/api/bills/" + teco + "/statement-names",
+                                        "{\"names\":[{\"matchText\":\"TECO\"}]}")
+                                .status())
+                .isEqualTo(200);
+        assertThat(phone.get("/api/bill-matches").status()).isEqualTo(200);
+    }
+
+    private long count(String table) {
+        return jdbc.queryForObject("SELECT count(*) FROM " + table, Long.class);
+    }
+}

@@ -94,6 +94,11 @@ import {
 } from '../fixtures/pay-a-card.js';
 import { ASSET_API } from '../fixtures/asset-api.generated.js';
 import { type AdviceMode, demoAdvice } from '../fixtures/advice.js';
+import {
+  DEMO_BILL_MATCHES,
+  DEMO_STATEMENT_NAMES,
+  DEMO_STATEMENT_PREVIEW,
+} from '../fixtures/bill-matches.js';
 import { DEMO_CASH_BACK, DEMO_CASH_BACK_REPORT } from '../fixtures/cash-back.js';
 import {
   DEMO_BILL_SUGGESTIONS,
@@ -661,6 +666,13 @@ export type MockOptions = {
    */
   rules?: 'demo' | 'unsupported';
   /**
+   * A bill's statement names and what they marked or ask (#163). `unsupported` (default) answers
+   * their routes with 404, as a server a release behind does, so every other capture is what it
+   * was; `demo` has two marks, one question and Phone's statement name (`fixtures/bill-matches.ts`),
+   * stateful per page: Undo, Done, Mark paid and Not this bill move them.
+   */
+  billMatches?: 'demo' | 'unsupported';
+  /**
    * Credit limits and usage (#64, #31). `unsupported` (default) sends no `usage` on the card's
    * page and answers `/api/card-usage` with 404, as a server a release behind does, so every other
    * capture is what it was; `demo` has the Travel Card's usage and the default thresholds, kept per
@@ -1009,6 +1021,9 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
   /** The Travel Card's cash back, moved by Record cash back, Undo and the rate. */
   const cashBackMode = options.cashBack ?? 'unsupported';
   const rulesMode = options.rules ?? 'unsupported';
+  const billMatchesMode = options.billMatches ?? 'unsupported';
+  let billMatches = structuredClone(DEMO_BILL_MATCHES);
+  const statementNames = structuredClone(DEMO_STATEMENT_NAMES);
   let rules = structuredClone(DEMO_RULES) as Record<string, unknown>[];
   let billSuggestions = structuredClone(DEMO_BILL_SUGGESTIONS) as Record<string, unknown>[];
   const rulesPage = () => ({
@@ -1314,6 +1329,75 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
     if (at === 'POST /api/notification-settings/test') {
       Object.assign(notificationSettings, { lastSuccessAt: SETTINGS_SAVED_AT });
       return json(route, 200, { delivered: true, failure: null, status: null });
+    }
+
+    // ---- statement names (#163) ---------------------------------------------------------------
+    if (
+      /^\/api\/(bill-matches|statement-names)(\/|$)/.test(url.pathname) ||
+      /^\/api\/bills\/[^/]+\/statement-names$/.test(url.pathname)
+    ) {
+      if (billMatchesMode === 'unsupported') {
+        return json(
+          route,
+          404,
+          { status: 404, code: 'request-rejected', title: 'Request rejected' },
+          'application/problem+json',
+        );
+      }
+      if (session === 'viewer' && method !== 'GET' && !url.pathname.endsWith('/preview')) {
+        return json(
+          route,
+          403,
+          { status: 403, code: 'read-only-role', title: 'Read-only role' },
+          'application/problem+json',
+        );
+      }
+      if (at === 'GET /api/bill-matches') return json(route, 200, billMatches);
+      if (at === 'POST /api/statement-names/preview')
+        return json(route, 200, DEMO_STATEMENT_PREVIEW);
+      const named = /^\/api\/bills\/([^/]+)\/statement-names$/.exec(url.pathname);
+      if (named && method === 'GET') {
+        return json(route, 200, { names: statementNames[named[1]] ?? [] });
+      }
+      if (named && method === 'PUT') {
+        const sent = (field('names') as Record<string, unknown>[] | undefined) ?? [];
+        statementNames[named[1]] = sent.map((one, index) => ({
+          id: `name-new-${index + 1}`,
+          accountId: null,
+          accountName: null,
+          ...one,
+        }));
+        return json(route, 200, { names: statementNames[named[1]] });
+      }
+      if (named && method === 'POST') {
+        return json(route, 201, {
+          name: {
+            id: 'name-new',
+            matchKind: 'EXACT',
+            matchText: field('matchText'),
+            accountId: null,
+            accountName: null,
+          },
+          decided: 'MARKED',
+        });
+      }
+      const answered = /^\/api\/bill-matches\/([^/]+)\/(undo|mark-paid|not-this-bill)$/.exec(
+        url.pathname,
+      );
+      if (answered) {
+        billMatches = {
+          ...billMatches,
+          marked: billMatches.marked.filter((one) => one.id !== answered[1]),
+          asks: billMatches.asks.filter((one) => one.id !== answered[1]),
+        };
+        billMatches.asksTotal = billMatches.asks.length;
+        return route.fulfill({ status: 204 });
+      }
+      if (at === 'POST /api/bill-matches/reviewed') {
+        billMatches = { ...billMatches, marked: [] };
+        return route.fulfill({ status: 204 });
+      }
+      return problem(route, DEMO_PROBLEMS.notFound);
     }
 
     // ---- rules (#97) and "Looks like a bill" (#98) --------------------------------------------
