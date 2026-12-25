@@ -305,7 +305,9 @@ public class BankLinkService {
     private BankViews.ProviderList kept(UUID actorId, UUID connectionId) {
         UUID householdId = memberships.requireOwnership(actorId).household().id();
         BankConnection connection = rules.require(connectionId, householdId);
-        rules.requireConfigured();
+        // Switched off (ADR-0077), the kept list is refused like a fresh one: Link accounts is a
+        // step towards asking the bank. After the household check, so another's id is still 404.
+        rules.requireSwitchedOn();
         rules.requireStanding(connection);
         Instant listedAt = connection.accountsListedAt();
         if (listedAt == null || !listedAt.plus(LIST_REUSE).isAfter(clock.instant())) {

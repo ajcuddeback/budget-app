@@ -138,6 +138,29 @@ class BankSwitchIT extends BankTestBase {
     }
 
     @Test
+    void a_list_kept_from_minutes_ago_is_refused_too_while_off() {
+        // The kept list (rule 15c) is shown without asking the bank, so it needs its own check.
+        Household home = seedHousehold();
+        Household other = seedHousehold();
+        bank("b1", "Everyday").row("t1", daysAgo(2), "-12.50", "Corner shop");
+        UUID connection = connect(home.owner());
+        listBankAccounts(home.owner(), connection);
+        String kept = "/api/bank-connections/" + connection + "/provider-accounts";
+        assertThat(home.owner().post(kept, "{}").status()).isEqualTo(200);
+        int asked = FAKE.requests.size();
+
+        switchOff();
+        ApiResponse refused = home.owner().post(kept, "{}");
+        ApiResponse foreign = other.owner().post(kept, "{}");
+
+        assertThat(refused.status()).as(refused.body()).isEqualTo(409);
+        assertThat(refused.stringField("code")).isEqualTo("bank-connections-off");
+        // Another household's connection is still not found, switch or no switch.
+        assertThat(foreign.status()).as(foreign.body()).isEqualTo(404);
+        assertThat(FAKE.requests).hasSize(asked);
+    }
+
+    @Test
     void while_off_nothing_asks_the_bank_and_everything_already_synced_stays() {
         Household home = seedHousehold();
         UUID account = createAccount(home.owner(), "Checking", null);
