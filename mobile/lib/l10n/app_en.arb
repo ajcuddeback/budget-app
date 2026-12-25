@@ -14128,6 +14128,10 @@
   "@error_transaction_already_planned_check_in": {
     "description": "Web en.json \"error.transaction-already-planned.check-in\"."
   },
+  "error_transaction_pays_a_debt": "This paid toward a debt. Remove that payment first to change the amount or month.",
+  "@error_transaction_pays_a_debt": {
+    "description": "Web en.json \"error.transaction-pays-a-debt\"."
+  },
   "error_transaction_recorded_by_bill": "A bill payment recorded this, so it can't also go in an envelope.",
   "@error_transaction_recorded_by_bill": {
     "description": "Web en.json \"error.transaction-recorded-by-bill\"."

@@ -5,6 +5,8 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { apiErrorInterceptor } from '../../../core/http.interceptors';
+import { errorMessage } from '../../../core/i18n/error-text';
+import { apiError } from '../../../testing/helpers';
 import { I18nService } from '../../../core/i18n/i18n.service';
 import { DebtChip } from '../../transactions/data/transaction.models';
 import { BillMatchesStore } from '../data/bill-matches.store';
@@ -403,5 +405,19 @@ describe('Match to a bill or debt (#170)', () => {
 
     expect(el.textContent).toContain('Removed. The row stays in your account.');
     expect(fixture.componentInstance.matched).toBe(1);
+  });
+});
+
+describe('Editing a row a debt payment names (#170)', () => {
+  it('says in one plain line to remove the payment first', async () => {
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(), provideHttpClientTesting()],
+    });
+    const i18n = TestBed.inject(I18nService);
+    await i18n.use('en-US');
+
+    expect(errorMessage(i18n, apiError(409, 'transaction-pays-a-debt'))).toBe(
+      'This paid toward a debt. Remove that payment first to change the amount or month.',
+    );
   });
 });

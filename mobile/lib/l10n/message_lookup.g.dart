@@ -2549,6 +2549,7 @@ String? lookupMessage(
     'error.terms-first-row-required' => l.error_terms_first_row_required,
     'error.transaction-already-planned' => l.error_transaction_already_planned,
     'error.transaction-already-planned.check-in' => l.error_transaction_already_planned_check_in,
+    'error.transaction-pays-a-debt' => l.error_transaction_pays_a_debt,
     'error.transaction-recorded-by-bill' => l.error_transaction_recorded_by_bill,
     'error.transaction-recorded-by-debt-payment' => l.error_transaction_recorded_by_debt_payment,
     'error.transaction-recorded-by-goal' => l.error_transaction_recorded_by_goal,

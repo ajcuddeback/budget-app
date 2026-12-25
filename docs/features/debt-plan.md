@@ -1348,20 +1348,22 @@ from the Pay extra sheet. Now any money-out row can be named as a debt's payment
 the row.
 
 **Match to a bill or debt** (web: the transaction dialog; phone: the transaction sheet). #163's
-*Match to a bill* button is renamed; it stays **one button**. Its picker, *Match this row to*, lists
-the month's active bills (as before, only for a row with a payee: a bill choice saves the payee as
-a statement name) and the household's **open debts**: not archived, not paid off, in the row's
-currency, and **not a card the plan reads from its account** (`balanceFromAccount`), which is paid
-with *Pay a card*; when the household has one, a line says *"Paying a card? Use Pay a card on
-Transactions."*.
+*Match to a bill* button is renamed; it stays **one button**, in the form's body (not the sticky
+footer), and never on a split row. It opens *Match this row to*: the month's active bills (as
+before, only for a row with a payee: a bill choice saves the payee as a statement name) and the
+household's **open debts** (not archived, not paid off, in the row's currency, and **not a card the
+plan reads from its account**, `balanceFromAccount`, which is paid with *Pay a card*; when the
+household has one, a line says *"Paying a card? Use Pay a card on Transactions."*). Each is a chip,
+and **a tap applies it**: the form keeps its one Save and Cancel (owner, 0.8.0).
 
 - Picking a debt calls `POST /api/debts/{id}/payments` with `transactionId` (the row),
   `paidDate` and `amount` from the row and `recordTransaction: false`. **No second row is written:
   the money already moved** (rule 13, ADR-0045). The account does not move; the debt does.
 - With a planned extra for that debt in the row's month with something left (its own, or *Let the
-  plan decide* sending it here, the log form's `openExtrasFor`), the picker offers *Counts toward
-  {Month}'s planned extra* (off by default). Ticked, the part is what is left, capped at the row:
-  the existing part rules, checked under the debt's and the planned extra's locks.
+  plan decide* sending it here, the log form's `openExtrasFor`), *Counts toward {Month}'s planned
+  extra* appears under the result, unticked. Ticking it corrects the payment at once (`PATCH` with
+  `plannedExtraId` and the part: what is left, capped at the row); unticking clears the link. The
+  existing part rules apply, checked under the debt's and the planned extra's locks.
 - A row already a debt's payment (the ledger's new `debtPayment` chip, *Debt: Car loan*) shows
   *Paid toward {debt}* and **Remove** in the button's place. Remove is `DELETE
   /api/debts/{id}/payments/{paymentId}`: the payment goes, **the row stays** (undo removes only what
@@ -1386,11 +1388,21 @@ loan's). Before #170 the server accepted any row of the household here; nothing 
 relied on that.
 
 **A linked row is owned.** Nothing else may claim it, and every route says so: a second debt (`409
-conflict`), a bill's attach (`409 transaction-already-planned`, `PeriodLedgerRepository.OWNED`),
+conflict`), an envelope entry, a goal contribution, a bill's *Paid from* link or a paycheck's
+deposit (`409 transaction-already-planned`, `RecordedTransactionGuard.requireNotRecordedByDebtPayment`,
+which refuses a row any payment names, linked or recorded), a bill's attach (`409
+transaction-already-planned`, `PeriodLedgerRepository.OWNED`),
 the statement-name matcher (decides nothing), an investment filing (`409`), the bank's auto-pair
 (`BankPairRowRepository` excludes `OWNED`), *Same one?* (`RecordedRows.amountHolds` says `DEBT`), and
 **splitting** (`409 transaction-split`, `params.reason` `debt-payment`). A row a payment *recorded*
 may still be split, as before (#96).
+
+**A linked row keeps its amount, sign and month** while the payment names it (security review,
+0.8.0): a ledger edit that changes the amount or sign, or moves the date into another month, is `409
+transaction-pays-a-debt` (*"This paid toward a debt. Remove that payment first to change the amount
+or month."*). Payee, category, note, status and a date in the same month stay editable. A
+correction of the payment is checked against the row after both its changes, so a bigger amount or a
+move to a smaller row is `400 more-than-the-row`, as a log is.
 
 **Count the extra** (in the one *Needs you*). When a money-out row matches a debt's bill by its
 statement name (#163), its amount is **above the top of the bill's range**, and the row's month has a
@@ -1427,7 +1439,8 @@ linked *after* that day's sync shows below the bank's figure until the next sync
 
 **Tests.** `ExtraCountTest` (the extra and its edges, which planned extra), `DebtLinkIT` (typed,
 imported and synced rows; the row's date; never more than the row; the planned extra; Remove keeps
-the row; every refusal; ownership against bills, the matcher, splits and investments; Count the
+the row; every refusal; envelopes and goals refusing a linked row; amount, sign and month held;
+corrections checked; ownership against bills, the matcher, splits and investments; Count the
 extra Yes, No, the cap, no offer, undo, a gone offer; VIEWER `403` and another household's ids
 `404`; the account balance never moving), `BankPairIT.aRowADebtPaymentNames…`,
 `BankLoanIT.aPaymentLinkedToARow…`; web `debt-link.spec.ts`; phone `debt_link_test.dart`,

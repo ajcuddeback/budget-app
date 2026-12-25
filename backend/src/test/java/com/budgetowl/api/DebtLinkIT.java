@@ -262,6 +262,106 @@ class DebtLinkIT extends ImportApiTestBase {
     }
 
     @Test
+    void an_envelope_or_a_goal_refuses_a_row_a_debt_payment_names() {
+        // Security review M1: the owned check holds both ways, so the row never counts twice.
+        Home h = home(false);
+        UUID row = charge(h, DUE, "-65.00", "Acme Auto");
+        assertThat(link(h.client(), h.loan(), row, "65.00", "").status()).isEqualTo(201);
+        ApiResponse envelope =
+                h.client()
+                        .post(
+                                "/api/envelopes",
+                                "{\"name\":\"Car\",\"period\":\"%s\",\"amount\":\"100.00\"}"
+                                        .formatted(MONTH));
+        assertThat(envelope.status()).as(envelope.body()).isEqualTo(201);
+        ApiResponse goal =
+                h.client().post("/api/goals", "{\"name\":\"Fund\",\"targetAmount\":\"6000\"}");
+        assertThat(goal.status()).as(goal.body()).isEqualTo(201);
+
+        assertRefused(
+                h.client()
+                        .post(
+                                "/api/envelopes/" + envelope.stringField("id") + "/entries",
+                                "{\"transactionId\":\"%s\"}".formatted(row)),
+                409,
+                "transaction-already-planned");
+        assertRefused(
+                h.client()
+                        .post(
+                                "/api/goals/" + goal.stringField("id") + "/contributions",
+                                "{\"amount\":\"65\",\"date\":\"%s\",\"transactionId\":\"%s\"}"
+                                        .formatted(DUE, row)),
+                409,
+                "transaction-already-planned");
+        assertThat(count("envelope_entries")).isZero();
+        assertThat(count("goal_contributions")).isZero();
+    }
+
+    @Test
+    void a_linked_row_keeps_its_amount_sign_and_month_until_the_payment_is_removed() {
+        // Security review M2: the payment is that amount in that month.
+        Home h = home(false);
+        UUID row = charge(h, DUE, "-500.00", "Acme Auto");
+        ApiResponse linked = link(h.client(), h.loan(), row, "500.00", "");
+        assertThat(linked.status()).isEqualTo(201);
+        BigDecimal account = balance(h);
+
+        assertRefused(edit(h, row, "\"amount\":\"-50.00\""), 409, "transaction-pays-a-debt");
+        assertRefused(edit(h, row, "\"amount\":\"500.00\""), 409, "transaction-pays-a-debt");
+        assertRefused(
+                edit(h, row, "\"date\":\"%s\"".formatted(DUE.minusMonths(1))),
+                409,
+                "transaction-pays-a-debt");
+        assertThat(balance(h)).isEqualTo(account);
+
+        ApiResponse renamed = edit(h, row, "\"payeeName\":\"Ally\",\"note\":\"car\"");
+        assertThat(renamed.status()).as(renamed.body()).isEqualTo(200);
+        ApiResponse sameMonth = edit(h, row, "\"date\":\"%s\"".formatted(DUE.withDayOfMonth(1)));
+        assertThat(sameMonth.status()).as(sameMonth.body()).isEqualTo(200);
+
+        h.client().delete("/api/debts/" + h.loan() + "/payments/" + linked.stringField("id"));
+        ApiResponse freed = edit(h, row, "\"amount\":\"-50.00\"");
+        assertThat(freed.status()).as(freed.body()).isEqualTo(200);
+    }
+
+    @Test
+    void a_correction_is_checked_against_the_row_after_both_changes() {
+        // Security review L1: a bigger amount, or the payment moved to a smaller row, is refused.
+        Home h = home(false);
+        UUID big = charge(h, DUE, "-400.00", "Acme Auto");
+        UUID small = charge(h, DUE, "-100.00", "Acme Auto");
+        ApiResponse linked = link(h.client(), h.loan(), big, "300.00", "");
+        assertThat(linked.status()).isEqualTo(201);
+        String payment = "/api/debts/" + h.loan() + "/payments/" + linked.stringField("id");
+        long version = linked.numberField("version");
+
+        ApiResponse bumped =
+                h.client()
+                        .patch(
+                                payment,
+                                "{\"version\":%d,\"amount\":\"400.01\"}".formatted(version));
+        assertThat(bumped.status()).as(bumped.body()).isEqualTo(400);
+        assertThat(bumped.body()).contains("more-than-the-row");
+        ApiResponse moved =
+                h.client()
+                        .patch(
+                                payment,
+                                "{\"version\":%d,\"transactionId\":\"%s\"}"
+                                        .formatted(version, small));
+        assertThat(moved.status()).as(moved.body()).isEqualTo(400);
+        assertThat(moved.body()).contains("more-than-the-row");
+
+        ApiResponse fits =
+                h.client()
+                        .patch(
+                                payment,
+                                "{\"version\":%d,\"amount\":\"100.00\",\"transactionId\":\"%s\"}"
+                                        .formatted(version, small));
+        assertThat(fits.status()).as(fits.body()).isEqualTo(200);
+        assertThat(fits.stringField("transactionId")).isEqualTo(small.toString());
+    }
+
+    @Test
     void a_viewer_may_not_link_and_another_households_row_or_debt_is_not_found() {
         Home h = home(false);
         UUID row = charge(h, DUE, "-50.00", "Acme Auto");
@@ -615,6 +715,14 @@ class DebtLinkIT extends ImportApiTestBase {
                 "/api/debts/" + debt + "/payments",
                 "{\"paidDate\":\"%s\",\"amount\":\"%s\",\"transactionId\":\"%s\",\"recordTransaction\":false%s}"
                         .formatted(DUE, amount, row, more));
+    }
+
+    private ApiResponse edit(Home h, UUID row, String fields) {
+        long version = ledgerRow(h, row).get("version").asLong();
+        return h.client()
+                .patch(
+                        "/api/transactions/" + row,
+                        "{\"version\":%d,%s}".formatted(version, fields));
     }
 
     private static ApiResponse attach(ApiClient client, UUID row, UUID bill) {

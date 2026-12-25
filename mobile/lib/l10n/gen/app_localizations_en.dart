@@ -9305,6 +9305,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Another answer this week already uses that transaction.';
 
   @override
+  String get error_transaction_pays_a_debt =>
+      'This paid toward a debt. Remove that payment first to change the amount or month.';
+
+  @override
   String get error_transaction_recorded_by_bill =>
       'A bill payment recorded this, so it can\'t also go in an envelope.';
 

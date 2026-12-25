@@ -40,8 +40,8 @@ transaction is recorded, and your balance doesn't change.
 4. Select **Save**.
 
 You can also start from a transaction: go to **Transactions**, select **Edit** on a payment, then
-**Match to a bill or debt**. Choose the bill under **Bills** and select **Save**. That payment is
-matched straight away. To make it a debt payment instead, choose the debt under **Debts**; see
+**Match to a bill or debt**, then select the bill under **Bills**. That payment is matched straight
+away. To make it a debt payment instead, choose the debt under **Debts**; see
 [Plan an extra payment](plan-an-extra-payment.md).
 
 ## When a bill is marked paid for you

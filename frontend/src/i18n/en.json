@@ -2390,6 +2390,7 @@
   "error.card-has-debt": "A debt in your plan already tracks this card. Remove it first to avoid double counting.",
   "error.debt-payment-from-card": "A card payment logged this. Undo the card payment on the card's page.",
   "error.card-item-paid": "A payment has already paid this. Undo the payment on the card's page first.",
+  "error.transaction-pays-a-debt": "This paid toward a debt. Remove that payment first to change the amount or month.",
   "error.card-payment-allocated": "This payment has paid items on a card. Undo it on the card's page instead.",
   "error.card-payment-allocated.paid-since": "Undo the later card payment first, then split this one.",
   "error.card-in-debt-plan": "This card is already in your debt plan.",

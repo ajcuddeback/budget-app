@@ -15320,6 +15320,12 @@ abstract class AppLocalizations {
   /// **'Another answer this week already uses that transaction.'**
   String get error_transaction_already_planned_check_in;
 
+  /// Web en.json "error.transaction-pays-a-debt".
+  ///
+  /// In en, this message translates to:
+  /// **'This paid toward a debt. Remove that payment first to change the amount or month.'**
+  String get error_transaction_pays_a_debt;
+
   /// Web en.json "error.transaction-recorded-by-bill".
   ///
   /// In en, this message translates to:

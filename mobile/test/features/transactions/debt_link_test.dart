@@ -1,4 +1,6 @@
 import 'package:budget_owl/core/dates/calendar_date.dart';
+import 'package:budget_owl/core/errors/app_error.dart';
+import 'package:budget_owl/core/errors/error_text.dart';
 import 'package:budget_owl/features/debt/domain/requests.dart';
 import 'package:budget_owl/features/transactions/domain/transaction.dart';
 import 'package:budget_owl/l10n/gen/app_localizations_en.dart';
@@ -81,6 +83,14 @@ void main() {
     expect(paid.debtPayment?.name, 'Car loan');
     expect(paid.debtPayment?.recordedTransaction, isFalse);
     expect(paid.canBeDebtPayment, isFalse);
+  });
+
+  test('editing a row a debt payment names says in one plain line to remove it first', () {
+    final error = AppError.fromProblem(409, {'code': 'transaction-pays-a-debt'});
+    expect(
+      errorText(l, error, 'en_US'),
+      'This paid toward a debt. Remove that payment first to change the amount or month.',
+    );
   });
 
   test('a payment from a row names it and records nothing more', () {

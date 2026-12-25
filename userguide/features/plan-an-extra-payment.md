@@ -261,17 +261,18 @@ that row instead of logging the payment again.
 
 1. Go to **Transactions** and select **Edit** on the payment.
 
-2. Select **Match to a bill or debt**.
+2. Select **Match to a bill or debt**. It isn't offered on a transaction split across categories.
 
-3. In **Match this row to**, choose the debt under **Debts**.
-
-4. If the debt has a planned extra still unpaid that month, a box called **Counts toward August
-   2026's planned extra** appears. Tick it if this payment was the extra.
-
-5. Select **Save**.
+3. Under **Debts**, select the debt.
 
    You'll see *"Saved. This row is a payment on Car loan."* The debt's balance goes down. Your
    account's balance doesn't change, because the money was already counted when the row was added.
+
+4. If the debt has a planned extra still unpaid that month, a box called **Counts toward August
+   2026's planned extra** appears under it. Tick it if this payment was the extra.
+
+While the row is a debt payment, you can change its payee, category or note, but not its amount or
+its month. Remove the payment first.
 
 The row now says **Debt: Car loan**. To undo it, open the row again and select **Remove** next to
 **Paid toward Car loan**. The payment comes off the debt and the row stays in your account.
