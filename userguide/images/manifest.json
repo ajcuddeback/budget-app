@@ -302,7 +302,7 @@
     "guide": "add-a-one-time-income-or-bill",
     "caption": "The Add a bill screen in the app with How often set to One time and a single Date.",
     "capturedAt": "2026-12-25",
-    "commit": "9c02ff5e",
+    "commit": "595eabff",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/bill-add-one-time__light.png"
   },
@@ -312,7 +312,7 @@
     "guide": "add-a-one-time-income-or-bill",
     "caption": "The Budget screen in the app: a Tax refund tagged One time, with Once, on its date and a Received button.",
     "capturedAt": "2026-12-25",
-    "commit": "9c02ff5e",
+    "commit": "595eabff",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/bills-one-time__light.png"
   },
@@ -322,7 +322,7 @@
     "guide": "add-a-one-time-income-or-bill",
     "caption": "The Add an income source screen in the app with How often set to One time and a single Date.",
     "capturedAt": "2026-12-25",
-    "commit": "9c02ff5e",
+    "commit": "595eabff",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/income-add-one-time__light.png"
   },
@@ -332,7 +332,7 @@
     "guide": "add-a-one-time-income-or-bill",
     "caption": "The Income list in the app with two one-time sources named Bonus, each with its date beside the name.",
     "capturedAt": "2026-12-25",
-    "commit": "9c02ff5e",
+    "commit": "595eabff",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/bills-income-same-name__light.png"
   },
@@ -377,8 +377,8 @@
     "file": "userguide/images/add-an-account--accounts.png",
     "guide": "add-an-account",
     "caption": "The Accounts screen: accounts grouped by currency, each group with its own subtotal and its types listed beneath.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-25",
+    "commit": "b3770ed3",
     "viewport": "1280x720"
   },
   {
@@ -386,8 +386,8 @@
     "file": "userguide/images/add-an-account--add-filled.png",
     "guide": "add-an-account",
     "caption": "The Add an account window filled in for a credit card, with Save account at the bottom.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-25",
+    "commit": "b3770ed3",
     "viewport": "1280x720"
   },
   {
@@ -395,8 +395,8 @@
     "file": "userguide/images/add-an-account--add-form.png",
     "guide": "add-an-account",
     "caption": "The Add an account window, before anything is filled in.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-25",
+    "commit": "b3770ed3",
     "viewport": "1280x720"
   },
   {
@@ -404,8 +404,8 @@
     "file": "userguide/images/add-an-account--added.png",
     "guide": "add-an-account",
     "caption": "The Accounts screen after adding the card: \"Account added.\" and the new row in the US Dollar group.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-25",
+    "commit": "b3770ed3",
     "viewport": "1280x720"
   },
   {
@@ -413,8 +413,8 @@
     "file": "userguide/images/add-an-account--currency-locked.png",
     "guide": "add-an-account",
     "caption": "The Edit account window with Currency greyed out and the reason printed under it.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-25",
+    "commit": "b3770ed3",
     "viewport": "1280x720"
   },
   {
@@ -422,8 +422,8 @@
     "file": "userguide/images/add-an-account--edit-form.png",
     "guide": "add-an-account",
     "caption": "The Edit account window, filled in with what the account says now.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-25",
+    "commit": "b3770ed3",
     "viewport": "1280x720"
   },
   {
@@ -448,18 +448,18 @@
     "name": "add-an-account--opening-balance",
     "file": "userguide/images/add-an-account--opening-balance.png",
     "guide": "add-an-account",
-    "caption": "The Owed when you started field, reached by scrolling down inside the window, with 420.50 in it and Owed chosen beside it.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "caption": "The Owed when you started field, reached by scrolling down inside the window, with 420.50 in it and I owe this chosen beside it.",
+    "capturedAt": "2026-12-25",
+    "commit": "b3770ed3",
     "viewport": "1280x720"
   },
   {
     "name": "add-an-account--phone-card",
     "file": "userguide/images/add-an-account--phone-card.png",
     "guide": "add-an-account",
-    "caption": "The Add an account screen on the phone for a credit card: Owed when you started holds 420.50, with Owed chosen.",
+    "caption": "The Add an account screen on the phone for a credit card: Owed when you started holds 420.50, with I owe this chosen.",
     "capturedAt": "2026-12-25",
-    "commit": "9c02ff5e",
+    "commit": "595eabff",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/account-add-card__light.png"
   },
@@ -468,8 +468,8 @@
     "file": "userguide/images/add-an-account--saved.png",
     "guide": "add-an-account",
     "caption": "The Accounts screen after saving: \"Account saved.\" and the new name in the list.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-25",
+    "commit": "b3770ed3",
     "viewport": "1280x720"
   },
   {
@@ -514,7 +514,7 @@
     "guide": "add-an-old-statement",
     "caption": "The Kept balances card on a debt's Payments tab on the phone.",
     "capturedAt": "2026-12-25",
-    "commit": "9c02ff5e",
+    "commit": "595eabff",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/debt-detail-kept__light.png"
   },
@@ -524,7 +524,7 @@
     "guide": "add-an-old-statement",
     "caption": "The Add an old statement sheet on the phone.",
     "capturedAt": "2026-12-25",
-    "commit": "9c02ff5e",
+    "commit": "595eabff",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/debt-old-statement__light.png"
   },
@@ -588,7 +588,7 @@
     "guide": "add-your-bills-to-your-calendar",
     "caption": "A new calendar link on the phone, with Copy link and how to add it to an iPhone, Google, Apple or Outlook.",
     "capturedAt": "2026-12-25",
-    "commit": "9c02ff5e",
+    "commit": "595eabff",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/calendar-link-made__light.png"
   },
@@ -598,7 +598,7 @@
     "guide": "add-your-bills-to-your-calendar",
     "caption": "The Calendar link part of Preferences on the phone, before a link is made, with the Make a calendar link button.",
     "capturedAt": "2026-12-25",
-    "commit": "9c02ff5e",
+    "commit": "595eabff",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/calendar-link-none__light.png"
   },
@@ -779,7 +779,7 @@
     "guide": "answer-bank-questions",
     "caption": "A Same one? question in the app, with Same one, New one and Skip, and a line saying Same one takes the bank's date.",
     "capturedAt": "2026-12-25",
-    "commit": "9c02ff5e",
+    "commit": "595eabff",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/bank-same-one__light.png"
   },
@@ -789,7 +789,7 @@
     "guide": "answer-bank-questions",
     "caption": "A question in the app saying You recorded this after the bank brought it in, with Keep yours, with the bank's details, Keep both and Remove the bank's copy.",
     "capturedAt": "2026-12-25",
-    "commit": "9c02ff5e",
+    "commit": "595eabff",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/bank-same-one-after__light.png"
   },
@@ -1015,7 +1015,7 @@
     "guide": "check-your-servers-health",
     "caption": "The System health screen in the app: nothing needs a look, then Server with the version, how long it has been running, the time zone and the database schema.",
     "capturedAt": "2026-12-25",
-    "commit": "9c02ff5e",
+    "commit": "595eabff",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/system-health__light.png"
   },
@@ -1385,7 +1385,7 @@
     "guide": "choose-how-to-clear-your-debts",
     "caption": "The Balance to zero card on the phone: the Actual line, the Today line, the 1 year and All buttons and the numbered list of changes.",
     "capturedAt": "2026-12-25",
-    "commit": "9c02ff5e",
+    "commit": "595eabff",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/debt-plan-history-chart__light.png"
   },
@@ -1539,7 +1539,7 @@
     "guide": "connect-your-bank",
     "caption": "Bank connections in the app: the Before you connect notice with an I understand button.",
     "capturedAt": "2026-12-25",
-    "commit": "9c02ff5e",
+    "commit": "595eabff",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/bank-acknowledgement__light.png"
   },
@@ -1549,7 +1549,7 @@
     "guide": "connect-your-bank",
     "caption": "The app's Connect your bank screen, with the SimpleFIN setup token shown as dots and a Connect button.",
     "capturedAt": "2026-12-25",
-    "commit": "9c02ff5e",
+    "commit": "595eabff",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/bank-setup-token__light.png"
   },
@@ -1567,17 +1567,17 @@
     "file": "userguide/images/correct-an-account-balance--button.png",
     "guide": "correct-an-account-balance",
     "caption": "The Accounts screen with Correct balance beside Edit on the Everyday Checking row.",
-    "capturedAt": "2026-12-23",
-    "commit": "bb244afe",
+    "capturedAt": "2026-12-25",
+    "commit": "b3770ed3",
     "viewport": "1280x720"
   },
   {
     "name": "correct-an-account-balance--card",
     "file": "userguide/images/correct-an-account-balance--card.png",
     "guide": "correct-an-account-balance",
-    "caption": "The window for the Travel Card: Owed at the bank holding 350.00 with Owed chosen, and the figures read as owed.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "caption": "The window for the Travel Card: Owed at the bank holding 350.00 with I owe this chosen, and the figures read as owed.",
+    "capturedAt": "2026-12-25",
+    "commit": "b3770ed3",
     "viewport": "1280x720"
   },
   {
@@ -1585,8 +1585,8 @@
     "file": "userguide/images/correct-an-account-balance--figures.png",
     "guide": "correct-an-account-balance",
     "caption": "The window filled in, with the three figures: what Budget Owl has, the correction, and what today's balance will be.",
-    "capturedAt": "2026-12-23",
-    "commit": "bb244afe",
+    "capturedAt": "2026-12-25",
+    "commit": "b3770ed3",
     "viewport": "1280x720"
   },
   {
@@ -1594,8 +1594,8 @@
     "file": "userguide/images/correct-an-account-balance--ledger.png",
     "guide": "correct-an-account-balance",
     "caption": "The Transactions list with a Balance correction row and its note.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-25",
+    "commit": "b3770ed3",
     "viewport": "1280x720"
   },
   {
@@ -1603,26 +1603,26 @@
     "file": "userguide/images/correct-an-account-balance--matches.png",
     "guide": "correct-an-account-balance",
     "caption": "The window saying Already matches. Nothing to correct., with Correct balance greyed out.",
-    "capturedAt": "2026-12-23",
-    "commit": "bb244afe",
+    "capturedAt": "2026-12-25",
+    "commit": "b3770ed3",
     "viewport": "1280x720"
   },
   {
     "name": "correct-an-account-balance--overdrawn",
     "file": "userguide/images/correct-an-account-balance--overdrawn.png",
     "guide": "correct-an-account-balance",
-    "caption": "The window for Everyday Checking with 45.10 typed and Overdrawn chosen beside it.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "caption": "The window for Everyday Checking with 45.10 typed and Below zero (overdrawn) chosen beside it.",
+    "capturedAt": "2026-12-25",
+    "commit": "b3770ed3",
     "viewport": "1280x720"
   },
   {
     "name": "correct-an-account-balance--phone-card",
     "file": "userguide/images/correct-an-account-balance--phone-card.png",
     "guide": "correct-an-account-balance",
-    "caption": "The Correct balance sheet for a credit card on the phone: Owed at the bank, with Owed chosen and the figures read as owed.",
+    "caption": "The Correct balance sheet for a credit card on the phone: Owed at the bank, with I owe this chosen and the figures read as owed.",
     "capturedAt": "2026-12-25",
-    "commit": "9c02ff5e",
+    "commit": "595eabff",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/correct-balance-card__light.png"
   },
@@ -1632,7 +1632,7 @@
     "guide": "correct-an-account-balance",
     "caption": "A Balance correction row in the phone's Transactions list.",
     "capturedAt": "2026-12-25",
-    "commit": "9c02ff5e",
+    "commit": "595eabff",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/ledger-balance-correction__light.png"
   },
@@ -1642,7 +1642,7 @@
     "guide": "correct-an-account-balance",
     "caption": "The Correct balance sheet on the phone, with the bank's balance, the date and a note, and the figures Budget Owl worked out.",
     "capturedAt": "2026-12-25",
-    "commit": "9c02ff5e",
+    "commit": "595eabff",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/correct-balance-preview__light.png"
   },
@@ -1651,8 +1651,8 @@
     "file": "userguide/images/correct-an-account-balance--saved.png",
     "guide": "correct-an-account-balance",
     "caption": "The Accounts screen after the correction, with Everyday Checking now showing the corrected balance, and the subtotal changed to match.",
-    "capturedAt": "2026-12-23",
-    "commit": "bb244afe",
+    "capturedAt": "2026-12-25",
+    "commit": "b3770ed3",
     "viewport": "1280x720"
   },
   {
@@ -1660,8 +1660,8 @@
     "file": "userguide/images/correct-an-account-balance--sheet.png",
     "guide": "correct-an-account-balance",
     "caption": "The Correct the balance window before anything is typed.",
-    "capturedAt": "2026-12-23",
-    "commit": "bb244afe",
+    "capturedAt": "2026-12-25",
+    "commit": "b3770ed3",
     "viewport": "1280x720"
   },
   {
@@ -1850,7 +1850,7 @@
     "guide": "estimate-your-cars-value",
     "caption": "About this car in the app: 2021 Subaru Outback Premium, the end of its VIN, what was paid, the estimate, and Edit details.",
     "capturedAt": "2026-12-25",
-    "commit": "9c02ff5e",
+    "commit": "595eabff",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/vehicle-card__light.png"
   },
@@ -1860,7 +1860,7 @@
     "guide": "estimate-your-cars-value",
     "caption": "The details sheet in the app, scrolled to the estimate: Estimate its value for me ticked, Yearly drop 15, Start from What I paid, and Save details.",
     "capturedAt": "2026-12-25",
-    "commit": "9c02ff5e",
+    "commit": "595eabff",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/vehicle-sheet-estimate__light.png"
   },
@@ -1951,7 +1951,7 @@
     "guide": "file-new-rows-with-rules",
     "caption": "The Rules screen in the mobile app: Payee contains KROGER files under Groceries, renames it to Kroger, for amounts of $10.00 or more; and Payee starts with SQ *BLUE files under Groceries.",
     "capturedAt": "2026-12-25",
-    "commit": "9c02ff5e",
+    "commit": "595eabff",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/rules__light.png"
   },
@@ -1988,7 +1988,7 @@
     "guide": "follow-house-prices-for-your-home",
     "caption": "The Property tab in the mobile app: the Maple Street house at $388,686.18, estimated from the FHFA house price index for Ohio, through 2026 Q3.",
     "capturedAt": "2026-12-25",
-    "commit": "9c02ff5e",
+    "commit": "595eabff",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/assets-home-index__light.png"
   },
@@ -1998,7 +1998,7 @@
     "guide": "follow-house-prices-for-your-home",
     "caption": "Edit asset in the mobile app: the value $372,000 on Jun 1, 2025, Follow house prices in your area ticked, State and Ohio chosen.",
     "capturedAt": "2026-12-25",
-    "commit": "9c02ff5e",
+    "commit": "595eabff",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/asset-edit-home-index__light.png"
   },
@@ -2152,7 +2152,7 @@
     "guide": "import-a-bank-statement",
     "caption": "The Import a statement screen on the phone after a file was shared in: Selected: 1 kB, and the note Received from another app. Choose the account, then preview before anything is imported.",
     "capturedAt": "2026-12-25",
-    "commit": "9c02ff5e",
+    "commit": "595eabff",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/import-shared__light.png"
   },
@@ -2162,7 +2162,7 @@
     "guide": "import-a-bank-statement",
     "caption": "The Import a statement screen on the phone saying That file is larger than 5 MB, the most Budget Owl reads at once.",
     "capturedAt": "2026-12-25",
-    "commit": "9c02ff5e",
+    "commit": "595eabff",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/import-shared-too-large__light.png"
   },
@@ -2523,7 +2523,7 @@
     "guide": "keep-the-value-of-your-home-or-car-over-time",
     "caption": "Value history in the app: Value now, Value over time, and the start of the Add a value form.",
     "capturedAt": "2026-12-25",
-    "commit": "9c02ff5e",
+    "commit": "595eabff",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/asset-values__light.png"
   },
@@ -2533,7 +2533,7 @@
     "guide": "keep-the-value-of-your-home-or-car-over-time",
     "caption": "The Homes and property list in the app, with Value history, Edit and Delete under each home.",
     "capturedAt": "2026-12-25",
-    "commit": "9c02ff5e",
+    "commit": "595eabff",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/assets-tab-property-assets__light.png"
   },
@@ -2543,7 +2543,7 @@
     "guide": "keep-the-value-of-your-home-or-car-over-time",
     "caption": "The Property tab in the app: the total, then Value over time with a stepped line.",
     "capturedAt": "2026-12-25",
-    "commit": "9c02ff5e",
+    "commit": "595eabff",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/assets-tab-property__light.png"
   },
@@ -2696,8 +2696,8 @@
     "file": "userguide/images/link-your-bank-accounts--create.png",
     "guide": "link-your-bank-accounts",
     "caption": "Holiday Savings set to Create a new account, with Name, Type, Last four and Opening balance.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-25",
+    "commit": "b3770ed3",
     "viewport": "1280x720"
   },
   {
@@ -2705,8 +2705,8 @@
     "file": "userguide/images/link-your-bank-accounts--earlier.png",
     "guide": "link-your-bank-accounts",
     "caption": "An earlier Sync from date, with the warning about the opening balance.",
-    "capturedAt": "2026-12-23",
-    "commit": "2d130042",
+    "capturedAt": "2026-12-25",
+    "commit": "b3770ed3",
     "viewport": "1280x720"
   },
   {
@@ -2714,8 +2714,8 @@
     "file": "userguide/images/link-your-bank-accounts--existing.png",
     "guide": "link-your-bank-accounts",
     "caption": "Checking set to Link to an existing account, with Account and Sync from.",
-    "capturedAt": "2026-12-23",
-    "commit": "2d130042",
+    "capturedAt": "2026-12-25",
+    "commit": "b3770ed3",
     "viewport": "1280x720"
   },
   {
@@ -2741,8 +2741,8 @@
     "file": "userguide/images/link-your-bank-accounts--list.png",
     "guide": "link-your-bank-accounts",
     "caption": "Link accounts, listing the bank accounts with Don't sync chosen.",
-    "capturedAt": "2026-12-23",
-    "commit": "2d130042",
+    "capturedAt": "2026-12-25",
+    "commit": "b3770ed3",
     "viewport": "1280x720"
   },
   {
@@ -2759,8 +2759,8 @@
     "file": "userguide/images/link-your-bank-accounts--nocurrency.png",
     "guide": "link-your-bank-accounts",
     "caption": "A bank account in a currency Budget Owl does not hold, and Save links.",
-    "capturedAt": "2026-12-24",
-    "commit": "465cbed9",
+    "capturedAt": "2026-12-25",
+    "commit": "b3770ed3",
     "viewport": "1280x720"
   },
   {
@@ -2787,7 +2787,7 @@
     "guide": "link-your-bank-accounts",
     "caption": "Link accounts in the app: one account linked to Everyday Checking with a Sync from date, and another set to Create a new account.",
     "capturedAt": "2026-12-25",
-    "commit": "9c02ff5e",
+    "commit": "595eabff",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/bank-link-choices__light.png"
   },
@@ -2797,7 +2797,7 @@
     "guide": "link-your-bank-accounts",
     "caption": "A brokerage in the app set to Track as an investment, with A new investment chosen and its name.",
     "capturedAt": "2026-12-25",
-    "commit": "9c02ff5e",
+    "commit": "595eabff",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/bank-link-invest__light.png"
   },
@@ -3311,7 +3311,7 @@
     "guide": "mark-a-bill-paid",
     "caption": "The Mark paid sheet on the phone for a bill that pays a debt, with the box Also record this against Car loan ticked.",
     "capturedAt": "2026-12-25",
-    "commit": "9c02ff5e",
+    "commit": "595eabff",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/mark-paid-debt-sheet__light.png"
   },
@@ -3798,7 +3798,7 @@
     "guide": "pay-a-credit-card",
     "caption": "Preferences in the mobile app, with Card reminders switched on under Notifications.",
     "capturedAt": "2026-12-25",
-    "commit": "9c02ff5e",
+    "commit": "595eabff",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/preferences-card-reminders__light.png"
   },
@@ -3925,7 +3925,7 @@
     "guide": "plan-an-extra-payment",
     "caption": "The Budget page on the phone: under Debt payments, each planned extra row has an Edit and a Delete button, including the one set to Let the plan decide.",
     "capturedAt": "2026-12-25",
-    "commit": "9c02ff5e",
+    "commit": "595eabff",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/planned-extras-budget__light.png"
   },
@@ -3935,7 +3935,7 @@
     "guide": "plan-an-extra-payment",
     "caption": "The debt's page in the app: the Balance over time chart with three lines, including In your plan, with planned extras, and a note that Gone by uses your regular $445.00 a month.",
     "capturedAt": "2026-12-25",
-    "commit": "9c02ff5e",
+    "commit": "595eabff",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/debt-detail-in-your-plan__light.png"
   },
@@ -3945,7 +3945,7 @@
     "guide": "plan-an-extra-payment",
     "caption": "The Add a planned extra screen in the app. Under Amount it says At most $1,500.00: that clears Visa that month, and a box below shows Visa in August 2026 before this extra, from $1,800.00 owed at the start down to $1,500.00 still owed.",
     "capturedAt": "2026-12-25",
-    "commit": "9c02ff5e",
+    "commit": "595eabff",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/planned-extra-limit-hint__light.png"
   },
@@ -4099,7 +4099,7 @@
     "guide": "record-cash-back",
     "caption": "The Cash back section in the mobile app: $87.08 earned in 2026, $131.20 in 2025, a 1.5% reward rate, about $1.55 this month, and four cash backs with Undo.",
     "capturedAt": "2026-12-25",
-    "commit": "9c02ff5e",
+    "commit": "595eabff",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/card-cash-back__light.png"
   },
@@ -4109,7 +4109,7 @@
     "guide": "record-cash-back",
     "caption": "Record cash back on Travel Card in the mobile app, with $50.00, Deposit into an account and Everyday Checking •4417 chosen.",
     "capturedAt": "2026-12-25",
-    "commit": "9c02ff5e",
+    "commit": "595eabff",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/card-cash-back-record__light.png"
   },
@@ -4326,7 +4326,7 @@
     "guide": "see-how-much-of-your-limit-you-use",
     "caption": "The Travel Card in the mobile app: 6% used, $4,681.56 available, a short bar, the notes in force and Usage notes.",
     "capturedAt": "2026-12-25",
-    "commit": "9c02ff5e",
+    "commit": "595eabff",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/card-usage__light.png"
   },
@@ -4750,7 +4750,7 @@
     "guide": "see-your-net-worth",
     "caption": "Net worth over time in the app: the 3 months, 1 year and All switch, a line that crosses a dashed $0.00 line, and the month-end figures underneath.",
     "capturedAt": "2026-12-25",
-    "commit": "9c02ff5e",
+    "commit": "595eabff",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/net-worth-history__light.png"
   },
@@ -4760,7 +4760,7 @@
     "guide": "see-your-net-worth",
     "caption": "The Net worth card on the app's Home tab, with a small line of the past year and a dashed $0.00 line.",
     "capturedAt": "2026-12-25",
-    "commit": "9c02ff5e",
+    "commit": "595eabff",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/home-net-worth__light.png"
   },
@@ -4878,7 +4878,7 @@
     "guide": "sell-an-asset-or-part-of-a-holding",
     "caption": "The History in the app: a sale into Emergency Fund with a gain, two purchases, and Owned before with Set what you paid.",
     "capturedAt": "2026-12-25",
-    "commit": "9c02ff5e",
+    "commit": "595eabff",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/holding-history__light.png"
   },
@@ -4888,7 +4888,7 @@
     "guide": "sell-an-asset-or-part-of-a-holding",
     "caption": "The Buy and sell screen in the app: how much you hold, Sell and Add more buttons, and the start of the History.",
     "capturedAt": "2026-12-25",
-    "commit": "9c02ff5e",
+    "commit": "595eabff",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/holding__light.png"
   },
@@ -4898,7 +4898,7 @@
     "guide": "sell-an-asset-or-part-of-a-holding",
     "caption": "The Sell Gold sovereigns screen in the app, with Into Everyday Checking and the note that the amount is added to that account's balance.",
     "capturedAt": "2026-12-25",
-    "commit": "9c02ff5e",
+    "commit": "595eabff",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/sell-sheet-into__light.png"
   },
@@ -4908,7 +4908,7 @@
     "guide": "sell-an-asset-or-part-of-a-holding",
     "caption": "The Other tab in the app with only a Sold list: the guitar sold for $4,000.00 into Everyday Checking, with Undo sale.",
     "capturedAt": "2026-12-25",
-    "commit": "9c02ff5e",
+    "commit": "595eabff",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/assets-sold__light.png"
   },
@@ -5251,7 +5251,7 @@
     "guide": "sync-your-bank-and-check-balances",
     "caption": "The app's Accounts tab, with the bank balance, Budget Owl's figure, the difference and Use the bank's balance under Everyday Checking.",
     "capturedAt": "2026-12-25",
-    "commit": "9c02ff5e",
+    "commit": "595eabff",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/bank-account-difference__light.png"
   },
@@ -5405,7 +5405,7 @@
     "guide": "track-what-you-own",
     "caption": "The Assets screen in the app: a tab for each kind you hold, the total for that kind, and gold folded into one row with its colour, how many holdings and a total.",
     "capturedAt": "2026-12-25",
-    "commit": "9c02ff5e",
+    "commit": "595eabff",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/assets__light.png"
   },
@@ -5478,7 +5478,7 @@
     "guide": "track-your-investments",
     "caption": "What it holds in the app: AAPL, BND and VTI with their shares, price and change, then the cash line, and Add a holding.",
     "capturedAt": "2026-12-25",
-    "commit": "9c02ff5e",
+    "commit": "595eabff",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/investment-holdings-list__light.png"
   },
@@ -5488,7 +5488,7 @@
     "guide": "track-your-investments",
     "caption": "VTI opened in the app: Bought 2.5 and Bought 40, then Bought or Sold, a date, Shares or units and Add.",
     "capturedAt": "2026-12-25",
-    "commit": "9c02ff5e",
+    "commit": "595eabff",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/investment-holding-sheet__light.png"
   },
@@ -5795,7 +5795,7 @@
     "guide": "turn-regular-charges-into-bills",
     "caption": "Looks like a bill in the mobile app: NETFLIX.COM, $15.49 monthly, next about Sep 3, 2026, seen 3 times in Checking, with Add it, Already have it and Not a bill.",
     "capturedAt": "2026-12-25",
-    "commit": "9c02ff5e",
+    "commit": "595eabff",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/bills-suggestions__light.png"
   },
@@ -5805,7 +5805,7 @@
     "guide": "use-budget-owl-on-your-phone",
     "caption": "The certificate authority this server was trusted through is no longer installed on this phone, and connections will fail until it is.",
     "capturedAt": "2026-12-25",
-    "commit": "9c02ff5e",
+    "commit": "595eabff",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/connect-choices-pin-missing__light.png"
   },
@@ -5815,7 +5815,7 @@
     "guide": "use-budget-owl-on-your-phone",
     "caption": "The Connect screen saying this phone doesn't trust the server's certificate, so Budget Owl sends nothing to it.",
     "capturedAt": "2026-12-25",
-    "commit": "9c02ff5e",
+    "commit": "595eabff",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/connect-certificate-untrusted__light.png"
   },
@@ -5825,7 +5825,7 @@
     "guide": "use-budget-owl-on-your-phone",
     "caption": "Connected to owl.example.test, offering Sign in with my account, I have an invitation link and Use a different server.",
     "capturedAt": "2026-12-25",
-    "commit": "9c02ff5e",
+    "commit": "595eabff",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/connect-choices__light.png"
   },
@@ -5835,7 +5835,7 @@
     "guide": "use-budget-owl-on-your-phone",
     "caption": "The Connect to your server screen, with an empty Server address box and a Connect button.",
     "capturedAt": "2026-12-25",
-    "commit": "9c02ff5e",
+    "commit": "595eabff",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/connect__light.png"
   },
@@ -5845,7 +5845,7 @@
     "guide": "use-budget-owl-on-your-phone",
     "caption": "The Devices screen, with the row Phone · Android marked This phone and a Sign out here button.",
     "capturedAt": "2026-12-25",
-    "commit": "9c02ff5e",
+    "commit": "595eabff",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/devices__light.png"
   },
@@ -5855,7 +5855,7 @@
     "guide": "use-budget-owl-on-your-phone",
     "caption": "Transactions, with Envelope: Groceries under two rows and Corner Kitchen still needing a category.",
     "capturedAt": "2026-12-25",
-    "commit": "9c02ff5e",
+    "commit": "595eabff",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/transactions-chips__light.png"
   },
@@ -5865,7 +5865,7 @@
     "guide": "use-budget-owl-on-your-phone",
     "caption": "Home: Add envelope to this month, the weekly check-in, What's left this month, and the bills coming up, two of them overdue.",
     "capturedAt": "2026-12-25",
-    "commit": "9c02ff5e",
+    "commit": "595eabff",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/home__light.png"
   },
@@ -5875,7 +5875,7 @@
     "guide": "use-budget-owl-on-your-phone",
     "caption": "Household devices, as an owner sees them: Alan, a Viewer, with a phone and a browser, each with a Sign out button.",
     "capturedAt": "2026-12-25",
-    "commit": "9c02ff5e",
+    "commit": "595eabff",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/devices-household__light.png"
   },
@@ -5885,7 +5885,7 @@
     "guide": "use-budget-owl-on-your-phone",
     "caption": "An http:// address refused, saying Budget Owl connects only over HTTPS and naming the page Give your server an HTTPS address.",
     "capturedAt": "2026-12-25",
-    "commit": "9c02ff5e",
+    "commit": "595eabff",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/connect-cleartext-refused__light.png"
   },
@@ -5895,7 +5895,7 @@
     "guide": "use-budget-owl-on-your-phone",
     "caption": "Join a household: who can see your finances, then Your name, Choose a password and Accept and join.",
     "capturedAt": "2026-12-25",
-    "commit": "9c02ff5e",
+    "commit": "595eabff",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/join-disclosure__light.png"
   },
@@ -5905,7 +5905,7 @@
     "guide": "use-budget-owl-on-your-phone",
     "caption": "The More tab: Check-in, Debt plan, Goals, Assets, Net worth, Envelopes, Categories, Insights, Import, Household, Devices, Preferences, Admin and About, then Server.",
     "capturedAt": "2026-12-25",
-    "commit": "9c02ff5e",
+    "commit": "595eabff",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/more__light.png"
   },
@@ -5915,7 +5915,7 @@
     "guide": "use-budget-owl-on-your-phone",
     "caption": "The bottom of the More tab: the server, the certificate authority it is trusted through, Change server, and Sign out.",
     "capturedAt": "2026-12-25",
-    "commit": "9c02ff5e",
+    "commit": "595eabff",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/more-pinned__light.png"
   },
@@ -5925,7 +5925,7 @@
     "guide": "use-budget-owl-on-your-phone",
     "caption": "Transactions with the note Last updated 2 hours ago — you're offline, above the list.",
     "capturedAt": "2026-12-25",
-    "commit": "9c02ff5e",
+    "commit": "595eabff",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/transactions-offline-stale__light.png"
   },
@@ -5935,7 +5935,7 @@
     "guide": "use-budget-owl-on-your-phone",
     "caption": "Your preferences with Save greyed out and the note You're offline — this needs a connection.",
     "capturedAt": "2026-12-25",
-    "commit": "9c02ff5e",
+    "commit": "595eabff",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/preferences-offline__light.png"
   },
@@ -5945,7 +5945,7 @@
     "guide": "use-budget-owl-on-your-phone",
     "caption": "The Sign in screen for owl.example.test, with Email address, Password and Name for this phone, set to Phone · Android.",
     "capturedAt": "2026-12-25",
-    "commit": "9c02ff5e",
+    "commit": "595eabff",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/sign-in__light.png"
   },
@@ -5955,7 +5955,7 @@
     "guide": "use-budget-owl-on-your-phone",
     "caption": "The Transactions tab, with the Record a transaction button and the five tabs along the bottom.",
     "capturedAt": "2026-12-25",
-    "commit": "9c02ff5e",
+    "commit": "595eabff",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/transactions__light.png"
   },
@@ -5965,7 +5965,7 @@
     "guide": "use-budget-owl-on-your-phone",
     "caption": "Connected to owl.example.test, trusted through a certificate authority installed on this phone: Rivera Household CA, C1:C1:C1:C1.",
     "capturedAt": "2026-12-25",
-    "commit": "9c02ff5e",
+    "commit": "595eabff",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/connect-choices-pinned__light.png"
   },
@@ -6020,7 +6020,7 @@
     "guide": "use-the-banks-row",
     "caption": "Marking a bill paid in the app, with the bank's row chosen and Record a new one below it.",
     "capturedAt": "2026-12-25",
-    "commit": "9c02ff5e",
+    "commit": "595eabff",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/bank-row-mark-paid__light.png"
   },
@@ -6030,7 +6030,7 @@
     "guide": "use-the-banks-row",
     "caption": "Pay a card in the app, offering a bank row for Everyday Checking and another for Travel Card.",
     "capturedAt": "2026-12-25",
-    "commit": "9c02ff5e",
+    "commit": "595eabff",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/bank-row-pay-a-card__light.png"
   },
@@ -6076,7 +6076,7 @@
     "guide": "where-you-went-over-and-tips",
     "caption": "The phone's Budget tab: Where the $250.00 over came from, naming Everyday Checking, the Travel Card with its due date and a warning, and the part the plan needs.",
     "capturedAt": "2026-12-25",
-    "commit": "9c02ff5e",
+    "commit": "595eabff",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/advice-over-by__light.png"
   },
@@ -6086,7 +6086,7 @@
     "guide": "where-you-went-over-and-tips",
     "caption": "The phone's Tips card: pay the Travel Card from Everyday Checking with the sums under it, Pay Travel Card and Dismiss, and the card spending tip.",
     "capturedAt": "2026-12-25",
-    "commit": "9c02ff5e",
+    "commit": "595eabff",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/advice-tips__light.png"
   },

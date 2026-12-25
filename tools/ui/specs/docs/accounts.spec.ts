@@ -61,7 +61,7 @@ test('@doc the accounts screen, and adding one', async ({ page, doc }) => {
     await dialog
         .locator('app-balance-field')
         .evaluate((element: HTMLElement) => element.scrollIntoView({ block: 'center' }));
-    await doc.capture('opening-balance', 'The Owed when you started field, reached by scrolling down inside the window, with 420.50 in it and Owed chosen beside it.', {
+    await doc.capture('opening-balance', 'The Owed when you started field, reached by scrolling down inside the window, with 420.50 in it and I owe this chosen beside it.', {
         highlight: dialog.locator('app-balance-field .field'),
         step: 7,
     });

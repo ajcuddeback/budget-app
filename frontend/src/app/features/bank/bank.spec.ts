@@ -382,7 +382,7 @@ describe('Link accounts page', () => {
       const { fixture, http, root, card } = await creating('-523.1000', 'CREDIT_CARD');
       expect(card.textContent).toContain('Owed when you started');
       expect(box(card).value).toBe('523.10');
-      expect(sideChosen(card)).toBe('Owed');
+      expect(sideChosen(card)).toBe('I owe this');
       buttonNamed(root, 'Save links').click();
       await settle(fixture);
       expect(sent(http)).toMatchObject({ type: 'CREDIT_CARD', openingBalance: '-523.10' });
@@ -390,7 +390,7 @@ describe('Link accounts page', () => {
 
     it('sends a card in credit as positive', async () => {
       const { fixture, http, root, card } = await creating('-523.1000', 'CREDIT_CARD');
-      await side(fixture, card, 'In credit');
+      await side(fixture, card, 'Card owes me');
       buttonNamed(root, 'Save links').click();
       await settle(fixture);
       expect(sent(http)).toMatchObject({ type: 'CREDIT_CARD', openingBalance: '523.10' });
@@ -399,8 +399,8 @@ describe('Link accounts page', () => {
     it('records an overdrawn checking account as negative, without a minus key', async () => {
       const { fixture, http, root, card } = await creating('250.5000', 'CHECKING');
       expect(card.textContent).toContain('Opening balance');
-      expect(sideChosen(card)).toBe('In the black');
-      await side(fixture, card, 'Overdrawn');
+      expect(sideChosen(card)).toBe('Money in it');
+      await side(fixture, card, 'Below zero (overdrawn)');
       buttonNamed(root, 'Save links').click();
       await settle(fixture);
       expect(sent(http)).toMatchObject({ type: 'CHECKING', openingBalance: '-250.50' });
@@ -410,14 +410,14 @@ describe('Link accounts page', () => {
       const { fixture, http, root, card } = await creating(null, 'CHECKING');
       type(card, '#bank-link-0-opening', '400');
       await settle(fixture);
-      expect(sideChosen(card)).toBe('In the black');
+      expect(sideChosen(card)).toBe('Money in it');
       const select = card.querySelector<HTMLSelectElement>(
         '#bank-link-0-type',
       ) as HTMLSelectElement;
       select.value = 'CREDIT_CARD';
       select.dispatchEvent(new Event('change', { bubbles: true }));
       await settle(fixture);
-      expect(sideChosen(card)).toBe('Owed');
+      expect(sideChosen(card)).toBe('I owe this');
       buttonNamed(root, 'Save links').click();
       await settle(fixture);
       expect(sent(http)).toMatchObject({ type: 'CREDIT_CARD', openingBalance: '-400' });
@@ -428,7 +428,7 @@ describe('Link accounts page', () => {
       type(card, '#bank-link-0-opening', '-80');
       await settle(fixture);
       expect(box(card).value).toBe('80');
-      expect(sideChosen(card)).toBe('Overdrawn');
+      expect(sideChosen(card)).toBe('Below zero (overdrawn)');
       buttonNamed(root, 'Save links').click();
       await settle(fixture);
       expect(sent(http)).toMatchObject({ openingBalance: '-80' });

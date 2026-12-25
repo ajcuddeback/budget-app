@@ -419,27 +419,27 @@
       }
     }
   },
-  "accounts_sign_cardLabel": "Owed or in credit",
+  "accounts_sign_cardLabel": "Who owes whom",
   "@accounts_sign_cardLabel": {
     "description": "Web en.json \"accounts.sign.cardLabel\"."
   },
-  "accounts_sign_held": "In the black",
+  "accounts_sign_held": "Money in it",
   "@accounts_sign_held": {
     "description": "Web en.json \"accounts.sign.held\"."
   },
-  "accounts_sign_inCredit": "In credit",
+  "accounts_sign_inCredit": "Card owes me",
   "@accounts_sign_inCredit": {
     "description": "Web en.json \"accounts.sign.inCredit\"."
   },
-  "accounts_sign_label": "In the black or overdrawn",
+  "accounts_sign_label": "Money in it or below zero",
   "@accounts_sign_label": {
     "description": "Web en.json \"accounts.sign.label\"."
   },
-  "accounts_sign_overdrawn": "Overdrawn",
+  "accounts_sign_overdrawn": "Below zero (overdrawn)",
   "@accounts_sign_overdrawn": {
     "description": "Web en.json \"accounts.sign.overdrawn\"."
   },
-  "accounts_sign_owed": "Owed",
+  "accounts_sign_owed": "I owe this",
   "@accounts_sign_owed": {
     "description": "Web en.json \"accounts.sign.owed\"."
   },

@@ -162,16 +162,16 @@ async function newCard(page: Page, ui: Ui, tag: string) {
   await card.getByLabel('Type').selectOption('CREDIT_CARD');
   const figure = card.getByLabel('Owed when you started');
   await expect(figure).toHaveValue('523.10');
-  await expect(card.getByRole('radio', { name: 'Owed', exact: true })).toBeChecked();
+  await expect(card.getByRole('radio', { name: 'I owe this', exact: true })).toBeChecked();
   await card.scrollIntoViewIfNeeded();
   await check(ui, `bank-link-card-${tag}`);
 
-  // Another account the bank shows in the black, marked overdrawn without a minus key.
+  // Another account the bank shows with money in it, marked below zero without a minus key.
   const savings = cards.nth(1);
   await savings.getByLabel('Create a new account').check();
   await savings.getByLabel('Type').selectOption('CHECKING');
-  await expect(savings.getByRole('radio', { name: 'In the black' })).toBeChecked();
-  await savings.getByRole('radio', { name: 'Overdrawn' }).check();
+  await expect(savings.getByRole('radio', { name: 'Money in it' })).toBeChecked();
+  await savings.getByRole('radio', { name: 'Below zero (overdrawn)' }).check();
   await page.getByRole('button', { name: 'Save links' }).click();
   await expect(page.getByText('Saved.')).toBeVisible();
 

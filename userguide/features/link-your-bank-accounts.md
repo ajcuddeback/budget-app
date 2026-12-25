@@ -61,12 +61,12 @@ Use this for a bank account that isn't in Budget Owl yet.
    The **Opening balance** is the bank's balance on the date shown under it. Only transactions
    after that are brought in, so nothing is counted twice.
 
-   You type the amount without a minus. Beside it, **In the black** or **Overdrawn** is already
+   You type the amount without a minus. Beside it, **Money in it** or **Below zero (overdrawn)** is already
    chosen to match the bank. For a **Credit card** the box is called **Owed when you started**,
-   and the choice is **Owed** or **In credit**. A card the bank shows as owing starts on
-   **Owed**.
+   and the choice is **I owe this** or **Card owes me**. A card the bank shows as owing starts on
+   **I owe this**.
 
-   ![A new account form for Holiday Savings with Name, Type set to Savings, Last four digits, and Opening balance 800.00 with In the black chosen beside it.](../images/link-your-bank-accounts--create.png)
+   ![A new account form for Holiday Savings with Name, Type set to Savings, Last four digits, and Opening balance 800.00 with Money in it chosen beside it.](../images/link-your-bank-accounts--create.png)
 
 ### Track as an investment
 

@@ -99,7 +99,7 @@ void main() {
     ) async {
       final shape = await creating(tester, '900.2500', 'Current account');
       expect(inCard(savingsKey, find.text(l.accounts_openingBalance)), findsOneWidget);
-      expect(below(tester), isFalse, reason: 'in the black, as the bank says');
+      expect(below(tester), isFalse, reason: 'money in it, as the bank says');
       await tapVisible(tester, inCard(savingsKey, find.text(l.accounts_sign_overdrawn)));
       await tapVisible(tester, find.text('Save links'));
       expect(created(shape), containsPair('type', 'CHECKING'));
