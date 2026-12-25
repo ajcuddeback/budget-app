@@ -718,14 +718,12 @@ class InvestmentMoveIT extends ApiTestBase {
                         "POST",
                         "/api/assets/" + any + "/moves",
                         moveBody("CONTRIBUTION", any, "1.00", null)),
-                new Endpoint(
-                        "DELETE", "/api/assets/" + any + "/moves/" + any, null),
+                new Endpoint("DELETE", "/api/assets/" + any + "/moves/" + any, null),
                 new Endpoint(
                         "PUT",
                         "/api/transactions/" + any + "/investment-move",
                         "{\"assetId\":\"" + any + "\"}"),
-                new Endpoint(
-                        "DELETE", "/api/transactions/" + any + "/investment-move", null));
+                new Endpoint("DELETE", "/api/transactions/" + any + "/investment-move", null));
     }
 
     enum Transport {

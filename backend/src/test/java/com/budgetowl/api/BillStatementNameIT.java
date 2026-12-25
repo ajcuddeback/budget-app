@@ -43,18 +43,15 @@ class BillStatementNameIT extends ApiTestBase {
                         "POST",
                         "/api/bills/" + any + "/statement-names",
                         "{\"matchText\":\"TECO\"}"),
-                new Endpoint(
-                        "POST", "/api/statement-names/preview", "{\"matchText\":\"TECO\"}"),
+                new Endpoint("POST", "/api/statement-names/preview", "{\"matchText\":\"TECO\"}"),
                 new Endpoint("GET", "/api/bill-matches", null),
                 new Endpoint("POST", "/api/bill-matches/" + any + "/undo", null),
                 new Endpoint(
                         "POST",
                         "/api/bill-matches/" + any + "/mark-paid",
                         "{\"billId\":\"" + any + "\",\"dueDate\":\"2026-11-01\"}"),
-                new Endpoint(
-                        "POST", "/api/bill-matches/" + any + "/not-this-bill", null),
-                new Endpoint(
-                        "POST", "/api/bill-matches/reviewed", "{\"ids\":[\"" + any + "\"]}"));
+                new Endpoint("POST", "/api/bill-matches/" + any + "/not-this-bill", null),
+                new Endpoint("POST", "/api/bill-matches/reviewed", "{\"ids\":[\"" + any + "\"]}"));
     }
 
     static List<Endpoint> writes() {
