@@ -110,7 +110,7 @@ public class RuleLedger {
      * newest first. "Still needs a category" is the strictest reading (rule 8): no category, not a
      * transfer leg, not a balance correction, not part of a card payment, not filed in an envelope,
      * and not split (#96): a split row has no category of its own because its lines carry them, and
-     * filing it under one would break the split (V84's trigger refuses it at commit).
+     * filing it under one would break the split (V85's trigger refuses it at commit).
      *
      * @param folded the rule's text, already lower-cased; the caller re-checks every row in Java,
      *     so a difference between PostgreSQL's {@code lower} and Java's only ever leaves a row out

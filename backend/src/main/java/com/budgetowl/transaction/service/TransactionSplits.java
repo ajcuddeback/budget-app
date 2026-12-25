@@ -33,7 +33,7 @@ import org.springframework.stereotype.Component;
  * <p>A split labels money and never moves it: the transaction keeps its amount and its account's
  * balance, and its lines add up to that amount exactly. While it is split the transaction has no
  * category of its own, so there is one answer to "where did this go" and not two that can disagree.
- * The deferred trigger {@code tg_transaction_splits_add_up} (V84) refuses at commit anything this
+ * The deferred trigger {@code tg_transaction_splits_add_up} (V85) refuses at commit anything this
  * class would refuse, whatever path wrote it.
  *
  * <p>The caller has already proved the transaction is the actor's household's and that the actor

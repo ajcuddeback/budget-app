@@ -1,4 +1,4 @@
--- V84 — Splitting one transaction across categories, and tags (#96, docs/features/transactions.md,
+-- V85 — Splitting one transaction across categories, and tags (#96, docs/features/transactions.md,
 -- "Splits and tags").
 --
 -- Four NEW tables and one NEW view. Nothing existing is read, rewritten or backfilled: an install

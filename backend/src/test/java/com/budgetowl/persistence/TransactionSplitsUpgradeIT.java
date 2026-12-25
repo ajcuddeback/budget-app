@@ -21,7 +21,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 import org.testcontainers.containers.PostgreSQLContainer;
 
 /**
- * An existing install upgrading across {@code V84} (#96): splits and tags. The database is migrated
+ * An existing install upgrading across {@code V85} (#96): splits and tags. The database is migrated
  * to {@code V83}, given a household shaped like the demo one — categorised and uncategorised
  * spending, money in, and a row in an envelope — and then upgraded by the application's own
  * start-up.
@@ -49,7 +49,7 @@ class TransactionSplitsUpgradeIT {
 
     static {
         POSTGRES.start();
-        PayoffPlanExtraUpgradeIT.migrate(POSTGRES, "76");
+        PayoffPlanExtraUpgradeIT.migrate(POSTGRES, "83");
         try (Connection owner = PayoffPlanExtraUpgradeIT.connect(POSTGRES)) {
             owner.setAutoCommit(false);
             PayoffPlanExtraUpgradeIT.household(owner, OWNER, "ada@example.com", DEMO, "Demo");
@@ -148,7 +148,7 @@ class TransactionSplitsUpgradeIT {
                 .isEqualByComparingTo("2273.3800");
         assertThat(
                         jdbc.queryForObject(
-                                "SELECT count(*) FROM flyway_schema_history WHERE version = '84'"
+                                "SELECT count(*) FROM flyway_schema_history WHERE version = '85'"
                                         + " AND success",
                                 Long.class))
                 .isEqualTo(1);

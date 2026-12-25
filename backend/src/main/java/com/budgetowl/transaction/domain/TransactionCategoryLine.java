@@ -11,7 +11,7 @@ import org.hibernate.annotations.Immutable;
 
 /**
  * A transaction as the category lines it divides into (#96), read from the view {@code
- * transaction_category_lines} (V84): an unsplit row is one line, its own category and amount, and a
+ * transaction_category_lines} (V85): an unsplit row is one line, its own category and amount, and a
  * split row is its {@link TransactionSplit}s.
  *
  * <p>Every read that groups or filters by category reads this, never {@code

@@ -19,7 +19,7 @@ import org.hibernate.annotations.UpdateTimestamp;
  *
  * <p>Lines label money; they never move it. The account's balance is the transaction's amount, and
  * the lines add up to it exactly, which {@code TransactionSplits} checks and {@code
- * tg_transaction_splits_add_up} (V84) holds at commit. A line is never edited in place: a new split
+ * tg_transaction_splits_add_up} (V85) holds at commit. A line is never edited in place: a new split
  * replaces all of them, so there is no setter.
  */
 @Entity

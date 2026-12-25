@@ -180,7 +180,7 @@ As on the web, a tag's count on **Categories** opens **Transactions** filtered t
 lines; there is no category it could show). Its *Categorise* is refused with
 `409 transaction-split`, so nothing it does can break the lines; an update shows the split.
 
-### Data model (V84)
+### Data model (V85)
 
 - `transaction_splits` (`id`, `household_id`, `transaction_id`, `position`, `category_id`,
   `amount`). Composite foreign keys on `(transaction_id, household_id)` (cascade) and
