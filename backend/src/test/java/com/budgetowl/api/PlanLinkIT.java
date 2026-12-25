@@ -1220,10 +1220,30 @@ class PlanLinkIT extends ImportApiTestBase {
                 jdbc.queryForObject(
                         "SELECT account_id FROM transactions WHERE id = ?", UUID.class, theirs);
         String path = "/api/bills/" + gym + "/occurrences/" + DUE + "/transaction-candidates";
+        // A real bill in the other household, so the 404 is the household check, not a missing id.
+        UUID theirBill = UUID.randomUUID();
+        jdbc.update(
+                "INSERT INTO bills (id, household_id, name, expected_amount, schedule,"
+                        + " day_of_month) SELECT ?, household_id, 'Their gym', 42, 'MONTHLY', 15"
+                        + " FROM transactions WHERE id = ?",
+                theirBill,
+                theirs);
 
         assertThat(household.viewer().get(path).status()).isEqualTo(200);
         assertThat(anonymous().get(path).status()).isEqualTo(401);
         assertThat(household.owner().get(path + "?accountId=" + theirAccount).status())
+                .isEqualTo(404);
+        assertThat(
+                        household
+                                .owner()
+                                .get(
+                                        "/api/bills/"
+                                                + theirBill
+                                                + "/occurrences/"
+                                                + DUE
+                                                + "/transaction-candidates")
+                                .status())
+                .as("another household's real bill")
                 .isEqualTo(404);
         assertThat(
                         household
@@ -1293,6 +1313,43 @@ class PlanLinkIT extends ImportApiTestBase {
 
         assertThat(rows).hasSize(1);
         assertThat(suggestedIn(rows)).isNull();
+    }
+
+    @Test
+    void two_active_bills_named_like_the_payee_suggest_neither_on_the_form_or_either_picker() {
+        Household household = seedHousehold();
+        UUID checking = createAccount(household.owner(), "Checking", "1111");
+        // Bill names are unique in a household, so "the same name" is two names a payee matches.
+        UUID gym = bill(household.owner(), "Gym", "42.00");
+        UUID other = bill(household.owner(), "The Gym", "30.00");
+        UUID spent = charge(household.owner(), checking, DUE, "-42.00", "Gym");
+
+        assertThat(suggestedIn(picks(household.owner(), gym, DUE, null).get("transactions")))
+                .isNull();
+        assertThat(suggestedIn(picks(household.owner(), other, DUE, null).get("transactions")))
+                .isNull();
+        for (JsonNode each : candidates(household.owner(), spent).get("bills")) {
+            assertThat(each.get("suggestedBy").isNull()).isTrue();
+        }
+    }
+
+    @Test
+    void a_bill_that_has_ended_does_not_share_its_name_with_the_new_one() {
+        Household household = seedHousehold();
+        UUID checking = createAccount(household.owner(), "Checking", "1111");
+        // Bill names are unique in a household, so the new one is named "The Gym": the payee
+        // "Gym" is named like both, and only the ended one's end date keeps this a suggestion.
+        endedBill(household.owner(), "Gym", "35.00");
+        UUID gym = bill(household.owner(), "The Gym", "42.00");
+        UUID spent = charge(household.owner(), checking, DUE, "-42.00", "Gym");
+
+        JsonNode rows = picks(household.owner(), gym, DUE, null).get("transactions");
+        assertThat(suggestedIn(rows)).isEqualTo(spent.toString());
+        assertThat(rowOf(rows, spent).get("suggestedBy").asString()).isEqualTo("NAME_MATCH");
+
+        JsonNode first = candidates(household.owner(), spent).at("/bills/0");
+        assertThat(first.get("billId").asString()).isEqualTo(gym.toString());
+        assertThat(first.get("suggestedBy").asString()).isEqualTo("NAME_MATCH");
     }
 
     @Test
@@ -1901,6 +1958,22 @@ class PlanLinkIT extends ImportApiTestBase {
                         "/api/bills",
                         """
                         {"name":"%s","expectedAmount":"%s",
+                         "schedule":{"kind":"MONTHLY","dayOfMonth":15}}
+                        """
+                                .formatted(name, amount));
+        if (response.status() != 201) {
+            throw new AssertionError("could not create a bill: " + response.body());
+        }
+        return UUID.fromString(response.stringField("id"));
+    }
+
+    /** A bill whose end date went by long ago: it reads as ended, though not retired. */
+    private UUID endedBill(ApiClient client, String name, String amount) {
+        ApiResponse response =
+                client.post(
+                        "/api/bills",
+                        """
+                        {"name":"%s","expectedAmount":"%s","endDate":"2000-03-31",
                          "schedule":{"kind":"MONTHLY","dayOfMonth":15}}
                         """
                                 .formatted(name, amount));

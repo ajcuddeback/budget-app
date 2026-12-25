@@ -30,6 +30,7 @@ import com.budgetowl.planlink.service.PlanLinkViews.TransactionPicks;
 import com.budgetowl.transaction.domain.Transaction;
 import com.budgetowl.transaction.persistence.TransactionRepository;
 import java.math.BigDecimal;
+import java.time.Clock;
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.time.temporal.ChronoUnit;
@@ -60,9 +61,9 @@ import org.springframework.transaction.annotation.Transactional;
  *   <li>a charge rule for this payee and account maps to a bill, and the charge is that bill's
  *       nearest unpaid occurrence's expected amount (exact, or within the tolerance of a bill that
  *       varies) — {@code RULE_MATCH};
- *   <li>else exactly one of the household's active bills is named like the payee ({@link
- *       NameMatch#onlyNamed}), and it has an occurrence in the window — {@code NAME_MATCH}. The
- *       pickers from a bill's or paycheck's side ask the same question.
+ *   <li>else exactly one of the household's active bills that has not ended is named like the payee
+ *       ({@link NameMatch#onlyNamed}), and it has an occurrence in the window — {@code NAME_MATCH}.
+ *       The pickers from a bill's or paycheck's side ask the same question.
  * </ol>
  *
  * <p>For money in, only the second: exactly one active source named like the payee. An occurrence
@@ -95,6 +96,7 @@ public class PlanLinkCandidateService {
     private final AccountRepository accounts;
     private final PayeeRepository payees;
     private final IncomeSourceRepository sources;
+    private final Clock clock;
 
     public PlanLinkCandidateService(
             MembershipService memberships,
@@ -108,7 +110,8 @@ public class PlanLinkCandidateService {
             BillRepository bills,
             AccountRepository accounts,
             PayeeRepository payees,
-            IncomeSourceRepository sources) {
+            IncomeSourceRepository sources,
+            Clock clock) {
         this.memberships = memberships;
         this.transactions = transactions;
         this.chargeRules = chargeRules;
@@ -121,6 +124,26 @@ public class PlanLinkCandidateService {
         this.accounts = accounts;
         this.payees = payees;
         this.sources = sources;
+        this.clock = clock;
+    }
+
+    /**
+     * The bills a payee's name is judged against: not retired, and not ended. A bill whose end date
+     * has gone by is history, so a new bill with its name is still the only one named so.
+     */
+    private List<Bill> nameableBills(UUID householdId) {
+        LocalDate today = LocalDate.now(clock);
+        return bills.findAllForHousehold(householdId, false).stream()
+                .filter(bill -> !bill.endedBy(today))
+                .toList();
+    }
+
+    /** The sources a payee's name is judged against: not retired, and not past an end date. */
+    private List<IncomeSource> nameableSources(UUID householdId) {
+        LocalDate today = LocalDate.now(clock);
+        return sources.findAllForHousehold(householdId, false).stream()
+                .filter(source -> source.endDate().map(end -> !end.isBefore(today)).orElse(true))
+                .toList();
     }
 
     /**
@@ -159,7 +182,7 @@ public class PlanLinkCandidateService {
                                 .filter(each -> each.dueDate().equals(dueDate))
                                 .findFirst()
                                 .orElse(null);
-        List<Bill> active = bills.findAllForHousehold(householdId, false);
+        List<Bill> active = nameableBills(householdId);
         Matcher matcher =
                 (transaction, payeeName) -> {
                     boolean rule =
@@ -218,7 +241,7 @@ public class PlanLinkCandidateService {
         sources.findByIdAndHouseholdId(sourceId, householdId)
                 .orElseThrow(() -> new NotFoundException("no such income source"));
         requireAccount(householdId, accountId);
-        List<IncomeSource> active = sources.findAllForHousehold(householdId, false);
+        List<IncomeSource> active = nameableSources(householdId);
         Picked picked =
                 picked(
                         household,
@@ -488,11 +511,7 @@ public class PlanLinkCandidateService {
             suggested = ruled;
             by = SuggestedBy.RULE_MATCH;
         } else {
-            Bill named =
-                    NameMatch.onlyNamed(
-                            payeeName,
-                            bills.findAllForHousehold(household.id(), false),
-                            Bill::name);
+            Bill named = NameMatch.onlyNamed(payeeName, nameableBills(household.id()), Bill::name);
             suggested = named == null ? null : nearestOfBill.get(named.id());
             by = suggested == null ? null : SuggestedBy.NAME_MATCH;
         }
@@ -583,10 +602,7 @@ public class PlanLinkCandidateService {
                         .thenComparing(IncomeCandidate::incomeSourceId));
 
         IncomeSource named =
-                NameMatch.onlyNamed(
-                        payeeName,
-                        sources.findAllForHousehold(household.id(), false),
-                        IncomeSource::name);
+                NameMatch.onlyNamed(payeeName, nameableSources(household.id()), IncomeSource::name);
         IncomeCandidate suggested =
                 named == null
                         ? null
