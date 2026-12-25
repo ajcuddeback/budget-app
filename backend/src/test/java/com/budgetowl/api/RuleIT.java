@@ -475,7 +475,7 @@ class RuleIT extends ImportApiTestBase {
         Household household = seedHousehold();
         UUID account = createAccount(household.owner(), "Current", "2211");
         UUID food = createCategory(household.owner(), "Food", "EXPENSE", null);
-        UUID home = createCategory(household.owner(), "Home", "EXPENSE", null);
+        UUID home = createCategory(household.owner(), "Household goods", "EXPENSE", null);
         String plain = transaction(household.owner(), account, "-10.00", "KROGER #1", null);
         String split = transaction(household.owner(), account, "-30.00", "KROGER #2", null);
         // One line with no category: the row still "needs a category" in the ledger, yet it has
