@@ -107,7 +107,6 @@ final class ProviderFailures {
         };
     }
 
-    /** Whether the request may have reached the provider, so it counts against the budget. */
     /**
      * A failure that says nothing about this connection: SimpleFIN wants its subscription paid
      * (rule 33a). The access URL still works afterwards, so the state stays and only the reason is
@@ -117,6 +116,7 @@ final class ProviderFailures {
         return of(failure) == ProviderFailure.PAYMENT_REQUIRED;
     }
 
+    /** Whether the request may have reached the provider, so it counts against the budget. */
     static boolean reachedProvider(ProviderException failure) {
         return failure.status().isPresent() || !NOT_SENT.contains(failure.failure());
     }
