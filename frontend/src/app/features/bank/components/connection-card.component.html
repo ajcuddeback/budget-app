@@ -15,6 +15,12 @@
       <p class="alert">{{ said | t }}</p>
     }
 
+    @if (lastFailure(); as failed) {
+      <p class="small" data-testid="bank-last-failure">
+        {{ failed.key | t: { status: failed.status } }}
+      </p>
+    }
+
     <p class="small muted">
       @if (connection().lastSuccessAt; as at) {
         {{ 'bank.lastSynced' | t: { when: (at | dateTime) } }}

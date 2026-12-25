@@ -3718,6 +3718,15 @@
   "@bank_error_acknowledgement_required": {
     "description": "Web en.json \"bank.error.acknowledgement-required\"."
   },
+  "bank_error_bank_calls_limited": "Budget Owl asks SimpleFIN only so often, to keep your access safe. Try again at {whenValue}.",
+  "@bank_error_bank_calls_limited": {
+    "description": "Web en.json \"bank.error.bank-calls-limited\".",
+    "placeholders": {
+      "whenValue": {
+        "type": "String"
+      }
+    }
+  },
   "bank_error_bank_match_stale": "The bank rows changed. Check your choice and try again.",
   "@bank_error_bank_match_stale": {
     "description": "Web en.json \"bank.error.bank-match-stale\"."
@@ -3746,13 +3755,42 @@
   "@bank_error_move_needs_existing_account": {
     "description": "Web en.json \"bank.error.move-needs-existing-account\"."
   },
+  "bank_error_provider_error": "SimpleFIN answered with an error. Try again later.",
+  "@bank_error_provider_error": {
+    "description": "Web en.json \"bank.error.provider-error\"."
+  },
   "bank_error_provider_list_stale": "The list of bank accounts is out of date.",
   "@bank_error_provider_list_stale": {
     "description": "Web en.json \"bank.error.provider-list-stale\"."
   },
+  "bank_error_provider_payment_required": "SimpleFIN says your subscription needs attention. Check your SimpleFIN account.",
+  "@bank_error_provider_payment_required": {
+    "description": "Web en.json \"bank.error.provider-payment-required\"."
+  },
+  "bank_error_provider_rate_limited": "SimpleFIN asked Budget Owl to slow down. Try again at {whenValue}.",
+  "@bank_error_provider_rate_limited": {
+    "description": "Web en.json \"bank.error.provider-rate-limited\".",
+    "placeholders": {
+      "whenValue": {
+        "type": "String"
+      }
+    }
+  },
+  "bank_error_provider_redirected": "SimpleFIN sent Budget Owl elsewhere. Get a new setup token at beta-bridge.simplefin.org.",
+  "@bank_error_provider_redirected": {
+    "description": "Web en.json \"bank.error.provider-redirected\"."
+  },
+  "bank_error_provider_refused": "SimpleFIN refused this connection. Get a new setup token and connect again.",
+  "@bank_error_provider_refused": {
+    "description": "Web en.json \"bank.error.provider-refused\"."
+  },
   "bank_error_provider_unavailable": "SimpleFIN could not be reached. Try again later.",
   "@bank_error_provider_unavailable": {
     "description": "Web en.json \"bank.error.provider-unavailable\"."
+  },
+  "bank_error_provider_unreadable": "Budget Owl couldn't read SimpleFIN's answer. Connect a bank there first, or try later.",
+  "@bank_error_provider_unreadable": {
+    "description": "Web en.json \"bank.error.provider-unreadable\"."
   },
   "bank_error_setup_token_rejected": "That setup token was not accepted. Make a new one at SimpleFIN.",
   "@bank_error_setup_token_rejected": {
@@ -3819,6 +3857,43 @@
   "@bank_investments": {
     "description": "Web en.json \"bank.investments\"."
   },
+  "bank_lastFailure_PAYMENT_REQUIRED": "Last attempt failed: SimpleFIN says your subscription needs attention.",
+  "@bank_lastFailure_PAYMENT_REQUIRED": {
+    "description": "Web en.json \"bank.lastFailure.PAYMENT_REQUIRED\"."
+  },
+  "bank_lastFailure_PROVIDER_ERROR": "Last attempt failed: SimpleFIN answered with error {status}.",
+  "@bank_lastFailure_PROVIDER_ERROR": {
+    "description": "Web en.json \"bank.lastFailure.PROVIDER_ERROR\".",
+    "placeholders": {
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "bank_lastFailure_RATE_LIMITED": "Last attempt failed: SimpleFIN asked for fewer requests.",
+  "@bank_lastFailure_RATE_LIMITED": {
+    "description": "Web en.json \"bank.lastFailure.RATE_LIMITED\"."
+  },
+  "bank_lastFailure_REDIRECTED": "Last attempt failed: SimpleFIN sent Budget Owl elsewhere.",
+  "@bank_lastFailure_REDIRECTED": {
+    "description": "Web en.json \"bank.lastFailure.REDIRECTED\"."
+  },
+  "bank_lastFailure_REFUSED": "Last attempt failed: SimpleFIN refused this connection.",
+  "@bank_lastFailure_REFUSED": {
+    "description": "Web en.json \"bank.lastFailure.REFUSED\"."
+  },
+  "bank_lastFailure_UNREACHABLE": "Last attempt failed: SimpleFIN could not be reached.",
+  "@bank_lastFailure_UNREACHABLE": {
+    "description": "Web en.json \"bank.lastFailure.UNREACHABLE\"."
+  },
+  "bank_lastFailure_UNREADABLE": "Last attempt failed: Budget Owl couldn't read SimpleFIN's answer.",
+  "@bank_lastFailure_UNREADABLE": {
+    "description": "Web en.json \"bank.lastFailure.UNREADABLE\"."
+  },
+  "bank_lastFailure_unknown": "Last attempt failed.",
+  "@bank_lastFailure_unknown": {
+    "description": "Web en.json \"bank.lastFailure.unknown\"."
+  },
   "bank_lastSynced": "Last synced {whenValue}",
   "@bank_lastSynced": {
     "description": "Web en.json \"bank.lastSynced\".",
@@ -3873,7 +3948,7 @@
   "@bank_link_elsewhere": {
     "description": "Web en.json \"bank.link.elsewhere\"."
   },
-  "bank_link_empty": "SimpleFIN returned no accounts.",
+  "bank_link_empty": "No accounts from SimpleFIN yet. Connect a bank there under Financial Institutions.",
   "@bank_link_empty": {
     "description": "Web en.json \"bank.link.empty\"."
   },
@@ -3905,6 +3980,15 @@
   "bank_link_lede": "Choose what to do with each bank account.",
   "@bank_link_lede": {
     "description": "Web en.json \"bank.link.lede\"."
+  },
+  "bank_link_listedAt": "From SimpleFIN at {time}",
+  "@bank_link_listedAt": {
+    "description": "Web en.json \"bank.link.listedAt\".",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
   },
   "bank_link_loading": "Asking SimpleFIN for your accounts…",
   "@bank_link_loading": {
@@ -3973,6 +4057,10 @@
   "bank_link_pickType": "Choose a type",
   "@bank_link_pickType": {
     "description": "Web en.json \"bank.link.pickType\"."
+  },
+  "bank_link_refresh": "Refresh",
+  "@bank_link_refresh": {
+    "description": "Web en.json \"bank.link.refresh\"."
   },
   "bank_link_reload": "Load the list again",
   "@bank_link_reload": {
@@ -4051,6 +4139,15 @@
   "bank_messages": "SimpleFIN says:",
   "@bank_messages": {
     "description": "Web en.json \"bank.messages\"."
+  },
+  "bank_messagesCount": "SimpleFIN says ({count})",
+  "@bank_messagesCount": {
+    "description": "Web en.json \"bank.messagesCount\".",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
   },
   "bank_nav": "Banks",
   "@bank_nav": {

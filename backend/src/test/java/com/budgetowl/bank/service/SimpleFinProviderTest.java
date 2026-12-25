@@ -131,7 +131,7 @@ class SimpleFinProviderTest {
                                                     + WINDOW.start().getEpochSecond()
                                                     + "&end-date="
                                                     + NOW.getEpochSecond()
-                                                    + "&pending=0");
+                                                    + "&pending=0&version=2");
                             assertThat(seen.authorization()).isEqualTo(BASIC);
                             assertThat(seen.sni()).isEqualTo(FakeSimpleFin.HOST);
                             assertThat(seen.headers())
@@ -395,6 +395,68 @@ class SimpleFinProviderTest {
                 failureOf(() -> provider().claim(Secret.of(FakeSimpleFin.token(CLAIM_URL))));
 
         assertThat(failure.failure()).isEqualTo("too-large");
+    }
+
+    /** The owner's case: a 200 that is not JSON. Described by its type and size, never content. */
+    @Test
+    void describesAnAnswerThatIsNotJsonWithoutItsContent() {
+        fake.answer(
+                exchange -> {
+                    exchange.getResponseHeaders()
+                            .add("Content-Type", "Text/HTML; charset=utf-8; x=SENTINELPARAM");
+                    FakeSimpleFin.respond(exchange, 200, "<html>SENTINELBODY</html>");
+                });
+
+        ProviderException failure = fetchFailure(provider());
+
+        assertThat(failure.failure()).isEqualTo("unreadable");
+        assertThat(failure.answer()).isEqualTo(new ProviderException.Answer("text/html", 25, null));
+        assertThat(ProviderFailures.of(failure))
+                .isEqualTo(com.budgetowl.bank.domain.ProviderFailure.UNREADABLE);
+    }
+
+    /** bridge.simplefin.org sends everything to beta-bridge: refused, and said so. */
+    @ParameterizedTest
+    @ValueSource(strings = {"claim", "fetch"})
+    void describesARedirectWithItsHostOnly(String call) {
+        fake.answer(
+                exchange -> {
+                    exchange.getResponseHeaders()
+                            .add(
+                                    "Location",
+                                    "https://SENTINELUSER:SENTINELPASS@Beta-Bridge.SimpleFIN.org/"
+                                            + "?q=SENTINELQUERY");
+                    exchange.getResponseHeaders().add("Content-Type", "text/html");
+                    FakeSimpleFin.respond(exchange, 302, "moved SENTINELBODY");
+                });
+
+        ProviderException failure =
+                "claim".equals(call)
+                        ? failureOf(
+                                () -> provider().claim(Secret.of(FakeSimpleFin.token(CLAIM_URL))))
+                        : fetchFailure(provider());
+
+        assertThat(failure.status()).hasValue(302);
+        assertThat(failure.answer().redirectHost()).isEqualTo("beta-bridge.simplefin.org");
+        assertThat(failure.answer().contentType()).isEqualTo("text/html");
+        assertThat(ProviderFailures.of(failure))
+                .isEqualTo(com.budgetowl.bank.domain.ProviderFailure.REDIRECTED);
+        assertThat(fake.requests).as("never followed").hasSize(1);
+    }
+
+    @Test
+    void writesAnOddMediaTypeOrLocationAsNothingMore() {
+        fake.answer(
+                exchange -> {
+                    exchange.getResponseHeaders().add("Location", "javascript:SENTINEL");
+                    exchange.getResponseHeaders().add("Content-Type", "SENTINEL value here");
+                    FakeSimpleFin.respond(exchange, 301, "");
+                });
+
+        ProviderException failure = fetchFailure(provider());
+
+        assertThat(failure.answer().contentType()).isEqualTo("other");
+        assertThat(failure.answer().redirectHost()).isNull();
     }
 
     @Test

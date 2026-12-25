@@ -13,12 +13,14 @@ import com.budgetowl.bank.domain.BankAccountLink;
 import com.budgetowl.bank.domain.BankConnection;
 import com.budgetowl.bank.domain.BankInvestmentLink;
 import com.budgetowl.bank.domain.BankKeys;
+import com.budgetowl.bank.domain.BankLimitException;
 import com.budgetowl.bank.domain.CallKind;
 import com.budgetowl.bank.domain.ConnectionEvent;
 import com.budgetowl.bank.domain.ConnectionStatus;
 import com.budgetowl.bank.domain.FetchWindow;
 import com.budgetowl.bank.domain.ProviderAccount;
 import com.budgetowl.bank.domain.ProviderAccounts;
+import com.budgetowl.bank.domain.ProviderFailure;
 import com.budgetowl.bank.domain.ProviderUnavailableException;
 import com.budgetowl.bank.domain.SealedSecret;
 import com.budgetowl.bank.domain.Secret;
@@ -34,7 +36,6 @@ import com.budgetowl.common.ErrorCode;
 import com.budgetowl.common.InvalidRequestException;
 import com.budgetowl.common.Money;
 import com.budgetowl.common.NotFoundException;
-import com.budgetowl.common.RateLimitedException;
 import com.budgetowl.household.service.MembershipService;
 import com.budgetowl.networth.service.NetWorthHistoryChanged;
 import java.time.Clock;
@@ -187,12 +188,35 @@ public class BankLinkService {
         SKIP
     }
 
-    private record Asked(UUID householdId, Secret credential, SealedSecret sealed) {}
+    private record Asked(
+            UUID householdId, Secret credential, SealedSecret sealed, Instant countedAt) {}
 
     // ------------------------------------------------------------------------- the bank's list
 
-    /** Asks the bank what accounts there are, and keeps the answer for the save (rule 7a). */
+    /**
+     * How long a list SimpleFIN gave is shown again instead of asking it again (rule 15c): opening
+     * Link accounts twice costs one request, not two. Well inside {@link #LIST_LIFETIME}, so a list
+     * that is shown can still be saved.
+     */
+    static final Duration LIST_REUSE = Duration.ofMinutes(15);
+
+    /** The bank's accounts: the list kept from the last 15 minutes, or a fresh one. */
     public BankViews.ProviderList providerAccounts(UUID actorId, UUID connectionId) {
+        return providerAccounts(actorId, connectionId, false);
+    }
+
+    /**
+     * Asks the bank what accounts there are, and keeps the answer for the save (rule 7a), unless it
+     * was asked in the last {@link #LIST_REUSE} and {@code refresh} is false (rule 15c).
+     */
+    public BankViews.ProviderList providerAccounts(
+            UUID actorId, UUID connectionId, boolean refresh) {
+        if (!refresh) {
+            BankViews.ProviderList kept = transaction.execute(s -> kept(actorId, connectionId));
+            if (kept != null) {
+                return kept;
+            }
+        }
         Asked asked =
                 Objects.requireNonNull(transaction.execute(s -> admit(actorId, connectionId)));
         ProviderAccounts answer;
@@ -204,14 +228,45 @@ public class BankLinkService {
                             asked.credential(),
                             new FetchWindow(now.minus(Duration.ofHours(1)), now));
         } catch (ProviderException failure) {
-            transaction.executeWithoutResult(s -> failed(asked, connectionId, failure));
-            if (failure.kind() == ProviderException.Kind.RATE_LIMITED) {
-                throw new RateLimitedException(Duration.ofHours(24));
+            ProviderFailures.warn(
+                    ProviderFailures.Call.ACCOUNT_LIST, provider.id(), connectionId, failure);
+            if (!ProviderFailures.reachedProvider(failure)) {
+                // Nothing was sent, so SimpleFIN counted nothing; neither do we (rule 15b).
+                budget.giveBack(
+                        asked.householdId(),
+                        connectionId,
+                        CallKind.ACCOUNT_LIST,
+                        asked.countedAt());
             }
-            throw new ProviderUnavailableException();
+            transaction.executeWithoutResult(s -> failed(asked, connectionId, failure));
+            ProviderFailure said = ProviderFailures.of(failure);
+            Instant now = clock.instant();
+            if (said == ProviderFailure.RATE_LIMITED) {
+                throw BankLimitException.provider(now.plus(Duration.ofHours(24)), now);
+            }
+            // Each has its own words: refused, payment, an error status, unreadable, unreachable.
+            throw new ProviderUnavailableException(
+                    said == ProviderFailure.SETUP_TOKEN_REJECTED ? ProviderFailure.REFUSED : said);
         }
         return Objects.requireNonNull(
                 transaction.execute(s -> keep(actorId, asked, connectionId, answer)));
+    }
+
+    /** The list kept from the last {@link #LIST_REUSE}, or null when there is none to show. */
+    private BankViews.ProviderList kept(UUID actorId, UUID connectionId) {
+        UUID householdId = memberships.requireOwnership(actorId).household().id();
+        BankConnection connection = rules.require(connectionId, householdId);
+        rules.requireConfigured();
+        rules.requireStanding(connection);
+        Instant listedAt = connection.accountsListedAt();
+        if (listedAt == null || !listedAt.plus(LIST_REUSE).isAfter(clock.instant())) {
+            return null;
+        }
+        return offer(
+                householdId,
+                feed.accounts(householdId, connectionId),
+                connection.providerMessages(),
+                listedAt);
     }
 
     private Asked admit(UUID actorId, UUID connectionId) {
@@ -222,7 +277,8 @@ public class BankLinkService {
         Instant now = clock.instant();
         Instant waiting = connection.rateLimitedUntil();
         if (waiting != null && waiting.isAfter(now)) {
-            throw new RateLimitedException(Duration.between(now, waiting));
+            // SimpleFIN's own 429, answered earlier: its limit, not ours.
+            throw BankLimitException.provider(waiting, now);
         }
         SealedSecret sealed = connection.sealed();
         Secret credential;
@@ -231,11 +287,17 @@ public class BankLinkService {
         } catch (UnsealException unreadable) {
             throw BankRules.notConfigured();
         }
-        budget.take(householdId, connectionId, CallKind.ACCOUNT_LIST);
-        return new Asked(householdId, credential, sealed);
+        Instant countedAt =
+                budget.take(
+                        householdId, connectionId, connection.createdAt(), CallKind.ACCOUNT_LIST);
+        return new Asked(householdId, credential, sealed, countedAt);
     }
 
-    /** A status is written only if the credential that was asked is still the current one. */
+    /**
+     * A status is written only if the credential that was asked is still the current one. The
+     * reason is kept whatever the kind, so the Banks page can say why (rule 33a); an unreachable
+     * bank still leaves the state as it was.
+     */
     private void failed(Asked asked, UUID connectionId, ProviderException failure) {
         connections
                 .findByIdAndHouseholdIdForUpdate(connectionId, asked.householdId())
@@ -243,8 +305,11 @@ public class BankLinkService {
                 .ifPresent(
                         connection -> {
                             ConnectionStatus as = BankSyncService.statusFor(failure);
+                            String reason = ProviderFailures.reason(failure);
                             if (as != ConnectionStatus.PROVIDER_DOWN && !connection.isSuspended()) {
-                                connection.failed(clock.instant(), as, failure.getMessage());
+                                connection.failed(clock.instant(), as, reason);
+                            } else {
+                                connection.attemptFailed(reason);
                             }
                         });
     }
@@ -276,12 +341,16 @@ public class BankLinkService {
                             account.balanceAt().orElse(null)));
         }
         feed.replaceAccounts(householdId, connectionId, listed);
-        connection.accountsListed(clock.instant());
-        return offer(householdId, listed, answer.messages());
+        Instant listedAt = clock.instant();
+        connection.accountsListed(listedAt, answer.messages());
+        return offer(householdId, listed, answer.messages(), listedAt);
     }
 
     private BankViews.ProviderList offer(
-            UUID householdId, List<BankFeedStore.ListedAccount> listed, List<String> messages) {
+            UUID householdId,
+            List<BankFeedStore.ListedAccount> listed,
+            List<String> messages,
+            Instant listedAt) {
         Map<String, BankAccountLink> linked = new HashMap<>();
         Set<UUID> taken = new HashSet<>();
         for (BankAccountLink link : links.findAllByHouseholdId(householdId)) {
@@ -352,7 +421,7 @@ public class BankLinkService {
                                                 asset.name(),
                                                 asset.currency().getCurrencyCode()))
                         .toList();
-        return new BankViews.ProviderList(choices, linkable, messages, investable);
+        return new BankViews.ProviderList(choices, linkable, messages, investable, listedAt);
     }
 
     /** An account opened from a bank defaults to the day of that balance, and no earlier. */

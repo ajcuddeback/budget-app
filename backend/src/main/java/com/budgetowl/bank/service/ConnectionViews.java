@@ -149,7 +149,21 @@ public class ConnectionViews {
                 open,
                 syncNow.allowedAt(),
                 syncNow.blockedReason(),
-                investments);
+                investments,
+                lastFailure(connection));
+    }
+
+    /** The reason kept on the connection, read back; nothing for one that is not ours. */
+    private static BankViews.LastFailure lastFailure(BankConnection connection) {
+        return ProviderFailures.read(connection.lastError())
+                .map(
+                        stored ->
+                                new BankViews.LastFailure(
+                                        stored.failure(),
+                                        stored.status().isPresent()
+                                                ? stored.status().getAsInt()
+                                                : null))
+                .orElse(null);
     }
 
     private record SyncNow(Instant allowedAt, ErrorCode reason) {
@@ -176,7 +190,9 @@ public class ConnectionViews {
                 Stream.of(
                                 provider != null && provider.isAfter(now) ? provider : null,
                                 budget.syncNowBlockedUntil(
-                                                connection.householdId(), connection.id())
+                                                connection.householdId(),
+                                                connection.id(),
+                                                connection.createdAt())
                                         .orElse(null))
                         .filter(Objects::nonNull)
                         .max(Comparator.naturalOrder())

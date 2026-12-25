@@ -41,13 +41,28 @@
       <a class="btn btn-secondary" routerLink="/transactions">{{ 'nav.transactions' | t }}</a>
     </div>
   } @else {
-    @if (messages().length > 0) {
-      <div class="alert">
-        <p>{{ 'bank.messages' | t }}</p>
+    @if (listedAt(); as at) {
+      <div class="cluster">
+        <span class="small muted">{{ 'bank.link.listedAt' | t: { time: (at | dateTime) } }}</span>
+        <button type="button" class="btn btn-ghost btn-small" (click)="refresh()">
+          {{ 'bank.link.refresh' | t }}
+        </button>
+      </div>
+    }
+
+    @if (views().length === 0) {
+      <p class="card-note" data-testid="bank-link-empty">{{ 'bank.link.empty' | t }}</p>
+    }
+
+    @if (messages().length === 1) {
+      <p class="alert" dir="auto">{{ 'bank.messages' | t }} {{ messages()[0] }}</p>
+    } @else if (messages().length > 1) {
+      <details class="alert">
+        <summary>{{ 'bank.messagesCount' | t: { count: messages().length } }}</summary>
         @for (message of messages(); track $index) {
           <p dir="auto">{{ message }}</p>
         }
-      </div>
+      </details>
     }
 
     @for (view of views(); track view.row.account.accountKey; let i = $index) {
@@ -66,8 +81,6 @@
         [createdLink]="view.row.createdLink"
         [elsewhereLinked]="view.row.elsewhereLinked"
       />
-    } @empty {
-      <p class="card-note">{{ 'bank.link.empty' | t }}</p>
     }
 
     @if (views().length > 0) {

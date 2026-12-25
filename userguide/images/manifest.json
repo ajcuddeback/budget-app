@@ -2701,6 +2701,24 @@
     "viewport": "1280x720"
   },
   {
+    "name": "link-your-bank-accounts--empty",
+    "file": "userguide/images/link-your-bank-accounts--empty.png",
+    "guide": "link-your-bank-accounts",
+    "caption": "Link accounts saying No accounts from SimpleFIN yet, with SimpleFIN's own message under it.",
+    "capturedAt": "2026-12-25",
+    "commit": "b3770ed3",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "link-your-bank-accounts--unreadable",
+    "file": "userguide/images/link-your-bank-accounts--unreadable.png",
+    "guide": "link-your-bank-accounts",
+    "caption": "Link accounts saying Budget Owl couldn't read SimpleFIN's answer, with a Try again button.",
+    "capturedAt": "2026-12-25",
+    "commit": "b3770ed3",
+    "viewport": "1280x720"
+  },
+  {
     "name": "log-a-debt-payment--balance",
     "file": "userguide/images/log-a-debt-payment--balance.png",
     "guide": "log-a-debt-payment",
@@ -5079,6 +5097,15 @@
     "caption": "Bank connections as a Viewer sees it, with no buttons.",
     "capturedAt": "2026-12-23",
     "commit": "6b570828",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "sync-your-bank-and-check-balances--last-failure",
+    "file": "userguide/images/sync-your-bank-and-check-balances--last-failure.png",
+    "guide": "sync-your-bank-and-check-balances",
+    "caption": "A connection saying Last attempt failed: SimpleFIN says your subscription needs attention.",
+    "capturedAt": "2026-12-25",
+    "commit": "b3770ed3",
     "viewport": "1280x720"
   },
   {

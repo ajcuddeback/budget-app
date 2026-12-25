@@ -182,9 +182,38 @@ choices again.
 Every matching account is already linked or chosen. Use **Create a new account**.
 
 **An account you expected isn't listed.**
-Check that it is added to your SimpleFIN account. Opening **Link accounts** asks SimpleFIN
-each time, and these requests [have a daily limit](sync-your-bank-and-check-balances.md#how-often-it-syncs),
-so avoid opening it over and over.
+Check that it is added to your SimpleFIN account, then select **Refresh** beside **From SimpleFIN
+at** and the time. Opening **Link accounts** again within 15 minutes shows the same list without
+asking SimpleFIN. **Refresh** asks again, and these requests
+[have a daily limit](sync-your-bank-and-check-balances.md#how-often-it-syncs).
+
+### When SimpleFIN doesn't send your accounts
+
+**"No accounts from SimpleFIN yet."**
+Your SimpleFIN account has no bank connected yet, or none it can read right now. Sign in at
+SimpleFIN, choose **Financial Institutions**, then **New connection**, and connect your bank there.
+Then open **Link accounts** again. If SimpleFIN says something about it, its words show under the
+line, starting **SimpleFIN says:**.
+
+![Link accounts saying No accounts from SimpleFIN yet, with SimpleFIN's own message under it.](../images/link-your-bank-accounts--empty.png)
+
+**"Budget Owl couldn't read SimpleFIN's answer."**
+SimpleFIN answered, but not with your accounts. The most likely reason is the same: no bank is
+connected at SimpleFIN yet. Connect one, then select **Try again**. If it keeps happening, whoever
+looks after your server can find the reason in the server's log.
+
+![Link accounts saying Budget Owl couldn't read SimpleFIN's answer, with a Try again button.](../images/link-your-bank-accounts--unreadable.png)
+
+The other messages say what SimpleFIN did, and what to do:
+
+| It says | What to do |
+|---|---|
+| **"SimpleFIN refused this connection."** | Make a new setup token at SimpleFIN and [reconnect](pause-reconnect-or-disconnect-your-bank.md#reconnect). |
+| **"SimpleFIN says your subscription needs attention."** | Sign in at SimpleFIN and check your subscription. Then select **Try again**. |
+| **"SimpleFIN sent Budget Owl elsewhere."** | Make a new setup token at beta-bridge.simplefin.org and [reconnect](pause-reconnect-or-disconnect-your-bank.md#reconnect). |
+| **"SimpleFIN answered with an error."** | A problem at SimpleFIN. Try again later. |
+| **"SimpleFIN could not be reached."** | SimpleFIN didn't answer, or your server can't reach the internet. Try again later. |
+| **"Budget Owl asks SimpleFIN only so often…"** | Wait until the time it shows. See [how often it syncs](sync-your-bank-and-check-balances.md#how-often-it-syncs). |
 
 ## Related
 

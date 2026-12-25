@@ -104,6 +104,39 @@ test('@doc bank link', async ({ page, doc }) => {
   );
 });
 
+test('@doc bank link failed', async ({ page, doc }) => {
+  doc.guide('link-your-bank-accounts');
+  await stage(page, { listFailure: 'provider-unreadable' });
+  await page.goto('/bank-connections/bcn-1/accounts');
+  await expect(page.getByText(/couldn't read SimpleFIN's answer/)).toBeVisible();
+  await doc.capture(
+    'unreadable',
+    "Link accounts saying Budget Owl couldn't read SimpleFIN's answer, with a Try again button.",
+  );
+});
+
+test('@doc bank link empty', async ({ page, doc }) => {
+  doc.guide('link-your-bank-accounts');
+  await stage(page, { emptyList: true });
+  await page.goto('/bank-connections/bcn-1/accounts');
+  await expect(page.getByText(/No accounts from SimpleFIN yet/)).toBeVisible();
+  await doc.capture(
+    'empty',
+    "Link accounts saying No accounts from SimpleFIN yet, with SimpleFIN's own message under it.",
+  );
+});
+
+test('@doc bank last failure', async ({ page, doc }) => {
+  doc.guide('sync-your-bank-and-check-balances');
+  await stage(page, { lastFailure: { reason: 'PAYMENT_REQUIRED', httpStatus: 402 } });
+  await page.goto('/bank-connections');
+  await expect(page.getByText(/Last attempt failed/)).toBeVisible();
+  await doc.capture(
+    'last-failure',
+    'A connection saying Last attempt failed: SimpleFIN says your subscription needs attention.',
+  );
+});
+
 test('@doc bank relink', async ({ page, doc }) => {
   doc.guide('link-your-bank-accounts');
   await stage(page, { linkedList: true, leftBehind: true });

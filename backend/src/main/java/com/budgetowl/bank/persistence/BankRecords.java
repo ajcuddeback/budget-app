@@ -110,6 +110,23 @@ public class BankRecords {
                 Timestamp.from(at));
     }
 
+    /** Removes the latest counted call of {@code kind} since {@code since}, if there is one. */
+    public void uncountCall(UUID householdId, UUID connectionId, String kind, Instant since) {
+        jdbc.update(
+                """
+                DELETE FROM bank_provider_calls
+                 WHERE id = (SELECT id FROM bank_provider_calls
+                              WHERE household_id = ? AND connection_id = ? AND kind = ?
+                                AND called_at >= ?
+                              ORDER BY id DESC LIMIT 1)
+                """,
+                householdId,
+                connectionId,
+                kind,
+                // The column keeps microseconds; the instant may carry nanoseconds.
+                Timestamp.from(since.minusMillis(1)));
+    }
+
     public void forgetCallsBefore(UUID householdId, Instant before) {
         jdbc.update(
                 "DELETE FROM bank_provider_calls WHERE household_id = ? AND called_at < ?",

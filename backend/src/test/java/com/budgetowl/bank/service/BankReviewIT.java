@@ -216,10 +216,16 @@ class BankReviewIT extends BankTestBase {
 
         ApiResponse refused =
                 home.owner()
-                        .post("/api/bank-connections/" + connection + "/provider-accounts", "{}");
+                        .post(
+                                "/api/bank-connections/"
+                                        + connection
+                                        + "/provider-accounts?refresh=true",
+                                "{}");
 
         assertThat(refused.status()).isEqualTo(429);
         assertThat(refused.header("Retry-After")).isPresent();
+        // SimpleFIN's own limit, said as SimpleFIN's (rule 15).
+        assertThat(refused.stringField("code")).isEqualTo("provider-rate-limited");
         assertThat(FAKE.requests).hasSize(asked);
     }
 

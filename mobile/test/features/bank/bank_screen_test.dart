@@ -216,4 +216,36 @@ void main() {
     await tapVisible(tester, find.text('Stop tracking'));
     expect(shape.writes.single.$1, 'DELETE /api/bank-investment-links/inv-link-1');
   });
+
+  group('the last failure, in words (rule 33a)', () {
+    const cases = {
+      'PAYMENT_REQUIRED': 'Last attempt failed: SimpleFIN says your subscription needs attention.',
+      'PROVIDER_ERROR': 'Last attempt failed: SimpleFIN answered with error 503.',
+      'REFUSED': 'Last attempt failed: SimpleFIN refused this connection.',
+      'UNREADABLE': "Last attempt failed: Budget Owl couldn't read SimpleFIN's answer.",
+      'REDIRECTED': 'Last attempt failed: SimpleFIN sent Budget Owl elsewhere.',
+      'SOMETHING_NEW': 'Last attempt failed.',
+    };
+    for (final entry in cases.entries) {
+      testWidgets(entry.key, (tester) async {
+        await bankPhone(
+          tester,
+          BankShape(
+            connections: [
+              connection(lastFailure: {'reason': entry.key, 'httpStatus': 503}),
+            ],
+          ),
+          who: 'viewer',
+        );
+        await openBank(tester);
+        await revealIn(tester, find.text(entry.value));
+      });
+    }
+
+    testWidgets('nothing is said after a success', (tester) async {
+      await bankPhone(tester, BankShape());
+      await openBank(tester);
+      expect(find.textContaining('Last attempt failed'), findsNothing);
+    });
+  });
 }

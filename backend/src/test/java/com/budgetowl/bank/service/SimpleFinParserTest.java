@@ -142,6 +142,28 @@ class SimpleFinParserTest {
                 .containsExactly(RejectedRow.Reason.FUTURE_DATE, RejectedRow.Reason.FUTURE_DATE);
     }
 
+    /** Banks date weekend and holiday rows ahead; a week is believed, a moment more is not. */
+    @Test
+    void takesRowsDatedUpToAWeekAhead() throws Exception {
+        long week = NOW.plus(java.time.Duration.ofDays(7)).getEpochSecond();
+
+        ProviderAccount account =
+                only(
+                        row(
+                                "monday",
+                                "\"1\"",
+                                NOW.plus(java.time.Duration.ofHours(39)).getEpochSecond()),
+                        row("edge", "\"1\"", week),
+                        row("beyond", "\"1\"", week + 1));
+
+        assertThat(SimpleFinParser.FUTURE_TOLERANCE).isEqualTo(java.time.Duration.ofDays(7));
+        assertThat(account.transactions())
+                .extracting(ProviderTransaction::id)
+                .containsExactly("monday", "edge");
+        assertThat(account.rejected())
+                .containsExactly(new RejectedRow("beyond", RejectedRow.Reason.FUTURE_DATE));
+    }
+
     @Test
     void dropsPendingRowsWithoutCountingThem() throws Exception {
         ProviderAccount account =

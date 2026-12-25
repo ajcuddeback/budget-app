@@ -3,7 +3,7 @@
 - **Status:** In progress. Phases A (keys, sealing, the SimpleFIN client), B (the engine and
   API), B2 (use the bank's row) and C (the web screens) are built
 - **Owner:** Repository owner
-- **Last updated:** 2026-12-23 (investment links, #99)
+- **Last updated:** 2026-12-25 (why a call to SimpleFIN failed, version 2 answers, #159)
 - **Related:** [ADR-0020](../adr/0020-bank-connections-use-user-credentials.md) (your own credentials, read-only,
   opt-in), [ADR-0066](../adr/0066-bank-connections-simplefin-first-credentials-sealed-with-an-instance-key.md)
   (SimpleFIN, sealing, SSRF), [file-import.md](file-import.md) (duplicate rules reused here),
@@ -128,6 +128,21 @@ It uses your own SimpleFIN account, can only read, and your instance talks to Si
     account-list calls included. 4 are reserved for the schedule, so everything else together gets
     at most 8. The count is stored in the database and taken atomically before the call. This
     assumes SimpleFIN allows about 24 a day per access token. One sync is one request.
+15a. **Setting up gets room** (#159): for 24 hours after a connection is made, 8 more unscheduled
+    requests (16, so 20 in all). Still under the 24 a day SimpleFIN's guide expects, which it says
+    has leeway for setting up; a few retries while linking no longer lock a person out for a day.
+15b. **Only a request that may have reached SimpleFIN counts.** One refused by our own checks, or
+    that failed at DNS, TCP or TLS before anything was sent, is given back. A deadline or any answer
+    counts, because SimpleFIN may have counted it.
+15c. **Link accounts does not ask twice.** Opening it within 15 minutes of the last list shows that
+    list again (with SimpleFIN's messages and *"From SimpleFIN at …"*) and spends nothing.
+    **Refresh** asks again and spends one (`POST …/provider-accounts?refresh=true`). The list is the
+    one already kept for rule 7a; nothing new is stored.
+15d. **A refusal says whose limit it is.** Ours is `429 bank-calls-limited`: *"Budget Owl asks
+    SimpleFIN only so often, to keep your access safe. Try again at …"*. SimpleFIN's own 429 is
+    `429 provider-rate-limited`: *"SimpleFIN asked Budget Owl to slow down. Try again at …"*. Both
+    carry `retryAfterSeconds` and `retryAt`. `syncNowBlockedReason` keeps `rate-limited` for both,
+    as before.
 16. **One sync per connection at a time.** A sync claims a lease (owner token and expiry, longer
     than the total request deadline) atomically; a second attempt answers `409 sync-in-progress`.
     The write then locks the connection row (`SELECT ... FOR UPDATE`), the same lock disconnect,
@@ -148,9 +163,19 @@ It uses your own SimpleFIN account, can only read, and your instance talks to Si
 18a. **Provider rows are checked before use** (controls below). A bad row is rejected and counted,
     never repaired. A zero amount is rejected
     and listed like any unreadable row (rule 17). An account whose transactions are not a list is
-    unreadable as a whole, so no watermark moves past it. A date more than 24 hours ahead counts as future.
+    unreadable as a whole, so no watermark moves past it. A date more than **7 days** ahead counts as
+    future (listed as unreadable, never a failure of the link or the list): banks date weekend and
+    holiday rows ahead, and SimpleFIN's own demo dates its rows 31 to 39 hours ahead. A week covers
+    a long holiday weekend with room to spare; the date is kept as the bank gave it, never moved.
     Display text is the exception: it is cleaned and cut to length. A row dated before the sync-from is ignored. The same transaction id twice in
     one answer is written once; the repeat counts as rejected but does not hold the watermark.
+17a. **SimpleFIN's request rules** (its developer guide): at most 24 `/accounts` requests a day
+    (we make at most 12, rule 15); a window of at most **90 days** per request, so a sync asks for
+    no more than the last 90 days and rows before that come from a file import; windows overlap by
+    about 5 days (we overlap 14, rule 17); and scheduled fetches off the top of the hour. Ours
+    are: the schedule looks every 10 minutes from the server's start and syncs a connection 6
+    hours after its last try, so the minute follows when it was first synced, not the clock.
+    Requests ask for `version=2`.
 18b. **Currency is rechecked every sync.** A mismatch rejects that link's rows and flags the link.
 18c. **More than 10,000 rows for one link** fails that link's run: nothing of it is written.
 
@@ -354,9 +379,50 @@ on `POST /api/transfers`.
 | `PROVIDER_DOWN` | unreachable, timed out, or an unreadable answer | runs |
 | `RATE_LIMITED` | SimpleFIN refused for volume | waits 24 hours |
 
-SimpleFIN's `errors` messages (at most 10, 300 characters each) are shown as plain text to every
-member, `VIEWER` included; they often say to sign in again at the bank. They are never logged or
-audited. A linked account missing from the answer makes the state `PARTIAL`.
+SimpleFIN's own messages (at most 10, 300 characters each) are shown as plain text to every
+member, `VIEWER` included, on the Banks page and on *Link accounts*; they often say to sign in again
+at the bank. SimpleFIN's guide says to always show them. They come from version 2's structured
+`errlist` (`{code, msg, conn_id, account_id}`: the `msg`, named by its connection when it gives one)
+and from version 1's `errors` strings, are cleaned and cut like any display text, and are never
+logged or audited. A linked account missing from the answer makes the state `PARTIAL`.
+
+33a. **Every failure says why** (#159). Claiming a token, asking for the account list and a sync
+each map SimpleFIN's answer to one outcome, with its own error code and one sentence on the web and
+the phone:
+
+| SimpleFIN answered | Outcome | Code (all `502` but the first two rows) | Connection state after |
+|---|---|---|---|
+| a claim refused (any other 4xx), or a malformed or disallowed token | setup token rejected | `422 setup-token-rejected` | (no connection) |
+| 429 | rate limited | `429 rate-limited` | `RATE_LIMITED` |
+| 401 or 403 (or the stored address no longer passes the allowlist) | refused | `provider-refused` | `NEEDS_RECONNECT` |
+| 402 | payment required | `provider-payment-required` | `NEEDS_RECONNECT` |
+| 3xx (never followed: it would drop the path and send the credential to another host) | redirected | `provider-redirected` | unchanged by a list; `PROVIDER_DOWN` by a sync |
+| any other status | an error status | `provider-error` | unchanged by a list; `PROVIDER_DOWN` by a sync |
+| 200, but not readable: not JSON, compressed, over the cap, or malformed HTTP | unreadable | `provider-unreadable` | unchanged by a list; `PROVIDER_DOWN` by a sync |
+| nothing: the deadline, DNS, TCP or TLS | unreachable | `provider-unavailable` | unchanged by a list; `PROVIDER_DOWN` by a sync |
+
+- **Sync now** answers `200` with the connection for a refusal, a payment or a rate limit (its
+  state says so), and the outcome's `502` otherwise. A claim's 402 and 3xx get their own outcome;
+  its other 4xx are the token's.
+- **No accounts is not a failure.** A SimpleFIN account with no bank connected answers an empty
+  list (or no list, with messages): *Link accounts* says *"SimpleFIN didn't send any accounts."* and
+  how to connect one at SimpleFIN, with SimpleFIN's messages. An unreadable answer adds the same
+  hint, because that is its most likely cause.
+- **The reason is kept** in `last_error` as `KIND (failure)` or `KIND (failure STATUS)` (for
+  example `NEEDS_RECONNECT (status 402)`), for every outcome, an unreachable bank included; a list
+  that found the bank unreachable keeps the state as it was. A success clears it; a later
+  successful list clears one that set no state. `GET /api/bank-connections` returns it read back
+  as `lastFailure: {reason, httpStatus}` (`null` otherwise), and the Banks page says *"Last attempt
+  failed: …"* in words. A reason a client does not know reads *"Last attempt failed."*
+- **One WARN line per failed call**, and nothing else from it:
+  `bank provider call failed provider=SIMPLEFIN call=ACCOUNT_LIST connectionId=… kind=NEEDS_RECONNECT
+  failure=status status=402 contentType=text/html bytes=42 redirectHost=none outcome=PAYMENT_REQUIRED`.
+  `call` is `CLAIM` (`connectionId=new` for a first connection), `ACCOUNT_LIST` or `SYNC`. Every
+  field is an id, a fixed word, an exception's simple class name held to `[A-Za-z0-9-]`, a status,
+  a media type held to `type/subtype` (`other` otherwise), a length, or the host a redirect names
+  held to a host name's letters. Never the access URL, a credential, the body, an account name or
+  an amount (C10); `BankDisclosureIT` captures the log at `DEBUG` to prove it.
+- An older client shows its generic error sentence for the new codes. The server upgrades first.
 
 ## Data model
 
@@ -424,8 +490,10 @@ A suggested link is same currency and last four or name; it is never applied wit
 Errors: `409 connections-not-configured`, `409 acknowledgement-required`, `409 sync-in-progress`,
 `409 bank-match-stale`, `409 bank-row-fixed`, `409 account-already-linked`, `409 connection-suspended`,
 `409 provider-list-stale`, `422 link-currency-mismatch`,
-`422 setup-token-rejected`, `429` (rules 14, 15), `502 provider-unavailable`. Nothing changes for
-existing endpoints except added response fields.
+`422 setup-token-rejected`, `429` (rules 14, 15), `502 provider-unavailable`, `502 provider-refused`,
+`502 provider-payment-required`, `502 provider-redirected`, `502 provider-error`,
+`502 provider-unreadable` (rule 33a). Nothing changes for existing endpoints except added response
+fields.
 
 ### Shapes, as built
 
@@ -499,8 +567,9 @@ Check-in step WHATS_NEW: bankQuestions = n (absent when none); counted in questi
 - `accountKey` is an opaque hash; SimpleFIN's own ids never leave the server.
 - A `PUT /links` changes only the accounts it names. `SKIP` on a linked one unlinks it. `LINK` to
   the same account keeps the link and applies `syncFrom` if given.
-- `Sync now` answers `200` with the connection, whose `status` says what happened, except an
-  unreachable bank (`502 provider-unavailable`).
+- `Sync now` answers `200` with the connection, whose `status` says what happened, except a bank
+  that gave nothing usable (`502` with rule 33a's code). A connection carries `lastFailure`
+  (`{reason, httpStatus}` or `null`).
 
 ### Choices made while building Phase B
 
@@ -546,7 +615,9 @@ Web and phone ship every screen, with existing components and tokens.
 - **Sync now** is disabled, with the reason, from the connection's `syncNowBlockedReason` (with
   the time when rate limited), and for a reconnect-needed or unlinked connection. The list is read
   again when that time comes.
-- *Link accounts* asks SimpleFIN once each time it is opened, and sends only the accounts whose
+- *Link accounts* shows a list from the last 15 minutes again, or asks SimpleFIN (rule 15c), with
+  *"From SimpleFIN at …"* and **Refresh** above the boxes. SimpleFIN's messages are one line, or
+  folded under *"SimpleFIN says (n)"* when there are several. It sends only the accounts whose
   choice changed. *Move this link's synced rows* is offered with **Link** only; rows that could not
   move are listed on the same screen, each with why.
 - **Use the bank's row** (rule 30) is one component, `pages/bank-row-offer.component.ts`, on:
@@ -683,7 +754,7 @@ position; the SimpleFIN request quota.
 | C16 | Seen key (21) and `sfin1` unique index; in-memory dedupe; per-link watermark advancing only on full success; cutoff instant; currency recheck | `BankSyncWriter`; unique constraints |
 | C17 | No `TransactionsCreated` from sync; no transfer or plan link written | `BankSyncWriter` |
 | C18 | Rule 30: match token, `FOR UPDATE`, signed amount, unattached definition, persisted "linked, not recorded" | each money action's service |
-| C19 | Persistent atomic budget, reserved schedule calls, Sync now caps, claim limit per household | `ProviderCallBudget` |
+| C19 | Persistent atomic budget, reserved schedule calls, Sync now caps, claim limit per household; setup room for a day, a request that never left given back, a list shown again for 15 minutes (15a to 15c) | `ProviderCallBudget`, `BankLinkService` |
 | C20 | CSRF on every cookie-transport write, including provider-accounts (`POST`); bearer identical otherwise (ADR-0018) | security filter chain |
 | C21 | Connect, reconnect, resume, suspend, link, unlink, disconnect and each sync outcome recorded with actor (or "schedule") and counts, never amounts, payees, names or numbers | `bank_connection_events` |
 
@@ -709,7 +780,7 @@ Each fails if its control is removed.
 | C16 | Same fetch twice; delete then sync; relink to another account; duplicate id; failing link keeps its watermark while others advance; over-cap writes nothing; currency change; a malformed row is listed and the watermark still advances; relink-move moves only unattached non-transfer rows, and a re-sync writes none of them again; reconciled rows and rows a metal entry or asset sale points at are not moved, by the update itself; a currency mismatch drops the stored bank balance; a row recorded after the bank's raises the question (rule 28a), and one recorded with a bank match token does not; no move into an account opened from the bank, linked or not; relinking it defaults to the opening date, refuses an earlier one and skips rows up to that instant |
 | C17 | A synced row matching a bill and an envelope attaches to neither; no event published |
 | C18 | Per action: stale token `409`; each excluded link type not offered; opposite sign not offered; two concurrent actions claim one row once; undo keeps the row and balance; amend leaves amount and date; one-leg-matched transfer records only the other; a repeat with any effect-changing field altered is `409`; another household's token is `404` on every action |
-| C19 | Fifth Sync now refused with the schedule's four still available; failures and list calls count; count survives restart; sixth claim in an hour refused; no account-list call while rate limited; the connection says when Sync now is next allowed |
+| C19 | Fifth Sync now refused with the schedule's four still available; failures and list calls count; count survives restart; sixth claim in an hour refused; no account-list call while rate limited; the connection says when Sync now is next allowed; a list reopened within 15 minutes asks nothing and Refresh spends one; a request that never resolved is not counted, one SimpleFIN failed is; 16 requests on the first day and 8 after it; each refusal names whose limit it is (`BankBudgetIT`) |
 | C20 | Each write without a CSRF token is `403`; the same calls work with a phone bearer token |
 | C21 | Every listed action leaves an event, containing no amount or text |
 
@@ -723,6 +794,8 @@ Each fails if its control is removed.
 | A SimpleFIN bridge on a LAN or private address is not supported | C7 wins over convenience |
 | A VM snapshot rollback or hand-made `pg_dump` restore is not detected by C4 | Only `backup.sh` archives carry the exclusion; disabling the token at SimpleFIN is the sure stop |
 | SimpleFIN, or whoever runs an allowlisted bridge, sees the data and can send false rows | It is the chosen data source (ADR-0020) |
+| A row up to 7 days ahead sits in the ledger on its future date until that day (rule 18a) | It is the bank's date; refusing it hid real purchases, and moving it would break matching |
+| The WARN line names the host a redirect points at (rule 33a) | SimpleFIN chooses it, it carries no household data, and it is held to a host name's letters; it says where a token should come from |
 
 ## Edge cases
 
@@ -782,8 +855,11 @@ to D go into one release.
 Each is answered by the owner's first real connection or SimpleFIN's current documentation.
 
 - Do SoFi Vaults arrive as separate accounts?
-- SimpleFIN's exact rate limit (assumed about 24 requests a day per access token; rule 15).
-- SimpleFIN's history window (assumed about 90 days, possibly less per bank).
+- SimpleFIN's rate limit: answered by its developer guide, 24 `/accounts` requests a day, with
+  warnings in `errors` before a token is disabled (rule 17a).
+- SimpleFIN's history window: a request covers at most 90 days; history per bank varies (17a).
+- What exactly SimpleFIN answers for an account with no bank connected (the owner's first
+  connection, #159): the WARN line's status, media type and length will say.
 - Does `posted` carry a usable time of day, or a UTC date that the instance time zone would shift
   by one (rule 19)?
 - Do card balances arrive negative when owed, as Budget Owl stores them (rule 32)?

@@ -66,7 +66,7 @@ public final class SimpleFinProvider implements BankDataProvider {
             } else if (status >= 400 && status < 500) {
                 kind = ProviderException.Kind.SETUP_TOKEN_REJECTED;
             }
-            throw ProviderException.status(kind, status);
+            throw ProviderException.status(kind, status).describing(answer.described());
         }
         String accessUrl = new String(answer.body(), StandardCharsets.UTF_8).strip();
         if (policy.accessUrl(accessUrl).isEmpty()) {
@@ -91,7 +91,9 @@ public final class SimpleFinProvider implements BankDataProvider {
                         + window.start().getEpochSecond()
                         + "&end-date="
                         + window.end().getEpochSecond()
-                        + "&pending=0";
+                        + "&pending=0"
+                        // Structured errors and connection names (SimpleFIN's developer guide).
+                        + "&version=2";
         SimpleFinHttpClient.Answer answer =
                 http.exchange(
                         new SimpleFinHttpClient.Call(
@@ -108,9 +110,13 @@ public final class SimpleFinProvider implements BankDataProvider {
                         case 429 -> ProviderException.Kind.RATE_LIMITED;
                         default -> ProviderException.Kind.PROVIDER_DOWN;
                     };
-            throw ProviderException.status(kind, status);
+            throw ProviderException.status(kind, status).describing(answer.described());
         }
-        return parser.parse(answer.body());
+        try {
+            return parser.parse(answer.body());
+        } catch (ProviderException unreadable) {
+            throw unreadable.describing(answer.described());
+        }
     }
 
     private static ProviderException rejected(String failure) {

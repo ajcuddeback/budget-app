@@ -44,6 +44,7 @@ Map<String, Object?> connection({
   String? syncNowBlockedReason,
   String? syncNowAllowedAt,
   List<Map<String, Object?>>? investments,
+  Map<String, Object?>? lastFailure,
 }) => {
   'id': connectionId,
   'status': status,
@@ -57,6 +58,7 @@ Map<String, Object?> connection({
   'syncNowAllowedAt': syncNowAllowedAt,
   'syncNowBlockedReason': syncNowBlockedReason,
   'investments': ?investments,
+  'lastFailure': ?lastFailure,
 };
 
 const brokerageKey = 'cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc';
@@ -272,11 +274,17 @@ final class BankShape {
   /// The bank's signed balance for Vault savings, or null when it gives none.
   String? savingsBalance = '900.2500';
 
+  /// The provider list answers this instead, when set: an empty one, SimpleFIN's words (rule 33a).
+  Map<String, Object?>? listAnswer;
+
   /// The rows a saved relink could not move.
   List<Map<String, Object?>> notMovedRows = [];
 
   /// Every write, `METHOD /path` with its body.
   final List<(String, Object?)> writes = [];
+
+  /// Every write's full address, query included.
+  final List<Uri> uris = [];
 
   Map<String, Object?> get _status => {
     'configured': configured,
@@ -302,6 +310,7 @@ final class BankShape {
       return null;
     }
     writes.add(('$method $path', body));
+    uris.add(uri);
     for (final refusal in refusals.entries) {
       if (path.contains(refusal.key)) return refusal.value;
     }
@@ -310,6 +319,7 @@ final class BankShape {
       return (status: 200, body: _status);
     }
     if (path.endsWith('/provider-accounts')) {
+      if (listAnswer case final answer?) return (status: 200, body: answer);
       return (
         status: 200,
         body: providerList(

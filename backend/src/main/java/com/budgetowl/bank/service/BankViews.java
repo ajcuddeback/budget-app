@@ -3,6 +3,7 @@ package com.budgetowl.bank.service;
 import com.budgetowl.bank.domain.ConnectionStatus;
 import com.budgetowl.bank.domain.InvestmentLinkFlag;
 import com.budgetowl.bank.domain.LinkFlag;
+import com.budgetowl.bank.domain.ProviderFailure;
 import com.budgetowl.bank.domain.SuspendReason;
 import com.budgetowl.common.Money;
 import java.time.Instant;
@@ -30,13 +31,51 @@ public final class BankViews {
             int openQuestions,
             Instant syncNowAllowedAt,
             String syncNowBlockedReason,
-            List<InvestmentLink> investments) {
+            List<InvestmentLink> investments,
+            LastFailure lastFailure) {
+
+        /** Before rule 33a: no failure to show. */
+        public Connection(
+                UUID id,
+                ConnectionStatus status,
+                SuspendReason suspendReason,
+                boolean mine,
+                Instant lastSyncAt,
+                Instant lastSuccessAt,
+                List<String> messages,
+                List<Link> links,
+                int openQuestions,
+                Instant syncNowAllowedAt,
+                String syncNowBlockedReason,
+                List<InvestmentLink> investments) {
+            this(
+                    id,
+                    status,
+                    suspendReason,
+                    mine,
+                    lastSyncAt,
+                    lastSuccessAt,
+                    messages,
+                    links,
+                    openQuestions,
+                    syncNowAllowedAt,
+                    syncNowBlockedReason,
+                    investments,
+                    null);
+        }
 
         @Override
         public String toString() {
             return "Connection[id=" + id + ", status=" + status + "]";
         }
     }
+
+    /**
+     * Why the last call to the bank failed, since the last success (rule 33a).
+     *
+     * @param httpStatus the status the bank answered with, when it answered with one
+     */
+    public record LastFailure(ProviderFailure reason, Integer httpStatus) {}
 
     /**
      * A bank account tracked as an investment (#99, rule 32a): no rows, a value each sync.
@@ -136,7 +175,8 @@ public final class BankViews {
             List<BankAccountChoice> accounts,
             List<LinkableAccount> linkableAccounts,
             List<String> messages,
-            List<LinkableInvestment> linkableInvestments) {
+            List<LinkableInvestment> linkableInvestments,
+            Instant listedAt) {
 
         @Override
         public String toString() {

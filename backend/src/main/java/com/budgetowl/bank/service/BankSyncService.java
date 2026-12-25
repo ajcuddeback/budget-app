@@ -1,5 +1,6 @@
 package com.budgetowl.bank.service;
 
+import com.budgetowl.bank.domain.CallKind;
 import com.budgetowl.bank.domain.ConnectionStatus;
 import com.budgetowl.bank.domain.ProviderAccounts;
 import com.budgetowl.bank.domain.ProviderUnavailableException;
@@ -28,6 +29,7 @@ public class BankSyncService {
     private final BankRules rules;
     private final ConnectionViews views;
     private final BankDataProvider provider;
+    private final ProviderCallBudget budget;
     private final TransactionTemplate transaction;
 
     public BankSyncService(
@@ -37,6 +39,7 @@ public class BankSyncService {
             BankRules rules,
             ConnectionViews views,
             BankDataProvider provider,
+            ProviderCallBudget budget,
             PlatformTransactionManager transactions) {
         this.memberships = memberships;
         this.lease = lease;
@@ -44,6 +47,7 @@ public class BankSyncService {
         this.rules = rules;
         this.views = views;
         this.provider = provider;
+        this.budget = budget;
         this.transaction = new TransactionTemplate(transactions);
     }
 
@@ -58,9 +62,12 @@ public class BankSyncService {
                             rules.requireConfigured();
                             return household;
                         });
-        ConnectionStatus failed = run(householdId, connectionId, SyncTrigger.SYNC_NOW, actorId);
-        if (failed == ConnectionStatus.PROVIDER_DOWN) {
-            throw new ProviderUnavailableException();
+        ProviderException failed =
+                attempt(householdId, connectionId, SyncTrigger.SYNC_NOW, actorId);
+        // A refusal or a rate limit is the connection's new state, answered with it; a bank that
+        // gave nothing usable says how (rule 33a).
+        if (failed != null && statusFor(failed) == ConnectionStatus.PROVIDER_DOWN) {
+            throw new ProviderUnavailableException(ProviderFailures.of(failed));
         }
         return transaction.execute(
                 s -> views.view(rules.require(connectionId, householdId), actorId));
@@ -88,6 +95,15 @@ public class BankSyncService {
      * @return the state the provider's failure left, or null when nothing failed
      */
     ConnectionStatus run(UUID householdId, UUID connectionId, SyncTrigger trigger, UUID actorId) {
+        ProviderException failed = attempt(householdId, connectionId, trigger, actorId);
+        return failed == null ? null : statusFor(failed);
+    }
+
+    /**
+     * @return the provider's failure, or null when nothing failed
+     */
+    private ProviderException attempt(
+            UUID householdId, UUID connectionId, SyncTrigger trigger, UUID actorId) {
         BankSyncLease.Claim claim = lease.claim(householdId, connectionId, trigger, actorId);
         if (claim.refusal() != null) {
             throw claim.refusal();
@@ -103,10 +119,18 @@ public class BankSyncService {
             finished = true;
             return null;
         } catch (ProviderException failure) {
-            ConnectionStatus failedAs = statusFor(failure);
-            lease.fail(plan, failedAs, failure.getMessage());
+            ProviderFailures.warn(ProviderFailures.Call.SYNC, provider.id(), connectionId, failure);
+            if (!ProviderFailures.reachedProvider(failure)) {
+                // Nothing was sent, so SimpleFIN counted nothing; neither do we (rule 15b).
+                budget.giveBack(
+                        householdId,
+                        connectionId,
+                        CallKind.valueOf(trigger.name()),
+                        plan.countedAt());
+            }
+            lease.fail(plan, statusFor(failure), ProviderFailures.reason(failure));
             finished = true;
-            return failedAs;
+            return failure;
         } finally {
             if (!finished) {
                 // Ours, not the provider's: give the lease back and leave the state as it was.

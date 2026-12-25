@@ -60,6 +60,7 @@ final class BankConnection {
     this.syncNowAllowedAt,
     this.syncNowBlockedReason,
     this.investments = const [],
+    this.lastFailure,
   });
 
   factory BankConnection.fromJson(JsonMap json) => BankConnection(
@@ -78,10 +79,18 @@ final class BankConnection {
     investments: json['investments'] == null
         ? const []
         : [for (final link in json.objects('investments')) InvestmentLink.fromJson(link)],
+    // A server a release behind sends none (rule 33a).
+    lastFailure: switch (json.objectOrNull('lastFailure')) {
+      final JsonMap failure => LastFailure.fromJson(failure),
+      null => null,
+    },
   );
 
   final String id;
   final BankState status;
+
+  /// Why the last call to SimpleFIN failed (rule 33a); null after a success.
+  final LastFailure? lastFailure;
 
   /// Bank accounts tracked as investments: no rows synced, a value each sync (rule 32a).
   final List<InvestmentLink> investments;
@@ -104,6 +113,21 @@ final class BankConnection {
   /// `connections-not-configured`, or null.
   final String? syncNowBlockedReason;
   final DateTime? syncNowAllowedAt;
+}
+
+/// Why the last call to SimpleFIN failed: a reason and SimpleFIN's HTTP status, nothing it wrote.
+final class LastFailure {
+  const LastFailure({required this.reason, this.httpStatus});
+
+  factory LastFailure.fromJson(JsonMap json) => LastFailure(
+    reason: json.string('reason'),
+    httpStatus: json['httpStatus'] is int ? json['httpStatus']! as int : null,
+  );
+
+  /// `REFUSED`, `PAYMENT_REQUIRED`, `REDIRECTED`, `PROVIDER_ERROR`, `UNREADABLE`, `UNREACHABLE`,
+  /// `RATE_LIMITED`, or one a newer server knows.
+  final String reason;
+  final int? httpStatus;
 }
 
 /// `bank_investment_links` (#99): a brokerage tracked as an investment. Its value is the bank's
@@ -298,9 +322,12 @@ final class ProviderList {
     required this.linkableAccounts,
     required this.messages,
     this.linkableInvestments = const [],
+    this.listedAt,
   });
 
   factory ProviderList.fromJson(JsonMap json) => ProviderList(
+    // A server a release behind sends none (rule 15c).
+    listedAt: _instant(json, 'listedAt'),
     accounts: [for (final a in json.objects('accounts')) BankAccountChoice.fromJson(a)],
     linkableAccounts: [
       for (final a in json.objects('linkableAccounts')) LinkableAccount.fromJson(a),
@@ -324,6 +351,9 @@ final class ProviderList {
   final List<BankAccountChoice> accounts;
   final List<LinkableAccount> linkableAccounts;
   final List<String> messages;
+
+  /// When SimpleFIN gave this list.
+  final DateTime? listedAt;
 }
 
 /// The answer to `PUT /{id}/links`.

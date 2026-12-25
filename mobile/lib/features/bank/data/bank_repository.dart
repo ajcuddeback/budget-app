@@ -169,11 +169,12 @@ final class BankWriter {
     return _read<BankConnection>(json, BankConnection.fromJson);
   }
 
-  /// Asks the bank for its accounts: it spends one of the connection's daily requests.
-  Future<ProviderList> providerAccounts(String id) async {
+  /// The bank's accounts. A list SimpleFIN gave in the last 15 minutes comes back for free;
+  /// [refresh] asks SimpleFIN anyway, which spends one of the day's requests (rule 15c).
+  Future<ProviderList> providerAccounts(String id, {bool refresh = false}) async {
     final json = await _write(
       'POST',
-      '${_one(id)}/provider-accounts',
+      '${_one(id)}/provider-accounts${refresh ? '?refresh=true' : ''}',
       changes: false,
       timeout: bankCallTimeout,
     );

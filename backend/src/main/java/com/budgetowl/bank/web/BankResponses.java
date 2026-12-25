@@ -3,6 +3,7 @@ package com.budgetowl.bank.web;
 import com.budgetowl.bank.domain.ConnectionStatus;
 import com.budgetowl.bank.domain.InvestmentLinkFlag;
 import com.budgetowl.bank.domain.LinkFlag;
+import com.budgetowl.bank.domain.ProviderFailure;
 import com.budgetowl.bank.domain.SuspendReason;
 import com.budgetowl.bank.service.BankEventService;
 import com.budgetowl.bank.service.BankViews;
@@ -72,7 +73,8 @@ public final class BankResponses {
             int openQuestions,
             Instant syncNowAllowedAt,
             String syncNowBlockedReason,
-            List<InvestmentLinkResponse> investments) {
+            List<InvestmentLinkResponse> investments,
+            LastFailureResponse lastFailure) {
 
         static ConnectionResponse of(BankViews.Connection view) {
             return new ConnectionResponse(
@@ -87,7 +89,11 @@ public final class BankResponses {
                     view.openQuestions(),
                     view.syncNowAllowedAt(),
                     view.syncNowBlockedReason(),
-                    view.investments().stream().map(InvestmentLinkResponse::of).toList());
+                    view.investments().stream().map(InvestmentLinkResponse::of).toList(),
+                    view.lastFailure() == null
+                            ? null
+                            : new LastFailureResponse(
+                                    view.lastFailure().reason(), view.lastFailure().httpStatus()));
         }
 
         @Override
@@ -95,6 +101,12 @@ public final class BankResponses {
             return "ConnectionResponse[id=" + id + ", status=" + status + "]";
         }
     }
+
+    /**
+     * Why the last call to the bank failed (rule 33a); null after a success. A reason and the
+     * bank's HTTP status only, never anything the bank wrote.
+     */
+    public record LastFailureResponse(ProviderFailure reason, Integer httpStatus) {}
 
     /** A bank account tracked as an investment (#99, rule 32a). */
     public record InvestmentLinkResponse(
@@ -229,7 +241,8 @@ public final class BankResponses {
             List<BankAccountResponse> accounts,
             List<LinkableAccountResponse> linkableAccounts,
             List<String> messages,
-            List<LinkableInvestmentResponse> linkableInvestments) {
+            List<LinkableInvestmentResponse> linkableInvestments,
+            Instant listedAt) {
 
         static ProviderListResponse of(BankViews.ProviderList list) {
             return new ProviderListResponse(
@@ -238,7 +251,8 @@ public final class BankResponses {
                     list.messages(),
                     list.linkableInvestments().stream()
                             .map(LinkableInvestmentResponse::of)
-                            .toList());
+                            .toList(),
+                    list.listedAt());
         }
 
         @Override

@@ -542,3 +542,144 @@ describe('bank balance note', () => {
     expect(asked.textContent).toContain('Answer the bank questions first');
   });
 });
+
+describe('why SimpleFIN failed (rule 33a)', () => {
+  async function failedList(code: string, status = 502) {
+    const made = setup(LinkAccountsPage, 'OWNER', { id: 'c1' });
+    await settle(made.fixture);
+    made.http
+      .expectOne((r) => r.url === '/api/bank-connections')
+      .flush(page([{ ...CONNECTION, links: [] }]));
+    await settle(made.fixture);
+    made.http
+      .expectOne('/api/bank-connections/c1/provider-accounts')
+      .flush({ code }, { status, statusText: 'Bad Gateway' });
+    await settle(made.fixture);
+    return made;
+  }
+
+  it.each([
+    [
+      'provider-refused',
+      'SimpleFIN refused this connection. Get a new setup token and connect again.',
+    ],
+    [
+      'provider-payment-required',
+      'SimpleFIN says your subscription needs attention. Check your SimpleFIN account.',
+    ],
+    ['provider-error', 'SimpleFIN answered with an error. Try again later.'],
+    [
+      'provider-unreadable',
+      "Budget Owl couldn't read SimpleFIN's answer. Connect a bank there first, or try later.",
+    ],
+    [
+      'provider-redirected',
+      'SimpleFIN sent Budget Owl elsewhere. Get a new setup token at beta-bridge.simplefin.org.',
+    ],
+    ['provider-unavailable', 'SimpleFIN could not be reached. Try again later.'],
+  ])('says %s in its own words on Link accounts', async (code, words) => {
+    const { root } = await failedList(code);
+    expect(root.textContent).toContain(words);
+    expect(root.textContent).not.toContain(code);
+    expect(buttonNamed(root, 'Try again')).toBeTruthy();
+  });
+
+  it('says whose limit stopped it, and when to try again', async () => {
+    const ours = await failedList('bank-calls-limited', 429);
+    expect(ours.root.textContent).toContain('Budget Owl asks SimpleFIN only so often');
+    expect(ours.root.textContent).not.toContain('SimpleFIN asked');
+    TestBed.resetTestingModule();
+    const theirs = await failedList('provider-rate-limited', 429);
+    expect(theirs.root.textContent).toContain('SimpleFIN asked Budget Owl to slow down');
+  });
+
+  it('says a newer server’s code in generic words, never the code', async () => {
+    const { root } = await failedList('provider-something-new');
+    expect(root.textContent).not.toContain('provider-something-new');
+    expect(root.textContent).toContain('Something went wrong');
+  });
+
+  it('says SimpleFIN sent nothing, how to fix it, and SimpleFIN’s own words', async () => {
+    const made = setup(LinkAccountsPage, 'OWNER', { id: 'c1' });
+    await settle(made.fixture);
+    made.http
+      .expectOne((r) => r.url === '/api/bank-connections')
+      .flush(page([{ ...CONNECTION, links: [] }]));
+    await settle(made.fixture);
+    made.http.expectOne('/api/bank-connections/c1/provider-accounts').flush({
+      ...PROVIDER_LIST,
+      accounts: [],
+      messages: ['Connect a financial institution first'],
+    });
+    await settle(made.fixture);
+    const text = made.root.textContent ?? '';
+    expect(text).toContain(
+      'No accounts from SimpleFIN yet. Connect a bank there under Financial Institutions.',
+    );
+    expect(text).toContain('SimpleFIN says: Connect a financial institution first');
+    expect(made.root.querySelector('details')).toBeNull();
+  });
+
+  it('folds several of SimpleFIN’s messages under one line', async () => {
+    const made = setup(LinkAccountsPage, 'OWNER', { id: 'c1' });
+    await settle(made.fixture);
+    made.http
+      .expectOne((r) => r.url === '/api/bank-connections')
+      .flush(page([{ ...CONNECTION, links: [] }]));
+    await settle(made.fixture);
+    made.http
+      .expectOne('/api/bank-connections/c1/provider-accounts')
+      .flush({ ...PROVIDER_LIST, messages: ['First', 'Second'] });
+    await settle(made.fixture);
+    const folded = made.root.querySelector('details');
+    expect(folded?.querySelector('summary')?.textContent).toContain('SimpleFIN says (2)');
+    expect(folded?.hasAttribute('open')).toBe(false);
+  });
+
+  it('shows when the list came from SimpleFIN, and Refresh asks again', async () => {
+    const made = setup(LinkAccountsPage, 'OWNER', { id: 'c1' });
+    await settle(made.fixture);
+    made.http
+      .expectOne((r) => r.url === '/api/bank-connections')
+      .flush(page([{ ...CONNECTION, links: [] }]));
+    await settle(made.fixture);
+    made.http
+      .expectOne('/api/bank-connections/c1/provider-accounts')
+      .flush({ ...PROVIDER_LIST, listedAt: '2026-08-20T09:15:00Z' });
+    await settle(made.fixture);
+    expect(made.root.textContent).toContain('From SimpleFIN at');
+    buttonNamed(made.root, 'Refresh').click();
+    await settle(made.fixture);
+    made.http
+      .expectOne((r) => r.url === '/api/bank-connections')
+      .flush(page([{ ...CONNECTION, links: [] }]));
+    await settle(made.fixture);
+    made.http
+      .expectOne('/api/bank-connections/c1/provider-accounts?refresh=true')
+      .flush(PROVIDER_LIST);
+    await settle(made.fixture);
+  });
+
+  it.each([
+    [
+      { reason: 'PAYMENT_REQUIRED', httpStatus: 402 },
+      'SimpleFIN says your subscription needs attention.',
+    ],
+    [{ reason: 'PROVIDER_ERROR', httpStatus: 503 }, 'SimpleFIN answered with error 503.'],
+    [{ reason: 'REFUSED', httpStatus: 403 }, 'SimpleFIN refused this connection.'],
+    [{ reason: 'UNREADABLE', httpStatus: null }, "Budget Owl couldn't read SimpleFIN's answer."],
+    [{ reason: 'SOMETHING_NEW', httpStatus: null }, 'Last attempt failed.'],
+  ] as const)('shows the last failure on the Banks page: %o', async (lastFailure, words) => {
+    const { root } = await connections('VIEWER', {}, [
+      { ...CONNECTION, lastFailure } as unknown as BankConnection,
+    ]);
+    const line = root.querySelector('[data-testid="bank-last-failure"]')?.textContent ?? '';
+    expect(line).toContain('Last attempt failed');
+    expect(line).toContain(words);
+  });
+
+  it('shows no failure line after a success or from an older server', async () => {
+    const { root } = await connections('OWNER', {}, [{ ...CONNECTION, lastFailure: null }]);
+    expect(root.querySelector('[data-testid="bank-last-failure"]')).toBeNull();
+  });
+});

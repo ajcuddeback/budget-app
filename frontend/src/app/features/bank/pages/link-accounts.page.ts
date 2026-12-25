@@ -11,7 +11,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { firstValueFrom, merge } from 'rxjs';
 import { ApiError, asApiError } from '../../../core/api-error';
 import { AuthService } from '../../../core/auth.service';
-import { DateOnlyPipe, MoneyPipe } from '../../../core/i18n/format.pipes';
+import { DateOnlyPipe, DateTimePipe, MoneyPipe } from '../../../core/i18n/format.pipes';
 import { MessageKey } from '../../../core/i18n/messages';
 import { TranslatePipe } from '../../../core/i18n/t.pipe';
 import { ErrorAlertComponent } from '../../../shared/components/error-alert.component';
@@ -54,6 +54,7 @@ interface Row {
     TranslatePipe,
     MoneyPipe,
     DateOnlyPipe,
+    DateTimePipe,
     ErrorAlertComponent,
     BankLinkCardComponent,
   ],
@@ -72,6 +73,8 @@ export class LinkAccountsPage {
   protected readonly loadError = signal<ApiError | null>(null);
   protected readonly rows = signal<readonly Row[]>([]);
   protected readonly messages = signal<readonly string[]>([]);
+  /** When SimpleFIN gave the list on screen. */
+  protected readonly listedAt = signal<string | null>(null);
   private readonly linkable = signal<readonly LinkableAccount[]>([]);
   private readonly links = signal<readonly BankLink[]>([]);
   private readonly investable = signal<readonly LinkableInvestment[]>([]);
@@ -120,7 +123,12 @@ export class LinkAccountsPage {
     void this.load();
   }
 
-  protected async load(): Promise<void> {
+  /** Asks SimpleFIN again, even with a list from the last 15 minutes. */
+  protected refresh(): Promise<void> {
+    return this.load(true);
+  }
+
+  protected async load(refresh = false): Promise<void> {
     this.loading.set(true);
     this.loadError.set(null);
     this.saveError.set(null);
@@ -132,7 +140,7 @@ export class LinkAccountsPage {
     }
     try {
       const page = await firstValueFrom(this.service.connections());
-      const list = await firstValueFrom(this.service.providerAccounts(this.connectionId));
+      const list = await firstValueFrom(this.service.providerAccounts(this.connectionId, refresh));
       const mine = page.content.find((one) => one.id === this.connectionId);
       const own = mine?.links ?? [];
       this.tracked.set(mine?.investments ?? []);
@@ -141,6 +149,7 @@ export class LinkAccountsPage {
       this.links.set(own);
       this.linkable.set(list.linkableAccounts);
       this.messages.set(list.messages);
+      this.listedAt.set(list.listedAt ?? null);
       this.taken.set(
         new Set(
           page.content

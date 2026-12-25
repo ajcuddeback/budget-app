@@ -67,6 +67,16 @@ class BankDisclosureIT extends BankTestBase {
         bank("b1", "Everyday").row("t1", daysAgo(1), "-1234.57", PAYEE_SENTINEL);
         messages.add(BANK_SAYS);
         UUID connection = connectAndLink(home.owner(), "b1", account);
+        accountsStatus = 402;
+        forgetQuota();
+        responses.add(
+                home.owner()
+                        .post(
+                                "/api/bank-connections/"
+                                        + connection
+                                        + "/provider-accounts?refresh=true",
+                                "{}")
+                        .body());
         accountsStatus = 500;
         forgetQuota();
         ApiResponse failed = syncNow(home.owner(), connection);
@@ -77,6 +87,25 @@ class BankDisclosureIT extends BankTestBase {
         assertThat(logged)
                 .as("the capture is working")
                 .contains("bank sync done")
+                // One line per failed call: ids, fixed words and a status (rule 33a).
+                .containsPattern(
+                        "bank provider call failed provider=SIMPLEFIN call=CLAIM connectionId=new"
+                                + " kind=SETUP_TOKEN_REJECTED failure=status status=403"
+                                + " contentType=none bytes=[0-9]+ redirectHost=none"
+                                + " outcome=SETUP_TOKEN_REJECTED")
+                .containsPattern(
+                        "bank provider call failed provider=SIMPLEFIN call=ACCOUNT_LIST"
+                                + " connectionId="
+                                + connection
+                                + " kind=NEEDS_RECONNECT failure=status status=402"
+                                + " contentType=none bytes=[0-9]+ redirectHost=none"
+                                + " outcome=PAYMENT_REQUIRED")
+                .containsPattern(
+                        "bank provider call failed provider=SIMPLEFIN call=SYNC connectionId="
+                                + connection
+                                + " kind=PROVIDER_DOWN failure=status status=500"
+                                + " contentType=none bytes=[0-9]+ redirectHost=none"
+                                + " outcome=PROVIDER_ERROR")
                 .doesNotContain("SENTINELUSER", "SENTINELPASS", "SENTINELTOKEN", TOKEN)
                 .doesNotContain(BANK_SAYS, PAYEE_SENTINEL, "1234.57");
         assertThat(String.join("\n", responses)).doesNotContain("SENTINEL", TOKEN.substring(0, 24));

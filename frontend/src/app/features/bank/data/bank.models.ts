@@ -55,7 +55,25 @@ export interface BankConnection {
   syncNowBlockedReason?: string | null;
   /** Bank accounts tracked as investments (#99, rule 32a). Absent from an older server. */
   investments?: readonly InvestmentLink[];
+  /** Why the last call to SimpleFIN failed (rule 33a); `null` after a success, absent from an older server. */
+  lastFailure?: LastFailure | null;
 }
+
+/** Why the last call to SimpleFIN failed. A reason and SimpleFIN's HTTP status, nothing it wrote. */
+export interface LastFailure {
+  reason: LastFailureReason;
+  httpStatus: number | null;
+}
+
+export type LastFailureReason =
+  | 'REFUSED'
+  | 'PAYMENT_REQUIRED'
+  | 'REDIRECTED'
+  | 'PROVIDER_ERROR'
+  | 'UNREADABLE'
+  | 'UNREACHABLE'
+  | 'RATE_LIMITED'
+  | 'SETUP_TOKEN_REJECTED';
 
 /**
  * A bank account tracked as an investment: no rows synced, its value recorded each sync from the
@@ -121,6 +139,8 @@ export interface ProviderList {
   linkableAccounts: readonly LinkableAccount[];
   messages: readonly string[];
   linkableInvestments?: readonly LinkableInvestment[];
+  /** When SimpleFIN gave this list; a list from the last 15 minutes is shown again. Absent from an older server. */
+  listedAt?: string | null;
 }
 
 export type LinkChoice =

@@ -2,6 +2,7 @@ package com.budgetowl.bank.service;
 
 import com.budgetowl.bank.domain.BankAccountLink;
 import com.budgetowl.bank.domain.BankConnection;
+import com.budgetowl.bank.domain.BankLimitException;
 import com.budgetowl.bank.domain.CallKind;
 import com.budgetowl.bank.domain.ConnectionEvent;
 import com.budgetowl.bank.domain.ConnectionStatus;
@@ -15,7 +16,6 @@ import com.budgetowl.bank.persistence.BankRecords;
 import com.budgetowl.common.ConflictException;
 import com.budgetowl.common.DomainException;
 import com.budgetowl.common.ErrorCode;
-import com.budgetowl.common.RateLimitedException;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
@@ -32,8 +32,17 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class BankSyncLease {
 
-    /** How far before the watermark a sync looks again (rule 17). */
+    /**
+     * How far before the watermark a sync looks again (rule 17). SimpleFIN's guide asks for about 5
+     * days; 14 catches a bank that posts late.
+     */
     static final Duration OVERLAP = Duration.ofDays(14);
+
+    /**
+     * The longest window one request asks for: SimpleFIN answers at most 90 days at a time (rule
+     * 17a). Rows from before it are left to a file import.
+     */
+    static final Duration LONGEST_WINDOW = Duration.ofDays(90);
 
     private final BankConnectionRepository connections;
     private final BankAccountLinkRepository links;
@@ -101,7 +110,8 @@ public class BankSyncLease {
         }
         Instant waiting = connection.rateLimitedUntil();
         if (waiting != null && waiting.isAfter(now)) {
-            return Claim.refused(new RateLimitedException(Duration.between(now, waiting)));
+            // SimpleFIN's own 429, answered earlier: its limit, not ours (rule 15).
+            return Claim.refused(BankLimitException.provider(waiting, now));
         }
         Secret credential;
         try {
@@ -115,7 +125,12 @@ public class BankSyncLease {
             return keyMissing ? Claim.refused(BankRules.notConfigured()) : Claim.nothing();
         }
         connection.keyReturned();
-        budget.take(householdId, connectionId, CallKind.valueOf(trigger.name()));
+        Instant countedAt =
+                budget.take(
+                        householdId,
+                        connectionId,
+                        connection.createdAt(),
+                        CallKind.valueOf(trigger.name()));
         UUID token = connection.claimLease(now);
         UUID runId = UUID.randomUUID();
         records.startRun(runId, householdId, connectionId, trigger.name(), now);
@@ -137,7 +152,8 @@ public class BankSyncLease {
                                                         link.id(),
                                                         link.accountId(),
                                                         link.syncFrom()))
-                                .toList()),
+                                .toList(),
+                        countedAt),
                 null);
     }
 
@@ -190,6 +206,7 @@ public class BankSyncLease {
                 start = wanted;
             }
         }
-        return new FetchWindow(start, end);
+        Instant longest = end.minus(LONGEST_WINDOW);
+        return new FetchWindow(start.isBefore(longest) ? longest : start, end);
     }
 }

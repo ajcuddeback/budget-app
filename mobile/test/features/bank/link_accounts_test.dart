@@ -334,4 +334,101 @@ void main() {
       ],
     });
   });
+
+  group('why SimpleFIN failed (rule 33a)', () {
+    const words = {
+      'provider-refused':
+          'SimpleFIN refused this connection. Get a new setup token and connect again.',
+      'provider-payment-required':
+          'SimpleFIN says your subscription needs attention. Check your SimpleFIN account.',
+      'provider-error': 'SimpleFIN answered with an error. Try again later.',
+      'provider-unreadable':
+          "Budget Owl couldn't read SimpleFIN's answer. Connect a bank there first, or try later.",
+      'provider-redirected': 'SimpleFIN sent Budget Owl elsewhere. Get a new setup token at beta-bridge.simplefin.org.',
+      'provider-unavailable': 'SimpleFIN could not be reached. Try again later.',
+    };
+
+    for (final entry in words.entries) {
+      testWidgets('${entry.key} is said in its own words', (tester) async {
+        final shape = BankShape(connections: [connection(links: [])])
+          ..refusals['/provider-accounts'] = problem(502, entry.key);
+        await open(tester, shape);
+        expect(find.text(entry.value), findsOneWidget);
+        expect(find.textContaining(entry.key), findsNothing);
+        expect(find.text('Try again'), findsOneWidget);
+      });
+    }
+
+    testWidgets("a newer server's code gets the generic words, never the code", (tester) async {
+      final shape = BankShape(connections: [connection(links: [])])
+        ..refusals['/provider-accounts'] = problem(502, 'provider-something-new');
+      await open(tester, shape);
+      expect(find.textContaining('provider-something-new'), findsNothing);
+      expect(find.textContaining('Something went wrong'), findsOneWidget);
+    });
+
+    testWidgets("no accounts says so, how to connect a bank, and SimpleFIN's words", (
+      tester,
+    ) async {
+      final shape = BankShape(connections: [connection(links: [])])
+        ..listAnswer = {
+          'accounts': <Object?>[],
+          'linkableAccounts': <Object?>[],
+          'messages': ['Connect a financial institution first'],
+        };
+      await open(tester, shape);
+      expect(
+        find.text(
+          'No accounts from SimpleFIN yet. Connect a bank there under Financial Institutions.',
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('SimpleFIN says: Connect a financial institution first'), findsOneWidget);
+    });
+
+    testWidgets("several of SimpleFIN's messages fold under one line", (tester) async {
+      final shape = BankShape(connections: [connection(links: [])])
+        ..listAnswer = {
+          'accounts': <Object?>[],
+          'linkableAccounts': <Object?>[],
+          'messages': ['First', 'Second'],
+        };
+      await open(tester, shape);
+      expect(find.text('SimpleFIN says (2)'), findsOneWidget);
+      expect(find.text('First'), findsNothing);
+    });
+
+    testWidgets('says when the list came from SimpleFIN, and Refresh asks again', (tester) async {
+      final shape = BankShape(connections: [connection(links: [])])
+        ..listAnswer = {
+          'accounts': <Object?>[],
+          'linkableAccounts': <Object?>[],
+          'messages': <Object?>[],
+          'listedAt': '2026-08-20T09:15:00Z',
+        };
+      await open(tester, shape);
+      expect(find.textContaining('From SimpleFIN at'), findsOneWidget);
+      await tapVisible(tester, find.text('Refresh'));
+      expect(
+        shape.writes.map((w) => w.$1).last,
+        'POST /api/bank-connections/conn-1/provider-accounts',
+      );
+      expect(shape.uris.last.query, 'refresh=true');
+    });
+
+    testWidgets('says whose limit stopped it, and when', (tester) async {
+      final shape = BankShape(connections: [connection(links: [])])
+        ..refusals['/provider-accounts'] = problem(
+          429,
+          'bank-calls-limited',
+          params: {'retryAfterSeconds': 3600, 'retryAt': '2026-08-20T13:00:00Z'},
+        );
+      await open(tester, shape);
+      expect(
+        find.textContaining('Budget Owl asks SimpleFIN only so often, to keep your access safe.'),
+        findsOneWidget,
+      );
+      expect(find.textContaining('Try again at Aug 20'), findsOneWidget);
+    });
+  });
 }

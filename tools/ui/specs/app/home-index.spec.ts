@@ -31,7 +31,9 @@ async function open(page: Page, homeIndex: 'on' | 'following', session: MockSess
   await page.clock.setFixedTime(new Date('2026-12-20T12:00:00Z'));
   await mockApi(page, { session, homeIndex, withHome: true });
   await page.goto('/assets?tab=property');
-  await expect(page.getByRole('link', { name: /Value history\s+Maple Street house/ })).toBeVisible();
+  await expect(
+    page.getByRole('link', { name: /Value history\s+Maple Street house/ }),
+  ).toBeVisible();
 }
 
 test.describe('the house price index on a home', () => {
@@ -62,7 +64,9 @@ test.describe('the house price index on a home', () => {
     const follow = dialog.getByLabel('Follow house prices in your area');
     await expect(follow).toBeChecked();
     await dialog.getByLabel('Area', { exact: true }).selectOption('METRO');
-    await expect(dialog.getByLabel('Place').getByRole('option', { name: 'Columbus, OH' })).toBeAttached();
+    await expect(
+      dialog.getByLabel('Place').getByRole('option', { name: 'Columbus, OH' }),
+    ).toBeAttached();
 
     await dialog.getByLabel('Value', { exact: true }).fill('450000');
     await expect(follow).not.toBeChecked();

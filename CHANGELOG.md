@@ -11,6 +11,8 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 
 ## [Unreleased]
 
+- Linking a bank now says why it failed, instead of always saying SimpleFIN couldn't be reached. (#159)
+
 ## [0.7.0] - 2026-12-24
 
 ### What's new

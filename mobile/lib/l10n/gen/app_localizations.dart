@@ -4238,6 +4238,12 @@ abstract class AppLocalizations {
   /// **'Read and accept the notice first.'**
   String get bank_error_acknowledgement_required;
 
+  /// Web en.json "bank.error.bank-calls-limited".
+  ///
+  /// In en, this message translates to:
+  /// **'Budget Owl asks SimpleFIN only so often, to keep your access safe. Try again at {whenValue}.'**
+  String bank_error_bank_calls_limited(String whenValue);
+
   /// Web en.json "bank.error.bank-match-stale".
   ///
   /// In en, this message translates to:
@@ -4280,17 +4286,53 @@ abstract class AppLocalizations {
   /// **'Rows can only move to an account you already have.'**
   String get bank_error_move_needs_existing_account;
 
+  /// Web en.json "bank.error.provider-error".
+  ///
+  /// In en, this message translates to:
+  /// **'SimpleFIN answered with an error. Try again later.'**
+  String get bank_error_provider_error;
+
   /// Web en.json "bank.error.provider-list-stale".
   ///
   /// In en, this message translates to:
   /// **'The list of bank accounts is out of date.'**
   String get bank_error_provider_list_stale;
 
+  /// Web en.json "bank.error.provider-payment-required".
+  ///
+  /// In en, this message translates to:
+  /// **'SimpleFIN says your subscription needs attention. Check your SimpleFIN account.'**
+  String get bank_error_provider_payment_required;
+
+  /// Web en.json "bank.error.provider-rate-limited".
+  ///
+  /// In en, this message translates to:
+  /// **'SimpleFIN asked Budget Owl to slow down. Try again at {whenValue}.'**
+  String bank_error_provider_rate_limited(String whenValue);
+
+  /// Web en.json "bank.error.provider-redirected".
+  ///
+  /// In en, this message translates to:
+  /// **'SimpleFIN sent Budget Owl elsewhere. Get a new setup token at beta-bridge.simplefin.org.'**
+  String get bank_error_provider_redirected;
+
+  /// Web en.json "bank.error.provider-refused".
+  ///
+  /// In en, this message translates to:
+  /// **'SimpleFIN refused this connection. Get a new setup token and connect again.'**
+  String get bank_error_provider_refused;
+
   /// Web en.json "bank.error.provider-unavailable".
   ///
   /// In en, this message translates to:
   /// **'SimpleFIN could not be reached. Try again later.'**
   String get bank_error_provider_unavailable;
+
+  /// Web en.json "bank.error.provider-unreadable".
+  ///
+  /// In en, this message translates to:
+  /// **'Budget Owl couldn\'t read SimpleFIN\'s answer. Connect a bank there first, or try later.'**
+  String get bank_error_provider_unreadable;
 
   /// Web en.json "bank.error.setup-token-rejected".
   ///
@@ -4382,6 +4424,54 @@ abstract class AppLocalizations {
   /// **'Tracked as investments'**
   String get bank_investments;
 
+  /// Web en.json "bank.lastFailure.PAYMENT_REQUIRED".
+  ///
+  /// In en, this message translates to:
+  /// **'Last attempt failed: SimpleFIN says your subscription needs attention.'**
+  String get bank_lastFailure_PAYMENT_REQUIRED;
+
+  /// Web en.json "bank.lastFailure.PROVIDER_ERROR".
+  ///
+  /// In en, this message translates to:
+  /// **'Last attempt failed: SimpleFIN answered with error {status}.'**
+  String bank_lastFailure_PROVIDER_ERROR(String status);
+
+  /// Web en.json "bank.lastFailure.RATE_LIMITED".
+  ///
+  /// In en, this message translates to:
+  /// **'Last attempt failed: SimpleFIN asked for fewer requests.'**
+  String get bank_lastFailure_RATE_LIMITED;
+
+  /// Web en.json "bank.lastFailure.REDIRECTED".
+  ///
+  /// In en, this message translates to:
+  /// **'Last attempt failed: SimpleFIN sent Budget Owl elsewhere.'**
+  String get bank_lastFailure_REDIRECTED;
+
+  /// Web en.json "bank.lastFailure.REFUSED".
+  ///
+  /// In en, this message translates to:
+  /// **'Last attempt failed: SimpleFIN refused this connection.'**
+  String get bank_lastFailure_REFUSED;
+
+  /// Web en.json "bank.lastFailure.UNREACHABLE".
+  ///
+  /// In en, this message translates to:
+  /// **'Last attempt failed: SimpleFIN could not be reached.'**
+  String get bank_lastFailure_UNREACHABLE;
+
+  /// Web en.json "bank.lastFailure.UNREADABLE".
+  ///
+  /// In en, this message translates to:
+  /// **'Last attempt failed: Budget Owl couldn\'t read SimpleFIN\'s answer.'**
+  String get bank_lastFailure_UNREADABLE;
+
+  /// Web en.json "bank.lastFailure.unknown".
+  ///
+  /// In en, this message translates to:
+  /// **'Last attempt failed.'**
+  String get bank_lastFailure_unknown;
+
   /// Web en.json "bank.lastSynced".
   ///
   /// In en, this message translates to:
@@ -4451,7 +4541,7 @@ abstract class AppLocalizations {
   /// Web en.json "bank.link.empty".
   ///
   /// In en, this message translates to:
-  /// **'SimpleFIN returned no accounts.'**
+  /// **'No accounts from SimpleFIN yet. Connect a bank there under Financial Institutions.'**
   String get bank_link_empty;
 
   /// Web en.json "bank.link.endsIn".
@@ -4489,6 +4579,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Choose what to do with each bank account.'**
   String get bank_link_lede;
+
+  /// Web en.json "bank.link.listedAt".
+  ///
+  /// In en, this message translates to:
+  /// **'From SimpleFIN at {time}'**
+  String bank_link_listedAt(String time);
 
   /// Web en.json "bank.link.loading".
   ///
@@ -4561,6 +4657,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Choose a type'**
   String get bank_link_pickType;
+
+  /// Web en.json "bank.link.refresh".
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh'**
+  String get bank_link_refresh;
 
   /// Web en.json "bank.link.reload".
   ///
@@ -4663,6 +4765,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'SimpleFIN says:'**
   String get bank_messages;
+
+  /// Web en.json "bank.messagesCount".
+  ///
+  /// In en, this message translates to:
+  /// **'SimpleFIN says ({count})'**
+  String bank_messagesCount(String count);
 
   /// Web en.json "bank.nav".
   ///

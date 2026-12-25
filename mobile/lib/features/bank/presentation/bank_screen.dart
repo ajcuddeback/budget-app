@@ -14,6 +14,7 @@ import 'package:budget_owl/features/bank/domain/bank.dart';
 import 'package:budget_owl/features/bank/presentation/bank_questions.dart';
 import 'package:budget_owl/features/bank/presentation/link_accounts_screen.dart';
 import 'package:budget_owl/features/bank/presentation/setup_token_sheet.dart';
+import 'package:budget_owl/l10n/message_lookup.g.dart';
 import 'package:budget_owl/shared/widgets/plan_widgets.dart';
 import 'package:budget_owl/shared/widgets/screen.dart';
 import 'package:budget_owl/shared/widgets/status.dart';
@@ -314,6 +315,7 @@ class _BankScreenState extends ConsumerState<BankScreen> {
       action: Tag(context.message('bank.state.${c.status.wire}'), strong: c.status != BankState.ok),
       children: [
         if (detail != null) Sentence(detail),
+        if (c.lastFailure case final failure?) CardNote(_lastFailure(context, failure)),
         CardNote(
           lastSuccess == null
               ? l.bank_neverSynced
@@ -475,6 +477,14 @@ class _BankScreenState extends ConsumerState<BankScreen> {
       _ => c.links.isEmpty && c.investments.isEmpty ? l.bank_syncBlocked_noLinks : null,
     };
   }
+
+  /// Why the last call to SimpleFIN failed (rule 33a); a reason this app does not know still
+  /// says that it failed.
+  String _lastFailure(BuildContext context, LastFailure failure) =>
+      lookupMessage(context.l10n, 'bank.lastFailure.${failure.reason}', {
+        'status': '${failure.httpStatus ?? ''}',
+      }) ??
+      context.l10n.bank_lastFailure_unknown;
 
   String? _detail(BuildContext context, BankConnection c) => switch (c.status) {
     BankState.ok || BankState.unknown => null,

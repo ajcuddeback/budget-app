@@ -115,7 +115,7 @@ class _LinkAccountsScreenState extends ConsumerState<LinkAccountsScreen> {
     super.dispose();
   }
 
-  Future<void> _load() async {
+  Future<void> _load({bool refresh = false}) async {
     if (!mounted) return;
     setState(() {
       _loading = true;
@@ -123,7 +123,9 @@ class _LinkAccountsScreenState extends ConsumerState<LinkAccountsScreen> {
       _stale = false;
     });
     try {
-      final list = await ref.read(bankWriterProvider).providerAccounts(widget.connectionId);
+      final list = await ref
+          .read(bankWriterProvider)
+          .providerAccounts(widget.connectionId, refresh: refresh);
       if (!mounted) return;
       final old = _drafts.values.toList();
       setState(() {
@@ -359,9 +361,33 @@ class _LinkAccountsScreenState extends ConsumerState<LinkAccountsScreen> {
                 if (left == null && list != null && !_loading) ...[
                   Sentence(l.bank_link_lede),
                   if (list.accounts.isNotEmpty) CardNote(l.bank_link_vaults),
-                  for (final message in list.messages) CardNote(message),
-                  fieldGap,
+                  if (list.listedAt case final at?)
+                    Row(
+                      children: [
+                        Expanded(
+                          child: CardNote(
+                            l.bank_link_listedAt(
+                              DateFormat.jm(context.localeName).format(at.toLocal()),
+                            ),
+                          ),
+                        ),
+                        TextButton(
+                          onPressed: online ? () => _load(refresh: true) : null,
+                          child: Text(l.bank_link_refresh),
+                        ),
+                      ],
+                    ),
                   if (list.accounts.isEmpty) Sentence(l.bank_link_empty),
+                  // SimpleFIN's own words: one line, or several folded under one.
+                  if (list.messages.length == 1)
+                    CardNote('${l.bank_messages} ${list.messages.single}')
+                  else if (list.messages.length > 1)
+                    ExpansionTile(
+                      tilePadding: EdgeInsetsDirectional.zero,
+                      title: Text(l.bank_messagesCount('${list.messages.length}')),
+                      children: [for (final message in list.messages) CardNote(message)],
+                    ),
+                  fieldGap,
                   for (final bank in list.accounts) ...[
                     _card(context, bank, _drafts[bank.accountKey]!, list),
                     const SizedBox(height: SpaceTokens.s3),

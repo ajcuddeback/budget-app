@@ -2491,6 +2491,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bank_error_acknowledgement_required => 'Read and accept the notice first.';
 
   @override
+  String bank_error_bank_calls_limited(String whenValue) {
+    return 'Budget Owl asks SimpleFIN only so often, to keep your access safe. Try again at $whenValue.';
+  }
+
+  @override
   String get bank_error_bank_match_stale =>
       'The bank rows changed. Check your choice and try again.';
 
@@ -2517,10 +2522,34 @@ class AppLocalizationsEn extends AppLocalizations {
       'Rows can only move to an account you already have.';
 
   @override
+  String get bank_error_provider_error => 'SimpleFIN answered with an error. Try again later.';
+
+  @override
   String get bank_error_provider_list_stale => 'The list of bank accounts is out of date.';
 
   @override
+  String get bank_error_provider_payment_required =>
+      'SimpleFIN says your subscription needs attention. Check your SimpleFIN account.';
+
+  @override
+  String bank_error_provider_rate_limited(String whenValue) {
+    return 'SimpleFIN asked Budget Owl to slow down. Try again at $whenValue.';
+  }
+
+  @override
+  String get bank_error_provider_redirected =>
+      'SimpleFIN sent Budget Owl elsewhere. Get a new setup token at beta-bridge.simplefin.org.';
+
+  @override
+  String get bank_error_provider_refused =>
+      'SimpleFIN refused this connection. Get a new setup token and connect again.';
+
+  @override
   String get bank_error_provider_unavailable => 'SimpleFIN could not be reached. Try again later.';
+
+  @override
+  String get bank_error_provider_unreadable =>
+      'Budget Owl couldn\'t read SimpleFIN\'s answer. Connect a bank there first, or try later.';
 
   @override
   String get bank_error_setup_token_rejected =>
@@ -2576,6 +2605,36 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bank_investments => 'Tracked as investments';
 
   @override
+  String get bank_lastFailure_PAYMENT_REQUIRED =>
+      'Last attempt failed: SimpleFIN says your subscription needs attention.';
+
+  @override
+  String bank_lastFailure_PROVIDER_ERROR(String status) {
+    return 'Last attempt failed: SimpleFIN answered with error $status.';
+  }
+
+  @override
+  String get bank_lastFailure_RATE_LIMITED =>
+      'Last attempt failed: SimpleFIN asked for fewer requests.';
+
+  @override
+  String get bank_lastFailure_REDIRECTED =>
+      'Last attempt failed: SimpleFIN sent Budget Owl elsewhere.';
+
+  @override
+  String get bank_lastFailure_REFUSED => 'Last attempt failed: SimpleFIN refused this connection.';
+
+  @override
+  String get bank_lastFailure_UNREACHABLE => 'Last attempt failed: SimpleFIN could not be reached.';
+
+  @override
+  String get bank_lastFailure_UNREADABLE =>
+      'Last attempt failed: Budget Owl couldn\'t read SimpleFIN\'s answer.';
+
+  @override
+  String get bank_lastFailure_unknown => 'Last attempt failed.';
+
+  @override
   String bank_lastSynced(String whenValue) {
     return 'Last synced $whenValue';
   }
@@ -2613,7 +2672,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bank_link_elsewhere => 'Linked through another connection.';
 
   @override
-  String get bank_link_empty => 'SimpleFIN returned no accounts.';
+  String get bank_link_empty =>
+      'No accounts from SimpleFIN yet. Connect a bank there under Financial Institutions.';
 
   @override
   String bank_link_endsIn(String digits) {
@@ -2635,6 +2695,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bank_link_lede => 'Choose what to do with each bank account.';
+
+  @override
+  String bank_link_listedAt(String time) {
+    return 'From SimpleFIN at $time';
+  }
 
   @override
   String get bank_link_loading => 'Asking SimpleFIN for your accounts…';
@@ -2679,6 +2744,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bank_link_pickType => 'Choose a type';
+
+  @override
+  String get bank_link_refresh => 'Refresh';
 
   @override
   String get bank_link_reload => 'Load the list again';
@@ -2735,6 +2803,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bank_messages => 'SimpleFIN says:';
+
+  @override
+  String bank_messagesCount(String count) {
+    return 'SimpleFIN says ($count)';
+  }
 
   @override
   String get bank_nav => 'Banks';

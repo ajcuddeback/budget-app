@@ -63,6 +63,10 @@ abstract class BankTestBase extends ApiTestBase {
 
     static final FakeSimpleFin FAKE = startFake();
 
+    /** While set, the bridge's name does not resolve (rule 15b). */
+    static final java.util.concurrent.atomic.AtomicBoolean NO_SUCH_HOST =
+            new java.util.concurrent.atomic.AtomicBoolean();
+
     /** Every {@code TransactionsCreated} the application published. */
     static final List<TransactionsCreated> PUBLISHED = new CopyOnWriteArrayList<>();
 
@@ -72,7 +76,21 @@ abstract class BankTestBase extends ApiTestBase {
         @Bean
         @Primary
         BankDataProvider fakeBankDataProvider(Clock clock) {
-            return FAKE.provider(FAKE.client(Duration.ofSeconds(20)), clock);
+            return FAKE.provider(
+                    FAKE.client(
+                            new ProviderDnsResolver(
+                                    host -> {
+                                        if (NO_SUCH_HOST.get()) {
+                                            // A name that does not resolve: nothing is sent.
+                                            throw new java.net.UnknownHostException("test");
+                                        }
+                                        return new java.net.InetAddress[] {
+                                            java.net.InetAddress.getLoopbackAddress()
+                                        };
+                                    },
+                                    address -> true),
+                            Duration.ofSeconds(20)),
+                    clock);
         }
 
         /** The real sealer, built from {@link #KEYS} at each call. */
@@ -152,6 +170,7 @@ abstract class BankTestBase extends ApiTestBase {
         FAKE.requests.clear();
         accountsStatus = 200;
         claimStatus = 200;
+        NO_SUCH_HOST.set(false);
         arrived = null;
         release = null;
         FAKE.answer(
@@ -271,8 +290,17 @@ abstract class BankTestBase extends ApiTestBase {
         return UUID.fromString(made.stringField("id"));
     }
 
+    /** Asks SimpleFIN for the list, never the one kept from the last 15 minutes (rule 15c). */
     ApiResponse listBankAccounts(ApiClient owner, UUID connection) {
-        return ok(owner.post("/api/bank-connections/" + connection + "/provider-accounts", "{}"));
+        return ok(
+                owner.post(
+                        "/api/bank-connections/" + connection + "/provider-accounts?refresh=true",
+                        "{}"));
+    }
+
+    /** Past the first day, so the setup leeway (rule 15a) no longer applies. */
+    void settleIn() {
+        jdbc.update("UPDATE bank_connections SET created_at = created_at - interval '2 days'");
     }
 
     static String link(String bankAccountId, UUID account, String syncFrom) {

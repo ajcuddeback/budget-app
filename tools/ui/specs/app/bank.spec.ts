@@ -191,6 +191,67 @@ async function afterwardsInCheckIn(page: Page, ui: Ui, tag: string) {
   await check(ui, `bank-check-in-after-${tag}`);
 }
 
+/**
+ * As {@link check}, for a page whose one `502` is the answer under test: that answer is taken out
+ * of what the harness saw, and anything else still fails.
+ */
+async function checkRefused(ui: Ui, label: string, path: string) {
+  const expected = (entry: string) =>
+    entry === 'Failed to load resource: the server responded with a status of 502 (Bad Gateway)' ||
+    entry.endsWith(path);
+  for (const list of [ui.consoleErrors, ui.failedRequests]) {
+    const kept = list.filter((entry) => !expected(entry));
+    expect(list.length - kept.length, 'the 502 under test').toBeGreaterThan(0);
+    list.splice(0, list.length, ...kept);
+  }
+  await check(ui, label);
+}
+
+/** Rule 33a: Link accounts says why SimpleFIN failed, and what to do when it sent nothing. */
+async function linkUnreadable(page: Page, ui: Ui, tag: string) {
+  await start(page, { listFailure: 'provider-unreadable' });
+  await page.goto('/bank-connections/bcn-1/accounts');
+  await expect(page.getByText("Budget Owl couldn't read SimpleFIN's answer.")).toBeVisible();
+  await expect(page.getByText(/Connect a bank there first/)).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Try again' })).toBeVisible();
+  await checkRefused(
+    ui,
+    `bank-link-unreadable-${tag}`,
+    '/api/bank-connections/bcn-1/provider-accounts',
+  );
+}
+
+async function linkPayment(page: Page, ui: Ui, tag: string) {
+  await start(page, { listFailure: 'provider-payment-required' });
+  await page.goto('/bank-connections/bcn-1/accounts');
+  await expect(page.getByText(/SimpleFIN says your subscription needs attention/)).toBeVisible();
+  await expect(page.getByText(/Connect a bank there/)).toHaveCount(0);
+  await checkRefused(
+    ui,
+    `bank-link-payment-${tag}`,
+    '/api/bank-connections/bcn-1/provider-accounts',
+  );
+}
+
+async function linkEmpty(page: Page, ui: Ui, tag: string) {
+  await start(page, { emptyList: true });
+  await page.goto('/bank-connections/bcn-1/accounts');
+  await expect(page.getByText(/No accounts from SimpleFIN yet/)).toBeVisible();
+  await expect(page.getByText(/From SimpleFIN at/)).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Refresh' })).toBeVisible();
+  await expect(page.getByText(/You have no financial institutions connected yet\./)).toBeVisible();
+  await check(ui, `bank-link-empty-${tag}`);
+}
+
+async function lastFailure(page: Page, ui: Ui, tag: string) {
+  await start(page, { lastFailure: { reason: 'PROVIDER_ERROR', httpStatus: 503 } });
+  await page.goto('/bank-connections');
+  await expect(
+    page.getByText('Last attempt failed: SimpleFIN answered with error 503.'),
+  ).toBeVisible();
+  await check(ui, `bank-last-failure-${tag}`);
+}
+
 for (const theme of ['light', 'dark'] as const) {
   test.describe(`bank connections, ${theme}`, () => {
     test.beforeEach(async ({ page }) => {
@@ -220,6 +281,18 @@ for (const theme of ['light', 'dark'] as const) {
     });
     test('the check-in lists the questions', async ({ page, ui }) => {
       await checkIn(page, ui, theme);
+    });
+    test('link accounts says it could not read SimpleFIN', async ({ page, ui }) => {
+      await linkUnreadable(page, ui, theme);
+    });
+    test('link accounts says SimpleFIN wants payment', async ({ page, ui }) => {
+      await linkPayment(page, ui, theme);
+    });
+    test('link accounts says SimpleFIN sent no accounts', async ({ page, ui }) => {
+      await linkEmpty(page, ui, theme);
+    });
+    test('the Banks page says why the last attempt failed', async ({ page, ui }) => {
+      await lastFailure(page, ui, theme);
     });
   });
 }

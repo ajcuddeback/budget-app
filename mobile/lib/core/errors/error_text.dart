@@ -37,6 +37,8 @@ String errorText(AppLocalizations l, AppError error, String locale) {
     'date': _dayText(error.params['date'], locale),
     'month': monthText(error.params['period'] as String?, locale),
     'minutes': durationText(l, error.retryAfterSeconds ?? 0, locale),
+    // When a limit ends, in the reader's time: bank connections' `retryAt` (rule 15).
+    'when': _whenText(error.params['retryAt'], locale),
   };
   final reason = error.reason;
   return (reason == null ? null : lookupMessage(l, 'error.$code.$reason', args)) ??
@@ -56,6 +58,13 @@ String durationText(AppLocalizations l, int seconds, String locale) {
   if (minutes < 60) return l.duration_minutes(numbers.format(minutes));
   final hours = (minutes + 59) ~/ 60;
   return hours == 1 ? l.duration_hour : l.duration_hours(numbers.format(hours));
+}
+
+/// An instant the server named (`retryAt`), as a local date and time; empty when it is not one.
+String _whenText(Object? iso, String locale) {
+  if (iso is! String) return '';
+  final at = DateTime.tryParse(iso);
+  return at == null ? '' : DateFormat.MMMd(locale).add_jm().format(at.toLocal());
 }
 
 /// A day the server named (`metal-quantity-negative`'s `date`), written for the reader's locale; empty

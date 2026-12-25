@@ -895,7 +895,21 @@ public enum ErrorCode {
     LINK_CURRENCY_MISMATCH(
             "link-currency-mismatch", 422, "The two accounts are in different currencies"),
     SETUP_TOKEN_REJECTED("setup-token-rejected", 422, "The setup token was not accepted"),
+    /** Unreachable: no answer in time, or no connection (DNS, TCP, TLS). */
     PROVIDER_UNAVAILABLE("provider-unavailable", 502, "The bank data provider is unavailable"),
+    /** The provider refused the credential (401, 403), or it no longer passes the allowlist. */
+    PROVIDER_REFUSED("provider-refused", 502, "The bank data provider refused this connection"),
+    /** The provider answered 402: the person's subscription there needs attention. */
+    PROVIDER_PAYMENT_REQUIRED(
+            "provider-payment-required", 502, "The bank data provider asked for payment"),
+    /** The provider answered with another error status. */
+    PROVIDER_ERROR("provider-error", 502, "The bank data provider answered with an error"),
+    /** An answer came, but compressed, too large, or not readable as the provider's format. */
+    PROVIDER_UNREADABLE(
+            "provider-unreadable", 502, "The bank data provider's answer could not be read"),
+    /** The provider answered with a redirect, which is never followed (control C8). */
+    PROVIDER_REDIRECTED(
+            "provider-redirected", 502, "The bank data provider sent the request elsewhere"),
     /**
      * The bank row an action chose is no longer what was offered: it changed, something else took
      * it, the offer expired, or the action no longer matches it. Ask for candidates again. The same
@@ -907,6 +921,16 @@ public enum ErrorCode {
     BANK_ROW_FIXED("bank-row-fixed", 409, "The bank's amount and date cannot be changed"),
 
     RATE_LIMITED("rate-limited", 429, "Too many attempts"),
+    /**
+     * Budget Owl's own limit on requests to the bank data provider (bank connections rule 15),
+     * which keeps the person's provider access from being disabled for over-asking. Never the
+     * provider's limit: that is {@link #PROVIDER_RATE_LIMITED}.
+     */
+    BANK_CALLS_LIMITED(
+            "bank-calls-limited", 429, "Budget Owl's limit on requests to the bank provider"),
+    /** The bank data provider itself answered 429. */
+    PROVIDER_RATE_LIMITED(
+            "provider-rate-limited", 429, "The bank data provider asked for fewer requests"),
     INTERNAL_ERROR("internal-error", 500, "Internal error");
 
     private final String code;

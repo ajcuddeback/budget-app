@@ -6,7 +6,13 @@ import { MessageKey } from '../../../core/i18n/messages';
 import { TranslatePipe } from '../../../core/i18n/t.pipe';
 import { ErrorAlertComponent } from '../../../shared/components/error-alert.component';
 import { BankConnection, BankLink, InvestmentLink } from '../data/bank.models';
-import { FLAG_KEY, STATUS_KEY, statusDetail, syncBlockedBy } from '../data/bank-text';
+import {
+  FLAG_KEY,
+  STATUS_KEY,
+  lastFailureText,
+  statusDetail,
+  syncBlockedBy,
+} from '../data/bank-text';
 
 /**
  * One connection: its state in words, when it last synced, its linked accounts and what can be
@@ -61,6 +67,7 @@ export class BankConnectionCardComponent {
     ].join(', '),
   );
   protected readonly detail = computed(() => statusDetail(this.connection()));
+  protected readonly lastFailure = computed(() => lastFailureText(this.connection()));
   protected readonly blocked = computed(() => syncBlockedBy(this.connection()));
   protected readonly suspended = computed(() => this.connection().status === 'SUSPENDED');
   protected readonly failing = computed(() => this.connection().status !== 'OK');

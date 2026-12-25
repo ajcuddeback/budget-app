@@ -36,6 +36,12 @@ export type BankOptions = {
   investments?: boolean;
   /** *Link accounts* also lists a card the bank shows owing 523.10, as `-523.1000`. */
   cardInList?: boolean;
+  /** *Link accounts* is refused with this `502` code (rule 33a), e.g. `provider-unreadable`. */
+  listFailure?: string;
+  /** *Link accounts* gets no accounts: SimpleFIN has no bank connected (rule 33a). */
+  emptyList?: boolean;
+  /** The connection says why its last call to SimpleFIN failed (rule 33a). */
+  lastFailure?: { reason: string; httpStatus: number | null };
 };
 
 export type BankCall = { method: string; path: string; body?: unknown };
@@ -184,6 +190,7 @@ export async function mockBank(page: Page, options: BankOptions = {}): Promise<B
     messages: [] as string[],
     openQuestions: questions.length,
     links,
+    lastFailure: options.lastFailure ?? null,
     ...(options.investments ? { investments: links.length ? [INVESTMENT_LINK] : [] } : {}),
     syncNowAllowedAt: (options.limited ? '2026-08-20T15:30:00Z' : null) as string | null,
     syncNowBlockedReason: (over['status'] === 'SUSPENDED'
@@ -345,6 +352,17 @@ export async function mockBank(page: Page, options: BankOptions = {}): Promise<B
     if (at === 'PUT /api/bank-connections/bcn-1/credential') {
       connections = [made(LINKS)];
       return json(route, 200, connections[0]);
+    }
+    if (at === 'POST /api/bank-connections/bcn-1/provider-accounts' && options.listFailure) {
+      return refusal(route, 502, options.listFailure);
+    }
+    if (at === 'POST /api/bank-connections/bcn-1/provider-accounts' && options.emptyList) {
+      return json(route, 200, {
+        accounts: [],
+        linkableAccounts: [],
+        messages: ['You have no financial institutions connected yet.'],
+        listedAt: AT,
+      });
     }
     if (at === 'POST /api/bank-connections/bcn-1/provider-accounts') {
       return json(route, 200, {
