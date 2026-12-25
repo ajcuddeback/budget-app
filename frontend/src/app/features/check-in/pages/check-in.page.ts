@@ -22,6 +22,7 @@ import { NoHouseholdComponent } from '../../../shared/components/no-household.co
 import { PayLinkComponent } from '../../../shared/components/pay-link.component';
 import { Answered, BankQuestionListComponent } from '../../bank/components/question-list.component';
 import { BankQuestionsStore } from '../../bank/data/bank-questions.store';
+import { BankPairInboxComponent } from '../../bank/components/pair-inbox.component';
 import { CardPaymentNoticeComponent } from '../../accounts/components/card-payment-notice.component';
 import { PayACardSheetComponent } from '../../accounts/pages/pay-a-card-sheet.component';
 import {
@@ -154,6 +155,7 @@ interface BillPick {
     PayLinkComponent,
     PayACardSheetComponent,
     CardPaymentNoticeComponent,
+    BankPairInboxComponent,
     BankQuestionListComponent,
     NgTemplateOutlet,
   ],
@@ -254,7 +256,7 @@ export class CheckInPage {
   );
   protected readonly bankShown = computed(
     () =>
-      this.bank.total() > 0 ||
+      this.bank.needsYou() > 0 ||
       this.bank.notice() !== null ||
       this.bank.answerError() !== null ||
       this.bank.loadError() !== null,

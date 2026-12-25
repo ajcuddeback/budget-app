@@ -3722,6 +3722,14 @@
   "@bank_error_bank_match_stale": {
     "description": "Web en.json \"bank.error.bank-match-stale\"."
   },
+  "bank_error_bank_pair_changed": "That was changed since it was matched. Undo the card payment instead.",
+  "@bank_error_bank_pair_changed": {
+    "description": "Web en.json \"bank.error.bank-pair-changed\"."
+  },
+  "bank_error_bank_pair_stale": "That changed since you looked. Check the list again.",
+  "@bank_error_bank_pair_stale": {
+    "description": "Web en.json \"bank.error.bank-pair-stale\"."
+  },
   "bank_error_bank_row_fixed": "The bank set this amount and date, so they can't change.",
   "@bank_error_bank_row_fixed": {
     "description": "Web en.json \"bank.error.bank-row-fixed\"."
@@ -3777,6 +3785,27 @@
   "bank_flag_TOO_MANY_ROWS": "Too many rows at once, so none were added.",
   "@bank_flag_TOO_MANY_ROWS": {
     "description": "Web en.json \"bank.flag.TOO_MANY_ROWS\"."
+  },
+  "bank_home_hide": "Hide",
+  "@bank_home_hide": {
+    "description": "Web en.json \"bank.home.hide\"."
+  },
+  "bank_home_matched": "Budget Owl matched {count} things from your bank",
+  "@bank_home_matched": {
+    "description": "Web en.json \"bank.home.matched\".",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "bank_home_matchedOne": "Budget Owl matched 1 thing from your bank",
+  "@bank_home_matchedOne": {
+    "description": "Web en.json \"bank.home.matchedOne\"."
+  },
+  "bank_home_review": "Review",
+  "@bank_home_review": {
+    "description": "Web en.json \"bank.home.review\"."
   },
   "bank_investment_flag_CURRENCY_MISMATCH": "The bank now reports this account in another currency.",
   "@bank_investment_flag_CURRENCY_MISMATCH": {
@@ -4219,6 +4248,143 @@
   "@bank_openPage": {
     "description": "Web en.json \"bank.openPage\"."
   },
+  "bank_pairs_answered_NONE": "Got it. We won't ask about that one again.",
+  "@bank_pairs_answered_NONE": {
+    "description": "Web en.json \"bank.pairs.answered.NONE\"."
+  },
+  "bank_pairs_answered_OUTSIDE": "Marked as a card payment from outside.",
+  "@bank_pairs_answered_OUTSIDE": {
+    "description": "Web en.json \"bank.pairs.answered.OUTSIDE\"."
+  },
+  "bank_pairs_answered_PAIR": "Paired. It now counts as money between your accounts.",
+  "@bank_pairs_answered_PAIR": {
+    "description": "Web en.json \"bank.pairs.answered.PAIR\"."
+  },
+  "bank_pairs_ask_no": "No",
+  "@bank_pairs_ask_no": {
+    "description": "Web en.json \"bank.pairs.ask.no\"."
+  },
+  "bank_pairs_ask_title": "Paid from an account Budget Owl doesn't track?",
+  "@bank_pairs_ask_title": {
+    "description": "Web en.json \"bank.pairs.ask.title\"."
+  },
+  "bank_pairs_ask_yes": "Yes, mark it",
+  "@bank_pairs_ask_yes": {
+    "description": "Web en.json \"bank.pairs.ask.yes\"."
+  },
+  "bank_pairs_candidate": "{account} · {date}",
+  "@bank_pairs_candidate": {
+    "description": "Web en.json \"bank.pairs.candidate\".",
+    "placeholders": {
+      "account": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "bank_pairs_choose": "Choose the account",
+  "@bank_pairs_choose": {
+    "description": "Web en.json \"bank.pairs.choose\"."
+  },
+  "bank_pairs_matchedTitle": "Matched from your bank",
+  "@bank_pairs_matchedTitle": {
+    "description": "Web en.json \"bank.pairs.matchedTitle\"."
+  },
+  "bank_pairs_none": "None of these",
+  "@bank_pairs_none": {
+    "description": "Web en.json \"bank.pairs.none\"."
+  },
+  "bank_pairs_paired_card": "Paired the {amount} card payment from {from} ({fromDate} to {toDate})",
+  "@bank_pairs_paired_card": {
+    "description": "Web en.json \"bank.pairs.paired.card\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "from": {
+        "type": "String"
+      },
+      "fromDate": {
+        "type": "String"
+      },
+      "toDate": {
+        "type": "String"
+      }
+    }
+  },
+  "bank_pairs_paired_transfer": "Paired the {amount} from {from} to {to} ({fromDate} to {toDate})",
+  "@bank_pairs_paired_transfer": {
+    "description": "Web en.json \"bank.pairs.paired.transfer\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      },
+      "fromDate": {
+        "type": "String"
+      },
+      "toDate": {
+        "type": "String"
+      }
+    }
+  },
+  "bank_pairs_question_in": "Which account paid this?",
+  "@bank_pairs_question_in": {
+    "description": "Web en.json \"bank.pairs.question.in\"."
+  },
+  "bank_pairs_question_out": "Which account did this go to?",
+  "@bank_pairs_question_out": {
+    "description": "Web en.json \"bank.pairs.question.out\"."
+  },
+  "bank_pairs_rowIn": "{amount} into {account} · {date}",
+  "@bank_pairs_rowIn": {
+    "description": "Web en.json \"bank.pairs.rowIn\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "account": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "bank_pairs_rowOut": "{amount} from {account} · {date}",
+  "@bank_pairs_rowOut": {
+    "description": "Web en.json \"bank.pairs.rowOut\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "account": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "bank_pairs_undo": "Undo",
+  "@bank_pairs_undo": {
+    "description": "Web en.json \"bank.pairs.undo\"."
+  },
+  "bank_pairs_undone": "Undone. Both are back as they were.",
+  "@bank_pairs_undone": {
+    "description": "Web en.json \"bank.pairs.undone\"."
+  },
+  "bank_pairs_waiting": "Waiting for the payment from your bank",
+  "@bank_pairs_waiting": {
+    "description": "Web en.json \"bank.pairs.waiting\"."
+  },
   "bank_prompt_waiting": "{count} waiting on you.",
   "@bank_prompt_waiting": {
     "description": "Web en.json \"bank.prompt.waiting\".",
@@ -4269,7 +4435,7 @@
   "@bank_questions_empty": {
     "description": "Web en.json \"bank.questions.empty\"."
   },
-  "bank_questions_lede": "These look like something you already entered.",
+  "bank_questions_lede": "Things from your bank that need an answer.",
   "@bank_questions_lede": {
     "description": "Web en.json \"bank.questions.lede\"."
   },
@@ -4286,7 +4452,7 @@
   "@bank_questions_readOnly": {
     "description": "Web en.json \"bank.questions.readOnly\"."
   },
-  "bank_questions_title": "Same one?",
+  "bank_questions_title": "Needs you",
   "@bank_questions_title": {
     "description": "Web en.json \"bank.questions.title\"."
   },

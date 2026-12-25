@@ -1,0 +1,99 @@
+# How card payments and transfers are matched
+
+When you pay a credit card from your bank, or move money between two of your accounts, the bank
+sends two transactions: money leaving one account and money arriving in the other. They often
+arrive a day or two apart. When both accounts are linked to your bank, Budget Owl matches the two
+for you, so the payment isn't counted as spending and income.
+
+## Before you start
+
+- Both accounts are **linked to your bank** (see [Link your bank accounts](link-your-bank-accounts.md)).
+- You are an **Owner** or a **Member** to answer or undo. A **Viewer** sees the same lines and
+  questions, with no buttons.
+
+## What Budget Owl does on its own
+
+After each sync, Budget Owl looks for two transactions that are the same money: in two different
+linked accounts, the same amount going out of one and into the other, no more than 5 days apart.
+
+- **When there's exactly one match**, it pairs them. They now show as **Between your accounts**,
+  and each keeps the date its bank gave it. A payment into a credit card also pays off the card's
+  oldest unpaid purchases, as **Pay a card** does.
+- **When there's more than one**, it never guesses. It asks you (below).
+- Transactions you typed in or imported from a file are never matched on their own. Pair those
+  yourself with [Pair two rows into a transfer](pair-two-rows-into-a-transfer.md).
+
+## See what was matched, and undo one
+
+1. On **Home**, find the line **Budget Owl matched 1 thing from your bank** and select **Review**.
+
+   ![Home, with the line Budget Owl matched 1 thing from your bank.](../images/how-card-payments-and-transfers-are-matched--home.png)
+
+   You see **Needs you**. Under **Matched from your bank**, each match says what it was, for
+   example **Paired the $500.00 card payment from Everyday Checking (Aug 18, 2026 to Aug 16, 2026)**.
+
+2. If a match is wrong, select **Undo**.
+
+   ![Needs you, listing the $500.00 card payment from Everyday Checking with Undo.](../images/how-card-payments-and-transfers-are-matched--review.png)
+
+   You see **Undone. Both are back as they were.** Both transactions are ordinary again, with the
+   payee and category they had, and Budget Owl never pairs those two again.
+
+To stop seeing the line on Home without undoing anything, select **Hide**.
+
+## Answer "Which account paid this?"
+
+When a card payment could have come from more than one of your accounts, it waits in **Needs you**.
+
+1. Go to **Needs you**: select **Review** on Home, or open it from **Banks** or your weekly check-in.
+
+2. Under **Which account paid this?**, select **Choose the account**, then the account it came from.
+
+   ![Which account paid this?, with Emergency Fund and Everyday Checking to choose from.](../images/how-card-payments-and-transfers-are-matched--choose.png)
+
+   You see **Paired. It now counts as money between your accounts.**
+
+If none of them is right, select **None of these**. Budget Owl won't ask about that one again.
+
+## A card payment that's waiting
+
+Sometimes the card's side arrives first. For up to 5 days, the payment shows in **Transactions**
+as **Waiting for the payment from your bank** instead of **Needs a category**.
+
+![A Travel Card payment in Transactions, marked Waiting for the payment from your bank.](../images/how-card-payments-and-transfers-are-matched--waiting.png)
+
+If nothing arrives in that time, **Needs you** asks **Paid from an account Budget Owl doesn't
+track?**
+
+1. Select **Yes, mark it** if you paid it from an account you don't keep in Budget Owl.
+
+   ![Paid from an account Budget Owl doesn't track?, with Yes, mark it and No.](../images/how-card-payments-and-transfers-are-matched--outside.png)
+
+   You see **Marked as a card payment from outside.** It stays on the card and no longer asks for
+   a category.
+
+Select **No** if it's something else, such as a refund. Budget Owl stops asking about it.
+
+## On the phone
+
+The same line shows on **Home**. Select **Review** to open **Banks**, where **Matched from your
+bank** and the questions sit above your connections.
+
+![Home in the app, with the line Budget Owl matched 1 thing from your bank.](../images/how-card-payments-and-transfers-are-matched--phone-home.png)
+
+![Banks in the app, with Matched from your bank and Undo above Needs you.](../images/how-card-payments-and-transfers-are-matched--phone.png)
+
+## Things that can go wrong
+
+- **"That changed since you looked. Check the list again."** Someone else answered, or a new sync
+  matched it first. The list is read again; answer what's still there.
+- **"That was changed since it was matched. Undo the card payment instead."** More purchases were
+  paid with that card payment after it was matched. Undo the payment from the card's page.
+- **A payment older than 30 days isn't matched.** Pair it yourself with
+  [Pair two rows into a transfer](pair-two-rows-into-a-transfer.md).
+
+## Related
+
+- [Answer "Same one?" questions from your bank](answer-bank-questions.md)
+- [Pay a card](pay-a-card.md)
+- [Sync your bank and check balances](sync-your-bank-and-check-balances.md)

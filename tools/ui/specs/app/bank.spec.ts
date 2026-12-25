@@ -77,7 +77,7 @@ async function answer(page: Page, ui: Ui, tag: string) {
   await start(page, { questions: true });
   await page.goto('/bank-connections');
   await page.getByRole('link', { name: '2 bank transactions need an answer' }).first().click();
-  await expect(page.getByRole('heading', { name: 'Same one?', level: 1 })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Needs you', level: 1 })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Same one' })).toHaveCount(1);
   await expect(page.getByText('Skip keeps the bank row out for good.')).toBeVisible();
   await check(ui, `bank-questions-${tag}`);

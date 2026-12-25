@@ -167,7 +167,7 @@ final class FixtureServer implements HttpClientAdapter {
   Object? Function(String path, Object? body)? transform;
 
   /// `/api/bank-connections`, `/api/bank-account-links`, `/api/bank-investment-links` and
-  /// `/api/bank-matches`, **written by
+  /// `/api/bank-matches` and `/api/bank-pairs`, **written by
   /// hand** (`bank_shape.dart`): the recordings predate them. Unset, each answers 404 as a server
   /// older than bank connections does, which is how every other test stays what it was, and is not
   /// counted as a miss.
@@ -462,6 +462,7 @@ final class FixtureServer implements HttpClientAdapter {
           'bank-account-links',
           'bank-investment-links',
           'bank-matches',
+          'bank-pairs',
         }.contains(segments[1])) {
       final shape = bank;
       serve = () => shape?.call(method, uri, body);

@@ -36,6 +36,65 @@ export type BankOptions = {
   investments?: boolean;
   /** *Link accounts* also lists a card the bank shows owing 523.10, as `-523.1000`. */
   cardInList?: boolean;
+  /**
+   * The matcher (ADR-0082): a card payment it paired, a "Which account paid this?", a card
+   * payment asked about and one still waiting (txn-9331, a Travel Card row of 40.00).
+   */
+  pairs?: boolean;
+};
+
+const pairRow = (
+  transactionId: string,
+  accountId: string,
+  accountName: string,
+  date: string,
+  amount: string,
+) => ({
+  transactionId,
+  accountId,
+  accountName,
+  date,
+  amount,
+  currency: 'USD',
+  payeeName: null,
+  note: null,
+});
+
+/** What `GET /api/bank-pairs` answers with `pairs`. */
+export const BANK_PAIRS = {
+  paired: [
+    {
+      id: 'bpr-1',
+      transferGroupId: 'tgr-9001',
+      amount: '500.0000',
+      currency: 'USD',
+      cardPayment: true,
+      from: pairRow('txn-9301', 'acc-0001', 'Everyday Checking', '2026-08-18', '-500.0000'),
+      to: pairRow('txn-9302', 'acc-0003', 'Travel Card', '2026-08-16', '500.0000'),
+      createdAt: '2026-08-20T06:00:00Z',
+    },
+  ],
+  questions: [
+    {
+      row: pairRow('txn-9311', 'acc-0003', 'Travel Card', '2026-08-19', '250.0000'),
+      candidates: [
+        pairRow('txn-9312', 'acc-0002', 'Emergency Fund', '2026-08-19', '-250.0000'),
+        pairRow('txn-9313', 'acc-0001', 'Everyday Checking', '2026-08-17', '-250.0000'),
+      ],
+    },
+  ],
+  waiting: [
+    {
+      row: pairRow('txn-9321', 'acc-0003', 'Travel Card', '2026-08-10', '90.0000'),
+      state: 'ASK',
+      askFrom: '2026-08-16',
+    },
+    {
+      row: pairRow('txn-9331', 'acc-0003', 'Travel Card', '2026-08-19', '40.0000'),
+      state: 'WAITING',
+      askFrom: '2026-08-26',
+    },
+  ],
 };
 
 export type BankCall = { method: string; path: string; body?: unknown };
@@ -173,6 +232,9 @@ export async function mockBank(page: Page, options: BankOptions = {}): Promise<B
       }))
     : [];
   let corrected = false;
+  let pairs = options.pairs
+    ? structuredClone(BANK_PAIRS)
+    : { paired: [], questions: [], waiting: [] };
 
   const made = (links: unknown[], over: Record<string, unknown> = {}) => ({
     id: 'bcn-1',
@@ -442,6 +504,30 @@ export async function mockBank(page: Page, options: BankOptions = {}): Promise<B
     }
     if (at === 'DELETE /api/bank-investment-links/bil-1') {
       connections = connections.map((one) => ({ ...one, investments: [] }));
+      return route.fulfill({ status: 204 });
+    }
+    if (at === 'GET /api/bank-pairs') return json(route, 200, pairs);
+    const pairAnswer = /^\/api\/bank-pairs\/rows\/([^/]+)\/answer$/.exec(path);
+    if (method === 'POST' && pairAnswer) {
+      const id = pairAnswer[1];
+      pairs = {
+        ...pairs,
+        questions: pairs.questions.filter((one) => one.row.transactionId !== id),
+        waiting: pairs.waiting.filter((one) => one.row.transactionId !== id),
+      };
+      const said = (body as { answer: string }).answer;
+      return json(route, 200, {
+        answer: said,
+        transferGroupId: said === 'PAIR' ? 'tgr-9002' : null,
+      });
+    }
+    const pairUndo = /^\/api\/bank-pairs\/([^/]+)\/undo$/.exec(path);
+    if (method === 'POST' && pairUndo) {
+      pairs = { ...pairs, paired: pairs.paired.filter((one) => one.id !== pairUndo[1]) };
+      return route.fulfill({ status: 204 });
+    }
+    if (at === 'POST /api/bank-pairs/dismiss') {
+      pairs = { ...pairs, paired: [] };
       return route.fulfill({ status: 204 });
     }
     if (at === 'GET /api/bank-matches') return json(route, 200, paged(questions));

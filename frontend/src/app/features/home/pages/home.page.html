@@ -9,6 +9,10 @@
     <!-- Hidden when the week is done, or when it cannot be read: a convenience, never a gate. -->
     <app-check-in-prompt />
 
+    <!-- What the bank matched on its own, and what needs a look: one line each, only when there is
+         something (bank-connections.md rule 28c). -->
+    <app-home-bank-lines />
+
     @if (canWrite()) {
       <!-- A quick action: it opens the Envelopes page on its dialog. Home itself writes nothing. -->
       <div class="cluster quick-actions">

@@ -15,6 +15,7 @@ import {
 } from '../../testing/helpers';
 import { BankBalanceNoteComponent } from './components/balance-note.component';
 import { BankConnection, BankQuestion, BankStatus, ProviderList } from './data/bank.models';
+import { NO_PAIRS } from './data/bank-pairs.models';
 import { choiceFor, enableFor, linkForm, plainAmount } from './data/link-form';
 import { syncBlockedBy } from './data/bank-text';
 import { CONNECTION, LINK, PROVIDER_LIST, QUESTION, page } from './bank-testing';
@@ -442,11 +443,12 @@ describe('Link accounts page', () => {
   });
 });
 
-describe('Same one? page', () => {
+describe('Needs you page', () => {
   async function open(role: 'MEMBER' | 'VIEWER', questions: BankQuestion[] = [QUESTION]) {
     const made = setup(BankQuestionsPage, role);
     await settle(made.fixture);
     made.http.expectOne((r) => r.url === '/api/bank-matches').flush(page(questions));
+    made.http.expectOne('/api/bank-pairs').flush(NO_PAIRS);
     await settle(made.fixture);
     return made;
   }
@@ -496,6 +498,7 @@ describe('Same one? page', () => {
       .flush({ code: 'bank-match-stale' }, { status: 409, statusText: 'Conflict' });
     await settle(fixture);
     http.expectOne((r) => r.url === '/api/bank-matches').flush(page([QUESTION]));
+    http.expectOne('/api/bank-pairs').flush(NO_PAIRS);
     await settle(fixture);
     expect(root.textContent).toContain('The bank rows changed');
   });

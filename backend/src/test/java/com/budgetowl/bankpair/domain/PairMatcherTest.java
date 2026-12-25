@@ -1,0 +1,288 @@
+package com.budgetowl.bankpair.domain;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+import com.budgetowl.bankpair.domain.PairMatcher.Outcome;
+import com.budgetowl.bankpair.domain.PairMatcher.Row;
+import com.budgetowl.bankpair.domain.PairMatcher.RowPair;
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Set;
+import java.util.UUID;
+import org.junit.jupiter.api.Test;
+
+class PairMatcherTest {
+
+    private static final LocalDate DAY = LocalDate.of(2026, 11, 3);
+    private static final UUID CHECKING = UUID.fromString("00000000-0000-4000-8000-000000000001");
+    private static final UUID SAVINGS = UUID.fromString("00000000-0000-4000-8000-000000000002");
+    private static final UUID CARD = UUID.fromString("00000000-0000-4000-8000-000000000003");
+    private static final UUID OTHER_CARD = UUID.fromString("00000000-0000-4000-8000-000000000004");
+
+    private static Row row(UUID account, String amount, LocalDate date) {
+        return row(account, amount, date, "USD", null);
+    }
+
+    private static Row row(
+            UUID account, String amount, LocalDate date, String currency, String text) {
+        boolean card = account.equals(CARD) || account.equals(OTHER_CARD);
+        return new Row(
+                UUID.randomUUID(), account, card, currency, new BigDecimal(amount), date, text);
+    }
+
+    private static Outcome match(Row... rows) {
+        return PairMatcher.match(List.of(rows), Set.of(), DAY.plusDays(2));
+    }
+
+    @Test
+    void pairsTheCardsCreditWithTheBanksOutflowTwoDaysLater() {
+        Row credit = row(CARD, "500.00", DAY);
+        Row outflow = row(CHECKING, "-500.0000", DAY.plusDays(2));
+
+        Outcome outcome = match(credit, outflow);
+
+        assertThat(outcome.automatic())
+                .singleElement()
+                .satisfies(
+                        pair -> {
+                            assertThat(pair.out()).isEqualTo(outflow);
+                            assertThat(pair.in()).isEqualTo(credit);
+                        });
+        assertThat(outcome.questions()).isEmpty();
+        assertThat(outcome.waiting()).isEmpty();
+        assertThat(outcome.pairs(RowPair.of(credit.id(), outflow.id()))).isTrue();
+    }
+
+    @Test
+    void theWindowIsFiveDaysEitherWayAndNoMore() {
+        Row credit = row(CARD, "50", DAY);
+        assertThat(match(credit, row(CHECKING, "-50", DAY.plusDays(5))).automatic()).hasSize(1);
+        assertThat(match(credit, row(CHECKING, "-50", DAY.minusDays(5))).automatic()).hasSize(1);
+        assertThat(match(credit, row(CHECKING, "-50", DAY.plusDays(6))).automatic()).isEmpty();
+        assertThat(match(credit, row(CHECKING, "-50", DAY.minusDays(6))).automatic()).isEmpty();
+    }
+
+    @Test
+    void neverPairsUnequalAmountsTheSameSignOneAccountOrTwoCurrencies() {
+        Row credit = row(CARD, "50", DAY);
+        assertThat(match(credit, row(CHECKING, "-50.01", DAY)).automatic()).isEmpty();
+        assertThat(match(credit, row(CHECKING, "50", DAY)).automatic()).isEmpty();
+        assertThat(match(credit, row(CARD, "-50", DAY)).automatic()).isEmpty();
+        assertThat(match(credit, row(CHECKING, "-50", DAY, "GBP", null)).automatic()).isEmpty();
+        assertThat(PairMatcher.partners(credit, credit)).isFalse();
+    }
+
+    @Test
+    void zeroIsNeverAMovement() {
+        assertThat(match(row(CARD, "0", DAY), row(CHECKING, "0", DAY)).automatic()).isEmpty();
+    }
+
+    @Test
+    void twoPossiblePayersAreAQuestionNeverAGuess() {
+        Row credit = row(CARD, "500", DAY);
+        Row checking = row(CHECKING, "-500", DAY.plusDays(2));
+        Row savings = row(SAVINGS, "-500", DAY.plusDays(1));
+
+        Outcome outcome = match(credit, checking, savings);
+
+        assertThat(outcome.automatic()).isEmpty();
+        assertThat(outcome.questions())
+                .singleElement()
+                .satisfies(
+                        question -> {
+                            assertThat(question.row()).isEqualTo(credit);
+                            // Closest date first.
+                            assertThat(question.candidates()).containsExactly(savings, checking);
+                        });
+        assertThat(outcome.questionAbout(credit.id())).isPresent();
+        assertThat(outcome.questionAbout(checking.id())).isEmpty();
+    }
+
+    @Test
+    void oneOutflowThatCouldHavePaidTwoCardsAsksFromTheLeavingSide() {
+        Row checking = row(CHECKING, "-80", DAY);
+        Row card = row(CARD, "80", DAY);
+        Row otherCard = row(OTHER_CARD, "80", DAY.plusDays(1));
+
+        Outcome outcome = match(checking, card, otherCard);
+
+        assertThat(outcome.automatic()).isEmpty();
+        assertThat(outcome.questions())
+                .singleElement()
+                .satisfies(
+                        question -> {
+                            assertThat(question.row()).isEqualTo(checking);
+                            assertThat(question.candidates()).containsExactly(card, otherCard);
+                        });
+    }
+
+    @Test
+    void doubtOnBothSidesIsAskedOnlyAboutTheMoneyThatArrived() {
+        Row card = row(CARD, "80", DAY);
+        Row otherCard = row(OTHER_CARD, "80", DAY);
+        Row checking = row(CHECKING, "-80", DAY);
+        Row savings = row(SAVINGS, "-80", DAY);
+
+        Outcome outcome = match(card, otherCard, checking, savings);
+
+        assertThat(outcome.automatic()).isEmpty();
+        assertThat(outcome.questions())
+                .extracting(PairMatcher.Question::row)
+                .containsExactlyInAnyOrder(card, otherCard);
+    }
+
+    @Test
+    void aRowWithOnePartnerThatIsItselfInDoubtIsNotPaired() {
+        // The checking row's only partner is the card; but the card could also be savings.
+        Row card = row(CARD, "80", DAY);
+        Row checking = row(CHECKING, "-80", DAY);
+        Row savings = row(SAVINGS, "-80", DAY.plusDays(3));
+
+        Outcome outcome = match(card, checking, savings);
+
+        assertThat(outcome.automatic()).isEmpty();
+        assertThat(outcome.questions()).extracting(PairMatcher.Question::row).containsExactly(card);
+    }
+
+    @Test
+    void aRefusedPairIsNeitherMadeNorOffered() {
+        Row credit = row(CARD, "500", DAY);
+        Row checking = row(CHECKING, "-500", DAY);
+        Row savings = row(SAVINGS, "-500", DAY);
+
+        Outcome refusedOnly =
+                PairMatcher.match(
+                        List.of(credit, checking),
+                        Set.of(RowPair.of(checking.id(), credit.id())),
+                        DAY);
+        assertThat(refusedOnly.automatic()).isEmpty();
+        assertThat(refusedOnly.questions()).isEmpty();
+
+        // With one of two refused, the other is unique and mutual.
+        Outcome oneLeft =
+                PairMatcher.match(
+                        List.of(credit, checking, savings),
+                        Set.of(RowPair.of(credit.id(), checking.id())),
+                        DAY);
+        assertThat(oneLeft.automatic())
+                .singleElement()
+                .satisfies(pair -> assertThat(pair.out()).isEqualTo(savings));
+    }
+
+    @Test
+    void separatePaymentsOfDifferentAmountsPairIndependently() {
+        Row first = row(CARD, "100", DAY);
+        Row firstOut = row(CHECKING, "-100", DAY.plusDays(1));
+        Row second = row(OTHER_CARD, "250", DAY);
+        Row secondOut = row(CHECKING, "-250", DAY.plusDays(2));
+
+        Outcome outcome = match(first, firstOut, second, secondOut);
+
+        assertThat(outcome.automatic()).hasSize(2);
+    }
+
+    @Test
+    void aSavingsTransferPairsLikeACardPayment() {
+        Outcome outcome = match(row(SAVINGS, "200", DAY), row(CHECKING, "-200", DAY));
+
+        assertThat(outcome.automatic()).hasSize(1);
+        assertThat(outcome.waiting()).isEmpty();
+    }
+
+    @Test
+    void aCardPaymentWithNothingToMatchWaitsThenAsks() {
+        Row credit = row(CARD, "500", DAY, "USD", "AUTOMATIC PAYMENT - THANK YOU");
+
+        Outcome waiting = PairMatcher.match(List.of(credit), Set.of(), DAY.plusDays(5));
+        assertThat(waiting.waiting())
+                .singleElement()
+                .satisfies(one -> assertThat(one.state()).isEqualTo(PairMatcher.Waiting.WAITING));
+        assertThat(waiting.waitingFor(credit.id())).isPresent();
+
+        Outcome asked = PairMatcher.match(List.of(credit), Set.of(), DAY.plusDays(6));
+        assertThat(asked.waiting())
+                .singleElement()
+                .satisfies(one -> assertThat(one.state()).isEqualTo(PairMatcher.Waiting.ASK));
+    }
+
+    @Test
+    void onlyACardsArrivingPaymentWaits() {
+        LocalDate today = DAY;
+        assertThat(
+                        PairMatcher.match(
+                                        List.of(row(CARD, "20", DAY, "USD", "REFUND AMAZON")),
+                                        Set.of(),
+                                        today)
+                                .waiting())
+                .isEmpty();
+        assertThat(
+                        PairMatcher.match(
+                                        List.of(row(CARD, "-20", DAY, "USD", "PAYMENT")),
+                                        Set.of(),
+                                        today)
+                                .waiting())
+                .isEmpty();
+        assertThat(
+                        PairMatcher.match(
+                                        List.of(row(CHECKING, "20", DAY, "USD", "PAYMENT")),
+                                        Set.of(),
+                                        today)
+                                .waiting())
+                .isEmpty();
+        assertThat(
+                        PairMatcher.match(
+                                        List.of(row(CARD, "20", DAY, "USD", null)), Set.of(), today)
+                                .waiting())
+                .isEmpty();
+    }
+
+    @Test
+    void aCardPaymentWithTwoCandidatesIsAQuestionNotWaiting() {
+        Row credit = row(CARD, "500", DAY, "USD", "PAYMENT THANK YOU");
+        Outcome outcome = match(credit, row(CHECKING, "-500", DAY), row(SAVINGS, "-500", DAY));
+        assertThat(outcome.waiting()).isEmpty();
+        assertThat(outcome.questions()).hasSize(1);
+    }
+
+    @Test
+    void readsCardPaymentWordsAsWholeWords() {
+        assertThat(PairMatcher.looksLikeCardPayment("ONLINE PAYMENT, THANK YOU")).isTrue();
+        assertThat(PairMatcher.looksLikeCardPayment("autopay")).isTrue();
+        assertThat(PairMatcher.looksLikeCardPayment("Mobile pymt")).isTrue();
+        assertThat(PairMatcher.looksLikeCardPayment("EPAYMENT RECEIVED")).isTrue();
+        assertThat(PairMatcher.looksLikeCardPayment("PAYMENTSHOP")).isFalse();
+        assertThat(PairMatcher.looksLikeCardPayment("PAYMENT REVERSAL")).isFalse();
+        assertThat(PairMatcher.looksLikeCardPayment("CASH BACK REWARD")).isFalse();
+        assertThat(PairMatcher.looksLikeCardPayment("STATEMENT CREDIT PAYMENT")).isFalse();
+        assertThat(PairMatcher.looksLikeCardPayment(null)).isFalse();
+        assertThat(PairMatcher.looksLikeCardPayment("")).isFalse();
+    }
+
+    @Test
+    void aQuestionListsAtMostTenCandidates() {
+        Row credit = row(CARD, "9", DAY);
+        Row[] rows = new Row[12];
+        rows[0] = credit;
+        for (int i = 1; i < 12; i++) {
+            rows[i] = row(UUID.randomUUID(), "-9", DAY);
+        }
+        assertThat(match(rows).questions().getFirst().candidates())
+                .hasSize(PairMatcher.MAXIMUM_CANDIDATES);
+    }
+
+    @Test
+    void rowPairsAreOneKeyEitherWayRound() {
+        UUID one = UUID.randomUUID();
+        UUID other = UUID.randomUUID();
+        assertThat(RowPair.of(one, other)).isEqualTo(RowPair.of(other, one));
+    }
+
+    @Test
+    void aRowNeedsItsFields() {
+        assertThatThrownBy(() -> new Row(null, CARD, true, "USD", BigDecimal.ONE, DAY, null))
+                .isInstanceOf(NullPointerException.class);
+        assertThat(row(CARD, "1", DAY).toString()).doesNotContain("1.00").startsWith("Row[id=");
+    }
+}

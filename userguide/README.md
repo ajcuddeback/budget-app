@@ -64,6 +64,7 @@ account to seeing your first month's budget.
 | [Answer "Same one?" questions from your bank](features/answer-bank-questions.md) | What to do when the bank sends something that looks like what you already entered, or you record something the bank already brought in |
 | [Pause, reconnect or disconnect your bank](features/pause-reconnect-or-disconnect-your-bank.md) | Resume after a restore, swap the setup token, remove the bank, delete a linked account |
 | [Answer the questions an import asks](features/import-card-payments.md) | Same one, New one or Skip for a line that looks like one you typed; which card a payment went to; a card's Import rules; undo |
+| [How card payments and transfers are matched](features/how-card-payments-and-transfers-are-matched.md) | What Budget Owl pairs on its own after a bank sync, how to answer when it asks, and how to undo a match |
 | [Pair two rows into a transfer](features/pair-two-rows-into-a-transfer.md) | Tell Budget Owl that money out of one account and into another was one move, and split it again |
 | [Add a debt](features/add-a-debt.md)                                            | Put a card or a loan in from your statement, and link its minimum to the bill that pays it                       |
 | [Choose how to clear your debts](features/choose-how-to-clear-your-debts.md)    | The order of attack, setting your own order, what you put in each month, and what the cards compare              |

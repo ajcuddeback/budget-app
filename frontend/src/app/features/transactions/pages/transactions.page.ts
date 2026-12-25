@@ -1,3 +1,5 @@
+import { toSignal } from '@angular/core/rxjs-interop';
+import { BankPairsService } from '../../bank/data/bank-pairs.service';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -7,7 +9,7 @@ import {
   signal,
 } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { Observable, firstValueFrom } from 'rxjs';
+import { Observable, catchError, firstValueFrom, map, of } from 'rxjs';
 import { ApiError, asApiError, isOldServer } from '../../../core/api-error';
 import { AuthService } from '../../../core/auth.service';
 import { I18nService } from '../../../core/i18n/i18n.service';
@@ -145,6 +147,26 @@ export class TransactionsPage {
   private readonly lastAccount = inject(LastAccountService);
   private readonly auth = inject(AuthService);
   private readonly i18n = inject(I18nService);
+  private readonly bankPairs = inject(BankPairsService);
+
+  /**
+   * Card payments still waiting for the bank's side (ADR-0082): their rows say so instead of
+   * "Needs a category". Any failure, an older server's included, leaves the rows as they were.
+   */
+  protected readonly waitingIds = toSignal(
+    this.bankPairs.overview().pipe(
+      map(
+        (overview) =>
+          new Set(
+            overview.waiting
+              .filter((one) => one.state === 'WAITING')
+              .map((one) => one.row.transactionId),
+          ) as ReadonlySet<string>,
+      ),
+      catchError(() => of(new Set<string>() as ReadonlySet<string>)),
+    ),
+    { initialValue: new Set<string>() as ReadonlySet<string> },
+  );
 
   protected readonly loading = signal(true);
   protected readonly loadError = signal<ApiError | null>(null);

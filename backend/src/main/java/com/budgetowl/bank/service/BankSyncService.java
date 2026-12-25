@@ -4,6 +4,7 @@ import com.budgetowl.bank.domain.ConnectionStatus;
 import com.budgetowl.bank.domain.ProviderAccounts;
 import com.budgetowl.bank.domain.ProviderUnavailableException;
 import com.budgetowl.bank.domain.SyncTrigger;
+import com.budgetowl.bankpair.service.BankPairService;
 import com.budgetowl.common.DomainException;
 import com.budgetowl.household.service.MembershipService;
 import java.util.UUID;
@@ -29,6 +30,7 @@ public class BankSyncService {
     private final ConnectionViews views;
     private final BankDataProvider provider;
     private final TransactionTemplate transaction;
+    private final BankPairService pairs;
 
     public BankSyncService(
             MembershipService memberships,
@@ -37,7 +39,8 @@ public class BankSyncService {
             BankRules rules,
             ConnectionViews views,
             BankDataProvider provider,
-            PlatformTransactionManager transactions) {
+            PlatformTransactionManager transactions,
+            BankPairService pairs) {
         this.memberships = memberships;
         this.lease = lease;
         this.writer = writer;
@@ -45,6 +48,7 @@ public class BankSyncService {
         this.views = views;
         this.provider = provider;
         this.transaction = new TransactionTemplate(transactions);
+        this.pairs = pairs;
     }
 
     /** "Sync now", by an owner or a member (rules 4 and 14). */
@@ -101,6 +105,7 @@ public class BankSyncService {
             ProviderAccounts answer = provider.fetchAccounts(plan.credential(), plan.window());
             writer.write(plan, answer);
             finished = true;
+            matchAfter(householdId, connectionId, actorId);
             return null;
         } catch (ProviderException failure) {
             ConnectionStatus failedAs = statusFor(failure);
@@ -112,6 +117,21 @@ public class BankSyncService {
                 // Ours, not the provider's: give the lease back and leave the state as it was.
                 lease.fail(plan, null, null);
             }
+        }
+    }
+
+    /**
+     * Card payments and transfers between linked accounts, matched once the sync's rows are in
+     * (ADR-0082). Its own transactions: a failure here is logged and never undoes the sync.
+     */
+    private void matchAfter(UUID householdId, UUID connectionId, UUID actorId) {
+        try {
+            pairs.afterSync(householdId, connectionId, actorId);
+        } catch (RuntimeException failure) {
+            log.warn(
+                    "bank pairing after sync failed connectionId={} type={}",
+                    connectionId,
+                    failure.getClass().getSimpleName());
         }
     }
 

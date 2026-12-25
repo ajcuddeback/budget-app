@@ -77,6 +77,10 @@ public interface CheckInLedgerRepository extends Repository<Transaction, UUID> {
                       and t.categoryId is null
                       and t.transferGroupId is null
                       and t.balanceCorrection = false
+                      and not exists (select 1 from BankRowAnswer o
+                                      where o.householdId = :householdId
+                                        and o.transactionId = t.id
+                                        and o.answer = com.budgetowl.bankpair.domain.BankRowAnswer.Kind.OUTSIDE)
                       and t.date >= :from and t.date <= :to
                     order by t.date desc, t.id desc
                     """)
@@ -97,6 +101,10 @@ public interface CheckInLedgerRepository extends Repository<Transaction, UUID> {
               and t.categoryId is null
               and t.transferGroupId is null
               and t.balanceCorrection = false
+              and not exists (select 1 from BankRowAnswer o
+                              where o.householdId = :householdId
+                                and o.transactionId = t.id
+                                and o.answer = com.budgetowl.bankpair.domain.BankRowAnswer.Kind.OUTSIDE)
               and t.date >= :from and t.date <= :to
             """)
     long countUncategorised(

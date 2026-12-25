@@ -571,8 +571,12 @@ guess. So slice 12 ships a **manual ledger action, "these two rows are one trans
 two existing transactions into a linked pair under ADR-0033 (decision 7). Reporting (13) depends on
 it: once paired, both rows drop out of income and spending.
 
-It works on any two transactions, imported or typed. **Matching stays manual.** Nothing suggests,
-ranks or preselects a partner, at import or afterwards.
+It works on any two transactions, imported or typed. **For typed and imported rows matching stays
+manual.** Nothing suggests, ranks or preselects a partner for them, at import or afterwards. Rows a
+bank sync wrote are the exception since 0.8.0: they are paired automatically when the match is
+unambiguous and asked about otherwise ([bank-connections.md](bank-connections.md) rule 28c,
+[ADR-0082](../adr/0082-synced-transfers-and-card-payments-pair-themselves-when-unambiguous.md)),
+through this same action's code.
 
 **What must be true.** Every rule is checked before anything is written, and a refusal writes
 nothing. The rules are the pair invariants from ADR-0033 and [transfers.md](transfers.md). This

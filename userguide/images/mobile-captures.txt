@@ -74,3 +74,5 @@ file-new-rows-with-rules phone rules The Rules screen in the mobile app: Payee c
 turn-regular-charges-into-bills phone bills-suggestions Looks like a bill in the mobile app: NETFLIX.COM, $15.49 monthly, next about Sep 3, 2026, seen 3 times in Checking, with Add it, Already have it and Not a bill.
 add-your-bills-to-your-calendar phone-none calendar-link-none The Calendar link part of Preferences on the phone, before a link is made, with the Make a calendar link button.
 add-your-bills-to-your-calendar phone-made calendar-link-made A new calendar link on the phone, with Copy link and how to add it to an iPhone, Google, Apple or Outlook.
+how-card-payments-and-transfers-are-matched phone bank-pairs-needs-you Banks in the app, with Matched from your bank and Undo above Needs you.
+how-card-payments-and-transfers-are-matched phone-home bank-pairs-home Home in the app, with the line Budget Owl matched 1 thing from your bank.

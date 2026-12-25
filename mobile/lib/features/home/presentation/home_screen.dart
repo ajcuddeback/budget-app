@@ -19,6 +19,7 @@ import 'package:budget_owl/features/assets/data/assets_repository.dart';
 import 'package:budget_owl/features/assets/domain/asset.dart';
 import 'package:budget_owl/features/assets/domain/net_worth_history.dart';
 import 'package:budget_owl/features/assets/presentation/net_worth_history_card.dart';
+import 'package:budget_owl/features/bank/presentation/bank_pair_inbox.dart';
 import 'package:budget_owl/features/bills/data/bills_repository.dart';
 import 'package:budget_owl/features/bills/domain/bill.dart';
 import 'package:budget_owl/features/categories/data/categories.dart';
@@ -52,8 +53,8 @@ import 'package:material_ui/material_ui.dart';
 /// - **Seven windows onto screens that exist.** Each card reads the endpoint its screen reads,
 ///   through the same provider and so the same cached copy, restates that endpoint's figures, and
 ///   opens that screen. No card adds up another's numbers, and nothing is summed across currencies.
-/// - **Home writes nothing**, so a `VIEWER` sees what a member sees; only the check-in's button
-///   reads *Open* rather than *Start now*.
+/// - **Home writes nothing** but hiding the bank's "matched" line, which a `VIEWER` is not offered;
+///   only the check-in's button reads *Open* rather than *Start now*.
 /// - **Cards load and fail on their own.** A failed read says so in that card, with Try again; the
 ///   check-in card is a convenience and simply stays hidden.
 /// - **The month is the phone's own**, as on Bills & income.
@@ -147,6 +148,9 @@ class HomeScreen extends ConsumerWidget {
               ),
             ),
           _CheckInCard(snapshot: checkIn, canWrite: canWrite),
+          // What the bank matched on its own, and what needs a look: one line each, only when there
+          // is something (bank-connections.md rule 28c).
+          HomeBankLines(onOpen: () => context.go('/more/bank')),
           _LeftCard(snapshot: summary, period: period),
           // #30, #31: Home writes nothing, so its tips offer Pay and no Dismiss.
           MonthAdvice(period: period, canWrite: canWrite, dismissible: false),

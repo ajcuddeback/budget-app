@@ -2495,6 +2495,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'The bank rows changed. Check your choice and try again.';
 
   @override
+  String get bank_error_bank_pair_changed =>
+      'That was changed since it was matched. Undo the card payment instead.';
+
+  @override
+  String get bank_error_bank_pair_stale => 'That changed since you looked. Check the list again.';
+
+  @override
   String get bank_error_bank_row_fixed =>
       'The bank set this amount and date, so they can\'t change.';
 
@@ -2541,6 +2548,20 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bank_flag_TOO_MANY_ROWS => 'Too many rows at once, so none were added.';
+
+  @override
+  String get bank_home_hide => 'Hide';
+
+  @override
+  String bank_home_matched(String count) {
+    return 'Budget Owl matched $count things from your bank';
+  }
+
+  @override
+  String get bank_home_matchedOne => 'Budget Owl matched 1 thing from your bank';
+
+  @override
+  String get bank_home_review => 'Review';
 
   @override
   String get bank_investment_flag_CURRENCY_MISMATCH =>
@@ -2850,6 +2871,79 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bank_openPage => 'Open Bank connections';
 
   @override
+  String get bank_pairs_answered_NONE => 'Got it. We won\'t ask about that one again.';
+
+  @override
+  String get bank_pairs_answered_OUTSIDE => 'Marked as a card payment from outside.';
+
+  @override
+  String get bank_pairs_answered_PAIR => 'Paired. It now counts as money between your accounts.';
+
+  @override
+  String get bank_pairs_ask_no => 'No';
+
+  @override
+  String get bank_pairs_ask_title => 'Paid from an account Budget Owl doesn\'t track?';
+
+  @override
+  String get bank_pairs_ask_yes => 'Yes, mark it';
+
+  @override
+  String bank_pairs_candidate(String account, String date) {
+    return '$account · $date';
+  }
+
+  @override
+  String get bank_pairs_choose => 'Choose the account';
+
+  @override
+  String get bank_pairs_matchedTitle => 'Matched from your bank';
+
+  @override
+  String get bank_pairs_none => 'None of these';
+
+  @override
+  String bank_pairs_paired_card(String amount, String from, String fromDate, String toDate) {
+    return 'Paired the $amount card payment from $from ($fromDate to $toDate)';
+  }
+
+  @override
+  String bank_pairs_paired_transfer(
+    String amount,
+    String from,
+    String to,
+    String fromDate,
+    String toDate,
+  ) {
+    return 'Paired the $amount from $from to $to ($fromDate to $toDate)';
+  }
+
+  @override
+  String get bank_pairs_question_in => 'Which account paid this?';
+
+  @override
+  String get bank_pairs_question_out => 'Which account did this go to?';
+
+  @override
+  String bank_pairs_rowIn(String amount, String account, String date) {
+    return '$amount into $account · $date';
+  }
+
+  @override
+  String bank_pairs_rowOut(String amount, String account, String date) {
+    return '$amount from $account · $date';
+  }
+
+  @override
+  String get bank_pairs_undo => 'Undo';
+
+  @override
+  String get bank_pairs_undone => 'Undone. Both are back as they were.';
+
+  @override
+  String get bank_pairs_waiting => 'Waiting for the payment from your bank';
+
+  @override
   String bank_prompt_waiting(String count) {
     return '$count waiting on you.';
   }
@@ -2885,7 +2979,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bank_questions_empty => 'Nothing needs an answer.';
 
   @override
-  String get bank_questions_lede => 'These look like something you already entered.';
+  String get bank_questions_lede => 'Things from your bank that need an answer.';
 
   @override
   String bank_questions_more(String count) {
@@ -2896,7 +2990,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bank_questions_readOnly => 'An owner or member answers these.';
 
   @override
-  String get bank_questions_title => 'Same one?';
+  String get bank_questions_title => 'Needs you';
 
   @override
   String get bank_reconnect => 'Reconnect';

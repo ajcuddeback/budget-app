@@ -9,8 +9,10 @@ import 'package:budget_owl/core/session/current_user.dart';
 import 'package:budget_owl/core/session/session.dart';
 import 'package:budget_owl/core/theme/app_theme.dart';
 import 'package:budget_owl/core/theme/tokens.dart';
+import 'package:budget_owl/features/bank/data/bank_pairs_repository.dart';
 import 'package:budget_owl/features/bank/data/bank_repository.dart';
 import 'package:budget_owl/features/bank/domain/bank.dart';
+import 'package:budget_owl/features/bank/presentation/bank_pair_inbox.dart';
 import 'package:budget_owl/features/bank/presentation/bank_questions.dart';
 import 'package:budget_owl/features/bank/presentation/link_accounts_screen.dart';
 import 'package:budget_owl/features/bank/presentation/setup_token_sheet.dart';
@@ -66,6 +68,7 @@ class _BankScreenState extends ConsumerState<BankScreen> {
     ref.read(bankStatusProvider.notifier).refresh(),
     ref.read(bankConnectionsProvider.notifier).refresh(),
     ref.read(bankQuestionsProvider.notifier).refresh(),
+    ref.read(bankPairsProvider.notifier).refresh(),
   ]);
 
   Future<void> _run(Future<void> Function() action, {String? done}) async {
@@ -194,7 +197,9 @@ class _BankScreenState extends ConsumerState<BankScreen> {
               children: [
                 if (stale != null) Gutter(child: stale),
                 ..._setup(context, status, role, online, connections, runsServer: runsServer),
+                const BankPairInboxSection(review: true),
                 const BankQuestionsSection(),
+                const BankPairInboxSection(),
                 SnapshotView<List<BankConnection>>(
                   snapshot: connections,
                   onRetry: _refresh,

@@ -715,8 +715,8 @@
     "file": "userguide/images/answer-bank-questions--after-answered.png",
     "guide": "answer-bank-questions",
     "caption": "Kept yours and removed the bank's copy., with one left.",
-    "capturedAt": "2026-12-23",
-    "commit": "a7041986",
+    "capturedAt": "2026-12-25",
+    "commit": "b3770ed3",
     "viewport": "1280x720"
   },
   {
@@ -724,8 +724,8 @@
     "file": "userguide/images/answer-bank-questions--after-gone.png",
     "guide": "answer-bank-questions",
     "caption": "A question whose recorded row has changed, with only Keep both.",
-    "capturedAt": "2026-12-23",
-    "commit": "a7041986",
+    "capturedAt": "2026-12-25",
+    "commit": "b3770ed3",
     "viewport": "1280x720"
   },
   {
@@ -733,8 +733,8 @@
     "file": "userguide/images/answer-bank-questions--after-list.png",
     "guide": "answer-bank-questions",
     "caption": "Two questions about rows you recorded after the bank brought them in, with their answers.",
-    "capturedAt": "2026-12-23",
-    "commit": "a7041986",
+    "capturedAt": "2026-12-25",
+    "commit": "b3770ed3",
     "viewport": "1280x720"
   },
   {
@@ -742,8 +742,8 @@
     "file": "userguide/images/answer-bank-questions--answered.png",
     "guide": "answer-bank-questions",
     "caption": "Matched to your entry., with one question left.",
-    "capturedAt": "2026-12-23",
-    "commit": "b67a975c",
+    "capturedAt": "2026-12-25",
+    "commit": "b3770ed3",
     "viewport": "1280x720"
   },
   {
@@ -751,8 +751,8 @@
     "file": "userguide/images/answer-bank-questions--checkin.png",
     "guide": "answer-bank-questions",
     "caption": "The weekly check-in, step 1, with the bank questions under Needs you.",
-    "capturedAt": "2026-12-24",
-    "commit": "587e83ea",
+    "capturedAt": "2026-12-25",
+    "commit": "b3770ed3",
     "viewport": "1280x720"
   },
   {
@@ -760,17 +760,17 @@
     "file": "userguide/images/answer-bank-questions--link.png",
     "guide": "answer-bank-questions",
     "caption": "A connection saying 2 bank transactions need an answer.",
-    "capturedAt": "2026-12-23",
-    "commit": "b67a975c",
+    "capturedAt": "2026-12-25",
+    "commit": "b3770ed3",
     "viewport": "1280x720"
   },
   {
     "name": "answer-bank-questions--list",
     "file": "userguide/images/answer-bank-questions--list.png",
     "guide": "answer-bank-questions",
-    "caption": "Same one?, with each bank row beside the entry already there, and the answers.",
-    "capturedAt": "2026-12-23",
-    "commit": "b67a975c",
+    "caption": "Needs you, with each bank row beside the entry already there, and the answers.",
+    "capturedAt": "2026-12-25",
+    "commit": "b3770ed3",
     "viewport": "1280x720"
   },
   {
@@ -778,8 +778,8 @@
     "file": "userguide/images/answer-bank-questions--phone.png",
     "guide": "answer-bank-questions",
     "caption": "A Same one? question in the app, with Same one, New one and Skip, and a line saying Same one takes the bank's date.",
-    "capturedAt": "2026-12-24",
-    "commit": "ff5de2d9",
+    "capturedAt": "2026-12-25",
+    "commit": "b3770ed3",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/bank-same-one__light.png"
   },
@@ -788,8 +788,8 @@
     "file": "userguide/images/answer-bank-questions--phone-after.png",
     "guide": "answer-bank-questions",
     "caption": "A question in the app saying You recorded this after the bank brought it in, with Keep yours, with the bank's details, Keep both and Remove the bank's copy.",
-    "capturedAt": "2026-12-24",
-    "commit": "ff5de2d9",
+    "capturedAt": "2026-12-25",
+    "commit": "b3770ed3",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/bank-same-one-after__light.png"
   },
@@ -797,9 +797,9 @@
     "name": "answer-bank-questions--viewer",
     "file": "userguide/images/answer-bank-questions--viewer.png",
     "guide": "answer-bank-questions",
-    "caption": "Same one? as a Viewer sees it, with no answer buttons.",
-    "capturedAt": "2026-12-23",
-    "commit": "b67a975c",
+    "caption": "Needs you as a Viewer sees it, with no answer buttons.",
+    "capturedAt": "2026-12-25",
+    "commit": "b3770ed3",
     "viewport": "1280x720"
   },
   {
@@ -6015,6 +6015,71 @@
     "caption": "The saved destination shown by its host only, a Test sent note, the Send a test, Change and Remove buttons, and the alerts to choose.",
     "capturedAt": "2026-12-24",
     "commit": "e156eb17",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "how-card-payments-and-transfers-are-matched--choose",
+    "file": "userguide/images/how-card-payments-and-transfers-are-matched--choose.png",
+    "guide": "how-card-payments-and-transfers-are-matched",
+    "caption": "Which account paid this?, with Emergency Fund and Everyday Checking to choose from.",
+    "capturedAt": "2026-12-25",
+    "commit": "b3770ed3",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "how-card-payments-and-transfers-are-matched--home",
+    "file": "userguide/images/how-card-payments-and-transfers-are-matched--home.png",
+    "guide": "how-card-payments-and-transfers-are-matched",
+    "caption": "Home, with the line Budget Owl matched 1 thing from your bank.",
+    "capturedAt": "2026-12-25",
+    "commit": "b3770ed3",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "how-card-payments-and-transfers-are-matched--outside",
+    "file": "userguide/images/how-card-payments-and-transfers-are-matched--outside.png",
+    "guide": "how-card-payments-and-transfers-are-matched",
+    "caption": "Paid from an account Budget Owl doesn't track?, with Yes, mark it and No.",
+    "capturedAt": "2026-12-25",
+    "commit": "b3770ed3",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "how-card-payments-and-transfers-are-matched--phone-home",
+    "file": "userguide/images/how-card-payments-and-transfers-are-matched--phone-home.png",
+    "guide": "how-card-payments-and-transfers-are-matched",
+    "caption": "Home in the app, with the line Budget Owl matched 1 thing from your bank.",
+    "capturedAt": "2026-12-25",
+    "commit": "b3770ed3",
+    "viewport": "390x844",
+    "source": "mobile/test/goldens/png/bank-pairs-home__light.png"
+  },
+  {
+    "name": "how-card-payments-and-transfers-are-matched--phone",
+    "file": "userguide/images/how-card-payments-and-transfers-are-matched--phone.png",
+    "guide": "how-card-payments-and-transfers-are-matched",
+    "caption": "Banks in the app, with Matched from your bank and Undo above Needs you.",
+    "capturedAt": "2026-12-25",
+    "commit": "b3770ed3",
+    "viewport": "390x844",
+    "source": "mobile/test/goldens/png/bank-pairs-needs-you__light.png"
+  },
+  {
+    "name": "how-card-payments-and-transfers-are-matched--review",
+    "file": "userguide/images/how-card-payments-and-transfers-are-matched--review.png",
+    "guide": "how-card-payments-and-transfers-are-matched",
+    "caption": "Needs you, listing the $500.00 card payment from Everyday Checking with Undo.",
+    "capturedAt": "2026-12-25",
+    "commit": "b3770ed3",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "how-card-payments-and-transfers-are-matched--waiting",
+    "file": "userguide/images/how-card-payments-and-transfers-are-matched--waiting.png",
+    "guide": "how-card-payments-and-transfers-are-matched",
+    "caption": "A Travel Card payment in Transactions, marked Waiting for the payment from your bank.",
+    "capturedAt": "2026-12-25",
+    "commit": "b3770ed3",
     "viewport": "1280x720"
   }
 ]

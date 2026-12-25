@@ -42,6 +42,8 @@ export class TransactionListComponent {
   readonly showAccount = input(true);
   /** The envelopes' currency — the household's. Only spending in it can be put in an envelope. */
   readonly envelopeCurrency = input('');
+  /** Card payments waiting for the bank's side (ADR-0082): said instead of "Needs a category". */
+  readonly waitingIds = input<ReadonlySet<string>>(new Set());
 
   readonly editRequested = output<Transaction>();
   readonly deleteRequested = output<Transaction>();

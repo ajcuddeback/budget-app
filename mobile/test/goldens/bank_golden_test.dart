@@ -160,6 +160,28 @@ final List<Scenario> scenarios = [
     return phone;
   }),
 
+  // Rule 28c (ADR-0082): what the matcher paired, its question and a card payment asked about,
+  // in Needs you, and Home's one line.
+  Scenario('bank-pairs-needs-you', everyWay, (tester, v) async {
+    final phone = await _settings(tester, v, BankShape(pairs: busyPairs()));
+    return phone;
+  }),
+
+  Scenario('bank-pairs-choose', bothThemes, (tester, v) async {
+    final phone = await _settings(tester, v, BankShape(pairs: busyPairs()));
+    await revealIn(tester, find.text('Which account paid this?'));
+    await tapVisible(tester, find.text('Choose the account'));
+    await settle(tester);
+    return phone;
+  }),
+
+  // Home as it opens: the line sits under the check-in card, above the month's cards.
+  Scenario(
+    'bank-pairs-home',
+    bothThemes,
+    (tester, v) => _phone(tester, v, BankShape(pairs: busyPairs())),
+  ),
+
   Scenario(
     'bank-sync-held',
     bothThemes,

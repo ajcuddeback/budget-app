@@ -249,7 +249,11 @@ final class BankShape {
     this.acknowledged = true,
     List<Map<String, Object?>>? connections,
     this.questions = const [],
+    this.pairs,
   }) : connections = connections ?? [connection()];
+
+  /// `GET /api/bank-pairs` (ADR-0082); null answers as a server a release behind does.
+  Map<String, Object?>? pairs;
 
   bool configured;
   bool acknowledged;
@@ -299,11 +303,21 @@ final class BankShape {
       if (path == '/api/bank-connections/status') return (status: 200, body: _status);
       if (path == '/api/bank-connections') return (status: 200, body: _page(connections));
       if (path == '/api/bank-matches') return (status: 200, body: _page(questions));
+      if (path == '/api/bank-pairs') {
+        return pairs == null ? (status: 404, body: null) : (status: 200, body: pairs);
+      }
       return null;
     }
     writes.add(('$method $path', body));
     for (final refusal in refusals.entries) {
       if (path.contains(refusal.key)) return refusal.value;
+    }
+    if (path.startsWith('/api/bank-pairs')) {
+      // What answering, undoing or hiding leaves: nothing more to show.
+      pairs = pairOverview();
+      return path.endsWith('/answer')
+          ? (status: 200, body: {'answer': (body! as Map)['answer'], 'transferGroupId': null})
+          : (status: 204, body: null);
     }
     if (path.endsWith('/acknowledgement')) {
       acknowledged = true;
@@ -381,3 +395,64 @@ Object? withBankQuestions(Object? body, int count) {
     ],
   };
 }
+
+/// One synced row as `/api/bank-pairs` shows it.
+Map<String, Object?> pairRow(
+  String id, {
+  String accountName = 'Everyday Checking',
+  String amount = '-500.0000',
+  String date = '2026-08-18',
+}) => {
+  'transactionId': id,
+  'accountId': 'acc-$id',
+  'accountName': accountName,
+  'date': date,
+  'amount': amount,
+  'currency': 'USD',
+  'payeeName': null,
+  'note': null,
+};
+
+/// `GET /api/bank-pairs`, empty unless given.
+Map<String, Object?> pairOverview({
+  List<Map<String, Object?>> paired = const [],
+  List<Map<String, Object?>> questions = const [],
+  List<Map<String, Object?>> waiting = const [],
+}) => {'paired': paired, 'questions': questions, 'waiting': waiting};
+
+/// One of each: a card payment matched, a question with two accounts, one asked and one waiting.
+Map<String, Object?> busyPairs() => pairOverview(
+  paired: [
+    {
+      'id': 'p-1',
+      'transferGroupId': 'g-1',
+      'amount': '500.0000',
+      'currency': 'USD',
+      'cardPayment': true,
+      'from': pairRow('out-1'),
+      'to': pairRow('in-1', accountName: 'Amex', amount: '500.0000', date: '2026-08-19'),
+      'createdAt': '2026-08-20T10:00:00Z',
+    },
+  ],
+  questions: [
+    {
+      'row': pairRow('credit', accountName: 'Amex', amount: '250.0000', date: '2026-08-19'),
+      'candidates': [
+        pairRow('from-savings', accountName: 'Vault savings', amount: '-250.0000'),
+        pairRow('from-checking', amount: '-250.0000', date: '2026-08-17'),
+      ],
+    },
+  ],
+  waiting: [
+    {
+      'row': pairRow('ask', accountName: 'Amex', amount: '90.0000', date: '2026-08-10'),
+      'state': 'ASK',
+      'askFrom': '2026-08-16',
+    },
+    {
+      'row': pairRow('wait', accountName: 'Amex', amount: '40.0000', date: '2026-08-19'),
+      'state': 'WAITING',
+      'askFrom': '2026-08-25',
+    },
+  ],
+);

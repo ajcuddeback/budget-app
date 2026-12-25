@@ -11,6 +11,8 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 
 ## [Unreleased]
 
+- When your bank syncs, a card payment or transfer between your accounts is matched up automatically, even if the two sides arrive on different days.
+
 ## [0.7.0] - 2026-12-24
 
 ### What's new

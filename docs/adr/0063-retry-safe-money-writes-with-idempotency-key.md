@@ -92,6 +92,8 @@ Every request that records, moves or removes money (ADR-0045 owners):
 | `POST /api/assets/{id}/metal-entries` | Add more, a purchase (#103) |
 | `POST /api/assets/{id}/sale` | a sale into an account (#103) |
 | `POST /api/check-ins/{week}/complete` | the surplus, as a debt payment or a goal set-aside |
+| `POST /api/bank-pairs/rows/{transactionId}/answer` | "Which account paid this?", which may pair two bank rows into a card payment (ADR-0082) |
+| `POST /api/bank-pairs/{id}/undo` | undo of a matched pair, which unpays the card items it paid (ADR-0082) |
 | `POST /api/accounts` | an account and, with an opening balance, the balance it starts at |
 | `POST /api/debts` | a debt |
 | `POST /api/accounts/{id}/debt` | a card added to the debt plan |
