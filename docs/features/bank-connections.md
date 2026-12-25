@@ -229,6 +229,32 @@ It uses your own SimpleFIN account, can only read, and your instance talks to Si
     equal amount, date within 3 days, one to one, closest first; balance corrections excluded,
     rule 9a). A recorded row already claimed by tier 1 in the same fetch is not a candidate, so two
     real identical purchases synced a day apart are not questioned.
+22a. **A changed amount (#166): also held, also only a question.** A dinner typed as $40 often posts
+    as $48 with the tip, and a fuel or hotel hold settles at another figure. After tier 2 has had
+    first pick, a bank row it left is also held when an **unmatched recorded row** (no
+    `external_id`, not from an import, not a balance correction) in the same account is:
+    - in the **same direction** and at most **5 days** away. SimpleFIN's guidance is that a pending
+      charge usually posts within about 5 days, and a tip or a hold only changes when it posts;
+    - within **25%** of the recorded amount (`|bank − yours| ≤ 0.25 × |yours|`, both ends
+      included). A generous tip is 20 to 25%; past that it is more likely another purchase;
+    - **the same payee**, never the amount alone: the recorded row's payee and the bank's text (or
+      the name a household rule renames it to), folded as file import's card rules fold text
+      (upper case, punctuation and runs of 5+ digits removed), are equal or one is found whole
+      inside the other (*Olive Garden* in *OLIVE GARDEN #1234 TAMPA FL*). A row with no payee is
+      never asked.
+
+    One to one, closest first: fewest days apart, then the smallest change, then the earlier row.
+    An exact amount within 3 days always wins (rule 22 runs first). *Same one* makes the recorded
+    row take the bank's **amount** as well as its line (rule 23); the question shows
+    *"Your $40.00 → bank's $48.00"*. An envelope entry the row is in follows the amount, as an
+    edit does. A row whose amount something else owns keeps it, and only **New one** and **Skip**
+    are offered, with one line saying why: a bill payment, a debt payment, a goal contribution, a
+    paycheck, a card item a payment paid, a card payment, a cash back, a transfer leg, a reconciled
+    row, a split row (#96: its lines must add up to it), money moved to an investment (#161: it set
+    the investment's value), a card charge, a metal entry or an asset sale (`amountHeldBy`). Fixing the amount there
+    makes the two equal, and the question then offers *Same one* as an ordinary tier 2 match. The
+    question is re-derived when read and answered, like every other (rule 24). File import's
+    tier 2 does not do this yet (file-import.md, #57, follow-up).
 23. **"Same one?"** has the answers and adopt rules of
     [#57](file-import.md#57-same-one-for-a-likely-match): **Same one** (the recorded row adopts the
     bank's line), **New one** (written as a new row), **Skip** (never written, never asked again).
@@ -256,7 +282,8 @@ It uses your own SimpleFIN account, can only read, and your instance talks to Si
 28a. **The other way round.** When the bank's row arrived first and the same money is then recorded
     by a path that offered no bank row (typed by hand, the check-in at finish, *Mark paid*, a card
     charge, an import's card leg), the same *"Same one?"* question is raised at the end of that save,
-    about the two rows now in the ledger (same account, equal amount, within 3 days, one to one).
+    about the two rows now in the ledger (same account, equal amount, within 3 days, one to one;
+    then, for what that leaves, rule 22a's changed amount with the synced row's payee).
     Only synced rows of a currently linked account that nothing uses and nobody has been asked about
     qualify. **Nothing is removed or changed until it is answered, so until then both count.**
     *Same one*: the recorded row adopts the bank's line and the synced row is removed (with any
@@ -433,6 +460,21 @@ on `POST /api/transfers`.
     both, the difference and the as-of time, and offers **Correct balance** prefilled with the
     bank's figure and date. **Nothing is ever corrected automatically.** While the account has
     unanswered questions, it says to answer those first.
+32b. **Why they differ (#166).** When the bank's balance and Budget Owl's differ, the account shows
+    one line, *"Bank says $1,240.10 · Budget Owl says $1,198.62"* (the same figures as rule 32),
+    in place of the bank-balance line. Opening it lists the likely reasons, read-only: rows somebody
+    recorded that no bank line matches yet (no `external_id`, not from an import, not reconciled,
+    not a balance correction), dated from the link's sync-from date on, or from 10 days before the
+    bank's balance date when that is earlier: a charge still pending when the account was linked is
+    dated before the sync-from (rule 8's default is the day after the newest entry), and is exactly
+    what the bank has not posted yet. Those on or before the bank's
+    balance date are *"Not at the bank yet, often still pending"*: in Budget Owl's figure, not yet in
+    the bank's. The line says whether they are the whole difference or how much they leave
+    unexplained. Those after the bank's date are listed under *"Entered after {date}"*: they are in
+    neither figure, and are why today's balance is not the bank's. Each row opens in Transactions,
+    where its usual actions are. At most 25 a group are listed, newest first, with a count of the
+    rest. The line is hidden when the figures match or the bank has sent no balance in the
+    account's currency (rule 18b). A `VIEWER` sees it all. No setting, and nothing is corrected.
 32a. **An investment link is valued, never corrected** (#99, ADR-0071). Rule 32 is about the ledger
     and does not change. A bank account tracked as an investment writes **no ledger row**: each sync
     records the bank's balance as the investment's value for the balance's day (a `BANK` value entry,
@@ -590,6 +632,7 @@ household's id is `404`; a disallowed role is `403`.
 | `POST` | `/api/bank-connections/{id}/sync` | Sync now | `OWNER`, `MEMBER` |
 | `DELETE` | `/api/bank-account-links/{id}/unreadable-rows` | put away "bank rows couldn't be read" (rule 17) | `OWNER`, `MEMBER` |
 | `GET` | `/api/bank-matches` | open questions | any member |
+| `GET` | `/api/accounts/{id}/bank-gap` | why a linked account differs from the bank (rule 32b). Reads only; `404` when not linked or no bank balance in its currency | any member |
 | `POST` | `/api/bank-matches/{id}/answer` | `SAME`, `NEW` or `SKIP`, with the match token from the list. `@Idempotent` | `OWNER`, `MEMBER` |
 | `GET` | `/api/bank-pairs` | what the matcher paired (notices), its questions, card payments waiting (rule 28c) | any member |
 | `POST` | `/api/bank-pairs/rows/{transactionId}/answer` | `{answer: PAIR \| NONE \| OUTSIDE, withTransactionId?}`. `@Idempotent` | `OWNER`, `MEMBER` |
@@ -664,7 +707,9 @@ DELETE /api/bank-account-links/{id}, /{id}/unreadable-rows -> 204
 
 GET /api/bank-matches -> page of
   {id, connectionId, linkId, accountId, accountName, date, amount, currency, payeeName, note,
-   match: {transactionId, date, amount, payeeName, adoptsDate, adoptsPayee, sameOffered} | null,
+   match: {transactionId, date, amount, payeeName, adoptsDate, adoptsPayee, sameOffered,
+           adoptsAmount,                    // #166: Same one takes the bank's amount (rule 22a)
+           amountHeldBy: BILL|DEBT|GOAL|PAYCHECK|CARD|TRANSFER|RECONCILED|SPLIT|INVESTMENT|OTHER|null} | null,
    bankRowId (null: a held row; else the synced row already in the ledger, which SAME and SKIP
    remove), matchToken, createdAt}
 POST /api/bank-matches/{id}/answer {answer: SAME|NEW|SKIP, matchToken}
@@ -675,6 +720,12 @@ GET /api/admin/bank-connections/events -> page of
 
 AccountResponse.bank (only when linked) = {balance, asOf, asOfDate, ledgerBalance,
   difference (bank minus ours), openQuestions, lastSyncedAt}
+GET /api/accounts/{id}/bank-gap -> {currency, bankBalance, asOf, asOfDate, ledgerBalance,
+  difference, openQuestions,
+  notAtBank: Group,             // on or before asOfDate: ours only
+  later: Group,                 // after asOfDate: in neither figure
+  unexplained}                  // difference + notAtBank.total; 0 when they explain it all
+  Group = {count, total, entries: [{transactionId, date, amount, payeeName}]}   // ≤ 25, newest first
 TransactionResponse.synced = true (the field is absent otherwise)
 Check-in step WHATS_NEW: bankQuestions = n (absent when none); counted in questions
 ```
@@ -715,7 +766,8 @@ Web and phone ship every screen, with existing components and tokens.
 - **Link accounts:** one card per bank account with the three choices and the sync-from date.
 - **"Same one?":** each held row beside the entry it resembles, with the answers. Also in the
   check-in.
-- **Account page:** "Synced" note with last sync time, and the balance-difference prompt (rule 32).
+- **Account page:** "Synced" note with last sync time, and the balance-difference prompt (rule 32):
+  one line, *Bank says … · Budget Owl says …*, that opens the reasons (rule 32b).
 
 ### As built on the web
 
@@ -754,6 +806,13 @@ Web and phone ship every screen, with existing components and tokens.
   *Keep yours, with the bank's details*, *Keep both* and *Remove the bank's copy*. Once the two no
   longer match, only *Keep both* is offered.
 - A sheet that showed bank rows and was told to record a new one sends `bankRowsDeclined: true`.
+- **A changed amount** (rule 22a, #166) adds one line under the two rows, *"Your $40.00 → bank's
+  $48.00"* (unsigned), and, when `amountHeldBy` is set, one line saying why the amount stays
+  (`bank.question.amountHeld.*`) in place of the "already came from a bank" line. The same
+  component is the check-in's, so both show it.
+- **The balance gap** (rule 32b) is `components/balance-note.component.ts`, under each linked row
+  on Accounts. The line is a disclosure button (`aria-expanded`); opening it reads
+  `GET /api/accounts/{id}/bank-gap` each time, and each row links to `/transactions?transaction=`.
 - A server older than this feature answers `404 request-rejected`; the page says to update it, and
   accounts and the check-in show nothing.
 
@@ -777,6 +836,11 @@ Web and phone ship every screen, with existing components and tokens.
 - "Same one?" is on Bank connections and in the check-in: under *Needs you* in step 1, or its own
   card when the server sends no step 1. **Skip** asks first.
 - The words are the web's `bank.` keys; the phone adds a few of its own.
+- **A changed amount** (rule 22a) shows *Your … → bank's …* and the reason line, as on the web.
+  An older server sends neither field, and nothing changes.
+- **The balance gap** (rule 32b): the line under the account's row on Accounts and on a card's
+  page is tappable (48 dp) and opens the reasons in place, read through `bankGapProvider` when
+  opened. A row opens the ledger on it (`ledgerFocusProvider`), as *Paid from* does.
 - **Move this link's synced rows** is offered with Link only, never with Create. Rows left behind
   are listed with why before the screen closes.
 - **Sync now** is held, with the reason, from `syncNowBlockedReason`.
@@ -1010,6 +1074,12 @@ The security tests are in the table under *Security considerations*. Also:
 
 - Every write test asserts the **account balance**, not only rows.
 - Identical purchases on consecutive days both arrive.
+- A changed amount (rule 22a) and the balance gap (rule 32b): `ChangedAmountTest` (window and
+  percentage edges both sides, payee words, direction, one to one, closest first) and
+  `BankChangedAmountIT` (a tip asked and adopted with the balance asserted, 30% and another payee
+  not asked, exact first, a bill payment keeps its amount, an envelope entry follows, the other way
+  round, the gap's figures and lists, `404`s); web `bank.spec.ts`; phone `bank_questions_test.dart`
+  and `bank_account_test.dart`.
 - A held row changes no balance until answered; each answer's balance effect.
 - No key, no connection, or the switch off: no outbound call (`BankSwitchIT`).
 - Migrations are tested on the demo fixtures; V84's backfill with and without a connection

@@ -302,7 +302,15 @@ public final class BankViews {
         }
     }
 
-    /** The recorded row a held one resembles, as it is now. */
+    /**
+     * The recorded row a held one resembles, as it is now.
+     *
+     * @param adoptsAmount Same one takes the bank's amount, which is not this row's (rule 22a)
+     * @param amountHeldBy what keeps this row's amount, when the bank's differs: {@code BILL},
+     *     {@code DEBT}, {@code GOAL}, {@code PAYCHECK}, {@code CARD}, {@code TRANSFER}, {@code
+     *     RECONCILED}, {@code SPLIT}, {@code INVESTMENT} or {@code OTHER}. Same one is then not
+     *     offered. Null otherwise
+     */
     public record Candidate(
             UUID transactionId,
             LocalDate date,
@@ -310,7 +318,9 @@ public final class BankViews {
             String payeeName,
             boolean adoptsDate,
             boolean adoptsPayee,
-            boolean sameOffered) {
+            boolean sameOffered,
+            boolean adoptsAmount,
+            String amountHeldBy) {
 
         @Override
         public String toString() {

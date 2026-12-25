@@ -590,6 +590,8 @@ final class MatchCandidate {
     required this.adoptsPayee,
     required this.sameOffered,
     this.payeeName,
+    this.adoptsAmount = false,
+    this.amountHeldBy,
   });
 
   final CalendarDate date;
@@ -598,6 +600,17 @@ final class MatchCandidate {
   final bool adoptsDate;
   final bool adoptsPayee;
   final bool sameOffered;
+
+  /// Same one takes the bank's amount, which is not this row's (rule 22a). False from an older
+  /// server, which never asks about a changed amount.
+  final bool adoptsAmount;
+
+  /// What keeps this row's amount when the bank's differs (`BILL`, `DEBT`, `GOAL`, `PAYCHECK`,
+  /// `CARD`, `TRANSFER`, `RECONCILED`, `OTHER`); Same one is then not offered.
+  final String? amountHeldBy;
+
+  /// Whether the bank's amount is not this row's: "Your $40.00 → bank's $48.00".
+  bool get amountChanges => adoptsAmount || amountHeldBy != null;
 }
 
 /// One "Same one?" question.
@@ -635,6 +648,8 @@ final class BankQuestion {
               adoptsDate: match.boolean('adoptsDate'),
               adoptsPayee: match.boolean('adoptsPayee'),
               sameOffered: match.boolean('sameOffered'),
+              adoptsAmount: match.booleanOr('adoptsAmount', fallback: false),
+              amountHeldBy: match.stringOrNull('amountHeldBy'),
             ),
     );
   }
@@ -718,4 +733,76 @@ final class BankCandidate {
   final Money amount;
   final String? payeeName;
   final String? note;
+}
+
+/// A recorded row no bank line matches yet (rule 32b).
+final class GapEntry {
+  const GapEntry({
+    required this.transactionId,
+    required this.date,
+    required this.amount,
+    this.payeeName,
+  });
+
+  final String transactionId;
+  final CalendarDate date;
+  final Money amount;
+  final String? payeeName;
+}
+
+/// One group of [GapEntry]: how many, what they add up to, and the newest few.
+final class GapGroup {
+  const GapGroup({required this.count, required this.total, required this.entries});
+
+  factory GapGroup.fromJson(JsonMap json, String currency) => GapGroup(
+    count: json.integer('count'),
+    total: Money.fromWire(json.string('total'), currency),
+    entries: [
+      for (final entry in json.objects('entries'))
+        GapEntry(
+          transactionId: entry.string('transactionId'),
+          date: CalendarDate.parse(entry.string('date')),
+          amount: Money.fromWire(entry.string('amount'), currency),
+          payeeName: entry.stringOrNull('payeeName'),
+        ),
+    ],
+  );
+
+  final int count;
+  final Money total;
+  final List<GapEntry> entries;
+
+  /// How many more there are than are listed.
+  int get more => count > entries.length ? count - entries.length : 0;
+}
+
+/// Why a linked account differs from the bank (rule 32b). Every figure is the server's.
+final class BankGap {
+  const BankGap({
+    required this.asOfDate,
+    required this.notAtBank,
+    required this.later,
+    required this.unexplained,
+  });
+
+  factory BankGap.fromJson(JsonMap json) {
+    final currency = json.string('currency');
+    return BankGap(
+      asOfDate: CalendarDate.parse(json.string('asOfDate')),
+      notAtBank: GapGroup.fromJson(json.object('notAtBank'), currency),
+      later: GapGroup.fromJson(json.object('later'), currency),
+      unexplained: Money.fromWire(json.string('unexplained'), currency),
+    );
+  }
+
+  final CalendarDate asOfDate;
+
+  /// On or before [asOfDate]: in Budget Owl's figure, not yet in the bank's.
+  final GapGroup notAtBank;
+
+  /// After [asOfDate]: in neither figure.
+  final GapGroup later;
+
+  /// What [notAtBank] does not account for; zero when it explains it all.
+  final Money unexplained;
 }

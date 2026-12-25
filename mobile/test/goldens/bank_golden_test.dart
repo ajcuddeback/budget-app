@@ -19,10 +19,12 @@ Future<TestPhone> _phone(
   Variant v,
   BankShape shape, {
   Object? Function(String path, Object? body)? transform,
+  HistoryAnswer? Function(String method, Uri uri, Object? body)? intercept,
 }) {
   final server = FixtureServer.load('demo', state: 'demo')
     ..bank = shape.call
-    ..transform = transform;
+    ..transform = transform
+    ..intercept = intercept;
   return pumpPhone(tester, v, TestPhone(server: server)..signedIn('owner'));
 }
 
@@ -320,7 +322,41 @@ final List<Scenario> scenarios = [
   Scenario('bank-account-difference', everyWay, (tester, v) async {
     final phone = await _phone(tester, v, BankShape(), transform: withBankOnChecking);
     await tapText(tester, 'Accounts');
-    await revealIn(tester, find.textContaining('Difference'));
+    await revealIn(tester, find.textContaining('Bank says'));
+    return phone;
+  }),
+
+  // Rule 32b: the line opened, listing what the bank has not matched yet.
+  Scenario('bank-account-gap', everyWay, (tester, v) async {
+    final phone = await _phone(
+      tester,
+      v,
+      BankShape(),
+      transform: withBankOnChecking,
+      intercept: (method, uri, body) =>
+          uri.path.endsWith('/bank-gap') ? (status: 200, body: gapBody()) : null,
+    );
+    await tapText(tester, 'Accounts');
+    await revealIn(tester, find.textContaining('Bank says'));
+    await tester.tap(find.textContaining('Bank says'));
+    await settle(tester);
+    await revealIn(tester, find.text('Corner Diner'));
+    return phone;
+  }),
+
+  // Rule 22a: a tip, and a bill payment that keeps its amount.
+  Scenario('bank-same-one-changed', everyWay, (tester, v) async {
+    final phone = await _settings(
+      tester,
+      v,
+      BankShape(
+        questions: [
+          question(recordedAmount: '-36.0000', adoptsAmount: true),
+          question(id: 'q-2', recordedAmount: '-36.0000', sameOffered: false, amountHeldBy: 'BILL'),
+        ],
+      ),
+    );
+    await revealIn(tester, find.textContaining('\uFFFC').first);
     return phone;
   }),
 

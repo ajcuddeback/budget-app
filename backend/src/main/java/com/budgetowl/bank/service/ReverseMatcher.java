@@ -3,6 +3,7 @@ package com.budgetowl.bank.service;
 import com.budgetowl.account.domain.Account;
 import com.budgetowl.account.persistence.AccountRepository;
 import com.budgetowl.bank.domain.BankAccountLink;
+import com.budgetowl.bank.domain.ChangedAmount;
 import com.budgetowl.bank.domain.PendingMatch;
 import com.budgetowl.bank.persistence.BankAccountLinkRepository;
 import com.budgetowl.bank.persistence.BankFeedStore;
@@ -30,6 +31,9 @@ import org.springframework.transaction.annotation.Transactional;
  * money by a path that offered no bank row. The same "Same one?" question is raised, about the two
  * rows now in the ledger. Nothing is removed or changed until it is answered.
  *
+ * <p>Tier 2's exact amount within 3 days first; then, for what it left, a changed amount with a
+ * matching payee within 5 days (rule 22a).
+ *
  * <p>It runs inside the recording transaction, at its end. It takes the lock a sync's write takes
  * on the account, so a sync writing at the same moment is either seen here or sees the new row
  * itself.
@@ -45,6 +49,7 @@ public class ReverseMatcher {
     private final AccountRepository accounts;
     private final TransactionRepository transactions;
     private final SecretSealer sealer;
+    private final ChangedAmountQuestions changedAmounts;
 
     public ReverseMatcher(
             BankAccountLinkRepository links,
@@ -52,13 +57,15 @@ public class ReverseMatcher {
             BankFeedStore feed,
             AccountRepository accounts,
             TransactionRepository transactions,
-            SecretSealer sealer) {
+            SecretSealer sealer,
+            ChangedAmountQuestions changedAmounts) {
         this.links = links;
         this.matches = matches;
         this.feed = feed;
         this.accounts = accounts;
         this.transactions = transactions;
         this.sealer = sealer;
+        this.changedAmounts = changedAmounts;
     }
 
     /**
@@ -122,8 +129,8 @@ public class ReverseMatcher {
                         link.providerAccountHash(),
                         account.id(),
                         account.currency().getCurrencyCode(),
-                        from.minusDays(WINDOW),
-                        to.plusDays(WINDOW));
+                        from.minusDays(ChangedAmount.WINDOW_DAYS),
+                        to.plusDays(ChangedAmount.WINDOW_DAYS));
         List<NearestMatcher.Item> recorded = new ArrayList<>(typed.size());
         for (int i = 0; i < typed.size(); i++) {
             recorded.add(new NearestMatcher.Item(i, typed.get(i).date(), typed.get(i).amount()));
@@ -132,22 +139,45 @@ public class ReverseMatcher {
         for (int i = 0; i < synced.size(); i++) {
             bank.add(new NearestMatcher.Item(i, synced.get(i).date(), synced.get(i).amount()));
         }
-        NearestMatcher.match(recorded, bank, WINDOW)
+        Map<Integer, Integer> matched = new HashMap<>(NearestMatcher.match(recorded, bank, WINDOW));
+        // Rule 22a: what tier 2 left, asked about a synced row whose amount differs.
+        Set<Integer> takenBank = new HashSet<>(matched.values());
+        List<Transaction> restTyped = new ArrayList<>();
+        List<Integer> restTypedAt = new ArrayList<>();
+        for (int i = 0; i < typed.size(); i++) {
+            if (!matched.containsKey(i)) {
+                restTyped.add(typed.get(i));
+                restTypedAt.add(i);
+            }
+        }
+        List<BankFeedStore.Unasked> restSynced = new ArrayList<>();
+        List<Integer> restSyncedAt = new ArrayList<>();
+        for (int i = 0; i < synced.size(); i++) {
+            if (!takenBank.contains(i)) {
+                restSynced.add(synced.get(i));
+                restSyncedAt.add(i);
+            }
+        }
+        changedAmounts
+                .recordedAfter(householdId, restTyped, restSynced)
                 .forEach(
-                        (mine, theirs) -> {
-                            BankFeedStore.Unasked row = synced.get(theirs);
-                            matches.save(
-                                    PendingMatch.hold(
-                                                    householdId,
-                                                    link.id(),
-                                                    row.transactionHash(),
-                                                    row.externalId(),
-                                                    row.date(),
-                                                    row.amount(),
-                                                    row.payee(),
-                                                    row.note(),
-                                                    typed.get(mine).id())
-                                            .aboutWrittenRow(row.transactionId()));
-                        });
+                        (mine, theirs) ->
+                                matched.put(restTypedAt.get(mine), restSyncedAt.get(theirs)));
+        matched.forEach(
+                (mine, theirs) -> {
+                    BankFeedStore.Unasked row = synced.get(theirs);
+                    matches.save(
+                            PendingMatch.hold(
+                                            householdId,
+                                            link.id(),
+                                            row.transactionHash(),
+                                            row.externalId(),
+                                            row.date(),
+                                            row.amount(),
+                                            row.payee(),
+                                            row.note(),
+                                            typed.get(mine).id())
+                                    .aboutWrittenRow(row.transactionId()));
+                });
     }
 }

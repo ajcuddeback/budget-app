@@ -7,6 +7,7 @@ import {
   BankAnswer,
   BankAnswered,
   BankConnection,
+  BankGap,
   BankLeg,
   BankRowOffers,
   BankQuestion,
@@ -111,6 +112,11 @@ export class BankService {
     return this.http.delete<void>(
       `/api/bank-account-links/${encodeURIComponent(linkId)}/unreadable-rows`,
     );
+  }
+
+  /** Why a linked account differs from the bank (rule 32b). Reads only; any member. */
+  gap(accountId: string): Observable<BankGap> {
+    return this.http.get<BankGap>(`/api/accounts/${encodeURIComponent(accountId)}/bank-gap`);
   }
 
   questions(): Observable<Page<BankQuestion>> {

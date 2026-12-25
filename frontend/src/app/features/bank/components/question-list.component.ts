@@ -1,7 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { DateOnlyPipe, MoneyPipe } from '../../../core/i18n/format.pipes';
 import { TranslatePipe } from '../../../core/i18n/t.pipe';
-import { BankAnswer, BankQuestion } from '../data/bank.models';
+import { MessageKey } from '../../../core/i18n/messages';
+import { AmountHold, BankAnswer, BankQuestion } from '../data/bank.models';
 
 export interface Answered {
   question: BankQuestion;
@@ -62,13 +63,32 @@ let nextId = 0;
               </dd>
             </div>
           </dl>
-          @if (question.match && !question.match.sameOffered) {
-            <p class="field-hint">
-              {{
-                (question.bankRowId ? 'bank.question.afterFromFile' : 'bank.question.notAdoptable')
-                  | t
-              }}
-            </p>
+          @if (question.match; as match) {
+            @if (match.adoptsAmount || match.amountHeldBy) {
+              <!-- Rule 22a: the bank's amount is not the one typed, so the change is shown. -->
+              <p class="amount-change">
+                {{
+                  'bank.question.amountChange'
+                    | t
+                      : {
+                          yours: (unsigned(match.amount) | money: question.currency),
+                          bank: (unsigned(question.amount) | money: question.currency),
+                        }
+                }}
+              </p>
+            }
+            @if (match.amountHeldBy; as held) {
+              <p class="field-hint">{{ heldKey(held) | t }}</p>
+            } @else if (!match.sameOffered) {
+              <p class="field-hint">
+                {{
+                  (question.bankRowId
+                    ? 'bank.question.afterFromFile'
+                    : 'bank.question.notAdoptable'
+                  ) | t
+                }}
+              </p>
+            }
           }
           @if (canAnswer()) {
             <div class="cluster">
@@ -153,6 +173,12 @@ let nextId = 0;
       font-variant-numeric: tabular-nums;
       font-weight: 700;
     }
+    .amount-change {
+      margin: 0;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      overflow-wrap: anywhere;
+    }
   `,
 })
 export class BankQuestionListComponent {
@@ -165,4 +191,14 @@ export class BankQuestionListComponent {
   /** The Skip hint is about held rows; a row already in the ledger is removed, in its words. */
   protected readonly anyHeld = computed(() => this.questions().some((one) => !one.bankRowId));
   protected readonly hintId = `bank-skip-hint-${nextId++}`;
+
+  /** Why Same one cannot take the bank's amount, in one line. */
+  protected heldKey(held: AmountHold): MessageKey {
+    return `bank.question.amountHeld.${held}`;
+  }
+
+  /** "Your $40.00 → bank's $48.00": both sides go the same way, so the sign says nothing. */
+  protected unsigned(amount: string): string {
+    return amount.replace(/^-/, '');
+  }
 }

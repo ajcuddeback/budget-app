@@ -232,6 +232,54 @@ export interface BankMatchCandidate {
   adoptsDate: boolean;
   adoptsPayee: boolean;
   sameOffered: boolean;
+  /** Same one takes the bank's amount, which is not this row's (rule 22a). Absent: older server. */
+  adoptsAmount?: boolean;
+  /** What keeps this row's amount when the bank's differs; Same one is then not offered. */
+  amountHeldBy?: AmountHold | null;
+}
+
+export type AmountHold =
+  | 'BILL'
+  | 'DEBT'
+  | 'GOAL'
+  | 'PAYCHECK'
+  | 'CARD'
+  | 'TRANSFER'
+  | 'RECONCILED'
+  | 'SPLIT'
+  | 'INVESTMENT'
+  | 'OTHER';
+
+/** A recorded row no bank line matches yet (rule 32b). */
+export interface BankGapEntry {
+  transactionId: string;
+  date: string;
+  amount: string;
+  payeeName: string | null;
+}
+
+export interface BankGapGroup {
+  count: number;
+  total: string;
+  entries: BankGapEntry[];
+}
+
+/**
+ * Why a linked account differs from the bank (rule 32b). `notAtBank` is on or before the bank's
+ * date and counts in our figure only; `later` is after it. `unexplained` is what `notAtBank` does
+ * not account for. Every figure is the server's.
+ */
+export interface BankGap {
+  currency: string;
+  bankBalance: string;
+  asOf: string;
+  asOfDate: string;
+  ledgerBalance: string;
+  difference: string;
+  openQuestions: number;
+  notAtBank: BankGapGroup;
+  later: BankGapGroup;
+  unexplained: string;
 }
 
 export interface BankQuestion {

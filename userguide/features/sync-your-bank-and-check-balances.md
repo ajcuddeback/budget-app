@@ -66,11 +66,13 @@ you don't count it twice. See
 1. Go to **Accounts**.
 
    Each linked account shows **Bank balance**, the date it was true, and when it last synced. If
-   the two figures differ, you also see **Budget Owl has** and the **Difference**.
+   the two figures differ, that line becomes **Bank says** and **Budget Owl says**, side by side.
+   To see why they differ first, read
+   [When your bank and Budget Owl disagree](#when-your-bank-and-budget-owl-disagree).
 
 2. Select **Use the bank's balance**.
 
-   ![Accounts showing Everyday Checking with a bank balance of $2,510.15, Budget Owl's $2,480.15, a difference of $30.00, and Use the bank's balance ringed.](../images/sync-your-bank-and-check-balances--difference.png)
+   ![Accounts showing Everyday Checking with the line Bank says $2,510.15 · Budget Owl says $2,480.15, and Use the bank's balance ringed.](../images/sync-your-bank-and-check-balances--difference.png)
 
 3. Check the figures in the window that opens.
 
@@ -89,13 +91,49 @@ first, such as a payment recorded twice or a row you skipped.
 If the account has [unanswered questions](answer-bank-questions.md), you're asked to answer those
 first, because the answers can change the difference.
 
+## When your bank and Budget Owl disagree
+
+The two can differ for a while, and usually for a simple reason: you entered something the bank
+hasn't finished processing yet. Budget Owl only brings in transactions the bank has finished, so
+until a charge posts, it's in your balance but not in the bank's.
+
+1. Go to **Accounts**.
+
+2. Select the line **Bank says … · Budget Owl says …** under the account.
+
+   It opens a short list. Under **Not at the bank yet, often still pending** are the entries you
+   made that no transaction from the bank matches yet, each with its amount. Below them you see
+   either **That's the whole difference.** or how much of it they don't explain.
+
+   ![The line opened under Everyday Checking: Lantern Cafe -$18.50 and Fuel Stop -$11.50 under Not at the bank yet, often still pending, and the words That's the whole difference.](../images/sync-your-bank-and-check-balances--gap.png)
+
+   Entries dated after the bank's balance date are listed under **Entered after** and that date.
+   They aren't in either figure yet.
+
+3. Select an entry to open it in **Transactions**, where you can edit or delete it as usual.
+
+What to do next:
+
+- **The whole difference is still pending.** Nothing. When the bank posts each one, Budget Owl
+  asks whether it's [the same one](answer-bank-questions.md), even if the amount changed, like a
+  tip, and the difference goes away.
+- **An entry is a mistake or a duplicate.** Open it and delete it.
+- **Part of it isn't explained.** Look for something missing, or answer any
+  [questions](answer-bank-questions.md) first. If you're sure, use
+  [Use the bank's balance](#compare-with-the-banks-balance).
+
+Nothing here changes your balance on its own.
+
 ### On the phone
 
-The same figures are under each linked account on **Accounts**, and on a card's page. **Use the
-bank's balance** opens **Correct balance** filled in. **Sync now** is under **More**, then **Bank
-connections**, with its limit written below the buttons.
+The same figures are under each linked account on **Accounts**, and on a card's page. Tap
+**Bank says … · Budget Owl says …** to open the same list, and tap an entry to open it in
+**Transactions**. **Use the bank's balance** opens **Correct balance** filled in. **Sync now** is
+under **More**, then **Bank connections**, with its limit written below the buttons.
 
-![The app's Accounts tab with the bank balance, Budget Owl's figure, the difference and Use the bank's balance under Everyday Checking.](../images/sync-your-bank-and-check-balances--phone.png)
+![The app's Accounts tab with Bank says $3,650.00 · Budget Owl says $3,603.40 and Use the bank's balance under Everyday Checking.](../images/sync-your-bank-and-check-balances--phone.png)
+
+![The line opened in the app: Corner Diner not at the bank yet, These don't explain $4.00 of it, and one entry under Entered after Aug 20, 2026.](../images/sync-your-bank-and-check-balances--phone-gap.png)
 
 ## What the connection tells you
 
@@ -125,7 +163,8 @@ The line goes away after the next sync that works.
 ## If you're a Viewer
 
 You can open **Banks** and see each connection, its state, its messages and its balances. There
-are no buttons to sync or change anything.
+are no buttons to sync or change anything. On **Accounts** you can open
+**Bank says … · Budget Owl says …** and read the list, but there's no **Use the bank's balance**.
 
 ![Bank connections as a Viewer sees it: the accounts and balances, with no buttons.](../images/sync-your-bank-and-check-balances--viewer.png)
 

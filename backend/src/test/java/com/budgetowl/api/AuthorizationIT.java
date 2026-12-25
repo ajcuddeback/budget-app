@@ -292,6 +292,8 @@ class AuthorizationIT extends ApiTestBase {
                 new Endpoint("DELETE", "/api/bank-account-links/" + any + "/unreadable-rows", null),
                 new Endpoint("DELETE", "/api/bank-investment-links/" + any, null),
                 new Endpoint("DELETE", "/api/bank-loan-links/" + any, null),
+                // Why a linked account's balance differs from the bank's (#166).
+                new Endpoint("GET", "/api/accounts/" + any + "/bank-gap", null),
                 new Endpoint("GET", "/api/admin/bank-connections/events", null));
     }
 

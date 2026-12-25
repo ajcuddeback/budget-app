@@ -24,6 +24,7 @@ import com.budgetowl.imports.service.ImportAdopter;
 import com.budgetowl.transaction.domain.Transaction;
 import com.budgetowl.transaction.persistence.TransactionRepository;
 import com.budgetowl.transaction.service.DuplicateCheckService;
+import com.budgetowl.transaction.service.TransactionService;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
@@ -69,6 +70,8 @@ public class BankMatchService {
     private final BankRowWriter rows;
     private final BankRules rules;
     private final BankDateFollowers followers;
+    private final ChangedAmountQuestions changedAmounts;
+    private final TransactionService transactionService;
     private final Clock clock;
 
     public BankMatchService(
@@ -84,8 +87,12 @@ public class BankMatchService {
             BankRowWriter rows,
             BankRules rules,
             BankDateFollowers followers,
+            ChangedAmountQuestions changedAmounts,
+            TransactionService transactionService,
             Clock clock) {
         this.followers = followers;
+        this.changedAmounts = changedAmounts;
+        this.transactionService = transactionService;
         this.clock = clock;
         this.memberships = memberships;
         this.matches = matches;
@@ -256,6 +263,11 @@ public class BankMatchService {
             payee = payees.getOrCreate(householdId, List.of(match.payee())).get(match.payee());
         }
         LedgerDetail now = ledger.details(householdId, List.of(recorded.id())).getFirst();
+        if (asked.match().adoptsAmount()) {
+            // Rule 22a: the bank's amount, as an edit would set it; an envelope entry follows.
+            transactionService.takeBankAmount(
+                    householdId, recorded, Money.of(match.amount(), asked.amount().currency()));
+        }
         LocalDate date = asked.match().adoptsDate() ? match.date() : recorded.date();
         LocalDate recordedOn = recorded.date();
         if (!date.equals(recorded.date())) {
@@ -302,7 +314,15 @@ public class BankMatchService {
                                         + "|"
                                         + candidate.sameOffered()
                                         + candidate.adoptsDate()
-                                        + candidate.adoptsPayee(),
+                                        + candidate.adoptsPayee()
+                                        // Only a changed amount adds to it, so the token of an
+                                        // exact match is the one it was before rule 22a.
+                                        + (candidate.amount().amount().compareTo(match.amount())
+                                                        == 0
+                                                ? ""
+                                                : "|amount|"
+                                                        + candidate.adoptsAmount()
+                                                        + candidate.amountHeldBy()),
                         householdId.toString());
         return new BankViews.Question(
                 match.id(),
@@ -336,15 +356,34 @@ public class BankMatchService {
                 transactions
                         .findByIdAndHouseholdId(match.resemblesTransactionId(), householdId)
                         .orElse(null);
-        if (row == null
-                || !row.accountId().equals(account.id())
-                || row.isBalanceCorrection()
-                || row.amount().compareTo(match.amount()) != 0
-                || Math.abs(ChronoUnit.DAYS.between(row.date(), match.date()))
-                        > DuplicateCheckService.WINDOW_DAYS) {
+        if (row == null || !row.accountId().equals(account.id()) || row.isBalanceCorrection()) {
             return null;
         }
+        boolean sameAmount = row.amount().compareTo(match.amount()) == 0;
+        boolean tierTwo =
+                sameAmount
+                        && Math.abs(ChronoUnit.DAYS.between(row.date(), match.date()))
+                                <= DuplicateCheckService.WINDOW_DAYS;
         LedgerDetail detail = ledger.details(householdId, List.of(row.id())).getFirst();
+        String heldBy = null;
+        if (!tierTwo) {
+            // Rule 22a, read as the rows are now: still close, the payee still matching, and
+            // still a row of the household's own with no bank line.
+            if (!detail.sameOffered()
+                    || !changedAmounts.stillClose(
+                            householdId,
+                            account.id(),
+                            match.date(),
+                            match.amount(),
+                            match.payee(),
+                            row.date(),
+                            row.amount(),
+                            detail.payeeName())) {
+                return null;
+            }
+            heldBy = sameAmount ? null : changedAmounts.amountHeldBy(householdId, row.id());
+        }
+        boolean adoptsAmount = !sameAmount && heldBy == null;
         return new BankViews.Candidate(
                 row.id(),
                 row.date(),
@@ -357,7 +396,9 @@ public class BankMatchService {
                 detail.payeeId() == null
                         && detail.transferGroupId() == null
                         && match.payee() != null,
-                detail.sameOffered());
+                detail.sameOffered() && heldBy == null,
+                adoptsAmount,
+                heldBy);
     }
 
     private PendingMatch require(UUID householdId, UUID matchId) {
