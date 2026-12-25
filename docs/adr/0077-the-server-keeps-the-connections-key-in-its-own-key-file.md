@@ -26,7 +26,8 @@ anyone's bank access or notification addresses. Moving it into the database, or 
    1. `BUDGETOWL_CONNECTIONS_KEY`, when set and not empty. An install that has one keeps it, and it
       wins. A malformed value still stops start-up.
    2. Otherwise `connections.key` in the key folder, `BUDGETOWL_KEY_DIR` (default
-      `/var/lib/budgetowl/keys`).
+      `/var/lib/budgetowl/keys`; empty or blank means the default too, so an empty line in `.env`
+      never leaves the server without a key).
    3. Otherwise a new key: 32 bytes from `SecureRandom`, written as base64 to a temporary file
       created new with mode `0600`, forced to disk, then **hard-linked** into place, which fails if a
       key file appeared meanwhile, and read back through the same checks as an existing one. Only

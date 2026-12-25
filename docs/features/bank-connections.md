@@ -53,7 +53,7 @@ It uses your own SimpleFIN account, can only read, and your instance talks to Si
    your instance; access is read-only; Budget Owl's makers never see your data; **every household
    member sees everything synced**. Who, when and which text version are recorded.
 3a. **The server keeps its own key** (ADR-0077). With no `BUDGETOWL_CONNECTIONS_KEY`, it reads
-   `connections.key` in its key folder (`BUDGETOWL_KEY_DIR`, default `/var/lib/budgetowl/keys`; in
+   `connections.key` in its key folder (`BUDGETOWL_KEY_DIR`, default `/var/lib/budgetowl/keys`, also when empty; in
    Docker the `budgetowl-keys` volume, mounted only into the api), and makes one there the first
    time: 32 random bytes as base64, mode `0600`, in a folder of mode `0700`, written to a temporary
    file and linked into place only if there is still none. The folder must be the server's or
@@ -700,7 +700,7 @@ position; the SimpleFIN request quota.
 | C3 | Suspend on role change or removal, and recheck "creator is an active `OWNER`" at lease claim and inside the write lock (catches deactivation by any path) | `MembershipChanged` to `ConnectionGuard`; `BankSyncLease`, `BankSyncWriter` |
 | C4 | Sync only if the connection's confirmed marker equals the current `instance_restore_marker`; its data excluded from dumps | `backup.sh`; `ConnectionGuard` |
 | C5 | Lease with owner token; connection row `FOR UPDATE`; recheck token, account, sync-from; token-guarded status writes | `BankSyncWriter`; rule 16 |
-| C6 | URL policy: `https`, port 443, exact host match (no suffix, trailing dot or IP literal), no userinfo on the claim URL, no query or fragment. Allowlist: SimpleFIN Bridge hosts, replaced by `BUDGETOWL_SIMPLEFIN_HOSTS`. The access URL is checked before sealing **and after every decrypt** | `ProviderUrlPolicy` |
+| C6 | URL policy: `https`, port 443, exact host match (no suffix, trailing dot or IP literal), no userinfo on the claim URL, no query or fragment. Allowlist: SimpleFIN Bridge hosts, replaced by `BUDGETOWL_SIMPLEFIN_HOSTS` (empty or only commas means the defaults, never any host; before 0.8.0 the variable was ignored, because its line in application.yml sat under `logging:`). The access URL is checked before sealing **and after every decrypt** | `ProviderUrlPolicy` |
 | C7 | Every A/AAAA answer must be public, else refuse: loopback, private, link-local, ULA `fc00::/7`, NAT64, 6to4, Teredo, CGNAT `100.64/10`, `0/8`, multicast, reserved, and Azure's platform address `168.63.129.16`. IPv4-mapped answers are judged as the IPv4 address they carry (Java converts them), so a mapped private address is refused. | `ProviderDnsResolver` |
 | C8 | The connection goes to the checked address through a pluggable resolver that keeps SNI and hostname verification (e.g. Apache HttpClient 5 `DnsResolver`; Phase A picks). TLS verification is never disabled. No redirects, no proxy (including system properties) | `SimpleFinHttpClient` |
 | C9 | A total deadline (30 s) for the whole exchange, name lookup included (not per read, as ADR-0050); no `Accept-Encoding`, or a cap on decompressed bytes; 10 MB answers, 4 KB for the claim; JSON depth, string and number limits; at most 100 accounts, ids of at most 255 characters, names cut to 100 and row text to 500, 10,000 rows per link | `SimpleFinHttpClient`, `SimpleFinParser` |

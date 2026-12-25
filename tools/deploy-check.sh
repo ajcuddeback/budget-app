@@ -178,19 +178,27 @@ if wait_api; then ok "api healthy"; else bad "api never became healthy"; exit 1;
 step "The server makes its own connections key, in its own volume, and never shows it"
 # ADR-0077. No BUDGETOWL_CONNECTIONS_KEY in this check's env file, so the api made one at start-up.
 keyfile=/var/lib/budgetowl/keys/connections.key
-facts=$(docker compose exec -T api stat -c '%a %U' /var/lib/budgetowl/keys "$keyfile" 2>/dev/null | tr '\n' ' ')
+# `|| true`: a missing file must fail the check below, not end the script with nothing said.
+facts=$(docker compose exec -T api stat -c '%a %U' /var/lib/budgetowl/keys "$keyfile" 2>/dev/null | tr '\n' ' ' || true)
 check "key folder 700 and key file 600, both the app user's ($facts)" \
   "$([ "$facts" = '700 owl 600 owl ' ] && echo ok)"
-connections_key=$(docker compose exec -T api cat "$keyfile" 2>/dev/null | tr -d '\n')
-check "the key file holds 32 bytes of base64" \
+if [ "$facts" != '700 owl 600 owl ' ]; then
+  # Why the api made no key: its own start-up lines say (they never hold the key itself).
+  docker compose logs api 2>&1 | grep -iE 'connections key|key folder|BUDGETOWL_KEY_DIR|unavailable' \
+    | tail -10 | sed 's/^/       /' || true
+fi
+connections_key=$(docker compose exec -T api cat "$keyfile" 2>/dev/null | tr -d '\n' || true)
+# With no key, each check below FAILS and says so: none passes for want of something to compare.
+no_key=""; [ -n "$connections_key" ] || no_key=" (there is no key file to read)"
+check "the key file holds 32 bytes of base64$no_key" \
   "$([ "$(printf '%s' "$connections_key" | base64 -d 2>/dev/null | wc -c)" -eq 32 ] && echo ok)"
-check "the key is not in the api's log" \
+check "the key is not in the api's log$no_key" \
   "$([ -n "$connections_key" ] && ! docker compose logs api 2>&1 | grep -qF -- "$connections_key" && echo ok)"
 check "the key's folder is a named volume of its own (${COMPOSE_PROJECT_NAME}_budgetowl-keys)" \
   "$(docker volume ls -q | grep -qx "${COMPOSE_PROJECT_NAME}_budgetowl-keys" && echo ok)"
 if quiet docker compose restart api && wait_api; then ok "api restarted"; else bad "api restarted"; fi
-check "a restart keeps the same key" \
-  "$([ "$(docker compose exec -T api cat "$keyfile" 2>/dev/null | tr -d '\n')" = "$connections_key" ] && echo ok)"
+check "a restart keeps the same key$no_key" \
+  "$([ -n "$connections_key" ] && [ "$(docker compose exec -T api cat "$keyfile" 2>/dev/null | tr -d '\n' || true)" = "$connections_key" ] && echo ok)"
 
 step "Rotation never runs for an install with nobody in it"
 mkdir -m 700 "$work/empty-rotation"
@@ -240,7 +248,7 @@ mkdir -m 700 "$work/backups"
 plain=$(deploy/backup.sh --out "$work/backups" 2>"$work/backup.log" | tail -1) \
   || { sed 's/^/       /' "$work/backup.log"; bad "backup.sh"; exit 1; }
 ok "backup.sh wrote $(basename "$plain")"
-check "the backup does not contain the connections key" \
+check "the backup does not contain the connections key$no_key" \
   "$([ -n "$connections_key" ] && ! docker compose exec -T db pg_restore -f - < "$plain" 2>/dev/null | grep -qF -- "$connections_key" && ! grep -qaF -- "$connections_key" "$plain" && echo ok)"
 check "backup, .sha256, .sig and .meta are all mode 0600" "$(for x in "" .sha256 .sig .meta; do \
   [ "$(stat -c %a "$plain$x")" = 600 ] || echo no; done | grep -q no && echo no || echo ok)"
