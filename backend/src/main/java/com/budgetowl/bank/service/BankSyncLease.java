@@ -167,8 +167,8 @@ public class BankSyncLease {
      * Records a failed sync. Only the holder of the current lease writes a status, so a stale
      * failure cannot mark a reconnected connection (rule 16).
      *
-     * @param failedAs the state to show, or null to leave it (the failure was ours)
-     * @param failure a class and status, never a message from anywhere
+     * @param failedAs the state to show, or null to leave it (the failure was ours, or a 402)
+     * @param failure a class and status, never a message from anywhere; null when ours
      */
     @Transactional
     void fail(BankSyncPlan plan, ConnectionStatus failedAs, String failure) {
@@ -182,6 +182,9 @@ public class BankSyncLease {
         Instant now = clock.instant();
         if (failedAs == null) {
             connection.attempted(now);
+            if (failure != null) {
+                connection.attemptFailed(failure);
+            }
         } else {
             connection.failed(now, failedAs, failure);
         }

@@ -128,7 +128,10 @@ public class BankSyncService {
                         CallKind.valueOf(trigger.name()),
                         plan.countedAt());
             }
-            lease.fail(plan, statusFor(failure), ProviderFailures.reason(failure));
+            lease.fail(
+                    plan,
+                    ProviderFailures.leavesState(failure) ? null : statusFor(failure),
+                    ProviderFailures.reason(failure));
             finished = true;
             return failure;
         } finally {

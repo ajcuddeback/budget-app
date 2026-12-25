@@ -54,8 +54,8 @@ final class ProviderFailures {
 
     /**
      * Failures that mean no request was sent (rule 15b): our own refusal of a stored address, or a
-     * name, connection or TLS handshake that failed first. Anything else, a deadline included, may
-     * have reached SimpleFIN and counts.
+     * name, connection or TLS handshake that failed first. Anything else, a deadline or a plain
+     * {@code SSLException} (a reset while reading) included, may have reached SimpleFIN and counts.
      */
     private static final Set<String> NOT_SENT =
             Set.of(
@@ -67,8 +67,7 @@ final class ProviderFailures {
                     "PortUnreachableException",
                     "HttpHostConnectException",
                     "SSLHandshakeException",
-                    "SSLPeerUnverifiedException",
-                    "SSLException");
+                    "SSLPeerUnverifiedException");
 
     /**
      * {@code KIND (failure)} or {@code KIND (failure 503)}: what {@link ProviderException} says.
@@ -109,6 +108,15 @@ final class ProviderFailures {
     }
 
     /** Whether the request may have reached the provider, so it counts against the budget. */
+    /**
+     * A failure that says nothing about this connection: SimpleFIN wants its subscription paid
+     * (rule 33a). The access URL still works afterwards, so the state stays and only the reason is
+     * kept.
+     */
+    static boolean leavesState(ProviderException failure) {
+        return of(failure) == ProviderFailure.PAYMENT_REQUIRED;
+    }
+
     static boolean reachedProvider(ProviderException failure) {
         return failure.status().isPresent() || !NOT_SENT.contains(failure.failure());
     }

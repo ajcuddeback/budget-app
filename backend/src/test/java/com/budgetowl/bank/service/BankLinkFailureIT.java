@@ -43,8 +43,7 @@ class BankLinkFailureIT extends BankTestBase {
     @CsvSource({
         "401, provider-refused, NEEDS_RECONNECT, NEEDS_RECONNECT (status 401), REFUSED",
         "403, provider-refused, NEEDS_RECONNECT, NEEDS_RECONNECT (status 403), REFUSED",
-        "402, provider-payment-required, NEEDS_RECONNECT, NEEDS_RECONNECT (status 402),"
-                + " PAYMENT_REQUIRED",
+        "402, provider-payment-required, OK, PROVIDER_DOWN (status 402), PAYMENT_REQUIRED",
         "500, provider-error, OK, PROVIDER_DOWN (status 500), PROVIDER_ERROR",
         "503, provider-error, OK, PROVIDER_DOWN (status 503), PROVIDER_ERROR",
         "404, provider-error, OK, PROVIDER_DOWN (status 404), PROVIDER_ERROR",
@@ -201,10 +200,44 @@ class BankLinkFailureIT extends BankTestBase {
 
         accountsAnswer(exchange -> FakeSimpleFin.respond(exchange, 402, ""));
         forgetQuota();
-        ApiResponse payment = ok(syncNow(home.owner(), connection));
-        assertThat(payment.stringField("status")).isEqualTo("NEEDS_RECONNECT");
-        assertThat(payment.body())
+        ApiResponse payment = syncNow(home.owner(), connection);
+        assertThat(payment.status()).isEqualTo(502);
+        assertThat(payment.stringField("code")).isEqualTo("provider-payment-required");
+        assertThat(state()).as("a 402 leaves the state as it was").isEqualTo("PROVIDER_DOWN");
+        assertThat(lastError()).isEqualTo("PROVIDER_DOWN (status 402)");
+    }
+
+    /**
+     * A 402 is SimpleFIN's subscription, not the access URL: once it is paid, the same connection
+     * works again with no reconnect, and the reason goes (rule 33a).
+     */
+    @Test
+    void comesBackAfterAPaymentWithoutAReconnect() {
+        Household home = seedHousehold();
+        UUID account = createAccount(home.owner(), "Checking", null);
+        bank("b1", "Everyday");
+        UUID connection = connectAndLink(home.owner(), "b1", account);
+        String okBefore = state();
+        long before = rows(account);
+
+        accountsStatus = 402;
+        forgetQuota();
+        ApiResponse payment = syncNow(home.owner(), connection);
+        assertThat(payment.status()).isEqualTo(502);
+        assertThat(payment.stringField("code")).isEqualTo("provider-payment-required");
+        assertThat(state()).as("no reconnect").isEqualTo(okBefore);
+        assertThat(ok(home.viewer().get("/api/bank-connections")).body())
                 .contains("\"lastFailure\":{\"reason\":\"PAYMENT_REQUIRED\",\"httpStatus\":402}");
+
+        accountsStatus = 200;
+        bank("b1", "Everyday").row("t1", daysAgo(1), "-12.50", "Corner shop");
+        forgetQuota();
+        ApiResponse paid = ok(syncNow(home.owner(), connection));
+
+        assertThat(paid.stringField("status")).isEqualTo("OK");
+        assertThat(paid.body()).contains("\"lastFailure\":null");
+        assertThat(lastError()).isNull();
+        assertThat(rows(account)).as("the same access URL synced").isEqualTo(before + 1);
     }
 
     /** SimpleFIN answers at most 90 days per request (its developer guide; rule 17a). */

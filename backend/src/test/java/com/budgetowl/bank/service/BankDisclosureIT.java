@@ -97,7 +97,7 @@ class BankDisclosureIT extends BankTestBase {
                         "bank provider call failed provider=SIMPLEFIN call=ACCOUNT_LIST"
                                 + " connectionId="
                                 + connection
-                                + " kind=NEEDS_RECONNECT failure=status status=402"
+                                + " kind=PROVIDER_DOWN failure=status status=402"
                                 + " contentType=none bytes=[0-9]+ redirectHost=none"
                                 + " outcome=PAYMENT_REQUIRED")
                 .containsPattern(

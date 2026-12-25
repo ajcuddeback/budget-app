@@ -106,7 +106,9 @@ public final class SimpleFinProvider implements BankDataProvider {
         if (status != 200) {
             ProviderException.Kind kind =
                     switch (status) {
-                        case 401, 402, 403 -> ProviderException.Kind.NEEDS_RECONNECT;
+                        // A 402 is SimpleFIN's subscription, not this access URL, which still
+                        // works once it is paid: no reconnect (rule 33a).
+                        case 401, 403 -> ProviderException.Kind.NEEDS_RECONNECT;
                         case 429 -> ProviderException.Kind.RATE_LIMITED;
                         default -> ProviderException.Kind.PROVIDER_DOWN;
                     };
