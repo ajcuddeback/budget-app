@@ -1,5 +1,6 @@
 import { expect, test } from '../../helpers/doc-capture.js';
 import { mockApi, type MockSession } from '../../helpers/mock-api.js';
+import { DEBT_API } from '../../fixtures/debt-api.generated.js';
 import { mockBank, type BankOptions } from '../../helpers/mock-bank.js';
 import type { Page } from '@playwright/test';
 
@@ -135,6 +136,51 @@ test('@doc bank last failure', async ({ page, doc }) => {
     'last-failure',
     'A connection saying Last attempt failed: SimpleFIN says your subscription needs attention.',
   );
+});
+
+test('@doc bank loan', async ({ page, doc }) => {
+  doc.guide('track-a-loan-from-your-bank');
+  await stage(page, { loans: true });
+  await page.goto('/bank-connections/bcn-1/accounts');
+  const cards = page.locator('app-bank-link-card');
+  await expect(cards).toHaveCount(4);
+  const loan = cards.nth(3);
+  await loan.getByLabel('Track as a loan').check();
+  await loan.getByLabel('Debt', { exact: true }).selectOption('deb-0002');
+  await doc.capture('existing', 'Auto Loan (5512) set to Track as a loan, with Car loan chosen.', {
+    focus: loan,
+  });
+  await loan.getByLabel('Debt', { exact: true }).selectOption('');
+  await expect(loan.getByLabel('Monthly payment')).toBeVisible();
+  await doc.capture(
+    'new',
+    'Track as a loan with A new debt chosen: Debt name, Type set to Personal loan, Interest rate and Monthly payment.',
+    { focus: loan },
+  );
+});
+
+test('@doc bank loan linked', async ({ page, doc }) => {
+  doc.guide('track-a-loan-from-your-bank');
+  await stage(page, { loanLinked: true });
+  await page.goto('/bank-connections');
+  await expect(page.getByText('Auto Loan (5512)')).toBeVisible();
+  await doc.capture(
+    'connection',
+    'The connection lists Car loan as a loan from the bank, with what is owed at the bank.',
+    { fullPage: true },
+  );
+  await page.route('**/api/debts/deb-0002', (route) => {
+    const detail = structuredClone(DEBT_API['GET /api/debts/deb-0002']) as {
+      debt: Record<string, unknown>;
+    };
+    detail.debt['balanceSource'] = 'LINKED_STATEMENT';
+    return route.fulfill({ json: detail });
+  });
+  await page.goto('/debt-plan/deb-0002');
+  await expect(page.getByText('Updated from your bank on Aug 20, 2026')).toBeVisible();
+  await doc.capture('debt', 'Car loan saying Updated from your bank on Aug 20, 2026.', {
+    focus: page.locator('section[aria-labelledby="balance-heading"]'),
+  });
 });
 
 test('@doc bank relink', async ({ page, doc }) => {

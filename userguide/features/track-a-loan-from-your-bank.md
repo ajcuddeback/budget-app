@@ -1,0 +1,70 @@
+# Track a loan from your bank
+
+If a loan such as a personal loan, car loan or mortgage shows up in SimpleFIN, link it to the debt
+you keep for it. Each time your bank syncs, the debt's balance changes to what the bank says you
+owe. Your payoff plan and net worth stay current without you typing anything.
+
+## Before you start
+
+- You are an **Owner**.
+- You have [connected your bank](connect-your-bank.md).
+- To use a debt you already keep, it's a loan in the same currency as the bank's account. A credit
+  card or line of credit isn't offered here. Link those as an account instead.
+
+## Steps
+
+1. Go to **Banks**, then select **Link accounts**.
+
+2. Find the loan's box and choose **Track as a loan**.
+
+3. In **Debt**, choose the debt you already keep, like **Car loan**.
+
+   ![Auto Loan (5512) set to Track as a loan, with Car loan chosen.](../images/track-a-loan-from-your-bank--existing.png)
+
+   To make a new debt instead, choose **A new debt**. **Debt name** is filled in from the bank, and
+   **Type** starts on **Personal loan**. Enter the **Interest rate (APR %)** and the **Monthly
+   payment**, because the bank doesn't send them.
+
+   ![Track as a loan with A new debt chosen: Debt name, Type set to Personal loan, Interest rate and Monthly payment.](../images/track-a-loan-from-your-bank--new.png)
+
+4. Select **Save links**.
+
+   The debt's balance changes to what the bank says you owe.
+
+## What you'll see
+
+On **Banks**, the connection lists the loan with what you owe at the bank, and the date.
+
+![The connection lists Car loan as a loan from the bank, with what is owed at the bank.](../images/track-a-loan-from-your-bank--connection.png)
+
+On the debt's page in **Debt plan**, the balance says **Updated from your bank on** and the date.
+
+![Car loan saying Updated from your bank on Aug 20, 2026.](../images/track-a-loan-from-your-bank--debt.png)
+
+No transactions come in from the loan's account. Your payments already come in from the account
+you pay from, so bringing in the loan's side too would count them twice.
+
+If you correct the balance yourself, the next sync replaces it with the bank's figure.
+
+## Stop tracking a loan
+
+Go to **Banks**, select **Link accounts**, and choose **Don't sync** for the loan. The debt stays,
+with every balance recorded so far, and you keep its balance up to date yourself from then on.
+
+## Things that can go wrong
+
+**"The bank didn't send this loan's balance last time."**
+The debt kept its last balance. It usually sorts itself out at the next sync. If it doesn't, check
+the loan at SimpleFIN.
+
+**"The bank now reports this loan in another currency."**
+Nothing was changed. Choose **Don't sync** for it, or make a debt in that currency and link that.
+
+**"This sync couldn't update the debt."**
+The next sync tries again. This also happens if you archived the debt.
+
+## Related
+
+- [Link your bank accounts](link-your-bank-accounts.md)
+- [Add a debt](add-a-debt.md)
+- [Confirm what you owe](confirm-what-you-owe.md)

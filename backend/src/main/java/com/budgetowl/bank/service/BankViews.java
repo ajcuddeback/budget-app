@@ -3,6 +3,7 @@ package com.budgetowl.bank.service;
 import com.budgetowl.bank.domain.ConnectionStatus;
 import com.budgetowl.bank.domain.InvestmentLinkFlag;
 import com.budgetowl.bank.domain.LinkFlag;
+import com.budgetowl.bank.domain.LoanLinkFlag;
 import com.budgetowl.bank.domain.ProviderFailure;
 import com.budgetowl.bank.domain.SuspendReason;
 import com.budgetowl.common.Money;
@@ -32,7 +33,40 @@ public final class BankViews {
             Instant syncNowAllowedAt,
             String syncNowBlockedReason,
             List<InvestmentLink> investments,
-            LastFailure lastFailure) {
+            LastFailure lastFailure,
+            List<LoanLink> loans) {
+
+        /** Before #165: no loans. */
+        public Connection(
+                UUID id,
+                ConnectionStatus status,
+                SuspendReason suspendReason,
+                boolean mine,
+                Instant lastSyncAt,
+                Instant lastSuccessAt,
+                List<String> messages,
+                List<Link> links,
+                int openQuestions,
+                Instant syncNowAllowedAt,
+                String syncNowBlockedReason,
+                List<InvestmentLink> investments,
+                LastFailure lastFailure) {
+            this(
+                    id,
+                    status,
+                    suspendReason,
+                    mine,
+                    lastSyncAt,
+                    lastSuccessAt,
+                    messages,
+                    links,
+                    openQuestions,
+                    syncNowAllowedAt,
+                    syncNowBlockedReason,
+                    investments,
+                    lastFailure,
+                    List.of());
+        }
 
         /** Before rule 33a: no failure to show. */
         public Connection(
@@ -140,11 +174,45 @@ public final class BankViews {
             int syncedElsewhere,
             boolean createdAccount,
             UUID investmentLinkId,
-            UUID linkedAssetId) {
+            UUID linkedAssetId,
+            UUID loanLinkId,
+            UUID linkedDebtId) {
 
         @Override
         public String toString() {
             return "BankAccountChoice[redacted]";
+        }
+    }
+
+    /** A debt a bank loan may keep: an open installment one, not kept by another (#165). */
+    public record LinkableDebt(UUID debtId, String name, String type, String currency) {
+
+        @Override
+        public String toString() {
+            return "LinkableDebt[debtId=" + debtId + "]";
+        }
+    }
+
+    /**
+     * A bank loan tracked as a debt (#165, rule 32b): no rows, the debt's balance each sync.
+     *
+     * @param bankBalance what the bank last said is owed, never negative
+     */
+    public record LoanLink(
+            UUID id,
+            UUID debtId,
+            String debtName,
+            String bankName,
+            String bankAccountName,
+            boolean createdDebt,
+            LoanLinkFlag flag,
+            Money bankBalance,
+            String currency,
+            Instant balanceAsOf) {
+
+        @Override
+        public String toString() {
+            return "LoanLink[id=" + id + "]";
         }
     }
 
@@ -176,7 +244,8 @@ public final class BankViews {
             List<LinkableAccount> linkableAccounts,
             List<String> messages,
             List<LinkableInvestment> linkableInvestments,
-            Instant listedAt) {
+            Instant listedAt,
+            List<LinkableDebt> linkableDebts) {
 
         @Override
         public String toString() {

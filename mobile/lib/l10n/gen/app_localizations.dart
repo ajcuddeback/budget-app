@@ -4502,6 +4502,12 @@ abstract class AppLocalizations {
   /// **'Link to an existing account'**
   String get bank_link_LINK;
 
+  /// Web en.json "bank.link.LOAN".
+  ///
+  /// In en, this message translates to:
+  /// **'Track as a loan'**
+  String get bank_link_LOAN;
+
   /// Web en.json "bank.link.SKIP".
   ///
   /// In en, this message translates to:
@@ -4520,11 +4526,35 @@ abstract class AppLocalizations {
   /// **'Starts after the opening balance.'**
   String get bank_link_afterOpening;
 
+  /// Web en.json "bank.link.apr".
+  ///
+  /// In en, this message translates to:
+  /// **'Interest rate (APR %)'**
+  String get bank_link_apr;
+
   /// Web en.json "bank.link.choice".
   ///
   /// In en, this message translates to:
   /// **'What to do with {name}'**
   String bank_link_choice(String name);
+
+  /// Web en.json "bank.link.debt".
+  ///
+  /// In en, this message translates to:
+  /// **'Debt'**
+  String get bank_link_debt;
+
+  /// Web en.json "bank.link.debtName".
+  ///
+  /// In en, this message translates to:
+  /// **'Debt name'**
+  String get bank_link_debtName;
+
+  /// Web en.json "bank.link.debtType".
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get bank_link_debtType;
 
   /// Web en.json "bank.link.earlier".
   ///
@@ -4592,6 +4622,18 @@ abstract class AppLocalizations {
   /// **'Asking SimpleFIN for your accounts…'**
   String get bank_link_loading;
 
+  /// Web en.json "bank.link.loanHint".
+  ///
+  /// In en, this message translates to:
+  /// **'No transactions sync. Each sync updates the debt’s balance from the bank.'**
+  String get bank_link_loanHint;
+
+  /// Web en.json "bank.link.minimumPayment".
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly payment'**
+  String get bank_link_minimumPayment;
+
   /// Web en.json "bank.link.move".
   ///
   /// In en, this message translates to:
@@ -4603,6 +4645,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Moved {count} synced rows.'**
   String bank_link_moved(String count);
+
+  /// Web en.json "bank.link.newDebt".
+  ///
+  /// In en, this message translates to:
+  /// **'A new debt'**
+  String get bank_link_newDebt;
 
   /// Web en.json "bank.link.newInvestment".
   ///
@@ -4729,6 +4777,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Linked accounts'**
   String get bank_linkedAccounts;
+
+  /// Web en.json "bank.loan.flag.CURRENCY_MISMATCH".
+  ///
+  /// In en, this message translates to:
+  /// **'The bank now reports this loan in another currency.'**
+  String get bank_loan_flag_CURRENCY_MISMATCH;
+
+  /// Web en.json "bank.loan.flag.MISSING".
+  ///
+  /// In en, this message translates to:
+  /// **'The bank didn’t send this loan’s balance last time.'**
+  String get bank_loan_flag_MISSING;
+
+  /// Web en.json "bank.loan.flag.NOT_RECORDED".
+  ///
+  /// In en, this message translates to:
+  /// **'This sync couldn’t update the debt. The next one tries again.'**
+  String get bank_loan_flag_NOT_RECORDED;
+
+  /// Web en.json "bank.loans".
+  ///
+  /// In en, this message translates to:
+  /// **'Tracked as loans'**
+  String get bank_loans;
 
   /// Web en.json "bank.match.removeBody".
   ///
@@ -4975,6 +5047,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Open Bank connections'**
   String get bank_openPage;
+
+  /// Web en.json "bank.owedAtBank".
+  ///
+  /// In en, this message translates to:
+  /// **'owed at the bank, {date}'**
+  String bank_owedAtBank(String date);
 
   /// Web en.json "bank.prompt.waiting".
   ///
@@ -10439,7 +10517,7 @@ abstract class AppLocalizations {
   /// Web en.json "debt.balanceSource.LINKED_STATEMENT".
   ///
   /// In en, this message translates to:
-  /// **'From a statement on {date}'**
+  /// **'Updated from your bank on {date}'**
   String debt_balanceSource_LINKED_STATEMENT(String date);
 
   /// Web en.json "debt.balanceSource.unknown".

@@ -1,7 +1,7 @@
 # Link your bank accounts
 
 Choose what happens to each account at your bank: bring it into an account you already have, make
-a new one, track a brokerage as an investment, or leave it out.
+a new one, track a brokerage as an investment or a loan as a debt, or leave it out.
 
 ## Before you start
 
@@ -18,9 +18,9 @@ a new one, track a brokerage as an investment, or leave it out.
    found, with its balance at the bank. Every box starts on **Don't sync**. A line above the boxes
    says what to do about [savings vaults](#checking-savings-and-vaults).
 
-   ![Link accounts showing a checking account with four choices: Link to an existing account, Create a new account, Track as an investment and Don't sync, which is chosen. Underneath it says Looks like Everyday Checking.](../images/link-your-bank-accounts--list.png)
+   ![Link accounts showing a checking account with five choices: Link to an existing account, Create a new account, Track as an investment, Track as a loan and Don't sync, which is chosen. Underneath it says Looks like Everyday Checking.](../images/link-your-bank-accounts--list.png)
 
-3. For each account, pick one of the four choices below.
+3. For each account, pick one of the choices below.
 
 ### Link to an existing account
 
@@ -96,6 +96,12 @@ the value yourself from then on.
 In the app on your phone, the choice is the same.
 
 ![A brokerage in the app set to Track as an investment, with A new investment chosen and its name.](../images/link-your-bank-accounts--phone-invest.png)
+
+### Track as a loan
+
+Use this for a personal loan, car loan or mortgage at your bank. No transactions come in. Each sync
+changes the debt's balance to what the bank says you owe. See
+[Track a loan from your bank](track-a-loan-from-your-bank.md).
 
 ### Don't sync
 

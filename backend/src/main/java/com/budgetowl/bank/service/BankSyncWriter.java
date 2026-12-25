@@ -9,9 +9,12 @@ import com.budgetowl.bank.domain.BankAccountLink;
 import com.budgetowl.bank.domain.BankConnection;
 import com.budgetowl.bank.domain.BankInvestmentLink;
 import com.budgetowl.bank.domain.BankKeys;
+import com.budgetowl.bank.domain.BankLoanLink;
 import com.budgetowl.bank.domain.ConnectionEvent;
 import com.budgetowl.bank.domain.InvestmentLinkFlag;
 import com.budgetowl.bank.domain.LinkFlag;
+import com.budgetowl.bank.domain.LoanBalance;
+import com.budgetowl.bank.domain.LoanLinkFlag;
 import com.budgetowl.bank.domain.PendingMatch;
 import com.budgetowl.bank.domain.ProviderAccount;
 import com.budgetowl.bank.domain.ProviderAccounts;
@@ -22,9 +25,11 @@ import com.budgetowl.bank.persistence.BankAccountLinkRepository;
 import com.budgetowl.bank.persistence.BankConnectionRepository;
 import com.budgetowl.bank.persistence.BankFeedStore;
 import com.budgetowl.bank.persistence.BankInvestmentLinkRepository;
+import com.budgetowl.bank.persistence.BankLoanLinkRepository;
 import com.budgetowl.bank.persistence.BankRecords;
 import com.budgetowl.bank.persistence.PendingMatchRepository;
 import com.budgetowl.common.Money;
+import com.budgetowl.debt.service.DebtBankService;
 import com.budgetowl.imports.domain.ImportText;
 import com.budgetowl.imports.persistence.ImportLedgerRepository;
 import com.budgetowl.imports.persistence.ImportedRow;
@@ -37,6 +42,7 @@ import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Currency;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -75,6 +81,8 @@ public class BankSyncWriter {
     private final ConnectionGuard guard;
     private final BankRowWriter rows;
     private final BankInvestmentLinkRepository investmentLinks;
+    private final BankLoanLinkRepository loanLinks;
+    private final DebtBankService debtsBank;
     private final AssetRepository assets;
     private final InvestmentBankService investments;
     private final Clock clock;
@@ -90,6 +98,8 @@ public class BankSyncWriter {
             ConnectionGuard guard,
             BankRowWriter rows,
             BankInvestmentLinkRepository investmentLinks,
+            BankLoanLinkRepository loanLinks,
+            DebtBankService debtsBank,
             AssetRepository assets,
             InvestmentBankService investments,
             Clock clock) {
@@ -103,6 +113,8 @@ public class BankSyncWriter {
         this.guard = guard;
         this.rows = rows;
         this.investmentLinks = investmentLinks;
+        this.loanLinks = loanLinks;
+        this.debtsBank = debtsBank;
         this.assets = assets;
         this.investments = investments;
         this.clock = clock;
@@ -142,6 +154,13 @@ public class BankSyncWriter {
         for (BankInvestmentLink link :
                 investmentLinks.findAllOfConnection(householdId, plan.connectionId())) {
             partial |= investment(link, byHash.get(link.providerAccountHash()));
+        }
+        // A loan tracked as a debt: its balance, never a row (rule 32b). Also first, for the same
+        // reason: each is recorded in its own transaction, which takes the debt's row, and a
+        // payment
+        // takes the account it is paid from before the debt.
+        for (BankLoanLink link : loanLinks.findAllOfConnection(householdId, plan.connectionId())) {
+            partial |= loan(link, byHash.get(link.providerAccountHash()));
         }
 
         for (BankAccountLink link :
@@ -282,6 +301,52 @@ public class BankSyncWriter {
             link.flagged(InvestmentLinkFlag.NEGATIVE_BALANCE);
             return true;
         }
+        return false;
+    }
+
+    /**
+     * Records what the bank says is owed as the debt's balance for its day. Nothing the bank sends
+     * here can fail the sync: what cannot be applied is flagged and left out.
+     *
+     * @return whether the link fell short (missing, another currency, or not recorded)
+     */
+    private boolean loan(BankLoanLink link, ProviderAccount bank) {
+        if (bank == null || bank.balance().isEmpty()) {
+            link.flagged(LoanLinkFlag.MISSING);
+            return true;
+        }
+        Money balance = bank.balance().get();
+        Optional<Currency> currency = bank.currency();
+        Optional<Currency> debtCurrency = debtsBank.currencyOf(link.householdId(), link.debtId());
+        if (debtCurrency.isEmpty()) {
+            return false;
+        }
+        if (currency.filter(debtCurrency.get()::equals).isEmpty()) {
+            link.flagged(LoanLinkFlag.CURRENCY_MISMATCH);
+            return true;
+        }
+        Money owed = LoanBalance.owed(balance);
+        Instant at = bank.balanceAt().orElse(clock.instant());
+        LocalDate day = LocalDate.ofInstant(at, clock.getZone());
+        DebtBankService.Recorded recorded;
+        try {
+            recorded = debtsBank.recordFromSync(link.householdId(), link.debtId(), owed, day);
+        } catch (RuntimeException failed) {
+            // Its own transaction rolled back, and only that: every other account still syncs.
+            // Ids only; the exception's text could carry a figure.
+            log.warn(
+                    "bank loan not recorded householdId={} linkId={} reason={}",
+                    link.householdId(),
+                    link.id(),
+                    failed.getClass().getSimpleName());
+            link.flagged(LoanLinkFlag.NOT_RECORDED);
+            return true;
+        }
+        if (recorded == DebtBankService.Recorded.NOT_ALLOWED) {
+            link.flagged(LoanLinkFlag.NOT_RECORDED);
+            return true;
+        }
+        link.bankSays(owed, at);
         return false;
     }
 

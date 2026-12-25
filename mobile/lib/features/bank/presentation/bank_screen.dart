@@ -301,6 +301,7 @@ class _BankScreenState extends ConsumerState<BankScreen> {
     final banks = {
       for (final link in c.links) ?link.bankName,
       for (final link in c.investments) ?link.bankName,
+      for (final link in c.loans) link.bankName,
     };
     final title = banks.isEmpty ? l.bank_unnamed : banks.join(', ');
     final detail = _detail(context, c);
@@ -329,7 +330,7 @@ class _BankScreenState extends ConsumerState<BankScreen> {
           // The provider's own words, as plain text.
           for (final message in c.messages) CardNote(message),
         ],
-        if (c.links.isEmpty && c.investments.isEmpty) CardNote(l.bank_noLinks),
+        if (c.links.isEmpty && c.investments.isEmpty && c.loans.isEmpty) CardNote(l.bank_noLinks),
         for (final link in c.links) ...[
           const Divider(height: SpaceTokens.s6),
           Text(link.accountName, style: text.titleSmall),
@@ -406,6 +407,25 @@ class _BankScreenState extends ConsumerState<BankScreen> {
             ),
         ],
         if (c.investments.isNotEmpty) CardNote(l.bank_investment_note),
+        // Loans tracked as debts (#165): the debt's balance each sync, never a row (rule 32b).
+        for (final link in c.loans) ...[
+          const Divider(height: SpaceTokens.s6),
+          Text(link.debtName, style: text.titleSmall),
+          CardNote([link.bankName, link.bankAccountName].join(' · ')),
+          if (link.bankBalance case final owed?)
+            CardNote(
+              '${context.money(owed)} '
+              '${l.bank_owedAtBank(context.date(CalendarDate.of((link.balanceAsOf ?? DateTime.now()).toLocal())))}',
+            ),
+          if (link.flag case final flag?)
+            Padding(
+              padding: const EdgeInsetsDirectional.only(top: SpaceTokens.s2),
+              child: Sentence(
+                context.message('bank.loan.flag.$flag'),
+                style: text.bodySmall?.copyWith(color: context.colors.accentText),
+              ),
+            ),
+        ],
         if (writer) ...[
           const SizedBox(height: SpaceTokens.s3),
           Wrap(
@@ -474,7 +494,10 @@ class _BankScreenState extends ConsumerState<BankScreen> {
       BankState.suspended => l.bank_syncBlocked_suspended,
       BankState.keyUnavailable => l.bank_syncBlocked_key,
       BankState.needsReconnect => l.bank_syncBlocked_reconnect,
-      _ => c.links.isEmpty && c.investments.isEmpty ? l.bank_syncBlocked_noLinks : null,
+      _ =>
+        c.links.isEmpty && c.investments.isEmpty && c.loans.isEmpty
+            ? l.bank_syncBlocked_noLinks
+            : null,
     };
   }
 

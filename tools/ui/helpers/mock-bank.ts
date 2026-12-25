@@ -40,6 +40,10 @@ export type BankOptions = {
   listFailure?: string;
   /** *Link accounts* gets no accounts: SimpleFIN has no bank connected (rule 33a). */
   emptyList?: boolean;
+  /** *Link accounts* also lists a personal loan, and Car loan as a debt it could keep (#165). */
+  loans?: boolean;
+  /** The connection keeps the bank's personal loan as Car loan (#165, rule 32b). */
+  loanLinked?: boolean;
   /** The connection says why its last call to SimpleFIN failed (rule 33a). */
   lastFailure?: { reason: string; httpStatus: number | null };
 };
@@ -191,6 +195,23 @@ export async function mockBank(page: Page, options: BankOptions = {}): Promise<B
     openQuestions: questions.length,
     links,
     lastFailure: options.lastFailure ?? null,
+    loans:
+      options.loanLinked && links.length
+        ? [
+            {
+              id: 'lln-1',
+              debtId: 'deb-0002',
+              debtName: 'Car loan',
+              bankName: 'Harbor Credit Union',
+              bankAccountName: 'Auto Loan (5512)',
+              createdDebt: false,
+              flag: null,
+              bankBalance: '10650.0000',
+              currency: 'USD',
+              balanceAsOf: AT,
+            },
+          ]
+        : [],
     ...(options.investments ? { investments: links.length ? [INVESTMENT_LINK] : [] } : {}),
     syncNowAllowedAt: (options.limited ? '2026-08-20T15:30:00Z' : null) as string | null,
     syncNowBlockedReason: (over['status'] === 'SUSPENDED'
@@ -382,7 +403,15 @@ export async function mockBank(page: Page, options: BankOptions = {}): Promise<B
           ...(options.investments
             ? [{ ...bankAccount('e', 'Brokerage (2231)', '2231', '19680.3600') }]
             : []),
+          ...(options.loans ? [bankAccount('f', 'Auto Loan (5512)', '5512', '-10650.0000')] : []),
         ],
+        ...(options.loans
+          ? {
+              linkableDebts: [
+                { debtId: 'deb-0002', name: 'Car loan', type: 'CAR_LOAN', currency: 'USD' },
+              ],
+            }
+          : {}),
         ...(options.investments
           ? {
               linkableInvestments: [

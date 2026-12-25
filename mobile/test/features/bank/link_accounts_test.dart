@@ -431,4 +431,73 @@ void main() {
       expect(find.textContaining('Try again at Aug 20'), findsOneWidget);
     });
   });
+
+  group('a loan from the bank (#165, rule 32b)', () {
+    Map<String, Object?> loanList() => {
+      'accounts': [
+        {
+          'accountKey': 'key-loan',
+          'bankName': 'SoFi',
+          'name': 'Personal Loan',
+          'lastFour': null,
+          'currency': 'USD',
+          'balance': '-4800.0000',
+          'balanceAsOf': '2026-08-20T09:00:00Z',
+          'linkId': null,
+          'linkedAccountId': null,
+          'syncFrom': null,
+          'suggestedAccountId': null,
+          'syncedElsewhere': 0,
+          'createdAccount': false,
+        },
+      ],
+      'linkableAccounts': <Object?>[],
+      'messages': <Object?>[],
+      'linkableDebts': [
+        {'debtId': 'deb-0002', 'name': 'Car loan', 'type': 'CAR_LOAN', 'currency': 'USD'},
+        {'debtId': 'deb-9', 'name': 'Euro loan', 'type': 'OTHER', 'currency': 'EUR'},
+      ],
+    };
+
+    testWidgets('keeps an existing debt, offering only those in its currency', (tester) async {
+      final shape = BankShape(connections: [connection(links: [])])..listAnswer = loanList();
+      await open(tester, shape);
+      await tapVisible(tester, find.text('Track as a loan'));
+      expect(find.textContaining('Each sync updates the debt’s balance'), findsOneWidget);
+      await tapVisible(tester, find.text('A new debt'));
+      expect(find.text('Car loan').last, findsOneWidget);
+      expect(find.text('Euro loan'), findsNothing);
+      await tester.tap(find.text('Car loan').last);
+      await settle(tester);
+      await tapVisible(tester, find.text('Save links'));
+      expect(sent(shape), {
+        'links': [
+          {'accountKey': 'key-loan', 'action': 'LOAN', 'debtId': 'deb-0002'},
+        ],
+      });
+    });
+
+    testWidgets('a new debt asks for its rate and payment, as a Personal loan', (tester) async {
+      final shape = BankShape(connections: [connection(links: [])])..listAnswer = loanList();
+      await open(tester, shape);
+      await tapVisible(tester, find.text('Track as a loan'));
+      await tapVisible(tester, find.text('Save links'));
+      expect(shape.writes.where((w) => w.$1.endsWith('/links')), isEmpty);
+      await tester.enterText(find.widgetWithText(TextFormField, 'Interest rate (APR %)'), '11.9');
+      await tester.enterText(find.widgetWithText(TextFormField, 'Monthly payment'), '310');
+      await tapVisible(tester, find.text('Save links'));
+      expect(sent(shape), {
+        'links': [
+          {
+            'accountKey': 'key-loan',
+            'action': 'LOAN',
+            'name': 'Personal Loan',
+            'debtType': 'PERSONAL_LOAN',
+            'apr': '11.9',
+            'minimumPayment': '310',
+          },
+        ],
+      });
+    });
+  });
 }

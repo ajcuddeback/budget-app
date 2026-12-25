@@ -364,6 +364,24 @@ on `POST /api/transfers`.
     carries a `holdings` list (SimpleFIN Bridge; unverified), positions are filled from it as
     [assets.md](assets.md#the-bank-simplefin) says; anything in it that cannot be read is ignored, and
     it never fails a sync. Only this applies automatically, and only to investment links.
+32b. **A loan link keeps a debt's balance, never a row** (#165, ADR-0078). A loan at the bank (a
+    personal loan, car loan, mortgage) is linked with **Track as a loan** to a debt: an open
+    installment one (Personal loan, Car loan, Student loan, Mortgage, Medical, Other loan) in the
+    same currency, or a new one named after the bank's account, with its type (Personal loan unless
+    changed), rate and monthly payment, because the bank sends neither. A line of credit is revolving
+    and spent from, so it is linked as a card account instead. Each sync records what the bank says
+    is owed as the debt's balance for the bank's day: the sign is dropped (SimpleFIN gives a
+    liability as negative; some banks send what is owed as positive), the figure becomes the debt's
+    anchor with the source `LINKED_STATEMENT` through the step Confirm balance takes (a figure that
+    disagrees with the arithmetic writes a correction row; every anchor is kept for the history), a
+    figure older than the debt's anchor is not recorded, one dated ahead is recorded for today, and
+    the same figure for the same day writes nothing. It writes **no ledger row**: the loan's rows
+    are the other side of payments already recorded from checking. Another currency, no balance, or
+    a debt that can no longer be kept (archived, held at a card) flags the link and never fails the
+    sync. One debt is kept by one bank loan at most. Unlinking (**Don't sync**, or `DELETE
+    /api/bank-loan-links/{id}`) keeps the debt and every balance recorded. The debt page says
+    *"Updated from your bank on {date}"*; the payoff plan, net worth and history read the anchors as
+    they already do. A household's own Confirm balance is replaced by the next sync's figure.
 
 ### When it fails
 
@@ -477,6 +495,7 @@ household's id is `404`; a disallowed role is `403`.
 | `PATCH` | `/api/bank-account-links/{id}` | change sync-from | `OWNER` |
 | `DELETE` | `/api/bank-account-links/{id}` | unlink | `OWNER` |
 | `DELETE` | `/api/bank-investment-links/{id}` | stop tracking a brokerage as an investment; its values and positions stay (rule 32a) | `OWNER` |
+| `DELETE` | `/api/bank-loan-links/{id}` | stop tracking a loan as a debt; the debt and its balances stay (rule 32b) | `OWNER` |
 | `POST` | `/api/bank-connections/{id}/sync` | Sync now | `OWNER`, `MEMBER` |
 | `DELETE` | `/api/bank-account-links/{id}/unreadable-rows` | put away "bank rows couldn't be read" (rule 17) | `OWNER`, `MEMBER` |
 | `GET` | `/api/bank-matches` | open questions | any member |

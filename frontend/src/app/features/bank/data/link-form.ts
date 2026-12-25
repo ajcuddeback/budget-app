@@ -2,7 +2,17 @@ import { FormControl, FormGroup, ValidatorFn, Validators } from '@angular/forms'
 import { amount, lastFourDigits } from '../../../shared/forms/validators';
 import { LinkChoice, ProviderAccount } from './bank.models';
 
-export type LinkAction = 'LINK' | 'CREATE' | 'INVEST' | 'SKIP';
+export type LinkAction = 'LINK' | 'CREATE' | 'INVEST' | 'LOAN' | 'SKIP';
+
+/** The types a new debt from the bank may take (#165): the installment ones. */
+export const LOAN_TYPES = [
+  'PERSONAL_LOAN',
+  'CAR_LOAN',
+  'STUDENT_LOAN',
+  'MORTGAGE',
+  'MEDICAL',
+  'OTHER',
+] as const;
 
 export type LinkForm = FormGroup<{
   action: FormControl<LinkAction>;
@@ -16,6 +26,12 @@ export type LinkForm = FormGroup<{
   /** Track as an investment (#99): the investment, or `''` for a new one named below. */
   assetId: FormControl<string>;
   investName: FormControl<string>;
+  /** Track as a loan (#165): the debt, or `''` for a new one with the fields below. */
+  debtId: FormControl<string>;
+  debtName: FormControl<string>;
+  debtType: FormControl<string>;
+  apr: FormControl<string>;
+  minimumPayment: FormControl<string>;
 }>;
 
 function text(value: string, validators: ValidatorFn[] = []): FormControl<string> {
@@ -31,10 +47,12 @@ export function plainAmount(value: string | null): string {
 export function linkForm(account: ProviderAccount): LinkForm {
   const linked = account.linkedAccountId;
   const tracked = account.linkedAssetId ?? null;
+  const loan = account.linkedDebtId ?? null;
   return new FormGroup({
-    action: new FormControl<LinkAction>(linked ? 'LINK' : tracked ? 'INVEST' : 'SKIP', {
-      nonNullable: true,
-    }),
+    action: new FormControl<LinkAction>(
+      linked ? 'LINK' : tracked ? 'INVEST' : loan ? 'LOAN' : 'SKIP',
+      { nonNullable: true },
+    ),
     accountId: text(linked ?? account.suggestedAccountId ?? '', [Validators.required]),
     syncFrom: text(account.syncFrom ?? ''),
     move: new FormControl(false, { nonNullable: true }),
@@ -44,6 +62,11 @@ export function linkForm(account: ProviderAccount): LinkForm {
     openingBalance: text(plainAmount(account.balance), [Validators.required, amount]),
     assetId: text(tracked ?? ''),
     investName: text(account.name.slice(0, 60), [Validators.required, Validators.maxLength(60)]),
+    debtId: text(loan ?? ''),
+    debtName: text(account.name.slice(0, 60), [Validators.required, Validators.maxLength(60)]),
+    debtType: text('PERSONAL_LOAN', [Validators.required]),
+    apr: text('', [Validators.required, Validators.pattern(/^\d{1,3}(\.\d{1,4})?$/)]),
+    minimumPayment: text('', [Validators.required, amount]),
   });
 }
 
@@ -67,6 +90,13 @@ export function enableFor(form: LinkForm): void {
   } else {
     form.controls.investName.disable(quiet);
   }
+  if (action === 'LOAN') form.controls.debtId.enable(quiet);
+  else form.controls.debtId.disable(quiet);
+  // A new debt needs a name, a type, its rate and its monthly payment; an existing one has them.
+  for (const name of ['debtName', 'debtType', 'apr', 'minimumPayment'] as const) {
+    if (action === 'LOAN' && form.controls.debtId.value === '') form.controls[name].enable(quiet);
+    else form.controls[name].disable(quiet);
+  }
 }
 
 /**
@@ -82,7 +112,24 @@ export function choiceFor(
   const accountKey = account.accountKey;
   switch (value.action) {
     case 'SKIP':
-      return account.linkId || account.investmentLinkId ? { accountKey, action: 'SKIP' } : null;
+      return account.linkId || account.investmentLinkId || account.loanLinkId
+        ? { accountKey, action: 'SKIP' }
+        : null;
+    case 'LOAN': {
+      if (account.loanLinkId && value.debtId === account.linkedDebtId) {
+        return null;
+      }
+      return value.debtId
+        ? { accountKey, action: 'LOAN', debtId: value.debtId }
+        : {
+            accountKey,
+            action: 'LOAN',
+            name: value.debtName.trim(),
+            debtType: value.debtType,
+            apr: value.apr.trim(),
+            minimumPayment: value.minimumPayment.trim(),
+          };
+    }
     case 'INVEST': {
       if (account.investmentLinkId && value.assetId === account.linkedAssetId) {
         return null;

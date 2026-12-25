@@ -248,4 +248,37 @@ void main() {
       expect(find.textContaining('Last attempt failed'), findsNothing);
     });
   });
+
+  testWidgets('a loan kept from the bank is listed with what is owed, and no new button', (
+    tester,
+  ) async {
+    await bankPhone(
+      tester,
+      BankShape(
+        connections: [
+          {
+            ...connection(),
+            'loans': [
+              {
+                'id': 'lln-1',
+                'debtId': 'deb-0002',
+                'debtName': 'Car loan',
+                'bankName': 'SoFi',
+                'bankAccountName': 'Auto Loan',
+                'createdDebt': false,
+                'flag': null,
+                'bankBalance': '10650.0000',
+                'currency': 'USD',
+                'balanceAsOf': '2026-08-20T09:00:00Z',
+              },
+            ],
+          },
+        ],
+      ),
+      who: 'viewer',
+    );
+    await openBank(tester);
+    await revealIn(tester, find.text('Car loan'));
+    await revealIn(tester, find.textContaining('owed at the bank'));
+  });
 }

@@ -12,6 +12,7 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 ## [Unreleased]
 
 - Linking a bank now says why it failed, instead of always saying SimpleFIN couldn't be reached. (#159)
+- A loan from your bank can now be linked to its debt, and its balance updates when your bank syncs. (#165)
 
 ## [0.7.0] - 2026-12-24
 

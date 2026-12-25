@@ -5,8 +5,14 @@ import { TranslatePipe } from '../../../core/i18n/t.pipe';
 import { FieldErrorComponent } from '../../../shared/components/field-error.component';
 import { BalanceFieldComponent } from '../../accounts/components/balance-field.component';
 import { ACCOUNT_TYPES, accountTypeKey } from '../../accounts/data/account.models';
-import { LinkableAccount, LinkableInvestment, ProviderAccount } from '../data/bank.models';
-import { LinkForm } from '../data/link-form';
+import { MessageKey } from '../../../core/i18n/messages';
+import {
+  LinkableAccount,
+  LinkableDebt,
+  LinkableInvestment,
+  ProviderAccount,
+} from '../data/bank.models';
+import { LOAN_TYPES, LinkForm } from '../data/link-form';
 
 /** One bank account and what to do with it (rules 6 to 8). The form is the page's. */
 @Component({
@@ -33,6 +39,10 @@ export class BankLinkCardComponent {
   readonly investments = input<readonly LinkableInvestment[]>([]);
   /** The chosen investment, `''` for a new one. */
   readonly chosenAsset = input('');
+  /** Debts this card may keep as a loan: same currency, not chosen elsewhere (#165). */
+  readonly debts = input<readonly LinkableDebt[]>([]);
+  /** The chosen debt, `''` for a new one. */
+  readonly chosenDebt = input('');
   /** The selected action, as a signal the page keeps current. */
   readonly action = input.required<string>();
   /** The chosen account id. */
@@ -48,6 +58,8 @@ export class BankLinkCardComponent {
   readonly createdLink = input(false);
 
   protected readonly types = ACCOUNT_TYPES;
+  protected readonly loanTypes = LOAN_TYPES;
+  protected readonly loanTypeKey = (type: string): MessageKey => `debt.type.${type}` as MessageKey;
   protected readonly typeKey = accountTypeKey;
   protected readonly id = computed(() => `bank-link-${this.index()}`);
   /** A new card is asked what it owes, as the bank shows it (#147). */

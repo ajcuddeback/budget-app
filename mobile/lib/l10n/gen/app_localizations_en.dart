@@ -2652,6 +2652,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bank_link_LINK => 'Link to an existing account';
 
   @override
+  String get bank_link_LOAN => 'Track as a loan';
+
+  @override
   String get bank_link_SKIP => 'Don\'t sync';
 
   @override
@@ -2661,9 +2664,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bank_link_afterOpening => 'Starts after the opening balance.';
 
   @override
+  String get bank_link_apr => 'Interest rate (APR %)';
+
+  @override
   String bank_link_choice(String name) {
     return 'What to do with $name';
   }
+
+  @override
+  String get bank_link_debt => 'Debt';
+
+  @override
+  String get bank_link_debtName => 'Debt name';
+
+  @override
+  String get bank_link_debtType => 'Type';
 
   @override
   String get bank_link_earlier => 'Older rows can come in. The opening balance may need changing.';
@@ -2705,6 +2720,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bank_link_loading => 'Asking SimpleFIN for your accounts…';
 
   @override
+  String get bank_link_loanHint =>
+      'No transactions sync. Each sync updates the debt’s balance from the bank.';
+
+  @override
+  String get bank_link_minimumPayment => 'Monthly payment';
+
+  @override
   String bank_link_move(String account) {
     return 'Move rows already synced from this bank account into $account';
   }
@@ -2713,6 +2735,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String bank_link_moved(String count) {
     return 'Moved $count synced rows.';
   }
+
+  @override
+  String get bank_link_newDebt => 'A new debt';
 
   @override
   String get bank_link_newInvestment => 'A new investment';
@@ -2785,6 +2810,20 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bank_linkedAccounts => 'Linked accounts';
+
+  @override
+  String get bank_loan_flag_CURRENCY_MISMATCH =>
+      'The bank now reports this loan in another currency.';
+
+  @override
+  String get bank_loan_flag_MISSING => 'The bank didn’t send this loan’s balance last time.';
+
+  @override
+  String get bank_loan_flag_NOT_RECORDED =>
+      'This sync couldn’t update the debt. The next one tries again.';
+
+  @override
+  String get bank_loans => 'Tracked as loans';
 
   @override
   String get bank_match_removeBody => 'The bank\'s row is deleted, with any category you gave it.';
@@ -2921,6 +2960,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bank_openPage => 'Open Bank connections';
+
+  @override
+  String bank_owedAtBank(String date) {
+    return 'owed at the bank, $date';
+  }
 
   @override
   String bank_prompt_waiting(String count) {
@@ -6225,7 +6269,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String debt_balanceSource_LINKED_STATEMENT(String date) {
-    return 'From a statement on $date';
+    return 'Updated from your bank on $date';
   }
 
   @override

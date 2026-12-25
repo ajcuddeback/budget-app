@@ -46,6 +46,15 @@ export class BankConnectionCardComponent {
   readonly untrackRequested = output<InvestmentLink>();
 
   protected readonly investments = computed(() => this.connection().investments ?? []);
+  /** Bank loans kept as debts (#165); none from an older server. */
+  protected readonly loans = computed(() => this.connection().loans ?? []);
+  protected readonly loanFlagKey: Readonly<
+    Record<'MISSING' | 'CURRENCY_MISMATCH' | 'NOT_RECORDED', MessageKey>
+  > = {
+    MISSING: 'bank.loan.flag.MISSING',
+    CURRENCY_MISMATCH: 'bank.loan.flag.CURRENCY_MISMATCH',
+    NOT_RECORDED: 'bank.loan.flag.NOT_RECORDED',
+  };
 
   protected readonly statusKey = STATUS_KEY;
   protected readonly flagKey = FLAG_KEY;
@@ -63,6 +72,7 @@ export class BankConnectionCardComponent {
       ...new Set([
         ...this.connection().links.map((link) => link.bankName),
         ...(this.connection().investments ?? []).map((link) => link.bankName),
+        ...(this.connection().loans ?? []).map((link) => link.bankName),
       ]),
     ].join(', '),
   );

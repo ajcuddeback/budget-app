@@ -92,6 +92,10 @@ Said balanceLineOf(Debt debt, Formats f) {
       'date': date,
     });
   }
+  if (debt.balanceSource == 'LINKED_STATEMENT') {
+    // Kept by a loan at the bank (#165): one line, nothing the household confirmed.
+    return Said(balanceSourceKey(debt.balanceSource), {'date': f.date(debt.balanceAsOf)});
+  }
   return Said('debt.balance.confirmedLine', {
     'source': f.message(
       Said(balanceSourceKey(debt.balanceSource), {'date': f.date(debt.balanceAsOf)}),

@@ -683,3 +683,101 @@ describe('why SimpleFIN failed (rule 33a)', () => {
     expect(root.querySelector('[data-testid="bank-last-failure"]')).toBeNull();
   });
 });
+
+describe('a loan from the bank (#165, rule 32b)', () => {
+  const loan = {
+    ...PROVIDER_LIST.accounts[0],
+    accountKey: 'k9',
+    name: 'Auto Loan (5512)',
+    balance: '-10650.0000',
+  };
+
+  it('keeps an existing debt by its id, and sends nothing when it already does', () => {
+    const form = linkForm(loan);
+    form.patchValue({ action: 'LOAN', debtId: 'd1' });
+    enableFor(form);
+    expect(form.valid).toBe(true);
+    expect(choiceFor(loan, form, false)).toEqual({
+      accountKey: 'k9',
+      action: 'LOAN',
+      debtId: 'd1',
+    });
+
+    const kept = { ...loan, loanLinkId: 'll1', linkedDebtId: 'd1' };
+    const again = linkForm(kept);
+    enableFor(again);
+    expect(again.controls.action.value).toBe('LOAN');
+    expect(choiceFor(kept, again, false)).toBeNull();
+    again.patchValue({ action: 'SKIP' });
+    expect(choiceFor(kept, again, false)).toEqual({ accountKey: 'k9', action: 'SKIP' });
+  });
+
+  it('asks a new debt for its rate and payment, and defaults to Personal loan', () => {
+    const form = linkForm(loan);
+    form.patchValue({ action: 'LOAN', debtId: '' });
+    enableFor(form);
+    expect(form.valid).toBe(false);
+    form.patchValue({ apr: '6.4', minimumPayment: '342' });
+    expect(form.valid).toBe(true);
+    expect(choiceFor(loan, form, false)).toEqual({
+      accountKey: 'k9',
+      action: 'LOAN',
+      name: 'Auto Loan (5512)',
+      debtType: 'PERSONAL_LOAN',
+      apr: '6.4',
+      minimumPayment: '342',
+    });
+  });
+
+  it('offers Track as a loan on the card, with the debts in its currency', async () => {
+    const made = setup(LinkAccountsPage, 'OWNER', { id: 'c1' });
+    await settle(made.fixture);
+    made.http
+      .expectOne((r) => r.url === '/api/bank-connections')
+      .flush(page([{ ...CONNECTION, links: [] }]));
+    await settle(made.fixture);
+    made.http.expectOne('/api/bank-connections/c1/provider-accounts').flush({
+      ...PROVIDER_LIST,
+      accounts: [loan],
+      linkableDebts: [
+        { debtId: 'd1', name: 'Car loan', type: 'CAR_LOAN', currency: 'USD' },
+        { debtId: 'd2', name: 'Euro loan', type: 'OTHER', currency: 'EUR' },
+      ],
+    });
+    await settle(made.fixture);
+    const card = made.root.querySelector('app-bank-link-card') as HTMLElement;
+    card.querySelector<HTMLInputElement>('input[value="LOAN"]')?.click();
+    await settle(made.fixture);
+    const options = Array.from(card.querySelectorAll('select option')).map((o) =>
+      o.textContent?.trim(),
+    );
+    expect(options).toContain('Car loan');
+    expect(options).not.toContain('Euro loan');
+    expect(card.textContent).toContain('Each sync updates the debt’s balance from the bank.');
+  });
+
+  it('lists a kept loan on the Banks page, with no new button', async () => {
+    const { root } = await connections('VIEWER', {}, [
+      {
+        ...CONNECTION,
+        loans: [
+          {
+            id: 'll1',
+            debtId: 'd1',
+            debtName: 'Car loan',
+            bankName: 'Harbor',
+            bankAccountName: 'Auto Loan (5512)',
+            createdDebt: false,
+            flag: null,
+            bankBalance: '10650.0000',
+            currency: 'USD',
+            balanceAsOf: '2026-08-20T06:00:00Z',
+          },
+        ],
+      },
+    ]);
+    expect(root.textContent).toContain('Car loan');
+    expect(root.textContent).toContain('owed at the bank');
+    expect(names(root)).toEqual([]);
+  });
+});

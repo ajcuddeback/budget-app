@@ -310,4 +310,21 @@ void main() {
       });
     });
   });
+
+  group('a debt a bank loan keeps (#165)', () {
+    test('says where its balance came from in one line, nothing confirmed by the household', () {
+      final json = Map<String, Object?>.of(recorded.answer('plans', '/api/debts/deb-0001'));
+      json['debt'] = {
+        ...json['debt']! as Map<String, Object?>,
+        'balanceSource': 'LINKED_STATEMENT',
+        'balanceStale': false,
+      };
+      final debt = DebtDetail.fromJson(json).debt;
+
+      final said = balanceLineOf(debt, f);
+
+      expect(said.key, 'debt.balanceSource.LINKED_STATEMENT');
+      expect(said.params.keys, ['date']);
+    });
+  });
 }

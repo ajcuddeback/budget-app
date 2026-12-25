@@ -3919,6 +3919,10 @@
   "@bank_link_LINK": {
     "description": "Web en.json \"bank.link.LINK\"."
   },
+  "bank_link_LOAN": "Track as a loan",
+  "@bank_link_LOAN": {
+    "description": "Web en.json \"bank.link.LOAN\"."
+  },
   "bank_link_SKIP": "Don't sync",
   "@bank_link_SKIP": {
     "description": "Web en.json \"bank.link.SKIP\"."
@@ -3931,6 +3935,10 @@
   "@bank_link_afterOpening": {
     "description": "Web en.json \"bank.link.afterOpening\"."
   },
+  "bank_link_apr": "Interest rate (APR %)",
+  "@bank_link_apr": {
+    "description": "Web en.json \"bank.link.apr\"."
+  },
   "bank_link_choice": "What to do with {name}",
   "@bank_link_choice": {
     "description": "Web en.json \"bank.link.choice\".",
@@ -3939,6 +3947,18 @@
         "type": "String"
       }
     }
+  },
+  "bank_link_debt": "Debt",
+  "@bank_link_debt": {
+    "description": "Web en.json \"bank.link.debt\"."
+  },
+  "bank_link_debtName": "Debt name",
+  "@bank_link_debtName": {
+    "description": "Web en.json \"bank.link.debtName\"."
+  },
+  "bank_link_debtType": "Type",
+  "@bank_link_debtType": {
+    "description": "Web en.json \"bank.link.debtType\"."
   },
   "bank_link_earlier": "Older rows can come in. The opening balance may need changing.",
   "@bank_link_earlier": {
@@ -3994,6 +4014,14 @@
   "@bank_link_loading": {
     "description": "Web en.json \"bank.link.loading\"."
   },
+  "bank_link_loanHint": "No transactions sync. Each sync updates the debt’s balance from the bank.",
+  "@bank_link_loanHint": {
+    "description": "Web en.json \"bank.link.loanHint\"."
+  },
+  "bank_link_minimumPayment": "Monthly payment",
+  "@bank_link_minimumPayment": {
+    "description": "Web en.json \"bank.link.minimumPayment\"."
+  },
   "bank_link_move": "Move rows already synced from this bank account into {account}",
   "@bank_link_move": {
     "description": "Web en.json \"bank.link.move\".",
@@ -4011,6 +4039,10 @@
         "type": "String"
       }
     }
+  },
+  "bank_link_newDebt": "A new debt",
+  "@bank_link_newDebt": {
+    "description": "Web en.json \"bank.link.newDebt\"."
   },
   "bank_link_newInvestment": "A new investment",
   "@bank_link_newInvestment": {
@@ -4115,6 +4147,22 @@
   "bank_linkedAccounts": "Linked accounts",
   "@bank_linkedAccounts": {
     "description": "Web en.json \"bank.linkedAccounts\"."
+  },
+  "bank_loan_flag_CURRENCY_MISMATCH": "The bank now reports this loan in another currency.",
+  "@bank_loan_flag_CURRENCY_MISMATCH": {
+    "description": "Web en.json \"bank.loan.flag.CURRENCY_MISMATCH\"."
+  },
+  "bank_loan_flag_MISSING": "The bank didn’t send this loan’s balance last time.",
+  "@bank_loan_flag_MISSING": {
+    "description": "Web en.json \"bank.loan.flag.MISSING\"."
+  },
+  "bank_loan_flag_NOT_RECORDED": "This sync couldn’t update the debt. The next one tries again.",
+  "@bank_loan_flag_NOT_RECORDED": {
+    "description": "Web en.json \"bank.loan.flag.NOT_RECORDED\"."
+  },
+  "bank_loans": "Tracked as loans",
+  "@bank_loans": {
+    "description": "Web en.json \"bank.loans\"."
   },
   "bank_match_removeBody": "The bank's row is deleted, with any category you gave it.",
   "@bank_match_removeBody": {
@@ -4315,6 +4363,15 @@
   "bank_openPage": "Open Bank connections",
   "@bank_openPage": {
     "description": "Web en.json \"bank.openPage\"."
+  },
+  "bank_owedAtBank": "owed at the bank, {date}",
+  "@bank_owedAtBank": {
+    "description": "Web en.json \"bank.owedAtBank\".",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
   },
   "bank_prompt_waiting": "{count} waiting on you.",
   "@bank_prompt_waiting": {
@@ -9395,7 +9452,7 @@
       }
     }
   },
-  "debt_balanceSource_LINKED_STATEMENT": "From a statement on {date}",
+  "debt_balanceSource_LINKED_STATEMENT": "Updated from your bank on {date}",
   "@debt_balanceSource_LINKED_STATEMENT": {
     "description": "Web en.json \"debt.balanceSource.LINKED_STATEMENT\".",
     "placeholders": {

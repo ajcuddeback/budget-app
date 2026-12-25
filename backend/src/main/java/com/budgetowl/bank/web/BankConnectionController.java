@@ -146,6 +146,10 @@ public class BankConnectionController {
                 chosen.type(),
                 chosen.lastFour(),
                 chosen.openingBalance(),
-                chosen.assetId());
+                chosen.assetId(),
+                chosen.debtId(),
+                chosen.debtType(),
+                chosen.apr(),
+                chosen.minimumPayment());
     }
 }

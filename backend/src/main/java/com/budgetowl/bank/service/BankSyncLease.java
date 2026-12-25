@@ -12,6 +12,7 @@ import com.budgetowl.bank.domain.SyncTrigger;
 import com.budgetowl.bank.persistence.BankAccountLinkRepository;
 import com.budgetowl.bank.persistence.BankConnectionRepository;
 import com.budgetowl.bank.persistence.BankInvestmentLinkRepository;
+import com.budgetowl.bank.persistence.BankLoanLinkRepository;
 import com.budgetowl.bank.persistence.BankRecords;
 import com.budgetowl.common.ConflictException;
 import com.budgetowl.common.DomainException;
@@ -47,6 +48,7 @@ public class BankSyncLease {
     private final BankConnectionRepository connections;
     private final BankAccountLinkRepository links;
     private final BankInvestmentLinkRepository investmentLinks;
+    private final BankLoanLinkRepository loanLinks;
     private final BankRecords records;
     private final ConnectionGuard guard;
     private final ProviderCallBudget budget;
@@ -58,6 +60,7 @@ public class BankSyncLease {
             BankConnectionRepository connections,
             BankAccountLinkRepository links,
             BankInvestmentLinkRepository investmentLinks,
+            BankLoanLinkRepository loanLinks,
             BankRecords records,
             ConnectionGuard guard,
             ProviderCallBudget budget,
@@ -67,6 +70,7 @@ public class BankSyncLease {
         this.connections = connections;
         this.links = links;
         this.investmentLinks = investmentLinks;
+        this.loanLinks = loanLinks;
         this.records = records;
         this.guard = guard;
         this.budget = budget;
@@ -103,9 +107,11 @@ public class BankSyncLease {
             return Claim.refused(BankRules.suspended());
         }
         List<BankAccountLink> own = links.findAllOfConnection(householdId, connectionId);
-        // A brokerage tracked as an investment syncs too: its value, never rows (rule 32a).
+        // A brokerage tracked as an investment syncs too: its value, never rows (rule 32a); and a
+        // loan tracked as a debt, its balance (rule 32b).
         if (own.isEmpty()
-                && investmentLinks.findAllOfConnection(householdId, connectionId).isEmpty()) {
+                && investmentLinks.findAllOfConnection(householdId, connectionId).isEmpty()
+                && loanLinks.findAllOfConnection(householdId, connectionId).isEmpty()) {
             return Claim.nothing();
         }
         Instant waiting = connection.rateLimitedUntil();
