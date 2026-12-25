@@ -158,13 +158,11 @@ class CredentialDisclosureIT extends ApiTestBase {
      * And with debug logging on, which is what an operator turns on when something is wrong — the
      * worst possible moment for a log to start collecting credentials.
      *
-     * <p>One exception, and it is the framework's rather than ours: Spring MVC and Spring Security
-     * log the request line at {@code DEBUG}, and the invitation-acceptance route carries its token
-     * in the path ({@code POST /api/invitations/{token}/accept}). Nothing this application logs
-     * contains it — asserted below against our own loggers — but an operator running at {@code
-     * DEBUG}, or a reverse proxy writing an access log, will record that URL. That is a property of
-     * putting a credential in a path, it is recorded in the feature doc, and it is why the shipped
-     * level is INFO.
+     * <p>The invitation token is in a path ({@code POST /api/invitations/{token}/accept}), which
+     * Spring MVC and Spring Security print at {@code DEBUG}. This test once excused that as the
+     * framework's; {@code CredentialPathLogFilter} now drops those lines (#157), so the token is
+     * asserted absent from everything, not only from our own loggers. {@code
+     * InvitationLogDisclosureIT} covers the route's refusals.
      */
     @Test
     void logsNoPasswordOrTokenEvenWithDebugLoggingOn() {
@@ -172,10 +170,6 @@ class CredentialDisclosureIT extends ApiTestBase {
         Journey journey = walkThrough();
 
         String logged = String.join("\n", loggedLines(everything()));
-        String ours =
-                String.join(
-                        "\n",
-                        loggedLines(event -> event.getLoggerName().startsWith("com.budgetowl")));
 
         assertThat(logged)
                 .as("a request body is logged at DEBUG, and a record prints every component")
@@ -186,8 +180,9 @@ class CredentialDisclosureIT extends ApiTestBase {
                 .doesNotContain(journey.sessionId())
                 .doesNotContain(journey.sessionCookie())
                 .doesNotContain("Bearer ");
-        assertThat(ours)
-                .as("nothing this application logs contains an invitation token")
+        assertThat(logged)
+                .as("the framework prints request lines at DEBUG, and one carries the invitation")
+                .contains("Securing POST /api/auth/token")
                 .doesNotContain(journey.invitationToken());
     }
 

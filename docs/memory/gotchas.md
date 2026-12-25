@@ -1716,3 +1716,15 @@ With several worktrees on one machine, that was often another checkout's build â
 passed or failed on code it was not checking. It now uses a running app only when `UI_BASE_URL`
 names it, and otherwise starts this checkout's own server under `flock /tmp/budgetowl-ui.lock`
 (override with `UI_LOCK`), so it waits its turn instead of borrowing someone else's.
+
+## A credential in a URL reaches the log three ways, and a level stops none of them
+
+(2026-12-24, #157.) An invitation token is in the path of `/join/<token>` and
+`POST /api/invitations/<token>/accept`. It reached a log by: Spring's `FilterChainProxy` and
+`DispatcherServlet` request lines at `DEBUG`; nginx's default access log, at its normal level, which
+writes every path and every `Referer`; and the `Referer` itself, because `location = /index.html`
+had its own `add_header` and so dropped the server's `Referrer-Policy` (nginx inherits `add_header`
+only into a location that has none). A redacted `toString` or a pinned level fixes none of these.
+`CredentialPathLogFilter` drops the API's lines and `frontend/nginx.conf` logs a redacting format;
+a new credential-bearing path must be added to both, with a test at `DEBUG`. Any new `add_header`
+in a location must repeat the security headers it needs.
