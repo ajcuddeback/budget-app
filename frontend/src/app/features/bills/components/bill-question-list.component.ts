@@ -8,6 +8,11 @@ export interface BillAnswer {
   ask: BillAsk;
   /** Mark paid with this choice; null is "Not this bill". */
   choice: AskChoice | null;
+  /**
+   * The answer to "Count the extra?" (#170), set only on that question: both mark the bill paid
+   * and record the debt payment, and `true` also counts the extra toward the planned extra.
+   */
+  countExtra?: boolean;
 }
 
 /**
@@ -16,6 +21,10 @@ export interface BillAnswer {
  * ({@link InboxItemComponent}, as the bank matcher's are) with two answers: Mark paid and Not this
  * bill. When the name fits several bills, Mark paid opens the short list of them in place. A
  * `VIEWER` reads and answers nothing.
+ *
+ * A debt's bill paid above its range, in a month with a planned extra left, asks instead "Count the
+ * extra $X toward December's planned extra?" (#170): Yes and No, with Not this bill one tap further
+ * in, so the item still has two answers.
  */
 @Component({
   selector: 'app-bill-question-list',
@@ -33,6 +42,19 @@ export interface BillAnswer {
           [busy]="busyId() !== null"
           (acted)="onAction(ask, $event)"
         >
+          @if (countsExtra(ask) && canAnswer()) {
+            <details class="more">
+              <summary>{{ 'billMatch.ask.otherAnswers' | t }}</summary>
+              <button
+                type="button"
+                class="btn btn-secondary btn-small"
+                [disabled]="busyId() !== null"
+                (click)="answered.emit({ ask, choice: null })"
+              >
+                {{ 'billMatch.action.notThisBill' | t }}
+              </button>
+            </details>
+          }
           @if (open() === ask.id && canAnswer()) {
             <div class="cluster" role="group" [attr.aria-label]="'billMatch.action.markPaid' | t">
               @for (choice of payable(ask); track choice.billId) {
@@ -57,6 +79,11 @@ export interface BillAnswer {
       padding: 0;
       list-style: none;
     }
+    .more summary {
+      cursor: pointer;
+      color: var(--color-accent-text);
+      padding-block: var(--space-2);
+    }
   `,
 })
 export class BillQuestionListComponent {
@@ -74,6 +101,12 @@ export class BillQuestionListComponent {
 
   /** Mark paid (when there is a bill with a date to link) and Not this bill: two at most. */
   protected actionsFor(ask: BillAsk): readonly InboxAction[] {
+    if (this.countsExtra(ask)) {
+      return [
+        { id: 'count', label: this.i18n.t('billMatch.action.countExtra'), primary: true },
+        { id: 'plain', label: this.i18n.t('billMatch.action.dontCount') },
+      ];
+    }
     const actions: InboxAction[] = [];
     if (this.payable(ask).length > 0) {
       actions.push({ id: 'mark', label: this.i18n.t('billMatch.action.markPaid'), primary: true });
@@ -83,6 +116,10 @@ export class BillQuestionListComponent {
   }
 
   protected onAction(ask: BillAsk, action: string): void {
+    if (action === 'count' || action === 'plain') {
+      this.answered.emit({ ask, choice: this.payable(ask)[0], countExtra: action === 'count' });
+      return;
+    }
     if (action === 'not') {
       this.answered.emit({ ask, choice: null });
       return;
@@ -100,7 +137,18 @@ export class BillQuestionListComponent {
     return ask.choices.filter((choice) => choice.dueDate !== null);
   }
 
+  /** "Count the extra?" is asked only with one bill and a date to mark it paid on. */
+  protected countsExtra(ask: BillAsk): boolean {
+    return !!ask.countExtra && ask.reason === 'OUT_OF_RANGE' && this.payable(ask).length === 1;
+  }
+
   protected title(ask: BillAsk): string {
+    if (ask.countExtra && this.countsExtra(ask)) {
+      return this.i18n.t('billMatch.ask.countExtra', {
+        amount: this.i18n.formatMoney(ask.countExtra.amount, this.currency()),
+        month: this.i18n.formatMonth(ask.countExtra.month),
+      });
+    }
     const amount = this.i18n.formatMoney(ask.amount, this.currency());
     const date = this.i18n.formatDate(ask.date);
     const bill = ask.choices[0]?.billName;
@@ -111,6 +159,23 @@ export class BillQuestionListComponent {
 
   protected detail(ask: BillAsk): string {
     const first = ask.choices[0];
+    if (first && this.countsExtra(ask)) {
+      const paid = {
+        bill: first.billName,
+        amount: this.i18n.formatMoney(ask.amount, this.currency()),
+        date: this.i18n.formatDate(ask.date),
+      };
+      return first.low === first.high
+        ? this.i18n.t('billMatch.ask.countExtraFixed', {
+            ...paid,
+            usual: this.i18n.formatMoney(first.low, this.currency()),
+          })
+        : this.i18n.t('billMatch.ask.countExtraRange', {
+            ...paid,
+            low: this.i18n.formatMoney(first.low, this.currency()),
+            high: this.i18n.formatMoney(first.high, this.currency()),
+          });
+    }
     switch (ask.reason) {
       case 'OUT_OF_RANGE':
         if (!first) {

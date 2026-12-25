@@ -75,6 +75,77 @@ void main() {
     expect(shape.writes.single.$2, {'billId': 'bil-0002', 'dueDate': '2026-08-01'});
   });
 
+  testWidgets('a debt bill paid above its range asks to count the extra, with two answers (#170)', (
+    tester,
+  ) async {
+    final shape = MatchShape(inbox(marked: false, countExtra: true));
+    final server = FixtureServer.load('check-in', state: 'prepaid')..intercept = shape.call;
+    final phone = TestPhone(server: server)..signedIn('owner');
+    await pumpApp(tester, phone);
+    await openTab(tester, 'More');
+    await tapVisible(tester, find.text('Check-in'));
+    await revealIn(
+      tester,
+      find.text(r"Count the extra $62.10 toward August 2026's planned extra?"),
+    );
+    expect(
+      find.text(r'Metro Power: $142.10 on Aug 3, 2026. Usually $60.00–$80.00.'),
+      findsOneWidget,
+    );
+    expect(find.text('Yes, count it'), findsOneWidget);
+    expect(find.text('No, just mark paid'), findsOneWidget);
+    expect(find.text('Not this bill'), findsNothing, reason: 'one tap further in');
+    await tapVisible(tester, find.text('Other answers'));
+    expect(find.text('Not this bill'), findsOneWidget);
+
+    await tapVisible(tester, find.text('Yes, count it'));
+    expect(shape.writes.single.$1, 'POST /api/bill-matches/q-1/mark-paid');
+    expect(shape.writes.single.$2, {
+      'billId': 'bil-0002',
+      'dueDate': '2026-08-01',
+      'countExtra': true,
+    });
+  });
+
+  testWidgets('No marks it paid without the extra (#170)', (tester) async {
+    final shape = MatchShape(inbox(marked: false, countExtra: true));
+    final server = FixtureServer.load('check-in', state: 'prepaid')..intercept = shape.call;
+    final phone = TestPhone(server: server)..signedIn('owner');
+    await pumpApp(tester, phone);
+    await openTab(tester, 'More');
+    await tapVisible(tester, find.text('Check-in'));
+    await tapVisible(tester, find.text('No, just mark paid'));
+    expect(shape.writes.single.$2, {
+      'billId': 'bil-0002',
+      'dueDate': '2026-08-01',
+      'countExtra': false,
+    });
+  });
+
+  testWidgets('a viewer reads "Count the extra?" and has no answers (#170)', (tester) async {
+    final shape = MatchShape(inbox(marked: false, countExtra: true));
+    final server = FixtureServer.load('check-in', state: 'viewer-draft')..intercept = shape.call;
+    final phone = TestPhone(server: server)..signedIn('viewer');
+    await pumpApp(tester, phone);
+    await openTab(tester, 'More');
+    await tapVisible(tester, find.text('Check-in'));
+    await revealIn(
+      tester,
+      find.text(r"Count the extra $62.10 toward August 2026's planned extra?"),
+    );
+    expect(find.text('Yes, count it'), findsNothing);
+    expect(find.text('Other answers'), findsNothing);
+  });
+
+  test('an older server sends no offer, and the question is the usual one', () {
+    final read = BillMatchInbox.fromJson(inbox());
+    expect(read.asks.single.countExtra, isNull);
+    final offered = BillMatchInbox.fromJson(inbox(countExtra: true)).asks.single.countExtra!;
+    expect(offered.plannedExtraId, 'pex-2');
+    expect(offered.month, '2026-08');
+    expect(offered.debtName, 'Car loan');
+  });
+
   testWidgets('a viewer reads the question and has no answers', (tester) async {
     final shape = MatchShape(inbox(marked: false));
     final server = FixtureServer.load('check-in', state: 'viewer-draft')..intercept = shape.call;

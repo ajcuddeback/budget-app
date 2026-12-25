@@ -137,9 +137,9 @@ public interface ImportLedgerRepository extends Repository<Transaction, UUID> {
     /**
      * Rows that could be paired (rule 12) with a statement line: money one way in these accounts
      * between two dates, not yet half of a transfer, and none of the rows pairing refuses: one
-     * logged against an envelope or a bill, recorded by a goal contribution, or a card's cash back
-     * (#148; offering one failed the whole import's commit). Each is locked and read again before
-     * it is used.
+     * logged against an envelope or a bill, recorded by a goal contribution, a card's cash back
+     * (#148; offering one failed the whole import's commit), or a row a debt payment names (#170).
+     * Each is locked and read again before it is used.
      *
      * @param positive true for money in, false for money out
      */
@@ -166,6 +166,9 @@ public interface ImportLedgerRepository extends Repository<Transaction, UUID> {
                                where k.householdId = :householdId and k.transactionId = t.id)
               and not exists (select 1 from InvestmentMove v
                                where v.householdId = :householdId and v.transactionId = t.id)
+              and not exists (select 1 from DebtPayment p
+                               where p.householdId = :householdId and p.transactionId = t.id
+                                 and p.recordedTransaction = false)
             order by t.date asc, t.createdAt asc, t.id asc
             """)
     List<PairCandidate> findUnpairedBetween(

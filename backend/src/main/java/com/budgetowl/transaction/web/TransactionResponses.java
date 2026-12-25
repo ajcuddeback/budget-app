@@ -47,6 +47,7 @@ public final class TransactionResponses {
      * @param splits the lines of a split row (#96), or empty; on a split row {@code categoryId} is
      *     null and the lines carry the categories
      * @param tags the row's tags, by name, or empty
+     * @param debtPayment the debt payment this row is the money of, or null — the row's chip (#170)
      * @param planLink set only on the answer to a create or edit that carried {@code planLink}
      *     (#115): what the transaction was attached to in that same save. A later read says the
      *     same through {@code bill} or {@code income}
@@ -81,7 +82,8 @@ public final class TransactionResponses {
             @JsonInclude(JsonInclude.Include.NON_DEFAULT) boolean synced,
             List<SplitLineResponse> splits,
             List<TagChip> tags,
-            InvestmentChip investment) {
+            InvestmentChip investment,
+            DebtChip debtPayment) {
 
         /**
          * Redacted. A generated {@code toString} would put the household's amounts, payees and
@@ -127,7 +129,8 @@ public final class TransactionResponses {
                     transaction.synced(),
                     transaction.splits().stream().map(SplitLineResponse::of).toList(),
                     transaction.tags().stream().map(TagChip::of).toList(),
-                    InvestmentChip.of(transaction.investment()));
+                    InvestmentChip.of(transaction.investment()),
+                    DebtChip.of(transaction.debt()));
         }
 
         /** This answer, saying what the same save attached it to. */
@@ -162,7 +165,8 @@ public final class TransactionResponses {
                     synced,
                     splits,
                     tags,
-                    investment);
+                    investment,
+                    debtPayment);
         }
     }
 
@@ -280,6 +284,27 @@ public final class TransactionResponses {
         @Override
         public String toString() {
             return "IncomeChip[incomeSourceId=" + incomeSourceId + ", payDate=" + payDate + "]";
+        }
+    }
+
+    /**
+     * The debt payment this row is the money of (#170), for the row's chip.
+     *
+     * @param recordedTransaction whether the payment wrote this row, so deleting the payment
+     *     deletes the row; when false the payment only names it, and deleting it keeps the row
+     */
+    public record DebtChip(UUID debtId, String name, UUID paymentId, boolean recordedTransaction) {
+
+        static DebtChip of(TransactionView.DebtLink link) {
+            return link == null
+                    ? null
+                    : new DebtChip(link.debtId(), link.name(), link.paymentId(), link.recorded());
+        }
+
+        /** Redacted: a debt's name says who somebody owes. */
+        @Override
+        public String toString() {
+            return "DebtChip[debtId=" + debtId + "]";
         }
     }
 

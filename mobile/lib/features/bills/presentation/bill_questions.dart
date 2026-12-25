@@ -7,13 +7,18 @@ import 'package:budget_owl/shared/widgets/inbox.dart';
 import 'package:budget_owl/shared/widgets/screen.dart';
 import 'package:budget_owl/shared/widgets/status.dart';
 import 'package:budget_owl/shared/widgets/write_failure.dart';
+import 'package:budget_owl/shared/year_month.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The bill questions in the one Needs you list (#163, ADR-0083): a row whose statement name
 /// matched, but whose amount, date or bill was not certain: each one shared [InboxItem], a line of
-/// detail and at most two taps. Draws nothing when there is none, or on a server without them. A viewer reads them and
-/// has no buttons.
+/// detail and at most two taps. Draws nothing when there is none, or on a server without them. A
+/// viewer reads them and has no buttons.
+///
+/// A debt's bill paid above its range, in a month with a planned extra left, asks instead "Count the
+/// extra $X toward December 2026's planned extra?" (#170): Yes and No, with Not this bill one tap
+/// further in, so the item still has two answers.
 class BillQuestionsSection extends ConsumerStatefulWidget {
   const BillQuestionsSection({this.gutter = true, super.key});
 
@@ -31,7 +36,10 @@ class _BillQuestionsSectionState extends ConsumerState<BillQuestionsSection> {
   /// The question whose bills are showing (several bills share the name).
   String? _open;
 
-  Future<void> _answer(BillAsk ask, AskChoice? choice) async {
+  /// The question whose other answers (Not this bill) are showing, on "Count the extra?".
+  String? _more;
+
+  Future<void> _answer(BillAsk ask, AskChoice? choice, {bool? countExtra}) async {
     setState(() {
       _busy = ask.id;
       _error = null;
@@ -41,7 +49,7 @@ class _BillQuestionsSectionState extends ConsumerState<BillQuestionsSection> {
       if (choice == null) {
         await writer.notThisBill(ask.id);
       } else {
-        await writer.markPaid(ask.id, choice);
+        await writer.markPaid(ask.id, choice, countExtra: countExtra);
       }
     } on AppError catch (error) {
       if (mounted) setState(() => _error = writeFailureText(context, ref, error));
@@ -79,6 +87,46 @@ class _BillQuestionsSectionState extends ConsumerState<BillQuestionsSection> {
         if (choice.dueDate != null) choice,
     ];
     final enabled = online && _busy == null;
+    if (_countsExtra(ask, payable)) {
+      return InboxItem(
+        key: ValueKey(ask.id),
+        title: l.billMatch_ask_countExtra(
+          context.money(ask.countExtra!.amount),
+          monthText(ask.countExtra!.month, context.localeName),
+        ),
+        detail: _countExtraDetail(context, ask),
+        actions: canAnswer
+            ? [
+                InboxAction(
+                  l.billMatch_action_countExtra,
+                  enabled ? () => _answer(ask, payable.single, countExtra: true) : null,
+                  primary: true,
+                ),
+                InboxAction(
+                  l.billMatch_action_dontCount,
+                  enabled ? () => _answer(ask, payable.single, countExtra: false) : null,
+                ),
+              ]
+            : const [],
+        child: !canAnswer
+            ? null
+            : _more == ask.id
+            ? Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: OutlinedButton(
+                  onPressed: enabled ? () => _answer(ask, null) : null,
+                  child: Text(l.billMatch_action_notThisBill),
+                ),
+              )
+            : Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: TextButton(
+                  onPressed: () => setState(() => _more = ask.id),
+                  child: Text(l.billMatch_ask_otherAnswers),
+                ),
+              ),
+      );
+    }
     return InboxItem(
       key: ValueKey(ask.id),
       title: _title(context, ask),
@@ -115,6 +163,26 @@ class _BillQuestionsSectionState extends ConsumerState<BillQuestionsSection> {
             )
           : null,
     );
+  }
+
+  /// "Count the extra?" is asked only with one bill and a date to mark it paid on.
+  static bool _countsExtra(BillAsk ask, List<AskChoice> payable) =>
+      ask.countExtra != null && ask.reason == AskReason.outOfRange && payable.length == 1;
+
+  String _countExtraDetail(BuildContext context, BillAsk ask) {
+    final l = context.l10n;
+    final first = ask.choices.first;
+    final amount = context.money(ask.amount);
+    final date = context.date(ask.date);
+    return first.low.amount == first.high.amount
+        ? l.billMatch_ask_countExtraFixed(first.billName, amount, date, context.money(first.low))
+        : l.billMatch_ask_countExtraRange(
+            first.billName,
+            amount,
+            date,
+            context.money(first.low),
+            context.money(first.high),
+          );
   }
 
   String _title(BuildContext context, BillAsk ask) {

@@ -2,6 +2,7 @@ package com.budgetowl.debt.persistence;
 
 import com.budgetowl.debt.domain.DebtPayment;
 import java.time.LocalDate;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -130,7 +131,7 @@ public interface DebtPaymentRepository extends Repository<DebtPayment, UUID> {
             """)
     List<DebtPayment> findLoggedByCardPayments(
             @Param("householdId") UUID householdId,
-            @Param("transferGroupIds") java.util.Collection<UUID> transferGroupIds);
+            @Param("transferGroupIds") Collection<UUID> transferGroupIds);
 
     /**
      * Rolls every anchor in the household forward in <b>one</b> query, rather than one query per
@@ -310,6 +311,27 @@ public interface DebtPaymentRepository extends Repository<DebtPayment, UUID> {
             """)
     boolean existsRecordedBy(
             @Param("householdId") UUID householdId, @Param("transactionId") UUID transactionId);
+
+    /**
+     * The payment each of these rows is the money of, for the ledger's chips (#170): one that wrote
+     * the row or names it as its own. One query.
+     */
+    @Query(
+            """
+            select new com.budgetowl.debt.persistence.SettlingPayment(
+                p.transactionId, p.id, d.id, d.name, p.recordedTransaction)
+            from DebtPayment p, Debt d
+            where p.householdId = :householdId
+              and d.householdId = :householdId
+              and d.id = p.debtId
+              and p.transactionId in :transactionIds
+            """)
+    List<SettlingPayment> findSettling(
+            @Param("householdId") UUID householdId,
+            @Param("transactionIds") Collection<UUID> transactionIds);
+
+    /** Whether a payment names this row as its money, recorded by it or linked (#170). */
+    boolean existsByHouseholdIdAndTransactionId(UUID householdId, UUID transactionId);
 
     /** The payments this row is the money of: recorded, linked, or logged by linking it. */
     @Query(

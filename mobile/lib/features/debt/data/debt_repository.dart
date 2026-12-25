@@ -338,6 +338,57 @@ final class DebtWriter {
     }
   }
 
+  /// Records a payment from a row already in the ledger (#170): the payment names the row and
+  /// writes nothing more. Returns the payment's id and version, for counting it toward a planned
+  /// extra afterwards.
+  Future<({String id, int version})> logFromRow(Debt debt, PaymentForm form) async {
+    final body = await _send(
+      'POST',
+      '${_debt(debt.id)}/payments',
+      logPaymentBody(form),
+      bump: true,
+      idempotent: true,
+    );
+    if (body == null) throw const AppError.unexpected();
+    try {
+      return (id: body.string('id'), version: body.integer('version'));
+    } on UnexpectedJson {
+      throw const AppError.unexpected();
+    }
+  }
+
+  /// Counts a payment toward a planned extra ([plannedExtraId] and its [part]), or stops counting
+  /// it (both null): a correction that changes nothing else. Returns the new version.
+  Future<int> countTowardPlannedExtra(
+    String debtId,
+    String paymentId,
+    int version, {
+    String? plannedExtraId,
+    String? part,
+  }) async {
+    final body = await _send(
+      'PATCH',
+      '${_debt(debtId)}/payments/${Uri.encodeComponent(paymentId)}',
+      {'version': version, 'plannedExtraId': plannedExtraId, 'plannedExtraPart': part},
+      bump: true,
+    );
+    if (body == null) throw const AppError.unexpected();
+    try {
+      return body.integer('version');
+    } on UnexpectedJson {
+      throw const AppError.unexpected();
+    }
+  }
+
+  /// Removes a payment (#170: from the row it names). The debt's balance moves back; a row the
+  /// payment only names stays, and nothing in an account moves.
+  Future<void> removePayment(String debtId, String paymentId) => _send(
+    'DELETE',
+    '${_debt(debtId)}/payments/${Uri.encodeComponent(paymentId)}',
+    null,
+    bump: true,
+  );
+
   /// What logging [amount] **would** record, writing nothing — so nothing re-reads after it.
   /// Read strictly: anything not shaped like a preview is no preview.
   Future<PaymentPreview> preview(Debt debt, String amount, CalendarDate paidDate) async {

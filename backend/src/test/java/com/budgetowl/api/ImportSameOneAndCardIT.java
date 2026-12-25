@@ -1119,6 +1119,57 @@ class ImportSameOneAndCardIT extends ImportApiTestBase {
     }
 
     @Test
+    void an_incoming_card_row_is_never_offered_a_payment_a_debt_payment_names() {
+        // #170: that row is a loan's payment; pairing it would make it a transfer leg too.
+        Household household = seedHousehold();
+        UUID current = createAccount(household.owner(), "Current", "2211");
+        UUID amex = card(household.owner(), "Amex", "1234", "-1000.00");
+        UUID theirs = createTransaction(household.owner(), current, "2026-08-10", "-80.00", null);
+        ApiResponse loan =
+                household
+                        .owner()
+                        .post(
+                                "/api/debts",
+                                """
+                                {"name":"Car loan","kind":"INSTALLMENT","type":"CAR_LOAN",
+                                 "balance":"5000.00","balanceDate":"2026-07-01","apr":"6",
+                                 "minimumPayment":"80"}
+                                """);
+        assertThat(loan.status()).as(loan.body()).isEqualTo(201);
+        ApiResponse linked =
+                household
+                        .owner()
+                        .post(
+                                "/api/debts/" + loan.stringField("id") + "/payments",
+                                ("{\"paidDate\":\"2026-08-10\",\"amount\":\"80.00\","
+                                                + "\"transactionId\":\"%s\",\"recordTransaction\":false}")
+                                        .formatted(theirs));
+        assertThat(linked.status()).as(linked.body()).isEqualTo(201);
+        byte[] file = csv("12/08/2026,PAYMENT THANK YOU,R1,80.00");
+
+        JsonNode previewed = previewOf(household.owner(), amex, file);
+
+        assertThat(previewed.get("cardPayments")).as("nothing to pair it with").isEmpty();
+        assertThat(
+                        commit(
+                                        household.owner(),
+                                        amex,
+                                        "CSV",
+                                        file,
+                                        CSV_OPTIONS,
+                                        previewed.get("previewDigest").asString(),
+                                        null)
+                                .numberField("imported"))
+                .isEqualTo(1);
+        assertThat(
+                        jdbc.queryForObject(
+                                "SELECT transfer_group_id FROM transactions WHERE id = ?",
+                                UUID.class,
+                                theirs))
+                .isNull();
+    }
+
+    @Test
     void an_incoming_card_row_with_no_match_imports_as_it_always_did() {
         Household household = seedHousehold();
         UUID amex = card(household.owner(), "Amex", "1234", "0.00");

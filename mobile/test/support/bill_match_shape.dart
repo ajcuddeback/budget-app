@@ -2,7 +2,7 @@ import 'fixture_server.dart';
 
 /// The bill-match inbox (#163), **written by hand** to bills-and-income.md's API: the recordings
 /// predate it. Answered through a test's `intercept`.
-Map<String, Object?> inbox({bool marked = true, bool asked = true}) => {
+Map<String, Object?> inbox({bool marked = true, bool asked = true, bool countExtra = false}) => {
   'marked': [
     if (marked)
       {
@@ -36,6 +36,15 @@ Map<String, Object?> inbox({bool marked = true, bool asked = true}) => {
             'amountVaries': true,
           },
         ],
+        // #170: a debt's bill paid above its range, with a planned extra left that month.
+        if (countExtra)
+          'countExtra': {
+            'plannedExtraId': 'pex-2',
+            'month': '2026-08',
+            'amount': '62.1000',
+            'debtId': 'deb-0002',
+            'debtName': 'Car loan',
+          },
       },
   ],
   'asksTotal': asked ? 1 : 0,

@@ -64,6 +64,7 @@ final class Transaction {
     this.splits = const [],
     this.tags = const [],
     this.investment,
+    this.debtPayment,
   });
 
   factory Transaction.fromJson(JsonMap json) {
@@ -110,6 +111,11 @@ final class Transaction {
       // Absent from a server older than #161: not money moved to an investment.
       investment: switch (json.objectOrNull('investment')) {
         final JsonMap chip => InvestmentChip.fromJson(chip),
+        null => null,
+      },
+      // Absent from a server older than #170: no debt payment names it.
+      debtPayment: switch (json.objectOrNull('debtPayment')) {
+        final JsonMap chip => DebtChip.fromJson(chip),
         null => null,
       },
     );
@@ -165,6 +171,23 @@ final class Transaction {
 
   /// Money moved to or from an investment (#161): neither spending nor income, no category needed.
   final InvestmentChip? investment;
+
+  /// The debt payment this row is the money of (#170), for the row's chip.
+  final DebtChip? debtPayment;
+
+  /// Whether "Match to a bill or debt" may make this row a debt's payment (#170): money out that
+  /// nothing in the plan owns and that is not split. The server checks it all again.
+  bool get canBeDebtPayment =>
+      !balanceCorrection &&
+      !transfer &&
+      outgoing &&
+      investment == null &&
+      envelope == null &&
+      bill == null &&
+      income == null &&
+      goalName == null &&
+      debtPayment == null &&
+      !isSplit;
 
   /// Whether "Moved to an investment" / "Came from an investment" is offered: an ordinary row
   /// nothing in the plan has taken. The server refuses the rest.
@@ -281,6 +304,30 @@ final class TagChip {
 
   final String id;
   final String name;
+}
+
+/// The debt payment a row is the money of (#170): "Match to a bill or debt" linked it, or the
+/// payment recorded it ([recordedTransaction]; deleting the payment then deletes the row).
+@immutable
+final class DebtChip {
+  const DebtChip({
+    required this.debtId,
+    required this.name,
+    required this.paymentId,
+    required this.recordedTransaction,
+  });
+
+  factory DebtChip.fromJson(JsonMap json) => DebtChip(
+    debtId: json.string('debtId'),
+    name: json.string('name'),
+    paymentId: json.string('paymentId'),
+    recordedTransaction: json.booleanOr('recordedTransaction', fallback: false),
+  );
+
+  final String debtId;
+  final String name;
+  final String paymentId;
+  final bool recordedTransaction;
 }
 
 /// The envelope entry a transaction fills.

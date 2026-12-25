@@ -167,6 +167,54 @@ class BankChangedAmountIT extends BankTestBase {
     }
 
     @Test
+    void aRowADebtPaymentNamesKeepsItsAmountSoSameOneIsNotOffered() {
+        // #170 with #166: "Match to a bill or debt" made the typed row a loan's payment, at its
+        // amount. A bank question never changes that amount: the payment would no longer match it.
+        Household home = seedHousehold();
+        UUID account = createAccount(home.owner(), "Checking", null);
+        UUID typed = typed(home.member(), account, day(3), "-40.00", "Ally Auto");
+        ApiResponse loan =
+                ok(
+                        home.owner()
+                                .post(
+                                        "/api/debts",
+                                        """
+                                        {"name":"Car loan","kind":"INSTALLMENT","type":"CAR_LOAN",
+                                         "balance":"5000.00","balanceDate":"%s","apr":"6",
+                                         "minimumPayment":"40"}
+                                        """
+                                                .formatted(day(30))));
+        ok(
+                home.owner()
+                        .post(
+                                "/api/debts/" + loan.stringField("id") + "/payments",
+                                ("{\"paidDate\":\"%s\",\"amount\":\"40.00\","
+                                                + "\"transactionId\":\"%s\",\"recordTransaction\":false}")
+                                        .formatted(day(3), typed)));
+        bank("b1", "Everyday").row("t1", daysAgo(1), "-48.00", "ALLY AUTO PAYMENT");
+
+        connectAndLink(home.owner(), "b1", account);
+
+        JsonNode question = onlyQuestion(home.owner());
+        JsonNode match = question.get("match");
+        assertThat(match.get("sameOffered").asBoolean()).isFalse();
+        assertThat(match.get("amountHeldBy").asString()).isEqualTo("DEBT");
+        assertThat(post(home.owner(), question, "SAME").status()).isEqualTo(400);
+        assertThat(
+                        jdbc.queryForObject(
+                                "SELECT amount::text FROM transactions WHERE id = ?",
+                                String.class,
+                                typed))
+                .isEqualTo("-40.0000");
+        assertThat(
+                        jdbc.queryForObject(
+                                "SELECT amount::text FROM debt_payments WHERE transaction_id = ?",
+                                String.class,
+                                typed))
+                .isEqualTo("40.0000");
+    }
+
+    @Test
     void moneyMovedToAnInvestmentKeepsItsAmountSoSameOneIsNotOffered() {
         // #161 with #166: the move set the investment's value by this amount; a bank question
         // must not change it silently.

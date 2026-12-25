@@ -16,6 +16,21 @@ public interface TransactionSplitRepository extends Repository<TransactionSplit,
 
     boolean existsByHouseholdIdAndTransactionId(UUID householdId, UUID transactionId);
 
+    /**
+     * Whether a debt payment names this row as the money that paid it (#170): the loan was counted
+     * down by the whole row, so it has no categories to share out. A row the payment recorded
+     * itself is the payment's own and may still be split (its lines then keep its amount).
+     */
+    @Query(
+            """
+            select count(p) > 0 from DebtPayment p
+            where p.householdId = :householdId
+              and p.transactionId = :transactionId
+              and p.recordedTransaction = false
+            """)
+    boolean isDebtPayment(
+            @Param("householdId") UUID householdId, @Param("transactionId") UUID transactionId);
+
     /** The lines of these transactions with their category names, in the order entered. */
     @Query(
             """

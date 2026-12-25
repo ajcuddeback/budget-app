@@ -3383,6 +3383,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get billMatch_account_label => 'Only in this account';
 
   @override
+  String get billMatch_action_countExtra => 'Yes, count it';
+
+  @override
+  String get billMatch_action_dontCount => 'No, just mark paid';
+
+  @override
   String billMatch_action_markBill(String bill) {
     return 'Mark $bill paid';
   }
@@ -3397,6 +3403,27 @@ class AppLocalizationsEn extends AppLocalizations {
   String get billMatch_add => 'Add another name';
 
   @override
+  String billMatch_ask_countExtra(String amount, String month) {
+    return 'Count the extra $amount toward $month\'s planned extra?';
+  }
+
+  @override
+  String billMatch_ask_countExtraFixed(String bill, String amount, String date, String usual) {
+    return '$bill: $amount on $date. Usually $usual.';
+  }
+
+  @override
+  String billMatch_ask_countExtraRange(
+    String bill,
+    String amount,
+    String date,
+    String low,
+    String high,
+  ) {
+    return '$bill: $amount on $date. Usually $low–$high.';
+  }
+
+  @override
   String billMatch_ask_fixed(String amount) {
     return 'Usually $amount. Is it this bill?';
   }
@@ -3405,6 +3432,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String billMatch_ask_noDate(String bill) {
     return 'No unpaid $bill bill near then.';
   }
+
+  @override
+  String get billMatch_ask_otherAnswers => 'Other answers';
 
   @override
   String billMatch_ask_range(String low, String high) {
@@ -3498,14 +3528,28 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get billMatch_row_action => 'Match to a bill';
+  String get billMatch_row_action => 'Match to a bill or debt';
 
   @override
   String get billMatch_row_asked => 'Saved. Check it under Needs you in the check-in.';
 
   @override
-  String billMatch_row_label(String payee) {
-    return 'Always match “$payee” to';
+  String billMatch_row_billHint(String payee) {
+    return 'New rows named “$payee” will match the bill too.';
+  }
+
+  @override
+  String get billMatch_row_bills => 'Bills';
+
+  @override
+  String get billMatch_row_cards => 'Paying a card? Use Pay a card on Transactions.';
+
+  @override
+  String get billMatch_row_debts => 'Debts';
+
+  @override
+  String billMatch_row_linkedDebt(String debt) {
+    return 'Paid toward $debt';
   }
 
   @override
@@ -3514,7 +3558,21 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get billMatch_row_noBills => 'Add a bill on Budget first.';
+  String get billMatch_row_nothing => 'Add a bill on Budget or a debt on Debt plan first.';
+
+  @override
+  String billMatch_row_paidDebt(String debt) {
+    return 'Saved. This row is a payment on $debt.';
+  }
+
+  @override
+  String get billMatch_row_pick => 'Match this row to';
+
+  @override
+  String get billMatch_row_remove => 'Remove';
+
+  @override
+  String get billMatch_row_removed => 'Removed. The row stays in your account.';
 
   @override
   String get billMatch_row_saved => 'Saved. New rows with this name will be matched.';
@@ -9247,6 +9305,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Another answer this week already uses that transaction.';
 
   @override
+  String get error_transaction_pays_a_debt =>
+      'This paid toward a debt. Remove that payment first to change the amount or month.';
+
+  @override
   String get error_transaction_recorded_by_bill =>
       'A bill payment recorded this, so it can\'t also go in an envelope.';
 
@@ -14262,6 +14324,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String transactions_fulfilsBill(String name) {
     return 'Bill: $name';
+  }
+
+  @override
+  String transactions_fulfilsDebt(String name) {
+    return 'Debt: $name';
   }
 
   @override

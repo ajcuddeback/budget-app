@@ -169,12 +169,37 @@ export class TransactionDialogComponent {
   readonly closed = output<void>();
   /** #97: "Create a rule from this row", for a row with a payee that is not a transfer. */
   readonly ruleRequested = output<void>();
-  /** #163: "Match to a bill" saved a statement name and decided this row; the ledger may differ. */
+  /** #163, #170: "Match to a bill or debt" matched a bill or a debt; the ledger may differ. */
   readonly billMatched = output<void>();
 
   /** Money out: a bill is only ever paid by one. */
   protected isOutflow(amount: string): boolean {
     return amount.trim().startsWith('-');
+  }
+
+  /**
+   * #170: whether the row is free to become a debt's payment. Nothing else in the plan owns it, it
+   * is not split, and it is not a card's payment or charge. The server checks all of it again.
+   */
+  protected debtLinkable(row: Transaction): boolean {
+    return (
+      !row.bill &&
+      !row.debtPayment &&
+      !row.goal &&
+      !row.envelope &&
+      !row.income &&
+      !row.investment &&
+      !row.cardCharge &&
+      !isSplit(row)
+    );
+  }
+
+  /**
+   * The button has something to offer: a bill (needs a payee), a debt, or the payment to remove.
+   * Never on a split row: its lines divide it, so no one bill or debt can take the whole of it.
+   */
+  protected matchable(row: Transaction): boolean {
+    return !isSplit(row) && (!!row.payeeName || !!row.debtPayment || this.debtLinkable(row));
   }
 
   /** Not every status: see {@link SETTABLE_TRANSACTION_STATUSES}. */

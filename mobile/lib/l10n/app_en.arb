@@ -4979,6 +4979,14 @@
   "@billMatch_account_label": {
     "description": "Web en.json \"billMatch.account.label\"."
   },
+  "billMatch_action_countExtra": "Yes, count it",
+  "@billMatch_action_countExtra": {
+    "description": "Web en.json \"billMatch.action.countExtra\"."
+  },
+  "billMatch_action_dontCount": "No, just mark paid",
+  "@billMatch_action_dontCount": {
+    "description": "Web en.json \"billMatch.action.dontCount\"."
+  },
   "billMatch_action_markBill": "Mark {bill} paid",
   "@billMatch_action_markBill": {
     "description": "Web en.json \"billMatch.action.markBill\".",
@@ -5000,6 +5008,57 @@
   "@billMatch_add": {
     "description": "Web en.json \"billMatch.add\"."
   },
+  "billMatch_ask_countExtra": "Count the extra {amount} toward {month}'s planned extra?",
+  "@billMatch_ask_countExtra": {
+    "description": "Web en.json \"billMatch.ask.countExtra\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "billMatch_ask_countExtraFixed": "{bill}: {amount} on {date}. Usually {usual}.",
+  "@billMatch_ask_countExtraFixed": {
+    "description": "Web en.json \"billMatch.ask.countExtraFixed\".",
+    "placeholders": {
+      "bill": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      },
+      "usual": {
+        "type": "String"
+      }
+    }
+  },
+  "billMatch_ask_countExtraRange": "{bill}: {amount} on {date}. Usually {low}–{high}.",
+  "@billMatch_ask_countExtraRange": {
+    "description": "Web en.json \"billMatch.ask.countExtraRange\".",
+    "placeholders": {
+      "bill": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      },
+      "low": {
+        "type": "String"
+      },
+      "high": {
+        "type": "String"
+      }
+    }
+  },
   "billMatch_ask_fixed": "Usually {amount}. Is it this bill?",
   "@billMatch_ask_fixed": {
     "description": "Web en.json \"billMatch.ask.fixed\".",
@@ -5017,6 +5076,10 @@
         "type": "String"
       }
     }
+  },
+  "billMatch_ask_otherAnswers": "Other answers",
+  "@billMatch_ask_otherAnswers": {
+    "description": "Web en.json \"billMatch.ask.otherAnswers\"."
   },
   "billMatch_ask_range": "Usually {low}–{high}. Is it this bill?",
   "@billMatch_ask_range": {
@@ -5202,7 +5265,7 @@
       }
     }
   },
-  "billMatch_row_action": "Match to a bill",
+  "billMatch_row_action": "Match to a bill or debt",
   "@billMatch_row_action": {
     "description": "Web en.json \"billMatch.row.action\"."
   },
@@ -5210,11 +5273,32 @@
   "@billMatch_row_asked": {
     "description": "Web en.json \"billMatch.row.asked\"."
   },
-  "billMatch_row_label": "Always match “{payee}” to",
-  "@billMatch_row_label": {
-    "description": "Web en.json \"billMatch.row.label\".",
+  "billMatch_row_billHint": "New rows named “{payee}” will match the bill too.",
+  "@billMatch_row_billHint": {
+    "description": "Web en.json \"billMatch.row.billHint\".",
     "placeholders": {
       "payee": {
+        "type": "String"
+      }
+    }
+  },
+  "billMatch_row_bills": "Bills",
+  "@billMatch_row_bills": {
+    "description": "Web en.json \"billMatch.row.bills\"."
+  },
+  "billMatch_row_cards": "Paying a card? Use Pay a card on Transactions.",
+  "@billMatch_row_cards": {
+    "description": "Web en.json \"billMatch.row.cards\"."
+  },
+  "billMatch_row_debts": "Debts",
+  "@billMatch_row_debts": {
+    "description": "Web en.json \"billMatch.row.debts\"."
+  },
+  "billMatch_row_linkedDebt": "Paid toward {debt}",
+  "@billMatch_row_linkedDebt": {
+    "description": "Web en.json \"billMatch.row.linkedDebt\".",
+    "placeholders": {
+      "debt": {
         "type": "String"
       }
     }
@@ -5228,9 +5312,30 @@
       }
     }
   },
-  "billMatch_row_noBills": "Add a bill on Budget first.",
-  "@billMatch_row_noBills": {
-    "description": "Web en.json \"billMatch.row.noBills\"."
+  "billMatch_row_nothing": "Add a bill on Budget or a debt on Debt plan first.",
+  "@billMatch_row_nothing": {
+    "description": "Web en.json \"billMatch.row.nothing\"."
+  },
+  "billMatch_row_paidDebt": "Saved. This row is a payment on {debt}.",
+  "@billMatch_row_paidDebt": {
+    "description": "Web en.json \"billMatch.row.paidDebt\".",
+    "placeholders": {
+      "debt": {
+        "type": "String"
+      }
+    }
+  },
+  "billMatch_row_pick": "Match this row to",
+  "@billMatch_row_pick": {
+    "description": "Web en.json \"billMatch.row.pick\"."
+  },
+  "billMatch_row_remove": "Remove",
+  "@billMatch_row_remove": {
+    "description": "Web en.json \"billMatch.row.remove\"."
+  },
+  "billMatch_row_removed": "Removed. The row stays in your account.",
+  "@billMatch_row_removed": {
+    "description": "Web en.json \"billMatch.row.removed\"."
   },
   "billMatch_row_saved": "Saved. New rows with this name will be matched.",
   "@billMatch_row_saved": {
@@ -14023,6 +14128,10 @@
   "@error_transaction_already_planned_check_in": {
     "description": "Web en.json \"error.transaction-already-planned.check-in\"."
   },
+  "error_transaction_pays_a_debt": "This paid toward a debt. Remove that payment first to change the amount or month.",
+  "@error_transaction_pays_a_debt": {
+    "description": "Web en.json \"error.transaction-pays-a-debt\"."
+  },
   "error_transaction_recorded_by_bill": "A bill payment recorded this, so it can't also go in an envelope.",
   "@error_transaction_recorded_by_bill": {
     "description": "Web en.json \"error.transaction-recorded-by-bill\"."
@@ -21689,6 +21798,15 @@
   "transactions_fulfilsBill": "Bill: {name}",
   "@transactions_fulfilsBill": {
     "description": "Web en.json \"transactions.fulfilsBill\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "transactions_fulfilsDebt": "Debt: {name}",
+  "@transactions_fulfilsDebt": {
+    "description": "Web en.json \"transactions.fulfilsDebt\".",
     "placeholders": {
       "name": {
         "type": "String"

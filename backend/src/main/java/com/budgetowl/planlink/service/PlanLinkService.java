@@ -37,10 +37,13 @@ import com.budgetowl.planlink.service.PlanLinkViews.Kind;
 import com.budgetowl.transaction.domain.Transaction;
 import com.budgetowl.transaction.persistence.TransactionRepository;
 import com.budgetowl.transaction.service.OwnedChargeDeletion;
+import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.LocalDate;
+import java.util.Currency;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -146,6 +149,57 @@ public class PlanLinkService implements OwnedChargeDeletion {
             LocalDate dueDate,
             boolean rememberRule,
             boolean recordDebtPayment) {
+        return attachToBill(
+                actorId, transactionId, billId, dueDate, rememberRule, recordDebtPayment, null);
+    }
+
+    /**
+     * What of the debt payment an attach records counts toward a planned extra (#170): the question
+     * "Count the extra $X toward December's planned extra?" answered Yes.
+     */
+    public record PlannedExtraPart(UUID plannedExtraId, BigDecimal part) {
+
+        public PlannedExtraPart {
+            java.util.Objects.requireNonNull(plannedExtraId, "plannedExtraId");
+            java.util.Objects.requireNonNull(part, "part");
+        }
+
+        /** Carries an amount; never printed. */
+        @Override
+        public String toString() {
+            return "PlannedExtraPart[" + plannedExtraId + "]";
+        }
+    }
+
+    /**
+     * The debt in the plan this bill pays off, if any: unarchived, not paid off, in the base
+     * currency. What {@code recordDebtPayment} records against. Read without a lock.
+     */
+    @Transactional(readOnly = true)
+    public Optional<Debt> debtPaidBy(UUID householdId, UUID billId, Currency base) {
+        return debts.payingDebtOf(householdId, billId, base);
+    }
+
+    /**
+     * {@link #attachToBill(UUID, UUID, UUID, LocalDate, boolean, boolean)}, with the recorded debt
+     * payment counting {@code extra} toward a planned extra (#170). The planned extra is checked
+     * where every payment's link is, under the debt's lock and then its own: the same month as the
+     * payment, this debt's or sent here by Let the plan decide, and never past what is left.
+     *
+     * @param extra null for none; needs {@code recordDebtPayment}
+     */
+    @Transactional
+    public Attached attachToBill(
+            UUID actorId,
+            UUID transactionId,
+            UUID billId,
+            LocalDate dueDate,
+            boolean rememberRule,
+            boolean recordDebtPayment,
+            PlannedExtraPart extra) {
+        if (extra != null && !recordDebtPayment) {
+            throw new IllegalArgumentException("a planned extra part needs a debt payment");
+        }
         Household household = memberships.requireWriteAccess(actorId).household();
         CalendarRange.within(dueDate, "dueDate");
         Transaction transaction = lockedAttachable(household, transactionId);
@@ -206,7 +260,9 @@ public class PlanLinkService implements OwnedChargeDeletion {
                                             null,
                                             occurrenceId,
                                             null,
-                                            null),
+                                            null,
+                                            extra == null ? null : extra.plannedExtraId(),
+                                            extra == null ? null : extra.part().toPlainString()),
                                     household.baseCurrency(),
                                     transaction.id())
                             != null;

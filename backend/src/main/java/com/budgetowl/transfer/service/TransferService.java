@@ -425,6 +425,8 @@ public class TransferService {
     /** A transfer leg has no category, so a split bank row is never taken as one (#96). */
     private Transaction asLeg(Transaction row, UUID groupId) {
         splits.requireNotSplit(row);
+        // Every way a row becomes a leg comes through here (#170).
+        splits.requireNotADebtPaymentsMoney(row);
         row.linkToTransfer(groupId);
         row.fileUnder(null);
         row.payTo(null);
@@ -543,6 +545,9 @@ public class TransferService {
                         ErrorCode.TRANSACTION_ALREADY_PLANNED,
                         "one of these rows is money moved to or from an investment");
             }
+            // A debt payment names the row as its money (#170): as a leg it would be a transfer and
+            // a payment at once, and a transfer's edit would move its amount and date.
+            splits.requireNotADebtPaymentsMoney(leg);
             // A bill payment that recorded the row would later move or delete one leg of the
             // pair, or record the payment a second time beside it.
             if (billOccurrences.findByTransaction(householdId, leg.id()).isPresent()) {

@@ -48,6 +48,8 @@ and every plan item can show what fulfilled it.
 | **Add money** to an investment, **From** an account   | money-out transaction + investment move owning it (#161, ADR-0079); not spending                                  | that account down                            |
 | **Take money out** of an investment, **Into** an account | money-in transaction + investment move owning it; not income                                                   | that account up                              |
 | **Moved to / Came from an investment** on a row       | investment move linked to the row (#161); the row needs no category and is in no total                            | none (already recorded)                      |
+| **Match to a bill or debt** on a row, a debt chosen   | debt payment linked to the row (#170), at its amount and date; nothing written; *Remove* keeps the row            | none (already recorded); the debt down       |
+| *Needs you*: **Count the extra?** answered            | the bill date paid by the row + a debt payment linked to it at its whole amount; Yes also counts the extra toward the planned extra (#170) | none (already recorded); the debt down |
 | **Log interest** / the **annual fee** on a card       | spending transaction on the card, category "Interest & fees"                                                      | card down                                    |
 | **Import a statement**                                | transactions; each one that matches something already recorded is merged, not added (below)                       | as imported                                  |
 

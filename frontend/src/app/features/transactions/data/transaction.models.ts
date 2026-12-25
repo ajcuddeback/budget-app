@@ -112,6 +112,8 @@ export interface Transaction {
   goal?: GoalChip | null;
   /** Money moved to or from an investment (#161). Absent from an older server. */
   investment?: InvestmentChip | null;
+  /** The debt payment this row is the money of (#170). Absent from an older server. */
+  debtPayment?: DebtChip | null;
   /**
    * Made the balance match the bank: not income or spending, no payee or category. Only its note
    * can change. Absent from an older server, which reads as `false`.
@@ -183,6 +185,17 @@ export interface InvestmentChip {
   moveId: string;
   kind: 'CONTRIBUTION' | 'WITHDRAWAL';
   /** The move wrote this row (Add money / Take money out): undo it from the investment. */
+  recordedTransaction: boolean;
+}
+
+/**
+ * The debt payment a row is the money of (#170): "Match to a bill or debt" linked it, or the
+ * payment recorded it (`recordedTransaction`, and then deleting the payment deletes the row).
+ */
+export interface DebtChip {
+  debtId: string;
+  name: string;
+  paymentId: string;
   recordedTransaction: boolean;
 }
 
