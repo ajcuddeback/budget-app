@@ -11,6 +11,7 @@ import com.budgetowl.household.domain.Household;
 import java.time.Instant;
 import java.time.YearMonth;
 import java.util.Currency;
+import java.util.UUID;
 import org.junit.jupiter.api.DisplayNameGeneration;
 import org.junit.jupiter.api.DisplayNameGenerator;
 import org.junit.jupiter.api.Test;
@@ -140,6 +141,8 @@ class PayoffPlanTest {
 
     @Test
     void a_snapshot_prints_when_and_in_what_currency_and_nothing_else() {
+        // A fixed id: a random one could itself contain "905" or "3456" and fail the test.
+        UUID id = UUID.fromString("00000000-0000-0000-0000-00000000000a");
         PayoffPlanSnapshot taken =
                 Ids.withId(
                         PayoffPlanSnapshot.of(
@@ -148,10 +151,14 @@ class PayoffPlanTest {
                                 "AVALANCHE",
                                 Money.of("905.00", "GBP"),
                                 YearMonth.of(2029, 5),
-                                Money.of("3456.78", "GBP")));
+                                Money.of("3456.78", "GBP")),
+                        id);
 
         assertThat(taken.toString())
-                .contains("GBP")
+                .isEqualTo(
+                        "PayoffPlanSnapshot[id="
+                                + id
+                                + ", takenAt=2026-11-24T09:00:00Z, currency=GBP]")
                 .doesNotContain("905")
                 .doesNotContain("3456")
                 .doesNotContain("2029-05");

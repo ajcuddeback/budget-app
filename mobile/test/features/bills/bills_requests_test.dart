@@ -476,6 +476,19 @@ void main() {
       expect(old.recordedTransaction, isFalse);
       expect(old.transactionId, isNull);
       expect(old.linkedElsewhere, isFalse);
+      expect(old.receivedWithoutDeposit, isFalse);
+    });
+
+    test('a paycheck received with no deposit says so (#116)', () {
+      final bare = Paycheck.fromJson({
+        'incomeSourceId': 'inc-0001',
+        'payDate': '2026-08-14',
+        'plannedAmount': '1850.0000',
+        'received': true,
+        'receivedAmount': '1850.0000',
+        'receivedWithoutDeposit': true,
+      });
+      expect(bare.receivedWithoutDeposit, isTrue);
     });
 
     test('a received paycheck linked to a deposit it did not record is linkedElsewhere', () {

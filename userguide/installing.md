@@ -455,6 +455,16 @@ If you prefer cron, this line in `crontab -e` does the same as the timer:
 17 3 * * * cd /home/you/budget-owl && deploy/backup.sh --out /mnt/backups/budgetowl --keep 14 --keep-weekly 8 --keep-monthly 12 >/dev/null
 ```
 
+### See that it ran
+
+After each good backup, `deploy/backup.sh` leaves a short note in `deploy/status/last-backup`:
+when the backup finished, its size, whether it's encrypted, and how much room the database's disk
+and the backup folder's disk had. The note names no folder and holds no key. Budget Owl reads it
+and shows it under **Admin**, **System health**, with a reminder if the last backup is more than 2
+days old or a disk is nearly full. A backup that fails leaves a note too, saying when and at which
+step (never the error itself), so System health tells you the next time you look rather than two
+days later. The next good backup clears it. See [Check your server's health](features/check-your-servers-health.md).
+
 ### Restore from a backup
 
 **On a new machine** (the old one died):

@@ -34,8 +34,8 @@ public class MetaRateLimiter {
 
     public static final Duration WINDOW = Duration.ofMinutes(1);
 
-    /** Beyond this many tracked addresses the expired windows are dropped rather than grown. */
-    private static final int MAXIMUM_TRACKED_CALLERS = 10_000;
+    /** Beyond this many tracked addresses, expired windows are dropped, then new ones refused. */
+    static final int MAXIMUM_TRACKED_CALLERS = 10_000;
 
     private final Map<String, Window> windows = new ConcurrentHashMap<>();
     private final Clock clock;
@@ -52,7 +52,14 @@ public class MetaRateLimiter {
      */
     public void requireAllowed(String clientAddress) {
         Instant now = clock.instant();
-        prune(now);
+        if (!windows.containsKey(clientAddress) && windows.size() >= MAXIMUM_TRACKED_CALLERS) {
+            windows.values().removeIf(window -> !window.endsAfter(now));
+            if (windows.size() >= MAXIMUM_TRACKED_CALLERS) {
+                // A hard cap: past it a new address is refused, never stored, so a flood of
+                // addresses cannot grow the map without bound.
+                throw new RateLimitedException(WINDOW);
+            }
+        }
         Window window =
                 windows.compute(
                         clientAddress,
@@ -73,13 +80,6 @@ public class MetaRateLimiter {
     /** How many addresses have a window. For the bound's test; no route reaches it. */
     int trackedCallers() {
         return windows.size();
-    }
-
-    private void prune(Instant now) {
-        if (windows.size() < MAXIMUM_TRACKED_CALLERS) {
-            return;
-        }
-        windows.values().removeIf(window -> !window.endsAfter(now));
     }
 
     private record Window(Instant endsAt, int calls) {

@@ -1,5 +1,6 @@
 import 'package:budget_owl/core/routing/destinations.dart';
 import 'package:budget_owl/core/session/session.dart';
+import 'package:budget_owl/features/admin/presentation/system_health_screen.dart';
 import 'package:budget_owl/features/assets/presentation/asset_values_screen.dart';
 import 'package:budget_owl/features/assets/presentation/holding_route.dart';
 import 'package:budget_owl/features/assets/presentation/investment_holdings_screen.dart';
@@ -13,6 +14,7 @@ import 'package:budget_owl/features/debt/presentation/debt_detail_screen.dart';
 import 'package:budget_owl/features/goals/presentation/goal_detail_screen.dart';
 import 'package:budget_owl/features/more/presentation/more_screen.dart';
 import 'package:budget_owl/features/planner/presentation/scenario_screen.dart';
+import 'package:budget_owl/features/preferences/presentation/notifications_screen.dart';
 import 'package:budget_owl/l10n/gen/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -111,6 +113,12 @@ final Map<String, List<RouteBase>> _detailRoutes = {
       },
     ),
   ],
+  // Notifications (ADR-0074): the member's own, under Preferences as the web's section is.
+  '/more/preferences': [
+    GoRoute(path: 'notifications', builder: (_, _) => const NotificationsScreen()),
+  ],
+  // System health (ADR-0070), under Admin so the administrator-only redirect above covers it.
+  '/more/admin': [GoRoute(path: 'health', builder: (_, _) => const SystemHealthScreen())],
   '/more/goals': [
     GoRoute(
       path: ':id',

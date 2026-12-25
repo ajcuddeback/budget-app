@@ -6,6 +6,7 @@ import 'package:budget_owl/core/session/session.dart';
 import 'package:budget_owl/features/assets/domain/asset.dart';
 import 'package:budget_owl/features/assets/domain/net_worth_history.dart';
 import 'package:budget_owl/features/assets/domain/sale.dart';
+import 'package:budget_owl/features/assets/domain/vehicle.dart';
 import 'package:budget_owl/features/whats_new/data/release_notes.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -72,6 +73,21 @@ final livePricesProvider = NotifierProvider.autoDispose<LivePricesResource, Snap
   LivePricesResource.new,
 );
 
+/// `GET /api/house-price-index` — whether a home may follow the index, and the areas it may follow
+/// (#150). A server a release behind answers `404`; the sheet then offers no index.
+final class HousePriceIndexResource extends CachedResource<HousePriceIndex> {
+  @override
+  String get path => '/api/house-price-index';
+
+  @override
+  HousePriceIndex decode(JsonMap json) => HousePriceIndex.fromJson(json);
+}
+
+final housePriceIndexProvider =
+    NotifierProvider.autoDispose<HousePriceIndexResource, Snapshot<HousePriceIndex>>(
+      HousePriceIndexResource.new,
+    );
+
 /// Every write the asset screens make, each sent only when writes are on. Nothing is queued; after
 /// a success every screen re-reads.
 final class AssetsWriter {
@@ -132,9 +148,46 @@ final class AssetsWriter {
   /// Undoes a whole sale of a non-metal asset, and removes only the transaction it recorded.
   Future<void> undoSale(String assetId) =>
       _send('DELETE', '/api/assets/${Uri.encodeComponent(assetId)}/sale', null);
+
+  /// A car's details and its estimated value, saved together (#151).
+  Future<void> saveVehicle(Asset asset, VehicleForm form) => _send(
+    'PUT',
+    '/api/assets/${Uri.encodeComponent(asset.id)}/vehicle',
+    vehicleBody(asset, form),
+  );
+
+  /// Asks the server to decode a VIN: the server, never the phone, calls NHTSA, and only on this
+  /// tap (ADR-0073). Nothing is saved, so no screen needs to re-read.
+  Future<VinDecoded> lookUpVin(String vin) async {
+    if (!_ref.read(reachabilityProvider).canWrite) throw const AppError.offline();
+    final api = _ref.read(apiClientProvider);
+    if (api == null) throw const AppError.unexpected();
+    final answer = await api.write('POST', '/api/vin-lookup', body: {'vin': vin});
+    if (answer == null) throw const AppError.unexpected();
+    try {
+      return VinDecoded.fromJson(answer);
+    } on UnexpectedJson {
+      throw const AppError.unexpected();
+    }
+  }
 }
 
 final assetsWriterProvider = Provider<AssetsWriter>(AssetsWriter.new);
+
+/// `GET /api/vin-lookup` — whether the administrator has VIN lookup on, and where a VIN would go.
+/// A server a release behind answers 404, which reads as "no Look up".
+final class VinLookupResource extends CachedResource<VinLookupStatus> {
+  @override
+  String get path => '/api/vin-lookup';
+
+  @override
+  VinLookupStatus decode(JsonMap json) => VinLookupStatus.fromJson(json);
+}
+
+final vinLookupProvider =
+    NotifierProvider.autoDispose<VinLookupResource, Snapshot<VinLookupStatus>>(
+      VinLookupResource.new,
+    );
 
 /// Whether the server has Sell, Add more with money, the opening price and the `status` filter
 /// (#103), read from its release notes ([serverHasSale]). False while they are unread, and on a

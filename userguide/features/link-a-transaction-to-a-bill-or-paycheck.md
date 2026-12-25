@@ -125,6 +125,14 @@ out, **Link to a paycheck** on money in.
    You'll see a message that the paycheck is marked received. The amount that arrived is the
    amount of the deposit. Select **Not now** instead to leave the transaction as it is.
 
+### A paycheck you already marked received
+
+If you marked a paycheck received without adding or choosing its deposit, its row on **Bills &
+Income** says **No deposit**. You can still link the deposit when it shows up in **Transactions**.
+In the steps above, that paycheck is in the list with the tag **Received, no deposit**. Pick it and
+select **Mark paycheck received**. The paycheck is counted once, at the amount of the deposit, and
+the **No deposit** tag goes.
+
 ## See what a transaction counts as, and unlink it
 
 A linked row has a tag under it, such as **Bill: Rent** or **Paycheck: Salary**, and its button

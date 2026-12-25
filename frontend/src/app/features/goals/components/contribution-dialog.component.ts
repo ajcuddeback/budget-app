@@ -21,7 +21,7 @@ import { ModalDirective } from '../../../shared/components/modal.directive';
 import { applyServerFieldErrors } from '../../../shared/forms/validators';
 import { Account } from '../../accounts/data/account.models';
 import { Goal } from '../data/goal.models';
-import { ContributionFormValue, Direction } from '../data/goal-patch';
+import { ContributionFormValue, Direction, Said } from '../data/goal-patch';
 import { BankRowOfferComponent } from '../../bank/pages/bank-row-offer.component';
 import { leg, legsOf } from '../../bank/data/bank-legs';
 
@@ -93,6 +93,24 @@ export class ContributionDialogComponent {
     return kept !== null && this.accounts().some((account) => account.id === kept.id)
       ? kept.id
       : '';
+  });
+
+  /**
+   * What taking money out into another account records (#93): a transfer out of the goal's own
+   * account, or the money arriving when the goal is kept in none. Null when nothing moves, where
+   * the "Recorded against the goal only" note says so instead.
+   */
+  protected readonly intoHint = computed((): Said | null => {
+    const into = this.into();
+    const kept = this.keptIn();
+    const named = this.accounts().find((account) => account.id === into);
+    if (this.direction() !== 'out' || !named || named.id === kept?.id) {
+      return null;
+    }
+    if (kept) {
+      return { key: 'goals.withdraw.intoHint', params: { from: kept.name, account: named.name } };
+    }
+    return { key: 'goals.withdraw.intoDepositHint', params: { account: named.name } };
   });
 
   /** "From" (docs/features/money-flow.md, step 3): setting aside, on a goal kept in an account. */

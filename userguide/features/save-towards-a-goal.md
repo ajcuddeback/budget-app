@@ -123,7 +123,10 @@ Sometimes you need some of it back, such as for a vet bill out of your emergency
    It starts on the goal's own account, because that's where the money already is. With that
    choice, or **Not into an account**, only the goal's figure changes, and the window says so.
    Choose a different account, such as Everyday Checking, and Budget Owl records the money as going
-   into that account too.
+   into that account too. The window says what it records under **Into**: a transfer from the goal's
+   own account, so both balances move, or, for a goal kept in no account, the money arriving.
+
+   ![The Take money out window with Into set to Everyday Checking, and under it: Also records the transfer from Emergency Fund into Everyday Checking, so both balances move.](../images/save-towards-a-goal--take-out-into-other.png)
 
 5. Select **Take out**.
 

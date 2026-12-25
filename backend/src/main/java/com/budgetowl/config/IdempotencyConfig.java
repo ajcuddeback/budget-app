@@ -20,7 +20,6 @@ import org.springframework.scheduling.concurrent.ThreadPoolTaskScheduler;
 public class IdempotencyConfig {
 
     private static final Duration FIRST_RUN = Duration.ofMinutes(2);
-    private static final Duration EVERY = Duration.ofHours(1);
 
     @Configuration
     @ConditionalOnBooleanProperty(
@@ -50,7 +49,7 @@ public class IdempotencyConfig {
         public void afterSingletonsInstantiated() {
             scheduler.initialize();
             scheduler.scheduleWithFixedDelay(
-                    this::runQuietly, Instant.now().plus(FIRST_RUN), EVERY);
+                    this::runQuietly, Instant.now().plus(FIRST_RUN), IdempotencyPurge.EVERY);
         }
 
         /** A failed run is retried at the next turn; it must not cancel the schedule. */

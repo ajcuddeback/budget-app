@@ -59,13 +59,10 @@ fi
 # silent: a stale server serving an OLD BUILD answers every check, and the run goes green against
 # code nobody is looking at. Non-negotiable #8 exists because a green suite does not prove the
 # page renders; a green suite against the wrong build does not prove anything at all.
-SERVER_PID=""
-cleanup() {
-  # Negative PID is the process GROUP. setsid below makes the child a group leader, so its pid
-  # and the group id are the same number, and this reaches ng serve as well as npm.
-  [ -n "$SERVER_PID" ] && kill -- "-$SERVER_PID" 2>/dev/null
-}
-trap cleanup EXIT
+# The start, the stop and the refusal live in tools/dev-server.sh, shared with
+# userguide-capture.sh, and `tools/dev-server.sh --selfcheck` proves a stop frees the port.
+. "$ROOT/tools/dev-server.sh"
+trap 'dev_server_stop "$URL"' EXIT
 
 if [ "$SERVE" -eq 1 ]; then
   if [ ! -f "$ROOT/frontend/package.json" ]; then
@@ -74,21 +71,14 @@ if [ "$SERVE" -eq 1 ]; then
   # Asked to start a server, and something is already answering. Do NOT quietly use it: whatever
   # it is serving was built by somebody else, from some other commit, and a pass or a fail against
   # it means nothing. Say what it is and refuse.
-  if curl -fsS --max-time 2 "$URL" >/dev/null 2>&1; then
-    echo "--serve was asked for, but something is already serving $URL." >&2
-    echo "That is usually a dev server leaked by an earlier run. This run would test ITS build," >&2
-    echo "not yours, so it is refused. Stop it and try again:" >&2
-    echo >&2
-    echo "  pkill -f 'ng serve'" >&2
-    echo >&2
+  if ! dev_server_refuse_existing "$URL"; then
     echo "Or point this run at it deliberately: tools/ui-check.sh --url $URL" >&2
     exit 1
   fi
   echo "Starting the Angular dev server..."
   # The log lives beside the artifacts directory, which does not exist until the run creates it.
   mkdir -p "$UI_OUT_DIR"
-  setsid sh -c "cd '$ROOT/frontend' && npm start" >"$UI_OUT_DIR/../dev-server.log" 2>&1 &
-  SERVER_PID=$!
+  dev_server_start "$UI_OUT_DIR/../dev-server.log" "$ROOT/frontend" || exit 1
 fi
 
 # ------------------------------------------------------------ wait for the app

@@ -1,7 +1,11 @@
 package com.budgetowl.idempotency.service;
 
+import com.budgetowl.common.jobs.BackgroundJobs;
+import com.budgetowl.common.jobs.JobRecorder;
+import com.budgetowl.common.jobs.JobResult;
 import com.budgetowl.idempotency.persistence.IdempotencyKeyRepository;
 import java.time.Clock;
+import java.time.Duration;
 import java.time.Instant;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -31,17 +35,34 @@ public class IdempotencyPurge {
     private final TransactionTemplate transaction;
     private final Clock clock;
 
+    /** The run record System health reads (ADR-0070). */
+    private final JobRecorder job;
+
+    /** This job's key on the wire. */
+    public static final String JOB_KEY = "IDEMPOTENCY_PURGE";
+
+    /** How often the scheduler runs it. */
+    public static final Duration EVERY = Duration.ofHours(1);
+
     public IdempotencyPurge(
-            IdempotencyKeyRepository keys, PlatformTransactionManager transactions, Clock clock) {
+            IdempotencyKeyRepository keys,
+            PlatformTransactionManager transactions,
+            Clock clock,
+            BackgroundJobs jobs) {
         this.keys = keys;
         this.transaction = new TransactionTemplate(transactions);
         this.clock = clock;
+        this.job = jobs.register(JOB_KEY, EVERY);
     }
 
     /**
      * @return how many rows were deleted
      */
     public int purgeExpired() {
+        return job.run(this::purge, deleted -> JobResult.SUCCEEDED);
+    }
+
+    private int purge() {
         Instant cutoff = clock.instant().minus(IdempotencyService.RETENTION);
         int total = 0;
         for (int batch = 0; batch < MAXIMUM_BATCHES; batch++) {

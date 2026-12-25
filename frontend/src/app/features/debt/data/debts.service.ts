@@ -165,7 +165,7 @@ export class DebtsService {
     );
   }
 
-  /** Removes an old statement. Only one the server marked `removable`; anything else is `409`. */
+  /** Removes a kept balance. Only one the server marked `removable`; anything else is `409`. */
   removePastBalance(id: string, anchorId: string): Observable<void> {
     return this.http.delete<void>(
       `${BASE}/${encodeURIComponent(id)}/past-balances/${encodeURIComponent(anchorId)}`,

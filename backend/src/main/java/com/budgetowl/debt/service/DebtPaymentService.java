@@ -9,6 +9,7 @@ import com.budgetowl.common.ErrorCode;
 import com.budgetowl.common.InvalidRequestException;
 import com.budgetowl.common.Money;
 import com.budgetowl.common.NotFoundException;
+import com.budgetowl.common.web.PageResponse;
 import com.budgetowl.debt.domain.Debt;
 import com.budgetowl.debt.domain.DebtPayment;
 import com.budgetowl.debt.domain.DebtPlannedExtra;
@@ -38,7 +39,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
@@ -1313,12 +1313,7 @@ public class DebtPaymentService {
     }
 
     private static Pageable pageable(int page, int size) {
-        int clamped =
-                Math.clamp(
-                        size <= 0 ? com.budgetowl.common.web.PageResponse.DEFAULT_SIZE : size,
-                        1,
-                        com.budgetowl.common.web.PageResponse.MAXIMUM_SIZE);
-        return PageRequest.of(Math.max(page, 0), clamped);
+        return PageResponse.request(page, size);
     }
 
     private Debt require(UUID debtId, UUID householdId) {

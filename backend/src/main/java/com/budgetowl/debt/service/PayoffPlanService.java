@@ -458,8 +458,9 @@ public class PayoffPlanService {
 
     /**
      * Where <b>Let the plan decide</b> pays in each month (#134), from the plan's own projection
-     * with the household's planned extras: the first rung that takes roll-over and still owes at
-     * the start of the month. Derived on every read and never stored.
+     * with the household's planned extras: the first rung that takes roll-over and still owes after
+     * the plan's own payments that month, where a saved row's money lands (#146). Derived on every
+     * read and never stored.
      *
      * @param plan the plan row, or null for a household with none
      * @param facts the household's debts, as the caller derived them
@@ -468,14 +469,14 @@ public class PayoffPlanService {
     public java.util.function.Function<YearMonth, PlannedExtraView.Target> poolTargets(
             PlanRow plan, Currency base, List<DebtFacts> facts, PlannedExtraBook book) {
         PoolTargets pool = projected(plan, base, facts, book).pool();
-        return pool::at;
+        return pool::landsIn;
     }
 
     /** The same over the household's own plan row. */
     @Transactional(readOnly = true)
     public java.util.function.Function<YearMonth, PlannedExtraView.Target> poolTargets(
             Household household, List<DebtFacts> facts, PlannedExtraBook book) {
-        return projected(household, facts, book).pool()::at;
+        return projected(household, facts, book).pool()::landsIn;
     }
 
     /**
@@ -531,7 +532,7 @@ public class PayoffPlanService {
             planned =
                     Optional.of(
                             plan.extraAmount(base)
-                                    .plus(freedIn(plan.freedSince(), facts, base, month))
+                                    .plus(freedSince(plan.freedSince(), facts, base, month))
                                     .plus(rolledOn));
         } else if (spends && rolledOn.isPositive()) {
             planned = Optional.of(rolledOn);
@@ -1447,7 +1448,7 @@ public class PayoffPlanService {
             byId.put(debt.id(), debt);
         }
         return PlannedExtraViews.of(
-                book, household.baseCurrency(), byId, pool::at, plannedSpent, true);
+                book, household.baseCurrency(), byId, pool::landsIn, plannedSpent, true);
     }
 
     /**
@@ -1503,7 +1504,7 @@ public class PayoffPlanService {
         Money committed =
                 totalMinimums(inCurrency)
                         .plus(
-                                freedIn(
+                                freedSince(
                                         plan == null ? null : plan.freedSince(),
                                         all,
                                         currency,
@@ -1572,10 +1573,10 @@ public class PayoffPlanService {
      */
     private static Money freedIn(
             PayoffPlan plan, List<DebtFacts> facts, Currency currency, YearMonth month) {
-        return freedIn(plan == null ? null : plan.freedSince(), facts, currency, month);
+        return freedSince(plan == null ? null : plan.freedSince(), facts, currency, month);
     }
 
-    private static Money freedIn(
+    private static Money freedSince(
             Instant freedSince, List<DebtFacts> facts, Currency currency, YearMonth month) {
         for (DebtFacts debt : facts) {
             if (debt.isInThePlan() && debt.debt().currency().equals(currency)) {

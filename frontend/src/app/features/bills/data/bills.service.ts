@@ -1,8 +1,10 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
+import { Page } from '../../../core/auth.models';
 import {
   Bill,
+  BillSuggestion,
   BillTermsRow,
   BillOccurrence,
   BillsPage,
@@ -47,6 +49,27 @@ export class BillsService {
 
   create(request: CreateBillRequest): Observable<Bill> {
     return this.http.post<Bill>(BASE, request);
+  }
+
+  /** #98: steady charges with no bill. `today` is the device's own date (ADR-0043). */
+  suggestions(today: string): Observable<Page<BillSuggestion>> {
+    return this.http.get<Page<BillSuggestion>>('/api/bill-suggestions', { params: { today } });
+  }
+
+  /** "Not a bill": that payee is not offered again. */
+  dismissSuggestion(payeeId: string): Observable<void> {
+    return this.http.post<void>('/api/bill-suggestions/dismissals', { payeeId });
+  }
+
+  undismissSuggestion(payeeId: string): Observable<void> {
+    return this.http.delete<void>(
+      `/api/bill-suggestions/dismissals/${encodeURIComponent(payeeId)}`,
+    );
+  }
+
+  /** "Already have it": this payee's charges on this account pay that bill. */
+  linkSuggestion(payeeId: string, accountId: string, billId: string): Observable<void> {
+    return this.http.post<void>('/api/bill-suggestions/links', { payeeId, accountId, billId });
   }
 
   update(id: string, request: UpdateBillRequest): Observable<Bill> {

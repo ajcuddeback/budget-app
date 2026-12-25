@@ -537,6 +537,7 @@ final class Paycheck {
     this.receivedAmount,
     this.transactionId,
     this.recordedTransaction = false,
+    this.receivedWithoutDeposit = false,
   });
 
   factory Paycheck.fromJson(JsonMap json) => Paycheck(
@@ -548,6 +549,8 @@ final class Paycheck {
     // Both absent from a server older than #87: read as none, so nothing new is offered or shown.
     transactionId: json.stringOrNull('transactionId'),
     recordedTransaction: json.booleanOr('recordedTransaction', fallback: false),
+    // Absent from a server older than #116: read as false, so no tag is shown.
+    receivedWithoutDeposit: json.booleanOr('receivedWithoutDeposit', fallback: false),
   );
 
   final String incomeSourceId;
@@ -565,6 +568,9 @@ final class Paycheck {
 
   /// True when marking it received wrote that deposit: undoing it deletes it.
   final bool recordedTransaction;
+
+  /// Received with no deposit behind it (#116): a deposit can still be linked, which fills it in.
+  final bool receivedWithoutDeposit;
 
   /// Received and linked to a transaction it did not record: not this paycheck's to move, so the
   /// server would refuse a change (`income-deposit-linked`) and the sheet offers no choice.

@@ -42,7 +42,7 @@ test('@doc the Admin screen: see who can sign in to your server', async ({ page,
   await expect(page.getByRole('heading', { name: 'Administration', level: 1 })).toBeVisible();
   await doc.capture(
     'admin-page',
-    'The whole Administration screen: This instance with Live metal prices, Signing in, and Accounts.',
+    'The whole Administration screen: This instance with Live metal prices, System health, Signing in, and Accounts.',
     { fullPage: true },
   );
 

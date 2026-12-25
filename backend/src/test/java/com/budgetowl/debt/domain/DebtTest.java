@@ -387,6 +387,248 @@ class DebtTest {
         assertThat(printed).contains(debt.id().toString());
     }
 
+    @Test
+    void a_revolving_debt_holds_its_own_limit_in_its_currency() {
+        Debt debt = visa(household());
+
+        debt.setCreditLimit(Money.of("8000.00", "GBP"));
+
+        assertThat(debt.creditLimit()).contains(Money.of("8000.00", "GBP"));
+    }
+
+    @Test
+    void a_debt_has_no_limit_until_one_is_entered_and_none_once_it_is_cleared() {
+        Debt debt = visa(household());
+        assertThat(debt.creditLimit()).isEmpty();
+        debt.setCreditLimit(Money.of("8000.00", "GBP"));
+
+        debt.setCreditLimit(null);
+
+        assertThat(debt.creditLimit()).isEmpty();
+    }
+
+    @Test
+    void a_limit_is_positive_or_absent() {
+        Debt debt = visa(household());
+
+        assertThatIllegalArgumentException()
+                .isThrownBy(() -> debt.setCreditLimit(Money.of("0.00", "GBP")))
+                .withMessageContaining("positive");
+        assertThatIllegalArgumentException()
+                .isThrownBy(() -> debt.setCreditLimit(Money.of("-1.00", "GBP")));
+        assertThat(debt.creditLimit()).isEmpty();
+    }
+
+    @Test
+    void a_limit_of_one_minor_unit_is_a_limit() {
+        Debt debt = visa(household());
+
+        debt.setCreditLimit(Money.of("0.01", "GBP"));
+
+        assertThat(debt.creditLimit()).contains(Money.of("0.01", "GBP"));
+    }
+
+    @Test
+    void a_limit_in_another_currency_is_refused() {
+        Debt debt = visa(household());
+
+        assertThatExceptionOfType(CurrencyMismatchException.class)
+                .isThrownBy(() -> debt.setCreditLimit(Money.of("8000.00", "EUR")));
+        assertThat(debt.creditLimit()).isEmpty();
+    }
+
+    @Test
+    void an_installment_debt_has_no_limit() {
+        Debt loan = visa(household());
+        loan.reclassify(DebtKind.INSTALLMENT);
+
+        assertThatIllegalArgumentException()
+                .isThrownBy(() -> loan.setCreditLimit(Money.of("8000.00", "GBP")))
+                .withMessageContaining("revolving");
+        assertThat(loan.creditLimit()).isEmpty();
+    }
+
+    @Test
+    void reclassifying_as_installment_drops_the_limit() {
+        Debt debt = visaWithLimit();
+
+        debt.reclassify(DebtKind.INSTALLMENT);
+
+        assertThat(debt.creditLimit()).isEmpty();
+    }
+
+    @Test
+    void reclassifying_as_revolving_again_keeps_the_limit() {
+        Debt debt = visaWithLimit();
+
+        debt.reclassify(DebtKind.CREDIT_CARD);
+
+        assertThat(debt.creditLimit()).contains(Money.of("8000.00", "GBP"));
+    }
+
+    @Test
+    void retyping_as_an_installment_type_drops_the_limit() {
+        Debt debt = visaWithLimit();
+
+        debt.retype(DebtType.of(DebtKind.INSTALLMENT));
+
+        assertThat(debt.creditLimit()).isEmpty();
+    }
+
+    @Test
+    void retyping_as_a_revolving_type_keeps_the_limit() {
+        Debt debt = visaWithLimit();
+
+        debt.retype(DebtType.of(DebtKind.CREDIT_CARD));
+
+        assertThat(debt.creditLimit()).contains(Money.of("8000.00", "GBP"));
+    }
+
+    @Test
+    void what_a_bill_carries_beyond_the_minimum_is_held_in_the_debts_currency() {
+        Debt debt = visa(household());
+
+        debt.setEscrowPerPayment(Money.of("210.00", "GBP"));
+        debt.setInsurancePerPayment(Money.of("35.00", "GBP"));
+        debt.setFeesPerPayment(Money.of("0.00", "GBP"));
+        debt.setExtraPerMonth(Money.of("50.00", "GBP"));
+
+        assertThat(debt.escrowPerPayment()).contains(Money.of("210.00", "GBP"));
+        assertThat(debt.insurancePerPayment()).contains(Money.of("35.00", "GBP"));
+        assertThat(debt.feesPerPayment()).contains(Money.of("0.00", "GBP"));
+        assertThat(debt.extraPerMonth()).contains(Money.of("50.00", "GBP"));
+    }
+
+    @Test
+    void a_bill_split_amount_is_cleared_with_null() {
+        Debt debt = visa(household());
+        debt.setEscrowPerPayment(Money.of("210.00", "GBP"));
+
+        debt.setEscrowPerPayment(null);
+
+        assertThat(debt.escrowPerPayment()).isEmpty();
+    }
+
+    @Test
+    void a_bill_split_amount_is_never_negative() {
+        Debt debt = visa(household());
+
+        assertThatIllegalArgumentException()
+                .isThrownBy(() -> debt.setFeesPerPayment(Money.of("-0.01", "GBP")))
+                .withMessageContaining("fees amount cannot be negative");
+        assertThat(debt.feesPerPayment()).isEmpty();
+    }
+
+    @Test
+    void a_bill_split_amount_in_another_currency_is_refused() {
+        Debt debt = visa(household());
+
+        assertThatExceptionOfType(CurrencyMismatchException.class)
+                .isThrownBy(() -> debt.setInsurancePerPayment(Money.of("35.00", "EUR")));
+        assertThat(debt.insurancePerPayment()).isEmpty();
+    }
+
+    @Test
+    void a_confirmed_split_stays_confirmed_while_the_same_bill_pays_the_minimum() {
+        Debt debt = visa(household());
+        java.util.UUID bill = java.util.UUID.randomUUID();
+        debt.minimumPaidBy(bill);
+        debt.confirmBillSplit();
+
+        debt.minimumPaidBy(bill);
+
+        assertThat(debt.billSplitConfirmed()).isTrue();
+    }
+
+    @Test
+    void a_different_bill_is_a_different_split_and_must_be_confirmed_again() {
+        Debt debt = visa(household());
+        debt.minimumPaidBy(java.util.UUID.randomUUID());
+        debt.confirmBillSplit();
+
+        debt.minimumPaidBy(java.util.UUID.randomUUID());
+
+        assertThat(debt.billSplitConfirmed()).isFalse();
+    }
+
+    @Test
+    void an_original_term_is_one_to_six_hundred_months_or_none() {
+        Debt debt = visa(household());
+
+        debt.setOriginalTermMonths(1);
+        assertThat(debt.originalTermMonths()).contains(1);
+        debt.setOriginalTermMonths(600);
+        assertThat(debt.originalTermMonths()).contains(600);
+        debt.setOriginalTermMonths(null);
+        assertThat(debt.originalTermMonths()).isEmpty();
+    }
+
+    @Test
+    void an_original_term_outside_one_to_six_hundred_months_is_refused() {
+        Debt debt = visa(household());
+
+        assertThatIllegalArgumentException().isThrownBy(() -> debt.setOriginalTermMonths(0));
+        assertThatIllegalArgumentException().isThrownBy(() -> debt.setOriginalTermMonths(601));
+        assertThat(debt.originalTermMonths()).isEmpty();
+    }
+
+    @Test
+    void a_debt_reads_its_balance_only_from_an_account_it_is_held_at() {
+        Debt unheld = visa(household());
+        Debt held = visa(household());
+        held.heldAt(java.util.UUID.randomUUID());
+
+        held.takeBalanceFromAccount();
+
+        assertThat(held.isBalanceFromAccount()).isTrue();
+        assertThatExceptionOfType(IllegalStateException.class)
+                .isThrownBy(unheld::takeBalanceFromAccount);
+        assertThat(unheld.isBalanceFromAccount()).isFalse();
+    }
+
+    @Test
+    void a_debt_may_refuse_a_roll_over_and_take_it_back() {
+        Debt debt = visa(household());
+        assertThat(debt.noRollOver()).isFalse();
+
+        debt.takeNoRollOver(true);
+        assertThat(debt.noRollOver()).isTrue();
+
+        debt.takeNoRollOver(false);
+        assertThat(debt.noRollOver()).isFalse();
+    }
+
+    @Test
+    void a_pay_address_is_kept_when_acceptable_and_refused_when_not() {
+        Debt debt = visa(household());
+
+        debt.payAt("https://bank.example.com/pay");
+        assertThat(debt.payUrl()).contains("https://bank.example.com/pay");
+
+        assertThatIllegalArgumentException().isThrownBy(() -> debt.payAt("javascript:alert(1)"));
+        assertThat(debt.payUrl()).contains("https://bank.example.com/pay");
+
+        debt.payAt(null);
+        assertThat(debt.payUrl()).isEmpty();
+    }
+
+    @Test
+    void touching_always_moves_the_updated_time_forward() {
+        Debt debt = visa(household());
+
+        debt.touch();
+        assertThat(debt.updatedAt()).isEqualTo(Instant.EPOCH);
+
+        debt.touch();
+        assertThat(debt.updatedAt()).isEqualTo(Instant.EPOCH.plusNanos(1_000));
+    }
+
+    private static Debt visaWithLimit() {
+        Debt debt = visa(household());
+        debt.setCreditLimit(Money.of("8000.00", "GBP"));
+        return debt;
+    }
+
     private static Household household() {
         return Ids.withId(Household.named("Home", GBP));
     }

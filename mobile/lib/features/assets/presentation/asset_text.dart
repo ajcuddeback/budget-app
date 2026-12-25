@@ -68,13 +68,54 @@ String valueSource(BuildContext context, Asset asset, DateTime now) {
       return asset.value == null ? l.assets_invest_noneYet : l.assets_invest_fromHoldings;
     }
   }
+  final estimated = estimateText(context, asset);
+  if (estimated != null) return estimated;
   final asOf = asset.valueAsOf;
   if (asOf == null) return l.assets_noValue;
+  if (asset.valueSource == 'INDEX') {
+    // An estimate, said as one, with the area and the quarter it comes from (#150).
+    final place = asset.homeIndex?.placeName;
+    final period = asset.homeIndex?.period;
+    return place != null && period != null
+        ? l.assets_index_estimated(place, quarterText(period))
+        : l.assets_index_estimatedOn(context.date(CalendarDate.parse(asOf)));
+  }
   if (asset.valueSource == 'BANK') {
     // A market value the bank reported: a valuation, never money moving (rule 32a).
     return l.assets_invest_fromBank(context.date(CalendarDate.parse(asOf)));
   }
   return l.assets_updated(monthText(asOf.substring(0, 7), context.localeName));
+}
+
+/// A car on its depreciation curve (#151): "Estimated: bought for $32,000.00 in March 2023, about
+/// 15% a year". Null with no estimate on, or from a server a release behind.
+String? estimateText(BuildContext context, Asset asset) {
+  final l = context.l10n;
+  final v = asset.vehicle;
+  final start = v?.estimateStartValue;
+  final on = v?.estimateStartDate;
+  final rate = v?.estimateRate;
+  if (asset.estimate != 'DEPRECIATION' || start == null || on == null || rate == null) return null;
+  final price = _money(context, start, asset.currency);
+  final month = monthText(on.substring(0, 7), context.localeName);
+  return v!.estimateFrom == 'VALUE'
+      ? l.assets_estimated_value(price, month, trimDecimal(rate))
+      : l.assets_estimated_purchase(price, month, trimDecimal(rate));
+}
+
+/// `2026-Q3` → `2026 Q3`, as the screen says a quarter.
+String quarterText(String period) => period.replaceFirst('-', ' ');
+
+/// The line under a home that follows the house price index, when the value line does not already
+/// say it: waiting for figures newer than its start, or held back. Null otherwise.
+String? homeIndexText(BuildContext context, Asset asset) {
+  final l = context.l10n;
+  final index = asset.homeIndex;
+  if (!asset.followsIndex || index == null) return null;
+  if (index.heldBack) return l.assets_index_heldBack;
+  if (asset.valueSource == 'INDEX') return null;
+  final place = index.placeName;
+  return place == null ? l.assets_index_waitingNoPlace : l.assets_index_waiting(place);
 }
 
 /// "79.88 g, purity 0.9167 · Gold", or null for anything that is not a metal holding.

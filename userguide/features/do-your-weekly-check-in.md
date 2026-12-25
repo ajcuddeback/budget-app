@@ -140,13 +140,9 @@ category, and a bill you didn't answer stays due.
 
 ## Remove a payee you told it to remember
 
-1. Go to **Categories**, and select **Show payee rules** near the foot of the page.
-
-   ![Payee rules on the Categories page: SQ *BLUE BOTTLE files under Eating Out, with a Remove button.](../images/do-your-weekly-check-in--payee-rules.png)
-
-2. Select **Remove** beside the payee.
-
-   You'll see _"The rule was removed."_ The next check-in asks about that payee again.
+**Always file this payee here** makes a rule. It also files that payee's new rows from your bank and
+your imports. To change it or remove it, go to **Categories** and select **Manage rules**. See
+[File new rows with rules](file-new-rows-with-rules.md).
 
 A bill Budget Owl remembers a payee for shows **Mapped** under its name on **Budget**, with an
 **Unmap** button that does the same for bills.

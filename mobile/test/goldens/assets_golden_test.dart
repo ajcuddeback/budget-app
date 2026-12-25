@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../support/asset_values_shape.dart';
 import '../support/fixture_server.dart';
 import '../support/harness.dart';
+import '../support/home_index_shape.dart';
 import '../support/many_metals.dart';
 import '../support/metal_fold_steps.dart';
 import '../support/metal_history_shape.dart';
@@ -139,6 +140,37 @@ final List<Scenario> scenarios = [
     await scrollTo(tester, 'Precious metals');
     await toggleMetal(tester, 'GOLD');
     await tapVisible(tester, find.bySemanticsLabel('Edit Gold sovereigns'));
+    return phone;
+  }),
+
+  // A home following the house price index (#150): its card, and its sheet with the box ticked.
+  Scenario('assets-home-index', bothThemes, (tester, v) async {
+    final server = FixtureServer.load('assets', state: 'plans')
+      ..transform = withHome(following: true)
+      ..intercept = (method, uri, body) =>
+          houseIndex(method, uri, body) ?? ValuesFake(unsupported: true).answer(method, uri, body);
+    final phone = TestPhone(server: server)..signedIn('owner');
+    await pumpPhone(tester, v, phone);
+    await _openAssets(tester);
+    await tapVisible(tester, find.widgetWithText(Tab, 'Property'));
+    return phone;
+  }),
+
+  Scenario('asset-edit-home-index', bothThemes, (tester, v) async {
+    final server = FixtureServer.load('assets', state: 'plans')
+      ..transform = withHome(following: false)
+      ..intercept = (method, uri, body) =>
+          houseIndex(method, uri, body) ?? ValuesFake(unsupported: true).answer(method, uri, body);
+    final phone = TestPhone(server: server)..signedIn('owner');
+    await pumpPhone(tester, v, phone);
+    await _openAssets(tester);
+    await tapVisible(tester, find.widgetWithText(Tab, 'Property'));
+    await tapVisible(tester, find.bySemanticsLabel('Edit Maple Street house'));
+    await scrollTo(tester, 'Follow house prices in your area');
+    await tapVisible(tester, find.text('Follow house prices in your area'));
+    await scrollTo(tester, 'Place');
+    await tapVisible(tester, find.text('Choose one'));
+    await tapVisible(tester, find.text('Ohio').last);
     return phone;
   }),
 

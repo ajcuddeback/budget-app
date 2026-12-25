@@ -79,6 +79,26 @@ public class AssetValue implements HouseholdOwned {
         return row;
     }
 
+    /**
+     * A home's estimate from the house price index (#150), dated at the end of the quarter it comes
+     * from. One per home per day, by {@code ux_asset_values_index_day}.
+     */
+    public static AssetValue fromIndex(Asset asset, Money value, LocalDate asOf) {
+        AssetValue row = of(asset, value, asOf);
+        row.source = AssetValueSource.INDEX;
+        return row;
+    }
+
+    /**
+     * A point of a vehicle's depreciation curve (#151): a valuation the server works out, never a
+     * ledger row. One per asset per day ({@code ux_asset_values_estimate_day}).
+     */
+    public static AssetValue estimated(Asset asset, Money value, LocalDate asOf) {
+        AssetValue row = of(asset, value, asOf);
+        row.source = AssetValueSource.ESTIMATE;
+        return row;
+    }
+
     /** A second value for the same day replaces the first. */
     public void revalue(Asset asset, Money newValue) {
         Objects.requireNonNull(newValue, "value");

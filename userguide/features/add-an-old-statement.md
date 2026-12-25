@@ -66,8 +66,9 @@ Close it with the cross at the top left.
 
 ## Take an old statement out
 
-You can remove an old statement you added by mistake. A **Confirmed balance** has no **Remove**
-button: those are the balances you confirmed from [Confirm what you owe](confirm-what-you-owe.md).
+You can remove an old statement you added by mistake. The newest **Confirmed balance** has no
+**Remove** button: it's what the debt owes today, which you change with
+[Confirm what you owe](confirm-what-you-owe.md).
 
 1. In **Kept balances**, select **Remove** beside the old statement.
 
@@ -79,6 +80,21 @@ button: those are the balances you confirmed from [Confirm what you owe](confirm
 
    You'll see **Old statement removed.** It leaves the list, and the **Actual** line goes back to
    where it was. **Cancel** keeps it.
+
+## Take out a balance with the wrong date
+
+If you typed the wrong date when you added the debt, such as 2002 instead of 2026, the history
+shows a balance for years the debt didn't exist. Fix today's balance first: confirm what you owe,
+with the right date. The wrong balance then has a **Remove** button in **Kept balances**.
+
+1. Select **Remove** beside it.
+
+   A window asks **Remove this balance?** and says which balance and date it is.
+
+2. Select **Remove**.
+
+   You'll see **Balance removed. Your history no longer reads it.** Today's balance and the plan
+   don't change.
 
 ## If your role is Viewer
 
