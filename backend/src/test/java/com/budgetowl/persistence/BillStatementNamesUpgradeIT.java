@@ -38,7 +38,7 @@ import org.testcontainers.containers.PostgreSQLContainer;
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 class BillStatementNamesUpgradeIT {
 
-    private static final PostgreSQLContainer<?> POSTGRES = PayoffPlanExtraUpgradeIT.container();
+    private static final PostgreSQLContainer<?> POSTGRES = UpgradeDatabase.container();
 
     private static final UUID OWNER = UUID.fromString("00000000-0000-0000-0000-0000000000a1");
     private static final UUID DEMO = UUID.fromString("00000000-0000-0000-0000-0000000000b1");
@@ -54,18 +54,18 @@ class BillStatementNamesUpgradeIT {
 
     static {
         POSTGRES.start();
-        PayoffPlanExtraUpgradeIT.migrate(POSTGRES, "83");
-        try (Connection owner = PayoffPlanExtraUpgradeIT.connect(POSTGRES)) {
+        UpgradeDatabase.migrate(POSTGRES, "83");
+        try (Connection owner = UpgradeDatabase.connect(POSTGRES)) {
             owner.setAutoCommit(false);
-            PayoffPlanExtraUpgradeIT.household(owner, OWNER, "ada@example.com", DEMO, "Demo");
-            PayoffPlanExtraUpgradeIT.update(
+            UpgradeDatabase.household(owner, OWNER, "ada@example.com", DEMO, "Demo");
+            UpgradeDatabase.update(
                     owner,
                     "INSERT INTO accounts (id, household_id, name, type, currency,"
                             + " opening_balance) VALUES (?, ?, 'Everyday Checking', 'CHECKING',"
                             + " 'USD', 1641.75)",
                     CHECKING,
                     DEMO);
-            PayoffPlanExtraUpgradeIT.update(
+            UpgradeDatabase.update(
                     owner,
                     "INSERT INTO payees (id, household_id, name) VALUES (?, ?, 'VODAFONE UK'),"
                             + " (?, ?, '  Maria Cleaning  ')",
@@ -73,7 +73,7 @@ class BillStatementNamesUpgradeIT {
                     DEMO,
                     MARIA,
                     DEMO);
-            PayoffPlanExtraUpgradeIT.update(
+            UpgradeDatabase.update(
                     owner,
                     "INSERT INTO bills (id, household_id, name, expected_amount, schedule,"
                             + " day_of_month, paid_from_account_id) VALUES"
@@ -85,7 +85,7 @@ class BillStatementNamesUpgradeIT {
                     CLEANER,
                     DEMO,
                     CHECKING);
-            PayoffPlanExtraUpgradeIT.update(
+            UpgradeDatabase.update(
                     owner,
                     "INSERT INTO transactions (id, household_id, account_id, date, amount,"
                             + " payee_id) VALUES (?, ?, ?, DATE '2026-08-12', -45.0000, ?)",
@@ -93,7 +93,7 @@ class BillStatementNamesUpgradeIT {
                     DEMO,
                     CHECKING,
                     VODAFONE);
-            PayoffPlanExtraUpgradeIT.update(
+            UpgradeDatabase.update(
                     owner,
                     "INSERT INTO bill_occurrences (id, household_id, bill_id, period, due_date,"
                             + " expected_amount, status, actual_amount, paid_date, transaction_id,"
@@ -103,7 +103,7 @@ class BillStatementNamesUpgradeIT {
                     DEMO,
                     PHONE,
                     CHARGE);
-            PayoffPlanExtraUpgradeIT.update(
+            UpgradeDatabase.update(
                     owner,
                     "INSERT INTO charge_rules (id, household_id, bill_id, payee_id, account_id,"
                             + " created_by) VALUES (?, ?, ?, ?, ?, ?), (?, ?, ?, ?, ?, ?)",

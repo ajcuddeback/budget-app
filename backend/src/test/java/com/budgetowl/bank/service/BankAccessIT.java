@@ -116,7 +116,8 @@ class BankAccessIT extends BankTestBase {
                                 "POST",
                                 "/api/bank-matches/" + unknown + "/answer",
                                 "{\"answer\":\"SKIP\",\"matchToken\":\"x\"}"),
-                        new Call("DELETE", "/api/bank-connections/" + unknown, null));
+                        new Call("DELETE", "/api/bank-connections/" + unknown, null),
+                        new Call("GET", "/api/accounts/" + unknown + "/bank-gap", null));
         for (Call call : calls) {
             assertThat(send(home.owner(), call).status()).as("%s", call).isEqualTo(404);
         }
@@ -192,10 +193,15 @@ class BankAccessIT extends BankTestBase {
 
         UUID connection = connectAndLink(phone, "b1", account);
 
-        assertThat(balance(phone, account)).isEqualByComparingTo("99.00");
+        assertThat(accountBalance(phone, account)).isEqualByComparingTo("99.00");
         assertThat(syncNow(viewerPhone, connection).status()).isEqualTo(403);
         ok(syncNow(phone, connection));
         ok(viewerPhone.get("/api/bank-matches"));
+        // Why a balance differs (#166) is read on the bearer path too, by any member.
+        ok(viewerPhone.get("/api/accounts/" + account + "/bank-gap"));
+        ok(phone.get("/api/accounts/" + account + "/bank-gap"));
+        assertThat(anonymous().get("/api/accounts/" + account + "/bank-gap").status())
+                .isEqualTo(401);
         assertThat(viewerPhone.delete("/api/bank-connections/" + connection).status())
                 .isEqualTo(403);
         assertThat(phone.delete("/api/bank-connections/" + connection).status()).isEqualTo(204);

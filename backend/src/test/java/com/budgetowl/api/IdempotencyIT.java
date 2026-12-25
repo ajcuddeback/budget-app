@@ -65,7 +65,7 @@ class IdempotencyIT extends ApiTestBase {
                         household.owner(), "POST", "/api/transactions", spend(current, "20.00"));
 
         assertThat(first.status()).isEqualTo(201);
-        assertThat(balanceOf(household.owner(), current)).isEqualTo("80.0000");
+        assertThat(accountBalance(household.owner(), current)).isEqualByComparingTo("80.0000");
         assertThat(count("transactions")).isEqualTo(1);
         assertThat(count("idempotency_keys")).isEqualTo(1);
     }
@@ -85,7 +85,7 @@ class IdempotencyIT extends ApiTestBase {
             assertThat(again.header(Retry.REPLAYED)).contains("true");
         }
 
-        assertThat(balanceOf(household.owner(), current)).isEqualTo("80.0000");
+        assertThat(accountBalance(household.owner(), current)).isEqualByComparingTo("80.0000");
     }
 
     @Test
@@ -114,7 +114,7 @@ class IdempotencyIT extends ApiTestBase {
 
         Retry.twice(phone, "POST", "/api/transactions", spend(current, "20.00"));
 
-        assertThat(balanceOf(household.owner(), current)).isEqualTo("80.0000");
+        assertThat(accountBalance(household.owner(), current)).isEqualByComparingTo("80.0000");
         assertThat(count("transactions")).isEqualTo(1);
     }
 
@@ -131,7 +131,7 @@ class IdempotencyIT extends ApiTestBase {
 
         assertThat(again.body()).isEqualTo(first.body());
         assertThat(again.header(Retry.REPLAYED)).contains("true");
-        assertThat(balanceOf(household.owner(), current)).isEqualTo("80.0000");
+        assertThat(accountBalance(household.owner(), current)).isEqualByComparingTo("80.0000");
     }
 
     // ------------------------------------------------------------------------------ the refusals
@@ -157,7 +157,7 @@ class IdempotencyIT extends ApiTestBase {
                         type -> assertThat(type).startsWith("application/problem+json"));
         assertThat(reused.body()).contains("idempotency-key-reused");
         assertThat(reused.header(Retry.REPLAYED)).isEmpty();
-        assertThat(balanceOf(household.owner(), current)).isEqualTo("80.0000");
+        assertThat(accountBalance(household.owner(), current)).isEqualByComparingTo("80.0000");
         assertThat(count("transactions")).isEqualTo(1);
     }
 
@@ -209,7 +209,7 @@ class IdempotencyIT extends ApiTestBase {
 
         assertThat(again.status()).isEqualTo(201);
         assertThat(again.header(Retry.REPLAYED)).contains("true");
-        assertThat(balanceOf(household.owner(), current)).isEqualTo("80.0000");
+        assertThat(accountBalance(household.owner(), current)).isEqualByComparingTo("80.0000");
     }
 
     @Test
@@ -237,7 +237,7 @@ class IdempotencyIT extends ApiTestBase {
             assertThat(refused.body()).as(key).contains("idempotency-key-invalid");
             assertThat(refused.body()).as("the value is not echoed").doesNotContain(key);
         }
-        assertThat(balanceOf(household.owner(), current)).isEqualTo("100.0000");
+        assertThat(accountBalance(household.owner(), current)).isEqualByComparingTo("100.0000");
         assertThat(count("transactions")).isZero();
         assertThat(count("idempotency_keys")).isZero();
     }
@@ -274,7 +274,7 @@ class IdempotencyIT extends ApiTestBase {
         assertThat(grace.status()).isEqualTo(201);
         assertThat(grace.header(Retry.REPLAYED)).isEmpty();
         assertThat(grace.stringField("id")).isNotEqualTo(ada.stringField("id"));
-        assertThat(balanceOf(household.owner(), current)).isEqualTo("60.0000");
+        assertThat(accountBalance(household.owner(), current)).isEqualByComparingTo("60.0000");
         assertThat(count("idempotency_keys")).isEqualTo(2);
     }
 
@@ -379,7 +379,7 @@ class IdempotencyIT extends ApiTestBase {
 
         assertThat(retried.status()).isEqualTo(201);
         assertThat(retried.header(Retry.REPLAYED)).as("it ran, it was not replayed").isEmpty();
-        assertThat(balanceOf(household.owner(), current)).isEqualTo("80.0000");
+        assertThat(accountBalance(household.owner(), current)).isEqualByComparingTo("80.0000");
         assertThat(count("transactions")).isEqualTo(1);
         assertThat(count("idempotency_keys")).isEqualTo(1);
     }
@@ -431,7 +431,7 @@ class IdempotencyIT extends ApiTestBase {
         } finally {
             pool.shutdownNow();
         }
-        assertThat(balanceOf(household.owner(), current)).isEqualTo("92.0000");
+        assertThat(accountBalance(household.owner(), current)).isEqualByComparingTo("92.0000");
     }
 
     @Test
@@ -496,7 +496,7 @@ class IdempotencyIT extends ApiTestBase {
             ApiResponse ran = duplicate.get(30, TimeUnit.SECONDS);
             assertThat(ran.status()).isEqualTo(201);
             assertThat(ran.header(Retry.REPLAYED)).isEmpty();
-            assertThat(balanceOf(household.owner(), current)).isEqualTo("80.0000");
+            assertThat(accountBalance(household.owner(), current)).isEqualByComparingTo("80.0000");
             assertThat(count("transactions")).isEqualTo(1);
         } finally {
             pool.shutdownNow();
@@ -543,7 +543,7 @@ class IdempotencyIT extends ApiTestBase {
             assertThat(failed.header(Retry.REPLAYED)).isEmpty();
             assertThat(count("idempotency_keys")).isZero();
             assertThat(count("transactions")).isZero();
-            assertThat(balanceOf(household.owner(), current)).isEqualTo("100.0000");
+            assertThat(accountBalance(household.owner(), current)).isEqualByComparingTo("100.0000");
         } finally {
             jdbc.execute("DROP TRIGGER idempotency_test_refuse ON transactions");
             jdbc.execute("DROP FUNCTION idempotency_test_refuse()");
@@ -570,7 +570,7 @@ class IdempotencyIT extends ApiTestBase {
         }
         ApiResponse retried = Retry.send(household.owner(), "POST", "/api/transactions", body, key);
         assertThat(retried.status()).as("the same request can simply be sent again").isEqualTo(201);
-        assertThat(balanceOf(household.owner(), current)).isEqualTo("80.0000");
+        assertThat(accountBalance(household.owner(), current)).isEqualByComparingTo("80.0000");
     }
 
     @Test
@@ -612,7 +612,7 @@ class IdempotencyIT extends ApiTestBase {
         assertThat(one.status()).isEqualTo(201);
         assertThat(two.status()).isEqualTo(201);
         assertThat(two.header(Retry.REPLAYED)).isEmpty();
-        assertThat(balanceOf(household.owner(), current)).isEqualTo("60.0000");
+        assertThat(accountBalance(household.owner(), current)).isEqualByComparingTo("60.0000");
         assertThat(count("idempotency_keys")).isZero();
     }
 
@@ -652,7 +652,7 @@ class IdempotencyIT extends ApiTestBase {
 
         assertThat(again.status()).isEqualTo(201);
         assertThat(again.header(Retry.REPLAYED)).as("it was written, not replayed").isEmpty();
-        assertThat(balanceOf(household.owner(), current)).isEqualTo("60.0000");
+        assertThat(accountBalance(household.owner(), current)).isEqualByComparingTo("60.0000");
         assertThat(count("idempotency_keys")).as("the old row was replaced").isEqualTo(1);
     }
 
@@ -668,7 +668,7 @@ class IdempotencyIT extends ApiTestBase {
         ApiResponse again = Retry.send(household.owner(), "POST", "/api/transactions", body, key);
 
         assertThat(again.header(Retry.REPLAYED)).contains("true");
-        assertThat(balanceOf(household.owner(), current)).isEqualTo("80.0000");
+        assertThat(accountBalance(household.owner(), current)).isEqualByComparingTo("80.0000");
     }
 
     @Test
@@ -791,9 +791,5 @@ class IdempotencyIT extends ApiTestBase {
 
     private long count(String table) {
         return jdbc.queryForObject("SELECT count(*) FROM " + table, Long.class);
-    }
-
-    private static String balanceOf(ApiClient client, UUID account) {
-        return client.get("/api/accounts/" + account).stringField("balance");
     }
 }

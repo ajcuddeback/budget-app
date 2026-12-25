@@ -29,7 +29,7 @@ import org.testcontainers.containers.PostgreSQLContainer;
 @DisplayNameGeneration(DisplayNameGenerator.ReplaceUnderscores.class)
 class BankAutoPairsUpgradeIT {
 
-    private static final PostgreSQLContainer<?> POSTGRES = PayoffPlanExtraUpgradeIT.container();
+    private static final PostgreSQLContainer<?> POSTGRES = UpgradeDatabase.container();
 
     private static final UUID OWNER = UUID.fromString("00000000-0000-0000-0000-0000000000a1");
     private static final UUID DEMO = UUID.fromString("00000000-0000-0000-0000-0000000000b1");
@@ -38,11 +38,11 @@ class BankAutoPairsUpgradeIT {
 
     static {
         POSTGRES.start();
-        PayoffPlanExtraUpgradeIT.migrate(POSTGRES, "83");
-        try (Connection owner = PayoffPlanExtraUpgradeIT.connect(POSTGRES)) {
+        UpgradeDatabase.migrate(POSTGRES, "83");
+        try (Connection owner = UpgradeDatabase.connect(POSTGRES)) {
             owner.setAutoCommit(false);
-            PayoffPlanExtraUpgradeIT.household(owner, OWNER, "ada@example.com", DEMO, "Demo");
-            PayoffPlanExtraUpgradeIT.update(
+            UpgradeDatabase.household(owner, OWNER, "ada@example.com", DEMO, "Demo");
+            UpgradeDatabase.update(
                     owner,
                     "INSERT INTO accounts (id, household_id, name, last_four, type, currency,"
                             + " opening_balance) VALUES (?, ?, 'Checking', '2211', 'CHECKING',"
@@ -52,7 +52,7 @@ class BankAutoPairsUpgradeIT {
                     DEMO,
                     CARD,
                     DEMO);
-            PayoffPlanExtraUpgradeIT.update(
+            UpgradeDatabase.update(
                     owner,
                     "INSERT INTO transactions (id, household_id, account_id, date, amount,"
                             + " status, external_id) VALUES (gen_random_uuid(), ?, ?,"
@@ -64,7 +64,7 @@ class BankAutoPairsUpgradeIT {
                     DEMO,
                     CARD,
                     "sfin1:" + "2".repeat(64));
-            PayoffPlanExtraUpgradeIT.update(
+            UpgradeDatabase.update(
                     owner,
                     "INSERT INTO transactions (id, household_id, account_id, date, amount)"
                             + " VALUES (gen_random_uuid(), ?, ?, DATE '2026-08-09', -41.20)",

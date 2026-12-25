@@ -169,7 +169,7 @@ class BankSwitchIT extends BankTestBase {
         UUID account = createAccount(home.owner(), "Checking", null);
         bank("b1", "Everyday").row("t1", daysAgo(2), "-12.50", "Corner shop");
         UUID connection = connectAndLink(home.owner(), "b1", account);
-        BigDecimal before = balance(home.owner(), account);
+        BigDecimal before = accountBalance(home.owner(), account);
         long rowsBefore = rows(account);
         assertThat(rowsBefore).isPositive();
         switchOff();
@@ -223,7 +223,7 @@ class BankSwitchIT extends BankTestBase {
                 .containsPattern("\"key\":\"BANK_SYNC\"[^}]*\"lastResult\":\"SKIPPED\"");
 
         assertThat(FAKE.requests).hasSize(asked);
-        assertThat(balance(home.owner(), account)).isEqualByComparingTo(before);
+        assertThat(accountBalance(home.owner(), account)).isEqualByComparingTo(before);
         assertThat(rows(account)).isEqualTo(rowsBefore);
         assertThat(jdbc.queryForObject("SELECT count(*) FROM bank_connections", Long.class))
                 .isOne();
@@ -235,7 +235,7 @@ class BankSwitchIT extends BankTestBase {
         job.runDueWork();
 
         assertThat(FAKE.requests).hasSizeGreaterThan(asked);
-        assertThat(balance(home.owner(), account))
+        assertThat(accountBalance(home.owner(), account))
                 .isEqualByComparingTo(before.subtract(new BigDecimal("3.00")));
     }
 
@@ -277,7 +277,7 @@ class BankSwitchIT extends BankTestBase {
         UUID account = createAccount(home.owner(), "Checking", null);
         bank("b1", "Everyday").row("t1", daysAgo(2), "-12.50", "Corner shop");
         UUID connection = connectAndLink(home.owner(), "b1", account);
-        BigDecimal before = balance(home.owner(), account);
+        BigDecimal before = accountBalance(home.owner(), account);
         switchOff();
 
         assertThat(home.owner().delete("/api/bank-account-links/" + linkOf(account)).status())
@@ -288,6 +288,6 @@ class BankSwitchIT extends BankTestBase {
         assertThat(jdbc.queryForObject("SELECT count(*) FROM bank_connections", Long.class))
                 .isZero();
         // The synced row stays, so the balance does too.
-        assertThat(balance(home.owner(), account)).isEqualByComparingTo(before);
+        assertThat(accountBalance(home.owner(), account)).isEqualByComparingTo(before);
     }
 }

@@ -72,7 +72,7 @@ class BankBillMatchIT extends BankTestBase {
         connectAndLink(home.owner(), "b1", checking);
 
         assertThat(rows(checking)).as("the bank's row only").isEqualTo(1);
-        assertThat(balance(home.owner(), checking))
+        assertThat(accountBalance(home.owner(), checking))
                 .as("moved by the bank's row alone")
                 .isEqualByComparingTo("35.00");
         Map<String, Object> paid = occurrence(teco);
@@ -111,7 +111,7 @@ class BankBillMatchIT extends BankTestBase {
         assertThat(inbox.body())
                 .contains("\"reason\":\"OUT_OF_RANGE\"")
                 .contains("\"asksTotal\":1");
-        assertThat(balance(home.owner(), checking)).isEqualByComparingTo("-42.10");
+        assertThat(accountBalance(home.owner(), checking)).isEqualByComparingTo("-42.10");
     }
 
     @Test

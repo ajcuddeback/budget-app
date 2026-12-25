@@ -1951,19 +1951,6 @@ class DebtIT extends ApiTestBase {
 
     // ------------------------------------------------------------------- scoping and the roles
 
-    /** Method, path and body for each route, with {@code {id}} to be substituted. */
-    record Endpoint(String method, String path, String body) {
-
-        ApiResponse callWith(ApiClient client, UUID debtId) {
-            return client.send(method, path.replace("{id}", debtId.toString()), body);
-        }
-
-        @Override
-        public String toString() {
-            return method + " " + path;
-        }
-    }
-
     /** The sixteen routes of the API table, with {@code {id}} to be substituted. */
     static List<Endpoint> everyRoute() {
         String today = LocalDate.now(ZoneOffset.UTC).toString();

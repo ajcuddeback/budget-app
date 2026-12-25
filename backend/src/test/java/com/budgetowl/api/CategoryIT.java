@@ -351,19 +351,6 @@ class CategoryIT extends ApiTestBase {
         assertThat(household.viewer().get("/api/categories").status()).isEqualTo(200);
     }
 
-    /** Method, path and body for one route, with {@code {id}} to be substituted. */
-    record Endpoint(String method, String path, String body) {
-
-        ApiResponse callWith(ApiClient client, UUID categoryId) {
-            return client.send(method, path.replace("{id}", categoryId.toString()), body);
-        }
-
-        @Override
-        public String toString() {
-            return method + " " + path;
-        }
-    }
-
     @Test
     void a_stale_version_is_refused_rather_than_overwriting_somebody_elses_edit() {
         Household household = seedHousehold();

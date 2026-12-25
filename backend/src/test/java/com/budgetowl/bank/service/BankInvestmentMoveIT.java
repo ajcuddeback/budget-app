@@ -60,7 +60,7 @@ class BankInvestmentMoveIT extends BankTestBase {
         UUID connection = connectAndLink(home.owner(), "b1", checking);
         UUID robo = investment(home.owner(), "1000.00");
         ok(addMoney(home.owner(), robo, checking, null));
-        assertThat(balance(home.owner(), checking)).isEqualByComparingTo("-400.00");
+        assertThat(accountBalance(home.owner(), checking)).isEqualByComparingTo("-400.00");
 
         bank("b1", "Everyday").row("t1", daysAgo(1), "-500.00", "SOFI INVEST");
         forgetQuota();
@@ -80,7 +80,7 @@ class BankInvestmentMoveIT extends BankTestBase {
                                         + "\"}"));
 
         assertThat(rows(checking)).isEqualTo(1);
-        assertThat(balance(home.owner(), checking)).isEqualByComparingTo("-400.00");
+        assertThat(accountBalance(home.owner(), checking)).isEqualByComparingTo("-400.00");
         assertThat(value(home.owner(), robo)).isEqualByComparingTo("1500.00");
         assertThat(count("investment_moves")).isEqualTo(1);
         assertThat(
@@ -228,7 +228,7 @@ class BankInvestmentMoveIT extends BankTestBase {
         assertThat(used.body()).contains("\"recordedTransaction\":false");
         assertThat(used.body()).contains("\"fromBank\":true");
         assertThat(rows(checking)).isEqualTo(1);
-        assertThat(balance(home.owner(), checking)).isEqualByComparingTo("-400.00");
+        assertThat(accountBalance(home.owner(), checking)).isEqualByComparingTo("-400.00");
         assertThat(needsACategory(home.owner())).isZero();
 
         ok(home.owner().delete("/api/assets/" + robo + "/moves/" + used.stringField("id")));

@@ -50,7 +50,7 @@ import org.testcontainers.containers.PostgreSQLContainer;
 @DisplayNameGeneration(DisplayNameGenerator.ReplaceUnderscores.class)
 class PlannedExtrasUpgradeIT {
 
-    private static final PostgreSQLContainer<?> POSTGRES = PayoffPlanExtraUpgradeIT.container();
+    private static final PostgreSQLContainer<?> POSTGRES = UpgradeDatabase.container();
 
     private static final UUID OWNER = UUID.fromString("00000000-0000-0000-0000-0000000000a1");
     private static final UUID DEMO = UUID.fromString("00000000-0000-0000-0000-0000000000b1");
@@ -83,10 +83,10 @@ class PlannedExtrasUpgradeIT {
 
     static {
         POSTGRES.start();
-        PayoffPlanExtraUpgradeIT.migrate(POSTGRES, "46");
-        try (Connection owner = PayoffPlanExtraUpgradeIT.connect(POSTGRES)) {
+        UpgradeDatabase.migrate(POSTGRES, "46");
+        try (Connection owner = UpgradeDatabase.connect(POSTGRES)) {
             owner.setAutoCommit(false);
-            PayoffPlanExtraUpgradeIT.household(owner, OWNER, "ada@example.com", DEMO, "Demo");
+            UpgradeDatabase.household(owner, OWNER, "ada@example.com", DEMO, "Demo");
             visa = debt(owner, "Visa", "CREDIT_CARD", "22.900", "185.00", "6180.00", "2026-05-01");
             car =
                     debt(
@@ -110,7 +110,7 @@ class PlannedExtrasUpgradeIT {
             // This month, carrying the month's interest: month 1 of the projection is charged none.
             payment(owner, visa, "2026-08-12", "185.00", "111.69", "73.31", "5779.63");
             payment(owner, car, "2026-08-05", "342.00", "57.60", "284.40", "10365.60");
-            PayoffPlanExtraUpgradeIT.update(
+            UpgradeDatabase.update(
                     owner,
                     "INSERT INTO payoff_plans (id, household_id, strategy, monthly_amount,"
                             + " extra_amount) VALUES (gen_random_uuid(), ?, 'AVALANCHE', 905.00,"
@@ -121,7 +121,7 @@ class PlannedExtrasUpgradeIT {
                         {"AVALANCHE", "905.00", "2026-05-10T09:00:00Z"},
                         {"SNOWBALL", "905.00", "2026-07-01T09:00:00Z"}
                     }) {
-                PayoffPlanExtraUpgradeIT.update(
+                UpgradeDatabase.update(
                         owner,
                         "INSERT INTO payoff_plan_snapshots (id, household_id, taken_at, strategy,"
                                 + " monthly_amount, currency)"
@@ -137,7 +137,7 @@ class PlannedExtrasUpgradeIT {
             throw new IllegalStateException("could not seed the V46 database", e);
         }
         // The release before planned extras: V47, V48 and V49 as it shipped them.
-        PayoffPlanExtraUpgradeIT.migrate(POSTGRES, "49");
+        UpgradeDatabase.migrate(POSTGRES, "49");
     }
 
     private static UUID debt(
@@ -150,7 +150,7 @@ class PlannedExtrasUpgradeIT {
             String anchoredOn)
             throws SQLException {
         UUID id = UUID.randomUUID();
-        PayoffPlanExtraUpgradeIT.update(
+        UpgradeDatabase.update(
                 owner,
                 "INSERT INTO debts (id, household_id, name, kind, type, currency, apr,"
                         + " minimum_payment, anchor_balance, anchor_date, balance_source)"
@@ -177,7 +177,7 @@ class PlannedExtrasUpgradeIT {
             String principal,
             String after)
             throws SQLException {
-        PayoffPlanExtraUpgradeIT.update(
+        UpgradeDatabase.update(
                 owner,
                 "INSERT INTO debt_payments (id, household_id, debt_id, paid_date, amount,"
                         + " interest, principal, balance_after, provenance)"

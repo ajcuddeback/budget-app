@@ -31,17 +31,17 @@ import org.testcontainers.containers.PostgreSQLContainer;
 @DisplayNameGeneration(DisplayNameGenerator.ReplaceUnderscores.class)
 class DebtPaymentPlanLinkUpgradeIT {
 
-    private static final PostgreSQLContainer<?> POSTGRES = PayoffPlanExtraUpgradeIT.container();
+    private static final PostgreSQLContainer<?> POSTGRES = UpgradeDatabase.container();
 
     private static final UUID OWNER = UUID.fromString("00000000-0000-0000-0000-0000000000a1");
     private static final UUID DEMO = UUID.fromString("00000000-0000-0000-0000-0000000000b1");
 
     static {
         POSTGRES.start();
-        PayoffPlanExtraUpgradeIT.migrate(POSTGRES, "60");
-        try (Connection owner = PayoffPlanExtraUpgradeIT.connect(POSTGRES)) {
+        UpgradeDatabase.migrate(POSTGRES, "60");
+        try (Connection owner = UpgradeDatabase.connect(POSTGRES)) {
             owner.setAutoCommit(false);
-            PayoffPlanExtraUpgradeIT.household(owner, OWNER, "ada@example.com", DEMO, "Demo");
+            UpgradeDatabase.household(owner, OWNER, "ada@example.com", DEMO, "Demo");
             UUID visa = UUID.randomUUID();
             try (var insert =
                     owner.prepareStatement(
@@ -170,20 +170,20 @@ class DebtPaymentPlanLinkUpgradeIT {
         UUID theirCharge = UUID.randomUUID();
         // One household per instance is enforced by an index the owning role may drop; this
         // database is the test's own.
-        try (Connection owner = PayoffPlanExtraUpgradeIT.connect(POSTGRES)) {
+        try (Connection owner = UpgradeDatabase.connect(POSTGRES)) {
             owner.setAutoCommit(false);
             try (var drop = owner.createStatement()) {
                 drop.execute("DROP INDEX IF EXISTS uq_households_singleton");
             }
-            PayoffPlanExtraUpgradeIT.household(
+            UpgradeDatabase.household(
                     owner, UUID.randomUUID(), "grace@example.com", theirHousehold, "Hopper");
-            PayoffPlanExtraUpgradeIT.update(
+            UpgradeDatabase.update(
                     owner,
                     "INSERT INTO accounts (id, household_id, name, type, currency,"
                             + " opening_balance) VALUES (?, ?, 'Hers', 'CHECKING', 'USD', 0)",
                     theirAccount,
                     theirHousehold);
-            PayoffPlanExtraUpgradeIT.update(
+            UpgradeDatabase.update(
                     owner,
                     "INSERT INTO transactions (id, household_id, account_id, date, amount)"
                             + " VALUES (?, ?, ?, CURRENT_DATE, -118)",

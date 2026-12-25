@@ -6,6 +6,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import com.budgetowl.checkin.persistence.CheckInLedgerRepository;
 import com.budgetowl.imports.persistence.ImportLedgerRepository;
 import com.budgetowl.transaction.persistence.TransactionRepository;
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.time.ZoneOffset;
@@ -53,10 +54,6 @@ class BalanceCorrectionExcludedIT extends ApiTestBase {
         return jdbc.queryForObject("SELECT id FROM households", UUID.class);
     }
 
-    private static String balanceOf(ApiClient client, UUID account) {
-        return client.get("/api/accounts/" + account).stringField("balance");
-    }
-
     private static JsonNode read(ApiResponse response) {
         assertThat(response.status()).as(response.body()).isEqualTo(200);
         return JSON.readTree(response.body());
@@ -82,7 +79,7 @@ class BalanceCorrectionExcludedIT extends ApiTestBase {
 
         assertThat(read(household.owner().get(income))).isEqualTo(incomeBefore);
         assertThat(read(household.owner().get(spending))).isEqualTo(spendingBefore);
-        assertThat(balanceOf(household.owner(), account)).isEqualTo("-500.0000");
+        assertThat(accountBalance(household.owner(), account)).isEqualByComparingTo("-500.0000");
     }
 
     // ------------------------------------------------------------------------------- Ledger
@@ -387,7 +384,7 @@ class BalanceCorrectionExcludedIT extends ApiTestBase {
         correct(household.owner(), card, "-250"); // -200 more
 
         JsonNode view = read(household.owner().get("/api/accounts/" + card + "/card"));
-        assertThat(balanceOf(household.owner(), card)).isEqualTo("-250.0000");
+        assertThat(accountBalance(household.owner(), card)).isEqualByComparingTo("-250.0000");
         assertThat(view.get("unpaidCount").asLong()).isEqualTo(1);
         assertThat(view.get("unpaidTotal").asString()).isEqualTo("50.0000");
         assertThat(view.get("owed").asString()).isEqualTo("250.0000");
@@ -400,8 +397,8 @@ class BalanceCorrectionExcludedIT extends ApiTestBase {
         UUID payer = createAccount(household.owner(), "Current", null);
         createTransaction(household.owner(), card, TODAY.toString(), "-50", null);
         UUID correction = correct(household.owner(), card, "-250"); // -200 more
-        String cardBalance = balanceOf(household.owner(), card);
-        String payerBalance = balanceOf(household.owner(), payer);
+        BigDecimal cardBalance = accountBalance(household.owner(), card);
+        BigDecimal payerBalance = accountBalance(household.owner(), payer);
         String unpaid =
                 read(household.owner().get("/api/accounts/" + card + "/card"))
                         .get("unpaidTotal")
@@ -424,8 +421,8 @@ class BalanceCorrectionExcludedIT extends ApiTestBase {
                 .isZero();
         assertThat(jdbc.queryForObject("SELECT count(*) FROM transactions", Long.class))
                 .isEqualTo(rows);
-        assertThat(balanceOf(household.owner(), card)).isEqualTo(cardBalance);
-        assertThat(balanceOf(household.owner(), payer)).isEqualTo(payerBalance);
+        assertThat(accountBalance(household.owner(), card)).isEqualByComparingTo(cardBalance);
+        assertThat(accountBalance(household.owner(), payer)).isEqualByComparingTo(payerBalance);
         assertThat(
                         read(household.owner().get("/api/accounts/" + card + "/card"))
                                 .get("unpaidTotal")
@@ -494,7 +491,7 @@ class BalanceCorrectionExcludedIT extends ApiTestBase {
 
         assertThat(days).hasSize(1);
         assertThat(days.getFirst().total()).isEqualByComparingTo("-60");
-        assertThat(balanceOf(household.owner(), account)).isEqualTo("40.0000");
+        assertThat(accountBalance(household.owner(), account)).isEqualByComparingTo("40.0000");
     }
 
     private UUID bill(ApiClient client) {

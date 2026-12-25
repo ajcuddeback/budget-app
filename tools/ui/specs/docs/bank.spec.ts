@@ -269,14 +269,24 @@ test('@doc bank balance', async ({ page, doc }) => {
   doc.guide('sync-your-bank-and-check-balances');
   await stage(page, {});
   await page.goto('/accounts');
-  await expect(page.getByText('Difference $30.00')).toBeVisible();
+  const line = page.getByRole('button', { name: /^Bank says \$2,510\.15 · Budget Owl says/ });
+  await expect(line).toBeVisible();
   const use = page.getByRole('button', { name: /^Use the bank's balance/ });
   await doc.capture(
     'difference',
-    'Accounts, showing the bank balance, the Budget Owl balance and the difference.',
+    "Accounts, with one line giving the bank's balance and Budget Owl's.",
     {
       highlight: use,
       step: 2,
+    },
+  );
+  await line.click();
+  await expect(page.getByText("That's the whole difference.")).toBeVisible();
+  await doc.capture(
+    'gap',
+    'The line opened: two entries not at the bank yet, which are the whole difference.',
+    {
+      highlight: page.locator('app-bank-balance-note .gap'),
     },
   );
   await use.click();
@@ -330,6 +340,21 @@ test('@doc bank questions', async ({ page, doc }) => {
   await page.getByRole('button', { name: 'Same one' }).click();
   await expect(page.getByText('Matched to your entry.')).toBeVisible();
   await doc.capture('answered', 'Matched to your entry., with one question left.');
+});
+
+test('@doc bank changed amount', async ({ page, doc }) => {
+  doc.guide('answer-bank-questions');
+  await stage(page, { questions: true, changedAmount: true });
+  await page.goto('/bank-connections/questions');
+  const change = page.getByText("Your $36.00 → bank's $42.00");
+  await expect(change).toBeVisible();
+  await doc.capture(
+    'changed',
+    "A question whose bank amount differs, saying Your $36.00 → bank's $42.00.",
+    {
+      highlight: change,
+    },
+  );
 });
 
 test('@doc bank questions after', async ({ page, doc }) => {

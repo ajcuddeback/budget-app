@@ -23,7 +23,8 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 - **A tidier menu on the web.** Like the phone: Home, Transactions, Budget, Accounts and More, where the Planner lives. A scenario opens on its figures. (#91)
 - A loan from your bank can now be linked to its debt, and its balance updates when your bank syncs. (#165)
 - Money you move to or from an investment is no longer counted as spending or income, and each investment shows how much you've put in and how much it has grown. (#161)
-- **Budget Owl matches your bank for you.** Card payments and transfers pair up, bills are marked paid by their statement name, and any payment can count toward a debt. (#162, #163, #170)
+- **Budget Owl matches your bank for you.** Card payments, transfers and bills pair up, any payment can count toward a debt, and it asks "Same one?" if an amount changes. (#162, #163, #166, #170)
+- Each bank-linked account shows when its balance differs from your bank's, and why. (#166)
 
 ### Fixed
 
@@ -39,6 +40,8 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 - Otherwise the server makes its own key the first time it starts, and an administrator turns bank connections on in Admin.
 - The server keeps that key in a storage area of its own that backups leave out on purpose. Moving to a new machine means reconnecting banks, or copying the key across.
 - If you set your own list of SimpleFIN servers in the settings file, it is now used; before, it was ignored and the usual SimpleFIN servers were used.
+- The server now refuses to start with `BCRYPT_STRENGTH` below 12, which weakens stored passwords. The upgrade script checks first and stops, changing nothing; remove that setting.
+- Passwords saved while that setting was lower keep working, and are stored more strongly the next time each person signs in.
 
 ## [0.7.0] - 2026-12-24
 

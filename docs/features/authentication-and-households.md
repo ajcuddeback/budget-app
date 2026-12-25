@@ -376,6 +376,7 @@ listed as ruled out — that is what stops this analysis being redone.
 | First-user-only setup | database check in the same transaction as the insert |
 | Password hashing | Spring Security `PasswordEncoder`, adaptive (argon2/bcrypt) |
 | Constant-response login | service layer: dummy-hash compare when no user found |
+| Weaker hash upgraded on sign-in | `AuthenticationService`: after a successful sign-in only, guarded by the hash it verified |
 | Rate limiting per IP and per email | `AuthRateLimiter`, called first in the auth services (see below) |
 | CSRF token on state-changing session requests | `SecurityConfig`, session transport only |
 | Session id rotation on login | `SecurityConfig` |

@@ -35,7 +35,7 @@ import org.testcontainers.containers.PostgreSQLContainer;
 @DisplayNameGeneration(DisplayNameGenerator.ReplaceUnderscores.class)
 class IdempotencyKeysUpgradeIT {
 
-    private static final PostgreSQLContainer<?> POSTGRES = PayoffPlanExtraUpgradeIT.container();
+    private static final PostgreSQLContainer<?> POSTGRES = UpgradeDatabase.container();
 
     private static final UUID OWNER = UUID.fromString("00000000-0000-0000-0000-0000000000a1");
     private static final UUID DEMO = UUID.fromString("00000000-0000-0000-0000-0000000000b1");
@@ -44,10 +44,10 @@ class IdempotencyKeysUpgradeIT {
 
     static {
         POSTGRES.start();
-        PayoffPlanExtraUpgradeIT.migrate(POSTGRES, "59");
-        try (Connection owner = PayoffPlanExtraUpgradeIT.connect(POSTGRES)) {
+        UpgradeDatabase.migrate(POSTGRES, "59");
+        try (Connection owner = UpgradeDatabase.connect(POSTGRES)) {
             owner.setAutoCommit(false);
-            PayoffPlanExtraUpgradeIT.household(owner, OWNER, "ada@example.com", DEMO, "Demo");
+            UpgradeDatabase.household(owner, OWNER, "ada@example.com", DEMO, "Demo");
             account(owner, CHECKING, "Checking", "CHECKING", "1250.00");
             account(owner, SAVINGS, "Savings", "SAVINGS", "5000.00");
             transaction(owner, CHECKING, "2026-08-01", "-41.2000");
@@ -61,7 +61,7 @@ class IdempotencyKeysUpgradeIT {
 
     private static void account(Connection owner, UUID id, String name, String type, String opening)
             throws SQLException {
-        PayoffPlanExtraUpgradeIT.update(
+        UpgradeDatabase.update(
                 owner,
                 "INSERT INTO accounts (id, household_id, name, type, currency, opening_balance)"
                         + " VALUES (?, ?, ?, ?, 'USD', ?::numeric)",
@@ -74,7 +74,7 @@ class IdempotencyKeysUpgradeIT {
 
     private static void transaction(Connection owner, UUID account, String date, String amount)
             throws SQLException {
-        PayoffPlanExtraUpgradeIT.update(
+        UpgradeDatabase.update(
                 owner,
                 "INSERT INTO transactions (id, household_id, account_id, date, amount)"
                         + " VALUES (gen_random_uuid(), ?, ?, ?::date, ?::numeric)",

@@ -34,10 +34,6 @@ class BalanceCorrectionIT extends ApiTestBase {
         return "/api/accounts/" + account + "/balance-corrections";
     }
 
-    private static String balanceOf(ApiClient client, UUID account) {
-        return client.get("/api/accounts/" + account).stringField("balance");
-    }
-
     private long rows() {
         return jdbc.queryForObject("SELECT count(*) FROM transactions", Long.class);
     }
@@ -70,7 +66,7 @@ class BalanceCorrectionIT extends ApiTestBase {
         assertThat(row.get("note").asString()).isEqualTo("bank");
         assertThat(response.header("Location"))
                 .contains("/api/transactions/" + row.get("id").asString());
-        assertThat(balanceOf(household.owner(), account)).isEqualTo("250.5000");
+        assertThat(accountBalance(household.owner(), account)).isEqualByComparingTo("250.5000");
         assertThat(rows()).isEqualTo(1);
     }
 
@@ -84,7 +80,7 @@ class BalanceCorrectionIT extends ApiTestBase {
 
         assertThat(response.status()).as(response.body()).isEqualTo(201);
         assertThat(json(response).get("difference").asString()).isEqualTo("-60.0000");
-        assertThat(balanceOf(phone, account)).isEqualTo("40.0000");
+        assertThat(accountBalance(phone, account)).isEqualByComparingTo("40.0000");
         ApiResponse preview = phone.post(path(account) + "/preview", body("40", null, null));
         assertThat(preview.status()).isEqualTo(200);
         assertThat(json(preview).get("difference").asString()).isEqualTo("0.0000");
@@ -111,7 +107,7 @@ class BalanceCorrectionIT extends ApiTestBase {
 
         assertThat(response.status()).isEqualTo(403);
         assertThat(rows()).isZero();
-        assertThat(balanceOf(household.owner(), account)).isEqualTo("100.0000");
+        assertThat(accountBalance(household.owner(), account)).isEqualByComparingTo("100.0000");
     }
 
     @Test
@@ -128,7 +124,7 @@ class BalanceCorrectionIT extends ApiTestBase {
         assertThat(json(preview).get("transaction").isNull()).isTrue();
         assertThat(write.status()).isEqualTo(403);
         assertThat(rows()).isZero();
-        assertThat(balanceOf(household.owner(), account)).isEqualTo("100.0000");
+        assertThat(accountBalance(household.owner(), account)).isEqualByComparingTo("100.0000");
     }
 
     @Test
@@ -273,7 +269,7 @@ class BalanceCorrectionIT extends ApiTestBase {
         ApiResponse response = household.owner().post(path(card), body("-312.40", null, null));
 
         assertThat(response.status()).as(response.body()).isEqualTo(201);
-        assertThat(balanceOf(household.owner(), card)).isEqualTo("-312.4000");
+        assertThat(accountBalance(household.owner(), card)).isEqualByComparingTo("-312.4000");
     }
 
     @Test
@@ -302,7 +298,7 @@ class BalanceCorrectionIT extends ApiTestBase {
         assertThat(node.get("difference").asString()).isEqualTo("30.0000");
         assertThat(node.get("balance").asString()).isEqualTo("75.0000");
         assertThat(node.get("laterEntries").asBoolean()).isTrue();
-        assertThat(balanceOf(household.owner(), account)).isEqualTo("75.0000");
+        assertThat(accountBalance(household.owner(), account)).isEqualByComparingTo("75.0000");
     }
 
     @Test
@@ -318,7 +314,7 @@ class BalanceCorrectionIT extends ApiTestBase {
         ApiResponse deleted = household.owner().delete("/api/transactions/" + id);
 
         assertThat(deleted.status()).isEqualTo(204);
-        assertThat(balanceOf(household.owner(), account)).isEqualTo("100.0000");
+        assertThat(accountBalance(household.owner(), account)).isEqualByComparingTo("100.0000");
         assertThat(rows()).isZero();
     }
 
@@ -354,7 +350,7 @@ class BalanceCorrectionIT extends ApiTestBase {
             assertThat(refused.status()).as(change + refused.body()).isEqualTo(409);
             assertThat(refused.stringField("code")).isEqualTo("balance-correction-fixed");
         }
-        assertThat(balanceOf(household.owner(), account)).isEqualTo("500.0000");
+        assertThat(accountBalance(household.owner(), account)).isEqualByComparingTo("500.0000");
     }
 
     @Test
@@ -365,7 +361,7 @@ class BalanceCorrectionIT extends ApiTestBase {
         Retry.twice(household.owner(), "POST", path(account), body("300", null, null));
 
         assertThat(rows()).isEqualTo(1);
-        assertThat(balanceOf(household.owner(), account)).isEqualTo("300.0000");
+        assertThat(accountBalance(household.owner(), account)).isEqualByComparingTo("300.0000");
     }
 
     @Test

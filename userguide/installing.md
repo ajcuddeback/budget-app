@@ -705,6 +705,13 @@ the upgrade is lost, so go back promptly.
 Do not check out the old code alone. The old version may start on the updated database
 without complaint and then misbehave, and nothing tells you.
 
+If `deploy/upgrade.sh` stops with `BCRYPT_STRENGTH is below 12`, someone set a lower
+password-hashing strength for your server, and Budget Owl no longer starts with one. The version
+you have keeps running. Remove the `BCRYPT_STRENGTH` line from `docker-compose.override.yml` (or
+wherever it was added), then run the upgrade again, adding `--no-pull` if the message says the new
+code is already checked out. Everyone's password keeps working, and each one is stored at the
+stronger setting the next time that person signs in.
+
 `deploy/restore.sh` refuses to restore a backup that a newer version made:
 
 ```

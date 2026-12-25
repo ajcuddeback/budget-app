@@ -1,14 +1,14 @@
 package com.budgetowl.persistence;
 
-import static com.budgetowl.persistence.PayoffPlanExtraUpgradeIT.connect;
-import static com.budgetowl.persistence.PayoffPlanExtraUpgradeIT.container;
 import static com.budgetowl.persistence.PayoffPlanExtraUpgradeIT.debt;
-import static com.budgetowl.persistence.PayoffPlanExtraUpgradeIT.household;
-import static com.budgetowl.persistence.PayoffPlanExtraUpgradeIT.migrate;
 import static com.budgetowl.persistence.PayoffPlanExtraUpgradeIT.payment;
 import static com.budgetowl.persistence.PayoffPlanExtraUpgradeIT.plan;
 import static com.budgetowl.persistence.PayoffPlanExtraUpgradeIT.snapshot;
-import static com.budgetowl.persistence.PayoffPlanExtraUpgradeIT.update;
+import static com.budgetowl.persistence.UpgradeDatabase.connect;
+import static com.budgetowl.persistence.UpgradeDatabase.container;
+import static com.budgetowl.persistence.UpgradeDatabase.household;
+import static com.budgetowl.persistence.UpgradeDatabase.migrate;
+import static com.budgetowl.persistence.UpgradeDatabase.update;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.budgetowl.debt.service.PayoffPlanService;

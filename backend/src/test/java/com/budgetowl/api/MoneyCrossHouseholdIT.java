@@ -87,13 +87,13 @@ class MoneyCrossHouseholdIT extends ApiTestBase {
         jdbc.execute("CREATE UNIQUE INDEX uq_households_singleton ON households ((true))");
     }
 
-    static List<CategoryIT.Endpoint> everyRouteNamingACategory() {
+    static List<Endpoint> everyRouteNamingACategory() {
         return CategoryIT.everyRoute().stream()
                 .filter(endpoint -> endpoint.path().contains("{id}"))
                 .toList();
     }
 
-    static List<TransactionIT.Endpoint> everyRouteNamingATransaction() {
+    static List<Endpoint> everyRouteNamingATransaction() {
         return TransactionIT.everyRoute().stream()
                 .filter(
                         endpoint ->
@@ -104,7 +104,7 @@ class MoneyCrossHouseholdIT extends ApiTestBase {
 
     @ParameterizedTest(name = "{0}")
     @MethodSource("everyRouteNamingACategory")
-    void answers404AndNever403ForAnotherHouseholdsCategory(CategoryIT.Endpoint endpoint) {
+    void answers404AndNever403ForAnotherHouseholdsCategory(Endpoint endpoint) {
         seedHousehold();
         Theirs theirs = seedASecondHousehold();
 
@@ -117,7 +117,7 @@ class MoneyCrossHouseholdIT extends ApiTestBase {
 
     @ParameterizedTest(name = "{0}")
     @MethodSource("everyRouteNamingATransaction")
-    void answers404AndNever403ForAnotherHouseholdsTransaction(TransactionIT.Endpoint endpoint) {
+    void answers404AndNever403ForAnotherHouseholdsTransaction(Endpoint endpoint) {
         seedHousehold();
         Theirs theirs = seedASecondHousehold();
 
@@ -130,7 +130,7 @@ class MoneyCrossHouseholdIT extends ApiTestBase {
 
     @ParameterizedTest(name = "{0}")
     @MethodSource("everyRouteNamingATransaction")
-    void answers404OnTheBearerTransportToo(TransactionIT.Endpoint endpoint) {
+    void answers404OnTheBearerTransportToo(Endpoint endpoint) {
         seedHousehold();
         Theirs theirs = seedASecondHousehold();
         ApiClient phone = mobile(OWNER_EMAIL, OWNER_SECRET, "Ada's phone");
@@ -626,7 +626,7 @@ class MoneyCrossHouseholdIT extends ApiTestBase {
         assertThat(ledger.numberField("totalElements")).isZero();
     }
 
-    static List<DebtIT.Endpoint> everyRouteNamingADebt() {
+    static List<Endpoint> everyRouteNamingADebt() {
         return DebtIT.everyRoute().stream()
                 .filter(endpoint -> endpoint.path().contains("{id}"))
                 .toList();
@@ -634,7 +634,7 @@ class MoneyCrossHouseholdIT extends ApiTestBase {
 
     @ParameterizedTest(name = "{0}")
     @MethodSource("everyRouteNamingADebt")
-    void answers404AndNever403ForAnotherHouseholdsDebt(DebtIT.Endpoint endpoint) {
+    void answers404AndNever403ForAnotherHouseholdsDebt(Endpoint endpoint) {
         seedHousehold();
         Theirs theirs = seedASecondHousehold();
 
@@ -648,7 +648,7 @@ class MoneyCrossHouseholdIT extends ApiTestBase {
 
     @ParameterizedTest(name = "{0}")
     @MethodSource("everyRouteNamingADebt")
-    void answers404ForAnotherHouseholdsDebtOnTheBearerTransportToo(DebtIT.Endpoint endpoint) {
+    void answers404ForAnotherHouseholdsDebtOnTheBearerTransportToo(Endpoint endpoint) {
         seedHousehold();
         Theirs theirs = seedASecondHousehold();
         ApiClient phone = mobile(OWNER_EMAIL, OWNER_SECRET, "Ada's phone");
@@ -855,7 +855,7 @@ class MoneyCrossHouseholdIT extends ApiTestBase {
     /** Their goal and a contribution to it, kept out of {@link Theirs} so slices stay separate. */
     private record TheirGoal(UUID goal, UUID contribution) {}
 
-    static List<GoalIT.Endpoint> everyRouteNamingAGoal() {
+    static List<Endpoint> everyRouteNamingAGoal() {
         return GoalIT.everyRoute().stream()
                 .filter(endpoint -> endpoint.path().contains("{id}"))
                 .toList();
@@ -863,7 +863,7 @@ class MoneyCrossHouseholdIT extends ApiTestBase {
 
     @ParameterizedTest(name = "{0}")
     @MethodSource("everyRouteNamingAGoal")
-    void answers404AndNever403ForAnotherHouseholdsGoal(GoalIT.Endpoint endpoint) {
+    void answers404AndNever403ForAnotherHouseholdsGoal(Endpoint endpoint) {
         seedHousehold();
         Theirs theirs = seedASecondHousehold();
         TheirGoal theirGoal = seedTheirGoal(theirs);
@@ -878,7 +878,7 @@ class MoneyCrossHouseholdIT extends ApiTestBase {
 
     @ParameterizedTest(name = "{0}")
     @MethodSource("everyRouteNamingAGoal")
-    void answers404ForAnotherHouseholdsGoalOnTheBearerTransportToo(GoalIT.Endpoint endpoint) {
+    void answers404ForAnotherHouseholdsGoalOnTheBearerTransportToo(Endpoint endpoint) {
         seedHousehold();
         Theirs theirs = seedASecondHousehold();
         TheirGoal theirGoal = seedTheirGoal(theirs);

@@ -4460,6 +4460,54 @@ abstract class AppLocalizations {
   /// **'Too many rows at once, so none were added.'**
   String get bank_flag_TOO_MANY_ROWS;
 
+  /// Web en.json "bank.gap.later".
+  ///
+  /// In en, this message translates to:
+  /// **'Entered after {date}'**
+  String bank_gap_later(String date);
+
+  /// Web en.json "bank.gap.line".
+  ///
+  /// In en, this message translates to:
+  /// **'Bank says {bank} · Budget Owl says {ours}'**
+  String bank_gap_line(String bank, String ours);
+
+  /// Web en.json "bank.gap.loadFailed".
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load the reasons. Try again.'**
+  String get bank_gap_loadFailed;
+
+  /// Web en.json "bank.gap.more".
+  ///
+  /// In en, this message translates to:
+  /// **'And {count} more in Transactions.'**
+  String bank_gap_more(String count);
+
+  /// Web en.json "bank.gap.notAtBank".
+  ///
+  /// In en, this message translates to:
+  /// **'Not at the bank yet, often still pending'**
+  String get bank_gap_notAtBank;
+
+  /// Web en.json "bank.gap.nothing".
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing you entered explains it.'**
+  String get bank_gap_nothing;
+
+  /// Web en.json "bank.gap.rest".
+  ///
+  /// In en, this message translates to:
+  /// **'These don\'t explain {amount} of it.'**
+  String bank_gap_rest(String amount);
+
+  /// Web en.json "bank.gap.whole".
+  ///
+  /// In en, this message translates to:
+  /// **'That\'s the whole difference.'**
+  String get bank_gap_whole;
+
   /// Web en.json "bank.home.hide".
   ///
   /// In en, this message translates to:
@@ -5060,12 +5108,6 @@ abstract class AppLocalizations {
   /// **'Use the bank\'s balance'**
   String get bank_note_correct;
 
-  /// Web en.json "bank.note.difference".
-  ///
-  /// In en, this message translates to:
-  /// **'Budget Owl has {ours}. Difference {difference}.'**
-  String bank_note_difference(String ours, String difference);
-
   /// Web en.json "bank.note.neverSynced".
   ///
   /// In en, this message translates to:
@@ -5305,6 +5347,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You recorded this after the bank brought it in.'**
   String get bank_question_afterLede;
+
+  /// Web en.json "bank.question.amountChange".
+  ///
+  /// In en, this message translates to:
+  /// **'Your {yours} → bank\'s {bank}'**
+  String bank_question_amountChange(String yours, String bank);
+
+  /// Web en.json "bank.question.amountHeld.BILL".
+  ///
+  /// In en, this message translates to:
+  /// **'It paid a bill, so its amount stays. Change it on the bill first.'**
+  String get bank_question_amountHeld_BILL;
+
+  /// Web en.json "bank.question.amountHeld.CARD".
+  ///
+  /// In en, this message translates to:
+  /// **'It\'s part of a card payment, so its amount stays.'**
+  String get bank_question_amountHeld_CARD;
+
+  /// Web en.json "bank.question.amountHeld.DEBT".
+  ///
+  /// In en, this message translates to:
+  /// **'It\'s a debt payment, so its amount stays. Change it there first.'**
+  String get bank_question_amountHeld_DEBT;
+
+  /// Web en.json "bank.question.amountHeld.GOAL".
+  ///
+  /// In en, this message translates to:
+  /// **'It\'s a goal record, so its amount stays. Change it there first.'**
+  String get bank_question_amountHeld_GOAL;
+
+  /// Web en.json "bank.question.amountHeld.INVESTMENT".
+  ///
+  /// In en, this message translates to:
+  /// **'It\'s money moved to an investment, so its amount stays.'**
+  String get bank_question_amountHeld_INVESTMENT;
+
+  /// Web en.json "bank.question.amountHeld.OTHER".
+  ///
+  /// In en, this message translates to:
+  /// **'Something else uses its amount, so it stays.'**
+  String get bank_question_amountHeld_OTHER;
+
+  /// Web en.json "bank.question.amountHeld.PAYCHECK".
+  ///
+  /// In en, this message translates to:
+  /// **'It\'s a paycheck, so its amount stays. Change it there first.'**
+  String get bank_question_amountHeld_PAYCHECK;
+
+  /// Web en.json "bank.question.amountHeld.RECONCILED".
+  ///
+  /// In en, this message translates to:
+  /// **'It\'s in a reconciled statement, so its amount stays.'**
+  String get bank_question_amountHeld_RECONCILED;
+
+  /// Web en.json "bank.question.amountHeld.SPLIT".
+  ///
+  /// In en, this message translates to:
+  /// **'It\'s split across categories, so its amount stays. Change the lines first.'**
+  String get bank_question_amountHeld_SPLIT;
+
+  /// Web en.json "bank.question.amountHeld.TRANSFER".
+  ///
+  /// In en, this message translates to:
+  /// **'It\'s part of a transfer, so its amount stays.'**
+  String get bank_question_amountHeld_TRANSFER;
 
   /// Web en.json "bank.question.fromBank".
   ///

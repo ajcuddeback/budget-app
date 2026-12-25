@@ -50,7 +50,7 @@ import org.testcontainers.containers.PostgreSQLContainer;
 @DisplayNameGeneration(DisplayNameGenerator.ReplaceUnderscores.class)
 class InvestmentOpeningUpgradeIT {
 
-    private static final PostgreSQLContainer<?> POSTGRES = PayoffPlanExtraUpgradeIT.container();
+    private static final PostgreSQLContainer<?> POSTGRES = UpgradeDatabase.container();
 
     private static final UUID OWNER = UUID.fromString("00000000-0000-0000-0000-0000000000a1");
     private static final UUID DEMO = UUID.fromString("00000000-0000-0000-0000-0000000000b1");
@@ -84,11 +84,11 @@ class InvestmentOpeningUpgradeIT {
 
     static {
         POSTGRES.start();
-        PayoffPlanExtraUpgradeIT.migrate(POSTGRES, "83");
-        try (Connection owner = PayoffPlanExtraUpgradeIT.connect(POSTGRES)) {
+        UpgradeDatabase.migrate(POSTGRES, "83");
+        try (Connection owner = UpgradeDatabase.connect(POSTGRES)) {
             owner.setAutoCommit(false);
-            PayoffPlanExtraUpgradeIT.household(owner, OWNER, "ada@example.com", DEMO, "Demo");
-            PayoffPlanExtraUpgradeIT.update(
+            UpgradeDatabase.household(owner, OWNER, "ada@example.com", DEMO, "Demo");
+            UpgradeDatabase.update(
                     owner,
                     "INSERT INTO assets (id, household_id, name, kind, currency, valuation,"
                             + " created_at, updated_at) VALUES (?, ?, 'Retirement brokerage',"
@@ -111,7 +111,7 @@ class InvestmentOpeningUpgradeIT {
             position(owner, VXUS, "VXUS", "FUND", "MANUAL", "5", 10);
             entry(owner, VXUS_LATER, VXUS, "BOUGHT", TODAY.minusDays(60), "5", "MANUAL", 11);
             entry(owner, CASH_OPENING, CASH, "BOUGHT", TODAY.minusDays(170), "1250", "MANUAL", 6);
-            PayoffPlanExtraUpgradeIT.update(
+            UpgradeDatabase.update(
                     owner,
                     "INSERT INTO assets (id, household_id, name, kind, currency, valuation,"
                             + " created_at, updated_at) VALUES (?, ?, 'Linked brokerage',"
@@ -168,7 +168,7 @@ class InvestmentOpeningUpgradeIT {
             int order)
             throws SQLException {
         // Saved a moment before the entry of the same order, as one request saves both.
-        PayoffPlanExtraUpgradeIT.update(
+        UpgradeDatabase.update(
                 owner,
                 "INSERT INTO investment_positions (id, household_id, asset_id, symbol,"
                         + " security_type, source, quantity, created_at)"
@@ -214,7 +214,7 @@ class InvestmentOpeningUpgradeIT {
             String source,
             int order)
             throws SQLException {
-        PayoffPlanExtraUpgradeIT.update(
+        UpgradeDatabase.update(
                 owner,
                 "INSERT INTO investment_entries (id, household_id, asset_id, position_id, kind,"
                         + " entry_date, quantity, source, created_at)"

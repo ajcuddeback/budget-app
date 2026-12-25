@@ -11,8 +11,10 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
  * (docs/architecture/security-model.md), and the OIDC client secret an operator types in lives in
  * {@code instance_settings} rather than in configuration.
  *
- * @param bcryptStrength BCrypt cost factor, at least 12 in any deployment. Lower only in tests,
- *     where 250ms per login turns a suite into something nobody runs.
+ * @param bcryptStrength BCrypt cost factor, at least {@value #MINIMUM_BCRYPT_STRENGTH}. The
+ *     application refuses to start below it: a lower cost is silent, applies to every password set
+ *     from then on, and makes a stolen database that much cheaper to crack. Tests that need a cheap
+ *     hash replace the encoder bean instead of lowering this.
  * @param session web session lifetimes
  * @param token mobile bearer token lifetimes (ADR-0018)
  * @param rateLimit login, token issue and invitation acceptance throttling
@@ -20,6 +22,22 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 @ConfigurationProperties("budgetowl.security")
 public record SecurityProperties(
         int bcryptStrength, Session session, Token token, RateLimit rateLimit) {
+
+    /** Legacy defect 4 was cost 10 (docs/domain/legacy-app.md). */
+    public static final int MINIMUM_BCRYPT_STRENGTH = 12;
+
+    public SecurityProperties {
+        if (bcryptStrength < MINIMUM_BCRYPT_STRENGTH) {
+            // Thrown during binding, so the application fails to start and says why. No flag
+            // turns this off: a knob that weakens hashing is one a self-hoster can set by mistake.
+            throw new IllegalArgumentException(
+                    "BCRYPT_STRENGTH (budgetowl.security.bcrypt-strength) is "
+                            + bcryptStrength
+                            + "; it must be at least "
+                            + MINIMUM_BCRYPT_STRENGTH
+                            + ". Remove it to use the default.");
+        }
+    }
 
     /**
      * @param absoluteTimeout the cap a session cannot outlive however active it is. Spring Session

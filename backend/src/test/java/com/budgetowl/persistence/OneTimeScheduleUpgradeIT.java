@@ -36,7 +36,7 @@ import org.testcontainers.containers.PostgreSQLContainer;
 @DisplayNameGeneration(DisplayNameGenerator.ReplaceUnderscores.class)
 class OneTimeScheduleUpgradeIT {
 
-    private static final PostgreSQLContainer<?> POSTGRES = PayoffPlanExtraUpgradeIT.container();
+    private static final PostgreSQLContainer<?> POSTGRES = UpgradeDatabase.container();
 
     private static final UUID OWNER = UUID.fromString("00000000-0000-0000-0000-0000000000a1");
     private static final UUID DEMO = UUID.fromString("00000000-0000-0000-0000-0000000000b1");
@@ -44,10 +44,10 @@ class OneTimeScheduleUpgradeIT {
 
     static {
         POSTGRES.start();
-        PayoffPlanExtraUpgradeIT.migrate(POSTGRES, "57");
-        try (Connection owner = PayoffPlanExtraUpgradeIT.connect(POSTGRES)) {
+        UpgradeDatabase.migrate(POSTGRES, "57");
+        try (Connection owner = UpgradeDatabase.connect(POSTGRES)) {
             owner.setAutoCommit(false);
-            PayoffPlanExtraUpgradeIT.household(owner, OWNER, "ada@example.com", DEMO, "Demo");
+            UpgradeDatabase.household(owner, OWNER, "ada@example.com", DEMO, "Demo");
             income(owner, "Salary", "2620.0000", "'MONTHLY', 20, NULL, NULL, NULL");
             income(
                     owner,
@@ -144,7 +144,7 @@ class OneTimeScheduleUpgradeIT {
     private static void income(Connection connection, String name, String amount, String schedule)
             throws SQLException {
         UUID id = UUID.randomUUID();
-        PayoffPlanExtraUpgradeIT.update(
+        UpgradeDatabase.update(
                 connection,
                 "INSERT INTO income_sources (id, household_id, name, amount, schedule,"
                         + " day_of_month, schedule_month, day_of_week, anchor_date)"
@@ -155,7 +155,7 @@ class OneTimeScheduleUpgradeIT {
                 DEMO,
                 name,
                 amount);
-        PayoffPlanExtraUpgradeIT.update(
+        UpgradeDatabase.update(
                 connection,
                 "INSERT INTO income_terms (id, household_id, income_source_id, pay_kind, amount)"
                         + " VALUES (gen_random_uuid(), ?, ?, 'FIXED', ?::numeric)",
@@ -167,7 +167,7 @@ class OneTimeScheduleUpgradeIT {
     private static void bill(Connection connection, String name, String amount, String schedule)
             throws SQLException {
         UUID id = UUID.randomUUID();
-        PayoffPlanExtraUpgradeIT.update(
+        UpgradeDatabase.update(
                 connection,
                 "INSERT INTO bills (id, household_id, name, expected_amount, schedule,"
                         + " day_of_month, schedule_month, day_of_week, anchor_date)"
@@ -178,7 +178,7 @@ class OneTimeScheduleUpgradeIT {
                 DEMO,
                 name,
                 amount);
-        PayoffPlanExtraUpgradeIT.update(
+        UpgradeDatabase.update(
                 connection,
                 "INSERT INTO bill_terms (id, household_id, bill_id, expected_amount, amount_varies)"
                         + " VALUES (gen_random_uuid(), ?, ?, ?::numeric, false)",

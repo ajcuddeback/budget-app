@@ -57,7 +57,7 @@ import org.testcontainers.containers.PostgreSQLContainer;
 @DisplayNameGeneration(DisplayNameGenerator.ReplaceUnderscores.class)
 class PayACardUpgradeIT {
 
-    private static final PostgreSQLContainer<?> POSTGRES = PayoffPlanExtraUpgradeIT.container();
+    private static final PostgreSQLContainer<?> POSTGRES = UpgradeDatabase.container();
 
     private static final UUID OWNER = UUID.fromString("00000000-0000-0000-0000-0000000000a1");
     private static final UUID DEMO = UUID.fromString("00000000-0000-0000-0000-0000000000b1");
@@ -69,17 +69,17 @@ class PayACardUpgradeIT {
 
     static {
         POSTGRES.start();
-        PayoffPlanExtraUpgradeIT.migrate(POSTGRES, "46");
-        try (Connection owner = PayoffPlanExtraUpgradeIT.connect(POSTGRES)) {
+        UpgradeDatabase.migrate(POSTGRES, "46");
+        try (Connection owner = UpgradeDatabase.connect(POSTGRES)) {
             owner.setAutoCommit(false);
-            PayoffPlanExtraUpgradeIT.household(owner, OWNER, "ada@example.com", DEMO, "Demo");
-            PayoffPlanExtraUpgradeIT.update(
+            UpgradeDatabase.household(owner, OWNER, "ada@example.com", DEMO, "Demo");
+            UpgradeDatabase.update(
                     owner,
                     "INSERT INTO accounts (id, household_id, name, type, currency, opening_balance)"
                             + " VALUES (?, ?, 'Checking', 'CHECKING', 'USD', 1000.00)",
                     CHECKING,
                     DEMO);
-            PayoffPlanExtraUpgradeIT.update(
+            UpgradeDatabase.update(
                     owner,
                     "INSERT INTO accounts (id, household_id, name, last_four, type, currency,"
                             + " opening_balance) VALUES (?, ?, 'Travel Card', '8820',"
@@ -89,7 +89,7 @@ class PayACardUpgradeIT {
             spend(owner, "2026-08-09", "-41.2000");
             spend(owner, "2026-08-05", "-62.0000");
             // A payment of 100.00 on 12 August, two legs of one transfer.
-            PayoffPlanExtraUpgradeIT.update(
+            UpgradeDatabase.update(
                     owner,
                     "INSERT INTO transactions (id, household_id, account_id, date, amount,"
                             + " transfer_group_id) VALUES (gen_random_uuid(), ?, ?,"
@@ -97,7 +97,7 @@ class PayACardUpgradeIT {
                     DEMO,
                     CHECKING,
                     TRANSFER);
-            PayoffPlanExtraUpgradeIT.update(
+            UpgradeDatabase.update(
                     owner,
                     "INSERT INTO transactions (id, household_id, account_id, date, amount,"
                             + " transfer_group_id) VALUES (gen_random_uuid(), ?, ?,"
@@ -105,14 +105,14 @@ class PayACardUpgradeIT {
                     DEMO,
                     TRAVEL_CARD,
                     TRANSFER);
-            PayoffPlanExtraUpgradeIT.update(
+            UpgradeDatabase.update(
                     owner,
                     "INSERT INTO bills (id, household_id, name, expected_amount, schedule,"
                             + " day_of_month) VALUES (?, ?, 'Card payment', 100.0000, 'MONTHLY',"
                             + " 15)",
                     BILL,
                     DEMO);
-            PayoffPlanExtraUpgradeIT.update(
+            UpgradeDatabase.update(
                     owner,
                     "INSERT INTO bill_occurrences (id, household_id, bill_id, period, due_date,"
                             + " expected_amount, status, actual_amount, paid_date)"
@@ -121,7 +121,7 @@ class PayACardUpgradeIT {
                             + " DATE '2026-08-12')",
                     DEMO,
                     BILL);
-            PayoffPlanExtraUpgradeIT.update(
+            UpgradeDatabase.update(
                     owner,
                     "INSERT INTO debts (id, household_id, name, kind, type, currency, apr,"
                             + " minimum_payment, anchor_balance, anchor_date, balance_source,"
@@ -133,7 +133,7 @@ class PayACardUpgradeIT {
                     TRAVEL_CARD,
                     BILL);
             // 300.00 x 22.9 / 1200 = 5.725, to the cent half-even 5.72.
-            PayoffPlanExtraUpgradeIT.update(
+            UpgradeDatabase.update(
                     owner,
                     "INSERT INTO debt_payments (id, household_id, debt_id, paid_date, amount,"
                             + " interest, principal, balance_after, provenance)"
@@ -146,11 +146,11 @@ class PayACardUpgradeIT {
             throw new IllegalStateException("could not seed the V46 database", e);
         }
         // The release before Pay a card: V47 to V50 as it shipped them.
-        PayoffPlanExtraUpgradeIT.migrate(POSTGRES, "50");
+        UpgradeDatabase.migrate(POSTGRES, "50");
     }
 
     private static void spend(Connection owner, String on, String amount) throws SQLException {
-        PayoffPlanExtraUpgradeIT.update(
+        UpgradeDatabase.update(
                 owner,
                 "INSERT INTO transactions (id, household_id, account_id, date, amount)"
                         + " VALUES (gen_random_uuid(), ?, ?, ?::date, ?::numeric)",

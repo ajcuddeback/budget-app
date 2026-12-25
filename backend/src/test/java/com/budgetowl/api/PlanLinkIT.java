@@ -318,7 +318,7 @@ class PlanLinkIT extends ImportApiTestBase {
         UUID checking = createAccount(household.owner(), "Checking", "1111");
         UUID gym = bill(household.owner(), "Gym", "42.00");
         UUID spent = charge(household.owner(), checking, TODAY, "-41.50", "Gym Co");
-        String balance = balance(household.owner(), checking);
+        BigDecimal balance = accountBalance(household.owner(), checking);
         BigDecimal unplannedBefore = notInPlan(household.owner());
         long rows = count("transactions");
 
@@ -337,7 +337,7 @@ class PlanLinkIT extends ImportApiTestBase {
         assertThat(occurrence.get("transactionId").asString()).isEqualTo(spent.toString());
         assertThat(occurrence.get("recordedTransaction").asBoolean()).isFalse();
         assertThat(count("transactions")).isEqualTo(rows);
-        assertThat(balance(household.owner(), checking)).isEqualTo(balance);
+        assertThat(accountBalance(household.owner(), checking)).isEqualByComparingTo(balance);
         assertThat(unplannedBefore.subtract(notInPlan(household.owner())))
                 .isEqualByComparingTo("41.50");
     }
@@ -379,7 +379,7 @@ class PlanLinkIT extends ImportApiTestBase {
         UUID checking = createAccount(household.owner(), "Checking", "1111");
         UUID salary = salary(household.owner(), "2000.00", checking);
         UUID deposit = charge(household.owner(), checking, MONTH.atDay(1), "1990.00", "Employer");
-        String balance = balance(household.owner(), checking);
+        BigDecimal balance = accountBalance(household.owner(), checking);
         long rows = count("transactions");
 
         ApiResponse attached = attachPaycheck(household.owner(), deposit, salary, MONTH.atDay(1));
@@ -393,7 +393,7 @@ class PlanLinkIT extends ImportApiTestBase {
         assertThat(paycheck.get("transactionId").asString()).isEqualTo(deposit.toString());
         assertThat(paycheck.get("recordedTransaction").asBoolean()).isFalse();
         assertThat(count("transactions")).isEqualTo(rows);
-        assertThat(balance(household.owner(), checking)).isEqualTo(balance);
+        assertThat(accountBalance(household.owner(), checking)).isEqualByComparingTo(balance);
     }
 
     @Test
@@ -615,7 +615,7 @@ class PlanLinkIT extends ImportApiTestBase {
         UUID gym = bill(household.owner(), "Gym", "42.00");
         UUID spent = charge(household.owner(), checking, TODAY, "-41.50", "Gym Co");
         attachBill(household.owner(), spent, gym, DUE, false);
-        String balance = balance(household.owner(), checking);
+        BigDecimal balance = accountBalance(household.owner(), checking);
         long rows = count("transactions");
 
         ApiResponse detached =
@@ -629,7 +629,7 @@ class PlanLinkIT extends ImportApiTestBase {
         assertThat(occurrence.get("transactionId").isNull()).isTrue();
         assertThat(occurrence.get("statusSource").asString()).isEqualTo("MANUAL");
         assertThat(count("transactions")).isEqualTo(rows);
-        assertThat(balance(household.owner(), checking)).isEqualTo(balance);
+        assertThat(accountBalance(household.owner(), checking)).isEqualByComparingTo(balance);
         assertThat(notInPlan(household.owner())).isEqualByComparingTo("41.50");
         assertThat(
                         household
@@ -700,7 +700,7 @@ class PlanLinkIT extends ImportApiTestBase {
         UUID gym = bill(household.owner(), "Gym", "42.00");
         charge(household.owner(), checking, TODAY.minusMonths(3), "-10.00", "Gym Co");
         rule(gym, "Gym Co", checking);
-        String balance = balance(household.owner(), checking);
+        BigDecimal balance = accountBalance(household.owner(), checking);
         BigDecimal unplannedBefore = notInPlan(household.owner());
 
         UUID spent = charge(household.owner(), checking, TODAY, "-42.00", "Gym Co");
@@ -714,8 +714,8 @@ class PlanLinkIT extends ImportApiTestBase {
         assertThat(occurrence.get("recordedTransaction").asBoolean()).isFalse();
         assertThat(notInPlan(household.owner())).isEqualByComparingTo(unplannedBefore);
         // The charge itself moved the balance once, and the attach did not move it again.
-        assertThat(new BigDecimal(balance(household.owner(), checking)))
-                .isEqualByComparingTo(new BigDecimal(balance).subtract(new BigDecimal("42.00")));
+        assertThat(accountBalance(household.owner(), checking))
+                .isEqualByComparingTo(balance.subtract(new BigDecimal("42.00")));
     }
 
     @Test
@@ -1057,7 +1057,7 @@ class PlanLinkIT extends ImportApiTestBase {
                                 "{\"paidDate\":\"%s\",\"amount\":\"118.00\",\"billOccurrenceId\":\"%s\"}"
                                         .formatted(TODAY, occurrenceB));
         assertThat(direct.status()).as(direct.body()).isEqualTo(201);
-        String accountBefore = balance(household.owner(), checking);
+        BigDecimal accountBefore = accountBalance(household.owner(), checking);
         long rows = count("transactions");
 
         ApiResponse attached =
@@ -1082,7 +1082,7 @@ class PlanLinkIT extends ImportApiTestBase {
         assertThat(paymentsA.at("/content/0/transactionId").isNull()).isTrue();
         // No money path of its own: no transaction written, the account balance unmoved.
         assertThat(count("transactions")).isEqualTo(rows);
-        assertThat(balance(household.owner(), checking)).isEqualTo(accountBefore);
+        assertThat(accountBalance(household.owner(), checking)).isEqualByComparingTo(accountBefore);
     }
 
     @Test
@@ -1358,7 +1358,7 @@ class PlanLinkIT extends ImportApiTestBase {
         UUID checking = createAccount(household.owner(), "Checking", "1111");
         UUID gym = bill(household.owner(), "Gym", "42.00");
         charge(household.owner(), checking, DUE.minusDays(1), "-42.00", "Gym Co");
-        String before = balance(household.owner(), checking);
+        BigDecimal before = accountBalance(household.owner(), checking);
         long rowsBefore = count("transactions");
         String suggested =
                 suggestedIn(picks(household.owner(), gym, DUE, null).get("transactions"));
@@ -1379,7 +1379,7 @@ class PlanLinkIT extends ImportApiTestBase {
                 .as("the date the money left, not the tap's")
                 .isEqualTo(DUE.minusDays(1).toString());
         assertThat(count("transactions")).isEqualTo(rowsBefore);
-        assertThat(balance(household.owner(), checking)).isEqualTo(before);
+        assertThat(accountBalance(household.owner(), checking)).isEqualByComparingTo(before);
         // Linked, so it is no longer offered for the next one.
         assertThat(picks(household.owner(), gym, DUE, null).get("transactions")).isEmpty();
     }
@@ -1422,7 +1422,7 @@ class PlanLinkIT extends ImportApiTestBase {
         UUID salary = salary(household.owner(), "2000.00", checking);
         LocalDate payDate = MONTH.atDay(1);
         charge(household.owner(), checking, payDate, "2000.00", "Salary");
-        String before = balance(household.owner(), checking);
+        BigDecimal before = accountBalance(household.owner(), checking);
         long rowsBefore = count("transactions");
         String suggested =
                 suggestedIn(deposits(household.owner(), salary, payDate, null).get("transactions"));
@@ -1438,7 +1438,7 @@ class PlanLinkIT extends ImportApiTestBase {
         assertThat(received.status()).as(received.body()).isEqualTo(200);
         assertThat(paycheck(household.owner(), payDate).get("received").asBoolean()).isTrue();
         assertThat(count("transactions")).isEqualTo(rowsBefore);
-        assertThat(balance(household.owner(), checking)).isEqualTo(before);
+        assertThat(accountBalance(household.owner(), checking)).isEqualByComparingTo(before);
         assertThat(deposits(household.owner(), salary, payDate, null).get("transactions"))
                 .as("a deposit the paycheck owns is not offered again")
                 .isEmpty();
@@ -1946,10 +1946,6 @@ class PlanLinkIT extends ImportApiTestBase {
         ApiResponse summary = client.get("/api/periods/" + MONTH + "/summary");
         assertThat(summary.status()).as(summary.body()).isEqualTo(200);
         return new BigDecimal(summary.stringField("notInPlan"));
-    }
-
-    private String balance(ApiClient client, UUID account) {
-        return client.get("/api/accounts/" + account).stringField("balance");
     }
 
     private UUID bill(ApiClient client, String name, String amount) {

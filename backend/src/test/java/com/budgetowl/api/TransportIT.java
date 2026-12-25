@@ -160,6 +160,25 @@ class TransportIT extends ApiTestBase {
                 .isEqualTo(before);
     }
 
+    @Test
+    void leavesNoSessionBehindOnAnUnauthenticatedRequestToAProtectedRoute() {
+        // docs/memory/gotchas.md, "Spring Security's request cache creates a session for every
+        // unauthenticated request": saving it for replay inserts a row with no principal.
+        seedHousehold();
+        long before = everySessionRow();
+
+        ApiResponse response = anonymous().get("/api/accounts");
+
+        assertThat(response.status()).isEqualTo(401);
+        assertThat(response.headerValues("Set-Cookie"))
+                .noneMatch(cookie -> cookie.startsWith(SESSION_COOKIE + "="));
+        assertThat(everySessionRow()).isEqualTo(before);
+    }
+
+    private long everySessionRow() {
+        return jdbc.queryForObject("SELECT count(*) FROM spring_session", Long.class);
+    }
+
     private long sessionRows() {
         return jdbc.queryForObject(
                 "SELECT count(*) FROM spring_session WHERE principal_name IS NOT NULL", Long.class);

@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import ch.qos.logback.classic.Level;
 import ch.qos.logback.classic.Logger;
 import ch.qos.logback.classic.spi.ILoggingEvent;
+import ch.qos.logback.classic.spi.ThrowableProxyUtil;
 import ch.qos.logback.core.read.ListAppender;
 import java.sql.SQLException;
 import java.util.Map;
@@ -62,6 +63,21 @@ class ApiExceptionHandlerTest {
     }
 
     @Test
+    void neverLogsTheServerErrorOfADatabaseFailureThatReachesTheCatchAll() {
+        // docs/memory/gotchas.md, "A PostgreSQL constraint violation puts the failing row ... in
+        // the error DETAIL": a wrapper that is not a DataIntegrityViolationException still carries
+        // it, and the catch-all logs its throwable at ERROR.
+        Throwable psql = checkViolation("ck_users_password_hash_encoded").getCause();
+
+        handler.handleUnexpected(
+                new IllegalStateException("could not execute statement", psql),
+                request("/api/setup/first-user"));
+
+        assertThat(everythingLogged()).doesNotContain(REJECTED_PASSWORD);
+        assertThat(everythingLogged()).contains("ck_users_password_hash_encoded");
+    }
+
+    @Test
     void neverReturnsTheRejectedRowToTheCaller() {
         DataIntegrityViolationException violation =
                 checkViolation("ck_users_password_hash_encoded");
@@ -101,6 +117,27 @@ class ApiExceptionHandlerTest {
                 handler.handleIntegrityViolation(violation, request("/api/households/current"));
 
         assertThat(response.getBody()).containsEntry("code", "conflict");
+    }
+
+    @Test
+    void answersAnUnexpectedFailureWithACorrelationIdAndNothingOfTheFailureItself() {
+        // Legacy defect 9 (docs/domain/legacy-app.md): res.status(500).json(err) sent the driver's
+        // and the query's internals to the client.
+        IllegalStateException failure =
+                new IllegalStateException(
+                        "SELECT password_hash FROM users -- " + REJECTED_PASSWORD);
+
+        ResponseEntity<Map<String, Object>> response =
+                handler.handleUnexpected(failure, request("/api/accounts"));
+
+        assertThat(response.getStatusCode().value()).isEqualTo(500);
+        assertThat(response.getBody())
+                .containsEntry("code", "internal-error")
+                .containsKey("correlationId");
+        assertThat(response.getBody().toString())
+                .doesNotContain(REJECTED_PASSWORD)
+                .doesNotContain("password_hash")
+                .doesNotContain("IllegalStateException");
     }
 
     @Test
@@ -189,9 +226,15 @@ class ApiExceptionHandlerTest {
         return captured.list.stream()
                 .map(
                         event ->
+                                // ThrowableProxy has no toString of its own: rendered with
+                                // String.valueOf it is an identity hash, and a logged cause and
+                                // its whole chain would be invisible to every assertion here.
                                 event.getFormattedMessage()
                                         + " "
-                                        + String.valueOf(event.getThrowableProxy()))
+                                        + (event.getThrowableProxy() == null
+                                                ? ""
+                                                : ThrowableProxyUtil.asString(
+                                                        event.getThrowableProxy())))
                 .reduce("", (left, right) -> left + "\n" + right);
     }
 }

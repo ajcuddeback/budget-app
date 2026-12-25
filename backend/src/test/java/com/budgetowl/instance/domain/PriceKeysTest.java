@@ -6,7 +6,12 @@ import java.time.Instant;
 import java.time.LocalDate;
 import org.junit.jupiter.api.Test;
 
-/** The composite keys JPA compares rows by: equal only when every part is. */
+/**
+ * The composite keys JPA compares rows by: equal only when every part is. If two keys for the same
+ * ticker and day were unequal, a refresh would insert a second price for that day instead of
+ * replacing the first, and the investment would be valued twice; a metal reading is likewise one
+ * metal at one moment.
+ */
 class PriceKeysTest {
 
     private static final LocalDate DAY = LocalDate.of(2026, 8, 20);
@@ -41,5 +46,7 @@ class PriceKeysTest {
                 .isNotEqualTo(new MetalPriceReading.Key(Metal.GOLD, TAKEN.plusSeconds(1)))
                 .isNotEqualTo(Metal.GOLD)
                 .isNotEqualTo(null);
+        assertThat(gold.metal()).isEqualTo(Metal.GOLD);
+        assertThat(gold.takenAt()).isEqualTo(TAKEN);
     }
 }

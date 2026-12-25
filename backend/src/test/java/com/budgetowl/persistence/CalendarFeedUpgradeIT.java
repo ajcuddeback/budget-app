@@ -36,7 +36,7 @@ import org.testcontainers.containers.PostgreSQLContainer;
 @DisplayNameGeneration(DisplayNameGenerator.ReplaceUnderscores.class)
 class CalendarFeedUpgradeIT {
 
-    private static final PostgreSQLContainer<?> POSTGRES = PayoffPlanExtraUpgradeIT.container();
+    private static final PostgreSQLContainer<?> POSTGRES = UpgradeDatabase.container();
 
     private static final UUID OWNER = UUID.fromString("00000000-0000-0000-0000-0000000000a1");
     private static final UUID DEMO = UUID.fromString("00000000-0000-0000-0000-0000000000b1");
@@ -45,10 +45,10 @@ class CalendarFeedUpgradeIT {
 
     static {
         POSTGRES.start();
-        PayoffPlanExtraUpgradeIT.migrate(POSTGRES, "67");
-        try (Connection owner = PayoffPlanExtraUpgradeIT.connect(POSTGRES)) {
+        UpgradeDatabase.migrate(POSTGRES, "67");
+        try (Connection owner = UpgradeDatabase.connect(POSTGRES)) {
             owner.setAutoCommit(false);
-            PayoffPlanExtraUpgradeIT.household(owner, OWNER, "ada@example.com", DEMO, "Demo");
+            UpgradeDatabase.household(owner, OWNER, "ada@example.com", DEMO, "Demo");
             bill(owner, RENT, "Rent", "1450.00", "'MONTHLY', 1, NULL");
             terms(owner, RENT, null, "1450.00");
             bill(owner, CLEANER, "Cleaner", "60.00", "'WEEKLY', NULL, 5");
@@ -61,7 +61,7 @@ class CalendarFeedUpgradeIT {
 
     private static void bill(Connection owner, UUID id, String name, String amount, String schedule)
             throws SQLException {
-        PayoffPlanExtraUpgradeIT.update(
+        UpgradeDatabase.update(
                 owner,
                 "INSERT INTO bills (id, household_id, name, expected_amount, schedule, day_of_month,"
                         + " day_of_week, amount_varies, active) VALUES (?, ?, ?, ?::numeric, "
@@ -75,7 +75,7 @@ class CalendarFeedUpgradeIT {
 
     private static void terms(Connection owner, UUID bill, String from, String amount)
             throws SQLException {
-        PayoffPlanExtraUpgradeIT.update(
+        UpgradeDatabase.update(
                 owner,
                 "INSERT INTO bill_terms (id, household_id, bill_id, effective_from,"
                         + " expected_amount, amount_varies) VALUES (gen_random_uuid(), ?, ?,"

@@ -1,5 +1,6 @@
 import 'package:budget_owl/core/errors/app_error.dart';
 import 'package:budget_owl/core/l10n/l10n.dart';
+import 'package:budget_owl/core/money/money.dart';
 import 'package:budget_owl/core/session/session.dart';
 import 'package:budget_owl/core/theme/app_theme.dart';
 import 'package:budget_owl/core/theme/tokens.dart';
@@ -129,7 +130,19 @@ class _BankQuestionsSectionState extends ConsumerState<BankQuestionsSection> {
                       )
                     else
                       Sentence(l.bank_question_gone),
-                    if (q.match case final match? when !match.sameOffered)
+                    // Rule 22a: the bank's amount is not the one typed, so the change is shown.
+                    if (q.match case final match? when match.amountChanges) ...[
+                      const SizedBox(height: SpaceTokens.s2),
+                      _AmountChange(
+                        l.bank_question_amountChange(
+                          context.money(unsigned(match.amount)),
+                          context.money(unsigned(q.amount)),
+                        ),
+                      ),
+                    ],
+                    if (q.match?.amountHeldBy case final held?)
+                      CardNote(context.message('bank.question.amountHeld.$held'))
+                    else if (q.match case final match? when !match.sameOffered)
                       CardNote(
                         q.after ? l.bank_question_afterFromFile : l.bank_question_notAdoptable,
                       ),
@@ -173,6 +186,9 @@ class _BankQuestionsSectionState extends ConsumerState<BankQuestionsSection> {
     );
   }
 
+  /// "Your $40.00 → bank's $48.00": both go the same way, so the sign says nothing.
+  static Money unsigned(Money money) => Money(money.amount.abs(), money.currency);
+
   List<Widget> _side(
     BuildContext context,
     String heading,
@@ -194,5 +210,48 @@ class _BankQuestionsSectionState extends ConsumerState<BankQuestionsSection> {
       ),
       CardNote(date),
     ];
+  }
+}
+
+/// "Your $40.00 → bank's $48.00". The arrow is drawn as an icon: the app's own font has no arrow,
+/// and a device's fallback font is not one a screenshot can count on.
+class _AmountChange extends StatelessWidget {
+  const _AmountChange(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = Theme.of(context).textTheme.titleSmall;
+    final parts = text.split('→');
+    final layout = Directionality.of(context);
+    return SizedBox(
+      width: double.infinity,
+      child: Text.rich(
+        TextSpan(
+          children: [
+            for (var i = 0; i < parts.length; i++) ...[
+              if (i > 0)
+                WidgetSpan(
+                  alignment: PlaceholderAlignment.middle,
+                  child: Semantics(
+                    label: '→',
+                    child: Icon(
+                      context.amountDirection == TextDirection.rtl
+                          ? Icons.arrow_back
+                          : Icons.arrow_forward,
+                      size: (style?.fontSize ?? 14) * 1.1,
+                    ),
+                  ),
+                ),
+              TextSpan(text: parts[i]),
+            ],
+          ],
+        ),
+        style: style,
+        textDirection: context.amountDirection,
+        textAlign: layout == TextDirection.rtl ? TextAlign.right : TextAlign.left,
+      ),
+    );
   }
 }

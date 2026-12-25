@@ -164,6 +164,30 @@ in_toc() { # in_toc <dump> <table> — whether the dump holds that table's rows.
 }
 meta_get() { sed -n "s/^$2=//p" "$1"; }
 
+step "An upgrade stops, changing nothing, when the api would get BCRYPT_STRENGTH below 12"
+(
+  . deploy/lib.sh
+  low() { printf '%s' "$1" | bcrypt_strength_too_low; }
+  [ "$(low '{"services":{"api":{"environment":{"BCRYPT_STRENGTH":"10"}}}}')" = 10 ] || exit 1
+  [ "$(low '{"environment":{"BCRYPT_STRENGTH": ""}}')" = "(empty)" ] || exit 2
+  [ "$(low '{"environment":{"BCRYPT_STRENGTH":"twelve"}}')" = twelve ] || exit 3
+  for fine in '{"environment":{"BCRYPT_STRENGTH":"12"}}' '{"environment":{"BCRYPT_STRENGTH":"014"}}' \
+              '{"environment":{"BCRYPT_STRENGTH":null}}' '{"environment":{"DB_HOST":"db"}}'; do
+    [ -z "$(low "$fine")" ] || exit 4
+  done
+  # The shipped compose file passes no BCRYPT_STRENGTH, whatever .env says; an override can.
+  printf 'DB_PASSWORD=x\nBCRYPT_STRENGTH=4\n' > "$work/bcrypt.env"
+  printf 'services:\n  api:\n    environment:\n      BCRYPT_STRENGTH: "${BCRYPT_STRENGTH}"\n' \
+    > "$work/bcrypt-override.yml"
+  shipped=$(COMPOSE_ENV_FILES="$work/bcrypt.env" docker compose config --format json)
+  [ -z "$(printf '%s' "$shipped" | bcrypt_strength_too_low)" ] || exit 5
+  overridden=$(COMPOSE_ENV_FILES="$work/bcrypt.env" docker compose -f docker-compose.yml \
+    -f "$work/bcrypt-override.yml" config --format json)
+  [ "$(printf '%s' "$overridden" | bcrypt_strength_too_low)" = 4 ] || exit 6
+) && bcrypt_ok=ok || bcrypt_ok="failed $?"
+check "below 12, empty or not a number refused; 12 and up, unset and the shipped file pass ($bcrypt_ok)" \
+  "$([ "$bcrypt_ok" = ok ] && echo ok)"
+
 step "Stack from nothing (project $COMPOSE_PROJECT_NAME, $base)"
 docker compose down -v --remove-orphans >/dev/null 2>&1 || true
 if docker image inspect "ghcr.io/ajcuddeback/budget-owl-api:$version" >/dev/null 2>&1 \

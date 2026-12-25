@@ -125,8 +125,9 @@ class BankPairIT extends BankTestBase {
 
         UUID outflow = rowIn(linked.checking(), "o1");
         assertThat(groupOf(credit)).isNotNull().isEqualTo(groupOf(outflow));
-        assertThat(balance(linked.home().owner(), linked.card())).isEqualByComparingTo("500.00");
-        assertThat(balance(linked.home().owner(), linked.checking()))
+        assertThat(accountBalance(linked.home().owner(), linked.card()))
+                .isEqualByComparingTo("500.00");
+        assertThat(accountBalance(linked.home().owner(), linked.checking()))
                 .isEqualByComparingTo("-400.00");
         // Each leg keeps the date its bank gave it.
         assertThat(
@@ -195,7 +196,8 @@ class BankPairIT extends BankTestBase {
         assertThat(groupOf(rowIn(linked.checking(), "o1"))).isNull();
         assertThat(count("bank_auto_pairs")).isZero();
         assertThat(overview(linked.home().viewer()).toString()).doesNotContain(credit.toString());
-        assertThat(balance(linked.home().owner(), linked.card())).isEqualByComparingTo("500.00");
+        assertThat(accountBalance(linked.home().owner(), linked.card()))
+                .isEqualByComparingTo("500.00");
     }
 
     @Test
@@ -370,8 +372,8 @@ class BankPairIT extends BankTestBase {
                 .row("p1", daysAgo(8), "90.00", "ONLINE PAYMENT");
         sync(linked);
         UUID credit = rowIn(linked.card(), "p1");
-        BigDecimal card = balance(linked.home().owner(), linked.card());
-        BigDecimal checking = balance(linked.home().owner(), linked.checking());
+        BigDecimal card = accountBalance(linked.home().owner(), linked.card());
+        BigDecimal checking = accountBalance(linked.home().owner(), linked.checking());
         String debtBalance = debtBalance(linked.home().owner(), debt);
 
         JsonNode waiting = overview(linked.home().owner()).get("waiting");
@@ -389,8 +391,8 @@ class BankPairIT extends BankTestBase {
         assertThat(count("card_item_payments")).isZero();
         assertThat(count("debt_payments")).isZero();
         assertThat(debtBalance(linked.home().owner(), debt)).isEqualTo(debtBalance);
-        assertThat(balance(linked.home().owner(), linked.card())).isEqualByComparingTo(card);
-        assertThat(balance(linked.home().owner(), linked.checking()))
+        assertThat(accountBalance(linked.home().owner(), linked.card())).isEqualByComparingTo(card);
+        assertThat(accountBalance(linked.home().owner(), linked.checking()))
                 .isEqualByComparingTo(checking);
         assertThat(groupOf(credit)).isNull();
     }
@@ -447,7 +449,7 @@ class BankPairIT extends BankTestBase {
                                 UUID.class,
                                 outflow))
                 .isEqualTo(payee);
-        assertThat(balance(linked.home().owner(), linked.checking()))
+        assertThat(accountBalance(linked.home().owner(), linked.checking()))
                 .isEqualByComparingTo("-400.00");
         assertThat(overview(linked.home().owner()).get("paired")).isEmpty();
 
@@ -476,8 +478,9 @@ class BankPairIT extends BankTestBase {
         assertThat(count("card_settlement_allocations")).isEqualTo(2);
         assertThat(count("debt_payments")).isEqualTo(1);
         assertThat(debtBalance(linked.home().owner(), debt)).isNotEqualTo(debtBefore);
-        assertThat(balance(linked.home().owner(), linked.card())).isEqualByComparingTo("0.00");
-        assertThat(balance(linked.home().owner(), linked.checking()))
+        assertThat(accountBalance(linked.home().owner(), linked.card()))
+                .isEqualByComparingTo("0.00");
+        assertThat(accountBalance(linked.home().owner(), linked.checking()))
                 .isEqualByComparingTo("-100.00");
 
         String id = onlyPair(linked.home().owner());
@@ -490,8 +493,9 @@ class BankPairIT extends BankTestBase {
         assertThat(count("debt_payments")).isZero();
         assertThat(debtBalance(linked.home().owner(), debt)).isEqualTo(debtBefore);
         // The rows stay: undo moves no money, so both balances are as they were.
-        assertThat(balance(linked.home().owner(), linked.card())).isEqualByComparingTo("0.00");
-        assertThat(balance(linked.home().owner(), linked.checking()))
+        assertThat(accountBalance(linked.home().owner(), linked.card()))
+                .isEqualByComparingTo("0.00");
+        assertThat(accountBalance(linked.home().owner(), linked.checking()))
                 .isEqualByComparingTo("-100.00");
         assertThat(groupOf(rowIn(linked.card(), "p1"))).isNull();
     }
@@ -576,7 +580,8 @@ class BankPairIT extends BankTestBase {
 
         assertThat(count("bank_auto_pairs")).isEqualTo(1);
         assertThat(groupOf(credit)).isNotNull().isEqualTo(groupOf(rowIn(linked.checking(), "o1")));
-        assertThat(balance(linked.home().owner(), linked.card())).isEqualByComparingTo("75.00");
+        assertThat(accountBalance(linked.home().owner(), linked.card()))
+                .isEqualByComparingTo("75.00");
     }
 
     @Test

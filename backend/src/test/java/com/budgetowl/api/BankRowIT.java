@@ -100,7 +100,7 @@ class BankRowIT extends ApiTestBase {
         UUID checking = account(owner, "Checking", "CHECKING");
         UUID bill = bill(owner, "Power", "120.00", checking);
         UUID row = bankRow(owner, checking, TODAY.minusDays(2), "-120.00");
-        String before = balance(owner, checking);
+        BigDecimal before = accountBalance(owner, checking);
         Map<String, Object> asSent = stored(row);
 
         ApiResponse paid =
@@ -110,14 +110,14 @@ class BankRowIT extends ApiTestBase {
         assertThat(paid.body()).contains("\"recordedTransaction\":false");
         assertThat(paid.stringField("transactionId")).isEqualTo(row.toString());
         assertThat(paid.stringField("paidDate")).isEqualTo(TODAY.minusDays(2).toString());
-        assertThat(balance(owner, checking)).isEqualTo(before);
+        assertThat(accountBalance(owner, checking)).isEqualByComparingTo(before);
         assertThat(rows()).isEqualTo(1);
 
         ApiResponse undone = owner.put(occurrence(bill), "{\"status\":\"DUE\"}");
 
         assertThat(undone.status()).as(undone.body()).isEqualTo(200);
         assertThat(stored(row)).isEqualTo(asSent);
-        assertThat(balance(owner, checking)).isEqualTo(before);
+        assertThat(accountBalance(owner, checking)).isEqualByComparingTo(before);
     }
 
     @Test
@@ -386,7 +386,7 @@ class BankRowIT extends ApiTestBase {
         UUID checking = account(owner, "Checking", "CHECKING");
         UUID source = paySource(owner, checking);
         UUID row = bankRow(owner, checking, TODAY.minusDays(1), "900.00");
-        String before = balance(owner, checking);
+        BigDecimal before = accountBalance(owner, checking);
         Map<String, Object> asSent = stored(row);
         String paycheck = "/api/income/" + source + "/paychecks/" + TODAY;
 
@@ -399,12 +399,12 @@ class BankRowIT extends ApiTestBase {
         assertThat(received.status()).as(received.body()).isEqualTo(200);
         assertThat(received.stringField("transactionId")).isEqualTo(row.toString());
         assertThat(received.body()).contains("\"recordedTransaction\":false");
-        assertThat(balance(owner, checking)).isEqualTo(before);
+        assertThat(accountBalance(owner, checking)).isEqualByComparingTo(before);
         assertThat(rows()).isEqualTo(1);
 
         assertThat(owner.delete(paycheck).status()).isEqualTo(204);
         assertThat(stored(row)).isEqualTo(asSent);
-        assertThat(balance(owner, checking)).isEqualTo(before);
+        assertThat(accountBalance(owner, checking)).isEqualByComparingTo(before);
     }
 
     @Test
@@ -432,8 +432,8 @@ class BankRowIT extends ApiTestBase {
         UUID card = account(owner, "Card", "CREDIT_CARD");
         UUID out = filedBankRow(owner, checking, TODAY.minusDays(1), "-150.00");
         UUID in = filedBankRow(owner, card, TODAY.minusDays(2), "150.00");
-        String checkingBefore = balance(owner, checking);
-        String cardBefore = balance(owner, card);
+        BigDecimal checkingBefore = accountBalance(owner, checking);
+        BigDecimal cardBefore = accountBalance(owner, card);
         Map<String, Object> outAsSent = stored(out);
         Map<String, Object> inAsSent = stored(in);
 
@@ -448,8 +448,8 @@ class BankRowIT extends ApiTestBase {
 
         assertThat(paid.status()).as(paid.body()).isEqualTo(201);
         assertThat(rows()).isEqualTo(2);
-        assertThat(balance(owner, checking)).isEqualTo(checkingBefore);
-        assertThat(balance(owner, card)).isEqualTo(cardBefore);
+        assertThat(accountBalance(owner, checking)).isEqualByComparingTo(checkingBefore);
+        assertThat(accountBalance(owner, card)).isEqualByComparingTo(cardBefore);
 
         String transfer = paid.stringField("transferGroupId");
         ApiResponse amended =
@@ -494,7 +494,7 @@ class BankRowIT extends ApiTestBase {
         UUID checking = account(owner, "Checking", "CHECKING");
         UUID card = account(owner, "Card", "CREDIT_CARD");
         UUID out = bankRow(owner, checking, TODAY, "-150.00");
-        String checkingBefore = balance(owner, checking);
+        BigDecimal checkingBefore = accountBalance(owner, checking);
         Map<String, Object> asSent = stored(out);
 
         ApiResponse paid =
@@ -502,14 +502,14 @@ class BankRowIT extends ApiTestBase {
 
         assertThat(paid.status()).as(paid.body()).isEqualTo(201);
         assertThat(rows()).isEqualTo(2);
-        assertThat(balance(owner, checking)).isEqualTo(checkingBefore);
-        assertThat(balance(owner, card)).isEqualTo("150.0000");
+        assertThat(accountBalance(owner, checking)).isEqualByComparingTo(checkingBefore);
+        assertThat(accountBalance(owner, card)).isEqualByComparingTo("150.0000");
 
         assertThat(owner.delete("/api/transfers/" + paid.stringField("transferGroupId")).status())
                 .isEqualTo(204);
         assertThat(rows()).isEqualTo(1);
         assertThat(stored(out)).isEqualTo(asSent);
-        assertThat(balance(owner, card)).isEqualTo("0.0000");
+        assertThat(accountBalance(owner, card)).isEqualByComparingTo("0.0000");
     }
 
     @Test
@@ -541,8 +541,8 @@ class BankRowIT extends ApiTestBase {
 
         assertThat(paid.status()).as(paid.body()).isEqualTo(201);
         assertThat(rows()).isEqualTo(4);
-        assertThat(balance(owner, one)).isEqualTo("40.0000");
-        assertThat(balance(owner, checking)).isEqualTo("-100.0000");
+        assertThat(accountBalance(owner, one)).isEqualByComparingTo("40.0000");
+        assertThat(accountBalance(owner, checking)).isEqualByComparingTo("-100.0000");
     }
 
     @Test
@@ -567,7 +567,7 @@ class BankRowIT extends ApiTestBase {
         UUID savings = account(owner, "Savings", "SAVINGS");
         UUID goal = goal(owner, savings);
         UUID out = filedBankRow(owner, checking, TODAY, "-50.00");
-        String before = balance(owner, checking);
+        BigDecimal before = accountBalance(owner, checking);
         Map<String, Object> asSent = stored(out);
 
         ApiResponse saved =
@@ -581,8 +581,8 @@ class BankRowIT extends ApiTestBase {
 
         assertThat(saved.status()).as(saved.body()).isEqualTo(201);
         assertThat(rows()).isEqualTo(2);
-        assertThat(balance(owner, checking)).isEqualTo(before);
-        assertThat(balance(owner, savings)).isEqualTo("50.0000");
+        assertThat(accountBalance(owner, checking)).isEqualByComparingTo(before);
+        assertThat(accountBalance(owner, savings)).isEqualByComparingTo("50.0000");
 
         assertThat(
                         owner.delete(
@@ -592,7 +592,7 @@ class BankRowIT extends ApiTestBase {
                 .isEqualTo(204);
         assertThat(rows()).isEqualTo(1);
         assertThat(stored(out)).isEqualTo(asSent);
-        assertThat(balance(owner, savings)).isEqualTo("0.0000");
+        assertThat(accountBalance(owner, savings)).isEqualByComparingTo("0.0000");
     }
 
     @Test
@@ -603,8 +603,8 @@ class BankRowIT extends ApiTestBase {
         UUID goal = goal(owner, savings);
         bankRow(owner, savings, TODAY, "-30.00");
         bankRow(owner, checking, TODAY, "30.00");
-        String savingsBefore = balance(owner, savings);
-        String checkingBefore = balance(owner, checking);
+        BigDecimal savingsBefore = accountBalance(owner, savings);
+        BigDecimal checkingBefore = accountBalance(owner, checking);
 
         ApiResponse taken =
                 contribute(
@@ -618,8 +618,8 @@ class BankRowIT extends ApiTestBase {
 
         assertThat(taken.status()).as(taken.body()).isEqualTo(201);
         assertThat(rows()).isEqualTo(2);
-        assertThat(balance(owner, savings)).isEqualTo(savingsBefore);
-        assertThat(balance(owner, checking)).isEqualTo(checkingBefore);
+        assertThat(accountBalance(owner, savings)).isEqualByComparingTo(savingsBefore);
+        assertThat(accountBalance(owner, checking)).isEqualByComparingTo(checkingBefore);
     }
 
     @Test
@@ -628,7 +628,7 @@ class BankRowIT extends ApiTestBase {
         UUID checking = account(owner, "Checking", "CHECKING");
         UUID goal = goal(owner, null);
         UUID row = bankRow(owner, checking, TODAY, "30.00");
-        String before = balance(owner, checking);
+        BigDecimal before = accountBalance(owner, checking);
 
         ApiResponse taken =
                 contribute(
@@ -641,7 +641,7 @@ class BankRowIT extends ApiTestBase {
 
         assertThat(taken.status()).as(taken.body()).isEqualTo(201);
         assertThat(taken.stringField("transactionId")).isEqualTo(row.toString());
-        assertThat(balance(owner, checking)).isEqualTo(before);
+        assertThat(accountBalance(owner, checking)).isEqualByComparingTo(before);
         assertThat(
                         owner.delete(
                                         "/api/goals/%s/contributions/%s"
@@ -659,7 +659,7 @@ class BankRowIT extends ApiTestBase {
         UUID checking = account(owner, "Checking", "CHECKING");
         UUID debt = createDebt(owner, "Loan", "1000.00", "5.0", "50.00", null);
         UUID row = bankRow(owner, checking, TODAY.minusDays(1), "-50.00");
-        String before = balance(owner, checking);
+        BigDecimal before = accountBalance(owner, checking);
         Map<String, Object> asSent = stored(row);
 
         ApiResponse logged = logPayment(owner, debt, checking, token(owner, checking, "-50.00"));
@@ -668,7 +668,7 @@ class BankRowIT extends ApiTestBase {
         assertThat(logged.stringField("transactionId")).isEqualTo(row.toString());
         assertThat(logged.stringField("paidDate")).isEqualTo(TODAY.minusDays(1).toString());
         assertThat(rows()).isEqualTo(1);
-        assertThat(balance(owner, checking)).isEqualTo(before);
+        assertThat(accountBalance(owner, checking)).isEqualByComparingTo(before);
 
         assertThat(
                         owner.delete(
@@ -1082,11 +1082,6 @@ class BankRowIT extends ApiTestBase {
 
     private long rows() {
         return jdbc.queryForObject("SELECT count(*) FROM transactions", Long.class);
-    }
-
-    private static String balance(ApiClient client, UUID account) {
-        String text = client.get("/api/accounts/" + account).stringField("balance");
-        return new BigDecimal(text).setScale(4).toPlainString();
     }
 
     private static ApiResponse ask(ApiClient client, UUID account, String amount, LocalDate date) {

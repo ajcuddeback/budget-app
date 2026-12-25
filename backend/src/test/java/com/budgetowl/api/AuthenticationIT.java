@@ -2,9 +2,13 @@ package com.budgetowl.api;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.budgetowl.auth.service.PasswordHashUpgrader;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.crypto.password.Pbkdf2PasswordEncoder;
 
 /**
  * Signing in, staying signed in, and stopping being signed in — on both transports (ADR-0018).
@@ -224,6 +228,177 @@ class AuthenticationIT extends ApiTestBase {
         assertThat(browser.get("/api/auth/me").status()).isEqualTo(401);
         assertThat(attemptLogin(OWNER_EMAIL, OWNER_SECRET).status()).isEqualTo(401);
         assertThat(signIn(OWNER_EMAIL, "a-different-example-passphrase")).isNotNull();
+    }
+
+    @Test
+    void keepsAMembersPasswordWorkingAfterTheyChangeTheirOwnPreferences() {
+        // Legacy defect 7 (docs/domain/legacy-app.md): any profile edit re-hashed the hash.
+        Household household = seedHousehold();
+        String hashBefore = passwordHashOf(MEMBER_EMAIL);
+
+        ApiResponse edited =
+                household
+                        .member()
+                        .patch(
+                                "/api/households/current/members/me",
+                                "{\"displayCurrency\":\"EUR\",\"locale\":\"cy-GB\"}");
+
+        assertThat(edited.status()).isEqualTo(200);
+        assertThat(passwordHashOf(MEMBER_EMAIL)).isEqualTo(hashBefore);
+        assertThat(attemptLogin(MEMBER_EMAIL, MEMBER_SECRET).status()).isEqualTo(200);
+    }
+
+    @Test
+    void keepsAMembersPasswordWorkingAfterTheOwnerChangesTheirRole() {
+        // Legacy defect 7 (docs/domain/legacy-app.md): any update to a user re-hashed the hash.
+        Household household = seedHousehold();
+        String hashBefore = passwordHashOf(MEMBER_EMAIL);
+
+        ApiResponse changed =
+                household
+                        .owner()
+                        .patch(
+                                "/api/households/current/members/" + membershipIdOf(MEMBER_EMAIL),
+                                "{\"role\":\"VIEWER\"}");
+
+        assertThat(changed.status()).isEqualTo(200);
+        assertThat(passwordHashOf(MEMBER_EMAIL)).isEqualTo(hashBefore);
+        assertThat(attemptLogin(MEMBER_EMAIL, MEMBER_SECRET).status()).isEqualTo(200);
+    }
+
+    /**
+     * A hash the encoder would no longer make still signs its owner in, and is replaced by one at
+     * today's settings as they do. The suite's encoder is BCrypt cost 4, the lowest BCrypt allows,
+     * so the weaker hash here is the other kind {@code DelegatingPasswordEncoder} upgrades: an
+     * older algorithm. AuthenticationServiceTest covers cost 10 to 12 with the production cost.
+     */
+    @Test
+    void signsInWithAnOlderHashAndStoresTheCurrentKindInItsPlace() {
+        createFirstUser();
+        String older =
+                "{pbkdf2}"
+                        + Pbkdf2PasswordEncoder.defaultsForSpringSecurity_v5_8()
+                                .encode(OWNER_SECRET);
+        jdbc.update(
+                "UPDATE users SET password_hash = ? WHERE email = CAST(? AS citext)",
+                older,
+                OWNER_EMAIL);
+
+        assertThat(attemptLogin(OWNER_EMAIL, OWNER_SECRET).status()).isEqualTo(200);
+
+        String upgraded = passwordHashOf(OWNER_EMAIL);
+        assertThat(upgraded).isNotEqualTo(older).startsWith("{bcrypt}$2a$04$");
+        assertThat(attemptLogin(OWNER_EMAIL, OWNER_SECRET).status()).isEqualTo(200);
+        assertThat(passwordHashOf(OWNER_EMAIL))
+                .as("a hash already at today's settings is never rewritten")
+                .isEqualTo(upgraded);
+    }
+
+    @Test
+    void leavesAnOlderHashAloneWhenThePasswordIsWrong() {
+        createFirstUser();
+        String older =
+                "{pbkdf2}"
+                        + Pbkdf2PasswordEncoder.defaultsForSpringSecurity_v5_8()
+                                .encode(OWNER_SECRET);
+        jdbc.update(
+                "UPDATE users SET password_hash = ? WHERE email = CAST(? AS citext)",
+                older,
+                OWNER_EMAIL);
+
+        assertThat(attemptLogin(OWNER_EMAIL, "not-the-example-passphrase").status()).isEqualTo(401);
+
+        assertThat(passwordHashOf(OWNER_EMAIL)).isEqualTo(older);
+    }
+
+    @Autowired private PasswordHashUpgrader upgrader;
+
+    /**
+     * The upgrade runs after the sign-in commits, in its own transaction, and its failure is not
+     * the sign-in's. Made to fail here by a trigger that refuses any change to the column, standing
+     * in for a locked row or a read-only failover.
+     */
+    @Test
+    void signsInEvenWhenStoringTheStrongerHashFails() {
+        createFirstUser();
+        String older = useAnOlderHashFor(OWNER_EMAIL);
+        jdbc.execute(
+                """
+                CREATE FUNCTION test_refuse_password_change() RETURNS trigger
+                LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'refused by the test'; END $$
+                """);
+        jdbc.execute(
+                """
+                CREATE TRIGGER test_refuse_password_change BEFORE UPDATE OF password_hash ON users
+                FOR EACH ROW EXECUTE FUNCTION test_refuse_password_change()
+                """);
+        try {
+            assertThat(attemptLogin(OWNER_EMAIL, OWNER_SECRET).status()).isEqualTo(200);
+
+            assertThat(passwordHashOf(OWNER_EMAIL)).isEqualTo(older);
+        } finally {
+            jdbc.execute("DROP TRIGGER test_refuse_password_change ON users");
+            jdbc.execute("DROP FUNCTION test_refuse_password_change()");
+        }
+    }
+
+    /**
+     * The compare-and-set against the real database: the hash the sign-in verified is no longer the
+     * stored one (a password change landed in between), so the upgrade writes nothing.
+     */
+    @Test
+    void writesNothingWhenThePasswordChangedBetweenTheReadAndTheUpgrade() {
+        createFirstUser();
+        String verified = useAnOlderHashFor(OWNER_EMAIL);
+        String changedSince = useAnOlderHashFor(OWNER_EMAIL);
+        UUID owner =
+                jdbc.queryForObject(
+                        "SELECT id FROM users WHERE email = CAST(? AS citext)",
+                        UUID.class,
+                        OWNER_EMAIL);
+
+        assertThat(upgrader.upgrade(owner, OWNER_SECRET, verified)).isFalse();
+
+        assertThat(passwordHashOf(OWNER_EMAIL)).isEqualTo(changedSince);
+        assertThat(upgrader.upgrade(owner, OWNER_SECRET, changedSince))
+                .as("the control: against the hash actually stored, it does write")
+                .isTrue();
+        assertThat(passwordHashOf(OWNER_EMAIL)).startsWith("{bcrypt}$2a$04$");
+    }
+
+    @Test
+    void refusesAStoredHashInAFormTheServerCannotReadWithA401() {
+        createFirstUser();
+        jdbc.update(
+                "UPDATE users SET password_hash = ? WHERE email = CAST(? AS citext)",
+                "{argon2}$argon2id$v=19$m=16384,t=2,p=1$c2FsdHNhbHQ$aGFzaGhhc2g",
+                OWNER_EMAIL);
+
+        ApiResponse response = attemptLogin(OWNER_EMAIL, OWNER_SECRET);
+
+        assertThat(response.status()).isEqualTo(401);
+        assertThat(response.bodyWithoutCorrelationId())
+                .isEqualTo(
+                        attemptLogin("nobody@example.com", OWNER_SECRET)
+                                .bodyWithoutCorrelationId());
+    }
+
+    /** Stores a fresh pbkdf2 hash of the owner's password, which the encoder would upgrade. */
+    private String useAnOlderHashFor(String email) {
+        String older =
+                "{pbkdf2}"
+                        + Pbkdf2PasswordEncoder.defaultsForSpringSecurity_v5_8()
+                                .encode(OWNER_SECRET);
+        jdbc.update(
+                "UPDATE users SET password_hash = ? WHERE email = CAST(? AS citext)", older, email);
+        return older;
+    }
+
+    private String passwordHashOf(String email) {
+        return jdbc.queryForObject(
+                "SELECT password_hash FROM users WHERE email = CAST(? AS citext)",
+                String.class,
+                email);
     }
 
     @Test

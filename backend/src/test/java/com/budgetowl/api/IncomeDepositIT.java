@@ -40,7 +40,7 @@ class IncomeDepositIT extends ImportApiTestBase {
         assertThat(received.status()).as(received.body()).isEqualTo(200);
         assertThat(received.body()).contains("\"recordedTransaction\":true");
         UUID deposit = UUID.fromString(received.stringField("transactionId"));
-        assertThat(balanceOf(household.owner(), sofi)).isEqualTo("2720.0000");
+        assertThat(accountBalance(household.owner(), sofi)).isEqualByComparingTo("2720.0000");
         var row =
                 jdbc.queryForMap(
                         """
@@ -68,7 +68,7 @@ class IncomeDepositIT extends ImportApiTestBase {
 
         assertThat(receive(phone, wages, "{\"recordDeposit\":true}").status()).isEqualTo(200);
 
-        assertThat(balanceOf(household.owner(), sofi)).isEqualTo("2720.0000");
+        assertThat(accountBalance(household.owner(), sofi)).isEqualByComparingTo("2720.0000");
     }
 
     @Test
@@ -87,11 +87,11 @@ class IncomeDepositIT extends ImportApiTestBase {
         // There is no such field to send: the account is only ever the source's own.
         assertThat(refused.status()).isEqualTo(400);
         assertThat(count("transactions")).isZero();
-        assertThat(balanceOf(household.owner(), other)).isEqualTo("100.0000");
+        assertThat(accountBalance(household.owner(), other)).isEqualByComparingTo("100.0000");
 
         receive(household.owner(), wages, "{\"recordDeposit\":true}");
-        assertThat(balanceOf(household.owner(), sofi)).isEqualTo("2720.0000");
-        assertThat(balanceOf(household.owner(), other)).isEqualTo("100.0000");
+        assertThat(accountBalance(household.owner(), sofi)).isEqualByComparingTo("2720.0000");
+        assertThat(accountBalance(household.owner(), other)).isEqualByComparingTo("100.0000");
     }
 
     @Test
@@ -104,7 +104,7 @@ class IncomeDepositIT extends ImportApiTestBase {
         ApiResponse undone = household.owner().delete("/api/income/" + wages + PAYCHECK);
 
         assertThat(undone.status()).isEqualTo(204);
-        assertThat(balanceOf(household.owner(), sofi)).isEqualTo("100.0000");
+        assertThat(accountBalance(household.owner(), sofi)).isEqualByComparingTo("100.0000");
         assertThat(count("transactions")).isZero();
         assertThat(count("income_receipts")).isZero();
     }
@@ -123,7 +123,7 @@ class IncomeDepositIT extends ImportApiTestBase {
                 .isEqualTo(204);
 
         assertThat(count("transactions")).isEqualTo(1);
-        assertThat(balanceOf(household.owner(), sofi)).isEqualTo("2720.0000");
+        assertThat(accountBalance(household.owner(), sofi)).isEqualByComparingTo("2720.0000");
     }
 
     @Test
@@ -139,7 +139,7 @@ class IncomeDepositIT extends ImportApiTestBase {
         assertThat(received.body()).contains("\"recordedTransaction\":false");
         assertThat(received.body()).contains("\"transactionId\":null");
         assertThat(count("transactions")).isZero();
-        assertThat(balanceOf(household.owner(), sofi)).isEqualTo("100.0000");
+        assertThat(accountBalance(household.owner(), sofi)).isEqualByComparingTo("100.0000");
         // An older phone re-stating it still unlinks nothing it never linked.
         assertThat(receive(household.owner(), wages, "{}").status()).isEqualTo(200);
     }
@@ -160,11 +160,11 @@ class IncomeDepositIT extends ImportApiTestBase {
         assertThat(again.stringField("transactionId"))
                 .isEqualTo(first.stringField("transactionId"));
         assertThat(count("transactions")).isEqualTo(1);
-        assertThat(balanceOf(household.owner(), sofi)).isEqualTo("2600.0000");
+        assertThat(accountBalance(household.owner(), sofi)).isEqualByComparingTo("2600.0000");
         // An older phone that sends no flag keeps the deposit and its link, in step.
         ApiResponse older = receive(household.owner(), wages, "{\"receivedAmount\":\"2400.00\"}");
         assertThat(older.body()).contains("\"recordedTransaction\":true");
-        assertThat(balanceOf(household.owner(), sofi)).isEqualTo("2500.0000");
+        assertThat(accountBalance(household.owner(), sofi)).isEqualByComparingTo("2500.0000");
     }
 
     @Test
@@ -179,7 +179,7 @@ class IncomeDepositIT extends ImportApiTestBase {
         assertThat(again.status()).isEqualTo(200);
         assertThat(again.body()).contains("\"recordedTransaction\":false");
         assertThat(count("transactions")).isZero();
-        assertThat(balanceOf(household.owner(), sofi)).isEqualTo("100.0000");
+        assertThat(accountBalance(household.owner(), sofi)).isEqualByComparingTo("100.0000");
     }
 
     @Test
@@ -323,7 +323,7 @@ class IncomeDepositIT extends ImportApiTestBase {
 
         assertThat(count("transactions")).isEqualTo(1);
         assertThat(count("income_receipts")).isEqualTo(1);
-        assertThat(balanceOf(household.owner(), sofi)).isEqualTo("2720.0000");
+        assertThat(accountBalance(household.owner(), sofi)).isEqualByComparingTo("2720.0000");
     }
 
     // ------------------------------------------------------------------------------- import
@@ -430,7 +430,7 @@ class IncomeDepositIT extends ImportApiTestBase {
 
         assertThat(refused.status()).isEqualTo(409);
         assertThat(refused.stringField("code")).isEqualTo("income-deposit-linked");
-        assertThat(balanceOf(household.owner(), sofi)).isEqualTo("2720.0000");
+        assertThat(accountBalance(household.owner(), sofi)).isEqualByComparingTo("2720.0000");
         assertThat(
                         jdbc.queryForObject(
                                 "SELECT received_amount FROM income_receipts",
@@ -460,7 +460,7 @@ class IncomeDepositIT extends ImportApiTestBase {
 
         assertThat(refused.status()).isEqualTo(409);
         assertThat(refused.stringField("code")).isEqualTo("income-deposit-linked");
-        assertThat(balanceOf(household.owner(), sofi)).isEqualTo("2720.0000");
+        assertThat(accountBalance(household.owner(), sofi)).isEqualByComparingTo("2720.0000");
     }
 
     @Test
@@ -489,8 +489,8 @@ class IncomeDepositIT extends ImportApiTestBase {
 
         assertThat(again.status()).as(again.body()).isEqualTo(200);
         assertThat(count("transactions")).isEqualTo(1);
-        assertThat(balanceOf(household.owner(), sofi)).isEqualTo("100.0000");
-        assertThat(balanceOf(household.owner(), chase)).isEqualTo("2720.0000");
+        assertThat(accountBalance(household.owner(), sofi)).isEqualByComparingTo("100.0000");
+        assertThat(accountBalance(household.owner(), chase)).isEqualByComparingTo("2720.0000");
     }
 
     // ------------------------------------------------------------------------------- linking
@@ -737,9 +737,5 @@ class IncomeDepositIT extends ImportApiTestBase {
 
     private static ApiResponse receive(ApiClient client, UUID sourceId, String body) {
         return client.put("/api/income/" + sourceId + PAYCHECK, body);
-    }
-
-    private static String balanceOf(ApiClient client, UUID accountId) {
-        return client.get("/api/accounts/" + accountId).stringField("balance");
     }
 }

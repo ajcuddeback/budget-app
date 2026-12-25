@@ -764,17 +764,4 @@ class EnvelopeIT extends ApiTestBase {
                 """
                         .formatted(transactionId));
     }
-
-    /** Method, path and body for one route, with {@code {id}} to be substituted. */
-    record Endpoint(String method, String path, String body) {
-
-        ApiResponse callWith(ApiClient client, UUID envelopeId) {
-            return client.send(method, path.replace("{id}", envelopeId.toString()), body);
-        }
-
-        @Override
-        public String toString() {
-            return method + " " + path;
-        }
-    }
 }

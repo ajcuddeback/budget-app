@@ -780,6 +780,43 @@ public class TransactionService {
     }
 
     /**
+     * "Same one?" with a changed amount (docs/features/bank-connections.md rule 22a): the recorded
+     * row takes the bank's amount, as an edit of it would, and an envelope entry it is in follows.
+     * The caller holds the row's lock and has already found nothing else holding the amount (a
+     * bill, a debt payment, a goal, a paycheck, a card or a reconciled statement); these checks are
+     * the same an edit makes, kept here so no caller can skip them.
+     *
+     * @param bankAmount signed, in the account's currency
+     * @throws ConflictException {@code transfer-leg-not-separate} or {@code card-item-paid}
+     */
+    @Transactional(propagation = org.springframework.transaction.annotation.Propagation.MANDATORY)
+    public void takeBankAmount(UUID householdId, Transaction transaction, Money bankAmount) {
+        requireNotHalfOfATransfer(transaction);
+        requireNotBalanceCorrection(transaction);
+        Account account = requireAccount(transaction.accountId(), householdId);
+        Money corrected = Money.of(bankAmount.amount(), account.currency());
+        BigDecimal previousAmount = transaction.amount();
+        if (corrected.amount().compareTo(previousAmount) == 0) {
+            return;
+        }
+        if (corrected.amount().signum() != previousAmount.signum()) {
+            throw new InvalidRequestException(
+                    ErrorCode.VALIDATION_FAILED,
+                    "the bank's amount goes the other way",
+                    Map.of("field", "answer"));
+        }
+        requireNotPaidCardItem(householdId, transaction);
+        transaction.correctAmount(corrected, account.currency());
+        keepEntryInStep(
+                householdId,
+                transaction,
+                account,
+                transaction.date(),
+                previousAmount,
+                transaction.payeeId().orElse(null));
+    }
+
+    /**
      * Takes the transaction's row lock for the rest of the caller's database transaction, when the
      * row is this household's; an absent one is left for the caller's own answer. For a writer that
      * is about to lock a bill or an income source and must hold the transaction first, so it agrees

@@ -296,7 +296,13 @@ the script, so neither command can reach the real instance.
 25. **There is no upgrade without a backup.** `--backup-dir` (or `BACKUP_DIR` in `backup.env`) is
     required. The pre-upgrade backup is encrypted and signed like the nightly one (rule 5), and a
     failed backup stops the upgrade.
-26. Refuses a checkout with local changes to tracked files. `--ref` must look like a branch, tag
+26. Stops before the backup, changing nothing, when the api would be given `BCRYPT_STRENGTH`
+    below 12, empty, or not a number (`check_bcrypt_strength`, lib.sh): the api refuses to start
+    with one ([security-model.md](../architecture/security-model.md)), so going on would leave a
+    stack that never becomes healthy. It reads `docker compose config`, so an override file
+    counts; the shipped `docker-compose.yml` does not pass `BCRYPT_STRENGTH` at all, so a line in
+    `.env` alone changes nothing. It checks again after fetching the new code, while the old
+    version is still the one running. Refuses a checkout with local changes to tracked files. `--ref` must look like a branch, tag
     or commit name: `^[A-Za-z0-9][A-Za-z0-9._/-]*$`, with no `..`. It reaches git only after
     `--end-of-options`, and is resolved to a commit before checkout.
 27. `git pull --ff-only` (or `--ref`, or `--no-pull`), then `docker compose build --pull` with

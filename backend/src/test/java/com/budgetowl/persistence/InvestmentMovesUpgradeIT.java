@@ -39,7 +39,7 @@ import org.testcontainers.containers.PostgreSQLContainer;
 @DisplayNameGeneration(DisplayNameGenerator.ReplaceUnderscores.class)
 class InvestmentMovesUpgradeIT {
 
-    private static final PostgreSQLContainer<?> POSTGRES = PayoffPlanExtraUpgradeIT.container();
+    private static final PostgreSQLContainer<?> POSTGRES = UpgradeDatabase.container();
 
     private static final UUID OWNER = UUID.fromString("00000000-0000-0000-0000-0000000001a1");
     private static final UUID DEMO = UUID.fromString("00000000-0000-0000-0000-0000000001b1");
@@ -54,28 +54,28 @@ class InvestmentMovesUpgradeIT {
 
     static {
         POSTGRES.start();
-        PayoffPlanExtraUpgradeIT.migrate(POSTGRES, "83");
-        try (Connection owner = PayoffPlanExtraUpgradeIT.connect(POSTGRES)) {
+        UpgradeDatabase.migrate(POSTGRES, "83");
+        try (Connection owner = UpgradeDatabase.connect(POSTGRES)) {
             owner.setAutoCommit(false);
-            PayoffPlanExtraUpgradeIT.household(owner, OWNER, "ada@example.com", DEMO, "Demo");
-            PayoffPlanExtraUpgradeIT.update(
+            UpgradeDatabase.household(owner, OWNER, "ada@example.com", DEMO, "Demo");
+            UpgradeDatabase.update(
                     owner,
                     "INSERT INTO accounts (id, household_id, name, type, currency, opening_balance)"
                             + " VALUES (?, ?, 'Checking', 'CHECKING', 'USD', 1200.0000)",
                     CHECKING,
                     DEMO);
-            PayoffPlanExtraUpgradeIT.update(
+            UpgradeDatabase.update(
                     owner,
                     "INSERT INTO categories (id, household_id, name, kind) VALUES (?, ?, 'Food',"
                             + " 'EXPENSE')",
                     GROCERIES,
                     DEMO);
-            PayoffPlanExtraUpgradeIT.update(
+            UpgradeDatabase.update(
                     owner,
                     "INSERT INTO payees (id, household_id, name) VALUES (?, ?, 'Grocer')",
                     GROCER,
                     DEMO);
-            PayoffPlanExtraUpgradeIT.update(
+            UpgradeDatabase.update(
                     owner,
                     "INSERT INTO payee_rules (id, household_id, payee_id, category_id, created_by)"
                             + " VALUES (?, ?, ?, ?, ?)",
@@ -87,7 +87,7 @@ class InvestmentMovesUpgradeIT {
             row(owner, null, 2, "2400.0000", null);
             row(owner, null, 3, "-84.2000", GROCERIES);
             row(owner, TRANSFER, 1, "-500.0000", null);
-            PayoffPlanExtraUpgradeIT.update(
+            UpgradeDatabase.update(
                     owner,
                     "INSERT INTO assets (id, household_id, name, kind, currency, valuation)"
                             + " VALUES (?, ?, 'Brokerage', 'INVESTMENT', 'USD', 'MANUAL')",
@@ -103,7 +103,7 @@ class InvestmentMovesUpgradeIT {
 
     private static void row(Connection owner, UUID id, int daysAgo, String amount, UUID category)
             throws SQLException {
-        PayoffPlanExtraUpgradeIT.update(
+        UpgradeDatabase.update(
                 owner,
                 "INSERT INTO transactions (id, household_id, account_id, date, amount, status,"
                         + " category_id) VALUES (?, ?, ?, ?, ?::numeric, 'CLEARED', ?)",
@@ -116,7 +116,7 @@ class InvestmentMovesUpgradeIT {
     }
 
     private static void value(Connection owner, int daysAgo, String value) throws SQLException {
-        PayoffPlanExtraUpgradeIT.update(
+        UpgradeDatabase.update(
                 owner,
                 "INSERT INTO asset_values (id, household_id, asset_id, value, value_as_of)"
                         + " VALUES (?, ?, ?, ?::numeric, ?)",
