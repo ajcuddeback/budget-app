@@ -48,7 +48,8 @@ class BillStatementNamesUpgradeIT {
     private static final UUID VODAFONE = UUID.fromString("00000000-0000-0000-0000-0000000000f1");
     private static final UUID MARIA = UUID.fromString("00000000-0000-0000-0000-0000000000f2");
     private static final UUID PHONE_RULE = UUID.fromString("00000000-0000-0000-0000-0000000000e1");
-    private static final UUID CLEANER_RULE = UUID.fromString("00000000-0000-0000-0000-0000000000e2");
+    private static final UUID CLEANER_RULE =
+            UUID.fromString("00000000-0000-0000-0000-0000000000e2");
     private static final UUID CHARGE = UUID.fromString("00000000-0000-0000-0000-000000000011");
 
     static {

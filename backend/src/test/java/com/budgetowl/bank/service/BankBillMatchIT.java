@@ -84,7 +84,9 @@ class BankBillMatchIT extends BankTestBase {
                         "SELECT id FROM transactions WHERE account_id = ?", UUID.class, checking);
         assertThat(paid.get("transaction_id")).isEqualTo(row);
         ApiResponse inbox = ok(home.viewer().get("/api/bill-matches"));
-        assertThat(inbox.body()).contains("\"billName\":\"TECO\"").contains("\"amount\":\"65.0000\"");
+        assertThat(inbox.body())
+                .contains("\"billName\":\"TECO\"")
+                .contains("\"amount\":\"65.0000\"");
         assertThat(PUBLISHED).as("still no TransactionsCreated from a sync").isEmpty();
     }
 
@@ -92,14 +94,17 @@ class BankBillMatchIT extends BankTestBase {
     void a_synced_row_out_of_range_is_asked_about_and_not_paid() {
         Household home = seedHousehold();
         UUID checking = createAccount(home.owner(), "Checking", null);
-        UUID teco = tecoBill(home.owner(), "70.00", ",\"amountVaries\":true,\"tolerance\":\"10.00\"");
+        UUID teco =
+                tecoBill(home.owner(), "70.00", ",\"amountVaries\":true,\"tolerance\":\"10.00\"");
         bank("b1", "Everyday").row("t1", daysAgo(DAYS_AGO), "-142.10", "TECO");
 
         connectAndLink(home.owner(), "b1", checking);
 
         assertThat(occurrence(teco).get("status")).isEqualTo("DUE");
         ApiResponse inbox = ok(home.owner().get("/api/bill-matches"));
-        assertThat(inbox.body()).contains("\"reason\":\"OUT_OF_RANGE\"").contains("\"asksTotal\":1");
+        assertThat(inbox.body())
+                .contains("\"reason\":\"OUT_OF_RANGE\"")
+                .contains("\"asksTotal\":1");
         assertThat(balance(home.owner(), checking)).isEqualByComparingTo("-42.10");
     }
 
@@ -131,13 +136,15 @@ class BankBillMatchIT extends BankTestBase {
                             pool.submit(
                                     () -> {
                                         start.await();
-                                        autoMark.onSynced(new BankRowsWritten(household, List.of(row)));
+                                        autoMark.onSynced(
+                                                new BankRowsWritten(household, List.of(row)));
                                         return null;
                                     }),
                             pool.submit(
                                     () -> {
                                         start.await();
-                                        autoMark.onSynced(new BankRowsWritten(household, List.of(row)));
+                                        autoMark.onSynced(
+                                                new BankRowsWritten(household, List.of(row)));
                                         return null;
                                     }));
             start.countDown();

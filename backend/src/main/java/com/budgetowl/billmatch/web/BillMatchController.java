@@ -215,8 +215,7 @@ public class BillMatchController {
     @PostMapping("/api/statement-names/preview")
     PreviewResponse preview(
             TransportAuthentication caller, @Valid @RequestBody NameRequest request) {
-        StatementNameService.Preview found =
-                names.preview(caller.userId(), request.input());
+        StatementNameService.Preview found = names.preview(caller.userId(), request.input());
         return new PreviewResponse(
                 found.rows().stream()
                         .map(
