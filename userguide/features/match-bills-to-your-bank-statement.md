@@ -1,0 +1,118 @@
+# Match bills to your bank statement
+
+Tell a bill how it shows on your bank statement, such as *METRO MOBILE* for your phone bill. When
+your bank brings in a payment with that name, and the amount is what the bill usually costs,
+Budget Owl marks the bill paid with that payment. If the amount looks off, it asks you instead.
+
+**It never guesses.** A bill is never matched on its amount alone, and a payment that could be
+two bills is always asked about.
+
+**Nothing is added twice.** The payment from your bank becomes the bill's payment. No second
+transaction is recorded, and your balance doesn't change.
+
+## Before you start
+
+- You need to be an **owner** or a **member** to change a bill. A **viewer** can see what was
+  matched and what's waiting, but can't answer.
+- It works best with [a linked bank](connect-your-bank.md). It also works for transactions you
+  type in or import.
+
+## Tell a bill how it shows on your statement
+
+1. Go to **Budget** and select **Edit** on the bill.
+
+2. Under **How it shows on your statement**, type the name your bank uses for it, or part of it.
+
+   ![Editing the Phone bill: How it shows on your statement says METRO MOBILE, and under it, Matches 3 recent rows, like METRO MOBILE 0715, $121.30, Jul 15, 2026.](../images/match-bills-to-your-bank-statement--form.png)
+
+   Under the box you'll see which recent transactions have that name, so you can check it's
+   right. Capital letters don't matter.
+
+3. If you need to, select **More options**:
+
+   - **Match when the name**: **Contains this** (the usual choice), **Starts with this** or **Is
+     exactly this**.
+   - **Only in this account**: only payments from that account count.
+   - **Add another name**: for a bill that shows up under more than one name.
+
+   ![More options opened under the statement name: Match when the name Contains this, Only in this account Any account, and Add another name.](../images/match-bills-to-your-bank-statement--more.png)
+
+4. Select **Save**.
+
+You can also start from a transaction: go to **Transactions**, select **Edit** on a payment, then
+**Match to a bill**. Choose the bill and select **Save**. That payment is matched straight away.
+
+## When a bill is marked paid for you
+
+Budget Owl marks a bill paid only when all of these are true:
+
+- the name matches one bill, and only one;
+- the bill has one unpaid date near the payment: from 5 days before it is due to 10 days after;
+- the amount is the bill's amount, or within its **give or take** if the amount varies;
+- the money left the account the bill is paid from, if the bill names one.
+
+When that happens, you'll see one line on **Home**: *"Budget Owl marked 2 bills paid"*.
+
+![Home, with one line under the check-in: Budget Owl marked 2 bills paid, and a Review button.](../images/match-bills-to-your-bank-statement--home-line.png)
+
+1. Select **Review** to see what was marked.
+
+   ![Marked paid for you: Rent, $1,450.00 from Everyday Checking on Aug 3, and Cleaner, $40.00 on Aug 18, each with Undo, and Done.](../images/match-bills-to-your-bank-statement--review.png)
+
+2. If one is wrong, select **Undo** beside it. The bill goes back to unpaid, the transaction stays
+   where it is, and that payment is never matched again.
+
+3. Select **Done**. The line leaves Home.
+
+## When Budget Owl asks you
+
+If the name matches but something isn't certain, the payment waits under **Needs you** in your
+weekly check-in. Home counts it on the check-in card: *"1 waiting on you."*
+
+![Under Needs you in the check-in: Phone, $184.60 on Aug 19, 2026. Usually $98.00 to $142.00. Is it this bill? With Mark paid and Not this bill.](../images/match-bills-to-your-bank-statement--needs-you.png)
+
+You'll be asked when:
+
+- the amount is more or less than the bill usually costs;
+- the bill has two unpaid dates near the payment, or none;
+- the name matches two of your bills.
+
+Answer with one tap:
+
+- **Mark paid** makes this payment the bill's payment.
+- **Not this bill** stops asking about this payment.
+
+If a bill really costs more now, change its amount, or its **give or take**, in the bill itself.
+
+## On your phone
+
+It works the same way in the mobile app. On **Budget**, open the bill's actions and select
+**Edit** to find **How it shows on your statement**. On a transaction, **Match to a bill** is under
+**Create a rule**.
+
+![Editing a bill in the app: How it shows on your statement says METRO POWER, with the rows it matches under it and More options opened.](../images/match-bills-to-your-bank-statement--phone-form.png)
+
+![The app's Home: the weekly check-in, then one line, Budget Owl marked 1 bill paid, with Review.](../images/match-bills-to-your-bank-statement--phone-home.png)
+
+![A bill question in the app's check-in: Metro Power, $142.10 on Aug 3, 2026, usually $60.00 to $80.00, with Mark paid and Not this bill.](../images/match-bills-to-your-bank-statement--phone-needs-you.png)
+
+## Things that can go wrong
+
+**A bill I already linked to my bank's payee now has a statement name I didn't type.**
+That's the link you made before: from *Looks like a bill*, from **Remember this** on a link, or
+from the check-in. It's kept as a statement name, *Is exactly* that payee, in that account.
+
+**A bill wasn't marked paid.**
+Check that the payment is in range, that its date is near the bill's due date, and that no other
+bill has the same name. If it was asked about, it's under **Needs you**.
+
+**The wrong bill was marked paid.**
+Select **Review** on Home and **Undo** it. Then make the statement name more exact, for example
+with **Is exactly this** or **Only in this account**.
+
+## Related
+
+- [Connect your bank](connect-your-bank.md)
+- [Mark a bill paid](mark-a-bill-paid.md)
+- [Turn regular charges into bills](turn-regular-charges-into-bills.md)
+- [Do your weekly check-in](do-your-weekly-check-in.md)

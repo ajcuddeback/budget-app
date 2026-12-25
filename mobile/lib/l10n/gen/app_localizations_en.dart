@@ -3213,6 +3213,169 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get billMatch_account_any => 'Any account';
+
+  @override
+  String get billMatch_account_label => 'Only in this account';
+
+  @override
+  String billMatch_action_markBill(String bill) {
+    return 'Mark $bill paid';
+  }
+
+  @override
+  String get billMatch_action_markPaid => 'Mark paid';
+
+  @override
+  String get billMatch_action_notThisBill => 'Not this bill';
+
+  @override
+  String get billMatch_add => 'Add another name';
+
+  @override
+  String billMatch_ask_fixed(String amount) {
+    return 'Usually $amount. Is it this bill?';
+  }
+
+  @override
+  String billMatch_ask_noDate(String bill) {
+    return 'No unpaid $bill bill near then.';
+  }
+
+  @override
+  String billMatch_ask_range(String low, String high) {
+    return 'Usually $low–$high. Is it this bill?';
+  }
+
+  @override
+  String billMatch_ask_severalBills(String first, String second) {
+    return 'It matches $first and $second.';
+  }
+
+  @override
+  String billMatch_ask_title(String bill, String amount, String date) {
+    return '$bill: $amount on $date';
+  }
+
+  @override
+  String billMatch_ask_titlePayee(String amount, String payee, String date) {
+    return '$amount to $payee on $date';
+  }
+
+  @override
+  String billMatch_ask_twoDates(String bill) {
+    return '$bill has 2 unpaid dates near then.';
+  }
+
+  @override
+  String get billMatch_field_hint =>
+      'When a bank row has this name and the amount fits, the bill is marked paid.';
+
+  @override
+  String get billMatch_field_label => 'How it shows on your statement';
+
+  @override
+  String billMatch_field_placeholder(String name) {
+    return 'For example, $name';
+  }
+
+  @override
+  String get billMatch_field_saveFailed =>
+      'The bill is saved, but not how it shows on your statement. Try again.';
+
+  @override
+  String get billMatch_field_text => 'Name on the statement';
+
+  @override
+  String billMatch_home_marked(String count) {
+    return 'Budget Owl marked $count bills paid';
+  }
+
+  @override
+  String get billMatch_home_markedOne => 'Budget Owl marked 1 bill paid';
+
+  @override
+  String get billMatch_home_review => 'Review';
+
+  @override
+  String get billMatch_kind_CONTAINS => 'Contains this';
+
+  @override
+  String get billMatch_kind_EXACT => 'Is exactly this';
+
+  @override
+  String get billMatch_kind_STARTS_WITH => 'Starts with this';
+
+  @override
+  String get billMatch_kind_label => 'Match when the name';
+
+  @override
+  String get billMatch_more => 'More options';
+
+  @override
+  String get billMatch_others => 'Another name';
+
+  @override
+  String get billMatch_preview_none => 'No recent rows have this name.';
+
+  @override
+  String billMatch_preview_one(String payee, String amount, String date) {
+    return 'Matches 1 recent row: $payee · $amount · $date';
+  }
+
+  @override
+  String billMatch_preview_some(String count, String payee, String amount, String date) {
+    return 'Matches $count recent rows, like $payee · $amount · $date';
+  }
+
+  @override
+  String get billMatch_remove => 'Remove';
+
+  @override
+  String get billMatch_review_done => 'Done';
+
+  @override
+  String get billMatch_review_empty => 'Nothing left to review.';
+
+  @override
+  String billMatch_review_item(String bill, String amount, String account, String date) {
+    return 'Marked $bill paid: $amount from $account on $date';
+  }
+
+  @override
+  String get billMatch_review_title => 'Marked paid for you';
+
+  @override
+  String get billMatch_review_undo => 'Undo';
+
+  @override
+  String billMatch_review_undoFor(String bill) {
+    return 'Undo $bill';
+  }
+
+  @override
+  String get billMatch_row_action => 'Match to a bill';
+
+  @override
+  String get billMatch_row_asked => 'Saved. Check it under Needs you in the check-in.';
+
+  @override
+  String billMatch_row_label(String payee) {
+    return 'Always match “$payee” to';
+  }
+
+  @override
+  String billMatch_row_marked(String bill) {
+    return 'Saved. $bill is marked paid with this row.';
+  }
+
+  @override
+  String get billMatch_row_noBills => 'Add a bill on Budget first.';
+
+  @override
+  String get billMatch_row_saved => 'Saved. New rows with this name will be matched.';
+
+  @override
   String get bills_actualAmount => 'Amount paid';
 
   @override
@@ -8908,6 +9071,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get error_stale_version =>
       'Somebody else changed this while you were editing it. Nothing has been saved.';
+
+  @override
+  String get error_statement_name_limit_reached =>
+      'This household has as many statement names as it can hold.';
 
   @override
   String get error_tag_limit_reached =>

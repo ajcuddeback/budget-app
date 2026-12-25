@@ -13,7 +13,9 @@ import 'package:budget_owl/features/accounts/presentation/pay_a_card_sheet.dart'
 import 'package:budget_owl/features/bank/data/bank_repository.dart';
 import 'package:budget_owl/features/bank/presentation/bank_questions.dart';
 import 'package:budget_owl/features/bills/data/bills_repository.dart';
+import 'package:budget_owl/features/bills/data/statement_names.dart';
 import 'package:budget_owl/features/bills/domain/bill.dart';
+import 'package:budget_owl/features/bills/presentation/bill_questions.dart';
 import 'package:budget_owl/features/bills/presentation/paycheck_sheet.dart';
 import 'package:budget_owl/features/categories/data/categories.dart';
 import 'package:budget_owl/features/check_in/data/check_in_repository.dart';
@@ -493,7 +495,10 @@ class _CheckInScreenState extends ConsumerState<CheckInScreen> implements CheckI
       ..watch(goalsProvider);
     final snapshot = ref.watch(checkInProvider(_requested));
     // Stays true once seen, so the last answer's notice is still drawn.
-    final asked = ref.watch(bankQuestionsProvider).data?.content.isNotEmpty ?? false;
+    // Bill questions (#163) share the one Needs you list.
+    final asked =
+        (ref.watch(bankQuestionsProvider).data?.content.isNotEmpty ?? false) ||
+        (ref.watch(billMatchesProvider).data?.asks.isNotEmpty ?? false);
     _bankQuestions = _bankQuestions || asked;
     final week = snapshot.data;
     _oneTime = week == null ? const {} : _oneTimeIds(week);
@@ -604,6 +609,10 @@ class _CheckInScreenState extends ConsumerState<CheckInScreen> implements CheckI
             (week.status == CheckInStatus.completed ||
                 (screen == 0 && week.stepNamed(StepName.whatsNew) == null)))
           const BankQuestionsSection(),
+        if (_bankQuestions &&
+            (week.status == CheckInStatus.completed ||
+                (screen == 0 && week.stepNamed(StepName.whatsNew) == null)))
+          const BillQuestionsSection(),
         if (week.otherCurrencyRows > 0)
           Lede(l.checkIn_otherCurrencies(words.count(week.otherCurrencyRows))),
         if (week.status == CheckInStatus.completed)
@@ -626,6 +635,7 @@ class _CheckInScreenState extends ConsumerState<CheckInScreen> implements CheckI
               billChoices: week.stepNamed(StepName.bills)?.billChoices ?? const [],
               oneTime: _oneTime,
               bankQuestions: _bankQuestions,
+              billQuestions: ref.watch(billMatchesProvider).data?.asksTotal ?? 0,
               actions: this,
             ),
             _footer(context, words, steps, screen),

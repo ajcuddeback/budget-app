@@ -22,6 +22,11 @@ import { NoHouseholdComponent } from '../../../shared/components/no-household.co
 import { PayLinkComponent } from '../../../shared/components/pay-link.component';
 import { Answered, BankQuestionListComponent } from '../../bank/components/question-list.component';
 import { BankQuestionsStore } from '../../bank/data/bank-questions.store';
+import {
+  BillAnswer,
+  BillQuestionListComponent,
+} from '../../bills/components/bill-question-list.component';
+import { BillMatchesStore } from '../../bills/data/bill-matches.store';
 import { CardPaymentNoticeComponent } from '../../accounts/components/card-payment-notice.component';
 import { PayACardSheetComponent } from '../../accounts/pages/pay-a-card-sheet.component';
 import {
@@ -154,9 +159,10 @@ interface BillPick {
     PayACardSheetComponent,
     CardPaymentNoticeComponent,
     BankQuestionListComponent,
+    BillQuestionListComponent,
     NgTemplateOutlet,
   ],
-  providers: [BankQuestionsStore],
+  providers: [BankQuestionsStore, BillMatchesStore],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './check-in.page.html',
   styleUrl: './check-in.page.css',
@@ -165,6 +171,8 @@ export class CheckInPage {
   private readonly service = inject(CheckInService);
   /** The bank's "Same one?" questions (bank-connections.md, rule 25): outside the draft. */
   protected readonly bank = inject(BankQuestionsStore);
+  /** Bills a statement name matched but could not mark paid (#163): the same Needs you list. */
+  protected readonly billMatches = inject(BillMatchesStore);
   private readonly categoriesService = inject(CategoriesService);
   private readonly income = inject(IncomeService);
   private readonly billsService = inject(BillsService);
@@ -254,6 +262,8 @@ export class CheckInPage {
   protected readonly bankShown = computed(
     () =>
       this.bank.total() > 0 ||
+      this.billMatches.asksTotal() > 0 ||
+      this.billMatches.answerError() !== null ||
       this.bank.notice() !== null ||
       this.bank.answerError() !== null ||
       this.bank.loadError() !== null,
@@ -353,6 +363,7 @@ export class CheckInPage {
       void this.loadSurplusSources();
       void this.loadOneTime(week);
       void this.bank.load();
+      void this.billMatches.load();
     } catch (thrown) {
       const error = asApiError(thrown);
       if (error.status === 403 && error.code !== 'read-only-role') {
@@ -434,6 +445,20 @@ export class CheckInPage {
   /** An answer writes at once, so the server's counts are read again after it. */
   protected async answerBank(answered: Answered): Promise<void> {
     await this.bank.answer(answered.question, answered.answer);
+    await this.reread();
+  }
+
+  /** Mark paid or Not this bill: at once, outside the draft, like the bank's questions. */
+  protected async answerBill(answered: BillAnswer): Promise<void> {
+    if (answered.choice?.dueDate) {
+      await this.billMatches.markPaid(
+        answered.ask,
+        answered.choice.billId,
+        answered.choice.dueDate,
+      );
+    } else {
+      await this.billMatches.notThisBill(answered.ask);
+    }
     await this.reread();
   }
 
@@ -1126,11 +1151,19 @@ export class CheckInPage {
   }
 
   protected heading(step: Step): Said {
-    return stepHeading(step, this.formatters);
+    return stepHeading(this.withBillQuestions(step), this.formatters);
   }
 
   protected statusOf(step: Step): Said {
-    return stepStatus(step);
+    return stepStatus(this.withBillQuestions(step));
+  }
+
+  /** What's new counts the bill questions in its Needs you too (#163); the server's count has none. */
+  private withBillQuestions(step: Step): Step {
+    const asks = this.billMatches.asksTotal();
+    return step.step === 'WHATS_NEW' && asks > 0
+      ? { ...step, questions: step.questions + asks }
+      : step;
   }
 
   protected reasonOf(item: Item): Said | null {

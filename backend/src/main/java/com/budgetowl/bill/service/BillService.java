@@ -888,17 +888,41 @@ public class BillService {
             Money actual,
             LocalDate paidOn,
             UUID transactionId) {
+        return autoAttached(actorId, billId, dueDate, actual, paidOn, transactionId).isPresent();
+    }
+
+    /**
+     * What {@link #autoAttached} did, read under the bill's lock: {@code paidBefore} is the amount
+     * a "Paid, no transaction" occurrence was paid at when the row filled it, or null when it
+     * marked a due one. The undo of a statement name's mark puts back exactly this (ADR-0083).
+     */
+    public record AutoAttached(BigDecimal paidBefore) {
+
+        public boolean filled() {
+            return paidBefore != null;
+        }
+    }
+
+    /** {@link #autoAttach}, saying what it did, decided under the bill's lock. */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public Optional<AutoAttached> autoAttached(
+            UUID actorId,
+            UUID billId,
+            LocalDate dueDate,
+            Money actual,
+            LocalDate paidOn,
+            UUID transactionId) {
         HouseholdMember membership = memberships.requireWriteAccess(actorId);
         Household household = membership.household();
         Currency currency = household.baseCurrency();
         if (!actual.currency().equals(currency)
                 || !actual.isPositive()
                 || paidOn.isAfter(HouseholdDay.latestToday(clock.instant()))) {
-            return false;
+            return Optional.empty();
         }
         Bill bill = bills.findByIdAndHouseholdIdForUpdate(billId, household.id()).orElse(null);
         if (bill == null || !bill.isActive()) {
-            return false;
+            return Optional.empty();
         }
         BillOccurrence occurrence =
                 occurrences.findOne(household.id(), billId, dueDate).orElse(null);
@@ -906,15 +930,17 @@ public class BillService {
                 && (!projects(bill, dueDate)
                         || occurrences.countForBill(household.id(), billId)
                                 >= MAXIMUM_OCCURRENCES_PER_BILL)) {
-            return false;
+            return Optional.empty();
         }
         if (occurrence == null) {
             occurrence = occurrenceToRecord(household, bill, dueDate);
         }
         if (occurrence.transactionId().isPresent()) {
-            return false;
+            return Optional.empty();
         }
+        BigDecimal paidBefore = null;
         if (occurrence.isPaidWithoutTransaction()) {
+            paidBefore = occurrence.actualAmount().orElse(occurrence.expectedAmount());
             // Paid before anything recorded it (#115): the link is filled in and the person's own
             // "paid" stands, so it is not re-labelled as inferred, and deleting the transaction
             // later leaves it paid as it was.
@@ -923,7 +949,7 @@ public class BillService {
             occurrence.markPaid(
                     actual, paidOn, transactionId, false, StatusSource.AUTO_MATCHED, currency);
         } else {
-            return false;
+            return Optional.empty();
         }
         saveOccurrenceDistinctly(occurrence);
         log.info(
@@ -933,7 +959,7 @@ public class BillService {
                 billId,
                 dueDate,
                 actorId);
-        return true;
+        return Optional.of(new AutoAttached(paidBefore));
     }
 
     /** An occurrence returned to unpaid by detaching its transaction. */
@@ -974,6 +1000,54 @@ public class BillService {
         log.info(
                 "bill occurrence released from its transaction householdId={} billId={}"
                         + " dueDate={} byUserId={}",
+                householdId,
+                row.billId(),
+                row.dueDate(),
+                actorId);
+        return Optional.of(new Released(row.billId(), row.dueDate()));
+    }
+
+    /**
+     * Undo of a statement name's mark that filled a "Paid, no transaction" occurrence (ADR-0083):
+     * the row is unlinked and the occurrence is paid, with no transaction, at the amount it had.
+     * The caller holds the transaction's lock; the bill is locked here, as every writer of its
+     * occurrences does.
+     *
+     * @return what was put back, or empty when no occurrence of this household is linked to it
+     * @throws ConflictException {@code transaction-recorded-by-bill} for a row the bill recorded
+     */
+    @Transactional
+    public Optional<Released> unfillTransaction(
+            UUID actorId,
+            UUID transactionId,
+            UUID expectedBillId,
+            LocalDate expectedDueDate,
+            BigDecimal paidBefore) {
+        UUID householdId = memberships.requireWriteAccess(actorId).household().id();
+        BillOccurrence occurrence =
+                occurrences.findByTransaction(householdId, transactionId).orElse(null);
+        if (occurrence == null) {
+            return Optional.empty();
+        }
+        bills.findByIdAndHouseholdIdForUpdate(occurrence.billId(), householdId);
+        BillOccurrence row = occurrences.findByTransaction(householdId, transactionId).orElse(null);
+        if (row == null) {
+            return Optional.empty();
+        }
+        if (!row.billId().equals(expectedBillId) || !row.dueDate().equals(expectedDueDate)) {
+            // Linked somewhere else since: not the fill being undone.
+            throw new ConflictException(
+                    ErrorCode.CONFLICT, "this transaction pays another bill date now");
+        }
+        if (ownsTransaction(householdId, row)) {
+            throw new ConflictException(
+                    ErrorCode.TRANSACTION_RECORDED_BY_BILL,
+                    "a bill payment recorded this transaction; un-pay the bill instead");
+        }
+        row.unfill(paidBefore);
+        occurrences.saveAndFlush(row);
+        log.info(
+                "bill occurrence unfilled householdId={} billId={} dueDate={} byUserId={}",
                 householdId,
                 row.billId(),
                 row.dueDate(),

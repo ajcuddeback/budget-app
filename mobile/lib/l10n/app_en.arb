@@ -4710,6 +4710,300 @@
       }
     }
   },
+  "billMatch_account_any": "Any account",
+  "@billMatch_account_any": {
+    "description": "Web en.json \"billMatch.account.any\"."
+  },
+  "billMatch_account_label": "Only in this account",
+  "@billMatch_account_label": {
+    "description": "Web en.json \"billMatch.account.label\"."
+  },
+  "billMatch_action_markBill": "Mark {bill} paid",
+  "@billMatch_action_markBill": {
+    "description": "Web en.json \"billMatch.action.markBill\".",
+    "placeholders": {
+      "bill": {
+        "type": "String"
+      }
+    }
+  },
+  "billMatch_action_markPaid": "Mark paid",
+  "@billMatch_action_markPaid": {
+    "description": "Web en.json \"billMatch.action.markPaid\"."
+  },
+  "billMatch_action_notThisBill": "Not this bill",
+  "@billMatch_action_notThisBill": {
+    "description": "Web en.json \"billMatch.action.notThisBill\"."
+  },
+  "billMatch_add": "Add another name",
+  "@billMatch_add": {
+    "description": "Web en.json \"billMatch.add\"."
+  },
+  "billMatch_ask_fixed": "Usually {amount}. Is it this bill?",
+  "@billMatch_ask_fixed": {
+    "description": "Web en.json \"billMatch.ask.fixed\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "billMatch_ask_noDate": "No unpaid {bill} bill near then.",
+  "@billMatch_ask_noDate": {
+    "description": "Web en.json \"billMatch.ask.noDate\".",
+    "placeholders": {
+      "bill": {
+        "type": "String"
+      }
+    }
+  },
+  "billMatch_ask_range": "Usually {low}–{high}. Is it this bill?",
+  "@billMatch_ask_range": {
+    "description": "Web en.json \"billMatch.ask.range\".",
+    "placeholders": {
+      "low": {
+        "type": "String"
+      },
+      "high": {
+        "type": "String"
+      }
+    }
+  },
+  "billMatch_ask_severalBills": "It matches {first} and {second}.",
+  "@billMatch_ask_severalBills": {
+    "description": "Web en.json \"billMatch.ask.severalBills\".",
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "second": {
+        "type": "String"
+      }
+    }
+  },
+  "billMatch_ask_title": "{bill}: {amount} on {date}",
+  "@billMatch_ask_title": {
+    "description": "Web en.json \"billMatch.ask.title\".",
+    "placeholders": {
+      "bill": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "billMatch_ask_titlePayee": "{amount} to {payee} on {date}",
+  "@billMatch_ask_titlePayee": {
+    "description": "Web en.json \"billMatch.ask.titlePayee\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "payee": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "billMatch_ask_twoDates": "{bill} has 2 unpaid dates near then.",
+  "@billMatch_ask_twoDates": {
+    "description": "Web en.json \"billMatch.ask.twoDates\".",
+    "placeholders": {
+      "bill": {
+        "type": "String"
+      }
+    }
+  },
+  "billMatch_field_hint": "When a bank row has this name and the amount fits, the bill is marked paid.",
+  "@billMatch_field_hint": {
+    "description": "Web en.json \"billMatch.field.hint\"."
+  },
+  "billMatch_field_label": "How it shows on your statement",
+  "@billMatch_field_label": {
+    "description": "Web en.json \"billMatch.field.label\"."
+  },
+  "billMatch_field_placeholder": "For example, {name}",
+  "@billMatch_field_placeholder": {
+    "description": "Web en.json \"billMatch.field.placeholder\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "billMatch_field_saveFailed": "The bill is saved, but not how it shows on your statement. Try again.",
+  "@billMatch_field_saveFailed": {
+    "description": "Web en.json \"billMatch.field.saveFailed\"."
+  },
+  "billMatch_field_text": "Name on the statement",
+  "@billMatch_field_text": {
+    "description": "Web en.json \"billMatch.field.text\"."
+  },
+  "billMatch_home_marked": "Budget Owl marked {count} bills paid",
+  "@billMatch_home_marked": {
+    "description": "Web en.json \"billMatch.home.marked\".",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "billMatch_home_markedOne": "Budget Owl marked 1 bill paid",
+  "@billMatch_home_markedOne": {
+    "description": "Web en.json \"billMatch.home.markedOne\"."
+  },
+  "billMatch_home_review": "Review",
+  "@billMatch_home_review": {
+    "description": "Web en.json \"billMatch.home.review\"."
+  },
+  "billMatch_kind_CONTAINS": "Contains this",
+  "@billMatch_kind_CONTAINS": {
+    "description": "Web en.json \"billMatch.kind.CONTAINS\"."
+  },
+  "billMatch_kind_EXACT": "Is exactly this",
+  "@billMatch_kind_EXACT": {
+    "description": "Web en.json \"billMatch.kind.EXACT\"."
+  },
+  "billMatch_kind_STARTS_WITH": "Starts with this",
+  "@billMatch_kind_STARTS_WITH": {
+    "description": "Web en.json \"billMatch.kind.STARTS_WITH\"."
+  },
+  "billMatch_kind_label": "Match when the name",
+  "@billMatch_kind_label": {
+    "description": "Web en.json \"billMatch.kind.label\"."
+  },
+  "billMatch_more": "More options",
+  "@billMatch_more": {
+    "description": "Web en.json \"billMatch.more\"."
+  },
+  "billMatch_others": "Another name",
+  "@billMatch_others": {
+    "description": "Web en.json \"billMatch.others\"."
+  },
+  "billMatch_preview_none": "No recent rows have this name.",
+  "@billMatch_preview_none": {
+    "description": "Web en.json \"billMatch.preview.none\"."
+  },
+  "billMatch_preview_one": "Matches 1 recent row: {payee} · {amount} · {date}",
+  "@billMatch_preview_one": {
+    "description": "Web en.json \"billMatch.preview.one\".",
+    "placeholders": {
+      "payee": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "billMatch_preview_some": "Matches {count} recent rows, like {payee} · {amount} · {date}",
+  "@billMatch_preview_some": {
+    "description": "Web en.json \"billMatch.preview.some\".",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      },
+      "payee": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "billMatch_remove": "Remove",
+  "@billMatch_remove": {
+    "description": "Web en.json \"billMatch.remove\"."
+  },
+  "billMatch_review_done": "Done",
+  "@billMatch_review_done": {
+    "description": "Web en.json \"billMatch.review.done\"."
+  },
+  "billMatch_review_empty": "Nothing left to review.",
+  "@billMatch_review_empty": {
+    "description": "Web en.json \"billMatch.review.empty\"."
+  },
+  "billMatch_review_item": "Marked {bill} paid: {amount} from {account} on {date}",
+  "@billMatch_review_item": {
+    "description": "Web en.json \"billMatch.review.item\".",
+    "placeholders": {
+      "bill": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "account": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "billMatch_review_title": "Marked paid for you",
+  "@billMatch_review_title": {
+    "description": "Web en.json \"billMatch.review.title\"."
+  },
+  "billMatch_review_undo": "Undo",
+  "@billMatch_review_undo": {
+    "description": "Web en.json \"billMatch.review.undo\"."
+  },
+  "billMatch_review_undoFor": "Undo {bill}",
+  "@billMatch_review_undoFor": {
+    "description": "Web en.json \"billMatch.review.undoFor\".",
+    "placeholders": {
+      "bill": {
+        "type": "String"
+      }
+    }
+  },
+  "billMatch_row_action": "Match to a bill",
+  "@billMatch_row_action": {
+    "description": "Web en.json \"billMatch.row.action\"."
+  },
+  "billMatch_row_asked": "Saved. Check it under Needs you in the check-in.",
+  "@billMatch_row_asked": {
+    "description": "Web en.json \"billMatch.row.asked\"."
+  },
+  "billMatch_row_label": "Always match “{payee}” to",
+  "@billMatch_row_label": {
+    "description": "Web en.json \"billMatch.row.label\".",
+    "placeholders": {
+      "payee": {
+        "type": "String"
+      }
+    }
+  },
+  "billMatch_row_marked": "Saved. {bill} is marked paid with this row.",
+  "@billMatch_row_marked": {
+    "description": "Web en.json \"billMatch.row.marked\".",
+    "placeholders": {
+      "bill": {
+        "type": "String"
+      }
+    }
+  },
+  "billMatch_row_noBills": "Add a bill on Budget first.",
+  "@billMatch_row_noBills": {
+    "description": "Web en.json \"billMatch.row.noBills\"."
+  },
+  "billMatch_row_saved": "Saved. New rows with this name will be matched.",
+  "@billMatch_row_saved": {
+    "description": "Web en.json \"billMatch.row.saved\"."
+  },
   "bills_actualAmount": "Amount paid",
   "@bills_actualAmount": {
     "description": "Web en.json \"bills.actualAmount\"."
@@ -13464,6 +13758,10 @@
   "error_stale_version": "Somebody else changed this while you were editing it. Nothing has been saved.",
   "@error_stale_version": {
     "description": "Web en.json \"error.stale-version\"."
+  },
+  "error_statement_name_limit_reached": "This household has as many statement names as it can hold.",
+  "@error_statement_name_limit_reached": {
+    "description": "Web en.json \"error.statement-name-limit-reached\"."
   },
   "error_tag_limit_reached": "That's too many tags: 10 on a transaction, 200 in a household.",
   "@error_tag_limit_reached": {

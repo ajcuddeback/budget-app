@@ -147,6 +147,12 @@ started too; a `VIEWER` only reads. The web reads them from `GET /api/bank-match
 week after an answer. In a completed check-in they show in a *Needs you* card of their own. Home's
 check-in card adds them to its count and then says *"n waiting on you."*
 
+**Bill questions (#163).** The same list holds a bill's statement-name questions
+(`GET /api/bill-matches`, [bills-and-income.md](bills-and-income.md#how-it-shows-on-your-statement-163-080)):
+*"TECO: $142.10 on Nov 3"* with one line of why, and **Mark paid** / **Not this bill**, answered at
+once outside the draft, like the bank's. They count on Home's check-in card, which then shows on a
+completed week too; the server's step counts do not include them.
+
 **Questions and information are apart.** The step's heading counts only its questions
 (*"One thing to look at"*). Under it, **Needs you** holds the questions and **For your
 information** the paycheck lines, so a line that needs nothing is never counted as one that does.

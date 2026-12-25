@@ -12,6 +12,7 @@ import { AssetsService } from '../../assets/data/assets.service';
 import { NetWorthHistoryService } from '../../assets/data/net-worth-history.service';
 import { BillsService } from '../../bills/data/bills.service';
 import { PeriodSummaryService } from '../../bills/data/summary.service';
+import { BillMarksLineComponent } from '../../bills/components/bill-marks-line.component';
 import { CheckInPromptComponent } from '../../check-in/components/check-in-prompt.component';
 import { DebtPlanService } from '../../debt/data/debt-plan.service';
 import { EnvelopesService } from '../../envelopes/data/envelopes.service';
@@ -44,6 +45,7 @@ import { OverByComponent } from '../../advice/components/over-by.component';
   imports: [
     AccountsCardComponent,
     CheckInPromptComponent,
+    BillMarksLineComponent,
     ComingUpCardComponent,
     DebtCardComponent,
     EnvelopesCardComponent,

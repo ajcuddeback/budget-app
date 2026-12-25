@@ -90,6 +90,7 @@ import {
 } from '../data/bills.models';
 import { billTermsHistory } from '../data/bill-terms';
 import { BillsService } from '../data/bills.service';
+import { StatementNameDraft, StatementNamesService } from '../data/statement-names';
 import { IncomeService } from '../data/income.service';
 import { scheduleSaid } from '../data/schedule-text';
 import { Schedule } from '../data/schedule.models';
@@ -191,6 +192,7 @@ type PendingAction =
 })
 export class BillsPage {
   private readonly bills = inject(BillsService);
+  private readonly statementNames = inject(StatementNamesService);
   private readonly bankService = inject(BankService);
   private readonly planLinks = inject(PlanLinkService);
   private readonly income = inject(IncomeService);
@@ -791,13 +793,17 @@ export class BillsPage {
           ).catch(() => undefined);
           void this.loadSuggestions();
         }
+        await this.saveStatementNames(created.id, form);
       } else {
         const patch = buildBillPatch(target.bill, form);
-        if (patchIsEmpty(patch)) {
+        if (patchIsEmpty(patch) && !form.statementNames) {
           this.closeBillDialog();
           return;
         }
-        await firstValueFrom(this.bills.update(target.bill.id, patch));
+        if (!patchIsEmpty(patch)) {
+          await firstValueFrom(this.bills.update(target.bill.id, patch));
+        }
+        await this.saveStatementNames(target.bill.id, form);
         this.notice.set('bills.updated');
       }
       this.billDialog.set(null);
@@ -813,6 +819,27 @@ export class BillsPage {
       this.dialogBusy.set(false);
     }
   }
+
+  /**
+   * "How it shows on your statement" (#163), after the bill is saved: the bill exists either way,
+   * so a refusal here says so plainly rather than failing the save.
+   */
+  private async saveStatementNames(billId: string, form: BillFormValue): Promise<void> {
+    if (!form.statementNames) {
+      return;
+    }
+    await firstValueFrom(this.statementNames.replace(billId, form.statementNames)).catch(() =>
+      this.notice.set('billMatch.field.saveFailed'),
+    );
+  }
+
+  /** What "Looks like a bill → Add it" will link: its payee, exactly, in its account. */
+  protected readonly statementDraft = computed<StatementNameDraft[] | null>(() => {
+    const suggestion = this.billDialog()?.suggestion;
+    return suggestion
+      ? [{ matchText: suggestion.payeeName, matchKind: 'EXACT', accountId: suggestion.accountId }]
+      : null;
+  });
 
   // --------------------------------------------------------------------------- the occurrences
 

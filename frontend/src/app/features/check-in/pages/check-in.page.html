@@ -181,7 +181,7 @@
 
           @switch (step.step) {
             @case ('WHATS_NEW') {
-              @if (step.items.length > 0 || bank.total() > 0) {
+              @if (step.items.length > 0 || bank.total() > 0 || billMatches.asksTotal() > 0) {
                 <h3 class="group-title">{{ 'checkIn.whatsNew.needsYou' | t }}</h3>
               }
               @if (bankShown()) {
@@ -1054,11 +1054,25 @@
     @if (bank.notice(); as said) {
       <p class="alert alert-success" role="status">{{ said | t }}</p>
     }
-    <app-bank-question-list
-      [questions]="bank.questions()"
-      [canAnswer]="canWrite()"
-      [busyId]="bank.busyId()"
-      (answered)="answerBank($event)"
-    />
+    @if (bank.questions().length > 0) {
+      <app-bank-question-list
+        [questions]="bank.questions()"
+        [canAnswer]="canWrite()"
+        [busyId]="bank.busyId()"
+        (answered)="answerBank($event)"
+      />
+    }
+    @if (billMatches.answerError(); as failure) {
+      <app-error-alert [error]="failure" />
+    }
+    @if (billMatches.asks().length > 0) {
+      <app-bill-question-list
+        [asks]="billMatches.asks()"
+        [currency]="billMatches.currency()"
+        [canAnswer]="canWrite()"
+        [busyId]="billMatches.busyId()"
+        (answered)="answerBill($event)"
+      />
+    }
   </div>
 </ng-template>

@@ -1,3 +1,4 @@
+import { StatementNameDraft } from './statement-names';
 import { sameAmount } from '../../../core/money';
 import { billPatchChangesAmount } from './bill-terms';
 import {
@@ -60,6 +61,11 @@ export interface BillFormValue {
   paidFromAccountId: string;
   /** "Where to pay", or `''` for none. Optional so a caller without the field leaves it alone. */
   payUrl?: string;
+  /**
+   * "How it shows on your statement" (#163): the names to save after the bill, or null/absent to
+   * leave them as they are. Never part of the bill's own create or patch.
+   */
+  statementNames?: StatementNameDraft[] | null;
   /** "This bill pays off a debt". Optional so a caller with no debt section leaves it out. */
   debt?: BillDebtFormValue;
   /**

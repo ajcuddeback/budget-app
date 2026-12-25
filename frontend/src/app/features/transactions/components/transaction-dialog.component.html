@@ -439,6 +439,15 @@
             {{ 'rules.fromRow' | t }}
           </button>
         }
+        @if (row.payeeName && !row.transfer && !isCorrection() && isOutflow(row.amount)) {
+          <app-match-to-bill
+            [transactionId]="row.id"
+            [payee]="row.payeeName"
+            [date]="row.date"
+            [disabled]="busy()"
+            (matched)="billMatched.emit()"
+          />
+        }
       }
     </div>
   </form>

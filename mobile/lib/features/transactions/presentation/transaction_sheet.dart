@@ -11,6 +11,7 @@ import 'package:budget_owl/core/session/session.dart';
 import 'package:budget_owl/core/theme/app_theme.dart';
 import 'package:budget_owl/core/theme/tokens.dart';
 import 'package:budget_owl/features/accounts/data/accounts.dart';
+import 'package:budget_owl/features/bills/presentation/match_to_bill.dart';
 import 'package:budget_owl/features/categories/data/categories.dart';
 import 'package:budget_owl/features/envelopes/data/envelopes.dart';
 import 'package:budget_owl/features/envelopes/domain/envelope.dart';
@@ -669,6 +670,18 @@ class _TransactionSheetState extends ConsumerState<TransactionSheet> {
                           ),
                     child: Text(l.rules_fromRow),
                   ),
+                ),
+              // #163: "Match to a bill", for money out with a payee.
+              if (editing case final row?
+                  when row.payeeName != null &&
+                      !row.transfer &&
+                      !row.balanceCorrection &&
+                      row.amount.isNegative)
+                MatchToBill(
+                  transactionId: row.id,
+                  payee: row.payeeName!,
+                  date: row.date,
+                  enabled: !_busy,
                 ),
             ],
           ),

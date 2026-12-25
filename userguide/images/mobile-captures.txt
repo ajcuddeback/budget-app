@@ -82,3 +82,6 @@ turn-on-bank-connections phone admin-bank-connections The Bank connections secti
 move-money-to-and-from-an-investment phone investment-moves The Holdings screen in the app: the value, the sentence about money put in and taken out and how much it grew, and the Add or take out money button.
 move-money-to-and-from-an-investment phone-sheet investment-move-sheet The Move money screen in the app with Add money chosen, From Emergency Fund, 250.00 typed and the note Its cash goes up or down by this.
 move-money-to-and-from-an-investment phone-list investment-moves-list The sentence opened in the app: Taken out to Everyday Checking and Added from Everyday Checking, each with Undo.
+match-bills-to-your-bank-statement phone-form bill-statement-name Editing a bill in the app: How it shows on your statement says METRO POWER, with the rows it matches under it and More options opened.
+match-bills-to-your-bank-statement phone-home home-bill-marks The app's Home: the weekly check-in, then one line, Budget Owl marked 1 bill paid, with Review.
+match-bills-to-your-bank-statement phone-needs-you check-in-bill-question A bill question in the app's check-in: Metro Power, $142.10 on Aug 3, 2026, usually $60.00 to $80.00, with Mark paid and Not this bill.

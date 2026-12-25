@@ -287,6 +287,14 @@
       </div>
     }
 
+    <app-statement-names-field
+      [(names)]="statementNames"
+      [billName]="form.controls.name.value"
+      [accounts]="accounts()"
+      [currency]="currency()"
+      [disabled]="busy()"
+    />
+
     @if (asksFromWhen()) {
       <div class="field">
         <label for="bill-effective-from">{{ 'terms.bill.fromWhen' | t }}</label>

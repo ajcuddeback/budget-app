@@ -10,6 +10,7 @@ import {
   untracked,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { firstValueFrom } from 'rxjs';
 import { RouterLink } from '@angular/router';
 import {
   NonNullableFormBuilder,
@@ -38,6 +39,8 @@ import {
 } from '../data/bill-patch';
 import { billPatchChangesAmount } from '../data/bill-terms';
 import { Bill, BillDraft } from '../data/bills.models';
+import { StatementNameDraft, StatementNamesService, sameNames } from '../data/statement-names';
+import { StatementNamesFieldComponent } from './statement-names-field.component';
 import {
   applyScheduleKind,
   buildScheduleGroup,
@@ -113,12 +116,14 @@ const RATE = /^\d{1,3}(\.\d{1,3})?$/;
     ScheduleFieldsComponent,
     RouterLink,
     TermsHistoryComponent,
+    StatementNamesFieldComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './bill-dialog.component.html',
 })
 export class BillDialogComponent {
   private readonly fb = inject(NonNullableFormBuilder);
+  private readonly statementNamesService = inject(StatementNamesService);
 
   readonly bill = input<Bill | null>(null);
   /** #98: what "Looks like a bill → Add it" fills a new bill with. */
@@ -138,6 +143,12 @@ export class BillDialogComponent {
    * show: a new bill, or a server a release behind (ADR-0056). Only an edit lists it.
    */
   readonly terms = input<readonly TermsHistoryRow[] | null>(null);
+
+  /**
+   * #163: the statement names a new bill starts with ("Looks like a bill" fills in what its link
+   * will save). An edit reads the bill's own.
+   */
+  readonly statementDraft = input<readonly StatementNameDraft[] | null>(null);
 
   readonly submitted = output<BillFormValue>();
   readonly closed = output<void>();
@@ -183,6 +194,10 @@ export class BillDialogComponent {
   });
 
   private readonly formNow = signal<BillFormValue>(this.form.getRawValue());
+
+  /** "How it shows on your statement" (#163): what the form shows, and what was there before. */
+  protected readonly statementNames = signal<StatementNameDraft[]>([]);
+  private readonly statementNamesBefore = signal<StatementNameDraft[] | null>(null);
 
   /**
    * Whether the form changes a field a bill dates — the amount, or whether and by how much it
@@ -263,6 +278,12 @@ export class BillDialogComponent {
       .pipe(takeUntilDestroyed())
       .subscribe((mode) => this.applyDebtMode(mode));
 
+    // The statement names follow the bill being edited, read once per bill (#163).
+    effect(() => {
+      const bill = this.bill();
+      untracked(() => void this.loadStatementNames(bill));
+    });
+
     effect(() => {
       const bill = this.bill();
       const draft = bill ? null : this.draft();
@@ -328,7 +349,39 @@ export class BillDialogComponent {
       this.form.markAllAsTouched();
       return;
     }
-    this.submitted.emit(this.form.getRawValue());
+    const names = this.statementNames()
+      .map((one) => ({ ...one, matchText: one.matchText.trim() }))
+      .filter((one) => one.matchText !== '');
+    const before = this.statementNamesBefore();
+    this.submitted.emit({
+      ...this.form.getRawValue(),
+      // Null when unchanged, or when the bill's own could not be read: nothing is sent then.
+      statementNames: before === null || sameNames(before, names) ? null : names,
+    });
+  }
+
+  /** The bill's names for an edit, or what a new bill starts with. */
+  private async loadStatementNames(bill: Bill | null): Promise<void> {
+    if (bill === null) {
+      const draft = [...(this.statementDraft() ?? [])];
+      this.statementNames.set(draft);
+      this.statementNamesBefore.set(draft);
+      return;
+    }
+    this.statementNamesBefore.set(null);
+    try {
+      const found = await firstValueFrom(this.statementNamesService.list(bill.id));
+      const drafts = found.names.map((one) => ({
+        matchText: one.matchText,
+        matchKind: one.matchKind,
+        accountId: one.accountId,
+      }));
+      this.statementNames.set(drafts);
+      this.statementNamesBefore.set(drafts);
+    } catch {
+      // An older server, or a failed read: the section stays empty and nothing is sent.
+      this.statementNames.set([]);
+    }
   }
 
   protected toggleDebt(event: Event): void {

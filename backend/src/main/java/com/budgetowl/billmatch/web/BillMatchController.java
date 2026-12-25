@@ -1,0 +1,304 @@
+package com.budgetowl.billmatch.web;
+
+import com.budgetowl.auth.service.TransportAuthentication;
+import com.budgetowl.billmatch.domain.AskReason;
+import com.budgetowl.billmatch.service.BillMatchDecider;
+import com.budgetowl.billmatch.service.BillMatchInbox;
+import com.budgetowl.billmatch.service.StatementNameService;
+import com.budgetowl.billmatch.service.StatementNameService.NameInput;
+import com.budgetowl.billmatch.service.StatementNameService.NameView;
+import com.budgetowl.checkin.domain.RuleMatchKind;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.List;
+import java.util.UUID;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestController;
+
+/**
+ * A bill's statement names, and what they marked or ask (ADR-0083,
+ * docs/features/bills-and-income.md, "How it shows on your statement"). Any member reads; writes
+ * need {@code OWNER} or {@code MEMBER}, checked in the services before any lookup. Amounts are
+ * strings on the wire (ADR-0006).
+ */
+@RestController
+public class BillMatchController {
+
+    private final StatementNameService names;
+    private final BillMatchInbox inbox;
+
+    public BillMatchController(StatementNameService names, BillMatchInbox inbox) {
+        this.names = names;
+        this.inbox = inbox;
+    }
+
+    /**
+     * One statement name. The text limit is in code points in the service, after trimming; the
+     * {@code @Size} here only stops an absurd body early. No kind means contains.
+     */
+    public record NameRequest(
+            @NotNull @Size(min = 1, max = 400) String matchText,
+            RuleMatchKind matchKind,
+            UUID accountId) {
+
+        NameInput input() {
+            return new NameInput(matchKind, matchText, accountId);
+        }
+
+        @Override
+        public String toString() {
+            return "NameRequest[" + matchKind + "]";
+        }
+    }
+
+    /** Every name the bill should have. */
+    public record ReplaceRequest(
+            @NotNull @Size(max = 10) List<@NotNull @Valid NameRequest> names) {}
+
+    /** One more, from a row: {@code transactionId} is then decided at once. */
+    public record AddRequest(
+            @NotNull @Size(min = 1, max = 400) String matchText,
+            RuleMatchKind matchKind,
+            UUID accountId,
+            UUID transactionId) {
+
+        @Override
+        public String toString() {
+            return "AddRequest[" + matchKind + "]";
+        }
+    }
+
+    /** Mark paid, from a question: one of its choices. */
+    public record MarkPaidRequest(@NotNull UUID billId, @NotNull LocalDate dueDate) {}
+
+    /** The marks Home's line listed. */
+    public record ReviewedRequest(@NotNull @Size(max = 100) List<@NotNull UUID> ids) {}
+
+    public record NameResponse(
+            UUID id,
+            RuleMatchKind matchKind,
+            String matchText,
+            UUID accountId,
+            String accountName) {
+
+        static NameResponse of(NameView view) {
+            return new NameResponse(
+                    view.id(),
+                    view.matchKind(),
+                    view.matchText(),
+                    view.accountId(),
+                    view.accountName());
+        }
+
+        @Override
+        public String toString() {
+            return "NameResponse[" + id + "]";
+        }
+    }
+
+    public record NamesResponse(List<NameResponse> names) {}
+
+    /** {@code decided}: {@code NONE}, {@code MARKED} or {@code ASKED}, for the row sent. */
+    public record AddResponse(NameResponse name, BillMatchDecider.Result decided) {}
+
+    public record PreviewRow(
+            UUID transactionId,
+            LocalDate date,
+            BigDecimal amount,
+            String payeeName,
+            String accountName) {
+
+        @Override
+        public String toString() {
+            return "PreviewRow[" + transactionId + "]";
+        }
+    }
+
+    public record PreviewResponse(List<PreviewRow> rows, int matched) {}
+
+    public record ChoiceResponse(
+            UUID billId,
+            String billName,
+            LocalDate dueDate,
+            BigDecimal low,
+            BigDecimal high,
+            boolean amountVaries) {
+
+        @Override
+        public String toString() {
+            return "ChoiceResponse[" + billId + "]";
+        }
+    }
+
+    public record AskResponse(
+            UUID id,
+            AskReason reason,
+            UUID transactionId,
+            LocalDate date,
+            BigDecimal amount,
+            String payeeName,
+            String accountName,
+            List<ChoiceResponse> choices) {
+
+        @Override
+        public String toString() {
+            return "AskResponse[" + id + "]";
+        }
+    }
+
+    public record MarkResponse(
+            UUID id,
+            UUID transactionId,
+            UUID billId,
+            String billName,
+            LocalDate dueDate,
+            LocalDate date,
+            BigDecimal amount,
+            String accountName) {
+
+        @Override
+        public String toString() {
+            return "MarkResponse[" + id + "]";
+        }
+    }
+
+    public record InboxResponse(
+            List<MarkResponse> marked, List<AskResponse> asks, int asksTotal, String currency) {}
+
+    @GetMapping("/api/bills/{billId}/statement-names")
+    NamesResponse list(TransportAuthentication caller, @PathVariable UUID billId) {
+        return new NamesResponse(
+                names.list(caller.userId(), billId).stream().map(NameResponse::of).toList());
+    }
+
+    @PutMapping("/api/bills/{billId}/statement-names")
+    NamesResponse replace(
+            TransportAuthentication caller,
+            @PathVariable UUID billId,
+            @Valid @RequestBody ReplaceRequest request) {
+        List<NameInput> inputs = request.names().stream().map(NameRequest::input).toList();
+        return new NamesResponse(
+                names.replace(caller.userId(), billId, inputs).stream()
+                        .map(NameResponse::of)
+                        .toList());
+    }
+
+    @PostMapping("/api/bills/{billId}/statement-names")
+    @ResponseStatus(HttpStatus.CREATED)
+    AddResponse add(
+            TransportAuthentication caller,
+            @PathVariable UUID billId,
+            @Valid @RequestBody AddRequest request) {
+        StatementNameService.Added added =
+                names.add(
+                        caller.userId(),
+                        billId,
+                        new NameInput(
+                                request.matchKind(), request.matchText(), request.accountId()),
+                        request.transactionId());
+        return new AddResponse(NameResponse.of(added.name()), added.decided());
+    }
+
+    /**
+     * A {@code POST} that writes nothing, so the text a person is typing travels in the body and
+     * never in a URL that access logs and referrers keep. Any member, a {@code VIEWER} too.
+     */
+    @PostMapping("/api/statement-names/preview")
+    PreviewResponse preview(
+            TransportAuthentication caller, @Valid @RequestBody NameRequest request) {
+        StatementNameService.Preview found = names.preview(caller.userId(), request.input());
+        return new PreviewResponse(
+                found.rows().stream()
+                        .map(
+                                row ->
+                                        new PreviewRow(
+                                                row.transactionId(),
+                                                row.date(),
+                                                row.amount(),
+                                                row.payeeName(),
+                                                row.accountName()))
+                        .toList(),
+                found.matched());
+    }
+
+    @GetMapping("/api/bill-matches")
+    InboxResponse inbox(TransportAuthentication caller) {
+        BillMatchInbox.Inbox found = inbox.list(caller.userId());
+        return new InboxResponse(
+                found.marked().stream()
+                        .map(
+                                mark ->
+                                        new MarkResponse(
+                                                mark.id(),
+                                                mark.transactionId(),
+                                                mark.billId(),
+                                                mark.billName(),
+                                                mark.dueDate(),
+                                                mark.date(),
+                                                mark.amount(),
+                                                mark.accountName()))
+                        .toList(),
+                found.asks().stream()
+                        .map(
+                                ask ->
+                                        new AskResponse(
+                                                ask.id(),
+                                                ask.reason(),
+                                                ask.transactionId(),
+                                                ask.date(),
+                                                ask.amount(),
+                                                ask.payeeName(),
+                                                ask.accountName(),
+                                                ask.choices().stream()
+                                                        .map(
+                                                                choice ->
+                                                                        new ChoiceResponse(
+                                                                                choice.billId(),
+                                                                                choice.billName(),
+                                                                                choice.dueDate(),
+                                                                                choice.low(),
+                                                                                choice.high(),
+                                                                                choice
+                                                                                        .amountVaries()))
+                                                        .toList()))
+                        .toList(),
+                found.asksTotal(),
+                found.currency());
+    }
+
+    @PostMapping("/api/bill-matches/{id}/undo")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void undo(TransportAuthentication caller, @PathVariable UUID id) {
+        inbox.undo(caller.userId(), id);
+    }
+
+    @PostMapping("/api/bill-matches/{id}/mark-paid")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void markPaid(
+            TransportAuthentication caller,
+            @PathVariable UUID id,
+            @Valid @RequestBody MarkPaidRequest request) {
+        inbox.markPaid(caller.userId(), id, request.billId(), request.dueDate());
+    }
+
+    @PostMapping("/api/bill-matches/{id}/not-this-bill")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void notThisBill(TransportAuthentication caller, @PathVariable UUID id) {
+        inbox.notThisBill(caller.userId(), id);
+    }
+
+    @PostMapping("/api/bill-matches/reviewed")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void reviewed(TransportAuthentication caller, @Valid @RequestBody ReviewedRequest request) {
+        inbox.reviewed(caller.userId(), request.ids());
+    }
+}

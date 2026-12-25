@@ -4,6 +4,7 @@ import 'package:budget_owl/core/theme/app_theme.dart';
 import 'package:budget_owl/core/theme/tokens.dart';
 import 'package:budget_owl/features/accounts/data/accounts.dart';
 import 'package:budget_owl/features/bank/presentation/bank_questions.dart';
+import 'package:budget_owl/features/bills/presentation/bill_questions.dart';
 import 'package:budget_owl/features/check_in/domain/check_in.dart';
 import 'package:budget_owl/features/check_in/domain/requests.dart';
 import 'package:budget_owl/features/check_in/presentation/check_in_text.dart';
@@ -83,8 +84,12 @@ class StepSection extends StatelessWidget {
     required this.actions,
     this.oneTime = const {},
     this.bankQuestions = false,
+    this.billQuestions = 0,
     super.key,
   });
+
+  /// Open bill questions (#163), counted in What's new's heading and status.
+  final int billQuestions;
 
   /// The bank has asked "Same one?" since this screen opened.
   final bool bankQuestions;
@@ -99,6 +104,8 @@ class StepSection extends StatelessWidget {
   final bool soFar;
   final List<BillChoice> billChoices;
   final CheckInActions actions;
+
+  int get _extra => step.step == StepName.whatsNew ? billQuestions : 0;
 
   @override
   Widget build(BuildContext context) {
@@ -121,11 +128,14 @@ class StepSection extends StatelessWidget {
                   style: text.labelLarge?.copyWith(color: context.colors.muted),
                 ),
               ),
-              Tag(words.stepStatus(step)),
+              Tag(words.stepStatus(step, extra: _extra)),
             ],
           ),
           const SizedBox(height: SpaceTokens.s2),
-          Semantics(header: true, child: Text(words.heading(step), style: text.titleLarge)),
+          Semantics(
+            header: true,
+            child: Text(words.heading(step, extra: _extra), style: text.titleLarge),
+          ),
           const SizedBox(height: SpaceTokens.s3),
           // The theme gives cards no margin, so the step spaces its parts.
           Column(
@@ -195,6 +205,7 @@ class StepSection extends StatelessWidget {
         ),
       // The bank's "Same one?" questions, answered at once, outside the draft (rule 25).
       if (bankQuestions) const BankQuestionsSection(gutter: false),
+      if (bankQuestions) const BillQuestionsSection(gutter: false),
       if (step.items.isNotEmpty) Muted(l.checkIn_whatsNew_quiet),
       if (income.isNotEmpty) GroupTitle(l.checkIn_whatsNew_forYourInfo),
       for (final line in income)
