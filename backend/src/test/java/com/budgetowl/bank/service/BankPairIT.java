@@ -4,7 +4,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.budgetowl.api.ApiClient;
 import com.budgetowl.api.ApiResponse;
+import com.budgetowl.api.BankPairRoutes;
 import com.budgetowl.bankpair.service.BankPairService;
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -25,6 +27,8 @@ class BankPairIT extends BankTestBase {
     private static final JsonMapper JSON = JsonMapper.builder().build();
 
     @Autowired BankPairService pairs;
+
+    @Autowired org.springframework.transaction.PlatformTransactionManager transactionManager;
 
     private record Linked(
             Household home, UUID connection, UUID checking, UUID savings, UUID card) {}
@@ -289,11 +293,17 @@ class BankPairIT extends BankTestBase {
     }
 
     @Test
-    void aCardPaymentNobodyMatchedIsAskedAboutAndCanBeMarkedAsFromOutside() {
+    void aCardPaymentNobodyMatchedIsAskedAboutAndMarkingItFromOutsidePaysNothing() {
         Linked linked = linked();
-        bank("c1", "Card").row("p1", daysAgo(8), "90.00", "ONLINE PAYMENT");
+        UUID debt = manualDebt(linked.home().owner(), linked.card());
+        bank("c1", "Card")
+                .row("s1", daysAgo(12), "-60.00", "GROCER")
+                .row("p1", daysAgo(8), "90.00", "ONLINE PAYMENT");
         sync(linked);
         UUID credit = rowIn(linked.card(), "p1");
+        BigDecimal card = balance(linked.home().owner(), linked.card());
+        BigDecimal checking = balance(linked.home().owner(), linked.checking());
+        String debtBalance = debtBalance(linked.home().owner(), debt);
 
         JsonNode waiting = overview(linked.home().owner()).get("waiting");
         assertThat(waiting.get(0).get("state").asString()).isEqualTo("ASK");
@@ -304,8 +314,15 @@ class BankPairIT extends BankTestBase {
 
         assertThat(overview(linked.home().owner()).get("waiting")).isEmpty();
         assertThat(uncategorised(linked.home().owner())).doesNotContain(credit.toString());
-        // Still money on the card: the balance moved, as before.
-        assertThat(balance(linked.home().owner(), linked.card())).isEqualByComparingTo("90.00");
+        // The owner's decision: it answers the question and nothing else. The card's charges stay
+        // unpaid, no debt payment is logged, and no balance moves.
+        assertThat(unpaidItems(linked.home().owner(), linked.card())).isEqualTo(1);
+        assertThat(count("card_item_payments")).isZero();
+        assertThat(count("debt_payments")).isZero();
+        assertThat(debtBalance(linked.home().owner(), debt)).isEqualTo(debtBalance);
+        assertThat(balance(linked.home().owner(), linked.card())).isEqualByComparingTo(card);
+        assertThat(balance(linked.home().owner(), linked.checking()))
+                .isEqualByComparingTo(checking);
         assertThat(groupOf(credit)).isNull();
     }
 
@@ -372,8 +389,10 @@ class BankPairIT extends BankTestBase {
     }
 
     @Test
-    void aPairOnACardPaysItsItemsAsTheImportsPairingDoesAndUndoUnpaysThem() {
+    void aPairOnACardSettlesItLikeAnyCardPaymentAndUndoTakesItBack() {
         Linked linked = linked();
+        UUID debt = manualDebt(linked.home().owner(), linked.card());
+        String debtBefore = debtBalance(linked.home().owner(), debt);
         bank("c1", "Card")
                 .row("s1", daysAgo(10), "-120.00", "GROCER")
                 .row("s2", daysAgo(9), "-80.00", "FUEL");
@@ -385,16 +404,45 @@ class BankPairIT extends BankTestBase {
         sync(linked);
 
         assertThat(unpaidItems(linked.home().owner(), linked.card())).isZero();
-        assertThat(count("bank_auto_pair_allocations")).isEqualTo(2);
+        assertThat(count("card_settlement_allocations")).isEqualTo(2);
+        assertThat(count("debt_payments")).isEqualTo(1);
+        assertThat(debtBalance(linked.home().owner(), debt)).isNotEqualTo(debtBefore);
         assertThat(balance(linked.home().owner(), linked.card())).isEqualByComparingTo("0.00");
+        assertThat(balance(linked.home().owner(), linked.checking()))
+                .isEqualByComparingTo("-100.00");
 
-        String id = overview(linked.home().owner()).get("paired").get(0).get("id").asString();
+        String id = onlyPair(linked.home().owner());
         assertThat(linked.home().owner().post("/api/bank-pairs/" + id + "/undo", "{}").status())
                 .isEqualTo(204);
 
         assertThat(unpaidItems(linked.home().owner(), linked.card())).isEqualTo(2);
         assertThat(count("card_item_payments")).isZero();
+        assertThat(count("card_settlement_allocations")).isZero();
+        assertThat(count("debt_payments")).isZero();
+        assertThat(debtBalance(linked.home().owner(), debt)).isEqualTo(debtBefore);
+        // The rows stay: undo moves no money, so both balances are as they were.
+        assertThat(balance(linked.home().owner(), linked.card())).isEqualByComparingTo("0.00");
+        assertThat(balance(linked.home().owner(), linked.checking()))
+                .isEqualByComparingTo("-100.00");
         assertThat(groupOf(rowIn(linked.card(), "p1"))).isNull();
+    }
+
+    /** A debt tracked by hand and held at the card: a card payment logs a payment against it. */
+    private UUID manualDebt(ApiClient client, UUID card) {
+        ApiResponse made =
+                client.post(
+                        "/api/debts",
+                        """
+                        {"name":"Amex","kind":"CREDIT_CARD","balance":"1000.00","balanceDate":"%s",
+                         "apr":"20.000","minimumPayment":"25.00","accountId":"%s","billId":null}
+                        """
+                                .formatted(day(20), card));
+        assertThat(made.status()).as(made.body()).isEqualTo(201);
+        return UUID.fromString(made.stringField("id"));
+    }
+
+    private String debtBalance(ApiClient client, UUID debt) {
+        return ok(client.get("/api/debts/" + debt)).stringField("balance");
     }
 
     @Test
@@ -491,21 +539,195 @@ class BankPairIT extends BankTestBase {
         assertThat(groupOf(credit)).isNotNull();
     }
 
+    // ------------------------------------------------------------------------- access
+
+    /** Every route of {@code /api/bank-pairs}, the one list the authorization sweeps read. */
+    static List<BankPairRoutes.Route> everyRoute(UUID pair, UUID row) {
+        return BankPairRoutes.everyRoute(pair, row);
+    }
+
     @Test
-    void anotherHouseholdsPairOrRowIsNotFound() {
+    void aViewerReadsAndIsRefusedEveryWriteOnBothTransports() {
         Linked linked = linked();
         bank("c1", "Card").row("p1", daysAgo(3), "40.00", "PAYMENT");
         bank("b1", "Everyday").row("o1", daysAgo(1), "-40.00", "CARD");
         sync(linked);
-        String id = overview(linked.home().owner()).get("paired").get(0).get("id").asString();
+        UUID pair = UUID.fromString(onlyPair(linked.home().owner()));
         UUID credit = rowIn(linked.card(), "p1");
+        ApiClient viewerPhone = mobile(VIEWER_EMAIL, VIEWER_SECRET, "Alan's phone");
 
+        for (BankPairRoutes.Route route : everyRoute(pair, credit)) {
+            int expected = route.write() ? 403 : 200;
+            assertThat(
+                            linked.home()
+                                    .viewer()
+                                    .send(route.method(), route.path(), route.body())
+                                    .status())
+                    .as("session %s", route)
+                    .isEqualTo(expected);
+            assertThat(viewerPhone.send(route.method(), route.path(), route.body()).status())
+                    .as("bearer %s", route)
+                    .isEqualTo(expected);
+        }
+        assertThat(anonymous().get("/api/bank-pairs").status()).isEqualTo(401);
+        assertThat(groupOf(credit)).as("nothing a viewer sent changed the pair").isNotNull();
+        assertThat(count("bank_row_answers")).isZero();
+    }
+
+    @Test
+    void anotherHouseholdsPairAndRowAreNotFoundOnEitherTransport() {
+        Linked linked = linked();
+        bank("c1", "Card").row("p1", daysAgo(3), "40.00", "PAYMENT");
+        bank("b1", "Everyday").row("o1", daysAgo(1), "-40.00", "CARD");
+        sync(linked);
+        String ours = onlyPair(linked.home().owner());
+        Theirs theirs = seedAnotherHouseholdsPair();
         ApiClient bearer = mobile(OWNER_EMAIL, OWNER_SECRET, "Phone");
-        assertThat(bearer.get("/api/bank-pairs").status()).isEqualTo(200);
-        assertThat(bearer.post("/api/bank-pairs/" + UUID.randomUUID() + "/undo", "{}").status())
-                .isEqualTo(404);
-        assertThat(answer(bearer, UUID.randomUUID(), "NONE", null).status()).isEqualTo(404);
-        assertThat(answer(bearer, credit, "MAYBE", null).status()).isEqualTo(400);
-        assertThat(bearer.post("/api/bank-pairs/" + id + "/undo", "{}").status()).isEqualTo(204);
+        try {
+            for (ApiClient client : List.of(linked.home().owner(), bearer)) {
+                assertThat(client.post("/api/bank-pairs/" + theirs.pair() + "/undo", "{}").status())
+                        .isEqualTo(404);
+                assertThat(answer(client, theirs.row(), "NONE", null).status()).isEqualTo(404);
+                assertThat(answer(client, theirs.row(), "OUTSIDE", null).status()).isEqualTo(404);
+                assertThat(
+                                client.delete("/api/bank-pairs/rows/" + theirs.row() + "/answer")
+                                        .status())
+                        .isEqualTo(404);
+                assertThat(
+                                client.post(
+                                                "/api/bank-pairs/dismiss",
+                                                "{\"ids\":[\"" + theirs.pair() + "\"]}")
+                                        .status())
+                        .isEqualTo(204);
+                assertThat(client.get("/api/bank-pairs").body())
+                        .doesNotContain(theirs.pair().toString());
+            }
+            assertThat(
+                            jdbc.queryForObject(
+                                    "SELECT dismissed_at IS NULL AND undone_at IS NULL"
+                                            + " FROM bank_auto_pairs WHERE id = ?",
+                                    Boolean.class,
+                                    theirs.pair()))
+                    .as("their pair is untouched")
+                    .isTrue();
+            assertThat(answer(bearer, rowIn(linked.card(), "p1"), "MAYBE", null).status())
+                    .isEqualTo(400);
+            assertThat(bearer.post("/api/bank-pairs/" + ours + "/undo", "{}").status())
+                    .isEqualTo(204);
+        } finally {
+            jdbc.update("DELETE FROM households WHERE id = ?", theirs.household());
+            jdbc.execute("DROP INDEX IF EXISTS uq_households_singleton");
+            jdbc.execute("CREATE UNIQUE INDEX uq_households_singleton ON households ((true))");
+        }
+    }
+
+    private record Theirs(UUID household, UUID pair, UUID row) {}
+
+    /**
+     * A second household with a matched card payment of its own, in plain SQL: the API and the
+     * repositories are what is under test (the AccountCrossHouseholdIT pattern).
+     */
+    private Theirs seedAnotherHouseholdsPair() {
+        jdbc.execute("DROP INDEX IF EXISTS uq_households_singleton");
+        UUID household = UUID.randomUUID();
+        UUID owner = UUID.randomUUID();
+        UUID checking = UUID.randomUUID();
+        UUID card = UUID.randomUUID();
+        UUID out = UUID.randomUUID();
+        UUID in = UUID.randomUUID();
+        UUID group = UUID.randomUUID();
+        UUID pair = UUID.randomUUID();
+        new org.springframework.transaction.support.TransactionTemplate(transactionManager)
+                .executeWithoutResult(
+                        status -> {
+                            jdbc.update(
+                                    "INSERT INTO users (id, email, display_name) VALUES (?, ?, 'Grace')",
+                                    owner,
+                                    "grace-elsewhere@example.com");
+                            jdbc.update(
+                                    "INSERT INTO households (id, name, base_currency)"
+                                            + " VALUES (?, 'Theirs', 'GBP')",
+                                    household);
+                            jdbc.update(
+                                    "INSERT INTO household_members (id, household_id, user_id, role)"
+                                            + " VALUES (?, ?, ?, 'OWNER')",
+                                    UUID.randomUUID(),
+                                    household,
+                                    owner);
+                            jdbc.update(
+                                    "INSERT INTO accounts (id, household_id, name, type, currency,"
+                                            + " opening_balance) VALUES (?, ?, 'Their checking',"
+                                            + " 'CHECKING', 'GBP', 0), (?, ?, 'Their card',"
+                                            + " 'CREDIT_CARD', 'GBP', 0)",
+                                    checking,
+                                    household,
+                                    card,
+                                    household);
+                            jdbc.update(
+                                    "INSERT INTO transactions (id, household_id, account_id, date,"
+                                            + " amount, transfer_group_id, external_id) VALUES"
+                                            + " (?, ?, ?, CURRENT_DATE, -40, ?, ?),"
+                                            + " (?, ?, ?, CURRENT_DATE, 40, ?, ?)",
+                                    out,
+                                    household,
+                                    checking,
+                                    group,
+                                    "sfin1:" + "3".repeat(64),
+                                    in,
+                                    household,
+                                    card,
+                                    group,
+                                    "sfin1:" + "4".repeat(64));
+                            jdbc.update(
+                                    "INSERT INTO bank_auto_pairs (id, household_id,"
+                                            + " transfer_group_id, out_transaction_id,"
+                                            + " in_transaction_id) VALUES (?, ?, ?, ?, ?)",
+                                    pair,
+                                    household,
+                                    group,
+                                    out,
+                                    in);
+                        });
+        return new Theirs(household, pair, in);
+    }
+
+    private String onlyPair(ApiClient client) {
+        return overview(client).get("paired").get(0).get("id").asString();
+    }
+
+    // ------------------------------------------------------------------------- who acts
+
+    @Test
+    void aScheduledSyncPairsNothingForARemovedMemberOrADeletedUser() {
+        Linked linked = linked();
+        bank("c1", "Card").row("p1", daysAgo(3), "75.00", "PAYMENT");
+        bank("b1", "Everyday").row("o1", daysAgo(1), "-75.00", "CARD");
+        sync(linked);
+        UUID credit = rowIn(linked.card(), "p1");
+        ok(
+                linked.home()
+                        .owner()
+                        .post(
+                                "/api/bank-pairs/" + onlyPair(linked.home().owner()) + "/undo",
+                                "{}"));
+        jdbc.update("DELETE FROM bank_auto_pairs");
+        UUID household =
+                jdbc.queryForObject(
+                        "SELECT household_id FROM accounts WHERE id = ?",
+                        UUID.class,
+                        linked.card());
+        UUID member = userIdOf(MEMBER_EMAIL);
+
+        // A member who has left the household.
+        jdbc.update("UPDATE bank_connections SET created_by = ?", member);
+        jdbc.update("DELETE FROM household_members WHERE user_id = ?", member);
+        pairs.afterSync(household, linked.connection(), null);
+        assertThat(groupOf(credit)).isNull();
+
+        // A user account that no longer exists at all.
+        jdbc.update("UPDATE bank_connections SET created_by = ?", UUID.randomUUID());
+        pairs.afterSync(household, linked.connection(), null);
+        assertThat(groupOf(credit)).isNull();
+        assertThat(count("bank_auto_pairs")).isZero();
     }
 }

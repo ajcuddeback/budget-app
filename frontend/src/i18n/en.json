@@ -3551,7 +3551,7 @@
   "bank.pairs.undone": "Undone. Both are back as they were.",
   "bank.pairs.answered.PAIR": "Paired. It now counts as money between your accounts.",
   "bank.pairs.answered.NONE": "Got it. We won't ask about that one again.",
-  "bank.pairs.answered.OUTSIDE": "Marked as a card payment from outside.",
+  "bank.pairs.answered.OUTSIDE": "Marked as paid from outside. Card charges stay unpaid.",
   "bank.home.matched": "Budget Owl matched {count} things from your bank",
   "bank.home.matchedOne": "Budget Owl matched 1 thing from your bank",
   "bank.home.review": "Review",

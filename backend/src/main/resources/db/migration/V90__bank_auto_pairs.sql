@@ -8,9 +8,9 @@
 --                                It is what the notice and its Undo act on, and it is the refusal
 --                                memory: two rows that were ever paired this way are never paired
 --                                automatically again, however the pair was later undone.
---   bank_auto_pair_allocations   the card item allocations such a pair made on a card, so Undo
---                                takes back these and only these (as import_pair_allocations does
---                                for an import's pair, V52).
+--   card_settlement_allocations  the card item allocations any pairing made on a card (by hand,
+--                                by the matcher, by an answer), so splitting or undoing the pair
+--                                takes back these and only these.
 --   bank_row_answers             a row the person answered about: "None of these" (stop asking)
 --                                or "Paid from an account Budget Owl doesn't track".
 --
@@ -54,28 +54,30 @@ COMMENT ON TABLE bank_auto_pairs IS
     'Two synced rows the matcher paired into a transfer (or the person chose). Never paired '
     'automatically again once undone (ADR-0082).';
 
-CREATE TABLE bank_auto_pair_allocations (
-    id            uuid         PRIMARY KEY,
-    household_id  uuid         NOT NULL,
-    auto_pair_id  uuid         NOT NULL,
-    allocation_id uuid         NOT NULL,
-    created_at    timestamptz  NOT NULL DEFAULT now(),
+-- The card item allocations a card payment made by PAIRING two rows (by hand, by the matcher, or by
+-- answering its question; an import keeps its own record as well, V52). One settlement path writes
+-- these (CardPaymentSettlement), and splitting or undoing the pair takes back these and only these:
+-- any other allocation on the payment was added since, and the split is refused rather than take
+-- it back. Pairs made before this release have none, so nothing about them changes.
+CREATE TABLE card_settlement_allocations (
+    id                uuid         PRIMARY KEY,
+    household_id      uuid         NOT NULL,
+    -- The pair whose card leg made the allocation. Not a foreign key: it names a group of rows.
+    transfer_group_id uuid         NOT NULL,
+    allocation_id     uuid         NOT NULL,
+    created_at        timestamptz  NOT NULL DEFAULT now(),
 
-    CONSTRAINT fk_bank_auto_pair_allocations_household
+    CONSTRAINT fk_card_settlement_allocations_household
         FOREIGN KEY (household_id) REFERENCES households (id) ON DELETE CASCADE,
-    CONSTRAINT fk_bank_auto_pair_allocations_pair
-        FOREIGN KEY (auto_pair_id, household_id) REFERENCES bank_auto_pairs (id, household_id)
-        ON DELETE CASCADE,
-    -- Deleting the allocation (its payment's transfer was undone) forgets the record.
-    CONSTRAINT fk_bank_auto_pair_allocations_allocation
+    -- Deleting the allocation (the pair was split, or its transfer deleted) forgets the record.
+    CONSTRAINT fk_card_settlement_allocations_allocation
         FOREIGN KEY (allocation_id, household_id) REFERENCES card_item_payments (id, household_id)
         ON DELETE CASCADE,
-    CONSTRAINT uq_bank_auto_pair_allocations UNIQUE (auto_pair_id, allocation_id)
+    CONSTRAINT uq_card_settlement_allocations_allocation UNIQUE (allocation_id)
 );
 
-CREATE INDEX ix_bank_auto_pair_allocations_household ON bank_auto_pair_allocations (household_id);
-CREATE INDEX ix_bank_auto_pair_allocations_allocation
-    ON bank_auto_pair_allocations (allocation_id);
+CREATE INDEX ix_card_settlement_allocations_group
+    ON card_settlement_allocations (household_id, transfer_group_id);
 
 CREATE TABLE bank_row_answers (
     id             uuid         PRIMARY KEY,

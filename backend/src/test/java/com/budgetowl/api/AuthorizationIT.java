@@ -67,12 +67,18 @@ class AuthorizationIT extends ApiTestBase {
                                                 route.path().replace("{week}", "2026-W34"),
                                                 route.body()))
                         .toList();
+        // Matched bank rows (ADR-0082), from the list BankPairIT and BankAccessIT read too.
+        List<Endpoint> bankPairs =
+                BankPairRoutes.everyRoute(any, any).stream()
+                        .map(route -> new Endpoint(route.method(), route.path(), route.body()))
+                        .toList();
         // Rules (#97) and "Looks like a bill" (#98), from their own ITs' lists.
         return Stream.of(
                         fixedEndpoints(any),
                         goals,
                         imports,
                         checkIns,
+                        bankPairs,
                         RuleIT.everyRoute(),
                         BillSuggestionIT.everyRoute())
                 .flatMap(List::stream)

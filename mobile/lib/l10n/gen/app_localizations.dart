@@ -4913,7 +4913,7 @@ abstract class AppLocalizations {
   /// Web en.json "bank.pairs.answered.OUTSIDE".
   ///
   /// In en, this message translates to:
-  /// **'Marked as a card payment from outside.'**
+  /// **'Marked as paid from outside. Card charges stay unpaid.'**
   String get bank_pairs_answered_OUTSIDE;
 
   /// Web en.json "bank.pairs.answered.PAIR".

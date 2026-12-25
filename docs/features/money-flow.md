@@ -107,11 +107,19 @@ that already existed (put in an envelope, a check-in's charge).
   balance** enters what the card owes and ticks every item.
 - An unpaid item shows its **age** from its date (*"unpaid 6 days"*). Reminders are step 6: after
   **more than 5 days** the phone shows **one** local notification for it (#23); none once paid.
-- **A card payment matched after a bank sync** ([bank-connections.md](bank-connections.md) rule
-  28c, ADR-0082) settles exactly as an import's card-payment pairing does (file-import.md rule 13):
-  the card leg pays the unpaid items oldest first, and the debt payment and bill follow through
-  `CardPaymentEffects`, dated on the card leg. Its **Undo** unpays only the items it paid. Pairing
-  two rows by hand from the ledger still pays no items (a known difference, not changed here).
+- **A card payment made by pairing two rows** settles the card through one path,
+  `CardPaymentSettlement` (ADR-0082): the card leg pays the unpaid items oldest first, then the
+  debt payment and the card's bill follow through `CardPaymentEffects`, dated on the card leg. The
+  hand pairing from the ledger ("These two rows are one transfer"), the bank matcher
+  ([bank-connections.md](bank-connections.md) rule 28c), an answered "Which account paid this?" and
+  an import's pair (file-import.md rule 13) all call it. What it allocated is recorded against the
+  pair (`card_settlement_allocations`, V90); splitting or undoing the pair takes back that and only
+  that, and is refused (`409 card-payment-allocated` / `bank-pair-changed`) when more was paid with
+  it since. **Upgrade:** hand pairs made before 0.8.0 settled nothing and stay as they are; there is
+  no backfill.
+- **A card payment marked as paid from an account Budget Owl doesn't track** settles nothing (the
+  owner's decision, 2026-12-25): its charges stay unpaid, no debt payment is logged, no balance
+  moves, and the card reminders keep coming for those charges.
 - **Undo** is deleting the payment's transfer: its items return to unpaid. A paid or part-paid item
   can't be deleted, re-stated, moved or made into a transfer leg until its payments are undone
   (`409 card-item-paid`), and a payment can't be split, re-stated below what it paid or moved off

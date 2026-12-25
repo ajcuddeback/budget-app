@@ -16,10 +16,13 @@ for you, so the payment isn't counted as spending and income.
 After each sync, Budget Owl looks for two transactions that are the same money: in two different
 linked accounts, the same amount going out of one and into the other, no more than 5 days apart.
 
-- **When there's exactly one match**, it pairs them. They now show as **Between your accounts**,
+- **When there's exactly one match, and it's clearly a payment or a transfer**, it pairs them. They now show as **Between your accounts**,
   and each keeps the date its bank gave it. A payment into a credit card also pays off the card's
-  oldest unpaid purchases, as **Pay a card** does.
-- **When there's more than one**, it never guesses. It asks you (below).
+  oldest unpaid purchases, as **Pay a card** does. Pairing a card payment yourself does the same.
+- **When there's more than one, or it isn't clear**, it never guesses. It asks you (below). A
+  card payment is clear when the card's or the bank's line says it's a payment. A move between two
+  bank accounts is clear when neither side has a category yet.
+- **Refunds, rewards, cash back and interest** on a card are never matched.
 - Transactions you typed in or imported from a file are never matched on their own. Pair those
   yourself with [Pair two rows into a transfer](pair-two-rows-into-a-transfer.md).
 
@@ -69,8 +72,9 @@ track?**
 
    ![Paid from an account Budget Owl doesn't track?, with Yes, mark it and No.](../images/how-card-payments-and-transfers-are-matched--outside.png)
 
-   You see **Marked as a card payment from outside.** It stays on the card and no longer asks for
-   a category.
+   You see **Marked as paid from outside. Card charges stay unpaid.** The payment stays on the
+   card and no longer asks for a category. No other account changes, and the card's purchases are
+   not marked paid, so their reminders keep coming.
 
 Select **No** if it's something else, such as a refund. Budget Owl stops asking about it.
 

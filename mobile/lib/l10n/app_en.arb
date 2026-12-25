@@ -4252,7 +4252,7 @@
   "@bank_pairs_answered_NONE": {
     "description": "Web en.json \"bank.pairs.answered.NONE\"."
   },
-  "bank_pairs_answered_OUTSIDE": "Marked as a card payment from outside.",
+  "bank_pairs_answered_OUTSIDE": "Marked as paid from outside. Card charges stay unpaid.",
   "@bank_pairs_answered_OUTSIDE": {
     "description": "Web en.json \"bank.pairs.answered.OUTSIDE\"."
   },

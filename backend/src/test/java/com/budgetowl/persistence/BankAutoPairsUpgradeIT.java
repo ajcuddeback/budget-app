@@ -93,7 +93,7 @@ class BankAutoPairsUpgradeIT {
 
         for (String table :
                 new String[] {
-                    "bank_auto_pairs", "bank_auto_pair_allocations", "bank_row_answers"
+                    "bank_auto_pairs", "card_settlement_allocations", "bank_row_answers"
                 }) {
             assertThat(jdbc.queryForObject("SELECT count(*) FROM " + table, Long.class))
                     .as(table)

@@ -227,11 +227,14 @@ It uses your own SimpleFIN account, can only read, and your instance talks to Si
     is matched:
     - **Partners:** two such rows in different accounts, one currency, equal and opposite amounts,
       dates at most **5 days** apart either way.
-    - **Exactly one partner each way** (mutual and unique): paired automatically through the hand
+    - **Exactly one partner each way** (mutual and unique), **and clearly one movement** (into a
+      card: the card's or the bank's line reads as a card payment; between two bank accounts:
+      neither row has a category): paired automatically through the hand
       pairing's code, so rule 12's guards and `V15` apply, each row keeps its own date, and a bank
       row's payee and category are kept aside (`V69`). A pair into a card from a non-card account
-      then settles the card as an import's card-payment pairing does (file-import.md rule 13): the
-      card leg pays the unpaid items oldest first, and the card's debt payment and bill follow.
+      then settles the card through the one settlement path (`CardPaymentSettlement`, money-flow.md
+      "Card items"). A mutual pair that is not clearly one movement is asked, with its one
+      candidate. A card credit naming a refund, reward, cash back or interest is never matched.
     - **Two or more:** never guessed. *"Which account paid this?"* (or *"Which account did this go
       to?"* when only the leaving side is in doubt) joins *Needs you* with two answers: **Choose
       the account** opens the candidates (account · date), and one tap pairs them as above; **None
@@ -240,7 +243,9 @@ It uses your own SimpleFIN account, can only read, and your instance talks to Si
       refund, return, reward or cash back): the ledger row says *Waiting for the payment from your
       bank* instead of *Needs a category* for 5 days, then *Needs you* asks *"Paid from an account
       Budget Owl doesn't track?"* **Yes, mark it** keeps it out of *Needs a category* (ledger and
-      check-in) and out of matching; it moves no other account. **No** stops asking.
+      check-in) and out of matching. It settles nothing (the owner's decision): the card's charges
+      stay unpaid, no debt payment, no balance moves (*"Marked as paid from outside. Card charges
+      stay unpaid."*). **No** stops asking.
     - **Quiet:** automatic pairs are counted on Home in one line, *"Budget Owl matched 3 things from
       your bank · Review"*, with **Hide** for a member. Review is *Needs you*, which lists them
       under *Matched from your bank*, each *"Paired the $500.00 card payment from Checking (Nov 3 to

@@ -40,14 +40,21 @@ with one tap; nothing is ever guessed.**
    calendar days, and SimpleFIN itself advises about five days of overlap between fetches. Rule 22's
    three days is for one row seen twice in one account, which is a different question. A wider
    window would pair unrelated rows of a common amount.
-3. **Automatic only when mutual and unique.** Each row has exactly one partner, and it is the
-   other. Then the two are paired **through the same code as the hand pairing** (rule 12:
+3. **Automatic only when mutual, unique and clearly one movement.** Each row has exactly one
+   partner, and it is the other; and into a card, the card's or the bank's line reads as a card
+   payment, while between two bank accounts neither row has a category (a person or a rule already
+   filed it). Otherwise it is asked, with the one candidate shown. Money arriving on a card that
+   names a refund, a reward, cash back or interest is never paired, offered or asked about. Then the two are paired **through the same code as the hand pairing** (rule 12:
    `TransferService.pair`), so every guard and the `V15` trigger apply, each row keeps its own date,
    amount and bank identity, and a bank row's payee and category are kept aside (`V69`). A pair on
-   a card from a non-card account then **settles the card exactly as an import's card-payment
-   pairing does** (file-import.md rule 13, `ImportCardWriter.pair`): the card leg pays the unpaid
+   a card from a non-card account then **settles the card through the one settlement path every
+   card payment made by pairing takes** (`CardPaymentSettlement`): the card leg pays the unpaid
    items oldest first, and the card's debt payment and bill follow through `CardPaymentEffects`,
-   dated on the card leg. There is no second settlement path.
+   dated on the card leg. The hand pairing from the ledger, the matcher, an answered question and an
+   import's pair all call it; what it allocated is recorded against the pair
+   (`card_settlement_allocations`), and splitting or undoing the pair takes back that and only
+   that (else `409`). **Hand pairs made before 0.8.0 settled nothing and stay as they are**: there
+   is no backfill.
 4. **Otherwise asked, never guessed.** A row with two or more partners is *"Which account paid
    this?"* in the one *Needs you* list, with each candidate; choosing one pairs them as in 3;
    *None of these* is remembered and the row is never asked about or paired automatically again.
@@ -57,6 +64,9 @@ with one tap; nothing is ever guessed.**
    is labelled *Waiting for the payment from your bank* until the window has passed, then becomes
    *"Paid from an account Budget Owl doesn't track?"* in *Needs you*. *Yes* marks it: it stays out
    of *Needs a category* and is never matched; it is not a transfer and moves no other account.
+   **The owner's decision (2026-12-25): it settles nothing.** The card's charges stay unpaid, no
+   debt payment is logged and every balance stays as it is, so the card reminders (#23) keep coming
+   for those charges. The screen says so: *"Marked as paid from outside. Card charges stay unpaid."*
 6. **Quiet, and undoable.** Automatic pairs are reported as one line on Home, *"Budget Owl matched
    N things from your bank · Review"*. Review lists them with **Undo**, which takes back the card
    settlement the pair made (and only that), splits the pair so both rows are exactly as before,
@@ -95,6 +105,5 @@ sheet's save is `409 bank-match-stale` and asks again, and the row is never used
 30-day look-back means an older pair still needs the hand pairing. Splits (#96) are not on `main`
 yet; `BankPairRowRepository.NOT_IN_A_SPLIT` is where a split row is excluded when they land.
 
-**Follow-ups:** the hand pairing from the ledger settles no card items today, while an import's
-pairing and this matcher do; aligning the hand pairing is its own change. Flyway runs without
+**Follow-ups:** Flyway runs without
 `outOfOrder`, so V90 must merge after V84–V89 or those will be refused on an upgraded instance.

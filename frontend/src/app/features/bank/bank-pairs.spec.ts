@@ -171,7 +171,7 @@ describe('Needs you: which account paid this?', () => {
     await settle(fixture);
     http.expectOne('/api/bank-pairs').flush(OVERVIEW);
     await settle(fixture);
-    expect(text(root)).toContain('Marked as a card payment from outside.');
+    expect(text(root)).toContain('Marked as paid from outside. Card charges stay unpaid.');
   });
 
   it('gives a viewer the questions and no buttons', async () => {

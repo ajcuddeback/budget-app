@@ -1,4 +1,4 @@
-package com.budgetowl.bankpair.domain;
+package com.budgetowl.card.domain;
 
 import com.budgetowl.common.HouseholdOwned;
 import jakarta.persistence.Column;
@@ -11,13 +11,12 @@ import java.util.Objects;
 import java.util.UUID;
 
 /**
- * One card item allocation a matched card payment made ({@code bank_auto_pair_allocations}, V90).
- * Undo deletes exactly these and refuses when the payment holds any other, as an import's pair does
- * (file-import.md rule 13).
+ * One card item allocation a pairing made ({@code card_settlement_allocations}, V90): splitting or
+ * undoing that pair takes back these and only these (ADR-0082, money-flow.md "Card items").
  */
 @Entity
-@Table(name = "bank_auto_pair_allocations")
-public class BankAutoPairAllocation implements HouseholdOwned {
+@Table(name = "card_settlement_allocations")
+public class CardSettlementAllocation implements HouseholdOwned {
 
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
@@ -27,20 +26,21 @@ public class BankAutoPairAllocation implements HouseholdOwned {
     @Column(name = "household_id", nullable = false, updatable = false)
     private UUID householdId;
 
-    @Column(name = "auto_pair_id", nullable = false, updatable = false)
-    private UUID autoPairId;
+    @Column(name = "transfer_group_id", nullable = false, updatable = false)
+    private UUID transferGroupId;
 
     @Column(name = "allocation_id", nullable = false, updatable = false)
     private UUID allocationId;
 
-    protected BankAutoPairAllocation() {
+    protected CardSettlementAllocation() {
         // Hibernate.
     }
 
-    public static BankAutoPairAllocation of(UUID householdId, UUID autoPairId, UUID allocationId) {
-        BankAutoPairAllocation made = new BankAutoPairAllocation();
+    public static CardSettlementAllocation of(
+            UUID householdId, UUID transferGroupId, UUID allocationId) {
+        CardSettlementAllocation made = new CardSettlementAllocation();
         made.householdId = Objects.requireNonNull(householdId, "householdId");
-        made.autoPairId = Objects.requireNonNull(autoPairId, "autoPairId");
+        made.transferGroupId = Objects.requireNonNull(transferGroupId, "transferGroupId");
         made.allocationId = Objects.requireNonNull(allocationId, "allocationId");
         return made;
     }
@@ -50,12 +50,16 @@ public class BankAutoPairAllocation implements HouseholdOwned {
         return householdId;
     }
 
+    public UUID transferGroupId() {
+        return transferGroupId;
+    }
+
     public UUID allocationId() {
         return allocationId;
     }
 
     @Override
     public String toString() {
-        return "BankAutoPairAllocation[id=" + id + "]";
+        return "CardSettlementAllocation[id=" + id + "]";
     }
 }

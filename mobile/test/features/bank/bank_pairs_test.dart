@@ -47,7 +47,7 @@ void main() {
     await tapVisible(tester, find.text('Yes, mark it'));
     expect(shape.writes.single.$1, 'POST /api/bank-pairs/rows/ask/answer');
     expect(shape.writes.single.$2, {'answer': 'OUTSIDE', 'withTransactionId': null});
-    await revealIn(tester, find.text('Marked as a card payment from outside.'));
+    await revealIn(tester, find.text('Marked as paid from outside. Card charges stay unpaid.'));
   });
 
   testWidgets('a stale answer says so in words', (tester) async {

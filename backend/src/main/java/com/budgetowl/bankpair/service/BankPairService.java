@@ -7,22 +7,19 @@ import com.budgetowl.bank.domain.BankConnection;
 import com.budgetowl.bank.persistence.BankAccountLinkRepository;
 import com.budgetowl.bank.persistence.BankConnectionRepository;
 import com.budgetowl.bankpair.domain.BankAutoPair;
-import com.budgetowl.bankpair.domain.BankAutoPairAllocation;
 import com.budgetowl.bankpair.domain.BankRowAnswer;
 import com.budgetowl.bankpair.domain.PairMatcher;
 import com.budgetowl.bankpair.domain.PairMatcher.Outcome;
 import com.budgetowl.bankpair.domain.PairMatcher.Row;
 import com.budgetowl.bankpair.domain.PairMatcher.RowPair;
-import com.budgetowl.bankpair.persistence.BankAutoPairAllocationRepository;
 import com.budgetowl.bankpair.persistence.BankAutoPairRepository;
 import com.budgetowl.bankpair.persistence.BankPairRowRepository;
 import com.budgetowl.bankpair.persistence.BankRowAnswerRepository;
 import com.budgetowl.card.persistence.CardItemPaymentRepository;
-import com.budgetowl.card.service.CardPaymentEffects;
-import com.budgetowl.card.service.CardService;
+import com.budgetowl.card.persistence.CardSettlementAllocationRepository;
+import com.budgetowl.card.service.CardPaymentSettlement;
 import com.budgetowl.common.ConflictException;
 import com.budgetowl.common.ErrorCode;
-import com.budgetowl.common.Money;
 import com.budgetowl.common.NotFoundException;
 import com.budgetowl.household.domain.HouseholdMember;
 import com.budgetowl.household.service.MembershipService;
@@ -121,19 +118,18 @@ public class BankPairService {
     private final BankConnectionRepository connections;
     private final BankPairRowRepository rows;
     private final BankAutoPairRepository pairs;
-    private final BankAutoPairAllocationRepository pairAllocations;
+    private final CardSettlementAllocationRepository settlements;
     private final BankRowAnswerRepository answers;
     private final PayeeRepository payees;
     private final TransactionService ledger;
     private final TransferService transfers;
-    private final CardService cards;
-    private final CardPaymentEffects effects;
+    private final CardPaymentSettlement settlement;
     private final CardItemPaymentRepository cardItems;
     private final Clock clock;
     private final TransactionTemplate transaction;
     private final TransactionTemplate reading;
 
-    /** Seventeen collaborators: the matcher reads the ledger and writes through three services. */
+    /** Sixteen collaborators: the matcher reads the ledger and writes through three services. */
     @SuppressWarnings("checkstyle:ParameterNumber")
     public BankPairService(
             MembershipService memberships,
@@ -143,13 +139,12 @@ public class BankPairService {
             BankConnectionRepository connections,
             BankPairRowRepository rows,
             BankAutoPairRepository pairs,
-            BankAutoPairAllocationRepository pairAllocations,
+            CardSettlementAllocationRepository settlements,
             BankRowAnswerRepository answers,
             PayeeRepository payees,
             TransactionService ledger,
             TransferService transfers,
-            CardService cards,
-            CardPaymentEffects effects,
+            CardPaymentSettlement settlement,
             CardItemPaymentRepository cardItems,
             Clock clock,
             PlatformTransactionManager transactionManager) {
@@ -160,13 +155,12 @@ public class BankPairService {
         this.connections = connections;
         this.rows = rows;
         this.pairs = pairs;
-        this.pairAllocations = pairAllocations;
+        this.settlements = settlements;
         this.answers = answers;
         this.payees = payees;
         this.ledger = ledger;
         this.transfers = transfers;
-        this.cards = cards;
-        this.effects = effects;
+        this.settlement = settlement;
         this.cardItems = cardItems;
         this.clock = clock;
         this.transaction = new TransactionTemplate(transactionManager);
@@ -376,13 +370,11 @@ public class BankPairService {
             throw changed();
         }
         List<UUID> held = cardItems.allocationIdsOf(householdId, pair.inTransactionId());
-        List<UUID> made = pairAllocations.allocationIdsOf(householdId, pair.id());
+        // Only what the match's settlement paid: anything paid with it since is somebody's. The
+        // split below takes these back itself.
+        List<UUID> made = settlements.allocationIdsOf(householdId, pair.transferGroupId());
         if (!made.containsAll(held)) {
             throw changed();
-        }
-        if (!held.isEmpty()) {
-            // A payment that paid items cannot be split; these are the match's own.
-            cardItems.deleteByIds(householdId, held);
         }
         long version = legs.stream().mapToLong(Transaction::version).sum();
         transfers.split(actorId, pair.transferGroupId(), version);
@@ -573,26 +565,17 @@ public class BankPairService {
         Account to = now.accounts().get(arriving.accountId());
         Account from = now.accounts().get(leaving.accountId());
         int items = 0;
-        if (to != null && from != null && to.isCard() && !from.isCard()) {
+        if (to != null && from != null && CardPaymentSettlement.applies(from, to)) {
+            // The one settlement every card payment made by pairing takes.
             Transaction cardLeg =
                     transactions
                             .findByIdAndHouseholdId(arriving.id(), householdId)
                             .orElseThrow(BankPairService::stale);
-            List<UUID> allocated = cards.payItemsOldestFirst(householdId, to, cardLeg);
-            for (UUID allocation : allocated) {
-                pairAllocations.save(BankAutoPairAllocation.of(householdId, made.id(), allocation));
-            }
-            items = allocated.size();
-            effects.apply(
-                    actorId,
-                    householdId,
-                    List.of(
-                            new CardPaymentEffects.Paid(
-                                    to,
-                                    groupId,
-                                    Money.of(cardLeg.amount(), to.currency()),
-                                    cardLeg.date(),
-                                    from.id())));
+            items =
+                    settlement
+                            .settle(actorId, householdId, to, cardLeg, from.id())
+                            .allocations()
+                            .size();
         }
         log.info(
                 "bank rows paired householdId={} autoPairId={} transferGroupId={} chosen={}"
@@ -647,7 +630,8 @@ public class BankPairService {
                             account.currency().getCurrencyCode(),
                             row.amount(),
                             row.date(),
-                            text));
+                            text,
+                            row.categoryId().isPresent()));
         }
         Set<RowPair> refused = new HashSet<>();
         if (!found.isEmpty()) {
@@ -661,24 +645,32 @@ public class BankPairService {
 
     /** The household's bank-linked accounts, {@code FOR UPDATE}, in Java UUID order. */
     private void lockLinkedAccounts(UUID householdId) {
-        Set<UUID> linked =
-                links.findAllByHouseholdId(householdId).stream()
-                        .map(BankAccountLink::accountId)
-                        .collect(Collectors.toCollection(TreeSet::new));
-        for (UUID accountId : linked) {
+        for (UUID accountId :
+                lockOrder(
+                        links.findAllByHouseholdId(householdId).stream()
+                                .map(BankAccountLink::accountId)
+                                .toList())) {
             accounts.findByIdAndHouseholdIdForUpdate(accountId, householdId);
         }
     }
 
     /** These rows' accounts, {@code FOR UPDATE}, in Java UUID order. */
     private void lockAccountsOf(UUID householdId, List<UUID> transactionIds) {
-        Set<UUID> accountIds = new TreeSet<>();
+        List<UUID> accountIds = new ArrayList<>();
         transactions
                 .accountsOf(householdId, transactionIds)
                 .forEach(row -> accountIds.add(row.accountId()));
-        for (UUID accountId : accountIds) {
+        for (UUID accountId : lockOrder(accountIds)) {
             accounts.findByIdAndHouseholdIdForUpdate(accountId, householdId);
         }
+    }
+
+    /**
+     * The order accounts are locked in: Java's {@link UUID} order, each once, which every writer
+     * that locks accounts shares ({@code TransactionLocks}, {@code BankLockOrderTest}).
+     */
+    public static List<UUID> lockOrder(java.util.Collection<UUID> accountIds) {
+        return List.copyOf(new TreeSet<>(accountIds));
     }
 
     private Map<UUID, TransactionView> views(UUID householdId, Set<UUID> ids) {

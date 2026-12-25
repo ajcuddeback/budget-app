@@ -58,4 +58,13 @@ class BankLockOrderTest {
         order.verify(ledger).lock(household, LOW_BYTE);
         order.verifyNoMoreInteractions();
     }
+
+    @Test
+    void theBankMatcherLocksAccountsInThatOrderToo() {
+        List<UUID> matcher =
+                com.budgetowl.bankpair.service.BankPairService.lockOrder(
+                        List.of(LOW_BYTE, HIGH_BYTE, LOW_BYTE));
+
+        assertThat(matcher).containsExactly(HIGH_BYTE, LOW_BYTE);
+    }
 }

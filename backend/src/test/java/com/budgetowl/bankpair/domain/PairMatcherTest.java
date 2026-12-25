@@ -21,8 +21,9 @@ class PairMatcherTest {
     private static final UUID CARD = UUID.fromString("00000000-0000-4000-8000-000000000003");
     private static final UUID OTHER_CARD = UUID.fromString("00000000-0000-4000-8000-000000000004");
 
+    /** A row whose line reads as a card payment, which every pair into a card needs. */
     private static Row row(UUID account, String amount, LocalDate date) {
-        return row(account, amount, date, "USD", null);
+        return row(account, amount, date, "USD", "AUTOPAY PAYMENT");
     }
 
     private static Row row(
@@ -284,5 +285,113 @@ class PairMatcherTest {
         assertThatThrownBy(() -> new Row(null, CARD, true, "USD", BigDecimal.ONE, DAY, null))
                 .isInstanceOf(NullPointerException.class);
         assertThat(row(CARD, "1", DAY).toString()).doesNotContain("1.00").startsWith("Row[id=");
+    }
+
+    // ------------------------------------------------------------- clearly one movement
+
+    @Test
+    void aRefundOnTheCardIsNeverPairedOfferedOrAskedAbout() {
+        Row refund = row(CARD, "42.17", DAY, "USD", "REFUND AMAZON");
+        Row utility = row(CHECKING, "-42.17", DAY.plusDays(2), "USD", "CITY POWER");
+
+        Outcome outcome = match(refund, utility);
+
+        assertThat(outcome.automatic()).isEmpty();
+        assertThat(outcome.questions()).isEmpty();
+        assertThat(outcome.waiting()).isEmpty();
+    }
+
+    @Test
+    void rewardsCashBackAndInterestOnTheCardAreNeverPaired() {
+        for (String text :
+                List.of(
+                        "CASH BACK REWARD",
+                        "CASHBACK",
+                        "INTEREST CHARGE REVERSAL",
+                        "STATEMENT CREDIT")) {
+            Outcome outcome =
+                    match(
+                            row(CARD, "25", DAY, "USD", text),
+                            row(CHECKING, "-25", DAY, "USD", "PAYMENT"));
+            assertThat(outcome.automatic()).as(text).isEmpty();
+            assertThat(outcome.questions()).as(text).isEmpty();
+        }
+    }
+
+    @Test
+    void aCardCreditThatDoesNotReadAsAPaymentIsAskedWithItsOneCandidate() {
+        Row credit = row(CARD, "60", DAY, "USD", "MERCHANT CREDIT");
+        Row outflow = row(CHECKING, "-60", DAY, "USD", "CITY POWER");
+
+        Outcome outcome = match(credit, outflow);
+
+        assertThat(outcome.automatic()).isEmpty();
+        assertThat(outcome.questions())
+                .singleElement()
+                .satisfies(
+                        question -> {
+                            assertThat(question.row()).isEqualTo(credit);
+                            assertThat(question.candidates()).containsExactly(outflow);
+                        });
+    }
+
+    @Test
+    void theBanksLineAloneMayReadAsTheCardPayment() {
+        Row credit = row(CARD, "60", DAY, "USD", "THANK YOU");
+        Row outflow = row(CHECKING, "-60", DAY, "USD", "AMEX EPAYMENT");
+        assertThat(match(credit, outflow).automatic()).hasSize(1);
+
+        Row plain = row(CARD, "61", DAY, "USD", null);
+        Row epay = row(CHECKING, "-61", DAY, "USD", "AMEX EPAYMENT");
+        assertThat(match(plain, epay).automatic()).hasSize(1);
+    }
+
+    @Test
+    void aCategorisedRowBetweenTwoBankAccountsIsAskedNotPaired() {
+        Row in = row(SAVINGS, "200", DAY, "USD", "TRANSFER");
+        Row filed =
+                new Row(
+                        UUID.randomUUID(),
+                        CHECKING,
+                        false,
+                        "USD",
+                        new BigDecimal("-200"),
+                        DAY,
+                        "RENT",
+                        true);
+
+        Outcome outcome = match(in, filed);
+
+        assertThat(outcome.automatic()).isEmpty();
+        assertThat(outcome.questions())
+                .singleElement()
+                .satisfies(
+                        question -> {
+                            assertThat(question.row()).isEqualTo(in);
+                            assertThat(question.candidates()).containsExactly(filed);
+                        });
+        assertThat(PairMatcher.clearlyOneMovement(filed, in)).isFalse();
+    }
+
+    @Test
+    void theHappyPathStillPairsOnItsOwn() {
+        Outcome card =
+                match(
+                        row(CARD, "500", DAY, "USD", "PAYMENT THANK YOU"),
+                        row(CHECKING, "-500", DAY.plusDays(2), "USD", "AMEX EPAYMENT"));
+        Outcome transfer =
+                match(row(SAVINGS, "80", DAY, "USD", null), row(CHECKING, "-80", DAY, "USD", null));
+
+        assertThat(card.automatic()).hasSize(1);
+        assertThat(card.questions()).isEmpty();
+        assertThat(transfer.automatic()).hasSize(1);
+    }
+
+    @Test
+    void namesANonPaymentAsAWholeWord() {
+        assertThat(PairMatcher.mentionsNonPayment("REFUND")).isTrue();
+        assertThat(PairMatcher.mentionsNonPayment("Interest charge")).isTrue();
+        assertThat(PairMatcher.mentionsNonPayment("REFUNDABLE DEPOSIT")).isFalse();
+        assertThat(PairMatcher.mentionsNonPayment(null)).isFalse();
     }
 }

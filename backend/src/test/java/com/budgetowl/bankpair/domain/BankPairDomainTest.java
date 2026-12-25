@@ -70,8 +70,9 @@ class BankPairDomainTest {
         assertThat(answer.toString()).contains("OUTSIDE").doesNotContain(row.toString());
 
         UUID allocation = UUID.randomUUID();
-        BankAutoPairAllocation made =
-                BankAutoPairAllocation.of(HOUSEHOLD, UUID.randomUUID(), allocation);
+        com.budgetowl.card.domain.CardSettlementAllocation made =
+                com.budgetowl.card.domain.CardSettlementAllocation.of(
+                        HOUSEHOLD, UUID.randomUUID(), allocation);
         assertThat(made.allocationId()).isEqualTo(allocation);
         assertThat(made.householdId()).isEqualTo(HOUSEHOLD);
         assertThatThrownBy(() -> BankRowAnswer.of(HOUSEHOLD, row, null))

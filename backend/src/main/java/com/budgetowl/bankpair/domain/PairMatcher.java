@@ -54,7 +54,11 @@ public final class PairMatcher {
                     "REWARDS",
                     "CASHBACK",
                     "CASH BACK",
-                    "STATEMENT CREDIT");
+                    "STATEMENT CREDIT",
+                    "INTEREST",
+                    "DIVIDEND",
+                    "BONUS",
+                    "ADJUSTMENT");
 
     private static final Pattern NOT_A_WORD = Pattern.compile("[^\\p{L}\\p{N}]+");
 
@@ -66,6 +70,7 @@ public final class PairMatcher {
      * @param card whether its account is a credit card
      * @param amount signed, in the account's currency
      * @param text the payee and note, for telling a card payment from a refund; may be null
+     * @param categorised whether a person or a rule has filed it under a category
      */
     public record Row(
             UUID id,
@@ -74,7 +79,20 @@ public final class PairMatcher {
             String currency,
             BigDecimal amount,
             LocalDate date,
-            String text) {
+            String text,
+            boolean categorised) {
+
+        /** A row with no category. */
+        public Row(
+                UUID id,
+                UUID accountId,
+                boolean card,
+                String currency,
+                BigDecimal amount,
+                LocalDate date,
+                String text) {
+            this(id, accountId, card, currency, amount, date, text, false);
+        }
 
         public Row {
             Objects.requireNonNull(id, "id");
@@ -167,8 +185,15 @@ public final class PairMatcher {
      * @param today the household's today, for whether a card payment is still waiting
      */
     public static Outcome match(Collection<Row> rows, Set<RowPair> refused, LocalDate today) {
+        // Money arriving on a card that says it is a refund, a reward, cash back or interest is
+        // never a movement between accounts: never paired, never offered, never asked about.
         List<Row> ordered =
                 rows.stream()
+                        .filter(
+                                row ->
+                                        !(row.card()
+                                                && row.arriving()
+                                                && mentionsNonPayment(row.text())))
                         .sorted(Comparator.comparing(Row::date).thenComparing(Row::id))
                         .toList();
         Map<String, List<Row>> bySize = new HashMap<>();
@@ -195,9 +220,15 @@ public final class PairMatcher {
             if (found.size() == 1) {
                 Row other = found.getFirst();
                 List<Row> back = partnersOf.get(other.id());
-                // Mutual and unique; made once, from the leaving side.
+                // Mutual and unique; decided once, from the leaving side. Made only when it is
+                // clearly
+                // one movement; otherwise asked, with the one candidate shown.
                 if (back.size() == 1 && back.getFirst().id().equals(row.id()) && !row.arriving()) {
-                    automatic.add(new Pair(row, other));
+                    if (clearlyOneMovement(row, other)) {
+                        automatic.add(new Pair(row, other));
+                    } else {
+                        questions.add(new Question(other, List.of(row)));
+                    }
                 }
             } else if (found.size() > 1 && asked(row, found, partnersOf)) {
                 questions.add(
@@ -222,6 +253,19 @@ public final class PairMatcher {
     }
 
     /**
+     * Whether a mutual, unique pair is clearly one movement, and so may be made without asking
+     * (ADR-0082). Into a card: the card's line, or the bank's, reads as a card payment. Between two
+     * bank accounts: nobody, person or rule, has filed either row under a category; a filed row
+     * says somebody decided what it was.
+     */
+    public static boolean clearlyOneMovement(Row out, Row in) {
+        if (in.card()) {
+            return looksLikeCardPayment(in.text()) || looksLikeCardPayment(out.text());
+        }
+        return !out.categorised() && !in.categorised();
+    }
+
+    /**
      * Whether an ambiguous row carries the question. The question is about the money that arrived
      * ("Which account paid this?"); a leaving row asks only when the doubt is its own, so the same
      * doubt is not asked twice from both ends.
@@ -238,15 +282,25 @@ public final class PairMatcher {
      * the payment words, and none of the others, each as a whole word.
      */
     public static boolean looksLikeCardPayment(String text) {
-        if (text == null) {
-            return false;
-        }
-        String words =
-                " "
+        String words = words(text);
+        return words != null
+                && PAYMENT_WORDS.stream().anyMatch(word -> words.contains(" " + word + " "))
+                && !mentionsNonPayment(text);
+    }
+
+    /** Whether a line names a refund, a reward, cash back or interest, as a whole word. */
+    public static boolean mentionsNonPayment(String text) {
+        String words = words(text);
+        return words != null
+                && NOT_PAYMENT_WORDS.stream().anyMatch(word -> words.contains(" " + word + " "));
+    }
+
+    private static String words(String text) {
+        return text == null
+                ? null
+                : " "
                         + NOT_A_WORD.matcher(text.toUpperCase(Locale.ROOT)).replaceAll(" ").strip()
                         + " ";
-        return PAYMENT_WORDS.stream().anyMatch(word -> words.contains(" " + word + " "))
-                && NOT_PAYMENT_WORDS.stream().noneMatch(word -> words.contains(" " + word + " "));
     }
 
     private static Comparator<Row> closestTo(Row row) {

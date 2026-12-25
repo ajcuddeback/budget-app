@@ -2874,7 +2874,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bank_pairs_answered_NONE => 'Got it. We won\'t ask about that one again.';
 
   @override
-  String get bank_pairs_answered_OUTSIDE => 'Marked as a card payment from outside.';
+  String get bank_pairs_answered_OUTSIDE =>
+      'Marked as paid from outside. Card charges stay unpaid.';
 
   @override
   String get bank_pairs_answered_PAIR => 'Paired. It now counts as money between your accounts.';

@@ -7,6 +7,7 @@ import com.budgetowl.bill.persistence.BillOccurrenceRepository;
 import com.budgetowl.bill.service.BillService;
 import com.budgetowl.card.persistence.CardCashBackRepository;
 import com.budgetowl.card.persistence.CardItemPaymentRepository;
+import com.budgetowl.card.persistence.CardSettlementAllocationRepository;
 import com.budgetowl.card.service.CardPaymentEffects;
 import com.budgetowl.common.AmountText;
 import com.budgetowl.common.Change;
@@ -98,6 +99,7 @@ public class TransferService {
     private final CardPaymentEffects cardPayments;
     private final CardItemPaymentRepository cardItems;
     private final CardCashBackRepository cashBacks;
+    private final CardSettlementAllocationRepository settlements;
 
     public TransferService(
             TransactionRepository transactions,
@@ -109,8 +111,10 @@ public class TransferService {
             GoalContributionRepository goalContributions,
             CardPaymentEffects cardPayments,
             CardItemPaymentRepository cardItems,
-            CardCashBackRepository cashBacks) {
+            CardCashBackRepository cashBacks,
+            CardSettlementAllocationRepository settlements) {
         this.cashBacks = cashBacks;
+        this.settlements = settlements;
         this.transactions = transactions;
         this.accounts = accounts;
         this.memberships = memberships;
@@ -593,6 +597,7 @@ public class TransferService {
         holdLegs(householdId, legs);
         UUID cardPaymentGroupId = cardPaymentGroupOf(legs);
         Optional<BillService.Reverted> reverted = cardPayments.undo(actorId, transferGroupId);
+        releaseSettlement(householdId, transferGroupId, legs);
         for (Transaction leg : legs) {
             leg.linkToTransfer(null);
         }
@@ -618,6 +623,31 @@ public class TransferService {
                 transferGroupId,
                 actorId);
         return ledger.rowsOf(householdId, saved);
+    }
+
+    /**
+     * Takes back the card items this pair's settlement paid ({@code CardPaymentSettlement}), so the
+     * two rows can part. Only those: an allocation made since is somebody's, and the split is
+     * refused ({@code 409 card-payment-allocated}) rather than take it back. A pair that settled
+     * nothing (one made before 0.8.0, or not into a card) is untouched.
+     */
+    private void releaseSettlement(UUID householdId, UUID transferGroupId, List<Transaction> legs) {
+        List<UUID> made = settlements.allocationIdsOf(householdId, transferGroupId);
+        if (made.isEmpty()) {
+            return;
+        }
+        List<UUID> held = new java.util.ArrayList<>();
+        for (Transaction leg : legs) {
+            held.addAll(cardItems.allocationIdsOf(householdId, leg.id()));
+        }
+        if (!made.containsAll(held)) {
+            throw new ConflictException(
+                    ErrorCode.CARD_PAYMENT_ALLOCATED,
+                    "this card payment has paid more card items since it was paired");
+        }
+        if (!held.isEmpty()) {
+            cardItems.deleteByIds(householdId, held);
+        }
     }
 
     /** The two rows to pair, each at the version the caller read. */
