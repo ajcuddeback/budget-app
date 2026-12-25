@@ -19613,7 +19613,7 @@
   "@preferences_cardRemindersBlocked": {
     "description": "Mobile only (l10n/mobile.en.json \"preferences.cardRemindersBlocked\")."
   },
-  "preferences_cardRemindersHint": "This phone reminds you once when a card charge has been unpaid for 5 days. Nothing to set up; applies to this phone only.",
+  "preferences_cardRemindersHint": "Reminds you once when a card charge is unpaid for 5 days. This phone only.",
   "@preferences_cardRemindersHint": {
     "description": "Mobile only (l10n/mobile.en.json \"preferences.cardRemindersHint\")."
   },

@@ -95,7 +95,7 @@
   "preferences.themeDark": "Dark",
   "preferences.themeHint": "Automatic follows this phone. Your choice stays on this phone, never sent to your server.",
   "preferences.cardReminders": "Card reminders",
-  "preferences.cardRemindersHint": "This phone reminds you once when a card charge has been unpaid for 5 days. Nothing to set up; applies to this phone only.",
+  "preferences.cardRemindersHint": "Reminds you once when a card charge is unpaid for 5 days. This phone only.",
   "preferences.serverNotifications": "Bills, debts and bank sync",
   "preferences.serverNotificationsHint": "Sent by your Budget Owl server to your own ntfy or a webhook, once you set it up.",
   "preferences.cardRemindersBlocked": "Notifications are off for Budget Owl. Turn them on in your phone's settings.",

@@ -58,7 +58,10 @@ if (!hasReleaseKey && buildsRelease) {
 
 android {
     namespace = "app.budgetowl.budget_owl"
-    compileSdk = flutter.compileSdkVersion
+    // 37, not Flutter's 36: flutter_local_notifications 23 brings androidx.core 1.19, which must be
+    // compiled against API 37 (docs/features/mobile-app.md, "Card reminders"). Compile only:
+    // minSdk and targetSdk stay Flutter's, so what the app may run on and how it behaves are unchanged.
+    compileSdk = 37
     ndkVersion = flutter.ndkVersion
 
     compileOptions {

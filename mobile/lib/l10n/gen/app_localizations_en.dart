@@ -12913,7 +12913,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get preferences_cardRemindersHint =>
-      'This phone reminds you once when a card charge has been unpaid for 5 days. Nothing to set up; applies to this phone only.';
+      'Reminds you once when a card charge is unpaid for 5 days. This phone only.';
 
   @override
   String get preferences_currency => 'Show amounts in';
