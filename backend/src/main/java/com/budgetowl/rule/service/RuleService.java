@@ -122,6 +122,19 @@ public class RuleService {
             String renameTo,
             UUID investmentId) {
 
+        /** The same terms, moving money to this investment (or to none). */
+        public RuleInput withInvestment(UUID investment) {
+            return new RuleInput(
+                    matchKind,
+                    matchText,
+                    accountId,
+                    amountMin,
+                    amountMax,
+                    categoryId,
+                    renameTo,
+                    investment);
+        }
+
         @Override
         public String toString() {
             return "RuleInput[" + matchKind + "]";
@@ -168,13 +181,39 @@ public class RuleService {
      */
     @Transactional
     public RuleView replace(UUID actorId, UUID ruleId, RuleInput input, long expectedVersion) {
+        return replace(actorId, ruleId, input, true, expectedVersion);
+    }
+
+    /**
+     * As {@link #replace(UUID, UUID, RuleInput, long)}, for a body that may not name the
+     * investment: a client a release behind keeps the rule's investment (rule 11), unless it files
+     * the rule under a category, which a rule moving money cannot also do.
+     *
+     * @param investmentMentioned whether the body named {@code investmentId}, null included
+     */
+    @Transactional
+    public RuleView replace(
+            UUID actorId,
+            UUID ruleId,
+            RuleInput input,
+            boolean investmentMentioned,
+            long expectedVersion) {
         HouseholdMember membership = memberships.requireWriteAccess(actorId);
         UUID householdId = membership.household().id();
         PayeeRule rule = require(ruleId, householdId);
         if (rule.version() != expectedVersion) {
             throw new ConflictException(ErrorCode.STALE_VERSION, "the rule changed");
         }
-        PayeeRule.Terms terms = terms(householdId, input);
+        RuleInput effective =
+                investmentMentioned
+                        ? input
+                        : input.withInvestment(
+                                input.categoryId() == null ? rule.investmentAssetId() : null);
+        PayeeRule.Terms terms =
+                terms(
+                        householdId,
+                        effective,
+                        investmentMentioned ? null : rule.investmentAssetId());
         boolean keepPayee = false;
         if (rule.payeeId() != null && terms.matchKind() == RuleMatchKind.EXACT) {
             String name =
@@ -478,6 +517,14 @@ public class RuleService {
 
     /** Checks a request's fields against the household and the limits the database also holds. */
     private PayeeRule.Terms terms(UUID householdId, RuleInput input) {
+        return terms(householdId, input, null);
+    }
+
+    /**
+     * @param held the investment the rule already moves money to, kept for a client that did not
+     *     name it: not checked again, so a sold investment does not stop an older client's edit
+     */
+    private PayeeRule.Terms terms(UUID householdId, RuleInput input, UUID held) {
         if (input.matchKind() == null) {
             throw invalid("matchKind", "is required");
         }
@@ -511,7 +558,8 @@ public class RuleService {
                         "investmentId",
                         "a rule moves money to an investment or files under a category, not both");
             }
-            if (!ledger.isInvestment(householdId, input.investmentId())) {
+            if (!input.investmentId().equals(held)
+                    && !ledger.isInvestment(householdId, input.investmentId())) {
                 throw new NotFoundException("no such investment");
             }
         }

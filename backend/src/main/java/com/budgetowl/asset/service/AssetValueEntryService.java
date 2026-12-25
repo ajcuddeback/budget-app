@@ -25,6 +25,7 @@ import java.util.Map;
 import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -55,6 +56,7 @@ public class AssetValueEntryService {
     private final VehicleEstimates estimates;
     private final HomeIndexService homeIndex;
     private final Clock clock;
+    private final ApplicationEventPublisher events;
 
     public AssetValueEntryService(
             MembershipService memberships,
@@ -63,7 +65,8 @@ public class AssetValueEntryService {
             AssetValuer valuer,
             VehicleEstimates estimates,
             HomeIndexService homeIndex,
-            Clock clock) {
+            Clock clock,
+            ApplicationEventPublisher events) {
         this.memberships = memberships;
         this.assets = assets;
         this.values = values;
@@ -71,6 +74,7 @@ public class AssetValueEntryService {
         this.estimates = estimates;
         this.homeIndex = homeIndex;
         this.clock = clock;
+        this.events = events;
     }
 
     /** What a caller asks to be recorded. The value is the wire's string. */
@@ -155,6 +159,7 @@ public class AssetValueEntryService {
             entry = AssetValue.of(asset, value, date);
         }
         AssetValue saved = values.saveAndFlush(entry);
+        events.publishEvent(new AssetValuesChanged(household.id(), asset.id()));
         // A home's newest typed value wins over the index's estimates (#63, ADR-0072).
         homeIndex.typed(asset, date);
         // A car's typed value that differs from the current one stops its curve (#63); one that
@@ -194,6 +199,7 @@ public class AssetValueEntryService {
         }
         alongside.forEach(values::delete);
         values.delete(entry);
+        events.publishEvent(new AssetValuesChanged(household.id(), asset.id()));
         // A day freed of its typed value takes the curve's point again, while an estimate is on.
         estimates.reconcile(asset);
         bump(asset);

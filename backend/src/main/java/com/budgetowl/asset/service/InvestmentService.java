@@ -572,8 +572,8 @@ public class InvestmentService {
 
     /**
      * Whether {@link #recordCashMoved} would take this without refusing it on the amount, the entry
-     * limit or the never-below-zero rule: a rule files a row only then, and otherwise leaves it for
-     * a person (#161). Writes nothing.
+     * limit, the value cap or the never-below-zero rule: a rule files a row only then, and
+     * otherwise leaves it for a person (#161). Writes nothing.
      */
     public boolean canRecordCashMoved(
             Asset investment, MetalEntryKind kind, LocalDate date, BigDecimal amount) {
@@ -583,6 +583,13 @@ public class InvestmentService {
         if (amount.signum() <= 0
                 || amount.compareTo(InvestmentPosition.MAXIMUM_QUANTITY) >= 0
                 || amount.stripTrailingZeros().scale() > scale) {
+            return false;
+        }
+        // The cap recordCashMoved holds it to: money added raises the highest value by at most
+        // itself, so one that could take it past the cap is left alone (a rule never forces a
+        // row, and a refusal inside a sync or an import would roll the whole batch back).
+        if (kind == MetalEntryKind.BOUGHT
+                && peak(investment).add(amount).compareTo(InvestmentBook.MAXIMUM_VALUE) > 0) {
             return false;
         }
         Optional<InvestmentPosition> cash =

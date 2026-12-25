@@ -9,6 +9,7 @@ import com.budgetowl.asset.domain.InvestmentBook;
 import com.budgetowl.asset.persistence.AssetRepository;
 import com.budgetowl.asset.persistence.AssetValueRepository;
 import com.budgetowl.asset.service.AssetValuer;
+import com.budgetowl.asset.service.AssetValuesChanged;
 import com.budgetowl.asset.service.InvestmentBooks;
 import com.budgetowl.asset.service.MetalHistoryRange;
 import com.budgetowl.bankmatch.service.BankRows;
@@ -641,6 +642,17 @@ public class InvestmentMoveService {
     }
 
     /**
+     * An import's undo, before it touches any account: the investments its rows are filed to,
+     * locked in id order, so the undo takes them in the order every other writer does (ADR-0079).
+     */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void holdForImportUndo(UUID householdId, UUID batchId) {
+        for (UUID assetId : new TreeSet<>(moves.findAssetIdsFiledFromBatch(householdId, batchId))) {
+            lockInvestment(householdId, assetId);
+        }
+    }
+
+    /**
      * Before rows are removed in bulk (an import's undo), what their moves did to the value goes
      * first; the moves go with the rows. Investments are locked in id order.
      */
@@ -662,6 +674,33 @@ public class InvestmentMoveService {
     }
 
     // ----------------------------------------------------------------------- the ledger's edits
+    /**
+     * "Same one?" answered for a recorded row: its investment, if the row is filed, before the
+     * answer takes the account (ADR-0079).
+     */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void holdForRow(UUID householdId, UUID transactionId) {
+        moves.findByHouseholdIdAndTransactionId(householdId, transactionId)
+                .ifPresent(move -> lockInvestment(householdId, move.assetId()));
+    }
+
+    /**
+     * A filed row took the bank's date ("Same one"): what its move did to the value is written
+     * again on the row's new day. The caller took the investment with {@link #holdForRow}.
+     */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void followBankDate(UUID householdId, Transaction row) {
+        Optional<InvestmentMove> filed =
+                moves.findByHouseholdIdAndTransactionId(householdId, row.id());
+        if (filed.isEmpty()
+                || (filed.get().valueEntryId().isEmpty() && filed.get().cashEntryId().isEmpty())) {
+            return;
+        }
+        InvestmentMove move = filed.get();
+        Asset investment = holdWithoutWaiting(householdId, move.assetId());
+        values.remove(investment, move);
+        values.apply(investment, move, row);
+    }
 
     /** An edit or delete of a filed row: the investment first, before the row's account. */
     @EventListener
@@ -701,7 +740,7 @@ public class InvestmentMoveService {
         if (!moved || (move.valueEntryId().isEmpty() && move.cashEntryId().isEmpty())) {
             return;
         }
-        Asset investment = lockInvestment(amended.householdId(), move.assetId());
+        Asset investment = holdWithoutWaiting(amended.householdId(), move.assetId());
         values.remove(investment, move);
         values.apply(investment, move, row);
     }
@@ -714,13 +753,45 @@ public class InvestmentMoveService {
                 .ifPresent(
                         move -> {
                             Asset investment =
-                                    lockInvestment(deleting.householdId(), move.assetId());
+                                    holdWithoutWaiting(deleting.householdId(), move.assetId());
                             values.remove(investment, move);
                             moves.deleteByIdAndHouseholdId(move.id(), deleting.householdId());
                         });
     }
 
+    /**
+     * A typed value added, replaced or deleted before a move's entry: the move entries after it
+     * build on it, so they are worked out again (a backdated typed value is not masked by them).
+     * The writer holds the asset's row lock.
+     */
+    @EventListener
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void on(AssetValuesChanged changed) {
+        if (moves.findValueEntries(changed.householdId(), changed.assetId()).isEmpty()) {
+            return;
+        }
+        values.rebuild(lockInvestment(changed.householdId(), changed.assetId()), Map.of());
+    }
+
     // ------------------------------------------------------------------------------ internals
+
+    /**
+     * The investment of a row the ledger is editing or deleting, while the ledger may already hold
+     * the row's account. {@link #on(LedgerRowChange.Touching)} took it before the account when the
+     * row was filed then, so this is normally the caller's own lock again. A row filed since, by a
+     * move whose writer holds the investment and waits for the account, must not be waited for:
+     * that is the two locks in the other order. So no waiting, and the edit is asked again.
+     *
+     * @throws ConflictException {@code stale-version} when another writer holds the investment
+     */
+    private Asset holdWithoutWaiting(UUID householdId, UUID assetId) {
+        if (!locks.tryLockInvestment(householdId, assetId)) {
+            throw new ConflictException(
+                    ErrorCode.STALE_VERSION,
+                    "this row was just filed as money moved; read it again and retry");
+        }
+        return lockInvestment(householdId, assetId);
+    }
 
     private Asset lockInvestment(UUID householdId, UUID assetId) {
         return assets.findByIdAndHouseholdIdForUpdate(assetId, householdId)

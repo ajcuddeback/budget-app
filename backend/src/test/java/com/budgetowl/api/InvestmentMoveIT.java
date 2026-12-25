@@ -380,6 +380,35 @@ class InvestmentMoveIT extends ApiTestBase {
         assertThat(value(owner, robo)).isEqualTo("1200.0000");
     }
 
+    @Test
+    void a_backdated_typed_value_is_built_on_by_the_moves_after_it_and_net_worth_follows() {
+        ApiClient owner = seedHousehold().owner();
+        UUID checking = createAccount(owner, "Checking", null);
+        UUID robo = investment(owner, "Robo", "MANUAL", "GBP", "1000.00", TODAY.minusDays(20));
+        addMoney(owner, robo, checking, "100.00", null, TODAY.minusDays(10));
+        assertThat(value(owner, robo)).isEqualTo("1100.0000");
+        BigDecimal before = money(read(owner.get("/api/net-worth")), "assets");
+
+        typeValue(owner, robo, "1500.00", TODAY.minusDays(15));
+
+        assertThat(value(owner, robo))
+                .as("the 100 put in after the typed 1500 builds on it")
+                .isEqualTo("1600.0000");
+        assertThat(money(read(owner.get("/api/net-worth")), "assets"))
+                .isEqualByComparingTo(before.add(bd("500")));
+
+        UUID typed =
+                jdbc.queryForObject(
+                        "SELECT id FROM asset_values WHERE asset_id = ? AND value_as_of = ?",
+                        UUID.class,
+                        robo,
+                        TODAY.minusDays(15));
+        assertThat(owner.delete("/api/assets/" + robo + "/value-entries/" + typed).status())
+                .isEqualTo(204);
+        assertThat(value(owner, robo)).as("and back when it goes").isEqualTo("1100.0000");
+        assertThat(money(read(owner.get("/api/net-worth")), "assets")).isEqualByComparingTo(before);
+    }
+
     // ------------------------------------------------------------------- the ledger's own edits
 
     @Test
@@ -555,6 +584,57 @@ class InvestmentMoveIT extends ApiTestBase {
     }
 
     @Test
+    void an_older_client_editing_a_rule_keeps_its_investment_unless_it_files_it_under_a_category() {
+        ApiClient owner = seedHousehold().owner();
+        UUID robo = manualInvestment(owner, "Robo", "1000.00");
+        ApiResponse rule =
+                owner.post(
+                        "/api/rules",
+                        "{\"matchKind\":\"CONTAINS\",\"matchText\":\"sofi\",\"investmentId\":\"%s\"}"
+                                .formatted(robo));
+        assertThat(rule.status()).as(rule.body()).isEqualTo(201);
+        String path = "/api/rules/" + rule.stringField("id");
+
+        // A phone a release behind sends every field it knows, and no investmentId.
+        ApiResponse renamed =
+                owner.patch(
+                        path,
+                        "{\"matchKind\":\"CONTAINS\",\"matchText\":\"sofi invest\","
+                                + "\"renameTo\":\"SoFi\",\"version\":0}");
+        assertThat(renamed.status()).as(renamed.body()).isEqualTo(200);
+        assertThat(renamed.stringField("investmentId")).isEqualTo(robo.toString());
+        assertThat(renamed.stringField("renameTo")).isEqualTo("SoFi");
+
+        ApiResponse categorised =
+                owner.patch(
+                        path,
+                        "{\"matchKind\":\"CONTAINS\",\"matchText\":\"sofi\",\"categoryId\":\"%s\","
+                                        .formatted(seededCategoryId("Groceries"))
+                                + "\"version\":1}");
+        assertThat(categorised.status()).as(categorised.body()).isEqualTo(200);
+        assertThat(read(categorised).get("investmentId").isNull())
+                .as("filed under a category instead")
+                .isTrue();
+
+        ApiResponse back =
+                owner.patch(
+                        path,
+                        "{\"matchKind\":\"CONTAINS\",\"matchText\":\"sofi\",\"investmentId\":\"%s\","
+                                        .formatted(robo)
+                                + "\"version\":2}");
+        assertThat(back.status()).as(back.body()).isEqualTo(200);
+        ApiResponse cleared =
+                owner.patch(
+                        path,
+                        "{\"matchKind\":\"CONTAINS\",\"matchText\":\"sofi\",\"renameTo\":\"SoFi\","
+                                + "\"investmentId\":null,\"version\":3}");
+        assertThat(cleared.status()).as(cleared.body()).isEqualTo(200);
+        assertThat(read(cleared).get("investmentId").isNull())
+                .as("an explicit null clears it")
+                .isTrue();
+    }
+
+    @Test
     void a_rule_never_forces_a_row_it_cannot_file() {
         ApiClient owner = seedHousehold().owner();
         UUID checking = createAccount(owner, "Checking", null);
@@ -628,6 +708,25 @@ class InvestmentMoveIT extends ApiTestBase {
     }
 
     // ---------------------------------------------------------------------- roles and scope
+
+    /** Every money-moved route, for {@link AuthorizationIT}'s sweep. */
+    static List<AuthorizationIT.Endpoint> everyRoute() {
+        UUID any = UUID.fromString("00000000-0000-4000-8000-00000000f00d");
+        return List.of(
+                new AuthorizationIT.Endpoint("GET", "/api/assets/" + any + "/moves", null),
+                new AuthorizationIT.Endpoint(
+                        "POST",
+                        "/api/assets/" + any + "/moves",
+                        moveBody("CONTRIBUTION", any, "1.00", null)),
+                new AuthorizationIT.Endpoint(
+                        "DELETE", "/api/assets/" + any + "/moves/" + any, null),
+                new AuthorizationIT.Endpoint(
+                        "PUT",
+                        "/api/transactions/" + any + "/investment-move",
+                        "{\"assetId\":\"" + any + "\"}"),
+                new AuthorizationIT.Endpoint(
+                        "DELETE", "/api/transactions/" + any + "/investment-move", null));
+    }
 
     enum Transport {
         COOKIE,
@@ -708,10 +807,26 @@ class InvestmentMoveIT extends ApiTestBase {
         assertThat(addMoney(phone, robo, checking, "10.00", null).status()).isEqualTo(201);
         assertThat(balance(household.owner(), checking)).isEqualTo("80.0000");
         assertThat(browser().get("/api/assets/" + robo + "/moves").status()).isEqualTo(401);
-        assertThat(
-                        send(browser(), "ADD", robo, UUID.randomUUID(), UUID.randomUUID(), checking)
-                                .status())
-                .isEqualTo(401);
+        UUID row = createTransaction(household.owner(), checking, TODAY.toString(), "-5.00", null);
+        ApiResponse added = addMoney(household.owner(), robo, checking, "1.00", null);
+        UUID move = UUID.fromString(added.stringField("id"));
+        for (String write : List.of("FILE", "UNFILE", "ADD", "UNDO")) {
+            assertThat(send(browser(), write, robo, row, move, checking).status())
+                    .as(write)
+                    .isEqualTo(401);
+            assertThat(
+                            send(
+                                            anonymous().withBearerToken("not-a-token"),
+                                            write,
+                                            robo,
+                                            row,
+                                            move,
+                                            checking)
+                                    .status())
+                    .as(write + " with a token nobody issued")
+                    .isEqualTo(401);
+        }
+        assertThat(count("investment_moves")).as("nothing filed or undone").isEqualTo(3);
     }
 
     @Test
@@ -729,8 +844,25 @@ class InvestmentMoveIT extends ApiTestBase {
         assertThat(owner.get("/api/assets/" + theirs.asset() + "/moves").status()).isEqualTo(404);
         assertThat(owner.delete("/api/transactions/" + theirs.row() + "/investment-move").status())
                 .isEqualTo(404);
-        assertThat(count("investment_moves")).isZero();
-        assertThat(balance(owner, checking)).isEqualTo("90.0000");
+        assertThat(owner.delete("/api/assets/" + robo + "/moves/" + theirs.move()).status())
+                .as("a real move of theirs, under my investment")
+                .isEqualTo(404);
+        assertThat(
+                        owner.delete("/api/assets/" + theirs.asset() + "/moves/" + theirs.move())
+                                .status())
+                .isEqualTo(404);
+        UUID other = manualInvestment(owner, "Other", "10.00");
+        ApiResponse mine = addMoney(owner, other, checking, "1.00", null);
+        assertThat(mine.status()).as(mine.body()).isEqualTo(201);
+        assertThat(
+                        owner.delete("/api/assets/" + robo + "/moves/" + mine.stringField("id"))
+                                .status())
+                .as("a move of my other investment")
+                .isEqualTo(404);
+        assertThat(count("investment_moves"))
+                .as("theirs and my other one, both still there")
+                .isEqualTo(2);
+        assertThat(balance(owner, checking)).isEqualTo("89.0000");
     }
 
     // ------------------------------------------------------------------------------- internals
@@ -955,7 +1087,7 @@ class InvestmentMoveIT extends ApiTestBase {
         return jdbc.queryForObject("SELECT count(*) FROM " + table, Long.class);
     }
 
-    private record Theirs(UUID asset, UUID account, UUID row) {}
+    private record Theirs(UUID asset, UUID account, UUID row, UUID move) {}
 
     /** Another household's investment, account and row, by plain SQL: the API is under test. */
     private Theirs seedTheirs() {
@@ -965,6 +1097,7 @@ class InvestmentMoveIT extends ApiTestBase {
         UUID asset = UUID.randomUUID();
         UUID account = UUID.randomUUID();
         UUID row = UUID.randomUUID();
+        UUID move = UUID.randomUUID();
         new TransactionTemplate(transactionManager)
                 .executeWithoutResult(
                         status -> {
@@ -1002,7 +1135,17 @@ class InvestmentMoveIT extends ApiTestBase {
                                     row,
                                     household,
                                     account);
+                            jdbc.update(
+                                    "INSERT INTO investment_moves (id, household_id, asset_id,"
+                                            + " transaction_id, kind, recorded_transaction,"
+                                            + " filed_by, created_by) VALUES (?, ?, ?, ?,"
+                                            + " 'CONTRIBUTION', false, 'PERSON', ?)",
+                                    move,
+                                    household,
+                                    asset,
+                                    row,
+                                    owner);
                         });
-        return new Theirs(asset, account, row);
+        return new Theirs(asset, account, row, move);
     }
 }

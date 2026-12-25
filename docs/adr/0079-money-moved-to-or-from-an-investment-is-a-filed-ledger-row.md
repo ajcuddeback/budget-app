@@ -56,9 +56,18 @@ row.
    currency, an investment sold, a withdrawal the cash line cannot cover, an investment a member is
    writing to that instant) is left for a person.
 6. **Lock order:** the investment, then the account, then the row, the order a sale already uses
-   (ADR-0071). The ledger tells the move before an edit or delete takes its locks. A sync or import
-   already holds its accounts when its rules run, so it takes an investment only if it is free at
-   once (`SKIP LOCKED`), and nothing can deadlock on it.
+   (ADR-0071). Every path that waits for an investment's lock takes it before any account:
+   - A member's move, filing, undo and growth read.
+   - An edit or delete of a filed row: the ledger tells the move before it takes the account. If a
+     row was filed between that and the edit's write, the edit takes the investment only if it is
+     free at once, and otherwise answers `409 stale-version` to be retried.
+   - An import's undo: it locks the investments its rows are filed to, in id order, before it
+     touches an account.
+   - A typed value added or deleted: it rebuilds the move entries after it under the lock the
+     value writer already holds.
+   A sync or import already holds its accounts when its rules run, so it takes an investment only
+   if it is free at once (`SKIP LOCKED`). No path waits for an investment while holding an
+   account, so none of these can deadlock on it.
 7. **Growth is worked out, never stored:** over a range, *value at the end − value at the start −
    (put in − taken out)*, money moved on the first day counted inside the starting value, and the
    end is the value's own day for an investment valued by an entry. Shown as worked out.

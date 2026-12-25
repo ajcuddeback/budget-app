@@ -1490,7 +1490,12 @@ before saving.
 
 - A move's value entry is worked out from the entries before it, and worked out again whenever one
   is added or removed: undoing an earlier move takes its money out of later move entries, and a value
-  typed for a day between two moves is the starting point for the moves after it.
+  typed for a day between two moves is the starting point for the moves after it. Typing, replacing
+  or deleting a value (value history, or the edit form) works the move entries after it out again,
+  so a value typed for an earlier day is not hidden by them: typed 1000 on the 1st, 100 added on the
+  10th, then 1500 typed for the 5th, is worth 1600.
+- When "Same one?" gives a recorded move's row the bank's date, its value or cash entry moves to
+  that day too.
 - The move owns its value or cash entry. Undoing the move removes it. Deleting that entry by hand
   (value history, or the cash line's entries) releases it: the move then only files the row.
 - Editing a filed row's amount or date moves its value or cash entry with it; changing its direction

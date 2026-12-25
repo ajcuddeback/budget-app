@@ -131,6 +131,9 @@ public class ImportHistoryService {
         ImportBatch batch =
                 batches.findByIdAndHouseholdIdForUpdate(batchId, householdId)
                         .orElseThrow(() -> new NotFoundException("no such import"));
+        // The investments its rows are filed to (#161), before undoEffects takes any account:
+        // asset, then account, then row, as every writer takes them (ADR-0079).
+        investmentMoves.holdForImportUndo(householdId, batch.id());
         // What the import did beyond inserting rows (rule 13): the card transfers it wrote, the
         // pairs it made, the rows it adopted. Before its own rows go, because a pair's bank row is
         // an ordinary row again only once the pair is split.

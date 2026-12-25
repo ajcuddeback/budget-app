@@ -4,6 +4,8 @@ import com.budgetowl.bill.persistence.BillOccurrenceRepository;
 import com.budgetowl.bill.persistence.BillRepository;
 import com.budgetowl.debt.service.DebtPaymentService;
 import com.budgetowl.goal.persistence.GoalContributionRepository;
+import com.budgetowl.investmove.service.InvestmentMoveService;
+import com.budgetowl.transaction.domain.Transaction;
 import java.time.LocalDate;
 import java.util.UUID;
 import org.springframework.stereotype.Component;
@@ -22,16 +24,32 @@ class BankDateFollowers {
     private final BillRepository bills;
     private final BillOccurrenceRepository occurrences;
     private final GoalContributionRepository contributions;
+    private final InvestmentMoveService investmentMoves;
 
     BankDateFollowers(
             DebtPaymentService debtPayments,
             BillRepository bills,
             BillOccurrenceRepository occurrences,
-            GoalContributionRepository contributions) {
+            GoalContributionRepository contributions,
+            InvestmentMoveService investmentMoves) {
+        this.investmentMoves = investmentMoves;
         this.bills = bills;
         this.debtPayments = debtPayments;
         this.occurrences = occurrences;
         this.contributions = contributions;
+    }
+
+    /**
+     * The investment the recorded row is filed to (#161), taken before the answer takes the
+     * account: the investment, then the account, then the row (ADR-0079).
+     */
+    void holdInvestment(UUID householdId, UUID transactionId) {
+        investmentMoves.holdForRow(householdId, transactionId);
+    }
+
+    /** Once the row has the bank's date: what its move did to the value moves to that day too. */
+    void followMoved(UUID householdId, Transaction recorded) {
+        investmentMoves.followBankDate(householdId, recorded);
     }
 
     void follow(UUID householdId, UUID transactionId, LocalDate date) {

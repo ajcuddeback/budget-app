@@ -78,6 +78,19 @@ public interface InvestmentMoveRepository extends Repository<InvestmentMove, UUI
     /** How many moves an investment has. */
     long countByHouseholdIdAndAssetId(UUID householdId, UUID assetId);
 
+    /** The investments an import's rows are filed to: an undo locks them before any account. */
+    @Query(
+            """
+            select distinct m.assetId
+            from InvestmentMove m
+            join Transaction t on t.id = m.transactionId
+            where m.householdId = :householdId
+              and t.householdId = :householdId
+              and t.importBatchId = :batchId
+            """)
+    List<UUID> findAssetIdsFiledFromBatch(
+            @Param("householdId") UUID householdId, @Param("batchId") UUID batchId);
+
     /** Every move of one investment dated on or before {@code to}: its day and its amount. */
     @Query(
             """

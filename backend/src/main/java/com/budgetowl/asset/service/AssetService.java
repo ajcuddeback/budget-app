@@ -60,6 +60,7 @@ import java.util.Set;
 import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -103,6 +104,7 @@ public class AssetService {
     private final VehicleEstimates estimates;
     private final HomeIndexService homeIndex;
     private final Clock clock;
+    private final ApplicationEventPublisher events;
 
     public AssetService(
             MembershipService memberships,
@@ -118,7 +120,8 @@ public class AssetService {
             InvestmentLinkLookup investmentLinks,
             VehicleEstimates estimates,
             HomeIndexService homeIndex,
-            Clock clock) {
+            Clock clock,
+            ApplicationEventPublisher events) {
         this.memberships = memberships;
         this.assets = assets;
         this.values = values;
@@ -133,6 +136,7 @@ public class AssetService {
         this.estimates = estimates;
         this.homeIndex = homeIndex;
         this.clock = clock;
+        this.events = events;
     }
 
     // ------------------------------------------------------------------------------------ reads
@@ -552,6 +556,7 @@ public class AssetService {
         if (sameDay.isPresent()) {
             sameDay.get().revalue(asset, value);
             values.saveAndFlush(sameDay.get());
+            events.publishEvent(new AssetValuesChanged(asset.householdId(), asset.id()));
             return;
         }
         if (values.countByHouseholdIdAndAssetId(asset.householdId(), asset.id())
@@ -561,6 +566,7 @@ public class AssetService {
                     "an asset is limited to " + MAXIMUM_VALUES_PER_ASSET + " values");
         }
         values.saveAndFlush(AssetValue.of(asset, value, asOf));
+        events.publishEvent(new AssetValuesChanged(asset.householdId(), asset.id()));
     }
 
     /**

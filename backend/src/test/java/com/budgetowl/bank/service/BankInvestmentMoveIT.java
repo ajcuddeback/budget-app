@@ -92,6 +92,44 @@ class BankInvestmentMoveIT extends BankTestBase {
     }
 
     @Test
+    void same_one_moves_the_moves_value_entry_to_the_banks_day() {
+        Household home = seedHousehold();
+        UUID checking = createAccount(home.owner(), "Checking", null);
+        bank("b1", "Everyday");
+        UUID connection = connectAndLink(home.owner(), "b1", checking);
+        UUID robo = investment(home.owner(), "1000.00");
+        ok(addMoney(home.owner(), robo, checking, null));
+        assertThat(contributionDay()).isEqualTo(day(1));
+
+        bank("b1", "Everyday").row("t1", daysAgo(3), "-500.00", "SOFI INVEST");
+        forgetQuota();
+        ok(syncNow(home.owner(), connection));
+        JsonNode question =
+                JSON.readTree(ok(home.owner().get("/api/bank-matches")).body())
+                        .get("content")
+                        .get(0);
+        ok(
+                home.owner()
+                        .post(
+                                "/api/bank-matches/" + question.get("id").asString() + "/answer",
+                                "{\"answer\":\"SAME\",\"matchToken\":\""
+                                        + question.get("matchToken").asString()
+                                        + "\"}"));
+
+        assertThat(jdbc.queryForObject("SELECT date FROM transactions", String.class))
+                .as("the recorded row took the bank's day")
+                .isEqualTo(day(3));
+        assertThat(contributionDay()).as("and the value it moved went with it").isEqualTo(day(3));
+        assertThat(value(home.owner(), robo)).isEqualByComparingTo("1500.00");
+        assertThat(count("investment_moves")).isEqualTo(1);
+    }
+
+    private String contributionDay() {
+        return jdbc.queryForObject(
+                "SELECT value_as_of FROM asset_values WHERE source = 'CONTRIBUTION'", String.class);
+    }
+
+    @Test
     void a_rule_files_the_synced_row_and_adding_the_same_money_again_is_refused() {
         Household home = seedHousehold();
         UUID checking = createAccount(home.owner(), "Checking", null);
@@ -118,6 +156,45 @@ class BankInvestmentMoveIT extends BankTestBase {
         assertThat(again.stringField("code")).isEqualTo("investment-move-already-filed");
         assertThat(rows(checking)).isEqualTo(1);
         assertThat(value(home.owner(), robo)).isEqualByComparingTo("1500.00");
+    }
+
+    @Test
+    void a_rule_that_would_take_an_investment_past_its_cap_leaves_the_row_and_the_sync_goes_on() {
+        Household home = seedHousehold();
+        UUID checking = createAccount(home.owner(), "Checking", null);
+        ApiResponse created =
+                ok(
+                        home.owner()
+                                .post(
+                                        "/api/assets",
+                                        "{\"name\":\"Whale\",\"kind\":\"INVESTMENT\","
+                                                + "\"valuation\":\"HOLDINGS\",\"currency\":\"GBP\"}"));
+        UUID whale = UUID.fromString(created.stringField("id"));
+        ok(
+                home.owner()
+                        .post(
+                                "/api/assets/" + whale + "/positions",
+                                "{\"symbol\":\"BRK.A\",\"type\":\"STOCK\",\"quantity\":\"99999999\","
+                                        + "\"date\":\"%s\",\"price\":\"10000\"}"
+                                                .formatted(day(10))));
+        ok(
+                home.owner()
+                        .post(
+                                "/api/rules",
+                                "{\"matchKind\":\"CONTAINS\",\"matchText\":\"sofi\",\"investmentId\":\"%s\"}"
+                                        .formatted(whale)));
+        bank("b1", "Everyday")
+                .row("t1", daysAgo(1), "-100000000.00", "SOFI INVEST")
+                .row("t2", daysAgo(1), "-4.00", "Coffee");
+
+        connectAndLink(home.owner(), "b1", checking);
+
+        assertThat(rows(checking)).as("the sync was not rolled back").isEqualTo(2);
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM investment_moves", Long.class))
+                .as("past the cap, the rule leaves it")
+                .isZero();
+        assertThat(needsACategory(home.owner())).isEqualTo(2);
+        assertThat(value(home.owner(), whale)).isEqualByComparingTo("999999990000");
     }
 
     @Test
