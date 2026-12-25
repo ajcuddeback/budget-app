@@ -118,6 +118,31 @@ describe('SystemHealthPage', () => {
     expect(page).toContain('Not recorded');
   });
 
+  it.each([
+    ['MANAGED', 'Kept by this server'],
+    ['ENVIRONMENT', 'From the server’s settings file'],
+    ['UNAVAILABLE', 'Unavailable. The server’s log says why'],
+  ])('says where the connections key comes from (%s), and never the key', async (source, said) => {
+    const fixture = await render(of({ ...HEALTHY, connectionsKeySource: source }));
+
+    const fact = (fixture.nativeElement as HTMLElement).querySelector(
+      '[data-testid="health-connections-key"]',
+    );
+    expect(fact?.textContent).toContain('Connections key');
+    expect(fact?.textContent).toContain(said);
+  });
+
+  it('says nothing about the key for a server that sends no source, or one it does not know', async () => {
+    for (const health of [HEALTHY, { ...HEALTHY, connectionsKeySource: 'SOMEWHERE_NEW' }]) {
+      const fixture = await render(of(health));
+      expect(
+        (fixture.nativeElement as HTMLElement).querySelector(
+          '[data-testid="health-connections-key"]',
+        ),
+      ).toBeNull();
+    }
+  });
+
   it('names a job or a count it has never heard of without showing its raw key', async () => {
     const fixture = await render();
 

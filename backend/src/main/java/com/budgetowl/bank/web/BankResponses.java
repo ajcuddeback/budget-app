@@ -133,15 +133,25 @@ public final class BankResponses {
         }
     }
 
+    /**
+     * @param configured the server has a usable connections key
+     * @param enabled the administrator has switched bank connections on (ADR-0077). Added in 0.8.0:
+     *     a client that does not know it sees {@code configured} as before
+     */
     public record StatusResponse(
-            boolean configured, boolean acknowledged, int acknowledgementVersion, int needsYou) {
+            boolean configured,
+            boolean acknowledged,
+            int acknowledgementVersion,
+            int needsYou,
+            boolean enabled) {
 
         static StatusResponse of(BankViews.Status status) {
             return new StatusResponse(
                     status.configured(),
                     status.acknowledged(),
                     status.acknowledgementVersion(),
-                    status.needsYou());
+                    status.needsYou(),
+                    status.enabled());
         }
     }
 

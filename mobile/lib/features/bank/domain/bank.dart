@@ -12,6 +12,7 @@ final class BankStatus {
     required this.acknowledged,
     required this.acknowledgementVersion,
     required this.needsYou,
+    this.enabled = true,
   });
 
   factory BankStatus.fromJson(JsonMap json) => BankStatus(
@@ -19,12 +20,21 @@ final class BankStatus {
     acknowledged: json.boolean('acknowledged'),
     acknowledgementVersion: json.integer('acknowledgementVersion'),
     needsYou: json.integer('needsYou'),
+    // Absent from a server older than 0.8.0, where a key alone turned the feature on.
+    enabled: json.booleanOr('enabled', fallback: true),
   );
 
+  /// The server has a usable connections key. Never the key.
   final bool configured;
   final bool acknowledged;
   final int acknowledgementVersion;
   final int needsYou;
+
+  /// The administrator has turned bank connections on (ADR-0077).
+  final bool enabled;
+
+  /// A key and the switch on: anything that asks the bank is offered only then.
+  bool get usable => configured && enabled;
 }
 
 /// A connection's one state. A value this app does not know (a newer server) is [unknown].

@@ -28,6 +28,8 @@ import java.util.List;
  * @param notificationsLanHosts the home-network hosts a destination may name (ADR-0074)
  * @param notificationsConfigured whether the instance key that seals destinations is set
  * @param calendarFeedsEnabled whether members may make calendar links (ADR-0075)
+ * @param bankConnectionsEnabled whether bank connections may talk to the bank (ADR-0077)
+ * @param bankConnectionsConfigured whether the server has a usable connections key; never the key
  */
 public record SettingsView(
         boolean registrationOpen,
@@ -55,4 +57,6 @@ public record SettingsView(
         boolean notificationsEnabled,
         List<String> notificationsLanHosts,
         boolean notificationsConfigured,
-        boolean calendarFeedsEnabled) {}
+        boolean calendarFeedsEnabled,
+        boolean bankConnectionsEnabled,
+        boolean bankConnectionsConfigured) {}

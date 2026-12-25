@@ -199,6 +199,16 @@ class _Server extends StatelessWidget {
           health.timeZone,
           subs: [if (!health.timeZoneChosen) l.health_timeZoneNotChosen],
         ),
+        // Where the connections key came from, never the key; a source this app does not know,
+        // or none from an older server, says nothing rather than something wrong.
+        if (switch (health.connectionsKeySource) {
+              'MANAGED' => l.health_connectionsKey_MANAGED,
+              'ENVIRONMENT' => l.health_connectionsKey_ENVIRONMENT,
+              'UNAVAILABLE' => l.health_connectionsKey_UNAVAILABLE,
+              _ => null,
+            }
+            case final source?)
+          _Fact(l.health_connectionsKey, source),
         if (schema == null)
           _Fact(l.health_schema, l.health_notRecorded)
         else

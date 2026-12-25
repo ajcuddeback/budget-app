@@ -85,6 +85,7 @@ account to seeing your first month's budget.
 | [Turn on live metal prices](features/turn-on-live-metal-prices.md)              | For whoever runs the server: let it look up gold and silver prices, and exactly what that sends where            |
 | [Turn on investment prices](features/turn-on-investment-prices.md) | For whoever runs the server: let it look up closing prices for funds and shares, and exactly what that sends where |
 | [Turn on the house price index](features/turn-on-the-house-price-index.md) | For whoever runs the server: let it download FHFA's house price index monthly, and why nothing is sent |
+| [Turn on bank connections](features/turn-on-bank-connections.md) | For whoever runs the server: let household owners link their banks through SimpleFIN, and what that asks of whom |
 | [Do your weekly check-in](features/do-your-weekly-check-in.md)                  | Four short steps on a Sunday: what's new, what needs a category, which bills cleared, and what next week can hold |
 | _Recurring transactions_                                                        | Not written yet                                                                                                  |
 | _Reports_                                                                       | Not written yet                                                                                                  |

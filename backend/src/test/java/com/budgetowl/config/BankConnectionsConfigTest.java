@@ -3,13 +3,16 @@ package com.budgetowl.config;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.budgetowl.bank.service.BankDataProvider;
+import com.budgetowl.bank.service.ConnectionsKeySource;
 import com.budgetowl.bank.service.ProviderUrlPolicy;
 import com.budgetowl.bank.service.SecretSealer;
 import java.io.PrintWriter;
 import java.io.StringWriter;
+import java.nio.file.Path;
 import java.time.Clock;
 import java.util.Base64;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 
 class BankConnectionsConfigTest {
@@ -45,6 +48,35 @@ class BankConnectionsConfigTest {
                                     .containsExactlyInAnyOrder("a.test", "b.test");
                             assertThat(context.getBean(BankConnectionsProperties.class).toString())
                                     .doesNotContain(key);
+                        });
+    }
+
+    @Test
+    void makesItsOwnKeyInTheKeyFolderWhenNoKeyIsSet(@TempDir Path temporary) {
+        Path folder = temporary.resolve("keys");
+
+        runner.withPropertyValues("budgetowl.connections.key-dir=" + folder)
+                .run(
+                        context -> {
+                            SecretSealer sealer = context.getBean(SecretSealer.class);
+                            assertThat(sealer.isConfigured()).isTrue();
+                            assertThat(sealer.source()).isEqualTo(ConnectionsKeySource.MANAGED);
+                            assertThat(folder.resolve(ConnectionsKeyFile.FILE_NAME))
+                                    .isRegularFile();
+                        });
+    }
+
+    @Test
+    void startsWithBankConnectionsUnavailableWhenTheKeyFolderCannotBeUsed(@TempDir Path temporary) {
+        Path nowhere = temporary.resolve("missing").resolve("keys");
+
+        runner.withPropertyValues("budgetowl.connections.key-dir=" + nowhere)
+                .run(
+                        context -> {
+                            assertThat(context).hasNotFailed();
+                            SecretSealer sealer = context.getBean(SecretSealer.class);
+                            assertThat(sealer.isConfigured()).isFalse();
+                            assertThat(sealer.source()).isEqualTo(ConnectionsKeySource.UNAVAILABLE);
                         });
     }
 

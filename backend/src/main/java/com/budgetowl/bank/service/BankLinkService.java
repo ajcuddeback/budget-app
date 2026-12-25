@@ -217,7 +217,7 @@ public class BankLinkService {
     private Asked admit(UUID actorId, UUID connectionId) {
         UUID householdId = memberships.requireOwnership(actorId).household().id();
         BankConnection connection = rules.lock(connectionId, householdId);
-        rules.requireConfigured();
+        rules.requireSwitchedOn();
         rules.requireStanding(connection);
         Instant now = clock.instant();
         Instant waiting = connection.rateLimitedUntil();
@@ -445,7 +445,7 @@ public class BankLinkService {
     private Applied apply(UUID actorId, UUID connectionId, List<Choice> choices) {
         UUID householdId = memberships.requireOwnership(actorId).household().id();
         BankConnection connection = rules.lock(connectionId, householdId);
-        rules.requireConfigured();
+        rules.requireSwitchedOn();
         rules.requireStanding(connection);
         List<Planned> plan = plan(householdId, connection, choices);
         Map<UUID, Account> targets = lockTargets(householdId, plan);

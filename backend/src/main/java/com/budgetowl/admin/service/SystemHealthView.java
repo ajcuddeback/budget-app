@@ -1,6 +1,7 @@
 package com.budgetowl.admin.service;
 
 import com.budgetowl.admin.domain.CountedTable;
+import com.budgetowl.bank.service.ConnectionsKeySource;
 import com.budgetowl.common.jobs.JobStatus;
 import java.time.Instant;
 import java.util.List;
@@ -24,6 +25,8 @@ import java.util.Map;
  * @param lastFailure the latest backup attempt, when it failed after the last good backup; null
  *     otherwise (ADR-0070)
  * @param warnings what is worth a look, worked out here so the web and the phone agree
+ * @param connectionsKeySource where the connections key came from (ADR-0077): never the key, its id
+ *     or the key file's path
  */
 public record SystemHealthView(
         Instant checkedAt,
@@ -38,7 +41,8 @@ public record SystemHealthView(
         BackupFailure lastFailure,
         List<JobStatus> jobs,
         List<Warning> warnings,
-        Thresholds thresholds) {
+        Thresholds thresholds,
+        ConnectionsKeySource connectionsKeySource) {
 
     /**
      * @param sizeBytes the whole database

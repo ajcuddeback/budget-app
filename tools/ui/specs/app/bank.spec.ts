@@ -239,10 +239,15 @@ test.describe('bank connections, other people and other servers', () => {
     await check(ui, 'bank-viewer-questions');
   });
 
-  test('without a key it says how to turn it on', async ({ page, ui }) => {
+  test('without a usable key it says why in one sentence', async ({ page, ui }) => {
     await start(page, { configured: false });
     await page.goto('/bank-connections');
-    await expect(page.getByRole('heading', { name: 'Bank connections are off' })).toBeVisible();
+    await expect(
+      page.getByText(
+        'Bank connections can’t be used until this server can make its key; its log says why.',
+      ),
+    ).toBeVisible();
+    await expect(page.getByText('BUDGETOWL_CONNECTIONS_KEY')).toHaveCount(0);
     await expect(page.getByRole('button', { name: 'Disconnect' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Sync now' })).toHaveCount(0);
     await check(ui, 'bank-not-configured');
@@ -251,11 +256,37 @@ test.describe('bank connections, other people and other servers', () => {
     await check(ui, 'bank-disconnect-confirm');
   });
 
-  test('a member without a key is told who to ask', async ({ page, ui }) => {
+  test('switched off in Admin, one sentence says so and names Admin (#158)', async ({
+    page,
+    ui,
+  }) => {
+    const calls = await start(page, { enabled: false });
+    await page.goto('/bank-connections');
+    await expect(
+      page.getByText('Bank connections are off until you turn them on in Admin.'),
+    ).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Disconnect' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Sync now' })).toHaveCount(0);
+    await expect(page.getByLabel('SimpleFIN setup token')).toHaveCount(0);
+    await check(ui, 'bank-switched-off');
+    expect(calls.filter((c) => c.method !== 'GET')).toEqual([]);
+  });
+
+  test('switched off, a member is told who can turn them on', async ({ page, ui }) => {
+    await start(page, { enabled: false }, 'member');
+    await page.goto('/bank-connections');
+    await expect(
+      page.getByText('Bank connections are off until whoever runs your server turns them on.'),
+    ).toBeVisible();
+    await check(ui, 'bank-switched-off-member');
+  });
+
+  test('a member without a key is told who can turn them on', async ({ page, ui }) => {
     await start(page, { configured: false }, 'member');
     await page.goto('/bank-connections');
-    await expect(page.getByText('Ask whoever runs your Budget Owl server')).toBeVisible();
+    await expect(page.getByText('until whoever runs your server turns them on')).toBeVisible();
     await expect(page.getByText('upgrade.sh')).toHaveCount(0);
+    await expect(page.getByText('BUDGETOWL_CONNECTIONS_KEY')).toHaveCount(0);
     await check(ui, 'bank-not-configured-member');
   });
 

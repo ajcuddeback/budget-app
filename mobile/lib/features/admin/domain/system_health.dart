@@ -21,6 +21,7 @@ final class SystemHealth {
     required this.backupStaleAfterHours,
     required this.diskFreeWarningPercent,
     this.schema,
+    this.connectionsKeySource,
   });
 
   factory SystemHealth.fromJson(JsonMap json) {
@@ -53,6 +54,7 @@ final class SystemHealth {
       ],
       backupStaleAfterHours: thresholds.integer('backupStaleAfterHours'),
       diskFreeWarningPercent: thresholds.integer('diskFreeWarningPercent'),
+      connectionsKeySource: json.stringOrNull('connectionsKeySource'),
     );
   }
 
@@ -67,6 +69,10 @@ final class SystemHealth {
 
   /// The last migration as Flyway left it at start-up; null when it was not recorded.
   final HealthSchema? schema;
+
+  /// Where the connections key came from (ADR-0077): `ENVIRONMENT`, `MANAGED` or `UNAVAILABLE`.
+  /// Never the key. Null from a server older than 0.8.0.
+  final String? connectionsKeySource;
   final HealthDatabase database;
   final HealthBackup backup;
   final List<HealthJob> jobs;

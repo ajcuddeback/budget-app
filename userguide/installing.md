@@ -123,34 +123,36 @@ sections 1 and 2 for you. Come back here for section 3 onwards.
 
 ### Turn on bank connections
 
-[Bank connections](features/connect-your-bank.md) are off until your server has a secret key. It
-locks your bank connection away in the database.
+[Bank connections](features/connect-your-bank.md) are off until you turn them on in **Admin**. See
+[Turn on bank connections](features/turn-on-bank-connections.md). There's nothing to add to `.env`:
+the first time Budget Owl starts, it makes a secret key that locks each bank connection away, and
+keeps it in a storage area of its own (the `budgetowl-keys` volume). Reminders on your phone use
+the same key.
 
-- **An install made with the Proxmox script** already has one.
-- **Upgrading with `deploy/upgrade.sh`** adds one to `.env` if it isn't there. The upgrade that
-  first brings bank connections may not add it, so run this once afterwards:
+- **An install whose `.env` already has `BUDGETOWL_CONNECTIONS_KEY`** keeps using it. Leave it
+  there: removing it, or changing it, makes every bank connection stop until you put it back.
+- Your server must be able to reach SimpleFIN itself, on port 443, without a proxy.
 
-  ```bash
-  deploy/upgrade.sh --no-pull
-  ```
+#### Keep a copy of the bank connections key
 
-  It takes its usual backup first, so give it the same options as your normal upgrade.
+**Backups don't include the key, on purpose**: a stolen backup then can't read anyone's bank
+access. `docker compose down -v` deletes it along with the database. If you ever move Budget Owl
+to a new machine, either reconnect each bank there, or keep a copy of the key in your password
+manager now:
 
-- **To add it by hand**, make a key:
+```bash
+docker compose exec api cat /var/lib/budgetowl/keys/connections.key
+```
 
-  ```bash
-  openssl rand -base64 32
-  ```
+On the new machine, put it in `.env` as `BUDGETOWL_CONNECTIONS_KEY=<the key>` before the first
+`docker compose up -d`. If your key is in `.env` already, the copy of `.env` you keep is enough.
 
-  Put it in `.env` as `BUDGETOWL_CONNECTIONS_KEY=<the key>`, then run `docker compose up -d`.
+#### Change the bank connections key
 
-**Keep a copy of the key with your copy of `.env`.** Backups don't include it. If it is lost, the
-connection can't be used until you [reconnect](features/pause-reconnect-or-disconnect-your-bank.md#reconnect).
-
-**To change the key**, put the new one in `BUDGETOWL_CONNECTIONS_KEY` and the old one in
-`BUDGETOWL_CONNECTIONS_KEY_PREVIOUS`, then run `docker compose up -d`.
-
-Your server must be able to reach SimpleFIN itself, on port 443, without a proxy.
+Make a new key with `openssl rand -base64 32`. Put it in `.env` as `BUDGETOWL_CONNECTIONS_KEY`, put
+the old one (from `.env`, or from the command above) in `BUDGETOWL_CONNECTIONS_KEY_PREVIOUS`, then
+run `docker compose up -d`. Each connection is moved to the new key as the server starts. From then on
+the new key must stay in `.env`.
 
 ### The settings in `.env`
 

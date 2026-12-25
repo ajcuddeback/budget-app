@@ -213,6 +213,19 @@ public class AdminService {
             current.allowCalendarFeeds(changes.calendarFeedsEnabled());
         }
 
+        if (changes.bankConnectionsEnabled() != null) {
+            // On needs a usable key (ADR-0077): a switch that could be on while nothing could be
+            // sealed would promise a link that never comes. Off is always allowed, and keeps every
+            // connection, link and synced row.
+            if (changes.bankConnectionsEnabled() && !sealer.isConfigured()) {
+                throw new InvalidRequestException(
+                        ErrorCode.BANK_CONNECTIONS_NO_KEY,
+                        "bank connections need a usable connections key",
+                        Map.of("field", "bankConnectionsEnabled"));
+            }
+            current.allowBankConnections(changes.bankConnectionsEnabled());
+        }
+
         if (changes.timeZone() != null) {
             // Validated before anything is written; the clock follows once this commits.
             current.useTimeZone(InstanceTimeZone.parse(changes.timeZone(), "timeZone").getId());
@@ -437,6 +450,9 @@ public class AdminService {
         if (changes.calendarFeedsEnabled() != null) {
             named.add("calendarFeedsEnabled");
         }
+        if (changes.bankConnectionsEnabled() != null) {
+            named.add("bankConnectionsEnabled");
+        }
         if (changes.timeZone() != null) {
             named.add("timeZone");
         }
@@ -471,7 +487,9 @@ public class AdminService {
                 current.isNotificationsEnabled(),
                 current.notificationsLanHosts(),
                 sealer.isConfigured(),
-                current.isCalendarFeedsEnabled());
+                current.isCalendarFeedsEnabled(),
+                current.isBankConnectionsEnabled(),
+                sealer.isConfigured());
     }
 
     /** Locked until commit, so a calendar link cannot be made while the switch goes off. */

@@ -872,6 +872,15 @@ public enum ErrorCode {
     /** Bank connections are off: the server has no connections key, or not the one needed. */
     CONNECTIONS_NOT_CONFIGURED(
             "connections-not-configured", 409, "Bank connections are not set up on this server"),
+    /**
+     * The administrator has not switched bank connections on (ADR-0077): nothing talks to the bank.
+     * Listing, answering, unlinking and disconnecting still work.
+     */
+    BANK_CONNECTIONS_OFF(
+            "bank-connections-off", 409, "Bank connections are turned off on this server"),
+    /** The switch cannot go on without a usable connections key (ADR-0077). */
+    BANK_CONNECTIONS_NO_KEY(
+            "bank-connections-no-key", 422, "Bank connections need the server's key first"),
     ACKNOWLEDGEMENT_REQUIRED(
             "acknowledgement-required", 409, "Read and accept the bank connection notice first"),
     SYNC_IN_PROGRESS("sync-in-progress", 409, "This connection is already syncing"),

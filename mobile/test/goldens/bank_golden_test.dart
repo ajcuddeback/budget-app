@@ -78,6 +78,13 @@ final List<Scenario> scenarios = [
     (tester, v) => _settings(tester, v, BankShape(configured: false)),
   ),
 
+  // Switched off in Admin (#158, ADR-0077): what the administrator reads, and the way to Admin.
+  Scenario(
+    'bank-switched-off',
+    bothThemes,
+    (tester, v) => _settings(tester, v, BankShape(enabled: false)),
+  ),
+
   Scenario(
     'bank-suspended',
     bothThemes,

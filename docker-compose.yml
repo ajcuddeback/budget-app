@@ -91,8 +91,10 @@ services:
       # VIN lookup (ADR-0073): asked nothing until an administrator turns it on. Unset, it is
       # https://vpic.nhtsa.dot.gov; the app refuses anything but an https:// address.
       BUDGETOWL_VIN_LOOKUP_BASE_URL:
-      # Bank connections (ADR-0066): off unless the key is set. Passed through with no default, so
-      # an unset variable stays absent. deploy/upgrade.sh adds a key to .env when there is none.
+      # Bank connections (ADR-0066, ADR-0077): switched on and off in Admin. Their key locks bank
+      # access and notification addresses. Leave this unset and the server makes its own, in the
+      # budgetowl-keys volume below. An install that already has one here keeps it, and it wins.
+      # Passed through with no default, so an unset variable stays absent.
       BUDGETOWL_CONNECTIONS_KEY:
       # Only while rotating the key.
       BUDGETOWL_CONNECTIONS_KEY_PREVIOUS:
@@ -105,6 +107,11 @@ services:
       # a checkout always has it; an install that has never backed up just shows "No backup
       # record". The folder, not the file, so the script's write-then-rename reaches the api.
       - ./deploy/status:/var/lib/budgetowl/status:ro
+      # The connections key the server makes and keeps itself (ADR-0077), mode 0600 in a folder
+      # only the app can open. NOT in any backup, on purpose: a stolen backup then cannot read
+      # bank access. `docker compose down -v` deletes it, and then every bank connection needs
+      # reconnecting. To move to a new machine, see userguide/installing.md.
+      - budgetowl-keys:/var/lib/budgetowl/keys
     expose:
       - "8080"
     healthcheck:
@@ -128,3 +135,4 @@ services:
 
 volumes:
   db-data:
+  budgetowl-keys:

@@ -5,6 +5,7 @@ import static org.mockito.Mockito.mock;
 
 import com.budgetowl.admin.service.SystemHealthView.Warning;
 import com.budgetowl.admin.service.SystemHealthView.WarningCode;
+import com.budgetowl.bank.service.SecretSealer;
 import com.budgetowl.common.jobs.BackgroundJobs;
 import com.budgetowl.common.jobs.JobResult;
 import com.budgetowl.common.jobs.JobStatus;
@@ -38,6 +39,7 @@ class SystemHealthWarningsTest {
                     new BackgroundJobs(Clock.fixed(STARTED, ZoneOffset.UTC)),
                     new SchemaAtStartup(),
                     new HealthProperties(Path.of("unused"), Duration.ofHours(48), 10),
+                    SecretSealer.fromBase64("", ""),
                     Clock.fixed(STARTED, ZoneOffset.UTC),
                     "0.7.0");
 

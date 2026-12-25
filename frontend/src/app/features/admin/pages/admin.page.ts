@@ -19,6 +19,7 @@ import {
 } from '../components/notifications-switch.component';
 import { VinLookupSwitchComponent } from '../components/vin-lookup-switch.component';
 import { CalendarFeedsSwitchComponent } from '../components/calendar-feeds-switch.component';
+import { BankConnectionsSwitchComponent } from '../components/bank-connections-switch.component';
 import { TimeZonePickerComponent } from '../components/time-zone-picker.component';
 import { SigningInFormComponent } from '../components/signing-in-form.component';
 import { AdminAccount, InstanceInfo, InstanceSettings } from '../data/admin.models';
@@ -73,6 +74,7 @@ const FIELD_LABEL_KEY: Readonly<Record<SettingsField, MessageKey>> = {
     HousePriceIndexSwitchComponent,
     VinLookupSwitchComponent,
     CalendarFeedsSwitchComponent,
+    BankConnectionsSwitchComponent,
     TimeZonePickerComponent,
     SigningInFormComponent,
     AdminAccountListComponent,
@@ -145,6 +147,9 @@ export class AdminPage {
   protected readonly calendarSaving = signal(false);
   protected readonly calendarError = signal<ApiError | null>(null);
   protected readonly calendarSavedOn = signal<boolean | null>(null);
+  protected readonly bankSaving = signal(false);
+  protected readonly bankError = signal<ApiError | null>(null);
+  protected readonly bankSavedOn = signal<boolean | null>(null);
 
   protected readonly zoneNames = signal<readonly string[]>([]);
   protected readonly zoneSaving = signal(false);
@@ -490,6 +495,33 @@ export class AdminPage {
       }
     } finally {
       this.calendarSaving.set(false);
+    }
+  }
+
+  /** Bank connections on or off (ADR-0077): its own save, as the other switches. */
+  protected async setBankConnections(on: boolean): Promise<void> {
+    const current = this.settings();
+    if (!current || this.bankSaving()) {
+      return;
+    }
+    this.bankSaving.set(true);
+    this.bankError.set(null);
+    this.bankSavedOn.set(null);
+    try {
+      const saved = await firstValueFrom(
+        this.service.updateSettings({ bankConnectionsEnabled: on, version: current.version }),
+      );
+      this.settings.set(saved);
+      this.bankSavedOn.set(saved.bankConnectionsEnabled === true);
+    } catch (thrown) {
+      this.bankError.set(asApiError(thrown));
+      try {
+        this.settings.set(await firstValueFrom(this.service.settings()));
+      } catch {
+        // The alert already says the save failed; a second one adds nothing to act on.
+      }
+    } finally {
+      this.bankSaving.set(false);
     }
   }
 

@@ -28,6 +28,8 @@ public final class HealthResponses {
      * @param uptimeSeconds since this server process started; never negative
      * @param databaseDiskVisible false: the api cannot see the database's disk (see {@code
      *     backup.databaseDisk} for the figure as of the last backup)
+     * @param connectionsKeySource {@code ENVIRONMENT}, {@code MANAGED} or {@code UNAVAILABLE}:
+     *     where the connections key came from (ADR-0077). Added in 0.8.0
      */
     public record SystemHealthResponse(
             Instant checkedAt,
@@ -42,7 +44,8 @@ public final class HealthResponses {
             BackupResponse backup,
             List<JobResponse> jobs,
             List<WarningResponse> warnings,
-            ThresholdsResponse thresholds) {
+            ThresholdsResponse thresholds,
+            String connectionsKeySource) {
 
         static SystemHealthResponse of(SystemHealthView view) {
             long uptime = Duration.between(view.startedAt(), view.checkedAt()).toSeconds();
@@ -63,7 +66,8 @@ public final class HealthResponses {
                             .toList(),
                     new ThresholdsResponse(
                             view.thresholds().backupStaleAfterHours(),
-                            view.thresholds().diskFreeWarningPercent()));
+                            view.thresholds().diskFreeWarningPercent()),
+                    view.connectionsKeySource().name());
         }
     }
 

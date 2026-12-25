@@ -11,6 +11,17 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 
 ## [Unreleased]
 
+### What's new
+
+- Bank connections now have an on/off switch in Admin, like the other settings, on the web and your phone. (#158)
+- Bank connections no longer need a key added to the server's settings file: the server makes and keeps its own. (#158)
+
+### Upgrading
+
+- If your settings file already has a bank connections key, nothing changes: it is still used, and banks you linked keep syncing.
+- Otherwise the server makes its own key the first time it starts, and an administrator turns bank connections on in Admin.
+- The server keeps that key in a storage area of its own that backups leave out on purpose. Moving to a new machine means reconnecting banks, or copying the key across.
+
 ## [0.7.0] - 2026-12-24
 
 ### What's new

@@ -6,7 +6,7 @@
   and checks and restores only that. The Proxmox VM script is still untested on a real Proxmox
   host (see Testing notes).
 - **Owner:** Repository owner
-- **Last updated:** 2026-11-28
+- **Last updated:** 2026-12-25 (the key volume, ADR-0077)
 - **Related:** ADR-0016 (self-hosted; upgrades and backups are features), ADR-0007 (Flyway),
   ADR-0026 (the owner is the operator), ADR-0030 (the runtime cannot change the schema),
   ADR-0038 (an imported file is never stored), `docs/architecture/security-model.md`,
@@ -44,9 +44,14 @@ backups features, not afterthoughts. This is that feature.
 
 ### What is backed up
 
-1. **The database is the only state.** The stack has one volume, `db-data`. The api and web
-   containers hold nothing: imported files are never stored (ADR-0038) and there is no upload
-   directory. A backup is a `pg_dump` of the one database.
+1. **The database is the only state that is backed up.** The stack has two volumes: `db-data`,
+   and `budgetowl-keys`, which holds only the connections key the server makes itself (ADR-0077)
+   and is **deliberately not backed up**, so a backup cannot open a bank credential or a
+   notification address. The api and web containers hold nothing else: imported files are never
+   stored (ADR-0038) and there is no upload directory. A backup is a `pg_dump` of the one database.
+   `docker compose down -v` deletes the key with the database; after a restore onto a new machine,
+   connections show *key unavailable* until the old key is put in that machine's `.env` as
+   `BUDGETOWL_CONNECTIONS_KEY`, or each bank is reconnected.
 2. **`.env` is not in the backup and is not needed to restore.** Role passwords are cluster-level
    and `pg_dump` does not include them, so a restore works on a new install with a new `.env`.
    The operator keeps a copy of `.env` in a password manager because it is the only copy of the
@@ -297,9 +302,10 @@ the script, so neither command can reach the real instance.
     release in `pom.xml`, which must equal `VERSION`. Then
     `docker compose pull db`. **Images are built locally today**; none are published, so
     `docker compose pull` fails for api and web. `--no-build` uses images already present.
-    Before building, a `.env` with no `BUDGETOWL_CONNECTIONS_KEY` line gets a generated one
-    ([bank-connections.md](bank-connections.md) rule 3a): never printed, existing lines untouched,
-    the file's mode kept. The key is not in backups.
+    It adds nothing to `.env` (0.8.0, ADR-0077): the server makes and keeps its own connections
+    key, and a `BUDGETOWL_CONNECTIONS_KEY` already there is left as it is and still wins
+    ([bank-connections.md](bank-connections.md) rule 3a). A key added there after the server made
+    its own would replace it, which is why the 0.7.0 step that added one is gone.
 28. `docker compose up -d`, then wait up to 300 s for the api to be healthy. Flyway runs every new
     migration as the api starts, and the api is healthy only after all of them succeed.
     Once healthy it prints the sections of `CHANGELOG.md` above the one for the version it
@@ -441,7 +447,8 @@ the script, so neither command can reach the real instance.
       if they are wiped: `systemctl restart docker`;
     - turns on unattended security upgrades;
     - clones the repository and checks the commit (rule 35);
-    - generates `.env` on the VM (0600, never replacing one);
+    - generates `.env` on the VM (0600, never replacing one), with no connections key: the server
+      makes its own (ADR-0077);
     - builds and starts the stack;
     - **makes the signing key** (`/etc/budgetowl/backup-signing-key`, owned by the operator,
       0600), and writes `backup.env` with keep 14/8/12;
@@ -477,6 +484,8 @@ None. Documented for the operator in `userguide/installing.md` (sections 1, 2, 5
   own password hash.
 - The signing key.
 - The database passwords in `.env`.
+- The connections key, in the `budgetowl-keys` volume (or `.env`), which opens every bank
+  credential and notification address in the database. Never in a backup.
 - The live database.
 - On Proxmox, the hypervisor.
 

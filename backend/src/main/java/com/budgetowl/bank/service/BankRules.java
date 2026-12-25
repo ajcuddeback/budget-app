@@ -5,6 +5,7 @@ import com.budgetowl.bank.persistence.BankConnectionRepository;
 import com.budgetowl.common.ConflictException;
 import com.budgetowl.common.ErrorCode;
 import com.budgetowl.common.NotFoundException;
+import com.budgetowl.instance.persistence.InstanceSettingsRepository;
 import java.util.UUID;
 import org.springframework.stereotype.Component;
 
@@ -15,11 +16,17 @@ class BankRules {
     private final SecretSealer sealer;
     private final BankConnectionRepository connections;
     private final ConnectionGuard guard;
+    private final InstanceSettingsRepository settings;
 
-    BankRules(SecretSealer sealer, BankConnectionRepository connections, ConnectionGuard guard) {
+    BankRules(
+            SecretSealer sealer,
+            BankConnectionRepository connections,
+            ConnectionGuard guard,
+            InstanceSettingsRepository settings) {
         this.sealer = sealer;
         this.connections = connections;
         this.guard = guard;
+        this.settings = settings;
     }
 
     /** Rule 1: without a key only listing and disconnect work. */
@@ -27,6 +34,27 @@ class BankRules {
         if (!sealer.isConfigured()) {
             throw notConfigured();
         }
+    }
+
+    /**
+     * Rule 1: before anything that talks to the bank, a key and the administrator's switch
+     * (ADR-0077). With the switch off, what is stored stays usable; only the bank is not asked.
+     */
+    void requireSwitchedOn() {
+        requireConfigured();
+        if (!switchedOn()) {
+            throw switchedOff();
+        }
+    }
+
+    /** The administrator's switch, read on its own (ADR-0077). */
+    boolean switchedOn() {
+        return settings.findBankConnectionsEnabled().orElse(false);
+    }
+
+    static ConflictException switchedOff() {
+        return new ConflictException(
+                ErrorCode.BANK_CONNECTIONS_OFF, "bank connections are switched off");
     }
 
     static ConflictException notConfigured() {

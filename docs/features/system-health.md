@@ -2,7 +2,7 @@
 
 - **Status:** Shipped — API, web, phone, deploy script and user guide (#70, 0.7.0)
 - **Owner:** Repository owner
-- **Last updated:** 2026-12-24 (bank sync and the house price index registered as jobs)
+- **Last updated:** 2026-12-25 (where the connections key comes from, ADR-0077)
 - **Related:** ADR-0070 (this page), ADR-0029 (one administrator), ADR-0030 (the runtime cannot
   change the schema), ADR-0016 (no service we operate), [admin-console.md](admin-console.md),
   [deployment.md](deployment.md)
@@ -50,6 +50,11 @@ read-only, for the administrator only.
    was built at start-up, and `uptimeSeconds` is never negative; `checkedAt` is the clock's
    instant; `timeZone` is the instance's zone (ADR-0053), `UTC` until one is chosen, with
    `timeZoneChosen` saying which.
+   **Where the connections key comes from** (ADR-0077), `connectionsKeySource`: `MANAGED` ("Kept by
+   this server"), `ENVIRONMENT` ("From the server's settings file") or `UNAVAILABLE` ("Unavailable.
+   The server's log says why"): one line, and the only place either client says where the key
+   comes from. Never the key, its id or the key file's path. A server older than
+   0.8.0 sends none, and a value a client does not know shows nothing; both clients.
 6. **The last backup is a record the host writes** (see *Backup record*, below). No file:
    `state: NONE`, shown as **No backup record**. A file that is not a record: `UNREADABLE`, and none
    of its content is repeated.
@@ -68,7 +73,8 @@ read-only, for the administrator only.
    `everySeconds`. The record is **in memory**: after a restart a job reads "Not run
    yet", and the page says the list starts with the server.
    - `SUCCEEDED` — it did its work or found none. `SKIPPED` — it is switched off (metal prices
-     until the administrator turns them on; bank sync on a server with no connections key;
+     until the administrator turns them on; bank sync while its Admin switch is off or the server
+     has no connections key (ADR-0077);
      investment prices until the switch is on and the server has its Tiingo key), shown
      as **Off**, and an Off job is never overdue because it still runs on time. `PARTLY_FAILED` — some of the work failed (one metal refused or unreachable; one
      household's history not rebuilt; one bank connection the provider failed, or that threw; one ticker the

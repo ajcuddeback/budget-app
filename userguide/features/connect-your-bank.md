@@ -75,19 +75,23 @@ in and changes nothing. Carry on with [Link your bank accounts](link-your-bank-a
 
 ## Bank connections are off
 
-If you see this, your server doesn't have the secret key it uses to lock your bank connection
-away. Only the person who looks after the server can fix it.
+If you see this, bank connections haven't been turned on for your server yet. Only its
+administrator can turn them on, in **Admin**.
 
-If you're a Member or Viewer, you see **Ask whoever runs your Budget Owl server to turn on bank
-connections.**
+If that's not you, you see _"Bank connections are off until whoever runs your server turns them
+on."_
 
-![Bank connections are off, with the line Ask whoever runs your Budget Owl server to turn on bank connections.](../images/connect-your-bank--off-member.png)
+![Bank connections saying they are off until whoever runs your server turns them on.](../images/connect-your-bank--off-member.png)
 
-Owners, and the person who runs the server, see what to do:
+The administrator sees _"Bank connections are off until you turn them on in Admin."_ If that's
+you, see [Turn on bank connections](turn-on-bank-connections.md).
 
-![A panel saying Bank connections are off, naming the setting BUDGETOWL_CONNECTIONS_KEY and the command deploy/upgrade.sh --no-pull.](../images/connect-your-bank--off.png)
+![Bank connections saying they are off until you turn them on in Admin.](../images/connect-your-bank--off.png)
 
-If that's you, see [Turn on bank connections](../installing.md#turn-on-bank-connections).
+Any connection made before stays listed, with **Disconnect**, and what it brought in stays. The
+mobile app says the same:
+
+![Bank connections in the app saying they are off until you turn them on in Admin, with the connection still listed and Disconnect.](../images/connect-your-bank--phone-off.png)
 
 ## Things that can go wrong
 

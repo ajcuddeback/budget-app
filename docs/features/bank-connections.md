@@ -3,9 +3,10 @@
 - **Status:** In progress. Phases A (keys, sealing, the SimpleFIN client), B (the engine and
   API), B2 (use the bank's row) and C (the web screens) are built
 - **Owner:** Repository owner
-- **Last updated:** 2026-12-23 (investment links, #99)
+- **Last updated:** 2026-12-25 (the Admin switch and the server's own key, #158, ADR-0077)
 - **Related:** [ADR-0020](../adr/0020-bank-connections-use-user-credentials.md) (your own credentials, read-only,
-  opt-in), [ADR-0066](../adr/0066-bank-connections-simplefin-first-credentials-sealed-with-an-instance-key.md)
+  opt-in), [ADR-0077](../adr/0077-the-server-keeps-the-connections-key-in-its-own-key-file.md) (the key file and the switch),
+  [ADR-0066](../adr/0066-bank-connections-simplefin-first-credentials-sealed-with-an-instance-key.md)
   (SimpleFIN, sealing, SSRF), [file-import.md](file-import.md) (duplicate rules reused here),
   [accounts.md](accounts.md) (Correct balance), [weekly-check-in.md](weekly-check-in.md), [goals.md](goals.md),
   [deployment.md](deployment.md)
@@ -27,12 +28,23 @@ It uses your own SimpleFIN account, can only read, and your instance talks to Si
 
 ### Turning it on
 
-1. **Off unless the instance has a connections key** (`BUDGETOWL_CONNECTIONS_KEY`). Without one,
-   the Bank connections screen says how to enable it and offers nothing else, except listing and
-   **Disconnect** for connections that already exist. A key that is set but not 32 bytes of base64
-   stops the server at startup; it is never treated as "off". An empty value means no key; a value
-   of only spaces is malformed; spaces around a key are ignored. A previous key with no current key
-   leaves the feature off.
+1. **Off until the administrator turns it on, and only with a usable key** (ADR-0077). The switch
+   is **Bank connections** in Admin → This instance (`bankConnectionsEnabled`, V84), on the web and
+   the phone, like the other integrations: off on a new install, and turned on by V84 where any
+   household already had a connection. Turning it on needs a usable key (`422
+   bank-connections-no-key`). **Off**, nothing talks to the bank: the notice, connect, reconnect,
+   listing the bank's accounts, saving links, Resume and Sync now answer `409 bank-connections-off`,
+   and the schedule skips (System health shows Bank sync as Off). Everything stored stays and stays
+   usable: the list, the questions, Use the bank's row, changing Sync from, unlinking and
+   Disconnect. The Banks screen says so in one sentence: to the administrator, that it is off until
+   they turn it on in Admin; to everyone else, that it is off until whoever runs the server turns
+   it on.
+   **The key** is `BUDGETOWL_CONNECTIONS_KEY` when it is set, else the server's own (rule 3a).
+   Without a usable one (rare: the key folder could not be used), the screen says so, the switch
+   cannot be turned on, and only listing and **Disconnect** work. A variable that is set but not 32
+   bytes of base64 stops the server at startup; it is never treated as "off". An empty value means
+   not set; a value of only spaces is malformed; spaces around a key are ignored. A previous key
+   with no current key does nothing.
 2. **No outbound call, ever, until an owner connects.** With a key and no connection, nothing is
    scheduled. The status endpoint never calls out. Provider calls go **directly** from the server:
    no HTTP proxy is used, so the server needs direct egress to the bridge on port 443.
@@ -40,21 +52,31 @@ It uses your own SimpleFIN account, can only read, and your instance talks to Si
    reconnect: you use your own SimpleFIN account under its terms; you are responsible for securing
    your instance; access is read-only; Budget Owl's makers never see your data; **every household
    member sees everything synced**. Who, when and which text version are recorded.
-3a. **The key lives in `.env`.** The Proxmox bootstrap generates it for a new install.
-   `deploy/upgrade.sh` appends one if missing: it never prints it, never changes an existing value,
-   keeps the file's mode and copes with a missing trailing newline. A hand install follows
-   `.env.example`. An existing line is left alone even when empty (`KEY=`, `KEY: value` and a leading byte order
-    mark all count), and nothing is added when the variable is set in the shell. An upgrade runs the script that was
-    there before it, so the key is added by the first upgrade *after* the one that brings this
-    feature (or by running `upgrade.sh --no-pull` again). **`backup.sh` archives do not contain it** (deployment rule 2): keep it with the
-   copy of `.env` in a password manager. A whole-VM backup (vzdump) does contain it, beside the
-   database.
+3a. **The server keeps its own key** (ADR-0077). With no `BUDGETOWL_CONNECTIONS_KEY`, it reads
+   `connections.key` in its key folder (`BUDGETOWL_KEY_DIR`, default `/var/lib/budgetowl/keys`; in
+   Docker the `budgetowl-keys` volume, mounted only into the api), and makes one there the first
+   time: 32 random bytes as base64, mode `0600`, in a folder of mode `0700`, written to a temporary
+   file and linked into place only if there is still none. The folder must be the server's or
+   root's and writable by nobody else, as must every folder above it unless root's and sticky; the
+   file must be a regular file, the server's, with no group or other bits. Otherwise the feature is
+   unavailable, the server still starts, and one log line says why. An existing file is never
+   replaced. **The variable still wins**, so a 0.7.0 install whose `.env` has one keeps using it;
+   with both, the log says the file is not used. `deploy/upgrade.sh` no longer adds a key to `.env`
+   (a key added after the server made its own would replace it) and never removes one; the Proxmox
+   bootstrap writes none. Only where the key comes from is shown, on System health
+   (`ENVIRONMENT`, `MANAGED`, `UNAVAILABLE`): never the key, its id or the path. **No backup
+   contains it**: `backup.sh` dumps the database only, and the volume is not in it (deployment rule
+   2). `docker compose down -v` deletes it. To move to a new machine, copy it into the new
+   machine's `.env` as `BUDGETOWL_CONNECTIONS_KEY`, or reconnect each bank there. A whole-VM backup
+   (vzdump) does contain it, beside the database.
 3b. **A wrong or missing key destroys nothing.** A connection sealed under a key the server does not
    have shows `KEY_UNAVAILABLE` and is not synced. Its ciphertext is never deleted or overwritten
    for that reason, Disconnect still works, and when the right key returns, syncing resumes without
    reconnecting.
-3c. **Rotating:** set the new key, and the old one as `BUDGETOWL_CONNECTIONS_KEY_PREVIOUS`. Rows are
-   re-encrypted at startup, one at a time, each atomically; running it twice changes nothing.
+3c. **Rotating:** set the new key as `BUDGETOWL_CONNECTIONS_KEY`, and the old one (the variable's,
+   or the content of the server's key file) as `BUDGETOWL_CONNECTIONS_KEY_PREVIOUS`. Rotation is
+   environment-only (ADR-0077). Rows are re-encrypted at startup, one at a time, each atomically;
+   running it twice changes nothing.
 3d. **If the key or the access URL may be exposed:** disable the token at SimpleFIN, reconnect with
    a new one, then rotate the key. Rotation does nothing for backups already taken.
 
@@ -399,7 +421,7 @@ household's id is `404`; a disallowed role is `403`.
 
 | Method | Path | Purpose | Who |
 |---|---|---|---|
-| `GET` | `/api/bank-connections/status` | key configured, caller has acknowledged, needs-you count | any member |
+| `GET` | `/api/bank-connections/status` | key configured, switched on (`enabled`, 0.8.0; absent reads as on), caller has acknowledged, needs-you count | any member |
 | `POST` | `/api/bank-connections/acknowledgement` | record it | `OWNER` |
 | `POST` | `/api/bank-connections` | `{ "setupToken" }`; claim and seal. `201` | `OWNER` |
 | `PUT` | `/api/bank-connections/{id}/credential` | reconnect with a new setup token | `OWNER` |
@@ -538,8 +560,12 @@ Web and phone ship every screen, with existing components and tokens.
 `frontend/src/app/features/bank/`. The pages are `/bank-connections` (the nav item **Banks**),
 `/bank-connections/{id}/accounts` (Link accounts) and `/bank-connections/questions`.
 
-- With no key, only an `OWNER` or the instance administrator is shown how to set one; everyone else
-  is told to ask whoever runs the server.
+- Switched off (`enabled: false`), the page shows one sentence and no control: to the instance
+  administrator *Bank connections are off until you turn them on in Admin.*; to everyone else
+  *Bank connections are off until whoever runs your server turns them on.* Existing connections
+  are listed with **Disconnect** only. With no usable key, the administrator reads *Bank
+  connections can't be used until this server can make its key; its log says why.* Nobody is
+  shown a command or a variable.
 - The setup token field is obscured, is cleared as it is sent, and is posted without the retry
   store that would keep its body in memory.
 - Reconnecting a connection another owner made is confirmed first: it replaces theirs.
@@ -591,7 +617,8 @@ Web and phone ship every screen, with existing components and tokens.
   removing the bank's copy asks first. **Record a new one** sends `bankRowsDeclined`.
 - An account opened with the bank's balance offers no move, and its Sync from starts no earlier
   than `openedFromBankOn`.
-- With no key, only an owner or instance administrator is shown the upgrade command.
+- Switched off, or with no usable key, the same one sentence as the web's, in a notice. A server
+  older than 0.8.0 sends no `enabled`, which reads as on.
 - Calls that ask the bank wait 60 s, saving links 90 s, and none is retried. The setup token lives
   only in its field, which is emptied when sent.
 - Deleting a linked account that the server refuses (`409 account-bank-linked`) offers the way to
@@ -676,7 +703,7 @@ position; the SimpleFIN request quota.
 | C9 | A total deadline (30 s) for the whole exchange, name lookup included (not per read, as ADR-0050); no `Accept-Encoding`, or a cap on decompressed bytes; 10 MB answers, 4 KB for the claim; JSON depth, string and number limits; at most 100 accounts, ids of at most 255 characters, names cut to 100 and row text to 500, 10,000 rows per link | `SimpleFinHttpClient`, `SimpleFinParser` |
 | C10 | Access URL held in a type with a redacted `toString`; userinfo split into an `Authorization` header before the HTTP client sees the URL; provider failures recorded as class and status only, with no message, cause chain or body; setup token never stored | `Secret` type; `SimpleFinHttpClient`, `HttpClientLogSilencer` (the HTTP library logs tokens and bodies at `DEBUG`, so its logging below `WARN` is dropped whatever is configured) |
 | C11 | No DTO carries token or URL; provider error text capped, never logged; phone obscures the field and never persists, queues or crash-logs it | response DTOs; `BankConnectionService`; Flutter connect screen |
-| C12 | AES-256-GCM, random nonce, AAD = purpose, version, provider, connection id and household id; key only in the environment | `SecretSealer` |
+| C12 | AES-256-GCM, random nonce, AAD = purpose, version, provider, connection id and household id; key only in the environment or the server's own key file (ADR-0077), never the database or a backup | `SecretSealer`, `ConnectionsKeyFile` |
 | C13 | Key id = first 8 bytes of SHA-256 over a purpose label and the key; per-row, atomic, idempotent re-encryption (`WHERE key_id = old`); a missing key never deletes or overwrites; disconnect needs no key | `SecretSealer`, `BankKeyRotation` |
 | C14 | Text must match `^[+-]?\d{1,15}(\.\d{1,4})?$` (the typed-entry limit) **before** `new BigDecimal`, for amounts and balances; reject future dates and `posted=0`; ISO currency only, never fetched | `SimpleFinParser`; `NUMERIC(19,4)` |
 | C15 | Strip control and bidirectional/format characters; cap length | `SimpleFinParser` |
@@ -795,6 +822,7 @@ The security tests are in the table under *Security considerations*. Also:
 - Every write test asserts the **account balance**, not only rows.
 - Identical purchases on consecutive days both arrive.
 - A held row changes no balance until answered; each answer's balance effect.
-- No key, or no connection: no outbound call.
-- Migrations are tested on the demo fixtures; `upgrade.sh` on an `.env` with no trailing newline,
-  keeping its mode and printing no key.
+- No key, no connection, or the switch off: no outbound call (`BankSwitchIT`).
+- Migrations are tested on the demo fixtures; V84's backfill with and without a connection
+  (`BankConnectionsSwitchUpgradeIT`). The key file's rules are `ConnectionsKeyFileTest`; the
+  volume, its modes and a restart keeping the key are `tools/deploy-check.sh`.

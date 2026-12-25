@@ -316,6 +316,14 @@ export const DEMO_PROBLEMS = {
     code: 'not-instance-admin',
     correlationId: 'demo0000000000000000000000000011',
   },
+  bankConnectionsNoKey: {
+    type: 'https://budgetowl.app/errors/bank-connections-no-key',
+    title: "Bank connections need the server's key first",
+    status: 422,
+    code: 'bank-connections-no-key',
+    params: { field: 'bankConnectionsEnabled' },
+    correlationId: 'demo0000000000000000000000000077',
+  },
   passwordLoginLocked: {
     type: 'https://budgetowl.app/errors/password-login-locked',
     title: 'Password sign-in cannot be turned off yet',
@@ -419,6 +427,10 @@ export const DEMO_INSTANCE_SETTINGS = {
   notificationsConfigured: true as boolean,
   // Calendar links (ADR-0075): on, so Preferences can show the card; a spec turns it off.
   calendarFeedsEnabled: true as boolean,
+  // Bank connections (ADR-0077): on, so the Banks screens show; the server has its key. A spec
+  // turns the switch off, or takes the key away.
+  bankConnectionsEnabled: true as boolean,
+  bankConnectionsConfigured: true as boolean,
   // Chosen, so a capture never moves the zone by itself: the console sets an unchosen one from
   // the device it is opened on.
   timeZone: 'America/New_York' as string | null,
@@ -550,6 +562,8 @@ export const DEMO_SYSTEM_HEALTH = {
   ],
   warnings: [] as { code: string; job: string | null }[],
   thresholds: { backupStaleAfterHours: 48, diskFreeWarningPercent: 10 },
+  // Where the connections key comes from (ADR-0077); never the key.
+  connectionsKeySource: 'MANAGED',
 };
 
 /** The same server three days after its last backup, its database disk nearly full, a job failing. */

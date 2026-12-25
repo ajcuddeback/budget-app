@@ -823,4 +823,89 @@ describe('AdminPage', () => {
       expect(text(fixture)).not.toContain('VIN lookup');
     });
   });
+
+  describe('bank connections (#158)', () => {
+    const OFF: InstanceSettings = {
+      ...FRESH,
+      bankConnectionsEnabled: false,
+      bankConnectionsConfigured: true,
+    };
+
+    it('says what the server would ask, and of whom, before it is on', async () => {
+      const fixture = await render({ settings: OFF });
+
+      expect(text(fixture)).toContain('Bank connections');
+      expect(text(fixture)).toContain('Off. This server asks no bank for anything.');
+      expect(text(fixture)).toContain('links their own SimpleFIN account on the Banks page');
+      // Where the key comes from is System health's to say, not this switch's.
+      expect(text(fixture)).not.toContain('key that locks');
+      expect(buttonNamed(root(fixture), 'Turn on bank connections')).toBeTruthy();
+    });
+
+    it('turns them on with the version it read, and nothing else', async () => {
+      const fixture = await render({ settings: OFF });
+      admin.updateSettings.mockReturnValue(
+        of({ ...OFF, bankConnectionsEnabled: true, version: OFF.version + 1 }),
+      );
+
+      buttonNamed(root(fixture), 'Turn on bank connections').click();
+      await settle(fixture);
+
+      expect(admin.updateSettings).toHaveBeenCalledWith({
+        bankConnectionsEnabled: true,
+        version: OFF.version,
+      } satisfies UpdateSettingsRequest);
+      expect(text(fixture)).toContain('Bank connections are on.');
+      expect(text(fixture)).toContain('On. Owners can link their household’s bank accounts.');
+      expect(buttonNamed(root(fixture), 'Turn off bank connections')).toBeTruthy();
+    });
+
+    it('turns them off, and says what stays', async () => {
+      const ON: InstanceSettings = { ...OFF, bankConnectionsEnabled: true };
+      const fixture = await render({ settings: ON });
+      admin.updateSettings.mockReturnValue(
+        of({ ...ON, bankConnectionsEnabled: false, version: ON.version + 1 }),
+      );
+
+      expect(text(fixture)).toContain('Connections and synced transactions stay');
+      buttonNamed(root(fixture), 'Turn off bank connections').click();
+      await settle(fixture);
+
+      expect(lastPatch()).toEqual({ bankConnectionsEnabled: false, version: ON.version });
+      expect(text(fixture)).toContain('Bank connections are off.');
+    });
+
+    it('offers no switch without a usable key, and says why in one line', async () => {
+      const fixture = await render({
+        settings: { ...OFF, bankConnectionsConfigured: false },
+      });
+
+      expect(
+        root(fixture).querySelector('[data-testid="bank-connections-no-key"]')?.textContent,
+      ).toContain('this server couldn’t make its key');
+      expect(text(fixture)).not.toContain('Turn on bank connections');
+    });
+
+    it('explains a refusal and re-reads the settings', async () => {
+      const fixture = await render({ settings: OFF });
+      admin.updateSettings.mockReturnValue(
+        throwError(() => apiError(422, 'bank-connections-no-key')),
+      );
+      admin.settings.mockReturnValue(of({ ...OFF, bankConnectionsConfigured: false }));
+
+      buttonNamed(root(fixture), 'Turn on bank connections').click();
+      await settle(fixture);
+
+      expect(text(fixture)).toContain('Bank connections need the server’s key first.');
+      expect(admin.settings).toHaveBeenCalledTimes(2);
+      expect(text(fixture)).not.toContain('Turn on bank connections');
+    });
+
+    it('offers no switch to a server that does not have one', async () => {
+      const fixture = await render();
+
+      expect(text(fixture)).not.toContain('Turn on bank connections');
+      expect(text(fixture)).not.toContain('Bank connections');
+    });
+  });
 });

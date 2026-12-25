@@ -2,7 +2,7 @@
 
 - **Status:** Shipped — API, web, phone and user guide (0.7.0, #152)
 - **Owner:** Repository owner
-- **Last updated:** 2026-12-24
+- **Last updated:** 2026-12-25 (the server keeps its own key, ADR-0077)
 - **Related:** ADR-0074, ADR-0066 (the instance key), ADR-0016, ADR-0050, ADR-0070 (System health),
   [bills-and-income.md](bills-and-income.md), [bank-connections.md](bank-connections.md),
   [admin-console.md](admin-console.md)
@@ -34,9 +34,11 @@ something is due, never what or how much.
 1. **Off by default.** `instance_settings.notifications_enabled` (V79) is false on every install,
    fresh or upgraded. With it off, nothing is sent, the job does nothing, and members' settings are
    kept but cannot be changed.
-2. **Needs the instance key.** Destinations are sealed with `BUDGETOWL_CONNECTIONS_KEY` (ADR-0066).
-   With no key, the switch cannot be turned on (`422 notifications-no-key`) and Admin says how to add
-   one. Turning it off is always allowed.
+2. **Needs the instance key.** Destinations are sealed with the connections key (ADR-0066):
+   `BUDGETOWL_CONNECTIONS_KEY` when set, else the key file the server makes and keeps itself
+   (ADR-0077), so a key is almost always there. With none (the key folder could not be used), the
+   switch cannot be turned on (`422 notifications-no-key`) and Admin says so. Turning it off is
+   always allowed.
 3. **Servers on the home network are an allowlist the administrator types,**
    `notifications_lan_hosts`, empty by default: at most 10 exact `host` or `host:port` entries
    (`ntfy.lan`, `192.168.1.20:8080`, `[fd00::5]:8443`). An entry without a port means the scheme's
@@ -256,7 +258,7 @@ holding a database backup.
 | A6 | Member B reads or changes member A's destination | **Real.** No id in any path: every route acts on the caller's own row (`user_id` from the security context). The response never carries the URL or token, even to its owner |
 | A7 | A `VIEWER` uses this to write household data | Ruled out: nothing here writes household data; the alerts read through the services a `VIEWER` already reads. A `VIEWER` may write their own notification settings by design (rule 10) |
 | A8 | A non-administrator subscribes to System health | **Real** (job names and failure timing are instance information). `403 not-instance-admin`; checked again at every send |
-| A9 | A database backup or dump yields the topic, token, webhook | **Real.** AES-256-GCM under the instance key from the environment, AAD binding purpose, member and household (ADR-0074), so a ciphertext copied to another member's row does not open |
+| A9 | A database backup or dump yields the topic, token, webhook | **Real.** AES-256-GCM under the instance key from the environment or the server's key file (never in a backup, ADR-0077), AAD binding purpose, member and household (ADR-0074), so a ciphertext copied to another member's row does not open |
 | A10 | A secret leaks into a log or an error | **Real.** `Secret`'s `toString` is redacted; exception messages from the HTTP client are never logged (the type only); Apache HttpClient's own logging is silenced below `WARN` (as ADR-0066); a validation error names the field, never the value |
 | A11 | The token is sent to a different host, or downgraded to `http`, after the member edits the server | **Real.** `keepToken` only with the same scheme, host and port, compared on the opened saved URL (rule 8) |
 | A12 | Spam a destination through *Send a test*, or map the network by its answers or timing | **Real, bounded.** One test per 10 seconds per member; an unreachable or refused test always takes the full deadline, so its timing says nothing; codes are coarse (no "connection refused" versus "timeout"); a name that resolves to an unlisted private address reads as unreachable, the same as a name that does not resolve, so internal names cannot be mapped; private addresses need an entry on the administrator's list, which members are not shown |

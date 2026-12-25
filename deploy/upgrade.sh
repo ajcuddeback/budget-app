@@ -104,8 +104,10 @@ fi
 new_rev=$(git rev-parse --short HEAD 2>/dev/null || echo unknown)
 log "Code: $old_rev -> $new_rev"
 
-# A key for bank connections, for an install made before there was one.
-ensure_connections_key .env
+# The bank connections key: nothing to do. The server makes and keeps its own (ADR-0077), and a
+# BUDGETOWL_CONNECTIONS_KEY already in .env is left exactly as it is and still wins. Nothing is
+# added to .env any more: a key added there now would replace the one the server made, and every
+# connection sealed under that one would stop until it was removed again.
 
 # 3. Images. Budget Owl's images are built here from the checkout; they are not published to a
 #    registry yet. --pull fetches patched base images (postgres, nginx, the JRE) as it goes.

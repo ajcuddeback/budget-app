@@ -17,10 +17,15 @@ import org.springframework.context.annotation.Configuration;
 @EnableConfigurationProperties(BankConnectionsProperties.class)
 public class BankConnectionsConfig {
 
-    /** Fails startup for a key that is set but malformed. */
+    /**
+     * The variable's key, or else the server's own (ADR-0077). Fails startup for a variable that is
+     * set but malformed; a key file that cannot be used leaves the feature unavailable instead.
+     */
     @Bean
     SecretSealer secretSealer(BankConnectionsProperties properties) {
-        return SecretSealer.fromBase64(properties.key(), properties.keyPrevious());
+        ConnectionsKeyFile.Resolved resolved =
+                new ConnectionsKeyFile().resolve(properties.key(), properties.keyDir());
+        return SecretSealer.fromBase64(resolved.key(), resolved.source(), properties.keyPrevious());
     }
 
     @Bean

@@ -24,6 +24,11 @@ export interface SystemHealth {
   jobs: HealthJob[];
   warnings: HealthWarning[];
   thresholds: { backupStaleAfterHours: number; diskFreeWarningPercent: number };
+  /**
+   * Where the connections key came from (ADR-0077): `ENVIRONMENT`, `MANAGED` or `UNAVAILABLE`.
+   * Never the key. Absent from a server older than 0.8.0.
+   */
+  connectionsKeySource?: string;
 }
 
 export interface HealthSchema {
@@ -96,6 +101,23 @@ const JOB_NAME: Readonly<Record<string, MessageKey>> = {
   VEHICLE_ESTIMATES: 'health.job.VEHICLE_ESTIMATES',
   NOTIFICATIONS: 'health.job.NOTIFICATIONS',
 };
+
+/**
+ * Where the connections key came from, in words (ADR-0077); `null` for a server that sends none,
+ * or a source this client does not know, so nothing is said rather than something wrong.
+ */
+export function connectionsKeySourceKey(source: string | undefined): MessageKey | null {
+  switch (source) {
+    case 'MANAGED':
+      return 'health.connectionsKey.MANAGED';
+    case 'ENVIRONMENT':
+      return 'health.connectionsKey.ENVIRONMENT';
+    case 'UNAVAILABLE':
+      return 'health.connectionsKey.UNAVAILABLE';
+    default:
+      return null;
+  }
+}
 
 /**
  * A job's name. A job registers itself on the server, so a newer server can list

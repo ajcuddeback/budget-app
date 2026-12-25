@@ -3,6 +3,9 @@
 - **Status:** Accepted
 - **Date:** 2026-12-23
 - **Deciders:** Repository owner
+- **Amended by:** [ADR-0077](0077-the-server-keeps-the-connections-key-in-its-own-key-file.md) —
+  the key now comes from the environment or a key file the server makes itself, and an Admin switch,
+  not the key, turns the feature on (decision 2)
 
 ## Context
 

@@ -13,6 +13,8 @@ import { DEMO_ACCOUNTS, DEMO_TRANSACTIONS } from '../fixtures/demo-data.js';
 export type BankOptions = {
   /** `false`: the server has no connections key. */
   configured?: boolean;
+  /** `false`: the administrator has switched bank connections off (ADR-0077). Default on. */
+  enabled?: boolean;
   acknowledged?: boolean;
   /** `none`: nothing connected yet. `restored` / `ownerGone`: suspended. */
   connection?: 'none' | 'linked' | 'restored' | 'ownerGone' | 'someoneElses';
@@ -186,11 +188,13 @@ export async function mockBank(page: Page, options: BankOptions = {}): Promise<B
     links,
     ...(options.investments ? { investments: links.length ? [INVESTMENT_LINK] : [] } : {}),
     syncNowAllowedAt: (options.limited ? '2026-08-20T15:30:00Z' : null) as string | null,
-    syncNowBlockedReason: (over['status'] === 'SUSPENDED'
-      ? 'connection-suspended'
-      : options.limited
-        ? 'rate-limited'
-        : null) as string | null,
+    syncNowBlockedReason: (options.enabled === false
+      ? 'bank-connections-off'
+      : over['status'] === 'SUSPENDED'
+        ? 'connection-suspended'
+        : options.limited
+          ? 'rate-limited'
+          : null) as string | null,
     ...over,
   });
 
@@ -218,6 +222,7 @@ export async function mockBank(page: Page, options: BankOptions = {}): Promise<B
     acknowledged,
     acknowledgementVersion: 1,
     needsYou: questions.length,
+    enabled: options.enabled ?? true,
   });
 
   const accounts = () =>

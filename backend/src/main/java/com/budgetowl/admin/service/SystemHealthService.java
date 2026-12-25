@@ -4,6 +4,7 @@ import com.budgetowl.admin.service.SystemHealthView.Database;
 import com.budgetowl.admin.service.SystemHealthView.Thresholds;
 import com.budgetowl.admin.service.SystemHealthView.Warning;
 import com.budgetowl.admin.service.SystemHealthView.WarningCode;
+import com.budgetowl.bank.service.SecretSealer;
 import com.budgetowl.common.jobs.BackgroundJobs;
 import com.budgetowl.common.jobs.JobResult;
 import com.budgetowl.common.jobs.JobStatus;
@@ -43,6 +44,7 @@ public class SystemHealthService {
     private final BackgroundJobs jobs;
     private final SchemaAtStartup schema;
     private final HealthProperties properties;
+    private final SecretSealer sealer;
     private final Clock clock;
     private final String version;
     private final Instant startedAt;
@@ -54,6 +56,7 @@ public class SystemHealthService {
             BackgroundJobs jobs,
             SchemaAtStartup schema,
             HealthProperties properties,
+            SecretSealer sealer,
             Clock clock,
             @Value("${budgetowl.version}") String version) {
         this.administrators = administrators;
@@ -62,6 +65,7 @@ public class SystemHealthService {
         this.jobs = jobs;
         this.schema = schema;
         this.properties = properties;
+        this.sealer = sealer;
         this.clock = clock;
         this.version = version;
         // Made once, as the application starts: close enough to the process's start, and read
@@ -101,7 +105,8 @@ public class SystemHealthService {
                 warnings(now, backup, failure, statuses),
                 new Thresholds(
                         properties.backupStaleAfter().toHours(),
-                        properties.diskFreeWarningPercent()));
+                        properties.diskFreeWarningPercent()),
+                sealer.source());
     }
 
     /** The clock's zone by its name; the default UTC offset reads as {@code UTC}, not {@code Z}. */

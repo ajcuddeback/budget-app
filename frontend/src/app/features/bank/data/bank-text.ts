@@ -39,6 +39,8 @@ export function syncBlockedBy(connection: BankConnection): MessageKey | null {
   switch (connection.syncNowBlockedReason) {
     case 'connections-not-configured':
       return 'bank.syncBlocked.key';
+    case 'bank-connections-off':
+      return 'bank.syncBlocked.off';
     case 'connection-suspended':
       return 'bank.syncBlocked.suspended';
     case 'sync-in-progress':

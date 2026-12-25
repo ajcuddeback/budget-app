@@ -47,13 +47,12 @@ test('@doc bank connect', async ({ page, doc }) => {
 
 test('@doc bank off', async ({ page, doc }) => {
   doc.guide('connect-your-bank');
-  await stage(page, { configured: false, connection: 'none' });
+  await stage(page, { enabled: false, connection: 'none' });
   await page.goto('/bank-connections');
-  await expect(page.getByRole('heading', { name: 'Bank connections are off' })).toBeVisible();
-  await doc.capture(
-    'off',
-    'Bank connections are off, with what the person who runs the server does.',
-  );
+  await expect(
+    page.getByText('Bank connections are off until you turn them on in Admin.'),
+  ).toBeVisible();
+  await doc.capture('off', 'Bank connections saying they are off until you turn them on in Admin.');
 });
 
 test('@doc bank link', async ({ page, doc }) => {
@@ -365,12 +364,12 @@ test('@doc bank viewer questions', async ({ page, doc }) => {
 
 test('@doc bank off for a member', async ({ page, doc }) => {
   doc.guide('connect-your-bank');
-  await stage(page, { configured: false, connection: 'none' }, 'member');
+  await stage(page, { enabled: false, connection: 'none' }, 'member');
   await page.goto('/bank-connections');
-  await expect(page.getByText('Ask whoever runs your Budget Owl server')).toBeVisible();
+  await expect(page.getByText('until whoever runs your server turns them on')).toBeVisible();
   await doc.capture(
     'off-member',
-    'Bank connections are off, telling a member to ask whoever runs the server.',
+    'Bank connections saying they are off until whoever runs your server turns them on.',
   );
 });
 

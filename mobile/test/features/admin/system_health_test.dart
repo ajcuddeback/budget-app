@@ -82,6 +82,22 @@ void main() {
     expect(find.textContaining("The app can't see the database's disk"), findsOneWidget);
   });
 
+  testWidgets('says where the connections key comes from, and never the key (#158)', (
+    tester,
+  ) async {
+    final (server, _) = await openFromMore(tester, 'Admin');
+    final recorded =
+        fixtureBody('household', state: 'household', path: '/api/admin/health')!
+            as Map<String, Object?>;
+    server.intercept = (method, uri, body) => uri.path == '/api/admin/health'
+        ? (status: 200, body: {...recorded, 'connectionsKeySource': 'MANAGED'})
+        : null;
+    await tapVisible(tester, find.text('Open System health'));
+
+    expect(find.text('Connections key'), findsOneWidget);
+    expect(find.text('Kept by this server'), findsOneWidget);
+  });
+
   testWidgets('back returns to Admin', (tester) async {
     await openHealth(tester);
 
@@ -188,6 +204,11 @@ void main() {
       });
       expect(failed.backup.lastFailure?.reason, 'dump');
       expect(health({}).backup.lastFailure, isNull);
+    });
+
+    test('where the connections key comes from is read, and absent from an older server', () {
+      expect(health({'connectionsKeySource': 'MANAGED'}).connectionsKeySource, 'MANAGED');
+      expect(health({}).connectionsKeySource, isNull);
     });
 
     test('a malformed body is refused rather than half-read', () {

@@ -960,8 +960,8 @@
     "file": "userguide/images/check-your-servers-health--admin-card.png",
     "guide": "check-your-servers-health",
     "caption": "The System health card on the Admin screen, with an Open System health button.",
-    "capturedAt": "2026-12-24",
-    "commit": "582bf22f",
+    "capturedAt": "2026-12-25",
+    "commit": "b3770ed3",
     "viewport": "1280x720"
   },
   {
@@ -969,8 +969,8 @@
     "file": "userguide/images/check-your-servers-health--backups.png",
     "guide": "check-your-servers-health",
     "caption": "The Backups block: when the last backup finished, its size, that it is encrypted, and how much disk space was free.",
-    "capturedAt": "2026-12-24",
-    "commit": "582bf22f",
+    "capturedAt": "2026-12-25",
+    "commit": "b3770ed3",
     "viewport": "1280x720"
   },
   {
@@ -978,8 +978,8 @@
     "file": "userguide/images/check-your-servers-health--failed.png",
     "guide": "check-your-servers-health",
     "caption": "A Worth a look note saying the last backup failed and when, and the Backups block naming the last attempt and why it stopped.",
-    "capturedAt": "2026-12-24",
-    "commit": "582bf22f",
+    "capturedAt": "2026-12-25",
+    "commit": "b3770ed3",
     "viewport": "1280x720"
   },
   {
@@ -987,8 +987,8 @@
     "file": "userguide/images/check-your-servers-health--jobs.png",
     "guide": "check-your-servers-health",
     "caption": "The Background jobs block: each job, how often it runs, when it last ran, and Worked or Off.",
-    "capturedAt": "2026-12-24",
-    "commit": "582bf22f",
+    "capturedAt": "2026-12-25",
+    "commit": "b3770ed3",
     "viewport": "1280x720"
   },
   {
@@ -996,8 +996,8 @@
     "file": "userguide/images/check-your-servers-health--no-backup.png",
     "guide": "check-your-servers-health",
     "caption": "The Backups block saying No backup record, and that disk space shows after a backup.",
-    "capturedAt": "2026-12-24",
-    "commit": "582bf22f",
+    "capturedAt": "2026-12-25",
+    "commit": "b3770ed3",
     "viewport": "1280x720"
   },
   {
@@ -1005,8 +1005,8 @@
     "file": "userguide/images/check-your-servers-health--page.png",
     "guide": "check-your-servers-health",
     "caption": "The whole System health page: nothing needs a look, then Server, Backups, Database and Background jobs.",
-    "capturedAt": "2026-12-24",
-    "commit": "582bf22f",
+    "capturedAt": "2026-12-25",
+    "commit": "b3770ed3",
     "viewport": "1280x720"
   },
   {
@@ -1024,8 +1024,8 @@
     "file": "userguide/images/check-your-servers-health--worth-a-look.png",
     "guide": "check-your-servers-health",
     "caption": "A Worth a look note: the last backup is more than 2 days old, the database disk is nearly full, and net worth history did not finish its last run.",
-    "capturedAt": "2026-12-24",
-    "commit": "582bf22f",
+    "capturedAt": "2026-12-25",
+    "commit": "b3770ed3",
     "viewport": "1280x720"
   },
   {
@@ -1519,18 +1519,18 @@
     "name": "connect-your-bank--off",
     "file": "userguide/images/connect-your-bank--off.png",
     "guide": "connect-your-bank",
-    "caption": "Bank connections are off, with what the person who runs the server does.",
-    "capturedAt": "2026-12-23",
-    "commit": "6b570828",
+    "caption": "Bank connections saying they are off until you turn them on in Admin.",
+    "capturedAt": "2026-12-25",
+    "commit": "b3770ed3",
     "viewport": "1280x720"
   },
   {
     "name": "connect-your-bank--off-member",
     "file": "userguide/images/connect-your-bank--off-member.png",
     "guide": "connect-your-bank",
-    "caption": "Bank connections are off, telling a member to ask whoever runs the server.",
-    "capturedAt": "2026-12-23",
-    "commit": "6b570828",
+    "caption": "Bank connections saying they are off until whoever runs your server turns them on.",
+    "capturedAt": "2026-12-25",
+    "commit": "b3770ed3",
     "viewport": "1280x720"
   },
   {
@@ -1800,6 +1800,80 @@
     "viewport": "1280x720"
   },
   {
+    "name": "estimate-your-cars-value--admin",
+    "file": "userguide/images/estimate-your-cars-value--admin.png",
+    "guide": "estimate-your-cars-value",
+    "caption": "The VIN lookup part of Admin, switched off: it sends the VIN to vpic.nhtsa.dot.gov only when a member taps Look up, and nothing else.",
+    "capturedAt": "2026-12-24",
+    "commit": "eaf9f410",
+    "viewport": "1280x900"
+  },
+  {
+    "name": "estimate-your-cars-value--card-empty",
+    "file": "userguide/images/estimate-your-cars-value--card-empty.png",
+    "guide": "estimate-your-cars-value",
+    "caption": "About this car on the Subaru Outback’s Value history page: no details yet, not estimated, and an Edit details button.",
+    "capturedAt": "2026-12-24",
+    "commit": "eaf9f410",
+    "viewport": "1280x900"
+  },
+  {
+    "name": "estimate-your-cars-value--estimate",
+    "file": "userguide/images/estimate-your-cars-value--estimate.png",
+    "guide": "estimate-your-cars-value",
+    "caption": "Estimate its value for me ticked: a note that it is worked out on your server, Yearly drop 15, and Start from What I paid.",
+    "capturedAt": "2026-12-24",
+    "commit": "eaf9f410",
+    "viewport": "1280x900"
+  },
+  {
+    "name": "estimate-your-cars-value--list",
+    "file": "userguide/images/estimate-your-cars-value--list.png",
+    "guide": "estimate-your-cars-value",
+    "caption": "Subaru Outback on the Vehicles tab with its estimated value and the line Estimated: bought for $32,000.00 in March 2023, about 15% a year.",
+    "capturedAt": "2026-12-24",
+    "commit": "eaf9f410",
+    "viewport": "1280x900"
+  },
+  {
+    "name": "estimate-your-cars-value--lookup",
+    "file": "userguide/images/estimate-your-cars-value--lookup.png",
+    "guide": "estimate-your-cars-value",
+    "caption": "The details form after Look up: the VIN typed in, the note that only the VIN is sent to vpic.nhtsa.dot.gov, and the year, make and model filled in.",
+    "capturedAt": "2026-12-24",
+    "commit": "eaf9f410",
+    "viewport": "1280x900"
+  },
+  {
+    "name": "estimate-your-cars-value--phone",
+    "file": "userguide/images/estimate-your-cars-value--phone.png",
+    "guide": "estimate-your-cars-value",
+    "caption": "About this car in the app: 2021 Subaru Outback Premium, the end of its VIN, what was paid, the estimate, and Edit details.",
+    "capturedAt": "2026-12-24",
+    "commit": "ff5de2d9",
+    "viewport": "390x844",
+    "source": "mobile/test/goldens/png/vehicle-card__light.png"
+  },
+  {
+    "name": "estimate-your-cars-value--phone-estimate",
+    "file": "userguide/images/estimate-your-cars-value--phone-estimate.png",
+    "guide": "estimate-your-cars-value",
+    "caption": "The details sheet in the app, scrolled to the estimate: Estimate its value for me ticked, Yearly drop 15, Start from What I paid, and Save details.",
+    "capturedAt": "2026-12-24",
+    "commit": "ff5de2d9",
+    "viewport": "390x844",
+    "source": "mobile/test/goldens/png/vehicle-sheet-estimate__light.png"
+  },
+  {
+    "name": "estimate-your-cars-value--saved",
+    "file": "userguide/images/estimate-your-cars-value--saved.png",
+    "guide": "estimate-your-cars-value",
+    "caption": "About this car after saving: 2021 SUBARU Outback, bought for $32,000.00, and Estimated: bought for $32,000.00 in March 2023, about 15% a year.",
+    "capturedAt": "2026-12-24",
+    "commit": "eaf9f410",
+    "viewport": "1280x900"
+  },
+  {
     "name": "file-new-rows-with-rules--applied",
     "file": "userguide/images/file-new-rows-with-rules--applied.png",
     "guide": "file-new-rows-with-rules",
@@ -1927,6 +2001,42 @@
     "commit": "ff5de2d9",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/asset-edit-home-index__light.png"
+  },
+  {
+    "name": "get-reminders-on-your-phone--admin",
+    "file": "userguide/images/get-reminders-on-your-phone--admin.png",
+    "guide": "get-reminders-on-your-phone",
+    "caption": "Notifications under This instance on the Admin screen: off, what is sent and to whom, a Turn on notifications button, and the list of servers on your own network, with ntfy.lan on it.",
+    "capturedAt": "2026-12-24",
+    "commit": "8ad77c35",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "get-reminders-on-your-phone--failing",
+    "file": "userguide/images/get-reminders-on-your-phone--failing.png",
+    "guide": "get-reminders-on-your-phone",
+    "caption": "A note saying the last try did not arrive because the server said no (HTTP 401), and when it is tried again.",
+    "capturedAt": "2026-12-24",
+    "commit": "e156eb17",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "get-reminders-on-your-phone--form",
+    "file": "userguide/images/get-reminders-on-your-phone--form.png",
+    "guide": "get-reminders-on-your-phone",
+    "caption": "The Notifications card in Preferences with An ntfy server chosen, the server and topic filled in, the token left blank, and Save where to send.",
+    "capturedAt": "2026-12-24",
+    "commit": "e156eb17",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "get-reminders-on-your-phone--saved",
+    "file": "userguide/images/get-reminders-on-your-phone--saved.png",
+    "guide": "get-reminders-on-your-phone",
+    "caption": "The saved destination shown by its host only, a Test sent note, the Send a test, Change and Remove buttons, and the alerts to choose.",
+    "capturedAt": "2026-12-24",
+    "commit": "e156eb17",
+    "viewport": "1280x720"
   },
   {
     "name": "give-a-transaction-a-category--choose",
@@ -5436,6 +5546,33 @@
     "viewport": "1280x720"
   },
   {
+    "name": "turn-on-bank-connections--no-key",
+    "file": "userguide/images/turn-on-bank-connections--no-key.png",
+    "guide": "turn-on-bank-connections",
+    "caption": "Bank connections in Admin with no button, saying the server couldn’t make its key and that its log says why.",
+    "capturedAt": "2026-12-25",
+    "commit": "b3770ed3",
+    "viewport": "1280x900"
+  },
+  {
+    "name": "turn-on-bank-connections--off",
+    "file": "userguide/images/turn-on-bank-connections--off.png",
+    "guide": "turn-on-bank-connections",
+    "caption": "The Bank connections part of Admin, switched off, saying who links a bank and what the server then asks SimpleFIN.",
+    "capturedAt": "2026-12-25",
+    "commit": "b3770ed3",
+    "viewport": "1280x900"
+  },
+  {
+    "name": "turn-on-bank-connections--on",
+    "file": "userguide/images/turn-on-bank-connections--on.png",
+    "guide": "turn-on-bank-connections",
+    "caption": "Bank connections switched on, with the confirmation and a button to turn them off again.",
+    "capturedAt": "2026-12-25",
+    "commit": "b3770ed3",
+    "viewport": "1280x900"
+  },
+  {
     "name": "turn-on-investment-prices--off",
     "file": "userguide/images/turn-on-investment-prices--off.png",
     "guide": "turn-on-investment-prices",
@@ -5905,116 +6042,6 @@
     "caption": "The preferences screen confirming that they were saved.",
     "capturedAt": "2026-12-11",
     "commit": "dcb2564e",
-    "viewport": "1280x720"
-  },
-  {
-    "name": "estimate-your-cars-value--admin",
-    "file": "userguide/images/estimate-your-cars-value--admin.png",
-    "guide": "estimate-your-cars-value",
-    "caption": "The VIN lookup part of Admin, switched off: it sends the VIN to vpic.nhtsa.dot.gov only when a member taps Look up, and nothing else.",
-    "capturedAt": "2026-12-24",
-    "commit": "eaf9f410",
-    "viewport": "1280x900"
-  },
-  {
-    "name": "estimate-your-cars-value--card-empty",
-    "file": "userguide/images/estimate-your-cars-value--card-empty.png",
-    "guide": "estimate-your-cars-value",
-    "caption": "About this car on the Subaru Outback’s Value history page: no details yet, not estimated, and an Edit details button.",
-    "capturedAt": "2026-12-24",
-    "commit": "eaf9f410",
-    "viewport": "1280x900"
-  },
-  {
-    "name": "estimate-your-cars-value--estimate",
-    "file": "userguide/images/estimate-your-cars-value--estimate.png",
-    "guide": "estimate-your-cars-value",
-    "caption": "Estimate its value for me ticked: a note that it is worked out on your server, Yearly drop 15, and Start from What I paid.",
-    "capturedAt": "2026-12-24",
-    "commit": "eaf9f410",
-    "viewport": "1280x900"
-  },
-  {
-    "name": "estimate-your-cars-value--list",
-    "file": "userguide/images/estimate-your-cars-value--list.png",
-    "guide": "estimate-your-cars-value",
-    "caption": "Subaru Outback on the Vehicles tab with its estimated value and the line Estimated: bought for $32,000.00 in March 2023, about 15% a year.",
-    "capturedAt": "2026-12-24",
-    "commit": "eaf9f410",
-    "viewport": "1280x900"
-  },
-  {
-    "name": "estimate-your-cars-value--lookup",
-    "file": "userguide/images/estimate-your-cars-value--lookup.png",
-    "guide": "estimate-your-cars-value",
-    "caption": "The details form after Look up: the VIN typed in, the note that only the VIN is sent to vpic.nhtsa.dot.gov, and the year, make and model filled in.",
-    "capturedAt": "2026-12-24",
-    "commit": "eaf9f410",
-    "viewport": "1280x900"
-  },
-  {
-    "name": "estimate-your-cars-value--phone",
-    "file": "userguide/images/estimate-your-cars-value--phone.png",
-    "guide": "estimate-your-cars-value",
-    "caption": "About this car in the app: 2021 Subaru Outback Premium, the end of its VIN, what was paid, the estimate, and Edit details.",
-    "capturedAt": "2026-12-24",
-    "commit": "ff5de2d9",
-    "viewport": "390x844",
-    "source": "mobile/test/goldens/png/vehicle-card__light.png"
-  },
-  {
-    "name": "estimate-your-cars-value--phone-estimate",
-    "file": "userguide/images/estimate-your-cars-value--phone-estimate.png",
-    "guide": "estimate-your-cars-value",
-    "caption": "The details sheet in the app, scrolled to the estimate: Estimate its value for me ticked, Yearly drop 15, Start from What I paid, and Save details.",
-    "capturedAt": "2026-12-24",
-    "commit": "ff5de2d9",
-    "viewport": "390x844",
-    "source": "mobile/test/goldens/png/vehicle-sheet-estimate__light.png"
-  },
-  {
-    "name": "estimate-your-cars-value--saved",
-    "file": "userguide/images/estimate-your-cars-value--saved.png",
-    "guide": "estimate-your-cars-value",
-    "caption": "About this car after saving: 2021 SUBARU Outback, bought for $32,000.00, and Estimated: bought for $32,000.00 in March 2023, about 15% a year.",
-    "capturedAt": "2026-12-24",
-    "commit": "eaf9f410",
-    "viewport": "1280x900"
-  },
-  {
-    "name": "get-reminders-on-your-phone--admin",
-    "file": "userguide/images/get-reminders-on-your-phone--admin.png",
-    "guide": "get-reminders-on-your-phone",
-    "caption": "Notifications under This instance on the Admin screen: off, what is sent and to whom, a Turn on notifications button, and the list of servers on your own network, with ntfy.lan on it.",
-    "capturedAt": "2026-12-24",
-    "commit": "8ad77c35",
-    "viewport": "1280x720"
-  },
-  {
-    "name": "get-reminders-on-your-phone--failing",
-    "file": "userguide/images/get-reminders-on-your-phone--failing.png",
-    "guide": "get-reminders-on-your-phone",
-    "caption": "A note saying the last try did not arrive because the server said no (HTTP 401), and when it is tried again.",
-    "capturedAt": "2026-12-24",
-    "commit": "e156eb17",
-    "viewport": "1280x720"
-  },
-  {
-    "name": "get-reminders-on-your-phone--form",
-    "file": "userguide/images/get-reminders-on-your-phone--form.png",
-    "guide": "get-reminders-on-your-phone",
-    "caption": "The Notifications card in Preferences with An ntfy server chosen, the server and topic filled in, the token left blank, and Save where to send.",
-    "capturedAt": "2026-12-24",
-    "commit": "e156eb17",
-    "viewport": "1280x720"
-  },
-  {
-    "name": "get-reminders-on-your-phone--saved",
-    "file": "userguide/images/get-reminders-on-your-phone--saved.png",
-    "guide": "get-reminders-on-your-phone",
-    "caption": "The saved destination shown by its host only, a Test sent note, the Send a test, Change and Remove buttons, and the alerts to choose.",
-    "capturedAt": "2026-12-24",
-    "commit": "e156eb17",
     "viewport": "1280x720"
   }
 ]

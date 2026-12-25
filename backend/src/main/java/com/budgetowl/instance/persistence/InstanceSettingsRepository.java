@@ -62,6 +62,10 @@ public interface InstanceSettingsRepository extends Repository<InstanceSettings,
     @Query("select s.vinLookupEnabled from InstanceSettings s where s.id = 1")
     Optional<Boolean> findVinLookupEnabled();
 
+    /** The bank connections switch, read before anything talks to the bank (ADR-0077). */
+    @Query("select s.bankConnectionsEnabled from InstanceSettings s where s.id = 1")
+    Optional<Boolean> findBankConnectionsEnabled();
+
     /** The calendar links switch, read on every feed fetch (ADR-0075). */
     @Query("select s.calendarFeedsEnabled from InstanceSettings s where s.id = 1")
     Optional<Boolean> findCalendarFeedsEnabled();

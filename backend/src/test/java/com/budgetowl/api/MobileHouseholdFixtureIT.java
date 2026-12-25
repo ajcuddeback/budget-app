@@ -54,7 +54,13 @@ import tools.jackson.databind.node.ObjectNode;
  */
 @DisplayNameGeneration(DisplayNameGenerator.ReplaceUnderscores.class)
 @Import(DemoFixtureIT.DemoClock.class)
-@TestPropertySource(properties = DemoFixtureIT.DEMO_PRICE_SOURCE)
+@TestPropertySource(
+        properties = {
+            DemoFixtureIT.DEMO_PRICE_SOURCE,
+            // A server has a connections key: its own, since 0.8.0 (ADR-0077). A test value, not
+            // a secret; the fixture says only where it came from, never the key.
+            "budgetowl.connections.key=AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="
+        })
 class MobileHouseholdFixtureIT extends ApiTestBase {
 
     @Autowired private DemoFixtureIT.SettableClock clock;

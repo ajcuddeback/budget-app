@@ -274,7 +274,8 @@ the same way, with three differences:
 **member** chooses rather than the environment. Off until the administrator switches them on; then
 each member may name their own ntfy topic or webhook:
 - **The destination is a secret.** The URL (with the topic) and any token are sealed with the
-  instance key (`BUDGETOWL_CONNECTIONS_KEY`), bound to the member, household and purpose, and never
+  instance key (`BUDGETOWL_CONNECTIONS_KEY`, or the key file the server makes itself, ADR-0077),
+  bound to the member, household and purpose, and never
   returned: the API says only the kind, the host and whether a token is saved.
 - **Every send is address-checked at connection time** on the exact addresses the socket uses:
   loopback, link-local, metadata, the Docker bridge gateway, the server's real default gateways
@@ -361,6 +362,13 @@ that combination is rejected by browsers anyway and signals a misunderstanding.
 - No secrets in source, `application.yml`, tests, fixtures, or docs. Environment variables only.
 - `application.yml` holds structure and non-secret defaults; every secret is `${ENV_VAR}` with
   **no fallback default**. A missing secret must fail startup loudly, not silently use a default.
+- **One exception, the connections key** (ADR-0077): the server makes it itself when
+  `BUDGETOWL_CONNECTIONS_KEY` is not set, as `connections.key` (0600) in its own key folder (0700,
+  the `budgetowl-keys` volume), and never in the database or a backup. The folder and file are held
+  to the backup scripts' ownership and mode rules (`ConnectionsKeyFile`); anything doubtful leaves
+  bank connections and notifications **unavailable**, not the server stopped, with one log line.
+  The key, its id and its path never reach a response, a log line or System health: only where it
+  came from (`ENVIRONMENT`, `MANAGED`, `UNAVAILABLE`). An existing key file is never replaced.
 - A `PreToolUse` hook blocks writes containing likely secrets. If it fires on real content,
   fix the content — do not restructure the string to sneak past the check.
 

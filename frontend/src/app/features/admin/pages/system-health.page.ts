@@ -11,6 +11,7 @@ import { AdminService } from '../data/admin.service';
 import {
   HealthWarning,
   SystemHealth,
+  connectionsKeySourceKey,
   failureReasonKey,
   jobNameKey,
   jobResultIsBad,
@@ -57,6 +58,7 @@ export class SystemHealthPage {
   protected readonly jobBad = jobResultIsBad;
   protected readonly rowLabel = rowCountKey;
   protected readonly failureReason = failureReasonKey;
+  protected readonly keySourceKey = connectionsKeySourceKey;
 
   /** Each cue as its sentence, with the job's name or the threshold filled in. */
   protected readonly cues = computed(() => {

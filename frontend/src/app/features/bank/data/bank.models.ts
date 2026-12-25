@@ -4,10 +4,16 @@
  * the bank's own.
  */
 export interface BankStatus {
+  /** The server has a usable connections key. Never the key itself. */
   configured: boolean;
   acknowledged: boolean;
   acknowledgementVersion: number;
   needsYou: number;
+  /**
+   * The administrator has turned bank connections on (ADR-0077). Absent from a server older than
+   * 0.8.0, where a key alone turned them on: read absent as on.
+   */
+  enabled?: boolean;
 }
 
 export type ConnectionStatus =

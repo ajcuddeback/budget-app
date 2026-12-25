@@ -54,6 +54,9 @@ public final class AdminResponses {
      * @param vinLookupSource the host a VIN is sent to while the lookup is on
      * @param notificationsConfigured the instance key that seals destinations is set (ADR-0074)
      * @param calendarFeedsEnabled members may make calendar links (ADR-0075)
+     * @param bankConnectionsEnabled bank connections may talk to the bank (ADR-0077). Added in
+     *     0.8.0, as the one after it. Where the key comes from is System health's to say
+     * @param bankConnectionsConfigured the server has a usable connections key (never the key)
      */
     public record SettingsResponse(
             boolean registrationOpen,
@@ -81,7 +84,9 @@ public final class AdminResponses {
             boolean notificationsEnabled,
             List<String> notificationsLanHosts,
             boolean notificationsConfigured,
-            boolean calendarFeedsEnabled) {
+            boolean calendarFeedsEnabled,
+            boolean bankConnectionsEnabled,
+            boolean bankConnectionsConfigured) {
 
         static SettingsResponse of(SettingsView view) {
             return new SettingsResponse(
@@ -110,7 +115,9 @@ public final class AdminResponses {
                     view.notificationsEnabled(),
                     view.notificationsLanHosts(),
                     view.notificationsConfigured(),
-                    view.calendarFeedsEnabled());
+                    view.calendarFeedsEnabled(),
+                    view.bankConnectionsEnabled(),
+                    view.bankConnectionsConfigured());
         }
     }
 

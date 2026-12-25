@@ -42,13 +42,14 @@ function setup<T>(
   component: Type<T>,
   role: 'OWNER' | 'MEMBER' | 'VIEWER' = 'OWNER',
   params: Record<string, string> = {},
+  user = as(role),
 ) {
   TestBed.configureTestingModule({
     providers: [
       provideHttpClient(withInterceptors([apiErrorInterceptor])),
       provideHttpClientTesting(),
       provideRouter([{ path: '**', component: Blank }]),
-      { provide: AuthService, useValue: fakeAuth(as(role)) },
+      { provide: AuthService, useValue: fakeAuth(user) },
       {
         provide: ActivatedRoute,
         useValue: {
@@ -66,8 +67,9 @@ async function connections(
   role: 'OWNER' | 'MEMBER' | 'VIEWER' = 'OWNER',
   status: Partial<BankStatus> = {},
   list: BankConnection[] = [CONNECTION],
+  user = as(role),
 ) {
-  const made = setup(BankConnectionsPage, role);
+  const made = setup(BankConnectionsPage, role, {}, user);
   await settle(made.fixture);
   made.http.expectOne('/api/bank-connections/status').flush({ ...STATUS, ...status });
   made.http.expectOne((r) => r.url === '/api/bank-connections').flush(page(list));
@@ -81,17 +83,71 @@ const names = (root: HTMLElement) =>
   );
 
 describe('Bank connections page', () => {
-  it('without a key says how to turn it on and offers only Disconnect', async () => {
+  it('without a usable key tells the administrator why and offers only Disconnect', async () => {
     const { root } = await connections('OWNER', { configured: false });
-    expect(root.textContent).toContain('BUDGETOWL_CONNECTIONS_KEY');
+    expect(root.querySelector('[data-testid="bank-no-key"]')?.textContent?.trim()).toBe(
+      'Bank connections can’t be used until this server can make its key; its log says why.',
+    );
+    expect(root.textContent).not.toContain('BUDGETOWL_CONNECTIONS_KEY');
+    expect(root.textContent).not.toContain('.env');
     expect(names(root)).toEqual(['Disconnect']);
     expect(root.querySelector('input[type="password"]')).toBeNull();
   });
 
   it.each(['MEMBER', 'VIEWER'] as const)('tells a %s to ask, with no command', async (role) => {
     const { root } = await connections(role, { configured: false }, []);
-    expect(root.textContent).toContain('Ask whoever runs your Budget Owl server');
+    expect(root.textContent).toContain(
+      'Bank connections are off until whoever runs your server turns them on.',
+    );
     expect(root.textContent).not.toContain('upgrade.sh');
+  });
+
+  describe('switched off in Admin (#158)', () => {
+    it('says so in one sentence, naming Admin, and offers only Disconnect', async () => {
+      const { root } = await connections('OWNER', { enabled: false });
+      const off = root.querySelector('[data-testid="bank-switched-off"]');
+      expect(off?.textContent?.trim()).toBe(
+        'Bank connections are off until you turn them on in Admin.',
+      );
+      expect(off?.querySelectorAll('a, button')).toHaveLength(0);
+      expect(names(root)).toEqual(['Disconnect']);
+      expect(root.querySelector('input[type="password"]')).toBeNull();
+      expect(root.textContent).not.toContain('Everyone in your household sees everything');
+    });
+
+    it('still lists what is already connected', async () => {
+      const { root } = await connections('OWNER', { enabled: false });
+      expect(root.querySelectorAll('app-bank-connection-card')).toHaveLength(1);
+    });
+
+    it('tells an owner who does not run the server to ask', async () => {
+      const { root } = await connections('OWNER', { enabled: false }, [], {
+        ...as('OWNER'),
+        instanceAdmin: false,
+      });
+      expect(root.querySelector('[data-testid="bank-switched-off"]')?.textContent?.trim()).toBe(
+        'Bank connections are off until whoever runs your server turns them on.',
+      );
+      expect(root.querySelector('input[type="password"]')).toBeNull();
+    });
+
+    it.each(['MEMBER', 'VIEWER'] as const)('gives a %s nothing to press', async (role) => {
+      const { root } = await connections(role, { enabled: false });
+      expect(root.textContent).toContain('until whoever runs your server turns them on');
+      expect(names(root)).toEqual([]);
+    });
+
+    it('asks for the acknowledgement once it is back on', async () => {
+      const { root } = await connections('OWNER', { enabled: true, acknowledged: false }, []);
+      expect(root.querySelector('[data-testid="bank-switched-off"]')).toBeNull();
+      expect(root.textContent).toContain('Everyone in your household sees everything');
+    });
+  });
+
+  it('reads a server older than the switch, which sends none, as on', async () => {
+    const { root } = await connections('OWNER', { enabled: undefined }, []);
+    expect(root.querySelector('[data-testid="bank-switched-off"]')).toBeNull();
+    expect(root.querySelector('input[type="password"]')).not.toBeNull();
   });
 
   it('asks an owner to accept the notice before the first connect', async () => {
@@ -181,6 +237,7 @@ describe('sync blocked', () => {
     ['sync-in-progress', 'bank.syncBlocked.inProgress'],
     ['connection-suspended', 'bank.syncBlocked.suspended'],
     ['connections-not-configured', 'bank.syncBlocked.key'],
+    ['bank-connections-off', 'bank.syncBlocked.off'],
     ['rate-limited', 'bank.syncBlocked.limited'],
   ] as const)('takes the server’s %s', (syncNowBlockedReason, reason) => {
     expect(syncBlockedBy({ ...CONNECTION, syncNowBlockedReason })).toBe(reason);

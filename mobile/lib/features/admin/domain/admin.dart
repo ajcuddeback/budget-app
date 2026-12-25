@@ -65,6 +65,8 @@ final class InstanceSettings {
     this.notificationsLanHosts = const [],
     this.notificationsConfigured = false,
     this.calendarFeedsEnabled,
+    this.bankConnectionsEnabled,
+    this.bankConnectionsConfigured = false,
     this.hasTimeZone = false,
     this.timeZone,
   });
@@ -98,6 +100,10 @@ final class InstanceSettings {
     calendarFeedsEnabled: json['calendarFeedsEnabled'] == null
         ? null
         : json.boolean('calendarFeedsEnabled'),
+    bankConnectionsEnabled: json['bankConnectionsEnabled'] == null
+        ? null
+        : json.boolean('bankConnectionsEnabled'),
+    bankConnectionsConfigured: json.booleanOr('bankConnectionsConfigured', fallback: false),
     registrationOpen: json.boolean('registrationOpen'),
     passwordLoginEnabled: json.boolean('passwordLoginEnabled'),
     passwordLoginLocked: json.boolean('passwordLoginLocked'),
@@ -170,6 +176,12 @@ final class InstanceSettings {
 
   /// Calendar links (ADR-0075). Null from a server a release behind, which gets no switch.
   final bool? calendarFeedsEnabled;
+
+  /// Bank connections (ADR-0077). Null from a server older than 0.8.0, which gets no switch.
+  final bool? bankConnectionsEnabled;
+
+  /// Whether the server has a usable connections key. Never the key.
+  final bool bankConnectionsConfigured;
 
   /// Whether the server sends a time zone at all. A server a release behind does not, and gets no
   /// row; a server that does and has none chosen sends `null`, which reads as UTC.

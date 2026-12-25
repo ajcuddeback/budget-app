@@ -76,8 +76,16 @@ export class BankConnectionsPage {
   protected readonly connections = signal<readonly BankConnection[]>([]);
 
   protected readonly isOwner = this.auth.isOwner;
-  /** Who is shown how to turn the feature on: a command is no use to anyone else. */
-  protected readonly runsServer = computed(() => this.isOwner() || this.auth.isInstanceAdmin());
+  /** Who is told where to turn the feature on: only the administrator can (ADR-0077). */
+  protected readonly isAdmin = this.auth.isInstanceAdmin;
+  /**
+   * A key, and the administrator's switch on (ADR-0077). A server older than 0.8.0 sends no
+   * switch, and there a key alone turned the feature on.
+   */
+  protected readonly usable = computed(() => {
+    const server = this.status();
+    return server !== null && server.configured && server.enabled !== false;
+  });
   protected readonly canWrite = computed(() => {
     const role = this.auth.membership()?.role;
     return role === 'OWNER' || role === 'MEMBER';
