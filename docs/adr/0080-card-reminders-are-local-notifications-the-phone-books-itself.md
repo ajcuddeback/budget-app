@@ -27,7 +27,7 @@ The phone books **local notifications** with the operating system and the OS sho
 - The lock screen shows only *"A card charge has been unpaid for 5 days"*: no amount, payee or
   card. A tap opens the card's page, where the detail is (behind the app's own sign-in).
 - Permission is asked for the first time there is a reminder to book. Refusing it turns reminders
-  off on this phone (*Preferences → Card reminders*), so the person is not asked again unless they
+  off on this phone (*Preferences → Notifications → Card reminders*), so the person is not asked again unless they
   turn them on, which asks there and then.
 - `flutter_local_notifications` books them: an inexact alarm on Android (no exact-alarm
   permission; a reminder may be late, never early), a calendar trigger on iOS.
@@ -55,6 +55,11 @@ new artifacts in the Gradle verification metadata (the plugin's own build classp
 desugaring library, each pinned by checksum). Notification ids are a 31-bit hash of the item
 id, so two items could share one; at a household's volume that is negligible, and the worst case
 is one reminder instead of two.
+
+**Relation to ADR-0074** (server notifications to ntfy or a webhook, 0.7.0): separate and
+complementary. Those cover bills, debt payments, bank sync and System health and need the
+administrator and the member to set them up; these cover card charges and need nothing. The phone
+shows both in one Notifications card on Preferences, each row named for what it covers.
 
 **Follow-ups:** none required. If the owner wants the pre-fire re-check on Android, it needs its
 own threat model for a background token.

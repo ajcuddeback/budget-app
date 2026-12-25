@@ -197,8 +197,11 @@ Phone only: the web shows no notifications, so it has no switch.
   may arrive a little after 9 (an inexact alarm); never before.
 - Tapping it opens the card's page, with the item, its age and **Pay from…**.
 - Once per item at most, and none once the item is paid, on this phone or anywhere else.
-- **Preferences → Reminders → Card reminders** turns it off or on, for this phone only. It is on by
-  default. A `VIEWER` is not offered it and gets none: there is nothing they could pay.
+- **Preferences → Notifications → Card reminders** turns it off or on, for this phone only. It is on by
+  default. A `VIEWER` is not offered it and gets none: there is nothing they could pay. It sits in
+  the same card as the server's notifications (notifications.md, ADR-0074), whose row is named
+  **Bills, debts and bank sync**: one place for every nudge, two rows that each say what they
+  cover. The server sends no alert about card charges, so nothing is reminded of twice.
 - Notifications are asked for the **first time a reminder is booked**, never at install or sign-in.
   If the person says no, the switch turns off, so they are not asked again. Turning it back on asks
   there and then; if the phone still says no, the switch stays off and says *"Notifications are off

@@ -2075,6 +2075,17 @@
     }
   }, {
     "state" : "card-viewer",
+    "method" : "GET",
+    "path" : "/api/calendar-feeds",
+    "auth" : "viewer",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "available" : false,
+      "feeds" : [ ]
+    }
+  }, {
+    "state" : "card-viewer",
     "method" : "POST",
     "path" : "/api/accounts/acc-travel-card/card-payments",
     "auth" : "viewer",
@@ -5512,6 +5523,17 @@
         "accountId" : "acc-travel-card",
         "date" : "2026-08-20"
       } ]
+    }
+  }, {
+    "state" : "card-interest",
+    "method" : "GET",
+    "path" : "/api/calendar-feeds",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "available" : false,
+      "feeds" : [ ]
     }
   }, {
     "state" : "card-interest",

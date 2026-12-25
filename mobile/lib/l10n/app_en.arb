@@ -19186,7 +19186,7 @@
   "@preferences_cardRemindersBlocked": {
     "description": "Mobile only (l10n/mobile.en.json \"preferences.cardRemindersBlocked\")."
   },
-  "preferences_cardRemindersHint": "One notification when a card charge has been unpaid for 5 days. Set on this phone only.",
+  "preferences_cardRemindersHint": "This phone reminds you once when a card charge has been unpaid for 5 days. Nothing to set up; applies to this phone only.",
   "@preferences_cardRemindersHint": {
     "description": "Mobile only (l10n/mobile.en.json \"preferences.cardRemindersHint\")."
   },
@@ -19231,13 +19231,17 @@
   "@preferences_localeHintPhone": {
     "description": "Mobile only (l10n/mobile.en.json \"preferences.localeHintPhone\")."
   },
-  "preferences_remindersHeading": "Reminders",
-  "@preferences_remindersHeading": {
-    "description": "Mobile only (l10n/mobile.en.json \"preferences.remindersHeading\")."
-  },
   "preferences_saved": "Preferences saved.",
   "@preferences_saved": {
     "description": "Web en.json \"preferences.saved\"."
+  },
+  "preferences_serverNotifications": "Bills, debts and bank sync",
+  "@preferences_serverNotifications": {
+    "description": "Mobile only (l10n/mobile.en.json \"preferences.serverNotifications\")."
+  },
+  "preferences_serverNotificationsHint": "Sent by your Budget Owl server to your own ntfy or a webhook, once you set it up.",
+  "@preferences_serverNotificationsHint": {
+    "description": "Mobile only (l10n/mobile.en.json \"preferences.serverNotificationsHint\")."
   },
   "preferences_theme": "Theme",
   "@preferences_theme": {

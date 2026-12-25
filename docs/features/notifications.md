@@ -212,8 +212,13 @@ destination to test), `notification-token-host-changed` (422), `stale-version` (
   your own network**: "Only these addresses on your own network can receive notifications.", the
   listed hosts each with Remove, a box and Add (each change saves the whole list), and the line that
   this server itself and metadata addresses are always refused.
-- **Settings (web: Preferences, a Notifications card; phone: More → Preferences → Notifications,
-  its own screen at `/more/preferences/notifications`)**:
+- **Settings (web: Preferences, a Notifications card; phone: More → Preferences, the
+  Notifications card's **Bills, debts and bank sync** row, its own screen at
+  `/more/preferences/notifications`)**. On the phone the same card also holds **Card reminders**,
+  the phone's own local notification for an unpaid card charge (money-flow.md, "Card reminders";
+  ADR-0080): a different thing, needing no server and no setup, so the two rows name what each
+  covers and neither switches the other. No server alert covers card charges, so nothing is
+  reminded of twice.
   - Instance off: one line, "Your administrator has not turned notifications on."
   - No destination: choose ntfy or webhook, fill the fields, Save. The help under the server says a
     self-hosted ntfy is recommended and that the public ntfy.sh can read what is sent.

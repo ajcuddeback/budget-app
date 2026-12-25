@@ -24,8 +24,10 @@ import 'package:material_ui/material_ui.dart';
 ///   they are self-scoped.
 /// - **The theme** is the web's light/dark override, kept on this phone only and applied at once.
 ///   It needs no connection and is never sent anywhere.
-/// - **Card reminders** are this phone's too (money-flow.md, "Card reminders"): on by default,
-///   off here or when notifications were refused. Not offered to a `VIEWER`.
+/// - **Notifications** are one card with two rows. **Card reminders** are this phone's own
+///   (money-flow.md, "Card reminders"; ADR-0080): on by default, off here or when notifications
+///   were refused, never offered to a `VIEWER`. **Bills, debts and bank sync** opens the server's
+///   notifications (notifications.md; ADR-0074), the member's own, a `VIEWER` included.
 class PreferencesScreen extends ConsumerStatefulWidget {
   const PreferencesScreen({super.key});
 
@@ -152,14 +154,29 @@ class _PreferencesScreenState extends ConsumerState<PreferencesScreen> {
                 const OfflineNote(),
               ],
             ),
+          // One place for everything that nudges the member. Card reminders are shown by this phone
+          // itself and need no setup (ADR-0080); the rest are sent by the server to the member's own
+          // ntfy or webhook (ADR-0074). Different things, so each row names what it covers.
           if (membership != null)
             SectionCard(
               title: l.notifications_heading,
               children: [
+                // A VIEWER pays no card, so is never reminded to (money-flow.md, "Card reminders").
+                if (membership.role.canWrite && reminders != null) ...[
+                  SwitchListTile(
+                    contentPadding: EdgeInsetsDirectional.zero,
+                    title: Text(l.preferences_cardReminders),
+                    subtitle: Text(l.preferences_cardRemindersHint),
+                    value: reminders,
+                    onChanged: (on) => _setReminders(on: on),
+                  ),
+                  if (_remindersBlocked) NoticeBanner(text: l.preferences_cardRemindersBlocked),
+                  gap,
+                ],
                 ListTile(
                   contentPadding: EdgeInsetsDirectional.zero,
-                  title: Text(l.notifications_heading),
-                  subtitle: Text(l.notifications_lede),
+                  title: Text(l.preferences_serverNotifications),
+                  subtitle: Text(l.preferences_serverNotificationsHint),
                   trailing: const Icon(Icons.chevron_right),
                   onTap: () => context.go('/more/preferences/notifications'),
                 ),
@@ -190,24 +207,6 @@ class _PreferencesScreenState extends ConsumerState<PreferencesScreen> {
               Hint(l.preferences_themeHint),
             ],
           ),
-          // A VIEWER pays no card, so is never reminded to (money-flow.md, "Card reminders").
-          if (membership != null && membership.role.canWrite && reminders != null)
-            SectionCard(
-              title: l.preferences_remindersHeading,
-              children: [
-                SwitchListTile(
-                  contentPadding: EdgeInsetsDirectional.zero,
-                  title: Text(l.preferences_cardReminders),
-                  value: reminders,
-                  onChanged: (on) => _setReminders(on: on),
-                ),
-                Hint(l.preferences_cardRemindersHint),
-                if (_remindersBlocked) ...[
-                  gap,
-                  NoticeBanner(text: l.preferences_cardRemindersBlocked),
-                ],
-              ],
-            ),
         ],
       ),
     );

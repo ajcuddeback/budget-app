@@ -12620,7 +12620,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get preferences_cardRemindersHint =>
-      'One notification when a card charge has been unpaid for 5 days. Set on this phone only.';
+      'This phone reminds you once when a card charge has been unpaid for 5 days. Nothing to set up; applies to this phone only.';
 
   @override
   String get preferences_currency => 'Show amounts in';
@@ -12655,10 +12655,14 @@ class AppLocalizationsEn extends AppLocalizations {
       'Saved with your membership. This app is English-only for now, whatever you choose.';
 
   @override
-  String get preferences_remindersHeading => 'Reminders';
+  String get preferences_saved => 'Preferences saved.';
 
   @override
-  String get preferences_saved => 'Preferences saved.';
+  String get preferences_serverNotifications => 'Bills, debts and bank sync';
+
+  @override
+  String get preferences_serverNotificationsHint =>
+      'Sent by your Budget Owl server to your own ntfy or a webhook, once you set it up.';
 
   @override
   String get preferences_theme => 'Theme';

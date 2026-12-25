@@ -20818,7 +20818,7 @@ abstract class AppLocalizations {
   /// Mobile only (l10n/mobile.en.json "preferences.cardRemindersHint").
   ///
   /// In en, this message translates to:
-  /// **'One notification when a card charge has been unpaid for 5 days. Set on this phone only.'**
+  /// **'This phone reminds you once when a card charge has been unpaid for 5 days. Nothing to set up; applies to this phone only.'**
   String get preferences_cardRemindersHint;
 
   /// Web en.json "preferences.currency".
@@ -20875,17 +20875,23 @@ abstract class AppLocalizations {
   /// **'Saved with your membership. This app is English-only for now, whatever you choose.'**
   String get preferences_localeHintPhone;
 
-  /// Mobile only (l10n/mobile.en.json "preferences.remindersHeading").
-  ///
-  /// In en, this message translates to:
-  /// **'Reminders'**
-  String get preferences_remindersHeading;
-
   /// Web en.json "preferences.saved".
   ///
   /// In en, this message translates to:
   /// **'Preferences saved.'**
   String get preferences_saved;
+
+  /// Mobile only (l10n/mobile.en.json "preferences.serverNotifications").
+  ///
+  /// In en, this message translates to:
+  /// **'Bills, debts and bank sync'**
+  String get preferences_serverNotifications;
+
+  /// Mobile only (l10n/mobile.en.json "preferences.serverNotificationsHint").
+  ///
+  /// In en, this message translates to:
+  /// **'Sent by your Budget Owl server to your own ntfy or a webhook, once you set it up.'**
+  String get preferences_serverNotificationsHint;
 
   /// Mobile only (l10n/mobile.en.json "preferences.theme").
   ///

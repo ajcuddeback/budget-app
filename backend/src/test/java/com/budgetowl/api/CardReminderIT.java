@@ -7,9 +7,13 @@ import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayNameGeneration;
 import org.junit.jupiter.api.DisplayNameGenerator;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
@@ -23,6 +27,18 @@ class CardReminderIT extends ApiTestBase {
     private static final JsonMapper JSON = JsonMapper.builder().build();
 
     private static final LocalDate TODAY = LocalDate.now(ZoneOffset.UTC);
+
+    private static final String THEIR_HOUSEHOLD = "Hopper";
+
+    @Autowired private PlatformTransactionManager transactionManager;
+
+    @AfterEach
+    void restoreTheSingletonIndex() {
+        // As AccountCrossHouseholdIT: the second household goes, then the index comes back.
+        jdbc.update("DELETE FROM households WHERE name = ?", THEIR_HOUSEHOLD);
+        jdbc.execute("DROP INDEX IF EXISTS uq_households_singleton");
+        jdbc.execute("CREATE UNIQUE INDEX uq_households_singleton ON households ((true))");
+    }
 
     @Test
     void lists_the_last_weeks_unpaid_card_items_newest_first_with_no_amount_or_payee() {
@@ -121,7 +137,71 @@ class CardReminderIT extends ApiTestBase {
         assertThat(anonymous().get("/api/card-reminders").status()).isEqualTo(401);
     }
 
+    @Test
+    void another_households_unpaid_card_items_are_never_listed() {
+        Household household = seedHousehold();
+        UUID ours = spend(household.owner(), card(household.owner(), "Travel Card"), 1, "-9.00");
+        UUID theirs = seedASecondHouseholdWithAnUnpaidCardItem();
+
+        String body = household.owner().get("/api/card-reminders").body();
+
+        assertThat(ids(reminders(household.owner()))).containsExactly(ours.toString());
+        assertThat(ids(reminders(household.viewer()))).containsExactly(ours.toString());
+        assertThat(body).doesNotContain(theirs.toString());
+    }
+
     // ---------------------------------------------------------------------------- helpers
+
+    /**
+     * A second household with an open card and an unpaid item on it from yesterday, in plain SQL
+     * (the shape and the singleton index's handling are AccountCrossHouseholdIT's): the API under
+     * test is not asked to set up its own alibi.
+     */
+    private UUID seedASecondHouseholdWithAnUnpaidCardItem() {
+        jdbc.execute("DROP INDEX IF EXISTS uq_households_singleton");
+        UUID household = UUID.randomUUID();
+        UUID owner = UUID.randomUUID();
+        UUID card = UUID.randomUUID();
+        UUID item = UUID.randomUUID();
+        new TransactionTemplate(transactionManager)
+                .executeWithoutResult(
+                        status -> {
+                            jdbc.update(
+                                    "INSERT INTO users (id, email, display_name)"
+                                            + " VALUES (?, ?, 'Grace')",
+                                    owner,
+                                    "grace-elsewhere@example.com");
+                            jdbc.update(
+                                    "INSERT INTO households (id, name, base_currency)"
+                                            + " VALUES (?, ?, 'GBP')",
+                                    household,
+                                    THEIR_HOUSEHOLD);
+                            jdbc.update(
+                                    """
+                                    INSERT INTO household_members (id, household_id, user_id, role)
+                                    VALUES (?, ?, ?, 'OWNER')
+                                    """,
+                                    UUID.randomUUID(),
+                                    household,
+                                    owner);
+                            jdbc.update(
+                                    """
+                                    INSERT INTO accounts (id, household_id, name, type, currency,
+                                                          opening_balance)
+                                    VALUES (?, ?, 'Their card', 'CREDIT_CARD', 'GBP', 0)
+                                    """,
+                                    card,
+                                    household);
+                            jdbc.update(
+                                    "INSERT INTO transactions (id, household_id, account_id, date,"
+                                            + " amount) VALUES (?, ?, ?, ?, -20.0000)",
+                                    item,
+                                    household,
+                                    card,
+                                    TODAY.minusDays(1));
+                        });
+        return item;
+    }
 
     private static UUID card(ApiClient client, String name) {
         ApiResponse response =
