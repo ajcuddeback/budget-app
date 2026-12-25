@@ -17,7 +17,7 @@ The estimate is worked out on your own server. Nothing about your car is sent an
 
 ## Fill in your car's details
 
-1. Select **Assets** in the menu across the top, then the **Vehicles** tab.
+1. Select **More** in the menu across the top, then **Assets**, then the **Vehicles** tab.
 
 2. Select **Value history** on your car.
 
@@ -113,7 +113,7 @@ VIN or turn on the estimate. It works the same way as on the web.
 This is for whoever runs your Budget Owl server: you need to be its **administrator**, the one
 account that sees **Admin** in the menu. It's off on every new server.
 
-1. Select **Admin** in the menu across the top.
+1. Select **More** in the menu across the top, then **Admin**.
 
 2. Find **VIN lookup**, inside **This instance**.
 
