@@ -20,7 +20,7 @@ linked accounts, the same amount going out of one and into the other, no more th
   and each keeps the date its bank gave it. A payment into a credit card also pays off the card's
   oldest unpaid purchases, as **Pay a card** does. Pairing a card payment yourself does the same.
 - **When there's more than one, or it isn't clear**, it never guesses. It asks you (below). A
-  card payment is clear when the card's or the bank's line says it's a payment. A move between two
+  card payment is clear when the card's line says it's a payment. A move between two
   bank accounts is clear when neither side has a category yet.
 - **Refunds, rewards, cash back and interest** on a card are never matched.
 - Transactions you typed in or imported from a file are never matched on their own. Pair those

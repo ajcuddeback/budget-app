@@ -2291,6 +2291,7 @@ String? lookupMessage(
     'error.card-in-debt-plan' => l.error_card_in_debt_plan,
     'error.card-item-paid' => l.error_card_item_paid,
     'error.card-payment-allocated' => l.error_card_payment_allocated,
+    'error.card-payment-allocated.paid-since' => l.error_card_payment_allocated_paid_since,
     'error.card-payment-has-effects' => l.error_card_payment_has_effects,
     'error.cash-back-transaction-linked' => l.error_cash_back_transaction_linked,
     'error.charge-rule-limit-reached' => l.error_charge_rule_limit_reached,

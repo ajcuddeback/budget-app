@@ -41,8 +41,9 @@ with one tap; nothing is ever guessed.**
    three days is for one row seen twice in one account, which is a different question. A wider
    window would pair unrelated rows of a common amount.
 3. **Automatic only when mutual, unique and clearly one movement.** Each row has exactly one
-   partner, and it is the other; and into a card, the card's or the bank's line reads as a card
-   payment, while between two bank accounts neither row has a category (a person or a rule already
+   partner, and it is the other; and into a card, the card's line reads as a card payment and the
+   bank's row is uncategorised or reads as a card payment itself, while between two bank accounts
+   neither row has a category (a person or a rule already
    filed it). Otherwise it is asked, with the one candidate shown. Money arriving on a card that
    names a refund, a reward, cash back or interest is never paired, offered or asked about. Then the two are paired **through the same code as the hand pairing** (rule 12:
    `TransferService.pair`), so every guard and the `V15` trigger apply, each row keeps its own date,
@@ -53,8 +54,13 @@ with one tap; nothing is ever guessed.**
    dated on the card leg. The hand pairing from the ledger, the matcher, an answered question and an
    import's pair all call it; what it allocated is recorded against the pair
    (`card_settlement_allocations`), and splitting or undoing the pair takes back that and only
-   that (else `409`). **Hand pairs made before 0.8.0 settled nothing and stay as they are**: there
-   is no backfill.
+   that (else `409 card-payment-allocated`, reason `paid-since`: *"Undo the later card payment
+   first, then split this one."*). Another payment paying other items on the same card never
+   blocks it. **Hand pairs made before 0.8.0 settled nothing and stay as they are**: there is no
+   backfill, and they split exactly as before. Across two currencies the pair stands and settles
+   nothing, as Pay a card refuses a source in another currency. **An import's pair split by hand**
+   now releases its items (the database used to refuse that split); undoing the import afterwards
+   skips the split pair and still succeeds.
 4. **Otherwise asked, never guessed.** A row with two or more partners is *"Which account paid
    this?"* in the one *Needs you* list, with each candidate; choosing one pairs them as in 3;
    *None of these* is remembered and the row is never asked about or paired automatically again.

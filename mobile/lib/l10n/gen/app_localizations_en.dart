@@ -8303,6 +8303,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'This payment has paid items on a card. Undo it on the card\'s page instead.';
 
   @override
+  String get error_card_payment_allocated_paid_since =>
+      'Undo the later card payment first, then split this one.';
+
+  @override
   String get error_card_payment_has_effects =>
       'This card payment already updated your plan or a bill. Undo it on the card\'s page first.';
 

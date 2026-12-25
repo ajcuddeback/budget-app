@@ -20,13 +20,18 @@ class HandPairingCardIT extends ApiTestBase {
     private static final LocalDate TODAY = LocalDate.now(ZoneOffset.UTC);
 
     private UUID account(ApiClient client, String name, String type, String opening) {
+        return account(client, name, type, "GBP", opening);
+    }
+
+    private UUID account(
+            ApiClient client, String name, String type, String currency, String opening) {
         ApiResponse made =
                 client.post(
                         "/api/accounts",
                         """
-                        {"name":"%s","type":"%s","currency":"GBP","openingBalance":"%s"}
+                        {"name":"%s","type":"%s","currency":"%s","openingBalance":"%s"}
                         """
-                                .formatted(name, type, opening));
+                                .formatted(name, type, currency, opening));
         assertThat(made.status()).as(made.body()).isEqualTo(201);
         return UUID.fromString(made.stringField("id"));
     }
@@ -122,6 +127,136 @@ class HandPairingCardIT extends ApiTestBase {
         assertThat(paired.status()).as(paired.body()).isEqualTo(200);
         assertThat(count("card_settlement_allocations")).isZero();
         assertThat(count("debt_payments")).isZero();
+    }
+
+    private ApiResponse pair(ApiClient client, UUID one, UUID other) {
+        return client.post(
+                "/api/transactions/" + one + "/pair",
+                "{\"withTransactionId\":\""
+                        + other
+                        + "\",\"version\":"
+                        + version(client, one)
+                        + ",\"withVersion\":"
+                        + version(client, other)
+                        + "}");
+    }
+
+    private ApiResponse split(ApiClient client, String group) {
+        long pairVersion = client.get("/api/transfers/" + group).numberField("version");
+        return client.post(
+                "/api/transfers/" + group + "/split", "{\"version\":" + pairVersion + "}");
+    }
+
+    @Test
+    void aCardPairMadeBeforeThisReleaseSplitsExactlyAsBefore() {
+        Household home = seedHousehold();
+        ApiClient owner = home.owner();
+        UUID checking = account(owner, "Checking", "CHECKING", "500.00");
+        UUID amex = account(owner, "Amex", "CREDIT_CARD", "0.00");
+        createTransaction(owner, amex, TODAY.minusDays(5).toString(), "-120.00", null);
+        UUID credit = createTransaction(owner, amex, TODAY.toString(), "120.00", null);
+        UUID outflow = createTransaction(owner, checking, TODAY.toString(), "-120.00", null);
+        // Paired the way 0.7 did: the two rows joined, nothing settled, nothing recorded.
+        UUID group = UUID.randomUUID();
+        jdbc.update(
+                "UPDATE transactions SET transfer_group_id = ? WHERE id IN (?, ?)",
+                group,
+                credit,
+                outflow);
+        assertThat(count("card_settlement_allocations")).isZero();
+        assertThat(card(owner, amex).get("unpaidCount").asLong()).isEqualTo(1);
+
+        ApiResponse split = split(owner, group.toString());
+
+        assertThat(split.status()).as(split.body()).isEqualTo(200);
+        assertThat(card(owner, amex).get("unpaidCount").asLong()).isEqualTo(1);
+        assertThat(balance(owner, amex)).isEqualTo("0.0000");
+        assertThat(balance(owner, checking)).isEqualTo("380.0000");
+        assertThat(
+                        jdbc.queryForObject(
+                                "SELECT count(*) FROM transactions WHERE transfer_group_id IS NOT NULL",
+                                Long.class))
+                .isZero();
+    }
+
+    @Test
+    void anotherPaymentPayingOtherItemsOnTheCardDoesNotBlockTheSplit() {
+        Household home = seedHousehold();
+        ApiClient owner = home.owner();
+        UUID checking = account(owner, "Checking", "CHECKING", "500.00");
+        UUID amex = account(owner, "Amex", "CREDIT_CARD", "0.00");
+        createTransaction(owner, amex, TODAY.minusDays(5).toString(), "-120.00", null);
+        UUID credit = createTransaction(owner, amex, TODAY.toString(), "120.00", null);
+        UUID outflow = createTransaction(owner, checking, TODAY.toString(), "-120.00", null);
+        String group = pair(owner, credit, outflow).stringField("id");
+        // A later purchase, paid by a payment of its own.
+        createTransaction(owner, amex, TODAY.toString(), "-30.00", null);
+        ApiResponse paid =
+                owner.post(
+                        "/api/accounts/" + amex + "/card-payments",
+                        "{\"fromAccountId\":\""
+                                + checking
+                                + "\",\"amount\":\"30.00\",\"date\":\""
+                                + TODAY
+                                + "\",\"itemIds\":[]}");
+        assertThat(paid.status()).as(paid.body()).isEqualTo(201);
+        assertThat(card(owner, amex).get("unpaidCount").asLong()).isZero();
+
+        ApiResponse split = split(owner, group);
+
+        assertThat(split.status()).as(split.body()).isEqualTo(200);
+        // Only this pair's own item is unpaid again; the other payment's item stays paid.
+        assertThat(card(owner, amex).get("unpaidCount").asLong()).isEqualTo(1);
+        assertThat(count("card_item_payments")).isEqualTo(1);
+    }
+
+    @Test
+    void aPairThatPaidMoreItemsSinceIsRefusedWithWhatToDo() {
+        Household home = seedHousehold();
+        ApiClient owner = home.owner();
+        UUID checking = account(owner, "Checking", "CHECKING", "500.00");
+        UUID amex = account(owner, "Amex", "CREDIT_CARD", "0.00");
+        createTransaction(owner, amex, TODAY.minusDays(5).toString(), "-120.00", null);
+        UUID credit = createTransaction(owner, amex, TODAY.toString(), "200.00", null);
+        UUID outflow = createTransaction(owner, checking, TODAY.toString(), "-200.00", null);
+        String group = pair(owner, credit, outflow).stringField("id");
+        // The same payment later pays a new purchase as well: an allocation the pairing did not
+        // make.
+        UUID later = createTransaction(owner, amex, TODAY.toString(), "-30.00", null);
+        jdbc.update(
+                "INSERT INTO card_item_payments (id, household_id, item_id, payment_id, amount)"
+                        + " SELECT gen_random_uuid(), household_id, ?, ?, 30 FROM accounts WHERE id = ?",
+                later,
+                credit,
+                amex);
+
+        ApiResponse split = split(owner, group);
+
+        assertThat(split.status()).isEqualTo(409);
+        assertThat(split.stringField("code")).isEqualTo("card-payment-allocated");
+        assertThat(split.body()).contains("paid-since");
+        assertThat(count("card_item_payments")).isEqualTo(2);
+    }
+
+    @Test
+    void aCardPairAcrossTwoCurrenciesStandsButSettlesNothing() {
+        Household home = seedHousehold();
+        ApiClient owner = home.owner();
+        UUID checking = account(owner, "Checking", "CHECKING", "500.00");
+        UUID euros = account(owner, "Euro card", "CREDIT_CARD", "EUR", "0.00");
+        createTransaction(owner, euros, TODAY.minusDays(5).toString(), "-200.00", null);
+        UUID credit = createTransaction(owner, euros, TODAY.toString(), "200.00", null);
+        UUID outflow = createTransaction(owner, checking, TODAY.toString(), "-180.00", null);
+
+        ApiResponse paired = pair(owner, credit, outflow);
+
+        assertThat(paired.status()).as(paired.body()).isEqualTo(200);
+        assertThat(card(owner, euros).get("unpaidCount").asLong()).isEqualTo(1);
+        assertThat(count("card_item_payments")).isZero();
+        assertThat(count("card_settlement_allocations")).isZero();
+        assertThat(count("debt_payments")).isZero();
+        assertThat(balance(owner, euros)).isEqualTo("0.0000");
+        assertThat(balance(owner, checking)).isEqualTo("320.0000");
     }
 
     private long count(String table) {

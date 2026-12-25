@@ -641,9 +641,12 @@ public class TransferService {
             held.addAll(cardItems.allocationIdsOf(householdId, leg.id()));
         }
         if (!made.containsAll(held)) {
+            // Only this pair's own payment counts: another payment paying other items on the same
+            // card is not held here and never blocks it.
             throw new ConflictException(
                     ErrorCode.CARD_PAYMENT_ALLOCATED,
-                    "this card payment has paid more card items since it was paired");
+                    "this card payment has paid more card items since it was paired",
+                    Map.of("reason", "paid-since"));
         }
         if (!held.isEmpty()) {
             cardItems.deleteByIds(householdId, held);

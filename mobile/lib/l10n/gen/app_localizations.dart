@@ -13766,6 +13766,12 @@ abstract class AppLocalizations {
   /// **'This payment has paid items on a card. Undo it on the card\'s page instead.'**
   String get error_card_payment_allocated;
 
+  /// Web en.json "error.card-payment-allocated.paid-since".
+  ///
+  /// In en, this message translates to:
+  /// **'Undo the later card payment first, then split this one.'**
+  String get error_card_payment_allocated_paid_since;
+
   /// Web en.json "error.card-payment-has-effects".
   ///
   /// In en, this message translates to:

@@ -63,6 +63,14 @@ describe('errorMessage', () => {
     );
   });
 
+  it('says what to do when a card payment split is refused because it paid more since', () => {
+    const text = errorMessage(
+      i18n,
+      apiError(409, 'card-payment-allocated', { reason: 'paid-since' }),
+    );
+    expect(text).toBe('Undo the later card payment first, then split this one.');
+  });
+
   it('falls back to the plain code when the reason has no sentence of its own', () => {
     const error = apiError(400, 'password-unacceptable', { reason: 'surprising' });
 

@@ -12786,6 +12786,10 @@
   "@error_card_payment_allocated": {
     "description": "Web en.json \"error.card-payment-allocated\"."
   },
+  "error_card_payment_allocated_paid_since": "Undo the later card payment first, then split this one.",
+  "@error_card_payment_allocated_paid_since": {
+    "description": "Web en.json \"error.card-payment-allocated.paid-since\"."
+  },
   "error_card_payment_has_effects": "This card payment already updated your plan or a bill. Undo it on the card's page first.",
   "@error_card_payment_has_effects": {
     "description": "Web en.json \"error.card-payment-has-effects\"."

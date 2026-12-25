@@ -336,14 +336,56 @@ class PairMatcherTest {
     }
 
     @Test
-    void theBanksLineAloneMayReadAsTheCardPayment() {
+    void theCardsLineMustReadAsAPaymentEvenWhenTheBanksDoes() {
         Row credit = row(CARD, "60", DAY, "USD", "THANK YOU");
         Row outflow = row(CHECKING, "-60", DAY, "USD", "AMEX EPAYMENT");
         assertThat(match(credit, outflow).automatic()).hasSize(1);
 
         Row plain = row(CARD, "61", DAY, "USD", null);
         Row epay = row(CHECKING, "-61", DAY, "USD", "AMEX EPAYMENT");
-        assertThat(match(plain, epay).automatic()).hasSize(1);
+        Outcome asked = match(plain, epay);
+        assertThat(asked.automatic()).isEmpty();
+        assertThat(asked.questions())
+                .singleElement()
+                .satisfies(q -> assertThat(q.row()).isEqualTo(plain));
+    }
+
+    @Test
+    void aCardPaymentNeverTakesABankRowFiledAsSomethingElse() {
+        Row credit = row(CARD, "42.17", DAY, "USD", "PAYMENT");
+        Row filed =
+                new Row(
+                        UUID.randomUUID(),
+                        CHECKING,
+                        false,
+                        "USD",
+                        new BigDecimal("-42.17"),
+                        DAY.plusDays(1),
+                        "CITY POWER",
+                        true);
+        Row filedPayment =
+                new Row(
+                        UUID.randomUUID(),
+                        SAVINGS,
+                        false,
+                        "USD",
+                        new BigDecimal("-43.00"),
+                        DAY,
+                        "AMEX EPAYMENT",
+                        true);
+
+        Outcome outcome = match(credit, filed);
+        assertThat(outcome.automatic()).isEmpty();
+        assertThat(outcome.questions())
+                .singleElement()
+                .satisfies(
+                        question -> {
+                            assertThat(question.row()).isEqualTo(credit);
+                            assertThat(question.candidates()).containsExactly(filed);
+                        });
+        // A filed bank row that itself reads as the card payment may still be paired.
+        assertThat(match(row(CARD, "43.00", DAY, "USD", "PAYMENT"), filedPayment).automatic())
+                .hasSize(1);
     }
 
     @Test

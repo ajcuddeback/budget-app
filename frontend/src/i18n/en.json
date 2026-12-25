@@ -2323,6 +2323,7 @@
   "error.debt-payment-from-card": "A card payment logged this. Undo the card payment on the card's page.",
   "error.card-item-paid": "A payment has already paid this. Undo the payment on the card's page first.",
   "error.card-payment-allocated": "This payment has paid items on a card. Undo it on the card's page instead.",
+  "error.card-payment-allocated.paid-since": "Undo the later card payment first, then split this one.",
   "error.card-in-debt-plan": "This card is already in your debt plan.",
   "error.debt-balance-from-account": "A card's balance comes from its transactions. Pay or log interest on the card's page.",
   "error.validation-failed.items-exceed-amount": "The ticked items come to more than the amount.",

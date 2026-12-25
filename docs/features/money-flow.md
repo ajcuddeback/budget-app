@@ -114,8 +114,10 @@ that already existed (put in an envelope, a check-in's charge).
   ([bank-connections.md](bank-connections.md) rule 28c), an answered "Which account paid this?" and
   an import's pair (file-import.md rule 13) all call it. What it allocated is recorded against the
   pair (`card_settlement_allocations`, V90); splitting or undoing the pair takes back that and only
-  that, and is refused (`409 card-payment-allocated` / `bank-pair-changed`) when more was paid with
-  it since. **Upgrade:** hand pairs made before 0.8.0 settled nothing and stay as they are; there is
+  that, and is refused (`409 card-payment-allocated`, reason `paid-since`, *"Undo the later card
+  payment first, then split this one."*; `bank-pair-changed` for the matcher's Undo) only when more
+  was paid with this pair's own payment since; another payment on the same card never blocks it. A
+  pair across two currencies settles nothing, as Pay a card refuses one. **Upgrade:** hand pairs made before 0.8.0 settled nothing and stay as they are; there is
   no backfill.
 - **A card payment marked as paid from an account Budget Owl doesn't track** settles nothing (the
   owner's decision, 2026-12-25): its charges stay unpaid, no debt payment is logged, no balance

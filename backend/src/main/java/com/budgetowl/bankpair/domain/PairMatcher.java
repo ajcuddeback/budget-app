@@ -254,13 +254,15 @@ public final class PairMatcher {
 
     /**
      * Whether a mutual, unique pair is clearly one movement, and so may be made without asking
-     * (ADR-0082). Into a card: the card's line, or the bank's, reads as a card payment. Between two
-     * bank accounts: nobody, person or rule, has filed either row under a category; a filed row
-     * says somebody decided what it was.
+     * (ADR-0082). Into a card: the card's own line reads as a card payment, and the bank's row is
+     * either uncategorised or itself reads as a card payment, so a line that merely says
+     * <em>payment</em> never takes a row somebody filed as something else. Between two bank
+     * accounts: nobody, person or rule, has filed either row under a category.
      */
     public static boolean clearlyOneMovement(Row out, Row in) {
         if (in.card()) {
-            return looksLikeCardPayment(in.text()) || looksLikeCardPayment(out.text());
+            return looksLikeCardPayment(in.text())
+                    && (!out.categorised() || looksLikeCardPayment(out.text()));
         }
         return !out.categorised() && !in.categorised();
     }

@@ -46,9 +46,14 @@ public class CardPaymentSettlement {
         this.records = records;
     }
 
-    /** Whether a pair from {@code from} into {@code to} is a card payment this settles. */
+    /**
+     * Whether a pair from {@code from} into {@code to} is a card payment this settles: into a card,
+     * from an account that is not one, in the card's own currency. Across currencies the transfer
+     * stands but settles nothing, as Pay a card refuses a source in another currency (no rate is
+     * invented, ADR-0022).
+     */
     public static boolean applies(Account from, Account to) {
-        return to.isCard() && !from.isCard();
+        return to.isCard() && !from.isCard() && from.currency().equals(to.currency());
     }
 
     /**

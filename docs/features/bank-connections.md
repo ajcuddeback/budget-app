@@ -228,8 +228,8 @@ It uses your own SimpleFIN account, can only read, and your instance talks to Si
     - **Partners:** two such rows in different accounts, one currency, equal and opposite amounts,
       dates at most **5 days** apart either way.
     - **Exactly one partner each way** (mutual and unique), **and clearly one movement** (into a
-      card: the card's or the bank's line reads as a card payment; between two bank accounts:
-      neither row has a category): paired automatically through the hand
+      card: the card's line reads as a card payment, and the bank's row is uncategorised or reads
+      as one too; between two bank accounts: neither row has a category): paired automatically through the hand
       pairing's code, so rule 12's guards and `V15` apply, each row keeps its own date, and a bank
       row's payee and category are kept aside (`V69`). A pair into a card from a non-card account
       then settles the card through the one settlement path (`CardPaymentSettlement`, money-flow.md
