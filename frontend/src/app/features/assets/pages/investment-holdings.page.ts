@@ -476,7 +476,8 @@ export class InvestmentHoldingsPage {
   /** The opening entry's title has its date, so its second line is what was held then. */
   protected entrySub(position: Position, entry: InvestmentEntry): string {
     if (entry.opening) {
-      return this.held(position, entry.quantity);
+      const held = this.held(position, entry.quantity);
+      return entry.source === 'BANK' ? this.t('assets.invest.entry.heldFromBank', { held }) : held;
     }
     const date = this.i18n.formatDate(entry.date);
     return entry.source === 'BANK' ? this.t('assets.invest.entry.fromBank', { date }) : date;

@@ -120,7 +120,12 @@ describe('InvestmentHoldingsPage', () => {
   };
 
   async function render(
-    options: { role?: HouseholdRole; asset?: Asset; holdings?: Holdings | Error } = {},
+    options: {
+      role?: HouseholdRole;
+      asset?: Asset;
+      holdings?: Holdings | Error;
+      openingSource?: 'MANUAL' | 'BANK';
+    } = {},
   ): Promise<ComponentFixture<InvestmentHoldingsPage>> {
     for (const fn of [assetsService.list, ...Object.values(investments)]) {
       fn.mockReset();
@@ -154,7 +159,7 @@ describe('InvestmentHoldingsPage', () => {
             kind: 'BOUGHT',
             date: '2026-03-02',
             quantity: '37.50000000',
-            source: 'MANUAL',
+            source: options.openingSource ?? 'MANUAL',
             opening: true,
             createdAt: '2026-03-02T09:00:00Z',
           },
@@ -305,6 +310,17 @@ describe('InvestmentHoldingsPage', () => {
     expect(
       buttonNamed(root(fixture), /Delete\s*VTI, Owned before Mar 2, 2026, 37\.5 shares/),
     ).toBeTruthy();
+  });
+
+  it('says a bank-kept opening entry came from the bank, as every bank entry does (#90)', async () => {
+    const fixture = await render({ openingSource: 'BANK' });
+
+    buttonNamed(root(fixture), /Details\s*VTI/).click();
+    await settle(fixture);
+
+    expect(text(fixture)).toContain('Owned before Mar 2, 2026');
+    expect(text(fixture)).toContain('37.5 shares · from your bank');
+    expect(text(fixture)).toContain('Jun 3, 2026 · from your bank');
   });
 
   it('says how many shares an entry would leave it short, and on which day (#90)', async () => {

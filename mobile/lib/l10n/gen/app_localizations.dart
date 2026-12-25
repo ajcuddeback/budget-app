@@ -2816,6 +2816,12 @@ abstract class AppLocalizations {
   /// **'{date} · from your bank'**
   String assets_invest_entry_fromBank(String date);
 
+  /// Web en.json "assets.invest.entry.heldFromBank".
+  ///
+  /// In en, this message translates to:
+  /// **'{held} · from your bank'**
+  String assets_invest_entry_heldFromBank(String held);
+
   /// Web en.json "assets.invest.entry.sold".
   ///
   /// In en, this message translates to:

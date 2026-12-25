@@ -514,7 +514,11 @@ class _HoldingSheetState extends ConsumerState<_HoldingSheet> {
 
   /// The line under an entry's title. The opening entry's title has its date; this says what was held.
   String _entrySub(AppLocalizations l, InvestmentEntry entry) {
-    if (entry.opening) return _held(l, entry.quantity);
+    if (entry.opening) {
+      // The title has the date; the line says what was held, and that the bank said so.
+      final held = _held(l, entry.quantity);
+      return entry.source == 'BANK' ? l.assets_invest_entry_heldFromBank(held) : held;
+    }
     final day = context.date(CalendarDate.parse(entry.date));
     return entry.source == 'BANK' ? l.assets_invest_entry_fromBank(day) : day;
   }

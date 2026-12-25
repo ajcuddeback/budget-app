@@ -1451,12 +1451,18 @@ when they switch.
   sentence, so a bare number without its unit is never shown. The field under the weight
   stays quiet, as since #105.
 - **V88** adds `investment_entries.opening boolean NOT NULL DEFAULT false`, a check that only a Bought
-  is one, and a unique partial index (one per position). It backfills each position's first entry by
-  `created_at` when that is a Bought: the typed Bought it was added with, or for a position the bank
-  keeps, its first sync's figure, as a sync after the upgrade marks a new one. A later sync's
-  differences are never opening entries and are refused by nothing new: a sync still skips, not
-  refuses, a figure that would go below zero. As V59 for metals, a position whose first entry was
-  deleted by hand before the upgrade labels its next-earliest one: a wrong caption, nothing more.
+  is one, and a unique partial index (one per position). It backfills a position's first entry by
+  `created_at` only when that is a Bought **saved with the position itself** (within a minute of the
+  position's `created_at`): the typed Bought it was added with, or for a position a sync added, the
+  bank's first figure, as a sync after the upgrade marks a new one. A position whose original entry
+  was deleted by hand before the upgrade gets no opening entry, as the application does after a
+  delete (unlike V59 for metals). The one entry it leaves unlabelled that the application would mark
+  is a bank position's first figure that arrived on a later sync than the position; it keeps reading
+  as the bank's Bought. A later sync's differences are never opening entries and are refused by
+  nothing new: a sync still skips, not refuses, a figure that would go below zero.
+- **Bank-kept opening entry.** Its second line keeps the bank's word: _"40 shares · from your bank"_
+  (`assets.invest.entry.heldFromBank`), on web and phone, as every other bank entry's
+  _"{date} · from your bank"_.
 - **Upgrade.** Nothing else changes: quantities, dates and values are what they were. After upgrading,
   each holding's first entry reads _Owned before {date}_ with its shares. Tested by
   `InvestmentOpeningUpgradeIT` against the demo brokerage migrated to V83 (0.7.0), with a bank-kept

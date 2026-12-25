@@ -40,10 +40,11 @@ import org.testcontainers.containers.PostgreSQLContainer;
  *
  * <p>The database is migrated to {@code V83}, the last migration of 0.7.0, the release before, and
  * given the demo's brokerage: VTI with the Bought it was added with and a later one dated before
- * it, BND with a later sale, a position the bank reported first, and the cash line. A second
- * brokerage is valued by the bank (ADR-0071): its fund's figures all came from syncs, the first one
- * a Bought and a later one a Sold. It is then upgraded by the application's own start-up, and a
- * sync after the upgrade must neither be refused nor mark a second opening entry.
+ * it, BND with a later sale, a position the bank reported first, the cash line, and VXUS, whose
+ * original Bought was deleted by hand so nothing may be labelled. A second brokerage is valued by
+ * the bank (ADR-0071): its fund's figures all came from syncs, the first one a Bought and a later
+ * one a Sold. It is then upgraded by the application's own start-up, and a sync after the upgrade
+ * must neither be refused nor mark a second opening entry.
  */
 @SpringBootTest
 @DisplayNameGeneration(DisplayNameGenerator.ReplaceUnderscores.class)
@@ -61,6 +62,7 @@ class InvestmentOpeningUpgradeIT {
     private static final UUID BANK_BROKERAGE =
             UUID.fromString("00000000-0000-0000-0000-0000000000c2");
     private static final UUID SCHD = UUID.fromString("00000000-0000-0000-0000-0000000000d5");
+    private static final UUID VXUS = UUID.fromString("00000000-0000-0000-0000-0000000000d6");
 
     private static final UUID VTI_OPENING = UUID.fromString("00000000-0000-0000-0000-0000000000e1");
     private static final UUID VTI_BOUGHT = UUID.fromString("00000000-0000-0000-0000-0000000000e2");
@@ -76,6 +78,7 @@ class InvestmentOpeningUpgradeIT {
             UUID.fromString("00000000-0000-0000-0000-0000000000e8");
     private static final UUID SCHD_LATER_SYNC =
             UUID.fromString("00000000-0000-0000-0000-0000000000e9");
+    private static final UUID VXUS_LATER = UUID.fromString("00000000-0000-0000-0000-0000000000ea");
 
     private static final LocalDate TODAY = LocalDate.now(ZoneOffset.UTC);
 
@@ -92,17 +95,21 @@ class InvestmentOpeningUpgradeIT {
                             + " 'INVESTMENT', 'USD', 'HOLDINGS', now(), now())",
                     BROKERAGE,
                     DEMO);
-            position(owner, VTI, "VTI", "FUND", "MANUAL", "43.5");
+            position(owner, VTI, "VTI", "FUND", "MANUAL", "43.5", 1);
             entry(owner, VTI_OPENING, VTI, "BOUGHT", TODAY.minusDays(170), "40", "MANUAL", 1);
             entry(owner, VTI_BOUGHT, VTI, "BOUGHT", TODAY.minusDays(80), "2.5", "MANUAL", 2);
             // Typed later, dated before the opening: the oldest date, but not the first entry.
             entry(owner, VTI_BACKDATED, VTI, "BOUGHT", TODAY.minusDays(200), "1", "MANUAL", 7);
-            position(owner, BND, "BND", "BOND", "MANUAL", "60");
+            position(owner, BND, "BND", "BOND", "MANUAL", "60", 3);
             entry(owner, BND_OPENING, BND, "BOUGHT", TODAY.minusDays(170), "70", "MANUAL", 3);
             entry(owner, BND_SOLD, BND, "SOLD", TODAY.minusDays(20), "10", "MANUAL", 4);
-            position(owner, AAPL, "AAPL", "STOCK", "BANK", "12");
+            position(owner, AAPL, "AAPL", "STOCK", "BANK", "12", 5);
             entry(owner, AAPL_FROM_BANK, AAPL, "BOUGHT", TODAY.minusDays(5), "12", "BANK", 5);
-            position(owner, CASH, null, "CASH", "MANUAL", "1250");
+            position(owner, CASH, null, "CASH", "MANUAL", "1250", 6);
+            // Its original Bought was deleted by hand: what is left was typed an hour after the
+            // position was added, so it is a purchase, not the entry it was created with.
+            position(owner, VXUS, "VXUS", "FUND", "MANUAL", "5", 10);
+            entry(owner, VXUS_LATER, VXUS, "BOUGHT", TODAY.minusDays(60), "5", "MANUAL", 11);
             entry(owner, CASH_OPENING, CASH, "BOUGHT", TODAY.minusDays(170), "1250", "MANUAL", 6);
             PayoffPlanExtraUpgradeIT.update(
                     owner,
@@ -111,7 +118,7 @@ class InvestmentOpeningUpgradeIT {
                             + " 'INVESTMENT', 'USD', 'MANUAL', now(), now())",
                     BANK_BROKERAGE,
                     DEMO);
-            position(owner, BANK_BROKERAGE, SCHD, "SCHD", "OTHER", "BANK", "20");
+            position(owner, BANK_BROKERAGE, SCHD, "SCHD", "OTHER", "BANK", "20", 8);
             entry(
                     owner,
                     BANK_BROKERAGE,
@@ -134,14 +141,20 @@ class InvestmentOpeningUpgradeIT {
                     9);
             owner.commit();
         } catch (SQLException e) {
-            throw new IllegalStateException("could not seed the V76 database", e);
+            throw new IllegalStateException("could not seed the V83 database", e);
         }
     }
 
     private static void position(
-            Connection owner, UUID id, String symbol, String type, String source, String quantity)
+            Connection owner,
+            UUID id,
+            String symbol,
+            String type,
+            String source,
+            String quantity,
+            int order)
             throws SQLException {
-        position(owner, BROKERAGE, id, symbol, type, source, quantity);
+        position(owner, BROKERAGE, id, symbol, type, source, quantity, order);
     }
 
     private static void position(
@@ -151,19 +164,29 @@ class InvestmentOpeningUpgradeIT {
             String symbol,
             String type,
             String source,
-            String quantity)
+            String quantity,
+            int order)
             throws SQLException {
+        // Saved a moment before the entry of the same order, as one request saves both.
         PayoffPlanExtraUpgradeIT.update(
                 owner,
                 "INSERT INTO investment_positions (id, household_id, asset_id, symbol,"
-                        + " security_type, source, quantity) VALUES (?, ?, ?, ?, ?, ?, ?::numeric)",
+                        + " security_type, source, quantity, created_at)"
+                        + " VALUES (?, ?, ?, ?, ?, ?, ?::numeric, ?)",
                 id,
                 DEMO,
                 asset,
                 symbol,
                 type,
                 source,
-                quantity);
+                quantity,
+                created(order).minusNanos(200_000_000));
+    }
+
+    /** The {@code order}th save, an hour apart, so first and later are never close. */
+    private static OffsetDateTime created(int order) {
+        return OffsetDateTime.of(TODAY.minusDays(170), LocalTime.MIDNIGHT, ZoneOffset.UTC)
+                .plusHours(order);
     }
 
     private static void entry(
@@ -204,8 +227,7 @@ class InvestmentOpeningUpgradeIT {
                 day,
                 quantity,
                 source,
-                OffsetDateTime.of(
-                        TODAY.minusDays(170), LocalTime.NOON.plusMinutes(order), ZoneOffset.UTC));
+                created(order));
     }
 
     @Autowired private InvestmentService investments;
@@ -227,6 +249,7 @@ class InvestmentOpeningUpgradeIT {
         assertThat(openings(BND)).containsExactly(BND_OPENING);
         assertThat(openings(AAPL)).containsExactly(AAPL_FROM_BANK);
         assertThat(openings(CASH)).containsExactly(CASH_OPENING);
+        assertThat(openings(VXUS)).as("a first entry deleted before the upgrade").isEmpty();
         assertThat(
                         new JdbcTemplate(dataSource)
                                 .queryForObject(
@@ -308,7 +331,8 @@ class InvestmentOpeningUpgradeIT {
                 .containsExactlyInAnyOrder(
                         tuple("VTI", "43.50000000"),
                         tuple("BND", "60.00000000"),
-                        tuple("AAPL", "12.00000000"));
+                        tuple("AAPL", "12.00000000"),
+                        tuple("VXUS", "5.00000000"));
         assertThat(holdings.cash().quantity()).isEqualByComparingTo("1250");
     }
 

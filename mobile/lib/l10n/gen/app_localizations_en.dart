@@ -1655,6 +1655,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String assets_invest_entry_heldFromBank(String held) {
+    return '$held · from your bank';
+  }
+
+  @override
   String assets_invest_entry_sold(String quantity) {
     return 'Sold $quantity';
   }

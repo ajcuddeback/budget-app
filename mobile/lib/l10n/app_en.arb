@@ -2454,6 +2454,15 @@
       }
     }
   },
+  "assets_invest_entry_heldFromBank": "{held} · from your bank",
+  "@assets_invest_entry_heldFromBank": {
+    "description": "Web en.json \"assets.invest.entry.heldFromBank\".",
+    "placeholders": {
+      "held": {
+        "type": "String"
+      }
+    }
+  },
   "assets_invest_entry_sold": "Sold {quantity}",
   "@assets_invest_entry_sold": {
     "description": "Web en.json \"assets.invest.entry.sold\".",

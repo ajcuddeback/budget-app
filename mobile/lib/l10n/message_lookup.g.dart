@@ -468,6 +468,7 @@ String? lookupMessage(
     'assets.invest.entry.added' => l.assets_invest_entry_added(a('quantity')),
     'assets.invest.entry.bought' => l.assets_invest_entry_bought(a('quantity')),
     'assets.invest.entry.fromBank' => l.assets_invest_entry_fromBank(a('date')),
+    'assets.invest.entry.heldFromBank' => l.assets_invest_entry_heldFromBank(a('held')),
     'assets.invest.entry.sold' => l.assets_invest_entry_sold(a('quantity')),
     'assets.invest.entry.takenOut' => l.assets_invest_entry_takenOut(a('quantity')),
     'assets.invest.entryAdded' => l.assets_invest_entryAdded,

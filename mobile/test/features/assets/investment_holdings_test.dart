@@ -263,6 +263,13 @@ void main() {
         findsOneWidget,
       );
       expect(find.textContaining('From your bank on', skipOffstage: false), findsWidgets);
+
+      // The bank's first figure is the opening entry, and still says it came from the bank (#90).
+      await revealIn(tester, find.text('VTI'));
+      await tapVisible(tester, find.text('VTI'));
+      expect(find.text('Owned before Mar 2, 2026'), findsOneWidget);
+      expect(find.text('40 shares · from your bank'), findsOneWidget);
+      expect(find.text('Jun 3, 2026 · from your bank'), findsOneWidget);
     });
 
     testWidgets('a server a release behind shows the investment is not here, and nothing breaks', (

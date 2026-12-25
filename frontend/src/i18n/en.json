@@ -2531,6 +2531,7 @@
   "assets.invest.entry.added": "Added {quantity}",
   "assets.invest.entry.takenOut": "Took out {quantity}",
   "assets.invest.entry.fromBank": "{date} · from your bank",
+  "assets.invest.entry.heldFromBank": "{held} · from your bank",
   "assets.invest.type.STOCK": "Stock",
   "assets.invest.type.BOND": "Bond",
   "assets.invest.type.FUND": "Fund",
