@@ -493,12 +493,15 @@ household, 400 on bad input, 403 for a `VIEWER` write, identical under session a
 ## Linked bank accounts
 
 An account linked to a bank ([bank-connections.md](bank-connections.md), rules 31 and 32) carries
-an optional `bank` object; an older server sends none and nothing shows. Under the row the web
-shows the bank's balance and its date, and when it last synced. When the bank and Budget Owl
-differ it also shows Budget Owl's figure and the difference, all from the server, and offers
-**Use the bank's balance**: the *Correct balance* sheet below, filled in with the bank's figure and
-date. While the account has unanswered "Same one?" questions it says to answer those first, and
-offers no correction. A `VIEWER` sees the figures only. Nothing is corrected on its own.
+an optional `bank` object; an older server sends none and nothing shows. Under the row both
+clients show the bank's balance and its date, and when it last synced. When the bank and Budget Owl
+differ, the balance line becomes one line with both figures, *"Bank says $1,240.10 · Budget Owl
+says $1,198.62"* (#166, bank-connections.md rule 32b). Tapping it lists what was entered that the
+bank has not matched yet, each opening in Transactions, and says whether they explain the whole
+difference. It also offers **Use the bank's balance**: the *Correct balance* sheet below, filled in
+with the bank's figure and date. While the account has unanswered "Same one?" questions it says to
+answer those first, and offers no correction. A `VIEWER` sees the figures and the reasons only.
+Nothing is corrected on its own.
 
 A linked account cannot be deleted: the server answers `409 account-bank-linked` and the screen
 says to unlink it first, with a link to Bank connections.

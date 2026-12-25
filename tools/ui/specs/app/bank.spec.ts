@@ -90,8 +90,21 @@ async function answer(page: Page, ui: Ui, tag: string) {
 async function difference(page: Page, ui: Ui, tag: string) {
   await start(page, {});
   await page.goto('/accounts');
-  await expect(page.getByText('Difference $30.00')).toBeVisible();
+  const line = page.getByRole('button', {
+    name: /Bank says \$2,510\.15 · Budget Owl says \$2,480\.15/,
+  });
+  await expect(line).toBeVisible();
+  await expect(line).toHaveAttribute('aria-expanded', 'false');
   await check(ui, `bank-accounts-difference-${tag}`);
+  await line.click();
+  await expect(line).toHaveAttribute('aria-expanded', 'true');
+  await expect(page.getByText('Not at the bank yet, often still pending')).toBeVisible();
+  await expect(page.getByRole('link', { name: /Lantern Cafe/ })).toHaveAttribute(
+    'href',
+    '/transactions?transaction=txn-gap-1',
+  );
+  await expect(page.getByText("That's the whole difference.")).toBeVisible();
+  await check(ui, `bank-accounts-gap-${tag}`);
   await page.getByRole('button', { name: /^Use the bank's balance/ }).click();
   const dialog = page.getByRole('dialog');
   await expect(dialog.getByLabel('Balance at the bank')).toHaveValue('2510.15');
@@ -99,11 +112,23 @@ async function difference(page: Page, ui: Ui, tag: string) {
   await check(ui, `bank-correct-balance-${tag}`);
   await dialog.getByRole('button', { name: 'Correct balance', exact: true }).click();
   await expect(page.getByText('Balance corrected.')).toBeVisible();
-  await expect(page.getByText('Difference $30.00')).toHaveCount(0);
+  await expect(page.getByText(/Bank says/)).toHaveCount(0);
 
   await page.goto('/transactions');
   await expect(page.locator('.ledger').getByText('Synced').first()).toBeVisible();
   await check(ui, `bank-ledger-${tag}`);
+}
+
+async function changedAmount(page: Page, ui: Ui, tag: string) {
+  await start(page, { questions: true, changedAmount: true });
+  await page.goto('/bank-connections/questions');
+  await expect(page.getByText("Your $36.00 → bank's $42.00")).toBeVisible();
+  await expect(page.getByText("Your $13.99 → bank's $15.99")).toBeVisible();
+  await expect(
+    page.getByText('It paid a bill, so its amount stays. Change it on the bill first.'),
+  ).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Same one' })).toHaveCount(1);
+  await check(ui, `bank-changed-amount-${tag}`);
 }
 
 async function suspended(page: Page, ui: Ui, tag: string) {
@@ -215,6 +240,9 @@ for (const theme of ['light', 'dark'] as const) {
     test('a balance difference is corrected', async ({ page, ui }) => {
       await difference(page, ui, theme);
     });
+    test('a changed amount shows yours and the bank’s', async ({ page, ui }) => {
+      await changedAmount(page, ui, theme);
+    });
     test('a restored connection is resumed', async ({ page, ui }) => {
       await suspended(page, ui, theme);
     });
@@ -237,6 +265,15 @@ test.describe('bank connections, other people and other servers', () => {
     await expect(page.getByText('An owner or member answers these.')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Skip' })).toHaveCount(0);
     await check(ui, 'bank-viewer-questions');
+  });
+
+  test('a viewer opens the balance gap and is offered no correction', async ({ page, ui }) => {
+    await start(page, {}, 'viewer');
+    await page.goto('/accounts');
+    await page.getByRole('button', { name: /Bank says \$2,510\.15/ }).click();
+    await expect(page.getByRole('link', { name: /Fuel Stop/ })).toBeVisible();
+    await expect(page.getByRole('button', { name: /^Use the bank's balance/ })).toHaveCount(0);
+    await check(ui, 'bank-viewer-gap');
   });
 
   test('without a key it says how to turn it on', async ({ page, ui }) => {

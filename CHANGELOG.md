@@ -11,6 +11,11 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 
 ## [Unreleased]
 
+### What's new
+
+- When a charge posts for a different amount than you entered, like a tip, Budget Owl asks if it's the same one instead of adding it twice. (#166)
+- Each bank-linked account shows when its balance differs from your bank's, and why. (#166)
+
 ## [0.7.0] - 2026-12-24
 
 ### What's new

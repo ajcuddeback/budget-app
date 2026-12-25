@@ -82,6 +82,9 @@ Map<String, Object?> question({
   bool sameOffered = true,
   bool matched = true,
   String? bankRowId,
+  String? recordedAmount,
+  bool adoptsAmount = false,
+  String? amountHeldBy,
 }) => {
   'id': id,
   'connectionId': connectionId,
@@ -97,11 +100,13 @@ Map<String, Object?> question({
       ? {
           'transactionId': 'tx-typed',
           'date': '2026-08-18',
-          'amount': '-42.5000',
+          'amount': recordedAmount ?? '-42.5000',
           'payeeName': 'Blue Bottle',
           'adoptsDate': true,
           'adoptsPayee': false,
           'sameOffered': sameOffered,
+          'adoptsAmount': adoptsAmount,
+          'amountHeldBy': amountHeldBy,
         }
       : null,
   'matchToken': 'token-of-$id',
@@ -381,3 +386,34 @@ Object? withBankQuestions(Object? body, int count) {
     ],
   };
 }
+
+/// A gap answer: one entry not at the bank yet, three after the bank's date (one listed).
+Map<String, Object?> gapBody() => {
+  'currency': 'USD',
+  'bankBalance': '3650.0000',
+  'asOf': '2026-08-20T09:00:00Z',
+  'asOfDate': '2026-08-20',
+  'ledgerBalance': '3603.4000',
+  'difference': '46.6000',
+  'openQuestions': 0,
+  'notAtBank': {
+    'count': 1,
+    'total': '-42.6000',
+    'entries': [
+      {
+        'transactionId': 'tx-gap',
+        'date': '2026-08-19',
+        'amount': '-42.6000',
+        'payeeName': 'Corner Diner',
+      },
+    ],
+  },
+  'later': {
+    'count': 3,
+    'total': '-9.0000',
+    'entries': [
+      {'transactionId': 'tx-later', 'date': '2026-08-21', 'amount': '-3.0000', 'payeeName': null},
+    ],
+  },
+  'unexplained': '4.0000',
+};

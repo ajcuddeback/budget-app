@@ -5022,17 +5022,17 @@
     "file": "userguide/images/sync-your-bank-and-check-balances--correct.png",
     "guide": "sync-your-bank-and-check-balances",
     "caption": "The Correct the balance window, filled in with the bank's balance and date.",
-    "capturedAt": "2026-12-23",
-    "commit": "6b570828",
+    "capturedAt": "2026-12-25",
+    "commit": "b3770ed3",
     "viewport": "1280x720"
   },
   {
     "name": "sync-your-bank-and-check-balances--difference",
     "file": "userguide/images/sync-your-bank-and-check-balances--difference.png",
     "guide": "sync-your-bank-and-check-balances",
-    "caption": "Accounts, showing the bank balance, the Budget Owl balance and the difference.",
-    "capturedAt": "2026-12-23",
-    "commit": "6b570828",
+    "caption": "Accounts, with one line giving the bank's balance and Budget Owl's.",
+    "capturedAt": "2026-12-25",
+    "commit": "b3770ed3",
     "viewport": "1280x720"
   },
   {
@@ -5049,17 +5049,17 @@
     "file": "userguide/images/sync-your-bank-and-check-balances--ledger.png",
     "guide": "sync-your-bank-and-check-balances",
     "caption": "Transactions, with Synced beside the rows that came from the bank.",
-    "capturedAt": "2026-12-23",
-    "commit": "6b570828",
+    "capturedAt": "2026-12-25",
+    "commit": "b3770ed3",
     "viewport": "1280x720"
   },
   {
     "name": "sync-your-bank-and-check-balances--phone",
     "file": "userguide/images/sync-your-bank-and-check-balances--phone.png",
     "guide": "sync-your-bank-and-check-balances",
-    "caption": "The app's Accounts tab, with the bank balance, Budget Owl's figure, the difference and Use the bank's balance under Everyday Checking.",
-    "capturedAt": "2026-12-24",
-    "commit": "ff5de2d9",
+    "caption": "The app's Accounts tab, with Bank says $3,650.00 · Budget Owl says $3,603.40 and Use the bank's balance under Everyday Checking.",
+    "capturedAt": "2026-12-25",
+    "commit": "b3770ed3",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/bank-account-difference__light.png"
   },
@@ -6016,5 +6016,43 @@
     "capturedAt": "2026-12-24",
     "commit": "e156eb17",
     "viewport": "1280x720"
+  },
+  {
+    "name": "answer-bank-questions--changed",
+    "file": "userguide/images/answer-bank-questions--changed.png",
+    "guide": "answer-bank-questions",
+    "caption": "A question whose bank amount differs, saying Your $36.00 → bank's $42.00.",
+    "capturedAt": "2026-12-25",
+    "commit": "b3770ed3",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "answer-bank-questions--phone-changed",
+    "file": "userguide/images/answer-bank-questions--phone-changed.png",
+    "guide": "answer-bank-questions",
+    "caption": "Two questions in the app showing Your $36.00 → bank's $42.50. The second says It paid a bill, so its amount stays, with only New one and Skip.",
+    "capturedAt": "2026-12-25",
+    "commit": "b3770ed3",
+    "viewport": "390x844",
+    "source": "mobile/test/goldens/png/bank-same-one-changed__light.png"
+  },
+  {
+    "name": "sync-your-bank-and-check-balances--gap",
+    "file": "userguide/images/sync-your-bank-and-check-balances--gap.png",
+    "guide": "sync-your-bank-and-check-balances",
+    "caption": "The line opened: two entries not at the bank yet, which are the whole difference.",
+    "capturedAt": "2026-12-25",
+    "commit": "b3770ed3",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "sync-your-bank-and-check-balances--phone-gap",
+    "file": "userguide/images/sync-your-bank-and-check-balances--phone-gap.png",
+    "guide": "sync-your-bank-and-check-balances",
+    "caption": "The line opened in the app: Corner Diner not at the bank yet, $4.00 they don't explain, and a row entered after the bank's date.",
+    "capturedAt": "2026-12-25",
+    "commit": "b3770ed3",
+    "viewport": "390x844",
+    "source": "mobile/test/goldens/png/bank-account-gap__light.png"
   }
 ]

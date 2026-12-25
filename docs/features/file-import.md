@@ -663,6 +663,10 @@ tier-2 checkbox (rule 9) and lift rule 10's "never creates a transfer" for card 
   changed since the preview is refused by the digest (`409 import-preview-stale`).
 - **Undo** of the import restores each adopted row exactly: its previous date, payee, status and no
   `external_id`. Nothing else about it changes.
+- **Not yet: a changed amount.** A bank sync also asks about a row whose amount differs by up to
+  25% within 5 days when the payee matches ([bank-connections.md](bank-connections.md) rule 22a,
+  #166). File import does not: its likely match is in the preview digest and adoption, and undo
+  would have to restore an amount, so sharing it is not a small change. Follow-up.
 
 #### #65: card payments in a statement
 

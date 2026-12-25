@@ -30,6 +30,41 @@ void main() {
     expect(find.text('New one'), findsOneWidget);
   });
 
+  testWidgets("a changed amount shows yours and the bank's, and Same one takes it", (tester) async {
+    final shape = BankShape(questions: [question(recordedAmount: '-36.0000', adoptsAmount: true)]);
+    await bankPhone(tester, shape);
+    await openBank(tester);
+    expect(find.textContaining("Your \$36.00 \uFFFC bank's \$42.50"), findsOneWidget);
+    await tapVisible(tester, find.text('Same one'));
+    expect(shape.writes.single.$2, {'answer': 'SAME', 'matchToken': 'token-of-q-1'});
+  });
+
+  testWidgets('a bill payment keeps its amount: one line says why, and no Same one', (
+    tester,
+  ) async {
+    await bankPhone(
+      tester,
+      BankShape(
+        questions: [question(recordedAmount: '-36.0000', sameOffered: false, amountHeldBy: 'BILL')],
+      ),
+    );
+    await openBank(tester);
+    expect(find.textContaining("Your \$36.00 \uFFFC bank's \$42.50"), findsOneWidget);
+    expect(
+      find.text('It paid a bill, so its amount stays. Change it on the bill first.'),
+      findsOneWidget,
+    );
+    expect(find.text('That entry already came from a bank or file.'), findsNothing);
+    expect(find.text('Same one'), findsNothing);
+    expect(find.text('New one'), findsOneWidget);
+  });
+
+  testWidgets('an exact match shows no change', (tester) async {
+    await bankPhone(tester, BankShape(questions: [question()]));
+    await openBank(tester);
+    expect(find.textContaining('→'), findsNothing);
+  });
+
   testWidgets('Skip asks first, and a stale question says so', (tester) async {
     final shape = BankShape(questions: [question()])
       ..refusals['/answer'] = problem(409, 'bank-match-stale');

@@ -2543,6 +2543,38 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bank_flag_TOO_MANY_ROWS => 'Too many rows at once, so none were added.';
 
   @override
+  String bank_gap_later(String date) {
+    return 'Entered after $date';
+  }
+
+  @override
+  String bank_gap_line(String bank, String ours) {
+    return 'Bank says $bank · Budget Owl says $ours';
+  }
+
+  @override
+  String get bank_gap_loadFailed => 'Couldn\'t load the reasons. Try again.';
+
+  @override
+  String bank_gap_more(String count) {
+    return 'And $count more in Transactions.';
+  }
+
+  @override
+  String get bank_gap_notAtBank => 'Not at the bank yet, often still pending';
+
+  @override
+  String get bank_gap_nothing => 'Nothing you entered explains it.';
+
+  @override
+  String bank_gap_rest(String amount) {
+    return 'These don\'t explain $amount of it.';
+  }
+
+  @override
+  String get bank_gap_whole => 'That\'s the whole difference.';
+
+  @override
   String get bank_investment_flag_CURRENCY_MISMATCH =>
       'The bank now reports this account in another currency.';
 
@@ -2788,11 +2820,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bank_note_correct => 'Use the bank\'s balance';
 
   @override
-  String bank_note_difference(String ours, String difference) {
-    return 'Budget Owl has $ours. Difference $difference.';
-  }
-
-  @override
   String get bank_note_neverSynced => 'Not synced yet';
 
   @override
@@ -2860,6 +2887,40 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bank_question_afterLede => 'You recorded this after the bank brought it in.';
+
+  @override
+  String bank_question_amountChange(String yours, String bank) {
+    return 'Your $yours → bank\'s $bank';
+  }
+
+  @override
+  String get bank_question_amountHeld_BILL =>
+      'It paid a bill, so its amount stays. Change it on the bill first.';
+
+  @override
+  String get bank_question_amountHeld_CARD => 'It\'s part of a card payment, so its amount stays.';
+
+  @override
+  String get bank_question_amountHeld_DEBT =>
+      'It\'s a debt payment, so its amount stays. Change it there first.';
+
+  @override
+  String get bank_question_amountHeld_GOAL =>
+      'It\'s a goal record, so its amount stays. Change it there first.';
+
+  @override
+  String get bank_question_amountHeld_OTHER => 'Something else uses its amount, so it stays.';
+
+  @override
+  String get bank_question_amountHeld_PAYCHECK =>
+      'It\'s a paycheck, so its amount stays. Change it there first.';
+
+  @override
+  String get bank_question_amountHeld_RECONCILED =>
+      'It\'s in a reconciled statement, so its amount stays.';
+
+  @override
+  String get bank_question_amountHeld_TRANSFER => 'It\'s part of a transfer, so its amount stays.';
 
   @override
   String bank_question_fromBank(String account) {

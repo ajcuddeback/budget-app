@@ -291,7 +291,9 @@ public final class BankResponses {
             String payeeName,
             boolean adoptsDate,
             boolean adoptsPayee,
-            boolean sameOffered) {
+            boolean sameOffered,
+            boolean adoptsAmount,
+            String amountHeldBy) {
 
         static CandidateResponse of(BankViews.Candidate candidate) {
             return candidate == null
@@ -303,7 +305,9 @@ public final class BankResponses {
                             candidate.payeeName(),
                             candidate.adoptsDate(),
                             candidate.adoptsPayee(),
-                            candidate.sameOffered());
+                            candidate.sameOffered(),
+                            candidate.adoptsAmount(),
+                            candidate.amountHeldBy());
         }
 
         @Override

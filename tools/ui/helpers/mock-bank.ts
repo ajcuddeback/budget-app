@@ -36,6 +36,11 @@ export type BankOptions = {
   investments?: boolean;
   /** *Link accounts* also lists a card the bank shows owing 523.10, as `-523.1000`. */
   cardInList?: boolean;
+  /**
+   * Rule 22a: the first question's bank amount is not the one typed (a tip), and the second's is
+   * held by the bill it paid.
+   */
+  changedAmount?: boolean;
 };
 
 export type BankCall = { method: string; path: string; body?: unknown };
@@ -128,6 +133,37 @@ const QUESTIONS = [
   },
 ];
 
+/** Rule 32b: why checking differs by 30.00. Two entries the bank has not posted explain it all. */
+const GAP = {
+  currency: 'USD',
+  bankBalance: '2510.1500',
+  asOf: AT,
+  asOfDate: '2026-08-20',
+  ledgerBalance: '2480.1500',
+  difference: '30.0000',
+  openQuestions: 0,
+  notAtBank: {
+    count: 2,
+    total: '-30.0000',
+    entries: [
+      {
+        transactionId: 'txn-gap-1',
+        date: '2026-08-19',
+        amount: '-18.5000',
+        payeeName: 'Lantern Cafe',
+      },
+      {
+        transactionId: 'txn-gap-2',
+        date: '2026-08-18',
+        amount: '-11.5000',
+        payeeName: 'Fuel Stop',
+      },
+    ],
+  },
+  later: { count: 0, total: '0.0000', entries: [] },
+  unexplained: '0.0000',
+};
+
 const bankAccount = (key: string, name: string, lastFour: string | null, balance: string) => ({
   accountKey: key.repeat(64),
   bankName: 'Harbor Credit Union',
@@ -169,7 +205,20 @@ export async function mockBank(page: Page, options: BankOptions = {}): Promise<B
     ? QUESTIONS.map((one, index) => ({
         ...one,
         bankRowId: options.afterwards ? `txn-after-${index}` : (null as string | null),
-        match: options.afterwardsGone && index === 1 ? null : one.match,
+        match:
+          options.afterwardsGone && index === 1
+            ? null
+            : options.changedAmount
+              ? index === 0
+                ? { ...one.match, amount: '-36.0000', adoptsAmount: true, amountHeldBy: null }
+                : {
+                    ...one.match,
+                    amount: '-13.9900',
+                    sameOffered: false,
+                    adoptsAmount: false,
+                    amountHeldBy: 'BILL',
+                  }
+              : one.match,
       }))
     : [];
   let corrected = false;
@@ -294,6 +343,9 @@ export async function mockBank(page: Page, options: BankOptions = {}): Promise<B
             : step,
         ),
       });
+    }
+    if (at === 'GET /api/accounts/acc-0001/bank-gap' && !corrected) {
+      return json(route, 200, GAP);
     }
     if (!path.startsWith('/api/bank-')) {
       return route.fallback();

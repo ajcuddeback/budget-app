@@ -14,7 +14,13 @@ import {
   type,
 } from '../../testing/helpers';
 import { BankBalanceNoteComponent } from './components/balance-note.component';
-import { BankConnection, BankQuestion, BankStatus, ProviderList } from './data/bank.models';
+import {
+  BankConnection,
+  BankGap,
+  BankQuestion,
+  BankStatus,
+  ProviderList,
+} from './data/bank.models';
 import { choiceFor, enableFor, linkForm, plainAmount } from './data/link-form';
 import { syncBlockedBy } from './data/bank-text';
 import { CONNECTION, LINK, PROVIDER_LIST, QUESTION, page } from './bank-testing';
@@ -509,14 +515,21 @@ describe('Same one? page', () => {
 
 describe('bank balance note', () => {
   function render(bank: Record<string, unknown>, canWrite = true) {
-    TestBed.configureTestingModule({ providers: [provideHttpClient(), provideRouter([])] });
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
+    });
     const fixture = TestBed.createComponent(BankBalanceNoteComponent);
     fixture.componentRef.setInput('bank', { openQuestions: 0, ...bank });
+    fixture.componentRef.setInput('accountId', 'a1');
     fixture.componentRef.setInput('currency', 'USD');
     fixture.componentRef.setInput('name', 'Checking');
     fixture.componentRef.setInput('canWrite', canWrite);
     fixture.detectChanges();
-    return fixture.nativeElement as HTMLElement;
+    return {
+      fixture,
+      http: TestBed.inject(HttpTestingController),
+      root: fixture.nativeElement as HTMLElement,
+    };
   }
 
   const differing = {
@@ -526,19 +539,134 @@ describe('bank balance note', () => {
     difference: '10.0000',
   };
 
-  it('shows the difference and offers to correct it', () => {
-    const root = render(differing);
-    expect(root.textContent).toContain('Difference $10.00');
-    expect(root.querySelector('button')).not.toBeNull();
+  const GAP: BankGap = {
+    currency: 'USD',
+    bankBalance: '100.0000',
+    asOf: '2026-08-20T06:00:00Z',
+    asOfDate: '2026-08-20',
+    ledgerBalance: '90.0000',
+    difference: '10.0000',
+    openQuestions: 0,
+    notAtBank: {
+      count: 1,
+      total: '-10.0000',
+      entries: [
+        { transactionId: 't9', date: '2026-08-19', amount: '-10.0000', payeeName: 'Diner' },
+      ],
+    },
+    later: { count: 0, total: '0.0000', entries: [] },
+    unexplained: '0.0000',
+  };
+
+  const text = (root: HTMLElement) => root.textContent?.replace(/\s+/g, ' ') ?? '';
+  const correct = (root: HTMLElement) =>
+    Array.from(root.querySelectorAll('button')).find((b) =>
+      b.textContent?.includes("Use the bank's balance"),
+    );
+
+  it('says both figures on one line and offers to correct it', () => {
+    const { root } = render(differing);
+    expect(text(root)).toContain('Bank says $100.00 · Budget Owl says $90.00');
+    expect(text(root)).not.toContain('Bank balance');
+    expect(correct(root)).toBeDefined();
   });
 
-  it('offers no correction when they agree, to a viewer, or before the questions', () => {
-    expect(render({ ...differing, difference: '0.0000' }).querySelector('button')).toBeNull();
+  it('lists what the bank has not matched yet when the line is opened', async () => {
+    const { fixture, http, root } = render(differing, false);
+    const line = buttonNamed(root, 'Bank says $100.00 · Budget Owl says $90.00');
+    expect(line.getAttribute('aria-expanded')).toBe('false');
+
+    line.click();
+    await settle(fixture);
+    http.expectOne('/api/accounts/a1/bank-gap').flush(GAP);
+    await settle(fixture);
+
+    expect(line.getAttribute('aria-expanded')).toBe('true');
+    expect(text(root)).toContain('Not at the bank yet');
+    expect(text(root)).toContain('Diner');
+    expect(text(root)).toContain('-$10.00');
+    expect(text(root)).toContain("That's the whole difference.");
+    const link = root.querySelector<HTMLAnchorElement>('a.entry');
+    expect(link?.getAttribute('href')).toBe('/transactions?transaction=t9');
+    // A viewer reads it all and is offered no correction.
+    expect(correct(root)).toBeUndefined();
+  });
+
+  it('says what the entries do not explain, and what came after the bank date', async () => {
+    const { fixture, http, root } = render(differing);
+    buttonNamed(root, 'Bank says $100.00 · Budget Owl says $90.00').click();
+    await settle(fixture);
+    http.expectOne('/api/accounts/a1/bank-gap').flush({
+      ...GAP,
+      unexplained: '4.0000',
+      later: {
+        count: 3,
+        total: '-6.0000',
+        entries: [{ transactionId: 't8', date: '2026-08-21', amount: '-6.0000', payeeName: null }],
+      },
+    });
+    await settle(fixture);
+
+    expect(text(root)).toContain("These don't explain $4.00 of it.");
+    expect(text(root)).toContain('Entered after');
+    expect(text(root)).toContain('And 2 more in Transactions.');
+  });
+
+  it('hides the line when they agree or the bank has sent no balance', () => {
+    const agree = render({ ...differing, difference: '0.0000' }).root;
+    expect(text(agree)).not.toContain('Bank says');
+    expect(text(agree)).toContain('Bank balance');
+    expect(correct(agree)).toBeUndefined();
     TestBed.resetTestingModule();
-    expect(render(differing, false).querySelector('button')).toBeNull();
-    TestBed.resetTestingModule();
-    const asked = render({ ...differing, openQuestions: 2 });
-    expect(asked.querySelector('button')).toBeNull();
+    expect(text(render({ openQuestions: 0 }).root)).not.toContain('Bank says');
+  });
+
+  it('asks for the questions first and offers no correction before them', () => {
+    const asked = render({ ...differing, openQuestions: 2 }).root;
+    expect(correct(asked)).toBeUndefined();
     expect(asked.textContent).toContain('Answer the bank questions first');
+  });
+});
+
+describe('a changed amount (rule 22a)', () => {
+  async function open(question: BankQuestion) {
+    const made = setup(BankQuestionsPage, 'MEMBER');
+    await settle(made.fixture);
+    made.http.expectOne((r) => r.url === '/api/bank-matches').flush(page([question]));
+    await settle(made.fixture);
+    return made;
+  }
+
+  it('shows the old and the new amount and offers Same one', async () => {
+    const { root } = await open({
+      ...QUESTION,
+      amount: '-48.0000',
+      match: { ...QUESTION.match!, amount: '-40.0000', adoptsAmount: true, amountHeldBy: null },
+    });
+    expect(root.textContent).toContain("Your $40.00 → bank's $48.00");
+    expect(names(root)).toContain('Same one');
+  });
+
+  it('says in one line why a bill payment keeps its amount', async () => {
+    const { root } = await open({
+      ...QUESTION,
+      amount: '-48.0000',
+      match: {
+        ...QUESTION.match!,
+        amount: '-40.0000',
+        sameOffered: false,
+        adoptsAmount: false,
+        amountHeldBy: 'BILL',
+      },
+    });
+    expect(root.textContent).toContain("Your $40.00 → bank's $48.00");
+    expect(root.textContent).toContain('It paid a bill, so its amount stays.');
+    expect(root.textContent).not.toContain('already came from a bank');
+    expect(names(root)).not.toContain('Same one');
+  });
+
+  it('shows no change for an exact match', async () => {
+    const { root } = await open(QUESTION);
+    expect(root.textContent).not.toContain('→');
   });
 });

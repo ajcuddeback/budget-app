@@ -77,6 +77,7 @@ public class BankSyncWriter {
     private final BankInvestmentLinkRepository investmentLinks;
     private final AssetRepository assets;
     private final InvestmentBankService investments;
+    private final ChangedAmountQuestions changedAmounts;
     private final Clock clock;
 
     public BankSyncWriter(
@@ -92,6 +93,7 @@ public class BankSyncWriter {
             BankInvestmentLinkRepository investmentLinks,
             AssetRepository assets,
             InvestmentBankService investments,
+            ChangedAmountQuestions changedAmounts,
             Clock clock) {
         this.connections = connections;
         this.links = links;
@@ -105,6 +107,7 @@ public class BankSyncWriter {
         this.investmentLinks = investmentLinks;
         this.assets = assets;
         this.investments = investments;
+        this.changedAmounts = changedAmounts;
         this.clock = clock;
     }
 
@@ -454,7 +457,10 @@ public class BankSyncWriter {
                 BankKeys.externalId(accountId, bankAccountId, row.id()));
     }
 
-    /** File import's tier 2: same account, equal amount, within 3 days, one to one (rule 22). */
+    /**
+     * File import's tier 2: same account, equal amount, within 3 days, one to one (rule 22); then,
+     * for the rows it left, a changed amount with a matching payee (rule 22a).
+     */
     private Map<Integer, UUID> resembling(Account account, List<Row> fresh, Set<UUID> claimed) {
         if (fresh.isEmpty()) {
             return Map.of();
@@ -488,6 +494,16 @@ public class BankSyncWriter {
                 .forEach(
                         (row, candidate) ->
                                 matched.put(row, candidates.get(candidate).transactionId()));
+        // Rule 22a: what tier 2 left, asked about a recorded row whose amount differs.
+        Set<UUID> taken = new HashSet<>(claimed);
+        taken.addAll(matched.values());
+        Map<Integer, BankRowWriter.Line> rest = new HashMap<>();
+        for (int index = 0; index < fresh.size(); index++) {
+            if (!matched.containsKey(index)) {
+                rest.put(index, fresh.get(index).line());
+            }
+        }
+        matched.putAll(changedAmounts.resembling(account, rest, taken));
         return matched;
     }
 }

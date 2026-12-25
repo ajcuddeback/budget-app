@@ -3778,6 +3778,61 @@
   "@bank_flag_TOO_MANY_ROWS": {
     "description": "Web en.json \"bank.flag.TOO_MANY_ROWS\"."
   },
+  "bank_gap_later": "Entered after {date}",
+  "@bank_gap_later": {
+    "description": "Web en.json \"bank.gap.later\".",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "bank_gap_line": "Bank says {bank} · Budget Owl says {ours}",
+  "@bank_gap_line": {
+    "description": "Web en.json \"bank.gap.line\".",
+    "placeholders": {
+      "bank": {
+        "type": "String"
+      },
+      "ours": {
+        "type": "String"
+      }
+    }
+  },
+  "bank_gap_loadFailed": "Couldn't load the reasons. Try again.",
+  "@bank_gap_loadFailed": {
+    "description": "Web en.json \"bank.gap.loadFailed\"."
+  },
+  "bank_gap_more": "And {count} more in Transactions.",
+  "@bank_gap_more": {
+    "description": "Web en.json \"bank.gap.more\".",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "bank_gap_notAtBank": "Not at the bank yet, often still pending",
+  "@bank_gap_notAtBank": {
+    "description": "Web en.json \"bank.gap.notAtBank\"."
+  },
+  "bank_gap_nothing": "Nothing you entered explains it.",
+  "@bank_gap_nothing": {
+    "description": "Web en.json \"bank.gap.nothing\"."
+  },
+  "bank_gap_rest": "These don't explain {amount} of it.",
+  "@bank_gap_rest": {
+    "description": "Web en.json \"bank.gap.rest\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "bank_gap_whole": "That's the whole difference.",
+  "@bank_gap_whole": {
+    "description": "Web en.json \"bank.gap.whole\"."
+  },
   "bank_investment_flag_CURRENCY_MISMATCH": "The bank now reports this account in another currency.",
   "@bank_investment_flag_CURRENCY_MISMATCH": {
     "description": "Web en.json \"bank.investment.flag.CURRENCY_MISMATCH\"."
@@ -4130,18 +4185,6 @@
   "@bank_note_correct": {
     "description": "Web en.json \"bank.note.correct\"."
   },
-  "bank_note_difference": "Budget Owl has {ours}. Difference {difference}.",
-  "@bank_note_difference": {
-    "description": "Web en.json \"bank.note.difference\".",
-    "placeholders": {
-      "ours": {
-        "type": "String"
-      },
-      "difference": {
-        "type": "String"
-      }
-    }
-  },
   "bank_note_neverSynced": "Not synced yet",
   "@bank_note_neverSynced": {
     "description": "Web en.json \"bank.note.neverSynced\"."
@@ -4235,6 +4278,50 @@
   "bank_question_afterLede": "You recorded this after the bank brought it in.",
   "@bank_question_afterLede": {
     "description": "Web en.json \"bank.question.afterLede\"."
+  },
+  "bank_question_amountChange": "Your {yours} → bank's {bank}",
+  "@bank_question_amountChange": {
+    "description": "Web en.json \"bank.question.amountChange\".",
+    "placeholders": {
+      "yours": {
+        "type": "String"
+      },
+      "bank": {
+        "type": "String"
+      }
+    }
+  },
+  "bank_question_amountHeld_BILL": "It paid a bill, so its amount stays. Change it on the bill first.",
+  "@bank_question_amountHeld_BILL": {
+    "description": "Web en.json \"bank.question.amountHeld.BILL\"."
+  },
+  "bank_question_amountHeld_CARD": "It's part of a card payment, so its amount stays.",
+  "@bank_question_amountHeld_CARD": {
+    "description": "Web en.json \"bank.question.amountHeld.CARD\"."
+  },
+  "bank_question_amountHeld_DEBT": "It's a debt payment, so its amount stays. Change it there first.",
+  "@bank_question_amountHeld_DEBT": {
+    "description": "Web en.json \"bank.question.amountHeld.DEBT\"."
+  },
+  "bank_question_amountHeld_GOAL": "It's a goal record, so its amount stays. Change it there first.",
+  "@bank_question_amountHeld_GOAL": {
+    "description": "Web en.json \"bank.question.amountHeld.GOAL\"."
+  },
+  "bank_question_amountHeld_OTHER": "Something else uses its amount, so it stays.",
+  "@bank_question_amountHeld_OTHER": {
+    "description": "Web en.json \"bank.question.amountHeld.OTHER\"."
+  },
+  "bank_question_amountHeld_PAYCHECK": "It's a paycheck, so its amount stays. Change it there first.",
+  "@bank_question_amountHeld_PAYCHECK": {
+    "description": "Web en.json \"bank.question.amountHeld.PAYCHECK\"."
+  },
+  "bank_question_amountHeld_RECONCILED": "It's in a reconciled statement, so its amount stays.",
+  "@bank_question_amountHeld_RECONCILED": {
+    "description": "Web en.json \"bank.question.amountHeld.RECONCILED\"."
+  },
+  "bank_question_amountHeld_TRANSFER": "It's part of a transfer, so its amount stays.",
+  "@bank_question_amountHeld_TRANSFER": {
+    "description": "Web en.json \"bank.question.amountHeld.TRANSFER\"."
   },
   "bank_question_fromBank": "From the bank, in {account}",
   "@bank_question_fromBank": {
