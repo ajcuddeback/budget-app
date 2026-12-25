@@ -110,6 +110,12 @@ public final class ChangedAmount {
             names = names.stream().filter(Objects::nonNull).toList();
         }
 
+        /** A copy: the record's list is not the caller's to change. */
+        @Override
+        public List<String> names() {
+            return List.copyOf(names);
+        }
+
         @Override
         public String toString() {
             return "Bank[" + position + "]";
