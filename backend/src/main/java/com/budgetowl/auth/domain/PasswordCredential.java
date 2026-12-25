@@ -76,7 +76,7 @@ public class PasswordCredential {
      * explicit change, and it must never re-encode on anything but a proven password (legacy defect
      * 7, docs/domain/legacy-app.md).
      *
-     * @return whether a stronger form was stored
+     * @return whether a stronger form was stored, or scheduled to be
      */
     public boolean rehashIfWeaker(CharSequence rawPassword, PasswordRehash rehash) {
         Objects.requireNonNull(rehash, "rehash");

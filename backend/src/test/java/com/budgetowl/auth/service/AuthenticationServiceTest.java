@@ -20,6 +20,7 @@ import jakarta.persistence.EntityManager;
 import java.lang.reflect.Field;
 import java.time.Clock;
 import java.time.Duration;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
@@ -79,7 +80,8 @@ class AuthenticationServiceTest {
                         settings,
                         countingEncoder,
                         new AuthRateLimiter(properties(), Clock.systemUTC()),
-                        Mockito.mock(EntityManager.class));
+                        Mockito.mock(EntityManager.class),
+                        new PasswordHashUpgrader(credentials, countingEncoder));
         comparisons.set(0);
     }
 
@@ -176,7 +178,8 @@ class AuthenticationServiceTest {
                 settings,
                 encoder,
                 new AuthRateLimiter(properties(), Clock.systemUTC()),
-                Mockito.mock(EntityManager.class));
+                Mockito.mock(EntityManager.class),
+                new PasswordHashUpgrader(credentials, encoder));
     }
 
     /**
@@ -288,6 +291,56 @@ class AuthenticationServiceTest {
                                         "198.51.100.7",
                                         CredentialTransport.SESSION))
                 .isNotNull();
+    }
+
+    @Test
+    void stillSignsInWhenStoringTheStrongerHashFails() {
+        // A locked row, a full disk, a read-only failover: a correct password is still correct.
+        String atCostFour = "{bcrypt}" + new BCryptPasswordEncoder(4).encode(ADA_SECRET);
+        when(credentials.findByEmail(anyString()))
+                .thenReturn(Optional.of(credential(ADA, atCostFour)));
+        when(credentials.upgradePassword(any(), any(), any()))
+                .thenThrow(new org.springframework.dao.CannotAcquireLockException("row locked"));
+
+        assertThat(
+                        serviceWith(productionShapeAt(5))
+                                .authenticate(
+                                        "ada@example.com",
+                                        ADA_SECRET,
+                                        "198.51.100.7",
+                                        CredentialTransport.SESSION))
+                .isNotNull();
+        verify(credentials).upgradePassword(eq(ADA), eq(atCostFour), anyString());
+    }
+
+    /**
+     * Forms the production encoder has no reader for. Each made {@code matches} throw, which was a
+     * 500 on the sign-in route; now it is the same failure as a wrong password.
+     */
+    @Test
+    void refusesAHashInAFormTheEncoderCannotReadAsAnOrdinaryFailure() {
+        String bare = new BCryptPasswordEncoder(4).encode(ADA_SECRET);
+        for (String unreadable :
+                List.of(
+                        "{argon2}$argon2id$v=19$m=16384,t=2,p=1$c2FsdHNhbHQ$aGFzaGhhc2g",
+                        "{scrypt}$e0801$c2FsdHNhbHQ=$aGFzaGhhc2g=",
+                        "{sha256}0123456789abcdef0123456789abcdef",
+                        bare)) {
+            when(credentials.findByEmail(anyString()))
+                    .thenReturn(Optional.of(credential(ADA, unreadable)));
+
+            assertThatThrownBy(
+                            () ->
+                                    serviceWith(productionShapeAt(4))
+                                            .authenticate(
+                                                    "ada@example.com",
+                                                    ADA_SECRET,
+                                                    "198.51.100.7",
+                                                    CredentialTransport.SESSION))
+                    .as(unreadable)
+                    .isInstanceOf(AuthenticationFailedException.class);
+        }
+        verify(credentials, never()).upgradePassword(any(), any(), any());
     }
 
     private static PasswordCredential credential(UUID userId, String hash) {

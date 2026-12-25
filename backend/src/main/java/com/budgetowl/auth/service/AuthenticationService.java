@@ -19,6 +19,8 @@ import org.slf4j.LoggerFactory;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 /**
  * Verifies an email and password, for both transports (ADR-0018).
@@ -47,7 +49,11 @@ import org.springframework.transaction.annotation.Transactional;
  * typed is encoded again at today's cost and stored, guarded so a concurrent password change wins.
  * Raising the cost therefore never locks anybody out, and every active user moves to it at their
  * next sign-in. Nothing is re-encoded on a failed attempt, and a hash already at today's cost is
- * never rewritten.
+ * never rewritten. The upgrade runs after the sign-in's transaction commits, in its own ({@link
+ * PasswordHashUpgrader}), and its failure is logged and swallowed: the sign-in never depends on it.
+ *
+ * <p>A stored hash in a form the encoder cannot read ({@code {argon2}}, an unprefixed {@code $2a$}
+ * ...) is a failed sign-in like any other, with one WARN naming the user, not a 500.
  */
 @Service
 public class AuthenticationService {
@@ -60,6 +66,7 @@ public class AuthenticationService {
     private final PasswordEncoder passwordEncoder;
     private final AuthRateLimiter rateLimiter;
     private final EntityManager entityManager;
+    private final PasswordHashUpgrader upgrader;
 
     /** Stands in for a password too long to hash, so the comparison still happens. */
     private static final String OVERLONG_SUBSTITUTE = "not-a-password";
@@ -77,13 +84,15 @@ public class AuthenticationService {
             InstanceSettingsRepository settings,
             PasswordEncoder passwordEncoder,
             AuthRateLimiter rateLimiter,
-            EntityManager entityManager) {
+            EntityManager entityManager,
+            PasswordHashUpgrader upgrader) {
         this.users = users;
         this.credentials = credentials;
         this.settings = settings;
         this.passwordEncoder = passwordEncoder;
         this.rateLimiter = rateLimiter;
         this.entityManager = entityManager;
+        this.upgrader = upgrader;
         // One UUID, not two: BCrypt refuses anything over 72 bytes, and two of them is 73.
         this.dummyHash = passwordEncoder.encode(UUID.randomUUID().toString());
     }
@@ -94,7 +103,7 @@ public class AuthenticationService {
      *     limiter keyed on a value the attacker chooses is not a rate limiter.
      * @throws AuthenticationFailedException for every failure, whatever the reason
      */
-    @Transactional
+    @Transactional(readOnly = true)
     public AuthenticatedUser authenticate(
             String email, String rawPassword, String clientIp, CredentialTransport transport) {
         List<String> keys = List.of(AuthRateLimiter.ip(clientIp), AuthRateLimiter.email(email));
@@ -104,9 +113,8 @@ public class AuthenticationService {
         String address = email.strip();
         Optional<PasswordCredential> credential = credentials.findByEmail(address);
         boolean matched = comparePassword(credential, rawPassword);
-        // Not left managed: this transaction now writes, and Hibernate's EntityPrinter prints
-        // every mapped column of every entity in the context at flush, the hash included. Same
-        // reasoning as PasswordService.
+        // Not left managed once verified, as in PasswordService: Hibernate's EntityPrinter prints
+        // every mapped column of every entity in the context at any flush, the hash included.
         credential.ifPresent(entityManager::detach);
 
         Optional<UserAccount> user = matched ? users.findByEmail(address) : Optional.empty();
@@ -126,16 +134,8 @@ public class AuthenticationService {
                 transport,
                 user.get().id(),
                 clientIp);
-        AuthenticatedUser authenticated = AuthenticatedUser.of(user.get());
-        // Last, after everything read from the context: the guarded update clears it.
-        boolean upgraded =
-                credential
-                        .map(found -> found.rehashIfWeaker(rawPassword, this::storeStrongerHash))
-                        .orElse(false);
-        if (upgraded) {
-            log.info("password hash upgraded userId={}", user.get().id());
-        }
-        return authenticated;
+        credential.ifPresent(found -> found.rehashIfWeaker(rawPassword, this::upgradeAfterCommit));
+        return AuthenticatedUser.of(user.get());
     }
 
     /**
@@ -154,23 +154,58 @@ public class AuthenticationService {
             return false;
         }
         if (credential.isPresent() && credential.get().isSet()) {
-            return credential.get().matches(rawPassword, passwordEncoder::matches);
+            try {
+                return credential.get().matches(rawPassword, passwordEncoder::matches);
+            } catch (IllegalArgumentException unreadable) {
+                // DelegatingPasswordEncoder throws for an id it has no encoder for, or none at all.
+                // The exception's message is not logged: it can quote the stored value. The dummy
+                // comparison keeps the time the same as a wrong password's.
+                log.warn("unsupported password hash format userId={}", credential.get().userId());
+                passwordEncoder.matches(rawPassword, dummyHash);
+                return false;
+            }
         }
         passwordEncoder.matches(rawPassword, dummyHash);
         return false;
     }
 
     /**
-     * Encodes a just-verified password again when the stored form is weaker than what the encoder
-     * makes now ({@link PasswordEncoder#upgradeEncoding}: a lower BCrypt cost, or not BCrypt), and
-     * stores it only where the stored form is still the one that was verified.
+     * Schedules the upgrade of a weaker hash for after this transaction commits; runs it at once
+     * when there is no transaction (a unit test). Never throws into the sign-in.
+     *
+     * @return whether an upgrade was scheduled
      */
-    private boolean storeStrongerHash(UUID userId, CharSequence rawPassword, String current) {
-        if (!passwordEncoder.upgradeEncoding(current)) {
+    private boolean upgradeAfterCommit(UUID userId, CharSequence rawPassword, String verified) {
+        if (!upgrader.isWeaker(verified)) {
             return false;
         }
-        return credentials.upgradePassword(userId, current, passwordEncoder.encode(rawPassword))
-                == 1;
+        Runnable upgrade = () -> upgradeQuietly(userId, rawPassword, verified);
+        if (TransactionSynchronizationManager.isSynchronizationActive()) {
+            TransactionSynchronizationManager.registerSynchronization(
+                    new TransactionSynchronization() {
+                        @Override
+                        public void afterCommit() {
+                            upgrade.run();
+                        }
+                    });
+        } else {
+            upgrade.run();
+        }
+        return true;
+    }
+
+    private void upgradeQuietly(UUID userId, CharSequence rawPassword, String verified) {
+        try {
+            if (upgrader.upgrade(userId, rawPassword, verified)) {
+                log.info("password hash upgraded userId={}", userId);
+            }
+        } catch (RuntimeException failed) {
+            // The class only: a database error's message can quote the statement's parameters.
+            log.warn(
+                    "password hash upgrade failed userId={} error={}",
+                    userId,
+                    failed.getClass().getName());
+        }
     }
 
     /**

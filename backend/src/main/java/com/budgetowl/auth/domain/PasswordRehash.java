@@ -18,7 +18,7 @@ public interface PasswordRehash {
      * @param rawPassword the password the user has just proved they know
      * @param encodedPassword the stored form it was verified against. Stored again only where it is
      *     still this one, so a password changed in between is never overwritten by the old one.
-     * @return whether a stronger form was stored
+     * @return whether a stronger form was stored, or scheduled to be
      */
     boolean rehash(UUID userId, CharSequence rawPassword, String encodedPassword);
 }
