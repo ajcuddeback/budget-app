@@ -223,7 +223,7 @@ void main() {
     testWidgets('a card in credit, and an overdrawn account, need no minus key', (tester) async {
       final bodies = await creating(tester);
       await tester.enterText(field('Name'), 'Current');
-      expect(chosen(tester), isFalse, reason: 'an account starts in the black');
+      expect(chosen(tester), isFalse, reason: 'an account starts on money in it');
       await tapVisible(tester, find.text(l.accounts_sign_overdrawn));
       await tester.enterText(field('Opening balance'), '35.20');
       await tapVisible(tester, find.widgetWithText(FilledButton, 'Save account'));

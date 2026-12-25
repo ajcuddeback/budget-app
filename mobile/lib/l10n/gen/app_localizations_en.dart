@@ -301,22 +301,22 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get accounts_sign_cardLabel => 'Owed or in credit';
+  String get accounts_sign_cardLabel => 'Who owes whom';
 
   @override
-  String get accounts_sign_held => 'In the black';
+  String get accounts_sign_held => 'Money in it';
 
   @override
-  String get accounts_sign_inCredit => 'In credit';
+  String get accounts_sign_inCredit => 'Card owes me';
 
   @override
-  String get accounts_sign_label => 'In the black or overdrawn';
+  String get accounts_sign_label => 'Money in it or below zero';
 
   @override
-  String get accounts_sign_overdrawn => 'Overdrawn';
+  String get accounts_sign_overdrawn => 'Below zero (overdrawn)';
 
   @override
-  String get accounts_sign_owed => 'Owed';
+  String get accounts_sign_owed => 'I owe this';
 
   @override
   String get accounts_state => 'Status';

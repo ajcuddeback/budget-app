@@ -21,8 +21,8 @@ import {
 
 /**
  * A balance field that works on any keyboard (#147): the figure, unsigned, and a two-way choice
- * for which side of zero it is on. A card is asked what is **owed** (*Owed* / *In credit*);
- * anything else what it **holds** (*In the black* / *Overdrawn*).
+ * for which side of zero it is on. A card is asked what is **owed** (*I owe this* / *Card owes
+ * me*); anything else what it **holds** (*Money in it* / *Below zero (overdrawn)*).
  *
  * The form control it is given holds the **ledger's signed string**, exactly as the API takes it,
  * so the form, its validators, its patch and a prefilled figure from the bank all work as before.

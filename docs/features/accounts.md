@@ -86,22 +86,27 @@ two-way choice beside it, on web and phone alike:
 
 | Account type | Field label | Choice | Stored |
 | --- | --- | --- | --- |
-| `CREDIT_CARD` | *Owed when you started* / *Owed at the bank* | **Owed** (default) / In credit | owed 523.10 → `-523.10`; in credit 12.50 → `12.50` |
-| anything else | *Opening balance* / *Balance at the bank* | **In the black** (default) / Overdrawn | overdrawn 80 → `-80` |
+| `CREDIT_CARD` | *Owed when you started* / *Owed at the bank* | **I owe this** (default) / Card owes me | owed 523.10 → `-523.10`; in credit 12.50 → `12.50` |
+| anything else | *Opening balance* / *Balance at the bank* | **Money in it** (default) / Below zero (overdrawn) | overdrawn 80 → `-80` |
 
 - A card is asked what is **owed, as the bank shows it**, because that is the figure on the
-  statement and in the bank's app. *In credit* is for the rare overpaid card.
+  statement and in the bank's app. *Card owes me* is for the rare overpaid card.
+- The choices are plain words, not accounting idioms: 0.8.0 replaced *In the black* / *Overdrawn*
+  and *Owed* / *In credit*, which the owner misread ("in the blank"). *Card owes me (in credit)*
+  was cut to *Card owes me*: in the phone's bank-link card it broke as "(in / credit)". The
+  phone's segments are padded and centred so a label that wraps at large text stays clear of the
+  border.
 - The conversion is the client's alone (`signed-balance.ts` on the web, `signed_balance.dart` on
   the phone). The API is unchanged: it still takes the signed string, so a phone a release behind,
   the bank-balance prompt and any script keep working.
 - A minus typed at the front, where a keyboard has one, moves to the choice and leaves the box. It
   is read as the app's own signed value, whatever the label says: it always picks the below-zero
-  side, **Overdrawn** on an account and **Owed** on a card (the app shows a card owing 400 as
+  side, **Below zero (overdrawn)** on an account and **I owe this** on a card (the app shows a card owing 400 as
   `-400`). A plus picks the other side. The choice shows which, in words, before anything is saved.
 - Until somebody picks a side, or the form opens on a figure that has one, the side follows the
   type: typing 400 and then choosing *Credit card* records 400 owed. Zero never carries a sign.
 - Each choice is a radio group (web) or segmented button (phone) with its own accessible name
-  (*In the black or overdrawn*, *Owed or in credit*), so it is not read as the amount's label.
+  (*Money in it or below zero*, *Who owes whom*), so it is not read as the amount's label.
 - In *Correct balance* on a card, the preview reads as owed too: *Budget Owl has £500.00 owed*,
   *Correction: £23.10 more owed*. The figures are still the server's; only the sign is put in words.
 

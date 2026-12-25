@@ -11,6 +11,10 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 
 ## [Unreleased]
 
+### Fixed
+
+- Entering a balance now says "Money in it" or "Below zero", and on a card "I owe this", instead of accounting terms.
+
 ## [0.7.0] - 2026-12-24
 
 ### What's new

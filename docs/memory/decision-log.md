@@ -8,6 +8,14 @@ and link it from here.
 
 ---
 
+### 2026-12-25 — The balance side is said in plain words, not accounting idioms (#160)
+
+The owner read *In the black* as "in the blank". The choice beside a balance is now *Money in it* /
+*Below zero (overdrawn)*, and on a card *I owe this* / *Card owes me* (group names *Money in it or
+below zero*, *Who owes whom*). Same keys, new values, web and phone. *Card owes me (in credit)* was
+tried and cut: on the phone's bank-link card it broke as "(in / credit)". Don't bring the idioms
+back as button text; "overdrawn" survives only as a bracketed hint.
+
 ### 2026-12-23 — A balance is typed as a figure and a side; a card as what is owed (#147)
 
 The opening balance and *Correct balance* used to take a signed number, and accounts.md said the

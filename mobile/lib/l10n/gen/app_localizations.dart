@@ -581,37 +581,37 @@ abstract class AppLocalizations {
   /// Web en.json "accounts.sign.cardLabel".
   ///
   /// In en, this message translates to:
-  /// **'Owed or in credit'**
+  /// **'Who owes whom'**
   String get accounts_sign_cardLabel;
 
   /// Web en.json "accounts.sign.held".
   ///
   /// In en, this message translates to:
-  /// **'In the black'**
+  /// **'Money in it'**
   String get accounts_sign_held;
 
   /// Web en.json "accounts.sign.inCredit".
   ///
   /// In en, this message translates to:
-  /// **'In credit'**
+  /// **'Card owes me'**
   String get accounts_sign_inCredit;
 
   /// Web en.json "accounts.sign.label".
   ///
   /// In en, this message translates to:
-  /// **'In the black or overdrawn'**
+  /// **'Money in it or below zero'**
   String get accounts_sign_label;
 
   /// Web en.json "accounts.sign.overdrawn".
   ///
   /// In en, this message translates to:
-  /// **'Overdrawn'**
+  /// **'Below zero (overdrawn)'**
   String get accounts_sign_overdrawn;
 
   /// Web en.json "accounts.sign.owed".
   ///
   /// In en, this message translates to:
-  /// **'Owed'**
+  /// **'I owe this'**
   String get accounts_sign_owed;
 
   /// Web en.json "accounts.state".

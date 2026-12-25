@@ -92,14 +92,14 @@ test.describe('Correct balance, in the dark theme', () => {
 
 /**
  * A sign without a minus key (#147): a card is asked what is owed, as the bank shows it, and any
- * other account has In the black / Overdrawn beside the figure. Both themes, both viewports.
+ * other account has Money in it / Below zero (overdrawn) beside the figure. Both themes, both viewports.
  */
 async function signs(page: Page, ui: Parameters<Parameters<typeof test>[2]>[0]['ui'], tag: string) {
   await open(page);
   await page.getByRole('button', { name: /^Correct balance Travel Card/ }).click();
   await expect(dialog(page)).toContainText('Correct the balance of Travel Card');
-  const owed = dialog(page).getByRole('radiogroup', { name: 'Owed or in credit' });
-  await expect(owed.getByRole('radio', { name: 'Owed', exact: true })).toBeChecked();
+  const owed = dialog(page).getByRole('radiogroup', { name: 'Who owes whom' });
+  await expect(owed.getByRole('radio', { name: 'I owe this', exact: true })).toBeChecked();
   const preview = page.waitForRequest(
     (request) =>
       request.url().endsWith('/balance-corrections/preview') &&
@@ -115,9 +115,9 @@ async function signs(page: Page, ui: Parameters<Parameters<typeof test>[2]>[0]['
   await dialog(page).getByRole('button', { name: 'Cancel' }).click();
 
   await page.getByRole('button', { name: /^Correct balance Everyday Checking/ }).click();
-  const side = dialog(page).getByRole('radiogroup', { name: 'In the black or overdrawn' });
-  await expect(side.getByRole('radio', { name: 'In the black' })).toBeChecked();
-  await side.getByRole('radio', { name: 'Overdrawn' }).check();
+  const side = dialog(page).getByRole('radiogroup', { name: 'Money in it or below zero' });
+  await expect(side.getByRole('radio', { name: 'Money in it' })).toBeChecked();
+  await side.getByRole('radio', { name: 'Below zero (overdrawn)' }).check();
   const overdrawn = page.waitForRequest(
     (request) =>
       request.url().endsWith('/balance-corrections/preview') &&

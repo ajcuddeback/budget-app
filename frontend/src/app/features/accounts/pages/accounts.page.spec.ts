@@ -363,7 +363,7 @@ describe('AccountsPage', () => {
     await settle(fixture);
 
     expect(dialog(fixture).textContent).toContain('Owed when you started');
-    expect(sideChosen(fixture)).toBe('Owed');
+    expect(sideChosen(fixture)).toBe('I owe this');
     buttonNamed(dialog(fixture), 'Save account').click();
     await settle(fixture);
 
@@ -380,7 +380,7 @@ describe('AccountsPage', () => {
     await settle(fixture);
     const box = dialog(fixture).querySelector<HTMLInputElement>('#account-opening-balance');
     expect(box?.value).toBe('400');
-    expect(sideChosen(fixture)).toBe('Owed');
+    expect(sideChosen(fixture)).toBe('I owe this');
 
     typeInto(dialog(fixture), '#account-name', 'Chase Visa');
     buttonNamed(dialog(fixture), 'Save account').click();
@@ -396,8 +396,8 @@ describe('AccountsPage', () => {
     buttonNamed(root(fixture), 'Add your first account').click();
     await settle(fixture);
     typeInto(dialog(fixture), '#account-name', 'Current');
-    expect(sideChosen(fixture)).toBe('In the black');
-    side(fixture, 'Overdrawn').click();
+    expect(sideChosen(fixture)).toBe('Money in it');
+    side(fixture, 'Below zero (overdrawn)').click();
     await settle(fixture);
     typeInto(dialog(fixture), '#account-opening-balance', '35.20');
     await settle(fixture);
@@ -897,7 +897,7 @@ describe('AccountsPage', () => {
         await open(fixture);
 
         expect(dialog(fixture).textContent).toContain('Owed at the bank');
-        expect(sideChosen(fixture)).toBe('Owed');
+        expect(sideChosen(fixture)).toBe('I owe this');
         typeInto(dialog(fixture), '#correct-balance-stated', '523.10');
         typeInto(dialog(fixture), '#correct-balance-date', '2026-12-10');
         await wait(fixture);
@@ -930,7 +930,7 @@ describe('AccountsPage', () => {
           }),
         );
         await open(fixture);
-        side(fixture, 'In credit').click();
+        side(fixture, 'Card owes me').click();
         await settle(fixture);
         typeInto(dialog(fixture), '#correct-balance-stated', '12.50');
         typeInto(dialog(fixture), '#correct-balance-date', '2026-12-10');
@@ -949,7 +949,7 @@ describe('AccountsPage', () => {
         const fixture = await render({ accounts: [CHASE] });
         service.previewCorrection.mockReturnValue(of(CARD_PREVIEW));
         await open(fixture);
-        side(fixture, 'In credit').click();
+        side(fixture, 'Card owes me').click();
         await settle(fixture);
         typeInto(dialog(fixture), '#correct-balance-stated', '-400');
         typeInto(dialog(fixture), '#correct-balance-date', '2026-12-10');
@@ -957,7 +957,7 @@ describe('AccountsPage', () => {
 
         const box = dialog(fixture).querySelector<HTMLInputElement>('#correct-balance-stated');
         expect(box?.value).toBe('400');
-        expect(sideChosen(fixture)).toBe('Owed');
+        expect(sideChosen(fixture)).toBe('I owe this');
         expect(service.previewCorrection).toHaveBeenLastCalledWith('a1', {
           statedBalance: '-400',
           asOf: '2026-12-10',
@@ -971,8 +971,8 @@ describe('AccountsPage', () => {
       await open(fixture);
 
       expect(dialog(fixture).textContent).toContain('Balance at the bank');
-      expect(sideChosen(fixture)).toBe('In the black');
-      side(fixture, 'Overdrawn').click();
+      expect(sideChosen(fixture)).toBe('Money in it');
+      side(fixture, 'Below zero (overdrawn)').click();
       await settle(fixture);
       typeInto(dialog(fixture), '#correct-balance-stated', '80');
       typeInto(dialog(fixture), '#correct-balance-date', '2026-12-10');
@@ -982,12 +982,12 @@ describe('AccountsPage', () => {
         asOf: '2026-12-10',
       });
 
-      side(fixture, 'In the black').click();
+      side(fixture, 'Money in it').click();
 
       await settle(fixture);
       typeInto(dialog(fixture), '#correct-balance-stated', '-75');
       await wait(fixture);
-      expect(sideChosen(fixture)).toBe('Overdrawn');
+      expect(sideChosen(fixture)).toBe('Below zero (overdrawn)');
       expect(service.previewCorrection).toHaveBeenLastCalledWith('a2', {
         statedBalance: '-75',
         asOf: '2026-12-10',
