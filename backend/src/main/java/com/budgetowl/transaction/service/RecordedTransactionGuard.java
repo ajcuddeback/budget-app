@@ -81,13 +81,22 @@ public class RecordedTransactionGuard {
     }
 
     /**
-     * @throws ConflictException {@code transaction-recorded-by-debt-payment}
+     * A debt payment's row, recorded by it or only named by it (#170, "Match to a bill or debt"),
+     * is that payment's money: an envelope, a goal, a bill or a paycheck linking it too would count
+     * it twice.
+     *
+     * @throws ConflictException {@code transaction-recorded-by-debt-payment} when the payment wrote
+     *     the row; {@code transaction-already-planned} when it names a row recorded another way
      */
     public void requireNotRecordedByDebtPayment(UUID householdId, UUID transactionId) {
         if (debtPayments.existsRecordedBy(householdId, transactionId)) {
             throw new ConflictException(
                     ErrorCode.TRANSACTION_RECORDED_BY_DEBT_PAYMENT,
                     "a debt payment recorded this transaction");
+        }
+        if (debtPayments.existsByHouseholdIdAndTransactionId(householdId, transactionId)) {
+            throw new ConflictException(
+                    ErrorCode.TRANSACTION_ALREADY_PLANNED, "a debt payment owns this transaction");
         }
     }
 

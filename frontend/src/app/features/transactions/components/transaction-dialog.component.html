@@ -416,6 +416,24 @@
       </div>
     }
 
+    @if (transaction(); as row) {
+      @if (!row.transfer && !isCorrection() && isOutflow(row.amount) && matchable(row)) {
+        <!-- #163, #170: one button for a bill or a debt. A bill needs the payee (it saves the
+             name); a debt needs a row nothing else owns. -->
+        <app-match-to-bill
+          [transactionId]="row.id"
+          [payee]="row.payeeName"
+          [date]="row.date"
+          [amount]="row.amount"
+          [currency]="row.currency"
+          [debtsAllowed]="debtLinkable(row)"
+          [debtPayment]="row.debtPayment ?? null"
+          [disabled]="busy()"
+          (matched)="billMatched.emit()"
+        />
+      }
+    }
+
     <div class="cluster dialog-actions">
       <button
         type="submit"
@@ -438,21 +456,6 @@
           >
             {{ 'rules.fromRow' | t }}
           </button>
-        }
-        @if (!row.transfer && !isCorrection() && isOutflow(row.amount) && matchable(row)) {
-          <!-- #163, #170: one button for a bill or a debt. A bill needs the payee (it saves the
-               name); a debt needs a row nothing else owns. -->
-          <app-match-to-bill
-            [transactionId]="row.id"
-            [payee]="row.payeeName"
-            [date]="row.date"
-            [amount]="row.amount"
-            [currency]="row.currency"
-            [debtsAllowed]="debtLinkable(row)"
-            [debtPayment]="row.debtPayment ?? null"
-            [disabled]="busy()"
-            (matched)="billMatched.emit()"
-          />
         }
       }
     </div>

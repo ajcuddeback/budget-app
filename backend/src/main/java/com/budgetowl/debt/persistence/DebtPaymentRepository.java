@@ -330,6 +330,9 @@ public interface DebtPaymentRepository extends Repository<DebtPayment, UUID> {
             @Param("householdId") UUID householdId,
             @Param("transactionIds") Collection<UUID> transactionIds);
 
+    /** Whether a payment names this row as its money, recorded by it or linked (#170). */
+    boolean existsByHouseholdIdAndTransactionId(UUID householdId, UUID transactionId);
+
     /** The payments this row is the money of: recorded, linked, or logged by linking it. */
     @Query(
             """

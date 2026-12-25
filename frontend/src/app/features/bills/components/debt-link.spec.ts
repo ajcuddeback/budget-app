@@ -228,6 +228,13 @@ const EXTRAS = {
   totalPages: 1,
 };
 
+/** Lets the answer's promise chain finish, then draws. */
+async function settled(fixture: { whenStable(): Promise<unknown>; detectChanges(): void }) {
+  await fixture.whenStable();
+  await new Promise((done) => setTimeout(done));
+  fixture.detectChanges();
+}
+
 describe('Match to a bill or debt (#170)', () => {
   let http: HttpTestingController;
 
@@ -257,19 +264,20 @@ describe('Match to a bill or debt (#170)', () => {
     }
     http.expectOne((req) => req.url === '/api/debts').flush(DEBTS);
     http.expectOne((req) => req.url === '/api/debt-plan/planned-extras').flush(EXTRAS);
-    await fixture.whenStable();
-    fixture.detectChanges();
+    await settled(fixture);
     return el;
   }
 
-  function pick(fixture: Awaited<ReturnType<typeof render>>, value: string) {
-    const select = (fixture.nativeElement as HTMLElement).querySelector(
-      'select',
-    ) as HTMLSelectElement;
-    select.value = value;
-    select.dispatchEvent(new Event('change'));
+  function tap(fixture: Awaited<ReturnType<typeof render>>, group: string, name: string) {
+    const el = fixture.nativeElement as HTMLElement;
+    const box = el.querySelector(`[role="group"][aria-label="${group}"]`)!;
+    Array.from(box.querySelectorAll('button'))
+      .find((b) => b.textContent?.trim() === name)!
+      .click();
     fixture.detectChanges();
   }
+
+  const PAYMENT = { id: 'p1', version: 0 };
 
   afterEach(() => http.verify());
 
@@ -280,27 +288,22 @@ describe('Match to a bill or debt (#170)', () => {
 
     await open(fixture);
 
-    const groups = Array.from(el.querySelectorAll('optgroup')).map((one) => ({
-      label: one.label,
-      options: Array.from(one.querySelectorAll('option')).map((o) => o.textContent?.trim()),
-    }));
-    expect(groups).toEqual([
-      { label: 'Bills', options: ['Car loan'] },
-      { label: 'Debts', options: ['Car loan'] },
-    ]);
+    const group = (label: string) =>
+      texts(el.querySelector(`[role="group"][aria-label="${label}"]`)!);
+    expect(group('Bills')).toEqual(['Car loan']);
+    expect(group('Debts')).toEqual(['Car loan']);
+    // A tap applies: no Save or Cancel of its own, so the form keeps one pair.
+    expect(texts(el)).not.toContain('Save');
+    expect(texts(el)).not.toContain('Cancel');
     expect(el.textContent).toContain('Paying a card? Use Pay a card on Transactions.');
   });
 
-  it('records the debt payment from the row, writing no second row', async () => {
+  it('a tap on a debt records its payment from the row, writing no second row', async () => {
     const fixture = await render();
     await open(fixture);
-    pick(fixture, 'debt:d1');
     const el = fixture.nativeElement as HTMLElement;
-    expect(el.textContent).toContain("Counts toward December 2026's planned extra");
 
-    Array.from(el.querySelectorAll('button'))
-      .find((b) => b.textContent?.trim() === 'Save')!
-      .click();
+    tap(fixture, 'Debts', 'Car loan');
     const sent = http.expectOne('/api/debts/d1/payments');
     expect(sent.request.method).toBe('POST');
     expect(sent.request.body).toEqual({
@@ -309,31 +312,63 @@ describe('Match to a bill or debt (#170)', () => {
       transactionId: 't1',
       recordTransaction: false,
     });
-    sent.flush({ id: 'p1' });
-    await fixture.whenStable();
-    fixture.detectChanges();
+    sent.flush(PAYMENT);
+    await settled(fixture);
 
     expect(el.textContent).toContain('Saved. This row is a payment on Car loan.');
+    expect(el.textContent).toContain("Counts toward December 2026's planned extra");
     expect(fixture.componentInstance.matched).toBe(1);
   });
 
-  it('counts toward the planned extra when ticked, capped at what is left', async () => {
+  it('the planned extra box under it counts the payment at once, capped at what is left', async () => {
     const fixture = await render();
     await open(fixture);
-    pick(fixture, 'debt:d1');
+    tap(fixture, 'Debts', 'Car loan');
+    http.expectOne('/api/debts/d1/payments').flush(PAYMENT);
+    await settled(fixture);
     const el = fixture.nativeElement as HTMLElement;
+
     const box = el.querySelector('input[type="checkbox"]') as HTMLInputElement;
     box.checked = true;
     box.dispatchEvent(new Event('change'));
-    fixture.detectChanges();
+    const counted = http.expectOne('/api/debts/d1/payments/p1');
+    expect(counted.request.method).toBe('PATCH');
+    expect(counted.request.body).toEqual({
+      version: 0,
+      plannedExtraId: 'pe1',
+      plannedExtraPart: '450',
+    });
+    counted.flush({ ...PAYMENT, version: 1 });
+    await settled(fixture);
 
-    Array.from(el.querySelectorAll('button'))
-      .find((b) => b.textContent?.trim() === 'Save')!
-      .click();
-    const sent = http.expectOne('/api/debts/d1/payments');
-    expect(sent.request.body).toMatchObject({ plannedExtraId: 'pe1', plannedExtraPart: '450' });
-    sent.flush({ id: 'p1' });
+    box.checked = false;
+    box.dispatchEvent(new Event('change'));
+    const cleared = http.expectOne('/api/debts/d1/payments/p1');
+    expect(cleared.request.body).toEqual({
+      version: 1,
+      plannedExtraId: null,
+      plannedExtraPart: null,
+    });
+    cleared.flush({ ...PAYMENT, version: 2 });
     await fixture.whenStable();
+  });
+
+  it('a tap on a bill saves its name and decides the row', async () => {
+    const fixture = await render();
+    await open(fixture);
+    tap(fixture, 'Bills', 'Car loan');
+    const sent = http.expectOne('/api/bills/b1/statement-names');
+    expect(sent.request.body).toEqual({
+      matchText: 'ACME AUTO',
+      matchKind: 'EXACT',
+      transactionId: 't1',
+    });
+    sent.flush({ name: {}, decided: 'MARKED' });
+    await settled(fixture);
+
+    expect((fixture.nativeElement as HTMLElement).textContent).toContain(
+      'Saved. Car loan is marked paid with this row.',
+    );
   });
 
   it('offers only debts on a row with no payee', async () => {
@@ -343,7 +378,8 @@ describe('Match to a bill or debt (#170)', () => {
     const el = await open(fixture);
 
     expect(el.textContent).toContain('Match this row to');
-    expect(Array.from(el.querySelectorAll('optgroup')).map((one) => one.label)).toEqual(['Debts']);
+    expect(el.querySelector('[aria-label="Bills"]')).toBeNull();
+    expect(el.querySelector('[aria-label="Debts"]')).not.toBeNull();
   });
 
   it('shows a linked row as paid toward the debt, and Remove keeps the row', async () => {
@@ -363,8 +399,7 @@ describe('Match to a bill or debt (#170)', () => {
     const sent = http.expectOne('/api/debts/d1/payments/p1');
     expect(sent.request.method).toBe('DELETE');
     sent.flush(null);
-    await fixture.whenStable();
-    fixture.detectChanges();
+    await settled(fixture);
 
     expect(el.textContent).toContain('Removed. The row stays in your account.');
     expect(fixture.componentInstance.matched).toBe(1);

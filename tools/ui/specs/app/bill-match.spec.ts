@@ -200,6 +200,7 @@ for (const theme of ['light', 'dark'] as const) {
     }) => {
       await mockApi(page, { session: 'owner', billMatches: 'demo' });
       let sent: unknown = null;
+      let corrected: unknown = null;
       await page.route('**/api/debt-plan/planned-extras?**', (route) =>
         route.fulfill({
           json: {
@@ -231,7 +232,11 @@ for (const theme of ['light', 'dark'] as const) {
           return route.fallback();
         }
         sent = route.request().postDataJSON();
-        return route.fulfill({ status: 201, json: { id: 'pay-0170' } });
+        return route.fulfill({ status: 201, json: { id: 'pay-0170', version: 0 } });
+      });
+      await page.route('**/api/debts/deb-0002/payments/pay-0170', (route) => {
+        corrected = route.request().postDataJSON();
+        return route.fulfill({ json: { id: 'pay-0170', version: 1 } });
       });
       await page.goto('/transactions');
       await page
@@ -243,22 +248,25 @@ for (const theme of ['light', 'dark'] as const) {
         .click();
       const dialog = page.getByRole('dialog');
       await dialog.getByRole('button', { name: 'Match to a bill or debt' }).click();
-      const picker = dialog.getByLabel('Match this row to');
-      await expect(picker.locator('optgroup')).toHaveCount(2);
-      await picker.selectOption({ label: 'Car loan' });
-      await dialog.getByLabel("Counts toward August 2026's planned extra").check();
-      await picker.scrollIntoViewIfNeeded();
+      const debts = dialog.getByRole('group', { name: 'Debts' });
+      await expect(dialog.getByRole('group', { name: 'Bills' })).toBeVisible();
+      // A tap applies; the form keeps its one Save and Cancel.
+      await expect(dialog.getByRole('button', { name: 'Save', exact: true })).toHaveCount(1);
+      await debts.scrollIntoViewIfNeeded();
+      await ui.shot(`transaction-match-open-${theme}`);
+      expect(await ui.a11y(`match to a bill or debt, open, ${theme}`)).toBe(0);
+      await ui.noOverflow();
+
+      await debts.getByRole('button', { name: 'Car loan' }).click();
+      await expect(dialog.getByText('Saved. This row is a payment on Car loan.')).toBeVisible();
+      expect(sent).toMatchObject({ transactionId: expect.any(String), recordTransaction: false });
+      const box = dialog.getByLabel("Counts toward August 2026's planned extra");
+      await box.check();
+      await expect.poll(() => corrected).toMatchObject({ plannedExtraId: 'pex-0170' });
+      await box.scrollIntoViewIfNeeded();
       await ui.shot(`transaction-match-debt-${theme}`);
       expect(await ui.a11y(`match to a bill or debt, ${theme}`)).toBe(0);
       await ui.noOverflow();
-
-      await dialog.locator('.match').getByRole('button', { name: 'Save', exact: true }).click();
-      await expect(dialog.getByText('Saved. This row is a payment on Car loan.')).toBeVisible();
-      expect(sent).toMatchObject({
-        transactionId: expect.any(String),
-        recordTransaction: false,
-        plannedExtraId: 'pex-0170',
-      });
       ui.noErrors();
     });
   });

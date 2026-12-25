@@ -227,11 +227,8 @@ public class DebtPaymentService {
                         ? null
                         : links.requireSpendingRow(
                                 requested.transactionId(), household.id(), currency);
-        if (linkedRow != null && amount.amount().compareTo(linkedRow.amount().negate()) > 0) {
-            throw new InvalidRequestException(
-                    ErrorCode.VALIDATION_FAILED,
-                    "a payment cannot be more than the transaction it names",
-                    Map.of("field", "amount", "reason", "more-than-the-row"));
+        if (linkedRow != null) {
+            requireCoveredBy(linkedRow, amount);
         }
         // The bank's row says when the money moved, as a linked transaction does for a bill, and so
         // does a row the household recorded.
@@ -579,6 +576,13 @@ public class DebtPaymentService {
                             payment.paidDate(),
                             partText,
                             Money.of(othersLinked, currency)));
+        }
+        // Both changes applied, then checked, as a log checks (#170): a payment that names a row
+        // is never more than that row, whether its amount grew or it now names a smaller one.
+        if (!payment.recordedTransaction() && payment.transactionId().isPresent()) {
+            requireCoveredBy(
+                    links.requireTransactionRow(payment.transactionId().get(), household.id()),
+                    Money.of(payment.amount(), currency));
         }
 
         DebtPayment saved = save(payment);
@@ -1183,6 +1187,16 @@ public class DebtPaymentService {
             throw new ConflictException(
                     ErrorCode.DEBT_PAYMENT_TRANSACTION_LINKED,
                     "this payment recorded its transaction; delete the payment to change it");
+        }
+    }
+
+    /** Refuses a payment bigger than the money-out row it names as its money (#170). */
+    private static void requireCoveredBy(Transaction row, Money amount) {
+        if (amount.amount().compareTo(row.amount().negate()) > 0) {
+            throw new InvalidRequestException(
+                    ErrorCode.VALIDATION_FAILED,
+                    "a payment cannot be more than the transaction it names",
+                    Map.of("field", "amount", "reason", "more-than-the-row"));
         }
     }
 

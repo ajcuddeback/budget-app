@@ -3466,7 +3466,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String billMatch_row_billHint(String payee) {
-    return 'New rows named “$payee” will match this bill too.';
+    return 'New rows named “$payee” will match the bill too.';
   }
 
   @override

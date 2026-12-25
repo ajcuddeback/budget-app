@@ -239,6 +239,13 @@ public class DebtLinks {
         return row;
     }
 
+    /** A row of this household, read without a new check (the payment already names it). */
+    public Transaction requireTransactionRow(UUID transactionId, UUID householdId) {
+        return transactions
+                .findByIdAndHouseholdId(transactionId, householdId)
+                .orElseThrow(() -> new NotFoundException("no such transaction"));
+    }
+
     private static InvalidRequestException notApplicable(String reason) {
         return new InvalidRequestException(
                 ErrorCode.PLAN_LINK_NOT_APPLICABLE,

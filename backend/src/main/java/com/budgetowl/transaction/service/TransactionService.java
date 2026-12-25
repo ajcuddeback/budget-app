@@ -324,12 +324,17 @@ public class TransactionService {
         UUID previousPayee = transaction.payeeId().orElse(null);
 
         if (changes.date() != null) {
+            if (!YearMonth.from(changes.date()).equals(YearMonth.from(previousDate))) {
+                // The payment's month is its interest month and its planned extra's (#170).
+                requireNotADebtPaymentsMoney(householdId, transaction);
+            }
             transaction.on(changes.date());
         }
         if (changes.amount() != null) {
             Money amount = money(changes.amount(), account.currency());
             if (amount.amount().compareTo(transaction.amount()) != 0) {
                 requireNotPaidCardItem(householdId, transaction);
+                requireNotADebtPaymentsMoney(householdId, transaction);
             }
             // Cash back is money arriving (#148): a cash back's row stays above zero, or it
             // would be earned spending. V76's trigger is the backstop.
@@ -981,6 +986,22 @@ public class TransactionService {
      * payment is the way back. {@code V25}'s trigger and foreign key say the same for every other
      * path.
      */
+    /**
+     * Refuses a new amount, sign or month on a row a debt payment names as its money (#170, "Match
+     * to a bill or debt"): the payment is that amount on that day, and the row would no longer be
+     * what it records. A row the payment recorded itself follows the payment instead, as before.
+     *
+     * @throws ConflictException {@code transaction-pays-a-debt}
+     */
+    private void requireNotADebtPaymentsMoney(UUID householdId, Transaction transaction) {
+        if (debtPayments.findSettling(householdId, List.of(transaction.id())).stream()
+                .anyMatch(settling -> !settling.recordedTransaction())) {
+            throw new ConflictException(
+                    ErrorCode.TRANSACTION_PAYS_A_DEBT,
+                    "a debt payment counts this transaction; remove the payment to change it");
+        }
+    }
+
     private void requireNotPaidCardItem(UUID householdId, Transaction transaction) {
         if (!cardItems.paymentsOf(householdId, List.of(transaction.id())).isEmpty()) {
             throw new ConflictException(

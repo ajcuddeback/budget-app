@@ -5879,7 +5879,7 @@ abstract class AppLocalizations {
   /// Web en.json "billMatch.row.billHint".
   ///
   /// In en, this message translates to:
-  /// **'New rows named “{payee}” will match this bill too.'**
+  /// **'New rows named “{payee}” will match the bill too.'**
   String billMatch_row_billHint(String payee);
 
   /// Web en.json "billMatch.row.bills".

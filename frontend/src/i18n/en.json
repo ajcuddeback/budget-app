@@ -3858,7 +3858,7 @@
   "billMatch.row.pick": "Match this row to",
   "billMatch.row.bills": "Bills",
   "billMatch.row.debts": "Debts",
-  "billMatch.row.billHint": "New rows named “{payee}” will match this bill too.",
+  "billMatch.row.billHint": "New rows named “{payee}” will match the bill too.",
   "billMatch.row.cards": "Paying a card? Use Pay a card on Transactions.",
   "billMatch.row.nothing": "Add a bill on Budget or a debt on Debt plan first.",
   "billMatch.row.marked": "Saved. {bill} is marked paid with this row.",

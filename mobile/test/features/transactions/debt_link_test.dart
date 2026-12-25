@@ -19,8 +19,9 @@ void main() {
   Future<(FixtureServer, List<(String, Object?)>)> open(
     WidgetTester tester, {
     bool linked = false,
+    bool split = false,
   }) async {
-    final shape = DebtLinkShape(linked: linked);
+    final shape = DebtLinkShape(linked: linked, split: split);
     final server = FixtureServer.load('demo', state: 'demo')..intercept = shape.call;
     final phone = TestPhone(server: server)..signedIn('owner');
     await pumpApp(tester, phone);
@@ -102,36 +103,30 @@ void main() {
     });
   });
 
-  testWidgets('one button lists bills and open debts, and says a card is paid elsewhere', (
+  testWidgets('one button opens the bills and open debts; a tap applies, with no second Save', (
     tester,
   ) async {
     await open(tester);
     await editGreenfield(tester);
     await tapInForm(tester, find.text(l.billMatch_row_action));
 
-    await tapInForm(tester, find.byType(DropdownButtonFormField<String>));
-    expect(find.text('Car loan · Debts'), findsWidgets);
-    expect(find.text('Student loan · Debts'), findsWidgets);
-    expect(find.text('Visa · Debts'), findsNothing);
-    await tester.tap(find.text('Car loan · Debts').last);
-    await settle(tester);
     await inForm(tester, find.text(l.billMatch_row_cards));
-    expect(find.text(l.billMatch_row_cards), findsOneWidget);
+    expect(find.text(l.billMatch_row_debts), findsOneWidget);
+    expect(find.widgetWithText(OutlinedButton, 'Car loan'), findsOneWidget);
+    expect(find.widgetWithText(OutlinedButton, 'Student loan'), findsOneWidget);
+    expect(find.widgetWithText(OutlinedButton, 'Visa'), findsNothing);
+    // The sheet keeps its one Save; the choices bring no Save or Cancel of their own.
+    expect(find.widgetWithText(FilledButton, l.common_save), findsOneWidget);
+    expect(find.text(l.common_cancel), findsNothing);
   });
 
-  testWidgets('a debt records its payment from the row, and may count toward the planned extra', (
+  testWidgets('a tap on a debt records its payment, and the box under it counts the extra', (
     tester,
   ) async {
     final (_, writes) = await open(tester);
     await editGreenfield(tester);
     await tapInForm(tester, find.text(l.billMatch_row_action));
-    await tapInForm(tester, find.byType(DropdownButtonFormField<String>));
-    await tester.tap(find.text('Car loan · Debts').last);
-    await settle(tester);
-
-    final link = find.text(l.debt_payment_countsToward('August 2026'));
-    await tapInForm(tester, link);
-    await tapInForm(tester, find.widgetWithText(FilledButton, l.common_save).last);
+    await tapInForm(tester, find.widgetWithText(OutlinedButton, 'Car loan'));
 
     expect(writes.single.$1, 'POST /api/debts/deb-0002/payments');
     expect(writes.single.$2, {
@@ -139,11 +134,21 @@ void main() {
       'amount': '92.15',
       'transactionId': greenfield,
       'recordTransaction': false,
-      'plannedExtraId': 'pex-2',
-      'plannedExtraPart': '92.15',
     });
     await inForm(tester, find.text(l.billMatch_row_paidDebt('Car loan')));
-    expect(find.text(l.billMatch_row_paidDebt('Car loan')), findsOneWidget);
+    final link = find.text(l.debt_payment_countsToward('August 2026'));
+    await tapInForm(tester, link);
+    expect(writes.last.$1, 'PATCH /api/debts/deb-0002/payments/pay-1');
+    expect(writes.last.$2, {'version': 0, 'plannedExtraId': 'pex-2', 'plannedExtraPart': '92.15'});
+    await tapInForm(tester, link);
+    expect(writes.last.$2, {'version': 1, 'plannedExtraId': null, 'plannedExtraPart': null});
+  });
+
+  testWidgets('a split row is not offered Match to a bill or debt', (tester) async {
+    await open(tester, split: true);
+    await editGreenfield(tester);
+    await inForm(tester, find.text(l.rules_fromRow));
+    expect(find.text(l.billMatch_row_action), findsNothing);
   });
 
   testWidgets('a linked row shows its debt, and Remove keeps the row', (tester) async {

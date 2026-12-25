@@ -239,6 +239,13 @@ public enum ErrorCode {
             "transaction-recorded-by-goal", 409, "A goal contribution recorded this transaction"),
 
     /**
+     * A debt payment names this row as its money (#170): its amount, its sign and its month are the
+     * payment's, so they change only once the payment is removed.
+     */
+    TRANSACTION_PAYS_A_DEBT(
+            "transaction-pays-a-debt", 409, "A debt payment counts this transaction"),
+
+    /**
      * A debt payment's transaction is not the payment's alone — reconciled, matched to a statement
      * line, or now half of a transfer — so an edit of the payment would rewrite the bank's word.
      * Delete the payment first (#88).

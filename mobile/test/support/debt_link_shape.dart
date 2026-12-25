@@ -5,10 +5,13 @@ import 'planned_extras_shape.dart';
 /// recording, which predates it: the plans recording's debts (Visa read from its card), the demo's
 /// bills, a car loan planned extra left in August, and the payment's own routes.
 final class DebtLinkShape {
-  DebtLinkShape({this.linked = false});
+  DebtLinkShape({this.linked = false, this.split = false});
 
   /// The Greenfield row is already the car loan's payment.
   final bool linked;
+
+  /// The Greenfield row is split across two categories.
+  final bool split;
 
   /// Every write the phone sent.
   final List<(String, Object?)> writes = [];
@@ -54,27 +57,12 @@ final class DebtLinkShape {
     }
     if (method == 'POST' && uri.path == '/api/debts/deb-0002/payments') {
       writes.add(('POST ${uri.path}', body));
-      return (
-        status: 201,
-        body: {
-          'id': 'pay-1',
-          'debtId': 'deb-0002',
-          'paidDate': '2026-08-20',
-          'currency': 'USD',
-          'amount': '92.1500',
-          'interest': '0.0000',
-          'principal': '92.1500',
-          'balanceAfter': '10000.0000',
-          'provenance': 'USER_LOGGED',
-          'transactionId': greenfield,
-          'billOccurrenceId': null,
-          'paidFromAccountId': null,
-          'note': null,
-          'plannedExtraId': null,
-          'plannedExtraPart': null,
-          'version': 0,
-        },
-      );
+      return (status: 201, body: _payment());
+    }
+    if (method == 'PATCH' && uri.path == '/api/debts/deb-0002/payments/pay-1') {
+      writes.add(('PATCH ${uri.path}', body));
+      final sent = body! as Map<String, Object?>;
+      return (status: 200, body: {..._payment(), 'version': (sent['version']! as int) + 1});
     }
     if (method == 'DELETE' && uri.path.startsWith('/api/debts/')) {
       writes.add(('DELETE ${uri.path}', null));
@@ -82,6 +70,25 @@ final class DebtLinkShape {
     }
     return null;
   }
+
+  Map<String, Object?> _payment() => {
+    'id': 'pay-1',
+    'debtId': 'deb-0002',
+    'paidDate': '2026-08-20',
+    'currency': 'USD',
+    'amount': '92.1500',
+    'interest': '0.0000',
+    'principal': '92.1500',
+    'balanceAfter': '10000.0000',
+    'provenance': 'USER_LOGGED',
+    'transactionId': greenfield,
+    'billOccurrenceId': null,
+    'paidFromAccountId': null,
+    'note': null,
+    'plannedExtraId': null,
+    'plannedExtraPart': null,
+    'version': 0,
+  };
 
   Map<String, Object?> _debts() {
     final list = Map<String, Object?>.of(
@@ -105,7 +112,16 @@ final class DebtLinkShape {
     );
     page['content'] = [
       for (final row in page['content']! as List<Object?>)
-        if (linked && (row! as Map<String, Object?>)['id'] == greenfield)
+        if (split && (row! as Map<String, Object?>)['id'] == greenfield)
+          {
+            ...row as Map<String, Object?>,
+            'categoryId': null,
+            'splits': [
+              {'id': 's-1', 'categoryId': null, 'amount': '-50.0000'},
+              {'id': 's-2', 'categoryId': null, 'amount': '-42.1500'},
+            ],
+          }
+        else if (linked && (row! as Map<String, Object?>)['id'] == greenfield)
           {
             ...row as Map<String, Object?>,
             'debtPayment': {

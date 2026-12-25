@@ -18,19 +18,28 @@ import 'package:budget_owl/shared/year_month.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// What a choice in the picker is: `bill:<id>` or `debt:<id>`.
-const _bill = 'bill:';
-const _debt = 'debt:';
+/// A payment recorded from this row, and the planned extra it may count toward.
+final class _Linked {
+  const _Linked(this.debtId, this.paymentId, this.version, this.extra, {this.counted = false});
 
-/// "Match to a bill or debt" on a money-out row (#163, #170). One button; its picker lists the
-/// month's active bills and the household's open debts.
+  final String debtId;
+  final String paymentId;
+  final int version;
+  final PlannedExtra? extra;
+  final bool counted;
+}
+
+/// "Match to a bill or debt" on a money-out row (#163, #170). One button; it opens the month's
+/// active bills and the household's open debts, and **a tap on one applies it**: the sheet keeps
+/// its one Save.
 ///
 /// - A **bill**: *Always match "TECO PEOPLES" to TECO*. Saving adds that payee, exactly, to the
 ///   bill's statement names and decides this row at once (#163).
 /// - A **debt**: records the debt's payment, linked to this row, at the row's amount and date. No
 ///   second row is written: the money already moved (ADR-0045). With a planned extra left that
-///   month, *Counts toward {Month}'s planned extra* is offered, its part what is left, capped at
-///   the row. A card the plan reads from its account is paid with *Pay a card*; one line says so.
+///   month, *Counts toward {Month}'s planned extra* is shown under the result; ticking it corrects
+///   the payment at once, its part what is left, capped at the row. A card the plan reads from its
+///   account is paid with *Pay a card*; one line says so.
 ///
 /// A row already a debt's payment shows *Paid toward {debt}* and *Remove* in the button's place:
 /// removing the payment keeps the row. It says what happened in one line.
@@ -71,10 +80,9 @@ class MatchToBill extends ConsumerStatefulWidget {
 class _MatchToBillState extends ConsumerState<MatchToBill> {
   bool _open = false;
   bool _busy = false;
-  bool _countExtra = false;
-  String? _chosen;
   String? _error;
   String? _said;
+  _Linked? _linked;
 
   String get _month => YearMonth.of(widget.date).wire;
 
@@ -96,7 +104,7 @@ class _MatchToBillState extends ConsumerState<MatchToBill> {
     }
   }
 
-  Future<void> _saveBill(Bill bill) {
+  Future<void> _matchBill(Bill bill) {
     final l = context.l10n;
     return _run(() async {
       final decided = await ref
@@ -110,24 +118,47 @@ class _MatchToBillState extends ConsumerState<MatchToBill> {
     });
   }
 
-  Future<void> _saveDebt(Debt debt, PlannedExtra? extra) {
+  Future<void> _matchDebt(Debt debt, PlannedExtra? extra) {
     final l = context.l10n;
-    final counted = _countExtra ? extra : null;
     return _run(() async {
-      await ref
+      final paid = await ref
           .read(debtWriterProvider)
-          .logPayment(
+          .logFromRow(
             debt,
-            PaymentForm(
-              paidDate: widget.date,
-              amount: _size,
-              transactionId: widget.transactionId,
-              plannedExtraId: counted?.id,
-              plannedExtraPart: counted == null ? '' : defaultExtraPart(counted.remaining, _size),
-            ),
+            PaymentForm(paidDate: widget.date, amount: _size, transactionId: widget.transactionId),
           );
+      _linked = _Linked(debt.id, paid.id, paid.version, extra);
       return l.billMatch_row_paidDebt(debt.name);
     });
+  }
+
+  /// Counts the payment toward the planned extra, or stops counting it: a correction, at once.
+  Future<void> _countToward(bool on) async {
+    final paid = _linked;
+    final extra = paid?.extra;
+    if (paid == null || extra == null) return;
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      final version = await ref
+          .read(debtWriterProvider)
+          .countTowardPlannedExtra(
+            paid.debtId,
+            paid.paymentId,
+            paid.version,
+            plannedExtraId: on ? extra.id : null,
+            part: on ? defaultExtraPart(extra.remaining, _size) : null,
+          );
+      if (mounted) {
+        setState(() => _linked = _Linked(paid.debtId, paid.paymentId, version, extra, counted: on));
+      }
+    } on AppError catch (error) {
+      if (mounted) setState(() => _error = writeFailureText(context, ref, error));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
   }
 
   Future<void> _remove(DebtChip paid) {
@@ -138,11 +169,47 @@ class _MatchToBillState extends ConsumerState<MatchToBill> {
     });
   }
 
+  /// One group of choices: its name, then a chip per choice. A tap applies it.
+  Widget _choices(String label, List<(String, VoidCallback)> choices, {required bool enabled}) =>
+      Semantics(
+        container: true,
+        label: label,
+        child: Wrap(
+          spacing: SpaceTokens.s2,
+          runSpacing: SpaceTokens.s2,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            Text(label, style: Theme.of(context).textTheme.bodySmall),
+            for (final (name, onTap) in choices)
+              OutlinedButton(onPressed: enabled ? onTap : null, child: Text(name)),
+          ],
+        ),
+      );
+
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    if (_said case final said?) return NoticeBanner(text: said, success: true);
     final online = canWriteNow(ref);
+    if (_said case final said?) {
+      final paid = _linked;
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: SpaceTokens.s2,
+        children: [
+          NoticeBanner(text: said, success: true),
+          // The one follow-up a debt can need, under what was chosen, applied on tap.
+          if (paid?.extra case final extra?)
+            CheckboxListTile(
+              contentPadding: EdgeInsetsDirectional.zero,
+              controlAffinity: ListTileControlAffinity.leading,
+              value: paid!.counted,
+              onChanged: _busy || !online ? null : (on) => _countToward(on ?? false),
+              title: Text(l.debt_payment_countsToward(formatsOf(context).month(extra.month))),
+            ),
+          if (_error != null) NoticeBanner(text: _error!, icon: Icons.error_outline),
+        ],
+      );
+    }
     if (widget.debtPayment case final paid?) {
       if (paid.recordedTransaction) return const SizedBox.shrink();
       return Column(
@@ -195,80 +262,30 @@ class _MatchToBillState extends ConsumerState<MatchToBill> {
     final loaded =
         (billSnapshot == null || billSnapshot.data != null) &&
         (debtSnapshot == null || debtSnapshot.data != null);
-    final chosen =
-        _chosen ??
-        (bills.isNotEmpty
-            ? '$_bill${bills.first.id}'
-            : debts.isNotEmpty
-            ? '$_debt${debts.first.id}'
-            : null);
-    _chosen = chosen;
-    final bill = chosen != null && chosen.startsWith(_bill)
-        ? bills.where((one) => '$_bill${one.id}' == chosen).firstOrNull
-        : null;
-    final debt = chosen != null && chosen.startsWith(_debt)
-        ? debts.where((one) => '$_debt${one.id}' == chosen).firstOrNull
-        : null;
-    final extra = debt == null ? null : openExtrasFor(extras, debt.id, _month).firstOrNull;
+    final enabled = online && !_busy && widget.enabled;
+    // Each choice applies on tap: the sheet keeps its one Save.
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: SpaceTokens.s2,
       children: [
-        if (loaded && bills.isEmpty && debts.isEmpty)
-          Text(l.billMatch_row_nothing)
-        else
-          DropdownButtonFormField<String>(
-            initialValue: chosen,
-            isExpanded: true,
-            decoration: InputDecoration(labelText: l.billMatch_row_pick),
-            items: [
-              for (final one in bills)
-                DropdownMenuItem(
-                  value: '$_bill${one.id}',
-                  child: Text(one.name, semanticsLabel: '${l.billMatch_row_bills}: ${one.name}'),
-                ),
-              for (final one in debts)
-                DropdownMenuItem(
-                  value: '$_debt${one.id}',
-                  child: Text(
-                    '${one.name} · ${l.billMatch_row_debts}',
-                    semanticsLabel: '${l.billMatch_row_debts}: ${one.name}',
-                  ),
-                ),
-            ],
-            onChanged: _busy
-                ? null
-                : (id) => setState(() {
-                    _chosen = id;
-                    _countExtra = false;
-                  }),
-          ),
-        if (bill != null) Text(l.billMatch_row_billHint(widget.payee!)),
-        if (extra != null)
-          CheckboxListTile(
-            contentPadding: EdgeInsetsDirectional.zero,
-            controlAffinity: ListTileControlAffinity.leading,
-            value: _countExtra,
-            onChanged: _busy ? null : (on) => setState(() => _countExtra = on ?? false),
-            title: Text(l.debt_payment_countsToward(formatsOf(context).month(extra.month))),
-          ),
+        Text(l.billMatch_row_pick, style: Theme.of(context).textTheme.titleSmall),
+        if (bills.isNotEmpty) ...[
+          _choices(l.billMatch_row_bills, [
+            for (final bill in bills) (bill.name, () => _matchBill(bill)),
+          ], enabled: enabled),
+          Text(l.billMatch_row_billHint(widget.payee!)),
+        ],
+        if (debts.isNotEmpty)
+          _choices(l.billMatch_row_debts, [
+            for (final debt in debts)
+              (
+                debt.name,
+                () => _matchDebt(debt, openExtrasFor(extras, debt.id, _month).firstOrNull),
+              ),
+          ], enabled: enabled),
         if (hasCards) Text(l.billMatch_row_cards),
+        if (loaded && bills.isEmpty && debts.isEmpty) Text(l.billMatch_row_nothing),
         if (_error != null) NoticeBanner(text: _error!, icon: Icons.error_outline),
-        Wrap(
-          spacing: SpaceTokens.s2,
-          children: [
-            FilledButton(
-              onPressed: _busy || !online || (bill == null && debt == null)
-                  ? null
-                  : () => bill != null ? _saveBill(bill) : _saveDebt(debt!, extra),
-              child: Text(l.common_save),
-            ),
-            OutlinedButton(
-              onPressed: _busy ? null : () => setState(() => _open = false),
-              child: Text(l.common_cancel),
-            ),
-          ],
-        ),
       ],
     );
   }

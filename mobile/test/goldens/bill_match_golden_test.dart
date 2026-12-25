@@ -28,6 +28,30 @@ Future<TestPhone> _checkIn(
   return pumpPhone(tester, v, phone);
 }
 
+/// The demo's Greenfield row, its form open and "Match to a bill or debt" tapped.
+Future<TestPhone> _matchOpen(WidgetTester tester, Variant v) async {
+  final server = FixtureServer.load('demo', state: 'demo')..intercept = DebtLinkShape().call;
+  final phone = TestPhone(server: server)..signedIn('owner');
+  await pumpPhone(tester, v, phone);
+  await tapText(tester, 'Transactions');
+  await tapVisible(tester, find.text('Greenfield Market').first);
+  await tapText(tester, 'Edit');
+  final match = find.text('Match to a bill or debt');
+  await _inForm(tester, match);
+  await tester.tap(match);
+  await settle(tester);
+  return phone;
+}
+
+/// Scrolls the form's own list until [finder] is on screen.
+Future<void> _inForm(WidgetTester tester, Finder finder) async {
+  if (finder.evaluate().isEmpty) {
+    await tester.dragUntilVisible(finder, find.byType(ListView).last, const Offset(0, -200));
+  }
+  await tester.ensureVisible(finder);
+  await settle(tester);
+}
+
 final List<Scenario> scenarios = [
   const Scenario('home-bill-marks', bothThemes, _checkIn),
 
@@ -54,26 +78,21 @@ final List<Scenario> scenarios = [
     return phone;
   }),
 
-  // #170: "Match to a bill or debt" open on a row: the bills, the debts, the planned extra.
+  // #170: "Match to a bill or debt" open on a row: the bills and the debts, a tap applying one.
+  Scenario('transaction-match-open', bothThemes, (tester, v) async {
+    final phone = await _matchOpen(tester, v);
+    await _inForm(tester, find.text('Paying a card? Use Pay a card on Transactions.'));
+    return phone;
+  }),
+
+  // #170: a debt tapped: the payment recorded, and the planned extra box under it.
   Scenario('transaction-match-debt', bothThemes, (tester, v) async {
-    final server = FixtureServer.load('demo', state: 'demo')..intercept = DebtLinkShape().call;
-    final phone = TestPhone(server: server)..signedIn('owner');
-    await pumpPhone(tester, v, phone);
-    await tapText(tester, 'Transactions');
-    await tapVisible(tester, find.text('Greenfield Market').first);
-    await tapText(tester, 'Edit');
-    final match = find.text('Match to a bill or debt');
-    await tester.dragUntilVisible(match, find.byType(ListView).last, const Offset(0, -200));
+    final phone = await _matchOpen(tester, v);
+    final loan = find.widgetWithText(OutlinedButton, 'Car loan');
+    await _inForm(tester, loan);
+    await tester.tap(loan);
     await settle(tester);
-    await tester.tap(match);
-    await settle(tester);
-    await tester.tap(find.byType(DropdownButtonFormField<String>));
-    await settle(tester);
-    await tester.tap(find.text('Car loan · Debts').last);
-    await settle(tester);
-    final save = find.text('Cancel').last;
-    await tester.dragUntilVisible(save, find.byType(ListView).last, const Offset(0, -200));
-    await settle(tester);
+    await _inForm(tester, find.text("Counts toward August 2026's planned extra"));
     return phone;
   }),
 

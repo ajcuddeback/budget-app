@@ -194,9 +194,12 @@ export class TransactionDialogComponent {
     );
   }
 
-  /** The button has something to offer: a bill (needs a payee), a debt, or the payment to remove. */
+  /**
+   * The button has something to offer: a bill (needs a payee), a debt, or the payment to remove.
+   * Never on a split row: its lines divide it, so no one bill or debt can take the whole of it.
+   */
   protected matchable(row: Transaction): boolean {
-    return !!row.payeeName || !!row.debtPayment || this.debtLinkable(row);
+    return !isSplit(row) && (!!row.payeeName || !!row.debtPayment || this.debtLinkable(row));
   }
 
   /** Not every status: see {@link SETTABLE_TRANSACTION_STATUSES}. */

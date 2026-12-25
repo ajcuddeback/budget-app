@@ -677,6 +677,8 @@ class _TransactionSheetState extends ConsumerState<TransactionSheet> {
                   when !row.transfer &&
                       !row.balanceCorrection &&
                       row.amount.isNegative &&
+                      // A split row's lines divide it: no one bill or debt takes the whole of it.
+                      !row.isSplit &&
                       (row.payeeName != null || row.debtPayment != null || row.canBeDebtPayment))
                 MatchToBill(
                   transactionId: row.id,
