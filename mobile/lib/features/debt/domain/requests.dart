@@ -285,7 +285,12 @@ final class PaymentForm {
     this.plannedExtraPart = '',
     this.bankMatchToken,
     this.bankRowsDeclined = false,
+    this.transactionId,
   });
+
+  /// A row already in the ledger that is this payment's money (#170, "Match to a bill or debt"):
+  /// the payment links it and records nothing, so no account moves.
+  final String? transactionId;
 
   /// The bank's row was offered and a new one is recorded instead (rule 28a).
   final bool bankRowsDeclined;
@@ -319,7 +324,10 @@ Map<String, Object?> logPaymentBody(PaymentForm form) => {
   if (form.paidFromAccountId != null) 'paidFromAccountId': form.paidFromAccountId,
   // Absent unless ticked, so an unticked box sends exactly the body an older phone sent.
   if (form.bankRowsDeclined) 'bankRowsDeclined': true,
-  if (form.bankMatchToken != null)
+  if (form.transactionId != null) ...{
+    'transactionId': form.transactionId,
+    'recordTransaction': false,
+  } else if (form.bankMatchToken != null)
     'bankMatchToken': form.bankMatchToken
   else if (form.paidFromAccountId != null && form.recordTransaction)
     'recordTransaction': true,

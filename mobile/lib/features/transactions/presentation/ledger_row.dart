@@ -100,6 +100,7 @@ class LedgerRow extends StatelessWidget {
       if (t.bill case final BillChip bill) l.transactions_fulfilsBill(bill.name),
       if (t.income case final IncomeChip paycheck) l.transactions_fulfilsIncome(paycheck.name),
       if (t.goalName case final String goal) l.moneyFlow_goalChip(goal),
+      if (t.debtPayment case final DebtChip debt) l.transactions_fulfilsDebt(debt.name),
     ];
 
     const big = Radius.circular(RadiusTokens.md + 2);

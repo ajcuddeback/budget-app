@@ -671,16 +671,20 @@ class _TransactionSheetState extends ConsumerState<TransactionSheet> {
                     child: Text(l.rules_fromRow),
                   ),
                 ),
-              // #163: "Match to a bill", for money out with a payee.
+              // #163, #170: "Match to a bill or debt", for money out. A bill needs the payee (it
+              // saves the name); a debt needs a row nothing else owns.
               if (editing case final row?
-                  when row.payeeName != null &&
-                      !row.transfer &&
+                  when !row.transfer &&
                       !row.balanceCorrection &&
-                      row.amount.isNegative)
+                      row.amount.isNegative &&
+                      (row.payeeName != null || row.debtPayment != null || row.canBeDebtPayment))
                 MatchToBill(
                   transactionId: row.id,
-                  payee: row.payeeName!,
+                  payee: row.payeeName,
                   date: row.date,
+                  amount: row.amount,
+                  debtsAllowed: row.canBeDebtPayment,
+                  debtPayment: row.debtPayment,
                   enabled: !_busy,
                 ),
             ],

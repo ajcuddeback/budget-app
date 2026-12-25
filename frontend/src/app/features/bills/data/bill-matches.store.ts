@@ -44,8 +44,8 @@ export class BillMatchesStore {
     }
   }
 
-  markPaid(ask: BillAsk, billId: string, dueDate: string): Promise<void> {
-    return this.write(ask.id, () => this.service.markPaid(ask.id, billId, dueDate));
+  markPaid(ask: BillAsk, billId: string, dueDate: string, countExtra?: boolean): Promise<void> {
+    return this.write(ask.id, () => this.service.markPaid(ask.id, billId, dueDate, countExtra));
   }
 
   notThisBill(ask: BillAsk): Promise<void> {

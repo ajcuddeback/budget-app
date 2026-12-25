@@ -49,6 +49,21 @@ export interface AskChoice {
   amountVaries: boolean;
 }
 
+/**
+ * "Count the extra {amount} toward {month}'s planned extra?" (#170): a debt's bill paid above its
+ * range in a month with a planned extra for that debt that has something left. Absent from a server
+ * a release behind, and on every other question.
+ */
+export interface AskCountExtra {
+  plannedExtraId: string;
+  /** `YYYY-MM`. */
+  month: string;
+  /** What of the payment would count toward the planned extra. */
+  amount: string;
+  debtId: string;
+  debtName: string;
+}
+
 export interface BillAsk {
   id: string;
   reason: AskReason;
@@ -58,6 +73,7 @@ export interface BillAsk {
   payeeName: string;
   accountName: string;
   choices: AskChoice[];
+  countExtra?: AskCountExtra | null;
 }
 
 export interface BillMark {
@@ -126,10 +142,15 @@ export class StatementNamesService {
     return this.http.post<void>(`/api/bill-matches/${encodeURIComponent(id)}/undo`, null);
   }
 
-  markPaid(id: string, billId: string, dueDate: string): Observable<void> {
+  /**
+   * Mark paid. `countExtra` answers "Count the extra?" (#170), and is sent only then: either answer
+   * also records the debt payment; `true` counts the extra toward the planned extra.
+   */
+  markPaid(id: string, billId: string, dueDate: string, countExtra?: boolean): Observable<void> {
     return this.http.post<void>(`/api/bill-matches/${encodeURIComponent(id)}/mark-paid`, {
       billId,
       dueDate,
+      ...(countExtra === undefined ? {} : { countExtra }),
     });
   }
 

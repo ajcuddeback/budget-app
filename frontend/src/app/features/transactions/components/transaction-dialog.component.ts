@@ -177,6 +177,28 @@ export class TransactionDialogComponent {
     return amount.trim().startsWith('-');
   }
 
+  /**
+   * #170: whether the row is free to become a debt's payment. Nothing else in the plan owns it, it
+   * is not split, and it is not a card's payment or charge. The server checks all of it again.
+   */
+  protected debtLinkable(row: Transaction): boolean {
+    return (
+      !row.bill &&
+      !row.debtPayment &&
+      !row.goal &&
+      !row.envelope &&
+      !row.income &&
+      !row.investment &&
+      !row.cardCharge &&
+      !isSplit(row)
+    );
+  }
+
+  /** The button has something to offer: a bill (needs a payee), a debt, or the payment to remove. */
+  protected matchable(row: Transaction): boolean {
+    return !!row.payeeName || !!row.debtPayment || this.debtLinkable(row);
+  }
+
   /** Not every status: see {@link SETTABLE_TRANSACTION_STATUSES}. */
   protected readonly statuses = SETTABLE_TRANSACTION_STATUSES;
   protected readonly statusKey = transactionStatusKey;

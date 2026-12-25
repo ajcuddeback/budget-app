@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../support/bill_match_shape.dart';
+import '../support/debt_link_shape.dart';
 import '../support/fixture_server.dart';
 import '../support/harness.dart';
 import 'golden_harness.dart';
@@ -13,8 +14,14 @@ import 'plans_golden_helpers.dart';
 /// **Read them.**
 void main() => runGoldens(scenarios);
 
-Future<TestPhone> _checkIn(WidgetTester tester, Variant v, {String state = 'not-started'}) {
-  final server = FixtureServer.load('check-in', state: state)..intercept = MatchShape(inbox()).call;
+Future<TestPhone> _checkIn(
+  WidgetTester tester,
+  Variant v, {
+  String state = 'not-started',
+  bool countExtra = false,
+}) {
+  final server = FixtureServer.load('check-in', state: state)
+    ..intercept = MatchShape(inbox(countExtra: countExtra)).call;
   final phone = TestPhone(server: server)
     ..signedIn('owner')
     ..now = DateTime.utc(2026, 8, 21, 12);
@@ -30,6 +37,43 @@ final List<Scenario> scenarios = [
     await tapVisible(tester, find.text('Check-in'));
     await revealIn(tester, find.text('Not this bill'));
     await revealIn(tester, find.text(r'Metro Power: $142.10 on Aug 3, 2026'));
+    return phone;
+  }),
+
+  // #170: a debt's bill paid above its range, with a planned extra left: two answers, and Not this
+  // bill one tap further in.
+  Scenario('check-in-count-extra', bothThemes, (tester, v) async {
+    final phone = await _checkIn(tester, v, state: 'prepaid', countExtra: true);
+    await openTab(tester, 'More');
+    await tapVisible(tester, find.text('Check-in'));
+    await revealIn(tester, find.text('Other answers'));
+    await revealIn(
+      tester,
+      find.text(r"Count the extra $62.10 toward August 2026's planned extra?"),
+    );
+    return phone;
+  }),
+
+  // #170: "Match to a bill or debt" open on a row: the bills, the debts, the planned extra.
+  Scenario('transaction-match-debt', bothThemes, (tester, v) async {
+    final server = FixtureServer.load('demo', state: 'demo')..intercept = DebtLinkShape().call;
+    final phone = TestPhone(server: server)..signedIn('owner');
+    await pumpPhone(tester, v, phone);
+    await tapText(tester, 'Transactions');
+    await tapVisible(tester, find.text('Greenfield Market').first);
+    await tapText(tester, 'Edit');
+    final match = find.text('Match to a bill or debt');
+    await tester.dragUntilVisible(match, find.byType(ListView).last, const Offset(0, -200));
+    await settle(tester);
+    await tester.tap(match);
+    await settle(tester);
+    await tester.tap(find.byType(DropdownButtonFormField<String>));
+    await settle(tester);
+    await tester.tap(find.text('Car loan · Debts').last);
+    await settle(tester);
+    final save = find.text('Cancel').last;
+    await tester.dragUntilVisible(save, find.byType(ListView).last, const Offset(0, -200));
+    await settle(tester);
     return phone;
   }),
 

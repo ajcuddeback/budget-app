@@ -109,6 +109,33 @@ final class AskChoice {
   final Money high;
 }
 
+/// "Count the extra {amount} toward {month}'s planned extra?" (#170): a debt's bill paid above its
+/// range in a month with a planned extra left for that debt. Absent from an older server.
+final class AskCountExtra {
+  const AskCountExtra({
+    required this.plannedExtraId,
+    required this.month,
+    required this.amount,
+    required this.debtName,
+  });
+
+  factory AskCountExtra.fromJson(JsonMap json, String currency) => AskCountExtra(
+    plannedExtraId: json.string('plannedExtraId'),
+    month: json.string('month'),
+    amount: Money.fromWire(json.string('amount'), currency),
+    debtName: json.string('debtName'),
+  );
+
+  final String plannedExtraId;
+
+  /// `YYYY-MM`.
+  final String month;
+
+  /// What of the payment would count toward the planned extra.
+  final Money amount;
+  final String debtName;
+}
+
 final class BillAsk {
   const BillAsk({
     required this.id,
@@ -117,6 +144,7 @@ final class BillAsk {
     required this.amount,
     required this.payeeName,
     required this.choices,
+    this.countExtra,
   });
 
   factory BillAsk.fromJson(JsonMap json, String currency) => BillAsk(
@@ -126,6 +154,10 @@ final class BillAsk {
     amount: Money.fromWire(json.string('amount'), currency),
     payeeName: json.string('payeeName'),
     choices: [for (final c in json.objects('choices')) AskChoice.fromJson(c, currency)],
+    countExtra: switch (json.objectOrNull('countExtra')) {
+      final JsonMap offer => AskCountExtra.fromJson(offer, currency),
+      null => null,
+    },
   );
 
   final String id;
@@ -134,6 +166,9 @@ final class BillAsk {
   final Money amount;
   final String payeeName;
   final List<AskChoice> choices;
+
+  /// The offer to count the extra toward a planned extra, or null for the usual question.
+  final AskCountExtra? countExtra;
 }
 
 final class BillMark {
@@ -264,10 +299,12 @@ final class StatementNamesWriter {
   Future<void> undo(String id) =>
       _write('POST', '/api/bill-matches/${Uri.encodeComponent(id)}/undo');
 
-  Future<void> markPaid(String id, AskChoice choice) => _write(
+  /// Mark paid with [choice]. [countExtra] answers "Count the extra?" (#170) and is sent only
+  /// then: either answer also records the debt payment; true counts the extra too.
+  Future<void> markPaid(String id, AskChoice choice, {bool? countExtra}) => _write(
     'POST',
     '/api/bill-matches/${Uri.encodeComponent(id)}/mark-paid',
-    {'billId': choice.billId, 'dueDate': choice.dueDate!.iso},
+    {'billId': choice.billId, 'dueDate': choice.dueDate!.iso, 'countExtra': ?countExtra},
   );
 
   Future<void> notThisBill(String id) =>

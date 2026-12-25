@@ -127,7 +127,8 @@
           transaction.bill ||
           transaction.income ||
           transaction.cardItem ||
-          transaction.goal
+          transaction.goal ||
+          transaction.debtPayment
         ) {
           <!-- What this fulfils in the plan. Each opens the page it is planned on. -->
           <p class="cluster row-chips">
@@ -173,6 +174,11 @@
             @if (transaction.goal; as goal) {
               <a class="tag" [routerLink]="['/goals', goal.goalId]">{{
                 'moneyFlow.goalChip' | t: { name: goal.name }
+              }}</a>
+            }
+            @if (transaction.debtPayment; as debt) {
+              <a class="tag" [routerLink]="['/debt-plan', debt.debtId]">{{
+                'transactions.fulfilsDebt' | t: { name: debt.name }
               }}</a>
             }
           </p>

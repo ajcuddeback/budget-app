@@ -5648,6 +5648,18 @@ abstract class AppLocalizations {
   /// **'Only in this account'**
   String get billMatch_account_label;
 
+  /// Web en.json "billMatch.action.countExtra".
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, count it'**
+  String get billMatch_action_countExtra;
+
+  /// Web en.json "billMatch.action.dontCount".
+  ///
+  /// In en, this message translates to:
+  /// **'No, just mark paid'**
+  String get billMatch_action_dontCount;
+
   /// Web en.json "billMatch.action.markBill".
   ///
   /// In en, this message translates to:
@@ -5672,6 +5684,30 @@ abstract class AppLocalizations {
   /// **'Add another name'**
   String get billMatch_add;
 
+  /// Web en.json "billMatch.ask.countExtra".
+  ///
+  /// In en, this message translates to:
+  /// **'Count the extra {amount} toward {month}\'s planned extra?'**
+  String billMatch_ask_countExtra(String amount, String month);
+
+  /// Web en.json "billMatch.ask.countExtraFixed".
+  ///
+  /// In en, this message translates to:
+  /// **'{bill}: {amount} on {date}. Usually {usual}.'**
+  String billMatch_ask_countExtraFixed(String bill, String amount, String date, String usual);
+
+  /// Web en.json "billMatch.ask.countExtraRange".
+  ///
+  /// In en, this message translates to:
+  /// **'{bill}: {amount} on {date}. Usually {low}–{high}.'**
+  String billMatch_ask_countExtraRange(
+    String bill,
+    String amount,
+    String date,
+    String low,
+    String high,
+  );
+
   /// Web en.json "billMatch.ask.fixed".
   ///
   /// In en, this message translates to:
@@ -5683,6 +5719,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No unpaid {bill} bill near then.'**
   String billMatch_ask_noDate(String bill);
+
+  /// Web en.json "billMatch.ask.otherAnswers".
+  ///
+  /// In en, this message translates to:
+  /// **'Other answers'**
+  String get billMatch_ask_otherAnswers;
 
   /// Web en.json "billMatch.ask.range".
   ///
@@ -5825,7 +5867,7 @@ abstract class AppLocalizations {
   /// Web en.json "billMatch.row.action".
   ///
   /// In en, this message translates to:
-  /// **'Match to a bill'**
+  /// **'Match to a bill or debt'**
   String get billMatch_row_action;
 
   /// Web en.json "billMatch.row.asked".
@@ -5834,11 +5876,35 @@ abstract class AppLocalizations {
   /// **'Saved. Check it under Needs you in the check-in.'**
   String get billMatch_row_asked;
 
-  /// Web en.json "billMatch.row.label".
+  /// Web en.json "billMatch.row.billHint".
   ///
   /// In en, this message translates to:
-  /// **'Always match “{payee}” to'**
-  String billMatch_row_label(String payee);
+  /// **'New rows named “{payee}” will match this bill too.'**
+  String billMatch_row_billHint(String payee);
+
+  /// Web en.json "billMatch.row.bills".
+  ///
+  /// In en, this message translates to:
+  /// **'Bills'**
+  String get billMatch_row_bills;
+
+  /// Web en.json "billMatch.row.cards".
+  ///
+  /// In en, this message translates to:
+  /// **'Paying a card? Use Pay a card on Transactions.'**
+  String get billMatch_row_cards;
+
+  /// Web en.json "billMatch.row.debts".
+  ///
+  /// In en, this message translates to:
+  /// **'Debts'**
+  String get billMatch_row_debts;
+
+  /// Web en.json "billMatch.row.linkedDebt".
+  ///
+  /// In en, this message translates to:
+  /// **'Paid toward {debt}'**
+  String billMatch_row_linkedDebt(String debt);
 
   /// Web en.json "billMatch.row.marked".
   ///
@@ -5846,11 +5912,35 @@ abstract class AppLocalizations {
   /// **'Saved. {bill} is marked paid with this row.'**
   String billMatch_row_marked(String bill);
 
-  /// Web en.json "billMatch.row.noBills".
+  /// Web en.json "billMatch.row.nothing".
   ///
   /// In en, this message translates to:
-  /// **'Add a bill on Budget first.'**
-  String get billMatch_row_noBills;
+  /// **'Add a bill on Budget or a debt on Debt plan first.'**
+  String get billMatch_row_nothing;
+
+  /// Web en.json "billMatch.row.paidDebt".
+  ///
+  /// In en, this message translates to:
+  /// **'Saved. This row is a payment on {debt}.'**
+  String billMatch_row_paidDebt(String debt);
+
+  /// Web en.json "billMatch.row.pick".
+  ///
+  /// In en, this message translates to:
+  /// **'Match this row to'**
+  String get billMatch_row_pick;
+
+  /// Web en.json "billMatch.row.remove".
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get billMatch_row_remove;
+
+  /// Web en.json "billMatch.row.removed".
+  ///
+  /// In en, this message translates to:
+  /// **'Removed. The row stays in your account.'**
+  String get billMatch_row_removed;
 
   /// Web en.json "billMatch.row.saved".
   ///
@@ -23436,6 +23526,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Bill: {name}'**
   String transactions_fulfilsBill(String name);
+
+  /// Web en.json "transactions.fulfilsDebt".
+  ///
+  /// In en, this message translates to:
+  /// **'Debt: {name}'**
+  String transactions_fulfilsDebt(String name);
 
   /// Web en.json "transactions.fulfilsEnvelope".
   ///

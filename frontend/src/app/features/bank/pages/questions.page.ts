@@ -133,7 +133,12 @@ export class BankQuestionsPage {
 
   protected async answerBill(answered: BillAnswer): Promise<void> {
     if (answered.choice?.dueDate) {
-      await this.bills.markPaid(answered.ask, answered.choice.billId, answered.choice.dueDate);
+      await this.bills.markPaid(
+        answered.ask,
+        answered.choice.billId,
+        answered.choice.dueDate,
+        answered.countExtra,
+      );
     } else {
       await this.bills.notThisBill(answered.ask);
     }

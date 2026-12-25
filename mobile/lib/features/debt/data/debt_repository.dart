@@ -338,6 +338,15 @@ final class DebtWriter {
     }
   }
 
+  /// Removes a payment (#170: from the row it names). The debt's balance moves back; a row the
+  /// payment only names stays, and nothing in an account moves.
+  Future<void> removePayment(String debtId, String paymentId) => _send(
+    'DELETE',
+    '${_debt(debtId)}/payments/${Uri.encodeComponent(paymentId)}',
+    null,
+    bump: true,
+  );
+
   /// What logging [amount] **would** record, writing nothing — so nothing re-reads after it.
   /// Read strictly: anything not shaped like a preview is no preview.
   Future<PaymentPreview> preview(Debt debt, String amount, CalendarDate paidDate) async {

@@ -457,6 +457,7 @@ export class CheckInPage {
         answered.ask,
         answered.choice.billId,
         answered.choice.dueDate,
+        answered.countExtra,
       );
     } else {
       await this.billMatches.notThisBill(answered.ask);
