@@ -557,4 +557,56 @@ class BankLoanIT extends BankTestBase {
                 .as("their debt untouched")
                 .isEqualByComparingTo("3000");
     }
+
+    /**
+     * A bank's correction keeps its day and figure: moving it to another date would free today for
+     * another uncapped row. Its note may change, and it may be deleted (rule 32b).
+     */
+    @Test
+    void refusesMovingOrResizingTheBanksCorrection() {
+        Household home = seedHousehold();
+        UUID debt = createLoan(home.owner(), "Loan", "5000.00");
+        loanAtTheBank("-4800.00");
+        UUID connection = connect(home.owner());
+        listBankAccounts(home.owner(), connection);
+        ok(save(home.owner(), connection, trackAsLoan(debt)));
+        UUID row =
+                jdbc.queryForObject(
+                        "SELECT id FROM debt_payments WHERE debt_id = ? AND from_bank",
+                        UUID.class,
+                        debt);
+        LocalDate day =
+                jdbc.queryForObject(
+                        "SELECT paid_date FROM debt_payments WHERE id = ?", LocalDate.class, row);
+        String path = "/api/debts/" + debt + "/payments/" + row;
+        long version =
+                jdbc.queryForObject(
+                        "SELECT version FROM debt_payments WHERE id = ?", Long.class, row);
+
+        ApiResponse moved =
+                home.owner()
+                        .patch(
+                                path,
+                                "{\"paidDate\":\""
+                                        + day.minusDays(5)
+                                        + "\",\"version\":"
+                                        + version
+                                        + "}");
+        ApiResponse resized =
+                home.owner().patch(path, "{\"amount\":\"1.0000\",\"version\":" + version + "}");
+
+        assertThat(moved.status()).as(moved.body()).isEqualTo(409);
+        assertThat(resized.status()).isEqualTo(409);
+        assertThat(
+                        jdbc.queryForObject(
+                                "SELECT paid_date FROM debt_payments WHERE id = ?",
+                                LocalDate.class,
+                                row))
+                .isEqualTo(day);
+        ApiResponse noted =
+                home.owner().patch(path, "{\"note\":\"Interest\",\"version\":" + version + "}");
+        assertThat(noted.status()).as(noted.body()).isEqualTo(200);
+        assertThat(home.owner().delete(path).status()).isEqualTo(204);
+        assertThat(bankCorrections(debt)).isZero();
+    }
 }

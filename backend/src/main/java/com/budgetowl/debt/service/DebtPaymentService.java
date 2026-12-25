@@ -442,6 +442,7 @@ public class DebtPaymentService {
         Debt debt = lock(debtId, household.id());
         DebtPayment payment = requirePayment(household.id(), debt.id(), paymentId);
         requireNotFromACardPayment(payment);
+        requireOnlyANoteOnABankCorrection(payment, changes);
         Currency currency = debt.currency();
 
         requireCurrentVersion(payment.version(), changes.version());
@@ -1306,6 +1307,25 @@ public class DebtPaymentService {
     }
 
     /** Such a payment is the card payment's, and is undone with it (ADR-0058). */
+    /**
+     * A bank's correction keeps its day and figure (rule 32b): moving it would free that day for
+     * another uncapped row. Its note may change, and it may be deleted.
+     */
+    private static void requireOnlyANoteOnABankCorrection(
+            DebtPayment payment, PaymentChanges changes) {
+        if (payment.fromBank()
+                && (changes.paidDate() != null
+                        || changes.amount() != null
+                        || !(changes.transactionId() instanceof Change.Unchanged<UUID>)
+                        || !(changes.paidFromAccountId() instanceof Change.Unchanged<UUID>)
+                        || !(changes.plannedExtraId() instanceof Change.Unchanged<UUID>)
+                        || !(changes.plannedExtraPart() instanceof Change.Unchanged<String>))) {
+            throw new ConflictException(
+                    ErrorCode.CONFLICT,
+                    "this correction came from the bank; only its note can change");
+        }
+    }
+
     private static void requireNotFromACardPayment(DebtPayment payment) {
         if (payment.cardPaymentTransferGroupId().isPresent()) {
             throw new ConflictException(
