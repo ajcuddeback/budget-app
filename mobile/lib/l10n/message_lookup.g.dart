@@ -741,6 +741,8 @@ String? lookupMessage(
     'bank.investment.untrack' => l.bank_investment_untrack,
     'bank.investment.valued' => l.bank_investment_valued,
     'bank.investments' => l.bank_investments,
+    'bank.keyWarning.FILE_UNUSED' => l.bank_keyWarning_FILE_UNUSED,
+    'bank.keyWarning.STORED_UNREADABLE' => l.bank_keyWarning_STORED_UNREADABLE,
     'bank.lastSynced' => l.bank_lastSynced(a('when')),
     'bank.lede' => l.bank_lede,
     'bank.link.CREATE' => l.bank_link_CREATE,

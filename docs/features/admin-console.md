@@ -181,8 +181,9 @@ Three blocks:
    System health's one line (0.8.0 simplicity rule). Without a usable key
    (`bankConnectionsConfigured: false`) there is no button, only one line saying the server could
    not make its key and that its log says why; the server refuses `422 bank-connections-no-key`
-   regardless. Calendar links follow it. Both fields are optional on the wire: a server older than
-   0.8.0 sends neither and gets no switch.
+   regardless. One short line per `bankConnectionsWarnings` code, the same words as System health's.
+   Calendar links follow it. All three fields are optional on the wire: a server older than
+   0.8.0 sends none and gets no switch.
 2. **Signing in** — registration open or closed; password login; OIDC configuration. The lockout
    rule is stated here, beside the switch it governs.
 3. **Accounts** — who can sign in, their status and when they joined. Read-only in this slice.

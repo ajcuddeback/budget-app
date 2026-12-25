@@ -2619,6 +2619,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bank_investments => 'Tracked as investments';
 
   @override
+  String get bank_keyWarning_FILE_UNUSED =>
+      'The key in the settings file is used, so the server’s own key file isn’t.';
+
+  @override
+  String get bank_keyWarning_STORED_UNREADABLE =>
+      'Some saved connections need a key this server doesn’t have. Restore the old key.';
+
+  @override
   String bank_lastSynced(String whenValue) {
     return 'Last synced $whenValue';
   }

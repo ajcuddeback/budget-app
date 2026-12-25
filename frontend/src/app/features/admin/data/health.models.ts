@@ -29,6 +29,20 @@ export interface SystemHealth {
    * Never the key. Absent from a server older than 0.8.0.
    */
   connectionsKeySource?: string;
+  /** What is wrong with the key, if anything: `STORED_UNREADABLE`, `FILE_UNUSED` (ADR-0077). */
+  connectionsKeyWarnings?: string[];
+}
+
+/** A key warning's words, or `null` for a code this client does not know. */
+export function connectionsKeyWarningKey(code: string): MessageKey | null {
+  switch (code) {
+    case 'STORED_UNREADABLE':
+      return 'bank.keyWarning.STORED_UNREADABLE';
+    case 'FILE_UNUSED':
+      return 'bank.keyWarning.FILE_UNUSED';
+    default:
+      return null;
+  }
 }
 
 export interface HealthSchema {

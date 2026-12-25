@@ -208,7 +208,18 @@ class _Server extends StatelessWidget {
               _ => null,
             }
             case final source?)
-          _Fact(l.health_connectionsKey, source),
+          _Fact(
+            l.health_connectionsKey,
+            source,
+            subs: [
+              for (final code in health.connectionsKeyWarnings)
+                ?switch (code) {
+                  'STORED_UNREADABLE' => l.bank_keyWarning_STORED_UNREADABLE,
+                  'FILE_UNUSED' => l.bank_keyWarning_FILE_UNUSED,
+                  _ => null,
+                },
+            ],
+          ),
         if (schema == null)
           _Fact(l.health_schema, l.health_notRecorded)
         else

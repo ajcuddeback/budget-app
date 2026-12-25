@@ -29,7 +29,19 @@ anyone's bank access or notification addresses. Moving it into the database, or 
       `/var/lib/budgetowl/keys`).
    3. Otherwise a new key: 32 bytes from `SecureRandom`, written as base64 to a temporary file
       created new with mode `0600`, forced to disk, then **hard-linked** into place, which fails if a
-      key file appeared meanwhile, and read back through the same checks as an existing one.
+      key file appeared meanwhile, and read back through the same checks as an existing one. Only
+      where links are refused (EPERM, EXDEV, or unsupported) does it fall back to a move, and then
+      the bytes in place must be exactly the ones written, or none is used.
+   4. **Fail closed: a key is made only on an instance that has sealed nothing.** If any bank
+      credential or notification address is stored, the key is missing, not unneeded: a new one
+      would leave those rows unreadable and seal everything saved afterwards under a key the old
+      one cannot open, so when the old key came back, what was saved in between would be lost.
+      The server stays unavailable instead and logs one line: restore `BUDGETOWL_CONNECTIONS_KEY`
+      or the key file. If the stored rows cannot be read, no key is made either.
+   5. **A key that opens none of the stored rows is refused too**, whatever its source: the server
+      starts with no key. The check value is the key id each row already stores beside its
+      ciphertext (ADR-0066: the first 8 bytes of SHA-256 over a purpose label and the key), so no
+      new value is stored. A key that opens some rows, or whose previous key does, is kept.
 2. **The folder and the file are held to the backup scripts' rules** (`deploy/lib.sh`): the folder
    is a real folder, the server's own or root's, writable by nobody else, and so is every folder
    above it unless root's and sticky. The file is a regular file (not a link), the server's own, with
@@ -39,6 +51,9 @@ anyone's bank access or notification addresses. Moving it into the database, or 
 3. **In Docker the folder is a named volume of its own**, `budgetowl-keys`, mounted only into the
    api. The image creates the folder owned by the app user, mode `0700`, which a new volume copies.
    `deploy/backup.sh` dumps the database only, so no backup contains it.
+   System health and Admin's Bank connections section each say in one line when a stored row
+   needs a key the server lacks (`STORED_UNREADABLE`), and when the variable and a key file both
+   exist, so the file is unused (`FILE_UNUSED`).
 4. **Only where the key comes from is ever shown**: `ENVIRONMENT` ("the server's settings file"),
    `MANAGED` ("kept by this server") or `UNAVAILABLE`, as one line on System health. Admin says
    only whether the switch can be turned on. Never the key, its id, or the file's path. The key is
@@ -67,6 +82,8 @@ anyone's bank access or notification addresses. Moving it into the database, or 
 | Use the key file only, ignore the variable | Breaks every 0.7.0 install that has a key in `.env` |
 | Write the key in place (`CREATE_NEW` on the final name) | A crash mid-write leaves a truncated key the next start must refuse; the link leaves only a stray temporary file |
 | Overwrite a key file that is not a key | It may be the only copy of the key a backup's connections were sealed with |
+| Make a new key whenever none is found | An install whose variable goes missing (line deleted, old `.env` restored) would seal new rows under a second key, and lose them when the first came back |
+| Store a new key check value | Each row already stores its key id, which is that check; a second copy could disagree with the rows |
 | Turn the switch on for every upgraded install | An install that never linked a bank would get an integration it never chose |
 
 ## Consequences

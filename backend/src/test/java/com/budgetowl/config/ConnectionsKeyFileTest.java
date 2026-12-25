@@ -20,6 +20,7 @@ import java.nio.file.Path;
 import java.nio.file.attribute.PosixFilePermissions;
 import java.util.Base64;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.AfterEach;
@@ -250,6 +251,107 @@ class ConnectionsKeyFileTest {
 
         assertThat(sealer.isConfigured()).isFalse();
         assertThat(sealer.source()).isEqualTo(ConnectionsKeySource.UNAVAILABLE);
+    }
+
+    @Test
+    void a_missing_key_is_never_replaced_while_sealed_rows_are_stored() {
+        ConnectionsKeyFile.Resolved resolved =
+                keys.resolve("", folder.toString(), () -> Set.of("0123456789abcdef"));
+
+        assertUnavailable(resolved, "sealed with a key this server doesn't have");
+        assertThat(messages())
+                .anyMatch(
+                        line -> line.contains("Restore BUDGETOWL_CONNECTIONS_KEY or the key file"));
+        assertThat(folder.resolve(ConnectionsKeyFile.FILE_NAME)).doesNotExist();
+    }
+
+    @Test
+    void no_key_is_made_when_the_stored_rows_cannot_be_checked() {
+        ConnectionsKeyFile.Resolved resolved =
+                keys.resolve(
+                        "",
+                        folder.toString(),
+                        () -> {
+                            throw new IllegalStateException("database down");
+                        });
+
+        assertUnavailable(resolved, "could not check for stored connections");
+        assertThat(folder.resolve(ConnectionsKeyFile.FILE_NAME)).doesNotExist();
+    }
+
+    @Test
+    void an_instance_that_has_sealed_nothing_still_gets_a_key() {
+        ConnectionsKeyFile.Resolved resolved = keys.resolve("", folder.toString(), Set::of);
+
+        assertThat(resolved.source()).isEqualTo(ConnectionsKeySource.MANAGED);
+        assertThat(folder.resolve(ConnectionsKeyFile.FILE_NAME)).isRegularFile();
+    }
+
+    @Test
+    void an_existing_key_file_is_read_whatever_is_stored() {
+        String made = keys.resolve("", folder.toString()).key();
+
+        ConnectionsKeyFile.Resolved again =
+                keys.resolve("", folder.toString(), () -> Set.of("anything"));
+
+        assertThat(again.key()).isEqualTo(made);
+        assertThat(again.source()).isEqualTo(ConnectionsKeySource.MANAGED);
+    }
+
+    @Test
+    void the_variable_beside_a_key_file_is_noted_as_leaving_the_file_unused() {
+        keys.resolve("", folder.toString());
+
+        assertThat(keys.resolve(ENVIRONMENT_KEY, folder.toString()).fileUnused()).isTrue();
+        assertThat(keys.resolve(ENVIRONMENT_KEY, temporary.resolve("none").toString()).fileUnused())
+                .isFalse();
+    }
+
+    @Test
+    void a_key_that_opens_none_of_the_stored_rows_is_refused() {
+        SecretSealer sealer = SecretSealer.fromBase64(ENVIRONMENT_KEY, "");
+        SecretSealer withoutKey = SecretSealer.fromBase64("", "");
+
+        SecretSealer chosen =
+                ConnectionsKeyFile.matching(
+                        sealer, () -> Set.of("0123456789abcdef"), () -> withoutKey);
+
+        assertThat(chosen).isSameAs(withoutKey);
+        assertThat(chosen.isConfigured()).isFalse();
+        assertThat(messages()).anyMatch(line -> line.contains("opens none of the stored"));
+        assertKeyNeverLogged(ENVIRONMENT_KEY);
+    }
+
+    @Test
+    void a_key_that_opens_a_stored_row_is_kept_as_is_a_previous_one_while_rotating()
+            throws Exception {
+        String other = Base64.getEncoder().encodeToString(new byte[32]);
+        SecretSealer old = SecretSealer.fromBase64(other, "");
+        SealedSecret sealedUnderOld =
+                old.seal(
+                        Secret.of("x"),
+                        new SecretContext(
+                                ProviderId.SIMPLEFIN, UUID.randomUUID(), UUID.randomUUID()));
+        SecretSealer rotating = SecretSealer.fromBase64(ENVIRONMENT_KEY, other);
+        SecretSealer fresh = SecretSealer.fromBase64(ENVIRONMENT_KEY, "");
+
+        assertThat(
+                        ConnectionsKeyFile.matching(
+                                old, () -> Set.of(sealedUnderOld.keyId()), () -> fresh))
+                .isSameAs(old);
+        assertThat(
+                        ConnectionsKeyFile.matching(
+                                rotating, () -> Set.of(sealedUnderOld.keyId()), () -> fresh))
+                .isSameAs(rotating);
+        assertThat(ConnectionsKeyFile.matching(fresh, Set::of, () -> old)).isSameAs(fresh);
+        assertThat(
+                        ConnectionsKeyFile.matching(
+                                fresh,
+                                () -> {
+                                    throw new IllegalStateException("down");
+                                },
+                                () -> old))
+                .isSameAs(fresh);
     }
 
     private void assertUnavailable(ConnectionsKeyFile.Resolved resolved, String why) {

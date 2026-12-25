@@ -906,6 +906,21 @@ class _AdminScreenState extends ConsumerState<AdminScreen> {
           Sentence(sentence),
         const SizedBox(height: SpaceTokens.s2),
         CardNote(l.admin_bankConnections_whenOff),
+        for (final code in opened.bankConnectionsWarnings)
+          if (switch (code) {
+                'STORED_UNREADABLE' => l.bank_keyWarning_STORED_UNREADABLE,
+                'FILE_UNUSED' => l.bank_keyWarning_FILE_UNUSED,
+                _ => null,
+              }
+              case final warning?)
+            Padding(
+              padding: const EdgeInsetsDirectional.only(top: SpaceTokens.s2),
+              child: Sentence(
+                warning,
+                style: Theme.of(context).textTheme.bodySmall
+                    ?.copyWith(color: context.colors.accentText),
+              ),
+            ),
         if (error != null)
           Padding(
             padding: const EdgeInsetsDirectional.only(top: SpaceTokens.s2),

@@ -4454,6 +4454,18 @@ abstract class AppLocalizations {
   /// **'Tracked as investments'**
   String get bank_investments;
 
+  /// Web en.json "bank.keyWarning.FILE_UNUSED".
+  ///
+  /// In en, this message translates to:
+  /// **'The key in the settings file is used, so the server’s own key file isn’t.'**
+  String get bank_keyWarning_FILE_UNUSED;
+
+  /// Web en.json "bank.keyWarning.STORED_UNREADABLE".
+  ///
+  /// In en, this message translates to:
+  /// **'Some saved connections need a key this server doesn’t have. Restore the old key.'**
+  String get bank_keyWarning_STORED_UNREADABLE;
+
   /// Web en.json "bank.lastSynced".
   ///
   /// In en, this message translates to:

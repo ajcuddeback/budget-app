@@ -1,6 +1,7 @@
 package com.budgetowl.config;
 
 import com.budgetowl.bank.service.ConnectionsKeySource;
+import com.budgetowl.bank.service.SecretSealer;
 import java.io.IOException;
 import java.nio.ByteBuffer;
 import java.nio.channels.FileChannel;
@@ -14,12 +15,15 @@ import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
 import java.nio.file.attribute.PosixFilePermissions;
+import java.security.MessageDigest;
 import java.security.SecureRandom;
 import java.util.Arrays;
 import java.util.Base64;
 import java.util.EnumSet;
 import java.util.HexFormat;
 import java.util.Objects;
+import java.util.Set;
+import java.util.function.Supplier;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -32,8 +36,15 @@ import org.slf4j.LoggerFactory;
  *   <li>Otherwise {@value #FILE_NAME} in the key folder ({@code BUDGETOWL_KEY_DIR}, by default
  *       {@code /var/lib/budgetowl/keys}, a volume of its own that no backup includes).
  *   <li>Otherwise a new key: 32 bytes from {@link SecureRandom}, written to a file of its own with
- *       mode 0600, then linked into place only if no key file is there yet, and read back.
+ *       mode 0600, then linked into place only if no key file is there yet, and read back. <b>Only
+ *       on an instance that has sealed nothing yet.</b> If any bank credential or notification
+ *       address is stored, its key is missing, not unneeded: a new one would leave those rows
+ *       unreadable and seal everything saved afterwards under a key the old one cannot open. So it
+ *       fails closed instead, and says to restore the variable or the key file.
  * </ol>
+ *
+ * <p>Whatever the source, a key that opens none of the stored rows is refused the same way ({@link
+ * #matching}): the rows' own key ids, already stored beside each ciphertext, are the check value.
  *
  * <p>The folder and the file are held to the backup scripts' rules ({@code deploy/lib.sh}): the
  * folder is a real folder, the server's own or root's, that nobody else can write, and so is every
@@ -54,18 +65,44 @@ final class ConnectionsKeyFile {
     /** Base64 of 32 bytes is 44 characters; a little room for a newline or two. */
     private static final int MOST_BYTES_READ = 128;
 
-    private static final int GROUP_OR_OTHER_WRITE = 0022;
-    private static final int GROUP_OR_OTHER_ANY = 0077;
-    private static final int STICKY = 01000;
+    /** Mode bits, in hex: 0022 group or other write, 0077 any group or other bit, 01000 sticky. */
+    private static final int GROUP_OR_OTHER_WRITE = 0x12;
+
+    private static final int GROUP_OR_OTHER_ANY = 0x3F;
+    private static final int STICKY = 0x200;
+
+    /** Permission, setuid, setgid and sticky bits: 07777. */
+    private static final int MODE_BITS = 0xFFF;
 
     private static final Logger log = LoggerFactory.getLogger(ConnectionsKeyFile.class);
 
-    /** The key, as base64, and where it came from. The key is empty when unavailable. */
-    record Resolved(String key, ConnectionsKeySource source) {
+    /**
+     * The key ids of every stored sealed secret: bank credentials and notification addresses. Never
+     * a key; an id is a truncated, purpose-labelled digest that the rows already carry.
+     */
+    @FunctionalInterface
+    interface StoredKeyIds {
+        Set<String> keyIds() throws Exception;
+
+        static StoredKeyIds none() {
+            return Set::of;
+        }
+    }
+
+    /**
+     * The key, as base64, and where it came from. The key is empty when unavailable.
+     *
+     * @param fileUnused the variable is set and a key file exists too, so the file is not used
+     */
+    record Resolved(String key, ConnectionsKeySource source, boolean fileUnused) {
 
         Resolved {
             Objects.requireNonNull(key, "key");
             Objects.requireNonNull(source, "source");
+        }
+
+        Resolved(String key, ConnectionsKeySource source) {
+            this(key, source, false);
         }
 
         static Resolved unavailable() {
@@ -100,9 +137,16 @@ final class ConnectionsKeyFile {
      * @param keyDir the key folder; empty or null means the server keeps no key of its own
      */
     Resolved resolve(String environmentKey, String keyDir) {
+        return resolve(environmentKey, keyDir, StoredKeyIds.none());
+    }
+
+    /**
+     * @param stored what is already sealed; a key is made only when it is empty
+     */
+    Resolved resolve(String environmentKey, String keyDir, StoredKeyIds stored) {
         if (environmentKey != null && !environmentKey.isEmpty()) {
-            mentionAnUnusedFile(keyDir);
-            return new Resolved(environmentKey, ConnectionsKeySource.ENVIRONMENT);
+            return new Resolved(
+                    environmentKey, ConnectionsKeySource.ENVIRONMENT, mentionAnUnusedFile(keyDir));
         }
         if (keyDir == null || keyDir.isBlank()) {
             log.info(
@@ -113,7 +157,7 @@ final class ConnectionsKeyFile {
         }
         Path folder = Path.of(keyDir);
         try {
-            return new Resolved(keyIn(folder), ConnectionsKeySource.MANAGED);
+            return new Resolved(keyIn(folder, stored), ConnectionsKeySource.MANAGED);
         } catch (Unusable unusable) {
             log.warn(
                     "Bank connections and notifications are unavailable: {} Fix it and restart,"
@@ -123,8 +167,8 @@ final class ConnectionsKeyFile {
         }
     }
 
-    /** The key in the folder, made first if there is none. */
-    String keyIn(Path folder) throws Unusable {
+    /** The key in the folder, made first if there is none and nothing is sealed yet. */
+    String keyIn(Path folder, StoredKeyIds stored) throws Unusable {
         if (!folder.isAbsolute()) {
             throw new Unusable("the key folder " + folder + " is not an absolute path.");
         }
@@ -133,12 +177,64 @@ final class ConnectionsKeyFile {
         if (Files.exists(file, LinkOption.NOFOLLOW_LINKS)) {
             return read(file);
         }
+        requireNothingSealed(stored);
         make(real, file);
         log.info(
                 "Made a new connections key in {}. It locks bank connections and notification"
                         + " addresses, and no backup includes it.",
                 file);
         return read(file);
+    }
+
+    /** Fails closed: a missing key is never replaced while anything sealed under one is stored. */
+    private static void requireNothingSealed(StoredKeyIds stored) throws Unusable {
+        Set<String> ids;
+        try {
+            ids = stored.keyIds();
+        } catch (Exception failed) {
+            throw new Unusable(
+                    "could not check for stored connections before making a key ("
+                            + why(failed)
+                            + "), so none was made.");
+        }
+        if (!ids.isEmpty()) {
+            throw new Unusable(MISSING_KEY);
+        }
+    }
+
+    static final String MISSING_KEY =
+            "stored connections were sealed with a key this server doesn't have. Restore"
+                    + " BUDGETOWL_CONNECTIONS_KEY or the key file; no new key was made.";
+
+    /**
+     * The sealer to use: {@code sealer} itself, unless rows are stored and its keys (current or
+     * previous) open none of them. Then a sealer with no key, so nothing new is sealed under a key
+     * the stored rows do not share, and one line in the log. A failed check changes nothing: the
+     * key in hand is then the best there is, and the rows say for themselves which they open.
+     */
+    static SecretSealer matching(
+            SecretSealer sealer, StoredKeyIds stored, Supplier<SecretSealer> withoutKey) {
+        if (!sealer.isConfigured()) {
+            return sealer;
+        }
+        Set<String> ids;
+        try {
+            ids = stored.keyIds();
+        } catch (Exception failed) {
+            log.warn(
+                    "Could not compare the connections key with the stored connections ({}).",
+                    why(failed));
+            return sealer;
+        }
+        if (ids.isEmpty() || ids.stream().anyMatch(sealer::opens)) {
+            return sealer;
+        }
+        log.warn(
+                "Bank connections and notifications are unavailable: the connections key opens"
+                        + " none of the stored connections, which were sealed with a key this"
+                        + " server doesn't have. Restore BUDGETOWL_CONNECTIONS_KEY or the key"
+                        + " file.");
+        return withoutKey.get();
     }
 
     private Path usableFolder(Path folder) throws Unusable {
@@ -150,6 +246,7 @@ final class ConnectionsKeyFile {
                                 PosixFilePermissions.fromString("rwx------")));
             } catch (FileAlreadyExistsException raced) {
                 // Made by someone else in the meantime; it is checked below like any other.
+                log.debug("the key folder appeared while it was being made");
             } catch (UnsupportedOperationException | IOException failed) {
                 throw new Unusable(
                         "could not make the key folder " + folder + " (" + why(failed) + ").");
@@ -225,9 +322,10 @@ final class ConnectionsKeyFile {
         try (SeekableByteChannel channel =
                 Files.newByteChannel(file, StandardOpenOption.READ, LinkOption.NOFOLLOW_LINKS)) {
             ByteBuffer buffer = ByteBuffer.wrap(raw);
-            while (buffer.hasRemaining() && channel.read(buffer) > 0) {
-                // Read until full or the end.
-            }
+            int read;
+            do {
+                read = channel.read(buffer);
+            } while (read > 0 && buffer.hasRemaining());
             length = buffer.position();
         } catch (IOException failed) {
             Arrays.fill(raw, (byte) 0);
@@ -298,13 +396,20 @@ final class ConnectionsKeyFile {
                 Files.createLink(file, temporary);
             } catch (FileAlreadyExistsException raced) {
                 // Another start made one first: that one is the key.
+                log.debug("a key file appeared while one was being made; that one is used");
             } catch (UnsupportedOperationException | FileSystemException noLinks) {
-                // A filesystem without hard links: a rename that refuses an existing name.
+                if (noLinks instanceof FileSystemException refused && !linksRefused(refused)) {
+                    throw refused;
+                }
+                // A filesystem without hard links. A move without REPLACE_EXISTING checks first
+                // and then renames, and rename(2) would replace a file that appeared in between,
+                // so what is there afterwards must be exactly what was written here.
                 try {
                     Files.move(temporary, file);
                 } catch (FileAlreadyExistsException raced) {
-                    // As above.
+                    return;
                 }
+                requireWritten(file, text);
             }
             syncFolder(folder);
         } catch (UnsupportedOperationException | IOException failed) {
@@ -320,20 +425,44 @@ final class ConnectionsKeyFile {
         }
     }
 
+    /** EPERM or EXDEV: the filesystem will not make a hard link here. Nothing else falls back. */
+    private static boolean linksRefused(FileSystemException failed) {
+        String reason = failed.getReason();
+        return reason != null
+                && (reason.contains("Operation not permitted")
+                        || reason.contains("Invalid cross-device link"));
+    }
+
+    /** After a fallback move: the key file holds the bytes written here, or none is used. */
+    private static void requireWritten(Path file, byte[] text) throws IOException, Unusable {
+        byte[] there = Files.readAllBytes(file);
+        try {
+            if (!MessageDigest.isEqual(there, text)) {
+                throw new Unusable(
+                        "the key file "
+                                + file
+                                + " changed while it was being made. It was left as it is.");
+            }
+        } finally {
+            Arrays.fill(there, (byte) 0);
+        }
+    }
+
     /** So the new name survives a power cut. Best effort: not every filesystem allows it. */
     private static void syncFolder(Path folder) {
         try (FileChannel channel = FileChannel.open(folder, StandardOpenOption.READ)) {
             channel.force(true);
         } catch (IOException | UnsupportedOperationException ignored) {
-            // The file itself was forced; only its name may be lost to a crash, and then the
-            // next start makes another before anything is sealed under this one.
+            // The file itself was forced; only its name may be lost to a crash. If that happens
+            // after something was sealed under it, the next start finds those rows and makes no
+            // other key (fails closed), so nothing is sealed under a second one.
         }
     }
 
     /** With the variable set, a key file beside it is not used: said once, so nobody is misled. */
-    private void mentionAnUnusedFile(String keyDir) {
+    private static boolean mentionAnUnusedFile(String keyDir) {
         if (keyDir == null || keyDir.isBlank()) {
-            return;
+            return false;
         }
         Path file = Path.of(keyDir).resolve(FILE_NAME);
         if (Files.exists(file, LinkOption.NOFOLLOW_LINKS)) {
@@ -342,7 +471,9 @@ final class ConnectionsKeyFile {
                             + " connections and notification addresses saved under that file's key"
                             + " stay unreadable until the variable is removed.",
                     file);
+            return true;
         }
+        return false;
     }
 
     private static int mode(Path path) throws Unusable {
@@ -375,7 +506,7 @@ final class ConnectionsKeyFile {
     }
 
     private static String octal(int mode) {
-        return Integer.toOctalString(mode & 07777);
+        return Integer.toOctalString(mode & MODE_BITS);
     }
 
     /** The kind of failure, never its message, which could in principle quote a path's content. */

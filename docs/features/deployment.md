@@ -51,7 +51,11 @@ backups features, not afterthoughts. This is that feature.
    stored (ADR-0038) and there is no upload directory. A backup is a `pg_dump` of the one database.
    `docker compose down -v` deletes the key with the database; after a restore onto a new machine,
    connections show *key unavailable* until the old key is put in that machine's `.env` as
-   `BUDGETOWL_CONNECTIONS_KEY`, or each bank is reconnected.
+   `BUDGETOWL_CONNECTIONS_KEY`, or each bank is reconnected. **The server fails closed**
+   (ADR-0077): it makes a key only when nothing sealed is stored, and starts with none when its key
+   opens none of the stored rows, so a missing or wrong key never leads to rows sealed under a
+   second one. System health says so in one line; to start over without the old key, disconnect
+   each bank and remove each notification address.
 2. **`.env` is not in the backup and is not needed to restore.** Role passwords are cluster-level
    and `pg_dump` does not include them, so a restore works on a new install with a new `.env`.
    The operator keeps a copy of `.env` in a password manager because it is the only copy of the

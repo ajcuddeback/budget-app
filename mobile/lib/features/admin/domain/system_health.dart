@@ -22,6 +22,7 @@ final class SystemHealth {
     required this.diskFreeWarningPercent,
     this.schema,
     this.connectionsKeySource,
+    this.connectionsKeyWarnings = const [],
   });
 
   factory SystemHealth.fromJson(JsonMap json) {
@@ -55,6 +56,9 @@ final class SystemHealth {
       backupStaleAfterHours: thresholds.integer('backupStaleAfterHours'),
       diskFreeWarningPercent: thresholds.integer('diskFreeWarningPercent'),
       connectionsKeySource: json.stringOrNull('connectionsKeySource'),
+      connectionsKeyWarnings: json.containsKey('connectionsKeyWarnings')
+          ? json.strings('connectionsKeyWarnings')
+          : const [],
     );
   }
 
@@ -73,6 +77,9 @@ final class SystemHealth {
   /// Where the connections key came from (ADR-0077): `ENVIRONMENT`, `MANAGED` or `UNAVAILABLE`.
   /// Never the key. Null from a server older than 0.8.0.
   final String? connectionsKeySource;
+
+  /// What is wrong with the key, if anything: `STORED_UNREADABLE`, `FILE_UNUSED` (ADR-0077).
+  final List<String> connectionsKeyWarnings;
   final HealthDatabase database;
   final HealthBackup backup;
   final List<HealthJob> jobs;

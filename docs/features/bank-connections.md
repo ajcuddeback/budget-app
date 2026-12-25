@@ -60,7 +60,10 @@ It uses your own SimpleFIN account, can only read, and your instance talks to Si
    root's and writable by nobody else, as must every folder above it unless root's and sticky; the
    file must be a regular file, the server's, with no group or other bits. Otherwise the feature is
    unavailable, the server still starts, and one log line says why. An existing file is never
-   replaced. **The variable still wins**, so a 0.7.0 install whose `.env` has one keeps using it;
+   replaced. **Fails closed:** a key is made only when no bank credential or notification address
+   is stored, and a key (from either source) that opens none of the stored rows leaves the feature
+   unavailable; each says so in the log, and System health and Admin say in one line that stored
+   connections need a key this server lacks. **The variable still wins**, so a 0.7.0 install whose `.env` has one keeps using it;
    with both, the log says the file is not used. `deploy/upgrade.sh` no longer adds a key to `.env`
    (a key added after the server made its own would replace it) and never removes one; the Proxmox
    bootstrap writes none. Only where the key comes from is shown, on System health

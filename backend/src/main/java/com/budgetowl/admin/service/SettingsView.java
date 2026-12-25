@@ -30,6 +30,7 @@ import java.util.List;
  * @param calendarFeedsEnabled whether members may make calendar links (ADR-0075)
  * @param bankConnectionsEnabled whether bank connections may talk to the bank (ADR-0077)
  * @param bankConnectionsConfigured whether the server has a usable connections key; never the key
+ * @param bankConnectionsWarnings codes for what is wrong with the key, if anything (ADR-0077)
  */
 public record SettingsView(
         boolean registrationOpen,
@@ -59,4 +60,5 @@ public record SettingsView(
         boolean notificationsConfigured,
         boolean calendarFeedsEnabled,
         boolean bankConnectionsEnabled,
-        boolean bankConnectionsConfigured) {}
+        boolean bankConnectionsConfigured,
+        List<String> bankConnectionsWarnings) {}

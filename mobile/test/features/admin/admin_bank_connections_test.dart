@@ -121,6 +121,21 @@ void main() {
     await revealIn(tester, find.textContaining('Bank connections need the server’s key first.'));
   });
 
+  testWidgets('says in one line when stored connections need a key the server lacks', (
+    tester,
+  ) async {
+    await open(tester, {
+      ...settings(enabled: false, configured: false),
+      'bankConnectionsWarnings': ['STORED_UNREADABLE', 'SOMETHING_NEWER'],
+    });
+
+    await revealIn(
+      tester,
+      find.text('Some saved connections need a key this server doesn’t have. Restore the old key.'),
+    );
+    expect(find.textContaining('SOMETHING_NEWER'), findsNothing);
+  });
+
   testWidgets('a server older than the switch gets none', (tester) async {
     final old = {
       ...fixtureBody('household', state: 'household', path: '/api/admin/settings')!

@@ -132,6 +132,25 @@ describe('SystemHealthPage', () => {
     expect(fact?.textContent).toContain(said);
   });
 
+  it('warns under the key when stored rows need another key, or the key file is unused', async () => {
+    const fixture = await render(
+      of({
+        ...HEALTHY,
+        connectionsKeySource: 'ENVIRONMENT',
+        connectionsKeyWarnings: ['STORED_UNREADABLE', 'FILE_UNUSED', 'SOMETHING_NEWER'],
+      }),
+    );
+
+    const fact = (fixture.nativeElement as HTMLElement).querySelector(
+      '[data-testid="health-connections-key"]',
+    );
+    expect(fact?.textContent).toContain(
+      'Some saved connections need a key this server doesn’t have.',
+    );
+    expect(fact?.textContent).toContain('The key in the settings file is used');
+    expect(fact?.querySelectorAll('.key-warning')).toHaveLength(2);
+  });
+
   it('says nothing about the key for a server that sends no source, or one it does not know', async () => {
     for (const health of [HEALTHY, { ...HEALTHY, connectionsKeySource: 'SOMEWHERE_NEW' }]) {
       const fixture = await render(of(health));

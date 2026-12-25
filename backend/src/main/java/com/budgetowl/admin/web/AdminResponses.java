@@ -57,6 +57,7 @@ public final class AdminResponses {
      * @param bankConnectionsEnabled bank connections may talk to the bank (ADR-0077). Added in
      *     0.8.0, as the one after it. Where the key comes from is System health's to say
      * @param bankConnectionsConfigured the server has a usable connections key (never the key)
+     * @param bankConnectionsWarnings {@code STORED_UNREADABLE}, {@code FILE_UNUSED}, if any
      */
     public record SettingsResponse(
             boolean registrationOpen,
@@ -86,7 +87,8 @@ public final class AdminResponses {
             boolean notificationsConfigured,
             boolean calendarFeedsEnabled,
             boolean bankConnectionsEnabled,
-            boolean bankConnectionsConfigured) {
+            boolean bankConnectionsConfigured,
+            List<String> bankConnectionsWarnings) {
 
         static SettingsResponse of(SettingsView view) {
             return new SettingsResponse(
@@ -117,7 +119,8 @@ public final class AdminResponses {
                     view.notificationsConfigured(),
                     view.calendarFeedsEnabled(),
                     view.bankConnectionsEnabled(),
-                    view.bankConnectionsConfigured());
+                    view.bankConnectionsConfigured(),
+                    view.bankConnectionsWarnings());
         }
     }
 

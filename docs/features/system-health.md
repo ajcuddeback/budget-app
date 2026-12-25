@@ -53,7 +53,9 @@ read-only, for the administrator only.
    **Where the connections key comes from** (ADR-0077), `connectionsKeySource`: `MANAGED` ("Kept by
    this server"), `ENVIRONMENT` ("From the server's settings file") or `UNAVAILABLE` ("Unavailable.
    The server's log says why"): one line, and the only place either client says where the key
-   comes from. Never the key, its id or the key file's path. A server older than
+   comes from. Under it, `connectionsKeyWarnings`, each one short line: `STORED_UNREADABLE` (a
+   stored connection or address needs a key this server lacks) and `FILE_UNUSED` (the variable
+   wins over an existing key file). Never the key, its id or the key file's path. A server older than
    0.8.0 sends none, and a value a client does not know shows nothing; both clients.
 6. **The last backup is a record the host writes** (see *Backup record*, below). No file:
    `state: NONE`, shown as **No backup record**. A file that is not a record: `UNREADABLE`, and none

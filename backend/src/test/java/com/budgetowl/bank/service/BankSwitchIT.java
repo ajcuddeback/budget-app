@@ -214,6 +214,38 @@ class BankSwitchIT extends BankTestBase {
     }
 
     @Test
+    void while_off_another_households_connection_is_404_never_the_off_code() {
+        Household home = seedHousehold();
+        // Not this household's: an instance holds one household (ADR-0026, enforced by
+        // uq_households_singleton), so another household's id is any id that is not one of ours,
+        // as BankAccessIT has it. The lookup comes before the switch, so it is 404, never 409.
+        UUID theirs = UUID.randomUUID();
+        switchOff();
+        int asked = FAKE.requests.size();
+
+        for (ApiResponse refused :
+                List.of(
+                        syncNow(home.owner(), theirs),
+                        syncNow(home.member(), theirs),
+                        home.owner()
+                                .put(
+                                        "/api/bank-connections/" + theirs + "/credential",
+                                        "{\"setupToken\":\"" + TOKEN + "\"}"),
+                        home.owner()
+                                .post(
+                                        "/api/bank-connections/" + theirs + "/provider-accounts",
+                                        "{}"),
+                        home.owner()
+                                .put(
+                                        "/api/bank-connections/" + theirs + "/links",
+                                        "{\"links\":[]}"),
+                        home.owner().post("/api/bank-connections/" + theirs + "/resume", "{}"))) {
+            assertThat(refused.status()).as(refused.body()).isEqualTo(404);
+        }
+        assertThat(FAKE.requests).hasSize(asked);
+    }
+
+    @Test
     void while_off_an_owner_can_still_unlink_and_disconnect() {
         Household home = seedHousehold();
         UUID account = createAccount(home.owner(), "Checking", null);

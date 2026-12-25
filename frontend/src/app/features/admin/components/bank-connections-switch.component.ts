@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, input, output } from '@angular/core
 import { ApiError } from '../../../core/api-error';
 import { TranslatePipe } from '../../../core/i18n/t.pipe';
 import { ErrorAlertComponent } from '../../../shared/components/error-alert.component';
+import { connectionsKeyWarningKey } from '../data/health.models';
 
 /**
  * The bank connections switch (ADR-0077). Presentational, as the other switches: it says what is
@@ -24,6 +25,13 @@ import { ErrorAlertComponent } from '../../../shared/components/error-alert.comp
         }
       </ul>
       <p class="card-note">{{ 'admin.bankConnections.whenOff' | t }}</p>
+      @for (code of warnings(); track code) {
+        @if (warningKey(code); as warning) {
+          <p class="card-note key-warning" data-testid="bank-connections-warning">
+            {{ warning | t }}
+          </p>
+        }
+      }
       <app-error-alert [error]="error()" />
       @if (savedOn() !== null) {
         <div class="alert alert-success" role="status">
@@ -60,6 +68,9 @@ import { ErrorAlertComponent } from '../../../shared/components/error-alert.comp
       margin: 0;
       padding-inline-start: var(--space-4);
     }
+    .key-warning {
+      color: var(--color-accent-text);
+    }
   `,
 })
 export class BankConnectionsSwitchComponent {
@@ -73,6 +84,9 @@ export class BankConnectionsSwitchComponent {
   readonly enabled = input.required<boolean>();
   /** Whether the server has a usable key; without one, there is nothing to turn on. */
   readonly configured = input.required<boolean>();
+  /** What is wrong with the key, as codes; a code this client does not know is not shown. */
+  readonly warnings = input<readonly string[]>([]);
+  protected readonly warningKey = connectionsKeyWarningKey;
   readonly busy = input(false);
   readonly error = input<ApiError | null>(null);
   readonly savedOn = input<boolean | null>(null);

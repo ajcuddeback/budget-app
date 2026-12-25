@@ -27,6 +27,7 @@ import java.util.Map;
  * @param warnings what is worth a look, worked out here so the web and the phone agree
  * @param connectionsKeySource where the connections key came from (ADR-0077): never the key, its id
  *     or the key file's path
+ * @param connectionsKeyWarnings codes for what is wrong with the key, if anything (ADR-0077)
  */
 public record SystemHealthView(
         Instant checkedAt,
@@ -42,7 +43,8 @@ public record SystemHealthView(
         List<JobStatus> jobs,
         List<Warning> warnings,
         Thresholds thresholds,
-        ConnectionsKeySource connectionsKeySource) {
+        ConnectionsKeySource connectionsKeySource,
+        List<String> connectionsKeyWarnings) {
 
     /**
      * @param sizeBytes the whole database

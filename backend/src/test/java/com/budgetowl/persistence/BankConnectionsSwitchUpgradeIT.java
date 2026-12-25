@@ -8,6 +8,7 @@ import com.budgetowl.bank.domain.Secret;
 import com.budgetowl.bank.domain.SecretContext;
 import com.budgetowl.bank.service.BankConnectionService;
 import com.budgetowl.bank.service.BankSyncJob;
+import com.budgetowl.bank.service.ConnectionsKeyCheck;
 import com.budgetowl.bank.service.SecretSealer;
 import java.math.BigDecimal;
 import java.sql.Connection;
@@ -36,7 +37,12 @@ import org.testcontainers.containers.PostgreSQLContainer;
  * {@code BUDGETOWL_CONNECTIONS_KEY}, as {@code deploy/upgrade.sh} left it, and Flyway applies
  * {@code V84}.
  */
-@SpringBootTest(properties = "budgetowl.connections.key=" + BankConnectionsSwitchUpgradeIT.KEY)
+@SpringBootTest(
+        properties = {
+            "budgetowl.connections.key=" + BankConnectionsSwitchUpgradeIT.KEY,
+            // The start-up check on: the stored connection was sealed under this very key.
+            "budgetowl.connections.check-stored-keys=true"
+        })
 @DisplayNameGeneration(DisplayNameGenerator.ReplaceUnderscores.class)
 class BankConnectionsSwitchUpgradeIT {
 
@@ -113,6 +119,7 @@ class BankConnectionsSwitchUpgradeIT {
     @Autowired private DataSource dataSource;
     @Autowired private BankSyncJob job;
     @Autowired private BankConnectionService connections;
+    @Autowired private ConnectionsKeyCheck keyCheck;
 
     @DynamicPropertySource
     static void datasourceProperties(DynamicPropertyRegistry registry) {
@@ -133,6 +140,7 @@ class BankConnectionsSwitchUpgradeIT {
                                 Boolean.class))
                 .isTrue();
         assertThat(job.enabled()).isTrue();
+        assertThat(keyCheck.warnings()).isEmpty();
         assertThat(connections.status(OWNER).configured()).isTrue();
         assertThat(connections.status(OWNER).enabled()).isTrue();
         assertThat(connections.list(OWNER))

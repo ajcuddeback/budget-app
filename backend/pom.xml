@@ -247,6 +247,9 @@
             <!-- No key of the server's own (ADR-0077): a test that wants a key sets one, and none
                  writes into /var/lib. -->
             <budgetowl.connections.key-dir></budgetowl.connections.key-dir>
+            <!-- The shared test database holds rows sealed by other tests' keys between tests, so
+                 start-up does not judge the key by them; the tests that prove that rule turn it on. -->
+            <budgetowl.connections.check-stored-keys>false</budgetowl.connections.check-stored-keys>
             <budgetowl.notifications.scheduler-enabled>false</budgetowl.notifications.scheduler-enabled>
             <!-- System health's backup record: a file the tests write and remove themselves. -->
             <budgetowl.health.backup-status-file>${project.build.directory}/health-status/last-backup</budgetowl.health.backup-status-file>
@@ -274,6 +277,9 @@
             <!-- No key of the server's own (ADR-0077): a test that wants a key sets one, and none
                  writes into /var/lib. -->
             <budgetowl.connections.key-dir></budgetowl.connections.key-dir>
+            <!-- The shared test database holds rows sealed by other tests' keys between tests, so
+                 start-up does not judge the key by them; the tests that prove that rule turn it on. -->
+            <budgetowl.connections.check-stored-keys>false</budgetowl.connections.check-stored-keys>
             <budgetowl.notifications.scheduler-enabled>false</budgetowl.notifications.scheduler-enabled>
             <!-- System health's backup record: a file the tests write and remove themselves. -->
             <budgetowl.health.backup-status-file>${project.build.directory}/health-status/last-backup</budgetowl.health.backup-status-file>

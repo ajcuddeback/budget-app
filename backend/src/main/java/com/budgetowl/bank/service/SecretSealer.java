@@ -146,6 +146,16 @@ public final class SecretSealer {
         return current.isPresent();
     }
 
+    /**
+     * Whether the current or previous key is the one a stored secret names (its key id), so a
+     * secret sealed under it can be opened. The id is no secret: every row stores it.
+     */
+    public boolean opens(String keyId) {
+        return keyId != null
+                && (current.map(k -> k.id().equals(keyId)).orElse(false)
+                        || previous.map(k -> k.id().equals(keyId)).orElse(false));
+    }
+
     /** Where the current key came from; the one fact about it that may be shown (ADR-0077). */
     public ConnectionsKeySource source() {
         return source;

@@ -92,3 +92,8 @@
   padding-block-end: var(--space-4);
   border-block-end: 1px solid var(--color-divider);
 }
+
+/* A key the stored connections need, or a key file left unused (ADR-0077). */
+.key-warning {
+  color: var(--color-accent-text);
+}

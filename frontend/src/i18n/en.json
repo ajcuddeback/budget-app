@@ -3436,6 +3436,8 @@
   "bank.oldServer": "Update your Budget Owl server to use bank connections.",
   "bank.off.admin": "Bank connections are off until you turn them on in Admin.",
   "bank.off.noKey": "Bank connections can’t be used until this server can make its key; its log says why.",
+  "bank.keyWarning.STORED_UNREADABLE": "Some saved connections need a key this server doesn’t have. Restore the old key.",
+  "bank.keyWarning.FILE_UNUSED": "The key in the settings file is used, so the server’s own key file isn’t.",
   "bank.notice.heading": "Before you connect",
   "bank.notice.own": "You use your own SimpleFIN account, under SimpleFIN's terms.",
   "bank.notice.secure": "You are responsible for keeping your Budget Owl server secure.",

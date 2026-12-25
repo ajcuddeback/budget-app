@@ -901,6 +901,22 @@ describe('AdminPage', () => {
       expect(text(fixture)).not.toContain('Turn on bank connections');
     });
 
+    it('says in one line when stored connections need a key the server lacks', async () => {
+      const fixture = await render({
+        settings: {
+          ...OFF,
+          bankConnectionsConfigured: false,
+          bankConnectionsWarnings: ['STORED_UNREADABLE', 'SOMETHING_NEWER'],
+        },
+      });
+
+      const lines = root(fixture).querySelectorAll('[data-testid="bank-connections-warning"]');
+      expect(lines).toHaveLength(1);
+      expect(lines[0].textContent).toContain(
+        'Some saved connections need a key this server doesn’t have. Restore the old key.',
+      );
+    });
+
     it('offers no switch to a server that does not have one', async () => {
       const fixture = await render();
 

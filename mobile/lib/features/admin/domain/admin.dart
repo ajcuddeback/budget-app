@@ -67,6 +67,7 @@ final class InstanceSettings {
     this.calendarFeedsEnabled,
     this.bankConnectionsEnabled,
     this.bankConnectionsConfigured = false,
+    this.bankConnectionsWarnings = const [],
     this.hasTimeZone = false,
     this.timeZone,
   });
@@ -104,6 +105,9 @@ final class InstanceSettings {
         ? null
         : json.boolean('bankConnectionsEnabled'),
     bankConnectionsConfigured: json.booleanOr('bankConnectionsConfigured', fallback: false),
+    bankConnectionsWarnings: json.containsKey('bankConnectionsWarnings')
+        ? json.strings('bankConnectionsWarnings')
+        : const [],
     registrationOpen: json.boolean('registrationOpen'),
     passwordLoginEnabled: json.boolean('passwordLoginEnabled'),
     passwordLoginLocked: json.boolean('passwordLoginLocked'),
@@ -182,6 +186,9 @@ final class InstanceSettings {
 
   /// Whether the server has a usable connections key. Never the key.
   final bool bankConnectionsConfigured;
+
+  /// What is wrong with the key, if anything: `STORED_UNREADABLE`, `FILE_UNUSED` (ADR-0077).
+  final List<String> bankConnectionsWarnings;
 
   /// Whether the server sends a time zone at all. A server a release behind does not, and gets no
   /// row; a server that does and has none chosen sends `null`, which reads as UTC.

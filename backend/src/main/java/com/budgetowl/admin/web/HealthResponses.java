@@ -30,6 +30,8 @@ public final class HealthResponses {
      *     backup.databaseDisk} for the figure as of the last backup)
      * @param connectionsKeySource {@code ENVIRONMENT}, {@code MANAGED} or {@code UNAVAILABLE}:
      *     where the connections key came from (ADR-0077). Added in 0.8.0
+     * @param connectionsKeyWarnings {@code STORED_UNREADABLE}, {@code FILE_UNUSED}: what is wrong
+     *     with the key, if anything (ADR-0077). Added in 0.8.0
      */
     public record SystemHealthResponse(
             Instant checkedAt,
@@ -45,7 +47,8 @@ public final class HealthResponses {
             List<JobResponse> jobs,
             List<WarningResponse> warnings,
             ThresholdsResponse thresholds,
-            String connectionsKeySource) {
+            String connectionsKeySource,
+            List<String> connectionsKeyWarnings) {
 
         static SystemHealthResponse of(SystemHealthView view) {
             long uptime = Duration.between(view.startedAt(), view.checkedAt()).toSeconds();
@@ -67,7 +70,8 @@ public final class HealthResponses {
                     new ThresholdsResponse(
                             view.thresholds().backupStaleAfterHours(),
                             view.thresholds().diskFreeWarningPercent()),
-                    view.connectionsKeySource().name());
+                    view.connectionsKeySource().name(),
+                    view.connectionsKeyWarnings());
         }
     }
 

@@ -3,6 +3,7 @@ package com.budgetowl.admin.service;
 import com.budgetowl.auth.domain.UserAccount;
 import com.budgetowl.auth.domain.UserSummary;
 import com.budgetowl.auth.persistence.UserAccountRepository;
+import com.budgetowl.bank.service.ConnectionsKeyCheck;
 import com.budgetowl.bank.service.SecretSealer;
 import com.budgetowl.calendar.service.CalendarFeedService;
 import com.budgetowl.common.Change;
@@ -65,6 +66,7 @@ public class AdminService {
     private final VinDecoder vinDecoder;
     private final InstanceTimeZone timeZone;
     private final SecretSealer sealer;
+    private final ConnectionsKeyCheck keyCheck;
     private final CalendarFeedService calendarFeeds;
     private final String version;
 
@@ -78,6 +80,7 @@ public class AdminService {
             VinDecoder vinDecoder,
             InstanceTimeZone timeZone,
             SecretSealer sealer,
+            ConnectionsKeyCheck keyCheck,
             CalendarFeedService calendarFeeds,
             @Value("${budgetowl.version}") String version) {
         this.administrators = administrators;
@@ -89,6 +92,7 @@ public class AdminService {
         this.vinDecoder = vinDecoder;
         this.timeZone = timeZone;
         this.sealer = sealer;
+        this.keyCheck = keyCheck;
         this.calendarFeeds = calendarFeeds;
         this.version = version;
     }
@@ -489,7 +493,8 @@ public class AdminService {
                 sealer.isConfigured(),
                 current.isCalendarFeedsEnabled(),
                 current.isBankConnectionsEnabled(),
-                sealer.isConfigured());
+                sealer.isConfigured(),
+                keyCheck.warnings());
     }
 
     /** Locked until commit, so a calendar link cannot be made while the switch goes off. */

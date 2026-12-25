@@ -80,6 +80,8 @@ export interface InstanceSettings {
   bankConnectionsEnabled?: boolean;
   /** Whether the server has a usable connections key. Never the key itself. */
   bankConnectionsConfigured?: boolean;
+  /** What is wrong with the key, if anything: `STORED_UNREADABLE`, `FILE_UNUSED` (ADR-0077). */
+  bankConnectionsWarnings?: string[];
   /**
    * The IANA zone "today" is read in (ADR-0053). `null` until one is chosen, and then the server
    * reads UTC. Absent from a server a release behind.
