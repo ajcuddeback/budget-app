@@ -12,6 +12,8 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 ## [Unreleased]
 
 - Invitation links are kept out of Budget Owl's logs, even with detailed logging turned on.
+- The web app's built-in protections against malicious scripts now apply on every page.
+- If you show Budget Owl inside another page, such as a dashboard's frame, it no longer loads there. Open it in its own tab.
 
 ## [0.6.11] - 2026-12-22
 

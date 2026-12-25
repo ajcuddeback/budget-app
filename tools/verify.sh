@@ -187,6 +187,9 @@ if [ "$TARGET" = "all" ] || [ "$TARGET" = "frontend" ]; then
     run "typecheck"                       npm --prefix frontend run typecheck
     run "unit tests + coverage threshold" npm --prefix frontend run test:coverage
     run "build"                           npm --prefix frontend run build
+    # ng serve sends no CSP, so the UI suite cannot see an inline script the production CSP blocks.
+    run "the build runs under the CSP (tools/csp-check.sh)" tools/csp-check.sh
+    run "the CSP check refuses what it should (tools/csp-check.sh --selfcheck)" tools/csp-check.sh --selfcheck
     run "npm audit (high+)"               npm --prefix frontend audit --audit-level=high
     fi
   fi

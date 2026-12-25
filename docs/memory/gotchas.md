@@ -1676,9 +1676,15 @@ been served without the server's headers. Without `Referrer-Policy`, browsers se
 as the Referer on every request the join page made, and nginx copies a Referer into every
 error-log line.
 
-**What to do.** Repeat a header a location needs inside it, as `Referrer-Policy` now is, and assert
-it in `tools/nginx-check.sh`. Don't fix it with `add_header_inherit merge` without a browser pass:
-that also turns the CSP on for the document, and `script-src 'self'` blocks the inline script
-Angular's build uses to swap the stylesheet from `media="print"` to `all`.
+**What to do.** `frontend/nginx.conf` now has `add_header_inherit merge` at server level, so a
+location's own `add_header` adds to the server's headers. Keep it, and keep the header assertions in
+`tools/nginx-check.sh`. Turning the CSP on for the document needed one more change: Angular's
+critical-CSS inlining (Beasties) swaps the stylesheet from `media="print"` to `all` with an inline
+`<script>`, which `script-src 'self'` blocks, leaving the app with only its critical CSS. The
+production build sets `inlineCritical: false` for that reason, and `tools/csp-check.sh` fails the
+gate if the build regains an inline script. A green unit suite says nothing about this: run
+`tools/ui-check.sh --url` against a production build behind this nginx config. And with `merge`, a
+location cannot replace a server header by setting its own: it adds a second one. Use
+`add_header_inherit off` in that location instead.
 
 _Added 2026-12-24 — invitation links in nginx's logs._

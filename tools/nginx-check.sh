@@ -128,12 +128,34 @@ check "no invitation link in the access log ($leaked lines)" "$([ "$leaked" -eq 
 check "  ... while ordinary requests are still logged" \
   "$([ "$(logs | grep -c "ordinary-$$")" -ge 2 ] && echo ok)"
 
-# The document every SPA route is served from tells the browser to send no Referer, which is what
-# keeps the link out of the `referrer:` field nginx adds to error-log lines for the page's requests.
-policy=$(curl -s -D - -o /dev/null "http://127.0.0.1:$port/join/${token}R" | tr -d '\r' \
-  | { grep -i '^referrer-policy:' || true; } | sed 's/^[^:]*: *//')
-check "the join page sends Referrer-Policy: no-referrer (got '$policy')" \
-  "$([ "$policy" = no-referrer ] && echo ok)"
+# The document every SPA route is served from carries the server's security headers as well as
+# its own Cache-Control. A location's own add_header used to drop them all: no CSP on the app, and
+# no Referrer-Policy, so the browser sent the join link as the Referer on every request the page
+# made, and nginx copies a Referer into its error log.
+header() { # header <path> <name> -> its value, or "DUPLICATED" if sent more than once
+  local values
+  values=$(curl -s -D - -o /dev/null "http://127.0.0.1:$port$1" | tr -d '\r' \
+    | { grep -i "^$2:" || true; } | sed 's/^[^:]*: *//')
+  if [ "$(printf '%s' "$values" | grep -c '')" -gt 1 ]; then echo DUPLICATED; else echo "$values"; fi
+}
+for path in "/join/${token}R" / /index.html; do
+  check "$path sends Referrer-Policy: no-referrer" \
+    "$([ "$(header "$path" Referrer-Policy)" = no-referrer ] && echo ok)"
+  check "$path sends the CSP" \
+    "$(header "$path" Content-Security-Policy | grep -q "script-src 'self';" && echo ok)"
+  check "$path sends nosniff and COOP" \
+    "$([ "$(header "$path" X-Content-Type-Options)" = nosniff ] \
+        && [ "$(header "$path" Cross-Origin-Opener-Policy)" = same-origin ] && echo ok)"
+  # With add_header_inherit merge a location ADDS to the server's headers, so one that set its own
+  # CSP would send two, and a browser enforces both.
+  # Captured first: `grep -q` in a pipe exits on the first match, the writer dies of SIGPIPE, and
+  # under pipefail that read as "no match" and passed.
+  values=$(for h in Content-Security-Policy Referrer-Policy X-Content-Type-Options \
+             Cross-Origin-Opener-Policy Cache-Control; do header "$path" "$h"; done)
+  check "$path sends each of them once" "$(grep -q DUPLICATED <<<"$values" || echo ok)"
+  check "$path is still never cached" \
+    "$([ "$(header "$path" Cache-Control)" = no-cache ] && echo ok)"
+done
 
 # An upstream failure is logged at `error` with the request line. Take the API away, then show
 # that such a line is written for an ordinary route and not for the accept route.

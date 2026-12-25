@@ -291,11 +291,28 @@ the blast radius is reading and writing rows, which is what the application does
 Set at the gateway or in Spring Security config:
 
 - `Strict-Transport-Security: max-age=31536000; includeSubDomains`
-- `Content-Security-Policy` — no `unsafe-inline`, no `unsafe-eval`, explicit allowlist
+- `Content-Security-Policy` — `script-src 'self'` with no `unsafe-inline` and no `unsafe-eval`, an
+  explicit allowlist otherwise. `style-src` allows `'unsafe-inline'` because Angular injects
+  component styles at runtime.
 - `X-Content-Type-Options: nosniff`
 - `Referrer-Policy: no-referrer`
 - `X-Frame-Options: DENY` / `frame-ancestors 'none'`
 - `Cache-Control: no-store` on every authenticated JSON response
+
+**What the web container sends on the app document.** `frontend/nginx.conf` sets four of these
+at server level: the CSP (`frame-ancestors 'none'` in it stands in for `X-Frame-Options`),
+`nosniff`, `Referrer-Policy: no-referrer` and `Cross-Origin-Opener-Policy: same-origin`. HSTS is
+the TLS-terminating proxy's to send, and `no-store` is Spring's, on API responses. nginx drops
+inherited `add_header`s for any location that sets its own: `location = /index.html` sets
+`Cache-Control`, and every SPA route is served from it, so the app long ran with none of
+the four. `add_header_inherit merge` keeps them on every response; a location that needs a
+different value sets `add_header_inherit off` and repeats the rest. The CSP only holds because the
+Angular production build has `inlineCritical: false`: critical-CSS inlining loads the stylesheet
+with an inline `<script>`, which `script-src 'self'` blocks, leaving the app unstyled. Do not turn
+it back on. `tools/csp-check.sh` (in the gate) fails on an inline script in the build or
+`'unsafe-inline'` in `script-src`, `tools/nginx-check.sh` asserts the headers on the document, once
+each, and the UI suite run with `--url` against an nginx-served production build is what shows the
+policy blocks nothing the app needs.
 
 CORS: an explicit origin allowlist with `allowCredentials=true`. **Never** `*` with credentials —
 that combination is rejected by browsers anyway and signals a misunderstanding.
@@ -354,12 +371,6 @@ that combination is rejected by browsers anyway and signals a misunderstanding.
   **Residual:** a client that ignores Referrer-Policy and sends the join page as Referer on a
   request that then fails at `error` level (the API down, a missing asset) puts the link in the
   error log.
-- **The app document carries none of the server-level security headers except the
-  Referrer-Policy above.** `location = /index.html` sets its own `add_header`, which stops nginx
-  inheriting the server's CSP, `nosniff` and COOP, and every SPA route is served from it. Turning
-  the CSP on there is not a one-line fix: Angular's build emits an inline script that swaps the
-  stylesheet from `media="print"` to `all`, and `script-src 'self'` would block it, leaving the app
-  with only its critical CSS. Open, tracked separately.
 - Error responses are RFC 7807 `application/problem+json` with a generic message. Stack traces,
   SQL, and framework internals never reach the client. The correlation id does — so support can
   find the real error in the logs.

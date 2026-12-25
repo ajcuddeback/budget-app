@@ -63,6 +63,8 @@ test.describe('sign in', () => {
     await page.clock.setFixedTime(new Date('2026-08-20T12:00:00Z'));
     await mockApi(page, { session: 'anonymous' });
     await page.goto('/login');
+    // The form renders after the page's load event; a shot taken at load raced it.
+    await expect(page.getByRole('heading', { name: 'Sign in', level: 1 })).toBeVisible();
 
     await ui.shot('login-empty');
     await page.getByLabel('Email address').fill('alex@example.test');
