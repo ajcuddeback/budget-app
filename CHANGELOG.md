@@ -11,35 +11,38 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-25
+
 ### What's new
 
+- **Budget Owl matches your bank for you.** Card payments, transfers and bills pair up, any payment can count toward a debt, and it asks "Same one?" if an amount changes. (#162, #163, #166, #170)
 - **Split a transaction across categories**, such as one shop that was part groceries and part household, and **tag transactions** with your own labels to find and total them later. (#96)
-- **Card reminders.** When a card charge has been unpaid for 5 days, the phone app reminds you once, with nothing to set up. Turn it off in Preferences, under Notifications. (#23)
 - **No more paying a bill twice.** A new transaction picks the bill it matches by name or rule, and Mark paid and Received offer a payment you already recorded. (#115)
-- Bank connections now have an on/off switch in Admin, like the other settings, on the web and your phone. (#158)
-- Bank connections no longer need a key added to the server's settings file: the server makes and keeps its own. (#158)
+- **Card reminders.** When a card charge has been unpaid for 5 days, the phone app reminds you once, with nothing to set up. Turn it off in Preferences, under Notifications. (#23)
 - **Later months follow your debt plan.** Once a debt is paid off, later months leave it and its bill out, in What's left and the Planner. (#84)
 - **See a scenario over the next 12 months.** The Planner now shows What's left for each of the next 12 months, with and without your changes, and when each would be debt-free. (#86)
 - **A tidier menu on the web.** Like the phone: Home, Transactions, Budget, Accounts and More, where the Planner lives. A scenario opens on its figures. (#91)
-- A loan from your bank can now be linked to its debt, and its balance updates when your bank syncs. (#165)
 - Money you move to or from an investment is no longer counted as spending or income, and each investment shows how much you've put in and how much it has grown. (#161)
-- **Budget Owl matches your bank for you.** Card payments, transfers and bills pair up, any payment can count toward a debt, and it asks "Same one?" if an amount changes. (#162, #163, #166, #170)
+- A loan from your bank can now be linked to its debt, and its balance updates when your bank syncs. (#165)
 - Each bank-linked account shows when its balance differs from your bank's, and why. (#166)
+- Bank connections now have an on/off switch in Admin, on the web and your phone, and no longer need a key added to the server's settings file. (#158)
 
 ### Fixed
 
 - Invitation links are no longer written to the server's logs, even when detailed logging is on. (#157)
-- Entering a balance now says "Money in it" or "Below zero", and on a card "I owe this", instead of accounting terms.
+- Linking a bank now says why it failed, instead of always saying SimpleFIN couldn't be reached. (#159)
 - When a sale or a deleted entry would leave a metal or an investment below zero, the message says how much you'd be short and on which day. (#90)
 - An investment holding's first entry reads "Owned before" its date, as a metal's does, rather than saying you bought it that day. (#90)
-- Linking a bank now says why it failed, instead of always saying SimpleFIN couldn't be reached. (#159)
+- Entering a balance now says "Money in it" or "Below zero", and on a card "I owe this", instead of accounting terms.
 
 ### Upgrading
 
-- If your settings file already has a bank connections key, nothing changes: it is still used, and banks you linked keep syncing.
+- Upgrade the server before the phones: the new phone app relies on what the new server sends.
+- If your settings file already has a bank connections key, it still wins: nothing changes, and banks you linked keep syncing.
 - Otherwise the server makes its own key the first time it starts, and an administrator turns bank connections on in Admin.
 - The server keeps that key in a storage area of its own that backups leave out on purpose. Moving to a new machine means reconnecting banks, or copying the key across.
-- If you set your own list of SimpleFIN servers in the settings file, it is now used; before, it was ignored and the usual SimpleFIN servers were used.
+- If you set BUDGETOWL_SIMPLEFIN_HOSTS, your list of SimpleFIN servers is now used; before, it was ignored and the usual SimpleFIN servers were used.
+- The web server's log now shows [redacted] in place of invitation links, and still never logs calendar links.
 - The server now refuses to start with `BCRYPT_STRENGTH` below 12, which weakens stored passwords. The upgrade script checks first and stops, changing nothing; remove that setting.
 - Passwords saved while that setting was lower keep working, and are stored more strongly the next time each person signs in.
 
