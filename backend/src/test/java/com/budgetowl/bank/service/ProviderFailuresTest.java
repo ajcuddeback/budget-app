@@ -27,6 +27,7 @@ class ProviderFailuresTest {
         // The account list and a sync: what SimpleFinProvider.fetchAccounts raises.
         "NEEDS_RECONNECT, status, 401, REFUSED",
         "NEEDS_RECONNECT, status, 403, REFUSED",
+        "PROVIDER_DOWN, status, 402, PAYMENT_REQUIRED",
         "NEEDS_RECONNECT, status, 402, PAYMENT_REQUIRED",
         "NEEDS_RECONNECT, access-url, , REFUSED",
         "RATE_LIMITED, status, 429, RATE_LIMITED",
@@ -79,7 +80,10 @@ class ProviderFailuresTest {
         "PROVIDER_DOWN, ConnectException, false",
         "PROVIDER_DOWN, HttpHostConnectException, false",
         "PROVIDER_DOWN, SSLHandshakeException, false",
+        "PROVIDER_DOWN, SSLPeerUnverifiedException, false",
         "NEEDS_RECONNECT, access-url, false",
+        // A plain SSLException can be a reset while reading the answer: sent, so counted.
+        "PROVIDER_DOWN, SSLException, true",
         "PROVIDER_DOWN, deadline, true",
         "PROVIDER_DOWN, NoHttpResponseException, true",
         "PROVIDER_DOWN, unreadable, true",
@@ -89,6 +93,21 @@ class ProviderFailuresTest {
             ProviderException.Kind kind, String failure, boolean reached) {
         assertThat(ProviderFailures.reachedProvider(ProviderException.of(kind, failure)))
                 .isEqualTo(reached);
+    }
+
+    @Test
+    void leavesTheStateAloneOnlyForAPayment() {
+        assertThat(ProviderFailures.leavesState(ProviderException.status(DOWN, 402))).isTrue();
+        assertThat(ProviderFailures.leavesState(ProviderException.status(DOWN, 503))).isFalse();
+        assertThat(
+                        ProviderFailures.leavesState(
+                                ProviderException.status(
+                                        ProviderException.Kind.NEEDS_RECONNECT, 401)))
+                .isFalse();
+        assertThat(
+                        ProviderFailures.leavesState(
+                                ProviderException.status(ProviderException.Kind.RATE_LIMITED, 429)))
+                .isFalse();
     }
 
     @Test
@@ -130,8 +149,8 @@ class ProviderFailuresTest {
         assertThat(
                         ProviderFailures.reason(
                                 ProviderException.status(
-                                        ProviderException.Kind.NEEDS_RECONNECT, 402)))
-                .isEqualTo("NEEDS_RECONNECT (status 402)");
+                                        ProviderException.Kind.NEEDS_RECONNECT, 401)))
+                .isEqualTo("NEEDS_RECONNECT (status 401)");
         // What 0.7.0 wrote reads the same way.
         assertThat(ProviderFailures.read("PROVIDER_DOWN (status 500)"))
                 .hasValueSatisfying(
@@ -169,7 +188,7 @@ class ProviderFailuresTest {
                     ProviderFailures.Call.ACCOUNT_LIST,
                     ProviderId.SIMPLEFIN,
                     connection,
-                    ProviderException.status(ProviderException.Kind.NEEDS_RECONNECT, 402)
+                    ProviderException.status(DOWN, 402)
                             .describing(new ProviderException.Answer("text/html", 42, null)));
             ProviderFailures.warn(
                     ProviderFailures.Call.CLAIM,
@@ -186,7 +205,7 @@ class ProviderFailuresTest {
                 .isEqualTo(
                         "bank provider call failed provider=SIMPLEFIN call=ACCOUNT_LIST"
                                 + " connectionId=00000000-0000-0000-0000-00000000c0de"
-                                + " kind=NEEDS_RECONNECT failure=status status=402"
+                                + " kind=PROVIDER_DOWN failure=status status=402"
                                 + " contentType=text/html bytes=42 redirectHost=none"
                                 + " outcome=PAYMENT_REQUIRED");
         assertThat(captured.list.get(1).getFormattedMessage())

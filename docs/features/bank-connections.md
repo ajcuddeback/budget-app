@@ -132,8 +132,9 @@ It uses your own SimpleFIN account, can only read, and your instance talks to Si
     requests (16, so 20 in all). Still under the 24 a day SimpleFIN's guide expects, which it says
     has leeway for setting up; a few retries while linking no longer lock a person out for a day.
 15b. **Only a request that may have reached SimpleFIN counts.** One refused by our own checks, or
-    that failed at DNS, TCP or TLS before anything was sent, is given back. A deadline or any answer
-    counts, because SimpleFIN may have counted it.
+    that failed at DNS, TCP or the TLS handshake before anything was sent, is given back. A
+    deadline, a TLS failure after the handshake, or any answer counts, because SimpleFIN may have
+    counted it.
 15c. **Link accounts does not ask twice.** Opening it within 15 minutes of the last list shows that
     list again (with SimpleFIN's messages and *"From SimpleFIN at …"*) and spends nothing.
     **Refresh** asks again and spends one (`POST …/provider-accounts?refresh=true`). The list is the
@@ -375,7 +376,7 @@ on `POST /api/transfers`.
 | `PARTIAL` | some accounts or rows failed; the rest were written | runs |
 | `SUSPENDED` | its owner lost the role (4a), or the database was restored (4b) | stops |
 | `KEY_UNAVAILABLE` | the server lacks the key it was sealed with (3b) | waits for the key |
-| `NEEDS_RECONNECT` | access refused, subscription lapsed, the stored URL no longer passes the allowlist, or the secret fails authentication under the right key | stops |
+| `NEEDS_RECONNECT` | access refused, the stored URL no longer passes the allowlist, or the secret fails authentication under the right key | stops |
 | `PROVIDER_DOWN` | unreachable, timed out, or an unreadable answer | runs |
 | `RATE_LIMITED` | SimpleFIN refused for volume | waits 24 hours |
 
@@ -395,27 +396,27 @@ the phone:
 | a claim refused (any other 4xx), or a malformed or disallowed token | setup token rejected | `422 setup-token-rejected` | (no connection) |
 | 429 | rate limited | `429 rate-limited` | `RATE_LIMITED` |
 | 401 or 403 (or the stored address no longer passes the allowlist) | refused | `provider-refused` | `NEEDS_RECONNECT` |
-| 402 | payment required | `provider-payment-required` | `NEEDS_RECONNECT` |
+| 402 (SimpleFIN's subscription: the access URL still works once it is paid) | payment required | `provider-payment-required` | unchanged |
 | 3xx (never followed: it would drop the path and send the credential to another host) | redirected | `provider-redirected` | unchanged by a list; `PROVIDER_DOWN` by a sync |
 | any other status | an error status | `provider-error` | unchanged by a list; `PROVIDER_DOWN` by a sync |
 | 200, but not readable: not JSON, compressed, over the cap, or malformed HTTP | unreadable | `provider-unreadable` | unchanged by a list; `PROVIDER_DOWN` by a sync |
 | nothing: the deadline, DNS, TCP or TLS | unreachable | `provider-unavailable` | unchanged by a list; `PROVIDER_DOWN` by a sync |
 
-- **Sync now** answers `200` with the connection for a refusal, a payment or a rate limit (its
-  state says so), and the outcome's `502` otherwise. A claim's 402 and 3xx get their own outcome;
+- **Sync now** answers `200` with the connection for a refusal or a rate limit (its state says
+  so), and the outcome's `502` otherwise, a payment included. A claim's 402 and 3xx get their own outcome;
   its other 4xx are the token's.
 - **No accounts is not a failure.** A SimpleFIN account with no bank connected answers an empty
   list (or no list, with messages): *Link accounts* says *"SimpleFIN didn't send any accounts."* and
   how to connect one at SimpleFIN, with SimpleFIN's messages. An unreadable answer adds the same
   hint, because that is its most likely cause.
 - **The reason is kept** in `last_error` as `KIND (failure)` or `KIND (failure STATUS)` (for
-  example `NEEDS_RECONNECT (status 402)`), for every outcome, an unreachable bank included; a list
+  example `PROVIDER_DOWN (status 402)`), for every outcome, an unreachable bank included; a list
   that found the bank unreachable keeps the state as it was. A success clears it; a later
   successful list clears one that set no state. `GET /api/bank-connections` returns it read back
   as `lastFailure: {reason, httpStatus}` (`null` otherwise), and the Banks page says *"Last attempt
   failed: …"* in words. A reason a client does not know reads *"Last attempt failed."*
 - **One WARN line per failed call**, and nothing else from it:
-  `bank provider call failed provider=SIMPLEFIN call=ACCOUNT_LIST connectionId=… kind=NEEDS_RECONNECT
+  `bank provider call failed provider=SIMPLEFIN call=ACCOUNT_LIST connectionId=… kind=PROVIDER_DOWN
   failure=status status=402 contentType=text/html bytes=42 redirectHost=none outcome=PAYMENT_REQUIRED`.
   `call` is `CLAIM` (`connectionId=new` for a first connection), `ACCOUNT_LIST` or `SYNC`. Every
   field is an id, a fixed word, an exception's simple class name held to `[A-Za-z0-9-]`, a status,

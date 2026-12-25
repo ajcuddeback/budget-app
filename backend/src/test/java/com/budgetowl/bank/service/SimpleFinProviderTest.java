@@ -161,7 +161,7 @@ class SimpleFinProviderTest {
     @ParameterizedTest
     @CsvSource({
         "401, NEEDS_RECONNECT",
-        "402, NEEDS_RECONNECT",
+        "402, PROVIDER_DOWN",
         "403, NEEDS_RECONNECT",
         "429, RATE_LIMITED",
         "500, PROVIDER_DOWN",
