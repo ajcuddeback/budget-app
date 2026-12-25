@@ -53,9 +53,10 @@ The key that locks each bank connection away is kept by your server, and no back
 
 ## What you'll see
 
-Owners can now [connect your bank](connect-your-bank.md) on the **Banks** page. Until you turn
-bank connections on, that page says _"Bank connections are off until you turn them on in
-Admin."_
+Owners can now [connect your bank](connect-your-bank.md) on the **Banks** page, under **More**.
+**Banks** is listed there only once bank connections are on, or after your household has used
+them. If it is reached while they're off, it says _"Bank connections are off until you turn them
+on in Admin."_
 
 **System health** lists the sync as **Bank sync**. It reads **Off** while bank connections are
 off. Under **Server**, **Connections key** says where the key comes from: **Kept by this server**,

@@ -378,7 +378,7 @@
     "guide": "add-an-account",
     "caption": "The Accounts screen: accounts grouped by currency, each group with its own subtotal and its types listed beneath.",
     "capturedAt": "2026-12-25",
-    "commit": "e0872b62",
+    "commit": "12ffd027",
     "viewport": "1280x720"
   },
   {
@@ -387,7 +387,7 @@
     "guide": "add-an-account",
     "caption": "The Add an account window filled in for a credit card, with Save account at the bottom.",
     "capturedAt": "2026-12-25",
-    "commit": "e0872b62",
+    "commit": "12ffd027",
     "viewport": "1280x720"
   },
   {
@@ -396,7 +396,7 @@
     "guide": "add-an-account",
     "caption": "The Add an account window, before anything is filled in.",
     "capturedAt": "2026-12-25",
-    "commit": "e0872b62",
+    "commit": "12ffd027",
     "viewport": "1280x720"
   },
   {
@@ -405,7 +405,7 @@
     "guide": "add-an-account",
     "caption": "The Accounts screen after adding the card: \"Account added.\" and the new row in the US Dollar group.",
     "capturedAt": "2026-12-25",
-    "commit": "e0872b62",
+    "commit": "12ffd027",
     "viewport": "1280x720"
   },
   {
@@ -414,7 +414,7 @@
     "guide": "add-an-account",
     "caption": "The Edit account window with Currency greyed out and the reason printed under it.",
     "capturedAt": "2026-12-25",
-    "commit": "e0872b62",
+    "commit": "12ffd027",
     "viewport": "1280x720"
   },
   {
@@ -423,7 +423,7 @@
     "guide": "add-an-account",
     "caption": "The Edit account window, filled in with what the account says now.",
     "capturedAt": "2026-12-25",
-    "commit": "e0872b62",
+    "commit": "12ffd027",
     "viewport": "1280x720"
   },
   {
@@ -441,7 +441,7 @@
     "guide": "add-an-account",
     "caption": "The Accounts screen for a household with one currency: three accounts under their type headings, no currency headings and no subtotal.",
     "capturedAt": "2026-12-25",
-    "commit": "e0872b62",
+    "commit": "12ffd027",
     "viewport": "1280x720"
   },
   {
@@ -450,7 +450,7 @@
     "guide": "add-an-account",
     "caption": "The Owed when you started field, reached by scrolling down inside the window, with 420.50 in it and I owe this chosen beside it.",
     "capturedAt": "2026-12-25",
-    "commit": "e0872b62",
+    "commit": "12ffd027",
     "viewport": "1280x720"
   },
   {
@@ -469,7 +469,7 @@
     "guide": "add-an-account",
     "caption": "The Accounts screen after saving: \"Account saved.\" and the new name in the list.",
     "capturedAt": "2026-12-25",
-    "commit": "e0872b62",
+    "commit": "12ffd027",
     "viewport": "1280x720"
   },
   {
@@ -726,7 +726,7 @@
     "guide": "answer-bank-questions",
     "caption": "Kept yours and removed the bank's copy., with one left.",
     "capturedAt": "2026-12-25",
-    "commit": "5239dc24",
+    "commit": "12ffd027",
     "viewport": "1280x720"
   },
   {
@@ -735,7 +735,7 @@
     "guide": "answer-bank-questions",
     "caption": "A question whose recorded row has changed, with only Keep both.",
     "capturedAt": "2026-12-25",
-    "commit": "5239dc24",
+    "commit": "12ffd027",
     "viewport": "1280x720"
   },
   {
@@ -744,7 +744,7 @@
     "guide": "answer-bank-questions",
     "caption": "Two questions about rows you recorded after the bank brought them in, with their answers.",
     "capturedAt": "2026-12-25",
-    "commit": "5239dc24",
+    "commit": "12ffd027",
     "viewport": "1280x720"
   },
   {
@@ -753,7 +753,7 @@
     "guide": "answer-bank-questions",
     "caption": "Matched to your entry., with one question left.",
     "capturedAt": "2026-12-25",
-    "commit": "5239dc24",
+    "commit": "12ffd027",
     "viewport": "1280x720"
   },
   {
@@ -762,7 +762,7 @@
     "guide": "answer-bank-questions",
     "caption": "A question whose bank amount differs, saying Your $36.00 → bank's $42.00.",
     "capturedAt": "2026-12-25",
-    "commit": "5239dc24",
+    "commit": "12ffd027",
     "viewport": "1280x720"
   },
   {
@@ -771,7 +771,7 @@
     "guide": "answer-bank-questions",
     "caption": "The weekly check-in, step 1, with the bank questions under Needs you.",
     "capturedAt": "2026-12-25",
-    "commit": "5239dc24",
+    "commit": "12ffd027",
     "viewport": "1280x720"
   },
   {
@@ -789,7 +789,7 @@
     "guide": "answer-bank-questions",
     "caption": "Needs you, with each bank row beside the entry already there, and the answers.",
     "capturedAt": "2026-12-25",
-    "commit": "5239dc24",
+    "commit": "12ffd027",
     "viewport": "1280x720"
   },
   {
@@ -798,7 +798,7 @@
     "guide": "answer-bank-questions",
     "caption": "A Same one? question in the app, with Same one, New one and Skip, and a line saying Same one takes the bank's date.",
     "capturedAt": "2026-12-25",
-    "commit": "5239dc24",
+    "commit": "12ffd027",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/bank-same-one__light.png"
   },
@@ -808,7 +808,7 @@
     "guide": "answer-bank-questions",
     "caption": "A question in the app saying You recorded this after the bank brought it in, with Keep yours, with the bank's details, Keep both and Remove the bank's copy.",
     "capturedAt": "2026-12-25",
-    "commit": "5239dc24",
+    "commit": "12ffd027",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/bank-same-one-after__light.png"
   },
@@ -818,7 +818,7 @@
     "guide": "answer-bank-questions",
     "caption": "Two questions in the app showing Your $36.00 → bank's $42.50. The second says It paid a bill, so its amount stays, with only New one and Skip.",
     "capturedAt": "2026-12-25",
-    "commit": "5239dc24",
+    "commit": "12ffd027",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/bank-same-one-changed__light.png"
   },
@@ -828,16 +828,16 @@
     "guide": "answer-bank-questions",
     "caption": "Needs you as a Viewer sees it, with no answer buttons.",
     "capturedAt": "2026-12-25",
-    "commit": "5239dc24",
+    "commit": "12ffd027",
     "viewport": "1280x720"
   },
   {
     "name": "archive-or-delete-an-account--archive-button",
     "file": "userguide/images/archive-or-delete-an-account--archive-button.png",
     "guide": "archive-or-delete-an-account",
-    "caption": "The Travel Card row, with its Archive button.",
+    "caption": "The Travel Card row's More actions menu, open, with Archive in it.",
     "capturedAt": "2026-12-25",
-    "commit": "e0872b62",
+    "commit": "12ffd027",
     "viewport": "1280x720"
   },
   {
@@ -846,7 +846,7 @@
     "guide": "archive-or-delete-an-account",
     "caption": "The window asking whether to archive Travel Card.",
     "capturedAt": "2026-12-25",
-    "commit": "e0872b62",
+    "commit": "12ffd027",
     "viewport": "1280x720"
   },
   {
@@ -855,7 +855,7 @@
     "guide": "archive-or-delete-an-account",
     "caption": "The Accounts screen after archiving: the card has left the list and the Archived section now says Show 2 archived.",
     "capturedAt": "2026-12-25",
-    "commit": "e0872b62",
+    "commit": "12ffd027",
     "viewport": "1280x720"
   },
   {
@@ -864,7 +864,7 @@
     "guide": "archive-or-delete-an-account",
     "caption": "The Archived section opened, listing the archived accounts with a Bring back button each.",
     "capturedAt": "2026-12-25",
-    "commit": "e0872b62",
+    "commit": "12ffd027",
     "viewport": "1280x720"
   },
   {
@@ -873,7 +873,7 @@
     "guide": "archive-or-delete-an-account",
     "caption": "The Accounts screen after bringing the card back: \"That account is back in your lists.\"",
     "capturedAt": "2026-12-25",
-    "commit": "e0872b62",
+    "commit": "12ffd027",
     "viewport": "1280x720"
   },
   {
@@ -882,16 +882,16 @@
     "guide": "archive-or-delete-an-account",
     "caption": "The window asking whether to delete Berlin Savings, saying it cannot be undone.",
     "capturedAt": "2026-12-25",
-    "commit": "e0872b62",
+    "commit": "12ffd027",
     "viewport": "1280x720"
   },
   {
     "name": "archive-or-delete-an-account--delete-not-offered",
     "file": "userguide/images/archive-or-delete-an-account--delete-not-offered.png",
     "guide": "archive-or-delete-an-account",
-    "caption": "The Everyday Checking row, which has transactions: Edit and Archive, and no Delete.",
+    "caption": "Everyday Checking's More actions menu: it has transactions, so Archive and no Delete.",
     "capturedAt": "2026-12-25",
-    "commit": "e0872b62",
+    "commit": "12ffd027",
     "viewport": "1280x720"
   },
   {
@@ -900,7 +900,7 @@
     "guide": "archive-or-delete-an-account",
     "caption": "The message shown when an account has transactions: it cannot be deleted, and archiving is offered instead.",
     "capturedAt": "2026-12-25",
-    "commit": "e0872b62",
+    "commit": "12ffd027",
     "viewport": "1280x720"
   },
   {
@@ -909,7 +909,7 @@
     "guide": "archive-or-delete-an-account",
     "caption": "The Accounts screen after deleting: \"That account has been deleted.\" and the row gone.",
     "capturedAt": "2026-12-25",
-    "commit": "e0872b62",
+    "commit": "12ffd027",
     "viewport": "1280x720"
   },
   {
@@ -1605,9 +1605,9 @@
     "name": "correct-an-account-balance--button",
     "file": "userguide/images/correct-an-account-balance--button.png",
     "guide": "correct-an-account-balance",
-    "caption": "The Accounts screen with Correct balance beside Edit on the Everyday Checking row.",
+    "caption": "The Accounts screen with Everyday Checking's More actions menu open, showing Correct balance.",
     "capturedAt": "2026-12-25",
-    "commit": "e0872b62",
+    "commit": "12ffd027",
     "viewport": "1280x720"
   },
   {
@@ -1616,7 +1616,7 @@
     "guide": "correct-an-account-balance",
     "caption": "The window for the Travel Card: Owed at the bank holding 350.00 with I owe this chosen, and the figures read as owed.",
     "capturedAt": "2026-12-25",
-    "commit": "e0872b62",
+    "commit": "12ffd027",
     "viewport": "1280x720"
   },
   {
@@ -1625,7 +1625,7 @@
     "guide": "correct-an-account-balance",
     "caption": "The window filled in, with the three figures: what Budget Owl has, the correction, and what today's balance will be.",
     "capturedAt": "2026-12-25",
-    "commit": "e0872b62",
+    "commit": "12ffd027",
     "viewport": "1280x720"
   },
   {
@@ -1643,7 +1643,7 @@
     "guide": "correct-an-account-balance",
     "caption": "The window saying Already matches. Nothing to correct., with Correct balance greyed out.",
     "capturedAt": "2026-12-25",
-    "commit": "e0872b62",
+    "commit": "12ffd027",
     "viewport": "1280x720"
   },
   {
@@ -1652,7 +1652,7 @@
     "guide": "correct-an-account-balance",
     "caption": "The window for Everyday Checking with 45.10 typed and Below zero (overdrawn) chosen beside it.",
     "capturedAt": "2026-12-25",
-    "commit": "e0872b62",
+    "commit": "12ffd027",
     "viewport": "1280x720"
   },
   {
@@ -1691,7 +1691,7 @@
     "guide": "correct-an-account-balance",
     "caption": "The Accounts screen after the correction, with Everyday Checking now showing the corrected balance, and the subtotal changed to match.",
     "capturedAt": "2026-12-25",
-    "commit": "e0872b62",
+    "commit": "12ffd027",
     "viewport": "1280x720"
   },
   {
@@ -1700,7 +1700,7 @@
     "guide": "correct-an-account-balance",
     "caption": "The Correct the balance window before anything is typed.",
     "capturedAt": "2026-12-25",
-    "commit": "e0872b62",
+    "commit": "12ffd027",
     "viewport": "1280x720"
   },
   {
@@ -1954,7 +1954,7 @@
     "guide": "file-new-rows-with-rules",
     "caption": "Editing the Greenfield Market transaction, with the Create a rule button circled beside Save and Cancel.",
     "capturedAt": "2026-12-25",
-    "commit": "e0872b62",
+    "commit": "12ffd027",
     "viewport": "1280x720"
   },
   {
@@ -2083,7 +2083,7 @@
     "guide": "give-a-transaction-a-category",
     "caption": "The Edit transaction window with the Category list open.",
     "capturedAt": "2026-12-25",
-    "commit": "e0872b62",
+    "commit": "12ffd027",
     "viewport": "1280x720"
   },
   {
@@ -2675,7 +2675,7 @@
     "guide": "link-a-transaction-to-a-bill-or-paycheck",
     "caption": "The Already recorded? window listing a Greenfield Market payment for $92.15, with Save anyway and Cancel buttons.",
     "capturedAt": "2026-12-25",
-    "commit": "e0872b62",
+    "commit": "12ffd027",
     "viewport": "1280x720"
   },
   {
@@ -2684,7 +2684,7 @@
     "guide": "link-a-transaction-to-a-bill-or-paycheck",
     "caption": "The same window with Council tax chosen in Pays a bill, and a Remember this for Council box under it.",
     "capturedAt": "2026-12-25",
-    "commit": "e0872b62",
+    "commit": "12ffd027",
     "viewport": "1280x720"
   },
   {
@@ -2711,7 +2711,7 @@
     "guide": "link-a-transaction-to-a-bill-or-paycheck",
     "caption": "The Record a transaction window with Car payment chosen in Pays a bill and Also record this against Car loan ticked.",
     "capturedAt": "2026-12-25",
-    "commit": "e0872b62",
+    "commit": "12ffd027",
     "viewport": "1280x720"
   },
   {
@@ -2738,7 +2738,7 @@
     "guide": "link-a-transaction-to-a-bill-or-paycheck",
     "caption": "The Record a transaction window for 12.00 to Corner Shop: Pays a bill is set to Not linked, with no suggestion under it.",
     "capturedAt": "2026-12-25",
-    "commit": "e0872b62",
+    "commit": "12ffd027",
     "viewport": "1280x720"
   },
   {
@@ -2747,7 +2747,7 @@
     "guide": "link-a-transaction-to-a-bill-or-paycheck",
     "caption": "The Record a transaction window with the Pays a bill list dimmed and reading No bills due within a week of this date, and You can also link it later from the transaction underneath.",
     "capturedAt": "2026-12-25",
-    "commit": "e0872b62",
+    "commit": "12ffd027",
     "viewport": "1280x720"
   },
   {
@@ -2765,7 +2765,7 @@
     "guide": "link-a-transaction-to-a-bill-or-paycheck",
     "caption": "The Record a transaction window with Money in chosen: the field is called Paycheck, already set to Salary, with Suggested: the name matches under it.",
     "capturedAt": "2026-12-25",
-    "commit": "e0872b62",
+    "commit": "12ffd027",
     "viewport": "1280x720"
   },
   {
@@ -2783,7 +2783,7 @@
     "guide": "link-a-transaction-to-a-bill-or-paycheck",
     "caption": "The Record a transaction window with 186.00 and Council filled in: Pays a bill already set to Council tax, with Suggested: the name matches under it.",
     "capturedAt": "2026-12-25",
-    "commit": "e0872b62",
+    "commit": "12ffd027",
     "viewport": "1280x720"
   },
   {
@@ -2799,9 +2799,9 @@
     "name": "link-your-bank-accounts--create",
     "file": "userguide/images/link-your-bank-accounts--create.png",
     "guide": "link-your-bank-accounts",
-    "caption": "Holiday Savings set to Create a new account, with Name, Type, Last four and Opening balance.",
+    "caption": "Holiday Savings with Use it as set to A new account: Name, Type, Last four and Opening balance.",
     "capturedAt": "2026-12-25",
-    "commit": "5239dc24",
+    "commit": "12ffd027",
     "viewport": "1280x720"
   },
   {
@@ -2810,7 +2810,7 @@
     "guide": "link-your-bank-accounts",
     "caption": "An earlier Sync from date, with the warning about the opening balance.",
     "capturedAt": "2026-12-25",
-    "commit": "5239dc24",
+    "commit": "12ffd027",
     "viewport": "1280x720"
   },
   {
@@ -2826,18 +2826,18 @@
     "name": "link-your-bank-accounts--existing",
     "file": "userguide/images/link-your-bank-accounts--existing.png",
     "guide": "link-your-bank-accounts",
-    "caption": "Checking set to Link to an existing account, with Account and Sync from.",
+    "caption": "Checking with Use it as set to An existing account, then Account and Sync from.",
     "capturedAt": "2026-12-25",
-    "commit": "5239dc24",
+    "commit": "12ffd027",
     "viewport": "1280x720"
   },
   {
     "name": "link-your-bank-accounts--invest",
     "file": "userguide/images/link-your-bank-accounts--invest.png",
     "guide": "link-your-bank-accounts",
-    "caption": "Brokerage (2231) set to Track as an investment, with Retirement brokerage chosen and the note that no transactions sync.",
+    "caption": "Brokerage (2231) with Use it as set to An investment, Retirement brokerage chosen, and the note that no transactions sync.",
     "capturedAt": "2026-12-25",
-    "commit": "3b8c7fb3",
+    "commit": "12ffd027",
     "viewport": "1280x900"
   },
   {
@@ -2855,7 +2855,7 @@
     "guide": "link-your-bank-accounts",
     "caption": "Link accounts, listing the bank accounts with Don't sync chosen.",
     "capturedAt": "2026-12-25",
-    "commit": "5239dc24",
+    "commit": "12ffd027",
     "viewport": "1280x720"
   },
   {
@@ -2864,7 +2864,7 @@
     "guide": "link-your-bank-accounts",
     "caption": "A link changed to another account, with Move rows already synced ticked.",
     "capturedAt": "2026-12-25",
-    "commit": "5239dc24",
+    "commit": "12ffd027",
     "viewport": "1280x720"
   },
   {
@@ -2873,7 +2873,7 @@
     "guide": "link-your-bank-accounts",
     "caption": "A bank account in a currency Budget Owl does not hold, and Save links.",
     "capturedAt": "2026-12-25",
-    "commit": "5239dc24",
+    "commit": "12ffd027",
     "viewport": "1280x720"
   },
   {
@@ -2882,7 +2882,7 @@
     "guide": "link-your-bank-accounts",
     "caption": "Some rows stayed where they were, each with why.",
     "capturedAt": "2026-12-25",
-    "commit": "5239dc24",
+    "commit": "12ffd027",
     "viewport": "1280x720"
   },
   {
@@ -2891,16 +2891,16 @@
     "guide": "link-your-bank-accounts",
     "caption": "An account opened with the bank balance: no move tick box, and a note that earlier rows are in it.",
     "capturedAt": "2026-12-25",
-    "commit": "5239dc24",
+    "commit": "12ffd027",
     "viewport": "1280x720"
   },
   {
     "name": "link-your-bank-accounts--phone",
     "file": "userguide/images/link-your-bank-accounts--phone.png",
     "guide": "link-your-bank-accounts",
-    "caption": "Link accounts in the app: one account linked to Everyday Checking with a Sync from date, and another set to Create a new account.",
+    "caption": "Link accounts in the app: Use it as set to An existing account, Everyday Checking with a Sync from date, and another set to A new account.",
     "capturedAt": "2026-12-25",
-    "commit": "5239dc24",
+    "commit": "12ffd027",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/bank-link-choices__light.png"
   },
@@ -2908,9 +2908,9 @@
     "name": "link-your-bank-accounts--phone-invest",
     "file": "userguide/images/link-your-bank-accounts--phone-invest.png",
     "guide": "link-your-bank-accounts",
-    "caption": "A brokerage in the app set to Track as an investment, with A new investment chosen and its name.",
+    "caption": "A brokerage in the app with Use it as set to An investment, A new investment chosen, and its name.",
     "capturedAt": "2026-12-25",
-    "commit": "5239dc24",
+    "commit": "12ffd027",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/bank-link-invest__light.png"
   },
@@ -2918,9 +2918,9 @@
     "name": "link-your-bank-accounts--unlink",
     "file": "userguide/images/link-your-bank-accounts--unlink.png",
     "guide": "link-your-bank-accounts",
-    "caption": "A linked account set to Don't sync, saying synced transactions stay.",
+    "caption": "A linked account with Use it as set to Don't sync, saying synced transactions stay.",
     "capturedAt": "2026-12-25",
-    "commit": "5239dc24",
+    "commit": "12ffd027",
     "viewport": "1280x720"
   },
   {
@@ -3708,7 +3708,7 @@
     "guide": "move-money-to-and-from-an-investment",
     "caption": "The edit window with Retirement brokerage chosen in Category.",
     "capturedAt": "2026-12-25",
-    "commit": "b3770ed3",
+    "commit": "12ffd027",
     "viewport": "1280x720"
   },
   {
@@ -3755,7 +3755,7 @@
     "guide": "move-money-to-and-from-an-investment",
     "caption": "The Move money screen in the app with Add money chosen, From Emergency Fund, 250.00 typed and the note Its cash goes up or down by this.",
     "capturedAt": "2026-12-25",
-    "commit": "5239dc24",
+    "commit": "12ffd027",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/investment-move-sheet__light.png"
   },
@@ -3765,7 +3765,7 @@
     "guide": "move-money-to-and-from-an-investment",
     "caption": "The ledger with SOFI INVEST, −$500.00 from Everyday Checking, marked Needs a category, and its Add a category button.",
     "capturedAt": "2026-12-25",
-    "commit": "b3770ed3",
+    "commit": "12ffd027",
     "viewport": "1280x720"
   },
   {
@@ -3774,7 +3774,7 @@
     "guide": "move-money-to-and-from-an-investment",
     "caption": "The Move money window with Add money chosen, From Everyday Checking, 250.00 typed, and the note Its cash goes up or down by this.",
     "capturedAt": "2026-12-25",
-    "commit": "b3770ed3",
+    "commit": "12ffd027",
     "viewport": "1280x720"
   },
   {
@@ -4017,7 +4017,7 @@
     "guide": "pay-a-credit-card",
     "caption": "The Accounts screen, where a card’s name opens its own page.",
     "capturedAt": "2026-12-25",
-    "commit": "e0872b62",
+    "commit": "12ffd027",
     "viewport": "1280x720"
   },
   {
@@ -4291,7 +4291,7 @@
     "guide": "record-a-transaction",
     "caption": "The Envelope list under Category, set to Groceries.",
     "capturedAt": "2026-12-25",
-    "commit": "e0872b62",
+    "commit": "12ffd027",
     "viewport": "1280x720"
   },
   {
@@ -4300,7 +4300,7 @@
     "guide": "record-a-transaction",
     "caption": "The filled-in window: 18.40 out of Everyday Checking, Greenfield Market, Groceries.",
     "capturedAt": "2026-12-25",
-    "commit": "e0872b62",
+    "commit": "12ffd027",
     "viewport": "1280x720"
   },
   {
@@ -4309,7 +4309,7 @@
     "guide": "record-a-transaction",
     "caption": "The Record a transaction window as it opens, with today's date already filled in and Money out chosen.",
     "capturedAt": "2026-12-25",
-    "commit": "e0872b62",
+    "commit": "12ffd027",
     "viewport": "1280x720"
   },
   {
@@ -4336,7 +4336,7 @@
     "guide": "record-a-transaction",
     "caption": "The Who it was with box with \"Green\" typed, showing Greenfield Market suggested underneath.",
     "capturedAt": "2026-12-25",
-    "commit": "e0872b62",
+    "commit": "12ffd027",
     "viewport": "1280x720"
   },
   {
@@ -4572,7 +4572,7 @@
     "guide": "see-how-much-of-your-limit-you-use",
     "caption": "Credit cards on the Accounts screen: each card’s usage under its name, and all cards with a limit together.",
     "capturedAt": "2026-12-25",
-    "commit": "e0872b62",
+    "commit": "12ffd027",
     "viewport": "1280x720"
   },
   {
@@ -4888,7 +4888,7 @@
     "guide": "see-who-can-sign-in",
     "caption": "The Admin link near the end of the More menu.",
     "capturedAt": "2026-12-25",
-    "commit": "e0872b62",
+    "commit": "12ffd027",
     "viewport": "1280x720"
   },
   {
@@ -4915,7 +4915,7 @@
     "guide": "see-who-can-sign-in",
     "caption": "The More menu as somebody who is not the administrator: no Admin link.",
     "capturedAt": "2026-12-25",
-    "commit": "e0872b62",
+    "commit": "12ffd027",
     "viewport": "1280x720"
   },
   {
@@ -5398,7 +5398,7 @@
     "guide": "split-a-transaction-across-categories",
     "caption": "Both lines filled in, 30 for Groceries and 12.50 for Eating Out, the figure now reading Adds up, and Save ready to select.",
     "capturedAt": "2026-12-25",
-    "commit": "e0872b62",
+    "commit": "12ffd027",
     "viewport": "1280x720"
   },
   {
@@ -5407,7 +5407,7 @@
     "guide": "split-a-transaction-across-categories",
     "caption": "Editing Metro Power: its two lines, 98.3 for Bills → Utilities and 30 for Transport, adding up, with Add a line and Don't split below them.",
     "capturedAt": "2026-12-25",
-    "commit": "e0872b62",
+    "commit": "12ffd027",
     "viewport": "1280x720"
   },
   {
@@ -5416,7 +5416,7 @@
     "guide": "split-a-transaction-across-categories",
     "caption": "The Category list with no Split button beside it, because Groceries is chosen under Envelope.",
     "capturedAt": "2026-12-25",
-    "commit": "e0872b62",
+    "commit": "12ffd027",
     "viewport": "1280x720"
   },
   {
@@ -5434,7 +5434,7 @@
     "guide": "split-a-transaction-across-categories",
     "caption": "The first line filled in as 30 for Groceries, Left to split showing $12.50, and Save greyed out.",
     "capturedAt": "2026-12-25",
-    "commit": "e0872b62",
+    "commit": "12ffd027",
     "viewport": "1280x720"
   },
   {
@@ -5443,7 +5443,7 @@
     "guide": "split-a-transaction-across-categories",
     "caption": "Split across categories: two empty lines, each with an amount and a category, and Left to split showing the whole $42.50.",
     "capturedAt": "2026-12-25",
-    "commit": "e0872b62",
+    "commit": "12ffd027",
     "viewport": "1280x720"
   },
   {
@@ -5452,7 +5452,7 @@
     "guide": "split-a-transaction-across-categories",
     "caption": "The Record a transaction window with 42.50 entered, and the Split button beside Category circled.",
     "capturedAt": "2026-12-25",
-    "commit": "e0872b62",
+    "commit": "12ffd027",
     "viewport": "1280x720"
   },
   {
@@ -5497,7 +5497,7 @@
     "guide": "sync-your-bank-and-check-balances",
     "caption": "The Correct the balance window, filled in with the bank's balance and date.",
     "capturedAt": "2026-12-25",
-    "commit": "5239dc24",
+    "commit": "12ffd027",
     "viewport": "1280x720"
   },
   {
@@ -5506,16 +5506,16 @@
     "guide": "sync-your-bank-and-check-balances",
     "caption": "Accounts, with one line giving the bank's balance and Budget Owl's.",
     "capturedAt": "2026-12-25",
-    "commit": "5239dc24",
+    "commit": "12ffd027",
     "viewport": "1280x720"
   },
   {
     "name": "sync-your-bank-and-check-balances--gap",
     "file": "userguide/images/sync-your-bank-and-check-balances--gap.png",
     "guide": "sync-your-bank-and-check-balances",
-    "caption": "The line opened: two entries not at the bank yet, which are the whole difference.",
+    "caption": "The line opened: two entries not at the bank yet, the whole difference, and Use the bank's balance.",
     "capturedAt": "2026-12-25",
-    "commit": "5239dc24",
+    "commit": "12ffd027",
     "viewport": "1280x720"
   },
   {
@@ -5549,9 +5549,9 @@
     "name": "sync-your-bank-and-check-balances--phone",
     "file": "userguide/images/sync-your-bank-and-check-balances--phone.png",
     "guide": "sync-your-bank-and-check-balances",
-    "caption": "The app's Accounts tab, with Bank says $3,650.00 · Budget Owl says $3,603.40 and Use the bank's balance under Everyday Checking.",
+    "caption": "The app's Accounts tab, with Bank says $3,650.00 · Budget Owl says $3,603.40 under Everyday Checking.",
     "capturedAt": "2026-12-25",
-    "commit": "5239dc24",
+    "commit": "12ffd027",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/bank-account-difference__light.png"
   },
@@ -5559,9 +5559,9 @@
     "name": "sync-your-bank-and-check-balances--phone-gap",
     "file": "userguide/images/sync-your-bank-and-check-balances--phone-gap.png",
     "guide": "sync-your-bank-and-check-balances",
-    "caption": "The line opened in the app: Corner Diner not at the bank yet, $4.00 they don't explain, and a row entered after the bank's date.",
+    "caption": "The line opened in the app: Corner Diner not at the bank yet, $4.00 they don't explain, Use the bank's balance, and a row entered after the bank's date.",
     "capturedAt": "2026-12-25",
-    "commit": "5239dc24",
+    "commit": "12ffd027",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/bank-account-gap__light.png"
   },
@@ -5598,7 +5598,7 @@
     "guide": "tag-your-transactions",
     "caption": "The Tags box in the Record a transaction window: vacation-2027 already added as a chip, and \"reimb\" being typed for the next one.",
     "capturedAt": "2026-12-25",
-    "commit": "e0872b62",
+    "commit": "12ffd027",
     "viewport": "1280x720"
   },
   {
@@ -5677,18 +5677,18 @@
     "name": "track-a-loan-from-your-bank--existing",
     "file": "userguide/images/track-a-loan-from-your-bank--existing.png",
     "guide": "track-a-loan-from-your-bank",
-    "caption": "Auto Loan (5512) set to Track as a loan, with Car loan chosen.",
+    "caption": "Auto Loan (5512) with Use it as set to A loan, and Car loan chosen.",
     "capturedAt": "2026-12-25",
-    "commit": "5239dc24",
+    "commit": "12ffd027",
     "viewport": "1280x720"
   },
   {
     "name": "track-a-loan-from-your-bank--new",
     "file": "userguide/images/track-a-loan-from-your-bank--new.png",
     "guide": "track-a-loan-from-your-bank",
-    "caption": "Track as a loan with A new debt chosen: Debt name, Type set to Personal loan, Interest rate and Monthly payment.",
+    "caption": "A loan with A new debt chosen: Debt name, Type set to Personal loan, Interest rate and Monthly payment.",
     "capturedAt": "2026-12-25",
-    "commit": "5239dc24",
+    "commit": "12ffd027",
     "viewport": "1280x720"
   },
   {
@@ -5724,7 +5724,7 @@
     "guide": "track-what-you-own",
     "caption": "The Assets link in the More menu.",
     "capturedAt": "2026-12-25",
-    "commit": "e0872b62",
+    "commit": "12ffd027",
     "viewport": "1280x720"
   },
   {
@@ -6295,9 +6295,9 @@
     "name": "use-budget-owl-on-your-phone--more",
     "file": "userguide/images/use-budget-owl-on-your-phone--more.png",
     "guide": "use-budget-owl-on-your-phone",
-    "caption": "The More tab: Check-in, Debt plan, Goals, Assets, Net worth, Envelopes, Categories, Insights, Import, Household, Devices, Preferences, Admin and About, then Server.",
+    "caption": "The More tab: Check-in, Planner, Debt plan, Goals, Assets, Envelopes, Categories, Insights, Import, Household, Devices, Preferences and Admin.",
     "capturedAt": "2026-12-25",
-    "commit": "5239dc24",
+    "commit": "12ffd027",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/more__light.png"
   },
