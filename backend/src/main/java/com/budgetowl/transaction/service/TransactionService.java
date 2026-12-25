@@ -32,6 +32,9 @@ import com.budgetowl.household.domain.HouseholdMember;
 import com.budgetowl.household.service.MembershipService;
 import com.budgetowl.income.persistence.IncomeReceiptRepository;
 import com.budgetowl.income.persistence.PayingReceipt;
+import com.budgetowl.investmove.domain.MoveKind;
+import com.budgetowl.investmove.persistence.InvestmentMoveRepository;
+import com.budgetowl.investmove.persistence.MoveLink;
 import com.budgetowl.payee.domain.Payee;
 import com.budgetowl.payee.persistence.PayeeRepository;
 import com.budgetowl.payee.service.PayeeService;
@@ -49,6 +52,7 @@ import com.budgetowl.transaction.service.TransactionView.CardItemLink;
 import com.budgetowl.transaction.service.TransactionView.EnvelopeLink;
 import com.budgetowl.transaction.service.TransactionView.GoalLink;
 import com.budgetowl.transaction.service.TransactionView.IncomeLink;
+import com.budgetowl.transaction.service.TransactionView.InvestmentLink;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.YearMonth;
@@ -130,6 +134,7 @@ public class TransactionService {
     private final CardCashBackRepository cashBacks;
     private final TransactionSplits splits;
     private final TagService tags;
+    private final InvestmentMoveRepository investmentMoves;
 
     public TransactionService(
             TransactionRepository transactions,
@@ -151,10 +156,12 @@ public class TransactionService {
                     ownedChargeDeletion,
             CardCashBackRepository cashBacks,
             TransactionSplits splits,
-            TagService tags) {
+            TagService tags,
+            InvestmentMoveRepository investmentMoves) {
         this.cashBacks = cashBacks;
         this.splits = splits;
         this.tags = tags;
+        this.investmentMoves = investmentMoves;
         this.transactions = transactions;
         this.accounts = accounts;
         this.categories = categories;
@@ -299,6 +306,8 @@ public class TransactionService {
         requireNotHalfOfATransfer(transaction);
         requireOnlyNoteChanges(transaction, changes);
         requireCurrentVersion(transaction, changes.version());
+        // Before the account's lock: whoever filed the row takes theirs first (#161).
+        events.publishEvent(new LedgerRowChange.Touching(householdId, transactionId));
 
         // The account cannot change, so its currency is fixed for the life of the row — which is
         // what lets an amount be re-stated without the caller naming a currency.
@@ -389,6 +398,9 @@ public class TransactionService {
         }
         keepEntryInStep(
                 householdId, transaction, account, previousDate, previousAmount, previousPayee);
+        events.publishEvent(
+                new LedgerRowChange.Amended(
+                        householdId, transactionId, transaction, previousDate, previousAmount));
 
         Transaction saved = transactions.saveAndFlush(transaction);
         log.info(
@@ -461,6 +473,8 @@ public class TransactionService {
         Transaction transaction = require(transactionId, householdId);
 
         requireNotHalfOfATransfer(transaction);
+        // Before the account's lock: whoever filed the row takes theirs first (#161).
+        events.publishEvent(new LedgerRowChange.Touching(householdId, transactionId));
         holdIfCard(householdId, requireAccount(transaction.accountId(), householdId));
         requireNotPaidCardItem(householdId, transaction);
         // The app's lock order (accounts above): this row, then the bill of the occurrence it
@@ -500,6 +514,7 @@ public class TransactionService {
                             occurrence.transactionRemoved();
                             billOccurrences.saveAndFlush(occurrence);
                         });
+        events.publishEvent(new LedgerRowChange.Deleting(householdId, transactionId));
 
         transactions.delete(transaction);
         log.info(
@@ -1146,6 +1161,17 @@ public class TransactionService {
 
         Map<UUID, List<SplitLineRow>> linesById = splits.linesOf(householdId, ids);
         Map<UUID, List<TagView>> tagsById = tags.tagsOf(householdId, ids);
+        Map<UUID, InvestmentLink> movesById = new HashMap<>();
+        for (MoveLink moved : investmentMoves.findLinks(householdId, ids)) {
+            movesById.put(
+                    moved.transactionId(),
+                    new InvestmentLink(
+                            moved.assetId(),
+                            moved.assetName(),
+                            moved.moveId(),
+                            moved.kind() == MoveKind.CONTRIBUTION,
+                            moved.recordedTransaction()));
+        }
 
         List<TransactionView> views = new ArrayList<>(found.size());
         for (Transaction transaction : found) {
@@ -1163,7 +1189,8 @@ public class TransactionService {
                                     goalsById.get(id),
                                     incomeById.get(id),
                                     linesById.getOrDefault(id, List.of()),
-                                    tagsById.getOrDefault(id, List.of()))));
+                                    tagsById.getOrDefault(id, List.of()),
+                                    movesById.get(id))));
         }
         return views;
     }
@@ -1286,7 +1313,8 @@ public class TransactionService {
                                                 line.categoryParentName(),
                                                 Money.of(line.amount(), account.currency())))
                         .toList(),
-                links.tags());
+                links.tags(),
+                links.investment());
     }
 
     /** What one row is attached to, divided into and labelled with, read in a batch per page. */
@@ -1297,7 +1325,8 @@ public class TransactionService {
             GoalLink goal,
             IncomeLink income,
             List<SplitLineRow> splits,
-            List<TagView> tags) {}
+            List<TagView> tags,
+            InvestmentLink investment) {}
 
     /** Every row the filter matches, on any page, when they are all in one currency. */
     private Money tagTotal(UUID householdId, LedgerFilter filter, UUID tagId) {

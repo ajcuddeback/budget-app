@@ -78,6 +78,9 @@ public class PeriodController {
      * @param billsExcludingDebts the bills that pay no debt's minimum
      * @param debtPayments every debt's payment this month, by its bill or at its minimum
      * @param breakdown each part, item by item, with what it leaves out and why
+     * @param movedToInvestments money moved into investments this month, less what came back out,
+     *     never below zero (#161). In {@code committed} and off {@code left}; never spending. New
+     *     and optional
      */
     public record SummaryResponse(
             String period,
@@ -101,7 +104,8 @@ public class PeriodController {
             BigDecimal debtPayments,
             BigDecimal overPlan,
             BigDecimal notInPlan,
-            BreakdownResponse breakdown) {
+            BreakdownResponse breakdown,
+            BigDecimal movedToInvestments) {
 
         /** Redacted: a generated one would put a household's whole month into a log line. */
         @Override
@@ -139,7 +143,8 @@ public class PeriodController {
                             DebtPaymentsResponse.of(parts.debtPayments()),
                             TermResponse.of(parts.goals()),
                             OverPlanResponse.of(parts.overPlan()),
-                            NotInPlanResponse.of(parts.notInPlan())));
+                            NotInPlanResponse.of(parts.notInPlan())),
+                    summary.movedToInvestments().amount());
         }
     }
 

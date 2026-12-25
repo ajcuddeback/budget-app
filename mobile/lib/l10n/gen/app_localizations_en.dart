@@ -4278,6 +4278,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bills_suggest_whichBill => 'Which bill is it?';
 
   @override
+  String get bills_summary_movedToInvestments => 'Moved to investments';
+
+  @override
   String get bills_surprising => 'Not what was budgeted';
 
   @override
@@ -8644,6 +8647,15 @@ class AppLocalizationsEn extends AppLocalizations {
       'Your bank sets this investment’s value while it’s linked.';
 
   @override
+  String error_investment_move_already_filed(String date) {
+    return 'Your bank\'s row from $date is already filed here.';
+  }
+
+  @override
+  String get error_investment_move_settled =>
+      'This is matched to your bank, so undo isn\'t possible here. Delete it in Transactions.';
+
+  @override
   String get error_investment_position_exists => 'This investment already holds that.';
 
   @override
@@ -11466,6 +11478,155 @@ class AppLocalizationsEn extends AppLocalizations {
   String get more_title => 'More';
 
   @override
+  String moves_added(String account) {
+    return 'Added from $account';
+  }
+
+  @override
+  String moves_addedNotice(String amount, String account) {
+    return 'Added $amount from $account.';
+  }
+
+  @override
+  String get moves_field_cameFrom => 'Came from an investment';
+
+  @override
+  String get moves_field_movedTo => 'Moved to an investment';
+
+  @override
+  String get moves_field_recorded => 'Added from the investment. Undo it there.';
+
+  @override
+  String get moves_filed => 'Saved. It\'s money moved, not spending or income.';
+
+  @override
+  String moves_growth(String date, String putIn, String takenOut, String growth) {
+    return 'Since $date you put in $putIn, took out $takenOut, and it grew $growth (worked out).';
+  }
+
+  @override
+  String moves_growthDown(String date, String putIn, String takenOut, String growth) {
+    return 'Since $date you put in $putIn, took out $takenOut, and it fell $growth (worked out).';
+  }
+
+  @override
+  String moves_growthNone(String date, String putIn, String takenOut) {
+    return 'Since $date you put in $putIn and took out $takenOut.';
+  }
+
+  @override
+  String get moves_notAMove => 'Not an investment move';
+
+  @override
+  String get moves_open => 'Add or take out money';
+
+  @override
+  String moves_row_cameFrom(String name) {
+    return 'Came from $name';
+  }
+
+  @override
+  String moves_row_movedTo(String name) {
+    return 'Moved to $name';
+  }
+
+  @override
+  String get moves_rule_CASH_LINE => 'Its cash goes up or down by this.';
+
+  @override
+  String get moves_rule_FROM_BANK => 'Value comes from your bank. This only files the money.';
+
+  @override
+  String get moves_rule_VALUE_ENTRY => 'Value updated by this.';
+
+  @override
+  String moves_ruleOption(String name) {
+    return 'Money moved: $name';
+  }
+
+  @override
+  String get moves_sheet_add => 'Add money';
+
+  @override
+  String moves_sheet_amount(String currency) {
+    return 'Amount ($currency)';
+  }
+
+  @override
+  String get moves_sheet_chooseAccount => 'Choose an account';
+
+  @override
+  String get moves_sheet_chooseInvestment => 'Choose an investment';
+
+  @override
+  String get moves_sheet_date => 'Date';
+
+  @override
+  String get moves_sheet_direction => 'Which way';
+
+  @override
+  String get moves_sheet_from => 'From';
+
+  @override
+  String get moves_sheet_into => 'Into';
+
+  @override
+  String get moves_sheet_investment => 'Investment';
+
+  @override
+  String moves_sheet_noAccounts(String currency) {
+    return 'No open account in $currency.';
+  }
+
+  @override
+  String moves_sheet_none(String currency) {
+    return 'No investment in $currency yet. Add one in Assets.';
+  }
+
+  @override
+  String moves_sheet_rowLede(String amount, String payee) {
+    return '$amount at $payee. It won\'t count as spending or income.';
+  }
+
+  @override
+  String get moves_sheet_saveAdd => 'Add money';
+
+  @override
+  String get moves_sheet_saveTakeOut => 'Take money out';
+
+  @override
+  String get moves_sheet_takeOut => 'Take money out';
+
+  @override
+  String moves_sheet_title(String name) {
+    return 'Move money: $name';
+  }
+
+  @override
+  String moves_takenOut(String account) {
+    return 'Taken out to $account';
+  }
+
+  @override
+  String moves_takenOutNotice(String amount, String account) {
+    return 'Took $amount out to $account.';
+  }
+
+  @override
+  String get moves_undo => 'Undo';
+
+  @override
+  String moves_undoFor(String what) {
+    return 'Undo $what';
+  }
+
+  @override
+  String get moves_undone => 'Undone.';
+
+  @override
+  String get moves_unfiled => 'It needs a category again.';
+
+  @override
   String get nav_accounts => 'Accounts';
 
   @override
@@ -13158,6 +13319,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get rules_moveUp => 'Move up';
+
+  @override
+  String get rules_movedGroup => 'Money moved to or from an investment';
+
+  @override
+  String rules_movesTo(String name) {
+    return 'Files it as money moved with $name';
+  }
 
   @override
   String get rules_noCategory => 'Don\'t change the category';

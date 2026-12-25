@@ -3,7 +3,7 @@
 - **Status:** Shipped — API, web, phone and user guide (#36). Value history (#80, 0.6.0): the
   server is specified and built below; the web and the phone are built too. Investments (#99, 0.7.0):
   built below. Home value from the house price index (#150, #63, 0.7.0): built below. Vehicle value
-  (#151, #63, 0.7.0): built below
+  (#151, #63, 0.7.0): built below. Money in and out of an investment (#161, 0.8.0): built below
 - **Owner:** Repository owner
 - **Last updated:** 2026-12-24
 - **Related:** ADR-0072 (a home follows the house price index), ADR-0073 (vehicle value: the depreciation curve and the VIN lookup), ADR-0071 (investments, the bank's valuation, the price feed), ADR-0050 (live metal
@@ -1166,8 +1166,8 @@ both would count the brokerage twice).
   params `field` `quantity`, `date` and, since #90, `short`), the same check refuses deleting a Bought that a later Sold
   relies on, selling everything is allowed (the position stays at zero), dates from 1900 to tomorrow,
   an entry is never edited (delete and enter again). **No price and no money**: an entry records
-  shares, not a purchase; moving money into or out of the brokerage is a transfer the household
-  records as it always has (CLAUDE.md #13 applies to money, and an entry moves none, which the form says).
+  shares, not a purchase; moving money into or out of the brokerage is recorded with *Add or take out
+  money* or by filing the account's row (#161, below); an entry moves none, which the form says.
 - **A new position** is created with its first Bought entry (quantity and date, default today) and,
   optionally, a typed price.
 - **Opening entry (#90).** Every entry carries `opening`: true for the entry a position was created
@@ -1479,6 +1479,145 @@ Cost basis, tax lots, gain and loss, dividends as income, performance after fees
 (splits, mergers), prices in other currencies, a brokerage CSV import (the issue's open question; positions
 are typed or come from the bank), and turning an existing `OTHER` asset or `INVESTMENT` account into an
 investment.
+
+## Money in and out of an investment (#161, 0.8.0)
+
+**Status:** the server (V89), the web, the phone and the user guide are built in one change. The
+decision is ADR-0079.
+
+### What it is
+
+Money a household moves from an account into an investment (a **contribution**), or out of one into
+an account (a **withdrawal**), is recorded once, in the account that moved, and is **neither spending
+nor income**. A brokerage, IRA or robo account tracked as an investment is an asset, not a ledger
+account (ADR-0071), so a transfer cannot be its other side; instead the account's row is **filed** to
+the investment. A filed row needs no category, leaves *Needs a category*, and every total that sums
+the ledger leaves it out.
+
+### Two ways in
+
+- **From a row.** On a row of money out, *Moved to an investment*; on money in, *Came from an
+  investment*: choose the investment (same currency, not sold). On the web the choice is in the
+  edit form's **Category** field, under its own group; on the phone it is in the row's actions. The
+  row stays as it is (its category, if it had one, is kept but no longer counts). *Not an investment
+  move* (phone) or choosing a category (web) takes it back out. Refused: half of a transfer
+  (`409 transfer-leg-not-separate`), a balance correction (`409 balance-correction-fixed`), a row a
+  bill, paycheck, envelope, goal, debt payment, holding sale or purchase, card payment or cash back
+  owns (`409 transaction-already-planned`), another currency (`400 validation-failed`, reason
+  `currency-mismatch`). Filing again to the same investment answers as before; to another, `409
+  transaction-already-planned`.
+- **From the investment.** **Add or take out money** opens one sheet: *Add money* or *Take money
+  out*, the account (open, the investment's currency), the amount and the day (not after today). Saving
+  **writes the account's row** (money out for Add money, money in for Take money out; no category;
+  the investment's name as payee) and the move together (CLAUDE.md rule 13, ADR-0045). The bank's own
+  row is offered first (rule 30): using it files that row and records nothing new. If a rule already
+  filed the bank's row of this money here (same account and amount, within 3 days), saving again is
+  `409 investment-move-already-filed` (param `date`).
+
+### What the value does (ADR-0079)
+
+Exactly one of these applies to an investment, decided by how it is valued now. The sheet says which
+before saving.
+
+| The investment is | A move | On screen |
+|---|---|---|
+| linked to a bank (*Track as an investment*) | changes no value: the bank's next balance already has the money | *Value comes from your bank. This only files the money.* |
+| typed by hand (`MANUAL`, no link) | adds a value entry, source `CONTRIBUTION` or `WITHDRAWAL`, dated the row's day: the entry before it plus or minus the money, never below zero | *Value updated by this.* |
+| valued from its holdings (`HOLDINGS`, no link) | an *Added* or *Taken out* entry on the cash line, made if there is none; never below zero on any date (`400 investment-quantity-negative`) | *Its cash goes up or down by this.* |
+
+- A move's value entry is worked out from the entries before it, and worked out again whenever one
+  is added or removed: undoing an earlier move takes its money out of later move entries, and a value
+  typed for a day between two moves is the starting point for the moves after it. Typing, replacing
+  or deleting a value (value history, or the edit form) works the move entries after it out again,
+  so a value typed for an earlier day is not hidden by them: typed 1000 on the 1st, 100 added on the
+  10th, then 1500 typed for the 5th, is worth 1600.
+- When "Same one?" gives a recorded move's row the bank's date, its value or cash entry moves to
+  that day too.
+- The move owns its value or cash entry. Undoing the move removes it. Deleting that entry by hand
+  (value history, or the cash line's entries) releases it: the move then only files the row.
+- Editing a filed row's amount or date moves its value or cash entry with it; changing its direction
+  is refused (`400 validation-failed`, reason `investment-move-direction`). Deleting the row from the
+  ledger deletes the move and its entry.
+
+### Undo
+
+From the investment's list of moves, or the row. A move that **wrote** its row deletes it, unless the
+row is reconciled or matched to a statement line (`409 investment-move-settled`: delete it from the
+ledger, which takes the move). A move that **filed** a row (typed, synced, or by a rule) leaves the
+row, which needs a category again.
+
+### Rules (#97)
+
+A rule may file matching rows as money moved with an investment instead of filing them under a
+category (`investmentId`, never with `categoryId`: `400 validation-failed`, field `investmentId`): a
+contribution when money left, a withdrawal when it arrived. New imported and synced rows are filed as
+they arrive; *Apply to past rows* files past ones that still need a category, and its undo takes back
+exactly the moves it made. A rule never forces a row: one it cannot file (another currency, a sold
+investment, a withdrawal the cash line cannot cover, or, on sync or import, an investment a member is
+writing to that instant) stays in *Needs a category*.
+
+### On the investment
+
+One sentence under the value, over the holdings' range: *Since {date} you put in $X, took out $Y, and
+it grew $Z (worked out).* It opens the list of moves (newest 50) with Undo. Growth = value at the end
+− value at the start − (put in − taken out); money moved on the first day is inside the starting
+value; for an investment worth a value entry (bank or typed) the end is that entry's day, so money
+moved after the bank's last figure is not counted until it is in it. A fall reads *it fell $Z*. With no
+value at one end the sentence leaves growth out. Nothing shows before the first move.
+
+### In the month (What's left)
+
+A filed row is not unplanned spending. The month's money moved into investments, less what came back
+out, never below zero, is its own term, **Moved to investments** (`movedToInvestments`), part of
+`committed` and taken off `left`, as a goal's set-aside is: the money left the accounts and is not free
+to spend. A withdrawal never raises what is left (it is not income).
+
+### API
+
+| Method | Path | Notes | Who |
+|---|---|---|---|
+| `PUT` | `/api/transactions/{id}/investment-move` | `{"assetId"}`. Files the row. `200` with the move | `OWNER`/`MEMBER` |
+| `DELETE` | `/api/transactions/{id}/investment-move` | `204`. Takes the row out (a row the move wrote goes with it) | `OWNER`/`MEMBER` |
+| `GET` | `/api/assets/{id}/moves?range=` | `from`, `to`, `putIn`, `takenOut`, `valueAtStart`, `valueAtEnd`, `growth` (null when unknown), `valueRule` (`FROM_BANK`, `VALUE_ENTRY`, `CASH_LINE`), `moves` (newest 50), `count` | any member |
+| `POST` | `/api/assets/{id}/moves` | `kind` (`CONTRIBUTION`/`WITHDRAWAL`), `accountId`, `amount` (string), `date`, `note?`, `bankMatchToken?`, `bankRowsDeclined?`. `201` + `Location`. `Idempotency-Key` (ADR-0063) | `OWNER`/`MEMBER` |
+| `DELETE` | `/api/assets/{id}/moves/{moveId}` | `204` | `OWNER`/`MEMBER` |
+
+A move: `id`, `assetId`, `transactionId`, `kind`, `date`, `amount` (positive), `currency`, `accountId`,
+`accountName`, `recordedTransaction`, `filedBy` (`PERSON`/`RULE`), `fromBank`, `valueRule`,
+`valueChanged`. The ledger row gains `investment` `{assetId, name, moveId, kind,
+recordedTransaction}`; a rule gains `investmentId` and `investmentName`; the period summary gains
+`movedToInvestments`. All optional: the API only grows. New errors: `investment-move-settled` (409),
+`investment-move-already-filed` (409).
+
+### Data model (V89)
+
+`investment_moves` (household, investment, row unique, kind, `recorded_transaction`, `filed_by`,
+`rule_run_id`, `value_entry_id` / `cash_entry_id` with `ON DELETE SET NULL`, composite foreign keys;
+row and investment `ON DELETE CASCADE`); triggers keep a filed row's direction, account and kind of row.
+`asset_values.source` gains `CONTRIBUTION`, `WITHDRAWAL`; `payee_rules.investment_asset_id` (never with a
+category). Additive; nothing is backfilled.
+
+### Upgrade
+
+No row is filed and no figure moves on upgrade: every balance, value, report, check-in and month is
+what it was, and every rule does what it did (`movedToInvestments` is zero). The household then files
+its own rows or makes a rule. A phone a release behind shows a filed row as needing a category (it
+has none) and cannot file one; the server still leaves it out of every total. The server upgrades
+first. Tested by `InvestmentMovesUpgradeIT` on demo-shaped data.
+
+### Security
+
+Household-scoped from verified membership: the investment, the account, the row and the move are each
+looked up with the household, so another household's id is `404`. A `VIEWER` is `403 read-only-role`
+before anything is looked up, cookie and bearer alike; writes need CSRF on the cookie transport. Amounts
+are strings and `BigDecimal`; nothing logs an amount, a name or a date. Lock order: investment, account,
+row (ADR-0079). Tests: `InvestmentMoveIT`, `BankInvestmentMoveIT`, `InvestmentMovesUpgradeIT`,
+`ValueChainTest`, `MoneyMovedTest`, `MoveKindTest`, `ValueRuleTest`.
+
+### Out of scope
+
+Split rows (#96): a whole row is filed; filing one split line is a follow-up. Moving money between two
+investments, and cost basis or tax lots (#99's out of scope).
 
 ## Home value from the house price index (#150, #63, 0.7.0)
 

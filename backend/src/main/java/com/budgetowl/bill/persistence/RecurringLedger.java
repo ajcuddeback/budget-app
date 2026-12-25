@@ -1,5 +1,6 @@
 package com.budgetowl.bill.persistence;
 
+import com.budgetowl.investmove.persistence.MovedRows;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.HashMap;
@@ -54,6 +55,9 @@ public class RecurringLedger {
                    AND t.transfer_group_id IS NULL
                    AND NOT t.balance_correction
                    AND t.date >= ? AND t.date <= ?
+                   AND"""
+                        + MovedRows.NOT_MOVED_SQL
+                        + """
                  ORDER BY t.date DESC, t.id DESC
                  LIMIT ?
                 """,

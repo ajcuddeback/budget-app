@@ -46,6 +46,14 @@
         @for (category of choosableCategories(); track category.id) {
           <option [value]="category.id">{{ category.name }}</option>
         }
+        @if (investments().length > 0) {
+          <!-- #161: a matching row is money moved, so it takes no category. -->
+          <optgroup [label]="'rules.movedGroup' | t">
+            @for (investment of investments(); track investment.id) {
+              <option [value]="movePrefix + investment.id">{{ investment.name }}</option>
+            }
+          </optgroup>
+        }
       </select>
     </div>
 

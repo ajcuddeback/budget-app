@@ -28,6 +28,11 @@ import {
   TICKER_TYPES,
 } from '../data/investment.models';
 import { InvestmentsService } from '../data/investments.service';
+import { MoveMoneyDialogComponent } from '../components/move-money-dialog.component';
+import { Move, Moves, RecordMoveRequest, isNegative } from '../data/moves.models';
+import { MovesService } from '../data/moves.service';
+import { Account } from '../../accounts/data/account.models';
+import { AccountsService } from '../../accounts/data/accounts.service';
 
 /** Plain decimal text: shares to 8 places, a price or an amount to 4. The server checks again. */
 const SHARES = /^\d{1,9}(\.\d{1,8})?$/;
@@ -86,6 +91,7 @@ interface Row {
     ErrorAlertComponent,
     NoHouseholdComponent,
     ConfirmDialogComponent,
+    MoveMoneyDialogComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './investment-holdings.page.html',
@@ -94,6 +100,8 @@ interface Row {
 export class InvestmentHoldingsPage {
   private readonly assetsService = inject(AssetsService);
   private readonly investments = inject(InvestmentsService);
+  private readonly movesService = inject(MovesService);
+  private readonly accountsService = inject(AccountsService);
   private readonly auth = inject(AuthService);
   private readonly i18n = inject(I18nService);
   private readonly fb = inject(NonNullableFormBuilder);
@@ -119,6 +127,12 @@ export class InvestmentHoldingsPage {
   protected readonly openId = signal<string | null>(null);
   protected readonly entries = signal<readonly InvestmentEntry[]>([]);
   protected readonly deleting = signal<Position | null>(null);
+
+  /** #161: the money moved in and out over the range; `null` from a server without it. */
+  protected readonly moves = signal<Moves | null>(null);
+  protected readonly accounts = signal<readonly Account[]>([]);
+  protected readonly moveOpen = signal(false);
+  protected readonly moveError = signal<ApiError | null>(null);
 
   protected readonly ranges = HOLDINGS_RANGES;
   protected readonly rangeKey = RANGE_KEY;
@@ -245,6 +259,7 @@ export class InvestmentHoldingsPage {
       }
       this.asset.set(found);
       this.holdings.set(await firstValueFrom(this.investments.holdings(found.id, this.range())));
+      void this.readMoves(found.id);
       this.noHousehold.set(false);
       try {
         this.feed.set(await firstValueFrom(this.investments.securityPrices()));
@@ -280,6 +295,108 @@ export class InvestmentHoldingsPage {
     const assets = await firstValueFrom(this.assetsService.list());
     this.asset.set(assets.content.find((candidate) => candidate.id === asset.id) ?? asset);
     this.holdings.set(await firstValueFrom(this.investments.holdings(asset.id, this.range())));
+    void this.readMoves(asset.id);
+  }
+
+  // ------------------------------------------------------------ money in and out (#161)
+
+  /** A server a release behind has no moves: the line and the button are then not offered. */
+  private async readMoves(id: string): Promise<void> {
+    try {
+      this.moves.set(await firstValueFrom(this.movesService.list(id, this.range())));
+    } catch {
+      this.moves.set(null);
+    }
+  }
+
+  /** One plain sentence: what went in, what came out, and what it grew by, worked out. */
+  protected readonly growthText = computed(() => {
+    const moved = this.moves();
+    if (!moved) {
+      return '';
+    }
+    const params = {
+      date: this.i18n.formatDate(moved.from),
+      putIn: this.money(moved.putIn, moved.currency),
+      takenOut: this.money(moved.takenOut, moved.currency),
+    };
+    if (moved.growth === null) {
+      return this.t('moves.growthNone', params);
+    }
+    const down = isNegative(moved.growth);
+    const size = down ? moved.growth.trim().slice(1) : moved.growth;
+    return this.t(down ? 'moves.growthDown' : 'moves.growth', {
+      ...params,
+      growth: this.money(size, moved.currency),
+    });
+  });
+
+  protected moveTitle(move: Move): string {
+    return this.t(move.kind === 'CONTRIBUTION' ? 'moves.added' : 'moves.takenOut', {
+      account: move.accountName,
+    });
+  }
+
+  protected moveDate(move: Move): string {
+    return this.i18n.formatDate(move.date);
+  }
+
+  protected moveAmount(move: Move): string {
+    return this.money(move.amount, move.currency);
+  }
+
+  protected async openMove(): Promise<void> {
+    this.moveError.set(null);
+    try {
+      const page = await firstValueFrom(this.accountsService.list(false));
+      this.accounts.set(page.content);
+    } catch (thrown) {
+      this.failure.set(asApiError(thrown));
+      return;
+    }
+    this.moveOpen.set(true);
+  }
+
+  protected async recordMove(request: RecordMoveRequest): Promise<void> {
+    const asset = this.asset();
+    if (!asset) {
+      return;
+    }
+    this.busy.set(true);
+    this.moveError.set(null);
+    try {
+      const recorded = await firstValueFrom(this.movesService.record(asset.id, request));
+      this.moveOpen.set(false);
+      this.notice.set(
+        this.t(recorded.kind === 'CONTRIBUTION' ? 'moves.addedNotice' : 'moves.takenOutNotice', {
+          amount: this.money(recorded.amount, recorded.currency),
+          account: recorded.accountName,
+        }),
+      );
+      await this.reread();
+    } catch (thrown) {
+      this.moveError.set(asApiError(thrown));
+    } finally {
+      this.busy.set(false);
+    }
+  }
+
+  protected async undoMove(move: Move): Promise<void> {
+    const asset = this.asset();
+    if (!asset) {
+      return;
+    }
+    this.busy.set(true);
+    this.failure.set(null);
+    try {
+      await firstValueFrom(this.movesService.undo(asset.id, move.id));
+      this.notice.set(this.t('moves.undone'));
+      await this.reread();
+    } catch (thrown) {
+      this.failure.set(asApiError(thrown));
+    } finally {
+      this.busy.set(false);
+    }
   }
 
   protected async addHolding(): Promise<void> {

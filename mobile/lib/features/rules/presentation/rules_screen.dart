@@ -179,6 +179,7 @@ class _RulesScreenState extends ConsumerState<RulesScreen> {
       if (rule.categoryName case final category?) RowLine(l.rules_filesUnder(category)),
       if (rule.categoryArchived) RowLine(l.rules_categoryArchived, emphasis: true),
       if (rule.renameTo case final name?) RowLine('${l.rules_renamesTo} $name'),
+      if (rule.investmentName case final name?) RowLine(l.rules_movesTo(name)),
       if (rule.accountId != null) RowLine(l.rules_onlyInAccount(rule.accountName ?? '')),
       if (min != null && max != null)
         RowLine(l.rules_between(money(min), money(max)))

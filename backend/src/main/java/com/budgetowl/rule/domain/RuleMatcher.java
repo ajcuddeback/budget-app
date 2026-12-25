@@ -64,6 +64,8 @@ public final class RuleMatcher {
      * @param text already {@linkplain #fold folded}
      * @param categoryId what it files under when it may: null for a rename-only rule, or one whose
      *     category is archived
+     * @param investmentId the investment a matching row is filed to as money moved, or null (#161):
+     *     a contribution when money left the account, a withdrawal when it arrived
      */
     public record Candidate(
             UUID id,
@@ -73,12 +75,26 @@ public final class RuleMatcher {
             BigDecimal amountMin,
             BigDecimal amountMax,
             UUID categoryId,
-            String renameTo) {
+            String renameTo,
+            UUID investmentId) {
 
         public Candidate {
             Objects.requireNonNull(id, "id");
             Objects.requireNonNull(kind, "kind");
             Objects.requireNonNull(text, "text");
+        }
+
+        /** A rule that moves no money to an investment. */
+        public Candidate(
+                UUID id,
+                RuleMatchKind kind,
+                String text,
+                UUID accountId,
+                BigDecimal amountMin,
+                BigDecimal amountMax,
+                UUID categoryId,
+                String renameTo) {
+            this(id, kind, text, accountId, amountMin, amountMax, categoryId, renameTo, null);
         }
 
         boolean meets(String folded, UUID rowAccount, BigDecimal size) {
@@ -100,7 +116,7 @@ public final class RuleMatcher {
 
         /** Whether meeting this rule changes anything. */
         public boolean acts() {
-            return categoryId != null || renameTo != null;
+            return categoryId != null || renameTo != null || investmentId != null;
         }
 
         /** Ids only: the text is somebody's payee. */

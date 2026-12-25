@@ -11,10 +11,12 @@ import 'package:budget_owl/core/theme/app_theme.dart';
 import 'package:budget_owl/core/theme/tokens.dart';
 import 'package:budget_owl/features/assets/data/assets_repository.dart';
 import 'package:budget_owl/features/assets/data/investment_repository.dart';
+import 'package:budget_owl/features/assets/data/moves_repository.dart';
 import 'package:budget_owl/features/assets/domain/asset.dart';
 import 'package:budget_owl/features/assets/domain/investment.dart';
 import 'package:budget_owl/features/assets/domain/metal_history.dart';
 import 'package:budget_owl/features/assets/presentation/asset_text.dart';
+import 'package:budget_owl/features/assets/presentation/money_moved_section.dart';
 import 'package:budget_owl/features/assets/presentation/value_history_card.dart';
 import 'package:budget_owl/l10n/gen/app_localizations.dart';
 import 'package:budget_owl/shared/widgets/plan_widgets.dart';
@@ -53,7 +55,14 @@ class _InvestmentHoldingsScreenState extends ConsumerState<InvestmentHoldingsScr
   Future<void> _refresh() => Future.wait([
     ref.read(assetsProvider.notifier).refresh(),
     ref.read(holdingsProvider(_key).notifier).refresh(),
+    ref.read(movesProvider(_key).notifier).refresh(),
   ]);
+
+  /// A move was recorded or undone (#161): the value, the holdings and the moves are read again.
+  void _moved(String said) {
+    setState(() => _notice = said);
+    unawaited(_refresh());
+  }
 
   Future<void> _open(Asset asset, Holdings holdings, Position position) async {
     final said = await openSheet(
@@ -122,6 +131,7 @@ class _InvestmentHoldingsScreenState extends ConsumerState<InvestmentHoldingsScr
               onRange: (range) => setState(() => _range = range),
               onOpen: (position) => _open(asset, holdings.data!, position),
               onAdd: () => _add(asset, holdings.data!),
+              onMoved: _moved,
             ),
     );
   }
@@ -185,6 +195,7 @@ class _Body extends ConsumerWidget {
     required this.onRange,
     required this.onOpen,
     required this.onAdd,
+    required this.onMoved,
   });
 
   final Asset asset;
@@ -197,6 +208,7 @@ class _Body extends ConsumerWidget {
   final ValueChanged<MetalRange> onRange;
   final ValueChanged<Position> onOpen;
   final VoidCallback onAdd;
+  final ValueChanged<String> onMoved;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -228,6 +240,8 @@ class _Body extends ConsumerWidget {
                     ? l.assets_invest_feedOn(prices.source)
                     : l.assets_invest_feedOff,
               ),
+            // #161: money in and out, and what it grew by; and one button to move money.
+            MoneyMovedSection(asset: asset, range: range.wire, canWrite: canWrite, onSaid: onMoved),
           ],
         ),
         if (notice != null) Gutter(child: NoticeBanner(text: notice!, success: true)),

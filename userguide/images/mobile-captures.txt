@@ -79,3 +79,6 @@ add-your-income phone-recorded receive-paycheck-recorded The phone window for a 
 mark-a-bill-paid phone-recorded mark-paid-recorded The phone sheet How was Electricity paid? with a $92.15 payment to Metro Power already recorded offered first and chosen, and Record a new one below.
 connect-your-bank phone-off bank-switched-off Bank connections in the app saying they are off until you turn them on in Admin, with the connection still listed and Disconnect.
 turn-on-bank-connections phone admin-bank-connections The Bank connections section of Admin in the app, switched off, with what the server would ask and a Turn on bank connections button.
+move-money-to-and-from-an-investment phone investment-moves The Holdings screen in the app: the value, the sentence about money put in and taken out and how much it grew, and the Add or take out money button.
+move-money-to-and-from-an-investment phone-sheet investment-move-sheet The Move money screen in the app with Add money chosen, From Emergency Fund, 250.00 typed and the note Its cash goes up or down by this.
+move-money-to-and-from-an-investment phone-list investment-moves-list The sentence opened in the app: Taken out to Everyday Checking and Added from Everyday Checking, each with Undo.

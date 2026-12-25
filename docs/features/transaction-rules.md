@@ -32,7 +32,12 @@ Kroger"*, once. New rows from a file import or a bank sync then arrive filed and
    **account** and an **amount range**. The range is on the size of the amount (a $12 charge and a
    $12 refund are both 12), both ends included, either end optional. A row with no payee matches
    no rule.
-2. **What a rule does.** It sets a **category**, renames the **payee**, or both. At least one.
+2. **What a rule does.** It sets a **category**, renames the **payee**, or both. At least one. Or,
+   instead of a category, it files the row as **money moved** with an investment (#161,
+   [assets.md](assets.md#money-in-and-out-of-an-investment-161-080)): a contribution when money left,
+   a withdrawal when it arrived. Never both a category and an investment. A `PATCH` that does not
+   name `investmentId` (a client a release behind) keeps the rule's investment, unless it files the
+   rule under a category; an explicit `null` clears it.
    - The category must be the household's and not archived when the rule is saved. A rule whose
      category is archived later still matches, renames, and files nothing until it is restored.
    - The new payee name is cut and checked like any payee (1–80 characters).
@@ -45,7 +50,11 @@ Kroger"*, once. New rows from a file import or a bank sync then arrive filed and
    by hand, a row an import adopts (*Same one*), a card payment or pairing an import records, or
    any row already in the ledger. Nothing re-files on upgrade.
 5. **A rule only labels.** It never moves money, never creates, deletes, pairs or splits a
-   transaction, and never attaches a row to a bill, envelope, debt or goal. The row is written
+   transaction, and never attaches a row to a bill, envelope, debt or goal. Filing a row as money
+   moved with an investment (#161) is a label too: the row is written as it is; a rule that cannot
+   file it (another currency, a sold investment, a withdrawal the cash line cannot cover, money that
+   could take the investment past its value cap, an investment busy at that instant) leaves it in
+   *Needs a category*. The row is written
    anyway; the rule sets two of its labels on the way in. (CLAUDE.md non-negotiable 13 does not
    apply: no money moves.)
 6. **The import review shows it.** The preview lists the rows a rule will file or rename, with

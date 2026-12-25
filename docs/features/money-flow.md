@@ -45,6 +45,9 @@ and every plan item can show what fulfilled it.
 | The check-in's **surplus to a goal**, **From** an account | the `CHECK_IN` contribution + the same transfer a set-aside records, written when the check-in completes | as the transfer |
 | **Set money aside** for a goal, **From** an account   | contribution + transfer to the goal's "kept in" account when that differs; an earmark when it is the same account | as the transfer                              |
 | A transfer marked **Counts toward a goal**            | transfer + contribution linked to its destination leg                                                             | as the transfer                              |
+| **Add money** to an investment, **From** an account   | money-out transaction + investment move owning it (#161, ADR-0079); not spending                                  | that account down                            |
+| **Take money out** of an investment, **Into** an account | money-in transaction + investment move owning it; not income                                                   | that account up                              |
+| **Moved to / Came from an investment** on a row       | investment move linked to the row (#161); the row needs no category and is in no total                            | none (already recorded)                      |
 | **Log interest** / the **annual fee** on a card       | spending transaction on the card, category "Interest & fees"                                                      | card down                                    |
 | **Import a statement**                                | transactions; each one that matches something already recorded is merged, not added (below)                       | as imported                                  |
 

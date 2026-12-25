@@ -481,6 +481,8 @@ class MobileAccountsFixtureIT extends ApiTestBase {
 
         record.in("categories");
         readCategories(record, you);
+        // The rule sheet offers the household's investments to file money moved to (#161).
+        record.send(you, "GET", "/api/assets?page=0&size=200", null);
         // Names are unique per level, whatever the case.
         record.send(
                 you, "POST", "/api/categories", "{\"name\":\"groceries\",\"kind\":\"EXPENSE\"}");

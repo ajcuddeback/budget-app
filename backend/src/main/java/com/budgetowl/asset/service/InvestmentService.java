@@ -507,6 +507,164 @@ public class InvestmentService {
         return positionOf(investment, position.id());
     }
 
+    // -------------------------------------------------------------- money moved (#161)
+
+    /**
+     * Money moved into or out of an investment valued from its holdings moves its cash line
+     * (ADR-0079): an <i>Added</i> entry for a contribution, a <i>Taken out</i> one for a
+     * withdrawal, of the money, dated the ledger row's day. The cash line is made if there is none.
+     * Under the same rules as any entry: never below zero on any date, the value cap, the entry
+     * limit.
+     *
+     * <p>Called by money moved only, with the investment already locked by it (asset, then account,
+     * then row: ADR-0079). It checks no role; its caller has.
+     *
+     * @param amount the money, above zero
+     * @return the entry written, which the move owns
+     * @throws InvalidRequestException {@code investment-quantity-negative} when taking out more
+     *     cash than it holds on some date, naming {@code amount}
+     */
+    @Transactional(propagation = org.springframework.transaction.annotation.Propagation.MANDATORY)
+    public InvestmentEntry recordCashMoved(
+            Asset investment, MetalEntryKind kind, LocalDate date, BigDecimal amount) {
+        if (investment.kind() != AssetKind.INVESTMENT) {
+            throw new NotFoundException("no such investment");
+        }
+        BigDecimal peakBefore = peak(investment);
+        int scale =
+                Math.min(
+                        Math.max(investment.currency().getDefaultFractionDigits(), 0), Money.SCALE);
+        if (amount.signum() <= 0
+                || amount.compareTo(InvestmentPosition.MAXIMUM_QUANTITY) >= 0
+                || amount.stripTrailingZeros().scale() > scale) {
+            throw invalid("cash moves in the currency's smallest unit, above zero", "amount");
+        }
+        Optional<InvestmentPosition> existing =
+                positions.findCash(investment.householdId(), investment.id());
+        if (existing.isEmpty() && kind == MetalEntryKind.SOLD) {
+            throw new InvalidRequestException(
+                    ErrorCode.INVESTMENT_QUANTITY_NEGATIVE,
+                    "there is no cash to take out",
+                    Map.of("field", "amount", "date", date.toString()));
+        }
+        InvestmentPosition cash =
+                existing.orElseGet(() -> save(InvestmentPosition.cash(investment)));
+        if (entries.countManual(investment.householdId(), cash.id()) >= MAXIMUM_ENTRIES) {
+            throw limit("a position is limited to " + MAXIMUM_ENTRIES + " entries");
+        }
+        InvestmentEntry entry =
+                InvestmentEntry.of(cash, kind, date, amount, InvestmentSource.MANUAL);
+        List<MetalMovements.Movement> movements =
+                new ArrayList<>(movements(investment.householdId(), cash.id()));
+        movements.add(entry.movement());
+        try {
+            requireNeverNegative(movements);
+        } catch (InvalidRequestException refused) {
+            throw new InvalidRequestException(
+                    ErrorCode.INVESTMENT_QUANTITY_NEGATIVE,
+                    "the cash line would be below zero on a date",
+                    Map.of(
+                            "field",
+                            "amount",
+                            "date",
+                            String.valueOf(refused.params().get("date"))));
+        }
+        InvestmentEntry saved = entries.saveAndFlush(entry);
+        follow(cash);
+        requireWithinMaximum(investment, peakBefore);
+        touch(investment);
+        return saved;
+    }
+
+    /**
+     * Whether {@link #recordCashMoved} would take this without refusing it on the amount, the entry
+     * limit, the value cap or the never-below-zero rule: a rule files a row only then, and
+     * otherwise leaves it for a person (#161). Writes nothing.
+     */
+    public boolean canRecordCashMoved(
+            Asset investment, MetalEntryKind kind, LocalDate date, BigDecimal amount) {
+        int scale =
+                Math.min(
+                        Math.max(investment.currency().getDefaultFractionDigits(), 0), Money.SCALE);
+        if (amount.signum() <= 0
+                || amount.compareTo(InvestmentPosition.MAXIMUM_QUANTITY) >= 0
+                || amount.stripTrailingZeros().scale() > scale) {
+            return false;
+        }
+        // The cap recordCashMoved holds it to: money added raises the highest value by at most
+        // itself, so one that could take it past the cap is left alone (a rule never forces a
+        // row, and a refusal inside a sync or an import would roll the whole batch back).
+        if (kind == MetalEntryKind.BOUGHT
+                && peak(investment).add(amount).compareTo(InvestmentBook.MAXIMUM_VALUE) > 0) {
+            return false;
+        }
+        Optional<InvestmentPosition> cash =
+                positions.findCash(investment.householdId(), investment.id());
+        if (cash.isEmpty()) {
+            return kind == MetalEntryKind.BOUGHT;
+        }
+        if (entries.countManual(investment.householdId(), cash.get().id()) >= MAXIMUM_ENTRIES) {
+            return false;
+        }
+        List<MetalMovements.Movement> movements =
+                new ArrayList<>(movements(investment.householdId(), cash.get().id()));
+        movements.add(
+                new MetalMovements.Movement(
+                        date, kind == MetalEntryKind.BOUGHT ? amount : amount.negate()));
+        return MetalMovements.firstShortfall(movements).isEmpty();
+    }
+
+    /**
+     * Takes back a cash entry money moved wrote, when the move is undone. An entry already deleted
+     * by hand is nothing to take back.
+     *
+     * @throws InvalidRequestException {@code investment-quantity-negative} when a later <i>Taken
+     *     out</i> relied on it
+     */
+    @Transactional(propagation = org.springframework.transaction.annotation.Propagation.MANDATORY)
+    public void removeCashMoved(Asset investment, UUID entryId) {
+        Optional<InvestmentPosition> cash =
+                positions.findCash(investment.householdId(), investment.id());
+        if (cash.isEmpty()) {
+            return;
+        }
+        Optional<InvestmentEntry> entry =
+                entries.findByIdAndHouseholdIdAndPositionId(
+                        entryId, investment.householdId(), cash.get().id());
+        if (entry.isEmpty()) {
+            return;
+        }
+        BigDecimal peakBefore = peak(investment);
+        List<MetalMovements.Movement> remaining = new ArrayList<>();
+        for (InvestmentEntry other :
+                entries.findAllForPosition(investment.householdId(), cash.get().id())) {
+            if (!other.id().equals(entryId)) {
+                remaining.add(other.movement());
+            }
+        }
+        try {
+            requireNeverNegative(remaining);
+        } catch (InvalidRequestException refused) {
+            // The field is the move's amount; the date and, since #90, how short it would be, are
+            // the cash line's own.
+            Map<String, Object> params = new java.util.LinkedHashMap<>();
+            params.put("field", "amount");
+            params.put("date", String.valueOf(refused.params().get("date")));
+            Object shortBy = refused.params().get("short");
+            if (shortBy != null) {
+                params.put("short", String.valueOf(shortBy));
+            }
+            throw new InvalidRequestException(
+                    ErrorCode.INVESTMENT_QUANTITY_NEGATIVE,
+                    "a later Taken out relies on this cash",
+                    params);
+        }
+        entries.delete(entry.get());
+        follow(cash.get());
+        requireWithinMaximum(investment, peakBefore);
+        touch(investment);
+    }
+
     // ------------------------------------------------------------------------------- internals
 
     private HoldingsView view(Asset investment, MetalHistoryRange range) {

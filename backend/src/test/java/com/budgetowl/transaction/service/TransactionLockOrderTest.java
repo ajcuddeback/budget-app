@@ -167,7 +167,8 @@ class TransactionLockOrderTest {
                         cardPayments,
                         mock(CardItemPaymentRepository.class),
                         mock(CardCashBackRepository.class),
-                        mock(TransactionSplits.class));
+                        mock(TransactionSplits.class),
+                        mock(com.budgetowl.investmove.persistence.InvestmentMoveRepository.class));
         return new Transfer(service, transactions, accounts, household);
     }
 
@@ -315,7 +316,8 @@ class TransactionLockOrderTest {
                         mock(com.budgetowl.category.persistence.CategoryRepository.class),
                         mock(AccountRepository.class),
                         transactions,
-                        mock(com.budgetowl.imports.persistence.ImportPayees.class));
+                        mock(com.budgetowl.imports.persistence.ImportPayees.class),
+                        mock(com.budgetowl.investmove.service.InvestmentMoveService.class));
         return new Rules(service, transactions, ledger, household, rule);
     }
 

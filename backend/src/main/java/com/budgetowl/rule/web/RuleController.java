@@ -61,7 +61,12 @@ public class RuleController {
             TransportAuthentication caller,
             @PathVariable UUID id,
             @Valid @RequestBody ReplaceRuleRequest request) {
-        return rules.replace(caller.userId(), id, request.input(), request.version());
+        return rules.replace(
+                caller.userId(),
+                id,
+                request.input(),
+                request.investmentIdMentioned(),
+                request.version());
     }
 
     @DeleteMapping("/api/rules/{id}")

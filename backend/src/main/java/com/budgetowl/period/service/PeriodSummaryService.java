@@ -196,6 +196,9 @@ public class PeriodSummaryService {
         // What was spent past the plan (ADR-0064), judged from the same inputs as every other term.
         OverPlan overPlan = EnvelopePlan.overPlan(inputs.envelopes());
         UnplannedInputs ledger = inputs.unplanned();
+        // Money moved to investments (#161): not spending, but it left the accounts, so it comes
+        // off what is left as its own term, the figure reported below.
+        Money invested = Money.of(ledger.movedToInvestments(), ledger.currency());
         NotInPlan notInPlan =
                 new UnplannedSpending(ledger.currency())
                         .notInPlan(
@@ -226,7 +229,8 @@ public class PeriodSummaryService {
                         .minus(plannedExtras)
                         .minus(goalsTerm.total())
                         .minus(overPlan.amount())
-                        .minus(notInPlan.amount());
+                        .minus(notInPlan.amount())
+                        .minus(invested);
 
         Map<UUID, BillView> billsById = new HashMap<>();
         for (BillView bill : due.bills()) {
@@ -258,7 +262,8 @@ public class PeriodSummaryService {
                         .plus(debtLine.amount())
                         .plus(goalsTerm.total())
                         .plus(overPlan.amount())
-                        .plus(notInPlan.amount());
+                        .plus(notInPlan.amount())
+                        .plus(invested);
 
         return new PeriodSummary(
                 period,
@@ -284,7 +289,8 @@ public class PeriodSummaryService {
                 overPlan.amount(),
                 notInPlan.amount(),
                 new Breakdown(
-                        billsLine, envelopesTerm, debtLine, goalsTerm.term(), overPlan, notInPlan));
+                        billsLine, envelopesTerm, debtLine, goalsTerm.term(), overPlan, notInPlan),
+                invested);
     }
 
     /**

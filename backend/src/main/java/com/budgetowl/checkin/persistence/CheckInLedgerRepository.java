@@ -1,5 +1,6 @@
 package com.budgetowl.checkin.persistence;
 
+import com.budgetowl.investmove.persistence.MovedRows;
 import com.budgetowl.period.persistence.CategoryRow;
 import com.budgetowl.transaction.domain.Transaction;
 import jakarta.persistence.LockModeType;
@@ -46,7 +47,9 @@ public interface CheckInLedgerRepository extends Repository<Transaction, UUID> {
              or exists (select 1 from EnvelopeEntry e
                         where e.householdId = :householdId and e.transactionId = t.id)
              or exists (select 1 from CardCashBack k
-                        where k.householdId = :householdId and k.transactionId = t.id))
+                        where k.householdId = :householdId and k.transactionId = t.id)
+             or exists (select 1 from InvestmentMove v
+                        where v.householdId = :householdId and v.transactionId = t.id))
             """;
 
     String ROW =
@@ -94,6 +97,8 @@ public interface CheckInLedgerRepository extends Repository<Transaction, UUID> {
                       and
                     """
                     + NOT_SPLIT
+                    + " and"
+                    + MovedRows.NOT_MOVED
                     + """
                     order by t.date desc, t.id desc
                     """)
@@ -117,7 +122,9 @@ public interface CheckInLedgerRepository extends Repository<Transaction, UUID> {
               and t.date >= :from and t.date <= :to
               and
             """
-                    + NOT_SPLIT)
+                    + NOT_SPLIT
+                    + " and"
+                    + MovedRows.NOT_MOVED)
     long countUncategorised(
             @Param("householdId") UUID householdId,
             @Param("currency") String currency,
@@ -159,6 +166,9 @@ public interface CheckInLedgerRepository extends Repository<Transaction, UUID> {
                       and t.balanceCorrection = false
                       and t.amount > 0
                       and t.date >= :from and t.date <= :to
+                      and"""
+                    + MovedRows.NOT_MOVED
+                    + """
                     order by t.date asc, t.id asc
                     """)
     List<LedgerRow> inflows(
@@ -191,6 +201,9 @@ public interface CheckInLedgerRepository extends Repository<Transaction, UUID> {
               and t.amount < 0
               and t.payeeId in :payeeIds
               and t.date >= :from and t.date <= :to
+              and"""
+                    + MovedRows.NOT_MOVED
+                    + """
             order by t.date desc, t.id desc
             """)
     List<HistoryRow> payeeHistory(
@@ -212,7 +225,8 @@ public interface CheckInLedgerRepository extends Repository<Transaction, UUID> {
               and t.transferGroupId is null
               and t.balanceCorrection = false
               and t.date >= :from and t.date <= :to
-            """)
+              and"""
+                    + MovedRows.NOT_MOVED)
     long countInOtherCurrencies(
             @Param("householdId") UUID householdId,
             @Param("currency") String currency,

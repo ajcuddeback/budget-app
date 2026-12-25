@@ -27,6 +27,7 @@ import com.budgetowl.imports.service.ImportDecisions.CardPart;
 import com.budgetowl.imports.service.ImportDecisions.RowAnswer;
 import com.budgetowl.imports.service.ImportDecisions.RowCard;
 import com.budgetowl.imports.service.ImportDecisions.Same;
+import com.budgetowl.investmove.service.InvestmentMoveService;
 import com.budgetowl.rule.domain.RuleMatcher.Candidate;
 import com.budgetowl.rule.service.RuleBook;
 import com.budgetowl.transaction.domain.Transaction;
@@ -98,6 +99,7 @@ public class ImportWriter {
     private final ImportCardWriter cardWriter;
     private final ApplicationEventPublisher events;
     private final RuleBook ruleBook;
+    private final InvestmentMoveService investmentMoves;
 
     /**
      * Eleven collaborators, above the style guide's "about five": three are the parts of rule 13
@@ -116,7 +118,9 @@ public class ImportWriter {
             ImportAdopter adopter,
             ImportCardWriter cardWriter,
             ApplicationEventPublisher events,
-            RuleBook ruleBook) {
+            RuleBook ruleBook,
+            InvestmentMoveService investmentMoves) {
+        this.investmentMoves = investmentMoves;
         this.accounts = accounts;
         this.batches = batches;
         this.ledger = ledger;
@@ -354,6 +358,7 @@ public class ImportWriter {
 
             Transaction last = null;
             List<UUID> plainRows = new ArrayList<>();
+            Map<Transaction, UUID> toMove = new java.util.LinkedHashMap<>();
             for (Classified row : ordinary) {
                 Transaction plain = transactionFor(account, batch, row, payeeIds);
                 Candidate rule = placed.get(row.row().record());
@@ -367,11 +372,25 @@ public class ImportWriter {
                     }
                 }
                 last = ledger.save(plain);
-                plainRows.add(last.id());
+                if (rule != null && rule.investmentId() != null) {
+                    toMove.put(last, rule.investmentId());
+                } else {
+                    plainRows.add(last.id());
+                }
             }
             if (last != null) {
                 ledger.saveAndFlush(last);
             }
+            // A rule may file a row as money moved to or from an investment (#161), once it is
+            // written. Never waiting for an investment a member holds: this import holds its
+            // account, and a row it cannot file now is left for a person.
+            toMove.forEach(
+                    (filedRow, investment) -> {
+                        if (!investmentMoves.fileByRule(
+                                householdId, investment, filedRow, null, false)) {
+                            plainRows.add(filedRow.id());
+                        }
+                    });
             Map<Integer, Transaction> toPair = new HashMap<>();
             for (Pairing pairing : pairings) {
                 Transaction line = transactionFor(account, batch, pairing.line(), Map.of());

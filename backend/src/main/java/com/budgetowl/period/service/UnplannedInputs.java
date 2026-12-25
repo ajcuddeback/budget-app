@@ -17,18 +17,31 @@ import java.util.Objects;
  * @param groups the month's rows no plan record owns, by day and category
  * @param items the largest unowned outflows, largest first
  * @param goalWithdrawals what was taken out of goals in the month, zero or positive
+ * @param movedToInvestments what the month moved into investments less what came out of them, zero
+ *     or positive (#161): not spending, but not free to spend either
  */
 public record UnplannedInputs(
         Currency currency,
         List<SpendingGroup> groups,
         List<SpendingItem> items,
-        BigDecimal goalWithdrawals) {
+        BigDecimal goalWithdrawals,
+        BigDecimal movedToInvestments) {
 
     public UnplannedInputs {
         Objects.requireNonNull(currency, "currency");
         groups = List.copyOf(groups);
         items = List.copyOf(items);
         Objects.requireNonNull(goalWithdrawals, "goalWithdrawals");
+        Objects.requireNonNull(movedToInvestments, "movedToInvestments");
+    }
+
+    /** With nothing moved to investments. */
+    public UnplannedInputs(
+            Currency currency,
+            List<SpendingGroup> groups,
+            List<SpendingItem> items,
+            BigDecimal goalWithdrawals) {
+        this(currency, groups, items, goalWithdrawals, BigDecimal.ZERO);
     }
 
     @Override

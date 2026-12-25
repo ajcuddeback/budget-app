@@ -71,6 +71,13 @@
               <span class="row-sep" aria-hidden="true">·</span>
               <span class="needs-category">{{ 'transactions.needsCategory' | t }}</span>
             }
+          } @else if (transaction.investment; as moved) {
+            <!-- Money moved to or from an investment (#161): neither spending nor income, so it
+                 needs no category. Opens the investment. -->
+            <a class="row-category" [routerLink]="['/assets', moved.assetId, 'holdings']">{{
+              (moved.kind === 'CONTRIBUTION' ? 'moves.row.movedTo' : 'moves.row.cameFrom')
+                | t: { name: moved.name }
+            }}</a>
           } @else if (transaction.categoryName) {
             <span class="row-category">
               @if (transaction.categoryParentName) {

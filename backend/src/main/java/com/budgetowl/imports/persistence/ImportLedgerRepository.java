@@ -69,6 +69,17 @@ public interface ImportLedgerRepository extends Repository<Transaction, UUID> {
             """)
     long countRemovable(@Param("householdId") UUID householdId, @Param("batchId") UUID batchId);
 
+    /** The rows an undo would remove, by id: what money moved must take back first (#161). */
+    @Query(
+            """
+            select t.id from Transaction t
+            where t.householdId = :householdId
+              and t.importBatchId = :batchId
+              and t.transferGroupId is null
+            """)
+    List<UUID> findRemovableIds(
+            @Param("householdId") UUID householdId, @Param("batchId") UUID batchId);
+
     /**
      * Undo: the batch's rows that are not transfer legs. A row since paired into a transfer stays,
      * because removing one leg would leave money that left one account and arrived nowhere.
@@ -153,6 +164,8 @@ public interface ImportLedgerRepository extends Repository<Transaction, UUID> {
                                  and g.recordedTransaction = true)
               and not exists (select 1 from CardCashBack k
                                where k.householdId = :householdId and k.transactionId = t.id)
+              and not exists (select 1 from InvestmentMove v
+                               where v.householdId = :householdId and v.transactionId = t.id)
             order by t.date asc, t.createdAt asc, t.id asc
             """)
     List<PairCandidate> findUnpairedBetween(

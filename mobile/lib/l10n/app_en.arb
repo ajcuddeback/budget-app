@@ -6315,6 +6315,10 @@
   "@bills_suggest_whichBill": {
     "description": "Web en.json \"bills.suggest.whichBill\"."
   },
+  "bills_summary_movedToInvestments": "Moved to investments",
+  "@bills_summary_movedToInvestments": {
+    "description": "Web en.json \"bills.summary.movedToInvestments\"."
+  },
   "bills_surprising": "Not what was budgeted",
   "@bills_surprising": {
     "description": "Web en.json \"bills.surprising\"."
@@ -13137,6 +13141,19 @@
   "@error_investment_bank_valued": {
     "description": "Web en.json \"error.investment-bank-valued\"."
   },
+  "error_investment_move_already_filed": "Your bank's row from {date} is already filed here.",
+  "@error_investment_move_already_filed": {
+    "description": "Web en.json \"error.investment-move-already-filed\".",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "error_investment_move_settled": "This is matched to your bank, so undo isn't possible here. Delete it in Transactions.",
+  "@error_investment_move_settled": {
+    "description": "Web en.json \"error.investment-move-settled\"."
+  },
   "error_investment_position_exists": "This investment already holds that.",
   "@error_investment_position_exists": {
     "description": "Web en.json \"error.investment-position-exists\"."
@@ -17342,6 +17359,275 @@
   "@more_title": {
     "description": "Mobile only (l10n/mobile.en.json \"more.title\")."
   },
+  "moves_added": "Added from {account}",
+  "@moves_added": {
+    "description": "Web en.json \"moves.added\".",
+    "placeholders": {
+      "account": {
+        "type": "String"
+      }
+    }
+  },
+  "moves_addedNotice": "Added {amount} from {account}.",
+  "@moves_addedNotice": {
+    "description": "Web en.json \"moves.addedNotice\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "account": {
+        "type": "String"
+      }
+    }
+  },
+  "moves_field_cameFrom": "Came from an investment",
+  "@moves_field_cameFrom": {
+    "description": "Web en.json \"moves.field.cameFrom\"."
+  },
+  "moves_field_movedTo": "Moved to an investment",
+  "@moves_field_movedTo": {
+    "description": "Web en.json \"moves.field.movedTo\"."
+  },
+  "moves_field_recorded": "Added from the investment. Undo it there.",
+  "@moves_field_recorded": {
+    "description": "Web en.json \"moves.field.recorded\"."
+  },
+  "moves_filed": "Saved. It's money moved, not spending or income.",
+  "@moves_filed": {
+    "description": "Web en.json \"moves.filed\"."
+  },
+  "moves_growth": "Since {date} you put in {putIn}, took out {takenOut}, and it grew {growth} (worked out).",
+  "@moves_growth": {
+    "description": "Web en.json \"moves.growth\".",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "putIn": {
+        "type": "String"
+      },
+      "takenOut": {
+        "type": "String"
+      },
+      "growth": {
+        "type": "String"
+      }
+    }
+  },
+  "moves_growthDown": "Since {date} you put in {putIn}, took out {takenOut}, and it fell {growth} (worked out).",
+  "@moves_growthDown": {
+    "description": "Web en.json \"moves.growthDown\".",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "putIn": {
+        "type": "String"
+      },
+      "takenOut": {
+        "type": "String"
+      },
+      "growth": {
+        "type": "String"
+      }
+    }
+  },
+  "moves_growthNone": "Since {date} you put in {putIn} and took out {takenOut}.",
+  "@moves_growthNone": {
+    "description": "Web en.json \"moves.growthNone\".",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "putIn": {
+        "type": "String"
+      },
+      "takenOut": {
+        "type": "String"
+      }
+    }
+  },
+  "moves_notAMove": "Not an investment move",
+  "@moves_notAMove": {
+    "description": "Web en.json \"moves.notAMove\"."
+  },
+  "moves_open": "Add or take out money",
+  "@moves_open": {
+    "description": "Web en.json \"moves.open\"."
+  },
+  "moves_row_cameFrom": "Came from {name}",
+  "@moves_row_cameFrom": {
+    "description": "Web en.json \"moves.row.cameFrom\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "moves_row_movedTo": "Moved to {name}",
+  "@moves_row_movedTo": {
+    "description": "Web en.json \"moves.row.movedTo\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "moves_rule_CASH_LINE": "Its cash goes up or down by this.",
+  "@moves_rule_CASH_LINE": {
+    "description": "Web en.json \"moves.rule.CASH_LINE\"."
+  },
+  "moves_rule_FROM_BANK": "Value comes from your bank. This only files the money.",
+  "@moves_rule_FROM_BANK": {
+    "description": "Web en.json \"moves.rule.FROM_BANK\"."
+  },
+  "moves_rule_VALUE_ENTRY": "Value updated by this.",
+  "@moves_rule_VALUE_ENTRY": {
+    "description": "Web en.json \"moves.rule.VALUE_ENTRY\"."
+  },
+  "moves_ruleOption": "Money moved: {name}",
+  "@moves_ruleOption": {
+    "description": "Web en.json \"moves.ruleOption\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "moves_sheet_add": "Add money",
+  "@moves_sheet_add": {
+    "description": "Web en.json \"moves.sheet.add\"."
+  },
+  "moves_sheet_amount": "Amount ({currency})",
+  "@moves_sheet_amount": {
+    "description": "Web en.json \"moves.sheet.amount\".",
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "moves_sheet_chooseAccount": "Choose an account",
+  "@moves_sheet_chooseAccount": {
+    "description": "Web en.json \"moves.sheet.chooseAccount\"."
+  },
+  "moves_sheet_chooseInvestment": "Choose an investment",
+  "@moves_sheet_chooseInvestment": {
+    "description": "Web en.json \"moves.sheet.chooseInvestment\"."
+  },
+  "moves_sheet_date": "Date",
+  "@moves_sheet_date": {
+    "description": "Web en.json \"moves.sheet.date\"."
+  },
+  "moves_sheet_direction": "Which way",
+  "@moves_sheet_direction": {
+    "description": "Web en.json \"moves.sheet.direction\"."
+  },
+  "moves_sheet_from": "From",
+  "@moves_sheet_from": {
+    "description": "Web en.json \"moves.sheet.from\"."
+  },
+  "moves_sheet_into": "Into",
+  "@moves_sheet_into": {
+    "description": "Web en.json \"moves.sheet.into\"."
+  },
+  "moves_sheet_investment": "Investment",
+  "@moves_sheet_investment": {
+    "description": "Web en.json \"moves.sheet.investment\"."
+  },
+  "moves_sheet_noAccounts": "No open account in {currency}.",
+  "@moves_sheet_noAccounts": {
+    "description": "Web en.json \"moves.sheet.noAccounts\".",
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "moves_sheet_none": "No investment in {currency} yet. Add one in Assets.",
+  "@moves_sheet_none": {
+    "description": "Web en.json \"moves.sheet.none\".",
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "moves_sheet_rowLede": "{amount} at {payee}. It won't count as spending or income.",
+  "@moves_sheet_rowLede": {
+    "description": "Web en.json \"moves.sheet.rowLede\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "payee": {
+        "type": "String"
+      }
+    }
+  },
+  "moves_sheet_saveAdd": "Add money",
+  "@moves_sheet_saveAdd": {
+    "description": "Web en.json \"moves.sheet.saveAdd\"."
+  },
+  "moves_sheet_saveTakeOut": "Take money out",
+  "@moves_sheet_saveTakeOut": {
+    "description": "Web en.json \"moves.sheet.saveTakeOut\"."
+  },
+  "moves_sheet_takeOut": "Take money out",
+  "@moves_sheet_takeOut": {
+    "description": "Web en.json \"moves.sheet.takeOut\"."
+  },
+  "moves_sheet_title": "Move money: {name}",
+  "@moves_sheet_title": {
+    "description": "Web en.json \"moves.sheet.title\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "moves_takenOut": "Taken out to {account}",
+  "@moves_takenOut": {
+    "description": "Web en.json \"moves.takenOut\".",
+    "placeholders": {
+      "account": {
+        "type": "String"
+      }
+    }
+  },
+  "moves_takenOutNotice": "Took {amount} out to {account}.",
+  "@moves_takenOutNotice": {
+    "description": "Web en.json \"moves.takenOutNotice\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "account": {
+        "type": "String"
+      }
+    }
+  },
+  "moves_undo": "Undo",
+  "@moves_undo": {
+    "description": "Web en.json \"moves.undo\"."
+  },
+  "moves_undoFor": "Undo {what}",
+  "@moves_undoFor": {
+    "description": "Web en.json \"moves.undoFor\".",
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "moves_undone": "Undone.",
+  "@moves_undone": {
+    "description": "Web en.json \"moves.undone\"."
+  },
+  "moves_unfiled": "It needs a category again.",
+  "@moves_unfiled": {
+    "description": "Web en.json \"moves.unfiled\"."
+  },
   "nav_accounts": "Accounts",
   "@nav_accounts": {
     "description": "Web en.json \"nav.accounts\"."
@@ -19961,6 +20247,19 @@
   "rules_moveUp": "Move up",
   "@rules_moveUp": {
     "description": "Web en.json \"rules.moveUp\"."
+  },
+  "rules_movedGroup": "Money moved to or from an investment",
+  "@rules_movedGroup": {
+    "description": "Web en.json \"rules.movedGroup\"."
+  },
+  "rules_movesTo": "Files it as money moved with {name}",
+  "@rules_movesTo": {
+    "description": "Web en.json \"rules.movesTo\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   },
   "rules_noCategory": "Don't change the category",
   "@rules_noCategory": {

@@ -102,6 +102,19 @@ public interface AssetValueRepository extends Repository<AssetValue, UUID> {
             @Param("assetId") UUID assetId,
             @Param("source") AssetValueSource source);
 
+    /**
+     * Every entry of one asset, oldest first, ties by created: the order every reader takes them in
+     * (#161, money moved works its entries out from this).
+     */
+    @Query(
+            """
+            select v from AssetValue v
+            where v.householdId = :householdId and v.assetId = :assetId
+            order by v.valueAsOf asc, v.createdAt asc, v.id asc
+            """)
+    List<AssetValue> findAllOrdered(
+            @Param("householdId") UUID householdId, @Param("assetId") UUID assetId);
+
     /** One entry of one asset of one household; any other combination is empty. */
     Optional<AssetValue> findByIdAndHouseholdIdAndAssetId(UUID id, UUID householdId, UUID assetId);
 

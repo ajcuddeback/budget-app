@@ -455,6 +455,66 @@ class TransactionSplitIT extends ApiTestBase {
     }
 
     @Test
+    void a_split_row_cannot_be_filed_to_an_investment_and_a_filed_row_cannot_be_split() {
+        // #96 with #161: a split row is several categories' spending, and money moved to an
+        // investment is neither spending nor income. Neither can become the other.
+        Household household = seedHousehold();
+        UUID account = createAccount(household.owner(), "Current", null);
+        String currency = household.owner().get("/api/accounts/" + account).stringField("currency");
+        ApiResponse created =
+                household
+                        .owner()
+                        .post(
+                                "/api/assets",
+                                "{\"name\":\"Robo\",\"kind\":\"INVESTMENT\",\"valuation\":\"MANUAL\",\"currency\":\"%s\",\"value\":\"1000.00\",\"valueAsOf\":\"%s\"}"
+                                        .formatted(currency, TODAY.minusDays(30)));
+        assertThat(created.status()).as(created.body()).isEqualTo(201);
+        UUID robo = UUID.fromString(created.stringField("id"));
+        UUID split = splitRow(household.owner(), account);
+        UUID filed = createTransaction(household.owner(), account, DATE, "-20.00", null);
+        ApiResponse fileFirst =
+                household
+                        .owner()
+                        .put(
+                                "/api/transactions/" + filed + "/investment-move",
+                                "{\"assetId\":\"%s\"}".formatted(robo));
+        assertThat(fileFirst.status()).as(fileFirst.body()).isEqualTo(200);
+
+        ApiResponse fileSplit =
+                household
+                        .owner()
+                        .put(
+                                "/api/transactions/" + split + "/investment-move",
+                                "{\"assetId\":\"%s\"}".formatted(robo));
+        ApiResponse splitFiled =
+                split(
+                        household.owner(),
+                        filed,
+                        versionOf(household.owner(), filed),
+                        lines("-10.00", groceries(), "-10.00", home()));
+
+        assertThat(fileSplit.status()).as(fileSplit.body()).isEqualTo(409);
+        assertThat(fileSplit.stringField("code")).isEqualTo("transaction-split");
+        assertThat(splitFiled.status()).as(splitFiled.body()).isEqualTo(409);
+        assertThat(splitFiled.stringField("code")).isEqualTo("transaction-split");
+        assertThat(splitFiled.stringField("reason")).isEqualTo("investment");
+        // Nothing moved: the split row keeps its lines and isn't money moved; the filed row is
+        // still one move, unsplit; the account holds both rows exactly as recorded (100.00 to
+        // start, less 100.00 and 20.00).
+        JsonNode splitRow = read(household.owner().get("/api/transactions/" + split));
+        assertThat(lineAmounts(splitRow)).hasSize(2);
+        assertThat(
+                        splitRow.path("investment").isMissingNode()
+                                || splitRow.path("investment").isNull())
+                .isTrue();
+        JsonNode filedRow = read(household.owner().get("/api/transactions/" + filed));
+        assertThat(lineAmounts(filedRow)).isEmpty();
+        assertThat(filedRow.path("investment").path("assetId").asString())
+                .isEqualTo(robo.toString());
+        assertThat(balanceOf(household.owner(), account)).isEqualTo("-20.0000");
+    }
+
+    @Test
     void a_split_row_cannot_be_paired_into_a_transfer() {
         Household household = seedHousehold();
         UUID current = createAccount(household.owner(), "Current", null);

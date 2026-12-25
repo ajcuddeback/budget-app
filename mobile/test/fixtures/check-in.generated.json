@@ -311,35 +311,6 @@
     "status" : 200,
     "body" : {
       "content" : [ {
-        "id" : "row-2026-08-21-chase-out-81.4",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-21",
-        "amount" : "-81.4000",
-        "currency" : "USD",
-        "payeeId" : "payee-uber-trip",
-        "payeeName" : "UBER *TRIP",
-        "categoryId" : null,
-        "categoryName" : null,
-        "categoryParentName" : null,
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "balanceCorrection" : false,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0,
-        "goal" : null,
-        "income" : null,
-        "planLink" : null,
-        "splits" : [ ],
-        "tags" : [ ]
-      }, {
         "id" : "row-2026-08-21-chase-out-38",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
@@ -367,7 +338,38 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
+      }, {
+        "id" : "row-2026-08-21-chase-out-81.4",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-21",
+        "amount" : "-81.4000",
+        "currency" : "USD",
+        "payeeId" : "payee-uber-trip",
+        "payeeName" : "UBER *TRIP",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "balanceCorrection" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null,
+        "income" : null,
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-20-chase-out-56",
         "accountId" : "acc-chase",
@@ -396,7 +398,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-20-chase-in-2620",
         "accountId" : "acc-chase",
@@ -425,7 +428,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-20-chase-out-94.1",
         "accountId" : "acc-chase",
@@ -454,7 +458,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-19-chase-out-71.99",
         "accountId" : "acc-chase",
@@ -483,7 +488,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-19-chase-out-18.5",
         "accountId" : "acc-chase",
@@ -512,36 +518,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
-      }, {
-        "id" : "row-2026-08-18-chase-out-156.7",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-18",
-        "amount" : "-156.7000",
-        "currency" : "USD",
-        "payeeId" : "payee-target",
-        "payeeName" : "Target",
-        "categoryId" : "cat-shopping",
-        "categoryName" : "Shopping",
-        "categoryParentName" : null,
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "balanceCorrection" : false,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0,
-        "goal" : null,
-        "income" : null,
-        "planLink" : null,
-        "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-18-chase-out-126",
         "accountId" : "acc-chase",
@@ -570,7 +548,38 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
+      }, {
+        "id" : "row-2026-08-18-chase-out-156.7",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-18",
+        "amount" : "-156.7000",
+        "currency" : "USD",
+        "payeeId" : "payee-target",
+        "payeeName" : "Target",
+        "categoryId" : "cat-shopping",
+        "categoryName" : "Shopping",
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "balanceCorrection" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null,
+        "income" : null,
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-17-chase-out-42.3",
         "accountId" : "acc-chase",
@@ -599,7 +608,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-16-chase-out-1650",
         "accountId" : "acc-chase",
@@ -632,7 +642,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-14-chase-out-80",
         "accountId" : "acc-chase",
@@ -661,7 +672,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-09-chase-out-230",
         "accountId" : "acc-chase",
@@ -690,7 +702,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-06-chase-out-210",
         "accountId" : "acc-chase",
@@ -724,7 +737,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-05-chase-in-2000",
         "accountId" : "acc-chase",
@@ -753,7 +767,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-03-chase-out-120.44",
         "accountId" : "acc-chase",
@@ -782,7 +797,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-07-20-chase-in-2620",
         "accountId" : "acc-chase",
@@ -811,7 +827,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-07-19-chase-out-71.99",
         "accountId" : "acc-chase",
@@ -840,7 +857,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-06-19-chase-out-71.99",
         "accountId" : "acc-chase",
@@ -869,7 +887,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       } ],
       "pageTotal" : "4120.5900",
       "pageTotalCurrency" : "USD",
@@ -1484,7 +1503,8 @@
           "goalWithdrawals" : "0.0000",
           "notCounted" : [ ]
         }
-      }
+      },
+      "movedToInvestments" : "0.0000"
     }
   }, {
     "state" : "not-started",
@@ -4331,35 +4351,6 @@
     "status" : 200,
     "body" : {
       "content" : [ {
-        "id" : "row-2026-08-21-chase-out-81.4",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-21",
-        "amount" : "-81.4000",
-        "currency" : "USD",
-        "payeeId" : "payee-uber-trip",
-        "payeeName" : "UBER *TRIP",
-        "categoryId" : null,
-        "categoryName" : null,
-        "categoryParentName" : null,
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "balanceCorrection" : false,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0,
-        "goal" : null,
-        "income" : null,
-        "planLink" : null,
-        "splits" : [ ],
-        "tags" : [ ]
-      }, {
         "id" : "row-2026-08-21-chase-out-38",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
@@ -4387,7 +4378,38 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
+      }, {
+        "id" : "row-2026-08-21-chase-out-81.4",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-21",
+        "amount" : "-81.4000",
+        "currency" : "USD",
+        "payeeId" : "payee-uber-trip",
+        "payeeName" : "UBER *TRIP",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "balanceCorrection" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null,
+        "income" : null,
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-20-chase-out-56",
         "accountId" : "acc-chase",
@@ -4416,7 +4438,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-20-chase-in-2620",
         "accountId" : "acc-chase",
@@ -4445,7 +4468,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-20-chase-out-94.1",
         "accountId" : "acc-chase",
@@ -4474,7 +4498,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-19-chase-out-71.99",
         "accountId" : "acc-chase",
@@ -4503,7 +4528,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-19-chase-out-18.5",
         "accountId" : "acc-chase",
@@ -4532,36 +4558,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
-      }, {
-        "id" : "row-2026-08-18-chase-out-156.7",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-18",
-        "amount" : "-156.7000",
-        "currency" : "USD",
-        "payeeId" : "payee-target",
-        "payeeName" : "Target",
-        "categoryId" : "cat-shopping",
-        "categoryName" : "Shopping",
-        "categoryParentName" : null,
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "balanceCorrection" : false,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0,
-        "goal" : null,
-        "income" : null,
-        "planLink" : null,
-        "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-18-chase-out-126",
         "accountId" : "acc-chase",
@@ -4590,7 +4588,38 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
+      }, {
+        "id" : "row-2026-08-18-chase-out-156.7",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-18",
+        "amount" : "-156.7000",
+        "currency" : "USD",
+        "payeeId" : "payee-target",
+        "payeeName" : "Target",
+        "categoryId" : "cat-shopping",
+        "categoryName" : "Shopping",
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "balanceCorrection" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null,
+        "income" : null,
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-17-chase-out-42.3",
         "accountId" : "acc-chase",
@@ -4619,7 +4648,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-16-chase-out-1650",
         "accountId" : "acc-chase",
@@ -4652,7 +4682,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-14-chase-out-80",
         "accountId" : "acc-chase",
@@ -4681,7 +4712,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-09-chase-out-230",
         "accountId" : "acc-chase",
@@ -4710,7 +4742,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-06-chase-out-210",
         "accountId" : "acc-chase",
@@ -4744,7 +4777,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-05-chase-in-2000",
         "accountId" : "acc-chase",
@@ -4773,7 +4807,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-03-chase-out-120.44",
         "accountId" : "acc-chase",
@@ -4802,7 +4837,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-07-20-chase-in-2620",
         "accountId" : "acc-chase",
@@ -4831,7 +4867,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-07-19-chase-out-71.99",
         "accountId" : "acc-chase",
@@ -4860,7 +4897,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-06-19-chase-out-71.99",
         "accountId" : "acc-chase",
@@ -4889,7 +4927,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       } ],
       "pageTotal" : "4120.5900",
       "pageTotalCurrency" : "USD",
@@ -5504,7 +5543,8 @@
           "goalWithdrawals" : "0.0000",
           "notCounted" : [ ]
         }
-      }
+      },
+      "movedToInvestments" : "0.0000"
     }
   }, {
     "state" : "viewer-not-started",
@@ -8806,35 +8846,6 @@
     "status" : 200,
     "body" : {
       "content" : [ {
-        "id" : "row-2026-08-21-chase-out-81.4",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-21",
-        "amount" : "-81.4000",
-        "currency" : "USD",
-        "payeeId" : "payee-uber-trip",
-        "payeeName" : "UBER *TRIP",
-        "categoryId" : null,
-        "categoryName" : null,
-        "categoryParentName" : null,
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "balanceCorrection" : false,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0,
-        "goal" : null,
-        "income" : null,
-        "planLink" : null,
-        "splits" : [ ],
-        "tags" : [ ]
-      }, {
         "id" : "row-2026-08-21-chase-out-38",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
@@ -8862,7 +8873,38 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
+      }, {
+        "id" : "row-2026-08-21-chase-out-81.4",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-21",
+        "amount" : "-81.4000",
+        "currency" : "USD",
+        "payeeId" : "payee-uber-trip",
+        "payeeName" : "UBER *TRIP",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "balanceCorrection" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null,
+        "income" : null,
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-20-chase-out-56",
         "accountId" : "acc-chase",
@@ -8891,7 +8933,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-20-chase-in-2620",
         "accountId" : "acc-chase",
@@ -8920,7 +8963,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-20-chase-out-94.1",
         "accountId" : "acc-chase",
@@ -8949,7 +8993,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-19-chase-out-71.99",
         "accountId" : "acc-chase",
@@ -8978,7 +9023,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-19-chase-out-18.5",
         "accountId" : "acc-chase",
@@ -9007,36 +9053,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
-      }, {
-        "id" : "row-2026-08-18-chase-out-156.7",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-18",
-        "amount" : "-156.7000",
-        "currency" : "USD",
-        "payeeId" : "payee-target",
-        "payeeName" : "Target",
-        "categoryId" : "cat-shopping",
-        "categoryName" : "Shopping",
-        "categoryParentName" : null,
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "balanceCorrection" : false,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0,
-        "goal" : null,
-        "income" : null,
-        "planLink" : null,
-        "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-18-chase-out-126",
         "accountId" : "acc-chase",
@@ -9065,7 +9083,38 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
+      }, {
+        "id" : "row-2026-08-18-chase-out-156.7",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-18",
+        "amount" : "-156.7000",
+        "currency" : "USD",
+        "payeeId" : "payee-target",
+        "payeeName" : "Target",
+        "categoryId" : "cat-shopping",
+        "categoryName" : "Shopping",
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "balanceCorrection" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null,
+        "income" : null,
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-17-chase-out-42.3",
         "accountId" : "acc-chase",
@@ -9094,7 +9143,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-16-chase-out-1650",
         "accountId" : "acc-chase",
@@ -9127,7 +9177,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-14-chase-out-80",
         "accountId" : "acc-chase",
@@ -9156,7 +9207,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-09-chase-out-230",
         "accountId" : "acc-chase",
@@ -9185,7 +9237,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-06-chase-out-210",
         "accountId" : "acc-chase",
@@ -9219,7 +9272,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-05-chase-in-2000",
         "accountId" : "acc-chase",
@@ -9248,7 +9302,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-03-chase-out-120.44",
         "accountId" : "acc-chase",
@@ -9277,7 +9332,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-07-20-chase-in-2620",
         "accountId" : "acc-chase",
@@ -9306,7 +9362,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-07-19-chase-out-71.99",
         "accountId" : "acc-chase",
@@ -9335,7 +9392,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-06-19-chase-out-71.99",
         "accountId" : "acc-chase",
@@ -9364,7 +9422,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       } ],
       "pageTotal" : "4120.5900",
       "pageTotalCurrency" : "USD",
@@ -9982,7 +10041,8 @@
           "goalWithdrawals" : "0.0000",
           "notCounted" : [ ]
         }
-      }
+      },
+      "movedToInvestments" : "0.0000"
     }
   }, {
     "state" : "draft",
@@ -12841,35 +12901,6 @@
     "status" : 200,
     "body" : {
       "content" : [ {
-        "id" : "row-2026-08-21-chase-out-81.4",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-21",
-        "amount" : "-81.4000",
-        "currency" : "USD",
-        "payeeId" : "payee-uber-trip",
-        "payeeName" : "UBER *TRIP",
-        "categoryId" : null,
-        "categoryName" : null,
-        "categoryParentName" : null,
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "balanceCorrection" : false,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0,
-        "goal" : null,
-        "income" : null,
-        "planLink" : null,
-        "splits" : [ ],
-        "tags" : [ ]
-      }, {
         "id" : "row-2026-08-21-chase-out-38",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
@@ -12897,7 +12928,38 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
+      }, {
+        "id" : "row-2026-08-21-chase-out-81.4",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-21",
+        "amount" : "-81.4000",
+        "currency" : "USD",
+        "payeeId" : "payee-uber-trip",
+        "payeeName" : "UBER *TRIP",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "balanceCorrection" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null,
+        "income" : null,
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-20-chase-out-56",
         "accountId" : "acc-chase",
@@ -12926,7 +12988,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-20-chase-in-2620",
         "accountId" : "acc-chase",
@@ -12955,7 +13018,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-20-chase-out-94.1",
         "accountId" : "acc-chase",
@@ -12984,7 +13048,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-19-chase-out-71.99",
         "accountId" : "acc-chase",
@@ -13013,7 +13078,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-19-chase-out-18.5",
         "accountId" : "acc-chase",
@@ -13042,36 +13108,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
-      }, {
-        "id" : "row-2026-08-18-chase-out-156.7",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-18",
-        "amount" : "-156.7000",
-        "currency" : "USD",
-        "payeeId" : "payee-target",
-        "payeeName" : "Target",
-        "categoryId" : "cat-shopping",
-        "categoryName" : "Shopping",
-        "categoryParentName" : null,
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "balanceCorrection" : false,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0,
-        "goal" : null,
-        "income" : null,
-        "planLink" : null,
-        "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-18-chase-out-126",
         "accountId" : "acc-chase",
@@ -13100,7 +13138,38 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
+      }, {
+        "id" : "row-2026-08-18-chase-out-156.7",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-18",
+        "amount" : "-156.7000",
+        "currency" : "USD",
+        "payeeId" : "payee-target",
+        "payeeName" : "Target",
+        "categoryId" : "cat-shopping",
+        "categoryName" : "Shopping",
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "balanceCorrection" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null,
+        "income" : null,
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-17-chase-out-42.3",
         "accountId" : "acc-chase",
@@ -13129,7 +13198,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-16-chase-out-1650",
         "accountId" : "acc-chase",
@@ -13162,7 +13232,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-14-chase-out-80",
         "accountId" : "acc-chase",
@@ -13191,7 +13262,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-09-chase-out-230",
         "accountId" : "acc-chase",
@@ -13220,7 +13292,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-06-chase-out-210",
         "accountId" : "acc-chase",
@@ -13254,7 +13327,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-05-chase-in-2000",
         "accountId" : "acc-chase",
@@ -13283,7 +13357,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-03-chase-out-120.44",
         "accountId" : "acc-chase",
@@ -13312,7 +13387,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-07-20-chase-in-2620",
         "accountId" : "acc-chase",
@@ -13341,7 +13417,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-07-19-chase-out-71.99",
         "accountId" : "acc-chase",
@@ -13370,7 +13447,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-06-19-chase-out-71.99",
         "accountId" : "acc-chase",
@@ -13399,7 +13477,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       } ],
       "pageTotal" : "4120.5900",
       "pageTotalCurrency" : "USD",
@@ -14014,7 +14093,8 @@
           "goalWithdrawals" : "0.0000",
           "notCounted" : [ ]
         }
-      }
+      },
+      "movedToInvestments" : "0.0000"
     }
   }, {
     "state" : "discarded",
@@ -17300,35 +17380,6 @@
     "status" : 200,
     "body" : {
       "content" : [ {
-        "id" : "row-2026-08-21-chase-out-81.4",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-21",
-        "amount" : "-81.4000",
-        "currency" : "USD",
-        "payeeId" : "payee-uber-trip",
-        "payeeName" : "UBER *TRIP",
-        "categoryId" : null,
-        "categoryName" : null,
-        "categoryParentName" : null,
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "balanceCorrection" : false,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0,
-        "goal" : null,
-        "income" : null,
-        "planLink" : null,
-        "splits" : [ ],
-        "tags" : [ ]
-      }, {
         "id" : "row-2026-08-21-chase-out-38",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
@@ -17356,7 +17407,38 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
+      }, {
+        "id" : "row-2026-08-21-chase-out-81.4",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-21",
+        "amount" : "-81.4000",
+        "currency" : "USD",
+        "payeeId" : "payee-uber-trip",
+        "payeeName" : "UBER *TRIP",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "balanceCorrection" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null,
+        "income" : null,
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-20-chase-out-56",
         "accountId" : "acc-chase",
@@ -17385,7 +17467,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-20-chase-in-2620",
         "accountId" : "acc-chase",
@@ -17414,7 +17497,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-20-chase-out-94.1",
         "accountId" : "acc-chase",
@@ -17443,7 +17527,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-19-chase-out-71.99",
         "accountId" : "acc-chase",
@@ -17472,7 +17557,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-19-chase-out-18.5",
         "accountId" : "acc-chase",
@@ -17501,36 +17587,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
-      }, {
-        "id" : "row-2026-08-18-chase-out-156.7",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-18",
-        "amount" : "-156.7000",
-        "currency" : "USD",
-        "payeeId" : "payee-target",
-        "payeeName" : "Target",
-        "categoryId" : "cat-shopping",
-        "categoryName" : "Shopping",
-        "categoryParentName" : null,
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "balanceCorrection" : false,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0,
-        "goal" : null,
-        "income" : null,
-        "planLink" : null,
-        "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-18-chase-out-126",
         "accountId" : "acc-chase",
@@ -17559,7 +17617,38 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
+      }, {
+        "id" : "row-2026-08-18-chase-out-156.7",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-18",
+        "amount" : "-156.7000",
+        "currency" : "USD",
+        "payeeId" : "payee-target",
+        "payeeName" : "Target",
+        "categoryId" : "cat-shopping",
+        "categoryName" : "Shopping",
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "balanceCorrection" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null,
+        "income" : null,
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-17-chase-out-42.3",
         "accountId" : "acc-chase",
@@ -17588,7 +17677,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-16-chase-out-1650",
         "accountId" : "acc-chase",
@@ -17621,7 +17711,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-14-chase-out-80",
         "accountId" : "acc-chase",
@@ -17650,7 +17741,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-09-chase-out-230",
         "accountId" : "acc-chase",
@@ -17679,7 +17771,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-06-chase-out-210",
         "accountId" : "acc-chase",
@@ -17713,7 +17806,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-05-chase-in-2000",
         "accountId" : "acc-chase",
@@ -17742,7 +17836,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-03-chase-out-120.44",
         "accountId" : "acc-chase",
@@ -17771,7 +17866,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-07-20-chase-in-2620",
         "accountId" : "acc-chase",
@@ -17800,7 +17896,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-07-19-chase-out-71.99",
         "accountId" : "acc-chase",
@@ -17829,7 +17926,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-06-19-chase-out-71.99",
         "accountId" : "acc-chase",
@@ -17858,7 +17956,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       } ],
       "pageTotal" : "4120.5900",
       "pageTotalCurrency" : "USD",
@@ -18476,7 +18575,8 @@
           "goalWithdrawals" : "0.0000",
           "notCounted" : [ ]
         }
-      }
+      },
+      "movedToInvestments" : "0.0000"
     }
   }, {
     "state" : "started",
@@ -21788,35 +21888,6 @@
     "status" : 200,
     "body" : {
       "content" : [ {
-        "id" : "row-2026-08-21-chase-out-81.4",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-21",
-        "amount" : "-81.4000",
-        "currency" : "USD",
-        "payeeId" : "payee-uber-trip",
-        "payeeName" : "UBER *TRIP",
-        "categoryId" : null,
-        "categoryName" : null,
-        "categoryParentName" : null,
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "balanceCorrection" : false,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0,
-        "goal" : null,
-        "income" : null,
-        "planLink" : null,
-        "splits" : [ ],
-        "tags" : [ ]
-      }, {
         "id" : "row-2026-08-21-chase-out-38",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
@@ -21844,7 +21915,38 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
+      }, {
+        "id" : "row-2026-08-21-chase-out-81.4",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-21",
+        "amount" : "-81.4000",
+        "currency" : "USD",
+        "payeeId" : "payee-uber-trip",
+        "payeeName" : "UBER *TRIP",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "balanceCorrection" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null,
+        "income" : null,
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-20-chase-out-56",
         "accountId" : "acc-chase",
@@ -21873,7 +21975,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-20-chase-in-2620",
         "accountId" : "acc-chase",
@@ -21902,7 +22005,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-20-chase-out-94.1",
         "accountId" : "acc-chase",
@@ -21931,7 +22035,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-19-chase-out-71.99",
         "accountId" : "acc-chase",
@@ -21960,7 +22065,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-19-chase-out-18.5",
         "accountId" : "acc-chase",
@@ -21989,36 +22095,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
-      }, {
-        "id" : "row-2026-08-18-chase-out-156.7",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-18",
-        "amount" : "-156.7000",
-        "currency" : "USD",
-        "payeeId" : "payee-target",
-        "payeeName" : "Target",
-        "categoryId" : "cat-shopping",
-        "categoryName" : "Shopping",
-        "categoryParentName" : null,
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "balanceCorrection" : false,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0,
-        "goal" : null,
-        "income" : null,
-        "planLink" : null,
-        "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-18-chase-out-126",
         "accountId" : "acc-chase",
@@ -22047,7 +22125,38 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
+      }, {
+        "id" : "row-2026-08-18-chase-out-156.7",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-18",
+        "amount" : "-156.7000",
+        "currency" : "USD",
+        "payeeId" : "payee-target",
+        "payeeName" : "Target",
+        "categoryId" : "cat-shopping",
+        "categoryName" : "Shopping",
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "balanceCorrection" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null,
+        "income" : null,
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-17-chase-out-42.3",
         "accountId" : "acc-chase",
@@ -22076,7 +22185,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-16-chase-out-1650",
         "accountId" : "acc-chase",
@@ -22109,7 +22219,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-14-chase-out-80",
         "accountId" : "acc-chase",
@@ -22138,7 +22249,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-09-chase-out-230",
         "accountId" : "acc-chase",
@@ -22167,7 +22279,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-06-chase-out-210",
         "accountId" : "acc-chase",
@@ -22201,7 +22314,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-05-chase-in-2000",
         "accountId" : "acc-chase",
@@ -22230,7 +22344,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-03-chase-out-120.44",
         "accountId" : "acc-chase",
@@ -22259,7 +22374,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-07-20-chase-in-2620",
         "accountId" : "acc-chase",
@@ -22288,7 +22404,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-07-19-chase-out-71.99",
         "accountId" : "acc-chase",
@@ -22317,7 +22434,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-06-19-chase-out-71.99",
         "accountId" : "acc-chase",
@@ -22346,7 +22464,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       } ],
       "pageTotal" : "4120.5900",
       "pageTotalCurrency" : "USD",
@@ -22985,7 +23104,8 @@
           "goalWithdrawals" : "0.0000",
           "notCounted" : [ ]
         }
-      }
+      },
+      "movedToInvestments" : "0.0000"
     }
   }, {
     "state" : "prepaid",
@@ -25877,35 +25997,6 @@
     "status" : 200,
     "body" : {
       "content" : [ {
-        "id" : "row-2026-08-21-chase-out-81.4",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-21",
-        "amount" : "-81.4000",
-        "currency" : "USD",
-        "payeeId" : "payee-uber-trip",
-        "payeeName" : "UBER *TRIP",
-        "categoryId" : null,
-        "categoryName" : null,
-        "categoryParentName" : null,
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "balanceCorrection" : false,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0,
-        "goal" : null,
-        "income" : null,
-        "planLink" : null,
-        "splits" : [ ],
-        "tags" : [ ]
-      }, {
         "id" : "row-2026-08-21-chase-out-38",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
@@ -25933,7 +26024,38 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
+      }, {
+        "id" : "row-2026-08-21-chase-out-81.4",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-21",
+        "amount" : "-81.4000",
+        "currency" : "USD",
+        "payeeId" : "payee-uber-trip",
+        "payeeName" : "UBER *TRIP",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "balanceCorrection" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null,
+        "income" : null,
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-20-chase-out-56",
         "accountId" : "acc-chase",
@@ -25962,7 +26084,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-20-chase-in-2620",
         "accountId" : "acc-chase",
@@ -25991,7 +26114,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-20-chase-out-94.1",
         "accountId" : "acc-chase",
@@ -26020,7 +26144,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-19-chase-out-71.99",
         "accountId" : "acc-chase",
@@ -26049,7 +26174,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-19-chase-out-18.5",
         "accountId" : "acc-chase",
@@ -26078,36 +26204,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
-      }, {
-        "id" : "row-2026-08-18-chase-out-156.7",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-18",
-        "amount" : "-156.7000",
-        "currency" : "USD",
-        "payeeId" : "payee-target",
-        "payeeName" : "Target",
-        "categoryId" : "cat-shopping",
-        "categoryName" : "Shopping",
-        "categoryParentName" : null,
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "balanceCorrection" : false,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0,
-        "goal" : null,
-        "income" : null,
-        "planLink" : null,
-        "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-18-chase-out-126",
         "accountId" : "acc-chase",
@@ -26136,7 +26234,38 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
+      }, {
+        "id" : "row-2026-08-18-chase-out-156.7",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-18",
+        "amount" : "-156.7000",
+        "currency" : "USD",
+        "payeeId" : "payee-target",
+        "payeeName" : "Target",
+        "categoryId" : "cat-shopping",
+        "categoryName" : "Shopping",
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "balanceCorrection" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null,
+        "income" : null,
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-17-chase-out-42.3",
         "accountId" : "acc-chase",
@@ -26165,7 +26294,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-16-chase-out-1650",
         "accountId" : "acc-chase",
@@ -26198,7 +26328,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-14-chase-out-80",
         "accountId" : "acc-chase",
@@ -26227,7 +26358,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-09-chase-out-230",
         "accountId" : "acc-chase",
@@ -26256,7 +26388,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-06-chase-out-210",
         "accountId" : "acc-chase",
@@ -26290,7 +26423,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-05-chase-in-2000",
         "accountId" : "acc-chase",
@@ -26319,7 +26453,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-03-chase-out-120.44",
         "accountId" : "acc-chase",
@@ -26348,7 +26483,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-07-20-chase-in-2620",
         "accountId" : "acc-chase",
@@ -26377,7 +26513,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-07-19-chase-out-71.99",
         "accountId" : "acc-chase",
@@ -26406,7 +26543,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-06-19-chase-out-71.99",
         "accountId" : "acc-chase",
@@ -26435,7 +26573,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       } ],
       "pageTotal" : "4120.5900",
       "pageTotalCurrency" : "USD",
@@ -27077,7 +27216,8 @@
           "goalWithdrawals" : "0.0000",
           "notCounted" : [ ]
         }
-      }
+      },
+      "movedToInvestments" : "0.0000"
     }
   }, {
     "state" : "received",
@@ -30436,35 +30576,6 @@
     "status" : 200,
     "body" : {
       "content" : [ {
-        "id" : "row-2026-08-21-chase-out-81.4",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-21",
-        "amount" : "-81.4000",
-        "currency" : "USD",
-        "payeeId" : "payee-uber-trip",
-        "payeeName" : "UBER *TRIP",
-        "categoryId" : null,
-        "categoryName" : null,
-        "categoryParentName" : null,
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "balanceCorrection" : false,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0,
-        "goal" : null,
-        "income" : null,
-        "planLink" : null,
-        "splits" : [ ],
-        "tags" : [ ]
-      }, {
         "id" : "row-2026-08-21-chase-out-38",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
@@ -30492,7 +30603,38 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
+      }, {
+        "id" : "row-2026-08-21-chase-out-81.4",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-21",
+        "amount" : "-81.4000",
+        "currency" : "USD",
+        "payeeId" : "payee-uber-trip",
+        "payeeName" : "UBER *TRIP",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "balanceCorrection" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null,
+        "income" : null,
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-20-chase-out-56",
         "accountId" : "acc-chase",
@@ -30521,7 +30663,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-20-chase-in-2620",
         "accountId" : "acc-chase",
@@ -30550,7 +30693,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-20-chase-out-94.1",
         "accountId" : "acc-chase",
@@ -30579,7 +30723,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-19-chase-out-71.99",
         "accountId" : "acc-chase",
@@ -30608,7 +30753,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-19-chase-out-18.5",
         "accountId" : "acc-chase",
@@ -30637,36 +30783,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
-      }, {
-        "id" : "row-2026-08-18-chase-out-156.7",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-18",
-        "amount" : "-156.7000",
-        "currency" : "USD",
-        "payeeId" : "payee-target",
-        "payeeName" : "Target",
-        "categoryId" : "cat-shopping",
-        "categoryName" : "Shopping",
-        "categoryParentName" : null,
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "balanceCorrection" : false,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0,
-        "goal" : null,
-        "income" : null,
-        "planLink" : null,
-        "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-18-chase-out-126",
         "accountId" : "acc-chase",
@@ -30695,7 +30813,38 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
+      }, {
+        "id" : "row-2026-08-18-chase-out-156.7",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-18",
+        "amount" : "-156.7000",
+        "currency" : "USD",
+        "payeeId" : "payee-target",
+        "payeeName" : "Target",
+        "categoryId" : "cat-shopping",
+        "categoryName" : "Shopping",
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "balanceCorrection" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null,
+        "income" : null,
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-17-chase-out-42.3",
         "accountId" : "acc-chase",
@@ -30724,7 +30873,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-16-chase-out-1650",
         "accountId" : "acc-chase",
@@ -30757,7 +30907,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-14-chase-out-80",
         "accountId" : "acc-chase",
@@ -30786,7 +30937,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-09-chase-out-230",
         "accountId" : "acc-chase",
@@ -30815,7 +30967,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-06-chase-out-210",
         "accountId" : "acc-chase",
@@ -30849,7 +31002,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-05-chase-in-2000",
         "accountId" : "acc-chase",
@@ -30878,7 +31032,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-03-chase-out-120.44",
         "accountId" : "acc-chase",
@@ -30907,7 +31062,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-07-20-chase-in-2620",
         "accountId" : "acc-chase",
@@ -30936,7 +31092,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-07-19-chase-out-71.99",
         "accountId" : "acc-chase",
@@ -30965,7 +31122,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-06-19-chase-out-71.99",
         "accountId" : "acc-chase",
@@ -30994,7 +31152,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       } ],
       "pageTotal" : "4120.5900",
       "pageTotalCurrency" : "USD",
@@ -31654,7 +31813,8 @@
           "goalWithdrawals" : "0.0000",
           "notCounted" : [ ]
         }
-      }
+      },
+      "movedToInvestments" : "0.0000"
     }
   }, {
     "state" : "filed-blue",
@@ -35032,35 +35192,6 @@
     "status" : 200,
     "body" : {
       "content" : [ {
-        "id" : "row-2026-08-21-chase-out-81.4",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-21",
-        "amount" : "-81.4000",
-        "currency" : "USD",
-        "payeeId" : "payee-uber-trip",
-        "payeeName" : "UBER *TRIP",
-        "categoryId" : null,
-        "categoryName" : null,
-        "categoryParentName" : null,
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "balanceCorrection" : false,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0,
-        "goal" : null,
-        "income" : null,
-        "planLink" : null,
-        "splits" : [ ],
-        "tags" : [ ]
-      }, {
         "id" : "row-2026-08-21-chase-out-38",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
@@ -35088,7 +35219,38 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
+      }, {
+        "id" : "row-2026-08-21-chase-out-81.4",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-21",
+        "amount" : "-81.4000",
+        "currency" : "USD",
+        "payeeId" : "payee-uber-trip",
+        "payeeName" : "UBER *TRIP",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "balanceCorrection" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null,
+        "income" : null,
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-20-chase-out-56",
         "accountId" : "acc-chase",
@@ -35117,7 +35279,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-20-chase-in-2620",
         "accountId" : "acc-chase",
@@ -35146,7 +35309,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-20-chase-out-94.1",
         "accountId" : "acc-chase",
@@ -35175,7 +35339,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-19-chase-out-71.99",
         "accountId" : "acc-chase",
@@ -35204,7 +35369,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-19-chase-out-18.5",
         "accountId" : "acc-chase",
@@ -35233,36 +35399,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
-      }, {
-        "id" : "row-2026-08-18-chase-out-156.7",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-18",
-        "amount" : "-156.7000",
-        "currency" : "USD",
-        "payeeId" : "payee-target",
-        "payeeName" : "Target",
-        "categoryId" : "cat-shopping",
-        "categoryName" : "Shopping",
-        "categoryParentName" : null,
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "balanceCorrection" : false,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0,
-        "goal" : null,
-        "income" : null,
-        "planLink" : null,
-        "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-18-chase-out-126",
         "accountId" : "acc-chase",
@@ -35291,7 +35429,38 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
+      }, {
+        "id" : "row-2026-08-18-chase-out-156.7",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-18",
+        "amount" : "-156.7000",
+        "currency" : "USD",
+        "payeeId" : "payee-target",
+        "payeeName" : "Target",
+        "categoryId" : "cat-shopping",
+        "categoryName" : "Shopping",
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "balanceCorrection" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null,
+        "income" : null,
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-17-chase-out-42.3",
         "accountId" : "acc-chase",
@@ -35320,7 +35489,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-16-chase-out-1650",
         "accountId" : "acc-chase",
@@ -35353,7 +35523,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-14-chase-out-80",
         "accountId" : "acc-chase",
@@ -35382,7 +35553,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-09-chase-out-230",
         "accountId" : "acc-chase",
@@ -35411,7 +35583,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-06-chase-out-210",
         "accountId" : "acc-chase",
@@ -35445,7 +35618,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-05-chase-in-2000",
         "accountId" : "acc-chase",
@@ -35474,7 +35648,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-03-chase-out-120.44",
         "accountId" : "acc-chase",
@@ -35503,7 +35678,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-07-20-chase-in-2620",
         "accountId" : "acc-chase",
@@ -35532,7 +35708,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-07-19-chase-out-71.99",
         "accountId" : "acc-chase",
@@ -35561,7 +35738,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-06-19-chase-out-71.99",
         "accountId" : "acc-chase",
@@ -35590,7 +35768,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       } ],
       "pageTotal" : "4120.5900",
       "pageTotalCurrency" : "USD",
@@ -36250,7 +36429,8 @@
           "goalWithdrawals" : "0.0000",
           "notCounted" : [ ]
         }
-      }
+      },
+      "movedToInvestments" : "0.0000"
     }
   }, {
     "state" : "remembered",
@@ -39648,35 +39828,6 @@
     "status" : 200,
     "body" : {
       "content" : [ {
-        "id" : "row-2026-08-21-chase-out-81.4",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-21",
-        "amount" : "-81.4000",
-        "currency" : "USD",
-        "payeeId" : "payee-uber-trip",
-        "payeeName" : "UBER *TRIP",
-        "categoryId" : null,
-        "categoryName" : null,
-        "categoryParentName" : null,
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "balanceCorrection" : false,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0,
-        "goal" : null,
-        "income" : null,
-        "planLink" : null,
-        "splits" : [ ],
-        "tags" : [ ]
-      }, {
         "id" : "row-2026-08-21-chase-out-38",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
@@ -39704,7 +39855,38 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
+      }, {
+        "id" : "row-2026-08-21-chase-out-81.4",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-21",
+        "amount" : "-81.4000",
+        "currency" : "USD",
+        "payeeId" : "payee-uber-trip",
+        "payeeName" : "UBER *TRIP",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "balanceCorrection" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null,
+        "income" : null,
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-20-chase-out-56",
         "accountId" : "acc-chase",
@@ -39733,7 +39915,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-20-chase-in-2620",
         "accountId" : "acc-chase",
@@ -39762,7 +39945,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-20-chase-out-94.1",
         "accountId" : "acc-chase",
@@ -39791,7 +39975,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-19-chase-out-71.99",
         "accountId" : "acc-chase",
@@ -39820,7 +40005,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-19-chase-out-18.5",
         "accountId" : "acc-chase",
@@ -39849,36 +40035,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
-      }, {
-        "id" : "row-2026-08-18-chase-out-156.7",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-18",
-        "amount" : "-156.7000",
-        "currency" : "USD",
-        "payeeId" : "payee-target",
-        "payeeName" : "Target",
-        "categoryId" : "cat-shopping",
-        "categoryName" : "Shopping",
-        "categoryParentName" : null,
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "balanceCorrection" : false,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0,
-        "goal" : null,
-        "income" : null,
-        "planLink" : null,
-        "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-18-chase-out-126",
         "accountId" : "acc-chase",
@@ -39907,7 +40065,38 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
+      }, {
+        "id" : "row-2026-08-18-chase-out-156.7",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-18",
+        "amount" : "-156.7000",
+        "currency" : "USD",
+        "payeeId" : "payee-target",
+        "payeeName" : "Target",
+        "categoryId" : "cat-shopping",
+        "categoryName" : "Shopping",
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "balanceCorrection" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null,
+        "income" : null,
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-17-chase-out-42.3",
         "accountId" : "acc-chase",
@@ -39936,7 +40125,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-16-chase-out-1650",
         "accountId" : "acc-chase",
@@ -39969,7 +40159,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-14-chase-out-80",
         "accountId" : "acc-chase",
@@ -39998,7 +40189,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-09-chase-out-230",
         "accountId" : "acc-chase",
@@ -40027,7 +40219,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-06-chase-out-210",
         "accountId" : "acc-chase",
@@ -40061,7 +40254,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-05-chase-in-2000",
         "accountId" : "acc-chase",
@@ -40090,7 +40284,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-03-chase-out-120.44",
         "accountId" : "acc-chase",
@@ -40119,7 +40314,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-07-20-chase-in-2620",
         "accountId" : "acc-chase",
@@ -40148,7 +40344,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-07-19-chase-out-71.99",
         "accountId" : "acc-chase",
@@ -40177,7 +40374,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-06-19-chase-out-71.99",
         "accountId" : "acc-chase",
@@ -40206,7 +40404,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       } ],
       "pageTotal" : "4120.5900",
       "pageTotalCurrency" : "USD",
@@ -40887,7 +41086,8 @@
           "goalWithdrawals" : "0.0000",
           "notCounted" : [ ]
         }
-      }
+      },
+      "movedToInvestments" : "0.0000"
     }
   }, {
     "state" : "filed-whole",
@@ -44327,35 +44527,6 @@
     "status" : 200,
     "body" : {
       "content" : [ {
-        "id" : "row-2026-08-21-chase-out-81.4",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-21",
-        "amount" : "-81.4000",
-        "currency" : "USD",
-        "payeeId" : "payee-uber-trip",
-        "payeeName" : "UBER *TRIP",
-        "categoryId" : null,
-        "categoryName" : null,
-        "categoryParentName" : null,
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "balanceCorrection" : false,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0,
-        "goal" : null,
-        "income" : null,
-        "planLink" : null,
-        "splits" : [ ],
-        "tags" : [ ]
-      }, {
         "id" : "row-2026-08-21-chase-out-38",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
@@ -44383,7 +44554,38 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
+      }, {
+        "id" : "row-2026-08-21-chase-out-81.4",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-21",
+        "amount" : "-81.4000",
+        "currency" : "USD",
+        "payeeId" : "payee-uber-trip",
+        "payeeName" : "UBER *TRIP",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "balanceCorrection" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null,
+        "income" : null,
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-20-chase-out-56",
         "accountId" : "acc-chase",
@@ -44412,7 +44614,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-20-chase-in-2620",
         "accountId" : "acc-chase",
@@ -44441,7 +44644,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-20-chase-out-94.1",
         "accountId" : "acc-chase",
@@ -44470,7 +44674,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-19-chase-out-71.99",
         "accountId" : "acc-chase",
@@ -44499,7 +44704,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-19-chase-out-18.5",
         "accountId" : "acc-chase",
@@ -44528,36 +44734,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
-      }, {
-        "id" : "row-2026-08-18-chase-out-156.7",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-18",
-        "amount" : "-156.7000",
-        "currency" : "USD",
-        "payeeId" : "payee-target",
-        "payeeName" : "Target",
-        "categoryId" : "cat-shopping",
-        "categoryName" : "Shopping",
-        "categoryParentName" : null,
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "balanceCorrection" : false,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0,
-        "goal" : null,
-        "income" : null,
-        "planLink" : null,
-        "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-18-chase-out-126",
         "accountId" : "acc-chase",
@@ -44586,7 +44764,38 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
+      }, {
+        "id" : "row-2026-08-18-chase-out-156.7",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-18",
+        "amount" : "-156.7000",
+        "currency" : "USD",
+        "payeeId" : "payee-target",
+        "payeeName" : "Target",
+        "categoryId" : "cat-shopping",
+        "categoryName" : "Shopping",
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "balanceCorrection" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null,
+        "income" : null,
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-17-chase-out-42.3",
         "accountId" : "acc-chase",
@@ -44615,7 +44824,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-16-chase-out-1650",
         "accountId" : "acc-chase",
@@ -44648,7 +44858,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-14-chase-out-80",
         "accountId" : "acc-chase",
@@ -44677,7 +44888,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-09-chase-out-230",
         "accountId" : "acc-chase",
@@ -44706,7 +44918,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-06-chase-out-210",
         "accountId" : "acc-chase",
@@ -44740,7 +44953,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-05-chase-in-2000",
         "accountId" : "acc-chase",
@@ -44769,7 +44983,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-03-chase-out-120.44",
         "accountId" : "acc-chase",
@@ -44798,7 +45013,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-07-20-chase-in-2620",
         "accountId" : "acc-chase",
@@ -44827,7 +45043,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-07-19-chase-out-71.99",
         "accountId" : "acc-chase",
@@ -44856,7 +45073,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-06-19-chase-out-71.99",
         "accountId" : "acc-chase",
@@ -44885,7 +45103,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       } ],
       "pageTotal" : "4120.5900",
       "pageTotalCurrency" : "USD",
@@ -45587,7 +45806,8 @@
           "goalWithdrawals" : "0.0000",
           "notCounted" : [ ]
         }
-      }
+      },
+      "movedToInvestments" : "0.0000"
     }
   }, {
     "state" : "filed-ride",
@@ -49155,35 +49375,6 @@
     "status" : 200,
     "body" : {
       "content" : [ {
-        "id" : "row-2026-08-21-chase-out-81.4",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-21",
-        "amount" : "-81.4000",
-        "currency" : "USD",
-        "payeeId" : "payee-uber-trip",
-        "payeeName" : "UBER *TRIP",
-        "categoryId" : null,
-        "categoryName" : null,
-        "categoryParentName" : null,
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "balanceCorrection" : false,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0,
-        "goal" : null,
-        "income" : null,
-        "planLink" : null,
-        "splits" : [ ],
-        "tags" : [ ]
-      }, {
         "id" : "row-2026-08-21-chase-out-38",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
@@ -49211,7 +49402,38 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
+      }, {
+        "id" : "row-2026-08-21-chase-out-81.4",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-21",
+        "amount" : "-81.4000",
+        "currency" : "USD",
+        "payeeId" : "payee-uber-trip",
+        "payeeName" : "UBER *TRIP",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "balanceCorrection" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null,
+        "income" : null,
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-20-chase-out-56",
         "accountId" : "acc-chase",
@@ -49240,7 +49462,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-20-chase-in-2620",
         "accountId" : "acc-chase",
@@ -49269,7 +49492,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-20-chase-out-94.1",
         "accountId" : "acc-chase",
@@ -49298,7 +49522,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-19-chase-out-71.99",
         "accountId" : "acc-chase",
@@ -49327,7 +49552,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-19-chase-out-18.5",
         "accountId" : "acc-chase",
@@ -49356,36 +49582,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
-      }, {
-        "id" : "row-2026-08-18-chase-out-156.7",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-18",
-        "amount" : "-156.7000",
-        "currency" : "USD",
-        "payeeId" : "payee-target",
-        "payeeName" : "Target",
-        "categoryId" : "cat-shopping",
-        "categoryName" : "Shopping",
-        "categoryParentName" : null,
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "balanceCorrection" : false,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0,
-        "goal" : null,
-        "income" : null,
-        "planLink" : null,
-        "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-18-chase-out-126",
         "accountId" : "acc-chase",
@@ -49414,7 +49612,38 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
+      }, {
+        "id" : "row-2026-08-18-chase-out-156.7",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-18",
+        "amount" : "-156.7000",
+        "currency" : "USD",
+        "payeeId" : "payee-target",
+        "payeeName" : "Target",
+        "categoryId" : "cat-shopping",
+        "categoryName" : "Shopping",
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "balanceCorrection" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null,
+        "income" : null,
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-17-chase-out-42.3",
         "accountId" : "acc-chase",
@@ -49443,7 +49672,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-16-chase-out-1650",
         "accountId" : "acc-chase",
@@ -49476,7 +49706,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-14-chase-out-80",
         "accountId" : "acc-chase",
@@ -49505,7 +49736,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-09-chase-out-230",
         "accountId" : "acc-chase",
@@ -49534,7 +49766,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-06-chase-out-210",
         "accountId" : "acc-chase",
@@ -49568,7 +49801,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-05-chase-in-2000",
         "accountId" : "acc-chase",
@@ -49597,7 +49831,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-03-chase-out-120.44",
         "accountId" : "acc-chase",
@@ -49626,7 +49861,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-07-20-chase-in-2620",
         "accountId" : "acc-chase",
@@ -49655,7 +49891,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-07-19-chase-out-71.99",
         "accountId" : "acc-chase",
@@ -49684,7 +49921,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-06-19-chase-out-71.99",
         "accountId" : "acc-chase",
@@ -49713,7 +49951,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       } ],
       "pageTotal" : "4120.5900",
       "pageTotalCurrency" : "USD",
@@ -50520,7 +50759,8 @@
           "goalWithdrawals" : "0.0000",
           "notCounted" : [ ]
         }
-      }
+      },
+      "movedToInvestments" : "0.0000"
     }
   }, {
     "state" : "mapped",
@@ -53579,35 +53819,6 @@
     "status" : 200,
     "body" : {
       "content" : [ {
-        "id" : "row-2026-08-21-chase-out-81.4",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-21",
-        "amount" : "-81.4000",
-        "currency" : "USD",
-        "payeeId" : "payee-uber-trip",
-        "payeeName" : "UBER *TRIP",
-        "categoryId" : null,
-        "categoryName" : null,
-        "categoryParentName" : null,
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "balanceCorrection" : false,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0,
-        "goal" : null,
-        "income" : null,
-        "planLink" : null,
-        "splits" : [ ],
-        "tags" : [ ]
-      }, {
         "id" : "row-2026-08-21-chase-out-38",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
@@ -53635,7 +53846,38 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
+      }, {
+        "id" : "row-2026-08-21-chase-out-81.4",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-21",
+        "amount" : "-81.4000",
+        "currency" : "USD",
+        "payeeId" : "payee-uber-trip",
+        "payeeName" : "UBER *TRIP",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "balanceCorrection" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null,
+        "income" : null,
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-20-chase-out-56",
         "accountId" : "acc-chase",
@@ -53664,7 +53906,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-20-chase-in-2620",
         "accountId" : "acc-chase",
@@ -53693,7 +53936,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-20-chase-out-94.1",
         "accountId" : "acc-chase",
@@ -53722,7 +53966,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-19-chase-out-71.99",
         "accountId" : "acc-chase",
@@ -53751,7 +53996,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-19-chase-out-18.5",
         "accountId" : "acc-chase",
@@ -53780,36 +54026,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
-      }, {
-        "id" : "row-2026-08-18-chase-out-156.7",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-18",
-        "amount" : "-156.7000",
-        "currency" : "USD",
-        "payeeId" : "payee-target",
-        "payeeName" : "Target",
-        "categoryId" : "cat-shopping",
-        "categoryName" : "Shopping",
-        "categoryParentName" : null,
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "balanceCorrection" : false,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0,
-        "goal" : null,
-        "income" : null,
-        "planLink" : null,
-        "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-18-chase-out-126",
         "accountId" : "acc-chase",
@@ -53838,7 +54056,38 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
+      }, {
+        "id" : "row-2026-08-18-chase-out-156.7",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-18",
+        "amount" : "-156.7000",
+        "currency" : "USD",
+        "payeeId" : "payee-target",
+        "payeeName" : "Target",
+        "categoryId" : "cat-shopping",
+        "categoryName" : "Shopping",
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "balanceCorrection" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null,
+        "income" : null,
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-17-chase-out-42.3",
         "accountId" : "acc-chase",
@@ -53867,7 +54116,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-16-chase-out-1650",
         "accountId" : "acc-chase",
@@ -53900,7 +54150,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-14-chase-out-80",
         "accountId" : "acc-chase",
@@ -53929,7 +54180,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-09-chase-out-230",
         "accountId" : "acc-chase",
@@ -53958,7 +54210,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-06-chase-out-210",
         "accountId" : "acc-chase",
@@ -53992,7 +54245,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-05-chase-in-2000",
         "accountId" : "acc-chase",
@@ -54021,7 +54275,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-03-chase-out-120.44",
         "accountId" : "acc-chase",
@@ -54050,7 +54305,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-07-20-chase-in-2620",
         "accountId" : "acc-chase",
@@ -54079,7 +54335,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-07-19-chase-out-71.99",
         "accountId" : "acc-chase",
@@ -54108,7 +54365,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-06-19-chase-out-71.99",
         "accountId" : "acc-chase",
@@ -54137,7 +54395,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       } ],
       "pageTotal" : "4120.5900",
       "pageTotalCurrency" : "USD",
@@ -54968,7 +55227,8 @@
           "goalWithdrawals" : "0.0000",
           "notCounted" : [ ]
         }
-      }
+      },
+      "movedToInvestments" : "0.0000"
     }
   }, {
     "state" : "rolled",
@@ -58688,35 +58948,6 @@
     "status" : 200,
     "body" : {
       "content" : [ {
-        "id" : "row-2026-08-21-chase-out-81.4",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-21",
-        "amount" : "-81.4000",
-        "currency" : "USD",
-        "payeeId" : "payee-uber-trip",
-        "payeeName" : "UBER *TRIP",
-        "categoryId" : null,
-        "categoryName" : null,
-        "categoryParentName" : null,
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "balanceCorrection" : false,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0,
-        "goal" : null,
-        "income" : null,
-        "planLink" : null,
-        "splits" : [ ],
-        "tags" : [ ]
-      }, {
         "id" : "row-2026-08-21-chase-out-38",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
@@ -58744,7 +58975,38 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
+      }, {
+        "id" : "row-2026-08-21-chase-out-81.4",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-21",
+        "amount" : "-81.4000",
+        "currency" : "USD",
+        "payeeId" : "payee-uber-trip",
+        "payeeName" : "UBER *TRIP",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "balanceCorrection" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null,
+        "income" : null,
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-20-chase-out-56",
         "accountId" : "acc-chase",
@@ -58773,7 +59035,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-20-chase-in-2620",
         "accountId" : "acc-chase",
@@ -58802,7 +59065,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-20-chase-out-94.1",
         "accountId" : "acc-chase",
@@ -58831,7 +59095,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-19-chase-out-71.99",
         "accountId" : "acc-chase",
@@ -58860,7 +59125,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-19-chase-out-18.5",
         "accountId" : "acc-chase",
@@ -58889,36 +59155,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
-      }, {
-        "id" : "row-2026-08-18-chase-out-156.7",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-18",
-        "amount" : "-156.7000",
-        "currency" : "USD",
-        "payeeId" : "payee-target",
-        "payeeName" : "Target",
-        "categoryId" : "cat-shopping",
-        "categoryName" : "Shopping",
-        "categoryParentName" : null,
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "balanceCorrection" : false,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0,
-        "goal" : null,
-        "income" : null,
-        "planLink" : null,
-        "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-18-chase-out-126",
         "accountId" : "acc-chase",
@@ -58947,7 +59185,38 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
+      }, {
+        "id" : "row-2026-08-18-chase-out-156.7",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-18",
+        "amount" : "-156.7000",
+        "currency" : "USD",
+        "payeeId" : "payee-target",
+        "payeeName" : "Target",
+        "categoryId" : "cat-shopping",
+        "categoryName" : "Shopping",
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "balanceCorrection" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null,
+        "income" : null,
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-17-chase-out-42.3",
         "accountId" : "acc-chase",
@@ -58976,7 +59245,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-16-chase-out-1650",
         "accountId" : "acc-chase",
@@ -59009,7 +59279,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-14-chase-out-80",
         "accountId" : "acc-chase",
@@ -59038,7 +59309,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-09-chase-out-230",
         "accountId" : "acc-chase",
@@ -59067,7 +59339,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-06-chase-out-210",
         "accountId" : "acc-chase",
@@ -59101,7 +59374,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-05-chase-in-2000",
         "accountId" : "acc-chase",
@@ -59130,7 +59404,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-03-chase-out-120.44",
         "accountId" : "acc-chase",
@@ -59159,7 +59434,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-07-20-chase-in-2620",
         "accountId" : "acc-chase",
@@ -59188,7 +59464,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-07-19-chase-out-71.99",
         "accountId" : "acc-chase",
@@ -59217,7 +59494,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-06-19-chase-out-71.99",
         "accountId" : "acc-chase",
@@ -59246,7 +59524,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       } ],
       "pageTotal" : "4120.5900",
       "pageTotalCurrency" : "USD",
@@ -60077,7 +60356,8 @@
           "goalWithdrawals" : "0.0000",
           "notCounted" : [ ]
         }
-      }
+      },
+      "movedToInvestments" : "0.0000"
     }
   }, {
     "state" : "allocated",
@@ -63140,35 +63420,6 @@
     "status" : 200,
     "body" : {
       "content" : [ {
-        "id" : "row-2026-08-21-chase-out-81.4",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-21",
-        "amount" : "-81.4000",
-        "currency" : "USD",
-        "payeeId" : "payee-uber-trip",
-        "payeeName" : "UBER *TRIP",
-        "categoryId" : null,
-        "categoryName" : null,
-        "categoryParentName" : null,
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "balanceCorrection" : false,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0,
-        "goal" : null,
-        "income" : null,
-        "planLink" : null,
-        "splits" : [ ],
-        "tags" : [ ]
-      }, {
         "id" : "row-2026-08-21-chase-out-38",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
@@ -63196,7 +63447,38 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
+      }, {
+        "id" : "row-2026-08-21-chase-out-81.4",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-21",
+        "amount" : "-81.4000",
+        "currency" : "USD",
+        "payeeId" : "payee-uber-trip",
+        "payeeName" : "UBER *TRIP",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "balanceCorrection" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null,
+        "income" : null,
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-20-chase-out-56",
         "accountId" : "acc-chase",
@@ -63225,7 +63507,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-20-chase-in-2620",
         "accountId" : "acc-chase",
@@ -63254,7 +63537,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-20-chase-out-94.1",
         "accountId" : "acc-chase",
@@ -63283,7 +63567,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-19-chase-out-71.99",
         "accountId" : "acc-chase",
@@ -63312,7 +63597,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-19-chase-out-18.5",
         "accountId" : "acc-chase",
@@ -63341,36 +63627,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
-      }, {
-        "id" : "row-2026-08-18-chase-out-156.7",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-18",
-        "amount" : "-156.7000",
-        "currency" : "USD",
-        "payeeId" : "payee-target",
-        "payeeName" : "Target",
-        "categoryId" : "cat-shopping",
-        "categoryName" : "Shopping",
-        "categoryParentName" : null,
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "balanceCorrection" : false,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0,
-        "goal" : null,
-        "income" : null,
-        "planLink" : null,
-        "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-18-chase-out-126",
         "accountId" : "acc-chase",
@@ -63399,7 +63657,38 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
+      }, {
+        "id" : "row-2026-08-18-chase-out-156.7",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-18",
+        "amount" : "-156.7000",
+        "currency" : "USD",
+        "payeeId" : "payee-target",
+        "payeeName" : "Target",
+        "categoryId" : "cat-shopping",
+        "categoryName" : "Shopping",
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "balanceCorrection" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null,
+        "income" : null,
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-17-chase-out-42.3",
         "accountId" : "acc-chase",
@@ -63428,7 +63717,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-16-chase-out-1650",
         "accountId" : "acc-chase",
@@ -63461,7 +63751,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-14-chase-out-80",
         "accountId" : "acc-chase",
@@ -63490,7 +63781,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-09-chase-out-230",
         "accountId" : "acc-chase",
@@ -63519,7 +63811,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-06-chase-out-210",
         "accountId" : "acc-chase",
@@ -63553,7 +63846,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-05-chase-in-2000",
         "accountId" : "acc-chase",
@@ -63582,7 +63876,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-03-chase-out-120.44",
         "accountId" : "acc-chase",
@@ -63611,7 +63906,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-07-20-chase-in-2620",
         "accountId" : "acc-chase",
@@ -63640,7 +63936,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-07-19-chase-out-71.99",
         "accountId" : "acc-chase",
@@ -63669,7 +63966,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-06-19-chase-out-71.99",
         "accountId" : "acc-chase",
@@ -63698,7 +63996,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       } ],
       "pageTotal" : "4120.5900",
       "pageTotalCurrency" : "USD",
@@ -64529,7 +64828,8 @@
           "goalWithdrawals" : "0.0000",
           "notCounted" : [ ]
         }
-      }
+      },
+      "movedToInvestments" : "0.0000"
     }
   }, {
     "state" : "viewer-draft",
@@ -67611,35 +67911,6 @@
     "status" : 200,
     "body" : {
       "content" : [ {
-        "id" : "row-2026-08-21-chase-out-81.4",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-21",
-        "amount" : "-81.4000",
-        "currency" : "USD",
-        "payeeId" : "payee-uber-trip",
-        "payeeName" : "UBER *TRIP",
-        "categoryId" : null,
-        "categoryName" : null,
-        "categoryParentName" : null,
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "balanceCorrection" : false,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0,
-        "goal" : null,
-        "income" : null,
-        "planLink" : null,
-        "splits" : [ ],
-        "tags" : [ ]
-      }, {
         "id" : "row-2026-08-21-chase-out-38",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
@@ -67667,7 +67938,38 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
+      }, {
+        "id" : "row-2026-08-21-chase-out-81.4",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-21",
+        "amount" : "-81.4000",
+        "currency" : "USD",
+        "payeeId" : "payee-uber-trip",
+        "payeeName" : "UBER *TRIP",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "balanceCorrection" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null,
+        "income" : null,
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-20-chase-out-56",
         "accountId" : "acc-chase",
@@ -67696,7 +67998,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-20-chase-in-2620",
         "accountId" : "acc-chase",
@@ -67725,7 +68028,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-20-chase-out-94.1",
         "accountId" : "acc-chase",
@@ -67754,7 +68058,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-19-chase-out-71.99",
         "accountId" : "acc-chase",
@@ -67783,7 +68088,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-19-chase-out-18.5",
         "accountId" : "acc-chase",
@@ -67812,36 +68118,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
-      }, {
-        "id" : "row-2026-08-18-chase-out-156.7",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-18",
-        "amount" : "-156.7000",
-        "currency" : "USD",
-        "payeeId" : "payee-target",
-        "payeeName" : "Target",
-        "categoryId" : "cat-shopping",
-        "categoryName" : "Shopping",
-        "categoryParentName" : null,
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "balanceCorrection" : false,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0,
-        "goal" : null,
-        "income" : null,
-        "planLink" : null,
-        "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-18-chase-out-126",
         "accountId" : "acc-chase",
@@ -67870,7 +68148,38 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
+      }, {
+        "id" : "row-2026-08-18-chase-out-156.7",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-18",
+        "amount" : "-156.7000",
+        "currency" : "USD",
+        "payeeId" : "payee-target",
+        "payeeName" : "Target",
+        "categoryId" : "cat-shopping",
+        "categoryName" : "Shopping",
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "balanceCorrection" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null,
+        "income" : null,
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-17-chase-out-42.3",
         "accountId" : "acc-chase",
@@ -67899,7 +68208,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-16-chase-out-1650",
         "accountId" : "acc-chase",
@@ -67932,7 +68242,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-14-chase-out-80",
         "accountId" : "acc-chase",
@@ -67961,7 +68272,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-09-chase-out-230",
         "accountId" : "acc-chase",
@@ -67990,7 +68302,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-06-chase-out-210",
         "accountId" : "acc-chase",
@@ -68024,7 +68337,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-05-chase-in-2000",
         "accountId" : "acc-chase",
@@ -68053,7 +68367,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-03-chase-out-120.44",
         "accountId" : "acc-chase",
@@ -68082,7 +68397,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-07-20-chase-in-2620",
         "accountId" : "acc-chase",
@@ -68111,7 +68427,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-07-19-chase-out-71.99",
         "accountId" : "acc-chase",
@@ -68140,7 +68457,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-06-19-chase-out-71.99",
         "accountId" : "acc-chase",
@@ -68169,7 +68487,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       } ],
       "pageTotal" : "4120.5900",
       "pageTotalCurrency" : "USD",
@@ -68770,7 +69089,8 @@
           "goalWithdrawals" : "0.0000",
           "notCounted" : [ ]
         }
-      }
+      },
+      "movedToInvestments" : "0.0000"
     }
   }, {
     "state" : "next-week",
@@ -71998,8 +72318,8 @@
       "correlationId" : "fixture-correlation",
       "params" : {
         "items" : [ {
-          "itemKey" : "cat.row-2026-08-20-chase-out-94.1",
-          "reason" : "subject-changed"
+          "reason" : "subject-changed",
+          "itemKey" : "cat.row-2026-08-20-chase-out-94.1"
         }, {
           "reason" : "basis-changed"
         } ]
@@ -72302,35 +72622,6 @@
     "status" : 200,
     "body" : {
       "content" : [ {
-        "id" : "row-2026-08-21-chase-out-81.4",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-21",
-        "amount" : "-81.4000",
-        "currency" : "USD",
-        "payeeId" : "payee-uber-trip",
-        "payeeName" : "UBER *TRIP",
-        "categoryId" : null,
-        "categoryName" : null,
-        "categoryParentName" : null,
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "balanceCorrection" : false,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0,
-        "goal" : null,
-        "income" : null,
-        "planLink" : null,
-        "splits" : [ ],
-        "tags" : [ ]
-      }, {
         "id" : "row-2026-08-21-chase-out-38",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
@@ -72358,7 +72649,38 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
+      }, {
+        "id" : "row-2026-08-21-chase-out-81.4",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-21",
+        "amount" : "-81.4000",
+        "currency" : "USD",
+        "payeeId" : "payee-uber-trip",
+        "payeeName" : "UBER *TRIP",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "balanceCorrection" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null,
+        "income" : null,
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-20-chase-out-56",
         "accountId" : "acc-chase",
@@ -72387,7 +72709,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-20-chase-in-2620",
         "accountId" : "acc-chase",
@@ -72416,7 +72739,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-20-chase-out-94.1",
         "accountId" : "acc-chase",
@@ -72445,7 +72769,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-19-chase-out-71.99",
         "accountId" : "acc-chase",
@@ -72474,7 +72799,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-19-chase-out-18.5",
         "accountId" : "acc-chase",
@@ -72503,36 +72829,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
-      }, {
-        "id" : "row-2026-08-18-chase-out-156.7",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-18",
-        "amount" : "-156.7000",
-        "currency" : "USD",
-        "payeeId" : "payee-target",
-        "payeeName" : "Target",
-        "categoryId" : "cat-shopping",
-        "categoryName" : "Shopping",
-        "categoryParentName" : null,
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "balanceCorrection" : false,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0,
-        "goal" : null,
-        "income" : null,
-        "planLink" : null,
-        "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-18-chase-out-126",
         "accountId" : "acc-chase",
@@ -72561,7 +72859,38 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
+      }, {
+        "id" : "row-2026-08-18-chase-out-156.7",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-18",
+        "amount" : "-156.7000",
+        "currency" : "USD",
+        "payeeId" : "payee-target",
+        "payeeName" : "Target",
+        "categoryId" : "cat-shopping",
+        "categoryName" : "Shopping",
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "balanceCorrection" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null,
+        "income" : null,
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-17-chase-out-42.3",
         "accountId" : "acc-chase",
@@ -72590,7 +72919,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-16-chase-out-1650",
         "accountId" : "acc-chase",
@@ -72623,7 +72953,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-14-chase-out-80",
         "accountId" : "acc-chase",
@@ -72652,7 +72983,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-09-chase-out-230",
         "accountId" : "acc-chase",
@@ -72681,7 +73013,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-06-chase-out-210",
         "accountId" : "acc-chase",
@@ -72715,7 +73048,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-05-chase-in-2000",
         "accountId" : "acc-chase",
@@ -72744,7 +73078,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-03-chase-out-120.44",
         "accountId" : "acc-chase",
@@ -72773,7 +73108,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-07-20-chase-in-2620",
         "accountId" : "acc-chase",
@@ -72802,7 +73138,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-07-19-chase-out-71.99",
         "accountId" : "acc-chase",
@@ -72831,7 +73168,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-06-19-chase-out-71.99",
         "accountId" : "acc-chase",
@@ -72860,7 +73198,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       } ],
       "pageTotal" : "4120.5900",
       "pageTotalCurrency" : "USD",
@@ -73691,7 +74030,8 @@
           "goalWithdrawals" : "0.0000",
           "notCounted" : [ ]
         }
-      }
+      },
+      "movedToInvestments" : "0.0000"
     }
   }, {
     "state" : "stale",
@@ -77411,35 +77751,6 @@
     "status" : 200,
     "body" : {
       "content" : [ {
-        "id" : "row-2026-08-21-chase-out-81.4",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-21",
-        "amount" : "-81.4000",
-        "currency" : "USD",
-        "payeeId" : "payee-uber-trip",
-        "payeeName" : "UBER *TRIP",
-        "categoryId" : null,
-        "categoryName" : null,
-        "categoryParentName" : null,
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "balanceCorrection" : false,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0,
-        "goal" : null,
-        "income" : null,
-        "planLink" : null,
-        "splits" : [ ],
-        "tags" : [ ]
-      }, {
         "id" : "row-2026-08-21-chase-out-38",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
@@ -77467,7 +77778,38 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
+      }, {
+        "id" : "row-2026-08-21-chase-out-81.4",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-21",
+        "amount" : "-81.4000",
+        "currency" : "USD",
+        "payeeId" : "payee-uber-trip",
+        "payeeName" : "UBER *TRIP",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "balanceCorrection" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null,
+        "income" : null,
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-20-chase-out-56",
         "accountId" : "acc-chase",
@@ -77496,7 +77838,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-20-chase-in-2620",
         "accountId" : "acc-chase",
@@ -77525,7 +77868,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-20-chase-out-94.1",
         "accountId" : "acc-chase",
@@ -77554,7 +77898,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-19-chase-out-71.99",
         "accountId" : "acc-chase",
@@ -77583,7 +77928,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-19-chase-out-18.5",
         "accountId" : "acc-chase",
@@ -77612,36 +77958,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
-      }, {
-        "id" : "row-2026-08-18-chase-out-156.7",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-18",
-        "amount" : "-156.7000",
-        "currency" : "USD",
-        "payeeId" : "payee-target",
-        "payeeName" : "Target",
-        "categoryId" : "cat-shopping",
-        "categoryName" : "Shopping",
-        "categoryParentName" : null,
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "balanceCorrection" : false,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0,
-        "goal" : null,
-        "income" : null,
-        "planLink" : null,
-        "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-18-chase-out-126",
         "accountId" : "acc-chase",
@@ -77670,7 +77988,38 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
+      }, {
+        "id" : "row-2026-08-18-chase-out-156.7",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-18",
+        "amount" : "-156.7000",
+        "currency" : "USD",
+        "payeeId" : "payee-target",
+        "payeeName" : "Target",
+        "categoryId" : "cat-shopping",
+        "categoryName" : "Shopping",
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "balanceCorrection" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null,
+        "income" : null,
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-17-chase-out-42.3",
         "accountId" : "acc-chase",
@@ -77699,7 +78048,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-16-chase-out-1650",
         "accountId" : "acc-chase",
@@ -77732,7 +78082,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-14-chase-out-80",
         "accountId" : "acc-chase",
@@ -77761,7 +78112,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-09-chase-out-230",
         "accountId" : "acc-chase",
@@ -77790,7 +78142,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-06-chase-out-210",
         "accountId" : "acc-chase",
@@ -77824,7 +78177,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-05-chase-in-2000",
         "accountId" : "acc-chase",
@@ -77853,7 +78207,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-03-chase-out-120.44",
         "accountId" : "acc-chase",
@@ -77882,7 +78237,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-07-20-chase-in-2620",
         "accountId" : "acc-chase",
@@ -77911,7 +78267,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-07-19-chase-out-71.99",
         "accountId" : "acc-chase",
@@ -77940,7 +78297,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-06-19-chase-out-71.99",
         "accountId" : "acc-chase",
@@ -77969,7 +78327,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       } ],
       "pageTotal" : "4120.5900",
       "pageTotalCurrency" : "USD",
@@ -78800,7 +79159,8 @@
           "goalWithdrawals" : "0.0000",
           "notCounted" : [ ]
         }
-      }
+      },
+      "movedToInvestments" : "0.0000"
     }
   }, {
     "state" : "reanswered",
@@ -82028,35 +82388,6 @@
     "status" : 200,
     "body" : {
       "content" : [ {
-        "id" : "row-2026-08-21-chase-out-81.4",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-21",
-        "amount" : "-81.4000",
-        "currency" : "USD",
-        "payeeId" : "payee-uber-trip",
-        "payeeName" : "UBER *TRIP",
-        "categoryId" : "cat-transport",
-        "categoryName" : "Transport",
-        "categoryParentName" : null,
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "balanceCorrection" : false,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 1,
-        "goal" : null,
-        "income" : null,
-        "planLink" : null,
-        "splits" : [ ],
-        "tags" : [ ]
-      }, {
         "id" : "row-2026-08-21-chase-out-38",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
@@ -82084,7 +82415,38 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
+      }, {
+        "id" : "row-2026-08-21-chase-out-81.4",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-21",
+        "amount" : "-81.4000",
+        "currency" : "USD",
+        "payeeId" : "payee-uber-trip",
+        "payeeName" : "UBER *TRIP",
+        "categoryId" : "cat-transport",
+        "categoryName" : "Transport",
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "balanceCorrection" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 1,
+        "goal" : null,
+        "income" : null,
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-20-chase-out-56",
         "accountId" : "acc-chase",
@@ -82113,7 +82475,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-20-chase-in-2620",
         "accountId" : "acc-chase",
@@ -82142,7 +82505,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-20-chase-out-94.1",
         "accountId" : "acc-chase",
@@ -82171,7 +82535,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-19-chase-out-71.99",
         "accountId" : "acc-chase",
@@ -82204,7 +82569,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-19-chase-out-18.5",
         "accountId" : "acc-chase",
@@ -82233,36 +82599,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
-      }, {
-        "id" : "row-2026-08-18-chase-out-156.7",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-18",
-        "amount" : "-156.7000",
-        "currency" : "USD",
-        "payeeId" : "payee-target",
-        "payeeName" : "Target",
-        "categoryId" : "cat-shopping",
-        "categoryName" : "Shopping",
-        "categoryParentName" : null,
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "balanceCorrection" : false,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0,
-        "goal" : null,
-        "income" : null,
-        "planLink" : null,
-        "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-18-chase-out-126",
         "accountId" : "acc-chase",
@@ -82295,7 +82633,38 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
+      }, {
+        "id" : "row-2026-08-18-chase-out-156.7",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-18",
+        "amount" : "-156.7000",
+        "currency" : "USD",
+        "payeeId" : "payee-target",
+        "payeeName" : "Target",
+        "categoryId" : "cat-shopping",
+        "categoryName" : "Shopping",
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "balanceCorrection" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null,
+        "income" : null,
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-17-chase-out-42.3",
         "accountId" : "acc-chase",
@@ -82324,7 +82693,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-16-chase-out-1650",
         "accountId" : "acc-chase",
@@ -82357,7 +82727,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-14-chase-out-80",
         "accountId" : "acc-chase",
@@ -82386,7 +82757,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-09-chase-out-230",
         "accountId" : "acc-chase",
@@ -82415,7 +82787,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-06-chase-out-210",
         "accountId" : "acc-chase",
@@ -82449,7 +82822,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-05-chase-in-2000",
         "accountId" : "acc-chase",
@@ -82478,7 +82852,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-03-chase-out-120.44",
         "accountId" : "acc-chase",
@@ -82507,7 +82882,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-07-20-chase-in-2620",
         "accountId" : "acc-chase",
@@ -82536,7 +82912,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-07-19-chase-out-71.99",
         "accountId" : "acc-chase",
@@ -82565,7 +82942,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-06-19-chase-out-71.99",
         "accountId" : "acc-chase",
@@ -82594,7 +82972,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       } ],
       "pageTotal" : "4120.5900",
       "pageTotalCurrency" : "USD",
@@ -82922,7 +83301,8 @@
           "goalWithdrawals" : "0.0000",
           "notCounted" : [ ]
         }
-      }
+      },
+      "movedToInvestments" : "0.0000"
     }
   }, {
     "state" : "completed",
@@ -85506,35 +85886,6 @@
     "status" : 200,
     "body" : {
       "content" : [ {
-        "id" : "row-2026-08-21-chase-out-81.4",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-21",
-        "amount" : "-81.4000",
-        "currency" : "USD",
-        "payeeId" : "payee-uber-trip",
-        "payeeName" : "UBER *TRIP",
-        "categoryId" : "cat-transport",
-        "categoryName" : "Transport",
-        "categoryParentName" : null,
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "balanceCorrection" : false,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 1,
-        "goal" : null,
-        "income" : null,
-        "planLink" : null,
-        "splits" : [ ],
-        "tags" : [ ]
-      }, {
         "id" : "row-2026-08-21-chase-out-38",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
@@ -85562,7 +85913,38 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
+      }, {
+        "id" : "row-2026-08-21-chase-out-81.4",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-21",
+        "amount" : "-81.4000",
+        "currency" : "USD",
+        "payeeId" : "payee-uber-trip",
+        "payeeName" : "UBER *TRIP",
+        "categoryId" : "cat-transport",
+        "categoryName" : "Transport",
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "balanceCorrection" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 1,
+        "goal" : null,
+        "income" : null,
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-20-chase-out-56",
         "accountId" : "acc-chase",
@@ -85591,7 +85973,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-20-chase-in-2620",
         "accountId" : "acc-chase",
@@ -85620,7 +86003,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-20-chase-out-94.1",
         "accountId" : "acc-chase",
@@ -85649,7 +86033,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-19-chase-out-71.99",
         "accountId" : "acc-chase",
@@ -85682,7 +86067,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-19-chase-out-18.5",
         "accountId" : "acc-chase",
@@ -85711,36 +86097,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
-      }, {
-        "id" : "row-2026-08-18-chase-out-156.7",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-18",
-        "amount" : "-156.7000",
-        "currency" : "USD",
-        "payeeId" : "payee-target",
-        "payeeName" : "Target",
-        "categoryId" : "cat-shopping",
-        "categoryName" : "Shopping",
-        "categoryParentName" : null,
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "balanceCorrection" : false,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0,
-        "goal" : null,
-        "income" : null,
-        "planLink" : null,
-        "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-18-chase-out-126",
         "accountId" : "acc-chase",
@@ -85773,7 +86131,38 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
+      }, {
+        "id" : "row-2026-08-18-chase-out-156.7",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-18",
+        "amount" : "-156.7000",
+        "currency" : "USD",
+        "payeeId" : "payee-target",
+        "payeeName" : "Target",
+        "categoryId" : "cat-shopping",
+        "categoryName" : "Shopping",
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "balanceCorrection" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null,
+        "income" : null,
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-17-chase-out-42.3",
         "accountId" : "acc-chase",
@@ -85802,7 +86191,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-16-chase-out-1650",
         "accountId" : "acc-chase",
@@ -85835,7 +86225,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-14-chase-out-80",
         "accountId" : "acc-chase",
@@ -85864,7 +86255,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-09-chase-out-230",
         "accountId" : "acc-chase",
@@ -85893,7 +86285,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-06-chase-out-210",
         "accountId" : "acc-chase",
@@ -85927,7 +86320,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-05-chase-in-2000",
         "accountId" : "acc-chase",
@@ -85956,7 +86350,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-03-chase-out-120.44",
         "accountId" : "acc-chase",
@@ -85985,7 +86380,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-07-20-chase-in-2620",
         "accountId" : "acc-chase",
@@ -86014,7 +86410,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-07-19-chase-out-71.99",
         "accountId" : "acc-chase",
@@ -86043,7 +86440,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-06-19-chase-out-71.99",
         "accountId" : "acc-chase",
@@ -86072,7 +86470,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       } ],
       "pageTotal" : "4120.5900",
       "pageTotalCurrency" : "USD",
@@ -86400,7 +86799,8 @@
           "goalWithdrawals" : "0.0000",
           "notCounted" : [ ]
         }
-      }
+      },
+      "movedToInvestments" : "0.0000"
     }
   }, {
     "state" : "viewer-completed",

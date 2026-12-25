@@ -56,7 +56,7 @@ skipped one contributes nothing. The outstanding figure is reported alongside, s
 
 ```
 left = income − bills − envelopesAllocated − debtMinimumsNotInBills − goalsSetAside
-              − overPlan − notInPlan
+              − overPlan − notInPlan − movedToInvestments
 ```
 
 The last two terms arrived with ADR-0064 (#108): What's left counts what was spent past the plan. See
@@ -68,11 +68,16 @@ ADR-0049. The page states the same subtraction as one figure and its parts:
 
 ```
 committed           = billsExcludingDebts + envelopesAllocated + debtPayments + goalsSetAside
-                    + overPlan + notInPlan
+                    + overPlan + notInPlan + movedToInvestments
 left                = income − committed
 debtPayments        = debtMinimumsNotInBills + Σ month amount of each moved bill
 billsExcludingDebts = bills − Σ month amount of each moved bill
 ```
+
+Since #161, `committed` also carries **`movedToInvestments`**: this month's base-currency money moved
+to investments, net of money taken out, never below zero (ADR-0079). Those rows are left out of
+`notInPlan`, so they count once. Both clients show it as **Moved to investments** only when it is
+above zero, and an older client ignores the field.
 
 - **A moved bill** is one this month's `bills` term carries (a non-skipped occurrence) and that an
   unarchived, unpaid debt in the base currency names as its `bill_id`. Those are exactly the debts

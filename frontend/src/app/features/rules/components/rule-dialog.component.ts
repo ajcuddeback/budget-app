@@ -27,6 +27,7 @@ import {
   RuleMatchKind,
   matchKindKey,
   trimAmount,
+  RULE_MOVE_PREFIX,
 } from '../data/rules.models';
 
 /** A payee's longest name, and so a rule's longest text (`ck_payee_rules_match_text_length`). */
@@ -60,6 +61,9 @@ export class RuleDialogComponent {
   readonly draft = input<RuleDraft | null>(null);
   readonly categories = input.required<readonly Category[]>();
   readonly accounts = input<readonly Account[]>([]);
+  /** #161: the investments a rule may file matching rows to as money moved. */
+  readonly investments = input<readonly { id: string; name: string }[]>([]);
+  protected readonly movePrefix = RULE_MOVE_PREFIX;
   readonly busy = input(false);
   readonly error = input<ApiError | null>(null);
 
@@ -101,7 +105,9 @@ export class RuleDialogComponent {
         amountMin: trimAmount(rule?.amountMin ?? null),
         amountMax: trimAmount(rule?.amountMax ?? null),
         // A rule's archived category is kept, so an edit does not drop it unasked.
-        categoryId: rule?.categoryId ?? draft?.categoryId ?? '',
+        categoryId: rule?.investmentId
+          ? RULE_MOVE_PREFIX + rule.investmentId
+          : (rule?.categoryId ?? draft?.categoryId ?? ''),
         renameTo: rule?.renameTo ?? '',
       });
       this.nothingToDo.set(false);

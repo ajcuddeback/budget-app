@@ -22,6 +22,7 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 - **See a scenario over the next 12 months.** The Planner now shows What's left for each of the next 12 months, with and without your changes, and when each would be debt-free. (#86)
 - **A tidier menu on the web.** Like the phone: Home, Transactions, Budget, Accounts and More, where the Planner lives. A scenario opens on its figures. (#91)
 - A loan from your bank can now be linked to its debt, and its balance updates when your bank syncs. (#165)
+- Money you move to or from an investment is no longer counted as spending or income, and each investment shows how much you've put in and how much it has grown. (#161)
 
 ### Fixed
 

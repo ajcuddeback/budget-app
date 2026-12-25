@@ -13,6 +13,7 @@ import com.budgetowl.common.NotFoundException;
 import com.budgetowl.household.domain.HouseholdMember;
 import com.budgetowl.household.service.MembershipService;
 import com.budgetowl.imports.persistence.ImportPayees;
+import com.budgetowl.investmove.service.InvestmentMoveService;
 import com.budgetowl.rule.domain.RuleMatcher;
 import com.budgetowl.rule.domain.RuleMatcher.Candidate;
 import com.budgetowl.rule.persistence.RuleLedger;
@@ -85,6 +86,7 @@ public class RuleService {
     private final AccountRepository accounts;
     private final TransactionRepository transactions;
     private final ImportPayees payees;
+    private final InvestmentMoveService investmentMoves;
 
     public RuleService(
             MembershipService memberships,
@@ -94,7 +96,9 @@ public class RuleService {
             CategoryRepository categories,
             AccountRepository accounts,
             TransactionRepository transactions,
-            ImportPayees payees) {
+            ImportPayees payees,
+            InvestmentMoveService investmentMoves) {
+        this.investmentMoves = investmentMoves;
         this.memberships = memberships;
         this.rules = rules;
         this.book = book;
@@ -115,7 +119,21 @@ public class RuleService {
             BigDecimal amountMin,
             BigDecimal amountMax,
             UUID categoryId,
-            String renameTo) {
+            String renameTo,
+            UUID investmentId) {
+
+        /** The same terms, moving money to this investment (or to none). */
+        public RuleInput withInvestment(UUID investment) {
+            return new RuleInput(
+                    matchKind,
+                    matchText,
+                    accountId,
+                    amountMin,
+                    amountMax,
+                    categoryId,
+                    renameTo,
+                    investment);
+        }
 
         @Override
         public String toString() {
@@ -163,13 +181,39 @@ public class RuleService {
      */
     @Transactional
     public RuleView replace(UUID actorId, UUID ruleId, RuleInput input, long expectedVersion) {
+        return replace(actorId, ruleId, input, true, expectedVersion);
+    }
+
+    /**
+     * As {@link #replace(UUID, UUID, RuleInput, long)}, for a body that may not name the
+     * investment: a client a release behind keeps the rule's investment (rule 11), unless it files
+     * the rule under a category, which a rule moving money cannot also do.
+     *
+     * @param investmentMentioned whether the body named {@code investmentId}, null included
+     */
+    @Transactional
+    public RuleView replace(
+            UUID actorId,
+            UUID ruleId,
+            RuleInput input,
+            boolean investmentMentioned,
+            long expectedVersion) {
         HouseholdMember membership = memberships.requireWriteAccess(actorId);
         UUID householdId = membership.household().id();
         PayeeRule rule = require(ruleId, householdId);
         if (rule.version() != expectedVersion) {
             throw new ConflictException(ErrorCode.STALE_VERSION, "the rule changed");
         }
-        PayeeRule.Terms terms = terms(householdId, input);
+        RuleInput effective =
+                investmentMentioned
+                        ? input
+                        : input.withInvestment(
+                                input.categoryId() == null ? rule.investmentAssetId() : null);
+        PayeeRule.Terms terms =
+                terms(
+                        householdId,
+                        effective,
+                        investmentMentioned ? null : rule.investmentAssetId());
         boolean keepPayee = false;
         if (rule.payeeId() != null && terms.matchKind() == RuleMatchKind.EXACT) {
             String name =
@@ -265,6 +309,11 @@ public class RuleService {
         if (rule == null || !rule.acts()) {
             return new RunView(null, 0, Instant.now());
         }
+        // The investment a rule moves money to is locked before any row (#161, ADR-0079).
+        UUID investment = rule.investmentId();
+        if (investment != null && !investmentMoves.holdForRule(householdId, investment)) {
+            return new RunView(null, 0, Instant.now());
+        }
         List<PastRow> found = applicable(householdId, ruleId, loaded);
         List<PastRow> chosen = found.subList(0, Math.min(APPLY_LIMIT, found.size()));
         UUID renamed = null;
@@ -277,6 +326,7 @@ public class RuleService {
         chosen.forEach(row -> ids.add(row.id()));
         Set<UUID> held = TransactionLocks.lockInOrder(transactions, householdId, ids);
         List<RunRow> changed = new ArrayList<>();
+        List<Transaction> toFile = new ArrayList<>();
         for (PastRow row : chosen) {
             Optional<Transaction> locked =
                     held.contains(row.id())
@@ -286,6 +336,10 @@ public class RuleService {
                 continue;
             }
             Transaction transaction = locked.get();
+            boolean file = investment != null;
+            if (file && !investmentMoves.fileableByRule(householdId, investment, transaction)) {
+                continue;
+            }
             UUID previousPayee = transaction.payeeId().orElse(null);
             UUID setCategory = null;
             UUID setPayee = null;
@@ -297,17 +351,26 @@ public class RuleService {
                 transaction.payTo(renamed);
                 setPayee = renamed;
             }
-            if (setCategory == null && setPayee == null) {
+            if (setCategory == null && setPayee == null && !file) {
                 continue;
             }
-            transactions.saveAndFlush(transaction);
+            if (setCategory != null || setPayee != null) {
+                transactions.saveAndFlush(transaction);
+            }
             changed.add(new RunRow(transaction.id(), previousPayee, setCategory, setPayee));
+            if (file) {
+                toFile.add(transaction);
+            }
         }
         if (changed.isEmpty()) {
             return new RunView(null, 0, Instant.now());
         }
         UUID runId = UUID.randomUUID();
         ledger.recordRun(householdId, runId, ruleId, actorId, changed);
+        // After the run, which each move names so the run's undo can take it back.
+        for (Transaction transaction : toFile) {
+            investmentMoves.fileByRule(householdId, investment, transaction, runId, true);
+        }
         log.info(
                 "rule applied to past rows householdId={} ruleId={} runId={} filed={} byUserId={}",
                 householdId,
@@ -334,6 +397,8 @@ public class RuleService {
         if (run.undoneAt() != null) {
             throw new ConflictException(ErrorCode.CONFLICT, "the run was already undone");
         }
+        // The moves it filed first: their investments are locked before any row (#161).
+        investmentMoves.undoRuleRun(householdId, runId);
         int restored = 0;
         int leftAlone = 0;
         List<RunRow> runRows = ledger.runRows(householdId, runId);
@@ -428,7 +493,8 @@ public class RuleService {
                 && row.accountId().equals(seen.accountId())
                 && row.amount().compareTo(seen.amount()) == 0
                 && !ledger.filedInAnEnvelope(householdId, row.id())
-                && !ledger.split(householdId, row.id());
+                && !ledger.split(householdId, row.id())
+                && !investmentMoves.isFiled(householdId, row.id());
     }
 
     private PayeeRule require(UUID ruleId, UUID householdId) {
@@ -452,6 +518,14 @@ public class RuleService {
 
     /** Checks a request's fields against the household and the limits the database also holds. */
     private PayeeRule.Terms terms(UUID householdId, RuleInput input) {
+        return terms(householdId, input, null);
+    }
+
+    /**
+     * @param held the investment the rule already moves money to, kept for a client that did not
+     *     name it: not checked again, so a sold investment does not stop an older client's edit
+     */
+    private PayeeRule.Terms terms(UUID householdId, RuleInput input, UUID held) {
         if (input.matchKind() == null) {
             throw invalid("matchKind", "is required");
         }
@@ -478,7 +552,19 @@ public class RuleService {
                 throw invalid("categoryId", "an archived category takes no new rules");
             }
         }
-        if (input.categoryId() == null && rename == null) {
+        if (input.investmentId() != null) {
+            // Money moved to an investment is not spending, so it takes no category (#161).
+            if (input.categoryId() != null) {
+                throw invalid(
+                        "investmentId",
+                        "a rule moves money to an investment or files under a category, not both");
+            }
+            if (!input.investmentId().equals(held)
+                    && !ledger.isInvestment(householdId, input.investmentId())) {
+                throw new NotFoundException("no such investment");
+            }
+        }
+        if (input.categoryId() == null && rename == null && input.investmentId() == null) {
             throw invalid("categoryId", "a rule files under a category, renames, or both");
         }
         return new PayeeRule.Terms(
@@ -488,7 +574,8 @@ public class RuleService {
                 input.amountMin(),
                 input.amountMax(),
                 input.categoryId(),
-                rename);
+                rename,
+                input.investmentId());
     }
 
     /** Trimmed; null when blank; refused past {@link #TEXT_MAX} code points. */
@@ -526,6 +613,7 @@ public class RuleService {
         Map<UUID, CategoryName> categoryNames = ledger.categories(householdId);
         Map<UUID, String> accountNames = ledger.accountNames(householdId);
         Map<UUID, Run> runs = ledger.latestRuns(householdId);
+        Map<UUID, String> investmentNames = ledger.investmentNames(householdId);
         List<RuleView> views = new ArrayList<>(found.size());
         for (PayeeRule rule : found) {
             CategoryName category =
@@ -550,7 +638,11 @@ public class RuleService {
                             run == null
                                     ? null
                                     : new RunView(run.id(), run.filed(), run.createdAt()),
-                            rule.version()));
+                            rule.version(),
+                            rule.investmentAssetId(),
+                            rule.investmentAssetId() == null
+                                    ? null
+                                    : investmentNames.get(rule.investmentAssetId())));
         }
         return views;
     }

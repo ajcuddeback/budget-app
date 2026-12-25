@@ -372,7 +372,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       } ],
       "pageTotal" : "-4.5000",
       "pageTotalCurrency" : "USD",
@@ -526,7 +527,8 @@
           "goalWithdrawals" : "0.0000",
           "notCounted" : [ ]
         }
-      }
+      },
+      "movedToInvestments" : "0.0000"
     }
   }, {
     "state" : "viewer",
@@ -1008,7 +1010,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       } ],
       "pageTotal" : "-4.5000",
       "pageTotalCurrency" : "USD",
@@ -1162,7 +1165,8 @@
           "goalWithdrawals" : "0.0000",
           "notCounted" : [ ]
         }
-      }
+      },
+      "movedToInvestments" : "0.0000"
     }
   }, {
     "state" : "ready",
@@ -1989,7 +1993,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "gen-0006",
         "accountId" : "acc-everyday-checking",
@@ -2018,7 +2023,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "gen-0007",
         "accountId" : "acc-everyday-checking",
@@ -2047,7 +2053,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-04-everyday-checking-out-4.5",
         "accountId" : "acc-everyday-checking",
@@ -2076,7 +2083,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "gen-0008",
         "accountId" : "acc-everyday-checking",
@@ -2105,7 +2113,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       } ],
       "pageTotal" : "2976.3000",
       "pageTotalCurrency" : "USD",
@@ -2417,7 +2426,8 @@
           "goalWithdrawals" : "0.0000",
           "notCounted" : [ ]
         }
-      }
+      },
+      "movedToInvestments" : "0.0000"
     }
   }, {
     "state" : "imported",
@@ -2917,7 +2927,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       } ],
       "pageTotal" : "-4.5000",
       "pageTotalCurrency" : "USD",
@@ -3071,7 +3082,8 @@
           "goalWithdrawals" : "0.0000",
           "notCounted" : [ ]
         }
-      }
+      },
+      "movedToInvestments" : "0.0000"
     }
   }, {
     "state" : "undone",
@@ -3685,7 +3697,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-04-everyday-checking-out-4.5",
         "accountId" : "acc-everyday-checking",
@@ -3714,7 +3727,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       }, {
         "id" : "row-2026-08-03-everyday-checking-out-86.4",
         "accountId" : "acc-everyday-checking",
@@ -3743,7 +3757,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       } ],
       "pageTotal" : "-219.2000",
       "pageTotalCurrency" : "USD",
@@ -3989,7 +4004,8 @@
           "goalWithdrawals" : "0.0000",
           "notCounted" : [ ]
         }
-      }
+      },
+      "movedToInvestments" : "0.0000"
     }
   }, {
     "state" : "stale",

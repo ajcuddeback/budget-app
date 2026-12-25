@@ -91,6 +91,23 @@ function sameTags(wanted: readonly string[], had: readonly string[]): boolean {
 }
 
 /**
+ * An investment the category field can file a row to (#161). Its option's value is
+ * {@link MOVE_PREFIX} and the id, so one field says "a category" or "money moved" and never both.
+ */
+export interface MoveTarget {
+  id: string;
+  name: string;
+  currency: string;
+}
+
+export const MOVE_PREFIX = 'move:';
+
+/** The investment the form's category field names, or `null` for a category or none. */
+export function movedTo(form: Pick<TransactionFormValue, 'categoryId'>): string | null {
+  return form.categoryId.startsWith(MOVE_PREFIX) ? form.categoryId.slice(MOVE_PREFIX.length) : null;
+}
+
+/**
  * Applies the direction to the typed magnitude.
  *
  * A typed `-` is honoured rather than fought: somebody who writes `-42` with "Money out" selected
@@ -183,7 +200,14 @@ export function buildTransactionPatch(
     patch.payeeName = payee === '' ? null : payee;
   }
 
-  const category = form.categoryId === '' ? null : form.categoryId;
+  // "Moved to an investment" in the category field is not a category (#161): the page files the
+  // row separately and the category is left as it is.
+  const category =
+    movedTo(form) !== null
+      ? (original.categoryId ?? null)
+      : form.categoryId === ''
+        ? null
+        : form.categoryId;
   const lines = splitting(form);
   const wasSplit = isSplit(original);
   if (lines) {
@@ -198,7 +222,7 @@ export function buildTransactionPatch(
     // that says nothing of splits (`undefined`) leaves the lines as they are.
     patch.splits = null;
     patch.categoryId = category;
-  } else if (category !== original.categoryId) {
+  } else if (category !== (original.categoryId ?? null)) {
     patch.categoryId = category;
   }
 

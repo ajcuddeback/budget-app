@@ -77,7 +77,9 @@ class AuthorizationIT extends ApiTestBase {
                         checkIns,
                         RuleIT.everyRoute(),
                         BillSuggestionIT.everyRoute(),
-                        PlannerAuthorizationIT.everyRoute())
+                        PlannerAuthorizationIT.everyRoute(),
+                        // Money moved to and from an investment (#161).
+                        InvestmentMoveIT.everyRoute())
                 .flatMap(List::stream)
                 .toList();
     }

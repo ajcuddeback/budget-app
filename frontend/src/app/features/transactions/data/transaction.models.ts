@@ -110,6 +110,8 @@ export interface Transaction {
   version: number;
   /** The goal contribution this row is linked to. Absent from an older server. */
   goal?: GoalChip | null;
+  /** Money moved to or from an investment (#161). Absent from an older server. */
+  investment?: InvestmentChip | null;
   /**
    * Made the balance match the bank: not income or spending, no payee or category. Only its note
    * can change. Absent from an older server, which reads as `false`.
@@ -169,6 +171,19 @@ export function needsCategory(transaction: Transaction): boolean {
   return lines.length > 0
     ? lines.some((line) => line.categoryId === null)
     : transaction.categoryId === null;
+}
+
+/**
+ * Money moved to (`CONTRIBUTION`) or from (`WITHDRAWAL`) an investment that this row is (#161): not
+ * spending or income, and it needs no category.
+ */
+export interface InvestmentChip {
+  assetId: string;
+  name: string;
+  moveId: string;
+  kind: 'CONTRIBUTION' | 'WITHDRAWAL';
+  /** The move wrote this row (Add money / Take money out): undo it from the investment. */
+  recordedTransaction: boolean;
 }
 
 /** The goal a transaction counts toward. */

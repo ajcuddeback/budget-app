@@ -199,7 +199,11 @@
             <ng-container
               *ngTemplateOutlet="
                 categorySelect;
-                context: { id: 'transaction-category', control: form.controls.categoryId }
+                context: {
+                  id: 'transaction-category',
+                  control: form.controls.categoryId,
+                  moves: true,
+                }
               "
             />
             @if (offersSplit()) {
@@ -213,6 +217,9 @@
               </button>
             }
           </div>
+          @if (recordedMove()) {
+            <p class="field-hint">{{ 'moves.field.recorded' | t }}</p>
+          }
         </div>
       }
 
@@ -439,7 +446,7 @@
 
 <!-- A category picker, the one category field's and each split line's. The whole select is the
      template, not only its options: an option must sit inside its own select to register with it. -->
-<ng-template #categorySelect let-id="id" let-control="control">
+<ng-template #categorySelect let-id="id" let-control="control" let-moves="moves">
   <select [id]="id" class="input" [formControl]="control">
     <!-- First, and named: leaving it uncategorised is a choice, not a failure to choose. -->
     <option value="">{{ 'transactions.needsCategory' | t }}</option>
@@ -453,6 +460,15 @@
           {{ category.name }}
         }
       </option>
+    }
+    @if (moves && moveTargets().length > 0) {
+      <!-- #161: money moved to or from an investment is not spending or income. The row's own
+           field only: a split line is part of a category's spending, never a move. -->
+      <optgroup [label]="moveGroupKey() | t">
+        @for (target of moveTargets(); track target.id) {
+          <option [value]="movePrefix + target.id">{{ target.name }}</option>
+        }
+      </optgroup>
     }
   </select>
 </ng-template>

@@ -246,6 +246,8 @@ alongside so you decide with context. Writes: category, payee rule."*
 - The queue is the window's **uncategorised, non-transfer rows**. That is the ledger's "Needs a
   category" predicate (`t.categoryId is null and t.transferGroupId is null`) bounded by date.
   Deposits are included, since an uncategorised salary is the same problem.
+- A row filed as money moved to or from an investment (#161, ADR-0079) is never in the queue, and
+  is in none of the week's spending or income figures.
 - At most **200 rows** are shown, newest first, which is the API's page maximum. When there are
   more, the step says *"and 312 more in the ledger"* and links to the filtered ledger. A
   four-minute pass is not the tool for a ten-thousand-row first import.

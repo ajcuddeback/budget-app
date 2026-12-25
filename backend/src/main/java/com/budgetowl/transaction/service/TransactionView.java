@@ -34,6 +34,7 @@ import java.util.UUID;
  *     spending, labelled as such, and only its note can be edited
  * @param synced true when the row carries a bank sync's identity (bank-connections.md rule 19):
  *     written by a sync, or adopted as the bank's line by "Same one"
+ * @param investment the investment this row moved money to or from, or null (#161)
  */
 public record TransactionView(
         UUID id,
@@ -62,7 +63,8 @@ public record TransactionView(
         boolean balanceCorrection,
         boolean synced,
         List<SplitLine> splits,
-        List<TagView> tags) {
+        List<TagView> tags,
+        InvestmentLink investment) {
 
     /**
      * One line of a split (#96): part of the amount, in the account's currency, and its category.
@@ -78,6 +80,16 @@ public record TransactionView(
             return "SplitLine[id=" + id + "]";
         }
     }
+
+    /**
+     * Money moved to or from an investment that this row is (#161): the row's chip, and what its
+     * undo acts on. The row is then neither spending nor income.
+     *
+     * @param contribution true when the money went into the investment, false when it came out
+     * @param recorded whether the move wrote this row, so undoing it deletes the row
+     */
+    public record InvestmentLink(
+            UUID assetId, String name, UUID moveId, boolean contribution, boolean recorded) {}
 
     /** The goal contribution a transaction is linked to: the row's goal chip. */
     public record GoalLink(UUID goalId, String name, UUID contributionId) {}

@@ -10,6 +10,7 @@ import com.budgetowl.common.InvalidRequestException;
 import com.budgetowl.common.Money;
 import com.budgetowl.common.NotFoundException;
 import com.budgetowl.envelope.persistence.EnvelopeEntryRepository;
+import com.budgetowl.investmove.persistence.InvestmentMoveRepository;
 import com.budgetowl.transaction.domain.Transaction;
 import com.budgetowl.transaction.domain.TransactionSplit;
 import com.budgetowl.transaction.persistence.SplitLineRow;
@@ -49,16 +50,19 @@ public class TransactionSplits {
     private final CategoryRepository categories;
     private final EnvelopeEntryRepository envelopeEntries;
     private final CardCashBackRepository cashBacks;
+    private final InvestmentMoveRepository investmentMoves;
 
     public TransactionSplits(
             TransactionSplitRepository splits,
             CategoryRepository categories,
             EnvelopeEntryRepository envelopeEntries,
-            CardCashBackRepository cashBacks) {
+            CardCashBackRepository cashBacks,
+            InvestmentMoveRepository investmentMoves) {
         this.splits = splits;
         this.categories = categories;
         this.envelopeEntries = envelopeEntries;
         this.cashBacks = cashBacks;
+        this.investmentMoves = investmentMoves;
     }
 
     /** One line as the caller asked for it: a category or none, and a signed amount as typed. */
@@ -182,6 +186,11 @@ public class TransactionSplits {
         }
         if (cashBacks.existsByHouseholdIdAndTransactionId(householdId, transaction.id())) {
             throw split("this transaction is a card's cash back", "cash-back");
+        }
+        // Money moved to or from an investment (#161) is neither spending nor income as a whole,
+        // so there is no category to share out. Take it out of the investment first.
+        if (investmentMoves.existsByHouseholdIdAndTransactionId(householdId, transaction.id())) {
+            throw split("this transaction is money moved to or from an investment", "investment");
         }
     }
 

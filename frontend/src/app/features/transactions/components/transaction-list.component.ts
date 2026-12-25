@@ -101,7 +101,13 @@ export class TransactionListComponent {
    * Edit, where the lines are: one category cannot file several lines.
    */
   protected canCategorise(transaction: Transaction): boolean {
-    return !transaction.transfer && !isSplit(transaction) && transaction.categoryId === null;
+    return (
+      !transaction.transfer &&
+      !isSplit(transaction) &&
+      // Money moved to or from an investment (#161) needs no category.
+      !transaction.investment &&
+      transaction.categoryId === null
+    );
   }
 
   protected readonly statusKey = transactionStatusKey;
@@ -131,6 +137,7 @@ export class TransactionListComponent {
   protected canPutInEnvelope(transaction: Transaction): boolean {
     return (
       !transaction.transfer &&
+      !transaction.investment &&
       this.outgoing(transaction) &&
       !transaction.envelope &&
       !transaction.bill &&
@@ -149,6 +156,7 @@ export class TransactionListComponent {
   protected canLinkToPlan(transaction: Transaction): boolean {
     return (
       !transaction.transfer &&
+      !transaction.investment &&
       !transaction.envelope &&
       !transaction.goal &&
       !transaction.cardItem &&

@@ -440,7 +440,8 @@
           "goalWithdrawals" : "0.0000",
           "notCounted" : [ ]
         }
-      }
+      },
+      "movedToInvestments" : "0.0000"
     }
   }, {
     "state" : "empty",
@@ -926,7 +927,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       } ],
       "pageTotal" : "-60.0000",
       "pageTotalCurrency" : "USD",
@@ -1551,7 +1553,8 @@
           "goalWithdrawals" : "0.0000",
           "notCounted" : [ ]
         }
-      }
+      },
+      "movedToInvestments" : "0.0000"
     }
   }, {
     "state" : "plans",
@@ -6997,7 +7000,8 @@
           "goalWithdrawals" : "0.0000",
           "notCounted" : [ ]
         }
-      }
+      },
+      "movedToInvestments" : "0.0000"
     }
   }, {
     "state" : "plans",
@@ -9520,7 +9524,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       } ],
       "pageTotal" : "-60.0000",
       "pageTotalCurrency" : "USD",
@@ -10145,7 +10150,8 @@
           "goalWithdrawals" : "0.0000",
           "notCounted" : [ ]
         }
-      }
+      },
+      "movedToInvestments" : "0.0000"
     }
   }, {
     "state" : "viewer",
@@ -13694,7 +13700,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       } ],
       "pageTotal" : "-60.0000",
       "pageTotalCurrency" : "USD",
@@ -14319,7 +14326,8 @@
           "goalWithdrawals" : "0.0000",
           "notCounted" : [ ]
         }
-      }
+      },
+      "movedToInvestments" : "0.0000"
     }
   }, {
     "state" : "asset-added",
@@ -17831,7 +17839,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       } ],
       "pageTotal" : "-60.0000",
       "pageTotalCurrency" : "USD",
@@ -18456,7 +18465,8 @@
           "goalWithdrawals" : "0.0000",
           "notCounted" : [ ]
         }
-      }
+      },
+      "movedToInvestments" : "0.0000"
     }
   }, {
     "state" : "asset-added",
@@ -22034,7 +22044,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       } ],
       "pageTotal" : "-60.0000",
       "pageTotalCurrency" : "USD",
@@ -22659,7 +22670,8 @@
           "goalWithdrawals" : "0.0000",
           "notCounted" : [ ]
         }
-      }
+      },
+      "movedToInvestments" : "0.0000"
     }
   }, {
     "state" : "value-updated",
@@ -26202,7 +26214,8 @@
         "income" : null,
         "planLink" : null,
         "splits" : [ ],
-        "tags" : [ ]
+        "tags" : [ ],
+        "investment" : null
       } ],
       "pageTotal" : "-60.0000",
       "pageTotalCurrency" : "USD",
@@ -26827,7 +26840,8 @@
           "goalWithdrawals" : "0.0000",
           "notCounted" : [ ]
         }
-      }
+      },
+      "movedToInvestments" : "0.0000"
     }
   }, {
     "state" : "deleted",

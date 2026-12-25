@@ -1,5 +1,6 @@
 package com.budgetowl.transaction.persistence;
 
+import com.budgetowl.investmove.persistence.MovedRows;
 import com.budgetowl.tag.persistence.TransactionTagRepository;
 import com.budgetowl.transaction.domain.Transaction;
 import jakarta.persistence.LockModeType;
@@ -172,6 +173,9 @@ public interface TransactionRepository extends Repository<Transaction, UUID> {
                                 and l.categoryId = :categoryId))
               and (:uncategorisedOnly = false
                    or (t.transferGroupId is null and t.balanceCorrection = false
+                       and"""
+                    + MovedRows.NOT_MOVED
+                    + """
                        and exists (select 1 from TransactionCategoryLine l
                                    where l.householdId = :householdId and l.transactionId = t.id
                                      and l.categoryId is null)))

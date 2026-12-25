@@ -60,6 +60,10 @@ import java.time.YearMonth;
  * @param notInPlan spending that no bill, envelope, debt payment or goal owns, net of refunds and
  *     of what was withdrawn from goals, never below zero (ADR-0064). Part of {@code committed}
  * @param breakdown each part of {@code committed}, item by item
+ * @param movedToInvestments money the month moved into investments, less what came back out, never
+ *     below zero (#161). Neither spending nor income, so not in {@code notInPlan}; but it left the
+ *     accounts, so it is part of {@code committed} and comes off {@code left}, as a goal's
+ *     set-aside does
  */
 public record PeriodSummary(
         YearMonth period,
@@ -82,7 +86,8 @@ public record PeriodSummary(
         Money debtPayments,
         Money overPlan,
         Money notInPlan,
-        Breakdown breakdown) {
+        Breakdown breakdown,
+        Money movedToInvestments) {
 
     /** Redacted: a generated one is a household's whole month, in one line. */
     @Override

@@ -133,6 +133,9 @@ public class BankMatchService {
         rules.requireStanding(connection);
         // Read again under the lock: an answer, a relink or an unlink may have got there first.
         PendingMatch match = require(householdId, matchId);
+        if (match.resemblesTransactionId() != null) {
+            followers.holdInvestment(householdId, match.resemblesTransactionId());
+        }
         Account account =
                 accounts.findByIdAndHouseholdIdForUpdate(link.accountId(), householdId)
                         .orElseThrow(() -> new NotFoundException("no such account"));
@@ -254,6 +257,7 @@ public class BankMatchService {
         }
         LedgerDetail now = ledger.details(householdId, List.of(recorded.id())).getFirst();
         LocalDate date = asked.match().adoptsDate() ? match.date() : recorded.date();
+        LocalDate recordedOn = recorded.date();
         if (!date.equals(recorded.date())) {
             // Whatever the plan says was paid by this row moves to the bank's day with it.
             followers.follow(householdId, recorded.id(), date);
@@ -261,6 +265,9 @@ public class BankMatchService {
         if (adopter.take(recorded, now, match.externalId(), date, payee) == null) {
             throw new ConflictException(
                     ErrorCode.BANK_MATCH_STALE, "that row already has a bank identity");
+        }
+        if (!recorded.date().equals(recordedOn)) {
+            followers.followMoved(householdId, recorded);
         }
         return recorded.id();
     }

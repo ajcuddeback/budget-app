@@ -3,6 +3,8 @@ import 'package:budget_owl/core/errors/app_error.dart';
 import 'package:budget_owl/core/l10n/l10n.dart';
 import 'package:budget_owl/core/theme/tokens.dart';
 import 'package:budget_owl/features/accounts/data/accounts.dart';
+import 'package:budget_owl/features/assets/data/assets_repository.dart';
+import 'package:budget_owl/features/assets/domain/asset.dart';
 import 'package:budget_owl/features/categories/data/categories.dart';
 import 'package:budget_owl/features/rules/data/rules.dart';
 import 'package:budget_owl/shared/widgets/status.dart';
@@ -80,7 +82,9 @@ class _RuleSheetState extends ConsumerState<RuleSheet> {
     _rename.text = editing?.renameTo ?? '';
     _min.text = _trim(editing?.amountMin);
     _max.text = _trim(editing?.amountMax);
-    _categoryId = editing?.categoryId ?? draft?.categoryId ?? '';
+    _categoryId = editing?.investmentId != null
+        ? '$ruleMovePrefix${editing!.investmentId}'
+        : editing?.categoryId ?? draft?.categoryId ?? '';
     _accountId = editing?.accountId ?? '';
   }
 
@@ -147,6 +151,11 @@ class _RuleSheetState extends ConsumerState<RuleSheet> {
     final categories = pickableCategories(widget.categories);
     final archived = editing != null && editing.categoryArchived && editing.categoryId != null;
     final accounts = widget.accounts.where((a) => !a.archived || a.id == _accountId).toList();
+    // #161: the investments a rule may file matching rows to. None from a failed read.
+    final investments = [
+      for (final asset in ref.watch(assetsProvider).data?.content ?? const <Asset>[])
+        if (asset.isInvestment && !asset.sold) asset,
+    ];
     const gap = SizedBox(height: SpaceTokens.s4);
 
     return Scaffold(
@@ -207,6 +216,18 @@ class _RuleSheetState extends ConsumerState<RuleSheet> {
                     ),
                   for (final category in categories)
                     DropdownMenuItem(value: category.id, child: Text(category.name)),
+                  // #161: a matching row is money moved to or from an investment, not spending.
+                  for (final asset in investments)
+                    DropdownMenuItem(
+                      value: '$ruleMovePrefix${asset.id}',
+                      child: Text(l.moves_ruleOption(asset.name)),
+                    ),
+                  if (editing?.investmentId case final id?
+                      when !investments.any((asset) => asset.id == id))
+                    DropdownMenuItem(
+                      value: '$ruleMovePrefix$id',
+                      child: Text(l.moves_ruleOption(editing!.investmentName ?? '')),
+                    ),
                 ],
                 onChanged: (value) => setState(() => _categoryId = value ?? ''),
               ),

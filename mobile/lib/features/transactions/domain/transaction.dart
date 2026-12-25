@@ -63,6 +63,7 @@ final class Transaction {
     this.synced = false,
     this.splits = const [],
     this.tags = const [],
+    this.investment,
   });
 
   factory Transaction.fromJson(JsonMap json) {
@@ -106,6 +107,11 @@ final class Transaction {
       // Absent from a server older than #96: not split, and no tags.
       splits: [for (final line in json.objectsOrEmpty('splits')) SplitLine.fromJson(line)],
       tags: [for (final tag in json.objectsOrEmpty('tags')) TagChip.fromJson(tag)],
+      // Absent from a server older than #161: not money moved to an investment.
+      investment: switch (json.objectOrNull('investment')) {
+        final JsonMap chip => InvestmentChip.fromJson(chip),
+        null => null,
+      },
     );
   }
 
@@ -157,6 +163,22 @@ final class Transaction {
   /// The row's labels, by name (rules 20–23).
   final List<TagChip> tags;
 
+  /// Money moved to or from an investment (#161): neither spending nor income, no category needed.
+  final InvestmentChip? investment;
+
+  /// Whether "Moved to an investment" / "Came from an investment" is offered: an ordinary row
+  /// nothing in the plan has taken. The server refuses the rest.
+  bool get canMoveToInvestment =>
+      !balanceCorrection &&
+      !transfer &&
+      investment == null &&
+      envelope == null &&
+      bill == null &&
+      income == null &&
+      goalName == null &&
+      // A split row (#96) is several categories' spending: the server refuses filing it whole.
+      !isSplit;
+
   bool get outgoing => amount.isNegative;
 
   /// Filed under several categories by its lines.
@@ -165,7 +187,12 @@ final class Transaction {
   /// Whether "Split" is offered on the form for this row: money in or out that nothing owns whole.
   /// A transfer leg, a balance correction and a row in an envelope cannot be split (rule 15); cash
   /// back is not on the row, so the server's `409 transaction-split` says that one.
-  bool get canSplit => !transfer && !balanceCorrection && envelope == null;
+  bool get canSplit =>
+      !transfer &&
+      !balanceCorrection &&
+      envelope == null &&
+      // Money moved to or from an investment (#161) has no category to share out.
+      investment == null;
 
   /// Whether "Put in envelope" is offered: spending that fulfils nothing yet, in the envelopes'
   /// currency ([envelopeCurrency], the household's). The server refuses the rest; this only keeps
@@ -174,6 +201,7 @@ final class Transaction {
       !balanceCorrection &&
       !isSplit &&
       !transfer &&
+      investment == null &&
       outgoing &&
       envelope == null &&
       bill == null &&
@@ -186,6 +214,7 @@ final class Transaction {
   bool canLinkToPlan(String baseCurrency) =>
       !balanceCorrection &&
       !transfer &&
+      investment == null &&
       envelope == null &&
       goalName == null &&
       (baseCurrency.isEmpty || amount.currency == baseCurrency);
@@ -198,6 +227,8 @@ final class Transaction {
   bool get needsCategory =>
       !transfer &&
       !balanceCorrection &&
+      // Money moved to or from an investment (#161) needs no category.
+      investment == null &&
       (isSplit ? splits.any((line) => line.categoryId == null) : categoryId == null);
 
   /// The transfer this row is half of, or null when there is none **to act on**. A group id on a
@@ -253,6 +284,36 @@ final class TagChip {
 }
 
 /// The envelope entry a transaction fills.
+/// Money moved to or from an investment that a row is (#161).
+@immutable
+final class InvestmentChip {
+  const InvestmentChip({
+    required this.assetId,
+    required this.name,
+    required this.moveId,
+    required this.contribution,
+    required this.recordedTransaction,
+  });
+
+  factory InvestmentChip.fromJson(JsonMap json) => InvestmentChip(
+    assetId: json.string('assetId'),
+    name: json.string('name'),
+    moveId: json.string('moveId'),
+    contribution: json.string('kind') == 'CONTRIBUTION',
+    recordedTransaction: json.booleanOr('recordedTransaction', fallback: false),
+  );
+
+  final String assetId;
+  final String name;
+  final String moveId;
+
+  /// Money went into the investment; else it came out.
+  final bool contribution;
+
+  /// Add money or Take money out wrote this row: undo it from the investment.
+  final bool recordedTransaction;
+}
+
 final class EnvelopeChip {
   const EnvelopeChip({
     required this.envelopeId,

@@ -25,5 +25,22 @@ public enum AssetValueSource {
      * A point of a vehicle's depreciation curve, written by the server (#151, V78, ADR-0073). Never
      * written on a day that has a {@code MANUAL} entry, so a typed value always wins its day.
      */
-    ESTIMATE
+    ESTIMATE,
+
+    /**
+     * Money put into an investment typed by hand (#161, V89, ADR-0079): the entry before it plus
+     * the money. Owned by its {@code investment_moves} row, which works its value out again
+     * whenever an entry before it changes.
+     */
+    CONTRIBUTION,
+
+    /**
+     * Money taken out of an investment typed by hand (#161): the entry before it less the money.
+     */
+    WITHDRAWAL;
+
+    /** Whether money moved wrote this entry, so its value follows the entries before it. */
+    public boolean fromMoneyMoved() {
+        return this == CONTRIBUTION || this == WITHDRAWAL;
+    }
 }
