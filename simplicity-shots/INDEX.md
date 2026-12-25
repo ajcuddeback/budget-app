@@ -1,0 +1,129 @@
+# Simplicity review shots — Budget Owl 0.8.0 (review only, never merge)
+
+Captured 2026-12-25 from `claude/release-080` @ 7055d3dc, Angular dev server + the demo fixtures (`tools/ui/helpers/mock-api.ts` / `mock-bank.ts`, request interception; no backend), clock frozen at the demo day 2026-08-20.
+Viewports: **phone** 412×839 (Pixel 7 emulation, so the PNGs are at its 2.625 device scale) and **desktop** 1440×900. Theme: light / dark via `localStorage['budget-owl.theme']`.
+Most are full-page; dialogs, the More menu and the admin section are viewport shots scrolled to the part under review.
+
+## Files
+
+- **accounts-balance-gap**
+  - `accounts-balance-gap--desktop--dark.png`
+  - `accounts-balance-gap--desktop--light.png`
+  - `accounts-balance-gap--phone--dark.png`
+  - `accounts-balance-gap--phone--light.png`
+- **admin**
+  - `admin--desktop--dark.png`
+  - `admin--desktop--light.png`
+  - `admin--phone--dark.png`
+  - `admin--phone--light.png`
+- **admin-bank-connections**
+  - `admin-bank-connections--desktop--dark.png`
+  - `admin-bank-connections--desktop--light.png`
+  - `admin-bank-connections--phone--dark.png`
+  - `admin-bank-connections--phone--light.png`
+- **bank-connections**
+  - `bank-connections--desktop--dark.png`
+  - `bank-connections--desktop--light.png`
+  - `bank-connections--phone--dark.png`
+  - `bank-connections--phone--light.png`
+- **bank-link-accounts**
+  - `bank-link-accounts--desktop--dark.png`
+  - `bank-link-accounts--desktop--light.png`
+  - `bank-link-accounts--phone--dark.png`
+  - `bank-link-accounts--phone--light.png`
+- **bank-link-accounts-refresh**
+  - `bank-link-accounts-refresh--desktop--dark.png`
+  - `bank-link-accounts-refresh--desktop--light.png`
+  - `bank-link-accounts-refresh--phone--dark.png`
+  - `bank-link-accounts-refresh--phone--light.png`
+- **bank-needs-you**
+  - `bank-needs-you--desktop--dark.png`
+  - `bank-needs-you--desktop--light.png`
+  - `bank-needs-you--phone--dark.png`
+  - `bank-needs-you--phone--light.png`
+- **bill-form-statement-name**
+  - `bill-form-statement-name--desktop--dark.png`
+  - `bill-form-statement-name--desktop--light.png`
+  - `bill-form-statement-name--phone--dark.png`
+  - `bill-form-statement-name--phone--light.png`
+- **bills**
+  - `bills--desktop--dark.png`
+  - `bills--desktop--light.png`
+  - `bills--phone--dark.png`
+  - `bills--phone--light.png`
+- **check-in-step-1**
+  - `check-in-step-1--desktop--dark.png`
+  - `check-in-step-1--desktop--light.png`
+  - `check-in-step-1--phone--dark.png`
+  - `check-in-step-1--phone--light.png`
+- **debt-detail**
+  - `debt-detail--desktop--dark.png`
+  - `debt-detail--desktop--light.png`
+  - `debt-detail--phone--dark.png`
+  - `debt-detail--phone--light.png`
+- **debt-plan**
+  - `debt-plan--desktop--dark.png`
+  - `debt-plan--desktop--light.png`
+  - `debt-plan--phone--dark.png`
+  - `debt-plan--phone--light.png`
+- **home**
+  - `home--desktop--dark.png`
+  - `home--desktop--light.png`
+  - `home--phone--dark.png`
+  - `home--phone--light.png`
+- **investment**
+  - `investment--desktop--dark.png`
+  - `investment--desktop--light.png`
+  - `investment--phone--dark.png`
+  - `investment--phone--light.png`
+- **investment-move-money**
+  - `investment-move-money--desktop--dark.png`
+  - `investment-move-money--desktop--light.png`
+  - `investment-move-money--phone--dark.png`
+  - `investment-move-money--phone--light.png`
+- **more-menu**
+  - `more-menu--desktop--dark.png`
+  - `more-menu--desktop--light.png`
+  - `more-menu--phone--dark.png`
+  - `more-menu--phone--light.png`
+- **planner**
+  - `planner--desktop--dark.png`
+  - `planner--desktop--light.png`
+  - `planner--phone--dark.png`
+  - `planner--phone--light.png`
+- **preferences**
+  - `preferences--desktop--dark.png`
+  - `preferences--desktop--light.png`
+  - `preferences--phone--dark.png`
+  - `preferences--phone--light.png`
+- **system-health**
+  - `system-health--desktop--dark.png`
+  - `system-health--desktop--light.png`
+  - `system-health--phone--dark.png`
+  - `system-health--phone--light.png`
+- **transaction-form-match-to-bill**
+  - `transaction-form-match-to-bill--desktop--dark.png`
+  - `transaction-form-match-to-bill--desktop--light.png`
+  - `transaction-form-match-to-bill--phone--dark.png`
+  - `transaction-form-match-to-bill--phone--light.png`
+- **transaction-form-splits**
+  - `transaction-form-splits--desktop--dark.png`
+  - `transaction-form-splits--desktop--light.png`
+  - `transaction-form-splits--phone--dark.png`
+  - `transaction-form-splits--phone--light.png`
+- **transactions**
+  - `transactions--desktop--dark.png`
+  - `transactions--desktop--light.png`
+  - `transactions--phone--dark.png`
+  - `transactions--phone--light.png`
+
+## Notes and gaps
+
+- **Home**: the fixtures produce "Budget Owl matched 2 things from your bank · Review" (`billMatches: 'demo'`).
+- **Link accounts — Refresh**: the Refresh button only appears when the page has a "From SimpleFIN at …" time, which the loans fixture doesn't set. So Track as a loan (checked, APR and payment filled) is in `bank-link-accounts`, and Refresh is in a separate shot, `bank-link-accounts-refresh` (the empty-list state). No one fixture shows both at once.
+- **Transaction form — Match to a bill**: opened on the first money-out row that offers it (Greenfield Market).
+- **Splits**: the existing split row Metro Power, opened for editing.
+- **Debt**: both the Debt plan list (`debt-plan`) and one debt's page (`debt-detail`, deb-0001).
+- **Investment**: the holdings page (`investment`) and the open "Add or take out money" sheet (`investment-move-money`).
+- **Admin**: `admin-bank-connections` is scrolled to the Bank connections section with the switch on; `admin` is the whole page.
+- Nothing on the list was left out.
