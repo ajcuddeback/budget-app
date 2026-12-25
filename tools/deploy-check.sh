@@ -178,10 +178,16 @@ if wait_api; then ok "api healthy"; else bad "api never became healthy"; exit 1;
 step "The server makes its own connections key, in its own volume, and never shows it"
 # ADR-0077. No BUDGETOWL_CONNECTIONS_KEY in this check's env file, so the api made one at start-up.
 keyfile=/var/lib/budgetowl/keys/connections.key
-facts=$(docker compose exec -T api stat -c '%a %U' /var/lib/budgetowl/keys "$keyfile" 2>/dev/null | tr '\n' ' ')
+# `|| true`: a missing file must fail the check below, not end the script with nothing said.
+facts=$(docker compose exec -T api stat -c '%a %U' /var/lib/budgetowl/keys "$keyfile" 2>/dev/null | tr '\n' ' ' || true)
 check "key folder 700 and key file 600, both the app user's ($facts)" \
   "$([ "$facts" = '700 owl 600 owl ' ] && echo ok)"
-connections_key=$(docker compose exec -T api cat "$keyfile" 2>/dev/null | tr -d '\n')
+if [ "$facts" != '700 owl 600 owl ' ]; then
+  # Why the api made no key: its own start-up lines say (they never hold the key itself).
+  docker compose logs api 2>&1 | grep -iE 'connections key|key folder|BUDGETOWL_KEY_DIR|unavailable' \
+    | tail -10 | sed 's/^/       /' || true
+fi
+connections_key=$(docker compose exec -T api cat "$keyfile" 2>/dev/null | tr -d '\n' || true)
 check "the key file holds 32 bytes of base64" \
   "$([ "$(printf '%s' "$connections_key" | base64 -d 2>/dev/null | wc -c)" -eq 32 ] && echo ok)"
 check "the key is not in the api's log" \
