@@ -73,7 +73,8 @@ public final class TransactionResponses {
             GoalChip goal,
             IncomeChip income,
             PlanLinkResponse planLink,
-            @JsonInclude(JsonInclude.Include.NON_DEFAULT) boolean synced) {
+            @JsonInclude(JsonInclude.Include.NON_DEFAULT) boolean synced,
+            InvestmentChip investment) {
 
         /**
          * Redacted. A generated {@code toString} would put the household's amounts, payees and
@@ -116,7 +117,8 @@ public final class TransactionResponses {
                     GoalChip.of(transaction.goal()),
                     IncomeChip.of(transaction.income()),
                     null,
-                    transaction.synced());
+                    transaction.synced(),
+                    InvestmentChip.of(transaction.investment()));
         }
 
         /** This answer, saying what the same save attached it to. */
@@ -148,7 +150,8 @@ public final class TransactionResponses {
                     goal,
                     income,
                     attached,
-                    synced);
+                    synced,
+                    investment);
         }
     }
 
@@ -230,6 +233,33 @@ public final class TransactionResponses {
     }
 
     /** The goal contribution a transaction is linked to. */
+    /**
+     * Money moved to or from an investment that this row is (#161): neither spending nor income.
+     *
+     * @param kind {@code CONTRIBUTION} (money went into the investment) or {@code WITHDRAWAL}
+     * @param recordedTransaction whether the move wrote this row, so undoing it deletes the row
+     */
+    public record InvestmentChip(
+            UUID assetId, String name, UUID moveId, String kind, boolean recordedTransaction) {
+
+        static InvestmentChip of(TransactionView.InvestmentLink link) {
+            return link == null
+                    ? null
+                    : new InvestmentChip(
+                            link.assetId(),
+                            link.name(),
+                            link.moveId(),
+                            link.contribution() ? "CONTRIBUTION" : "WITHDRAWAL",
+                            link.recorded());
+        }
+
+        /** Redacted: an investment's name says where somebody keeps their money. */
+        @Override
+        public String toString() {
+            return "InvestmentChip[assetId=" + assetId + "]";
+        }
+    }
+
     public record GoalChip(UUID goalId, String name, UUID contributionId) {
 
         static GoalChip of(TransactionView.GoalLink link) {

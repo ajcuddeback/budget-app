@@ -33,6 +33,9 @@ export interface Rule {
   renameTo: string | null;
   lastRun: RuleRun | null;
   version: number;
+  /** #161: files a matching row as money moved to or from this investment. Absent before. */
+  investmentId?: string | null;
+  investmentName?: string | null;
 }
 
 /** What a rule matches and does. Every optional field absent means "none". */
@@ -44,7 +47,12 @@ export interface RuleRequest {
   amountMax?: string;
   categoryId?: string;
   renameTo?: string;
+  /** #161: never with a category. Left out for a rule that moves no money. */
+  investmentId?: string;
 }
+
+/** The "File under" field's value for an investment rather than a category (#161). */
+export const RULE_MOVE_PREFIX = 'move:';
 
 export interface ReplaceRuleRequest extends RuleRequest {
   version: number;
@@ -115,7 +123,9 @@ export function buildRuleRequest(form: RuleFormValue): RuleRequest {
   if (accountId) request.accountId = accountId;
   if (amountMin) request.amountMin = amountMin;
   if (amountMax) request.amountMax = amountMax;
-  if (categoryId) request.categoryId = categoryId;
+  if (categoryId?.startsWith(RULE_MOVE_PREFIX)) {
+    request.investmentId = categoryId.slice(RULE_MOVE_PREFIX.length);
+  } else if (categoryId) request.categoryId = categoryId;
   if (renameTo) request.renameTo = renameTo;
   return request;
 }

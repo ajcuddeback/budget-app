@@ -224,7 +224,8 @@ It uses your own SimpleFIN account, can only read, and your instance talks to Si
     unattached** row in the
     same account with the **same signed amount** and a date within 3 days (closest first, balance
     corrections excluded). *Unattached* means not a transfer leg and not linked to any plan item
-    (bill, debt, goal, envelope, income, card payment group, a card's cash back). If one exists it
+    (bill, debt, goal, envelope, income, card payment group, a card's cash back, money moved to or
+    from an investment, #161). If one exists it
     is offered and
     preselected: *"Use the $120.00 from the bank on Nov 3"* or *Record a new one*.
     - The server sends a **match token** with the offer; the client sends back its choice and the
@@ -270,6 +271,7 @@ request's account, amount and date.
 | Pay a card | `POST /api/accounts/{id}/card-payments` | `bankMatchTokens` (up to 2) | as before |
 | Pay cards | `POST /api/card-payments` | `bankMatchTokens` (up to 10) | as before |
 | Set aside, take out | `POST /api/goals/{id}/contributions` | `bankMatchTokens` (up to 2) | as before. No `transactionId` |
+| Add money / Take money out | `POST /api/assets/{id}/moves` | `bankMatchToken` | `kind`, `accountId`, `amount`, `date`. The leg is that account, money out for Add money (#161, ADR-0079) |
 | Record cash back | `POST /api/accounts/{id}/cash-back` | `bankMatchToken` | `amount`, `date`, `depositAccountId` (none: the card). The leg is that account, money in (money-flow.md, "Cash back", #148) |
 
 **Declined.** The same six requests, and *Record cash back*, take an optional `bankRowsDeclined: true` when the person was

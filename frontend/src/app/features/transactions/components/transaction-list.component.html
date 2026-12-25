@@ -44,6 +44,13 @@
                  Saying "needs a category" here would put an unanswerable task in front of
                  somebody; the badge below says what it actually is. -->
             <span class="row-category">{{ 'transactions.betweenAccounts' | t }}</span>
+          } @else if (transaction.investment; as moved) {
+            <!-- Money moved to or from an investment (#161): neither spending nor income, so it
+                 needs no category. Opens the investment. -->
+            <a class="row-category" [routerLink]="['/assets', moved.assetId, 'holdings']">{{
+              (moved.kind === 'CONTRIBUTION' ? 'moves.row.movedTo' : 'moves.row.cameFrom')
+                | t: { name: moved.name }
+            }}</a>
           } @else if (transaction.categoryName) {
             <span class="row-category">
               @if (transaction.categoryParentName) {
@@ -245,7 +252,7 @@
                 {{ 'transactions.markCleared' | t }}
               </button>
             }
-            @if (!transaction.categoryId && !transaction.transfer) {
+            @if (!transaction.categoryId && !transaction.transfer && !transaction.investment) {
               <button
                 type="button"
                 class="btn btn-secondary btn-small"

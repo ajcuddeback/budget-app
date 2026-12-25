@@ -48,6 +48,8 @@ final class Rule {
     this.categoryName,
     this.renameTo,
     this.lastRun,
+    this.investmentId,
+    this.investmentName,
   });
 
   factory Rule.fromJson(JsonMap json) {
@@ -66,6 +68,9 @@ final class Rule {
       renameTo: json.stringOrNull('renameTo'),
       lastRun: run == null ? null : RuleRun.fromJson(run),
       version: json.integer('version'),
+      // Absent from a server older than #161.
+      investmentId: json.stringOrNull('investmentId'),
+      investmentName: json.stringOrNull('investmentName'),
     );
   }
 
@@ -86,7 +91,14 @@ final class Rule {
   final String? renameTo;
   final RuleRun? lastRun;
   final int version;
+
+  /// #161: files a matching row as money moved to or from this investment.
+  final String? investmentId;
+  final String? investmentName;
 }
+
+/// The "File under" field's value for an investment rather than a category (#161).
+const ruleMovePrefix = 'move:';
 
 /// `GET /api/rules`: every rule, in the order they are tried. The server caps them, so one page.
 final class RulesResource extends CachedResource<List<Rule>> {
@@ -141,7 +153,9 @@ Map<String, Object?> ruleBody(RuleForm form) {
     'accountId': ?optional(form.accountId),
     'amountMin': ?optional(form.amountMin),
     'amountMax': ?optional(form.amountMax),
-    'categoryId': ?optional(form.categoryId),
+    if (!form.categoryId.startsWith(ruleMovePrefix)) 'categoryId': ?optional(form.categoryId),
+    if (form.categoryId.startsWith(ruleMovePrefix))
+      'investmentId': form.categoryId.substring(ruleMovePrefix.length),
     'renameTo': ?optional(form.renameTo),
   };
 }

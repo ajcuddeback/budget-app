@@ -3386,6 +3386,81 @@
     "viewport": "1280x720"
   },
   {
+    "name": "move-money-to-and-from-an-investment--category",
+    "file": "userguide/images/move-money-to-and-from-an-investment--category.png",
+    "guide": "move-money-to-and-from-an-investment",
+    "caption": "The edit window with Retirement brokerage chosen in Category.",
+    "capturedAt": "2026-12-25",
+    "commit": "b3770ed3",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "move-money-to-and-from-an-investment--investment",
+    "file": "userguide/images/move-money-to-and-from-an-investment--investment.png",
+    "guide": "move-money-to-and-from-an-investment",
+    "caption": "The Retirement brokerage page: its value, the sentence about money put in and taken out and how much it grew, and the Add or take out money button.",
+    "capturedAt": "2026-12-25",
+    "commit": "b3770ed3",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "move-money-to-and-from-an-investment--moves",
+    "file": "userguide/images/move-money-to-and-from-an-investment--moves.png",
+    "guide": "move-money-to-and-from-an-investment",
+    "caption": "The page after saving: the sentence now says $750.00 put in, and the list of money moved starts with the new $250.00 from Everyday Checking, each with Undo.",
+    "capturedAt": "2026-12-25",
+    "commit": "b3770ed3",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "move-money-to-and-from-an-investment--phone",
+    "file": "userguide/images/move-money-to-and-from-an-investment--phone.png",
+    "guide": "move-money-to-and-from-an-investment",
+    "caption": "The Holdings screen in the app: the value, the sentence about money put in and taken out and how much it grew, and the Add or take out money button.",
+    "capturedAt": "2026-12-25",
+    "commit": "b3770ed3",
+    "viewport": "390x844",
+    "source": "mobile/test/goldens/png/investment-moves__light.png"
+  },
+  {
+    "name": "move-money-to-and-from-an-investment--phone-list",
+    "file": "userguide/images/move-money-to-and-from-an-investment--phone-list.png",
+    "guide": "move-money-to-and-from-an-investment",
+    "caption": "The sentence opened in the app: Taken out to Everyday Checking and Added from Everyday Checking, each with Undo.",
+    "capturedAt": "2026-12-25",
+    "commit": "b3770ed3",
+    "viewport": "390x844",
+    "source": "mobile/test/goldens/png/investment-moves-list__light.png"
+  },
+  {
+    "name": "move-money-to-and-from-an-investment--phone-sheet",
+    "file": "userguide/images/move-money-to-and-from-an-investment--phone-sheet.png",
+    "guide": "move-money-to-and-from-an-investment",
+    "caption": "The Move money screen in the app with Add money chosen, From Emergency Fund, 250.00 typed and the note Its cash goes up or down by this.",
+    "capturedAt": "2026-12-25",
+    "commit": "b3770ed3",
+    "viewport": "390x844",
+    "source": "mobile/test/goldens/png/investment-move-sheet__light.png"
+  },
+  {
+    "name": "move-money-to-and-from-an-investment--row",
+    "file": "userguide/images/move-money-to-and-from-an-investment--row.png",
+    "guide": "move-money-to-and-from-an-investment",
+    "caption": "The ledger with SOFI INVEST, −$500.00 from Everyday Checking, marked Needs a category, and its Add a category button.",
+    "capturedAt": "2026-12-25",
+    "commit": "b3770ed3",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "move-money-to-and-from-an-investment--sheet",
+    "file": "userguide/images/move-money-to-and-from-an-investment--sheet.png",
+    "guide": "move-money-to-and-from-an-investment",
+    "caption": "The Move money window with Add money chosen, From Everyday Checking, 250.00 typed, and the note Its cash goes up or down by this.",
+    "capturedAt": "2026-12-25",
+    "commit": "b3770ed3",
+    "viewport": "1280x720"
+  },
+  {
     "name": "organise-your-categories--add",
     "file": "userguide/images/organise-your-categories--add.png",
     "guide": "organise-your-categories",

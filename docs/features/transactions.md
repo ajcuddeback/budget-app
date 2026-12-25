@@ -231,6 +231,13 @@ plan item's "Paid from …", opens the ledger on that transaction's account and 
 - **A transfer has no category and never will.** Transfers are excluded from the "Needs a category"
   queue and are not offered a category in the UI; the row says "Between your accounts". Found by
   the browser check, which renders a transfer from the fixtures.
+- **A row can be money moved to or from an investment** (#161, ADR-0079). "Moved to an
+  investment" (money out) or "Came from an investment" (money in) files a row to an `INVESTMENT`
+  asset in the same currency. The row keeps any category it had, but is out of every spending and
+  income total and never in "Needs a category"; it says **Moved to {name}** or **Came from {name}**
+  where the category was. A filed row cannot be paired into a transfer, put in an envelope or linked
+  to a bill, and an edit may not flip its direction (`400 validation-failed`, reason
+  `investment-move-direction`). Deleting it takes the move with it. See [assets.md](assets.md).
 - **A page mixing currencies** carries no total, and the screen says so.
 - **A balance correction is a ledger row that is not a transaction you typed** (#133). *Correct
   balance* (`accounts.md`) writes one: `CLEARED`, no payee, no category, `balanceCorrection: true`

@@ -6986,6 +6986,12 @@ abstract class AppLocalizations {
   /// **'Which bill is it?'**
   String get bills_suggest_whichBill;
 
+  /// Web en.json "bills.summary.movedToInvestments".
+  ///
+  /// In en, this message translates to:
+  /// **'Moved to investments'**
+  String get bills_summary_movedToInvestments;
+
   /// Web en.json "bills.surprising".
   ///
   /// In en, this message translates to:
@@ -13988,6 +13994,18 @@ abstract class AppLocalizations {
   /// **'Your bank sets this investment’s value while it’s linked.'**
   String get error_investment_bank_valued;
 
+  /// Web en.json "error.investment-move-already-filed".
+  ///
+  /// In en, this message translates to:
+  /// **'Your bank\'s row from {date} is already filed here.'**
+  String error_investment_move_already_filed(String date);
+
+  /// Web en.json "error.investment-move-settled".
+  ///
+  /// In en, this message translates to:
+  /// **'This is matched to your bank, so undo isn\'t possible here. Delete it in Transactions.'**
+  String get error_investment_move_settled;
+
   /// Web en.json "error.investment-position-exists".
   ///
   /// In en, this message translates to:
@@ -18469,6 +18487,240 @@ abstract class AppLocalizations {
   /// **'More'**
   String get more_title;
 
+  /// Web en.json "moves.added".
+  ///
+  /// In en, this message translates to:
+  /// **'Added from {account}'**
+  String moves_added(String account);
+
+  /// Web en.json "moves.addedNotice".
+  ///
+  /// In en, this message translates to:
+  /// **'Added {amount} from {account}.'**
+  String moves_addedNotice(String amount, String account);
+
+  /// Web en.json "moves.field.cameFrom".
+  ///
+  /// In en, this message translates to:
+  /// **'Came from an investment'**
+  String get moves_field_cameFrom;
+
+  /// Web en.json "moves.field.movedTo".
+  ///
+  /// In en, this message translates to:
+  /// **'Moved to an investment'**
+  String get moves_field_movedTo;
+
+  /// Web en.json "moves.field.recorded".
+  ///
+  /// In en, this message translates to:
+  /// **'Added from the investment. Undo it there.'**
+  String get moves_field_recorded;
+
+  /// Web en.json "moves.filed".
+  ///
+  /// In en, this message translates to:
+  /// **'Saved. It\'s money moved, not spending or income.'**
+  String get moves_filed;
+
+  /// Web en.json "moves.growth".
+  ///
+  /// In en, this message translates to:
+  /// **'Since {date} you put in {putIn}, took out {takenOut}, and it grew {growth} (worked out).'**
+  String moves_growth(String date, String putIn, String takenOut, String growth);
+
+  /// Web en.json "moves.growthDown".
+  ///
+  /// In en, this message translates to:
+  /// **'Since {date} you put in {putIn}, took out {takenOut}, and it fell {growth} (worked out).'**
+  String moves_growthDown(String date, String putIn, String takenOut, String growth);
+
+  /// Web en.json "moves.growthNone".
+  ///
+  /// In en, this message translates to:
+  /// **'Since {date} you put in {putIn} and took out {takenOut}.'**
+  String moves_growthNone(String date, String putIn, String takenOut);
+
+  /// Web en.json "moves.notAMove".
+  ///
+  /// In en, this message translates to:
+  /// **'Not an investment move'**
+  String get moves_notAMove;
+
+  /// Web en.json "moves.open".
+  ///
+  /// In en, this message translates to:
+  /// **'Add or take out money'**
+  String get moves_open;
+
+  /// Web en.json "moves.row.cameFrom".
+  ///
+  /// In en, this message translates to:
+  /// **'Came from {name}'**
+  String moves_row_cameFrom(String name);
+
+  /// Web en.json "moves.row.movedTo".
+  ///
+  /// In en, this message translates to:
+  /// **'Moved to {name}'**
+  String moves_row_movedTo(String name);
+
+  /// Web en.json "moves.rule.CASH_LINE".
+  ///
+  /// In en, this message translates to:
+  /// **'Its cash goes up or down by this.'**
+  String get moves_rule_CASH_LINE;
+
+  /// Web en.json "moves.rule.FROM_BANK".
+  ///
+  /// In en, this message translates to:
+  /// **'Value comes from your bank. This only files the money.'**
+  String get moves_rule_FROM_BANK;
+
+  /// Web en.json "moves.rule.VALUE_ENTRY".
+  ///
+  /// In en, this message translates to:
+  /// **'Value updated by this.'**
+  String get moves_rule_VALUE_ENTRY;
+
+  /// Web en.json "moves.ruleOption".
+  ///
+  /// In en, this message translates to:
+  /// **'Money moved: {name}'**
+  String moves_ruleOption(String name);
+
+  /// Web en.json "moves.sheet.add".
+  ///
+  /// In en, this message translates to:
+  /// **'Add money'**
+  String get moves_sheet_add;
+
+  /// Web en.json "moves.sheet.amount".
+  ///
+  /// In en, this message translates to:
+  /// **'Amount ({currency})'**
+  String moves_sheet_amount(String currency);
+
+  /// Web en.json "moves.sheet.chooseAccount".
+  ///
+  /// In en, this message translates to:
+  /// **'Choose an account'**
+  String get moves_sheet_chooseAccount;
+
+  /// Web en.json "moves.sheet.chooseInvestment".
+  ///
+  /// In en, this message translates to:
+  /// **'Choose an investment'**
+  String get moves_sheet_chooseInvestment;
+
+  /// Web en.json "moves.sheet.date".
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get moves_sheet_date;
+
+  /// Web en.json "moves.sheet.direction".
+  ///
+  /// In en, this message translates to:
+  /// **'Which way'**
+  String get moves_sheet_direction;
+
+  /// Web en.json "moves.sheet.from".
+  ///
+  /// In en, this message translates to:
+  /// **'From'**
+  String get moves_sheet_from;
+
+  /// Web en.json "moves.sheet.into".
+  ///
+  /// In en, this message translates to:
+  /// **'Into'**
+  String get moves_sheet_into;
+
+  /// Web en.json "moves.sheet.investment".
+  ///
+  /// In en, this message translates to:
+  /// **'Investment'**
+  String get moves_sheet_investment;
+
+  /// Web en.json "moves.sheet.noAccounts".
+  ///
+  /// In en, this message translates to:
+  /// **'No open account in {currency}.'**
+  String moves_sheet_noAccounts(String currency);
+
+  /// Web en.json "moves.sheet.none".
+  ///
+  /// In en, this message translates to:
+  /// **'No investment in {currency} yet. Add one in Assets.'**
+  String moves_sheet_none(String currency);
+
+  /// Web en.json "moves.sheet.rowLede".
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} at {payee}. It won\'t count as spending or income.'**
+  String moves_sheet_rowLede(String amount, String payee);
+
+  /// Web en.json "moves.sheet.saveAdd".
+  ///
+  /// In en, this message translates to:
+  /// **'Add money'**
+  String get moves_sheet_saveAdd;
+
+  /// Web en.json "moves.sheet.saveTakeOut".
+  ///
+  /// In en, this message translates to:
+  /// **'Take money out'**
+  String get moves_sheet_saveTakeOut;
+
+  /// Web en.json "moves.sheet.takeOut".
+  ///
+  /// In en, this message translates to:
+  /// **'Take money out'**
+  String get moves_sheet_takeOut;
+
+  /// Web en.json "moves.sheet.title".
+  ///
+  /// In en, this message translates to:
+  /// **'Move money: {name}'**
+  String moves_sheet_title(String name);
+
+  /// Web en.json "moves.takenOut".
+  ///
+  /// In en, this message translates to:
+  /// **'Taken out to {account}'**
+  String moves_takenOut(String account);
+
+  /// Web en.json "moves.takenOutNotice".
+  ///
+  /// In en, this message translates to:
+  /// **'Took {amount} out to {account}.'**
+  String moves_takenOutNotice(String amount, String account);
+
+  /// Web en.json "moves.undo".
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get moves_undo;
+
+  /// Web en.json "moves.undoFor".
+  ///
+  /// In en, this message translates to:
+  /// **'Undo {what}'**
+  String moves_undoFor(String what);
+
+  /// Web en.json "moves.undone".
+  ///
+  /// In en, this message translates to:
+  /// **'Undone.'**
+  String get moves_undone;
+
+  /// Web en.json "moves.unfiled".
+  ///
+  /// In en, this message translates to:
+  /// **'It needs a category again.'**
+  String get moves_unfiled;
+
   /// Web en.json "nav.accounts".
   ///
   /// In en, this message translates to:
@@ -21198,6 +21450,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Move up'**
   String get rules_moveUp;
+
+  /// Web en.json "rules.movedGroup".
+  ///
+  /// In en, this message translates to:
+  /// **'Money moved to or from an investment'**
+  String get rules_movedGroup;
+
+  /// Web en.json "rules.movesTo".
+  ///
+  /// In en, this message translates to:
+  /// **'Files it as money moved with {name}'**
+  String rules_movesTo(String name);
 
   /// Web en.json "rules.noCategory".
   ///

@@ -74,3 +74,6 @@ file-new-rows-with-rules phone rules The Rules screen in the mobile app: Payee c
 turn-regular-charges-into-bills phone bills-suggestions Looks like a bill in the mobile app: NETFLIX.COM, $15.49 monthly, next about Sep 3, 2026, seen 3 times in Checking, with Add it, Already have it and Not a bill.
 add-your-bills-to-your-calendar phone-none calendar-link-none The Calendar link part of Preferences on the phone, before a link is made, with the Make a calendar link button.
 add-your-bills-to-your-calendar phone-made calendar-link-made A new calendar link on the phone, with Copy link and how to add it to an iPhone, Google, Apple or Outlook.
+move-money-to-and-from-an-investment phone investment-moves The Holdings screen in the app: the value, the sentence about money put in and taken out and how much it grew, and the Add or take out money button.
+move-money-to-and-from-an-investment phone-sheet investment-move-sheet The Move money screen in the app with Add money chosen, From Emergency Fund, 250.00 typed and the note Its cash goes up or down by this.
+move-money-to-and-from-an-investment phone-list investment-moves-list The sentence opened in the app: Taken out to Everyday Checking and Added from Everyday Checking, each with Undo.

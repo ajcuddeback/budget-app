@@ -22,6 +22,7 @@ import com.budgetowl.goal.persistence.GoalContributionRepository;
 import com.budgetowl.household.domain.Household;
 import com.budgetowl.household.domain.HouseholdMember;
 import com.budgetowl.household.service.MembershipService;
+import com.budgetowl.investmove.persistence.InvestmentMoveRepository;
 import com.budgetowl.transaction.domain.Transaction;
 import com.budgetowl.transaction.domain.TransactionStatus;
 import com.budgetowl.transaction.persistence.TransactionAccount;
@@ -98,6 +99,7 @@ public class TransferService {
     private final CardPaymentEffects cardPayments;
     private final CardItemPaymentRepository cardItems;
     private final CardCashBackRepository cashBacks;
+    private final InvestmentMoveRepository investmentMoves;
 
     public TransferService(
             TransactionRepository transactions,
@@ -109,8 +111,10 @@ public class TransferService {
             GoalContributionRepository goalContributions,
             CardPaymentEffects cardPayments,
             CardItemPaymentRepository cardItems,
-            CardCashBackRepository cashBacks) {
+            CardCashBackRepository cashBacks,
+            InvestmentMoveRepository investmentMoves) {
         this.cashBacks = cashBacks;
+        this.investmentMoves = investmentMoves;
         this.transactions = transactions;
         this.accounts = accounts;
         this.memberships = memberships;
@@ -521,6 +525,13 @@ public class TransferService {
             if (cashBacks.existsByHouseholdIdAndTransactionId(householdId, leg.id())) {
                 throw new ConflictException(
                         ErrorCode.TRANSACTION_ALREADY_PLANNED, "one of these rows is cash back");
+            }
+            // Money moved to or from an investment (#161) is one row already: paired, it would be
+            // a transfer and a contribution at once. Take it out of the investment first.
+            if (investmentMoves.existsByHouseholdIdAndTransactionId(householdId, leg.id())) {
+                throw new ConflictException(
+                        ErrorCode.TRANSACTION_ALREADY_PLANNED,
+                        "one of these rows is money moved to or from an investment");
             }
             // A bill payment that recorded the row would later move or delete one leg of the
             // pair, or record the payment a second time beside it.

@@ -14,11 +14,13 @@ import 'package:budget_owl/features/accounts/data/accounts.dart';
 import 'package:budget_owl/features/accounts/data/cards.dart' show cardPaymentsUnsupportedProvider;
 import 'package:budget_owl/features/accounts/domain/card_payment.dart' show isOpenCard;
 import 'package:budget_owl/features/accounts/presentation/pay_a_card_sheet.dart';
+import 'package:budget_owl/features/assets/data/moves_repository.dart';
 import 'package:budget_owl/features/categories/data/categories.dart';
 import 'package:budget_owl/features/transactions/data/plan_link_repository.dart';
 import 'package:budget_owl/features/transactions/data/transactions_repository.dart';
 import 'package:budget_owl/features/transactions/domain/transaction.dart';
 import 'package:budget_owl/features/transactions/presentation/balance_correction_note_sheet.dart';
+import 'package:budget_owl/features/transactions/presentation/investment_move_sheet.dart';
 import 'package:budget_owl/features/transactions/presentation/ledger_focus.dart';
 import 'package:budget_owl/features/transactions/presentation/ledger_row.dart';
 import 'package:budget_owl/features/transactions/presentation/pair_sheet.dart';
@@ -170,6 +172,10 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
         _said(await showPairSheet(context, row: row, ledger: ledger));
       case _RowAction.putInEnvelope:
         _said(await openSheet(context, PutInEnvelopeSheet(transaction: row)));
+      case _RowAction.moveInvestment:
+        _said(await openSheet(context, InvestmentMoveSheet(transaction: row)));
+      case _RowAction.unfileInvestment:
+        await _run(() => ref.read(movesWriterProvider).unfile(row.id), l.moves_unfiled);
       case _RowAction.linkToPlan:
         _said(await openSheet(context, PlanLinkSheet(transaction: row)));
       case _RowAction.delete:
@@ -577,6 +583,8 @@ class _LedgerBody extends StatelessWidget {
 
 enum _RowAction {
   categorise,
+  moveInvestment,
+  unfileInvestment,
   putInEnvelope,
   linkToPlan,
   edit,
@@ -647,6 +655,15 @@ class _RowActionsSheet extends StatelessWidget {
                 action(_RowAction.categorise, Icons.category_outlined, l.transactions_categorise),
               if (canPutInEnvelope)
                 action(_RowAction.putInEnvelope, Icons.mail_outline, l.transactions_putInEnvelope),
+              // #161: money moved to or from an investment is not spending or income.
+              if (row.canMoveToInvestment)
+                action(
+                  _RowAction.moveInvestment,
+                  Icons.savings_outlined,
+                  row.outgoing ? l.moves_field_movedTo : l.moves_field_cameFrom,
+                ),
+              if (row.investment case final InvestmentChip moved when !moved.recordedTransaction)
+                action(_RowAction.unfileInvestment, Icons.undo, l.moves_notAMove),
               if (canLinkToPlan)
                 action(
                   _RowAction.linkToPlan,

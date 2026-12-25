@@ -35,7 +35,13 @@ import {
   billChoiceKey,
   suggestedCandidate,
 } from '../data/plan-link.models';
-import { TransactionFormValue, directionOf, magnitudeOf } from '../data/transaction-patch';
+import {
+  MOVE_PREFIX,
+  MoveTarget,
+  TransactionFormValue,
+  directionOf,
+  magnitudeOf,
+} from '../data/transaction-patch';
 import {
   SETTABLE_TRANSACTION_STATUSES,
   Transaction,
@@ -104,6 +110,12 @@ export class TransactionDialogComponent {
   readonly planAvailable = input(true);
   readonly busy = input(false);
   readonly error = input<ApiError | null>(null);
+  /**
+   * The household's investments (#161). On an edit, the category field also offers "Moved to an
+   * investment" (money out) or "Came from an investment" (money in), for those in the row's
+   * currency: the row is then neither spending nor income.
+   */
+  readonly investments = input<readonly MoveTarget[]>([]);
 
   /** What to ask the server for, whenever the date, direction, account or payee change. */
   readonly planQueryChanged = output<PlanCandidateQuery | null>();
@@ -127,6 +139,31 @@ export class TransactionDialogComponent {
 
   /** Flattened, children after their parent, archived excluded — see {@link pickableCategories}. */
   protected readonly choosableCategories = computed(() => pickableCategories(this.categories()));
+
+  /** The investments an edited row may be filed to, in its currency; none for a new row. */
+  protected readonly moveTargets = computed(() => {
+    const transaction = this.transaction();
+    if (!transaction || transaction.transfer || transaction.balanceCorrection) {
+      return [];
+    }
+    if (transaction.envelope || transaction.bill || transaction.income || transaction.goal) {
+      return [];
+    }
+    return this.investments().filter((target) => target.currency === transaction.currency);
+  });
+
+  /** A row Add money or Take money out wrote is undone from the investment, not from here. */
+  protected readonly recordedMove = computed(
+    () => this.transaction()?.investment?.recordedTransaction === true,
+  );
+
+  protected readonly moveGroupKey = computed<MessageKey>(() =>
+    this.transaction() && directionOf(this.transaction()!) === 'in'
+      ? 'moves.field.cameFrom'
+      : 'moves.field.movedTo',
+  );
+
+  protected readonly movePrefix = MOVE_PREFIX;
 
   readonly form = this.fb.group({
     accountId: ['', [Validators.required]],
@@ -255,7 +292,10 @@ export class TransactionDialogComponent {
               // The unsigned magnitude: the sign lives in the direction control.
               amount: magnitudeOf(transaction),
               payeeName: transaction.payeeName ?? '',
-              categoryId: transaction.categoryId ?? '',
+              // A row filed as money moved shows its investment in the category field (#161).
+              categoryId: transaction.investment
+                ? MOVE_PREFIX + transaction.investment.assetId
+                : (transaction.categoryId ?? ''),
               note: transaction.note ?? '',
               status: transaction.status,
               envelopeId: '',
@@ -289,6 +329,11 @@ export class TransactionDialogComponent {
         this.form.controls.accountId.disable({ emitEvent: false });
       } else {
         this.form.controls.accountId.enable({ emitEvent: false });
+      }
+      if (this.recordedMove()) {
+        this.form.controls.categoryId.disable({ emitEvent: false });
+      } else {
+        this.form.controls.categoryId.enable({ emitEvent: false });
       }
     });
 

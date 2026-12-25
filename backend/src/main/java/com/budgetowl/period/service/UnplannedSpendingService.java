@@ -41,6 +41,12 @@ public class UnplannedSpendingService {
         LocalDate to = period.atEndOfMonth();
         BigDecimal withdrawn =
                 ledger.goalWithdrawals(householdId, code, from).orElse(BigDecimal.ZERO).negate();
+        // Net of what came back out, and never below zero: money taken out of an investment is not
+        // income, so it never raises what is left (#161).
+        BigDecimal moved =
+                ledger.movedToInvestments(householdId, code, from, to)
+                        .orElse(BigDecimal.ZERO)
+                        .max(BigDecimal.ZERO);
         return new UnplannedInputs(
                 household.baseCurrency(),
                 ledger.spendingGroups(householdId, code, from, to),
@@ -50,7 +56,8 @@ public class UnplannedSpendingService {
                         from,
                         to,
                         PageRequest.of(0, UnplannedSpending.LISTED_ITEMS)),
-                withdrawn);
+                withdrawn,
+                moved);
     }
 
     /** The one definition of unplanned spending, for the household's base currency. */

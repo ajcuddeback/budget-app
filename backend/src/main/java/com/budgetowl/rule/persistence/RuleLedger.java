@@ -1,6 +1,7 @@
 package com.budgetowl.rule.persistence;
 
 import com.budgetowl.checkin.domain.RuleMatchKind;
+import com.budgetowl.investmove.persistence.MovedRows;
 import java.math.BigDecimal;
 import java.sql.Timestamp;
 import java.time.Instant;
@@ -90,6 +91,30 @@ public class RuleLedger {
         return found;
     }
 
+    /** The household's investments by id, for the rules that file rows to one (#161). */
+    public Map<UUID, String> investmentNames(UUID householdId) {
+        Map<UUID, String> found = new HashMap<>();
+        jdbc.query(
+                "SELECT id, name FROM assets WHERE household_id = ? AND kind = 'INVESTMENT'",
+                row -> {
+                    found.put(row.getObject("id", UUID.class), row.getString("name"));
+                },
+                householdId);
+        return found;
+    }
+
+    /** Whether this is one of the household's investments, not sold. */
+    public boolean isInvestment(UUID householdId, UUID assetId) {
+        Integer found =
+                jdbc.queryForObject(
+                        "SELECT count(*) FROM assets WHERE household_id = ? AND id = ?"
+                                + " AND kind = 'INVESTMENT' AND sold_on IS NULL",
+                        Integer.class,
+                        householdId,
+                        assetId);
+        return found != null && found > 0;
+    }
+
     /** A past row that still needs a category, as a rule sees it. */
     public record PastRow(
             UUID id,
@@ -149,6 +174,9 @@ public class RuleLedger {
                            AND NOT EXISTS (SELECT 1 FROM envelope_entries e
                                             WHERE e.household_id = t.household_id
                                               AND e.transaction_id = t.id)
+                           AND"""
+                                + MovedRows.NOT_MOVED_SQL
+                                + """
                            AND\s""");
         sql.append(textTest);
         if (accountId != null) {

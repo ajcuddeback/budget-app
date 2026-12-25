@@ -90,6 +90,7 @@ export class TransactionListComponent {
   protected canPutInEnvelope(transaction: Transaction): boolean {
     return (
       !transaction.transfer &&
+      !transaction.investment &&
       this.outgoing(transaction) &&
       !transaction.envelope &&
       !transaction.bill &&
@@ -106,6 +107,7 @@ export class TransactionListComponent {
   protected canLinkToPlan(transaction: Transaction): boolean {
     return (
       !transaction.transfer &&
+      !transaction.investment &&
       !transaction.envelope &&
       !transaction.goal &&
       !transaction.cardItem &&

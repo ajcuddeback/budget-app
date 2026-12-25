@@ -19,6 +19,10 @@ String rowCategory(BuildContext context, Transaction t) {
   final l = context.l10n;
   if (t.transfer) return l.transactions_betweenAccounts;
   if (t.balanceCorrection) return l.transactions_balanceCorrectionHint;
+  // Money moved to or from an investment (#161) is neither spending nor income.
+  if (t.investment case final InvestmentChip moved) {
+    return moved.contribution ? l.moves_row_movedTo(moved.name) : l.moves_row_cameFrom(moved.name);
+  }
   final name = t.categoryName;
   if (name == null) return l.transactions_needsCategory;
   final parent = t.categoryParentName;

@@ -122,7 +122,18 @@
               }
             </option>
           }
+          @if (moveTargets().length > 0) {
+            <!-- #161: money moved to or from an investment is not spending or income. -->
+            <optgroup [label]="moveGroupKey() | t">
+              @for (target of moveTargets(); track target.id) {
+                <option [value]="movePrefix + target.id">{{ target.name }}</option>
+              }
+            </optgroup>
+          }
         </select>
+        @if (recordedMove()) {
+          <p class="field-hint">{{ 'moves.field.recorded' | t }}</p>
+        }
       </div>
 
       @if (offersEnvelope()) {

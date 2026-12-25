@@ -65,6 +65,11 @@
                       {{ 'rules.filesUnder' | t: { category: rule.categoryName } }}
                     </span>
                   }
+                  @if (rule.investmentName) {
+                    <span class="rule-sub">
+                      {{ 'rules.movesTo' | t: { name: rule.investmentName } }}
+                    </span>
+                  }
                   @if (rule.categoryArchived) {
                     <span class="rule-sub">{{ 'rules.categoryArchived' | t }}</span>
                   }
@@ -177,6 +182,7 @@
     [draft]="target.draft"
     [categories]="categories()"
     [accounts]="accounts()"
+    [investments]="investments()"
     [busy]="dialogBusy()"
     [error]="dialogError()"
     (submitted)="submit($event)"

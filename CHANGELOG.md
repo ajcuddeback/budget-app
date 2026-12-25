@@ -11,6 +11,8 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 
 ## [Unreleased]
 
+- Money you move to or from an investment is no longer counted as spending or income, and each investment shows how much you've put in and how much it has grown.
+
 ## [0.7.0] - 2026-12-24
 
 ### What's new

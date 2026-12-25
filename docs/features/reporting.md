@@ -95,6 +95,14 @@ would otherwise appear as an uncategorised outflow or inflow every time someone 
 account. `income`, `spending`, `kept`, the uncategorised bucket and its count do not move when one is
 recorded or deleted. The account balance and net worth history do include it.
 
+### Money moved to or from an investment is excluded (#161)
+
+A row filed as money moved to or from an investment (`investment_moves`, ADR-0079,
+[assets.md](assets.md) "Money in and out of an investment") is neither spending nor income. Report 1
+(`monthTotals`) and report 2 (`categoryTotals`) carry `NOT EXISTS (… investment_moves …)`, so the
+row is in no income, spending, kept or uncategorised figure, even when it still has a category. The
+account balance and net worth do include it.
+
 ### Income, spending, uncategorised and kept
 
 For one currency and one month, over non-transfer transactions:

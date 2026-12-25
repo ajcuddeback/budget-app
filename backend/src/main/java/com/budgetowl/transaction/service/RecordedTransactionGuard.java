@@ -7,6 +7,7 @@ import com.budgetowl.common.ErrorCode;
 import com.budgetowl.debt.persistence.DebtPaymentRepository;
 import com.budgetowl.goal.persistence.GoalContributionRepository;
 import com.budgetowl.income.persistence.IncomeReceiptRepository;
+import com.budgetowl.investmove.persistence.InvestmentMoveRepository;
 import com.budgetowl.transaction.persistence.TransactionRepository;
 import java.util.UUID;
 import org.springframework.stereotype.Component;
@@ -31,6 +32,7 @@ public class RecordedTransactionGuard {
     private final IncomeReceiptRepository incomeReceipts;
     private final TransactionRepository transactions;
     private final CardCashBackRepository cashBacks;
+    private final InvestmentMoveRepository investmentMoves;
 
     public RecordedTransactionGuard(
             DebtPaymentRepository debtPayments,
@@ -38,7 +40,9 @@ public class RecordedTransactionGuard {
             BillOccurrenceRepository billOccurrences,
             IncomeReceiptRepository incomeReceipts,
             TransactionRepository transactions,
-            CardCashBackRepository cashBacks) {
+            CardCashBackRepository cashBacks,
+            InvestmentMoveRepository investmentMoves) {
+        this.investmentMoves = investmentMoves;
         this.debtPayments = debtPayments;
         this.goalContributions = goalContributions;
         this.billOccurrences = billOccurrences;
@@ -117,6 +121,13 @@ public class RecordedTransactionGuard {
             throw new ConflictException(
                     ErrorCode.TRANSACTION_ALREADY_PLANNED,
                     "this transaction is a card's cash back");
+        }
+        // Money moved to or from an investment (#161) is neither spending nor income, so no bill,
+        // paycheck, debt payment, goal or envelope may count it too.
+        if (investmentMoves.existsByHouseholdIdAndTransactionId(householdId, transactionId)) {
+            throw new ConflictException(
+                    ErrorCode.TRANSACTION_ALREADY_PLANNED,
+                    "this transaction is money moved to or from an investment");
         }
     }
 }

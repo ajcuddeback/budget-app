@@ -27,6 +27,9 @@ import { pickableCategories } from '../../categories/data/category-tree';
 import { Envelope } from '../../envelopes/data/envelope.models';
 import { EnvelopesService } from '../../envelopes/data/envelopes.service';
 import { GoalsService } from '../../goals/data/goals.service';
+import { AssetsService } from '../../assets/data/assets.service';
+import { MovesService } from '../../assets/data/moves.service';
+import { MoveTarget } from '../data/transaction-patch';
 import { DuplicateWarningComponent } from '../components/duplicate-warning.component';
 import { PlanLinkPanelComponent } from '../components/plan-link-panel.component';
 import { PutInEnvelopeComponent } from '../components/put-in-envelope.component';
@@ -40,6 +43,7 @@ import {
   TransactionFormValue,
   buildTransactionCreate,
   buildTransactionPatch,
+  movedTo,
   patchIsEmpty,
   signedAmount,
 } from '../data/transaction-patch';
@@ -142,6 +146,8 @@ export class TransactionsPage {
   private readonly debtsService = inject(DebtsService);
   private readonly envelopesService = inject(EnvelopesService);
   private readonly goalsService = inject(GoalsService);
+  private readonly moves = inject(MovesService);
+  private readonly assetsService = inject(AssetsService);
   private readonly lastAccount = inject(LastAccountService);
   private readonly auth = inject(AuthService);
   private readonly i18n = inject(I18nService);
@@ -474,6 +480,23 @@ export class TransactionsPage {
     this.payeeSuggestions.set([]);
     this.transferDialog.set(null);
     this.dialog.set({ transaction });
+    void this.loadInvestments();
+  }
+
+  /** What the category field may file a row to (#161). A failure only leaves the choice off. */
+  protected readonly investments = signal<readonly MoveTarget[]>([]);
+
+  private async loadInvestments(): Promise<void> {
+    try {
+      const page = await firstValueFrom(this.assetsService.list('ACTIVE'));
+      this.investments.set(
+        page.content
+          .filter((asset) => asset.kind === 'INVESTMENT')
+          .map((asset) => ({ id: asset.id, name: asset.name, currency: asset.currency })),
+      );
+    } catch {
+      this.investments.set([]);
+    }
   }
 
   /**
@@ -578,13 +601,32 @@ export class TransactionsPage {
         this.lastAccount.remember('transaction', form.accountId);
         this.notice.set(form.planLink ? 'transactions.createdLinked' : 'transactions.created');
       } else {
-        const patch = buildTransactionPatch(target.transaction, form);
-        if (patchIsEmpty(patch)) {
+        const original = target.transaction;
+        const patch = buildTransactionPatch(original, form);
+        // #161: the category field may name an investment instead of a category.
+        const wanted = movedTo(form);
+        const current = original.investment?.assetId ?? null;
+        const moveChanges = wanted !== current && original.investment?.recordedTransaction !== true;
+        if (patchIsEmpty(patch) && !moveChanges) {
           this.closeDialog();
           return;
         }
-        await firstValueFrom(this.service.update(target.transaction.id, patch));
-        this.notice.set(form.planLink ? 'transactions.updatedLinked' : 'transactions.updated');
+        if (moveChanges && current !== null) {
+          await firstValueFrom(this.moves.unfile(original.id));
+        }
+        if (!patchIsEmpty(patch)) {
+          await firstValueFrom(this.service.update(original.id, patch));
+        }
+        if (moveChanges && wanted !== null) {
+          await firstValueFrom(this.moves.file(original.id, wanted));
+        }
+        this.notice.set(
+          moveChanges && wanted !== null
+            ? 'moves.filed'
+            : form.planLink
+              ? 'transactions.updatedLinked'
+              : 'transactions.updated',
+        );
       }
       this.dialog.set(null);
       await this.reloadLedger();

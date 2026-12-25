@@ -1,5 +1,6 @@
 package com.budgetowl.transaction.persistence;
 
+import com.budgetowl.investmove.persistence.MovedRows;
 import com.budgetowl.transaction.domain.Transaction;
 import jakarta.persistence.LockModeType;
 import java.time.LocalDate;
@@ -184,7 +185,11 @@ public interface TransactionRepository extends Repository<Transaction, UUID> {
                       and (:categoryId is null or t.categoryId = :categoryId)
                       and (:uncategorisedOnly = false
                            or (t.categoryId is null and t.transferGroupId is null
-                               and t.balanceCorrection = false))
+                               and t.balanceCorrection = false
+                               and"""
+                            + MovedRows.NOT_MOVED
+                            + """
+                               ))
                       and t.date >= :from
                       and t.date <= :to
                       and (lower(coalesce(t.note, '')) like :search escape '\\'
@@ -202,7 +207,11 @@ public interface TransactionRepository extends Repository<Transaction, UUID> {
                       and (:categoryId is null or t.categoryId = :categoryId)
                       and (:uncategorisedOnly = false
                            or (t.categoryId is null and t.transferGroupId is null
-                               and t.balanceCorrection = false))
+                               and t.balanceCorrection = false
+                               and"""
+                            + MovedRows.NOT_MOVED
+                            + """
+                               ))
                       and t.date >= :from
                       and t.date <= :to
                       and (lower(coalesce(t.note, '')) like :search escape '\\'

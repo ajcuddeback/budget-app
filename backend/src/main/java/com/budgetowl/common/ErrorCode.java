@@ -298,6 +298,25 @@ public enum ErrorCode {
     ACCOUNT_HAS_CASH_BACK(
             "account-has-cash-back", 409, "This card has cash back recorded, so it stays a card"),
 
+    /**
+     * Undoing money moved to or from an investment would delete the ledger row it recorded, and the
+     * row is reconciled or matched to a statement line (#161). Delete the row from the ledger
+     * yourself, which takes the move with it.
+     */
+    INVESTMENT_MOVE_SETTLED(
+            "investment-move-settled",
+            409,
+            "This move's transaction is reconciled or matched to a statement"),
+
+    /**
+     * The bank's row for this money is already filed to this investment (#161), by a rule or by
+     * hand, so recording it again would count it twice. Params: {@code date}, the bank row's day.
+     */
+    INVESTMENT_MOVE_ALREADY_FILED(
+            "investment-move-already-filed",
+            409,
+            "The bank's row for this money is already filed to this investment"),
+
     /** Two income sources with the same name, for the reason {@link #BILL_NAME_TAKEN} gives. */
     INCOME_NAME_TAKEN("income-name-taken", 409, "An income source with this name already exists"),
 

@@ -104,7 +104,8 @@ class SchemaMigrationIT extends PersistenceTestBase {
                         "V80__calendar_feeds.sql",
                         "V81__rules.sql",
                         "V82__recurring_dismissals.sql",
-                        "V83__income_receipts_fill_restores.sql");
+                        "V83__income_receipts_fill_restores.sql",
+                        "V89__investment_moves.sql");
 
         Integer failures =
                 jdbc.queryForObject(

@@ -1,5 +1,6 @@
 package com.budgetowl.report.persistence;
 
+import com.budgetowl.investmove.persistence.MovedRows;
 import com.budgetowl.transaction.domain.Transaction;
 import java.time.LocalDate;
 import java.util.List;
@@ -20,6 +21,9 @@ import org.springframework.data.repository.query.Param;
  * so that it alone keeps another household's rows out, and {@code ReportHouseholdScopingIT} proves
  * each one separately by lifting the database's own cross-household guards and seeding rows that
  * cross households (docs/features/reporting.md, attack 1).
+ *
+ * <p><b>Money moved to or from an investment is excluded the same way</b> (#161, {@link
+ * MovedRows#NOT_MOVED}): it is neither income nor spending.
  *
  * <p><b>Transfers are excluded on the base query</b>, once, with {@code t.transferGroupId is null}.
  * A transfer leg has no category ({@code ck_transactions_transfer_has_no_category}), so without the
@@ -78,6 +82,9 @@ public interface ReportRepository extends Repository<Transaction, UUID> {
               and t.balanceCorrection = false
               and t.date >= :from
               and t.date < :until
+              and"""
+                    + MovedRows.NOT_MOVED
+                    + """
             group by extract(year from t.date), extract(month from t.date), a.currency
             """)
     List<MonthTotals> monthTotals(
@@ -124,6 +131,9 @@ public interface ReportRepository extends Repository<Transaction, UUID> {
               and t.balanceCorrection = false
               and t.date >= :scanFrom
               and t.date < :until
+              and"""
+                    + MovedRows.NOT_MOVED
+                    + """
             group by a.currency, c.id, c.name, c.archived, c.kind, p.id, p.name, p.archived
             """)
     List<CategoryTotals> categoryTotals(

@@ -93,6 +93,7 @@ import {
 import { ASSET_API } from '../fixtures/asset-api.generated.js';
 import { type AdviceMode, demoAdvice } from '../fixtures/advice.js';
 import { DEMO_CASH_BACK, DEMO_CASH_BACK_REPORT } from '../fixtures/cash-back.js';
+import { DEMO_MOVE_ADDED, DEMO_MOVES } from '../fixtures/moves.js';
 import {
   DEMO_BILL_SUGGESTIONS,
   DEMO_IMPORT_RULED,
@@ -644,6 +645,12 @@ export type MockOptions = {
    */
   cashBack?: 'demo' | 'unsupported';
   /**
+   * Money moved to and from an investment (#161). `unsupported` (default) answers its routes with
+   * 404, as a server a release behind does, so every other capture is what it was; `demo` has the
+   * brokerage's two moves and its growth line (`fixtures/moves.ts`), stateful per page.
+   */
+  moves?: 'demo' | 'unsupported';
+  /**
    * Rules (#97) and "Looks like a bill" (#98). `unsupported` (default) answers their routes with
    * 404, as a server a release behind does, so every other capture is what it was; `demo` has
    * three rules, two steady charges and an import preview with two rows a rule files
@@ -998,6 +1005,33 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
   const card = structuredClone(DEMO_CARD);
   /** The Travel Card's cash back, moved by Record cash back, Undo and the rate. */
   const cashBackMode = options.cashBack ?? 'unsupported';
+  const movesMode = options.moves ?? 'unsupported';
+  const moves = structuredClone(DEMO_MOVES) as typeof DEMO_MOVES;
+  // As the server sums them (ADR-0079): what went in and came out after the range's first day; the
+  // cash line moves with each, so the value follows and the growth stays what the market did.
+  // Ten-thousandths as BigInt, never a float.
+  const units = (text: string) => {
+    const [whole, part = ''] = text.split('.');
+    return BigInt(whole) * 10000n + BigInt((part + '0000').slice(0, 4));
+  };
+  const text4 = (value: bigint) => {
+    const sign = value < 0n ? '-' : '';
+    const abs = value < 0n ? -value : value;
+    return `${sign}${abs / 10000n}.${(abs % 10000n).toString().padStart(4, '0')}`;
+  };
+  const resumMoves = () => {
+    const counted = moves.moves.filter((one) => one.date > moves.from);
+    const sum = (kind: string) =>
+      counted.filter((one) => one.kind === kind).reduce((all, one) => all + units(one.amount), 0n);
+    const putIn = sum('CONTRIBUTION');
+    const takenOut = sum('WITHDRAWAL');
+    const net = putIn - takenOut - (units(DEMO_MOVES.putIn) - units(DEMO_MOVES.takenOut));
+    const valueAtEnd = units(DEMO_MOVES.valueAtEnd) + net;
+    moves.putIn = text4(putIn);
+    moves.takenOut = text4(takenOut);
+    moves.valueAtEnd = text4(valueAtEnd);
+    moves.growth = text4(valueAtEnd - units(moves.valueAtStart) - (putIn - takenOut));
+  };
   const rulesMode = options.rules ?? 'unsupported';
   let rules = structuredClone(DEMO_RULES) as Record<string, unknown>[];
   let billSuggestions = structuredClone(DEMO_BILL_SUGGESTIONS) as Record<string, unknown>[];
@@ -3577,6 +3611,45 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
           return refuse(409, 'asset-not-sold');
         }
         assetSales.undo(soldId);
+        return route.fulfill({ status: 204 });
+      }
+    }
+    // ---- money moved to and from an investment (#161) ---------------------------------------
+    const movesPath = /^\/api\/assets\/([^/]+)\/moves(?:\/([^/]+))?$/.exec(url.pathname);
+    const rowMovePath = /^\/api\/transactions\/([^/]+)\/investment-move$/.exec(url.pathname);
+    if (movesPath || rowMovePath) {
+      if (movesMode === 'unsupported') {
+        return json(route, 404, DEMO_PROBLEMS.notFound, 'application/problem+json');
+      }
+      if (rowMovePath) {
+        return method === 'DELETE'
+          ? route.fulfill({ status: 204 })
+          : json(route, 200, { ...DEMO_MOVE_ADDED, id: 'mov-row', recordedTransaction: false });
+      }
+      if (method === 'GET') {
+        return json(route, 200, moves);
+      }
+      if (method === 'POST') {
+        const contribution = field('kind') === 'CONTRIBUTION';
+        const account = DEMO_ACCOUNTS.find((one) => one.id === field('accountId'));
+        const recorded = {
+          ...DEMO_MOVE_ADDED,
+          id: `mov-new-${moves.moves.length + 1}`,
+          kind: contribution ? 'CONTRIBUTION' : 'WITHDRAWAL',
+          date: String(field('date') ?? '2026-08-20'),
+          amount: String(field('amount') ?? '0'),
+          accountId: account?.id ?? 'acc-0001',
+          accountName: account?.name ?? 'Everyday Checking',
+        };
+        moves.moves = [recorded, ...moves.moves];
+        moves.count = moves.moves.length;
+        resumMoves();
+        return json(route, 201, recorded);
+      }
+      if (method === 'DELETE') {
+        moves.moves = moves.moves.filter((one) => one.id !== movesPath![2]);
+        moves.count = moves.moves.length;
+        resumMoves();
         return route.fulfill({ status: 204 });
       }
     }

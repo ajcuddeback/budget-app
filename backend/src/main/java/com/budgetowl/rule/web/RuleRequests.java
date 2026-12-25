@@ -21,8 +21,9 @@ public final class RuleRequests {
     private RuleRequests() {}
 
     /**
-     * A rule, whole. The text limits are in code points in the service, after trimming; the
-     * {@code @Size} here only stops an absurd body early.
+     * A rule, whole. {@code investmentId} (#161) is optional: a client that does not send it makes
+     * the rule it always did. The text limits are in code points in the service, after trimming;
+     * the {@code @Size} here only stops an absurd body early.
      */
     public record RuleRequest(
             @NotNull RuleMatchKind matchKind,
@@ -31,7 +32,8 @@ public final class RuleRequests {
             @Pattern(regexp = AMOUNT, message = AMOUNT_MESSAGE) String amountMin,
             @Pattern(regexp = AMOUNT, message = AMOUNT_MESSAGE) String amountMax,
             UUID categoryId,
-            @Size(max = 400) String renameTo) {
+            @Size(max = 400) String renameTo,
+            UUID investmentId) {
 
         RuleInput input() {
             return new RuleInput(
@@ -41,7 +43,8 @@ public final class RuleRequests {
                     amountMin == null ? null : new BigDecimal(amountMin),
                     amountMax == null ? null : new BigDecimal(amountMax),
                     categoryId,
-                    renameTo);
+                    renameTo,
+                    investmentId);
         }
 
         @Override
@@ -59,6 +62,7 @@ public final class RuleRequests {
             @Pattern(regexp = AMOUNT, message = AMOUNT_MESSAGE) String amountMax,
             UUID categoryId,
             @Size(max = 400) String renameTo,
+            UUID investmentId,
             @NotNull Long version) {
 
         RuleInput input() {
@@ -69,7 +73,8 @@ public final class RuleRequests {
                     amountMin == null ? null : new BigDecimal(amountMin),
                     amountMax == null ? null : new BigDecimal(amountMax),
                     categoryId,
-                    renameTo);
+                    renameTo,
+                    investmentId);
         }
 
         @Override

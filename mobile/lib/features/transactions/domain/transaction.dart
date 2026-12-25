@@ -60,6 +60,7 @@ final class Transaction {
     this.goalName,
     this.balanceCorrection = false,
     this.synced = false,
+    this.investment,
   });
 
   factory Transaction.fromJson(JsonMap json) {
@@ -100,6 +101,11 @@ final class Transaction {
       balanceCorrection: json.booleanOr('balanceCorrection', fallback: false),
       // Sent only when true: a row the bank sync wrote, or one "Same one" adopted.
       synced: json.booleanOr('synced', fallback: false),
+      // Absent from a server older than #161: not money moved to an investment.
+      investment: switch (json.objectOrNull('investment')) {
+        final JsonMap chip => InvestmentChip.fromJson(chip),
+        null => null,
+      },
     );
   }
 
@@ -143,6 +149,20 @@ final class Transaction {
   /// The row carries the bank's identity (bank-connections.md rule 19).
   final bool synced;
 
+  /// Money moved to or from an investment (#161): neither spending nor income, no category needed.
+  final InvestmentChip? investment;
+
+  /// Whether "Moved to an investment" / "Came from an investment" is offered: an ordinary row
+  /// nothing in the plan has taken. The server refuses the rest.
+  bool get canMoveToInvestment =>
+      !balanceCorrection &&
+      !transfer &&
+      investment == null &&
+      envelope == null &&
+      bill == null &&
+      income == null &&
+      goalName == null;
+
   bool get outgoing => amount.isNegative;
 
   /// Whether "Put in envelope" is offered: spending that fulfils nothing yet, in the envelopes'
@@ -151,6 +171,7 @@ final class Transaction {
   bool canPutInEnvelope(String envelopeCurrency) =>
       !balanceCorrection &&
       !transfer &&
+      investment == null &&
       outgoing &&
       envelope == null &&
       bill == null &&
@@ -163,6 +184,7 @@ final class Transaction {
   bool canLinkToPlan(String baseCurrency) =>
       !balanceCorrection &&
       !transfer &&
+      investment == null &&
       envelope == null &&
       goalName == null &&
       (baseCurrency.isEmpty || amount.currency == baseCurrency);
@@ -170,7 +192,8 @@ final class Transaction {
   /// Counted by a bill or a paycheck already: the question is "unlink?", not "which?".
   bool get linkedToPlan => bill != null || income != null;
 
-  bool get needsCategory => categoryId == null && !transfer && !balanceCorrection;
+  bool get needsCategory =>
+      categoryId == null && !transfer && !balanceCorrection && investment == null;
 
   /// The transfer this row is half of, or null when there is none **to act on**. A group id on a
   /// row not marked as a transfer is a server this client does not take the word of, and a missing
@@ -179,6 +202,36 @@ final class Transaction {
 }
 
 /// The envelope entry a transaction fills.
+/// Money moved to or from an investment that a row is (#161).
+@immutable
+final class InvestmentChip {
+  const InvestmentChip({
+    required this.assetId,
+    required this.name,
+    required this.moveId,
+    required this.contribution,
+    required this.recordedTransaction,
+  });
+
+  factory InvestmentChip.fromJson(JsonMap json) => InvestmentChip(
+    assetId: json.string('assetId'),
+    name: json.string('name'),
+    moveId: json.string('moveId'),
+    contribution: json.string('kind') == 'CONTRIBUTION',
+    recordedTransaction: json.booleanOr('recordedTransaction', fallback: false),
+  );
+
+  final String assetId;
+  final String name;
+  final String moveId;
+
+  /// Money went into the investment; else it came out.
+  final bool contribution;
+
+  /// Add money or Take money out wrote this row: undo it from the investment.
+  final bool recordedTransaction;
+}
+
 final class EnvelopeChip {
   const EnvelopeChip({
     required this.envelopeId,

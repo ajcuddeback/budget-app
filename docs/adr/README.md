@@ -97,3 +97,4 @@ in `memory/gotchas.md`. Reach for an ADR when the _reasoning_ is what needs pres
 | [0074](0074-notifications-go-to-a-member-chosen-ntfy-or-webhook-sealed-and-address-checked.md) | Notifications go to a member-chosen ntfy topic or webhook, sealed, address-checked at every send, and claimed before they are sent | Accepted | 2026-12-24 |
 | [0075](0075-a-calendar-feed-is-a-public-route-behind-a-hashed-per-member-token.md) | A calendar feed is a public, read-only route behind a hashed per-member token, off by default | Accepted | 2026-12-24 |
 | [0076](0076-rules-label-new-imported-and-synced-rows.md) | Rules label new imported and synced rows, and touch past rows only when asked | Accepted | 2026-12-24 |
+| [0079](0079-money-moved-to-or-from-an-investment-is-a-filed-ledger-row.md) | Money moved to or from an investment is a filed ledger row, and the value follows it only where the bank does not value it | Accepted | 2026-12-25 |
