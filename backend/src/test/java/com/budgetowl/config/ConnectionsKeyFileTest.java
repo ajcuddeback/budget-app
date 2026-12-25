@@ -1,6 +1,8 @@
 package com.budgetowl.config;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatCode;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import ch.qos.logback.classic.Level;
 import ch.qos.logback.classic.Logger;
@@ -14,10 +16,12 @@ import com.budgetowl.bank.service.ConnectionsKeySource;
 import com.budgetowl.bank.service.SecretSealer;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.FileSystemException;
 import java.nio.file.Files;
 import java.nio.file.LinkOption;
 import java.nio.file.Path;
 import java.nio.file.attribute.PosixFilePermissions;
+import java.security.SecureRandom;
 import java.util.Base64;
 import java.util.List;
 import java.util.Set;
@@ -344,14 +348,172 @@ class ConnectionsKeyFileTest {
                                 rotating, () -> Set.of(sealedUnderOld.keyId()), () -> fresh))
                 .isSameAs(rotating);
         assertThat(ConnectionsKeyFile.matching(fresh, Set::of, () -> old)).isSameAs(fresh);
-        assertThat(
-                        ConnectionsKeyFile.matching(
-                                fresh,
-                                () -> {
-                                    throw new IllegalStateException("down");
-                                },
-                                () -> old))
-                .isSameAs(fresh);
+    }
+
+    @Test
+    void a_key_that_cannot_be_compared_with_the_stored_rows_is_refused() {
+        SecretSealer sealer = SecretSealer.fromBase64(ENVIRONMENT_KEY, "");
+        SecretSealer withoutKey = SecretSealer.fromBase64("", "");
+
+        SecretSealer chosen =
+                ConnectionsKeyFile.matching(
+                        sealer,
+                        () -> {
+                            throw new IllegalStateException("down");
+                        },
+                        () -> withoutKey);
+
+        assertThat(chosen).isSameAs(withoutKey);
+        assertThat(chosen.isConfigured()).isFalse();
+        assertThat(captured.list)
+                .filteredOn(event -> event.getLevel() == Level.WARN)
+                .extracting(ILoggingEvent::getFormattedMessage)
+                .anyMatch(
+                        line ->
+                                line.startsWith(
+                                                "Bank connections and notifications are unavailable")
+                                        && line.contains("could not compare"));
+        assertKeyNeverLogged(ENVIRONMENT_KEY);
+    }
+
+    @Test
+    void a_key_that_opens_only_some_stored_rows_is_kept_and_says_so_without_naming_them()
+            throws Exception {
+        SecretSealer sealer = SecretSealer.fromBase64(ENVIRONMENT_KEY, "");
+        String opened =
+                sealer.seal(
+                                Secret.of("x"),
+                                new SecretContext(
+                                        ProviderId.SIMPLEFIN, UUID.randomUUID(), UUID.randomUUID()))
+                        .keyId();
+        String other = "0123456789abcdef";
+
+        SecretSealer chosen =
+                ConnectionsKeyFile.matching(
+                        sealer, () -> Set.of(opened, other), () -> SecretSealer.fromBase64("", ""));
+
+        assertThat(chosen).isSameAs(sealer);
+        assertThat(captured.list)
+                .filteredOn(event -> event.getLevel() == Level.WARN)
+                .extracting(ILoggingEvent::getFormattedMessage)
+                .singleElement()
+                .satisfies(
+                        line ->
+                                assertThat(line)
+                                        .startsWith("Some stored connections need another key")
+                                        .doesNotContain(opened)
+                                        .doesNotContain(other)
+                                        .doesNotContainPattern("[0-9]"));
+        assertKeyNeverLogged(ENVIRONMENT_KEY);
+    }
+
+    @Test
+    void a_key_that_opens_every_stored_row_logs_nothing() throws Exception {
+        SecretSealer sealer = SecretSealer.fromBase64(ENVIRONMENT_KEY, "");
+        String opened =
+                sealer.seal(
+                                Secret.of("x"),
+                                new SecretContext(
+                                        ProviderId.SIMPLEFIN, UUID.randomUUID(), UUID.randomUUID()))
+                        .keyId();
+
+        assertThat(ConnectionsKeyFile.matching(sealer, () -> Set.of(opened), () -> null))
+                .isSameAs(sealer);
+        assertThat(captured.list).noneMatch(event -> event.getLevel() == Level.WARN);
+    }
+
+    @Test
+    void only_a_refused_or_cross_device_link_falls_back_to_a_move() {
+        assertThat(ConnectionsKeyFile.linksRefused(linkFailure("Operation not permitted")))
+                .isTrue();
+        assertThat(ConnectionsKeyFile.linksRefused(linkFailure("Invalid cross-device link")))
+                .isTrue();
+        assertThat(ConnectionsKeyFile.linksRefused(linkFailure("Operation not supported")))
+                .isFalse();
+        assertThat(ConnectionsKeyFile.linksRefused(linkFailure("Input/output error"))).isFalse();
+        assertThat(ConnectionsKeyFile.linksRefused(linkFailure(null))).isFalse();
+    }
+
+    @Test
+    void a_filesystem_that_refuses_hard_links_still_gets_one_owner_only_key() throws IOException {
+        for (String reason : List.of("Operation not permitted", "Invalid cross-device link")) {
+            Path here = temporary.resolve("keys-" + reason.length());
+            ConnectionsKeyFile noLinks =
+                    new ConnectionsKeyFile(
+                            new SecureRandom(),
+                            (file, existing) -> {
+                                throw linkFailure(reason);
+                            });
+
+            ConnectionsKeyFile.Resolved resolved = noLinks.resolve("", here.toString());
+
+            Path file = here.resolve(ConnectionsKeyFile.FILE_NAME);
+            assertThat(resolved.source()).isEqualTo(ConnectionsKeySource.MANAGED);
+            assertThat(read(file)).isEqualTo(resolved.key());
+            assertThat(mode(file)).isEqualTo("rw-------");
+            assertThat(listed(here)).containsExactly(ConnectionsKeyFile.FILE_NAME);
+            assertKeyNeverLogged(resolved.key());
+        }
+    }
+
+    @Test
+    void a_filesystem_with_no_link_support_at_all_falls_back_to_a_move() throws IOException {
+        ConnectionsKeyFile noLinks =
+                new ConnectionsKeyFile(
+                        new SecureRandom(),
+                        (file, existing) -> {
+                            throw new UnsupportedOperationException();
+                        });
+
+        ConnectionsKeyFile.Resolved resolved = noLinks.resolve("", folder.toString());
+
+        assertThat(resolved.source()).isEqualTo(ConnectionsKeySource.MANAGED);
+        assertThat(listed(folder)).containsExactly(ConnectionsKeyFile.FILE_NAME);
+    }
+
+    @Test
+    void any_other_link_failure_makes_no_key_and_leaves_the_feature_unavailable()
+            throws IOException {
+        for (String reason : List.of("Operation not supported", "Input/output error")) {
+            Path here = temporary.resolve("keys-" + reason.length());
+            ConnectionsKeyFile failing =
+                    new ConnectionsKeyFile(
+                            new SecureRandom(),
+                            (file, existing) -> {
+                                throw linkFailure(reason);
+                            });
+
+            assertUnavailable(failing.resolve("", here.toString()), "could not write a key file");
+            assertThat(listed(here)).isEmpty();
+        }
+    }
+
+    @Test
+    void a_key_file_that_differs_from_what_was_written_is_refused_and_left_as_it_is()
+            throws Exception {
+        Path file = temporary.resolve(ConnectionsKeyFile.FILE_NAME);
+        byte[] written = (ENVIRONMENT_KEY + "\n").getBytes(StandardCharsets.US_ASCII);
+        Files.write(file, "someone else's\n".getBytes(StandardCharsets.US_ASCII));
+
+        assertThatThrownBy(() -> ConnectionsKeyFile.requireWritten(file, written))
+                .isInstanceOf(ConnectionsKeyFile.Unusable.class)
+                .hasMessageContaining("changed while it was being made")
+                .hasMessageNotContaining(ENVIRONMENT_KEY);
+        assertThat(read(file)).isEqualTo("someone else's");
+
+        Files.write(file, written);
+        assertThatCode(() -> ConnectionsKeyFile.requireWritten(file, written))
+                .doesNotThrowAnyException();
+    }
+
+    private static FileSystemException linkFailure(String reason) {
+        return new FileSystemException("connections.key", ".connections.key.0", reason);
+    }
+
+    private static List<String> listed(Path here) throws IOException {
+        try (Stream<Path> names = Files.list(here)) {
+            return names.map(path -> path.getFileName().toString()).toList();
+        }
     }
 
     private void assertUnavailable(ConnectionsKeyFile.Resolved resolved, String why) {

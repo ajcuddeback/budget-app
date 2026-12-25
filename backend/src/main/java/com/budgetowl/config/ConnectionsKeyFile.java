@@ -122,14 +122,26 @@ final class ConnectionsKeyFile {
         }
     }
 
+    /** How a made key is linked into place: {@link Files#createLink}; tests make it fail. */
+    @FunctionalInterface
+    interface Links {
+        void link(Path file, Path existing) throws IOException;
+    }
+
     private final SecureRandom random;
+    private final Links links;
 
     ConnectionsKeyFile() {
         this(new SecureRandom());
     }
 
     ConnectionsKeyFile(SecureRandom random) {
+        this(random, Files::createLink);
+    }
+
+    ConnectionsKeyFile(SecureRandom random, Links links) {
         this.random = random;
+        this.links = links;
     }
 
     /**
@@ -209,8 +221,8 @@ final class ConnectionsKeyFile {
     /**
      * The sealer to use: {@code sealer} itself, unless rows are stored and its keys (current or
      * previous) open none of them. Then a sealer with no key, so nothing new is sealed under a key
-     * the stored rows do not share, and one line in the log. A failed check changes nothing: the
-     * key in hand is then the best there is, and the rows say for themselves which they open.
+     * the stored rows do not share, and one line in the log. A check that fails gives the sealer
+     * with no key too (fails closed): nothing is sealed under a key that was never compared.
      */
     static SecretSealer matching(
             SecretSealer sealer, StoredKeyIds stored, Supplier<SecretSealer> withoutKey) {
@@ -222,11 +234,19 @@ final class ConnectionsKeyFile {
             ids = stored.keyIds();
         } catch (Exception failed) {
             log.warn(
-                    "Could not compare the connections key with the stored connections ({}).",
+                    "Bank connections and notifications are unavailable: could not compare the"
+                            + " connections key with the stored connections ({}). Restart once"
+                            + " the database can be read.",
                     why(failed));
+            return withoutKey.get();
+        }
+        if (ids.isEmpty() || ids.stream().allMatch(sealer::opens)) {
             return sealer;
         }
-        if (ids.isEmpty() || ids.stream().anyMatch(sealer::opens)) {
+        if (ids.stream().anyMatch(sealer::opens)) {
+            log.warn(
+                    "Some stored connections need another key: restore it as"
+                            + " BUDGETOWL_CONNECTIONS_KEY_PREVIOUS to read them.");
             return sealer;
         }
         log.warn(
@@ -393,7 +413,7 @@ final class ConnectionsKeyFile {
                 channel.force(true);
             }
             try {
-                Files.createLink(file, temporary);
+                links.link(file, temporary);
             } catch (FileAlreadyExistsException raced) {
                 // Another start made one first: that one is the key.
                 log.debug("a key file appeared while one was being made; that one is used");
@@ -425,8 +445,12 @@ final class ConnectionsKeyFile {
         }
     }
 
-    /** EPERM or EXDEV: the filesystem will not make a hard link here. Nothing else falls back. */
-    private static boolean linksRefused(FileSystemException failed) {
+    /**
+     * EPERM or EXDEV: the filesystem will not make a hard link here. Nothing else falls back. The
+     * JDK gives only strerror(3) text, so this matches it; any other reason, ENOTSUP included or a
+     * C library that words these differently, is rethrown and leaves no key made (fails closed).
+     */
+    static boolean linksRefused(FileSystemException failed) {
         String reason = failed.getReason();
         return reason != null
                 && (reason.contains("Operation not permitted")
@@ -434,7 +458,7 @@ final class ConnectionsKeyFile {
     }
 
     /** After a fallback move: the key file holds the bytes written here, or none is used. */
-    private static void requireWritten(Path file, byte[] text) throws IOException, Unusable {
+    static void requireWritten(Path file, byte[] text) throws IOException, Unusable {
         byte[] there = Files.readAllBytes(file);
         try {
             if (!MessageDigest.isEqual(there, text)) {

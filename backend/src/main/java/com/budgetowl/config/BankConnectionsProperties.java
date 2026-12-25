@@ -16,8 +16,6 @@ import org.springframework.boot.context.properties.bind.DefaultValue;
  * @param keyPrevious {@code BUDGETOWL_CONNECTIONS_KEY_PREVIOUS}: set only while rotating
  * @param keyDir {@code BUDGETOWL_KEY_DIR}: the folder the server keeps its own key in. Empty means
  *     it keeps none, so without {@code key} bank connections and notifications are unavailable
- * @param checkStoredKeys whether start-up compares the key with the stored rows (ADR-0077). On
- *     everywhere but the test suite, whose shared database holds rows from other tests' keys
  * @param simplefinHosts {@code BUDGETOWL_SIMPLEFIN_HOSTS}: comma-separated host names replacing the
  *     SimpleFIN Bridge defaults. Empty means the defaults
  */
@@ -26,7 +24,6 @@ public record BankConnectionsProperties(
         @DefaultValue("") String key,
         @DefaultValue("") String keyPrevious,
         @DefaultValue("") String keyDir,
-        @DefaultValue("true") boolean checkStoredKeys,
         @DefaultValue("") List<String> simplefinHosts) {
 
     @Override

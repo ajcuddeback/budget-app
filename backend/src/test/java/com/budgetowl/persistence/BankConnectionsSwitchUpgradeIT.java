@@ -41,7 +41,7 @@ import org.testcontainers.containers.PostgreSQLContainer;
         properties = {
             "budgetowl.connections.key=" + BankConnectionsSwitchUpgradeIT.KEY,
             // The start-up check on: the stored connection was sealed under this very key.
-            "budgetowl.connections.check-stored-keys=true"
+            "budgetowl.test.check-stored-keys=true"
         })
 @DisplayNameGeneration(DisplayNameGenerator.ReplaceUnderscores.class)
 class BankConnectionsSwitchUpgradeIT {

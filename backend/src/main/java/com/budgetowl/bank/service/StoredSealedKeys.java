@@ -14,7 +14,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
  */
 public final class StoredSealedKeys {
 
-    static final String KEY_IDS =
+    public static final String KEY_IDS =
             "SELECT key_id FROM bank_connections"
                     + " UNION SELECT target_key_id FROM notification_settings"
                     + " WHERE target_key_id IS NOT NULL"

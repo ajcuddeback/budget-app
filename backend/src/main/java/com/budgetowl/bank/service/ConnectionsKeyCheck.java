@@ -15,7 +15,10 @@ import org.springframework.stereotype.Service;
 @Service
 public class ConnectionsKeyCheck {
 
-    /** Some stored connection or notification address was sealed with a key this server lacks. */
+    /**
+     * Some stored connection or notification address was sealed with a key this server lacks, or
+     * the stored rows could not be read to tell.
+     */
     public static final String STORED_UNREADABLE = "STORED_UNREADABLE";
 
     /** The variable is set and a key file exists too; the file is not used. */
@@ -50,9 +53,9 @@ public class ConnectionsKeyCheck {
         try {
             stored = StoredSealedKeys.read(jdbc);
         } catch (RuntimeException failed) {
-            // A page that cannot tell says nothing rather than something wrong.
-            log.debug("stored key ids not read type={}", failed.getClass().getSimpleName());
-            return false;
+            // A page that cannot tell warns (fails closed): silence would read as all is well.
+            log.warn("stored key ids not read type={}", failed.getClass().getSimpleName());
+            return true;
         }
         return stored.stream().anyMatch(id -> !sealer.opens(id));
     }

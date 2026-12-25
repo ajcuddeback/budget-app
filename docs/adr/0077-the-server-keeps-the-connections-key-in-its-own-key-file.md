@@ -37,11 +37,20 @@ anyone's bank access or notification addresses. Moving it into the database, or 
       would leave those rows unreadable and seal everything saved afterwards under a key the old
       one cannot open, so when the old key came back, what was saved in between would be lost.
       The server stays unavailable instead and logs one line: restore `BUDGETOWL_CONNECTIONS_KEY`
-      or the key file. If the stored rows cannot be read, no key is made either.
+      or the key file. If the stored rows cannot be read, no key is made either. Reading the
+      rows, making the key and writing it happen under one Postgres advisory lock
+      (`pg_advisory_xact_lock`, a fixed key), so two servers starting at once on one database
+      never both find nothing sealed and each make a key; if the lock cannot be taken, the rows
+      count as unreadable.
    5. **A key that opens none of the stored rows is refused too**, whatever its source: the server
       starts with no key. The check value is the key id each row already stores beside its
       ciphertext (ADR-0066: the first 8 bytes of SHA-256 over a purpose label and the key), so no
-      new value is stored. A key that opens some rows, or whose previous key does, is kept.
+      new value is stored. A key that opens some rows, or whose previous key does, is kept, with
+      one log line saying some stored connections need another key (no ids, no counts). If the
+      rows cannot be read to compare, the key is refused (fails closed), and System health and
+      Admin show `STORED_UNREADABLE`: a check that cannot tell warns rather than says nothing.
+      The test suite alone replaces the stored rows with none, through a bean on its own
+      classpath; no setting can turn the check off in production.
 2. **The folder and the file are held to the backup scripts' rules** (`deploy/lib.sh`): the folder
    is a real folder, the server's own or root's, writable by nobody else, and so is every folder
    above it unless root's and sticky. The file is a regular file (not a link), the server's own, with

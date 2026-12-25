@@ -36,7 +36,7 @@ import org.testcontainers.containers.PostgreSQLContainer;
  * wrote it; the server starts with no variable, an empty key folder, and the start-up check on (the
  * suite turns it off elsewhere, because its shared database holds other tests' rows).
  */
-@SpringBootTest(properties = "budgetowl.connections.check-stored-keys=true")
+@SpringBootTest(properties = "budgetowl.test.check-stored-keys=true")
 @DisplayNameGeneration(DisplayNameGenerator.ReplaceUnderscores.class)
 class ConnectionsKeyFailClosedIT {
 
