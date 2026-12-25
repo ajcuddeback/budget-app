@@ -94,6 +94,8 @@
                 {{ transaction.categoryName }}
               }
             </span>
+          } @else if (waitingIds().has(transaction.id)) {
+            <span class="row-category">{{ 'bank.pairs.waiting' | t }}</span>
           } @else {
             <!-- A state to act on, not a blank to skim past. -->
             <span class="needs-category">{{ 'transactions.needsCategory' | t }}</span>

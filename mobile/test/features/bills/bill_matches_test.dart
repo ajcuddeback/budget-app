@@ -41,21 +41,19 @@ void main() {
     }
   });
 
-  testWidgets("Home shows one line for what was marked, and Review's Undo sends it", (
-    tester,
-  ) async {
+  testWidgets('Home counts what was marked in its one line, and Hide clears it', (tester) async {
     final shape = MatchShape(inbox(asked: false));
     final server = FixtureServer.load('check-in', state: 'not-started')..intercept = shape.call;
     final phone = TestPhone(server: server)..signedIn('owner');
     await pumpApp(tester, phone);
-    await revealIn(tester, find.text('Budget Owl marked 1 bill paid'));
-    await tapVisible(tester, find.text('Review'));
-    expect(
-      find.text(r'Marked TECO paid: $65.00 from Everyday Checking on Aug 3, 2026'),
-      findsOneWidget,
-    );
-    await tapVisible(tester, find.text('Undo'));
-    expect(shape.writes.single.$1, 'POST /api/bill-matches/m-1/undo');
+    // One line with the bank's own matches (ADR-0082); no second line for bills.
+    await revealIn(tester, find.text('Budget Owl matched 1 thing from your bank'));
+    expect(find.text('Budget Owl marked 1 bill paid'), findsNothing);
+    await tapVisible(tester, find.text('Hide'));
+    expect(shape.writes.single.$1, 'POST /api/bill-matches/reviewed');
+    expect(shape.writes.single.$2, {
+      'ids': ['m-1'],
+    });
   });
 
   testWidgets('a bill question is in Needs you, counted on Home, and Mark paid sends its choice', (

@@ -10,7 +10,9 @@ import 'package:budget_owl/core/theme/tokens.dart';
 import 'package:budget_owl/features/accounts/data/accounts.dart';
 import 'package:budget_owl/features/accounts/presentation/account_choice.dart';
 import 'package:budget_owl/features/accounts/presentation/pay_a_card_sheet.dart';
+import 'package:budget_owl/features/bank/data/bank_pairs_repository.dart';
 import 'package:budget_owl/features/bank/data/bank_repository.dart';
+import 'package:budget_owl/features/bank/presentation/bank_pair_inbox.dart';
 import 'package:budget_owl/features/bank/presentation/bank_questions.dart';
 import 'package:budget_owl/features/bills/data/bills_repository.dart';
 import 'package:budget_owl/features/bills/data/statement_names.dart';
@@ -495,9 +497,10 @@ class _CheckInScreenState extends ConsumerState<CheckInScreen> implements CheckI
       ..watch(goalsProvider);
     final snapshot = ref.watch(checkInProvider(_requested));
     // Stays true once seen, so the last answer's notice is still drawn.
-    // Bill questions (#163) share the one Needs you list.
+    // Bill questions (#163) and the matcher's (ADR-0082) share the one Needs you list.
     final asked =
         (ref.watch(bankQuestionsProvider).data?.content.isNotEmpty ?? false) ||
+        (ref.watch(bankPairsProvider).data?.needsYou ?? 0) > 0 ||
         (ref.watch(billMatchesProvider).data?.asks.isNotEmpty ?? false);
     _bankQuestions = _bankQuestions || asked;
     final week = snapshot.data;
@@ -607,12 +610,11 @@ class _CheckInScreenState extends ConsumerState<CheckInScreen> implements CheckI
         // bank's are asked here, on the first screen and after the week is finished.
         if (_bankQuestions &&
             (week.status == CheckInStatus.completed ||
-                (screen == 0 && week.stepNamed(StepName.whatsNew) == null)))
+                (screen == 0 && week.stepNamed(StepName.whatsNew) == null))) ...[
           const BankQuestionsSection(),
-        if (_bankQuestions &&
-            (week.status == CheckInStatus.completed ||
-                (screen == 0 && week.stepNamed(StepName.whatsNew) == null)))
+          const BankPairInboxSection(),
           const BillQuestionsSection(),
+        ],
         if (week.otherCurrencyRows > 0)
           Lede(l.checkIn_otherCurrencies(words.count(week.otherCurrencyRows))),
         if (week.status == CheckInStatus.completed)

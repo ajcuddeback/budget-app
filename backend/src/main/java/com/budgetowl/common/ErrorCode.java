@@ -948,6 +948,18 @@ public enum ErrorCode {
      */
     BANK_MATCH_STALE("bank-match-stale", 409, "That bank match is no longer current"),
 
+    /**
+     * The matcher's question or waiting row is no longer what was shown: it was paired, answered,
+     * changed or left the window since it was read (ADR-0082). Read the list again.
+     */
+    BANK_PAIR_STALE("bank-pair-stale", 409, "That match is no longer current"),
+
+    /**
+     * Undoing a matched pair would take back more than the match made: the transfer was changed,
+     * split or paid more card items since (ADR-0082). Undo the card payment instead.
+     */
+    BANK_PAIR_CHANGED("bank-pair-changed", 409, "That match was changed since it was made"),
+
     /** An edit would rewrite the amount or date of a row the bank sent. */
     BANK_ROW_FIXED("bank-row-fixed", 409, "The bank's amount and date cannot be changed"),
 

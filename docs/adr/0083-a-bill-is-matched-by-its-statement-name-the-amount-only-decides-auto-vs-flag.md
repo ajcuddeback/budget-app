@@ -45,7 +45,9 @@ to a bill, but only for rows typed by hand or imported from a file, and only by 
    a bill with two unpaid dates near the row or none, or a name two bills share, is one item there
    with *Mark paid* and *Not this bill*. Home shows only the count. A guess is never made.
 5. **When it works, it is quiet.** One line on Home, *"Budget Owl marked 2 bills paid · Review"*,
-   lists them with Undo.
+   lists them with Undo. **Amended (0.8.0 integration, with ADR-0082):** the marks are counted in
+   Home's one line beside the bank's own matches, *"Budget Owl matched 3 things from your bank ·
+   Review"*, and Review lists both on *Needs you* with Undo; the questions use the same inbox item.
 6. **When it runs:** after each bank sync writes rows, and after a row is typed or imported, in a
    transaction of its own per row, after the writer has committed, so it can never fail a sync or
    a save. Each row is decided once (`bill_match_outcomes`, unique per row), under the row's lock.

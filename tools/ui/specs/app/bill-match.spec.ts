@@ -7,7 +7,8 @@ import { expect, test } from '../../helpers/ui-test.js';
  * not drop:
  *
  * - **The bill form shows one text box**; the match kind and an account are behind More options.
- * - **What was marked on its own is one quiet line on Home**, with Review and Undo.
+ * - **What was marked on its own is counted in Home's one quiet line**, with Review (Needs you)
+ *   and Undo.
  * - **What is not certain is one item in the one Needs you list**, never its own card.
  * - **A viewer sees everything and no action.**
  */
@@ -51,28 +52,29 @@ for (const theme of ['light', 'dark'] as const) {
       ui.noErrors();
     });
 
-    test("Home's one line for what was marked, and Review with Undo", async ({ page, ui }) => {
+    test("Home's one line for what was matched, and Review with Undo", async ({ page, ui }) => {
       await mockApi(page, { session: 'owner', billMatches: 'demo' });
       await page.goto('/home');
 
-      const line = page.getByText('Budget Owl marked 2 bills paid');
+      // One line for everything matched on its own: the bank's pairs and the bills marked paid.
+      const line = page.getByText('Budget Owl matched 2 things from your bank');
       await expect(line).toBeVisible();
+      await expect(page.getByText('Budget Owl marked 2 bills paid')).toHaveCount(0);
       await ui.shot(`home-bill-marks-${theme}`);
       expect(await ui.a11y(`home with bill marks, ${theme}`)).toBe(0);
       await ui.noOverflow();
 
-      await page.getByRole('button', { name: 'Review' }).click();
-      const dialog = page.getByRole('dialog', { name: 'Marked paid for you' });
+      await page.getByRole('link', { name: 'Review' }).click();
+      await expect(page).toHaveURL(/\/bank-connections\/questions/);
+      const matched = page.getByRole('region', { name: 'Matched from your bank' });
       await expect(
-        dialog.getByText('Marked Rent paid: $1,450.00 from Everyday Checking on Aug 3, 2026'),
+        matched.getByText('Marked Rent paid: $1,450.00 from Everyday Checking on Aug 3, 2026'),
       ).toBeVisible();
       await ui.shot(`home-bill-marks-review-${theme}`);
       expect(await ui.a11y(`bill marks review, ${theme}`)).toBe(0);
 
-      await dialog.getByRole('button', { name: 'Undo Rent' }).click();
-      await expect(dialog.getByText('Marked Rent paid')).toHaveCount(0);
-      await dialog.getByRole('button', { name: 'Done' }).click();
-      await expect(line).toHaveCount(0);
+      await matched.getByRole('button', { name: 'Undo Rent' }).click();
+      await expect(matched.getByText('Marked Rent paid')).toHaveCount(0);
       ui.noErrors();
     });
 

@@ -176,6 +176,10 @@ public interface TransactionRepository extends Repository<Transaction, UUID> {
                        and"""
                     + MovedRows.NOT_MOVED
                     + """
+                       and not exists (select 1 from BankRowAnswer o
+                                       where o.householdId = :householdId
+                                         and o.transactionId = t.id
+                                         and o.answer = com.budgetowl.bankpair.domain.BankRowAnswer.Kind.OUTSIDE)
                        and exists (select 1 from TransactionCategoryLine l
                                    where l.householdId = :householdId and l.transactionId = t.id
                                      and l.categoryId is null)))
@@ -199,7 +203,8 @@ public interface TransactionRepository extends Repository<Transaction, UUID> {
      * @param categoryId null for every category. A null cannot express "uncategorised only",
      *     because it already means "do not filter" — hence the separate flag below
      * @param uncategorisedOnly true for the work queue: transactions with no category (or a split
-     *     line with none), excluding transfers. It composes with every other filter here, so "what
+     *     line with none), excluding transfers and card payments marked as paid from an account the
+     *     household does not track (ADR-0082). It composes with every other filter here, so "what
      *     still needs a category on the current account" is one query and one answer
      * @param tagId null for every row; otherwise only the rows carrying this tag, which the caller
      *     has already checked is the household's

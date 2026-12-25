@@ -16,6 +16,7 @@ import 'package:budget_owl/features/accounts/data/cards.dart' show cardPaymentsU
 import 'package:budget_owl/features/accounts/domain/card_payment.dart' show isOpenCard;
 import 'package:budget_owl/features/accounts/presentation/pay_a_card_sheet.dart';
 import 'package:budget_owl/features/assets/data/moves_repository.dart';
+import 'package:budget_owl/features/bank/data/bank_pairs_repository.dart';
 import 'package:budget_owl/features/categories/data/categories.dart';
 import 'package:budget_owl/features/tags/data/tags.dart';
 import 'package:budget_owl/features/transactions/data/plan_link_repository.dart';
@@ -411,6 +412,7 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
             snapshot: ledger,
             onRetry: () => ref.read(ledgerProvider(_query).notifier).refresh(),
             builder: (context, page, stale) => _LedgerBody(
+              waitingIds: ref.watch(bankPairsProvider).data?.waitingIds ?? const {},
               page: page,
               stale: stale,
               query: _query,
@@ -512,7 +514,11 @@ class _LedgerBody extends StatelessWidget {
     required this.onRow,
     required this.onMarkCleared,
     required this.onPage,
+    this.waitingIds = const {},
   });
+
+  /// Card payments waiting for the bank's side (ADR-0082).
+  final Set<String> waitingIds;
 
   final Ledger page;
   final Widget? stale;
@@ -532,6 +538,7 @@ class _LedgerBody extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     final muted = context.colors.muted;
     final rows = page.content;
+    final waitingIds = this.waitingIds;
     final days = <CalendarDate, List<Transaction>>{};
     for (final row in rows) {
       days.putIfAbsent(row.date, () => []).add(row);
@@ -556,6 +563,7 @@ class _LedgerBody extends StatelessWidget {
           for (var i = 0; i < day.value.length; i++)
             LedgerRow(
               transaction: day.value[i],
+              waiting: waitingIds.contains(day.value[i].id),
               showAccount: query.accountId == null,
               first: i == 0,
               last: i == day.value.length - 1,

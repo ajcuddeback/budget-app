@@ -7,7 +7,8 @@ import '../support/harness.dart';
 import 'golden_harness.dart';
 import 'plans_golden_helpers.dart';
 
-/// #163: a bill's statement names on the phone. Home's one quiet line and its Review, a bill
+/// #163: a bill's statement names on the phone. Home's one quiet line (shared with the bank's
+/// matches, ADR-0082), a bill
 /// question in the check-in's Needs you, and "How it shows on your statement" on the bill sheet.
 /// **Read them.**
 void main() => runGoldens(scenarios);
@@ -22,12 +23,6 @@ Future<TestPhone> _checkIn(WidgetTester tester, Variant v, {String state = 'not-
 
 final List<Scenario> scenarios = [
   const Scenario('home-bill-marks', bothThemes, _checkIn),
-
-  Scenario('home-bill-marks-review', bothThemes, (tester, v) async {
-    final phone = await _checkIn(tester, v);
-    await tapText(tester, 'Review');
-    return phone;
-  }),
 
   Scenario('check-in-bill-question', [light, dark, large], (tester, v) async {
     final phone = await _checkIn(tester, v, state: 'prepaid');

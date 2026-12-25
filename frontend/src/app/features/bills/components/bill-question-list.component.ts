@@ -1,6 +1,7 @@
-import { ChangeDetectionStrategy, Component, inject, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, input, output, signal } from '@angular/core';
 import { I18nService } from '../../../core/i18n/i18n.service';
 import { TranslatePipe } from '../../../core/i18n/t.pipe';
+import { InboxAction, InboxItemComponent } from '../../../shared/components/inbox-item.component';
 import { AskChoice, BillAsk } from '../data/statement-names';
 
 export interface BillAnswer {
@@ -11,45 +12,39 @@ export interface BillAnswer {
 
 /**
  * The bill questions in the one Needs you list (#163, ADR-0083): a row whose statement name
- * matched, but whose amount, date or bill was not certain. Each is one line of detail and at most
- * two taps. A `VIEWER` reads and answers nothing.
+ * matched, but whose amount, date or bill was not certain. Each is one shared inbox item
+ * ({@link InboxItemComponent}, as the bank matcher's are) with two answers: Mark paid and Not this
+ * bill. When the name fits several bills, Mark paid opens the short list of them in place. A
+ * `VIEWER` reads and answers nothing.
  */
 @Component({
   selector: 'app-bill-question-list',
-  imports: [TranslatePipe],
+  imports: [InboxItemComponent, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <ul class="questions">
+    <ul class="inbox">
       @for (ask of asks(); track ask.id) {
-        <li class="question" [attr.aria-labelledby]="'bill-ask-' + ask.id">
-          <p class="question-title" [id]="'bill-ask-' + ask.id">{{ title(ask) }}</p>
-          <p class="field-hint">{{ detail(ask) }}</p>
-          @if (canAnswer()) {
-            <div class="cluster">
+        <li
+          app-inbox-item
+          [title]="title(ask)"
+          [detail]="detail(ask)"
+          [actions]="actionsFor(ask)"
+          [canAnswer]="canAnswer()"
+          [busy]="busyId() !== null"
+          (acted)="onAction(ask, $event)"
+        >
+          @if (open() === ask.id && canAnswer()) {
+            <div class="cluster" role="group" [attr.aria-label]="'billMatch.action.markPaid' | t">
               @for (choice of payable(ask); track choice.billId) {
                 <button
                   type="button"
-                  class="btn btn-primary btn-small"
+                  class="btn btn-secondary btn-small"
                   [disabled]="busyId() !== null"
-                  [attr.aria-describedby]="'bill-ask-' + ask.id"
                   (click)="answered.emit({ ask, choice })"
                 >
-                  {{
-                    ask.reason === 'SEVERAL_BILLS'
-                      ? ('billMatch.action.markBill' | t: { bill: choice.billName })
-                      : ('billMatch.action.markPaid' | t)
-                  }}
+                  {{ 'billMatch.action.markBill' | t: { bill: choice.billName } }}
                 </button>
               }
-              <button
-                type="button"
-                class="btn btn-secondary btn-small"
-                [disabled]="busyId() !== null"
-                [attr.aria-describedby]="'bill-ask-' + ask.id"
-                (click)="answered.emit({ ask, choice: null })"
-              >
-                {{ 'billMatch.action.notThisBill' | t }}
-              </button>
             </div>
           }
         </li>
@@ -57,27 +52,10 @@ export interface BillAnswer {
     </ul>
   `,
   styles: `
-    .questions {
+    .inbox {
       margin: 0;
       padding: 0;
       list-style: none;
-    }
-    .question {
-      display: flex;
-      flex-direction: column;
-      gap: var(--space-2);
-      padding-block: var(--space-4);
-      border-block-end: 1px solid var(--color-divider);
-    }
-    .question:last-child {
-      border-block-end: 0;
-    }
-    .question p {
-      margin: 0;
-    }
-    .question-title {
-      font-weight: 700;
-      overflow-wrap: anywhere;
     }
   `,
 })
@@ -90,6 +68,32 @@ export class BillQuestionListComponent {
   readonly busyId = input<string | null>(null);
 
   readonly answered = output<BillAnswer>();
+
+  /** The question whose bills are showing (several bills share the name). */
+  protected readonly open = signal<string | null>(null);
+
+  /** Mark paid (when there is a bill with a date to link) and Not this bill: two at most. */
+  protected actionsFor(ask: BillAsk): readonly InboxAction[] {
+    const actions: InboxAction[] = [];
+    if (this.payable(ask).length > 0) {
+      actions.push({ id: 'mark', label: this.i18n.t('billMatch.action.markPaid'), primary: true });
+    }
+    actions.push({ id: 'not', label: this.i18n.t('billMatch.action.notThisBill') });
+    return actions;
+  }
+
+  protected onAction(ask: BillAsk, action: string): void {
+    if (action === 'not') {
+      this.answered.emit({ ask, choice: null });
+      return;
+    }
+    const payable = this.payable(ask);
+    if (payable.length === 1) {
+      this.answered.emit({ ask, choice: payable[0] });
+      return;
+    }
+    this.open.set(this.open() === ask.id ? null : ask.id);
+  }
 
   /** The choices Mark paid can act on: a bill with a date to link. */
   protected payable(ask: BillAsk): AskChoice[] {

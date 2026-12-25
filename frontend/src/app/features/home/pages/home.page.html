@@ -9,8 +9,9 @@
     <!-- Hidden when the week is done, or when it cannot be read: a convenience, never a gate. -->
     <app-check-in-prompt />
 
-    <!-- One quiet line when bills were marked paid on their own (#163); nothing otherwise. -->
-    <app-bill-marks-line />
+    <!-- One quiet line for what was matched on its own: the bank's transfers and card payments
+         (bank-connections.md rule 28c) and bills marked paid (#163). Only when there is something. -->
+    <app-home-bank-lines />
 
     @if (canWrite()) {
       <!-- A quick action: it opens the Envelopes page on its dialog. Home itself writes nothing. -->

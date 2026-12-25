@@ -11,7 +11,7 @@ void main() {
     final shape = BankShape(questions: [question()]);
     await bankPhone(tester, shape);
     await openBank(tester);
-    expect(find.text('Same one?'), findsOneWidget);
+    expect(find.text('Needs you'), findsOneWidget);
     expect(find.text('Skip keeps the bank row out for good.'), findsOneWidget);
     expect(find.text('SQ *BLUE BOTTLE'), findsOneWidget);
     expect(find.text("Same one takes the bank's date."), findsOneWidget);

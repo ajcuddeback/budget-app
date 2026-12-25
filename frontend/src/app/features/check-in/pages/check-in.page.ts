@@ -27,6 +27,7 @@ import {
   BillQuestionListComponent,
 } from '../../bills/components/bill-question-list.component';
 import { BillMatchesStore } from '../../bills/data/bill-matches.store';
+import { BankPairInboxComponent } from '../../bank/components/pair-inbox.component';
 import { CardPaymentNoticeComponent } from '../../accounts/components/card-payment-notice.component';
 import { PayACardSheetComponent } from '../../accounts/pages/pay-a-card-sheet.component';
 import {
@@ -158,6 +159,7 @@ interface BillPick {
     PayLinkComponent,
     PayACardSheetComponent,
     CardPaymentNoticeComponent,
+    BankPairInboxComponent,
     BankQuestionListComponent,
     BillQuestionListComponent,
     NgTemplateOutlet,
@@ -261,7 +263,7 @@ export class CheckInPage {
   );
   protected readonly bankShown = computed(
     () =>
-      this.bank.total() > 0 ||
+      this.bank.needsYou() > 0 ||
       this.billMatches.asksTotal() > 0 ||
       this.billMatches.answerError() !== null ||
       this.bank.notice() !== null ||

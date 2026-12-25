@@ -70,6 +70,10 @@ never replaced, so the version moves forward and nothing else.
 
 ### Two existing rows can be paired into a transfer, and a pair split back
 
+Two **synced** rows in two bank-linked accounts are also paired automatically after a sync when the
+match is unambiguous, through this same pairing ([bank-connections.md](bank-connections.md) rule
+28c, ADR-0082).
+
 Slice 12 (file-import.md rule 12). A transfer between your own accounts usually arrives as two
 ordinary rows, one in each account's statement, so the ledger offers **"These two rows are one
 transfer"**: `POST /api/transactions/{id}/pair` with the other row's id and **both rows'

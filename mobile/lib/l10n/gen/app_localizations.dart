@@ -4328,6 +4328,18 @@ abstract class AppLocalizations {
   /// **'The bank rows changed. Check your choice and try again.'**
   String get bank_error_bank_match_stale;
 
+  /// Web en.json "bank.error.bank-pair-changed".
+  ///
+  /// In en, this message translates to:
+  /// **'That was changed since it was matched. Undo the card payment instead.'**
+  String get bank_error_bank_pair_changed;
+
+  /// Web en.json "bank.error.bank-pair-stale".
+  ///
+  /// In en, this message translates to:
+  /// **'That changed since you looked. Check the list again.'**
+  String get bank_error_bank_pair_stale;
+
   /// Web en.json "bank.error.bank-row-fixed".
   ///
   /// In en, this message translates to:
@@ -4447,6 +4459,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Too many rows at once, so none were added.'**
   String get bank_flag_TOO_MANY_ROWS;
+
+  /// Web en.json "bank.home.hide".
+  ///
+  /// In en, this message translates to:
+  /// **'Hide'**
+  String get bank_home_hide;
+
+  /// Web en.json "bank.home.matched".
+  ///
+  /// In en, this message translates to:
+  /// **'Budget Owl matched {count} things from your bank'**
+  String bank_home_matched(String count);
+
+  /// Web en.json "bank.home.matchedOne".
+  ///
+  /// In en, this message translates to:
+  /// **'Budget Owl matched 1 thing from your bank'**
+  String get bank_home_matchedOne;
+
+  /// Web en.json "bank.home.review".
+  ///
+  /// In en, this message translates to:
+  /// **'Review'**
+  String get bank_home_review;
 
   /// Web en.json "bank.investment.flag.CURRENCY_MISMATCH".
   ///
@@ -5132,6 +5168,126 @@ abstract class AppLocalizations {
   /// **'owed at the bank, {date}'**
   String bank_owedAtBank(String date);
 
+  /// Web en.json "bank.pairs.answered.NONE".
+  ///
+  /// In en, this message translates to:
+  /// **'Got it. We won\'t ask about that one again.'**
+  String get bank_pairs_answered_NONE;
+
+  /// Web en.json "bank.pairs.answered.OUTSIDE".
+  ///
+  /// In en, this message translates to:
+  /// **'Marked as paid from outside. Card charges stay unpaid.'**
+  String get bank_pairs_answered_OUTSIDE;
+
+  /// Web en.json "bank.pairs.answered.PAIR".
+  ///
+  /// In en, this message translates to:
+  /// **'Paired. It now counts as money between your accounts.'**
+  String get bank_pairs_answered_PAIR;
+
+  /// Web en.json "bank.pairs.ask.no".
+  ///
+  /// In en, this message translates to:
+  /// **'No'**
+  String get bank_pairs_ask_no;
+
+  /// Web en.json "bank.pairs.ask.title".
+  ///
+  /// In en, this message translates to:
+  /// **'Paid from an account Budget Owl doesn\'t track?'**
+  String get bank_pairs_ask_title;
+
+  /// Web en.json "bank.pairs.ask.yes".
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, mark it'**
+  String get bank_pairs_ask_yes;
+
+  /// Web en.json "bank.pairs.candidate".
+  ///
+  /// In en, this message translates to:
+  /// **'{account} · {date}'**
+  String bank_pairs_candidate(String account, String date);
+
+  /// Web en.json "bank.pairs.choose".
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the account'**
+  String get bank_pairs_choose;
+
+  /// Web en.json "bank.pairs.matchedTitle".
+  ///
+  /// In en, this message translates to:
+  /// **'Matched from your bank'**
+  String get bank_pairs_matchedTitle;
+
+  /// Web en.json "bank.pairs.none".
+  ///
+  /// In en, this message translates to:
+  /// **'None of these'**
+  String get bank_pairs_none;
+
+  /// Web en.json "bank.pairs.paired.card".
+  ///
+  /// In en, this message translates to:
+  /// **'Paired the {amount} card payment from {from} ({fromDate} to {toDate})'**
+  String bank_pairs_paired_card(String amount, String from, String fromDate, String toDate);
+
+  /// Web en.json "bank.pairs.paired.transfer".
+  ///
+  /// In en, this message translates to:
+  /// **'Paired the {amount} from {from} to {to} ({fromDate} to {toDate})'**
+  String bank_pairs_paired_transfer(
+    String amount,
+    String from,
+    String to,
+    String fromDate,
+    String toDate,
+  );
+
+  /// Web en.json "bank.pairs.question.in".
+  ///
+  /// In en, this message translates to:
+  /// **'Which account paid this?'**
+  String get bank_pairs_question_in;
+
+  /// Web en.json "bank.pairs.question.out".
+  ///
+  /// In en, this message translates to:
+  /// **'Which account did this go to?'**
+  String get bank_pairs_question_out;
+
+  /// Web en.json "bank.pairs.rowIn".
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} into {account} · {date}'**
+  String bank_pairs_rowIn(String amount, String account, String date);
+
+  /// Web en.json "bank.pairs.rowOut".
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} from {account} · {date}'**
+  String bank_pairs_rowOut(String amount, String account, String date);
+
+  /// Web en.json "bank.pairs.undo".
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get bank_pairs_undo;
+
+  /// Web en.json "bank.pairs.undone".
+  ///
+  /// In en, this message translates to:
+  /// **'Undone. Both are back as they were.'**
+  String get bank_pairs_undone;
+
+  /// Web en.json "bank.pairs.waiting".
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for the payment from your bank'**
+  String get bank_pairs_waiting;
+
   /// Web en.json "bank.prompt.waiting".
   ///
   /// In en, this message translates to:
@@ -5195,7 +5351,7 @@ abstract class AppLocalizations {
   /// Web en.json "bank.questions.lede".
   ///
   /// In en, this message translates to:
-  /// **'These look like something you already entered.'**
+  /// **'Things from your bank that need an answer.'**
   String get bank_questions_lede;
 
   /// Web en.json "bank.questions.more".
@@ -5213,7 +5369,7 @@ abstract class AppLocalizations {
   /// Web en.json "bank.questions.title".
   ///
   /// In en, this message translates to:
-  /// **'Same one?'**
+  /// **'Needs you'**
   String get bank_questions_title;
 
   /// Web en.json "bank.reconnect".
@@ -5588,24 +5744,6 @@ abstract class AppLocalizations {
   /// **'Name on the statement'**
   String get billMatch_field_text;
 
-  /// Web en.json "billMatch.home.marked".
-  ///
-  /// In en, this message translates to:
-  /// **'Budget Owl marked {count} bills paid'**
-  String billMatch_home_marked(String count);
-
-  /// Web en.json "billMatch.home.markedOne".
-  ///
-  /// In en, this message translates to:
-  /// **'Budget Owl marked 1 bill paid'**
-  String get billMatch_home_markedOne;
-
-  /// Web en.json "billMatch.home.review".
-  ///
-  /// In en, this message translates to:
-  /// **'Review'**
-  String get billMatch_home_review;
-
   /// Web en.json "billMatch.kind.CONTAINS".
   ///
   /// In en, this message translates to:
@@ -5666,29 +5804,11 @@ abstract class AppLocalizations {
   /// **'Remove'**
   String get billMatch_remove;
 
-  /// Web en.json "billMatch.review.done".
-  ///
-  /// In en, this message translates to:
-  /// **'Done'**
-  String get billMatch_review_done;
-
-  /// Web en.json "billMatch.review.empty".
-  ///
-  /// In en, this message translates to:
-  /// **'Nothing left to review.'**
-  String get billMatch_review_empty;
-
   /// Web en.json "billMatch.review.item".
   ///
   /// In en, this message translates to:
   /// **'Marked {bill} paid: {amount} from {account} on {date}'**
   String billMatch_review_item(String bill, String amount, String account, String date);
-
-  /// Web en.json "billMatch.review.title".
-  ///
-  /// In en, this message translates to:
-  /// **'Marked paid for you'**
-  String get billMatch_review_title;
 
   /// Web en.json "billMatch.review.undo".
   ///
@@ -14173,6 +14293,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This payment has paid items on a card. Undo it on the card\'s page instead.'**
   String get error_card_payment_allocated;
+
+  /// Web en.json "error.card-payment-allocated.paid-since".
+  ///
+  /// In en, this message translates to:
+  /// **'Undo the later card payment first, then split this one.'**
+  String get error_card_payment_allocated_paid_since;
 
   /// Web en.json "error.card-payment-has-effects".
   ///

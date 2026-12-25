@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.budgetowl.api.ApiClient;
 import com.budgetowl.api.ApiResponse;
+import com.budgetowl.api.BankPairRoutes;
 import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
@@ -35,13 +36,31 @@ class BankAccessIT extends BankTestBase {
     }
 
     private static List<Call> writerCalls(UUID connection, UUID link, UUID match) {
-        return List.of(
-                new Call("POST", "/api/bank-connections/" + connection + "/sync", "{}"),
-                new Call(
-                        "POST",
-                        "/api/bank-matches/" + match + "/answer",
-                        "{\"answer\":\"SKIP\",\"matchToken\":\"x\"}"),
-                new Call("DELETE", "/api/bank-account-links/" + link + "/unreadable-rows", null));
+        List<Call> calls =
+                new java.util.ArrayList<>(
+                        List.of(
+                                new Call(
+                                        "POST",
+                                        "/api/bank-connections/" + connection + "/sync",
+                                        "{}"),
+                                new Call(
+                                        "POST",
+                                        "/api/bank-matches/" + match + "/answer",
+                                        "{\"answer\":\"SKIP\",\"matchToken\":\"x\"}"),
+                                new Call(
+                                        "DELETE",
+                                        "/api/bank-account-links/" + link + "/unreadable-rows",
+                                        null)));
+        // The matcher's writes (ADR-0082), from the one list of its routes.
+        calls.addAll(pairWrites(match));
+        return List.copyOf(calls);
+    }
+
+    private static List<Call> pairWrites(UUID id) {
+        return BankPairRoutes.everyRoute(id, id).stream()
+                .filter(BankPairRoutes.Route::write)
+                .map(route -> new Call(route.method(), route.path(), route.body()))
+                .toList();
     }
 
     private static ApiResponse send(ApiClient client, Call call) {
@@ -100,6 +119,11 @@ class BankAccessIT extends BankTestBase {
                         new Call("DELETE", "/api/bank-connections/" + unknown, null));
         for (Call call : calls) {
             assertThat(send(home.owner(), call).status()).as("%s", call).isEqualTo(404);
+        }
+        // Every matcher write names a pair or a row; dismissing skips one that is not there.
+        for (Call call : pairWrites(unknown)) {
+            int expected = call.path().endsWith("/dismiss") ? 204 : 404;
+            assertThat(send(home.owner(), call).status()).as("%s", call).isEqualTo(expected);
         }
         assertThat(FAKE.requests).isEmpty();
     }

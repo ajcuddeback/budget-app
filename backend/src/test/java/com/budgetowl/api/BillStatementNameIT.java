@@ -214,6 +214,45 @@ class BillStatementNameIT extends ApiTestBase {
     }
 
     @Test
+    void a_row_paired_into_a_transfer_is_never_marked() {
+        // #162 with #163: a pair (by hand or by the bank matcher) is money moved between two of
+        // the household's accounts, never one bill's payment.
+        Household home = seedHousehold();
+        UUID checking = createAccount(home.owner(), "Checking", null);
+        UUID savings = createAccount(home.owner(), "Savings", null);
+        UUID teco = bill(home.owner(), "TECO", "65.00", "");
+        UUID out = charge(home.owner(), checking, DUE, "-65.00", "TECO");
+        UUID in = charge(home.owner(), savings, DUE, "65.00", "TECO");
+        ApiResponse paired =
+                home.owner()
+                        .post(
+                                "/api/transactions/" + out + "/pair",
+                                "{\"withTransactionId\":\"%s\",\"version\":%d,\"withVersion\":%d}"
+                                        .formatted(
+                                                in,
+                                                home.owner()
+                                                        .get("/api/transactions/" + out)
+                                                        .numberField("version"),
+                                                home.owner()
+                                                        .get("/api/transactions/" + in)
+                                                        .numberField("version")));
+        assertThat(paired.status()).as(paired.body()).isEqualTo(200);
+
+        ApiResponse decided =
+                home.owner()
+                        .post(
+                                "/api/bills/" + teco + "/statement-names",
+                                "{\"matchText\":\"TECO\",\"matchKind\":\"EXACT\",\"transactionId\":\""
+                                        + out
+                                        + "\"}");
+
+        assertThat(decided.status()).as(decided.body()).isEqualTo(201);
+        assertThat(decided.stringField("decided")).isNotEqualTo("MARKED");
+        assertThat(occurrence(teco).get("status")).isEqualTo("DUE");
+        assertThat(count("bill_match_outcomes")).isZero();
+    }
+
+    @Test
     void an_amount_that_varies_is_marked_within_its_give_or_take_and_asked_beyond_it() {
         Household home = seedHousehold();
         UUID checking = createAccount(home.owner(), "Checking", null);

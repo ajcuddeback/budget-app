@@ -1,11 +1,9 @@
 package com.budgetowl.imports.service;
 
 import com.budgetowl.account.domain.Account;
-import com.budgetowl.card.service.CardPaymentEffects;
 import com.budgetowl.card.service.CardPaymentService;
-import com.budgetowl.card.service.CardService;
+import com.budgetowl.card.service.CardPaymentSettlement;
 import com.budgetowl.card.service.NewLumpSum;
-import com.budgetowl.common.Money;
 import com.budgetowl.imports.domain.CardPaymentText;
 import com.budgetowl.imports.domain.ImportCardRule;
 import com.budgetowl.imports.domain.ImportPair;
@@ -50,25 +48,22 @@ public class ImportCardWriter {
     private static final Logger log = LoggerFactory.getLogger(ImportCardWriter.class);
 
     private final CardPaymentService payments;
-    private final CardService cards;
-    private final CardPaymentEffects effects;
+    private final CardPaymentSettlement settlement;
     private final TransferService transfers;
     private final ImportPairRepository pairs;
     private final ImportCardRuleRepository rules;
     private final ImportPairAllocationRepository allocations;
 
-    /** Seven collaborators: Pay a card's four parts, and what an import records of a pair. */
+    /** Six collaborators: Pay a card's parts, the shared settlement, and what an import records. */
     public ImportCardWriter(
             CardPaymentService payments,
-            CardService cards,
-            CardPaymentEffects effects,
+            CardPaymentSettlement settlement,
             TransferService transfers,
             ImportPairRepository pairs,
             ImportCardRuleRepository rules,
             ImportPairAllocationRepository allocations) {
         this.payments = payments;
-        this.cards = cards;
-        this.effects = effects;
+        this.settlement = settlement;
         this.transfers = transfers;
         this.pairs = pairs;
         this.rules = rules;
@@ -119,21 +114,15 @@ public class ImportCardWriter {
 
         Transaction cardLeg = one.accountId().equals(card.id()) ? one : other;
         Transaction otherLeg = cardLeg == one ? other : one;
-        List<UUID> allocated = cards.payItemsOldestFirst(householdId, card, cardLeg);
+        // The one settlement every card payment made by pairing takes (ADR-0082).
+        List<UUID> allocated =
+                settlement
+                        .settle(actorId, householdId, card, cardLeg, otherLeg.accountId())
+                        .allocations();
         // Recorded, so undo deletes these and only these.
         for (UUID allocation : allocated) {
             allocations.save(ImportPairAllocation.of(householdId, made.id(), allocation));
         }
-        effects.apply(
-                actorId,
-                householdId,
-                List.of(
-                        new CardPaymentEffects.Paid(
-                                card,
-                                groupId,
-                                Money.of(cardLeg.amount(), card.currency()),
-                                cardLeg.date(),
-                                otherLeg.accountId())));
         log.info(
                 "import paired householdId={} importBatchId={} transferGroupId={} accountId={}"
                         + " items={}",

@@ -1,0 +1,130 @@
+import 'package:budget_owl/core/json/json.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../../support/bank_shape.dart';
+import '../../support/fixture_server.dart';
+import '../../support/harness.dart';
+import 'bank_test_support.dart';
+
+/// Card payments and transfers matched between bank-linked accounts (ADR-0082).
+void main() {
+  testWidgets('Needs you lists what was matched, with Undo', (tester) async {
+    final shape = BankShape(pairs: busyPairs());
+    await bankPhone(tester, shape);
+    await openBank(tester);
+    await revealIn(tester, find.text('Matched from your bank'));
+    expect(
+      find.textContaining(r'Paired the $500.00 card payment from Everyday Checking'),
+      findsOneWidget,
+    );
+    await tapVisible(tester, find.text('Undo'));
+    expect(shape.writes.single.$1, 'POST /api/bank-pairs/p-1/undo');
+    await revealIn(tester, find.text('Undone. Both are back as they were.'));
+    expect(find.text('Matched from your bank'), findsNothing);
+  });
+
+  testWidgets('Which account paid this? opens the accounts only when asked', (tester) async {
+    final shape = BankShape(pairs: busyPairs());
+    await bankPhone(tester, shape);
+    await openBank(tester);
+    await revealIn(tester, find.text('Which account paid this?'));
+    expect(find.textContaining(r'$250.00 into Amex'), findsOneWidget);
+    expect(find.textContaining('Vault savings ·'), findsNothing);
+    await tapVisible(tester, find.text('Choose the account'));
+    await tapVisible(tester, find.textContaining('Vault savings ·'));
+    expect(shape.writes.single.$1, 'POST /api/bank-pairs/rows/credit/answer');
+    expect(shape.writes.single.$2, {'answer': 'PAIR', 'withTransactionId': 'from-savings'});
+    await revealIn(tester, find.textContaining('Paired.'));
+  });
+
+  testWidgets('None of these and paid from outside are one tap each', (tester) async {
+    final shape = BankShape(pairs: busyPairs());
+    await bankPhone(tester, shape);
+    await openBank(tester);
+    await revealIn(tester, find.text("Paid from an account Budget Owl doesn't track?"));
+    // The one still waiting for the bank's side is not a question.
+    expect(find.textContaining(r'$40.00'), findsNothing);
+    await tapVisible(tester, find.text('Yes, mark it'));
+    expect(shape.writes.single.$1, 'POST /api/bank-pairs/rows/ask/answer');
+    expect(shape.writes.single.$2, {'answer': 'OUTSIDE', 'withTransactionId': null});
+    await revealIn(tester, find.text('Marked as paid from outside. Card charges stay unpaid.'));
+  });
+
+  testWidgets('a stale answer says so in words', (tester) async {
+    final shape = BankShape(pairs: busyPairs())
+      ..refusals['/bank-pairs/rows'] = problem(409, 'bank-pair-stale');
+    await bankPhone(tester, shape);
+    await openBank(tester);
+    await revealIn(tester, find.text('None of these'));
+    await tapVisible(tester, find.text('None of these'));
+    await revealIn(tester, find.text('That changed since you looked. Check the list again.'));
+  });
+
+  testWidgets('a viewer reads every question and has nothing to press', (tester) async {
+    final shape = BankShape(pairs: busyPairs());
+    await bankPhone(tester, shape, who: 'viewer');
+    await openBank(tester);
+    await revealIn(tester, find.text('Which account paid this?'));
+    expect(find.text('Choose the account'), findsNothing);
+    expect(find.text('Undo'), findsNothing);
+    expect(find.text('Yes, mark it'), findsNothing);
+  });
+
+  testWidgets('a server a release behind draws none of it', (tester) async {
+    await bankPhone(tester, BankShape());
+    await openBank(tester);
+    expect(find.text('Matched from your bank'), findsNothing);
+    expect(find.text('Which account paid this?'), findsNothing);
+  });
+
+  testWidgets('Home says once what was matched, and a member may hide the line', (tester) async {
+    final shape = BankShape(pairs: busyPairs());
+    await bankPhone(tester, shape);
+    await revealIn(tester, find.text('Budget Owl matched 1 thing from your bank'));
+    await tapVisible(tester, find.text('Hide'));
+    expect(shape.writes.single.$1, 'POST /api/bank-pairs/dismiss');
+    expect(shape.writes.single.$2, {
+      'ids': ['p-1'],
+    });
+    await settle(tester);
+    expect(find.text('Budget Owl matched 1 thing from your bank'), findsNothing);
+  });
+
+  testWidgets('Home gives a viewer the line and nothing to hide', (tester) async {
+    await bankPhone(tester, BankShape(pairs: busyPairs()), who: 'viewer');
+    await revealIn(tester, find.text('Budget Owl matched 1 thing from your bank'));
+    expect(find.text('Hide'), findsNothing);
+  });
+
+  testWidgets('the ledger says a card payment is waiting for the bank', (tester) async {
+    final page =
+        fixtureBody('demo', state: 'demo', path: '/api/transactions?page=0&size=50')! as JsonMap;
+    final first = (page['content']! as List<Object?>).first! as JsonMap;
+    final id = first['id']! as String;
+    final shape = BankShape(
+      pairs: pairOverview(
+        waiting: [
+          {
+            'row': pairRow(id, accountName: 'Amex', amount: '40.0000'),
+            'state': 'WAITING',
+            'askFrom': '2026-08-25',
+          },
+        ],
+      ),
+    );
+    final (_, server) = await bankPhone(tester, shape);
+    server.transform = (path, body) {
+      if (path != '/api/transactions' || body is! Map) return null;
+      final rows = (body as JsonMap)['content']! as List<Object?>;
+      return {
+        ...body,
+        'content': [
+          {...rows.first! as JsonMap, 'categoryId': null, 'categoryName': null},
+          ...rows.skip(1),
+        ],
+      };
+    };
+    await openTab(tester, 'Transactions');
+    await revealIn(tester, find.textContaining('Waiting for the payment from your bank'));
+  });
+}

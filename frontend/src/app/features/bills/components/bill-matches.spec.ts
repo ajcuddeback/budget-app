@@ -88,13 +88,23 @@ describe('BillQuestionListComponent (#163)', () => {
     expect(first.textContent).toContain('Usually $60.00–$80.00. Is it this bill?');
   });
 
-  it('offers Mark paid and Not this bill, and one Mark per bill a shared name matches', async () => {
+  it('offers Mark paid and Not this bill; for a shared name, Mark paid opens one per bill', async () => {
     const fixture = await render();
     const el = fixture.nativeElement as HTMLElement;
 
     expect(buttons(el, 0)).toEqual(['Mark paid', 'Not this bill']);
-    expect(buttons(el, 1)).toEqual(['Mark TECO paid', 'Mark TECO Gas paid', 'Not this bill']);
+    // Two answers at most, as every Needs you item (the shared inbox item).
+    expect(buttons(el, 1)).toEqual(['Mark paid', 'Not this bill']);
     expect(el.querySelectorAll('li')[1].textContent).toContain('It matches TECO and TECO Gas.');
+
+    (el.querySelectorAll('li')[1].querySelectorAll('button')[0] as HTMLButtonElement).click();
+    fixture.detectChanges();
+    expect(buttons(el, 1)).toEqual([
+      'Mark paid',
+      'Not this bill',
+      'Mark TECO paid',
+      'Mark TECO Gas paid',
+    ]);
   });
 
   it('offers only Not this bill when there is no date to mark', async () => {
@@ -110,11 +120,17 @@ describe('BillQuestionListComponent (#163)', () => {
     const el = fixture.nativeElement as HTMLElement;
     const host = fixture.componentInstance;
 
-    (el.querySelectorAll('li')[1].querySelectorAll('button')[1] as HTMLButtonElement).click();
+    // One bill: Mark paid answers at once. Several: Mark paid opens them, and one is tapped.
+    (el.querySelectorAll('li')[0].querySelectorAll('button')[0] as HTMLButtonElement).click();
+    (el.querySelectorAll('li')[1].querySelectorAll('button')[0] as HTMLButtonElement).click();
+    fixture.detectChanges();
+    (el.querySelectorAll('li')[1].querySelectorAll('button')[3] as HTMLButtonElement).click();
     (el.querySelectorAll('li')[0].querySelectorAll('button')[1] as HTMLButtonElement).click();
 
-    expect(host.answers[0].choice?.billId).toBe('b2');
-    expect(host.answers[1]).toEqual({ ask: RANGE, choice: null });
+    expect(host.answers[0].ask).toBe(RANGE);
+    expect(host.answers[0].choice).not.toBeNull();
+    expect(host.answers[1].choice?.billId).toBe('b2');
+    expect(host.answers[2]).toEqual({ ask: RANGE, choice: null });
   });
 
   it('gives a viewer the questions and no answers', async () => {
