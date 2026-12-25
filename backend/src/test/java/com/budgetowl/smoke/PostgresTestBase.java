@@ -1,5 +1,6 @@
 package com.budgetowl.smoke;
 
+import java.nio.file.Path;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.testcontainers.containers.PostgreSQLContainer;
@@ -40,5 +41,13 @@ public abstract class PostgresTestBase {
         // precisely why the restricted path needs ApplicationRoleRestrictionsIT to cover it.
         registry.add("spring.flyway.user", POSTGRES::getUsername);
         registry.add("spring.flyway.password", POSTGRES::getPassword);
+        // Never the real key folder (ADR-0077), however the test is run: a folder that cannot be
+        // made, so no key is written on this machine. Tests of the key folder set their own.
+        registry.add("budgetowl.connections.key-dir", () -> NO_KEY_FOLDER);
     }
+
+    /** A key folder whose parent never exists, so the server can neither make nor read a key. */
+    public static final String NO_KEY_FOLDER =
+            Path.of(System.getProperty("java.io.tmpdir"), "budgetowl-no-key-folder", "none", "keys")
+                    .toString();
 }

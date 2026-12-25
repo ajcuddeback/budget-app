@@ -37,6 +37,7 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 - If your settings file already has a bank connections key, nothing changes: it is still used, and banks you linked keep syncing.
 - Otherwise the server makes its own key the first time it starts, and an administrator turns bank connections on in Admin.
 - The server keeps that key in a storage area of its own that backups leave out on purpose. Moving to a new machine means reconnecting banks, or copying the key across.
+- If you set your own list of SimpleFIN servers in the settings file, it is now used; before, it was ignored and the usual SimpleFIN servers were used.
 
 ## [0.7.0] - 2026-12-24
 
