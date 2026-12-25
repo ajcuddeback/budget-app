@@ -152,6 +152,7 @@ final sharedFileInboxProvider = NotifierProvider<SharedFileInbox, SharedArrival?
   SharedFileInbox.new,
 );
 
-/// Whether a waiting share may be handed to Import now: signed in, in a household, not locked.
-bool canDeliverShare(SessionState session, {required bool locked}) =>
+/// Whether something from outside the app (a share, a tapped reminder) may open a screen now:
+/// signed in, in a household, not locked.
+bool canOpenFromOutside(SessionState session, {required bool locked}) =>
     !locked && session is SessionSignedIn && session.membership != null;

@@ -5,6 +5,9 @@ stops syncing. Budget Owl sends it to a place you choose: an **ntfy** server (a 
 pushes messages to your phone, and that you can run yourself) or a **webhook** (an address your
 home automation or chat tool gives you). Nothing is sent until you set this up.
 
+Reminders about unpaid card purchases are different: the mobile app shows those itself, with
+nothing to set up. See [Pay a credit card](pay-a-credit-card.md).
+
 ## Before you start
 
 - Whoever runs your Budget Owl server has to turn notifications on first. If they haven't, the
@@ -40,7 +43,7 @@ home automation or chat tool gives you). Nothing is sent until you set this up.
 ## Set up where your reminders go
 
 1. Select **Preferences** in the menu across the top. In the mobile app, go to **More**, then
-   **Preferences**, then **Notifications**.
+   **Preferences**, and under **Notifications** select **Bills, debts and bank sync**.
 
 2. Under **Send to**, choose **An ntfy server** or **A webhook**.
 

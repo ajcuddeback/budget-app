@@ -235,6 +235,8 @@ class MobileAccountsFixtureIT extends ApiTestBase {
 
         record.in("card-viewer");
         readCard(record, viewer, card);
+        // Preferences, where the Card reminders switch is (#23): its calendar link reads this.
+        record.send(viewer, "GET", CALENDAR_FEEDS, null);
         record.send(viewer, "POST", "/api/accounts/" + travel + "/card-payments", payment);
         // A viewer reads the thresholds and may not move them (#31).
         record.send(viewer, "PUT", "/api/card-usage/thresholds", STRICT_THRESHOLDS);
@@ -270,6 +272,7 @@ class MobileAccountsFixtureIT extends ApiTestBase {
         nameCards(stable);
         record.in("card-interest");
         readCard(record, you, card);
+        record.send(you, "GET", CALENDAR_FEEDS, null);
 
         record.sendThen(
                 "card-in-plan",
@@ -297,6 +300,9 @@ class MobileAccountsFixtureIT extends ApiTestBase {
 
     private static final String CARD_USAGE = "/api/card-usage";
 
+    /** Preferences' calendar link (ADR-0075): off on this instance, so nobody has one. */
+    private static final String CALENDAR_FEEDS = "/api/calendar-feeds";
+
     /** Low enough that the Travel Card's 6% is past every one of them. */
     private static final String STRICT_THRESHOLDS =
             """
@@ -311,6 +317,8 @@ class MobileAccountsFixtureIT extends ApiTestBase {
         record.send(who, "GET", CARD_USAGE, null);
         record.send(who, "GET", card, null);
         record.send(who, "GET", "/api/bills?period=2026-08&includeInactive=false", null);
+        // What the phone books card reminders from (#23).
+        record.send(who, "GET", "/api/card-reminders", null);
     }
 
     /** As {@link #name}, and the two things only a card story has: its transfer and its debt. */

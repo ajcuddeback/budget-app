@@ -298,10 +298,13 @@ final class FixtureServer implements HttpClientAdapter {
         },
       );
     }
-    // Card usage (#64) is read beside the accounts list and a card's page. Only the cards and
-    // accounts recordings have it; elsewhere it answers 404 as a server a release behind does: not
-    // a miss, and the screen shows what it did before.
-    if (match == null && options.method == 'GET' && uri.path == '/api/card-usage') {
+    // Card usage (#64) is read beside the accounts list and a card's page, card reminders (#23)
+    // whenever the phone syncs them. Only the cards (and, for usage, accounts) recordings have
+    // them; elsewhere they answer 404 as a server a release behind does: not a miss, and the phone
+    // does what it did before.
+    if (match == null &&
+        options.method == 'GET' &&
+        (uri.path == '/api/card-usage' || uri.path == '/api/card-reminders')) {
       return ResponseBody.fromString(
         '{"code":"not-found"}',
         404,

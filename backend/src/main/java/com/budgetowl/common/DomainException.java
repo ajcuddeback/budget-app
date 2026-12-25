@@ -1,9 +1,9 @@
 package com.budgetowl.common;
 
 import java.util.Collections;
-import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
+import java.util.TreeMap;
 
 /**
  * The base of every failure this application raises deliberately.
@@ -30,9 +30,11 @@ public abstract class DomainException extends RuntimeException {
             ErrorCode errorCode, String developerDetail, Map<String, Object> params) {
         super(developerDetail);
         this.errorCode = Objects.requireNonNull(errorCode, "errorCode");
+        // Sorted, so a problem's params serialise in one order whatever map built them: Map.of
+        // iterates in an order that changes from one run to the next.
         this.params =
                 Collections.unmodifiableMap(
-                        new LinkedHashMap<>(Objects.requireNonNull(params, "params")));
+                        new TreeMap<>(Objects.requireNonNull(params, "params")));
     }
 
     public ErrorCode errorCode() {

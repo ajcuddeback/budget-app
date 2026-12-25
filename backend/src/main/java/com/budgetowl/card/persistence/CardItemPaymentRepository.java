@@ -3,10 +3,12 @@ package com.budgetowl.card.persistence;
 import com.budgetowl.card.domain.CardItemPayment;
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.Repository;
 import org.springframework.data.repository.query.Param;
@@ -31,7 +33,6 @@ public interface CardItemPaymentRepository extends Repository<CardItemPayment, U
     List<UUID> allocationIdsOf(
             @Param("householdId") UUID householdId, @Param("paymentId") UUID paymentId);
 
-    /** These allocations, gone: the items they paid return to unpaid. */
     /** The items one payment paid any of. */
     @Query(
             """
@@ -49,7 +50,8 @@ public interface CardItemPaymentRepository extends Repository<CardItemPayment, U
             """)
     Instant firstPaidAt(@Param("householdId") UUID householdId, @Param("paymentId") UUID paymentId);
 
-    @org.springframework.data.jpa.repository.Modifying(flushAutomatically = true)
+    /** These allocations, gone: the items they paid return to unpaid. */
+    @Modifying(flushAutomatically = true)
     @Query(
             """
             delete from CardItemPayment a
@@ -82,6 +84,34 @@ public interface CardItemPaymentRepository extends Repository<CardItemPayment, U
             @Param("householdId") UUID householdId,
             @Param("cardId") UUID cardId,
             @Param("since") Instant since,
+            Pageable pageable);
+
+    /**
+     * The household's unpaid card items dated on or after {@code from}, on its open cards, newest
+     * first: only what a reminder needs, never an amount, payee or note.
+     */
+    @Query(
+            """
+            select new com.budgetowl.card.persistence.CardReminderRow(t.id, t.accountId, t.date)
+            from Transaction t
+            join Account a on a.id = t.accountId
+            where t.householdId = :householdId
+              and a.householdId = :householdId
+              and a.type = com.budgetowl.account.domain.AccountType.CREDIT_CARD
+              and a.archived = false
+              and t.date >= :from
+              and t.amount < 0
+              and t.transferGroupId is null
+              and t.balanceCorrection = false
+              and (a.cardItemsSince is null or t.createdAt >= a.cardItemsSince)
+              and -t.amount > coalesce((select sum(p.amount) from CardItemPayment p
+                                         where p.itemId = t.id
+                                           and p.householdId = :householdId), 0)
+            order by t.date desc, t.id asc
+            """)
+    List<CardReminderRow> unpaidItemsSince(
+            @Param("householdId") UUID householdId,
+            @Param("from") LocalDate from,
             Pageable pageable);
 
     /** How many of the card's items are unpaid, all of them. */
@@ -206,8 +236,8 @@ public interface CardItemPaymentRepository extends Repository<CardItemPayment, U
     BigDecimal paidBetween(
             @Param("householdId") UUID householdId,
             @Param("cardId") UUID cardId,
-            @Param("from") java.time.LocalDate from,
-            @Param("to") java.time.LocalDate to);
+            @Param("from") LocalDate from,
+            @Param("to") LocalDate to);
 
     /** The payments that arrived on the card between two dates, oldest first. */
     @Query(
@@ -224,8 +254,8 @@ public interface CardItemPaymentRepository extends Repository<CardItemPayment, U
     List<com.budgetowl.transaction.domain.Transaction> incomingBetween(
             @Param("householdId") UUID householdId,
             @Param("cardId") UUID cardId,
-            @Param("from") java.time.LocalDate from,
-            @Param("to") java.time.LocalDate to);
+            @Param("from") LocalDate from,
+            @Param("to") LocalDate to);
 
     /** Whether any payment arrived on the card dated on or after {@code since}. */
     @Query(
@@ -240,5 +270,5 @@ public interface CardItemPaymentRepository extends Repository<CardItemPayment, U
     boolean paidSince(
             @Param("householdId") UUID householdId,
             @Param("cardId") UUID cardId,
-            @Param("since") java.time.LocalDate since);
+            @Param("since") LocalDate since);
 }

@@ -20881,6 +20881,24 @@ abstract class AppLocalizations {
   /// **'You can look, not change.'**
   String get planner_viewer;
 
+  /// Mobile only (l10n/mobile.en.json "preferences.cardReminders").
+  ///
+  /// In en, this message translates to:
+  /// **'Card reminders'**
+  String get preferences_cardReminders;
+
+  /// Mobile only (l10n/mobile.en.json "preferences.cardRemindersBlocked").
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications are off for Budget Owl. Turn them on in your phone\'s settings.'**
+  String get preferences_cardRemindersBlocked;
+
+  /// Mobile only (l10n/mobile.en.json "preferences.cardRemindersHint").
+  ///
+  /// In en, this message translates to:
+  /// **'This phone reminds you once when a card charge has been unpaid for 5 days. Nothing to set up; applies to this phone only.'**
+  String get preferences_cardRemindersHint;
+
   /// Web en.json "preferences.currency".
   ///
   /// In en, this message translates to:
@@ -20941,6 +20959,18 @@ abstract class AppLocalizations {
   /// **'Preferences saved.'**
   String get preferences_saved;
 
+  /// Mobile only (l10n/mobile.en.json "preferences.serverNotifications").
+  ///
+  /// In en, this message translates to:
+  /// **'Bills, debts and bank sync'**
+  String get preferences_serverNotifications;
+
+  /// Mobile only (l10n/mobile.en.json "preferences.serverNotificationsHint").
+  ///
+  /// In en, this message translates to:
+  /// **'Sent by your Budget Owl server to your own ntfy or a webhook, once you set it up.'**
+  String get preferences_serverNotificationsHint;
+
   /// Mobile only (l10n/mobile.en.json "preferences.theme").
   ///
   /// In en, this message translates to:
@@ -20988,6 +21018,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Budget Owl is hidden while the app is in the background.'**
   String get privacy_hidden;
+
+  /// Mobile only (l10n/mobile.en.json "reminders.cardBody").
+  ///
+  /// In en, this message translates to:
+  /// **'A card charge has been unpaid for {days} days.'**
+  String reminders_cardBody(String days);
+
+  /// Mobile only (l10n/mobile.en.json "reminders.cardChannel").
+  ///
+  /// In en, this message translates to:
+  /// **'Card reminders'**
+  String get reminders_cardChannel;
+
+  /// Mobile only (l10n/mobile.en.json "reminders.cardTitle").
+  ///
+  /// In en, this message translates to:
+  /// **'Time to pay your card'**
+  String get reminders_cardTitle;
 
   /// Web en.json "role.MEMBER".
   ///

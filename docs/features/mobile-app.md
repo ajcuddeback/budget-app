@@ -379,7 +379,8 @@ been removed; someone reading a bug report or crash log.
   email and password, and says so if the server has password login disabled.
 - **App lock (biometrics/PIN)** — the accepted risk above; a later slice.
 - **Push notifications** — would need a service we operate (ADR-0016) or one the self-hoster
-  runs; not now.
+  runs; not now. Card reminders (#23) are **local** notifications the phone books itself
+  (money-flow.md, "Card reminders"; ADR-0080), with no push service and no background work.
 - **Home-screen widgets, background sync** — platform channels, later. (Share-sheet import shipped
   in #119: see *As built (#119)*.)
 - **Store publishing** — this slice produces builds the owner installs (a debug APK, and iOS from
@@ -871,6 +872,7 @@ way to record "offered, then refused". `DemoFixtureIT` changed **only** in six m
 | Where | The web / the spec | Built | Why |
 | ----- | ------------------ | ----- | --- |
 | Theme override | Web: a masthead light/dark toggle in `localStorage`; Data model: shared prefs | Automatic / Light / Dark under Preferences, in a one-word file in Application Support (`budget_owl.theme`) | `guards_test` bans `SharedPreferences` from the app; secure storage is for credentials and is wiped on sign-out, while a theme outlives a sign-out as on the web. The file holds only `light`, `dark` or `system`; anything else reads as `system` |
+| Card reminders | Web: none (the web shows no notifications) | Local notifications, and a **Card reminders** switch in Preferences' Notifications card in a one-word file (`budget_owl.card_reminders`: `on` or `off`) | Reminders are this phone's, so the switch is too; refusing notifications turns it off (money-flow.md, "Card reminders"; ADR-0080) |
 | Language preference | Web applies it to text and to date and number formatting | **Saved, not applied** on the phone; the hint says so (`preferences.localeHintPhone`) instead of the web's *"Dates and numbers always follow your choice"* | Only English ships and `context.localeName` comes from `Localizations` in core; applying a member's locale is a cross-cutting core change. Known gap below |
 | Currency names | Web: `Intl` currency names in a select | ISO codes with intl's symbol (`EUR · €`), from a list in `household/domain/currencies.dart` | Dart's `intl` has no currency names or code list. The server re-validates every code |
 | Locale names | Web: `Intl.DisplayNames` | A table of endonyms beside the web's 21 tags | No display-names API in Dart; endonyms read the same in every language, so they are data, not ARB keys |
@@ -1244,7 +1246,7 @@ the manifest, Kotlin, Swift and plist for each):
 | iOS: only a file inside our own `Documents/Inbox` or `tmp/<bundle id>-Inbox`; deleted after reading; both Inboxes swept at launch (except the file the launch was opened with) | `SharedStatement` | the same |
 | Expected failures are typed answers, not exceptions | `read` catches, answers `unreadable` | `shared_file_test` (channel) |
 | A replayed intent (recreated activity, reopened from recents) is not offered twice; the activity's own intent is blanked | `MainActivity.onCreate`, `acceptShare` | the same |
-| Cleared on sign-out, lock; consumed once; never routed before sign-in | `SharedFileInbox`, `canDeliverShare` | `shared_file_test`, `shared_import_test` |
+| Cleared on sign-out, lock; consumed once; never routed before sign-in | `SharedFileInbox`, `canOpenFromOutside` | `shared_file_test`, `shared_import_test` |
 
 Not verified here: no Android SDK or Xcode, so the Kotlin and Swift have not been compiled, and no
 device has shown the share sheet. See the PR for what to check by hand (share a CSV from a bank app

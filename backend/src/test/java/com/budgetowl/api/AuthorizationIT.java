@@ -214,6 +214,8 @@ class AuthorizationIT extends ApiTestBase {
                 // Over by and tips (#30, #31).
                 new Endpoint("GET", "/api/periods/2099-03/advice", null),
                 new Endpoint("POST", "/api/tips/dismissals", "{\"key\":\"card-spending:2099-03\"}"),
+                // Card reminders (#23).
+                new Endpoint("GET", "/api/card-reminders", null),
                 new Endpoint(
                         "POST",
                         "/api/transfers",

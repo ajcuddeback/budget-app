@@ -12660,6 +12660,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get planner_viewer => 'You can look, not change.';
 
   @override
+  String get preferences_cardReminders => 'Card reminders';
+
+  @override
+  String get preferences_cardRemindersBlocked =>
+      'Notifications are off for Budget Owl. Turn them on in your phone\'s settings.';
+
+  @override
+  String get preferences_cardRemindersHint =>
+      'This phone reminds you once when a card charge has been unpaid for 5 days. Nothing to set up; applies to this phone only.';
+
+  @override
   String get preferences_currency => 'Show amounts in';
 
   @override
@@ -12695,6 +12706,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get preferences_saved => 'Preferences saved.';
 
   @override
+  String get preferences_serverNotifications => 'Bills, debts and bank sync';
+
+  @override
+  String get preferences_serverNotificationsHint =>
+      'Sent by your Budget Owl server to your own ntfy or a webhook, once you set it up.';
+
+  @override
   String get preferences_theme => 'Theme';
 
   @override
@@ -12718,6 +12736,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get privacy_hidden => 'Budget Owl is hidden while the app is in the background.';
+
+  @override
+  String reminders_cardBody(String days) {
+    return 'A card charge has been unpaid for $days days.';
+  }
+
+  @override
+  String get reminders_cardChannel => 'Card reminders';
+
+  @override
+  String get reminders_cardTitle => 'Time to pay your card';
 
   @override
   String get role_MEMBER => 'Member';

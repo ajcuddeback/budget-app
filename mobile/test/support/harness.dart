@@ -1,14 +1,17 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:budget_owl/app.dart';
 import 'package:budget_owl/core/config/app_version.dart';
 import 'package:budget_owl/core/config/environment.dart';
 import 'package:budget_owl/core/http/http_adapter.dart';
+import 'package:budget_owl/core/platform/reminders.dart';
 import 'package:budget_owl/core/platform/sensitive_clipboard.dart';
 import 'package:budget_owl/core/session/session.dart';
 import 'package:budget_owl/core/storage/install_marker.dart';
 import 'package:budget_owl/core/storage/secure_store.dart';
 import 'package:budget_owl/core/storage/temp_files.dart';
+import 'package:budget_owl/features/preferences/data/card_reminders_choice.dart';
 import 'package:budget_owl/features/whats_new/data/whats_new_dismissed.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -109,6 +112,71 @@ final class MemoryClipboard implements ClipboardPlatform {
   }
 }
 
+/// The phone's notifications, as the platform keeps them: what is booked, and whether the person
+/// allows them. Allowed and unasked by default, as a fresh Android phone below 13 is.
+final class MemoryReminders implements ReminderPlatform {
+  final Map<int, ({DateTime at, String title, String body, String payload})> bookedReminders = {};
+
+  bool notificationsAllowed = true;
+
+  /// What the person answers when asked.
+  bool allowsWhenAsked = true;
+  int asked = 0;
+
+  /// The reminder the app was opened from, delivered as soon as the app listens.
+  String? launchedFrom;
+
+  /// While set, reading what is booked waits for it, then fails.
+  Completer<void>? failBooked;
+  void Function(String payload)? _onTap;
+
+  @override
+  Future<bool> allowed() async => notificationsAllowed;
+
+  @override
+  Future<bool> askToAllow() async {
+    asked++;
+    return notificationsAllowed = allowsWhenAsked;
+  }
+
+  @override
+  Future<Set<int>> booked() async {
+    final failing = failBooked;
+    if (failing != null) {
+      await failing.future;
+      throw StateError('the phone could not read its reminders');
+    }
+    return bookedReminders.keys.toSet();
+  }
+
+  @override
+  Future<void> book({
+    required int id,
+    required DateTime at,
+    required String title,
+    required String body,
+    required String channel,
+    required String payload,
+  }) async => bookedReminders[id] = (at: at, title: title, body: body, payload: payload);
+
+  @override
+  Future<void> cancel(int id) async => bookedReminders.remove(id);
+
+  @override
+  Future<void> cancelAll() async {
+    bookedReminders.clear();
+  }
+
+  @override
+  Future<void> listen(void Function(String payload) onTap) async {
+    _onTap = onTap;
+    if (launchedFrom case final payload?) onTap(payload);
+  }
+
+  /// The person taps the reminder for [accountId].
+  void tap(String accountId) => _onTap?.call(accountId);
+}
+
 /// Everything a widget test controls about the phone around the app.
 final class TestPhone {
   TestPhone({
@@ -120,6 +188,7 @@ final class TestPhone {
     this.allowLocalCleartext = false,
     bool freshInstall = false,
     bool releaseNoticeSeen = true,
+    bool cardReminders = true,
   }) : store = store ?? MemorySecureStore(),
        cacheDirectory = cacheDirectory ?? _scratch('budget-owl-cache'),
        supportDirectory = supportDirectory ?? _scratch('budget-owl-support'),
@@ -130,6 +199,11 @@ final class TestPhone {
     if (releaseNoticeSeen) {
       File('${this.supportDirectory.path}/${WhatsNewDismissedNotifier.fileName}')
           .writeAsStringSync(appVersion);
+    }
+    // Card reminders start on, as on a real phone, unless a test turns them off.
+    if (!cardReminders) {
+      File('${this.supportDirectory.path}/${CardRemindersChoiceNotifier.fileName}')
+          .writeAsStringSync('off');
     }
   }
 
@@ -154,6 +228,8 @@ final class TestPhone {
   final Directory temporaryDirectory;
 
   final MemoryClipboard clipboard = MemoryClipboard();
+
+  final MemoryReminders reminders = MemoryReminders();
 
   /// While set, asking for the temporary directory throws, as `getTemporaryDirectory` can.
   bool temporaryDirectoryFails = false;
@@ -184,6 +260,7 @@ final class TestPhone {
       return temporaryDirectory;
     }),
     clipboardPlatformProvider.overrideWithValue(clipboard),
+    reminderPlatformProvider.overrideWithValue(reminders),
     pickerInboxProvider.overrideWith((ref) async => null),
     clockProvider.overrideWithValue(() => now),
     allowLocalCleartextProvider.overrideWithValue(allowLocalCleartext),

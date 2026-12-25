@@ -14,6 +14,7 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 ### What's new
 
 - **Split a transaction across categories**, such as one shop that was part groceries and part household, and **tag transactions** with your own labels to find and total them later. (#96)
+- **Card reminders.** When a card charge has been unpaid for 5 days, the phone app reminds you once, with nothing to set up. Turn it off in Preferences, under Notifications. (#23)
 
 ## [0.7.0] - 2026-12-24
 
