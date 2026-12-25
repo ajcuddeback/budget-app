@@ -1,15 +1,18 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { Observable, map } from 'rxjs';
+import { Observable, catchError, map, throwError } from 'rxjs';
+import { asApiError, isOldServer } from '../../../core/api-error';
+import { AuthService } from '../../../core/auth.service';
 import { IdempotentWrites } from '../../../core/idempotent-writes';
+import { daysBetween, shiftDate } from '../../../core/period';
 import {
   AttachRequest,
-  BillTransactionCandidates,
+  RecordedCandidates,
   PlanCandidateQuery,
   PlanCandidates,
   PlanLink,
+  TransactionCandidate,
 } from './plan-link.models';
-import { Transaction } from './transaction.models';
 import { TransactionsService } from './transactions.service';
 
 const BASE = '/api/transactions';
@@ -25,6 +28,7 @@ export class PlanLinkService {
   private readonly http = inject(HttpClient);
   private readonly writes = inject(IdempotentWrites);
   private readonly transactions = inject(TransactionsService);
+  private readonly auth = inject(AuthService);
 
   candidates(transactionId: string): Observable<PlanCandidates> {
     return this.http.get<PlanCandidates>(
@@ -52,22 +56,41 @@ export class PlanLinkService {
     billId: string,
     dueDate: string,
     accountId?: string,
-  ): Observable<BillTransactionCandidates> {
+  ): Observable<RecordedCandidates> {
     const path = `/api/bills/${encodeURIComponent(billId)}/occurrences/${encodeURIComponent(dueDate)}/transaction-candidates`;
-    return this.http.get<BillTransactionCandidates>(
-      path,
-      accountId ? { params: { accountId } } : {},
+    return this.http.get<RecordedCandidates>(path, accountId ? { params: { accountId } } : {});
+  }
+
+  /**
+   * Money in near a pay date that nothing owns, for "Use a deposit already recorded" (#115): the
+   * server's own list, nearest first, with the one a rule or the payee's name points at flagged.
+   *
+   * A server a release behind has no such route; only then is the ledger read and narrowed here
+   * instead. The server judges again on save, so a row shown here never decides anything.
+   */
+  deposits(
+    paycheck: { incomeSourceId: string; payDate: string },
+    accountId?: string | null,
+  ): Observable<TransactionCandidate[]> {
+    const path = `/api/income/${encodeURIComponent(paycheck.incomeSourceId)}/paychecks/${encodeURIComponent(paycheck.payDate)}/deposit-candidates`;
+    return this.http.get<RecordedCandidates>(path, accountId ? { params: { accountId } } : {}).pipe(
+      map((found) => found.transactions),
+      catchError((thrown: unknown) =>
+        isOldServer(asApiError(thrown))
+          ? this.ledgerDeposits(paycheck.payDate, accountId)
+          : throwError(() => thrown),
+      ),
     );
   }
 
   /**
-   * Money in near a pay date that nothing owns, for "Use a deposit already recorded" (#115).
-   *
-   * The ledger's own date filter does the narrowing; this only drops rows that could not be a
-   * deposit for a paycheck (money out, a transfer, anything a bill or paycheck already owns). The
-   * server judges again on save, so a row hidden or shown here never decides anything.
+   * The older server's way: one ledger page in the window, less what could not be a deposit, kept
+   * to the household's currency as the server's own list is.
    */
-  deposits(payDate: string, accountId?: string | null): Observable<Transaction[]> {
+  private ledgerDeposits(
+    payDate: string,
+    accountId?: string | null,
+  ): Observable<TransactionCandidate[]> {
     return this.transactions
       .list({
         from: shiftDate(payDate, -DEPOSIT_WINDOW_DAYS),
@@ -75,12 +98,30 @@ export class PlanLinkService {
         ...(accountId ? { accountId } : {}),
       })
       .pipe(
-        map((ledger) =>
-          ledger.content.filter(
-            (row) =>
-              !row.amount.trimStart().startsWith('-') && !row.transfer && !row.bill && !row.income,
-          ),
-        ),
+        map((ledger) => {
+          const currency = this.auth.membership()?.baseCurrency;
+          return ledger.content
+            .filter(
+              (row) =>
+                (!currency || row.currency === currency) &&
+                !row.amount.trimStart().startsWith('-') &&
+                !row.transfer &&
+                !row.bill &&
+                !row.income,
+            )
+            .map((row) => ({
+              id: row.id,
+              accountId: row.accountId,
+              accountName: row.accountName,
+              date: row.date,
+              amount: row.amount,
+              currency: row.currency,
+              payeeName: row.payeeName,
+              daysFromDue: daysBetween(payDate, row.date),
+              suggestedBy: null,
+            }))
+            .sort((a, b) => Math.abs(a.daysFromDue) - Math.abs(b.daysFromDue));
+        }),
       );
   }
 
@@ -98,9 +139,3 @@ export class PlanLinkService {
 
 /** How far either side of a pay date a deposit may sit and still be offered. */
 const DEPOSIT_WINDOW_DAYS = 14;
-
-/** `YYYY-MM-DD` shifted by whole days, in UTC so a daylight-saving change cannot move the date. */
-export function shiftDate(date: string, days: number): string {
-  const [year, month, day] = date.split('-').map(Number);
-  return new Date(Date.UTC(year, month - 1, day + days)).toISOString().slice(0, 10);
-}

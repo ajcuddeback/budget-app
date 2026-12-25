@@ -4,78 +4,120 @@
       {{ 'bills.markPaidTitle' | t: { name: name() } }}
     </h2>
     <p>
-      {{
-        'bills.markPaidLede'
-          | t: { amount: (amount() | money: currency()), date: (dueDate() | dateOnly) }
-      }}
+      @if (usingRecorded()) {
+        {{ 'bills.useTransactionLede' | t: { name: name() } }}
+      } @else {
+        {{
+          'bills.markPaidLede'
+            | t: { amount: (amount() | money: currency()), date: (dueDate() | dateOnly) }
+        }}
+      }
     </p>
 
     <app-error-alert [error]="error()" />
 
-    @if (hasAccounts()) {
-      <div class="field">
-        <label for="mark-paid-account">{{ 'bills.paidFrom' | t }}</label>
-        <select
-          id="mark-paid-account"
-          class="input"
-          formControlName="accountId"
-          aria-describedby="mark-paid-account-hint"
-        >
-          <option value="" disabled>{{ 'bills.paidFromChoose' | t }}</option>
-          @for (account of accounts(); track account.id) {
-            <option [value]="account.id">{{ account.name }}</option>
-          }
-        </select>
-        <p class="field-hint" id="mark-paid-account-hint">{{ 'bills.paidFromHint' | t }}</p>
-      </div>
-      @if (debtName(); as debt) {
-        <div class="field">
-          @if (existingPayment(); as logged) {
-            <p>
-              {{
-                'planLink.alreadyLogged'
-                  | t
-                    : {
-                        amount: (logged.amount | money: currency()),
-                        date: (logged.date | dateOnly),
-                      }
-              }}
-            </p>
-          }
-          <label class="checkbox" for="mark-paid-record-debt">
-            <input
-              id="mark-paid-record-debt"
-              type="checkbox"
-              formControlName="recordDebt"
-              aria-describedby="mark-paid-record-debt-hint"
-            />
-            {{ 'bills.markPaid.recordDebt' | t: { debt } }}
-          </label>
-          <p class="field-hint" id="mark-paid-record-debt-hint">
-            {{ 'bills.markPaid.recordDebtHint' | t: { debt } }}
-          </p>
-        </div>
-      }
-    } @else {
-      <!-- Cash, or no account yet: a bare tick would say money moved when nothing recorded it. -->
-      <p class="field-hint" role="status">
-        {{ 'bills.addAccountToRecord' | t }}
-        <a class="link" routerLink="/accounts">{{ 'bills.addAnAccount' | t }}</a>
-      </p>
+    @if (recorded(); as offer) {
+      <!-- The same shape as the bank's row below: one already in the ledger, or a new one. -->
+      <fieldset class="row-offer">
+        <legend class="field-label">{{ 'transactions.duplicateTitle' | t }}</legend>
+        <label class="checkbox">
+          <input
+            type="radio"
+            name="mark-paid-recorded"
+            [checked]="keepRecorded()"
+            (change)="keepRecorded.set(true)"
+          />
+          <span class="row-offer-text">{{
+            'bills.recorded.use'
+              | t
+                : {
+                    amount: (recordedSize() | money: offer.row.currency),
+                    payee: offer.row.payeeName ?? offer.row.accountName,
+                    date: (offer.row.date | dateOnly),
+                  }
+          }}</span>
+        </label>
+        <label class="checkbox">
+          <input
+            type="radio"
+            name="mark-paid-recorded"
+            [checked]="!keepRecorded()"
+            (change)="keepRecorded.set(false)"
+          />
+          {{ 'bank.row.recordNew' | t }}
+        </label>
+      </fieldset>
     }
 
-    <app-bank-row-offer
-      [legs]="bankLegs()"
-      [error]="error()"
-      (tokens)="bankTokens.set($event)"
-      (looking)="bankLooking.set($event)"
-      (declined)="bankDeclined.set($event)"
-    />
+    @if (!usingRecorded()) {
+      @if (hasAccounts()) {
+        <div class="field">
+          <label for="mark-paid-account">{{ 'bills.paidFrom' | t }}</label>
+          <select
+            id="mark-paid-account"
+            class="input"
+            formControlName="accountId"
+            aria-describedby="mark-paid-account-hint"
+          >
+            <option value="" disabled>{{ 'bills.paidFromChoose' | t }}</option>
+            @for (account of accounts(); track account.id) {
+              <option [value]="account.id">{{ account.name }}</option>
+            }
+          </select>
+          <p class="field-hint" id="mark-paid-account-hint">{{ 'bills.paidFromHint' | t }}</p>
+        </div>
+      } @else {
+        <!-- Cash, or no account yet: a bare tick would say money moved when nothing recorded it. -->
+        <p class="field-hint" role="status">
+          {{ 'bills.addAccountToRecord' | t }}
+          <a class="link" routerLink="/accounts">{{ 'bills.addAnAccount' | t }}</a>
+        </p>
+      }
+    }
+
+    @if (debtAsked(); as debt) {
+      <div class="field">
+        @if (debtLogged(); as logged) {
+          <p>
+            {{
+              'planLink.alreadyLogged'
+                | t
+                  : {
+                      amount: (logged.amount | money: currency()),
+                      date: (logged.date | dateOnly),
+                    }
+            }}
+          </p>
+        }
+        <label class="checkbox" for="mark-paid-record-debt">
+          <input
+            id="mark-paid-record-debt"
+            type="checkbox"
+            formControlName="recordDebt"
+            aria-describedby="mark-paid-record-debt-hint"
+          />
+          {{ 'bills.markPaid.recordDebt' | t: { debt } }}
+        </label>
+        <p class="field-hint" id="mark-paid-record-debt-hint">
+          {{ 'bills.markPaid.recordDebtHint' | t: { debt } }}
+        </p>
+      </div>
+    }
+
+    @if (!usingRecorded()) {
+      <app-bank-row-offer
+        [legs]="bankLegs()"
+        [error]="error()"
+        (tokens)="bankTokens.set($event)"
+        (looking)="bankLooking.set($event)"
+        (declined)="bankDeclined.set($event)"
+      />
+    }
 
     <div class="cluster dialog-actions">
-      @if (hasAccounts()) {
-        <button type="submit" class="btn btn-primary" [disabled]="busy() || bankLooking()">
-          {{ (busy() ? 'common.saving' : 'bills.recordIt') | t }}
+      @if (usingRecorded() || hasAccounts()) {
+        <button type="submit" class="btn btn-primary" [disabled]="held()">
+          {{ submitKey() | t }}
         </button>
       }
       <button

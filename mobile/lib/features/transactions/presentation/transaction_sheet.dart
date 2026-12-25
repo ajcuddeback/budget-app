@@ -67,7 +67,8 @@ Future<String?> showTransactionSheet(
 ///   only for money leaving an account in the household's currency — the server refuses the rest.
 ///   Nothing is chosen for the person: a transaction never files itself.
 /// - **"Pays a bill" / "Paycheck" links it to what it settles in the same save** (#115), an optional
-///   field that opens on nothing. It and "Envelope" rule each other out: choosing one hides the
+///   field that opens on nothing unless the server suggests a bill by rule or name (a new
+///   transaction only, before an envelope is chosen). It and "Envelope" rule each other out: choosing one hides the
 ///   other, because a transaction has one owner. A refusal keeps the form filled in.
 /// - **A new transaction asks "Already recorded?" first** when the server finds the same payment
 ///   within three days. Advisory: if it cannot be asked, the save goes ahead.
@@ -110,6 +111,9 @@ class _TransactionSheetState extends ConsumerState<TransactionSheet> {
   late Direction _direction;
   String? _categoryId;
   String? _envelopeId;
+
+  /// The person has used the envelope field: the bill field is no longer filled in for them.
+  bool _envelopeChosen = false;
 
   /// The body of `planLink` for the chosen bill or paycheck; null is nothing linked.
   Map<String, Object>? _planLink;
@@ -588,7 +592,10 @@ class _TransactionSheetState extends ConsumerState<TransactionSheet> {
                     for (final envelope in envelopes)
                       DropdownMenuItem<String?>(value: envelope.id, child: Text(envelope.name)),
                   ],
-                  onChanged: (value) => setState(() => _envelopeId = value),
+                  onChanged: (value) => setState(() {
+                    _envelopeId = value;
+                    _envelopeChosen = true;
+                  }),
                 ),
                 gap,
               ],
@@ -604,6 +611,7 @@ class _TransactionSheetState extends ConsumerState<TransactionSheet> {
                   currency: account?.currency,
                   amount: () => _amount.text,
                   payeeName: _payee.text,
+                  prefill: _editing == null && !_envelopeChosen,
                   onChanged: (body) => setState(() => _planLink = body),
                   onPending: ({required pending}) => setState(() => _planPending = pending),
                 ),

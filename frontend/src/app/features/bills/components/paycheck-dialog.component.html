@@ -30,7 +30,12 @@
         } @else if (deposits().length === 0) {
           <p class="field-hint">{{ 'bills.income.noDeposits' | t }}</p>
         } @else {
-          <select id="paycheck-deposit" class="input" formControlName="transactionId">
+          <select
+            id="paycheck-deposit"
+            class="input"
+            formControlName="transactionId"
+            [attr.aria-describedby]="suggestionKey() ? 'paycheck-deposit-hint' : null"
+          >
             <option value="" disabled>{{ 'bills.income.chooseDeposit' | t }}</option>
             @for (row of deposits(); track row.id) {
               <option [value]="row.id">
@@ -46,6 +51,9 @@
               </option>
             }
           </select>
+          @if (suggestionKey(); as reason) {
+            <p class="field-hint" id="paycheck-deposit-hint">{{ reason | t }}</p>
+          }
         }
       </div>
     } @else {
@@ -93,7 +101,7 @@
       <button
         type="submit"
         class="btn btn-primary"
-        [disabled]="busy() || noWayToReceive() || bankLooking()"
+        [disabled]="busy() || noWayToReceive() || bankLooking() || waitingForDeposits()"
         [attr.aria-describedby]="noWayToReceive() ? 'paycheck-first' : null"
       >
         {{ (busy() ? 'common.saving' : 'bills.income.receive') | t }}

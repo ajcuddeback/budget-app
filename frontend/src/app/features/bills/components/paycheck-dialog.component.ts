@@ -7,6 +7,7 @@ import {
   input,
   output,
   signal,
+  untracked,
 } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -20,7 +21,11 @@ import { ErrorAlertComponent } from '../../../shared/components/error-alert.comp
 import { FieldErrorComponent } from '../../../shared/components/field-error.component';
 import { ModalDirective } from '../../../shared/components/modal.directive';
 import { applyServerFieldErrors } from '../../../shared/forms/validators';
-import { Transaction } from '../../transactions/data/transaction.models';
+import {
+  TransactionCandidate,
+  suggestedByKey,
+  suggestedRow,
+} from '../../transactions/data/plan-link.models';
 import { Paycheck, ReceivePaycheckRequest } from '../data/bills.models';
 import { BankRowOfferComponent } from '../../bank/pages/bank-row-offer.component';
 import { leg, legsOf } from '../../bank/data/bank-legs';
@@ -78,6 +83,10 @@ export function receiveRequest(submission: PaycheckSubmission): ReceivePaycheckR
  *
  * A paycheck whose deposit is a transaction this receipt did not record keeps it, and only the
  * amount can change. With no account on the source, the choice is the deposit already recorded.
+ *
+ * The deposits are asked for as it opens. When the server points at one (a charge rule, or the
+ * payer's name), *Use a deposit already recorded* opens chosen with that row, so one confirm links
+ * it; the person can still switch to recording one.
  */
 @Component({
   selector: 'app-paycheck-dialog',
@@ -103,19 +112,19 @@ export class PaycheckDialogComponent {
   readonly paycheck = input.required<Paycheck>();
   /** The source's account, into which the deposit would be recorded; null when it has none. */
   readonly accountName = input<string | null>(null);
-  /** Money in near the pay date that nothing owns, from the page. */
   /** The source's account id, for finding the bank's row; null when it has none. */
   readonly accountId = input<string | null>(null);
   /** Whether that account is linked to the bank. */
   readonly accountLinked = input(false);
-  readonly deposits = input<readonly Transaction[]>([]);
+  /** Money in near the pay date that nothing owns, from the page, nearest first. */
+  readonly deposits = input<readonly TransactionCandidate[]>([]);
   readonly depositsLoading = input(false);
   readonly busy = input(false);
   readonly error = input<ApiError | null>(null);
 
   /** The amount, as typed: a string from the keystroke to the database (ADR-0006). */
   readonly submitted = output<PaycheckSubmission>();
-  /** The person chose "Use a deposit already recorded": the page reads the candidates. */
+  /** The dialog opened, or "Use a deposit already recorded" was chosen: the page reads them. */
   readonly depositsWanted = output<void>();
   readonly closed = output<void>();
 
@@ -161,6 +170,21 @@ export class PaycheckDialogComponent {
   protected readonly canLink = computed(() => !this.linkedOnly());
   protected readonly linking = computed(() => this.canLink() && this.mode() === 'link');
 
+  /** Asked once a paycheck; a new paycheck asks again. */
+  private askedFor = '';
+  private readonly selectedDeposit = toSignal(this.form.controls.transactionId.valueChanges, {
+    initialValue: '',
+  });
+  /** Why the deposit list opened on its row, while that row is still the one chosen. */
+  protected readonly suggestionKey = computed(() => {
+    const row = suggestedRow(this.deposits());
+    return row && this.linking() && this.selectedDeposit() === row.id
+      ? suggestedByKey(row.suggestedBy)
+      : null;
+  });
+  /** The deposits are still being read and could be the answer: Received waits for them. */
+  protected readonly waitingForDeposits = computed(() => this.canLink() && this.depositsLoading());
+
   /**
    * No account to record into and no deposit to link: Received would have nothing to do. The deposit
    * has to be recorded first, so the button waits and the way there is shown (#115).
@@ -199,8 +223,26 @@ export class PaycheckDialogComponent {
     });
 
     effect(() => {
-      if (this.linking()) {
+      // A paycheck not yet received reads its deposits on opening, to offer the one that is it.
+      const paycheck = this.paycheck();
+      const wanted = this.linking() || (this.canLink() && !paycheck.received);
+      const key = `${paycheck.incomeSourceId}|${paycheck.payDate}`;
+      if (wanted && this.askedFor !== key) {
+        this.askedFor = key;
         this.depositsWanted.emit();
+      }
+    });
+
+    effect(() => {
+      const row = suggestedRow(this.deposits());
+      // Anything the person has done in the dialog, the amount typed too, is their choice.
+      if (
+        row &&
+        this.canLink() &&
+        !this.paycheck().received &&
+        untracked(() => this.form.pristine)
+      ) {
+        this.form.patchValue({ mode: 'link', transactionId: row.id });
       }
     });
 
@@ -213,7 +255,7 @@ export class PaycheckDialogComponent {
   }
 
   protected submit(): void {
-    if (this.busy() || this.bankLooking()) {
+    if (this.busy() || this.bankLooking() || this.waitingForDeposits()) {
       return;
     }
     if (this.linking()) {

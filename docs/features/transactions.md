@@ -323,7 +323,11 @@ rule 9, tier 2), including rows typed by hand, so a hand-entered transaction is 
 statement arrives. It is deliberately looser than the check above: it compares **no payee**,
 because a bank's text is not what a person typed, and requiring it would stop flagging most real
 duplicates. The two share one constant for the window (`DuplicateCheckService.WINDOW_DAYS`, read by
-`ImportClassifier`), and a test fails if they drift.
+`ImportClassifier`), and a test fails if they drift. **Owner's decision 5 says import "uses the
+same check"; it does, as a superset**: every row this check flags is one the import suspects, which
+`ImportIT.every_row_the_entry_forms_check_flags_the_import_suspects_too` proves day by day across
+the window (a typed `ENT` payment against the statement's `ENT CREDIT UNION 0042`). Making the import
+require the payee too would have let exactly that pair in twice.
 
 A `PATCH` of `date` or `amount` on a transaction that is in an envelope carries its entry with it,
 across months too, or is refused with `409 envelope-missing-in-month` (`money-flow.md`, "Linked
@@ -364,9 +368,12 @@ plan item's "Paid from …", opens the ledger on that transaction's account and 
 - **Pays a bill** (money out) or **Paycheck** (money in) is an optional field, collapsed on *Not
   linked*. It asks `GET /api/plan-candidates` for the form as it stands (date, direction, account,
   payee; the amount only for the informational "amount differs" tag) a moment after any of them
-  changes, and drops a choice the new list no longer offers. If the server names a `suggested`
-  candidate, one line under the field says *Looks like Electricity, due Aug 18* with a **Link**
-  button; nothing is ever chosen for the person. Opened, it lists the candidates with the same tags,
+  changes, and drops a choice the new list no longer offers. On a new transaction the server's
+  `suggested` candidate (a charge rule, or the bill's name; never the amount) **is chosen for the
+  person** (0.8.0, owner's decision 1), the reason under the collapsed field (*Suggested: the name
+  matches*). While untouched it follows each re-read (cleared, or moved to the new suggestion); once
+  the person picks anything, ticks Remember or the debt box, or uses Envelope, it is theirs. An edit
+  is never pre-filled. (0.6.4 showed a *Looks like … / Link* line instead.) The web does the same. Opened, it lists the candidates with the same tags,
   *Remember this for {payee}* and the debt option as the row's *Link to a bill* card
   (`plan_candidate_options.dart` is the one list both use).
 - It is sent as `planLink` on `POST` or `PATCH`, never with an envelope: choosing a bill hides

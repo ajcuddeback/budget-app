@@ -2622,6 +2622,31 @@ export const DEMO_RELEASE_NOTES = {
 };
 
 /**
+ * A payment and a deposit already in the ledger that nothing owns yet, which the server points at
+ * (`suggestedBy`) when Mark paid or Received is tapped (#115). Dated by the mock relative to the
+ * due or pay date asked about, so they sit beside whichever month is on screen.
+ */
+export const DEMO_RECORDED_PAYMENT = {
+  id: 'txn-6001',
+  accountId: 'acc-0001',
+  accountName: 'Everyday Checking',
+  currency: 'USD',
+  daysFromDue: -1,
+  suggestedBy: 'NAME_MATCH',
+} as const;
+
+export const DEMO_RECORDED_DEPOSIT = {
+  id: 'txn-7001',
+  accountId: 'acc-0001',
+  accountName: 'Everyday Checking',
+  amount: '3200.00',
+  currency: 'USD',
+  payeeName: 'Northwind Systems',
+  daysFromDue: 0,
+  suggestedBy: 'RULE_MATCH',
+} as const;
+
+/**
  * A member's own notification settings (`GET /api/notification-settings`, ADR-0074), before any
  * destination is saved. **No URL, topic or token anywhere**: the API never returns one, so a
  * fixture carrying one would be the first place to put one on a screen.

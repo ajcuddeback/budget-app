@@ -446,7 +446,7 @@ that, all linking and none writing a second transaction or moving a balance (ADR
   At most one candidate is `suggested`, first in the list: a charge rule for the payee and account
   whose bill's nearest unpaid occurrence fits the amount (`RULE_MATCH`), else the only bill whose
   name is the payee's (`NAME_MATCH`, #115: whole words, so `SPOTIFY AB` is `Spotify` and `ENT` is not
-  `Entergy`; two bills named alike suggest nothing; a monthly bill counts once, not once per
+  `Entergy`; two active bills named alike suggest nothing, even when only one has anything due near the date, which is the same question Mark paid's picker asks (0.8.0). "Active" here means neither retired nor ended: a bill whose end date is before today (the instance's date) does not count, so a payee "Gym" suggests the new "The Gym" once the old "Gym" has ended (bill names are unique in a household, so the new bill needs another name; owner's decision, 0.8.0); a monthly bill counts once, not once per
   month). **Never the amount alone** (`AMOUNT_MATCH` was dropped in 0.6.4: in the owner's case it
   picked TECO for a $65 payment to ENT). "Fits" is the check-in's test: exact for a fixed bill,
   within the tolerance for one that varies, judged on the terms in force on the due date; it stays
@@ -690,6 +690,24 @@ half, all additive:
   every `PAID` / receipt and never a bare tick. *Deprecation:* the bare tick is deprecated now; a
   later release, once no supported client sends one, makes the refusal the default (the flag
   becomes unnecessary, and a client that truly wants a planning-only tick must say so).
+- **A matching transaction already recorded (0.8.0, owner's decision 3: "The one-tap version
+  pre-picks the bill's usual account, or a matching transaction").** Before 0.8.0 only a bank row
+  was offered before Mark paid recorded a payment (rule 30), so a payment typed by hand or imported
+  from a file was recorded a second time. Each row of `transaction-candidates` now carries an
+  optional `suggestedBy`, on at most one row: the nearest a **charge rule** ties to this bill
+  (`RULE_MATCH`, its payee and account, and the amount fits the occurrence as the check-in judges it)
+  or, with none, the nearest whose **payee is named like this bill and like no other active bill** (retired and ended bills do not count)
+  (`NAME_MATCH`, `NameMatch`'s whole words). Never the amount alone, the same rule as the form's
+  suggestion; an occurrence that is not open (settled with a transaction) suggests nothing. The rows
+  keep their order, nearest first. **`GET /api/income/{id}/paychecks/{payDate}/deposit-candidates`**
+  is the same list for a paycheck: money in, in the household's currency, owned by nothing (the
+  very predicate What's left uses), not a transfer leg or balance correction, within 14 days either
+  side, at most 50, `accountId` optional; `suggestedBy` is only `NAME_MATCH` (money in has no charge
+  rules), by the source's name against the other active sources' (retired ones do not count). It replaces the clients' own
+  filtering of one ledger page, which offered a deposit a goal or a cash-back owned and missed rows
+  past that page. Any member may read both; a bill, source or account that is not the household's is
+  `404`; the date is in 1900–9999 or a `400`. They write nothing: a chosen row is linked through the
+  occurrence's or paycheck's `PUT {transactionId}` (or the hand attach), with every check above.
 - **The weekly check-in's *Mark paid*** follows the same rule (owner's decision, #115): the answer
   may say how it was paid, `paidFromAccountId` (Finish records the payment, the bill's own "Paid
   from") or `transactionId` (Finish links an existing charge through the hand attach), never both,
@@ -701,8 +719,12 @@ half, all additive:
 **On the web (#115).** *The transaction form* (`TransactionDialogComponent`) has an optional
 "Pays a bill" (money out) or "Paycheck" (money in) select, default "Not linked", shown only when
 `GET /api/plan-candidates` lists something; the page re-asks after 300 ms when the date, direction,
-account or payee change. The server's `suggested` is one line, "Looks like X, due D", with a **Link**
-button, never selected for the person. A chosen bill offers "Remember this for <payee>" and, for a
+account or payee change. **On a new transaction the server's `suggested` is chosen for the person**
+(0.8.0, owner's decision 1: pre-filled only by a charge rule or the bill's name, never the amount),
+with the reason as the field's hint (*Suggested: you linked this payee before* / *Suggested: the name
+matches*). An untouched field follows a re-read: no suggestion now clears it, a new one replaces it.
+Any choice the person makes in it, "Not linked" included, or an envelope chosen first, stops that for
+good. An edit is never pre-filled. (0.6.4 showed a "Looks like X" line with a **Link** button instead.) A chosen bill offers "Remember this for <payee>" and, for a
 debt's bill, "Also record this against <debt>". It is sent as `planLink`; a bill and an envelope hide
 each other. A refusal keeps the form open and filled. A 404 `request-rejected` hides the field for
 the rest of the page (an older server). *"Already recorded?"* (`DuplicateWarningComponent`) is asked
@@ -710,14 +732,29 @@ before a new transaction is saved; **Save anyway** or **Cancel**; any failure ju
 *Mark paid* is one tap only when the bill names its own open account in the household currency; every
 other bill opens `MarkPaidDialogComponent` ("How was it paid?") with the account last used already
 chosen, never recording silently into an account the bill does not name (the phone does the same).
+Before any of that, Mark paid reads `transaction-candidates` for the occurrence; a row marked
+`suggestedBy` opens the dialog with **Already recorded?** at its top, *$40.00 to Cleaner on Dec 17,
+2026, already recorded* chosen and *Record a new one* beside it (the bank row offer's look, and only
+the bank's offer when it is that same row). Chosen, it hides Paid from and **Mark bill paid** links it
+through the picker's own path; it works with no account at all. No suggestion, a failed read or an
+older server: exactly as before. Every way into the dialog, "Paid from another account…" included,
+reads it, alongside the bank check rather than after it; an answer that lands after another dialog
+opened is dropped, and further taps wait for it. The server's `debtPrompt` and `existingPayment`
+decide the debt box on this path. While it is chosen the lede reads *Pick the money out that paid
+{name}. No second payment is recorded.* A deposit list that answers after the Received dialog closed
+or moved to another paycheck is dropped too (security review), and Received waits while it loads.
 It offers **Paid from** an account (then remembered for next time) or **Use a transaction already recorded**; with no
 account it says "Add an account to record this payment" and links to Accounts. A row's menu has
 "Paid from another account…". Every paid request sends `requireTransaction: true`; a chosen
 transaction goes by `PUT {transactionId}` (with a debt payment, or filling a *Paid, no transaction*
 row, by the hand attach). A *Paid, no transaction* row shows that tag and **Link a transaction**.
 A source with no account and no deposit to link disables **Received** and says "Record the deposit in
-Transactions first, then come back and link it." with an **Open Transactions** link. Receiving a paycheck offers **Add to <account>** or **Use a deposit already recorded** (the ledger
-within 14 days, money in nothing owns) and always sends `requireDeposit: true`. Plain messages
+Transactions first, then come back and link it." with an **Open Transactions** link. Receiving a paycheck offers **Add to <account>** or **Use a deposit already recorded** and always
+sends `requireDeposit: true`. The deposits come from `deposit-candidates`, read as the dialog opens
+(the check-in's Received shares it); a row marked `suggestedBy` is pre-selected, with *Use a deposit
+already recorded* chosen and the reason under the list, so one confirm links it. Against a server
+without the route (`404 request-rejected`) the web falls back to filtering the ledger, with nothing
+suggested. Plain messages
 exist for `bill-paid-needs-transaction`, `paycheck-needs-deposit`, `plan-link-not-applicable` and
 `transaction-already-planned`.
 
@@ -738,6 +775,16 @@ and an older server refuses fields it does not know, so **upgrade the server fir
   requireTransaction}` alone). *Correct this* also offers **Paid from another account…** while an
   occurrence is unpaid, so the account can be changed before it is recorded. The picker sends the
   hand attach instead when a debt payment is ticked (`recordDebtPayment` lives only there).
+- **A payment already recorded (0.8.0).** The tap reads `transaction-candidates` alongside the bank
+  check; a row marked `suggestedBy` (or a bank row) opens the sheet with what was read, so it is not
+  asked twice. The sheet opened any other way reads it itself, with *Record it* off until it answers.
+  The offer is drawn like the bank's: *$92.15 to Metro Power on Aug 19, 2026, already recorded*
+  (the reason under it) chosen, *Record a new one* below. Chosen, Paid from is hidden and **Mark
+  paid** links it (`linkRecordedPayment`, the picker's own path: the occurrence `PUT` with
+  `transactionId`, or the hand attach), with the debt box when `debtPrompt` says so. The bank's
+  offer of the same row hides ours, and ours waits while the bank's rows load. An older server's
+  `404 request-rejected` here hides *Use a transaction already recorded* for the sign-in, as that
+  404 already did.
 - **No spending account** (cash only): the sheet says *Add an account to record this payment* and
   links to Accounts. Linking a transaction already recorded still works. The *Paid a different
   amount* sheet follows the same rule: it asks for an account, sends `requireTransaction`, and is
@@ -772,6 +819,14 @@ and an older server refuses fields it does not know, so **upgrade the server fir
   source with no account can only link: **Received** stays, off, and when no deposit is there to
   link either, the picker says *Record the deposit in Transactions first, then come back and link
   it* with **Open Transactions** (#115 polish).
+- **A deposit already recorded (0.8.0).** *Received* reads `deposit-candidates` (with the source's
+  account) as the sheet opens, *Received* off until it answers; a `suggestedBy` row is offered the
+  same way, *$1,850.00 from Salary on Aug 14, 2026, already recorded*, chosen, the amount field
+  hidden, and one tap sends `{transactionId, requireDeposit: true}`; a source with no account can
+  link it too. *Use a deposit already recorded* lists `deposit-candidates` (now narrowed to the
+  source's account); the old ledger read is kept only for a server without the route (`404
+  request-rejected`, remembered for the sign-in), which suggests nothing. The check-in's *Mark
+  received* opens this sheet, so it offers the deposit too.
 - **Errors** `bill-paid-needs-transaction` and `paycheck-needs-deposit` have their own sentences;
   `plan-link-not-applicable` and `transaction-already-planned` keep the ones the link flow has.
 
@@ -1229,7 +1284,8 @@ settle two bills, for the reason ADR-0031 gives about envelope entries.
 | `DELETE`                            | `/api/income/{id}/paychecks/{date}`  | Undo — back to the plan figure; removes a deposit it recorded |
 | `GET`                               | `/api/periods/{period}/summary`      | Income, bills, envelopes, debts and what is left |
 | `GET`                               | `/api/transactions/{id}/plan-candidates` | The unpaid occurrences or expected paychecks it could settle, one suggested (#112) |
-| `GET`                               | `/api/bills/{id}/occurrences/{date}/transaction-candidates` | The transactions that could have paid it, within 14 days (#112) |
+| `GET`                               | `/api/bills/{id}/occurrences/{date}/transaction-candidates` | The transactions that could have paid it, within 14 days (#112); the one that looks like the payment is `suggestedBy` (#115) |
+| `GET`                               | `/api/income/{id}/paychecks/{date}/deposit-candidates` | The deposits already recorded that could be this paycheck, within 14 days; one named like it is `suggestedBy` (#115) |
 | `GET`                               | `/api/plan-candidates`               | The same, for a transaction not yet saved: within 7 days of `date`, suggested by rule or name only (#115) |
 | `POST`                              | `/api/bank-candidates`               | The bank's rows Mark paid or Mark received could use; commit with `bankMatchToken` on the occurrence or paycheck `PUT` ([bank-connections](bank-connections.md), rule 30) |
 | `POST`                              | `/api/transactions/{id}/plan-link`   | Attach it to an occurrence or a paycheck; `rememberRule` writes the charge rule, `recordDebtPayment` the debt's payment (#112) |
@@ -1351,6 +1407,25 @@ as **Retire** with **Restore** beside the retired list; deleting is separate, de
 ## Security considerations
 
 - Household-scoped throughout; an id from a path is a lookup key and another household's is `404`.
+- **The recorded-row pickers (#115, 0.8.0)**, threat-modelled before building:
+  - *Assets*: the household's unplanned spending and deposits (payee, amount, date, account
+    name) and which bill or paycheck they look like.
+  - *Attacks considered*: another household's bill, source or account id in the path or
+    `accountId` (refused: each is looked up through the caller's membership, `404`, and every
+    query names the household, so `suggestedBy` cannot be reached for a row or name of theirs
+    either); a `VIEWER` reading (allowed, as the ledger already shows them the same rows); a
+    `VIEWER` acting on a pick (the `PUT`s and the attach stay `403`); a forged `transactionId` from
+    the list (the link path re-checks household, direction, currency and ownership, under a row
+    lock); a huge window (fixed at 14 days, 50 rows, never client-sized); an amount or payee in
+    logs (records' `toString`s carry ids and counts only). *Ruled out*: the status codes tell
+    "no such bill" from "no such account" only for ids of the caller's own household, which they
+    can already list.
+  - *Accepted*: a suggestion can be wrong (two charges to one payee in the window); it is only
+    ever pre-selected in a dialog the person confirms, never linked by a tap alone, and a link is
+    undone by detaching (ADR-0045).
+  - *Tests*: `PlanLinkIT` (`…members_only_and_never_reaches_another_household` for both pickers,
+    the `suggestedBy` cases, linking the suggested row leaves the balance unchanged) and the
+    `deposit-candidates` entry in `AuthorizationIT`.
 - A `VIEWER` reads everything and marks nothing paid.
 - **No amounts in logs.** A bill's amount is somebody's rent.
 - The `period` in a path is parsed, not interpolated: a malformed one is a `400`, never a query.
@@ -1397,6 +1472,12 @@ as **Retire** with **Restore** beside the retired list; deleting is separate, de
   drops by the amount), `409` for a second attach, a settled occurrence and an owned row, `403` for a
   `VIEWER`, `404` across households, `400` for a malformed body, CSRF and bearer, detach, and
   auto-attach on create and on import (tolerance, other account, paid and skipped never touched).
+  The recorded-row pickers (#115, 0.8.0): the nearest row named like the bill is `suggestedBy`
+  and a same-amount stranger is not; a charge-rule row that fits beats a nearer name match, and one
+  that does not fit is no reason; a payee named like two bills suggests neither, and a bill that has ended does not share its name with a new one; linking the
+  suggested row (bill or paycheck) leaves the row count and the account balance unchanged and drops
+  it from the list; the deposit list leaves out money out, another currency and rows past 14 days;
+  both lists are members-only and never reach another household.
 - `BillIT` — projection across all five schedules, the clamped month end, overdue derivation,
   idempotent `PUT`, and that a projected period and an untouched one read identically.
 - `BillPaidDateIT` — at 23:00 UTC on Aug 31, a mark-paid sent with `today` Sep 1 is paid on Sep 1,

@@ -1,6 +1,7 @@
 import 'package:budget_owl/core/l10n/l10n.dart';
 import 'package:budget_owl/core/theme/tokens.dart';
 import 'package:budget_owl/features/transactions/domain/plan_link.dart';
+import 'package:budget_owl/features/transactions/presentation/suggested_by_words.dart';
 import 'package:budget_owl/shared/widgets/plan_widgets.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -9,7 +10,7 @@ import 'package:material_ui/material_ui.dart';
 /// and behave alike.
 ///
 /// It opens on nothing: the caller passes the choice, and only the server's `suggested` candidate
-/// is ever chosen for a person (and the form does not even do that). Presentational: the owner
+/// is ever chosen for a person. Presentational: the owner
 /// holds the choice, the two ticks and the request.
 class PlanCandidateOptions extends StatelessWidget {
   const PlanCandidateOptions({
@@ -150,13 +151,7 @@ Widget? _tags(
       spacing: SpaceTokens.s2,
       runSpacing: SpaceTokens.s1,
       children: [
-        if (suggested)
-          Tag(switch (suggestedBy) {
-            SuggestedBy.ruleMatch => l.planLink_suggestedRule,
-            SuggestedBy.nameMatch => l.planLink_suggestedName,
-            // A reason this phone has no words for is still the server's suggestion.
-            SuggestedBy.other || null => l.planLink_phone_suggested,
-          }, strong: true),
+        if (suggested) Tag(suggestedBy.tag(l), strong: true),
         if (paidWithoutTransaction) Tag(l.bills_paidNoTransaction),
         if (receivedWithoutDeposit) Tag(l.planLink_receivedNoDeposit),
         if (overdue) Tag(l.planLink_overdue),

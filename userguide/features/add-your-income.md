@@ -101,6 +101,13 @@ received with nothing behind it.
    **Transactions** first. The paycheck takes the deposit's own amount, so there's no **Amount
    that arrived** box.
 
+   If you've already recorded a deposit that matches, such as one with the same name, the window
+   opens with **Use a deposit already recorded** chosen and that deposit picked, with the reason
+   under it, such as **Suggested: the name matches**. Select **Received** to use it. On the phone,
+   the deposit is offered at the top of the window, chosen, with **Record a new one** under it.
+
+   ![The phone window Salary on Aug 14, 2026 with $1,850.00 from Salary on Aug 14, 2026, already recorded chosen, Suggested: the name matches under it, then Record a new one, and the buttons Received and Use a deposit already recorded.](../images/add-your-income--phone-recorded.png)
+
 3. If you chose **Add to**, check the **Amount that arrived**. It starts as the plan; type over it
    with what really landed.
 

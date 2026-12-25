@@ -52,8 +52,37 @@ for (const theme of ['light', 'dark'] as const) {
       ui.noErrors();
     });
 
-    test('uses a deposit already recorded, and records nothing new', async ({ page, ui }) => {
-      const calls = await mockApi(page, { session: 'owner' });
+    test('opens on the deposit the server suggests, and links it with one confirm', async ({
+      page,
+      ui,
+    }) => {
+      const calls = await mockApi(page, { session: 'owner', recorded: 'suggest' });
+      const { paycheck, dialog } = await openDialog(page);
+
+      await expect(dialog.getByLabel('Use a deposit already recorded')).toBeChecked();
+      await expect(dialog.getByLabel('Deposit', { exact: true })).toHaveValue('txn-7001');
+      await expect(dialog.getByText('Suggested: you linked this payee before')).toBeVisible();
+      await ui.shot(`bills-deposit-suggested-${theme}`);
+      expect(await ui.a11y(`the received dialog, suggested, ${theme}`)).toBe(0);
+      await ui.noOverflow();
+
+      await dialog.getByRole('button', { name: 'Received' }).click();
+      await expect
+        .poll(() => calls.some((c) => c.method === 'PUT' && c.path.includes('/paychecks/')))
+        .toBe(true);
+      expect(calls.find((c) => c.method === 'PUT')!.body).toEqual({
+        transactionId: 'txn-7001',
+        requireDeposit: true,
+      });
+      await expect(paycheck.getByRole('button', { name: 'Undo' })).toBeVisible();
+      ui.noErrors();
+    });
+
+    test('uses a deposit already recorded, read from the ledger on an older server', async ({
+      page,
+      ui,
+    }) => {
+      const calls = await mockApi(page, { session: 'owner', recorded: 'unsupported' });
       // A pay-day deposit nobody has linked yet, near the 28th of the month on screen.
       const now = new Date();
       const payDay = `${now.getFullYear()}-${`${now.getMonth() + 1}`.padStart(2, '0')}-28`;
@@ -106,16 +135,14 @@ for (const theme of ['light', 'dark'] as const) {
     }) => {
       // The source has no account, and there is no deposit anywhere near the pay date.
       await mockApi(page, { session: 'owner', incomeWithoutAccount: true });
-      await page.route('**/api/transactions?*', (route) =>
+      await page.route('**/deposit-candidates*', (route) =>
         route.fulfill({
           json: {
-            content: [],
-            pageTotal: '0.00',
-            pageTotalCurrency: 'USD',
-            page: 0,
-            size: 50,
-            totalElements: 0,
-            totalPages: 0,
+            currency: 'USD',
+            transactions: [],
+            truncated: false,
+            debtPrompt: false,
+            existingPayment: null,
           },
         }),
       );

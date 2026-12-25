@@ -136,6 +136,14 @@ export function trimAmount(amount: string): string {
 }
 
 /**
+ * The size of a signed amount: a leading minus removed, nothing else touched. For a sentence that
+ * already says which way the money went ("$40.00 to Cleaner"). Exact, because it is the string.
+ */
+export function magnitude(amount: string): string {
+  return amount.replace(/^-/, '');
+}
+
+/**
  * An amount as a plain number, **for positioning a point on a chart and nothing else** — the
  * same dimensionless use as {@link amountFraction}, of which it is a special case. Never shown,
  * never summed, never sent. `null` for anything that is not an amount.

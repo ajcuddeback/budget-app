@@ -6716,6 +6716,18 @@ abstract class AppLocalizations {
   /// **'Record a payment for {name}'**
   String bills_recordTitle(String name);
 
+  /// Web en.json "bills.recorded.use".
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} to {payee} on {date}, already recorded'**
+  String bills_recorded_use(String amount, String payee, String date);
+
+  /// Web en.json "bills.recorded.useDeposit".
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} from {payee} on {date}, already recorded'**
+  String bills_recorded_useDeposit(String amount, String payee, String date);
+
   /// Web en.json "bills.restore".
   ///
   /// In en, this message translates to:
@@ -22573,12 +22585,6 @@ abstract class AppLocalizations {
   /// **'Pays a bill'**
   String get transactions_paysBill;
 
-  /// Mobile only (l10n/mobile.en.json "transactions.phone.planSuggestionIncome").
-  ///
-  /// In en, this message translates to:
-  /// **'Looks like {name}, expected {date}.'**
-  String transactions_phone_planSuggestionIncome(String name, String date);
-
   /// Mobile only (l10n/mobile.en.json "transactions.phone.tagChosen").
   ///
   /// In en, this message translates to:
@@ -22627,12 +22633,6 @@ abstract class AppLocalizations {
   /// **'You can also link it later from the transaction.'**
   String get transactions_planLater;
 
-  /// Web en.json "transactions.planLinkIt".
-  ///
-  /// In en, this message translates to:
-  /// **'Link'**
-  String get transactions_planLinkIt;
-
   /// Web en.json "transactions.planNone".
   ///
   /// In en, this message translates to:
@@ -22650,12 +22650,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No paychecks expected within a week of this date'**
   String get transactions_planNoneNearIncome;
-
-  /// Web en.json "transactions.planSuggestion".
-  ///
-  /// In en, this message translates to:
-  /// **'Looks like {name}, due {date}.'**
-  String transactions_planSuggestion(String name, String date);
 
   /// Web en.json "transactions.putInEnvelope".
   ///

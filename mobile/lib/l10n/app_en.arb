@@ -5821,6 +5821,36 @@
       }
     }
   },
+  "bills_recorded_use": "{amount} to {payee} on {date}, already recorded",
+  "@bills_recorded_use": {
+    "description": "Web en.json \"bills.recorded.use\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "payee": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "bills_recorded_useDeposit": "{amount} from {payee} on {date}, already recorded",
+  "@bills_recorded_useDeposit": {
+    "description": "Web en.json \"bills.recorded.useDeposit\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "payee": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "bills_restore": "Restore",
   "@bills_restore": {
     "description": "Web en.json \"bills.restore\"."
@@ -20657,18 +20687,6 @@
   "@transactions_paysBill": {
     "description": "Web en.json \"transactions.paysBill\"."
   },
-  "transactions_phone_planSuggestionIncome": "Looks like {name}, expected {date}.",
-  "@transactions_phone_planSuggestionIncome": {
-    "description": "Mobile only (l10n/mobile.en.json \"transactions.phone.planSuggestionIncome\").",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      },
-      "date": {
-        "type": "String"
-      }
-    }
-  },
   "transactions_phone_tagChosen": "Tag: {name}",
   "@transactions_phone_tagChosen": {
     "description": "Mobile only (l10n/mobile.en.json \"transactions.phone.tagChosen\").",
@@ -20739,10 +20757,6 @@
   "@transactions_planLater": {
     "description": "Web en.json \"transactions.planLater\"."
   },
-  "transactions_planLinkIt": "Link",
-  "@transactions_planLinkIt": {
-    "description": "Web en.json \"transactions.planLinkIt\"."
-  },
   "transactions_planNone": "Not linked",
   "@transactions_planNone": {
     "description": "Web en.json \"transactions.planNone\"."
@@ -20754,18 +20768,6 @@
   "transactions_planNoneNearIncome": "No paychecks expected within a week of this date",
   "@transactions_planNoneNearIncome": {
     "description": "Web en.json \"transactions.planNoneNearIncome\"."
-  },
-  "transactions_planSuggestion": "Looks like {name}, due {date}.",
-  "@transactions_planSuggestion": {
-    "description": "Web en.json \"transactions.planSuggestion\".",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      },
-      "date": {
-        "type": "String"
-      }
-    }
   },
   "transactions_putInEnvelope": "Put in envelope",
   "@transactions_putInEnvelope": {

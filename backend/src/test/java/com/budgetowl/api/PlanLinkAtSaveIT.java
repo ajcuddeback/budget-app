@@ -441,6 +441,39 @@ class PlanLinkAtSaveIT extends ImportApiTestBase {
         assertThat(suggested(found, PAY)).isNull();
     }
 
+    /**
+     * The form and the Mark paid picker ask one question (#115): a name another active bill shares
+     * is no reason, even when that bill has nothing due near the date.
+     */
+    @Test
+    void a_bill_named_alike_outside_the_window_still_stops_the_suggestion_everywhere() {
+        Household household = seedHousehold();
+        UUID checking = createAccount(household.owner(), "Checking", "1111");
+        UUID gym = bill(household.owner(), "Gym", "42.00", PAY.getDayOfMonth());
+        UUID later = bill(household.owner(), "The Gym", "42.00", PAY.getDayOfMonth());
+        jdbc.update("UPDATE bills SET start_date = ? WHERE id = ?", TODAY.plusYears(2), later);
+        assertThat(create(household.owner(), checking, PAY, "-42.00", "Gym", "null").status())
+                .isEqualTo(201);
+
+        JsonNode form = formCandidates(household.owner(), "OUT", PAY, "-42.00", checking, "Gym");
+        ApiResponse picker =
+                household
+                        .owner()
+                        .get(
+                                "/api/bills/"
+                                        + gym
+                                        + "/occurrences/"
+                                        + PAY
+                                        + "/transaction-candidates");
+
+        assertThat(form.get("bills").toString())
+                .as("nothing of it near the date")
+                .doesNotContain(later.toString());
+        assertThat(suggested(form, PAY)).isNull();
+        assertThat(picker.status()).as(picker.body()).isEqualTo(200);
+        assertThat(picker.body()).contains("\"suggestedBy\":null").doesNotContain("NAME_MATCH");
+    }
+
     @Test
     void the_form_offers_paycheck_for_money_in_and_suggests_only_by_name() {
         Household household = seedHousehold();

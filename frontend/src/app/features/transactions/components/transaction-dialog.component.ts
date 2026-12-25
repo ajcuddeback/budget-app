@@ -51,6 +51,7 @@ import {
   buildAttach,
   incomeChoiceKey,
   billChoiceKey,
+  suggestedByKey,
   suggestedCandidate,
 } from '../data/plan-link.models';
 import {
@@ -143,6 +144,8 @@ export class TransactionDialogComponent {
   readonly planCandidates = input<PlanCandidates | null>(null);
   /** `false` on a server that does not have the list: the field is then not offered at all. */
   readonly planAvailable = input(true);
+  /** The list is being asked for again (the date, direction, account or payee just changed). */
+  readonly planPending = input(false);
   readonly busy = input(false);
   readonly error = input<ApiError | null>(null);
 
@@ -270,12 +273,33 @@ export class TransactionDialogComponent {
     this.outgoing() ? 'transactions.paysBill' : 'transactions.paycheck',
   );
   protected readonly chosenPlan = computed(() => this.formValue().planChoice ?? '');
-  /** The one line under the field: the server's suggestion, shown until it is taken. */
-  protected readonly suggestion = computed(() =>
-    this.offersPlan() && this.chosenPlan() === ''
-      ? suggestedCandidate(this.planCandidates())
+  /** The server's `suggested` candidate in this direction (a charge rule or the payee's name). */
+  private readonly suggested = computed(() =>
+    this.offersPlan()
+      ? suggestedCandidate(this.planCandidates(), this.outgoing() ? 'OUT' : 'IN')
       : null,
   );
+  /**
+   * Whether the form may still choose for the person: a new transaction whose bill field and
+   * envelope they have not used. Read with the value, because a control's flags are not signals and
+   * reactive forms mark a control dirty before they emit its value.
+   */
+  private readonly planUntouched = computed(() => {
+    this.formValue();
+    const { planChoice, envelopeId } = this.form.controls;
+    return !this.editing() && planChoice.pristine && envelopeId.pristine;
+  });
+  /** The pre-filled choice, while the field still holds it. */
+  private readonly prefilled = computed(() => {
+    const suggested = this.suggested();
+    return this.planUntouched() && suggested && this.chosenPlan() === suggested.key
+      ? suggested
+      : null;
+  });
+  /** Why the field opened on its choice, while it still holds it. */
+  protected readonly prefillReasonKey = computed(() => suggestedByKey(this.prefilled()?.by));
+  /** A new list is on its way: a pre-filled choice from the old one is not saved meanwhile. */
+  protected readonly saveHeld = computed(() => this.planPending() && this.prefilled() !== null);
   protected readonly chosenBill = computed(() =>
     billCandidateOf(this.planCandidates(), this.chosenPlan()),
   );
@@ -626,6 +650,19 @@ export class TransactionDialogComponent {
     });
 
     effect(() => {
+      // Pre-fill the server's suggestion and follow it across re-reads, so one that goes away clears
+      // the field again. Untouched, the field holds only what this form put there.
+      const next = this.suggested()?.key ?? '';
+      if (this.planUntouched()) {
+        untracked(() => {
+          if (this.form.controls.planChoice.value !== next) {
+            this.form.controls.planChoice.setValue(next);
+          }
+        });
+      }
+    });
+
+    effect(() => {
       const typed = this.typedPayee();
       if (typed.length >= 2) {
         // Two characters before asking: one would match most of the household's payees and tell
@@ -635,17 +672,12 @@ export class TransactionDialogComponent {
     });
   }
 
-  /** The suggestion's one-tap "Link": a choice the person makes, never one made for them. */
-  protected takeSuggestion(key: string): void {
-    this.form.controls.planChoice.setValue(key);
-  }
-
   protected onPayeeInput(value: string): void {
     this.typedPayee.set(value.trim());
   }
 
   protected submit(): void {
-    if (this.busy()) {
+    if (this.busy() || this.saveHeld()) {
       return;
     }
     // A name left in the Tags box is meant, not abandoned.

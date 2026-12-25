@@ -13,6 +13,20 @@ export type PlanLinkReason =
 /** Never the amount alone: a rule for the payee, or a bill named as the payee is. */
 export type SuggestedBy = 'RULE_MATCH' | 'NAME_MATCH';
 
+/** Why the server suggested something, in words; `null` for a reason this client does not know. */
+export function suggestedByKey(
+  by: SuggestedBy | null | undefined,
+): 'planLink.suggestedRule' | 'planLink.suggestedName' | null {
+  switch (by) {
+    case 'RULE_MATCH':
+      return 'planLink.suggestedRule';
+    case 'NAME_MATCH':
+      return 'planLink.suggestedName';
+    default:
+      return null;
+  }
+}
+
 /** An unpaid bill occurrence the transaction could settle. */
 export interface BillCandidate {
   billId: string;
@@ -104,9 +118,20 @@ export interface TransactionCandidate {
   payeeName: string | null;
   /** Negative before the due date, positive after. */
   daysFromDue: number;
+  /** The one row a charge rule or the payee's name points at. Absent from an older server. */
+  suggestedBy?: SuggestedBy | null;
 }
 
-export interface BillTransactionCandidates {
+/** The row to offer first: the one the server flagged, never one guessed here. */
+export function suggestedRow(rows: readonly TransactionCandidate[]): TransactionCandidate | null {
+  return rows.find((row) => row.suggestedBy) ?? null;
+}
+
+/**
+ * `transaction-candidates` for a bill and `deposit-candidates` for a paycheck: the recorded rows
+ * nothing owns near the date, nearest first.
+ */
+export interface RecordedCandidates {
   currency: string;
   transactions: TransactionCandidate[];
   truncated: boolean;
@@ -121,16 +146,6 @@ export function billChoiceKey(candidate: BillCandidate): string {
 
 export function incomeChoiceKey(candidate: IncomeCandidate): string {
   return `income|${candidate.incomeSourceId}|${candidate.payDate}`;
-}
-
-/** The candidate to open on: the server's `suggested` one, else nothing (never guessed here). */
-export function suggestedKey(candidates: PlanCandidates): string {
-  const bill = candidates.bills.find((one) => one.suggested);
-  if (bill) {
-    return billChoiceKey(bill);
-  }
-  const income = candidates.income.find((one) => one.suggested);
-  return income ? incomeChoiceKey(income) : '';
 }
 
 /** Whether there is a question worth asking. `NONE`, or nothing to choose from, is silence. */
@@ -214,19 +229,18 @@ export interface DuplicateQuery {
   payeeName?: string;
 }
 
-/** The candidate the server flagged `suggested`, bill or paycheck, for the one-line hint. */
+/** The candidate the server flagged `suggested` in the form's direction: the one to pre-fill. */
 export function suggestedCandidate(
   candidates: PlanCandidates | null,
-): { key: string; name: string; date: string } | null {
+  direction: 'OUT' | 'IN',
+): { key: string; by: SuggestedBy | null } | null {
   if (!candidates) {
     return null;
   }
-  const bill = candidates.bills.find((one) => one.suggested);
-  if (bill) {
-    return { key: billChoiceKey(bill), name: bill.billName, date: bill.dueDate };
+  if (direction === 'OUT') {
+    const bill = candidates.bills.find((one) => one.suggested);
+    return bill ? { key: billChoiceKey(bill), by: bill.suggestedBy } : null;
   }
   const income = candidates.income.find((one) => one.suggested);
-  return income
-    ? { key: incomeChoiceKey(income), name: income.incomeSourceName, date: income.payDate }
-    : null;
+  return income ? { key: incomeChoiceKey(income), by: income.suggestedBy } : null;
 }

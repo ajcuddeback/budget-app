@@ -75,3 +75,5 @@ turn-regular-charges-into-bills phone bills-suggestions Looks like a bill in the
 add-your-bills-to-your-calendar phone-none calendar-link-none The Calendar link part of Preferences on the phone, before a link is made, with the Make a calendar link button.
 add-your-bills-to-your-calendar phone-made calendar-link-made A new calendar link on the phone, with Copy link and how to add it to an iPhone, Google, Apple or Outlook.
 pay-a-credit-card phone-reminders preferences-card-reminders Preferences in the mobile app, with Card reminders switched on under Notifications.
+add-your-income phone-recorded receive-paycheck-recorded The phone window for a Salary paycheck with a deposit already recorded offered first and chosen, Suggested: the name matches under it, and Record a new one below.
+mark-a-bill-paid phone-recorded mark-paid-recorded The phone sheet How was Electricity paid? with a $92.15 payment to Metro Power already recorded offered first and chosen, and Record a new one below.

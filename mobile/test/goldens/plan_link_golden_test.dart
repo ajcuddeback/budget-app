@@ -79,7 +79,6 @@ Future<TestPhone> _form(
   Variant v,
   PlanLinkShape shape, {
   bool open = false,
-  bool link = false,
   bool save = false,
 }) async {
   final phone = await _ledger(tester, v, shape);
@@ -102,11 +101,7 @@ Future<TestPhone> _form(
     await tester.pumpAndSettle();
   }
 
-  if (link) {
-    await reveal(find.text('Link'));
-    await tester.tap(find.text('Link'));
-    await settle(tester);
-  } else if (open) {
+  if (open) {
     await reveal(find.text('Pays a bill'));
     await tester.tap(find.text('Pays a bill'));
     await settle(tester);
@@ -275,7 +270,8 @@ final List<Scenario> scenarios = [
     return phone;
   }),
 
-  // The entry form's "Pays a bill": collapsed, with the server's one suggestion and its Link button.
+  // The entry form's "Pays a bill": collapsed, pre-filled with the server's suggestion (by name),
+  // and the reason as its hint.
   Scenario('pays-a-bill-suggestion', everyWay, (tester, v) => _form(tester, v, _formShape())),
 
   // Nothing due near the date: the field stays, off, and says so.
@@ -285,12 +281,13 @@ final List<Scenario> scenarios = [
     (tester, v) => _form(tester, v, PlanLinkShape(answerSaves: true)..form = formQuestion()),
   ),
 
-  // Opened and linked: every candidate with its tags, "remember this payee" and the debt option.
+  // Opened on the pre-filled bill: every candidate with its tags, "remember this payee" and the
+  // debt option.
   Scenario('pays-a-bill-open', [
     light,
     dark,
     large,
-  ], (tester, v) => _form(tester, v, _formShape(), link: true)),
+  ], (tester, v) => _form(tester, v, _formShape(), open: true)),
 
   // "Already recorded?" before a new save.
   Scenario(
@@ -312,6 +309,29 @@ final List<Scenario> scenarios = [
   // Mark paid on Budget with no account to record from: how was it paid?
   Scenario('mark-paid-sheet', everyWay, (tester, v) async {
     final phone = await _bills(tester, v);
+    await tapVisible(tester, below(tester, find.text('Mark paid'), 'Electricity'));
+    return phone;
+  }),
+
+  // A payment already recorded (#115): offered first, chosen, so one tap links it.
+  Scenario('mark-paid-recorded', everyWay, (tester, v) async {
+    final phone = await _bills(
+      tester,
+      v,
+      shape: PlanLinkShape(
+        answerPuts: true,
+        pickerRows: [
+          pick(
+            'txn-a',
+            payee: 'Metro Power',
+            date: '2026-08-19',
+            amount: '-92.1500',
+            daysFromDue: 1,
+            suggestedBy: 'RULE_MATCH',
+          ),
+        ],
+      ),
+    );
     await tapVisible(tester, below(tester, find.text('Mark paid'), 'Electricity'));
     return phone;
   }),
@@ -369,6 +389,30 @@ final List<Scenario> scenarios = [
     return phone;
   }),
 
+  // A deposit already recorded (#115): offered first, chosen, so one confirm links it.
+  Scenario('receive-paycheck-recorded', [light, dark, large], (tester, v) async {
+    final phone = await _bills(
+      tester,
+      v,
+      state: 'unmapped',
+      shape: PlanLinkShape(answerPuts: true)
+        ..depositRows = [
+          pick(
+            'dep-a',
+            payee: 'Salary',
+            date: '2026-08-14',
+            amount: '1850.0000',
+            suggestedBy: 'NAME_MATCH',
+          ),
+        ],
+    );
+    await tapVisible(
+      tester,
+      below(tester, find.widgetWithText(FilledButton, 'Received'), 'Salary'),
+    );
+    return phone;
+  }),
+
   Scenario('receive-paycheck-no-account', bothThemes, (tester, v) async {
     final phone = await _bills(tester, v, state: 'unmapped');
     await tapVisible(
@@ -384,7 +428,7 @@ final List<Scenario> scenarios = [
       tester,
       v,
       state: 'unmapped',
-      shape: PlanLinkShape(answerPuts: true)..deposits = <Map<String, Object?>>[],
+      shape: PlanLinkShape(answerPuts: true)..depositRows = <Map<String, Object?>>[],
     );
     await tapVisible(
       tester,

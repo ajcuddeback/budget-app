@@ -3936,6 +3936,16 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String bills_recorded_use(String amount, String payee, String date) {
+    return '$amount to $payee on $date, already recorded';
+  }
+
+  @override
+  String bills_recorded_useDeposit(String amount, String payee, String date) {
+    return '$amount from $payee on $date, already recorded';
+  }
+
+  @override
   String get bills_restore => 'Restore';
 
   @override
@@ -13641,11 +13651,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get transactions_paysBill => 'Pays a bill';
 
   @override
-  String transactions_phone_planSuggestionIncome(String name, String date) {
-    return 'Looks like $name, expected $date.';
-  }
-
-  @override
   String transactions_phone_tagChosen(String name) {
     return 'Tag: $name';
   }
@@ -13678,9 +13683,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get transactions_planLater => 'You can also link it later from the transaction.';
 
   @override
-  String get transactions_planLinkIt => 'Link';
-
-  @override
   String get transactions_planNone => 'Not linked';
 
   @override
@@ -13688,11 +13690,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get transactions_planNoneNearIncome => 'No paychecks expected within a week of this date';
-
-  @override
-  String transactions_planSuggestion(String name, String date) {
-    return 'Looks like $name, due $date.';
-  }
 
   @override
   String get transactions_putInEnvelope => 'Put in envelope';

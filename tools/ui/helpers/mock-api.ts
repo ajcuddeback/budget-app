@@ -63,6 +63,8 @@ import {
   DEMO_REPORTS,
   DEMO_REPORT_STATES,
   DEMO_PERIOD_SUMMARY_OVERSPENT,
+  DEMO_RECORDED_DEPOSIT,
+  DEMO_RECORDED_PAYMENT,
 } from '../fixtures/demo-data.js';
 import { DEBT_API } from '../fixtures/debt-api.generated.js';
 import { createPlannerMock, type PlannerMode } from '../fixtures/planner.js';
@@ -613,6 +615,14 @@ export type MockOptions = {
    */
   planForm?: 'demo' | 'unsupported';
   /**
+   * A transaction already recorded that Mark paid and Received offer first (#115). `suggest` adds
+   * a payment named as the bill to every bill's `transaction-candidates` and the Northwind deposit
+   * to every paycheck's `deposit-candidates`, each with `suggestedBy`. Default: the same lists with
+   * nothing flagged, so Mark paid is one tap as before. `unsupported` answers `deposit-candidates`
+   * 404 `request-rejected`, as a server a release behind does; the client then reads the ledger.
+   */
+  recorded?: 'plain' | 'suggest' | 'unsupported';
+  /**
    * Adjusts the bills `GET /api/bills` returns, for a user-guide shot that needs a state the demo
    * household is not in (a bill with a remembered account, a payment recorded with no transaction).
    * Called on a copy, once per request; never used by the default captures.
@@ -1067,6 +1077,8 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
   };
   /** Correct balance: the rows recorded in this run, newest first, and each account's balance. */
   const corrections: Record<string, unknown>[] = [];
+  /** The date of each transaction a candidates list offered, so linking one paid it that day. */
+  const offeredDates = new Map<string, string>();
   const correctedBalance = new Map<string, bigint>();
   /** Over by and tips: the tips this page has dismissed. */
   const dismissedTips = new Set<string>();
@@ -2343,14 +2355,81 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
         daysFromDue: days,
       });
       const accountId = url.searchParams.get('accountId');
+      const bill = DEMO_BILLS.find((one) => one.id === billPicks[1]);
       const all = [
-        pick('txn-5001', -2, '-186.00', 'Greenfield Market', 'Everyday Checking'),
-        pick('txn-5002', 3, '-41.20', 'Corner Kitchen', 'Travel Card'),
+        ...(options.recorded === 'suggest' && bill
+          ? [
+              {
+                ...DEMO_RECORDED_PAYMENT,
+                date: near(DEMO_RECORDED_PAYMENT.daysFromDue),
+                amount: `-${bill.expectedAmount.replace(/(\.\d\d)00$/, '$1')}`,
+                payeeName: bill.name,
+              },
+            ]
+          : []),
+        {
+          ...pick('txn-5001', -2, '-186.00', 'Greenfield Market', 'Everyday Checking'),
+          suggestedBy: null,
+        },
+        { ...pick('txn-5002', 3, '-41.20', 'Corner Kitchen', 'Travel Card'), suggestedBy: null },
       ];
+      all.forEach((one) => offeredDates.set(one.id, one.date));
       return json(route, 200, {
         currency: 'USD',
         transactions: all.filter((one) => !accountId || one.accountId === accountId),
         truncated: false,
+      });
+    }
+    // "Use a deposit already recorded" (#115): unowned money in within 14 days, nearest first.
+    const depositPicks = /^\/api\/income\/([^/]+)\/paychecks\/([^/]+)\/deposit-candidates$/.exec(
+      url.pathname,
+    );
+    if (depositPicks && method === 'GET') {
+      if (options.recorded === 'unsupported') {
+        return json(route, 404, {
+          type: 'https://budgetowl.app/errors/request-rejected',
+          title: 'Request rejected',
+          status: 404,
+          code: 'request-rejected',
+          correlationId: 'demo0000000000000000000000000098',
+        });
+      }
+      const payDate = depositPicks[2];
+      const accountId = url.searchParams.get('accountId');
+      const daysFrom = (date: string): number =>
+        Math.round(
+          (Date.parse(`${date}T00:00:00Z`) - Date.parse(`${payDate}T00:00:00Z`)) / 86_400_000,
+        );
+      const ledger = DEMO_TRANSACTIONS.filter(
+        (row) =>
+          !row.amount.startsWith('-') &&
+          !row.transfer &&
+          !('bill' in row && row.bill) &&
+          !('income' in row && row.income) &&
+          Math.abs(daysFrom(row.date)) <= 14,
+      ).map((row) => ({
+        id: row.id,
+        accountId: row.accountId,
+        accountName: row.accountName,
+        date: row.date,
+        amount: row.amount,
+        currency: row.currency,
+        payeeName: row.payeeName,
+        daysFromDue: daysFrom(row.date),
+        suggestedBy: null,
+      }));
+      const rows = [
+        ...(options.recorded === 'suggest' ? [{ ...DEMO_RECORDED_DEPOSIT, date: payDate }] : []),
+        ...ledger,
+      ]
+        .filter((row) => !accountId || row.accountId === accountId)
+        .sort((a, b) => Math.abs(a.daysFromDue) - Math.abs(b.daysFromDue));
+      return json(route, 200, {
+        currency: 'USD',
+        transactions: rows,
+        truncated: false,
+        debtPrompt: false,
+        existingPayment: null,
       });
     }
     const planPath = /^\/api\/transactions\/([^/]+)\/plan-(candidates|link)$/.exec(url.pathname);
@@ -2738,7 +2817,14 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
         expectedAmount: bill.expectedAmount,
         status,
         actualAmount,
-        paidDate: paid ? (field('paidDate') ?? dueDate) : null,
+        // Linked, the server dates the payment by the transaction (PlanLinkIT), not by the tap.
+        paidDate: !paid
+          ? null
+          : linkedId !== null
+            ? (offeredDates.get(linkedId) ??
+              DEMO_TRANSACTIONS.find((one) => one.id === linkedId)?.date ??
+              dueDate)
+            : (field('paidDate') ?? dueDate),
         transactionId: paidFrom ? 'txn-0098' : linkedId,
         paidFromAccountId: paidFrom?.id ?? null,
         paidFromAccountName: paidFrom?.name ?? null,

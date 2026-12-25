@@ -88,10 +88,11 @@ the thing you'll do most, so it's built to be quick — and you never have to ti
 10. Choose what it pays, if you want to. It's called **Pays a bill** for money out and **Paycheck**
     for money in.
 
-    The field appears only when Budget Owl finds an unpaid bill, or an expected paycheck, near
-    the date. If it suggests one, you'll see **Looks like** and its name, with a **Link** button.
+    If the payee matches one of your bills or paychecks, the field is already set to it, with the
+    reason underneath, such as **Suggested: the name matches**. Choose **Not linked** if that's
+    wrong. If nothing is due within a week of the date, the field is dimmed.
 
-    ![The Pays a bill list set to Not linked, with Looks like Council tax, due Aug 10, 2026 and a Link button under it.](../images/link-a-transaction-to-a-bill-or-paycheck--pays-a-bill.png)
+    ![The Pays a bill list already set to Council tax, due Aug 10, 2026, $186.00, with Suggested: the name matches under it.](../images/link-a-transaction-to-a-bill-or-paycheck--pays-a-bill.png)
 
     Optional. Choosing a bill marks it paid when you save, using this transaction, with nothing
     recorded twice. See

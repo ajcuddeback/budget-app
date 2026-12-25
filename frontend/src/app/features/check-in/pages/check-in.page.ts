@@ -36,7 +36,6 @@ import { GoalsService } from '../../goals/data/goals.service';
 import { LastAccountService } from '../../../core/last-account.service';
 import { PlanLinkService } from '../../transactions/data/plan-link.service';
 import { TransactionCandidate } from '../../transactions/data/plan-link.models';
-import { Transaction } from '../../transactions/data/transaction.models';
 import { BillsService } from '../../bills/data/bills.service';
 import { IncomeService } from '../../bills/data/income.service';
 import { CategoriesService } from '../../categories/data/categories.service';
@@ -210,7 +209,7 @@ export class CheckInPage {
     this.accounts().some((account) => account.id === this.receiveAccountId() && !!account.bank),
   );
   /** Money in near the pay date that nothing owns, for "Use a deposit already recorded" (#115). */
-  protected readonly deposits = signal<readonly Transaction[]>([]);
+  protected readonly deposits = signal<readonly TransactionCandidate[]>([]);
   protected readonly depositsLoading = signal(false);
 
   /**
@@ -606,9 +605,14 @@ export class CheckInPage {
    * once, outside the draft, and the week is re-read for the figures it moves.
    */
   protected async openReceive(line: IncomeLine): Promise<void> {
+    const sequence = ++this.receiveSequence;
     this.receiveError.set(null);
     this.deposits.set([]);
+    this.depositsLoading.set(false);
     const account = await this.sourceAccount(line);
+    if (sequence !== this.receiveSequence) {
+      return;
+    }
     this.receiveAccount.set(account?.name ?? null);
     this.receiveAccountId.set(account?.id ?? null);
     this.receiving.set({
@@ -626,8 +630,15 @@ export class CheckInPage {
   }
 
   protected closeReceive(): void {
+    this.receiveSequence++;
     this.receiving.set(null);
   }
+
+  /**
+   * Bumped as the dialog opens and closes. An answer that lands after the dialog moved to another
+   * paycheck is dropped: its suggested deposit is not this paycheck's, and would be one tap away.
+   */
+  private receiveSequence = 0;
 
   /**
    * The income source's account name, or null when it has none or cannot be read. The line's own
@@ -654,17 +665,23 @@ export class CheckInPage {
     if (!target) {
       return;
     }
+    const sequence = this.receiveSequence;
     this.depositsLoading.set(true);
     try {
-      this.deposits.set(
-        await firstValueFrom(
-          this.planLinks.deposits(target.paycheck.payDate, this.receiveAccountId()),
-        ),
+      const found = await firstValueFrom(
+        this.planLinks.deposits(target.paycheck, this.receiveAccountId()),
       );
+      if (sequence === this.receiveSequence) {
+        this.deposits.set(found);
+      }
     } catch (thrown) {
-      this.receiveError.set(asApiError(thrown));
+      if (sequence === this.receiveSequence) {
+        this.receiveError.set(asApiError(thrown));
+      }
     } finally {
-      this.depositsLoading.set(false);
+      if (sequence === this.receiveSequence) {
+        this.depositsLoading.set(false);
+      }
     }
   }
 
