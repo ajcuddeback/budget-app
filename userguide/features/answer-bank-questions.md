@@ -15,7 +15,7 @@ same money afterwards. Budget Owl asks about that as well, with different answer
 
 ## Steps
 
-1. Go to **Banks**.
+1. Select **More** in the menu across the top, then **Banks**.
 
 2. Select the line saying how many **bank transactions need an answer**.
 
@@ -52,7 +52,7 @@ afterwards.
 
 **Until you answer, both are in your balance**, so the money counts twice for now.
 
-1. Go to **Banks**.
+1. Select **More** in the menu across the top, then **Banks**.
 
 2. Select the line saying how many **bank transactions need an answer**.
 

@@ -13,6 +13,7 @@ import com.budgetowl.planner.web.PlannerRequests.ReplaceChangeRequest;
 import com.budgetowl.planner.web.PlannerResponses.AppliedResponse;
 import com.budgetowl.planner.web.PlannerResponses.ChangeResponse;
 import com.budgetowl.planner.web.PlannerResponses.ComparisonResponse;
+import com.budgetowl.planner.web.PlannerResponses.RunResponse;
 import com.budgetowl.planner.web.PlannerResponses.ScenarioResponse;
 import jakarta.validation.Valid;
 import java.net.URI;
@@ -139,6 +140,12 @@ public class PlannerController {
             @PathVariable UUID id,
             @RequestParam(required = false) YearMonth month) {
         return ComparisonResponse.of(comparisons.compare(caller.userId(), id, month));
+    }
+
+    /** The next 12 months from next month, real beside scenario (#86). */
+    @GetMapping("/{id}/months")
+    RunResponse months(TransportAuthentication caller, @PathVariable UUID id) {
+        return RunResponse.of(comparisons.run(caller.userId(), id));
     }
 
     /**

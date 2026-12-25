@@ -67,14 +67,16 @@ class AuthorizationIT extends ApiTestBase {
                                                 route.path().replace("{week}", "2026-W34"),
                                                 route.body()))
                         .toList();
-        // Rules (#97) and "Looks like a bill" (#98), from their own ITs' lists.
+        // Rules (#97), "Looks like a bill" (#98) and the planner's scenarios, months included,
+        // from their own ITs' lists.
         return Stream.of(
                         fixedEndpoints(any),
                         goals,
                         imports,
                         checkIns,
                         RuleIT.everyRoute(),
-                        BillSuggestionIT.everyRoute())
+                        BillSuggestionIT.everyRoute(),
+                        PlannerAuthorizationIT.everyRoute())
                 .flatMap(List::stream)
                 .toList();
     }

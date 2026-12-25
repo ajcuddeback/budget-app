@@ -14,7 +14,7 @@ bill instead.
 
 ## Steps
 
-1. Select **Envelopes** in the menu across the top.
+1. Select **More** in the menu across the top, then **Envelopes**.
 
    ![The Envelopes screen for August 2026: each envelope leads with what is left, with the month and the totals above.](../images/set-up-an-envelope--list.png)
 

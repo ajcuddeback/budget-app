@@ -52,6 +52,7 @@ const REASONS: Record<string, MessageKey> = {
   NOTHING_THIS_MONTH: 'bills.committed.reason.NOTHING_THIS_MONTH',
   OTHER_CURRENCY: 'bills.committed.reason.OTHER_CURRENCY',
   ARCHIVED: 'bills.committed.reason.ARCHIVED',
+  PAID_OFF_BY_PLAN: 'bills.committed.reason.PAID_OFF_BY_PLAN',
 };
 
 /**

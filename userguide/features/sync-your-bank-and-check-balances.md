@@ -18,7 +18,7 @@ together, including failed tries.
 
 ## Sync now
 
-1. Go to **Banks**.
+1. Select **More** in the menu across the top, then **Banks**.
 
 2. Select **Sync now**.
 

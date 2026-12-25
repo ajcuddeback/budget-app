@@ -4836,6 +4836,10 @@
   "@bills_committed_reason_OTHER_CURRENCY": {
     "description": "Web en.json \"bills.committed.reason.OTHER_CURRENCY\"."
   },
+  "bills_committed_reason_PAID_OFF_BY_PLAN": "paid off by then in your debt plan",
+  "@bills_committed_reason_PAID_OFF_BY_PLAN": {
+    "description": "Web en.json \"bills.committed.reason.PAID_OFF_BY_PLAN\"."
+  },
   "bills_committed_repeatsFrom": "{name} repeats from {month}",
   "@bills_committed_repeatsFrom": {
     "description": "Web en.json \"bills.committed.repeatsFrom\".",
@@ -17246,7 +17250,7 @@
   },
   "nav_more": "More",
   "@nav_more": {
-    "description": "Mobile only (l10n/mobile.en.json \"nav.more\")."
+    "description": "Web en.json \"nav.more\"."
   },
   "nav_planner": "Planner",
   "@nav_planner": {
@@ -19272,9 +19276,9 @@
   "@planner_notFound": {
     "description": "Web en.json \"planner.notFound\"."
   },
-  "planner_note_future_month_counts_todays_debts": "Later months still count today's unpaid debts.",
-  "@planner_note_future_month_counts_todays_debts": {
-    "description": "Web en.json \"planner.note.future-month-counts-todays-debts\"."
+  "planner_note_paid_off_debts_left_out": "A debt your plan pays off before this month is left out, with its bill.",
+  "@planner_note_paid_off_debts_left_out": {
+    "description": "Web en.json \"planner.note.paid-off-debts-left-out\"."
   },
   "planner_phone_parts": "Show what makes up Committed",
   "@planner_phone_parts": {
@@ -19341,6 +19345,74 @@
     "description": "Web en.json \"planner.row.renameNamed\".",
     "placeholders": {
       "name": {
+        "type": "String"
+      }
+    }
+  },
+  "planner_run_caption": "What's left each month for the next 12 months, real and scenario",
+  "@planner_run_caption": {
+    "description": "Web en.json \"planner.run.caption\"."
+  },
+  "planner_run_chart": "What's left each month, real and scenario",
+  "@planner_run_chart": {
+    "description": "Web en.json \"planner.run.chart\"."
+  },
+  "planner_run_coincident": "Real and scenario are the same every month, so they are one line.",
+  "@planner_run_coincident": {
+    "description": "Web en.json \"planner.run.coincident\"."
+  },
+  "planner_run_debtFree": "Debt-free in {scenario}. Without these changes, {real}.",
+  "@planner_run_debtFree": {
+    "description": "Web en.json \"planner.run.debtFree\".",
+    "placeholders": {
+      "scenario": {
+        "type": "String"
+      },
+      "real": {
+        "type": "String"
+      }
+    }
+  },
+  "planner_run_heading": "Next 12 months",
+  "@planner_run_heading": {
+    "description": "Web en.json \"planner.run.heading\"."
+  },
+  "planner_run_month": "Month",
+  "@planner_run_month": {
+    "description": "Web en.json \"planner.run.month\"."
+  },
+  "planner_run_said_real": "Real: {first} left in {firstMonth}, {last} in {lastMonth}.",
+  "@planner_run_said_real": {
+    "description": "Web en.json \"planner.run.said.real\".",
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "firstMonth": {
+        "type": "String"
+      },
+      "last": {
+        "type": "String"
+      },
+      "lastMonth": {
+        "type": "String"
+      }
+    }
+  },
+  "planner_run_said_scenario": "Scenario: {first} left in {firstMonth}, {last} in {lastMonth}.",
+  "@planner_run_said_scenario": {
+    "description": "Web en.json \"planner.run.said.scenario\".",
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "firstMonth": {
+        "type": "String"
+      },
+      "last": {
+        "type": "String"
+      },
+      "lastMonth": {
         "type": "String"
       }
     }

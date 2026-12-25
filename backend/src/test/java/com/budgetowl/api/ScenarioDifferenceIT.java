@@ -296,6 +296,7 @@ class ScenarioDifferenceIT extends PlannerTestBase {
         assertThat(compared.get("debtPlanExtra").get("real").asString()).isEqualTo("0.0000");
         assertThat(compared.get("debtPlanExtra").get("scenario").asString()).isEqualTo("200.0000");
         assertThat(compared.get("debtPlanExtra").get("mark").asString()).isEqualTo("EDITED");
+        assertThat(compared.get("debtPlanExtra").get("needsLook").asBoolean()).isFalse();
     }
 
     @Test
@@ -319,17 +320,23 @@ class ScenarioDifferenceIT extends PlannerTestBase {
         assertThat(compared.get("changes").get(0).get("status").asString())
                 .isEqualTo("TARGET_CHANGED");
         assertThat(compared.get("difference").get("left").asString()).isEqualTo("-600.0000");
+        // The line says what the change list says (#91), and stays editable: still EDITED.
+        JsonNode rent = line(compared.get("bills"), "Rent (flat)");
+        assertThat(rent.get("mark").asString()).isEqualTo("EDITED");
+        assertThat(rent.get("needsLook").asBoolean()).isTrue();
+        assertThat(line(compared.get("income"), "Salary").get("needsLook").asBoolean()).isFalse();
     }
 
     @Test
-    void a_month_after_this_one_carries_the_note_about_todays_debts_and_this_month_does_not() {
+    void a_month_with_no_debt_paid_off_before_it_carries_no_note() {
         ApiClient owner = seedHousehold().owner();
         seedPlan(owner);
         UUID scenario = scenario(owner, "Nothing changed");
 
+        // Neither debt clears within two years at its minimum; DebtPayoffMonthsIT has the note.
         assertThat(comparison(owner, scenario, NOW).get("note").isNull()).isTrue();
-        JsonNode note = comparison(owner, scenario, NOW.plusMonths(1)).get("note");
-        assertThat(note.get("code").asString()).isEqualTo("future-month-counts-todays-debts");
+        assertThat(comparison(owner, scenario, NOW.plusMonths(1)).get("note").isNull()).isTrue();
+        assertThat(comparison(owner, scenario, NOW.plusMonths(24)).get("note").isNull()).isTrue();
     }
 
     @Test

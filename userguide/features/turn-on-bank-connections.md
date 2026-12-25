@@ -34,7 +34,7 @@ The key that locks each bank connection away is kept by your server, and no back
 
 ## Steps
 
-1. Select **Admin** in the menu across the top.
+1. Select **More** in the menu across the top, then **Admin**.
 
    The **Administration** screen opens.
 

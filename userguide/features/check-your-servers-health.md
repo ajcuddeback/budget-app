@@ -13,7 +13,7 @@ account that sees **Admin** in the menu. See
 
 ## Steps
 
-1. Select **Admin** in the menu across the top. In the mobile app, it's under **More**.
+1. Select **More** in the menu across the top, then **Admin**. In the mobile app, it's under **More** too.
 
    The **Administration** screen opens.
 

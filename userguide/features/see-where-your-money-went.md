@@ -20,7 +20,7 @@ Everyone in your household can read this page, whatever their role.
 
 ## Steps
 
-1. Select **Insights** in the menu across the top.
+1. Select **More** in the menu across the top, then **Insights**.
 
    ![The Insights page: the Tag list at the top, then the Income vs spending card on the left and the Where July 2026 went card on the right.](../images/see-where-your-money-went--page.png)
 

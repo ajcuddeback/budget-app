@@ -1,6 +1,7 @@
 import { DEMO_INSTANCE_SETTINGS_OIDC } from '../../fixtures/demo-data.js';
 import { mockApi } from '../../helpers/mock-api.js';
 import { expect, test, type Page } from '../../helpers/ui-test.js';
+import { openMore } from '../../helpers/nav.js';
 
 /**
  * The operator's screen (docs/features/admin-console.md).
@@ -282,7 +283,8 @@ for (const theme of THEMES) {
       const calls = await mockApi(page, { session: 'member' });
       await page.goto('/transactions');
 
-      const nav = page.getByRole('navigation');
+      const nav = page.getByRole('navigation', { name: 'Main' });
+      await openMore(page);
       await expect(nav.getByRole('link', { name: 'Preferences' })).toBeVisible();
       await expect(nav.getByRole('link', { name: 'Admin' })).toHaveCount(0);
       await ui.shot(`admin-nav-without-link-${theme}`);

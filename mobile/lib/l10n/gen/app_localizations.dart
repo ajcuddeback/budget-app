@@ -5594,6 +5594,12 @@ abstract class AppLocalizations {
   /// **'in another currency'**
   String get bills_committed_reason_OTHER_CURRENCY;
 
+  /// Web en.json "bills.committed.reason.PAID_OFF_BY_PLAN".
+  ///
+  /// In en, this message translates to:
+  /// **'paid off by then in your debt plan'**
+  String get bills_committed_reason_PAID_OFF_BY_PLAN;
+
   /// Web en.json "bills.committed.repeatsFrom".
   ///
   /// In en, this message translates to:
@@ -18781,7 +18787,7 @@ abstract class AppLocalizations {
   /// **'Main'**
   String get nav_label;
 
-  /// Mobile only (l10n/mobile.en.json "nav.more").
+  /// Web en.json "nav.more".
   ///
   /// In en, this message translates to:
   /// **'More'**
@@ -20917,11 +20923,11 @@ abstract class AppLocalizations {
   /// **'That scenario could not be found.'**
   String get planner_notFound;
 
-  /// Web en.json "planner.note.future-month-counts-todays-debts".
+  /// Web en.json "planner.note.paid-off-debts-left-out".
   ///
   /// In en, this message translates to:
-  /// **'Later months still count today\'s unpaid debts.'**
-  String get planner_note_future_month_counts_todays_debts;
+  /// **'A debt your plan pays off before this month is left out, with its bill.'**
+  String get planner_note_paid_off_debts_left_out;
 
   /// Mobile only (l10n/mobile.en.json "planner.phone.parts").
   ///
@@ -20988,6 +20994,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Rename {name}'**
   String planner_row_renameNamed(String name);
+
+  /// Web en.json "planner.run.caption".
+  ///
+  /// In en, this message translates to:
+  /// **'What\'s left each month for the next 12 months, real and scenario'**
+  String get planner_run_caption;
+
+  /// Web en.json "planner.run.chart".
+  ///
+  /// In en, this message translates to:
+  /// **'What\'s left each month, real and scenario'**
+  String get planner_run_chart;
+
+  /// Web en.json "planner.run.coincident".
+  ///
+  /// In en, this message translates to:
+  /// **'Real and scenario are the same every month, so they are one line.'**
+  String get planner_run_coincident;
+
+  /// Web en.json "planner.run.debtFree".
+  ///
+  /// In en, this message translates to:
+  /// **'Debt-free in {scenario}. Without these changes, {real}.'**
+  String planner_run_debtFree(String scenario, String real);
+
+  /// Web en.json "planner.run.heading".
+  ///
+  /// In en, this message translates to:
+  /// **'Next 12 months'**
+  String get planner_run_heading;
+
+  /// Web en.json "planner.run.month".
+  ///
+  /// In en, this message translates to:
+  /// **'Month'**
+  String get planner_run_month;
+
+  /// Web en.json "planner.run.said.real".
+  ///
+  /// In en, this message translates to:
+  /// **'Real: {first} left in {firstMonth}, {last} in {lastMonth}.'**
+  String planner_run_said_real(String first, String firstMonth, String last, String lastMonth);
+
+  /// Web en.json "planner.run.said.scenario".
+  ///
+  /// In en, this message translates to:
+  /// **'Scenario: {first} left in {firstMonth}, {last} in {lastMonth}.'**
+  String planner_run_said_scenario(String first, String firstMonth, String last, String lastMonth);
 
   /// Web en.json "planner.scenarioLede".
   ///

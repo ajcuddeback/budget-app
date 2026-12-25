@@ -18,29 +18,58 @@ class PlannerAuthorizationIT extends PlannerTestBase {
 
     private static final String PAYLOAD = "{\"expectedAmount\":\"1500.00\"}";
 
+    /**
+     * Every scenario route, by method and path. {@code AuthorizationIT}'s unauthenticated sweep
+     * reads this list too, so a planner route added here without authentication fails there. Any id
+     * will do: a 401 comes before the scenario is looked up.
+     */
+    static List<AuthorizationIT.Endpoint> everyRoute() {
+        UUID any = UUID.fromString("00000000-0000-4000-8000-00000000f00d");
+        String scenario = "/api/scenarios/" + any;
+        return List.of(
+                new AuthorizationIT.Endpoint("GET", "/api/scenarios", null),
+                new AuthorizationIT.Endpoint("POST", "/api/scenarios", "{\"name\":\"x\"}"),
+                new AuthorizationIT.Endpoint("GET", scenario, null),
+                new AuthorizationIT.Endpoint("PATCH", scenario, "{\"name\":\"x\",\"version\":0}"),
+                new AuthorizationIT.Endpoint("DELETE", scenario, null),
+                new AuthorizationIT.Endpoint("POST", scenario + "/changes", "{}"),
+                new AuthorizationIT.Endpoint("PATCH", scenario + "/changes/" + any, "{}"),
+                new AuthorizationIT.Endpoint("DELETE", scenario + "/changes/" + any, null),
+                new AuthorizationIT.Endpoint("POST", scenario + "/changes/" + any + "/apply", "{}"),
+                new AuthorizationIT.Endpoint("GET", scenario + "/comparison", null),
+                new AuthorizationIT.Endpoint("GET", scenario + "/months", null));
+    }
+
     @Test
     void every_route_refuses_a_caller_who_is_not_signed_in() {
         seedHousehold();
-        UUID id = UUID.randomUUID();
         // Holds a CSRF token and no credential: what a browser has before it signs in. Without the
         // token a write is refused for that first, and the 401 would prove nothing.
         ApiClient nobody = browser();
 
-        List<ApiResponse> responses =
-                List.of(
-                        nobody.get("/api/scenarios"),
-                        nobody.post("/api/scenarios", "{\"name\":\"x\"}"),
-                        nobody.get("/api/scenarios/" + id),
-                        nobody.patch("/api/scenarios/" + id, "{\"name\":\"x\",\"version\":0}"),
-                        nobody.delete("/api/scenarios/" + id),
-                        nobody.post("/api/scenarios/" + id + "/changes", "{}"),
-                        nobody.patch("/api/scenarios/" + id + "/changes/" + id, "{}"),
-                        nobody.delete("/api/scenarios/" + id + "/changes/" + id),
-                        nobody.get("/api/scenarios/" + id + "/comparison"));
-
-        for (ApiResponse response : responses) {
-            assertThat(response.status()).isEqualTo(401);
+        for (AuthorizationIT.Endpoint route : everyRoute()) {
+            assertThat(route.callWith(nobody).status()).as(route.toString()).isEqualTo(401);
         }
+    }
+
+    /**
+     * The closest case to another household's scenario an instance can hold (ADR-0026): a real id
+     * that was the household's and is now deleted. Its twelve months are a 404 like any other.
+     */
+    @Test
+    void a_deleted_scenarios_months_are_a_404() {
+        Household household = seedHousehold();
+        seedPlan(household.owner());
+        UUID scenario = scenario(household.owner(), "Gone soon");
+        assertThat(household.owner().get("/api/scenarios/" + scenario + "/months").status())
+                .isEqualTo(200);
+
+        assertThat(household.owner().delete("/api/scenarios/" + scenario).status()).isEqualTo(204);
+
+        assertThat(household.owner().get("/api/scenarios/" + scenario + "/months").status())
+                .isEqualTo(404);
+        assertThat(household.viewer().get("/api/scenarios/" + scenario + "/months").status())
+                .isEqualTo(404);
     }
 
     @Test
@@ -70,6 +99,7 @@ class PlannerAuthorizationIT extends PlannerTestBase {
         assertThat(viewer.get("/api/scenarios/" + scenario).status()).isEqualTo(200);
         assertThat(viewer.get("/api/scenarios/" + scenario + "/comparison").status())
                 .isEqualTo(200);
+        assertThat(viewer.get("/api/scenarios/" + scenario + "/months").status()).isEqualTo(200);
 
         assertThat(viewer.post("/api/scenarios", "{\"name\":\"Mine\"}").status()).isEqualTo(403);
         assertThat(
@@ -150,6 +180,7 @@ class PlannerAuthorizationIT extends PlannerTestBase {
                 .isEqualTo(404);
         assertThat(client.get("/api/scenarios/" + scenario + "/comparison").status())
                 .isEqualTo(404);
+        assertThat(client.get("/api/scenarios/" + scenario + "/months").status()).isEqualTo(404);
         assertThat(
                         client.post(
                                         "/api/scenarios",
@@ -225,6 +256,7 @@ class PlannerAuthorizationIT extends PlannerTestBase {
                 .isEqualTo("TARGET_GONE");
         assertThat(compared.get("difference").get("left").asString()).isEqualTo("0.0000");
         assertThat(compared.get("bills").get(0).get("mark").asString()).isEqualTo("STALE");
+        assertThat(compared.get("bills").get(0).get("needsLook").asBoolean()).isTrue();
     }
 
     @Test

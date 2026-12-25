@@ -89,6 +89,23 @@ final class ComparisonResource extends CachedResource<Comparison> {
 final comparisonProvider = NotifierProvider.autoDispose
     .family<ComparisonResource, Snapshot<Comparison>, ComparisonQuery>(ComparisonResource.new);
 
+/// `GET /api/scenarios/{id}/months`: the next 12 months, real beside scenario (#86). Cached like
+/// the comparison, and counted against the same rate limit.
+final class RunResource extends CachedResource<ComparisonRun> {
+  RunResource(this.id);
+
+  final String id;
+
+  @override
+  String get path => '${_scenario(id)}/months';
+
+  @override
+  ComparisonRun decode(JsonMap json) => ComparisonRun.fromJson(json);
+}
+
+final runProvider = NotifierProvider.autoDispose
+    .family<RunResource, Snapshot<ComparisonRun>, String>(RunResource.new);
+
 /// Every write the Planner makes, each sent only when the last request reached the server and
 /// **never queued**: a queued apply would confirm against a view that may be stale (planner.md,
 /// UI). After a success every screen re-reads; the phone never patches a cached figure.

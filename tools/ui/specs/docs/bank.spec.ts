@@ -2,6 +2,7 @@ import { expect, test } from '../../helpers/doc-capture.js';
 import { mockApi, type MockSession } from '../../helpers/mock-api.js';
 import { mockBank, type BankOptions } from '../../helpers/mock-bank.js';
 import type { Page } from '@playwright/test';
+import { openMore } from '../../helpers/nav.js';
 
 /**
  * Screens for the bank connection guides. The bank and every figure are invented
@@ -24,6 +25,7 @@ test('@doc bank connect', async ({ page, doc }) => {
   await stage(page, { connection: 'none', acknowledged: false });
   await page.goto('/bank-connections');
   await expect(page.getByRole('heading', { name: 'Before you connect' })).toBeVisible();
+  await openMore(page);
   await doc.capture(
     'notice',
     'Bank connections with the Before you connect notice and Banks in the menu.',

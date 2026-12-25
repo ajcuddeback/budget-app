@@ -36,7 +36,7 @@ You need to be an **owner** or a **member** of your household.
    Sub-categories are shown as **Bills → Utilities**, so you can tell a "Phone" under **Bills**
    from a "Phone" under **Shopping**.
 
-   Nothing suitable? Select **Categories** in the menu and add one — see
+   Nothing suitable? Select **More**, then **Categories**, and add one — see
    [Organise your categories](organise-your-categories.md). Your transaction is still waiting when
    you come back.
 

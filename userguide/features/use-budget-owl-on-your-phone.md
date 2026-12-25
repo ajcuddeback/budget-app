@@ -325,7 +325,7 @@ in again with their password.
 
 1. Sign in to Budget Owl on the web, from any browser.
 
-2. Go to **Devices**.
+2. Select **More** in the menu across the top, then **Devices**.
 
 3. Find your phone by its name: the **Name for this phone** you gave it when you signed in.
 

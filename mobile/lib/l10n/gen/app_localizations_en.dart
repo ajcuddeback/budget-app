@@ -3276,6 +3276,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bills_committed_reason_OTHER_CURRENCY => 'in another currency';
 
   @override
+  String get bills_committed_reason_PAID_OFF_BY_PLAN => 'paid off by then in your debt plan';
+
+  @override
   String bills_committed_repeatsFrom(String name, String month) {
     return '$name repeats from $month';
   }
@@ -12684,8 +12687,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get planner_notFound => 'That scenario could not be found.';
 
   @override
-  String get planner_note_future_month_counts_todays_debts =>
-      'Later months still count today\'s unpaid debts.';
+  String get planner_note_paid_off_debts_left_out =>
+      'A debt your plan pays off before this month is left out, with its bill.';
 
   @override
   String get planner_phone_parts => 'Show what makes up Committed';
@@ -12728,6 +12731,38 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String planner_row_renameNamed(String name) {
     return 'Rename $name';
+  }
+
+  @override
+  String get planner_run_caption =>
+      'What\'s left each month for the next 12 months, real and scenario';
+
+  @override
+  String get planner_run_chart => 'What\'s left each month, real and scenario';
+
+  @override
+  String get planner_run_coincident =>
+      'Real and scenario are the same every month, so they are one line.';
+
+  @override
+  String planner_run_debtFree(String scenario, String real) {
+    return 'Debt-free in $scenario. Without these changes, $real.';
+  }
+
+  @override
+  String get planner_run_heading => 'Next 12 months';
+
+  @override
+  String get planner_run_month => 'Month';
+
+  @override
+  String planner_run_said_real(String first, String firstMonth, String last, String lastMonth) {
+    return 'Real: $first left in $firstMonth, $last in $lastMonth.';
+  }
+
+  @override
+  String planner_run_said_scenario(String first, String firstMonth, String last, String lastMonth) {
+    return 'Scenario: $first left in $firstMonth, $last in $lastMonth.';
   }
 
   @override

@@ -6,6 +6,8 @@
   <a class="brand" routerLink="/">{{ 'app.name' | t }}</a>
 
   @if (signedIn()) {
+    <!-- The phone's four tabs, then everything else under More in the phone's order (#91): one
+         row at any width, and the same places on both clients. -->
     <nav class="nav" [attr.aria-label]="'nav.label' | t">
       <a routerLink="/home" routerLinkActive="active" ariaCurrentWhenActive="page">{{
         'nav.home' | t
@@ -13,58 +15,95 @@
       <a routerLink="/transactions" routerLinkActive="active" ariaCurrentWhenActive="page">{{
         'nav.transactions' | t
       }}</a>
-      <a routerLink="/check-in" routerLinkActive="active" ariaCurrentWhenActive="page">{{
-        'nav.checkIn' | t
+      <a routerLink="/bills" routerLinkActive="active" ariaCurrentWhenActive="page">{{
+        'nav.bills' | t
       }}</a>
       <a routerLink="/accounts" routerLinkActive="active" ariaCurrentWhenActive="page">{{
         'nav.accounts' | t
       }}</a>
-      <a routerLink="/bills" routerLinkActive="active" ariaCurrentWhenActive="page">{{
-        'nav.bills' | t
-      }}</a>
-      <a routerLink="/planner" routerLinkActive="active" ariaCurrentWhenActive="page">{{
-        'nav.planner' | t
-      }}</a>
-      <a routerLink="/debt-plan" routerLinkActive="active" ariaCurrentWhenActive="page">{{
-        'nav.debtPlan' | t
-      }}</a>
-      <a routerLink="/goals" routerLinkActive="active" ariaCurrentWhenActive="page">{{
-        'nav.goals' | t
-      }}</a>
-      <a routerLink="/assets" routerLinkActive="active" ariaCurrentWhenActive="page">{{
-        'nav.assets' | t
-      }}</a>
-      <a routerLink="/envelopes" routerLinkActive="active" ariaCurrentWhenActive="page">{{
-        'nav.envelopes' | t
-      }}</a>
-      <a routerLink="/categories" routerLinkActive="active" ariaCurrentWhenActive="page">{{
-        'nav.categories' | t
-      }}</a>
-      <a routerLink="/insights" routerLinkActive="active" ariaCurrentWhenActive="page">{{
-        'nav.insights' | t
-      }}</a>
-      <a routerLink="/household" routerLinkActive="active" ariaCurrentWhenActive="page">{{
-        'nav.household' | t
-      }}</a>
-      <a routerLink="/devices" routerLinkActive="active" ariaCurrentWhenActive="page">{{
-        'nav.devices' | t
-      }}</a>
-      <a routerLink="/bank-connections" routerLinkActive="active" ariaCurrentWhenActive="page">{{
-        'bank.nav' | t
-      }}</a>
-      <a routerLink="/preferences" routerLinkActive="active" ariaCurrentWhenActive="page">{{
-        'nav.preferences' | t
-      }}</a>
-      <a routerLink="/whats-new" routerLinkActive="active" ariaCurrentWhenActive="page">{{
-        'nav.whatsNew' | t
-      }}</a>
-      <!-- Hidden rather than shown-and-refused (admin-console.md): an operator menu that is always
-           visible and always refuses teaches people to ignore refusals. The API refuses regardless. -->
-      @if (instanceAdmin()) {
-        <a routerLink="/admin" routerLinkActive="active" ariaCurrentWhenActive="page">{{
-          'nav.admin' | t
-        }}</a>
-      }
+      <details #more class="more" routerLinkActive="active">
+        <summary>{{ 'nav.more' | t }}</summary>
+        <ul class="more-menu">
+          <li>
+            <a routerLink="/check-in" routerLinkActive="active" ariaCurrentWhenActive="page">{{
+              'nav.checkIn' | t
+            }}</a>
+          </li>
+          <li>
+            <a routerLink="/planner" routerLinkActive="active" ariaCurrentWhenActive="page">{{
+              'nav.planner' | t
+            }}</a>
+          </li>
+          <li>
+            <a routerLink="/debt-plan" routerLinkActive="active" ariaCurrentWhenActive="page">{{
+              'nav.debtPlan' | t
+            }}</a>
+          </li>
+          <li>
+            <a routerLink="/goals" routerLinkActive="active" ariaCurrentWhenActive="page">{{
+              'nav.goals' | t
+            }}</a>
+          </li>
+          <li>
+            <a routerLink="/assets" routerLinkActive="active" ariaCurrentWhenActive="page">{{
+              'nav.assets' | t
+            }}</a>
+          </li>
+          <li>
+            <a routerLink="/envelopes" routerLinkActive="active" ariaCurrentWhenActive="page">{{
+              'nav.envelopes' | t
+            }}</a>
+          </li>
+          <li>
+            <a routerLink="/categories" routerLinkActive="active" ariaCurrentWhenActive="page">{{
+              'nav.categories' | t
+            }}</a>
+          </li>
+          <li>
+            <a routerLink="/insights" routerLinkActive="active" ariaCurrentWhenActive="page">{{
+              'nav.insights' | t
+            }}</a>
+          </li>
+          <li>
+            <a routerLink="/household" routerLinkActive="active" ariaCurrentWhenActive="page">{{
+              'nav.household' | t
+            }}</a>
+          </li>
+          <li>
+            <a routerLink="/devices" routerLinkActive="active" ariaCurrentWhenActive="page">{{
+              'nav.devices' | t
+            }}</a>
+          </li>
+          <li>
+            <a
+              routerLink="/bank-connections"
+              routerLinkActive="active"
+              ariaCurrentWhenActive="page"
+              >{{ 'bank.nav' | t }}</a
+            >
+          </li>
+          <li>
+            <a routerLink="/preferences" routerLinkActive="active" ariaCurrentWhenActive="page">{{
+              'nav.preferences' | t
+            }}</a>
+          </li>
+          <!-- Hidden rather than shown-and-refused (admin-console.md): an operator menu that is
+               always visible and always refuses teaches people to ignore refusals. The API refuses
+               regardless. -->
+          @if (instanceAdmin()) {
+            <li>
+              <a routerLink="/admin" routerLinkActive="active" ariaCurrentWhenActive="page">{{
+                'nav.admin' | t
+              }}</a>
+            </li>
+          }
+          <li>
+            <a routerLink="/whats-new" routerLinkActive="active" ariaCurrentWhenActive="page">{{
+              'nav.whatsNew' | t
+            }}</a>
+          </li>
+        </ul>
+      </details>
     </nav>
   }
 

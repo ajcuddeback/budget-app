@@ -62,7 +62,7 @@ You can also see what a tag covers in **Insights** — see
 
 Tags are looked after on the **Categories** page.
 
-1. Go to **Categories** and scroll down to **Tags**.
+1. Select **More** in the menu across the top, then **Categories**, and scroll down to **Tags**.
 
    ![The Tags section of the Categories page: reimbursable on 1 transaction and vacation-2027 on 2, each with Rename, Merge into and Delete.](../images/tag-your-transactions--section.png)
 

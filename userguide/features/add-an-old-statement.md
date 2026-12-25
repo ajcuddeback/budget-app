@@ -16,7 +16,7 @@ the history.
 
 ## Steps
 
-1. Select **Debt plan** in the menu across the top, then **Open** on the debt the statement is for.
+1. Select **More** in the menu across the top, then **Debt plan**, then **Open** on the debt the statement is for.
 
    The page for that debt opens.
 
@@ -51,7 +51,7 @@ the history.
 
    ![The Kept balances card after adding: a May 31, 2026 old statement of $6,900.25 sits between the confirmed balance and the March statement, with a Remove button.](../images/add-an-old-statement--added.png)
 
-7. Go to **Debt plan** to see the result.
+7. Select **More** in the menu across the top, then **Debt plan** to see the result.
 
    The **Actual** line on **Balance to zero** now reaches back to the date you added. See
    [the chart](choose-how-to-clear-your-debts.md#what-has-actually-happened).

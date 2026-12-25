@@ -525,7 +525,7 @@ export interface PeriodSummary {
 
 /** Why an item adds nothing to the month. A reason this client does not know shows no words. */
 export type NotCountedReason =
-  'NOTHING_THIS_MONTH' | 'OTHER_CURRENCY' | 'ARCHIVED' | 'COVERED_BY_PLAN';
+  'NOTHING_THIS_MONTH' | 'OTHER_CURRENCY' | 'ARCHIVED' | 'COVERED_BY_PLAN' | 'PAID_OFF_BY_PLAN';
 
 export interface CommittedItem {
   id: string;

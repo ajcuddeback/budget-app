@@ -1635,7 +1635,8 @@
         "scenario" : "1450.0000",
         "mark" : null,
         "debtRemoved" : null,
-        "pausedFrom" : null
+        "pausedFrom" : null,
+        "needsLook" : false
       } ],
       "income" : [ {
         "id" : "inc-salary",
@@ -1644,7 +1645,8 @@
         "scenario" : "3200.0000",
         "mark" : null,
         "debtRemoved" : null,
-        "pausedFrom" : null
+        "pausedFrom" : null,
+        "needsLook" : false
       } ],
       "envelopes" : [ {
         "id" : "env-2026-09-01-groceries",
@@ -1653,16 +1655,451 @@
         "scenario" : "600.0000",
         "mark" : null,
         "debtRemoved" : null,
-        "pausedFrom" : null
+        "pausedFrom" : null,
+        "needsLook" : false
       } ],
       "goals" : [ ],
       "debtPlanExtra" : {
         "real" : "0.0000",
         "scenario" : "0.0000",
-        "mark" : null
+        "mark" : null,
+        "needsLook" : false
       },
       "changes" : [ ],
       "note" : null
+    }
+  }, {
+    "state" : "scenario-made",
+    "method" : "GET",
+    "path" : "/api/scenarios/scn-raise-in-october/months",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "currency" : "USD",
+      "months" : [ {
+        "month" : "2026-09",
+        "real" : {
+          "income" : "3200.0000",
+          "billsExcludingDebts" : "1450.0000",
+          "envelopesAllocated" : "600.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "2050.0000",
+          "left" : "1150.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "scenario" : {
+          "income" : "3200.0000",
+          "billsExcludingDebts" : "1450.0000",
+          "envelopesAllocated" : "600.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "2050.0000",
+          "left" : "1150.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "difference" : {
+          "income" : "0.0000",
+          "billsExcludingDebts" : "0.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "0.0000",
+          "left" : "0.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        }
+      }, {
+        "month" : "2026-10",
+        "real" : {
+          "income" : "3200.0000",
+          "billsExcludingDebts" : "1450.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "1450.0000",
+          "left" : "1750.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "scenario" : {
+          "income" : "3200.0000",
+          "billsExcludingDebts" : "1450.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "1450.0000",
+          "left" : "1750.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "difference" : {
+          "income" : "0.0000",
+          "billsExcludingDebts" : "0.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "0.0000",
+          "left" : "0.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        }
+      }, {
+        "month" : "2026-11",
+        "real" : {
+          "income" : "3200.0000",
+          "billsExcludingDebts" : "1450.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "1450.0000",
+          "left" : "1750.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "scenario" : {
+          "income" : "3200.0000",
+          "billsExcludingDebts" : "1450.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "1450.0000",
+          "left" : "1750.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "difference" : {
+          "income" : "0.0000",
+          "billsExcludingDebts" : "0.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "0.0000",
+          "left" : "0.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        }
+      }, {
+        "month" : "2026-12",
+        "real" : {
+          "income" : "3200.0000",
+          "billsExcludingDebts" : "1450.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "1450.0000",
+          "left" : "1750.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "scenario" : {
+          "income" : "3200.0000",
+          "billsExcludingDebts" : "1450.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "1450.0000",
+          "left" : "1750.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "difference" : {
+          "income" : "0.0000",
+          "billsExcludingDebts" : "0.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "0.0000",
+          "left" : "0.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        }
+      }, {
+        "month" : "2027-01",
+        "real" : {
+          "income" : "3200.0000",
+          "billsExcludingDebts" : "1450.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "1450.0000",
+          "left" : "1750.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "scenario" : {
+          "income" : "3200.0000",
+          "billsExcludingDebts" : "1450.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "1450.0000",
+          "left" : "1750.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "difference" : {
+          "income" : "0.0000",
+          "billsExcludingDebts" : "0.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "0.0000",
+          "left" : "0.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        }
+      }, {
+        "month" : "2027-02",
+        "real" : {
+          "income" : "3200.0000",
+          "billsExcludingDebts" : "1450.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "1450.0000",
+          "left" : "1750.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "scenario" : {
+          "income" : "3200.0000",
+          "billsExcludingDebts" : "1450.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "1450.0000",
+          "left" : "1750.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "difference" : {
+          "income" : "0.0000",
+          "billsExcludingDebts" : "0.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "0.0000",
+          "left" : "0.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        }
+      }, {
+        "month" : "2027-03",
+        "real" : {
+          "income" : "3200.0000",
+          "billsExcludingDebts" : "1450.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "1450.0000",
+          "left" : "1750.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "scenario" : {
+          "income" : "3200.0000",
+          "billsExcludingDebts" : "1450.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "1450.0000",
+          "left" : "1750.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "difference" : {
+          "income" : "0.0000",
+          "billsExcludingDebts" : "0.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "0.0000",
+          "left" : "0.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        }
+      }, {
+        "month" : "2027-04",
+        "real" : {
+          "income" : "3200.0000",
+          "billsExcludingDebts" : "1450.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "1450.0000",
+          "left" : "1750.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "scenario" : {
+          "income" : "3200.0000",
+          "billsExcludingDebts" : "1450.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "1450.0000",
+          "left" : "1750.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "difference" : {
+          "income" : "0.0000",
+          "billsExcludingDebts" : "0.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "0.0000",
+          "left" : "0.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        }
+      }, {
+        "month" : "2027-05",
+        "real" : {
+          "income" : "3200.0000",
+          "billsExcludingDebts" : "1450.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "1450.0000",
+          "left" : "1750.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "scenario" : {
+          "income" : "3200.0000",
+          "billsExcludingDebts" : "1450.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "1450.0000",
+          "left" : "1750.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "difference" : {
+          "income" : "0.0000",
+          "billsExcludingDebts" : "0.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "0.0000",
+          "left" : "0.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        }
+      }, {
+        "month" : "2027-06",
+        "real" : {
+          "income" : "3200.0000",
+          "billsExcludingDebts" : "1450.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "1450.0000",
+          "left" : "1750.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "scenario" : {
+          "income" : "3200.0000",
+          "billsExcludingDebts" : "1450.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "1450.0000",
+          "left" : "1750.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "difference" : {
+          "income" : "0.0000",
+          "billsExcludingDebts" : "0.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "0.0000",
+          "left" : "0.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        }
+      }, {
+        "month" : "2027-07",
+        "real" : {
+          "income" : "3200.0000",
+          "billsExcludingDebts" : "1450.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "1450.0000",
+          "left" : "1750.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "scenario" : {
+          "income" : "3200.0000",
+          "billsExcludingDebts" : "1450.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "1450.0000",
+          "left" : "1750.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "difference" : {
+          "income" : "0.0000",
+          "billsExcludingDebts" : "0.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "0.0000",
+          "left" : "0.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        }
+      }, {
+        "month" : "2027-08",
+        "real" : {
+          "income" : "3200.0000",
+          "billsExcludingDebts" : "1450.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "1450.0000",
+          "left" : "1750.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "scenario" : {
+          "income" : "3200.0000",
+          "billsExcludingDebts" : "1450.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "1450.0000",
+          "left" : "1750.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "difference" : {
+          "income" : "0.0000",
+          "billsExcludingDebts" : "0.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "0.0000",
+          "left" : "0.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        }
+      } ],
+      "realDebtFree" : null,
+      "scenarioDebtFree" : null
     }
   }, {
     "state" : "scenario-made",
@@ -1714,7 +2151,8 @@
         "scenario" : "1450.0000",
         "mark" : null,
         "debtRemoved" : null,
-        "pausedFrom" : null
+        "pausedFrom" : null,
+        "needsLook" : false
       } ],
       "income" : [ {
         "id" : "inc-salary",
@@ -1723,7 +2161,8 @@
         "scenario" : "3200.0000",
         "mark" : null,
         "debtRemoved" : null,
-        "pausedFrom" : null
+        "pausedFrom" : null,
+        "needsLook" : false
       } ],
       "envelopes" : [ {
         "id" : "env-2026-09-01-groceries",
@@ -1732,13 +2171,15 @@
         "scenario" : "600.0000",
         "mark" : null,
         "debtRemoved" : null,
-        "pausedFrom" : null
+        "pausedFrom" : null,
+        "needsLook" : false
       } ],
       "goals" : [ ],
       "debtPlanExtra" : {
         "real" : "0.0000",
         "scenario" : "0.0000",
-        "mark" : null
+        "mark" : null,
+        "needsLook" : false
       },
       "changes" : [ ],
       "note" : null
@@ -2405,7 +2846,8 @@
         "scenario" : "1450.0000",
         "mark" : null,
         "debtRemoved" : null,
-        "pausedFrom" : null
+        "pausedFrom" : null,
+        "needsLook" : false
       } ],
       "income" : [ {
         "id" : "inc-salary",
@@ -2414,7 +2856,8 @@
         "scenario" : "3200.0000",
         "mark" : "EDITED",
         "debtRemoved" : null,
-        "pausedFrom" : null
+        "pausedFrom" : null,
+        "needsLook" : false
       } ],
       "envelopes" : [ {
         "id" : "env-2026-09-01-groceries",
@@ -2423,13 +2866,15 @@
         "scenario" : "600.0000",
         "mark" : null,
         "debtRemoved" : null,
-        "pausedFrom" : null
+        "pausedFrom" : null,
+        "needsLook" : false
       } ],
       "goals" : [ ],
       "debtPlanExtra" : {
         "real" : "0.0000",
         "scenario" : "0.0000",
-        "mark" : null
+        "mark" : null,
+        "needsLook" : false
       },
       "changes" : [ {
         "id" : "chg-1-edit",
@@ -2447,6 +2892,439 @@
         "debtRemoved" : null
       } ],
       "note" : null
+    }
+  }, {
+    "state" : "raise-added",
+    "method" : "GET",
+    "path" : "/api/scenarios/scn-raise-in-october/months",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "currency" : "USD",
+      "months" : [ {
+        "month" : "2026-09",
+        "real" : {
+          "income" : "3200.0000",
+          "billsExcludingDebts" : "1450.0000",
+          "envelopesAllocated" : "600.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "2050.0000",
+          "left" : "1150.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "scenario" : {
+          "income" : "3200.0000",
+          "billsExcludingDebts" : "1450.0000",
+          "envelopesAllocated" : "600.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "2050.0000",
+          "left" : "1150.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "difference" : {
+          "income" : "0.0000",
+          "billsExcludingDebts" : "0.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "0.0000",
+          "left" : "0.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        }
+      }, {
+        "month" : "2026-10",
+        "real" : {
+          "income" : "3200.0000",
+          "billsExcludingDebts" : "1450.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "1450.0000",
+          "left" : "1750.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "scenario" : {
+          "income" : "3600.0000",
+          "billsExcludingDebts" : "1450.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "1450.0000",
+          "left" : "2150.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "difference" : {
+          "income" : "400.0000",
+          "billsExcludingDebts" : "0.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "0.0000",
+          "left" : "400.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        }
+      }, {
+        "month" : "2026-11",
+        "real" : {
+          "income" : "3200.0000",
+          "billsExcludingDebts" : "1450.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "1450.0000",
+          "left" : "1750.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "scenario" : {
+          "income" : "3600.0000",
+          "billsExcludingDebts" : "1450.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "1450.0000",
+          "left" : "2150.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "difference" : {
+          "income" : "400.0000",
+          "billsExcludingDebts" : "0.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "0.0000",
+          "left" : "400.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        }
+      }, {
+        "month" : "2026-12",
+        "real" : {
+          "income" : "3200.0000",
+          "billsExcludingDebts" : "1450.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "1450.0000",
+          "left" : "1750.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "scenario" : {
+          "income" : "3600.0000",
+          "billsExcludingDebts" : "1450.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "1450.0000",
+          "left" : "2150.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "difference" : {
+          "income" : "400.0000",
+          "billsExcludingDebts" : "0.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "0.0000",
+          "left" : "400.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        }
+      }, {
+        "month" : "2027-01",
+        "real" : {
+          "income" : "3200.0000",
+          "billsExcludingDebts" : "1450.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "1450.0000",
+          "left" : "1750.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "scenario" : {
+          "income" : "3600.0000",
+          "billsExcludingDebts" : "1450.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "1450.0000",
+          "left" : "2150.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "difference" : {
+          "income" : "400.0000",
+          "billsExcludingDebts" : "0.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "0.0000",
+          "left" : "400.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        }
+      }, {
+        "month" : "2027-02",
+        "real" : {
+          "income" : "3200.0000",
+          "billsExcludingDebts" : "1450.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "1450.0000",
+          "left" : "1750.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "scenario" : {
+          "income" : "3600.0000",
+          "billsExcludingDebts" : "1450.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "1450.0000",
+          "left" : "2150.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "difference" : {
+          "income" : "400.0000",
+          "billsExcludingDebts" : "0.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "0.0000",
+          "left" : "400.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        }
+      }, {
+        "month" : "2027-03",
+        "real" : {
+          "income" : "3200.0000",
+          "billsExcludingDebts" : "1450.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "1450.0000",
+          "left" : "1750.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "scenario" : {
+          "income" : "3600.0000",
+          "billsExcludingDebts" : "1450.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "1450.0000",
+          "left" : "2150.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "difference" : {
+          "income" : "400.0000",
+          "billsExcludingDebts" : "0.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "0.0000",
+          "left" : "400.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        }
+      }, {
+        "month" : "2027-04",
+        "real" : {
+          "income" : "3200.0000",
+          "billsExcludingDebts" : "1450.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "1450.0000",
+          "left" : "1750.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "scenario" : {
+          "income" : "3600.0000",
+          "billsExcludingDebts" : "1450.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "1450.0000",
+          "left" : "2150.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "difference" : {
+          "income" : "400.0000",
+          "billsExcludingDebts" : "0.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "0.0000",
+          "left" : "400.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        }
+      }, {
+        "month" : "2027-05",
+        "real" : {
+          "income" : "3200.0000",
+          "billsExcludingDebts" : "1450.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "1450.0000",
+          "left" : "1750.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "scenario" : {
+          "income" : "3600.0000",
+          "billsExcludingDebts" : "1450.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "1450.0000",
+          "left" : "2150.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "difference" : {
+          "income" : "400.0000",
+          "billsExcludingDebts" : "0.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "0.0000",
+          "left" : "400.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        }
+      }, {
+        "month" : "2027-06",
+        "real" : {
+          "income" : "3200.0000",
+          "billsExcludingDebts" : "1450.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "1450.0000",
+          "left" : "1750.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "scenario" : {
+          "income" : "3600.0000",
+          "billsExcludingDebts" : "1450.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "1450.0000",
+          "left" : "2150.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "difference" : {
+          "income" : "400.0000",
+          "billsExcludingDebts" : "0.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "0.0000",
+          "left" : "400.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        }
+      }, {
+        "month" : "2027-07",
+        "real" : {
+          "income" : "3200.0000",
+          "billsExcludingDebts" : "1450.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "1450.0000",
+          "left" : "1750.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "scenario" : {
+          "income" : "3600.0000",
+          "billsExcludingDebts" : "1450.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "1450.0000",
+          "left" : "2150.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "difference" : {
+          "income" : "400.0000",
+          "billsExcludingDebts" : "0.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "0.0000",
+          "left" : "400.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        }
+      }, {
+        "month" : "2027-08",
+        "real" : {
+          "income" : "3200.0000",
+          "billsExcludingDebts" : "1450.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "1450.0000",
+          "left" : "1750.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "scenario" : {
+          "income" : "3600.0000",
+          "billsExcludingDebts" : "1450.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "1450.0000",
+          "left" : "2150.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "difference" : {
+          "income" : "400.0000",
+          "billsExcludingDebts" : "0.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "0.0000",
+          "left" : "400.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        }
+      } ],
+      "realDebtFree" : null,
+      "scenarioDebtFree" : null
     }
   }, {
     "state" : "raise-added",
@@ -2498,7 +3376,8 @@
         "scenario" : "1450.0000",
         "mark" : null,
         "debtRemoved" : null,
-        "pausedFrom" : null
+        "pausedFrom" : null,
+        "needsLook" : false
       } ],
       "income" : [ {
         "id" : "inc-salary",
@@ -2507,7 +3386,8 @@
         "scenario" : "3200.0000",
         "mark" : "EDITED",
         "debtRemoved" : null,
-        "pausedFrom" : null
+        "pausedFrom" : null,
+        "needsLook" : false
       } ],
       "envelopes" : [ {
         "id" : "env-2026-09-01-groceries",
@@ -2516,13 +3396,15 @@
         "scenario" : "600.0000",
         "mark" : null,
         "debtRemoved" : null,
-        "pausedFrom" : null
+        "pausedFrom" : null,
+        "needsLook" : false
       } ],
       "goals" : [ ],
       "debtPlanExtra" : {
         "real" : "0.0000",
         "scenario" : "0.0000",
-        "mark" : null
+        "mark" : null,
+        "needsLook" : false
       },
       "changes" : [ {
         "id" : "chg-1-edit",
@@ -3134,7 +4016,8 @@
         "scenario" : "1450.0000",
         "mark" : null,
         "debtRemoved" : null,
-        "pausedFrom" : null
+        "pausedFrom" : null,
+        "needsLook" : false
       } ],
       "income" : [ {
         "id" : "inc-salary",
@@ -3143,7 +4026,8 @@
         "scenario" : "3200.0000",
         "mark" : "EDITED",
         "debtRemoved" : null,
-        "pausedFrom" : null
+        "pausedFrom" : null,
+        "needsLook" : false
       } ],
       "envelopes" : [ {
         "id" : "env-2026-09-01-groceries",
@@ -3152,13 +4036,15 @@
         "scenario" : "600.0000",
         "mark" : null,
         "debtRemoved" : null,
-        "pausedFrom" : null
+        "pausedFrom" : null,
+        "needsLook" : false
       } ],
       "goals" : [ ],
       "debtPlanExtra" : {
         "real" : "0.0000",
         "scenario" : "0.0000",
-        "mark" : null
+        "mark" : null,
+        "needsLook" : false
       },
       "changes" : [ {
         "id" : "chg-1-edit",
@@ -3176,6 +4062,439 @@
         "debtRemoved" : null
       } ],
       "note" : null
+    }
+  }, {
+    "state" : "raise-added",
+    "method" : "GET",
+    "path" : "/api/scenarios/scn-raise-in-october/months",
+    "auth" : "viewer",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "currency" : "USD",
+      "months" : [ {
+        "month" : "2026-09",
+        "real" : {
+          "income" : "3200.0000",
+          "billsExcludingDebts" : "1450.0000",
+          "envelopesAllocated" : "600.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "2050.0000",
+          "left" : "1150.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "scenario" : {
+          "income" : "3200.0000",
+          "billsExcludingDebts" : "1450.0000",
+          "envelopesAllocated" : "600.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "2050.0000",
+          "left" : "1150.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "difference" : {
+          "income" : "0.0000",
+          "billsExcludingDebts" : "0.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "0.0000",
+          "left" : "0.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        }
+      }, {
+        "month" : "2026-10",
+        "real" : {
+          "income" : "3200.0000",
+          "billsExcludingDebts" : "1450.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "1450.0000",
+          "left" : "1750.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "scenario" : {
+          "income" : "3600.0000",
+          "billsExcludingDebts" : "1450.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "1450.0000",
+          "left" : "2150.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "difference" : {
+          "income" : "400.0000",
+          "billsExcludingDebts" : "0.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "0.0000",
+          "left" : "400.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        }
+      }, {
+        "month" : "2026-11",
+        "real" : {
+          "income" : "3200.0000",
+          "billsExcludingDebts" : "1450.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "1450.0000",
+          "left" : "1750.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "scenario" : {
+          "income" : "3600.0000",
+          "billsExcludingDebts" : "1450.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "1450.0000",
+          "left" : "2150.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "difference" : {
+          "income" : "400.0000",
+          "billsExcludingDebts" : "0.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "0.0000",
+          "left" : "400.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        }
+      }, {
+        "month" : "2026-12",
+        "real" : {
+          "income" : "3200.0000",
+          "billsExcludingDebts" : "1450.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "1450.0000",
+          "left" : "1750.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "scenario" : {
+          "income" : "3600.0000",
+          "billsExcludingDebts" : "1450.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "1450.0000",
+          "left" : "2150.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "difference" : {
+          "income" : "400.0000",
+          "billsExcludingDebts" : "0.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "0.0000",
+          "left" : "400.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        }
+      }, {
+        "month" : "2027-01",
+        "real" : {
+          "income" : "3200.0000",
+          "billsExcludingDebts" : "1450.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "1450.0000",
+          "left" : "1750.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "scenario" : {
+          "income" : "3600.0000",
+          "billsExcludingDebts" : "1450.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "1450.0000",
+          "left" : "2150.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "difference" : {
+          "income" : "400.0000",
+          "billsExcludingDebts" : "0.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "0.0000",
+          "left" : "400.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        }
+      }, {
+        "month" : "2027-02",
+        "real" : {
+          "income" : "3200.0000",
+          "billsExcludingDebts" : "1450.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "1450.0000",
+          "left" : "1750.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "scenario" : {
+          "income" : "3600.0000",
+          "billsExcludingDebts" : "1450.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "1450.0000",
+          "left" : "2150.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "difference" : {
+          "income" : "400.0000",
+          "billsExcludingDebts" : "0.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "0.0000",
+          "left" : "400.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        }
+      }, {
+        "month" : "2027-03",
+        "real" : {
+          "income" : "3200.0000",
+          "billsExcludingDebts" : "1450.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "1450.0000",
+          "left" : "1750.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "scenario" : {
+          "income" : "3600.0000",
+          "billsExcludingDebts" : "1450.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "1450.0000",
+          "left" : "2150.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "difference" : {
+          "income" : "400.0000",
+          "billsExcludingDebts" : "0.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "0.0000",
+          "left" : "400.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        }
+      }, {
+        "month" : "2027-04",
+        "real" : {
+          "income" : "3200.0000",
+          "billsExcludingDebts" : "1450.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "1450.0000",
+          "left" : "1750.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "scenario" : {
+          "income" : "3600.0000",
+          "billsExcludingDebts" : "1450.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "1450.0000",
+          "left" : "2150.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "difference" : {
+          "income" : "400.0000",
+          "billsExcludingDebts" : "0.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "0.0000",
+          "left" : "400.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        }
+      }, {
+        "month" : "2027-05",
+        "real" : {
+          "income" : "3200.0000",
+          "billsExcludingDebts" : "1450.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "1450.0000",
+          "left" : "1750.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "scenario" : {
+          "income" : "3600.0000",
+          "billsExcludingDebts" : "1450.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "1450.0000",
+          "left" : "2150.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "difference" : {
+          "income" : "400.0000",
+          "billsExcludingDebts" : "0.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "0.0000",
+          "left" : "400.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        }
+      }, {
+        "month" : "2027-06",
+        "real" : {
+          "income" : "3200.0000",
+          "billsExcludingDebts" : "1450.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "1450.0000",
+          "left" : "1750.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "scenario" : {
+          "income" : "3600.0000",
+          "billsExcludingDebts" : "1450.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "1450.0000",
+          "left" : "2150.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "difference" : {
+          "income" : "400.0000",
+          "billsExcludingDebts" : "0.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "0.0000",
+          "left" : "400.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        }
+      }, {
+        "month" : "2027-07",
+        "real" : {
+          "income" : "3200.0000",
+          "billsExcludingDebts" : "1450.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "1450.0000",
+          "left" : "1750.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "scenario" : {
+          "income" : "3600.0000",
+          "billsExcludingDebts" : "1450.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "1450.0000",
+          "left" : "2150.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "difference" : {
+          "income" : "400.0000",
+          "billsExcludingDebts" : "0.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "0.0000",
+          "left" : "400.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        }
+      }, {
+        "month" : "2027-08",
+        "real" : {
+          "income" : "3200.0000",
+          "billsExcludingDebts" : "1450.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "1450.0000",
+          "left" : "1750.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "scenario" : {
+          "income" : "3600.0000",
+          "billsExcludingDebts" : "1450.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "1450.0000",
+          "left" : "2150.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "difference" : {
+          "income" : "400.0000",
+          "billsExcludingDebts" : "0.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "0.0000",
+          "left" : "400.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        }
+      } ],
+      "realDebtFree" : null,
+      "scenarioDebtFree" : null
     }
   }, {
     "state" : "raise-added",
@@ -3227,7 +4546,8 @@
         "scenario" : "1450.0000",
         "mark" : null,
         "debtRemoved" : null,
-        "pausedFrom" : null
+        "pausedFrom" : null,
+        "needsLook" : false
       } ],
       "income" : [ {
         "id" : "inc-salary",
@@ -3236,7 +4556,8 @@
         "scenario" : "3200.0000",
         "mark" : "EDITED",
         "debtRemoved" : null,
-        "pausedFrom" : null
+        "pausedFrom" : null,
+        "needsLook" : false
       } ],
       "envelopes" : [ {
         "id" : "env-2026-09-01-groceries",
@@ -3245,13 +4566,15 @@
         "scenario" : "600.0000",
         "mark" : null,
         "debtRemoved" : null,
-        "pausedFrom" : null
+        "pausedFrom" : null,
+        "needsLook" : false
       } ],
       "goals" : [ ],
       "debtPlanExtra" : {
         "real" : "0.0000",
         "scenario" : "0.0000",
-        "mark" : null
+        "mark" : null,
+        "needsLook" : false
       },
       "changes" : [ {
         "id" : "chg-1-edit",
@@ -3320,7 +4643,8 @@
         "scenario" : "1450.0000",
         "mark" : null,
         "debtRemoved" : null,
-        "pausedFrom" : null
+        "pausedFrom" : null,
+        "needsLook" : false
       } ],
       "income" : [ {
         "id" : "inc-salary",
@@ -3329,14 +4653,16 @@
         "scenario" : "3600.0000",
         "mark" : "EDITED",
         "debtRemoved" : null,
-        "pausedFrom" : null
+        "pausedFrom" : null,
+        "needsLook" : false
       } ],
       "envelopes" : [ ],
       "goals" : [ ],
       "debtPlanExtra" : {
         "real" : "0.0000",
         "scenario" : "0.0000",
-        "mark" : null
+        "mark" : null,
+        "needsLook" : false
       },
       "changes" : [ {
         "id" : "chg-1-edit",
@@ -3405,7 +4731,8 @@
         "scenario" : "1450.0000",
         "mark" : null,
         "debtRemoved" : null,
-        "pausedFrom" : null
+        "pausedFrom" : null,
+        "needsLook" : false
       } ],
       "income" : [ {
         "id" : "inc-salary",
@@ -3414,14 +4741,16 @@
         "scenario" : "3600.0000",
         "mark" : "EDITED",
         "debtRemoved" : null,
-        "pausedFrom" : null
+        "pausedFrom" : null,
+        "needsLook" : false
       } ],
       "envelopes" : [ ],
       "goals" : [ ],
       "debtPlanExtra" : {
         "real" : "0.0000",
         "scenario" : "0.0000",
-        "mark" : null
+        "mark" : null,
+        "needsLook" : false
       },
       "changes" : [ {
         "id" : "chg-1-edit",
@@ -4162,7 +5491,8 @@
         "scenario" : "1450.0000",
         "mark" : null,
         "debtRemoved" : null,
-        "pausedFrom" : null
+        "pausedFrom" : null,
+        "needsLook" : false
       }, {
         "id" : "gen-0004",
         "name" : "Gym",
@@ -4170,7 +5500,8 @@
         "scenario" : "45.0000",
         "mark" : "ADDED",
         "debtRemoved" : null,
-        "pausedFrom" : null
+        "pausedFrom" : null,
+        "needsLook" : false
       } ],
       "income" : [ {
         "id" : "inc-salary",
@@ -4179,7 +5510,8 @@
         "scenario" : "3200.0000",
         "mark" : "EDITED",
         "debtRemoved" : null,
-        "pausedFrom" : null
+        "pausedFrom" : null,
+        "needsLook" : false
       } ],
       "envelopes" : [ {
         "id" : "env-2026-09-01-groceries",
@@ -4188,13 +5520,15 @@
         "scenario" : "600.0000",
         "mark" : null,
         "debtRemoved" : null,
-        "pausedFrom" : null
+        "pausedFrom" : null,
+        "needsLook" : false
       } ],
       "goals" : [ ],
       "debtPlanExtra" : {
         "real" : "0.0000",
         "scenario" : "0.0000",
-        "mark" : null
+        "mark" : null,
+        "needsLook" : false
       },
       "changes" : [ {
         "id" : "chg-1-edit",
@@ -4230,6 +5564,439 @@
         "debtRemoved" : null
       } ],
       "note" : null
+    }
+  }, {
+    "state" : "bill-and-extra-added",
+    "method" : "GET",
+    "path" : "/api/scenarios/scn-raise-in-october/months",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "currency" : "USD",
+      "months" : [ {
+        "month" : "2026-09",
+        "real" : {
+          "income" : "3200.0000",
+          "billsExcludingDebts" : "1450.0000",
+          "envelopesAllocated" : "600.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "2050.0000",
+          "left" : "1150.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "scenario" : {
+          "income" : "3200.0000",
+          "billsExcludingDebts" : "1495.0000",
+          "envelopesAllocated" : "600.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "2095.0000",
+          "left" : "1105.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "difference" : {
+          "income" : "0.0000",
+          "billsExcludingDebts" : "45.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "45.0000",
+          "left" : "-45.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        }
+      }, {
+        "month" : "2026-10",
+        "real" : {
+          "income" : "3200.0000",
+          "billsExcludingDebts" : "1450.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "1450.0000",
+          "left" : "1750.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "scenario" : {
+          "income" : "3600.0000",
+          "billsExcludingDebts" : "1495.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "1495.0000",
+          "left" : "2105.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "difference" : {
+          "income" : "400.0000",
+          "billsExcludingDebts" : "45.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "45.0000",
+          "left" : "355.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        }
+      }, {
+        "month" : "2026-11",
+        "real" : {
+          "income" : "3200.0000",
+          "billsExcludingDebts" : "1450.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "1450.0000",
+          "left" : "1750.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "scenario" : {
+          "income" : "3600.0000",
+          "billsExcludingDebts" : "1495.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "1495.0000",
+          "left" : "2105.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "difference" : {
+          "income" : "400.0000",
+          "billsExcludingDebts" : "45.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "45.0000",
+          "left" : "355.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        }
+      }, {
+        "month" : "2026-12",
+        "real" : {
+          "income" : "3200.0000",
+          "billsExcludingDebts" : "1450.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "1450.0000",
+          "left" : "1750.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "scenario" : {
+          "income" : "3600.0000",
+          "billsExcludingDebts" : "1495.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "1495.0000",
+          "left" : "2105.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "difference" : {
+          "income" : "400.0000",
+          "billsExcludingDebts" : "45.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "45.0000",
+          "left" : "355.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        }
+      }, {
+        "month" : "2027-01",
+        "real" : {
+          "income" : "3200.0000",
+          "billsExcludingDebts" : "1450.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "1450.0000",
+          "left" : "1750.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "scenario" : {
+          "income" : "3600.0000",
+          "billsExcludingDebts" : "1495.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "1495.0000",
+          "left" : "2105.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "difference" : {
+          "income" : "400.0000",
+          "billsExcludingDebts" : "45.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "45.0000",
+          "left" : "355.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        }
+      }, {
+        "month" : "2027-02",
+        "real" : {
+          "income" : "3200.0000",
+          "billsExcludingDebts" : "1450.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "1450.0000",
+          "left" : "1750.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "scenario" : {
+          "income" : "3600.0000",
+          "billsExcludingDebts" : "1495.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "1495.0000",
+          "left" : "2105.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "difference" : {
+          "income" : "400.0000",
+          "billsExcludingDebts" : "45.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "45.0000",
+          "left" : "355.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        }
+      }, {
+        "month" : "2027-03",
+        "real" : {
+          "income" : "3200.0000",
+          "billsExcludingDebts" : "1450.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "1450.0000",
+          "left" : "1750.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "scenario" : {
+          "income" : "3600.0000",
+          "billsExcludingDebts" : "1495.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "1495.0000",
+          "left" : "2105.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "difference" : {
+          "income" : "400.0000",
+          "billsExcludingDebts" : "45.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "45.0000",
+          "left" : "355.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        }
+      }, {
+        "month" : "2027-04",
+        "real" : {
+          "income" : "3200.0000",
+          "billsExcludingDebts" : "1450.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "1450.0000",
+          "left" : "1750.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "scenario" : {
+          "income" : "3600.0000",
+          "billsExcludingDebts" : "1495.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "1495.0000",
+          "left" : "2105.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "difference" : {
+          "income" : "400.0000",
+          "billsExcludingDebts" : "45.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "45.0000",
+          "left" : "355.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        }
+      }, {
+        "month" : "2027-05",
+        "real" : {
+          "income" : "3200.0000",
+          "billsExcludingDebts" : "1450.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "1450.0000",
+          "left" : "1750.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "scenario" : {
+          "income" : "3600.0000",
+          "billsExcludingDebts" : "1495.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "1495.0000",
+          "left" : "2105.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "difference" : {
+          "income" : "400.0000",
+          "billsExcludingDebts" : "45.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "45.0000",
+          "left" : "355.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        }
+      }, {
+        "month" : "2027-06",
+        "real" : {
+          "income" : "3200.0000",
+          "billsExcludingDebts" : "1450.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "1450.0000",
+          "left" : "1750.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "scenario" : {
+          "income" : "3600.0000",
+          "billsExcludingDebts" : "1495.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "1495.0000",
+          "left" : "2105.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "difference" : {
+          "income" : "400.0000",
+          "billsExcludingDebts" : "45.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "45.0000",
+          "left" : "355.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        }
+      }, {
+        "month" : "2027-07",
+        "real" : {
+          "income" : "3200.0000",
+          "billsExcludingDebts" : "1450.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "1450.0000",
+          "left" : "1750.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "scenario" : {
+          "income" : "3600.0000",
+          "billsExcludingDebts" : "1495.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "1495.0000",
+          "left" : "2105.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "difference" : {
+          "income" : "400.0000",
+          "billsExcludingDebts" : "45.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "45.0000",
+          "left" : "355.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        }
+      }, {
+        "month" : "2027-08",
+        "real" : {
+          "income" : "3200.0000",
+          "billsExcludingDebts" : "1450.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "1450.0000",
+          "left" : "1750.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "scenario" : {
+          "income" : "3600.0000",
+          "billsExcludingDebts" : "1495.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "1495.0000",
+          "left" : "2105.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "difference" : {
+          "income" : "400.0000",
+          "billsExcludingDebts" : "45.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "45.0000",
+          "left" : "355.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        }
+      } ],
+      "realDebtFree" : null,
+      "scenarioDebtFree" : null
     }
   }, {
     "state" : "bill-and-extra-added",
@@ -4281,7 +6048,8 @@
         "scenario" : "1450.0000",
         "mark" : null,
         "debtRemoved" : null,
-        "pausedFrom" : null
+        "pausedFrom" : null,
+        "needsLook" : false
       }, {
         "id" : "gen-0004",
         "name" : "Gym",
@@ -4289,7 +6057,8 @@
         "scenario" : "45.0000",
         "mark" : "ADDED",
         "debtRemoved" : null,
-        "pausedFrom" : null
+        "pausedFrom" : null,
+        "needsLook" : false
       } ],
       "income" : [ {
         "id" : "inc-salary",
@@ -4298,7 +6067,8 @@
         "scenario" : "3200.0000",
         "mark" : "EDITED",
         "debtRemoved" : null,
-        "pausedFrom" : null
+        "pausedFrom" : null,
+        "needsLook" : false
       } ],
       "envelopes" : [ {
         "id" : "env-2026-09-01-groceries",
@@ -4307,13 +6077,15 @@
         "scenario" : "600.0000",
         "mark" : null,
         "debtRemoved" : null,
-        "pausedFrom" : null
+        "pausedFrom" : null,
+        "needsLook" : false
       } ],
       "goals" : [ ],
       "debtPlanExtra" : {
         "real" : "0.0000",
         "scenario" : "0.0000",
-        "mark" : null
+        "mark" : null,
+        "needsLook" : false
       },
       "changes" : [ {
         "id" : "chg-1-edit",
@@ -4400,7 +6172,8 @@
         "scenario" : "1450.0000",
         "mark" : null,
         "debtRemoved" : null,
-        "pausedFrom" : null
+        "pausedFrom" : null,
+        "needsLook" : false
       }, {
         "id" : "gen-0004",
         "name" : "Gym",
@@ -4408,7 +6181,8 @@
         "scenario" : "45.0000",
         "mark" : "ADDED",
         "debtRemoved" : null,
-        "pausedFrom" : null
+        "pausedFrom" : null,
+        "needsLook" : false
       } ],
       "income" : [ {
         "id" : "inc-salary",
@@ -4417,14 +6191,16 @@
         "scenario" : "3600.0000",
         "mark" : "EDITED",
         "debtRemoved" : null,
-        "pausedFrom" : null
+        "pausedFrom" : null,
+        "needsLook" : false
       } ],
       "envelopes" : [ ],
       "goals" : [ ],
       "debtPlanExtra" : {
         "real" : "0.0000",
         "scenario" : "0.0000",
-        "mark" : null
+        "mark" : null,
+        "needsLook" : false
       },
       "changes" : [ {
         "id" : "chg-1-edit",
@@ -5282,7 +7058,8 @@
         "scenario" : "1450.0000",
         "mark" : null,
         "debtRemoved" : null,
-        "pausedFrom" : null
+        "pausedFrom" : null,
+        "needsLook" : false
       }, {
         "id" : "gen-0004",
         "name" : "Gym",
@@ -5290,7 +7067,8 @@
         "scenario" : "45.0000",
         "mark" : "ADDED",
         "debtRemoved" : null,
-        "pausedFrom" : null
+        "pausedFrom" : null,
+        "needsLook" : false
       } ],
       "income" : [ {
         "id" : "inc-salary",
@@ -5299,7 +7077,8 @@
         "scenario" : "3200.0000",
         "mark" : null,
         "debtRemoved" : null,
-        "pausedFrom" : null
+        "pausedFrom" : null,
+        "needsLook" : false
       } ],
       "envelopes" : [ {
         "id" : "env-2026-09-01-groceries",
@@ -5308,13 +7087,15 @@
         "scenario" : "600.0000",
         "mark" : null,
         "debtRemoved" : null,
-        "pausedFrom" : null
+        "pausedFrom" : null,
+        "needsLook" : false
       } ],
       "goals" : [ ],
       "debtPlanExtra" : {
         "real" : "0.0000",
         "scenario" : "0.0000",
-        "mark" : null
+        "mark" : null,
+        "needsLook" : false
       },
       "changes" : [ {
         "id" : "chg-2-add",
@@ -5336,6 +7117,439 @@
         "debtRemoved" : null
       } ],
       "note" : null
+    }
+  }, {
+    "state" : "raise-applied",
+    "method" : "GET",
+    "path" : "/api/scenarios/scn-raise-in-october/months",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "currency" : "USD",
+      "months" : [ {
+        "month" : "2026-09",
+        "real" : {
+          "income" : "3200.0000",
+          "billsExcludingDebts" : "1450.0000",
+          "envelopesAllocated" : "600.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "2050.0000",
+          "left" : "1150.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "scenario" : {
+          "income" : "3200.0000",
+          "billsExcludingDebts" : "1495.0000",
+          "envelopesAllocated" : "600.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "2095.0000",
+          "left" : "1105.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "difference" : {
+          "income" : "0.0000",
+          "billsExcludingDebts" : "45.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "45.0000",
+          "left" : "-45.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        }
+      }, {
+        "month" : "2026-10",
+        "real" : {
+          "income" : "3600.0000",
+          "billsExcludingDebts" : "1450.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "1450.0000",
+          "left" : "2150.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "scenario" : {
+          "income" : "3600.0000",
+          "billsExcludingDebts" : "1495.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "1495.0000",
+          "left" : "2105.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "difference" : {
+          "income" : "0.0000",
+          "billsExcludingDebts" : "45.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "45.0000",
+          "left" : "-45.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        }
+      }, {
+        "month" : "2026-11",
+        "real" : {
+          "income" : "3600.0000",
+          "billsExcludingDebts" : "1450.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "1450.0000",
+          "left" : "2150.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "scenario" : {
+          "income" : "3600.0000",
+          "billsExcludingDebts" : "1495.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "1495.0000",
+          "left" : "2105.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "difference" : {
+          "income" : "0.0000",
+          "billsExcludingDebts" : "45.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "45.0000",
+          "left" : "-45.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        }
+      }, {
+        "month" : "2026-12",
+        "real" : {
+          "income" : "3600.0000",
+          "billsExcludingDebts" : "1450.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "1450.0000",
+          "left" : "2150.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "scenario" : {
+          "income" : "3600.0000",
+          "billsExcludingDebts" : "1495.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "1495.0000",
+          "left" : "2105.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "difference" : {
+          "income" : "0.0000",
+          "billsExcludingDebts" : "45.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "45.0000",
+          "left" : "-45.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        }
+      }, {
+        "month" : "2027-01",
+        "real" : {
+          "income" : "3600.0000",
+          "billsExcludingDebts" : "1450.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "1450.0000",
+          "left" : "2150.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "scenario" : {
+          "income" : "3600.0000",
+          "billsExcludingDebts" : "1495.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "1495.0000",
+          "left" : "2105.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "difference" : {
+          "income" : "0.0000",
+          "billsExcludingDebts" : "45.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "45.0000",
+          "left" : "-45.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        }
+      }, {
+        "month" : "2027-02",
+        "real" : {
+          "income" : "3600.0000",
+          "billsExcludingDebts" : "1450.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "1450.0000",
+          "left" : "2150.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "scenario" : {
+          "income" : "3600.0000",
+          "billsExcludingDebts" : "1495.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "1495.0000",
+          "left" : "2105.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "difference" : {
+          "income" : "0.0000",
+          "billsExcludingDebts" : "45.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "45.0000",
+          "left" : "-45.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        }
+      }, {
+        "month" : "2027-03",
+        "real" : {
+          "income" : "3600.0000",
+          "billsExcludingDebts" : "1450.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "1450.0000",
+          "left" : "2150.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "scenario" : {
+          "income" : "3600.0000",
+          "billsExcludingDebts" : "1495.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "1495.0000",
+          "left" : "2105.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "difference" : {
+          "income" : "0.0000",
+          "billsExcludingDebts" : "45.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "45.0000",
+          "left" : "-45.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        }
+      }, {
+        "month" : "2027-04",
+        "real" : {
+          "income" : "3600.0000",
+          "billsExcludingDebts" : "1450.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "1450.0000",
+          "left" : "2150.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "scenario" : {
+          "income" : "3600.0000",
+          "billsExcludingDebts" : "1495.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "1495.0000",
+          "left" : "2105.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "difference" : {
+          "income" : "0.0000",
+          "billsExcludingDebts" : "45.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "45.0000",
+          "left" : "-45.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        }
+      }, {
+        "month" : "2027-05",
+        "real" : {
+          "income" : "3600.0000",
+          "billsExcludingDebts" : "1450.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "1450.0000",
+          "left" : "2150.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "scenario" : {
+          "income" : "3600.0000",
+          "billsExcludingDebts" : "1495.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "1495.0000",
+          "left" : "2105.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "difference" : {
+          "income" : "0.0000",
+          "billsExcludingDebts" : "45.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "45.0000",
+          "left" : "-45.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        }
+      }, {
+        "month" : "2027-06",
+        "real" : {
+          "income" : "3600.0000",
+          "billsExcludingDebts" : "1450.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "1450.0000",
+          "left" : "2150.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "scenario" : {
+          "income" : "3600.0000",
+          "billsExcludingDebts" : "1495.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "1495.0000",
+          "left" : "2105.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "difference" : {
+          "income" : "0.0000",
+          "billsExcludingDebts" : "45.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "45.0000",
+          "left" : "-45.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        }
+      }, {
+        "month" : "2027-07",
+        "real" : {
+          "income" : "3600.0000",
+          "billsExcludingDebts" : "1450.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "1450.0000",
+          "left" : "2150.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "scenario" : {
+          "income" : "3600.0000",
+          "billsExcludingDebts" : "1495.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "1495.0000",
+          "left" : "2105.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "difference" : {
+          "income" : "0.0000",
+          "billsExcludingDebts" : "45.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "45.0000",
+          "left" : "-45.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        }
+      }, {
+        "month" : "2027-08",
+        "real" : {
+          "income" : "3600.0000",
+          "billsExcludingDebts" : "1450.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "1450.0000",
+          "left" : "2150.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "scenario" : {
+          "income" : "3600.0000",
+          "billsExcludingDebts" : "1495.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "1495.0000",
+          "left" : "2105.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "difference" : {
+          "income" : "0.0000",
+          "billsExcludingDebts" : "45.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "45.0000",
+          "left" : "-45.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        }
+      } ],
+      "realDebtFree" : null,
+      "scenarioDebtFree" : null
     }
   }, {
     "state" : "raise-applied",
@@ -5387,7 +7601,8 @@
         "scenario" : "1450.0000",
         "mark" : null,
         "debtRemoved" : null,
-        "pausedFrom" : null
+        "pausedFrom" : null,
+        "needsLook" : false
       }, {
         "id" : "gen-0004",
         "name" : "Gym",
@@ -5395,7 +7610,8 @@
         "scenario" : "45.0000",
         "mark" : "ADDED",
         "debtRemoved" : null,
-        "pausedFrom" : null
+        "pausedFrom" : null,
+        "needsLook" : false
       } ],
       "income" : [ {
         "id" : "inc-salary",
@@ -5404,7 +7620,8 @@
         "scenario" : "3200.0000",
         "mark" : null,
         "debtRemoved" : null,
-        "pausedFrom" : null
+        "pausedFrom" : null,
+        "needsLook" : false
       } ],
       "envelopes" : [ {
         "id" : "env-2026-09-01-groceries",
@@ -5413,13 +7630,15 @@
         "scenario" : "600.0000",
         "mark" : null,
         "debtRemoved" : null,
-        "pausedFrom" : null
+        "pausedFrom" : null,
+        "needsLook" : false
       } ],
       "goals" : [ ],
       "debtPlanExtra" : {
         "real" : "0.0000",
         "scenario" : "0.0000",
-        "mark" : null
+        "mark" : null,
+        "needsLook" : false
       },
       "changes" : [ {
         "id" : "chg-2-add",
@@ -5492,7 +7711,8 @@
         "scenario" : "1450.0000",
         "mark" : null,
         "debtRemoved" : null,
-        "pausedFrom" : null
+        "pausedFrom" : null,
+        "needsLook" : false
       }, {
         "id" : "gen-0004",
         "name" : "Gym",
@@ -5500,7 +7720,8 @@
         "scenario" : "45.0000",
         "mark" : "ADDED",
         "debtRemoved" : null,
-        "pausedFrom" : null
+        "pausedFrom" : null,
+        "needsLook" : false
       } ],
       "income" : [ {
         "id" : "inc-salary",
@@ -5509,14 +7730,16 @@
         "scenario" : "3600.0000",
         "mark" : null,
         "debtRemoved" : null,
-        "pausedFrom" : null
+        "pausedFrom" : null,
+        "needsLook" : false
       } ],
       "envelopes" : [ ],
       "goals" : [ ],
       "debtPlanExtra" : {
         "real" : "0.0000",
         "scenario" : "0.0000",
-        "mark" : null
+        "mark" : null,
+        "needsLook" : false
       },
       "changes" : [ {
         "id" : "chg-2-add",
@@ -6450,7 +8673,8 @@
         "scenario" : "1450.0000",
         "mark" : null,
         "debtRemoved" : null,
-        "pausedFrom" : null
+        "pausedFrom" : null,
+        "needsLook" : false
       } ],
       "income" : [ {
         "id" : "inc-salary",
@@ -6459,7 +8683,8 @@
         "scenario" : "3200.0000",
         "mark" : null,
         "debtRemoved" : null,
-        "pausedFrom" : null
+        "pausedFrom" : null,
+        "needsLook" : false
       } ],
       "envelopes" : [ {
         "id" : "env-2026-09-01-groceries",
@@ -6468,7 +8693,8 @@
         "scenario" : "600.0000",
         "mark" : null,
         "debtRemoved" : null,
-        "pausedFrom" : null
+        "pausedFrom" : null,
+        "needsLook" : false
       } ],
       "goals" : [ {
         "id" : "goal-japan",
@@ -6477,7 +8703,8 @@
         "scenario" : "110.0000",
         "mark" : "EDITED",
         "debtRemoved" : null,
-        "pausedFrom" : null
+        "pausedFrom" : null,
+        "needsLook" : false
       }, {
         "id" : "goal-roof",
         "name" : "Roof",
@@ -6485,12 +8712,14 @@
         "scenario" : "75.0000",
         "mark" : "EDITED",
         "debtRemoved" : null,
-        "pausedFrom" : null
+        "pausedFrom" : null,
+        "needsLook" : false
       } ],
       "debtPlanExtra" : {
         "real" : "0.0000",
         "scenario" : "0.0000",
-        "mark" : null
+        "mark" : null,
+        "needsLook" : false
       },
       "changes" : [ {
         "id" : "chg-1-edit-2",
@@ -6522,6 +8751,439 @@
         "debtRemoved" : null
       } ],
       "note" : null
+    }
+  }, {
+    "state" : "goal-changes-added",
+    "method" : "GET",
+    "path" : "/api/scenarios/scn-save-a-little-less/months",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "currency" : "USD",
+      "months" : [ {
+        "month" : "2026-09",
+        "real" : {
+          "income" : "3200.0000",
+          "billsExcludingDebts" : "1450.0000",
+          "envelopesAllocated" : "600.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "185.0000",
+          "committed" : "2235.0000",
+          "left" : "965.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "scenario" : {
+          "income" : "3200.0000",
+          "billsExcludingDebts" : "1450.0000",
+          "envelopesAllocated" : "600.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "185.0000",
+          "committed" : "2235.0000",
+          "left" : "965.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "difference" : {
+          "income" : "0.0000",
+          "billsExcludingDebts" : "0.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "0.0000",
+          "left" : "0.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        }
+      }, {
+        "month" : "2026-10",
+        "real" : {
+          "income" : "3600.0000",
+          "billsExcludingDebts" : "1450.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "185.0000",
+          "committed" : "1635.0000",
+          "left" : "1965.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "scenario" : {
+          "income" : "3600.0000",
+          "billsExcludingDebts" : "1450.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "135.0000",
+          "committed" : "1585.0000",
+          "left" : "2015.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "difference" : {
+          "income" : "0.0000",
+          "billsExcludingDebts" : "0.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "-50.0000",
+          "committed" : "-50.0000",
+          "left" : "50.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        }
+      }, {
+        "month" : "2026-11",
+        "real" : {
+          "income" : "3600.0000",
+          "billsExcludingDebts" : "1450.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "185.0000",
+          "committed" : "1635.0000",
+          "left" : "1965.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "scenario" : {
+          "income" : "3600.0000",
+          "billsExcludingDebts" : "1450.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "60.0000",
+          "committed" : "1510.0000",
+          "left" : "2090.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "difference" : {
+          "income" : "0.0000",
+          "billsExcludingDebts" : "0.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "-125.0000",
+          "committed" : "-125.0000",
+          "left" : "125.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        }
+      }, {
+        "month" : "2026-12",
+        "real" : {
+          "income" : "3600.0000",
+          "billsExcludingDebts" : "1450.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "185.0000",
+          "committed" : "1635.0000",
+          "left" : "1965.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "scenario" : {
+          "income" : "3600.0000",
+          "billsExcludingDebts" : "1450.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "60.0000",
+          "committed" : "1510.0000",
+          "left" : "2090.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "difference" : {
+          "income" : "0.0000",
+          "billsExcludingDebts" : "0.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "-125.0000",
+          "committed" : "-125.0000",
+          "left" : "125.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        }
+      }, {
+        "month" : "2027-01",
+        "real" : {
+          "income" : "3600.0000",
+          "billsExcludingDebts" : "1450.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "185.0000",
+          "committed" : "1635.0000",
+          "left" : "1965.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "scenario" : {
+          "income" : "3600.0000",
+          "billsExcludingDebts" : "1450.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "60.0000",
+          "committed" : "1510.0000",
+          "left" : "2090.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "difference" : {
+          "income" : "0.0000",
+          "billsExcludingDebts" : "0.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "-125.0000",
+          "committed" : "-125.0000",
+          "left" : "125.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        }
+      }, {
+        "month" : "2027-02",
+        "real" : {
+          "income" : "3600.0000",
+          "billsExcludingDebts" : "1450.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "185.0000",
+          "committed" : "1635.0000",
+          "left" : "1965.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "scenario" : {
+          "income" : "3600.0000",
+          "billsExcludingDebts" : "1450.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "60.0000",
+          "committed" : "1510.0000",
+          "left" : "2090.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "difference" : {
+          "income" : "0.0000",
+          "billsExcludingDebts" : "0.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "-125.0000",
+          "committed" : "-125.0000",
+          "left" : "125.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        }
+      }, {
+        "month" : "2027-03",
+        "real" : {
+          "income" : "3600.0000",
+          "billsExcludingDebts" : "1450.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "185.0000",
+          "committed" : "1635.0000",
+          "left" : "1965.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "scenario" : {
+          "income" : "3600.0000",
+          "billsExcludingDebts" : "1450.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "60.0000",
+          "committed" : "1510.0000",
+          "left" : "2090.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "difference" : {
+          "income" : "0.0000",
+          "billsExcludingDebts" : "0.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "-125.0000",
+          "committed" : "-125.0000",
+          "left" : "125.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        }
+      }, {
+        "month" : "2027-04",
+        "real" : {
+          "income" : "3600.0000",
+          "billsExcludingDebts" : "1450.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "185.0000",
+          "committed" : "1635.0000",
+          "left" : "1965.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "scenario" : {
+          "income" : "3600.0000",
+          "billsExcludingDebts" : "1450.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "60.0000",
+          "committed" : "1510.0000",
+          "left" : "2090.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "difference" : {
+          "income" : "0.0000",
+          "billsExcludingDebts" : "0.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "-125.0000",
+          "committed" : "-125.0000",
+          "left" : "125.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        }
+      }, {
+        "month" : "2027-05",
+        "real" : {
+          "income" : "3600.0000",
+          "billsExcludingDebts" : "1450.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "185.0000",
+          "committed" : "1635.0000",
+          "left" : "1965.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "scenario" : {
+          "income" : "3600.0000",
+          "billsExcludingDebts" : "1450.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "60.0000",
+          "committed" : "1510.0000",
+          "left" : "2090.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "difference" : {
+          "income" : "0.0000",
+          "billsExcludingDebts" : "0.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "-125.0000",
+          "committed" : "-125.0000",
+          "left" : "125.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        }
+      }, {
+        "month" : "2027-06",
+        "real" : {
+          "income" : "3600.0000",
+          "billsExcludingDebts" : "1450.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "185.0000",
+          "committed" : "1635.0000",
+          "left" : "1965.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "scenario" : {
+          "income" : "3600.0000",
+          "billsExcludingDebts" : "1450.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "60.0000",
+          "committed" : "1510.0000",
+          "left" : "2090.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "difference" : {
+          "income" : "0.0000",
+          "billsExcludingDebts" : "0.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "-125.0000",
+          "committed" : "-125.0000",
+          "left" : "125.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        }
+      }, {
+        "month" : "2027-07",
+        "real" : {
+          "income" : "3600.0000",
+          "billsExcludingDebts" : "1450.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "185.0000",
+          "committed" : "1635.0000",
+          "left" : "1965.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "scenario" : {
+          "income" : "3600.0000",
+          "billsExcludingDebts" : "1450.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "60.0000",
+          "committed" : "1510.0000",
+          "left" : "2090.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "difference" : {
+          "income" : "0.0000",
+          "billsExcludingDebts" : "0.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "-125.0000",
+          "committed" : "-125.0000",
+          "left" : "125.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        }
+      }, {
+        "month" : "2027-08",
+        "real" : {
+          "income" : "3600.0000",
+          "billsExcludingDebts" : "1450.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "185.0000",
+          "committed" : "1635.0000",
+          "left" : "1965.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "scenario" : {
+          "income" : "3600.0000",
+          "billsExcludingDebts" : "1450.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "60.0000",
+          "committed" : "1510.0000",
+          "left" : "2090.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "difference" : {
+          "income" : "0.0000",
+          "billsExcludingDebts" : "0.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "-125.0000",
+          "committed" : "-125.0000",
+          "left" : "125.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        }
+      } ],
+      "realDebtFree" : null,
+      "scenarioDebtFree" : null
     }
   }, {
     "state" : "goal-changes-added",
@@ -6573,7 +9235,8 @@
         "scenario" : "1450.0000",
         "mark" : null,
         "debtRemoved" : null,
-        "pausedFrom" : null
+        "pausedFrom" : null,
+        "needsLook" : false
       } ],
       "income" : [ {
         "id" : "inc-salary",
@@ -6582,7 +9245,8 @@
         "scenario" : "3200.0000",
         "mark" : null,
         "debtRemoved" : null,
-        "pausedFrom" : null
+        "pausedFrom" : null,
+        "needsLook" : false
       } ],
       "envelopes" : [ {
         "id" : "env-2026-09-01-groceries",
@@ -6591,7 +9255,8 @@
         "scenario" : "600.0000",
         "mark" : null,
         "debtRemoved" : null,
-        "pausedFrom" : null
+        "pausedFrom" : null,
+        "needsLook" : false
       } ],
       "goals" : [ {
         "id" : "goal-japan",
@@ -6600,7 +9265,8 @@
         "scenario" : "110.0000",
         "mark" : "EDITED",
         "debtRemoved" : null,
-        "pausedFrom" : null
+        "pausedFrom" : null,
+        "needsLook" : false
       }, {
         "id" : "goal-roof",
         "name" : "Roof",
@@ -6608,12 +9274,14 @@
         "scenario" : "75.0000",
         "mark" : "EDITED",
         "debtRemoved" : null,
-        "pausedFrom" : null
+        "pausedFrom" : null,
+        "needsLook" : false
       } ],
       "debtPlanExtra" : {
         "real" : "0.0000",
         "scenario" : "0.0000",
-        "mark" : null
+        "mark" : null,
+        "needsLook" : false
       },
       "changes" : [ {
         "id" : "chg-1-edit-2",
@@ -7319,7 +9987,8 @@
         "scenario" : "1450.0000",
         "mark" : null,
         "debtRemoved" : null,
-        "pausedFrom" : null
+        "pausedFrom" : null,
+        "needsLook" : false
       } ],
       "income" : [ {
         "id" : "inc-salary",
@@ -7328,7 +9997,8 @@
         "scenario" : "3200.0000",
         "mark" : null,
         "debtRemoved" : null,
-        "pausedFrom" : null
+        "pausedFrom" : null,
+        "needsLook" : false
       } ],
       "envelopes" : [ {
         "id" : "env-2026-09-01-groceries",
@@ -7337,7 +10007,8 @@
         "scenario" : "600.0000",
         "mark" : null,
         "debtRemoved" : null,
-        "pausedFrom" : null
+        "pausedFrom" : null,
+        "needsLook" : false
       } ],
       "goals" : [ {
         "id" : "goal-japan",
@@ -7346,7 +10017,8 @@
         "scenario" : "110.0000",
         "mark" : "EDITED",
         "debtRemoved" : null,
-        "pausedFrom" : null
+        "pausedFrom" : null,
+        "needsLook" : false
       }, {
         "id" : "goal-roof",
         "name" : "Roof",
@@ -7354,12 +10026,14 @@
         "scenario" : "75.0000",
         "mark" : "EDITED",
         "debtRemoved" : null,
-        "pausedFrom" : null
+        "pausedFrom" : null,
+        "needsLook" : false
       } ],
       "debtPlanExtra" : {
         "real" : "0.0000",
         "scenario" : "0.0000",
-        "mark" : null
+        "mark" : null,
+        "needsLook" : false
       },
       "changes" : [ {
         "id" : "chg-1-edit-2",
@@ -7391,6 +10065,439 @@
         "debtRemoved" : null
       } ],
       "note" : null
+    }
+  }, {
+    "state" : "goal-changes-added",
+    "method" : "GET",
+    "path" : "/api/scenarios/scn-save-a-little-less/months",
+    "auth" : "viewer",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "currency" : "USD",
+      "months" : [ {
+        "month" : "2026-09",
+        "real" : {
+          "income" : "3200.0000",
+          "billsExcludingDebts" : "1450.0000",
+          "envelopesAllocated" : "600.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "185.0000",
+          "committed" : "2235.0000",
+          "left" : "965.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "scenario" : {
+          "income" : "3200.0000",
+          "billsExcludingDebts" : "1450.0000",
+          "envelopesAllocated" : "600.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "185.0000",
+          "committed" : "2235.0000",
+          "left" : "965.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "difference" : {
+          "income" : "0.0000",
+          "billsExcludingDebts" : "0.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "0.0000",
+          "left" : "0.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        }
+      }, {
+        "month" : "2026-10",
+        "real" : {
+          "income" : "3600.0000",
+          "billsExcludingDebts" : "1450.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "185.0000",
+          "committed" : "1635.0000",
+          "left" : "1965.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "scenario" : {
+          "income" : "3600.0000",
+          "billsExcludingDebts" : "1450.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "135.0000",
+          "committed" : "1585.0000",
+          "left" : "2015.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "difference" : {
+          "income" : "0.0000",
+          "billsExcludingDebts" : "0.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "-50.0000",
+          "committed" : "-50.0000",
+          "left" : "50.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        }
+      }, {
+        "month" : "2026-11",
+        "real" : {
+          "income" : "3600.0000",
+          "billsExcludingDebts" : "1450.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "185.0000",
+          "committed" : "1635.0000",
+          "left" : "1965.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "scenario" : {
+          "income" : "3600.0000",
+          "billsExcludingDebts" : "1450.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "60.0000",
+          "committed" : "1510.0000",
+          "left" : "2090.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "difference" : {
+          "income" : "0.0000",
+          "billsExcludingDebts" : "0.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "-125.0000",
+          "committed" : "-125.0000",
+          "left" : "125.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        }
+      }, {
+        "month" : "2026-12",
+        "real" : {
+          "income" : "3600.0000",
+          "billsExcludingDebts" : "1450.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "185.0000",
+          "committed" : "1635.0000",
+          "left" : "1965.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "scenario" : {
+          "income" : "3600.0000",
+          "billsExcludingDebts" : "1450.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "60.0000",
+          "committed" : "1510.0000",
+          "left" : "2090.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "difference" : {
+          "income" : "0.0000",
+          "billsExcludingDebts" : "0.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "-125.0000",
+          "committed" : "-125.0000",
+          "left" : "125.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        }
+      }, {
+        "month" : "2027-01",
+        "real" : {
+          "income" : "3600.0000",
+          "billsExcludingDebts" : "1450.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "185.0000",
+          "committed" : "1635.0000",
+          "left" : "1965.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "scenario" : {
+          "income" : "3600.0000",
+          "billsExcludingDebts" : "1450.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "60.0000",
+          "committed" : "1510.0000",
+          "left" : "2090.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "difference" : {
+          "income" : "0.0000",
+          "billsExcludingDebts" : "0.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "-125.0000",
+          "committed" : "-125.0000",
+          "left" : "125.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        }
+      }, {
+        "month" : "2027-02",
+        "real" : {
+          "income" : "3600.0000",
+          "billsExcludingDebts" : "1450.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "185.0000",
+          "committed" : "1635.0000",
+          "left" : "1965.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "scenario" : {
+          "income" : "3600.0000",
+          "billsExcludingDebts" : "1450.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "60.0000",
+          "committed" : "1510.0000",
+          "left" : "2090.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "difference" : {
+          "income" : "0.0000",
+          "billsExcludingDebts" : "0.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "-125.0000",
+          "committed" : "-125.0000",
+          "left" : "125.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        }
+      }, {
+        "month" : "2027-03",
+        "real" : {
+          "income" : "3600.0000",
+          "billsExcludingDebts" : "1450.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "185.0000",
+          "committed" : "1635.0000",
+          "left" : "1965.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "scenario" : {
+          "income" : "3600.0000",
+          "billsExcludingDebts" : "1450.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "60.0000",
+          "committed" : "1510.0000",
+          "left" : "2090.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "difference" : {
+          "income" : "0.0000",
+          "billsExcludingDebts" : "0.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "-125.0000",
+          "committed" : "-125.0000",
+          "left" : "125.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        }
+      }, {
+        "month" : "2027-04",
+        "real" : {
+          "income" : "3600.0000",
+          "billsExcludingDebts" : "1450.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "185.0000",
+          "committed" : "1635.0000",
+          "left" : "1965.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "scenario" : {
+          "income" : "3600.0000",
+          "billsExcludingDebts" : "1450.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "60.0000",
+          "committed" : "1510.0000",
+          "left" : "2090.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "difference" : {
+          "income" : "0.0000",
+          "billsExcludingDebts" : "0.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "-125.0000",
+          "committed" : "-125.0000",
+          "left" : "125.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        }
+      }, {
+        "month" : "2027-05",
+        "real" : {
+          "income" : "3600.0000",
+          "billsExcludingDebts" : "1450.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "185.0000",
+          "committed" : "1635.0000",
+          "left" : "1965.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "scenario" : {
+          "income" : "3600.0000",
+          "billsExcludingDebts" : "1450.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "60.0000",
+          "committed" : "1510.0000",
+          "left" : "2090.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "difference" : {
+          "income" : "0.0000",
+          "billsExcludingDebts" : "0.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "-125.0000",
+          "committed" : "-125.0000",
+          "left" : "125.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        }
+      }, {
+        "month" : "2027-06",
+        "real" : {
+          "income" : "3600.0000",
+          "billsExcludingDebts" : "1450.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "185.0000",
+          "committed" : "1635.0000",
+          "left" : "1965.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "scenario" : {
+          "income" : "3600.0000",
+          "billsExcludingDebts" : "1450.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "60.0000",
+          "committed" : "1510.0000",
+          "left" : "2090.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "difference" : {
+          "income" : "0.0000",
+          "billsExcludingDebts" : "0.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "-125.0000",
+          "committed" : "-125.0000",
+          "left" : "125.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        }
+      }, {
+        "month" : "2027-07",
+        "real" : {
+          "income" : "3600.0000",
+          "billsExcludingDebts" : "1450.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "185.0000",
+          "committed" : "1635.0000",
+          "left" : "1965.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "scenario" : {
+          "income" : "3600.0000",
+          "billsExcludingDebts" : "1450.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "60.0000",
+          "committed" : "1510.0000",
+          "left" : "2090.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "difference" : {
+          "income" : "0.0000",
+          "billsExcludingDebts" : "0.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "-125.0000",
+          "committed" : "-125.0000",
+          "left" : "125.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        }
+      }, {
+        "month" : "2027-08",
+        "real" : {
+          "income" : "3600.0000",
+          "billsExcludingDebts" : "1450.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "185.0000",
+          "committed" : "1635.0000",
+          "left" : "1965.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "scenario" : {
+          "income" : "3600.0000",
+          "billsExcludingDebts" : "1450.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "60.0000",
+          "committed" : "1510.0000",
+          "left" : "2090.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "difference" : {
+          "income" : "0.0000",
+          "billsExcludingDebts" : "0.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "-125.0000",
+          "committed" : "-125.0000",
+          "left" : "125.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        }
+      } ],
+      "realDebtFree" : null,
+      "scenarioDebtFree" : null
     }
   }, {
     "state" : "goal-changes-added",
@@ -7442,7 +10549,8 @@
         "scenario" : "1450.0000",
         "mark" : null,
         "debtRemoved" : null,
-        "pausedFrom" : null
+        "pausedFrom" : null,
+        "needsLook" : false
       } ],
       "income" : [ {
         "id" : "inc-salary",
@@ -7451,7 +10559,8 @@
         "scenario" : "3200.0000",
         "mark" : null,
         "debtRemoved" : null,
-        "pausedFrom" : null
+        "pausedFrom" : null,
+        "needsLook" : false
       } ],
       "envelopes" : [ {
         "id" : "env-2026-09-01-groceries",
@@ -7460,7 +10569,8 @@
         "scenario" : "600.0000",
         "mark" : null,
         "debtRemoved" : null,
-        "pausedFrom" : null
+        "pausedFrom" : null,
+        "needsLook" : false
       } ],
       "goals" : [ {
         "id" : "goal-japan",
@@ -7469,7 +10579,8 @@
         "scenario" : "110.0000",
         "mark" : "EDITED",
         "debtRemoved" : null,
-        "pausedFrom" : null
+        "pausedFrom" : null,
+        "needsLook" : false
       }, {
         "id" : "goal-roof",
         "name" : "Roof",
@@ -7477,12 +10588,14 @@
         "scenario" : "75.0000",
         "mark" : "EDITED",
         "debtRemoved" : null,
-        "pausedFrom" : null
+        "pausedFrom" : null,
+        "needsLook" : false
       } ],
       "debtPlanExtra" : {
         "real" : "0.0000",
         "scenario" : "0.0000",
-        "mark" : null
+        "mark" : null,
+        "needsLook" : false
       },
       "changes" : [ {
         "id" : "chg-1-edit-2",
@@ -7565,7 +10678,8 @@
         "scenario" : "1450.0000",
         "mark" : null,
         "debtRemoved" : null,
-        "pausedFrom" : null
+        "pausedFrom" : null,
+        "needsLook" : false
       } ],
       "income" : [ {
         "id" : "inc-salary",
@@ -7574,7 +10688,8 @@
         "scenario" : "3600.0000",
         "mark" : null,
         "debtRemoved" : null,
-        "pausedFrom" : null
+        "pausedFrom" : null,
+        "needsLook" : false
       } ],
       "envelopes" : [ ],
       "goals" : [ {
@@ -7584,7 +10699,8 @@
         "scenario" : "60.0000",
         "mark" : "EDITED",
         "debtRemoved" : null,
-        "pausedFrom" : null
+        "pausedFrom" : null,
+        "needsLook" : false
       }, {
         "id" : "goal-roof",
         "name" : "Roof",
@@ -7592,12 +10708,14 @@
         "scenario" : "75.0000",
         "mark" : "EDITED",
         "debtRemoved" : null,
-        "pausedFrom" : null
+        "pausedFrom" : null,
+        "needsLook" : false
       } ],
       "debtPlanExtra" : {
         "real" : "0.0000",
         "scenario" : "0.0000",
-        "mark" : null
+        "mark" : null,
+        "needsLook" : false
       },
       "changes" : [ {
         "id" : "chg-1-edit-2",
@@ -7680,7 +10798,8 @@
         "scenario" : "1450.0000",
         "mark" : null,
         "debtRemoved" : null,
-        "pausedFrom" : null
+        "pausedFrom" : null,
+        "needsLook" : false
       } ],
       "income" : [ {
         "id" : "inc-salary",
@@ -7689,7 +10808,8 @@
         "scenario" : "3600.0000",
         "mark" : null,
         "debtRemoved" : null,
-        "pausedFrom" : null
+        "pausedFrom" : null,
+        "needsLook" : false
       } ],
       "envelopes" : [ ],
       "goals" : [ {
@@ -7699,7 +10819,8 @@
         "scenario" : "60.0000",
         "mark" : "EDITED",
         "debtRemoved" : null,
-        "pausedFrom" : null
+        "pausedFrom" : null,
+        "needsLook" : false
       }, {
         "id" : "goal-roof",
         "name" : "Roof",
@@ -7707,12 +10828,14 @@
         "scenario" : "0.0000",
         "mark" : "EDITED",
         "debtRemoved" : null,
-        "pausedFrom" : "2026-11"
+        "pausedFrom" : "2026-11",
+        "needsLook" : false
       } ],
       "debtPlanExtra" : {
         "real" : "0.0000",
         "scenario" : "0.0000",
-        "mark" : null
+        "mark" : null,
+        "needsLook" : false
       },
       "changes" : [ {
         "id" : "chg-1-edit-2",
@@ -8598,7 +11721,8 @@
         "scenario" : "1450.0000",
         "mark" : null,
         "debtRemoved" : null,
-        "pausedFrom" : null
+        "pausedFrom" : null,
+        "needsLook" : false
       } ],
       "income" : [ {
         "id" : "inc-salary",
@@ -8607,7 +11731,8 @@
         "scenario" : "3200.0000",
         "mark" : null,
         "debtRemoved" : null,
-        "pausedFrom" : null
+        "pausedFrom" : null,
+        "needsLook" : false
       } ],
       "envelopes" : [ {
         "id" : "env-2026-09-01-groceries",
@@ -8616,7 +11741,8 @@
         "scenario" : "600.0000",
         "mark" : null,
         "debtRemoved" : null,
-        "pausedFrom" : null
+        "pausedFrom" : null,
+        "needsLook" : false
       } ],
       "goals" : [ {
         "id" : "goal-japan",
@@ -8625,7 +11751,8 @@
         "scenario" : "110.0000",
         "mark" : null,
         "debtRemoved" : null,
-        "pausedFrom" : null
+        "pausedFrom" : null,
+        "needsLook" : false
       }, {
         "id" : "goal-roof",
         "name" : "Roof",
@@ -8633,12 +11760,14 @@
         "scenario" : "75.0000",
         "mark" : "EDITED",
         "debtRemoved" : null,
-        "pausedFrom" : null
+        "pausedFrom" : null,
+        "needsLook" : false
       } ],
       "debtPlanExtra" : {
         "real" : "0.0000",
         "scenario" : "0.0000",
-        "mark" : null
+        "mark" : null,
+        "needsLook" : false
       },
       "changes" : [ {
         "id" : "chg-2-edit",
@@ -8656,6 +11785,439 @@
         "debtRemoved" : null
       } ],
       "note" : null
+    }
+  }, {
+    "state" : "goal-applied",
+    "method" : "GET",
+    "path" : "/api/scenarios/scn-save-a-little-less/months",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "currency" : "USD",
+      "months" : [ {
+        "month" : "2026-09",
+        "real" : {
+          "income" : "3200.0000",
+          "billsExcludingDebts" : "1450.0000",
+          "envelopesAllocated" : "600.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "185.0000",
+          "committed" : "2235.0000",
+          "left" : "965.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "scenario" : {
+          "income" : "3200.0000",
+          "billsExcludingDebts" : "1450.0000",
+          "envelopesAllocated" : "600.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "185.0000",
+          "committed" : "2235.0000",
+          "left" : "965.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "difference" : {
+          "income" : "0.0000",
+          "billsExcludingDebts" : "0.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "0.0000",
+          "left" : "0.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        }
+      }, {
+        "month" : "2026-10",
+        "real" : {
+          "income" : "3600.0000",
+          "billsExcludingDebts" : "1450.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "135.0000",
+          "committed" : "1585.0000",
+          "left" : "2015.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "scenario" : {
+          "income" : "3600.0000",
+          "billsExcludingDebts" : "1450.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "135.0000",
+          "committed" : "1585.0000",
+          "left" : "2015.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "difference" : {
+          "income" : "0.0000",
+          "billsExcludingDebts" : "0.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "0.0000",
+          "committed" : "0.0000",
+          "left" : "0.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        }
+      }, {
+        "month" : "2026-11",
+        "real" : {
+          "income" : "3600.0000",
+          "billsExcludingDebts" : "1450.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "135.0000",
+          "committed" : "1585.0000",
+          "left" : "2015.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "scenario" : {
+          "income" : "3600.0000",
+          "billsExcludingDebts" : "1450.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "60.0000",
+          "committed" : "1510.0000",
+          "left" : "2090.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "difference" : {
+          "income" : "0.0000",
+          "billsExcludingDebts" : "0.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "-75.0000",
+          "committed" : "-75.0000",
+          "left" : "75.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        }
+      }, {
+        "month" : "2026-12",
+        "real" : {
+          "income" : "3600.0000",
+          "billsExcludingDebts" : "1450.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "135.0000",
+          "committed" : "1585.0000",
+          "left" : "2015.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "scenario" : {
+          "income" : "3600.0000",
+          "billsExcludingDebts" : "1450.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "60.0000",
+          "committed" : "1510.0000",
+          "left" : "2090.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "difference" : {
+          "income" : "0.0000",
+          "billsExcludingDebts" : "0.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "-75.0000",
+          "committed" : "-75.0000",
+          "left" : "75.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        }
+      }, {
+        "month" : "2027-01",
+        "real" : {
+          "income" : "3600.0000",
+          "billsExcludingDebts" : "1450.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "135.0000",
+          "committed" : "1585.0000",
+          "left" : "2015.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "scenario" : {
+          "income" : "3600.0000",
+          "billsExcludingDebts" : "1450.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "60.0000",
+          "committed" : "1510.0000",
+          "left" : "2090.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "difference" : {
+          "income" : "0.0000",
+          "billsExcludingDebts" : "0.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "-75.0000",
+          "committed" : "-75.0000",
+          "left" : "75.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        }
+      }, {
+        "month" : "2027-02",
+        "real" : {
+          "income" : "3600.0000",
+          "billsExcludingDebts" : "1450.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "135.0000",
+          "committed" : "1585.0000",
+          "left" : "2015.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "scenario" : {
+          "income" : "3600.0000",
+          "billsExcludingDebts" : "1450.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "60.0000",
+          "committed" : "1510.0000",
+          "left" : "2090.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "difference" : {
+          "income" : "0.0000",
+          "billsExcludingDebts" : "0.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "-75.0000",
+          "committed" : "-75.0000",
+          "left" : "75.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        }
+      }, {
+        "month" : "2027-03",
+        "real" : {
+          "income" : "3600.0000",
+          "billsExcludingDebts" : "1450.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "135.0000",
+          "committed" : "1585.0000",
+          "left" : "2015.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "scenario" : {
+          "income" : "3600.0000",
+          "billsExcludingDebts" : "1450.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "60.0000",
+          "committed" : "1510.0000",
+          "left" : "2090.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "difference" : {
+          "income" : "0.0000",
+          "billsExcludingDebts" : "0.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "-75.0000",
+          "committed" : "-75.0000",
+          "left" : "75.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        }
+      }, {
+        "month" : "2027-04",
+        "real" : {
+          "income" : "3600.0000",
+          "billsExcludingDebts" : "1450.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "135.0000",
+          "committed" : "1585.0000",
+          "left" : "2015.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "scenario" : {
+          "income" : "3600.0000",
+          "billsExcludingDebts" : "1450.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "60.0000",
+          "committed" : "1510.0000",
+          "left" : "2090.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "difference" : {
+          "income" : "0.0000",
+          "billsExcludingDebts" : "0.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "-75.0000",
+          "committed" : "-75.0000",
+          "left" : "75.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        }
+      }, {
+        "month" : "2027-05",
+        "real" : {
+          "income" : "3600.0000",
+          "billsExcludingDebts" : "1450.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "135.0000",
+          "committed" : "1585.0000",
+          "left" : "2015.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "scenario" : {
+          "income" : "3600.0000",
+          "billsExcludingDebts" : "1450.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "60.0000",
+          "committed" : "1510.0000",
+          "left" : "2090.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "difference" : {
+          "income" : "0.0000",
+          "billsExcludingDebts" : "0.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "-75.0000",
+          "committed" : "-75.0000",
+          "left" : "75.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        }
+      }, {
+        "month" : "2027-06",
+        "real" : {
+          "income" : "3600.0000",
+          "billsExcludingDebts" : "1450.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "135.0000",
+          "committed" : "1585.0000",
+          "left" : "2015.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "scenario" : {
+          "income" : "3600.0000",
+          "billsExcludingDebts" : "1450.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "60.0000",
+          "committed" : "1510.0000",
+          "left" : "2090.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "difference" : {
+          "income" : "0.0000",
+          "billsExcludingDebts" : "0.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "-75.0000",
+          "committed" : "-75.0000",
+          "left" : "75.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        }
+      }, {
+        "month" : "2027-07",
+        "real" : {
+          "income" : "3600.0000",
+          "billsExcludingDebts" : "1450.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "135.0000",
+          "committed" : "1585.0000",
+          "left" : "2015.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "scenario" : {
+          "income" : "3600.0000",
+          "billsExcludingDebts" : "1450.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "60.0000",
+          "committed" : "1510.0000",
+          "left" : "2090.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "difference" : {
+          "income" : "0.0000",
+          "billsExcludingDebts" : "0.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "-75.0000",
+          "committed" : "-75.0000",
+          "left" : "75.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        }
+      }, {
+        "month" : "2027-08",
+        "real" : {
+          "income" : "3600.0000",
+          "billsExcludingDebts" : "1450.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "135.0000",
+          "committed" : "1585.0000",
+          "left" : "2015.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "scenario" : {
+          "income" : "3600.0000",
+          "billsExcludingDebts" : "1450.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "60.0000",
+          "committed" : "1510.0000",
+          "left" : "2090.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        },
+        "difference" : {
+          "income" : "0.0000",
+          "billsExcludingDebts" : "0.0000",
+          "envelopesAllocated" : "0.0000",
+          "debtPayments" : "0.0000",
+          "goalsSetAside" : "-75.0000",
+          "committed" : "-75.0000",
+          "left" : "75.0000",
+          "overPlan" : "0.0000",
+          "notInPlan" : "0.0000"
+        }
+      } ],
+      "realDebtFree" : null,
+      "scenarioDebtFree" : null
     }
   }, {
     "state" : "goal-applied",
@@ -8707,7 +12269,8 @@
         "scenario" : "1450.0000",
         "mark" : null,
         "debtRemoved" : null,
-        "pausedFrom" : null
+        "pausedFrom" : null,
+        "needsLook" : false
       } ],
       "income" : [ {
         "id" : "inc-salary",
@@ -8716,7 +12279,8 @@
         "scenario" : "3200.0000",
         "mark" : null,
         "debtRemoved" : null,
-        "pausedFrom" : null
+        "pausedFrom" : null,
+        "needsLook" : false
       } ],
       "envelopes" : [ {
         "id" : "env-2026-09-01-groceries",
@@ -8725,7 +12289,8 @@
         "scenario" : "600.0000",
         "mark" : null,
         "debtRemoved" : null,
-        "pausedFrom" : null
+        "pausedFrom" : null,
+        "needsLook" : false
       } ],
       "goals" : [ {
         "id" : "goal-japan",
@@ -8734,7 +12299,8 @@
         "scenario" : "110.0000",
         "mark" : null,
         "debtRemoved" : null,
-        "pausedFrom" : null
+        "pausedFrom" : null,
+        "needsLook" : false
       }, {
         "id" : "goal-roof",
         "name" : "Roof",
@@ -8742,12 +12308,14 @@
         "scenario" : "75.0000",
         "mark" : "EDITED",
         "debtRemoved" : null,
-        "pausedFrom" : null
+        "pausedFrom" : null,
+        "needsLook" : false
       } ],
       "debtPlanExtra" : {
         "real" : "0.0000",
         "scenario" : "0.0000",
-        "mark" : null
+        "mark" : null,
+        "needsLook" : false
       },
       "changes" : [ {
         "id" : "chg-2-edit",
@@ -8816,7 +12384,8 @@
         "scenario" : "1450.0000",
         "mark" : null,
         "debtRemoved" : null,
-        "pausedFrom" : null
+        "pausedFrom" : null,
+        "needsLook" : false
       } ],
       "income" : [ {
         "id" : "inc-salary",
@@ -8825,7 +12394,8 @@
         "scenario" : "3600.0000",
         "mark" : null,
         "debtRemoved" : null,
-        "pausedFrom" : null
+        "pausedFrom" : null,
+        "needsLook" : false
       } ],
       "envelopes" : [ ],
       "goals" : [ {
@@ -8835,7 +12405,8 @@
         "scenario" : "60.0000",
         "mark" : null,
         "debtRemoved" : null,
-        "pausedFrom" : null
+        "pausedFrom" : null,
+        "needsLook" : false
       }, {
         "id" : "goal-roof",
         "name" : "Roof",
@@ -8843,12 +12414,14 @@
         "scenario" : "75.0000",
         "mark" : "EDITED",
         "debtRemoved" : null,
-        "pausedFrom" : null
+        "pausedFrom" : null,
+        "needsLook" : false
       } ],
       "debtPlanExtra" : {
         "real" : "0.0000",
         "scenario" : "0.0000",
-        "mark" : null
+        "mark" : null,
+        "needsLook" : false
       },
       "changes" : [ {
         "id" : "chg-2-edit",

@@ -316,6 +316,7 @@ final class ComparisonLine {
     this.mark,
     this.debtRemoved,
     this.pausedFrom,
+    this.needsLook = false,
     this.startsLater,
   });
 
@@ -327,6 +328,7 @@ final class ComparisonLine {
     mark: LineMark.parse(json.stringOrNull('mark')),
     debtRemoved: DebtRemoved.maybe(json),
     pausedFrom: json.monthOrNull('pausedFrom'),
+    needsLook: json.booleanOr('needsLook', fallback: false),
   );
 
   final String id;
@@ -341,6 +343,10 @@ final class ComparisonLine {
   /// On a goal the scenario pauses (a monthly amount of zero): the month it is paused from, `YYYY-MM`.
   final String? pausedFrom;
 
+  /// The line's change no longer applies as written, so it says *Needs a look* as the Changes list
+  /// does (#91). False from a server older than that.
+  final bool needsLook;
+
   /// Worked out on the phone from the scenario's changes, never sent: on a goal whose change starts
   /// after the month shown, that change, so the line can say when it starts.
   final GoalChangeAhead? startsLater;
@@ -353,6 +359,7 @@ final class ComparisonLine {
     mark: mark,
     debtRemoved: debtRemoved,
     pausedFrom: pausedFrom,
+    needsLook: needsLook,
     startsLater: ahead,
   );
 }
@@ -389,17 +396,21 @@ Map<String, GoalChangeAhead> goalChangesAfter(List<ScenarioChange> changes, Year
 }
 
 final class DebtPlanLine {
-  const DebtPlanLine({this.real, this.scenario, this.mark});
+  const DebtPlanLine({this.real, this.scenario, this.mark, this.needsLook = false});
 
   factory DebtPlanLine.fromJson(JsonMap json) => DebtPlanLine(
     real: json.amountOrNull('real'),
     scenario: json.amountOrNull('scenario'),
     mark: LineMark.parse(json.stringOrNull('mark')),
+    needsLook: json.booleanOr('needsLook', fallback: false),
   );
 
   final String? real;
   final String? scenario;
   final LineMark? mark;
+
+  /// As on [ComparisonLine.needsLook].
+  final bool needsLook;
 }
 
 final class Comparison {
@@ -454,6 +465,55 @@ final class Comparison {
   final List<ComparisonLine> goals;
   final List<ScenarioChange> changes;
   final String? noteCode;
+}
+
+/// One month of the run: each side's figures and scenario less real, all from the server.
+final class RunMonth {
+  const RunMonth({
+    required this.month,
+    required this.real,
+    required this.scenario,
+    required this.difference,
+  });
+
+  factory RunMonth.fromJson(JsonMap json) => RunMonth(
+    month: json.month('month'),
+    real: Figures.fromJson(json.object('real')),
+    scenario: Figures.fromJson(json.object('scenario')),
+    difference: Figures.fromJson(json.object('difference')),
+  );
+
+  /// `YYYY-MM`.
+  final String month;
+  final Figures real;
+  final Figures scenario;
+  final Figures difference;
+}
+
+/// The next 12 months, real beside scenario (#86).
+final class ComparisonRun {
+  const ComparisonRun({
+    required this.currency,
+    required this.months,
+    this.realDebtFree,
+    this.scenarioDebtFree,
+  });
+
+  factory ComparisonRun.fromJson(JsonMap json) => ComparisonRun(
+    currency: json.string('currency'),
+    months: [for (final m in json.objects('months')) RunMonth.fromJson(m)],
+    realDebtFree: json.stringOrNull('realDebtFree'),
+    scenarioDebtFree: json.stringOrNull('scenarioDebtFree'),
+  );
+
+  final String currency;
+
+  /// Next month first.
+  final List<RunMonth> months;
+
+  /// `YYYY-MM`, when each side clears its last debt; null when one never clears or there is none.
+  final String? realDebtFree;
+  final String? scenarioDebtFree;
 }
 
 /// The real item a change is about, as an edit's form and the apply confirmation read it. Only

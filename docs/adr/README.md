@@ -99,3 +99,4 @@ in `memory/gotchas.md`. Reach for an ADR when the _reasoning_ is what needs pres
 | [0076](0076-rules-label-new-imported-and-synced-rows.md) | Rules label new imported and synced rows, and touch past rows only when asked | Accepted | 2026-12-24 |
 | [0077](0077-the-server-keeps-the-connections-key-in-its-own-key-file.md) | The server keeps the connections key in its own key file, and bank connections have an Admin switch | Accepted | 2026-12-25 |
 | [0080](0080-card-reminders-are-local-notifications-the-phone-books-itself.md) | Card reminders are local notifications the phone books itself | Accepted | 2026-12-24 |
+| [0081](0081-a-future-month-leaves-out-the-debts-the-plan-has-cleared.md) | A future month leaves out the debts the payoff plan has cleared by then | Accepted | 2026-12-24 |

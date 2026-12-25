@@ -10,7 +10,7 @@ a new one, track a brokerage as an investment, or leave it out.
 
 ## Steps
 
-1. Go to **Banks**.
+1. Select **More** in the menu across the top, then **Banks**.
 
 2. Select **Link accounts**.
 

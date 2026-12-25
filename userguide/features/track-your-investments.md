@@ -14,7 +14,7 @@ see every investment and its holdings, but can't change them.
 
 ## Add an investment
 
-1. Select **Assets** in the menu across the top, then **Add an asset**.
+1. Select **More** in the menu across the top, then **Assets**, then **Add an asset**.
 
 2. In **What it is**, choose **Investments**, and type a **Name**, like **Retirement brokerage**.
 

@@ -170,7 +170,8 @@ public class DebtService {
                         Set.of(),
                         null,
                         List.of(),
-                        Set.of());
+                        Set.of(),
+                        PlanPayoffs.NONE);
         return new DebtsView(
                 List.copyOf(views),
                 plans.selectedStrategyFor(household.id()),
@@ -190,24 +191,11 @@ public class DebtService {
     }
 
     /**
-     * The four debt figures the Bills &amp; Income summary carries.
-     *
-     * <p>Composed by {@code PeriodSummaryService} rather than queried there, so there is one
-     * definition of "what the household owes" and the page's headline cannot drift from the Owed
-     * card printed beside it.
-     *
-     * @param billsAlreadyCounted the ids of the bills whose amounts the <b>same month's</b> bills
-     *     term already carries — taken from the very {@code BillsForPeriod} that term is summed
-     *     from, never re-derived here. That is what makes the counted-once rule true by
-     *     construction instead of by two services agreeing: a retired bill, a yearly one outside
-     *     its month and a skipped occurrence are all absent from this set, and the minimum
-     *     therefore counts, which is right in all three cases
-     * @throws com.budgetowl.common.ForbiddenException if the caller is not a member. A {@code
-     *     VIEWER} may read this, as it may read everything
+     * When the plan clears each base-currency debt, from loaded inputs (ADR-0081): the projection
+     * {@code /debt-plan} draws, with the inputs' plan, so a scenario's extra moves the months.
      */
-    @Transactional(readOnly = true)
-    public DebtFigures figuresFor(UUID actorId, YearMonth month, Set<UUID> billsAlreadyCounted) {
-        return figuresFor(inputsFor(actorId), month, billsAlreadyCounted);
+    public PlanPayoffs payoffsFor(DebtInputs inputs) {
+        return plans.payoffsFor(inputs.plan(), inputs.base(), inputs.facts(), inputs.book());
     }
 
     /**
@@ -236,11 +224,28 @@ public class DebtService {
     }
 
     /**
-     * The compute half: the month's debt figures from loaded inputs, with no repository read. The
-     * planner calls it on inputs carrying a scenario's plan.
+     * The four debt figures the Bills &amp; Income summary carries, from loaded inputs, with no
+     * repository read: the compute half, which the planner calls on inputs carrying a scenario's
+     * plan.
+     *
+     * <p>Composed by {@code PeriodSummaryService} rather than queried there, so there is one
+     * definition of "what the household owes" and the page's headline cannot drift from the Owed
+     * card printed beside it.
+     *
+     * @param billsAlreadyCounted the ids of the bills whose amounts the <b>same month's</b> bills
+     *     term already carries — taken from the very {@code BillsForPeriod} that term is summed
+     *     from, never re-derived here. That is what makes the counted-once rule true by
+     *     construction instead of by two services agreeing: a retired bill, a yearly one outside
+     *     its month and a skipped occurrence are all absent from this set, and the minimum
+     *     therefore counts, which is right in all three cases
+     * @param payoffs when the plan clears each debt: one it cleared before {@code month} asks for
+     *     no minimum, and its own payment rolls on in the plan's extra (ADR-0081)
      */
     public DebtFigures figuresFor(
-            DebtInputs inputs, YearMonth month, Set<UUID> billsAlreadyCounted) {
+            DebtInputs inputs,
+            YearMonth month,
+            Set<UUID> billsAlreadyCounted,
+            PlanPayoffs payoffs) {
         List<DebtFacts> facts = inputs.facts();
         DebtFigures figures =
                 figures(
@@ -248,9 +253,11 @@ public class DebtService {
                         inputs.base(),
                         month,
                         billsAlreadyCounted,
-                        plans.extraFor(inputs.plan(), inputs.base(), facts, month).orElse(null),
+                        plans.extraFor(inputs.plan(), inputs.base(), facts, month, payoffs)
+                                .orElse(null),
                         inputs.archived(),
-                        inputs.goneDebts());
+                        inputs.goneDebts(),
+                        payoffs);
         return new DebtFigures(
                 figures.owed(),
                 figures.count(),
@@ -1349,7 +1356,8 @@ public class DebtService {
             Set<UUID> billsAlreadyCounted,
             Money planExtra,
             List<MonthTerm.NotCounted> archived,
-            Set<UUID> goneDebts) {
+            Set<UUID> goneDebts,
+            PlanPayoffs payoffs) {
         Money owed = Money.zero(base);
         Money minimums = Money.zero(base);
         Money notInBills = Money.zero(base);
@@ -1371,6 +1379,14 @@ public class DebtService {
                 continue;
             }
             owed = owed.plus(debt.balance());
+            if (payoffs.clearedBefore(debt.id(), month)) {
+                // The plan pays it off before this month (ADR-0081): no minimum, no share, and
+                // its bill stopped with it. What it paid rolls on in the plan's extra.
+                notCounted.add(
+                        new MonthTerm.NotCounted(
+                                debt.id(), debt.debt().name(), MonthTerm.Reason.PAID_OFF_BY_PLAN));
+                continue;
+            }
             if (goneDebts.contains(debt.id())) {
                 // A scenario says this debt is gone (#135): it still counts as owed and in the
                 // plan, but it asks for no minimum this month and has no share.

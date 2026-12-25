@@ -26,7 +26,7 @@ by another company, at [bridge.simplefin.org](https://bridge.simplefin.org).
 
 ## Steps
 
-1. Go to **Banks**.
+1. Select **More** in the menu across the top, then **Banks**.
 
    You see **Bank connections**. The first time, there is a notice called **Before you connect**.
 

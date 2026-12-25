@@ -1749,3 +1749,12 @@ the line is removed. That is why `deploy/upgrade.sh` stopped adding one. To move
 `.env`, copy the file's content, not a new `openssl rand`. The server logs a warning when both are
 there. Two smaller traps met on the way: `/proc/self` is a symlink, so its owner (the process's uid)
 must be read following links; and `docker compose down -v` now deletes the key with the database.
+
+## The shared test Postgres runs out of connections
+
+Spring caches every distinct test context, and each keeps its own Hikari pool open against the one
+container in `PostgresTestBase`. With Postgres's default `max_connections=100`, a full
+`mvn verify` failed late with *"FATAL: sorry, too many clients already"* in whichever ITs started a
+new context then (the bank ITs and `ApplicationIT`), not in the tests that caused it. The container
+now starts with `max_connections=400`, room for the 32 contexts the cache holds. A new test that
+needs its own context should also keep its pool small (`spring.datasource.hikari.maximum-pool-size`), as the bank tests do.

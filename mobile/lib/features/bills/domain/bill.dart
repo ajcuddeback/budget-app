@@ -995,8 +995,8 @@ final class CommittedItem {
   final String? billName;
 }
 
-/// One thing that adds nothing this month, and why: `NOTHING_THIS_MONTH`, `OTHER_CURRENCY` or
-/// `ARCHIVED`. A reason this phone does not know is shown as the name alone.
+/// One thing that adds nothing this month, and why: `NOTHING_THIS_MONTH`, `OTHER_CURRENCY`,
+/// `ARCHIVED` or `PAID_OFF_BY_PLAN`. A reason this phone does not know is shown as the name alone.
 final class NotCountedItem {
   const NotCountedItem({
     required this.id,

@@ -9,8 +9,10 @@ import com.budgetowl.bill.service.BillsForPeriod;
 import com.budgetowl.bill.service.OccurrenceView;
 import com.budgetowl.common.Money;
 import com.budgetowl.common.MonthTerm;
+import com.budgetowl.debt.service.DebtFacts;
 import com.budgetowl.debt.service.DebtFigures;
 import com.budgetowl.debt.service.DebtService;
+import com.budgetowl.debt.service.PlanPayoffs;
 import com.budgetowl.debt.service.PlannedExtraView;
 import com.budgetowl.envelope.service.EnvelopeInputs;
 import com.budgetowl.envelope.service.EnvelopePlan;
@@ -22,6 +24,7 @@ import com.budgetowl.goal.service.GoalViews.SetAside;
 import com.budgetowl.income.service.IncomeForPeriod;
 import com.budgetowl.income.service.IncomePlan;
 import com.budgetowl.income.service.IncomeService;
+import java.time.LocalDate;
 import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.Currency;
@@ -151,13 +154,44 @@ public class PeriodSummaryService {
      * scenario has changed and give the answer the real plan would give for them.
      */
     public PeriodSummary summarise(PlanInputs inputs) {
+        // No debt clears before the plan's first month, so this month and earlier ones run no
+        // projection.
+        boolean ahead = inputs.period().isAfter(inputs.debts().book().current());
+        return summarise(inputs, ahead ? payoffs(inputs) : PlanPayoffs.NONE);
+    }
+
+    /**
+     * When the payoff plan clears each debt in these inputs (ADR-0081). Computed once and passed to
+     * {@link #summarise(PlanInputs, PlanPayoffs)} and {@link #bills}, so a run of months projects
+     * the plan once.
+     */
+    public PlanPayoffs payoffs(PlanInputs inputs) {
+        return debts.payoffsFor(inputs.debts());
+    }
+
+    /**
+     * The month's bills as the summary counts them: a bill that pays a debt the plan clears before
+     * the month stops with it (ADR-0081), as a bill with that end date would (#85). Recorded rows
+     * after it still count.
+     */
+    public BillsForPeriod bills(PlanInputs inputs, PlanPayoffs payoffs) {
+        return bills(inputs, paidOffBills(inputs, payoffs));
+    }
+
+    private static BillsForPeriod bills(PlanInputs inputs, Map<UUID, LocalDate> paidOff) {
+        return BillPlan.forPeriod(inputs.bills().endingOn(paidOff), false);
+    }
+
+    /** The same compute, with the plan's payoffs already projected. */
+    public PeriodSummary summarise(PlanInputs inputs, PlanPayoffs payoffs) {
         YearMonth period = inputs.period();
         IncomeForPeriod expected = IncomePlan.forPeriod(inputs.income(), false);
-        BillsForPeriod due = BillPlan.forPeriod(inputs.bills(), false);
+        Map<UUID, LocalDate> paidOff = paidOffBills(inputs, payoffs);
+        BillsForPeriod due = bills(inputs, paidOff);
         MonthTerm envelopesTerm = EnvelopePlan.term(inputs.envelopes());
         Money allocated = envelopesTerm.amount();
         Set<UUID> carried = billsThisTermCarries(due);
-        DebtFigures owed = debts.figuresFor(inputs.debts(), period, carried);
+        DebtFigures owed = debts.figuresFor(inputs.debts(), period, carried, payoffs);
         SetAside goalsTerm = GoalPlan.setAside(inputs.goals(), period);
         // What was spent past the plan (ADR-0064), judged from the same inputs as every other term.
         OverPlan overPlan = EnvelopePlan.overPlan(inputs.envelopes());
@@ -213,6 +247,7 @@ public class PeriodSummaryService {
                         due,
                         carried,
                         moved,
+                        paidOff.keySet(),
                         due.total().minus(movedAmount),
                         BillPlan.retired(inputs.bills().bills()));
         // The same terms as `left`, regrouped: the moved bills leave one part for another.
@@ -298,11 +333,27 @@ public class PeriodSummaryService {
         return new Breakdown.DebtPayments(amount, items, notCounted, planExtra, rows);
     }
 
+    /**
+     * The bills that pay a debt the plan clears before the month, each with the last day of its
+     * debt's payoff month.
+     */
+    private static Map<UUID, LocalDate> paidOffBills(PlanInputs inputs, PlanPayoffs payoffs) {
+        Map<UUID, LocalDate> ends = new HashMap<>();
+        for (DebtFacts debt : inputs.debts().facts()) {
+            if (payoffs.clearedBefore(debt.id(), inputs.period())) {
+                YearMonth paidOff = payoffs.payoffMonth(debt.id());
+                debt.debt().billId().ifPresent(bill -> ends.put(bill, paidOff.atEndOfMonth()));
+            }
+        }
+        return ends;
+    }
+
     /** The bills no debt claims, and the listed and retired ones that add nothing this month. */
     private MonthTerm billsLine(
             BillsForPeriod due,
             Set<UUID> carried,
             Set<UUID> moved,
+            Set<UUID> paidOff,
             Money amount,
             List<MonthTerm.NotCounted> retired) {
         List<MonthTerm.Item> items = new ArrayList<>();
@@ -318,7 +369,11 @@ public class PeriodSummaryService {
             } else {
                 notCounted.add(
                         new MonthTerm.NotCounted(
-                                bill.id(), bill.name(), MonthTerm.Reason.NOTHING_THIS_MONTH));
+                                bill.id(),
+                                bill.name(),
+                                paidOff.contains(bill.id())
+                                        ? MonthTerm.Reason.PAID_OFF_BY_PLAN
+                                        : MonthTerm.Reason.NOTHING_THIS_MONTH));
             }
         }
         notCounted.addAll(retired);

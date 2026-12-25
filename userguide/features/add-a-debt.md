@@ -13,7 +13,7 @@ bank connection.
 
 ## Steps
 
-1. Select **Debt plan** in the menu across the top.
+1. Select **More** in the menu across the top, then **Debt plan**.
 
 2. Select **Add a debt**.
 

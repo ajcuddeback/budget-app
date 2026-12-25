@@ -16,7 +16,7 @@ that out, the payment is only written down against the debt and no account chang
 
 ## Steps
 
-1. Select **Debt plan** in the menu across the top, then **Open** on the debt you've paid.
+1. Select **More** in the menu across the top, then **Debt plan**, then **Open** on the debt you've paid.
 
 2. Select **Log a payment**.
 

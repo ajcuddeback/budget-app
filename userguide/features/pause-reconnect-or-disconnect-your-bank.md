@@ -14,7 +14,7 @@ A paused connection doesn't sync. There are two reasons, and the line under its 
 
 Every connection pauses, so an old one doesn't start fetching again without you knowing.
 
-1. Go to **Banks**.
+1. Select **More** in the menu across the top, then **Banks**.
 
 2. Select **Resume**.
 
@@ -46,7 +46,7 @@ Another owner can reconnect it with their own SimpleFIN account, or disconnect i
 Do this when the connection says **Needs reconnect**, or when you want to take over someone's
 connection.
 
-1. Go to **Banks**.
+1. Select **More** in the menu across the top, then **Banks**.
 
 2. Select **Reconnect**.
 
@@ -71,7 +71,7 @@ The first time you connect or reconnect, you're asked to read the notice and tic
 
 ## Disconnect
 
-1. Go to **Banks**.
+1. Select **More** in the menu across the top, then **Banks**.
 
 2. Select **Disconnect**.
 

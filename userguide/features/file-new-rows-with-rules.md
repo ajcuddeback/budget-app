@@ -18,7 +18,8 @@ transactions you record by hand.
 
 ## See your rules
 
-1. Go to **Categories**, scroll to **Rules**, and select **Manage rules**.
+1. Select **More** in the menu across the top, then **Categories**, scroll to **Rules**, and select
+   **Manage rules**.
 
    ![The Rules box at the foot of the Categories page, with its Manage rules button circled.](../images/file-new-rows-with-rules--categories-link.png)
 

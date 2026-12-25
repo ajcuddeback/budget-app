@@ -15,6 +15,7 @@ import { ChangeDialogComponent } from '../components/change-dialog.component';
 import { ChangeEvent, ChangeListComponent } from '../components/change-list.component';
 import { ComparisonFiguresComponent } from '../components/comparison-figures.component';
 import { ComparisonLinesComponent, LineEvent } from '../components/comparison-lines.component';
+import { ComparisonRunComponent } from '../components/comparison-run.component';
 import { ScenarioNameDialogComponent } from '../components/scenario-name-dialog.component';
 import {
   ChangeFormValue,
@@ -34,6 +35,7 @@ import {
   ChangeKind,
   Comparison,
   ComparisonLine,
+  ComparisonRun,
   MAX_CHANGES,
   RealItem,
   Scenario,
@@ -71,7 +73,7 @@ interface ApplyTarget {
 const DEBT_PLAN_LINE = 'debt-plan';
 
 /**
- * One scenario: its changes, and one month real beside scenario.
+ * One scenario: its changes, one month real beside scenario, and the next 12 months of What's left.
  *
  * Smart. Every figure is the server's; this page never adds or subtracts money. Nothing here
  * writes to the real budget except **apply**, which is one change at a time, confirmed, and
@@ -89,6 +91,7 @@ const DEBT_PLAN_LINE = 'debt-plan';
     NoHouseholdComponent,
     ComparisonFiguresComponent,
     ComparisonLinesComponent,
+    ComparisonRunComponent,
     ChangeListComponent,
     ChangeDialogComponent,
     ApplyDialogComponent,
@@ -114,6 +117,9 @@ export class ScenarioPage {
   /** A failed comparison read (a `429` among them) beside whatever is already shown. */
   protected readonly comparisonError = signal<ApiError | null>(null);
   protected readonly refreshing = signal(false);
+  /** The next 12 months (#86), read beside the month and kept on screen when a re-read fails. */
+  protected readonly run = signal<ComparisonRun | null>(null);
+  protected readonly runError = signal<ApiError | null>(null);
 
   private readonly thisMonth = currentPeriod();
   protected readonly months = monthOptions(this.thisMonth);
@@ -167,6 +173,7 @@ export class ScenarioPage {
             real: line.real,
             scenario: line.scenario,
             mark: line.mark,
+            needsLook: line.needsLook,
           },
         ]
       : [];
@@ -186,6 +193,7 @@ export class ScenarioPage {
 
   protected readonly today = currentDate();
   private latest = 0;
+  private latestRun = 0;
 
   constructor() {
     void this.load();
@@ -208,6 +216,7 @@ export class ScenarioPage {
       this.scenario.set(scenario);
       this.comparison.set(comparison);
       this.comparisonError.set(null);
+      void this.refreshRun();
     } catch (thrown) {
       const error = asApiError(thrown);
       if (error.status === 403) {
@@ -222,8 +231,29 @@ export class ScenarioPage {
     }
   }
 
-  /** Re-reads the month. A failure leaves the last good comparison on screen. */
+  /** Re-reads the month and the 12 months after a change. */
   protected async refresh(): Promise<void> {
+    await Promise.all([this.refreshMonth(), this.refreshRun()]);
+  }
+
+  /** A failure leaves the last good run on screen. */
+  protected async refreshRun(): Promise<void> {
+    const ticket = ++this.latestRun;
+    try {
+      const run = await firstValueFrom(this.service.run(this.id));
+      if (ticket === this.latestRun) {
+        this.run.set(run);
+        this.runError.set(null);
+      }
+    } catch (thrown) {
+      if (ticket === this.latestRun) {
+        this.runError.set(asApiError(thrown));
+      }
+    }
+  }
+
+  /** Re-reads the month. A failure leaves the last good comparison on screen. */
+  private async refreshMonth(): Promise<void> {
     const ticket = ++this.latest;
     this.refreshing.set(true);
     try {
@@ -249,7 +279,7 @@ export class ScenarioPage {
       return;
     }
     this.month.set(value);
-    await this.refresh();
+    await this.refreshMonth();
   }
 
   // ------------------------------------------------------------------------------ rename

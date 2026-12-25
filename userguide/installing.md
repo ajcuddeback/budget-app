@@ -604,8 +604,8 @@ backups:
    You see `The test copy and its database are gone. Your real instance was not touched.`
 ## 5b. Run the instance
 
-Budget Owl keeps one screen for the person who runs the server: **Admin**, at the end of the row
-of links across the top. It appears only for the account that completed **Set up Budget Owl**, and
+Budget Owl keeps one screen for the person who runs the server: **Admin**, under **More** in the
+menu across the top. It appears only for the account that completed **Set up Budget Owl**, and
 it covers three things:
 
 - **This instance** — the version running, when the server was set up, who looks after it, and how

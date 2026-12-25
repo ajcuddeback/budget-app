@@ -1,12 +1,12 @@
 package com.budgetowl.planner.service;
 
-import com.budgetowl.bill.service.BillPlan;
 import com.budgetowl.bill.service.BillView;
 import com.budgetowl.bill.service.BillsForPeriod;
 import com.budgetowl.common.ErrorCode;
 import com.budgetowl.common.InvalidRequestException;
 import com.budgetowl.common.Money;
 import com.budgetowl.common.MonthTerm;
+import com.budgetowl.debt.service.PlanPayoffs;
 import com.budgetowl.envelope.service.EnvelopePlan;
 import com.budgetowl.goal.service.GoalPlan;
 import com.budgetowl.household.domain.HouseholdMember;
@@ -24,9 +24,11 @@ import com.budgetowl.planner.service.Comparison.Note;
 import com.budgetowl.planner.service.Comparison.PlanLine;
 import java.time.YearMonth;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -41,15 +43,18 @@ import org.springframework.transaction.annotation.Transactional;
  * writes, and in particular never calls {@code EnvelopeService.fill}, which the live summary
  * endpoint does.
  *
- * <p><b>Future months follow the real rule.</b> What's left in a month after this one still counts
- * the debts that are unpaid today, as the real plan does (#84 may change that for both). The
- * response says so in a {@code note} rather than computing a planner-only rule.
+ * <p><b>Future months follow the real rule.</b> A debt the payoff plan clears before the month is
+ * left out of it with its bill, on each side by that side's own plan (ADR-0081). The response says
+ * so in a {@code note} when it happens, rather than computing a planner-only rule.
  */
 @Service
 public class ComparisonService {
 
     /** How far ahead a month may be chosen. */
     public static final int MAXIMUM_MONTHS_AHEAD = 24;
+
+    /** How many months {@link #run} reads, from next month. */
+    public static final int RUN_MONTHS = 12;
 
     private final MembershipService memberships;
     private final ScenarioReader reader;
@@ -88,19 +93,16 @@ public class ComparisonService {
                     Map.of("field", "month"));
         }
         ScenarioReader.Loaded loaded = reader.load(membership, scenarioId, false);
-
-        PlanInputs real = reader.real(actorId, chosen);
-        ScenarioOverlay.Result overlaid =
-                reader.overlay(actorId, membership, real, loaded.changes());
-        PeriodSummary realSummary = summaries.summarise(real);
-        // Always computed, even with no changes: the identity of an unedited scenario is a fact
-        // about the compute, and a shortcut here would make a test of it vacuous.
-        PeriodSummary scenarioSummary = summaries.summarise(overlaid.inputs());
+        Sides sides = sides(actorId, membership, loaded, chosen);
+        PlanInputs real = sides.real();
+        PlanInputs scenario = sides.overlaid().inputs();
+        PeriodSummary realSummary = sides.realSummary();
+        PeriodSummary scenarioSummary = sides.scenarioSummary();
 
         Figures realFigures = figures(realSummary);
         Figures scenarioFigures = figures(scenarioSummary);
 
-        List<ScenarioOverlay.Resolved> resolved = overlaid.changes();
+        List<ScenarioOverlay.Resolved> resolved = sides.overlaid().changes();
         List<ChangeView> changes = new ArrayList<>(resolved.size());
         for (ScenarioOverlay.Resolved each : resolved) {
             changes.add(
@@ -112,13 +114,98 @@ public class ComparisonService {
                 realFigures,
                 scenarioFigures,
                 scenarioFigures.minus(realFigures),
-                billLines(real, overlaid.inputs(), resolved),
-                incomeLines(real, overlaid.inputs(), resolved),
-                envelopeLines(real, overlaid.inputs(), resolved),
-                goalLines(real, overlaid.inputs(), resolved, chosen),
+                billLines(
+                        summaries.bills(real, sides.realPayoffs()),
+                        summaries.bills(scenario, sides.scenarioPayoffs()),
+                        resolved),
+                incomeLines(real, scenario, resolved),
+                envelopeLines(real, scenario, resolved),
+                goalLines(real, scenario, resolved, chosen),
                 planLine(realSummary, scenarioSummary, resolved),
                 changes,
-                note(chosen, current, realSummary, scenarioSummary));
+                note(chosen, sides.realPayoffs(), sides.scenarioPayoffs()));
+    }
+
+    /**
+     * The next {@value #RUN_MONTHS} months from next month, each month's figures on both sides
+     * exactly as {@link #compare} gives them (#86). The scenario is read and the payoff plan
+     * projected once; each month is loaded and computed as its own comparison would be, so a month
+     * in the run never disagrees with that month on its own. It counts as one read against the
+     * limit.
+     *
+     * @throws com.budgetowl.common.ForbiddenException if the caller is not a member. A {@code
+     *     VIEWER} may read this
+     * @throws com.budgetowl.common.RateLimitedException past 30 reads a minute
+     */
+    @Transactional(readOnly = true)
+    public ComparisonRun run(UUID actorId, UUID scenarioId) {
+        HouseholdMember membership = memberships.requireMembership(actorId);
+        limiter.requireAllowed(actorId.toString());
+        ScenarioReader.Loaded loaded = reader.load(membership, scenarioId, false);
+        YearMonth first = reader.currentMonth().plusMonths(1);
+        Sides opening = sides(actorId, membership, loaded, first);
+        List<ComparisonRun.Month> months = new ArrayList<>(RUN_MONTHS);
+        months.add(runMonth(first, opening));
+        for (int i = 1; i < RUN_MONTHS; i++) {
+            YearMonth month = first.plusMonths(i);
+            PlanInputs real = reader.real(actorId, month);
+            // The projection reads the debts and the plan, never the month, so the opening
+            // month's projections serve every month of the run.
+            Sides sides =
+                    sides(
+                            real,
+                            reader.overlay(actorId, membership, real, loaded.changes()),
+                            opening.realPayoffs(),
+                            opening.scenarioPayoffs());
+            months.add(runMonth(month, sides));
+        }
+        return new ComparisonRun(
+                opening.realSummary().left().currency(),
+                months,
+                opening.realPayoffs().debtFreeMonth(),
+                opening.scenarioPayoffs().debtFreeMonth());
+    }
+
+    /** One month's plan on both sides, each with its payoffs and its summary. */
+    private record Sides(
+            PlanInputs real,
+            ScenarioOverlay.Result overlaid,
+            PlanPayoffs realPayoffs,
+            PlanPayoffs scenarioPayoffs,
+            PeriodSummary realSummary,
+            PeriodSummary scenarioSummary) {}
+
+    private Sides sides(
+            UUID actorId,
+            HouseholdMember membership,
+            ScenarioReader.Loaded loaded,
+            YearMonth month) {
+        PlanInputs real = reader.real(actorId, month);
+        ScenarioOverlay.Result overlaid =
+                reader.overlay(actorId, membership, real, loaded.changes());
+        // Always computed, even with no changes: the identity of an unedited scenario is a fact
+        // about the compute, and a shortcut here would make a test of it vacuous.
+        return sides(real, overlaid, summaries.payoffs(real), summaries.payoffs(overlaid.inputs()));
+    }
+
+    private Sides sides(
+            PlanInputs real,
+            ScenarioOverlay.Result overlaid,
+            PlanPayoffs realPayoffs,
+            PlanPayoffs scenarioPayoffs) {
+        return new Sides(
+                real,
+                overlaid,
+                realPayoffs,
+                scenarioPayoffs,
+                summaries.summarise(real, realPayoffs),
+                summaries.summarise(overlaid.inputs(), scenarioPayoffs));
+    }
+
+    private static ComparisonRun.Month runMonth(YearMonth month, Sides sides) {
+        Figures real = figures(sides.realSummary());
+        Figures scenario = figures(sides.scenarioSummary());
+        return new ComparisonRun.Month(month, real, scenario, scenario.minus(real));
     }
 
     private static Figures figures(PeriodSummary summary) {
@@ -135,18 +222,16 @@ public class ComparisonService {
     }
 
     /**
-     * Future months count the debts unpaid today, in the real plan and here. Said once, when it
-     * could matter: a month after this one and a plan with a debt in it.
+     * A debt paid off before the month is left out of it, with its bill (ADR-0081). Said once, when
+     * it happens on either side, so a bill that reads zero says why.
      */
-    private static Note note(
-            YearMonth month, YearMonth current, PeriodSummary real, PeriodSummary scenario) {
-        if (!month.isAfter(current) || (real.debtCount() == 0 && scenario.debtCount() == 0)) {
+    private static Note note(YearMonth month, PlanPayoffs real, PlanPayoffs scenario) {
+        if (!real.anyClearedBefore(month) && !scenario.anyClearedBefore(month)) {
             return null;
         }
         return new Note(
-                "future-month-counts-todays-debts",
-                "A month after this one counts your debts as they are today, in your real plan and"
-                        + " in this scenario.");
+                "paid-off-debts-left-out",
+                "A debt your plan pays off before this month is left out of it, with its bill.");
     }
 
     // -------------------------------------------------------------------------------- the lines
@@ -154,13 +239,13 @@ public class ComparisonService {
     private record Item(String name, Money amount) {}
 
     private List<Line> billLines(
-            PlanInputs real, PlanInputs scenario, List<ScenarioOverlay.Resolved> resolved) {
+            BillsForPeriod real, BillsForPeriod scenario, List<ScenarioOverlay.Resolved> resolved) {
         return lines(TargetType.BILL, billItems(real), billItems(scenario), resolved);
     }
 
-    private static Map<UUID, Item> billItems(PlanInputs inputs) {
+    private static Map<UUID, Item> billItems(BillsForPeriod due) {
         Map<UUID, Item> items = new LinkedHashMap<>();
-        for (BillView bill : BillPlan.forPeriod(inputs.bills(), false).bills()) {
+        for (BillView bill : due.bills()) {
             items.put(bill.id(), new Item(bill.name(), BillsForPeriod.monthAmount(bill)));
         }
         return items;
@@ -202,6 +287,7 @@ public class ComparisonService {
             Map<UUID, Item> scenario,
             List<ScenarioOverlay.Resolved> resolved) {
         Map<UUID, Mark> marks = new LinkedHashMap<>();
+        Set<UUID> moved = new HashSet<>();
         Map<UUID, ChangeView.DebtRemoved> debts = new LinkedHashMap<>();
         List<Line> stale = new ArrayList<>();
         for (ScenarioOverlay.Resolved each : resolved) {
@@ -210,6 +296,9 @@ public class ComparisonService {
             }
             if (each.applied()) {
                 marks.put(each.change().targetId(), mark(each.mark()));
+                if (each.status() != ChangeStatus.APPLIES) {
+                    moved.add(each.change().targetId());
+                }
                 if (each.debtRemoved() != null) {
                     debts.put(
                             each.change().targetId(),
@@ -224,7 +313,9 @@ public class ComparisonService {
                                 null,
                                 null,
                                 Mark.STALE,
-                                null));
+                                null,
+                                null,
+                                true));
             }
         }
         Map<UUID, String> ids = new LinkedHashMap<>();
@@ -241,7 +332,9 @@ public class ComparisonService {
                             before == null ? null : before.amount(),
                             after == null ? null : after.amount(),
                             marks.get(id),
-                            debts.get(id)));
+                            debts.get(id),
+                            null,
+                            moved.contains(id)));
         }
         lines.addAll(stale);
         return lines;
@@ -284,7 +377,8 @@ public class ComparisonService {
                                     line.scenario(),
                                     line.mark(),
                                     line.debtRemoved(),
-                                    from));
+                                    from,
+                                    line.needsLook()));
         }
         return marked;
     }
@@ -300,12 +394,14 @@ public class ComparisonService {
     private static PlanLine planLine(
             PeriodSummary real, PeriodSummary scenario, List<ScenarioOverlay.Resolved> resolved) {
         Mark mark = null;
+        boolean needsLook = false;
         for (ScenarioOverlay.Resolved each : resolved) {
             if (each.change().targetType() == TargetType.DEBT_PLAN) {
                 mark = each.applied() ? mark(each.mark()) : Mark.STALE;
+                needsLook = each.status() != ChangeStatus.APPLIES;
             }
         }
-        return new PlanLine(extraOf(real), extraOf(scenario), mark);
+        return new PlanLine(extraOf(real), extraOf(scenario), mark, needsLook);
     }
 
     private static Money extraOf(PeriodSummary summary) {

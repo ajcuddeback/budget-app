@@ -29,7 +29,7 @@ You can keep up to 10 scenarios, and each can hold up to 100 changes.
 
 ## Make a scenario
 
-1. Select **Planner** in the menu across the top.
+1. Select **More** in the menu across the top, then **Planner**.
 
    You'll see your scenarios, each with how many changes it has. If a scenario has changes that
    need your attention, the list says so, like _"Changes: 6 · Needs a look: 2"_.
@@ -83,24 +83,41 @@ The scenario page shows one month at a time. It opens on next month.
 
    ![The table with Spent past envelopes $60.00 and Spent outside your plan $143.40 under Goals, the same in Real and Scenario, and What's left -$177.50 against $347.50.](../images/try-changes-in-the-planner--overspent.png)
 
-   A line under the table says _"Later months still count today's unpaid debts."_ It appears when
-   you look at a month after this one.
+   A line under the table says _"A debt your plan pays off before this month is left out, with its
+   bill."_ It appears from the month after your debt plan clears a debt, real or scenario. That
+   debt's payment goes to your next debt, as on **Debt plan**.
 
 3. Look at the lists below the table: **Bills**, **Income**, **Envelopes** and **Debt plan**.
 
    Each shows the real amount and the scenario's amount. A small label says what the scenario
    did to it:
 
-   ![The Bills list with Changed, Removed, Added and Needs a look labels.](../images/try-changes-in-the-planner--markers.png)
+   ![The Bills list with Added, Removed and Needs a look labels.](../images/try-changes-in-the-planner--markers.png)
 
    - **Added**: the scenario adds it. It isn't in your real budget.
    - **Changed**: the scenario uses a different amount.
    - **Removed**: the scenario leaves it out.
-   - **Needs a look**: something in your real budget moved since you made the change. See below.
+   - **Needs a look**: something in your real budget moved since you made the change. The
+     **Changes** list says the same, and why. See below.
 
-For the whole page on one screen, here is a scenario with every kind of change:
+For the whole page on one screen, here is a scenario with every kind of change. The month comes
+first, then the next 12 months, then the **Changes** list:
 
-![A scenario with changes: the Changes list on the left, and on the right the comparison and the Bills, Income, Envelopes, Goals and Debt plan lists.](../images/try-changes-in-the-planner--comparison.png)
+![A scenario with changes: the month's figures and its Bills, Income, Envelopes, Goals and Debt plan lists, then the next 12 months, then the Changes list.](../images/try-changes-in-the-planner--comparison.png)
+
+## See the next 12 months
+
+Under the month, **Next 12 months** shows **What's left** for each month from next month, with
+and without the scenario's changes. The chart draws both: the solid line is the scenario, the
+dashed line is your real plan. The table under it has a row a month, with the difference in words.
+
+![The Next 12 months card, with its chart and a row for each month.](../images/try-changes-in-the-planner--run.png)
+
+If you have debts, a line above the table says when you'd be debt-free, like _"Debt-free in August
+2027. Without these changes, December 2027."_ Like the rest of the Planner, none of this moves any
+money.
+
+On the phone, **Next 12 months** is under the **Changes** list.
 
 ## Add a change
 

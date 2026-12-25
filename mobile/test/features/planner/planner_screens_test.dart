@@ -216,14 +216,17 @@ void main() {
           if (path.endsWith('/comparison') && body is Map<String, Object?>) {
             return {
               ...body,
-              'note': {'code': 'future-month-counts-todays-debts', 'message': 'not shown'},
+              'note': {'code': 'paid-off-debts-left-out', 'message': 'not shown'},
             };
           }
           return null;
         },
       );
 
-      await revealIn(tester, find.text("Later months still count today's unpaid debts."));
+      await revealIn(
+        tester,
+        find.text('A debt your plan pays off before this month is left out, with its bill.'),
+      );
       expect(find.text('not shown'), findsNothing);
     });
 
@@ -248,6 +251,56 @@ void main() {
 
       await revealIn(tester, find.text('Rent'));
       expect(find.text('Needs a look'), findsOneWidget);
+    });
+
+    testWidgets('a changed line whose real item moved says Needs a look, as Changes does (#91)', (
+      tester,
+    ) async {
+      await openScenario(
+        tester,
+        month: true,
+        prepare: (s) => s.transform = (path, body) {
+          if (path == '/api/scenarios/$scenario/comparison' && body is Map<String, Object?>) {
+            final income = (body['income']! as List<Object?>).cast<Map<String, Object?>>();
+            return {
+              ...body,
+              'income': [
+                for (final line in income)
+                  {...line, if (line['name'] == 'Salary') 'needsLook': true},
+              ],
+            };
+          }
+          return null;
+        },
+      );
+
+      await revealIn(tester, find.text('Salary'));
+      expect(find.text('Needs a look'), findsOneWidget);
+      expect(find.text('Changed'), findsNothing);
+      expect(find.text('Added'), findsOneWidget, reason: 'a change that applies keeps its word');
+    });
+
+    testWidgets('a server without needsLook leaves a line its own word', (tester) async {
+      await openScenario(
+        tester,
+        month: true,
+        prepare: (s) => s.transform = (path, body) {
+          if (path == '/api/scenarios/$scenario/comparison' && body is Map<String, Object?>) {
+            final income = (body['income']! as List<Object?>).cast<Map<String, Object?>>();
+            return {
+              ...body,
+              'income': [
+                for (final line in income) {...line, 'needsLook': true}..remove('needsLook'),
+              ],
+            };
+          }
+          return null;
+        },
+      );
+
+      await revealIn(tester, find.text('Salary'));
+      expect(find.text('Changed'), findsOneWidget);
+      expect(find.text('Needs a look'), findsNothing);
     });
 
     testWidgets('a rate limit keeps the figures, says when to try again, and offers Try again', (
@@ -278,6 +331,50 @@ void main() {
       p.server.intercept = null;
       await p.tap('Try again');
       expect(find.text('Too many attempts. Wait 45 seconds and try again.'), findsNothing);
+    });
+  });
+
+  group('the next 12 months', () {
+    testWidgets('sit under the changes, and list each month in words', (tester) async {
+      final p = await openScenario(tester);
+
+      expect(p.server.served, contains('GET /api/scenarios/$scenario/months'));
+      await revealIn(tester, find.text('Next 12 months'));
+      expect(find.text('Next 12 months'), findsOneWidget);
+      await revealIn(tester, find.text('July 2027'));
+      expect(find.text('July 2027'), findsOneWidget);
+      expect(find.text(r'+$355.00 more left'), findsWidgets);
+    });
+
+    testWidgets('are not on the month view', (tester) async {
+      await openScenario(tester, month: true);
+
+      expect(find.text('Next 12 months'), findsNothing);
+    });
+
+    testWidgets('a VIEWER reads the same run', (tester) async {
+      await openScenario(tester, state: 'raise-added', who: 'viewer');
+
+      await revealIn(tester, find.text('October 2026'));
+      expect(find.text(r'+$400.00 more left'), findsWidgets);
+    });
+
+    testWidgets('a rate limit keeps the months and says when to try again', (tester) async {
+      final hand = Hand();
+      final p = await openScenario(tester);
+
+      hand
+        ..on(
+          'GET /api/scenarios/$scenario/months',
+          (_, _) => (status: 429, body: problem(429, 'rate-limited', {'retryAfterSeconds': 45})),
+        )
+        ..attach(p.server);
+      await tester.runAsync(() => p.container.read(runProvider(scenario).notifier).refresh());
+      await settle(tester);
+
+      expect(find.text('Too many attempts. Wait 45 seconds and try again.'), findsOneWidget);
+      await revealIn(tester, find.text('July 2027'));
+      expect(find.text('July 2027'), findsOneWidget, reason: 'the last months stay on screen');
     });
   });
 }

@@ -5,13 +5,14 @@
   shipped, and what did not, is under [As built](#as-built), [As built (web,
   #54)](#as-built-web-54) and [As built (phone, #54)](#as-built-phone-54).
 - **Owner:** Repository owner
-- **Last updated:** 2026-12-23 (dated bill changes, #85)
+- **Last updated:** 2026-12-24 (future months leave out paid-off debts, #84; the next 12 months, #86)
 - **Related:** ADR-0032 (occurrences are projected), ADR-0044 (income is effective-dated),
   ADR-0049 (What's left is income less committed), ADR-0051 (repeating envelopes), ADR-0052 (the
   plan's extra is committed), ADR-0036 / ADR-0043 / ADR-0046 / ADR-0047 (the ladder's rules),
   ADR-0053 (today in the instance's time zone), ADR-0006 (money), ADR-0017 / ADR-0026 (household
   scoping), `bills-and-income.md`, `envelopes.md`, `goals.md`, `debt-plan.md`, `money-flow.md`,
-  `dashboard.md`, `mobile-app.md`, ADR-0061 (a scenario is an overlay of changes)
+  `dashboard.md`, `mobile-app.md`, ADR-0061 (a scenario is an overlay of changes), ADR-0081 (a
+  future month leaves out the debts the plan has cleared)
 - **Designs:** none. The canvas has no Planner artboard. The screens below are built from
   components that already exist (the What's left card and its committed breakdown, the debt plan's
   group rows) and use only tokens (`design/README.md`).
@@ -57,9 +58,10 @@ Final. The model options below were weighed before these; the choices are record
 - **One month at a time.** The comparison takes a `month` (`YYYY-MM`), this month or up to 24
   months ahead, and defaults to next month. No series, no per-debt debt-free dates, no interest
   saved.
-- **Future What's left keeps today's rule.** A month after this one still counts the debts that
-  are unpaid today, in the real plan and in the scenario. The comparison carries a `note` for it
-  so a client can show one line. Changing the rule is #84.
+- **Future What's left follows the payoff plan** (#84, ADR-0081). A month after a debt's payoff
+  month leaves the debt and its bill out, on each side by that side's own plan, because the real
+  summary does. The comparison's `note` says so in the months where it happens. (Until #84 a future
+  month counted every debt unpaid today.)
 - **Dated bill changes** (#85, 0.7.0): "rent goes up in March" and "the gym stops in June" came to
   bills first (ADR-0056, and a bill's end date), and the planner uses the real rules. See
   [Dated bill changes](#dated-bill-changes-85).
@@ -308,17 +310,43 @@ read, each change has a `status`:
   shown only as what it does to the month's money.
 - **Changes.** Every change with its `status` ([Stale changes](#stale-changes)), and `debtRemoved` on
   the removal of a bill that pays a debt (#135).
-- **Note.** For a month after this one, in a plan with a debt, `note` is `{code:
-  "future-month-counts-todays-debts", message}`. The client words it (ADR-0023). Otherwise null.
+- **Note.** When a debt the payoff plan clears before the month is left out of it, on either side,
+  `note` is `{code: "paid-off-debts-left-out", message}` (#84). The client words it (ADR-0023).
+  Otherwise null. (`future-month-counts-todays-debts`, sent before #84, is no longer sent.)
 - **The planner never calls `EnvelopeService.fill`.** The live summary endpoint writes repeating
   envelope copies into the month it reads (ADR-0051). The planner reads months ahead and must write
   nothing. The envelope compute counts the repeats the month has not been given, as the live
   figure does, without the write. An architecture rule and `PlannerIsolationIT` hold this.
 
-**Future months count today's debts, as the real plan does.** The live summary's debt term
-(`DebtService.figuresFor`) has no month. In March 2027 it counts every debt that is unpaid today,
-even one the ladder clears in January. The planner shows the real rule, because a planner-only rule
-would be the second copy of the maths. #84 changes the real rule, and the planner inherits it.
+**Future months follow the payoff plan, as the real plan does** (#84, ADR-0081). The summary reads
+each debt's payoff month from the ladder `/debt-plan` draws, projected from the side's own inputs:
+from the month after it, the debt asks for no minimum and its bill stops, and what it paid rolls on
+in the plan's extra while another debt takes it. A scenario with a bigger extra therefore drops a
+debt sooner than the real column does. There is no planner-only rule: `ComparisonService` projects
+each side once and passes it to the same `summarise` and `bills` the Budget page runs.
+### The next 12 months (#86)
+`GET /api/scenarios/{id}/months` is the next 12 months from next month, real beside scenario, so a
+change that pays off a debt in March and frees money from April can be read as a run, not one month
+at a time.
+
+- **Each month is its own comparison.** `ComparisonService.run` reads the scenario once and, for each
+  month, loads, overlays and summarises it with the same code `compare` runs. A month in the run
+  therefore never disagrees with the same month picked on its own (`DebtPayoffMonthsIT` checks all
+  twelve, figure by figure, against `/comparison`).
+- **Shape:** `{currency, months: [{month, real, scenario, difference}], realDebtFree,
+  scenarioDebtFree}`. Each side is the comparison's `Figures`; `difference` is scenario less real,
+  worked out on the server. `realDebtFree` and `scenarioDebtFree` are `YYYY-MM`, when that side's
+  payoff plan clears its last base-currency debt, the same month `/debt-plan` gives; null when one
+  never clears or there is no debt.
+- **Fixed length, no parameters.** 12 months from next month, within the 24-month horizon. It counts
+  as one read against the 30-a-minute limit (see Security, Accepted risks).
+- **What it shows.** What's left on each side and the difference, as a line chart and a row a month,
+  and the two debt-free months when both sides have one. Committed is not repeated: with income
+  unchanged it moves by exactly what What's left does, and the one-month view has every part of it.
+  Interest saved is not shown: the debt plan's own what-if already says it.
+- **Older clients** don't call it and are unaffected. A phone that shows it needs a server with it;
+  the server upgrades first.
+
 ### Apply one change back
 
 - **One change at a time, each confirmed.** No endpoint applies more than one change, and there is
@@ -357,7 +385,8 @@ would be the second copy of the maths. #84 changes the real rule, and the planne
 | Payload size per change | 8,192 UTF-8 bytes (measured as bytes in the service, as `octet_length(payload::text)` does in the database) | `400 validation-failed`, field `payload` |
 | Name | 1–80 characters, trimmed, unique per household ignoring case | `400` / `409 scenario-name-taken` |
 | Comparison month | this month to 24 months ahead; default next month | `400 validation-failed`, field `month` |
-| Reads that load the plan | 30 per caller per minute, shared by the list, one scenario and the comparison | `429` with `Retry-After` |
+| Reads that load the plan | 30 per caller per minute, shared by the list, one scenario, the comparison and the 12-month run | `429` with `Retry-After` |
+| Months in a run | 12, from next month, fixed (#86) | no parameter to refuse |
 
 The household's counts are taken under a lock on the household row, as repeating envelopes are, so
 two racing requests can't pass 10 or 100. The rate limit is `ComparisonRateLimiter`, the
@@ -423,6 +452,7 @@ the caller's membership. Something that is not the household's is `404`. Collect
 | `PATCH` | `/api/scenarios/{id}/changes/{changeId}` | `{payload}` replace the payload; re-made against the real item as it is now | `OWNER`, `MEMBER` |
 | `DELETE` | `/api/scenarios/{id}/changes/{changeId}` | undo that change in the scenario. `204` | `OWNER`, `MEMBER` |
 | `GET` | `/api/scenarios/{id}/comparison?month=` | one month, real beside scenario ([The comparison](#the-comparison)). Rate-limited | any member |
+| `GET` | `/api/scenarios/{id}/months` | the next 12 months, real beside scenario ([The next 12 months](#the-next-12-months-86)). Rate-limited | any member |
 | `POST` | `/api/scenarios/{id}/changes/{changeId}/apply` | `{targetVersion?, today?}` -> `200` `{kind, targetType, targetId, scenario}` | `OWNER`, `MEMBER` |
 
 - **The payload of a change**, by `targetType` and `kind` (all amounts are strings, schedules are
@@ -441,6 +471,8 @@ the caller's membership. Something that is not the household's is `404`. Collect
   bill that pays a debt. The apply confirmation is built from the change, so there is no separate
   preview. It only adds a field; an older client ignores it and shows the new figures without the
   new wording.
+- **`needsLook` (#91)**, additive: a boolean on every comparison line and on `debtPlanExtra`, true
+  when the line's change is `TARGET_CHANGED` or `TARGET_GONE`. An older client ignores it.
 - **Goals (#136)**, all optional and additive: the comparison has `goals`, a list of lines shaped
   as the others (`id`, `name`, `real`, `scenario`, `mark`, `debtRemoved`) plus `pausedFrom` (a month,
   or null), and `targetType` may now be `GOAL`. An older client ignores `goals`; **an older phone
@@ -516,7 +548,8 @@ the comparison spends.
 
 ### Entry points
 
-The ten endpoints above. Only `POST .../apply` writes to live tables.
+The eleven endpoints above. Only `POST .../apply` writes to live tables. The 12-month run (#86)
+takes no parameter but the scenario id.
 
 ### Attacks considered
 
@@ -553,6 +586,10 @@ The ten endpoints above. Only `POST .../apply` writes to live tables.
      summary computes. There is no series and no debt-ladder projection in it.
    - 10 scenarios and 100 changes cap stored data and the work per computation. 8 KB caps each
      payload, in the database as well as the service.
+   - **The 12-month run (#86)** is twelve of those loads and computes, and two projections of the
+     debt plan (ADR-0081), one a side: the projection reads the debts and the plan, not the month. It has no parameter: the length is fixed on the server,
+     so a request can't ask for 600 months. It counts as one read against the same limit (see
+     Accepted risks).
    - The list, one scenario and a comparison each load the household's plan, so they share one
      limit per caller (30/minute) on the `TermsSolveRateLimiter` pattern: a
      fixed window, in memory, keyed by the authenticated user id, accepted for one household on one
@@ -581,6 +618,15 @@ The ten endpoints above. Only `POST .../apply` writes to live tables.
 - Who applied a change isn't recorded on the live row. This is the same gap bills and transfers
   already have (`bills-and-income.md`, Known gaps).
 - The rate limiter is per instance, in memory, as `TermsSolveRateLimiter` already accepts.
+- The 12-month run counts as **one** read though it does twelve months' work, so one member can
+  make about 360 month loads a minute. Each is bounded (one household's rows, at most 100
+  changes), the caller must be a signed-in member of the one household on the box (ADR-0026), and
+  charging it twelve would leave two edits a minute, since both clients read it after each edit.
+  Accepted for that reason (#86).
+- The run is not an attack on another household: it resolves the scenario through the caller's
+  membership, as the comparison does, and an id that isn't the household's is `404`. Its
+  response carries only the month figures the comparison already returns, so it discloses
+  nothing new; spoofing, tampering and repudiation don't apply to a read with no write.
 
 ## Edge cases
 
@@ -616,8 +662,6 @@ The ten endpoints above. Only `POST .../apply` writes to live tables.
 - **Removing a real bill's end date in a scenario** ("what if the gym doesn't stop?"). A change
   can set or move an end date; an absent field follows the real bill, so there is no way to say
   "none" yet. Removing it on the real bill is one Edit.
-- **Freeing a cleared debt's minimum in future months' What's left.** The real summary doesn't do
-  it, so the planner doesn't (owner question 2).
 - **Editing recorded facts**: payments, receipts, contributions, transactions, transfers, account
   balances. A scenario is a plan, not a ledger.
 - **Applying many changes at once.** The issue rules it out, and it would be a bulk overwrite with
@@ -639,8 +683,8 @@ The ten endpoints above. Only `POST .../apply` writes to live tables.
 All five were answered on the issue (#54). The answers are under [Decisions](#decisions-owner-54).
 
 1. **Shared or private?** Shared with the household. A `VIEWER` reads and never writes.
-2. **Future What's left and cleared debts.** Keep today's rule; the comparison carries a `note`.
-   Changing the rule is #84.
+2. **Future What's left and cleared debts.** Kept today's rule for #54; #84 then changed the real
+   rule (ADR-0081) and the planner follows it.
 3. **Bills that change or stop on a date.** Out of scope for #54; built in #85 (0.7.0), bills first.
 4. **Follow the real plan or freeze it?** Follow it: a scenario stores only its changes.
 5. **Limits and horizon.** 10 scenarios, 100 changes, 30 comparison reads a minute. The horizon
@@ -776,7 +820,9 @@ secondary pages are reached the same way). Strings are `planner.*` in `en.json`.
   a tinted ground and an edge bar as well, so colour is never the only signal. A negative What's left
   uses `--color-accent-text`. The browser adds and subtracts no money.
 - **Lines.** Bills, income, the month's envelopes and the debt plan's extra, each with its real and
-  scenario amount and a word: *Added*, *Changed*, *Removed*, *Needs a look* (the `STALE` mark). A removed
+  scenario amount and a word: *Added*, *Changed*, *Removed*, *Needs a look* (the `STALE` mark). A line
+  whose change no longer applies as written (*TARGET_CHANGED* or *TARGET_GONE*) says *Needs a look*,
+  the Changes list's word, not *Changed* (#91): the line's `needsLook` says so. A removed
   line offers **Put back**. The `note` is one line under the figures, worded from its code
   (`planner.note.<code>`); an unknown code shows nothing.
 - **Changes.**
@@ -904,6 +950,32 @@ of its list instead of failing the screen. Tests: `ScenarioGoalChangeIT`, `Scena
 `PlannerIsolationIT` (a goal change and each goal's plan steps byte-equal before apply),
 `planner_goals_test.dart` and the `*-goal*` goldens. The one-month figures say a goal's line is a
 plan: **no account moves** (CLAUDE.md #13).
+
+## The next 12 months on screen (#86)
+
+- **Web:** a *Next 12 months* card on the scenario page: a fitted line chart of What's left (scenario
+  solid, real dashed, each with its sentence as the chart's text alternative), the debt-free sentence
+  (*"Debt-free in August 2027. Without these changes, December 2027."*) when both sides have one, and
+  a table a row a month with Real, Scenario and the difference in words. It shares the one-month
+  table's styles. It is read on arrival and again after every change, but not when only the picked
+  month changes. A failed read keeps the last run on screen with the error and *Try again*.
+- **Phone:** the same card under the change list on *Changes* (a third segment broke *Changes* in
+  two at large text), with a block a month built from the month card's own figure block.
+- Both state nothing moves money: the scenario banner and the page's lede already say the real budget
+  doesn't change, and nothing in the run writes.
+
+## A less crowded scenario page (#91)
+
+- **One word.** A line whose change needs a look says *Needs a look*, as its change does; *Changed*
+  is kept for a change that still applies. Chosen over a second sentence on the line: one word, and
+  the reason is already in the Changes list. The server says it, as `needsLook` on each line and on
+  `debtPlanExtra` (its `mark` stays `EDITED`, so the line stays editable); web and phone read it. A
+  phone a release behind ignores it and says *Changed*, as before.
+- **The month first.** The web scenario page is one column: *One month* (its picker on the heading's
+  row), then *Next 12 months*, then *Changes*. At 1280 by 720 the month's figures are on the first
+  screen; before, two columns put the change list first and cut the figures off. Rename sits beside
+  the title. The phone keeps its *Changes* and *Month* segments: nothing was cut off there.
+- **Planner is easy to find.** The web nav is the phone's tabs plus *More* (`dashboard.md`, Web).
 
 ## Dated bill changes (#85)
 

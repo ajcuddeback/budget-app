@@ -332,6 +332,7 @@ class MobilePlannerFixtureIT extends ApiTestBase {
         readPlanner(record, who);
         record.send(who, "GET", "/api/scenarios/" + scenario, null);
         record.send(who, "GET", "/api/scenarios/" + scenario + "/comparison", null);
+        record.send(who, "GET", "/api/scenarios/" + scenario + "/months", null);
         record.send(who, "GET", "/api/scenarios/" + scenario + "/comparison?month=2026-09", null);
     }
 
