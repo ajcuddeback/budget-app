@@ -1014,8 +1014,8 @@
     "file": "userguide/images/check-your-servers-health--phone-health.png",
     "guide": "check-your-servers-health",
     "caption": "The System health screen in the app: nothing needs a look, then Server with the version, how long it has been running, the time zone and the database schema.",
-    "capturedAt": "2026-12-24",
-    "commit": "ff5de2d9",
+    "capturedAt": "2026-12-25",
+    "commit": "40981f7a",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/system-health__light.png"
   },
@@ -1542,6 +1542,16 @@
     "commit": "ff5de2d9",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/bank-acknowledgement__light.png"
+  },
+  {
+    "name": "connect-your-bank--phone-off",
+    "file": "userguide/images/connect-your-bank--phone-off.png",
+    "guide": "connect-your-bank",
+    "caption": "Bank connections in the app saying they are off until you turn them on in Admin, with the connection still listed and Disconnect.",
+    "capturedAt": "2026-12-25",
+    "commit": "40981f7a",
+    "viewport": "390x844",
+    "source": "mobile/test/goldens/png/bank-switched-off__light.png"
   },
   {
     "name": "connect-your-bank--phone-token",
@@ -5571,6 +5581,16 @@
     "capturedAt": "2026-12-25",
     "commit": "b3770ed3",
     "viewport": "1280x900"
+  },
+  {
+    "name": "turn-on-bank-connections--phone",
+    "file": "userguide/images/turn-on-bank-connections--phone.png",
+    "guide": "turn-on-bank-connections",
+    "caption": "The Bank connections section of Admin in the app, switched off, with what the server would ask and a Turn on bank connections button.",
+    "capturedAt": "2026-12-25",
+    "commit": "40981f7a",
+    "viewport": "390x844",
+    "source": "mobile/test/goldens/png/admin-bank-connections__light.png"
   },
   {
     "name": "turn-on-investment-prices--off",
