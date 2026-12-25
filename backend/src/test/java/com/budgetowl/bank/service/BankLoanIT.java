@@ -404,12 +404,19 @@ class BankLoanIT extends BankTestBase {
                                 debt))
                 .isEqualByComparingTo("4785.50");
 
-        loan.balance = "-5000.00";
+        // What the arithmetic said before the bank's first figure today.
+        BigDecimal arithmetic =
+                jdbc.queryForObject(
+                        "SELECT balance_after + principal FROM debt_payments"
+                                + " WHERE debt_id = ? AND from_bank",
+                        BigDecimal.class,
+                        debt);
+        loan.balance = arithmetic.negate().toPlainString();
         forgetQuota();
         ok(syncNow(home.owner(), connection));
 
         assertThat(bankCorrections(debt)).as("back at the arithmetic").isZero();
-        assertThat(debtBalance(home.owner(), debt)).isEqualByComparingTo("5000.00");
+        assertThat(debtBalance(home.owner(), debt)).isEqualByComparingTo(arithmetic);
     }
 
     /** A bank's corrections never fill the cap a household's payments are held to (rule 32b). */

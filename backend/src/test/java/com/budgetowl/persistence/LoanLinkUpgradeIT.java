@@ -71,6 +71,13 @@ class LoanLinkUpgradeIT {
                 type,
                 balance,
                 STATED);
+        // Every debt carries its terms since V49, as the app writes them.
+        PayoffPlanExtraUpgradeIT.update(
+                owner,
+                "INSERT INTO debt_terms (id, household_id, debt_id, apr, minimum_payment)"
+                        + " VALUES (gen_random_uuid(), ?, ?, 9.900, 150.0000)",
+                DEMO,
+                id);
     }
 
     /** A payment and a correction the household made, after the anchor so they count. */
