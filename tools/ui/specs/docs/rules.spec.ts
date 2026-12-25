@@ -130,7 +130,7 @@ test('@doc looks like a bill', async ({ page, doc }) => {
 
   await card.getByRole('button', { name: 'Add it' }).first().click();
   const form = page.getByRole('dialog', { name: 'Add a bill' });
-  await expect(form.getByLabel('Name')).toHaveValue('STREAMFLIX.COM');
+  await expect(form.getByLabel('Name', { exact: true })).toHaveValue('STREAMFLIX.COM');
   await doc.capture(
     'add',
     'The Add a bill window filled in from the charge: STREAMFLIX.COM, 15.49, every month on day 3.',

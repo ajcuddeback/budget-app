@@ -1945,7 +1945,7 @@
     "guide": "file-new-rows-with-rules",
     "caption": "The Add a rule window: Payee is exactly chosen, CITY TRANSIT as the payee text, File under Transport, and Rename the payee to City Transit, with Only in this account and the amount range left empty.",
     "capturedAt": "2026-12-25",
-    "commit": "e0872b62",
+    "commit": "ed10718e",
     "viewport": "1280x720"
   },
   {
@@ -1954,7 +1954,7 @@
     "guide": "file-new-rows-with-rules",
     "caption": "Editing the Greenfield Market transaction, with the Create a rule button circled beside Save and Cancel.",
     "capturedAt": "2026-12-25",
-    "commit": "12ffd027",
+    "commit": "ed10718e",
     "viewport": "1280x720"
   },
   {
@@ -1963,7 +1963,7 @@
     "guide": "file-new-rows-with-rules",
     "caption": "The Add a rule window filled in from the transaction: Payee is exactly Greenfield Market. This row has no category, so File under says Don't change the category.",
     "capturedAt": "2026-12-25",
-    "commit": "e0872b62",
+    "commit": "ed10718e",
     "viewport": "1280x720"
   },
   {

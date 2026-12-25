@@ -178,20 +178,50 @@ class _RuleSheetState extends ConsumerState<RuleSheet> {
               if (error != null) ...[NoticeBanner(text: error), gap],
               Text(l.rules_matchLegend, style: Theme.of(context).textTheme.labelLarge),
               const SizedBox(height: SpaceTokens.s2),
-              RadioGroup<String>(
-                groupValue: _kind,
-                onChanged: (value) => setState(() => _kind = value ?? _kind),
-                child: Column(
-                  children: [
-                    for (final kind in ruleMatchKinds)
-                      RadioListTile<String>(
-                        value: kind,
-                        contentPadding: EdgeInsetsDirectional.zero,
-                        title: Text(context.message(matchKindKey(kind))),
+              // The app's segmented choice, as an account balance's side and the web's pills.
+              Semantics(
+                container: true,
+                label: l.rules_matchLegend,
+                child: Builder(
+                  builder: (context) {
+                    // Three labels side by side; at a large text size they stack, so no word
+                    // breaks, with a card's corners rather than a pill's.
+                    final stacked = MediaQuery.textScalerOf(context).scale(1) > 1.3;
+                    return SegmentedButton<String>(
+                      direction: stacked ? Axis.vertical : Axis.horizontal,
+                      style: ButtonStyle(
+                        padding: const WidgetStatePropertyAll(
+                          EdgeInsets.symmetric(
+                            horizontal: SpaceTokens.s2,
+                            vertical: SpaceTokens.s1,
+                          ),
+                        ),
+                        shape: stacked
+                            ? const WidgetStatePropertyAll(
+                                RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.all(Radius.circular(RadiusTokens.md)),
+                                ),
+                              )
+                            : null,
                       ),
-                  ],
+                      segments: [
+                        for (final kind in ruleMatchKinds)
+                          ButtonSegment(
+                            value: kind,
+                            label: Text(
+                              context.message(matchKindKey(kind)),
+                              textAlign: TextAlign.center,
+                            ),
+                          ),
+                      ],
+                      selected: {_kind},
+                      showSelectedIcon: false,
+                      onSelectionChanged: (chosen) => setState(() => _kind = chosen.first),
+                    );
+                  },
                 ),
               ),
+              gap,
               TextFormField(
                 controller: _text,
                 maxLength: 80,
