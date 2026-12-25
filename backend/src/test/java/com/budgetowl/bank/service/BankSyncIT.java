@@ -629,7 +629,7 @@ class BankSyncIT extends BankTestBase {
         forgetQuota();
         ApiResponse down = syncNow(home.owner(), connection);
         assertThat(down.status()).isEqualTo(502);
-        assertThat(down.stringField("code")).isEqualTo("provider-unavailable");
+        assertThat(down.stringField("code")).isEqualTo("provider-error");
 
         accountsStatus = 429;
         forgetQuota();
@@ -650,6 +650,7 @@ class BankSyncIT extends BankTestBase {
         bank("b1", "Everyday");
         // One account list and one first sync: two of the eight unscheduled calls.
         UUID connection = connectAndLink(home.owner(), "b1", account);
+        settleIn();
         ok(syncNow(home.owner(), connection));
         assertThat(syncNow(home.owner(), connection).status())
                 .as("once in 15 minutes")
@@ -671,7 +672,7 @@ class BankSyncIT extends BankTestBase {
                                 .post(
                                         "/api/bank-connections/"
                                                 + connection
-                                                + "/provider-accounts",
+                                                + "/provider-accounts?refresh=true",
                                         "{}")
                                 .status())
                 .as("eight unscheduled calls are spent")

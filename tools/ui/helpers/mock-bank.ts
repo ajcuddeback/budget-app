@@ -38,6 +38,16 @@ export type BankOptions = {
   investments?: boolean;
   /** *Link accounts* also lists a card the bank shows owing 523.10, as `-523.1000`. */
   cardInList?: boolean;
+  /** *Link accounts* is refused with this `502` code (rule 33a), e.g. `provider-unreadable`. */
+  listFailure?: string;
+  /** *Link accounts* gets no accounts: SimpleFIN has no bank connected (rule 33a). */
+  emptyList?: boolean;
+  /** *Link accounts* also lists a personal loan, and Car loan as a debt it could keep (#165). */
+  loans?: boolean;
+  /** The connection keeps the bank's personal loan as Car loan (#165, rule 32b). */
+  loanLinked?: boolean;
+  /** The connection says why its last call to SimpleFIN failed (rule 33a). */
+  lastFailure?: { reason: string; httpStatus: number | null };
 };
 
 export type BankCall = { method: string; path: string; body?: unknown };
@@ -186,6 +196,24 @@ export async function mockBank(page: Page, options: BankOptions = {}): Promise<B
     messages: [] as string[],
     openQuestions: questions.length,
     links,
+    lastFailure: options.lastFailure ?? null,
+    loans:
+      options.loanLinked && links.length
+        ? [
+            {
+              id: 'lln-1',
+              debtId: 'deb-0002',
+              debtName: 'Car loan',
+              bankName: 'Harbor Credit Union',
+              bankAccountName: 'Auto Loan (5512)',
+              createdDebt: false,
+              flag: null,
+              bankBalance: '10650.0000',
+              currency: 'USD',
+              balanceAsOf: AT,
+            },
+          ]
+        : [],
     ...(options.investments ? { investments: links.length ? [INVESTMENT_LINK] : [] } : {}),
     syncNowAllowedAt: (options.limited ? '2026-08-20T15:30:00Z' : null) as string | null,
     syncNowBlockedReason: (options.enabled === false
@@ -351,6 +379,17 @@ export async function mockBank(page: Page, options: BankOptions = {}): Promise<B
       connections = [made(LINKS)];
       return json(route, 200, connections[0]);
     }
+    if (at === 'POST /api/bank-connections/bcn-1/provider-accounts' && options.listFailure) {
+      return refusal(route, 502, options.listFailure);
+    }
+    if (at === 'POST /api/bank-connections/bcn-1/provider-accounts' && options.emptyList) {
+      return json(route, 200, {
+        accounts: [],
+        linkableAccounts: [],
+        messages: ['You have no financial institutions connected yet.'],
+        listedAt: AT,
+      });
+    }
     if (at === 'POST /api/bank-connections/bcn-1/provider-accounts') {
       return json(route, 200, {
         accounts: [
@@ -369,7 +408,15 @@ export async function mockBank(page: Page, options: BankOptions = {}): Promise<B
           ...(options.investments
             ? [{ ...bankAccount('e', 'Brokerage (2231)', '2231', '19680.3600') }]
             : []),
+          ...(options.loans ? [bankAccount('f', 'Auto Loan (5512)', '5512', '-10650.0000')] : []),
         ],
+        ...(options.loans
+          ? {
+              linkableDebts: [
+                { debtId: 'deb-0002', name: 'Car loan', type: 'CAR_LOAN', currency: 'USD' },
+              ],
+            }
+          : {}),
         ...(options.investments
           ? {
               linkableInvestments: [

@@ -2,6 +2,7 @@ package com.budgetowl.bank.service;
 
 import com.budgetowl.bank.domain.BankAccountLink;
 import com.budgetowl.bank.domain.BankConnection;
+import com.budgetowl.bank.domain.BankLimitException;
 import com.budgetowl.bank.domain.CallKind;
 import com.budgetowl.bank.domain.ConnectionEvent;
 import com.budgetowl.bank.domain.ConnectionStatus;
@@ -11,11 +12,11 @@ import com.budgetowl.bank.domain.SyncTrigger;
 import com.budgetowl.bank.persistence.BankAccountLinkRepository;
 import com.budgetowl.bank.persistence.BankConnectionRepository;
 import com.budgetowl.bank.persistence.BankInvestmentLinkRepository;
+import com.budgetowl.bank.persistence.BankLoanLinkRepository;
 import com.budgetowl.bank.persistence.BankRecords;
 import com.budgetowl.common.ConflictException;
 import com.budgetowl.common.DomainException;
 import com.budgetowl.common.ErrorCode;
-import com.budgetowl.common.RateLimitedException;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
@@ -32,12 +33,22 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class BankSyncLease {
 
-    /** How far before the watermark a sync looks again (rule 17). */
+    /**
+     * How far before the watermark a sync looks again (rule 17). SimpleFIN's guide asks for about 5
+     * days; 14 catches a bank that posts late.
+     */
     static final Duration OVERLAP = Duration.ofDays(14);
+
+    /**
+     * The longest window one request asks for: SimpleFIN answers at most 90 days at a time (rule
+     * 17a). Rows from before it are left to a file import.
+     */
+    static final Duration LONGEST_WINDOW = Duration.ofDays(90);
 
     private final BankConnectionRepository connections;
     private final BankAccountLinkRepository links;
     private final BankInvestmentLinkRepository investmentLinks;
+    private final BankLoanLinkRepository loanLinks;
     private final BankRecords records;
     private final ConnectionGuard guard;
     private final ProviderCallBudget budget;
@@ -49,6 +60,7 @@ public class BankSyncLease {
             BankConnectionRepository connections,
             BankAccountLinkRepository links,
             BankInvestmentLinkRepository investmentLinks,
+            BankLoanLinkRepository loanLinks,
             BankRecords records,
             ConnectionGuard guard,
             ProviderCallBudget budget,
@@ -58,6 +70,7 @@ public class BankSyncLease {
         this.connections = connections;
         this.links = links;
         this.investmentLinks = investmentLinks;
+        this.loanLinks = loanLinks;
         this.records = records;
         this.guard = guard;
         this.budget = budget;
@@ -99,14 +112,17 @@ public class BankSyncLease {
             return Claim.refused(BankRules.suspended());
         }
         List<BankAccountLink> own = links.findAllOfConnection(householdId, connectionId);
-        // A brokerage tracked as an investment syncs too: its value, never rows (rule 32a).
+        // A brokerage tracked as an investment syncs too: its value, never rows (rule 32a); and a
+        // loan tracked as a debt, its balance (rule 32b).
         if (own.isEmpty()
-                && investmentLinks.findAllOfConnection(householdId, connectionId).isEmpty()) {
+                && investmentLinks.findAllOfConnection(householdId, connectionId).isEmpty()
+                && loanLinks.findAllOfConnection(householdId, connectionId).isEmpty()) {
             return Claim.nothing();
         }
         Instant waiting = connection.rateLimitedUntil();
         if (waiting != null && waiting.isAfter(now)) {
-            return Claim.refused(new RateLimitedException(Duration.between(now, waiting)));
+            // SimpleFIN's own 429, answered earlier: its limit, not ours (rule 15).
+            return Claim.refused(BankLimitException.provider(waiting, now));
         }
         Secret credential;
         try {
@@ -120,7 +136,12 @@ public class BankSyncLease {
             return keyMissing ? Claim.refused(BankRules.notConfigured()) : Claim.nothing();
         }
         connection.keyReturned();
-        budget.take(householdId, connectionId, CallKind.valueOf(trigger.name()));
+        Instant countedAt =
+                budget.take(
+                        householdId,
+                        connectionId,
+                        connection.createdAt(),
+                        CallKind.valueOf(trigger.name()));
         UUID token = connection.claimLease(now);
         UUID runId = UUID.randomUUID();
         records.startRun(runId, householdId, connectionId, trigger.name(), now);
@@ -142,7 +163,8 @@ public class BankSyncLease {
                                                         link.id(),
                                                         link.accountId(),
                                                         link.syncFrom()))
-                                .toList()),
+                                .toList(),
+                        countedAt),
                 null);
     }
 
@@ -150,8 +172,8 @@ public class BankSyncLease {
      * Records a failed sync. Only the holder of the current lease writes a status, so a stale
      * failure cannot mark a reconnected connection (rule 16).
      *
-     * @param failedAs the state to show, or null to leave it (the failure was ours)
-     * @param failure a class and status, never a message from anywhere
+     * @param failedAs the state to show, or null to leave it (the failure was ours, or a 402)
+     * @param failure a class and status, never a message from anywhere; null when ours
      */
     @Transactional
     void fail(BankSyncPlan plan, ConnectionStatus failedAs, String failure) {
@@ -165,6 +187,9 @@ public class BankSyncLease {
         Instant now = clock.instant();
         if (failedAs == null) {
             connection.attempted(now);
+            if (failure != null) {
+                connection.attemptFailed(failure);
+            }
         } else {
             connection.failed(now, failedAs, failure);
         }
@@ -195,6 +220,7 @@ public class BankSyncLease {
                 start = wanted;
             }
         }
-        return new FetchWindow(start, end);
+        Instant longest = end.minus(LONGEST_WINDOW);
+        return new FetchWindow(start.isBefore(longest) ? longest : start, end);
     }
 }

@@ -4316,6 +4316,12 @@ abstract class AppLocalizations {
   /// **'Read and accept the notice first.'**
   String get bank_error_acknowledgement_required;
 
+  /// Web en.json "bank.error.bank-calls-limited".
+  ///
+  /// In en, this message translates to:
+  /// **'Budget Owl asks SimpleFIN only so often, to keep your access safe. Try again at {whenValue}.'**
+  String bank_error_bank_calls_limited(String whenValue);
+
   /// Web en.json "bank.error.bank-match-stale".
   ///
   /// In en, this message translates to:
@@ -4358,17 +4364,53 @@ abstract class AppLocalizations {
   /// **'Rows can only move to an account you already have.'**
   String get bank_error_move_needs_existing_account;
 
+  /// Web en.json "bank.error.provider-error".
+  ///
+  /// In en, this message translates to:
+  /// **'SimpleFIN answered with an error. Try again later.'**
+  String get bank_error_provider_error;
+
   /// Web en.json "bank.error.provider-list-stale".
   ///
   /// In en, this message translates to:
   /// **'The list of bank accounts is out of date.'**
   String get bank_error_provider_list_stale;
 
+  /// Web en.json "bank.error.provider-payment-required".
+  ///
+  /// In en, this message translates to:
+  /// **'SimpleFIN says your subscription needs attention. Check your SimpleFIN account.'**
+  String get bank_error_provider_payment_required;
+
+  /// Web en.json "bank.error.provider-rate-limited".
+  ///
+  /// In en, this message translates to:
+  /// **'SimpleFIN asked Budget Owl to slow down. Try again at {whenValue}.'**
+  String bank_error_provider_rate_limited(String whenValue);
+
+  /// Web en.json "bank.error.provider-redirected".
+  ///
+  /// In en, this message translates to:
+  /// **'SimpleFIN sent Budget Owl elsewhere. Get a new setup token at beta-bridge.simplefin.org.'**
+  String get bank_error_provider_redirected;
+
+  /// Web en.json "bank.error.provider-refused".
+  ///
+  /// In en, this message translates to:
+  /// **'SimpleFIN refused this connection. Get a new setup token and connect again.'**
+  String get bank_error_provider_refused;
+
   /// Web en.json "bank.error.provider-unavailable".
   ///
   /// In en, this message translates to:
   /// **'SimpleFIN could not be reached. Try again later.'**
   String get bank_error_provider_unavailable;
+
+  /// Web en.json "bank.error.provider-unreadable".
+  ///
+  /// In en, this message translates to:
+  /// **'Budget Owl couldn\'t read SimpleFIN\'s answer. Connect a bank there first, or try later.'**
+  String get bank_error_provider_unreadable;
 
   /// Web en.json "bank.error.setup-token-rejected".
   ///
@@ -4472,6 +4514,54 @@ abstract class AppLocalizations {
   /// **'Some saved connections need a key this server doesn’t have. Restore the old key.'**
   String get bank_keyWarning_STORED_UNREADABLE;
 
+  /// Web en.json "bank.lastFailure.PAYMENT_REQUIRED".
+  ///
+  /// In en, this message translates to:
+  /// **'Last attempt failed: SimpleFIN says your subscription needs attention.'**
+  String get bank_lastFailure_PAYMENT_REQUIRED;
+
+  /// Web en.json "bank.lastFailure.PROVIDER_ERROR".
+  ///
+  /// In en, this message translates to:
+  /// **'Last attempt failed: SimpleFIN answered with error {status}.'**
+  String bank_lastFailure_PROVIDER_ERROR(String status);
+
+  /// Web en.json "bank.lastFailure.RATE_LIMITED".
+  ///
+  /// In en, this message translates to:
+  /// **'Last attempt failed: SimpleFIN asked for fewer requests.'**
+  String get bank_lastFailure_RATE_LIMITED;
+
+  /// Web en.json "bank.lastFailure.REDIRECTED".
+  ///
+  /// In en, this message translates to:
+  /// **'Last attempt failed: SimpleFIN sent Budget Owl elsewhere.'**
+  String get bank_lastFailure_REDIRECTED;
+
+  /// Web en.json "bank.lastFailure.REFUSED".
+  ///
+  /// In en, this message translates to:
+  /// **'Last attempt failed: SimpleFIN refused this connection.'**
+  String get bank_lastFailure_REFUSED;
+
+  /// Web en.json "bank.lastFailure.UNREACHABLE".
+  ///
+  /// In en, this message translates to:
+  /// **'Last attempt failed: SimpleFIN could not be reached.'**
+  String get bank_lastFailure_UNREACHABLE;
+
+  /// Web en.json "bank.lastFailure.UNREADABLE".
+  ///
+  /// In en, this message translates to:
+  /// **'Last attempt failed: Budget Owl couldn\'t read SimpleFIN\'s answer.'**
+  String get bank_lastFailure_UNREADABLE;
+
+  /// Web en.json "bank.lastFailure.unknown".
+  ///
+  /// In en, this message translates to:
+  /// **'Last attempt failed.'**
+  String get bank_lastFailure_unknown;
+
   /// Web en.json "bank.lastSynced".
   ///
   /// In en, this message translates to:
@@ -4502,6 +4592,12 @@ abstract class AppLocalizations {
   /// **'Link to an existing account'**
   String get bank_link_LINK;
 
+  /// Web en.json "bank.link.LOAN".
+  ///
+  /// In en, this message translates to:
+  /// **'Track as a loan'**
+  String get bank_link_LOAN;
+
   /// Web en.json "bank.link.SKIP".
   ///
   /// In en, this message translates to:
@@ -4520,11 +4616,35 @@ abstract class AppLocalizations {
   /// **'Starts after the opening balance.'**
   String get bank_link_afterOpening;
 
+  /// Web en.json "bank.link.apr".
+  ///
+  /// In en, this message translates to:
+  /// **'Interest rate (APR %)'**
+  String get bank_link_apr;
+
   /// Web en.json "bank.link.choice".
   ///
   /// In en, this message translates to:
   /// **'What to do with {name}'**
   String bank_link_choice(String name);
+
+  /// Web en.json "bank.link.debt".
+  ///
+  /// In en, this message translates to:
+  /// **'Debt'**
+  String get bank_link_debt;
+
+  /// Web en.json "bank.link.debtName".
+  ///
+  /// In en, this message translates to:
+  /// **'Debt name'**
+  String get bank_link_debtName;
+
+  /// Web en.json "bank.link.debtType".
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get bank_link_debtType;
 
   /// Web en.json "bank.link.earlier".
   ///
@@ -4541,7 +4661,7 @@ abstract class AppLocalizations {
   /// Web en.json "bank.link.empty".
   ///
   /// In en, this message translates to:
-  /// **'SimpleFIN returned no accounts.'**
+  /// **'No accounts from SimpleFIN yet. Connect a bank there under Financial Institutions.'**
   String get bank_link_empty;
 
   /// Web en.json "bank.link.endsIn".
@@ -4580,11 +4700,29 @@ abstract class AppLocalizations {
   /// **'Choose what to do with each bank account.'**
   String get bank_link_lede;
 
+  /// Web en.json "bank.link.listedAt".
+  ///
+  /// In en, this message translates to:
+  /// **'From SimpleFIN at {time}'**
+  String bank_link_listedAt(String time);
+
   /// Web en.json "bank.link.loading".
   ///
   /// In en, this message translates to:
   /// **'Asking SimpleFIN for your accounts…'**
   String get bank_link_loading;
+
+  /// Web en.json "bank.link.loanHint".
+  ///
+  /// In en, this message translates to:
+  /// **'No transactions sync. Each sync updates the debt’s balance from the bank.'**
+  String get bank_link_loanHint;
+
+  /// Web en.json "bank.link.minimumPayment".
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly payment'**
+  String get bank_link_minimumPayment;
 
   /// Web en.json "bank.link.move".
   ///
@@ -4597,6 +4735,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Moved {count} synced rows.'**
   String bank_link_moved(String count);
+
+  /// Web en.json "bank.link.newDebt".
+  ///
+  /// In en, this message translates to:
+  /// **'A new debt'**
+  String get bank_link_newDebt;
 
   /// Web en.json "bank.link.newInvestment".
   ///
@@ -4651,6 +4795,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Choose a type'**
   String get bank_link_pickType;
+
+  /// Web en.json "bank.link.refresh".
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh'**
+  String get bank_link_refresh;
 
   /// Web en.json "bank.link.reload".
   ///
@@ -4718,6 +4868,30 @@ abstract class AppLocalizations {
   /// **'Linked accounts'**
   String get bank_linkedAccounts;
 
+  /// Web en.json "bank.loan.flag.CURRENCY_MISMATCH".
+  ///
+  /// In en, this message translates to:
+  /// **'The bank now reports this loan in another currency.'**
+  String get bank_loan_flag_CURRENCY_MISMATCH;
+
+  /// Web en.json "bank.loan.flag.MISSING".
+  ///
+  /// In en, this message translates to:
+  /// **'The bank didn’t send this loan’s balance last time.'**
+  String get bank_loan_flag_MISSING;
+
+  /// Web en.json "bank.loan.flag.NOT_RECORDED".
+  ///
+  /// In en, this message translates to:
+  /// **'This sync couldn’t update the debt. The next one tries again.'**
+  String get bank_loan_flag_NOT_RECORDED;
+
+  /// Web en.json "bank.loans".
+  ///
+  /// In en, this message translates to:
+  /// **'Tracked as loans'**
+  String get bank_loans;
+
   /// Web en.json "bank.match.removeBody".
   ///
   /// In en, this message translates to:
@@ -4753,6 +4927,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'SimpleFIN says:'**
   String get bank_messages;
+
+  /// Web en.json "bank.messagesCount".
+  ///
+  /// In en, this message translates to:
+  /// **'SimpleFIN says ({count})'**
+  String bank_messagesCount(String count);
 
   /// Web en.json "bank.nav".
   ///
@@ -4945,6 +5125,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Open Bank connections'**
   String get bank_openPage;
+
+  /// Web en.json "bank.owedAtBank".
+  ///
+  /// In en, this message translates to:
+  /// **'owed at the bank, {date}'**
+  String bank_owedAtBank(String date);
 
   /// Web en.json "bank.prompt.waiting".
   ///
@@ -10433,7 +10619,7 @@ abstract class AppLocalizations {
   /// Web en.json "debt.balanceSource.LINKED_STATEMENT".
   ///
   /// In en, this message translates to:
-  /// **'From a statement on {date}'**
+  /// **'Updated from your bank on {date}'**
   String debt_balanceSource_LINKED_STATEMENT(String date);
 
   /// Web en.json "debt.balanceSource.unknown".

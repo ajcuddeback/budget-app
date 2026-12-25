@@ -107,6 +107,7 @@ class SchemaMigrationIT extends PersistenceTestBase {
                         "V83__income_receipts_fill_restores.sql",
                         "V84__bank_connections_switch.sql",
                         "V85__transaction_splits_and_tags.sql",
+                        "V87__bank_loan_links.sql",
                         "V88__investment_opening_entry.sql");
 
         Integer failures =

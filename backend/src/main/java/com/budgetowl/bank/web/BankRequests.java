@@ -42,10 +42,13 @@ public final class BankRequests {
      *     it as an investment, #99), or {@code SKIP} ("Don't sync")
      * @param assetId with {@code INVEST}: the investment to track it as; absent to create one named
      *     {@code name}
+     * @param debtId with {@code LOAN} (#165): the debt it keeps; absent to create one named {@code
+     *     name}, of {@code debtType} (Personal loan when absent), with {@code apr} and {@code
+     *     minimumPayment}, owing what the bank says
      */
     public record LinkChoice(
             @NotNull @Pattern(regexp = "^[0-9a-f]{64}$") String accountKey,
-            @NotNull @Pattern(regexp = "^(LINK|CREATE|INVEST|SKIP)$") String action,
+            @NotNull @Pattern(regexp = "^(LINK|CREATE|INVEST|LOAN|SKIP)$") String action,
             UUID accountId,
             LocalDate syncFrom,
             Boolean moveSyncedRows,
@@ -53,7 +56,12 @@ public final class BankRequests {
             @Size(max = 40) String type,
             @Pattern(regexp = "^[0-9]{4}$") String lastFour,
             @Pattern(regexp = "^-?\\d{1,15}(\\.\\d{1,4})?$") String openingBalance,
-            UUID assetId) {
+            UUID assetId,
+            UUID debtId,
+            @Pattern(regexp = "^(PERSONAL_LOAN|CAR_LOAN|STUDENT_LOAN|MORTGAGE|MEDICAL|OTHER)$")
+                    String debtType,
+            @Pattern(regexp = "^\\d{1,3}(\\.\\d{1,4})?$") String apr,
+            @Pattern(regexp = "^\\d{1,15}(\\.\\d{1,4})?$") String minimumPayment) {
 
         @Override
         public String toString() {

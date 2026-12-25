@@ -49,6 +49,15 @@
           />
           {{ 'bank.link.INVEST' | t }}
         </label>
+        <label class="checkbox">
+          <input
+            type="radio"
+            formControlName="action"
+            [attr.name]="id() + '-action'"
+            value="LOAN"
+          />
+          {{ 'bank.link.LOAN' | t }}
+        </label>
       } @else {
         <p class="field-hint">{{ 'bank.link.noCurrency' | t }}</p>
       }
@@ -146,6 +155,70 @@
           </div>
         }
         <p class="field-hint">{{ 'bank.link.investHint' | t }}</p>
+      </div>
+    }
+
+    @if (action() === 'LOAN') {
+      <div class="stack">
+        <div class="field">
+          <label [for]="id() + '-debt'">{{ 'bank.link.debt' | t }}</label>
+          <select class="input" formControlName="debtId" [id]="id() + '-debt'">
+            <option value="">{{ 'bank.link.newDebt' | t }}</option>
+            @for (option of debts(); track option.debtId) {
+              <option [value]="option.debtId">{{ option.name }}</option>
+            }
+          </select>
+        </div>
+        @if (chosenDebt() === '') {
+          <div class="field">
+            <label [for]="id() + '-debt-name'">{{ 'bank.link.debtName' | t }}</label>
+            <input
+              class="input"
+              type="text"
+              maxlength="60"
+              formControlName="debtName"
+              [id]="id() + '-debt-name'"
+            />
+            <app-field-error
+              [control]="form().controls.debtName"
+              [errorId]="id() + '-debt-name-err'"
+            />
+          </div>
+          <div class="field">
+            <label [for]="id() + '-debt-type'">{{ 'bank.link.debtType' | t }}</label>
+            <select class="input" formControlName="debtType" [id]="id() + '-debt-type'">
+              @for (type of loanTypes; track type) {
+                <option [value]="type">{{ loanTypeKey(type) | t }}</option>
+              }
+            </select>
+          </div>
+          <div class="field">
+            <label [for]="id() + '-apr'">{{ 'bank.link.apr' | t }}</label>
+            <input
+              class="input"
+              type="text"
+              inputmode="decimal"
+              formControlName="apr"
+              [id]="id() + '-apr'"
+            />
+            <app-field-error [control]="form().controls.apr" [errorId]="id() + '-apr-err'" />
+          </div>
+          <div class="field">
+            <label [for]="id() + '-minimum'">{{ 'bank.link.minimumPayment' | t }}</label>
+            <input
+              class="input"
+              type="text"
+              inputmode="decimal"
+              formControlName="minimumPayment"
+              [id]="id() + '-minimum'"
+            />
+            <app-field-error
+              [control]="form().controls.minimumPayment"
+              [errorId]="id() + '-minimum-err'"
+            />
+          </div>
+        }
+        <p class="field-hint">{{ 'bank.link.loanHint' | t }}</p>
       </div>
     }
 

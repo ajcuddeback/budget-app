@@ -30,6 +30,7 @@ class BankAccessIT extends BankTestBase {
                         "/api/bank-account-links/" + link,
                         "{\"syncFrom\":\"2026-01-01\"}"),
                 new Call("DELETE", "/api/bank-account-links/" + link, null),
+                new Call("DELETE", "/api/bank-loan-links/" + link, null),
                 new Call("DELETE", base + "/" + connection, null));
     }
 
@@ -91,6 +92,7 @@ class BankAccessIT extends BankTestBase {
                                 "/api/bank-account-links/" + unknown,
                                 "{\"syncFrom\":\"2026-01-01\"}"),
                         new Call("DELETE", "/api/bank-account-links/" + unknown, null),
+                        new Call("DELETE", "/api/bank-loan-links/" + unknown, null),
                         new Call(
                                 "POST",
                                 "/api/bank-matches/" + unknown + "/answer",

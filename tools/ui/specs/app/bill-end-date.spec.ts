@@ -106,7 +106,9 @@ for (const theme of ['light', 'dark'] as const) {
 
       await dialog(page).getByRole('button', { name: 'Save' }).click();
       await expect
-        .poll(() => calls.some((call) => call.method === 'PATCH' && call.path === '/api/bills/bil-0004'))
+        .poll(() =>
+          calls.some((call) => call.method === 'PATCH' && call.path === '/api/bills/bil-0004'),
+        )
         .toBe(true);
       const patch = calls.find(
         (call) => call.method === 'PATCH' && call.path === '/api/bills/bil-0004',

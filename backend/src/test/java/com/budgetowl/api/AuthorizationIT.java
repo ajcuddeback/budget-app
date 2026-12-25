@@ -71,6 +71,7 @@ class AuthorizationIT extends ApiTestBase {
         // from their own ITs' lists.
         return Stream.of(
                         fixedEndpoints(any),
+                        bankEndpoints(any),
                         goals,
                         imports,
                         checkIns,
@@ -249,6 +250,39 @@ class AuthorizationIT extends ApiTestBase {
                         "GET", "/api/reports/income-and-spending?from=2026-08&to=2026-08", null),
                 new Endpoint(
                         "GET", "/api/reports/spending-by-category?from=2026-08&to=2026-08", null));
+    }
+
+    /**
+     * Every bank-connection route (ADR-0066). The bodies are well-formed, so a 401 here is the
+     * authentication check answering, not validation; {@code BankAccessIT} covers the roles.
+     */
+    private static List<Endpoint> bankEndpoints(UUID any) {
+        String base = "/api/bank-connections";
+        String token = "{\"setupToken\":\"aGVsbG8\"}";
+        return List.of(
+                new Endpoint("GET", base + "/status", null),
+                new Endpoint("POST", base + "/acknowledgement", "{\"textVersion\":1}"),
+                new Endpoint("GET", base, null),
+                new Endpoint("POST", base, token),
+                new Endpoint("PUT", base + "/" + any + "/credential", token),
+                new Endpoint("POST", base + "/" + any + "/provider-accounts", "{}"),
+                new Endpoint("POST", base + "/" + any + "/provider-accounts?refresh=true", "{}"),
+                new Endpoint("PUT", base + "/" + any + "/links", "{\"links\":[]}"),
+                new Endpoint("POST", base + "/" + any + "/sync", "{}"),
+                new Endpoint("POST", base + "/" + any + "/resume", "{}"),
+                new Endpoint("DELETE", base + "/" + any, null),
+                new Endpoint("GET", "/api/bank-matches", null),
+                new Endpoint(
+                        "POST",
+                        "/api/bank-matches/" + any + "/answer",
+                        "{\"answer\":\"SKIP\",\"matchToken\":\"x\"}"),
+                new Endpoint(
+                        "PATCH", "/api/bank-account-links/" + any, "{\"syncFrom\":\"2026-01-01\"}"),
+                new Endpoint("DELETE", "/api/bank-account-links/" + any, null),
+                new Endpoint("DELETE", "/api/bank-account-links/" + any + "/unreadable-rows", null),
+                new Endpoint("DELETE", "/api/bank-investment-links/" + any, null),
+                new Endpoint("DELETE", "/api/bank-loan-links/" + any, null),
+                new Endpoint("GET", "/api/admin/bank-connections/events", null));
     }
 
     /** The seven exceptions, listed here so that an eighth cannot appear unnoticed. */

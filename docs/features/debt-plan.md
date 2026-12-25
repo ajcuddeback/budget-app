@@ -1351,8 +1351,10 @@ identically**.
   was paid. The designs give it its own screen and its own words: *"This one's an estimate. I've
   assumed three $118 payments since June — if that's right, tap confirm and it becomes the real
   balance."* Confirming it writes a `CONFIRMED` anchor at today's date.
-- `LINKED_STATEMENT` — from a connected account. **Not reachable in slice 10** (slice 16), like
-  `AUTO_MATCHED` and like a bill's `ChargeRule`.
+- `LINKED_STATEMENT` — from the bank: a loan tracked as this debt through a bank connection
+  (#165, [bank-connections.md](bank-connections.md) rule 32b, ADR-0078). Each sync anchors the
+  bank's figure for its day through the same step as Confirm balance (a correction row when it
+  disagrees). Shown as *"Updated from your bank on {date}"*.
 
 Estimation rules: never estimate past today; never estimate a month in which a payment is logged;
 estimate whole months only, from the anchor date; and apply the same interest formula as everything
@@ -2184,7 +2186,6 @@ bounded and these unbounded:
 - **Auto-matched payments and the "and always" standing rule** — needs a connected account
   (slice 16). The `AUTO_MATCHED` provenance and the `transaction_id` column exist from day one so
   that nothing has to be backfilled; the matching, the confirm sheet and the rule do not.
-- **`LINKED_STATEMENT` balances** — same slice, same reason.
 - **The by-hand transaction picker.** `transactionId` is accepted by the API and uniqueness is
   enforced; the UI for choosing a transaction from the ledger arrives with import or matching,
   exactly as it does for bill occurrences.
@@ -2596,7 +2597,7 @@ beside it in code:
 | Bound | Value | Where |
 |---|---|---|
 | Debts per household | 50 | `DebtService.MAXIMUM_PER_HOUSEHOLD`, `409 debt-limit-reached` |
-| Payments per debt | 2,000 | `DebtService.MAXIMUM_PAYMENTS_PER_DEBT`, `409 conflict` |
+| Payments per debt | 2,000, not counting a bank loan's corrections (one a day at most, rule 32b of bank-connections.md) | `DebtService.MAXIMUM_PAYMENTS_PER_DEBT`, `409 conflict` |
 | Points in one chart line | 60 | `PayoffPlanService.MAXIMUM_SERIES_POINTS` |
 | Estimated months | 12 | `DebtBalanceService.MAXIMUM_ESTIMATED_MONTHS`, then **stale** |
 | Solves per caller per minute | 60 | `TermsSolveRateLimiter`, `429` with `Retry-After` |

@@ -21,6 +21,7 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 - **Later months follow your debt plan.** Once a debt is paid off, later months leave it and its bill out, in What's left and the Planner. (#84)
 - **See a scenario over the next 12 months.** The Planner now shows What's left for each of the next 12 months, with and without your changes, and when each would be debt-free. (#86)
 - **A tidier menu on the web.** Like the phone: Home, Transactions, Budget, Accounts and More, where the Planner lives. A scenario opens on its figures. (#91)
+- A loan from your bank can now be linked to its debt, and its balance updates when your bank syncs. (#165)
 
 ### Fixed
 
@@ -28,6 +29,7 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 - Entering a balance now says "Money in it" or "Below zero", and on a card "I owe this", instead of accounting terms.
 - When a sale or a deleted entry would leave a metal or an investment below zero, the message says how much you'd be short and on which day. (#90)
 - An investment holding's first entry reads "Owned before" its date, as a metal's does, rather than saying you bought it that day. (#90)
+- Linking a bank now says why it failed, instead of always saying SimpleFIN couldn't be reached. (#159)
 
 ### Upgrading
 

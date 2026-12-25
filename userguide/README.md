@@ -61,6 +61,7 @@ account to seeing your first month's budget.
 | [Import a bank statement](features/import-a-bank-statement.md) | Bring in an OFX, QFX, QIF or CSV file from your bank, see what will be added first, and undo it |
 | [Connect your bank](features/connect-your-bank.md) | Bring transactions in automatically through SimpleFIN, a paid service you sign up for. Read-only |
 | [Link your bank accounts](features/link-your-bank-accounts.md) | Match each bank account to yours, or make a new one; the Sync from date; savings vaults |
+| [Track a loan from your bank](features/track-a-loan-from-your-bank.md) | Link a loan at your bank to its debt, so the balance follows the bank |
 | [Sync your bank and check balances](features/sync-your-bank-and-check-balances.md) | Sync now and its limits, what comes in, and when your balance differs from the bank's |
 | [Record a payment your bank has already brought in](features/use-the-banks-row.md) | Use the bank's row when you mark a bill or paycheck, pay a debt or card, or move goal money |
 | [Answer "Same one?" questions from your bank](features/answer-bank-questions.md) | What to do when the bank sends something that looks like what you already entered, or you record something the bank already brought in |

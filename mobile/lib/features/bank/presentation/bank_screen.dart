@@ -14,6 +14,7 @@ import 'package:budget_owl/features/bank/domain/bank.dart';
 import 'package:budget_owl/features/bank/presentation/bank_questions.dart';
 import 'package:budget_owl/features/bank/presentation/link_accounts_screen.dart';
 import 'package:budget_owl/features/bank/presentation/setup_token_sheet.dart';
+import 'package:budget_owl/l10n/message_lookup.g.dart';
 import 'package:budget_owl/shared/widgets/plan_widgets.dart';
 import 'package:budget_owl/shared/widgets/screen.dart';
 import 'package:budget_owl/shared/widgets/status.dart';
@@ -304,6 +305,7 @@ class _BankScreenState extends ConsumerState<BankScreen> {
     final banks = {
       for (final link in c.links) ?link.bankName,
       for (final link in c.investments) ?link.bankName,
+      for (final link in c.loans) link.bankName,
     };
     final title = banks.isEmpty ? l.bank_unnamed : banks.join(', ');
     final detail = _detail(context, c);
@@ -316,6 +318,7 @@ class _BankScreenState extends ConsumerState<BankScreen> {
       action: Tag(context.message('bank.state.${c.status.wire}'), strong: c.status != BankState.ok),
       children: [
         if (detail != null) Sentence(detail),
+        if (c.lastFailure case final failure?) CardNote(_lastFailure(context, failure)),
         CardNote(
           lastSuccess == null
               ? l.bank_neverSynced
@@ -329,7 +332,7 @@ class _BankScreenState extends ConsumerState<BankScreen> {
           // The provider's own words, as plain text.
           for (final message in c.messages) CardNote(message),
         ],
-        if (c.links.isEmpty && c.investments.isEmpty) CardNote(l.bank_noLinks),
+        if (c.links.isEmpty && c.investments.isEmpty && c.loans.isEmpty) CardNote(l.bank_noLinks),
         for (final link in c.links) ...[
           const Divider(height: SpaceTokens.s6),
           Text(link.accountName, style: text.titleSmall),
@@ -406,6 +409,25 @@ class _BankScreenState extends ConsumerState<BankScreen> {
             ),
         ],
         if (c.investments.isNotEmpty) CardNote(l.bank_investment_note),
+        // Loans tracked as debts (#165): the debt's balance each sync, never a row (rule 32b).
+        for (final link in c.loans) ...[
+          const Divider(height: SpaceTokens.s6),
+          Text(link.debtName, style: text.titleSmall),
+          CardNote([link.bankName, link.bankAccountName].join(' · ')),
+          if (link.bankBalance case final owed?)
+            CardNote(
+              '${context.money(owed)} '
+              '${l.bank_owedAtBank(context.date(CalendarDate.of((link.balanceAsOf ?? DateTime.now()).toLocal())))}',
+            ),
+          if (link.flag case final flag?)
+            Padding(
+              padding: const EdgeInsetsDirectional.only(top: SpaceTokens.s2),
+              child: Sentence(
+                context.message('bank.loan.flag.$flag'),
+                style: text.bodySmall?.copyWith(color: context.colors.accentText),
+              ),
+            ),
+        ],
         if (writer) ...[
           const SizedBox(height: SpaceTokens.s3),
           Wrap(
@@ -476,9 +498,20 @@ class _BankScreenState extends ConsumerState<BankScreen> {
       BankState.suspended => l.bank_syncBlocked_suspended,
       BankState.keyUnavailable => l.bank_syncBlocked_key,
       BankState.needsReconnect => l.bank_syncBlocked_reconnect,
-      _ => c.links.isEmpty && c.investments.isEmpty ? l.bank_syncBlocked_noLinks : null,
+      _ =>
+        c.links.isEmpty && c.investments.isEmpty && c.loans.isEmpty
+            ? l.bank_syncBlocked_noLinks
+            : null,
     };
   }
+
+  /// Why the last call to SimpleFIN failed (rule 33a); a reason this app does not know still
+  /// says that it failed.
+  String _lastFailure(BuildContext context, LastFailure failure) =>
+      lookupMessage(context.l10n, 'bank.lastFailure.${failure.reason}', {
+        'status': '${failure.httpStatus ?? ''}',
+      }) ??
+      context.l10n.bank_lastFailure_unknown;
 
   String? _detail(BuildContext context, BankConnection c) => switch (c.status) {
     BankState.ok || BankState.unknown => null,

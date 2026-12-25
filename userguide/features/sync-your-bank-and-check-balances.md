@@ -13,8 +13,13 @@ Budget Owl syncs on its own every 6 hours, and once right after links are saved.
 do anything.
 
 You can also sync by hand, about once every 15 minutes and 4 times in 24 hours for each
-connection. SimpleFIN limits how often it can be asked, so there's a daily ceiling on everything
-together, including failed tries.
+connection. Budget Owl limits how often it asks SimpleFIN, so SimpleFIN never switches your access
+off for asking too much. A try that couldn't reach SimpleFIN at all doesn't count, and in the first
+day after you connect there's extra room while you set things up.
+
+If you reach the limit, you see **"Budget Owl asks SimpleFIN only so often, to keep your access
+safe. Try again at"** and a time. If SimpleFIN itself asks for fewer requests, you see **"SimpleFIN
+asked Budget Owl to slow down."** instead.
 
 ## Sync now
 
@@ -106,6 +111,14 @@ connections**, with its limit written below the buttons.
 
 Under **SimpleFIN says:** are messages from SimpleFIN itself. They often ask you to sign in to
 your bank again, which you do on SimpleFIN's website.
+
+When the last try failed, a line under the state says why, starting **Last attempt failed:**. For
+example, **"Last attempt failed: SimpleFIN says your subscription needs attention."** means you
+sign in at SimpleFIN and check your subscription. What each reason means is in
+[Link your bank accounts](link-your-bank-accounts.md#when-simplefin-doesnt-send-your-accounts).
+The line goes away after the next sync that works.
+
+![A connection saying Last attempt failed: SimpleFIN says your subscription needs attention.](../images/sync-your-bank-and-check-balances--last-failure.png)
 
 ![A connection marked Some problems, with a message from SimpleFIN asking to sign in again at the bank, and one bank row that couldn't be read.](../images/sync-your-bank-and-check-balances--problems.png)
 

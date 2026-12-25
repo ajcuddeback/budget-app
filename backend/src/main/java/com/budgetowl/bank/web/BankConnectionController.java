@@ -94,8 +94,12 @@ public class BankConnectionController {
 
     /** Calls the bank, so it is a {@code POST}: it spends a request from the quota. */
     @PostMapping("/{id}/provider-accounts")
-    ProviderListResponse providerAccounts(TransportAuthentication caller, @PathVariable UUID id) {
-        return ProviderListResponse.of(links.providerAccounts(caller.userId(), id));
+    ProviderListResponse providerAccounts(
+            TransportAuthentication caller,
+            @PathVariable UUID id,
+            // Ask SimpleFIN again even with a list from the last 15 minutes (rule 15c).
+            @RequestParam(name = "refresh", defaultValue = "false") boolean refresh) {
+        return ProviderListResponse.of(links.providerAccounts(caller.userId(), id, refresh));
     }
 
     @PutMapping("/{id}/links")
@@ -142,6 +146,10 @@ public class BankConnectionController {
                 chosen.type(),
                 chosen.lastFour(),
                 chosen.openingBalance(),
-                chosen.assetId());
+                chosen.assetId(),
+                chosen.debtId(),
+                chosen.debtType(),
+                chosen.apr(),
+                chosen.minimumPayment());
     }
 }

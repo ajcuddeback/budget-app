@@ -79,6 +79,16 @@ public interface DebtPaymentRepository extends Repository<DebtPayment, UUID> {
 
     long countByHouseholdIdAndDebtId(UUID householdId, UUID debtId);
 
+    /**
+     * The payments that count toward a debt's cap: every row but a bank's corrections, which are at
+     * most one a day and must never stop the household logging a payment (rule 32b).
+     */
+    long countByHouseholdIdAndDebtIdAndFromBankFalse(UUID householdId, UUID debtId);
+
+    /** The bank's correction for a debt's day, if it wrote one (at most one: V87). */
+    Optional<DebtPayment> findByHouseholdIdAndDebtIdAndPaidDateAndFromBankTrue(
+            UUID householdId, UUID debtId, LocalDate paidDate);
+
     /** The payment on this debt that names this transaction, if one does. */
     Optional<DebtPayment> findByHouseholdIdAndDebtIdAndTransactionId(
             UUID householdId, UUID debtId, UUID transactionId);

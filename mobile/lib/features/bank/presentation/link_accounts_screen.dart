@@ -15,7 +15,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
-enum _Choice { link, create, invest, skip }
+enum _Choice { link, create, invest, loan, skip }
+
+/// The types a new debt from the bank may take (#165): the installment ones.
+const _loanTypes = ['PERSONAL_LOAN', 'CAR_LOAN', 'STUDENT_LOAN', 'MORTGAGE', 'MEDICAL', 'OTHER'];
 
 /// What has been chosen for one bank account. "Don't sync" is the default; a linked account starts
 /// as linked, and a suggestion is only ever preselected once "Link" is picked.
@@ -34,9 +37,17 @@ final class _Draft {
           ? _Choice.link
           : bank.linkedAssetId != null
           ? _Choice.invest
+          : bank.linkedDebtId != null
+          ? _Choice.loan
           : _Choice.skip,
       accountId = bank.linkedAccountId,
       assetId = bank.linkedAssetId,
+      debtId = bank.linkedDebtId,
+      debtName = TextEditingController(
+        text: bank.name.length > 60 ? bank.name.substring(0, 60) : bank.name,
+      ),
+      apr = TextEditingController(),
+      minimumPayment = TextEditingController(),
       investName = TextEditingController(
         text: bank.name.length > 60 ? bank.name.substring(0, 60) : bank.name,
       ),
@@ -54,6 +65,13 @@ final class _Draft {
   String? assetId;
   final TextEditingController investName;
 
+  /// Track as a loan (#165): the debt, or null for a new one with the fields below.
+  String? debtId;
+  String debtType = 'PERSONAL_LOAN';
+  final TextEditingController debtName;
+  final TextEditingController apr;
+  final TextEditingController minimumPayment;
+
   /// Picked by the person; null shows, and leaves to the server, the default.
   CalendarDate? syncFrom;
   String? type;
@@ -66,6 +84,9 @@ final class _Draft {
 
   void dispose() {
     investName.dispose();
+    debtName.dispose();
+    apr.dispose();
+    minimumPayment.dispose();
     name.dispose();
     lastFour.dispose();
     opening.dispose();
@@ -115,7 +136,7 @@ class _LinkAccountsScreenState extends ConsumerState<LinkAccountsScreen> {
     super.dispose();
   }
 
-  Future<void> _load() async {
+  Future<void> _load({bool refresh = false}) async {
     if (!mounted) return;
     setState(() {
       _loading = true;
@@ -123,7 +144,9 @@ class _LinkAccountsScreenState extends ConsumerState<LinkAccountsScreen> {
       _stale = false;
     });
     try {
-      final list = await ref.read(bankWriterProvider).providerAccounts(widget.connectionId);
+      final list = await ref
+          .read(bankWriterProvider)
+          .providerAccounts(widget.connectionId, refresh: refresh);
       if (!mounted) return;
       final old = _drafts.values.toList();
       setState(() {
@@ -172,7 +195,20 @@ class _LinkAccountsScreenState extends ConsumerState<LinkAccountsScreen> {
     final current = bank.linkedAccountId;
     switch (draft.choice) {
       case _Choice.skip:
-        return current == null && bank.investmentLinkId == null ? null : DontSync(bank.accountKey);
+        return current == null && bank.investmentLinkId == null && bank.loanLinkId == null
+            ? null
+            : DontSync(bank.accountKey);
+      case _Choice.loan:
+        if (bank.loanLinkId != null && draft.debtId == bank.linkedDebtId) return null;
+        return draft.debtId != null
+            ? TrackLoan(bank.accountKey, debtId: draft.debtId)
+            : TrackLoan(
+                bank.accountKey,
+                name: draft.debtName.text.trim(),
+                debtType: draft.debtType,
+                apr: draft.apr.text.trim(),
+                minimumPayment: draft.minimumPayment.text.trim(),
+              );
       case _Choice.invest:
         if (bank.investmentLinkId != null && draft.assetId == bank.linkedAssetId) return null;
         return draft.assetId != null
@@ -359,9 +395,33 @@ class _LinkAccountsScreenState extends ConsumerState<LinkAccountsScreen> {
                 if (left == null && list != null && !_loading) ...[
                   Sentence(l.bank_link_lede),
                   if (list.accounts.isNotEmpty) CardNote(l.bank_link_vaults),
-                  for (final message in list.messages) CardNote(message),
-                  fieldGap,
+                  if (list.listedAt case final at?)
+                    Row(
+                      children: [
+                        Expanded(
+                          child: CardNote(
+                            l.bank_link_listedAt(
+                              DateFormat.jm(context.localeName).format(at.toLocal()),
+                            ),
+                          ),
+                        ),
+                        TextButton(
+                          onPressed: online ? () => _load(refresh: true) : null,
+                          child: Text(l.bank_link_refresh),
+                        ),
+                      ],
+                    ),
                   if (list.accounts.isEmpty) Sentence(l.bank_link_empty),
+                  // SimpleFIN's own words: one line, or several folded under one.
+                  if (list.messages.length == 1)
+                    CardNote('${l.bank_messages} ${list.messages.single}')
+                  else if (list.messages.length > 1)
+                    ExpansionTile(
+                      tilePadding: EdgeInsetsDirectional.zero,
+                      title: Text(l.bank_messagesCount('${list.messages.length}')),
+                      children: [for (final message in list.messages) CardNote(message)],
+                    ),
+                  fieldGap,
                   for (final bank in list.accounts) ...[
                     _card(context, bank, _drafts[bank.accountKey]!, list),
                     const SizedBox(height: SpaceTokens.s3),
@@ -454,6 +514,7 @@ class _LinkAccountsScreenState extends ConsumerState<LinkAccountsScreen> {
                       (_Choice.link, l.bank_link_LINK),
                       (_Choice.create, l.bank_link_CREATE),
                       (_Choice.invest, l.bank_link_INVEST),
+                      (_Choice.loan, l.bank_link_LOAN),
                     ])
                       RadioListTile<_Choice>(
                         contentPadding: EdgeInsetsDirectional.zero,
@@ -540,6 +601,63 @@ class _LinkAccountsScreenState extends ConsumerState<LinkAccountsScreen> {
               ],
               CardNote(l.bank_link_investHint),
             ],
+            if (draft.choice == _Choice.loan) ...[
+              fieldGap,
+              DropdownButtonFormField<String?>(
+                key: ValueKey('${bank.accountKey}-loan-${draft.debtId}'),
+                initialValue: draft.debtId,
+                isExpanded: true,
+                decoration: InputDecoration(labelText: l.bank_link_debt),
+                items: [
+                  DropdownMenuItem(child: Text(l.bank_link_newDebt)),
+                  for (final option in _debtsFor(bank, list))
+                    DropdownMenuItem(value: option.debtId, child: Text(option.name)),
+                ],
+                onChanged: (value) => setState(() => draft.debtId = value),
+              ),
+              if (draft.debtId == null) ...[
+                fieldGap,
+                TextFormField(
+                  controller: draft.debtName,
+                  maxLength: 60,
+                  decoration: InputDecoration(labelText: l.bank_link_debtName),
+                  validator: (v) => (v ?? '').trim().isEmpty ? l.validation_required : null,
+                ),
+                DropdownButtonFormField<String>(
+                  key: ValueKey('${bank.accountKey}-loan-type'),
+                  initialValue: draft.debtType,
+                  isExpanded: true,
+                  decoration: InputDecoration(labelText: l.bank_link_debtType),
+                  items: [
+                    for (final type in _loanTypes)
+                      DropdownMenuItem(
+                        value: type,
+                        child: Text(context.message('debt.type.$type')),
+                      ),
+                  ],
+                  onChanged: (value) => setState(() => draft.debtType = value ?? 'PERSONAL_LOAN'),
+                ),
+                fieldGap,
+                TextFormField(
+                  controller: draft.apr,
+                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                  decoration: InputDecoration(labelText: l.bank_link_apr),
+                  validator: (v) => RegExp(r'^\d{1,3}(\.\d{1,4})?$').hasMatch((v ?? '').trim())
+                      ? null
+                      : l.validation_required,
+                ),
+                fieldGap,
+                TextFormField(
+                  controller: draft.minimumPayment,
+                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                  decoration: InputDecoration(labelText: l.bank_link_minimumPayment),
+                  validator: (v) => RegExp(r'^\d{1,15}(\.\d{1,4})?$').hasMatch((v ?? '').trim())
+                      ? null
+                      : l.validation_required,
+                ),
+              ],
+              CardNote(l.bank_link_loanHint),
+            ],
             if (draft.choice == _Choice.create) ...[
               fieldGap,
               TextFormField(
@@ -598,6 +716,23 @@ class _LinkAccountsScreenState extends ConsumerState<LinkAccountsScreen> {
         ),
       ),
     );
+  }
+
+  /// Debts in the bank account's currency not chosen on another card (#165). The server already
+  /// includes the one this bank account keeps.
+  List<({String debtId, String name, String type, String currency})> _debtsFor(
+    BankAccountChoice bank,
+    ProviderList list,
+  ) {
+    final chosen = {
+      for (final a in list.accounts)
+        if (a.accountKey != bank.accountKey && _drafts[a.accountKey]!.choice == _Choice.loan)
+          ?_drafts[a.accountKey]!.debtId,
+    };
+    return [
+      for (final option in list.linkableDebts)
+        if (option.currency == bank.currency && !chosen.contains(option.debtId)) option,
+    ];
   }
 
   /// Investments in the bank account's currency not chosen on another card, and the one it already

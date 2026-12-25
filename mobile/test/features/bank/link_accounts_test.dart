@@ -334,4 +334,170 @@ void main() {
       ],
     });
   });
+
+  group('why SimpleFIN failed (rule 33a)', () {
+    const words = {
+      'provider-refused':
+          'SimpleFIN refused this connection. Get a new setup token and connect again.',
+      'provider-payment-required':
+          'SimpleFIN says your subscription needs attention. Check your SimpleFIN account.',
+      'provider-error': 'SimpleFIN answered with an error. Try again later.',
+      'provider-unreadable':
+          "Budget Owl couldn't read SimpleFIN's answer. Connect a bank there first, or try later.",
+      'provider-redirected': 'SimpleFIN sent Budget Owl elsewhere. Get a new setup token at beta-bridge.simplefin.org.',
+      'provider-unavailable': 'SimpleFIN could not be reached. Try again later.',
+    };
+
+    for (final entry in words.entries) {
+      testWidgets('${entry.key} is said in its own words', (tester) async {
+        final shape = BankShape(connections: [connection(links: [])])
+          ..refusals['/provider-accounts'] = problem(502, entry.key);
+        await open(tester, shape);
+        expect(find.text(entry.value), findsOneWidget);
+        expect(find.textContaining(entry.key), findsNothing);
+        expect(find.text('Try again'), findsOneWidget);
+      });
+    }
+
+    testWidgets("a newer server's code gets the generic words, never the code", (tester) async {
+      final shape = BankShape(connections: [connection(links: [])])
+        ..refusals['/provider-accounts'] = problem(502, 'provider-something-new');
+      await open(tester, shape);
+      expect(find.textContaining('provider-something-new'), findsNothing);
+      expect(find.textContaining('Something went wrong'), findsOneWidget);
+    });
+
+    testWidgets("no accounts says so, how to connect a bank, and SimpleFIN's words", (
+      tester,
+    ) async {
+      final shape = BankShape(connections: [connection(links: [])])
+        ..listAnswer = {
+          'accounts': <Object?>[],
+          'linkableAccounts': <Object?>[],
+          'messages': ['Connect a financial institution first'],
+        };
+      await open(tester, shape);
+      expect(
+        find.text(
+          'No accounts from SimpleFIN yet. Connect a bank there under Financial Institutions.',
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('SimpleFIN says: Connect a financial institution first'), findsOneWidget);
+    });
+
+    testWidgets("several of SimpleFIN's messages fold under one line", (tester) async {
+      final shape = BankShape(connections: [connection(links: [])])
+        ..listAnswer = {
+          'accounts': <Object?>[],
+          'linkableAccounts': <Object?>[],
+          'messages': ['First', 'Second'],
+        };
+      await open(tester, shape);
+      expect(find.text('SimpleFIN says (2)'), findsOneWidget);
+      expect(find.text('First'), findsNothing);
+    });
+
+    testWidgets('says when the list came from SimpleFIN, and Refresh asks again', (tester) async {
+      final shape = BankShape(connections: [connection(links: [])])
+        ..listAnswer = {
+          'accounts': <Object?>[],
+          'linkableAccounts': <Object?>[],
+          'messages': <Object?>[],
+          'listedAt': '2026-08-20T09:15:00Z',
+        };
+      await open(tester, shape);
+      expect(find.textContaining('From SimpleFIN at'), findsOneWidget);
+      await tapVisible(tester, find.text('Refresh'));
+      expect(
+        shape.writes.map((w) => w.$1).last,
+        'POST /api/bank-connections/conn-1/provider-accounts',
+      );
+      expect(shape.uris.last.query, 'refresh=true');
+    });
+
+    testWidgets('says whose limit stopped it, and when', (tester) async {
+      final shape = BankShape(connections: [connection(links: [])])
+        ..refusals['/provider-accounts'] = problem(
+          429,
+          'bank-calls-limited',
+          params: {'retryAfterSeconds': 3600, 'retryAt': '2026-08-20T13:00:00Z'},
+        );
+      await open(tester, shape);
+      expect(
+        find.textContaining('Budget Owl asks SimpleFIN only so often, to keep your access safe.'),
+        findsOneWidget,
+      );
+      expect(find.textContaining('Try again at Aug 20'), findsOneWidget);
+    });
+  });
+
+  group('a loan from the bank (#165, rule 32b)', () {
+    Map<String, Object?> loanList() => {
+      'accounts': [
+        {
+          'accountKey': 'key-loan',
+          'bankName': 'SoFi',
+          'name': 'Personal Loan',
+          'lastFour': null,
+          'currency': 'USD',
+          'balance': '-4800.0000',
+          'balanceAsOf': '2026-08-20T09:00:00Z',
+          'linkId': null,
+          'linkedAccountId': null,
+          'syncFrom': null,
+          'suggestedAccountId': null,
+          'syncedElsewhere': 0,
+          'createdAccount': false,
+        },
+      ],
+      'linkableAccounts': <Object?>[],
+      'messages': <Object?>[],
+      'linkableDebts': [
+        {'debtId': 'deb-0002', 'name': 'Car loan', 'type': 'CAR_LOAN', 'currency': 'USD'},
+        {'debtId': 'deb-9', 'name': 'Euro loan', 'type': 'OTHER', 'currency': 'EUR'},
+      ],
+    };
+
+    testWidgets('keeps an existing debt, offering only those in its currency', (tester) async {
+      final shape = BankShape(connections: [connection(links: [])])..listAnswer = loanList();
+      await open(tester, shape);
+      await tapVisible(tester, find.text('Track as a loan'));
+      expect(find.textContaining('Each sync updates the debt’s balance'), findsOneWidget);
+      await tapVisible(tester, find.text('A new debt'));
+      expect(find.text('Car loan').last, findsOneWidget);
+      expect(find.text('Euro loan'), findsNothing);
+      await tester.tap(find.text('Car loan').last);
+      await settle(tester);
+      await tapVisible(tester, find.text('Save links'));
+      expect(sent(shape), {
+        'links': [
+          {'accountKey': 'key-loan', 'action': 'LOAN', 'debtId': 'deb-0002'},
+        ],
+      });
+    });
+
+    testWidgets('a new debt asks for its rate and payment, as a Personal loan', (tester) async {
+      final shape = BankShape(connections: [connection(links: [])])..listAnswer = loanList();
+      await open(tester, shape);
+      await tapVisible(tester, find.text('Track as a loan'));
+      await tapVisible(tester, find.text('Save links'));
+      expect(shape.writes.where((w) => w.$1.endsWith('/links')), isEmpty);
+      await tester.enterText(find.widgetWithText(TextFormField, 'Interest rate (APR %)'), '11.9');
+      await tester.enterText(find.widgetWithText(TextFormField, 'Monthly payment'), '310');
+      await tapVisible(tester, find.text('Save links'));
+      expect(sent(shape), {
+        'links': [
+          {
+            'accountKey': 'key-loan',
+            'action': 'LOAN',
+            'name': 'Personal Loan',
+            'debtType': 'PERSONAL_LOAN',
+            'apr': '11.9',
+            'minimumPayment': '310',
+          },
+        ],
+      });
+    });
+  });
 }

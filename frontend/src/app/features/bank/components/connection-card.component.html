@@ -15,6 +15,12 @@
       <p class="alert">{{ said | t }}</p>
     }
 
+    @if (lastFailure(); as failed) {
+      <p class="small" data-testid="bank-last-failure">
+        {{ failed.key | t: { status: failed.status } }}
+      </p>
+    }
+
     <p class="small muted">
       @if (connection().lastSuccessAt; as at) {
         {{ 'bank.lastSynced' | t: { when: (at | dateTime) } }}
@@ -45,7 +51,7 @@
       </p>
     }
 
-    @if (connection().links.length === 0 && investments().length === 0) {
+    @if (connection().links.length === 0 && investments().length === 0 && loans().length === 0) {
       <p class="card-note">{{ 'bank.noLinks' | t }}</p>
     } @else if (connection().links.length > 0) {
       <ul class="rows" [attr.aria-label]="'bank.linkedAccounts' | t">
@@ -145,6 +151,36 @@
         }
       </ul>
       <p class="card-note">{{ 'bank.investment.note' | t }}</p>
+    }
+
+    @if (loans().length > 0) {
+      <ul class="rows" [attr.aria-label]="'bank.loans' | t">
+        @for (link of loans(); track link.id) {
+          <li class="row">
+            <div class="row-main">
+              <a class="row-title link" dir="auto" [routerLink]="['/debt-plan', link.debtId]">
+                {{ link.debtName }}
+              </a>
+              <span class="row-sub">
+                <bdi>{{ link.bankName }}</bdi> · <bdi>{{ link.bankAccountName }}</bdi>
+              </span>
+              @if (link.flag; as flag) {
+                <span class="row-sub flag">{{ loanFlagKey[flag] | t }}</span>
+              }
+            </div>
+            @if (link.bankBalance !== null) {
+              <p class="balance">
+                <span class="amount">{{ link.bankBalance | money: link.currency }}</span>
+                @if (link.balanceAsOf) {
+                  <span class="small muted">
+                    {{ 'bank.owedAtBank' | t: { date: (link.balanceAsOf | dateOnly) } }}
+                  </span>
+                }
+              </p>
+            }
+          </li>
+        }
+      </ul>
     }
 
     <div class="cluster">

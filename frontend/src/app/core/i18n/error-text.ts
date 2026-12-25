@@ -43,6 +43,8 @@ export function errorMessage(
     month: i18n.formatMonth(stringParam(error, 'period')),
     date: i18n.formatDate(stringParam(error, 'date')),
     minutes: i18n.duration(error.retryAfterSeconds ?? numberParam(error, 'retryAfterSeconds')),
+    // When a limit ends, in the reader's time: bank connections' `retryAt` (rule 15).
+    when: i18n.formatDateTime(stringParam(error, 'retryAt')),
     ...values,
   });
 }

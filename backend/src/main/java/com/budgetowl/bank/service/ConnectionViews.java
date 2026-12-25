@@ -7,14 +7,18 @@ import com.budgetowl.asset.persistence.AssetRepository;
 import com.budgetowl.bank.domain.BankAccountLink;
 import com.budgetowl.bank.domain.BankConnection;
 import com.budgetowl.bank.domain.BankInvestmentLink;
+import com.budgetowl.bank.domain.BankLoanLink;
 import com.budgetowl.bank.domain.ConnectionStatus;
 import com.budgetowl.bank.domain.SuspendReason;
 import com.budgetowl.bank.persistence.BankAccountLinkRepository;
 import com.budgetowl.bank.persistence.BankConnectionRepository;
 import com.budgetowl.bank.persistence.BankFeedStore;
 import com.budgetowl.bank.persistence.BankInvestmentLinkRepository;
+import com.budgetowl.bank.persistence.BankLoanLinkRepository;
 import com.budgetowl.bank.persistence.PendingMatchRepository;
 import com.budgetowl.common.ErrorCode;
+import com.budgetowl.debt.domain.Debt;
+import com.budgetowl.debt.persistence.DebtRepository;
 import com.budgetowl.instance.persistence.InstanceSettingsRepository;
 import java.time.Clock;
 import java.time.Instant;
@@ -46,6 +50,8 @@ public class ConnectionViews {
     private final BankInvestmentLinkRepository investmentLinks;
     private final AssetRepository assets;
     private final InstanceSettingsRepository settings;
+    private final BankLoanLinkRepository loanLinks;
+    private final DebtRepository debts;
     private final Clock clock;
 
     public ConnectionViews(
@@ -60,7 +66,11 @@ public class ConnectionViews {
             BankInvestmentLinkRepository investmentLinks,
             AssetRepository assets,
             InstanceSettingsRepository settings,
+            BankLoanLinkRepository loanLinks,
+            DebtRepository debts,
             Clock clock) {
+        this.loanLinks = loanLinks;
+        this.debts = debts;
         this.budget = budget;
         this.investmentLinks = investmentLinks;
         this.assets = assets;
@@ -153,7 +163,46 @@ public class ConnectionViews {
                 open,
                 syncNow.allowedAt(),
                 syncNow.blockedReason(),
-                investments);
+                investments,
+                lastFailure(connection),
+                loans(householdId, connection));
+    }
+
+    /** The bank loans this connection keeps as debts (#165, rule 32b). */
+    private List<BankViews.LoanLink> loans(UUID householdId, BankConnection connection) {
+        List<BankViews.LoanLink> loans = new ArrayList<>();
+        for (BankLoanLink link : loanLinks.findAllOfConnection(householdId, connection.id())) {
+            Debt debt = debts.findByIdAndHouseholdId(link.debtId(), householdId).orElse(null);
+            if (debt == null) {
+                continue;
+            }
+            loans.add(
+                    new BankViews.LoanLink(
+                            link.id(),
+                            debt.id(),
+                            debt.name(),
+                            link.bankName(),
+                            link.accountName(),
+                            link.createdDebt(),
+                            link.flag().orElse(null),
+                            link.bankBalance(debt.currency()).orElse(null),
+                            debt.currency().getCurrencyCode(),
+                            link.balanceAt()));
+        }
+        return loans;
+    }
+
+    /** The reason kept on the connection, read back; nothing for one that is not ours. */
+    private static BankViews.LastFailure lastFailure(BankConnection connection) {
+        return ProviderFailures.read(connection.lastError())
+                .map(
+                        stored ->
+                                new BankViews.LastFailure(
+                                        stored.failure(),
+                                        stored.status().isPresent()
+                                                ? stored.status().getAsInt()
+                                                : null))
+                .orElse(null);
     }
 
     private record SyncNow(Instant allowedAt, ErrorCode reason) {
@@ -183,7 +232,9 @@ public class ConnectionViews {
                 Stream.of(
                                 provider != null && provider.isAfter(now) ? provider : null,
                                 budget.syncNowBlockedUntil(
-                                                connection.householdId(), connection.id())
+                                                connection.householdId(),
+                                                connection.id(),
+                                                connection.createdAt())
                                         .orElse(null))
                         .filter(Objects::nonNull)
                         .max(Comparator.naturalOrder())

@@ -3775,6 +3775,15 @@
   "@bank_error_acknowledgement_required": {
     "description": "Web en.json \"bank.error.acknowledgement-required\"."
   },
+  "bank_error_bank_calls_limited": "Budget Owl asks SimpleFIN only so often, to keep your access safe. Try again at {whenValue}.",
+  "@bank_error_bank_calls_limited": {
+    "description": "Web en.json \"bank.error.bank-calls-limited\".",
+    "placeholders": {
+      "whenValue": {
+        "type": "String"
+      }
+    }
+  },
   "bank_error_bank_match_stale": "The bank rows changed. Check your choice and try again.",
   "@bank_error_bank_match_stale": {
     "description": "Web en.json \"bank.error.bank-match-stale\"."
@@ -3803,13 +3812,42 @@
   "@bank_error_move_needs_existing_account": {
     "description": "Web en.json \"bank.error.move-needs-existing-account\"."
   },
+  "bank_error_provider_error": "SimpleFIN answered with an error. Try again later.",
+  "@bank_error_provider_error": {
+    "description": "Web en.json \"bank.error.provider-error\"."
+  },
   "bank_error_provider_list_stale": "The list of bank accounts is out of date.",
   "@bank_error_provider_list_stale": {
     "description": "Web en.json \"bank.error.provider-list-stale\"."
   },
+  "bank_error_provider_payment_required": "SimpleFIN says your subscription needs attention. Check your SimpleFIN account.",
+  "@bank_error_provider_payment_required": {
+    "description": "Web en.json \"bank.error.provider-payment-required\"."
+  },
+  "bank_error_provider_rate_limited": "SimpleFIN asked Budget Owl to slow down. Try again at {whenValue}.",
+  "@bank_error_provider_rate_limited": {
+    "description": "Web en.json \"bank.error.provider-rate-limited\".",
+    "placeholders": {
+      "whenValue": {
+        "type": "String"
+      }
+    }
+  },
+  "bank_error_provider_redirected": "SimpleFIN sent Budget Owl elsewhere. Get a new setup token at beta-bridge.simplefin.org.",
+  "@bank_error_provider_redirected": {
+    "description": "Web en.json \"bank.error.provider-redirected\"."
+  },
+  "bank_error_provider_refused": "SimpleFIN refused this connection. Get a new setup token and connect again.",
+  "@bank_error_provider_refused": {
+    "description": "Web en.json \"bank.error.provider-refused\"."
+  },
   "bank_error_provider_unavailable": "SimpleFIN could not be reached. Try again later.",
   "@bank_error_provider_unavailable": {
     "description": "Web en.json \"bank.error.provider-unavailable\"."
+  },
+  "bank_error_provider_unreadable": "Budget Owl couldn't read SimpleFIN's answer. Connect a bank there first, or try later.",
+  "@bank_error_provider_unreadable": {
+    "description": "Web en.json \"bank.error.provider-unreadable\"."
   },
   "bank_error_setup_token_rejected": "That setup token was not accepted. Make a new one at SimpleFIN.",
   "@bank_error_setup_token_rejected": {
@@ -3884,6 +3922,43 @@
   "@bank_keyWarning_STORED_UNREADABLE": {
     "description": "Web en.json \"bank.keyWarning.STORED_UNREADABLE\"."
   },
+  "bank_lastFailure_PAYMENT_REQUIRED": "Last attempt failed: SimpleFIN says your subscription needs attention.",
+  "@bank_lastFailure_PAYMENT_REQUIRED": {
+    "description": "Web en.json \"bank.lastFailure.PAYMENT_REQUIRED\"."
+  },
+  "bank_lastFailure_PROVIDER_ERROR": "Last attempt failed: SimpleFIN answered with error {status}.",
+  "@bank_lastFailure_PROVIDER_ERROR": {
+    "description": "Web en.json \"bank.lastFailure.PROVIDER_ERROR\".",
+    "placeholders": {
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "bank_lastFailure_RATE_LIMITED": "Last attempt failed: SimpleFIN asked for fewer requests.",
+  "@bank_lastFailure_RATE_LIMITED": {
+    "description": "Web en.json \"bank.lastFailure.RATE_LIMITED\"."
+  },
+  "bank_lastFailure_REDIRECTED": "Last attempt failed: SimpleFIN sent Budget Owl elsewhere.",
+  "@bank_lastFailure_REDIRECTED": {
+    "description": "Web en.json \"bank.lastFailure.REDIRECTED\"."
+  },
+  "bank_lastFailure_REFUSED": "Last attempt failed: SimpleFIN refused this connection.",
+  "@bank_lastFailure_REFUSED": {
+    "description": "Web en.json \"bank.lastFailure.REFUSED\"."
+  },
+  "bank_lastFailure_UNREACHABLE": "Last attempt failed: SimpleFIN could not be reached.",
+  "@bank_lastFailure_UNREACHABLE": {
+    "description": "Web en.json \"bank.lastFailure.UNREACHABLE\"."
+  },
+  "bank_lastFailure_UNREADABLE": "Last attempt failed: Budget Owl couldn't read SimpleFIN's answer.",
+  "@bank_lastFailure_UNREADABLE": {
+    "description": "Web en.json \"bank.lastFailure.UNREADABLE\"."
+  },
+  "bank_lastFailure_unknown": "Last attempt failed.",
+  "@bank_lastFailure_unknown": {
+    "description": "Web en.json \"bank.lastFailure.unknown\"."
+  },
   "bank_lastSynced": "Last synced {whenValue}",
   "@bank_lastSynced": {
     "description": "Web en.json \"bank.lastSynced\".",
@@ -3909,6 +3984,10 @@
   "@bank_link_LINK": {
     "description": "Web en.json \"bank.link.LINK\"."
   },
+  "bank_link_LOAN": "Track as a loan",
+  "@bank_link_LOAN": {
+    "description": "Web en.json \"bank.link.LOAN\"."
+  },
   "bank_link_SKIP": "Don't sync",
   "@bank_link_SKIP": {
     "description": "Web en.json \"bank.link.SKIP\"."
@@ -3921,6 +4000,10 @@
   "@bank_link_afterOpening": {
     "description": "Web en.json \"bank.link.afterOpening\"."
   },
+  "bank_link_apr": "Interest rate (APR %)",
+  "@bank_link_apr": {
+    "description": "Web en.json \"bank.link.apr\"."
+  },
   "bank_link_choice": "What to do with {name}",
   "@bank_link_choice": {
     "description": "Web en.json \"bank.link.choice\".",
@@ -3930,6 +4013,18 @@
       }
     }
   },
+  "bank_link_debt": "Debt",
+  "@bank_link_debt": {
+    "description": "Web en.json \"bank.link.debt\"."
+  },
+  "bank_link_debtName": "Debt name",
+  "@bank_link_debtName": {
+    "description": "Web en.json \"bank.link.debtName\"."
+  },
+  "bank_link_debtType": "Type",
+  "@bank_link_debtType": {
+    "description": "Web en.json \"bank.link.debtType\"."
+  },
   "bank_link_earlier": "Older rows can come in. The opening balance may need changing.",
   "@bank_link_earlier": {
     "description": "Web en.json \"bank.link.earlier\"."
@@ -3938,7 +4033,7 @@
   "@bank_link_elsewhere": {
     "description": "Web en.json \"bank.link.elsewhere\"."
   },
-  "bank_link_empty": "SimpleFIN returned no accounts.",
+  "bank_link_empty": "No accounts from SimpleFIN yet. Connect a bank there under Financial Institutions.",
   "@bank_link_empty": {
     "description": "Web en.json \"bank.link.empty\"."
   },
@@ -3971,9 +4066,26 @@
   "@bank_link_lede": {
     "description": "Web en.json \"bank.link.lede\"."
   },
+  "bank_link_listedAt": "From SimpleFIN at {time}",
+  "@bank_link_listedAt": {
+    "description": "Web en.json \"bank.link.listedAt\".",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "bank_link_loading": "Asking SimpleFIN for your accounts…",
   "@bank_link_loading": {
     "description": "Web en.json \"bank.link.loading\"."
+  },
+  "bank_link_loanHint": "No transactions sync. Each sync updates the debt’s balance from the bank.",
+  "@bank_link_loanHint": {
+    "description": "Web en.json \"bank.link.loanHint\"."
+  },
+  "bank_link_minimumPayment": "Monthly payment",
+  "@bank_link_minimumPayment": {
+    "description": "Web en.json \"bank.link.minimumPayment\"."
   },
   "bank_link_move": "Move rows already synced from this bank account into {account}",
   "@bank_link_move": {
@@ -3992,6 +4104,10 @@
         "type": "String"
       }
     }
+  },
+  "bank_link_newDebt": "A new debt",
+  "@bank_link_newDebt": {
+    "description": "Web en.json \"bank.link.newDebt\"."
   },
   "bank_link_newInvestment": "A new investment",
   "@bank_link_newInvestment": {
@@ -4038,6 +4154,10 @@
   "bank_link_pickType": "Choose a type",
   "@bank_link_pickType": {
     "description": "Web en.json \"bank.link.pickType\"."
+  },
+  "bank_link_refresh": "Refresh",
+  "@bank_link_refresh": {
+    "description": "Web en.json \"bank.link.refresh\"."
   },
   "bank_link_reload": "Load the list again",
   "@bank_link_reload": {
@@ -4093,6 +4213,22 @@
   "@bank_linkedAccounts": {
     "description": "Web en.json \"bank.linkedAccounts\"."
   },
+  "bank_loan_flag_CURRENCY_MISMATCH": "The bank now reports this loan in another currency.",
+  "@bank_loan_flag_CURRENCY_MISMATCH": {
+    "description": "Web en.json \"bank.loan.flag.CURRENCY_MISMATCH\"."
+  },
+  "bank_loan_flag_MISSING": "The bank didn’t send this loan’s balance last time.",
+  "@bank_loan_flag_MISSING": {
+    "description": "Web en.json \"bank.loan.flag.MISSING\"."
+  },
+  "bank_loan_flag_NOT_RECORDED": "This sync couldn’t update the debt. The next one tries again.",
+  "@bank_loan_flag_NOT_RECORDED": {
+    "description": "Web en.json \"bank.loan.flag.NOT_RECORDED\"."
+  },
+  "bank_loans": "Tracked as loans",
+  "@bank_loans": {
+    "description": "Web en.json \"bank.loans\"."
+  },
   "bank_match_removeBody": "The bank's row is deleted, with any category you gave it.",
   "@bank_match_removeBody": {
     "description": "Web en.json \"bank.match.removeBody\"."
@@ -4116,6 +4252,15 @@
   "bank_messages": "SimpleFIN says:",
   "@bank_messages": {
     "description": "Web en.json \"bank.messages\"."
+  },
+  "bank_messagesCount": "SimpleFIN says ({count})",
+  "@bank_messagesCount": {
+    "description": "Web en.json \"bank.messagesCount\".",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
   },
   "bank_nav": "Banks",
   "@bank_nav": {
@@ -4275,6 +4420,15 @@
   "bank_openPage": "Open Bank connections",
   "@bank_openPage": {
     "description": "Web en.json \"bank.openPage\"."
+  },
+  "bank_owedAtBank": "owed at the bank, {date}",
+  "@bank_owedAtBank": {
+    "description": "Web en.json \"bank.owedAtBank\".",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
   },
   "bank_prompt_waiting": "{count} waiting on you.",
   "@bank_prompt_waiting": {
@@ -9393,7 +9547,7 @@
       }
     }
   },
-  "debt_balanceSource_LINKED_STATEMENT": "From a statement on {date}",
+  "debt_balanceSource_LINKED_STATEMENT": "Updated from your bank on {date}",
   "@debt_balanceSource_LINKED_STATEMENT": {
     "description": "Web en.json \"debt.balanceSource.LINKED_STATEMENT\".",
     "placeholders": {

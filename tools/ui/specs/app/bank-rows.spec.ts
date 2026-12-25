@@ -226,7 +226,7 @@ test.describe('bank rows, the other ways', () => {
       await sheet(page).getByRole('button', { name: 'Record it' }).click();
       const body = await written(calls, /\/occurrences\//);
       expect(body['bankMatchToken']).toBeUndefined();
-    expect(body['bankRowsDeclined']).toBe(true);
+      expect(body['bankRowsDeclined']).toBe(true);
       ui.noErrors();
     });
   }

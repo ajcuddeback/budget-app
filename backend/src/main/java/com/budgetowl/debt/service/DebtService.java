@@ -752,51 +752,21 @@ public class DebtService {
                 AmountText.parse(
                         confirmation.balance(), currency, AmountText.Sign.NOT_NEGATIVE, "balance");
         LocalDate asOf = requireNotInTheFuture(confirmation.balanceDate(), "balanceDate");
-
-        DebtFacts before = balances.factsFor(debt);
-        Money derived = before.balance();
-        Money difference = confirmed.minus(derived);
-        if (!difference.isZero()) {
-            // This writes a payment row, so it is bound by the same cap as logging one. Checked
-            // only inside the `if`: a confirmation that agrees with the derived figure writes
-            // nothing, and refusing it at the cap would make a debt at 2,000 payments impossible
-            // to confirm the balance of.
-            DebtPaymentService.requireRoomForAPayment(payments, household.id(), debt.id());
-
-            // The row runs the other way to a payment: a statement that says the balance is
-            // HIGHER is a negative amount against a rising balance, which is why no sign
-            // constraint exists on these columns.
-            payments.saveAndFlush(
-                    annotated(
-                            DebtPayment.of(
-                                    debt,
-                                    asOf,
-                                    difference.negated(),
-                                    Money.zero(currency),
-                                    derived,
-                                    PaymentProvenance.STATEMENT_CORRECTION),
-                            confirmation.note()));
-        }
-
-        // The anchor is the figure as at the START of its date, and the derivation re-applies the
-        // payments recorded on that date. So the anchor has to absorb them, or the balance on
-        // screen would differ from the statement figure by exactly the payments the household
-        // logged that day — which is the one case where "the anchor is the statement" and "a
-        // payment made today moves the balance" cannot both be literally true.
-        debt.anchorAt(confirmed.plus(sameDayPrincipal(debt, asOf)), asOf, BalanceSource.CONFIRMED);
-        if (confirmed.isPositive()) {
-            debt.reopen();
-        } else {
-            // A debt the estimate had already cleared left the ladder then, not now.
-            debt.settle(before.clearedAt().orElseGet(balances::now));
-        }
+        boolean corrected =
+                reanchor(
+                        household.id(),
+                        debt,
+                        confirmed,
+                        asOf,
+                        BalanceSource.CONFIRMED,
+                        confirmation.note());
         Debt saved = save(debt);
         log.info(
                 "debt balance confirmed householdId={} debtId={} byUserId={} corrected={}",
                 household.id(),
                 debtId,
                 actorId,
-                !difference.isZero());
+                corrected);
         return detail(household, saved);
     }
 
@@ -1730,6 +1700,103 @@ public class DebtService {
                     Map.of("field", "type"));
         }
         return type;
+    }
+
+    /**
+     * Moves a locked debt's anchor to a figure somebody (or the bank) stated (rule: <b>a statement
+     * wins</b>, and the gap is logged rather than applied silently). Shared by Confirm balance and
+     * a bank-linked loan (bank-connections.md rule 32b), which differ only in the source recorded.
+     *
+     * @return whether the figure disagreed with the arithmetic, so a correction row was written
+     */
+    boolean reanchor(
+            UUID householdId,
+            Debt debt,
+            Money confirmed,
+            LocalDate asOf,
+            BalanceSource source,
+            String note) {
+        Currency currency = debt.currency();
+
+        DebtFacts before = balances.factsFor(debt);
+        Money derived = before.balance();
+        Money difference = confirmed.minus(derived);
+        if (source == BalanceSource.LINKED_STATEMENT) {
+            bankCorrection(householdId, debt, asOf, difference, derived);
+        } else if (!difference.isZero()) {
+            // This writes a payment row, so it is bound by the same cap as logging one. Checked
+            // only inside the `if`: a confirmation that agrees with the derived figure writes
+            // nothing, and refusing it at the cap would make a debt at 2,000 payments impossible
+            // to confirm the balance of.
+            DebtPaymentService.requireRoomForAPayment(payments, householdId, debt.id());
+
+            // The row runs the other way to a payment: a statement that says the balance is
+            // HIGHER is a negative amount against a rising balance, which is why no sign
+            // constraint exists on these columns.
+            payments.saveAndFlush(
+                    annotated(
+                            DebtPayment.of(
+                                    debt,
+                                    asOf,
+                                    difference.negated(),
+                                    Money.zero(currency),
+                                    derived,
+                                    PaymentProvenance.STATEMENT_CORRECTION),
+                            note));
+        }
+
+        // The anchor is the figure as at the START of its date, and the derivation re-applies the
+        // payments recorded on that date. So the anchor has to absorb them, or the balance on
+        // screen would differ from the statement figure by exactly the payments the household
+        // logged that day — which is the one case where "the anchor is the statement" and "a
+        // payment made today moves the balance" cannot both be literally true.
+        debt.anchorAt(confirmed.plus(sameDayPrincipal(debt, asOf)), asOf, source);
+        if (confirmed.isPositive()) {
+            debt.reopen();
+        } else {
+            // A debt the estimate had already cleared left the ladder then, not now.
+            debt.settle(before.clearedAt().orElseGet(balances::now));
+        }
+        return !difference.isZero();
+    }
+
+    /**
+     * The bank's correction for its day (rule 32b): at most one row per debt per day, so a second
+     * differing figure that day amends the first rather than adding to it, and a figure that comes
+     * back to the arithmetic removes it. Outside the payments cap, so no bank fills it.
+     */
+    private void bankCorrection(
+            UUID householdId, Debt debt, LocalDate asOf, Money difference, Money derived) {
+        Currency currency = debt.currency();
+        Optional<DebtPayment> sameDay =
+                payments.findByHouseholdIdAndDebtIdAndPaidDateAndFromBankTrue(
+                        householdId, debt.id(), asOf);
+        if (sameDay.isEmpty()) {
+            if (!difference.isZero()) {
+                payments.saveAndFlush(
+                        DebtPayment.of(
+                                        debt,
+                                        asOf,
+                                        difference.negated(),
+                                        Money.zero(currency),
+                                        derived,
+                                        PaymentProvenance.STATEMENT_CORRECTION)
+                                .fromTheBank());
+            }
+            return;
+        }
+        if (difference.isZero()) {
+            return;
+        }
+        DebtPayment row = sameDay.get();
+        Money amended = Money.of(row.amount(), currency).minus(difference);
+        if (amended.isZero()) {
+            // Flushed by the anchor's own query below, which reads this table.
+            payments.delete(row);
+        } else {
+            row.correctAmount(amended);
+            payments.saveAndFlush(row);
+        }
     }
 
     /** A balance's date: see {@link DebtDates} — not before 1900, not after today anywhere. */

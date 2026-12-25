@@ -13,12 +13,16 @@ import com.budgetowl.bank.domain.BankAccountLink;
 import com.budgetowl.bank.domain.BankConnection;
 import com.budgetowl.bank.domain.BankInvestmentLink;
 import com.budgetowl.bank.domain.BankKeys;
+import com.budgetowl.bank.domain.BankLimitException;
+import com.budgetowl.bank.domain.BankLoanLink;
 import com.budgetowl.bank.domain.CallKind;
 import com.budgetowl.bank.domain.ConnectionEvent;
 import com.budgetowl.bank.domain.ConnectionStatus;
 import com.budgetowl.bank.domain.FetchWindow;
+import com.budgetowl.bank.domain.LoanBalance;
 import com.budgetowl.bank.domain.ProviderAccount;
 import com.budgetowl.bank.domain.ProviderAccounts;
+import com.budgetowl.bank.domain.ProviderFailure;
 import com.budgetowl.bank.domain.ProviderUnavailableException;
 import com.budgetowl.bank.domain.SealedSecret;
 import com.budgetowl.bank.domain.Secret;
@@ -26,6 +30,7 @@ import com.budgetowl.bank.persistence.BankAccountLinkRepository;
 import com.budgetowl.bank.persistence.BankConnectionRepository;
 import com.budgetowl.bank.persistence.BankFeedStore;
 import com.budgetowl.bank.persistence.BankInvestmentLinkRepository;
+import com.budgetowl.bank.persistence.BankLoanLinkRepository;
 import com.budgetowl.bank.persistence.BankRecords;
 import com.budgetowl.common.AmountText;
 import com.budgetowl.common.CalendarRange;
@@ -34,7 +39,8 @@ import com.budgetowl.common.ErrorCode;
 import com.budgetowl.common.InvalidRequestException;
 import com.budgetowl.common.Money;
 import com.budgetowl.common.NotFoundException;
-import com.budgetowl.common.RateLimitedException;
+import com.budgetowl.debt.domain.DebtType;
+import com.budgetowl.debt.service.DebtBankService;
 import com.budgetowl.household.service.MembershipService;
 import com.budgetowl.networth.service.NetWorthHistoryChanged;
 import java.time.Clock;
@@ -72,6 +78,9 @@ public class BankLinkService {
     /** A save is checked against a list no older than this (rule 7a). */
     static final Duration LIST_LIFETIME = Duration.ofMinutes(30);
 
+    /** A debt's name, as the debt screens take it. */
+    static final int DEBT_NAME_MAX_LENGTH = com.budgetowl.debt.domain.Debt.NAME_MAX_LENGTH;
+
     private static final Pattern LAST_FOUR =
             Pattern.compile("(?:^|[^0-9])([0-9]{4})[^0-9A-Za-z]*$");
 
@@ -92,6 +101,8 @@ public class BankLinkService {
     private final BankInvestmentLinkRepository investmentLinks;
     private final AssetRepository assets;
     private final InvestmentBankService investments;
+    private final BankLoanLinkRepository loanLinks;
+    private final DebtBankService loansBank;
     private final Clock clock;
     private final TransactionTemplate transaction;
 
@@ -113,6 +124,8 @@ public class BankLinkService {
             BankInvestmentLinkRepository investmentLinks,
             AssetRepository assets,
             InvestmentBankService investments,
+            BankLoanLinkRepository loanLinks,
+            DebtBankService loansBank,
             Clock clock,
             PlatformTransactionManager transactions) {
         this.memberships = memberships;
@@ -132,6 +145,8 @@ public class BankLinkService {
         this.investmentLinks = investmentLinks;
         this.assets = assets;
         this.investments = investments;
+        this.loanLinks = loanLinks;
+        this.loansBank = loansBank;
         this.clock = clock;
         this.transaction = new TransactionTemplate(transactions);
     }
@@ -147,7 +162,40 @@ public class BankLinkService {
             String type,
             String lastFour,
             String openingBalance,
-            UUID assetId) {
+            UUID assetId,
+            UUID debtId,
+            String debtType,
+            String apr,
+            String minimumPayment) {
+
+        /** Without a loan: what every caller from before #165 builds. */
+        public Choice(
+                String accountKey,
+                Action action,
+                UUID accountId,
+                LocalDate syncFrom,
+                boolean moveSyncedRows,
+                String name,
+                String type,
+                String lastFour,
+                String openingBalance,
+                UUID assetId) {
+            this(
+                    accountKey,
+                    action,
+                    accountId,
+                    syncFrom,
+                    moveSyncedRows,
+                    name,
+                    type,
+                    lastFour,
+                    openingBalance,
+                    assetId,
+                    null,
+                    null,
+                    null,
+                    null);
+        }
 
         /** Without an investment: what every caller from before #99 builds. */
         public Choice(
@@ -184,15 +232,40 @@ public class BankLinkService {
         CREATE,
         /** Track it as an investment (#99, rule 32a): a value each sync, never a row. */
         INVEST,
+        /** Track it as a loan (#165, rule 32b): the debt's balance each sync, never a row. */
+        LOAN,
         SKIP
     }
 
-    private record Asked(UUID householdId, Secret credential, SealedSecret sealed) {}
+    private record Asked(
+            UUID householdId, Secret credential, SealedSecret sealed, Instant countedAt) {}
 
     // ------------------------------------------------------------------------- the bank's list
 
-    /** Asks the bank what accounts there are, and keeps the answer for the save (rule 7a). */
+    /**
+     * How long a list SimpleFIN gave is shown again instead of asking it again (rule 15c): opening
+     * Link accounts twice costs one request, not two. Well inside {@link #LIST_LIFETIME}, so a list
+     * that is shown can still be saved.
+     */
+    static final Duration LIST_REUSE = Duration.ofMinutes(15);
+
+    /** The bank's accounts: the list kept from the last 15 minutes, or a fresh one. */
     public BankViews.ProviderList providerAccounts(UUID actorId, UUID connectionId) {
+        return providerAccounts(actorId, connectionId, false);
+    }
+
+    /**
+     * Asks the bank what accounts there are, and keeps the answer for the save (rule 7a), unless it
+     * was asked in the last {@link #LIST_REUSE} and {@code refresh} is false (rule 15c).
+     */
+    public BankViews.ProviderList providerAccounts(
+            UUID actorId, UUID connectionId, boolean refresh) {
+        if (!refresh) {
+            BankViews.ProviderList kept = transaction.execute(s -> kept(actorId, connectionId));
+            if (kept != null) {
+                return kept;
+            }
+        }
         Asked asked =
                 Objects.requireNonNull(transaction.execute(s -> admit(actorId, connectionId)));
         ProviderAccounts answer;
@@ -204,14 +277,45 @@ public class BankLinkService {
                             asked.credential(),
                             new FetchWindow(now.minus(Duration.ofHours(1)), now));
         } catch (ProviderException failure) {
-            transaction.executeWithoutResult(s -> failed(asked, connectionId, failure));
-            if (failure.kind() == ProviderException.Kind.RATE_LIMITED) {
-                throw new RateLimitedException(Duration.ofHours(24));
+            ProviderFailures.warn(
+                    ProviderFailures.Call.ACCOUNT_LIST, provider.id(), connectionId, failure);
+            if (!ProviderFailures.reachedProvider(failure)) {
+                // Nothing was sent, so SimpleFIN counted nothing; neither do we (rule 15b).
+                budget.giveBack(
+                        asked.householdId(),
+                        connectionId,
+                        CallKind.ACCOUNT_LIST,
+                        asked.countedAt());
             }
-            throw new ProviderUnavailableException();
+            transaction.executeWithoutResult(s -> failed(asked, connectionId, failure));
+            ProviderFailure said = ProviderFailures.of(failure);
+            Instant now = clock.instant();
+            if (said == ProviderFailure.RATE_LIMITED) {
+                throw BankLimitException.provider(now.plus(Duration.ofHours(24)), now);
+            }
+            // Each has its own words: refused, payment, an error status, unreadable, unreachable.
+            throw new ProviderUnavailableException(
+                    said == ProviderFailure.SETUP_TOKEN_REJECTED ? ProviderFailure.REFUSED : said);
         }
         return Objects.requireNonNull(
                 transaction.execute(s -> keep(actorId, asked, connectionId, answer)));
+    }
+
+    /** The list kept from the last {@link #LIST_REUSE}, or null when there is none to show. */
+    private BankViews.ProviderList kept(UUID actorId, UUID connectionId) {
+        UUID householdId = memberships.requireOwnership(actorId).household().id();
+        BankConnection connection = rules.require(connectionId, householdId);
+        rules.requireConfigured();
+        rules.requireStanding(connection);
+        Instant listedAt = connection.accountsListedAt();
+        if (listedAt == null || !listedAt.plus(LIST_REUSE).isAfter(clock.instant())) {
+            return null;
+        }
+        return offer(
+                householdId,
+                feed.accounts(householdId, connectionId),
+                connection.providerMessages(),
+                listedAt);
     }
 
     private Asked admit(UUID actorId, UUID connectionId) {
@@ -222,7 +326,8 @@ public class BankLinkService {
         Instant now = clock.instant();
         Instant waiting = connection.rateLimitedUntil();
         if (waiting != null && waiting.isAfter(now)) {
-            throw new RateLimitedException(Duration.between(now, waiting));
+            // SimpleFIN's own 429, answered earlier: its limit, not ours.
+            throw BankLimitException.provider(waiting, now);
         }
         SealedSecret sealed = connection.sealed();
         Secret credential;
@@ -231,11 +336,17 @@ public class BankLinkService {
         } catch (UnsealException unreadable) {
             throw BankRules.notConfigured();
         }
-        budget.take(householdId, connectionId, CallKind.ACCOUNT_LIST);
-        return new Asked(householdId, credential, sealed);
+        Instant countedAt =
+                budget.take(
+                        householdId, connectionId, connection.createdAt(), CallKind.ACCOUNT_LIST);
+        return new Asked(householdId, credential, sealed, countedAt);
     }
 
-    /** A status is written only if the credential that was asked is still the current one. */
+    /**
+     * A status is written only if the credential that was asked is still the current one. The
+     * reason is kept whatever the kind, so the Banks page can say why (rule 33a); an unreachable
+     * bank still leaves the state as it was.
+     */
     private void failed(Asked asked, UUID connectionId, ProviderException failure) {
         connections
                 .findByIdAndHouseholdIdForUpdate(connectionId, asked.householdId())
@@ -243,8 +354,11 @@ public class BankLinkService {
                 .ifPresent(
                         connection -> {
                             ConnectionStatus as = BankSyncService.statusFor(failure);
+                            String reason = ProviderFailures.reason(failure);
                             if (as != ConnectionStatus.PROVIDER_DOWN && !connection.isSuspended()) {
-                                connection.failed(clock.instant(), as, failure.getMessage());
+                                connection.failed(clock.instant(), as, reason);
+                            } else {
+                                connection.attemptFailed(reason);
                             }
                         });
     }
@@ -276,12 +390,16 @@ public class BankLinkService {
                             account.balanceAt().orElse(null)));
         }
         feed.replaceAccounts(householdId, connectionId, listed);
-        connection.accountsListed(clock.instant());
-        return offer(householdId, listed, answer.messages());
+        Instant listedAt = clock.instant();
+        connection.accountsListed(listedAt, answer.messages());
+        return offer(householdId, listed, answer.messages(), listedAt);
     }
 
     private BankViews.ProviderList offer(
-            UUID householdId, List<BankFeedStore.ListedAccount> listed, List<String> messages) {
+            UUID householdId,
+            List<BankFeedStore.ListedAccount> listed,
+            List<String> messages,
+            Instant listedAt) {
         Map<String, BankAccountLink> linked = new HashMap<>();
         Set<UUID> taken = new HashSet<>();
         for (BankAccountLink link : links.findAllByHouseholdId(householdId)) {
@@ -293,6 +411,17 @@ public class BankLinkService {
         for (BankInvestmentLink link : investmentLinks.findAllByHouseholdId(householdId)) {
             tracked.put(link.providerAccountHash(), link);
             trackedAssets.add(link.assetId());
+        }
+        Map<String, BankLoanLink> loans = new HashMap<>();
+        Set<UUID> keptDebts = new HashSet<>();
+        Set<String> listedHashes = new HashSet<>();
+        listed.forEach(bank -> listedHashes.add(bank.accountHash()));
+        for (BankLoanLink link : loanLinks.findAllByHouseholdId(householdId)) {
+            loans.put(link.providerAccountHash(), link);
+            if (!listedHashes.contains(link.providerAccountHash())) {
+                // Kept by a bank account this list does not show: not offered.
+                keptDebts.add(link.debtId());
+            }
         }
         List<Account> open =
                 accounts.findEveryByHouseholdId(householdId).stream()
@@ -317,6 +446,7 @@ public class BankLinkService {
                                             bank.currency())
                                     .size();
             BankInvestmentLink investment = tracked.get(bank.accountHash());
+            BankLoanLink loan = loans.get(bank.accountHash());
             choices.add(
                     new BankViews.BankAccountChoice(
                             bank.accountHash(),
@@ -333,7 +463,9 @@ public class BankLinkService {
                             elsewhere,
                             link != null && link.createdAccount(),
                             investment == null ? null : investment.id(),
-                            investment == null ? null : investment.assetId()));
+                            investment == null ? null : investment.assetId(),
+                            loan == null ? null : loan.id(),
+                            loan == null ? null : loan.debtId()));
         }
         Map<UUID, Instant> opened = feed.openedFromBank(householdId);
         List<BankViews.LinkableAccount> linkable =
@@ -352,7 +484,18 @@ public class BankLinkService {
                                                 asset.name(),
                                                 asset.currency().getCurrencyCode()))
                         .toList();
-        return new BankViews.ProviderList(choices, linkable, messages, investable);
+        List<BankViews.LinkableDebt> debts =
+                loansBank.linkable(householdId).stream()
+                        .filter(debt -> !keptDebts.contains(debt.debtId()))
+                        .map(
+                                debt ->
+                                        new BankViews.LinkableDebt(
+                                                debt.debtId(),
+                                                debt.name(),
+                                                debt.type().name(),
+                                                debt.currency().getCurrencyCode()))
+                        .toList();
+        return new BankViews.ProviderList(choices, linkable, messages, investable, listedAt, debts);
     }
 
     /** An account opened from a bank defaults to the day of that balance, and no earlier. */
@@ -440,7 +583,8 @@ public class BankLinkService {
             Choice choice,
             BankFeedStore.ListedAccount bank,
             BankAccountLink current,
-            BankInvestmentLink tracked) {}
+            BankInvestmentLink tracked,
+            BankLoanLink loan) {}
 
     private Applied apply(UUID actorId, UUID connectionId, List<Choice> choices) {
         UUID householdId = memberships.requireOwnership(actorId).household().id();
@@ -453,6 +597,7 @@ public class BankLinkService {
         requireOneToOne(householdId, plan);
 
         requireInvestmentsFree(householdId, plan);
+        requireLoansFree(householdId, plan);
 
         // Removals first, so an account or a bank account freed here can be taken again below.
         for (Planned planned : plan) {
@@ -462,6 +607,10 @@ public class BankLinkService {
             }
             if (planned.tracked() != null && untracks(planned)) {
                 investmentLinks.remove(householdId, planned.tracked().id());
+                event(householdId, connectionId, actorId, ConnectionEvent.UNLINKED);
+            }
+            if (planned.loan() != null && unloans(planned)) {
+                loanLinks.remove(householdId, planned.loan().id());
                 event(householdId, connectionId, actorId, ConnectionEvent.UNLINKED);
             }
         }
@@ -476,6 +625,14 @@ public class BankLinkService {
             if (choice.action() == Action.INVEST) {
                 if (planned.tracked() == null || untracks(planned)) {
                     investmentLinks.saveAndFlush(track(householdId, connection, planned));
+                    event(householdId, connectionId, actorId, ConnectionEvent.LINKED);
+                }
+                anyLinked = true;
+                continue;
+            }
+            if (choice.action() == Action.LOAN) {
+                if (planned.loan() == null || unloans(planned)) {
+                    loanLinks.saveAndFlush(loan(actorId, householdId, connection, planned));
                     event(householdId, connectionId, actorId, ConnectionEvent.LINKED);
                 }
                 anyLinked = true;
@@ -550,6 +707,120 @@ public class BankLinkService {
                 row.payee(),
                 money(row.amount(), row.currency()),
                 reason);
+    }
+
+    /** Whether the loan link goes: anything but keeping the same debt. */
+    private static boolean unloans(Planned planned) {
+        Choice choice = planned.choice();
+        return choice.action() != Action.LOAN
+                || choice.debtId() == null
+                || !planned.loan().debtId().equals(choice.debtId());
+    }
+
+    /**
+     * A debt is kept by one bank loan at most: one already kept by an account this save does not
+     * name, or named twice here, is refused. Each is this household's open loan, in the bank
+     * account's currency; a new one needs a name. Debts are locked in id order, after accounts, as
+     * every payment takes them.
+     */
+    private void requireLoansFree(UUID householdId, List<Planned> plan) {
+        Set<String> rechosen = new HashSet<>();
+        plan.forEach(planned -> rechosen.add(planned.bank().accountHash()));
+        Set<UUID> taken = new HashSet<>();
+        loanLinks.findAllByHouseholdId(householdId).stream()
+                .filter(link -> !rechosen.contains(link.providerAccountHash()))
+                .forEach(link -> taken.add(link.debtId()));
+        List<Planned> existing = new ArrayList<>();
+        for (Planned planned : plan) {
+            Choice choice = planned.choice();
+            if (choice.action() != Action.LOAN) {
+                continue;
+            }
+            if (choice.moveSyncedRows() || choice.syncFrom() != null) {
+                throw invalid("a loan syncs no rows", "links");
+            }
+            if (choice.debtId() == null) {
+                String name = choice.name() == null ? "" : choice.name().strip();
+                if (name.isEmpty() || name.length() > DEBT_NAME_MAX_LENGTH) {
+                    throw invalid("a new debt needs a name of 1-60 characters", "name");
+                }
+                if (planned.bank().balance() == null) {
+                    throw invalid("the bank gave no balance for this loan", "links");
+                }
+                continue;
+            }
+            if (!taken.add(choice.debtId())) {
+                throw alreadyLinked();
+            }
+            existing.add(planned);
+        }
+        existing.stream()
+                .sorted(Comparator.comparing(planned -> planned.choice().debtId()))
+                .forEach(
+                        planned ->
+                                loansBank.requireLinkable(
+                                        householdId,
+                                        planned.choice().debtId(),
+                                        Currency.getInstance(planned.bank().currency())));
+    }
+
+    /**
+     * Tracks a bank loan as a debt: an existing one, kept by the bank from now on, or a new one.
+     * Its balance is recorded at once from the list the owner was shown.
+     */
+    private BankLoanLink loan(
+            UUID actorId, UUID householdId, BankConnection connection, Planned planned) {
+        Choice choice = planned.choice();
+        BankFeedStore.ListedAccount bank = planned.bank();
+        Money balance = money(bank.balance(), bank.currency());
+        Money owed = balance == null ? null : LoanBalance.owed(balance);
+        Instant at = bank.balanceAt() == null ? connection.accountsListedAt() : bank.balanceAt();
+        LocalDate day = day(at);
+        boolean created = choice.debtId() == null;
+        UUID debtId;
+        if (created) {
+            debtId =
+                    loansBank.createFromBank(
+                            actorId,
+                            householdId,
+                            choice.name().strip(),
+                            loanType(choice.debtType()),
+                            owed,
+                            day,
+                            choice.apr(),
+                            choice.minimumPayment());
+        } else {
+            debtId = choice.debtId();
+            if (owed != null) {
+                loansBank.record(householdId, debtId, owed, day);
+            }
+        }
+        BankLoanLink link =
+                BankLoanLink.of(
+                        householdId,
+                        connection.id(),
+                        debtId,
+                        bank.accountHash(),
+                        bank.bankName(),
+                        bank.accountName(),
+                        created);
+        if (owed != null) {
+            link.bankSays(owed, at);
+        }
+        return link;
+    }
+
+    /** A new loan's type: one of the installment types, Personal loan when none is given. */
+    private static DebtType loanType(String requested) {
+        if (requested == null) {
+            return DebtType.PERSONAL_LOAN;
+        }
+        // An unknown name is refused as any other type a loan cannot take.
+        return DebtBankService.LOAN_TYPES.stream()
+                .filter(type -> type.name().equals(requested))
+                .findFirst()
+                .orElseThrow(
+                        () -> invalid("a loan from the bank is an installment debt", "debtType"));
     }
 
     /** Whether the investment link goes: anything but tracking it as the same investment. */
@@ -672,6 +943,10 @@ public class BankLinkService {
         investmentLinks
                 .findAllByHouseholdId(householdId)
                 .forEach(link -> tracked.put(link.providerAccountHash(), link));
+        Map<String, BankLoanLink> loans = new HashMap<>();
+        loanLinks
+                .findAllByHouseholdId(householdId)
+                .forEach(link -> loans.put(link.providerAccountHash(), link));
         List<Planned> plan = new ArrayList<>();
         Set<String> named = new HashSet<>();
         for (Choice choice : choices) {
@@ -684,10 +959,12 @@ public class BankLinkService {
             }
             BankAccountLink current = linked.get(choice.accountKey());
             BankInvestmentLink investment = tracked.get(choice.accountKey());
+            BankLoanLink loan = loans.get(choice.accountKey());
             boolean elsewhere =
                     (current != null && !current.connectionId().equals(connection.id()))
                             || (investment != null
-                                    && !investment.connectionId().equals(connection.id()));
+                                    && !investment.connectionId().equals(connection.id()))
+                            || (loan != null && !loan.connectionId().equals(connection.id()));
             if (elsewhere) {
                 if (choice.action() == Action.SKIP) {
                     continue;
@@ -704,7 +981,7 @@ public class BankLinkService {
             if (choice.action() != Action.SKIP && bank.currency() == null) {
                 throw mismatch();
             }
-            plan.add(new Planned(choice, bank, current, investment));
+            plan.add(new Planned(choice, bank, current, investment, loan));
         }
         return plan;
     }
@@ -916,6 +1193,26 @@ public class BankLinkService {
                         .findByIdAndHouseholdId(linkId, householdId)
                         .orElseThrow(() -> new NotFoundException("no such link"));
         investmentLinks.remove(householdId, link.id());
+        event(householdId, connection.id(), actorId, ConnectionEvent.UNLINKED);
+    }
+
+    /**
+     * Stops tracking a bank loan as a debt (rule 32b). The debt and every balance recorded for it
+     * stay; the household keeps its balance from then on.
+     */
+    @Transactional
+    public void unlinkLoan(UUID actorId, UUID linkId) {
+        UUID householdId = memberships.requireOwnership(actorId).household().id();
+        UUID connectionId =
+                loanLinks
+                        .findConnectionId(householdId, linkId)
+                        .orElseThrow(() -> new NotFoundException("no such link"));
+        BankConnection connection = rules.lock(connectionId, householdId);
+        BankLoanLink link =
+                loanLinks
+                        .findByIdAndHouseholdId(linkId, householdId)
+                        .orElseThrow(() -> new NotFoundException("no such link"));
+        loanLinks.remove(householdId, link.id());
         event(householdId, connection.id(), actorId, ConnectionEvent.UNLINKED);
     }
 

@@ -13,8 +13,10 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Currency;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.regex.Pattern;
@@ -54,8 +56,13 @@ final class SimpleFinParser {
      */
     private static final Pattern PLAIN_QUANTITY = Pattern.compile("^\\d{1,15}(\\.\\d{1,8})?$");
 
-    /** A bank may stamp today's rows with a time later than now; more than this is the future. */
-    static final Duration FUTURE_TOLERANCE = Duration.ofDays(1);
+    /**
+     * How far ahead a posted date may be (rule 18a). Banks date rows ahead: a Friday purchase posts
+     * on Monday, later still over a holiday weekend, and SimpleFIN's own demo dates rows a day and
+     * a half ahead. A week covers a long holiday weekend with room to spare; a date further ahead
+     * is not a posting date anyone believes, so the row is listed as unreadable (rule 17).
+     */
+    static final Duration FUTURE_TOLERANCE = Duration.ofDays(7);
 
     /** The typed-entry limit. Checked before any BigDecimal exists (ADR-0050 says why). */
     private static final Pattern PLAIN_AMOUNT = Pattern.compile("^[+-]?\\d{1,15}(\\.\\d{1,4})?$");
@@ -95,10 +102,19 @@ final class SimpleFinParser {
             // Not chained: Jackson quotes the text it choked on.
             throw unreadable();
         }
-        if (root == null || !root.isObject() || !root.path("accounts").isArray()) {
+        if (root == null || !root.isObject()) {
             throw unreadable();
         }
+        Map<String, String> connections = connections(root.path("connections"));
+        List<String> messages = messages(root, connections);
         JsonNode list = root.path("accounts");
+        if (!list.isArray()) {
+            // No list, but SimpleFIN said why: nothing to link yet, and its words to show.
+            if ((list.isMissingNode() || list.isNull()) && !messages.isEmpty()) {
+                return new ProviderAccounts(messages, List.of(), 0);
+            }
+            throw unreadable();
+        }
         if (list.size() > MAXIMUM_ACCOUNTS) {
             throw unreadable();
         }
@@ -116,17 +132,72 @@ final class SimpleFinParser {
                 unreadableAccounts++;
                 continue;
             }
-            accounts.add(account(id.get(), node, latest));
+            accounts.add(account(id.get(), node, latest, connections));
         }
-        return new ProviderAccounts(messages(root.path("errors")), accounts, unreadableAccounts);
+        return new ProviderAccounts(messages, accounts, unreadableAccounts);
+    }
+
+    /**
+     * Version 2's {@code connections}: each bank connection at SimpleFIN, by its {@code conn_id},
+     * with a display name. Read defensively; anything that is not a usable pair is left out.
+     */
+    private static Map<String, String> connections(JsonNode node) {
+        Map<String, String> names = new HashMap<>();
+        if (!node.isArray()) {
+            return names;
+        }
+        for (JsonNode connection : node) {
+            if (names.size() == MAXIMUM_ACCOUNTS) {
+                break;
+            }
+            Optional<String> id = id(connection.path("conn_id"));
+            String name = text(connection.path("name"), MAXIMUM_NAME_LENGTH);
+            if (name.isEmpty()) {
+                name = text(connection.path("org_name"), MAXIMUM_NAME_LENGTH);
+            }
+            if (id.isPresent() && !name.isEmpty()) {
+                names.putIfAbsent(id.get(), name);
+            }
+        }
+        return names;
     }
 
     private static ProviderException unreadable() {
         return ProviderException.of(ProviderException.Kind.PROVIDER_DOWN, "unreadable");
     }
 
-    private static List<String> messages(JsonNode errors) {
+    /**
+     * SimpleFIN's own words, which its guide says to always show: version 2's structured {@code
+     * errlist} ({@code {code, msg, conn_id, account_id}}), named by connection when it says which,
+     * then version 1's {@code errors} strings. At most {@link #MAXIMUM_MESSAGES}, each cleaned and
+     * cut like any display text.
+     */
+    private static List<String> messages(JsonNode root, Map<String, String> connections) {
         List<String> messages = new ArrayList<>();
+        JsonNode structured = root.path("errlist");
+        if (structured.isArray()) {
+            for (JsonNode error : structured) {
+                if (messages.size() == MAXIMUM_MESSAGES) {
+                    return messages;
+                }
+                String text =
+                        error.isObject()
+                                ? text(error.path("msg"), MAXIMUM_MESSAGE_LENGTH)
+                                : text(error, MAXIMUM_MESSAGE_LENGTH);
+                if (text.isEmpty()) {
+                    continue;
+                }
+                String connection =
+                        error.isObject()
+                                ? id(error.path("conn_id")).map(connections::get).orElse(null)
+                                : null;
+                messages.add(
+                        connection == null
+                                ? text
+                                : cut(connection + ": " + text, MAXIMUM_MESSAGE_LENGTH));
+            }
+        }
+        JsonNode errors = root.path("errors");
         if (errors.isArray()) {
             for (JsonNode error : errors) {
                 if (messages.size() == MAXIMUM_MESSAGES) {
@@ -141,8 +212,21 @@ final class SimpleFinParser {
         return messages;
     }
 
-    private static ProviderAccount account(String id, JsonNode node, Instant latest) {
-        String bank = text(node.path("org").path("name"), MAXIMUM_NAME_LENGTH);
+    /** Cut to {@code maximum} characters without splitting a surrogate pair. */
+    private static String cut(String text, int maximum) {
+        if (text.codePointCount(0, text.length()) <= maximum) {
+            return text;
+        }
+        return text.substring(0, text.offsetByCodePoints(0, maximum));
+    }
+
+    private static ProviderAccount account(
+            String id, JsonNode node, Instant latest, Map<String, String> connections) {
+        // Version 2 names the bank through the account's connection; version 1 through org.
+        String bank = id(node.path("conn_id")).map(connections::get).orElse("");
+        if (bank.isEmpty()) {
+            bank = text(node.path("org").path("name"), MAXIMUM_NAME_LENGTH);
+        }
         if (bank.isEmpty()) {
             bank = text(node.path("org").path("domain"), MAXIMUM_NAME_LENGTH);
         }

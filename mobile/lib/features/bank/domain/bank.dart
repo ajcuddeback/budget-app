@@ -70,9 +70,15 @@ final class BankConnection {
     this.syncNowAllowedAt,
     this.syncNowBlockedReason,
     this.investments = const [],
+    this.lastFailure,
+    this.loans = const [],
   });
 
   factory BankConnection.fromJson(JsonMap json) => BankConnection(
+    // A server a release behind sends none (#165).
+    loans: json['loans'] == null
+        ? const []
+        : [for (final link in json.objects('loans')) LoanLink.fromJson(link)],
     id: json.string('id'),
     status: BankState.parse(json.string('status')),
     suspendReason: json.stringOrNull('suspendReason'),
@@ -88,10 +94,21 @@ final class BankConnection {
     investments: json['investments'] == null
         ? const []
         : [for (final link in json.objects('investments')) InvestmentLink.fromJson(link)],
+    // A server a release behind sends none (rule 33a).
+    lastFailure: switch (json.objectOrNull('lastFailure')) {
+      final JsonMap failure => LastFailure.fromJson(failure),
+      null => null,
+    },
   );
 
   final String id;
   final BankState status;
+
+  /// Why the last call to SimpleFIN failed (rule 33a); null after a success.
+  final LastFailure? lastFailure;
+
+  /// Bank loans tracked as debts (#165, rule 32b): no rows, the debt's balance each sync.
+  final List<LoanLink> loans;
 
   /// Bank accounts tracked as investments: no rows synced, a value each sync (rule 32a).
   final List<InvestmentLink> investments;
@@ -114,6 +131,59 @@ final class BankConnection {
   /// `connections-not-configured`, or null.
   final String? syncNowBlockedReason;
   final DateTime? syncNowAllowedAt;
+}
+
+/// `bank_loan_links` (#165): a loan at the bank kept as a debt. [bankBalance] is what is owed.
+final class LoanLink {
+  const LoanLink({
+    required this.id,
+    required this.debtId,
+    required this.debtName,
+    required this.bankName,
+    required this.bankAccountName,
+    this.flag,
+    this.bankBalance,
+    this.balanceAsOf,
+  });
+
+  factory LoanLink.fromJson(JsonMap json) {
+    return LoanLink(
+      id: json.string('id'),
+      debtId: json.string('debtId'),
+      debtName: json.string('debtName'),
+      bankName: json.string('bankName'),
+      bankAccountName: json.string('bankAccountName'),
+      flag: json.stringOrNull('flag'),
+      bankBalance: moneyOrNull(json, 'bankBalance', 'currency'),
+      balanceAsOf: _instant(json, 'balanceAsOf'),
+    );
+  }
+
+  final String id;
+  final String debtId;
+  final String debtName;
+  final String bankName;
+  final String bankAccountName;
+
+  /// `MISSING`, `CURRENCY_MISMATCH`, `NOT_RECORDED`, or one a newer server knows.
+  final String? flag;
+  final Money? bankBalance;
+  final DateTime? balanceAsOf;
+}
+
+/// Why the last call to SimpleFIN failed: a reason and SimpleFIN's HTTP status, nothing it wrote.
+final class LastFailure {
+  const LastFailure({required this.reason, this.httpStatus});
+
+  factory LastFailure.fromJson(JsonMap json) => LastFailure(
+    reason: json.string('reason'),
+    httpStatus: json['httpStatus'] is int ? json['httpStatus']! as int : null,
+  );
+
+  /// `REFUSED`, `PAYMENT_REQUIRED`, `REDIRECTED`, `PROVIDER_ERROR`, `UNREADABLE`, `UNREACHABLE`,
+  /// `RATE_LIMITED`, or one a newer server knows.
+  final String reason;
+  final int? httpStatus;
 }
 
 /// `bank_investment_links` (#99): a brokerage tracked as an investment. Its value is the bank's
@@ -226,6 +296,8 @@ final class BankAccountChoice {
     this.suggestedAccountId,
     this.investmentLinkId,
     this.linkedAssetId,
+    this.loanLinkId,
+    this.linkedDebtId,
   });
 
   factory BankAccountChoice.fromJson(JsonMap json) => BankAccountChoice(
@@ -244,11 +316,18 @@ final class BankAccountChoice {
     createdAccount: json.booleanOr('createdAccount', fallback: false),
     investmentLinkId: json.stringOrNull('investmentLinkId'),
     linkedAssetId: json.stringOrNull('linkedAssetId'),
+    // A server a release behind sends neither (#165).
+    loanLinkId: json.stringOrNull('loanLinkId'),
+    linkedDebtId: json.stringOrNull('linkedDebtId'),
   );
 
   /// Tracked as an investment (#99); null from a server a release behind.
   final String? investmentLinkId;
   final String? linkedAssetId;
+
+  /// Tracked as a loan (#165): the link and the debt it keeps.
+  final String? loanLinkId;
+  final String? linkedDebtId;
 
   final String accountKey;
   final String? bankName;
@@ -308,9 +387,24 @@ final class ProviderList {
     required this.linkableAccounts,
     required this.messages,
     this.linkableInvestments = const [],
+    this.listedAt,
+    this.linkableDebts = const [],
   });
 
   factory ProviderList.fromJson(JsonMap json) => ProviderList(
+    linkableDebts: json['linkableDebts'] == null
+        ? const []
+        : [
+            for (final d in json.objects('linkableDebts'))
+              (
+                debtId: d.string('debtId'),
+                name: d.string('name'),
+                type: d.string('type'),
+                currency: d.string('currency'),
+              ),
+          ],
+    // A server a release behind sends none (rule 15c).
+    listedAt: _instant(json, 'listedAt'),
     accounts: [for (final a in json.objects('accounts')) BankAccountChoice.fromJson(a)],
     linkableAccounts: [
       for (final a in json.objects('linkableAccounts')) LinkableAccount.fromJson(a),
@@ -334,6 +428,12 @@ final class ProviderList {
   final List<BankAccountChoice> accounts;
   final List<LinkableAccount> linkableAccounts;
   final List<String> messages;
+
+  /// When SimpleFIN gave this list.
+  final DateTime? listedAt;
+
+  /// Debts a bank loan may keep (#165): open installment debts, not kept by another.
+  final List<({String debtId, String name, String type, String currency})> linkableDebts;
 }
 
 /// The answer to `PUT /{id}/links`.
@@ -439,6 +539,38 @@ final class TrackInvestment extends LinkChoice {
     'accountKey': accountKey,
     'action': 'INVEST',
     if (assetId != null) 'assetId': assetId else 'name': name,
+  };
+}
+
+/// Track a bank loan as a debt (#165): an existing one, or a new one with its rate and payment.
+final class TrackLoan extends LinkChoice {
+  const TrackLoan(
+    super.accountKey, {
+    this.debtId,
+    this.name,
+    this.debtType,
+    this.apr,
+    this.minimumPayment,
+  });
+
+  final String? debtId;
+  final String? name;
+  final String? debtType;
+  final String? apr;
+  final String? minimumPayment;
+
+  @override
+  Map<String, Object?> toJson() => {
+    'accountKey': accountKey,
+    'action': 'LOAN',
+    if (debtId != null)
+      'debtId': debtId
+    else ...{
+      'name': name,
+      'debtType': debtType,
+      'apr': apr,
+      'minimumPayment': minimumPayment,
+    },
   };
 }
 
