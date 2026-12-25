@@ -51,18 +51,19 @@ Budget Owl marks a bill paid only when all of these are true:
 - the amount is the bill's amount, or within its **give or take** if the amount varies;
 - the money left the account the bill is paid from, if the bill names one.
 
-When that happens, you'll see one line on **Home**: *"Budget Owl marked 2 bills paid"*.
+When that happens, it's counted in one line on **Home**, with anything your bank matched on its
+own: *"Budget Owl matched 2 things from your bank"*.
 
-![Home, with one line under the check-in: Budget Owl marked 2 bills paid, and a Review button.](../images/match-bills-to-your-bank-statement--home-line.png)
+![Home, with one line under the check-in: Budget Owl matched 2 things from your bank, and Review.](../images/match-bills-to-your-bank-statement--home-line.png)
 
-1. Select **Review** to see what was marked.
+1. Select **Review**. **Needs you** opens, with what was matched under **Matched from your bank**.
 
-   ![Marked paid for you: Rent, $1,450.00 from Everyday Checking on Aug 3, and Cleaner, $40.00 on Aug 18, each with Undo, and Done.](../images/match-bills-to-your-bank-statement--review.png)
+   ![Matched from your bank on Needs you: Rent, $1,450.00 from Everyday Checking on Aug 3, and Cleaner, $40.00 on Aug 18, each with Undo.](../images/match-bills-to-your-bank-statement--review.png)
 
 2. If one is wrong, select **Undo** beside it. The bill goes back to unpaid, the transaction stays
    where it is, and that payment is never matched again.
 
-3. Select **Done**. The line leaves Home.
+3. To clear the line from Home, select **Hide** on it.
 
 ## When Budget Owl asks you
 
@@ -92,7 +93,7 @@ It works the same way in the mobile app. On **Budget**, open the bill's actions 
 
 ![Editing a bill in the app: How it shows on your statement says METRO POWER, with the rows it matches under it and More options opened.](../images/match-bills-to-your-bank-statement--phone-form.png)
 
-![The app's Home: the weekly check-in, then one line, Budget Owl marked 1 bill paid, with Review.](../images/match-bills-to-your-bank-statement--phone-home.png)
+![The app's Home: the weekly check-in, then one line, Budget Owl matched 1 thing from your bank, with Review.](../images/match-bills-to-your-bank-statement--phone-home.png)
 
 ![A bill question in the app's check-in: Metro Power, $142.10 on Aug 3, 2026, usually $60.00 to $80.00, with Mark paid and Not this bill.](../images/match-bills-to-your-bank-statement--phone-needs-you.png)
 
@@ -107,7 +108,7 @@ Check that the payment is in range, that its date is near the bill's due date, a
 bill has the same name. If it was asked about, it's under **Needs you**.
 
 **The wrong bill was marked paid.**
-Select **Review** on Home and **Undo** it. Then make the statement name more exact, for example
+Select **Review** on Home and **Undo** it under **Matched from your bank**. Then make the statement name more exact, for example
 with **Is exactly this** or **Only in this account**.
 
 ## Related

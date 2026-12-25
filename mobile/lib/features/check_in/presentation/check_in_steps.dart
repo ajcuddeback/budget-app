@@ -3,6 +3,7 @@ import 'package:budget_owl/core/money/money.dart';
 import 'package:budget_owl/core/theme/app_theme.dart';
 import 'package:budget_owl/core/theme/tokens.dart';
 import 'package:budget_owl/features/accounts/data/accounts.dart';
+import 'package:budget_owl/features/bank/presentation/bank_pair_inbox.dart';
 import 'package:budget_owl/features/bank/presentation/bank_questions.dart';
 import 'package:budget_owl/features/bills/presentation/bill_questions.dart';
 import 'package:budget_owl/features/check_in/domain/check_in.dart';
@@ -204,8 +205,12 @@ class StepSection extends StatelessWidget {
           ],
         ),
       // The bank's "Same one?" questions, answered at once, outside the draft (rule 25).
-      if (bankQuestions) const BankQuestionsSection(gutter: false),
-      if (bankQuestions) const BillQuestionsSection(gutter: false),
+      if (bankQuestions) ...[
+        // The matcher's questions (ADR-0082) and the bill questions (#163), in the same list.
+        const BankQuestionsSection(gutter: false),
+        const BankPairInboxSection(gutter: false),
+        const BillQuestionsSection(gutter: false),
+      ],
       if (step.items.isNotEmpty) Muted(l.checkIn_whatsNew_quiet),
       if (income.isNotEmpty) GroupTitle(l.checkIn_whatsNew_forYourInfo),
       for (final line in income)

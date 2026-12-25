@@ -3,7 +3,7 @@ import 'package:budget_owl/core/l10n/l10n.dart';
 import 'package:budget_owl/core/session/session.dart';
 import 'package:budget_owl/core/theme/tokens.dart';
 import 'package:budget_owl/features/bills/data/statement_names.dart';
-import 'package:budget_owl/shared/widgets/plan_widgets.dart';
+import 'package:budget_owl/shared/widgets/inbox.dart';
 import 'package:budget_owl/shared/widgets/screen.dart';
 import 'package:budget_owl/shared/widgets/status.dart';
 import 'package:budget_owl/shared/widgets/write_failure.dart';
@@ -11,8 +11,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The bill questions in the one Needs you list (#163, ADR-0083): a row whose statement name
-/// matched, but whose amount, date or bill was not certain. A line of detail and at most two taps
-/// each. Draws nothing when there is none, or on a server without them. A viewer reads them and
+/// matched, but whose amount, date or bill was not certain: each one shared [InboxItem], a line of
+/// detail and at most two taps. Draws nothing when there is none, or on a server without them. A viewer reads them and
 /// has no buttons.
 class BillQuestionsSection extends ConsumerStatefulWidget {
   const BillQuestionsSection({this.gutter = true, super.key});
@@ -27,6 +27,9 @@ class BillQuestionsSection extends ConsumerStatefulWidget {
 class _BillQuestionsSectionState extends ConsumerState<BillQuestionsSection> {
   String? _busy;
   String? _error;
+
+  /// The question whose bills are showing (several bills share the name).
+  String? _open;
 
   Future<void> _answer(BillAsk ask, AskChoice? choice) async {
     setState(() {
@@ -49,7 +52,6 @@ class _BillQuestionsSectionState extends ConsumerState<BillQuestionsSection> {
 
   @override
   Widget build(BuildContext context) {
-    final l = context.l10n;
     final writer = ref.watch(signedInProvider)?.membership?.role.canWrite ?? false;
     final online = canWriteNow(ref);
     final inbox = ref.watch(billMatchesProvider).data;
@@ -63,46 +65,55 @@ class _BillQuestionsSectionState extends ConsumerState<BillQuestionsSection> {
       children: [
         if (_error != null) gutter(NoticeBanner(text: _error!, icon: Icons.error_outline)),
         for (final ask in inbox.asks)
-          gutter(
-            Card(
-              key: ValueKey(ask.id),
-              margin: EdgeInsetsDirectional.zero,
-              child: Padding(
-                padding: const EdgeInsetsDirectional.all(SpaceTokens.s4),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  spacing: SpaceTokens.s2,
-                  children: [
-                    Text(_title(context, ask), style: Theme.of(context).textTheme.titleMedium),
-                    CardNote(_detail(context, ask)),
-                    if (writer)
-                      Wrap(
-                        spacing: SpaceTokens.s2,
-                        runSpacing: SpaceTokens.s2,
-                        children: [
-                          for (final choice in ask.choices.where((c) => c.dueDate != null))
-                            FilledButton(
-                              onPressed: online && _busy == null
-                                  ? () => _answer(ask, choice)
-                                  : null,
-                              child: Text(
-                                ask.reason == AskReason.severalBills
-                                    ? l.billMatch_action_markBill(choice.billName)
-                                    : l.billMatch_action_markPaid,
-                              ),
-                            ),
-                          OutlinedButton(
-                            onPressed: online && _busy == null ? () => _answer(ask, null) : null,
-                            child: Text(l.billMatch_action_notThisBill),
-                          ),
-                        ],
-                      ),
-                  ],
-                ),
-              ),
-            ),
-          ),
+          gutter(_item(context, ask, canAnswer: writer, online: online)),
       ],
+    );
+  }
+
+  /// One shared inbox item (as the bank matcher's are): Mark paid and Not this bill. When the name
+  /// fits several bills, Mark paid opens the short list of them in place.
+  Widget _item(BuildContext context, BillAsk ask, {required bool canAnswer, required bool online}) {
+    final l = context.l10n;
+    final payable = [
+      for (final choice in ask.choices)
+        if (choice.dueDate != null) choice,
+    ];
+    final enabled = online && _busy == null;
+    return InboxItem(
+      key: ValueKey(ask.id),
+      title: _title(context, ask),
+      detail: _detail(context, ask),
+      actions: canAnswer
+          ? [
+              if (payable.isNotEmpty)
+                InboxAction(
+                  l.billMatch_action_markPaid,
+                  !enabled
+                      ? null
+                      : payable.length == 1
+                      ? () => _answer(ask, payable.single)
+                      : () => setState(() => _open = _open == ask.id ? null : ask.id),
+                  primary: true,
+                ),
+              InboxAction(
+                l.billMatch_action_notThisBill,
+                enabled ? () => _answer(ask, null) : null,
+              ),
+            ]
+          : const [],
+      child: canAnswer && _open == ask.id
+          ? Wrap(
+              spacing: SpaceTokens.s2,
+              runSpacing: SpaceTokens.s2,
+              children: [
+                for (final choice in payable)
+                  OutlinedButton(
+                    onPressed: enabled ? () => _answer(ask, choice) : null,
+                    child: Text(l.billMatch_action_markBill(choice.billName)),
+                  ),
+              ],
+            )
+          : null,
     );
   }
 

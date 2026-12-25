@@ -4,12 +4,14 @@
   API), B2 (use the bank's row) and C (the web screens) are built
 - **Owner:** Repository owner
 - **Last updated:** 2026-12-25 (the Admin switch and the server's own key, #158, ADR-0077; why a call
-  to SimpleFIN failed, version 2 answers, #159)
+  to SimpleFIN failed, version 2 answers, #159; transfers and card payments matched after a sync,
+  #162, ADR-0082)
 - **Related:** [ADR-0020](../adr/0020-bank-connections-use-user-credentials.md) (your own credentials, read-only,
   opt-in), [ADR-0077](../adr/0077-the-server-keeps-the-connections-key-in-its-own-key-file.md) (the key file and the switch),
   [ADR-0066](../adr/0066-bank-connections-simplefin-first-credentials-sealed-with-an-instance-key.md)
   (SimpleFIN, sealing, SSRF), [file-import.md](file-import.md) (duplicate rules reused here),
   [accounts.md](accounts.md) (Correct balance), [weekly-check-in.md](weekly-check-in.md), [goals.md](goals.md),
+  [ADR-0082](../adr/0082-synced-transfers-and-card-payments-pair-themselves-when-unambiguous.md) (matching),
   [deployment.md](deployment.md)
 
 ## Purpose
@@ -247,9 +249,10 @@ It uses your own SimpleFIN account, can only read, and your instance talks to Si
     amount and the date leave no doubt, and asked about in *Needs you* otherwise
     ([bills-and-income.md](bills-and-income.md#how-it-shows-on-your-statement-163-080)). Envelopes,
     debt payments and goals are still never attached.
-28. **Never creates a transfer.** Money moved between two linked accounts arrives as two rows, and
-    the existing pairing action joins them ([rule 12](file-import.md#12-pairing-two-rows-into-a-transfer)).
-    The same applies to card payments; sync asks no card-payment question.
+28. **Never writes a transfer itself.** Money moved between two linked accounts arrives as two
+    rows. Since 0.8.0 the matcher pairs them after the sync when the match is unambiguous, and asks
+    otherwise (rule 28c, ADR-0082); the hand pairing ([rule 12](file-import.md#12-pairing-two-rows-into-a-transfer))
+    still joins anything it leaves.
 28a. **The other way round.** When the bank's row arrived first and the same money is then recorded
     by a path that offered no bank row (typed by hand, the check-in at finish, *Mark paid*, a card
     charge, an import's card leg), the same *"Same one?"* question is raised at the end of that save,
@@ -273,6 +276,47 @@ It uses your own SimpleFIN account, can only read, and your instance talks to Si
     contribution's date that row stands for move with it. A paycheck keeps its pay date. A row a
     metal entry or an asset sale records keeps its own date. A bank date that has not come yet is
     adopted by neither: the row and what it paid keep their dates.
+28c. **Transfers and card payments are matched after every sync (#162, ADR-0082).** The owner pays
+    a card from the bank, and the card's side usually arrives a day or two before the bank's. After
+    each sync's rows are in, every synced row of a linked, unarchived account dated in the last 30
+    days that nothing uses (not a transfer leg, not a balance correction, not reconciled, linked by
+    no plan item, not a card item anything has paid, not in an open *Same one?*, not answered about)
+    is matched:
+    - **Partners:** two such rows in different accounts, one currency, equal and opposite amounts,
+      dates at most **5 days** apart either way.
+    - **Exactly one partner each way** (mutual and unique), **and clearly one movement** (into a
+      card: the card's line reads as a card payment, and the bank's row is uncategorised or reads
+      as one too; between two bank accounts: neither row has a category): paired automatically through the hand
+      pairing's code, so rule 12's guards and `V15` apply, each row keeps its own date, and a bank
+      row's payee and category are kept aside (`V69`). A pair into a card from a non-card account
+      then settles the card through the one settlement path (`CardPaymentSettlement`, money-flow.md
+      "Card items"). A mutual pair that is not clearly one movement is asked, with its one
+      candidate. A card credit naming a refund, reward, cash back or interest is never matched.
+    - **Two or more:** never guessed. *"Which account paid this?"* (or *"Which account did this go
+      to?"* when only the leaving side is in doubt) joins *Needs you* with two answers: **Choose
+      the account** opens the candidates (account · date), and one tap pairs them as above; **None
+      of these** is remembered, and the row is never asked about or paired automatically again.
+    - **None, on a card, reading as a payment** (*PAYMENT*, *PMT*, *AUTOPAY*, *THANK YOU*; not a
+      refund, return, reward or cash back): the ledger row says *Waiting for the payment from your
+      bank* instead of *Needs a category* for 5 days, then *Needs you* asks *"Paid from an account
+      Budget Owl doesn't track?"* **Yes, mark it** keeps it out of *Needs a category* (ledger and
+      check-in) and out of matching. It settles nothing (the owner's decision): the card's charges
+      stay unpaid, no debt payment, no balance moves (*"Marked as paid from outside. Card charges
+      stay unpaid."*). **No** stops asking.
+    - **Quiet:** automatic pairs are counted on Home in one line, *"Budget Owl matched 3 things from
+      your bank · Review"*, with **Hide** for a member. Review is *Needs you*, which lists them
+      under *Matched from your bank*, each *"Paired the $500.00 card payment from Checking (Nov 3 to
+      Nov 5)"* with **Undo**. A pair the person chose is not listed. The matcher's questions are
+      counted with *Same one?* in the check-in's step 1 and Home's check-in card.
+    - **Undo** takes back the card items the pair paid (only those; if anything else was paid with
+      it since, `409 bank-pair-changed`), splits the pair so both rows are exactly as they were,
+      payee and category included, and the two rows are never paired automatically or offered again.
+      A pair split or deleted by hand is remembered the same way.
+    - **Who acts:** a sync someone started pairs as them; a scheduled sync as the member who connected
+      the bank, while they are still a member who may write. Otherwise nothing is paired.
+    - Typed and file-imported rows are never candidates (ADR-0082 decision 7); rule 12 is unchanged
+      for them. A row in a split (#96) is never a candidate: `BankPairRowRepository.NOT_IN_A_SPLIT`
+      is the one predicate to wire to `transaction_splits` when splits merge.
 29. A file import after a sync sees synced rows as tier-2 matches, not tier-1 (different scheme).
 30. **Use the bank's row (the reverse order of rule 22).** When a synced row arrived first, every
     action that records money (*Mark received*, *Mark paid* with an amount, *Pay a card*, a goal
@@ -378,7 +422,7 @@ is unchanged.
 leaves its debt payment behind.
 
 Move money doesn't offer bank rows, nor does the check-in's draft (see *As built on the web*); two linked accounts' sides of a transfer arrive
-as two rows and are joined with the pairing action (rule 28). This includes *Counts toward a goal*
+as two rows and are matched after the sync (rule 28c) or joined with the pairing action (rule 28). This includes *Counts toward a goal*
 on `POST /api/transfers`.
 
 ### Balances
@@ -495,6 +539,9 @@ Additive only. All tables carry the household and every query filters by it.
 | `bank_rejected_rows` | link, provider transaction id hash, reason code, dismissed (rule 17) |
 | `bank_investment_links` | connection, provider account id hash, the bank's names, investment asset (unique), bank value `NUMERIC(19,4)`, value as-of, holdings read and skipped, flag, whether this link created the asset (V75, rule 32a) |
 | `bank_connection_events` | household, connection, actor (null for the schedule), event, time, counts; survives disconnect |
+| `bank_auto_pairs` | the two rows the matcher paired (or the person chose), the transfer, chosen, dismissed at, undone at; the refusal memory (V90, rule 28c) |
+| `bank_auto_pair_allocations` | the card item allocations such a pair made, for its undo (V90) |
+| `bank_row_answers` | a row answered `NONE` or `OUTSIDE` (V90) |
 | `connection_acknowledgements` | user, household, text version, time |
 | `instance_restore_marker` | one random id; **its data is left out of backups**, so a restore loses it |
 
@@ -510,7 +557,15 @@ nullable columns (`unpaired_payee_id`, `unpaired_category_id`), described under 
 an owner connects; a phone a release behind sees synced rows as ordinary transactions. The upgrade
 is tested by `BankConnectionsUpgradeIT` against demo-shaped data.
 
-Migrations: `V68__bank_connections.sql` and `V69__bank_row_unpaired_payee_and_category.sql`.
+**Upgrading across V90** (rule 28c): three empty tables; nothing is paired by the upgrade. The
+first sync afterwards pairs the unambiguous synced transfers and card payments dated in the last 30
+days, lists them on Home's one line for Review and Undo, and asks about the rest. Typed and imported
+rows are untouched. `BankAutoPairsUpgradeIT` upgrades demo-shaped data across it. A phone a release
+behind shows the pairs as ordinary transfers and never sees the questions; the web and phone of
+this release draw nothing of it against a server a release behind.
+
+Migrations: `V68__bank_connections.sql`, `V69__bank_row_unpaired_payee_and_category.sql` and
+`V90__bank_auto_pairs.sql` (rule 28c: three new tables, nothing backfilled).
 
 ## API
 
@@ -536,6 +591,11 @@ household's id is `404`; a disallowed role is `403`.
 | `DELETE` | `/api/bank-account-links/{id}/unreadable-rows` | put away "bank rows couldn't be read" (rule 17) | `OWNER`, `MEMBER` |
 | `GET` | `/api/bank-matches` | open questions | any member |
 | `POST` | `/api/bank-matches/{id}/answer` | `SAME`, `NEW` or `SKIP`, with the match token from the list. `@Idempotent` | `OWNER`, `MEMBER` |
+| `GET` | `/api/bank-pairs` | what the matcher paired (notices), its questions, card payments waiting (rule 28c) | any member |
+| `POST` | `/api/bank-pairs/rows/{transactionId}/answer` | `{answer: PAIR \| NONE \| OUTSIDE, withTransactionId?}`. `@Idempotent` | `OWNER`, `MEMBER` |
+| `DELETE` | `/api/bank-pairs/rows/{transactionId}/answer` | take back `NONE` / `OUTSIDE`. `204` | `OWNER`, `MEMBER` |
+| `POST` | `/api/bank-pairs/{id}/undo` | undo a matched pair. `204`, `@Idempotent` | `OWNER`, `MEMBER` |
+| `POST` | `/api/bank-pairs/dismiss` | `{ids: [1–50]}`: hide Home's matched line; the pairs stand. `204` | `OWNER`, `MEMBER` |
 | `DELETE` | `/api/bank-connections/{id}` | disconnect | `OWNER` |
 | `GET` | `/api/admin/bank-connections/events` | connection events, counts only | instance administrator |
 
@@ -543,7 +603,7 @@ Account responses gain an optional `bank` object (balance, as-of, difference, op
 A suggested link is same currency and last four or name; it is never applied without a save.
 
 Errors: `409 connections-not-configured`, `409 acknowledgement-required`, `409 sync-in-progress`,
-`409 bank-match-stale`, `409 bank-row-fixed`, `409 account-already-linked`, `409 connection-suspended`,
+`409 bank-match-stale`, `409 bank-row-fixed`, `409 bank-pair-stale`, `409 bank-pair-changed`, `409 account-already-linked`, `409 connection-suspended`,
 `409 provider-list-stale`, `422 link-currency-mismatch`,
 `422 setup-token-rejected`, `429` (rules 14, 15), `502 provider-unavailable`, `502 provider-refused`,
 `502 provider-payment-required`, `502 provider-redirected`, `502 provider-error`,
@@ -697,6 +757,17 @@ Web and phone ship every screen, with existing components and tokens.
 - A server older than this feature answers `404 request-rejected`; the page says to update it, and
   accounts and the check-in show nothing.
 
+- **Matched and asked (rule 28c, #162).** `GET /api/bank-pairs` is read by the *Needs you*
+  page (`/bank-connections/questions`, titled *Needs you* since 0.8.0), the check-in's step 1 and
+  Home. *Needs you* lists *Matched from your bank* (each with **Undo**) above the questions; the
+  matcher's questions use the generic `app-inbox-item` (title, one detail line, at most two
+  answers; `shared/components/inbox-item.component.ts`), and Home's one line is the generic
+  `app-inbox-line` (`shared/components/inbox-line.component.ts`) in `app-home-bank-lines`. Bills
+  marked paid by statement name (#163) are counted in the same line and listed under *Matched
+  from your bank* with Undo; the bill questions sit in *Needs you* on the same inbox item. The
+  ledger row of a waiting card payment reads *Waiting for the payment from your bank*. A failure,
+  an older server's included, draws none of it.
+
 ### On the phone, as built
 
 - **More → Bank connections**, listed only when the server answers the status call, so an older
@@ -727,6 +798,13 @@ Web and phone ship every screen, with existing components and tokens.
   only in its field, which is emptied when sent.
 - Deleting a linked account that the server refuses (`409 account-bank-linked`) offers the way to
   Bank connections.
+
+- **Matched and asked (rule 28c, #162).** `bankPairsProvider` reads `GET /api/bank-pairs`.
+  `BankPairInboxSection` sits above the *Same one?* list on the bank screen (with *Matched from
+  your bank* and **Undo**) and in the check-in's step 1; its items are the generic `InboxItem`
+  (`lib/shared/widgets/inbox.dart`), and Home's line is the generic `InboxLine` in `HomeBankLines`.
+  The ledger row of a waiting card payment says so. A `404` (a server a release behind) draws
+  nothing.
 
 ### Investments, as built (#99, rule 32a)
 
@@ -814,6 +892,7 @@ position; the SimpleFIN request quota.
 | C16 | Seen key (21) and `sfin1` unique index; in-memory dedupe; per-link watermark advancing only on full success; cutoff instant; currency recheck | `BankSyncWriter`; unique constraints |
 | C17 | No `TransactionsCreated` from sync; no transfer or plan link written | `BankSyncWriter` |
 | C18 | Rule 30: match token, `FOR UPDATE`, signed amount, unattached definition, persisted "linked, not recorded" | each money action's service |
+| C19 | Rule 28c: candidates only synced, unattached rows of linked open accounts; pair only when mutual and unique; every write locks the household's linked accounts in UUID order, then rows, re-deciding under the lock; pairing through `TransferService.pair`; the acting member re-checked as a writer of this household; refusal memory; undo releases only its own allocations | `BankPairService`, `PairMatcher` |
 | C19 | Persistent atomic budget, reserved schedule calls, Sync now caps, claim limit per household; setup room for a day, a request that never left given back, a list shown again for 15 minutes (15a to 15c) | `ProviderCallBudget`, `BankLinkService` |
 | C20 | CSRF on every cookie-transport write, including provider-accounts (`POST`); bearer identical otherwise (ADR-0018) | security filter chain |
 | C21 | Connect, reconnect, resume, suspend, link, unlink, disconnect and each sync outcome recorded with actor (or "schedule") and counts, never amounts, payees, names or numbers | `bank_connection_events` |
@@ -840,6 +919,7 @@ Each fails if its control is removed.
 | C16 | Same fetch twice; delete then sync; relink to another account; duplicate id; failing link keeps its watermark while others advance; over-cap writes nothing; currency change; a malformed row is listed and the watermark still advances; relink-move moves only unattached non-transfer rows, and a re-sync writes none of them again; reconciled rows and rows a metal entry or asset sale points at are not moved, by the update itself; a currency mismatch drops the stored bank balance; a row recorded after the bank's raises the question (rule 28a), and one recorded with a bank match token does not; no move into an account opened from the bank, linked or not; relinking it defaults to the opening date, refuses an earlier one and skips rows up to that instant |
 | C17 | A synced row matching a bill and an envelope attaches to neither; no event published |
 | C18 | Per action: stale token `409`; each excluded link type not offered; opposite sign not offered; two concurrent actions claim one row once; undo keeps the row and balance; amend leaves amount and date; one-leg-matched transfer records only the other; a repeat with any effect-changing field altered is `409`; another household's token is `404` on every action |
+| C19 | `PairMatcherTest` (window edges, amounts, sign, account, currency, ambiguity either side, mutual uniqueness, refusals, card-payment words); `BankPairIT` (card side first then bank 2 days later, balances, reports; savings transfer; typed rows never; window, reconciled, archived; question then choice; None of these; outside; undo restores payee and category and never re-pairs; card items paid and unpaid; dismiss; four concurrent matchers pair once; a scheduled sync acting for a viewer pairs nothing; `VIEWER` `403`; CSRF; bearer; unknown ids `404`) |
 | C19 | Fifth Sync now refused with the schedule's four still available; failures and list calls count; count survives restart; sixth claim in an hour refused; no account-list call while rate limited; the connection says when Sync now is next allowed; a list reopened within 15 minutes asks nothing and Refresh spends one; a request that never resolved is not counted, one SimpleFIN failed is; 16 requests on the first day and 8 after it; each refusal names whose limit it is (`BankBudgetIT`) |
 | C20 | Each write without a CSRF token is `403`; the same calls work with a phone bearer token |
 | C21 | Every listed action leaves an event, containing no amount or text |

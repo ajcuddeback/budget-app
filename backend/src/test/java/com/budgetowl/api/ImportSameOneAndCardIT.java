@@ -1968,6 +1968,54 @@ class ImportSameOneAndCardIT extends ImportApiTestBase {
                 .isNotNull();
     }
 
+    @Test
+    void a_pair_split_by_hand_releases_its_items_and_the_import_still_undoes_cleanly() {
+        Household household = seedHousehold();
+        UUID current = createAccount(household.owner(), "Current", "2211");
+        UUID amex = card(household.owner(), "Amex", "1234", "-1000.00");
+        createTransaction(household.owner(), amex, "2026-08-01", "-100.00", null);
+        UUID theirRow = createTransaction(household.owner(), amex, "2026-08-04", "300.00", null);
+        byte[] file = csv("03/08/2026,AMEX EPAYMENT 1234,R1,-300.00");
+        JsonNode previewed = previewOf(household.owner(), current, file);
+        ApiResponse committed =
+                commit(
+                        household.owner(),
+                        current,
+                        "CSV",
+                        file,
+                        CSV_OPTIONS,
+                        previewed.get("previewDigest").asString(),
+                        "\"cardPayments\":[{\"row\":2,\"kind\":\"PAIR\",\"cardAccountId\":\""
+                                + amex
+                                + "\"}]");
+        assertThat(committed.status()).as(committed.body()).isEqualTo(201);
+        assertThat(count("card_item_payments")).isEqualTo(1);
+        UUID group =
+                jdbc.queryForObject(
+                        "SELECT transfer_group_id FROM transactions WHERE id = ?",
+                        UUID.class,
+                        theirRow);
+        long version = household.owner().get("/api/transfers/" + group).numberField("version");
+
+        // Since 0.8.0 the split takes back what the pairing's settlement paid (ADR-0082); before,
+        // the database refused it.
+        ApiResponse split =
+                household
+                        .owner()
+                        .post(
+                                "/api/transfers/" + group + "/split",
+                                "{\"version\":" + version + "}");
+
+        assertThat(split.status()).as(split.body()).isEqualTo(200);
+        assertThat(count("card_item_payments")).isZero();
+        assertThat(count("import_pair_allocations")).isZero();
+        ApiResponse undone =
+                household.owner().delete("/api/imports/" + committed.stringField("id"));
+        assertThat(undone.status()).as(undone.body()).isEqualTo(204);
+        assertThat(count("import_batches")).isZero();
+        assertThat(count("transactions")).as("the item and the card's own row stay").isEqualTo(2);
+    }
+
     // ====================================================================== review: batch locks
 
     @Test

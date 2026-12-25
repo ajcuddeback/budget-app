@@ -322,7 +322,7 @@ test('@doc bank questions', async ({ page, doc }) => {
   await expect(page.getByRole('button', { name: 'Same one' })).toBeVisible();
   await doc.capture(
     'list',
-    'Same one?, with each bank row beside the entry already there, and the answers.',
+    'Needs you, with each bank row beside the entry already there, and the answers.',
     {
       fullPage: true,
     },
@@ -440,7 +440,7 @@ test('@doc bank viewer questions', async ({ page, doc }) => {
   await stage(page, { questions: true }, 'viewer');
   await page.goto('/bank-connections/questions');
   await expect(page.getByText('An owner or member answers these.')).toBeVisible();
-  await doc.capture('viewer', 'Same one? as a Viewer sees it, with no answer buttons.');
+  await doc.capture('viewer', 'Needs you as a Viewer sees it, with no answer buttons.');
 });
 
 test('@doc bank off for a member', async ({ page, doc }) => {

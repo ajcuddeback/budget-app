@@ -571,8 +571,17 @@ guess. So slice 12 ships a **manual ledger action, "these two rows are one trans
 two existing transactions into a linked pair under ADR-0033 (decision 7). Reporting (13) depends on
 it: once paired, both rows drop out of income and spending.
 
-It works on any two transactions, imported or typed. **Matching stays manual.** Nothing suggests,
-ranks or preselects a partner, at import or afterwards.
+It works on any two transactions, imported or typed. **For typed and imported rows matching stays
+manual.** Nothing suggests, ranks or preselects a partner for them, at import or afterwards. Rows a
+bank sync wrote are the exception since 0.8.0: they are paired automatically when the match is
+unambiguous and asked about otherwise ([bank-connections.md](bank-connections.md) rule 28c,
+[ADR-0082](../adr/0082-synced-transfers-and-card-payments-pair-themselves-when-unambiguous.md)),
+through this same action's code. Since 0.8.0 a pair into a card from an account that is not a
+card in the card's currency is a card payment and settles the card ([money-flow.md](money-flow.md)
+"Card items"); its split takes that back, unless more was paid with it since (`409
+card-payment-allocated`, reason `paid-since`). Pairs made before 0.8.0 are left as they were and
+split as before. An import's pair (rule 13) split by hand now releases its items, where the
+database used to refuse the split; undoing that import afterwards skips the split pair.
 
 **What must be true.** Every rule is checked before anything is written, and a refusal writes
 nothing. The rules are the pair invariants from ADR-0033 and [transfers.md](transfers.md). This

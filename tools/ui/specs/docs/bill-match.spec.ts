@@ -43,23 +43,22 @@ test('@doc statement names: the bill form, Home and Needs you', async ({ page, d
   await dialog.getByRole('button', { name: 'Cancel' }).click();
 
   await page.goto('/home');
-  const line = page.getByText('Budget Owl marked 2 bills paid');
+  const line = page.getByText('Budget Owl matched 2 things from your bank');
   await expect(line).toBeVisible();
   await doc.capture(
     'home-line',
-    'Home, with one line under the check-in: Budget Owl marked 2 bills paid, and a Review button.',
-    { highlight: page.getByRole('button', { name: 'Review' }), step: 1 },
+    'Home, with one line under the check-in: Budget Owl matched 2 things from your bank, and Review.',
+    { highlight: page.getByRole('link', { name: 'Review' }), step: 1 },
   );
 
-  await page.getByRole('button', { name: 'Review' }).click();
-  const review = page.getByRole('dialog', { name: 'Marked paid for you' });
+  await page.getByRole('link', { name: 'Review' }).click();
+  const review = page.getByRole('region', { name: 'Matched from your bank' });
   await expect(review.getByText('Marked Rent paid')).toBeVisible();
   await doc.capture(
     'review',
-    'Marked paid for you: Rent, $1,450.00 from Everyday Checking on Aug 3, and Cleaner, $40.00 on Aug 18, each with Undo, and Done.',
+    'Matched from your bank on Needs you: Rent, $1,450.00 from Everyday Checking on Aug 3, and Cleaner, $40.00 on Aug 18, each with Undo.',
     { focus: review },
   );
-  await review.getByRole('button', { name: 'Done' }).click();
 
   await page.goto('/check-in');
   const ask = page.getByRole('listitem').filter({ hasText: 'Phone: $184.60 on Aug 19, 2026' });

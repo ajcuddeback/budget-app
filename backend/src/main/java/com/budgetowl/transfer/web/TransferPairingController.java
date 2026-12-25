@@ -1,7 +1,7 @@
 package com.budgetowl.transfer.web;
 
 import com.budgetowl.auth.service.TransportAuthentication;
-import com.budgetowl.transfer.service.TransferService;
+import com.budgetowl.transfer.service.PairingService;
 import com.budgetowl.transfer.service.TransferService.PairRequest;
 import com.budgetowl.transfer.web.TransferRequests.PairTransactionRequest;
 import com.budgetowl.transfer.web.TransferResponses.TransferResponse;
@@ -26,9 +26,9 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api/transactions")
 public class TransferPairingController {
 
-    private final TransferService transfers;
+    private final PairingService transfers;
 
-    public TransferPairingController(TransferService transfers) {
+    public TransferPairingController(PairingService transfers) {
         this.transfers = transfers;
     }
 

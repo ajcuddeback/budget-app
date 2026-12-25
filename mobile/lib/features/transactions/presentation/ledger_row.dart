@@ -14,8 +14,9 @@ String rowTitle(BuildContext context, Transaction t) {
 }
 
 /// What a row says where a category goes: the category, "Between your accounts" for a transfer
-/// (which has none and never will), or "Needs a category" — a state to act on.
-String rowCategory(BuildContext context, Transaction t) {
+/// (which has none and never will), "Waiting for the payment from your bank" for a card payment the
+/// bank's side has not reached yet (ADR-0082), or "Needs a category" — a state to act on.
+String rowCategory(BuildContext context, Transaction t, {bool waiting = false}) {
   final l = context.l10n;
   if (t.transfer) return l.transactions_betweenAccounts;
   if (t.balanceCorrection) return l.transactions_balanceCorrectionHint;
@@ -25,6 +26,7 @@ String rowCategory(BuildContext context, Transaction t) {
     return moved.contribution ? l.moves_row_movedTo(moved.name) : l.moves_row_cameFrom(moved.name);
   }
   final name = t.categoryName;
+  if (name == null && waiting) return l.bank_pairs_waiting;
   if (name == null) return l.transactions_needsCategory;
   final parent = t.categoryParentName;
   // "›", not the web's "→": the bundled Figtree has no U+2192, and "›" mirrors in RTL.
@@ -59,10 +61,14 @@ class LedgerRow extends StatelessWidget {
     this.onMarkCleared,
     this.first = false,
     this.last = false,
+    this.waiting = false,
     super.key,
   });
 
   final Transaction transaction;
+
+  /// A card payment waiting for the bank's side: said instead of "Needs a category".
+  final bool waiting;
   final bool showAccount;
   final VoidCallback? onTap;
 
@@ -80,7 +86,7 @@ class LedgerRow extends StatelessWidget {
     final l = context.l10n;
     // A correction is neither income nor spending, so it is never styled as a deposit.
     final incoming = !t.outgoing && !t.transfer && !t.balanceCorrection;
-    final category = rowCategory(context, t);
+    final category = rowCategory(context, t, waiting: waiting);
     final secondary = [category, if (showAccount) t.accountName].join(' · ');
     final amount = context.money(t.amount);
     final badges = [

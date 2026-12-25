@@ -87,10 +87,13 @@ Insights' *Where {month} went* card: the same endpoint and the same figures, dra
 - **Older server.** The endpoint exists since reporting shipped; a failed read shows the card's own
   "Couldn't load this".
 
-**Bills marked paid on their own (#163).** Under the check-in card, one line while there are marks
-nobody has reviewed: *"Budget Owl marked 2 bills paid · Review"* (`GET /api/bill-matches`). Review
-lists each with **Undo**; **Done** clears the line. Nothing is drawn with none, or against a
-server without the route. It is a line, not a card, and Home has no other bill-match surface: the
+**Matched on its own (#162, #163).** Under the check-in card, **one** line while anything matched
+on its own is unreviewed: the bank's paired transfers and card payments (`GET /api/bank-pairs`)
+and bills marked paid by their statement name (`GET /api/bill-matches`), counted together:
+*"Budget Owl matched 3 things from your bank · Review"* (0.8.0 integration: one line, not one per
+feature). **Review** opens *Needs you*, which lists both under *Matched from your bank*, each with
+**Undo**; **Hide** (a member) dismisses the pairs and marks the bills reviewed. Nothing is drawn
+with none, or against a server without the routes. Home has no other surface for either: the
 questions are in Needs you, counted on the check-in card.
 
 **Check-in's "needs you" items stay in the check-in.** Home shows the count the prompt already

@@ -161,3 +161,20 @@ describe('TransactionListComponent splits and tags (#96)', () => {
     expect(root.querySelector('.row-tags')).toBeNull();
   });
 });
+
+describe('TransactionListComponent card payments waiting for the bank (ADR-0082)', () => {
+  it('says the card payment is waiting instead of needing a category', async () => {
+    TestBed.configureTestingModule({ providers: [provideRouter([])] });
+    await TestBed.inject(I18nService).use('en-GB');
+    const fixture = TestBed.createComponent(TransactionListComponent);
+    const waiting: Transaction = { ...BASE, id: 'wait', amount: '500.0000', status: 'CLEARED' };
+    fixture.componentRef.setInput('transactions', [waiting, { ...BASE, id: 'other' }]);
+    fixture.componentRef.setInput('waitingIds', new Set(['wait']));
+    fixture.detectChanges();
+    const root = fixture.nativeElement as HTMLElement;
+    const rows = Array.from(root.querySelectorAll('li'));
+    const said = rows.map((row) => row.textContent ?? '');
+    expect(said.some((one) => one.includes('Waiting for the payment from your bank'))).toBe(true);
+    expect(said.filter((one) => one.includes('Needs a category')).length).toBe(1);
+  });
+});

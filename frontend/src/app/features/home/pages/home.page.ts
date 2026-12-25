@@ -12,7 +12,7 @@ import { AssetsService } from '../../assets/data/assets.service';
 import { NetWorthHistoryService } from '../../assets/data/net-worth-history.service';
 import { BillsService } from '../../bills/data/bills.service';
 import { PeriodSummaryService } from '../../bills/data/summary.service';
-import { BillMarksLineComponent } from '../../bills/components/bill-marks-line.component';
+import { HomeBankLinesComponent } from '../../bank/components/home-bank-lines.component';
 import { CheckInPromptComponent } from '../../check-in/components/check-in-prompt.component';
 import { DebtPlanService } from '../../debt/data/debt-plan.service';
 import { EnvelopesService } from '../../envelopes/data/envelopes.service';
@@ -36,7 +36,7 @@ import { OverByComponent } from '../../advice/components/over-by.component';
 /**
  * Home (`docs/features/dashboard.md`): one window onto each page that already exists.
  *
- * **Writes nothing**, so a `VIEWER` sees what a `MEMBER` sees. **Each card reads one existing
+ * **Writes nothing** but hiding the bank's "matched" line, which a `VIEWER` is not offered. **Each card reads one existing
  * endpoint** — the same one its own page reads — in parallel, and loads, fails and retries on its
  * own. No card adds up another card's figures. The month is the device's own.
  */
@@ -45,11 +45,11 @@ import { OverByComponent } from '../../advice/components/over-by.component';
   imports: [
     AccountsCardComponent,
     CheckInPromptComponent,
-    BillMarksLineComponent,
     ComingUpCardComponent,
     DebtCardComponent,
     EnvelopesCardComponent,
     GoalsCardComponent,
+    HomeBankLinesComponent,
     HomeCardComponent,
     MoneyTipsComponent,
     NetWorthCardComponent,

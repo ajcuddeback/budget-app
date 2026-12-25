@@ -168,7 +168,10 @@ class TransactionLockOrderTest {
                         mock(CardItemPaymentRepository.class),
                         mock(CardCashBackRepository.class),
                         mock(TransactionSplits.class),
-                        mock(com.budgetowl.investmove.persistence.InvestmentMoveRepository.class));
+                        mock(com.budgetowl.investmove.persistence.InvestmentMoveRepository.class),
+                        mock(
+                                com.budgetowl.card.persistence.CardSettlementAllocationRepository
+                                        .class));
         return new Transfer(service, transactions, accounts, household);
     }
 

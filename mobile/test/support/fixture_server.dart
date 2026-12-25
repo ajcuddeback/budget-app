@@ -167,7 +167,7 @@ final class FixtureServer implements HttpClientAdapter {
   Object? Function(String path, Object? body)? transform;
 
   /// `/api/bank-connections`, `/api/bank-account-links`, `/api/bank-investment-links` and
-  /// `/api/bank-matches`, **written by
+  /// `/api/bank-matches` and `/api/bank-pairs`, **written by
   /// hand** (`bank_shape.dart`): the recordings predate them. Unset, each answers 404 as a server
   /// older than bank connections does, which is how every other test stays what it was, and is not
   /// counted as a miss.
@@ -278,9 +278,8 @@ final class FixtureServer implements HttpClientAdapter {
     // Statement names (#163) postdate them too, the same way.
     final rulesRead =
         options.method == 'GET' &&
-        RegExp(
-          r'^/api/(rules|bill-suggestions|bill-matches|bills/[^/]+/statement-names)$',
-        ).hasMatch(uri.path);
+        RegExp(r'^/api/(rules|bill-suggestions|bill-matches|bills/[^/]+/statement-names)$')
+            .hasMatch(uri.path);
     // Tags (#96) are answered by a test's [intercept] (`tags_shape.dart`): every recording predates
     // them. Unset, the list answers 404 as a server a release behind does: not a miss, and the phone
     // offers neither Split nor Tags.
@@ -474,6 +473,7 @@ final class FixtureServer implements HttpClientAdapter {
           'bank-account-links',
           'bank-investment-links',
           'bank-matches',
+          'bank-pairs',
         }.contains(segments[1])) {
       final shape = bank;
       serve = () => shape?.call(method, uri, body);

@@ -21,7 +21,7 @@ same money afterwards. Budget Owl asks about that as well, with different answer
 
    ![A connection with the line 2 bank transactions need an answer ringed.](../images/answer-bank-questions--link.png)
 
-   You see **Same one?**. Each question shows the bank's version beside the one **Already entered**.
+   You see **Needs you**. Each question shows the bank's version beside the one **Already entered**.
    When a question has a **Skip** button, a line at the top reminds you that **Skip** keeps the
    bank row out for good.
 

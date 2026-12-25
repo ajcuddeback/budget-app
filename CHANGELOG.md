@@ -23,7 +23,7 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 - **A tidier menu on the web.** Like the phone: Home, Transactions, Budget, Accounts and More, where the Planner lives. A scenario opens on its figures. (#91)
 - A loan from your bank can now be linked to its debt, and its balance updates when your bank syncs. (#165)
 - Money you move to or from an investment is no longer counted as spending or income, and each investment shows how much you've put in and how much it has grown. (#161)
-- **Tell a bill how it shows on your statement**, and it's marked paid when your bank syncs — or flagged on Home if the amount looks off. (#163)
+- **Budget Owl matches your bank for you.** After a sync, card payments and transfers between your accounts pair up, and a bill is marked paid when it shows on your statement as you said. (#162, #163)
 
 ### Fixed
 

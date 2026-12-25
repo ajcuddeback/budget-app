@@ -181,7 +181,7 @@
 
           @switch (step.step) {
             @case ('WHATS_NEW') {
-              @if (step.items.length > 0 || bank.total() > 0 || billMatches.asksTotal() > 0) {
+              @if (step.items.length > 0 || bank.needsYou() > 0 || billMatches.asksTotal() > 0) {
                 <h3 class="group-title">{{ 'checkIn.whatsNew.needsYou' | t }}</h3>
               }
               @if (bankShown()) {
@@ -1054,14 +1054,19 @@
     @if (bank.notice(); as said) {
       <p class="alert alert-success" role="status">{{ said | t }}</p>
     }
-    @if (bank.questions().length > 0) {
-      <app-bank-question-list
-        [questions]="bank.questions()"
-        [canAnswer]="canWrite()"
-        [busyId]="bank.busyId()"
-        (answered)="answerBank($event)"
-      />
-    }
+    <app-bank-pair-inbox
+      [questions]="bank.pairQuestions()"
+      [asks]="bank.asks()"
+      [canAnswer]="canWrite()"
+      [busyId]="bank.busyId()"
+      (answered)="bank.answerPair($event.transactionId, $event.answer, $event.withTransactionId)"
+    />
+    <app-bank-question-list
+      [questions]="bank.questions()"
+      [canAnswer]="canWrite()"
+      [busyId]="bank.busyId()"
+      (answered)="answerBank($event)"
+    />
     @if (billMatches.answerError(); as failure) {
       <app-error-alert [error]="failure" />
     }

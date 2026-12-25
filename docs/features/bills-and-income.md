@@ -949,9 +949,10 @@ this bill* is offered). For several bills, one **Mark {bill} paid** per bill, at
 bill's own form. A question goes away by itself once the row is attached some other way or
 deleted. A `VIEWER` sees the items and no answers.
 
-**Quiet when it works.** Home shows one line while there are marks nobody has reviewed: *"Budget
-Owl marked 2 bills paid · Review"*. Review lists each, *"Marked TECO paid: $65.00 from Checking on
-Nov 3"*, with **Undo**; **Done** clears the line. *Undo* unlinks the row (the occurrence back to
+**Quiet when it works.** Home counts unreviewed marks in its one line with the bank's own matches
+(#162): *"Budget Owl matched 3 things from your bank · Review"*. Review opens *Needs you*, where
+*Matched from your bank* lists each, *"Marked TECO paid: $65.00 from Checking on Nov 3"*, with
+**Undo**; **Hide** on Home clears the line (the marks are reviewed). *Undo* unlinks the row (the occurrence back to
 due, or back to *Paid, no transaction* at the amount it had when the row filled it, read under the
 bill's lock), and that row is never marked or asked about again. It acts only on the link the mark
 made: the same bill and due date, and for a mark that did not fill, still `AUTO_MATCHED`. A row the
@@ -974,11 +975,14 @@ person has moved or re-linked by hand since answers `409 conflict`, and the mark
   row."*).
 
 **As built.** Web: `StatementNamesFieldComponent` in the bill dialog, `BillQuestionListComponent`
-in the check-in's Needs you (both places it is drawn), the count in `CheckInPromptComponent`,
-`BillMarksLineComponent` on Home, `MatchToBillComponent` in the transaction dialog; data in
+in the check-in's Needs you and on the *Needs you* page, on the shared `app-inbox-item` (two answers:
+*Mark paid*, which opens the bills when a name fits several, and *Not this bill*), the count in `CheckInPromptComponent`,
+`BillMarksListComponent` in Needs you's *Matched from your bank* (counted by
+`app-home-bank-lines` on Home), `MatchToBillComponent` in the transaction dialog; data in
 `features/bills/data/statement-names.ts` and `bill-matches.store.ts`. Phone: `StatementNamesField`
 in the bill sheet, `BillQuestionsSection` beside `BankQuestionsSection` in the check-in,
-`BillMarksLine` and the count in Home's check-in card, `MatchToBill` in the transaction sheet;
+`BillMarksSection` on the bank screen's *Needs you* (counted by `HomeBankLines`), the count in
+Home's check-in card, `MatchToBill` in the transaction sheet;
 data in `features/bills/data/statement_names.dart`. A server without the routes (`404
 request-rejected`) shows none of it on either. New on screen: the bill form gains one field (and
 *More options*); Home gains one line, only while there are marks to review; Needs you gains
