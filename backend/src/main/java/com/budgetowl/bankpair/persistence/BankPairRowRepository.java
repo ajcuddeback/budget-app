@@ -20,6 +20,15 @@ import org.springframework.data.repository.query.Param;
  */
 public interface BankPairRowRepository extends Repository<Transaction, UUID> {
 
+    /**
+     * <b>A row in a split is never a candidate</b> (#96): pairing one would break {@code
+     * ck_transaction_splits_add_up} at commit. Splits are not on this branch's base, so this is the
+     * one place to wire it when they merge, as {@code and not exists (select 1 from
+     * TransactionSplit s where s.householdId = :householdId and s.transactionId = t.id)} (the split
+     * entity's own names). Until then no row is in a split, and it adds nothing.
+     */
+    String NOT_IN_A_SPLIT = "";
+
     String CANDIDATES =
             """
             select t from Transaction t
@@ -44,8 +53,9 @@ public interface BankPairRowRepository extends Repository<Transaction, UUID> {
                                      or m.recordedTransactionId = t.id))
               and not exists (select 1 from BankRowAnswer r
                               where r.householdId = :householdId and r.transactionId = t.id)
-              and not\s
             """
+                    + NOT_IN_A_SPLIT
+                    + " and not "
                     + PeriodLedgerRepository.OWNED;
 
     @Query(CANDIDATES + " order by t.date asc, t.id asc")

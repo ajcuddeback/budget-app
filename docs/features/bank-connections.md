@@ -253,7 +253,8 @@ It uses your own SimpleFIN account, can only read, and your instance talks to Si
     - **Who acts:** a sync someone started pairs as them; a scheduled sync as the member who connected
       the bank, while they are still a member who may write. Otherwise nothing is paired.
     - Typed and file-imported rows are never candidates (ADR-0082 decision 7); rule 12 is unchanged
-      for them. Splits (#96) are not on `main`; a split row must be excluded when they land.
+      for them. A row in a split (#96) is never a candidate: `BankPairRowRepository.NOT_IN_A_SPLIT`
+      is the one predicate to wire to `transaction_splits` when splits merge.
 29. A file import after a sync sees synced rows as tier-2 matches, not tier-1 (different scheme).
 30. **Use the bank's row (the reverse order of rule 22).** When a synced row arrived first, every
     action that records money (*Mark received*, *Mark paid* with an amount, *Pay a card*, a goal

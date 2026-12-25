@@ -93,7 +93,7 @@ there is one set of rules, but it needs the account locks every time. A match to
 open sheet is not stored (rule 30), so the matcher cannot see it: if it pairs that row first, the
 sheet's save is `409 bank-match-stale` and asks again, and the row is never used twice. The
 30-day look-back means an older pair still needs the hand pairing. Splits (#96) are not on `main`
-yet; when they land, a split row must be excluded from candidates as well.
+yet; `BankPairRowRepository.NOT_IN_A_SPLIT` is where a split row is excluded when they land.
 
 **Follow-ups:** the hand pairing from the ledger settles no card items today, while an import's
 pairing and this matcher do; aligning the hand pairing is its own change. Flyway runs without
