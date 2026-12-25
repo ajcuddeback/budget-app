@@ -4,7 +4,9 @@ import 'dart:io';
 import 'package:budget_owl/core/cache/cached_resource.dart';
 import 'package:budget_owl/core/dates/calendar_date.dart';
 import 'package:budget_owl/core/platform/shared_file.dart';
+import 'package:budget_owl/core/session/session.dart';
 import 'package:budget_owl/features/accounts/domain/card_reminder.dart';
+import 'package:budget_owl/features/accounts/presentation/card_reminder_sync.dart';
 import 'package:budget_owl/features/preferences/data/card_reminders_choice.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -57,6 +59,81 @@ void main() {
       expect(reminderId('9b2d4c1e-0f6a-4e8b-9a51-3c2f7d8e1a40'), id);
       expect(reminderId('9b2d4c1e-0f6a-4e8b-9a51-3c2f7d8e1a41'), isNot(id));
       expect(id, inInclusiveRange(0, 0x7fffffff));
+    });
+  });
+
+  // Held as a share is (shared_file_test.dart, "the holder"): a tap's payload comes from outside.
+  group('a tapped reminder waiting to open', () {
+    Future<ProviderContainer> phoneAt(TestPhone phone, {bool settled = true}) async {
+      final c = ProviderContainer(overrides: phone.overrides);
+      addTearDown(c.dispose);
+      c
+        ..listen(sessionProvider, (_, _) {})
+        ..listen(reminderTapInboxProvider, (_, _) {});
+      for (var i = 0; settled && i < 200 && c.read(sessionProvider) is SessionStarting; i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 5));
+      }
+      return c;
+    }
+
+    TestPhone owner() =>
+        TestPhone(server: FixtureServer.load('cards', state: 'card-interest'))..signedIn('owner');
+
+    test('is handed over once', () async {
+      final c = await phoneAt(owner());
+      expect(c.read(sessionProvider), isA<SessionSignedIn>());
+      final inbox = c.read(reminderTapInboxProvider.notifier)..offer('acc-travel-card');
+
+      expect(inbox.consume(), 'acc-travel-card');
+      expect(inbox.consume(), isNull);
+    });
+
+    test('is cleared when the app locks', () async {
+      final c = await phoneAt(owner());
+      c.read(reminderTapInboxProvider.notifier).offer('acc-travel-card');
+
+      c.read(appLockedProvider.notifier).lock();
+
+      expect(c.read(reminderTapInboxProvider), isNull);
+      c.read(appLockedProvider.notifier).unlock();
+      expect(c.read(reminderTapInboxProvider), isNull);
+    });
+
+    test('is cleared on sign-out', () async {
+      final phone = owner();
+      final c = await phoneAt(phone);
+      c.read(reminderTapInboxProvider.notifier).offer('acc-travel-card');
+      // The card story records no logout: the sign-out ends locally whatever the server says.
+      (phone.server as FixtureServer).offline = true;
+
+      await c.read(sessionProvider.notifier).signOut();
+
+      expect(c.read(sessionProvider), isA<SessionSignedOut>());
+      expect(c.read(reminderTapInboxProvider), isNull);
+    });
+
+    test('is never held while signed out, so nobody signing in next is sent anywhere', () async {
+      // Any Android app can send the intent a tap arrives on, signed in or not.
+      final phone = TestPhone(server: FixtureServer.load('cards', state: 'card-interest'))
+        ..connected();
+      final c = await phoneAt(phone);
+      expect(c.read(sessionProvider), isA<SessionSignedOut>());
+
+      c.read(reminderTapInboxProvider.notifier).offer('acc-travel-card');
+
+      expect(c.read(reminderTapInboxProvider), isNull);
+    });
+
+    test('survives start-up and the sign-in that follows it', () async {
+      // A reminder that opened the app arrives before the session is known.
+      final c = await phoneAt(owner(), settled: false);
+      c.read(reminderTapInboxProvider.notifier).offer('acc-travel-card');
+      for (var i = 0; i < 200 && c.read(sessionProvider) is! SessionSignedIn; i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 5));
+      }
+
+      expect(c.read(sessionProvider), isA<SessionSignedIn>());
+      expect(c.read(reminderTapInboxProvider), 'acc-travel-card');
     });
   });
 

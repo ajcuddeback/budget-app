@@ -34,18 +34,17 @@ final cardReminderSyncProvider = Provider<void>((ref) {
 
   // A tap's payload is untrusted: any app on Android can send the intent the plugin reads it from.
   // Only an id is acted on, and the card page resolves it through the household like any other
-  // id. A tap waits, as a share does, until the app may open a screen and has left start-up.
+  // id. A tap waits in [reminderTapInboxProvider], as a share does in its inbox, until the app may
+  // open a screen and has left start-up.
   final router = ref.read(routerProvider);
-  String? tapped;
   void openTapped() {
-    final accountId = tapped;
-    if (accountId == null) return;
+    if (ref.read(reminderTapInboxProvider) == null) return;
     if (!canOpenFromOutside(ref.read(sessionProvider), locked: ref.read(appLockedProvider))) return;
     if (router.routerDelegate.currentConfiguration.uri.path == Routes.starting) return;
     final context = router.routerDelegate.navigatorKey.currentContext;
     if (context == null) return;
-    tapped = null;
-    unawaited(openCard(context, accountId));
+    final accountId = ref.read(reminderTapInboxProvider.notifier).consume();
+    if (accountId != null) unawaited(openCard(context, accountId));
   }
 
   Future<void> sync() async {
@@ -70,29 +69,78 @@ final cardReminderSyncProvider = Provider<void>((ref) {
   }
 
   void onTap(String payload) {
-    if (!_id.hasMatch(payload)) return;
-    tapped = payload;
-    openTapped();
+    if (_id.hasMatch(payload)) ref.read(reminderTapInboxProvider.notifier).offer(payload);
   }
 
   final lifecycle = AppLifecycleListener(onResume: () => unawaited(sync()));
   // After the frame: a route pushed while the router is still swapping pages is dropped with
   // the page it was pushed on.
   void openTappedAfterFrame() {
-    if (tapped != null) WidgetsBinding.instance.addPostFrameCallback((_) => openTapped());
+    if (ref.read(reminderTapInboxProvider) != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => openTapped());
+    }
   }
 
   router.routerDelegate.addListener(openTappedAfterFrame);
   ref
     ..onDispose(lifecycle.dispose)
     ..onDispose(() => router.routerDelegate.removeListener(openTappedAfterFrame))
+    ..listen(reminderTapInboxProvider, (_, _) => openTapped())
     ..listen(appLockedProvider, (_, _) => openTapped())
     ..listen(sessionProvider, (_, _) => unawaited(sync()))
     ..listen(cardRemindersChoiceProvider, (_, _) => unawaited(sync()))
     ..listen(dataRevisionProvider, (_, _) => unawaited(sync()));
-  unawaited(platform.listen(onTap));
+  // Once this provider has built: a reminder that opened the app is handed over at once, and a
+  // provider may not change another while it builds.
+  unawaited(
+    Future<void>.microtask(() async {
+      if (ref.mounted) await platform.listen(onTap);
+    }),
+  );
   unawaited(sync());
 });
+
+/// The card a tapped reminder asked to open, waiting until the app may open it. Kept as the share
+/// inbox keeps a share (shared_file.dart, `SharedFileInbox`), and for the same reason: a tap's
+/// payload comes from outside, and any Android app can send it.
+///
+/// - **Held** only during start-up (a reminder that opened the app) or while signed in. A tap that
+///   arrives once the session has settled anywhere else (signed out, no server) is dropped, so it
+///   can never open a screen for whoever signs in next.
+/// - **Cleared** when the signed-in session it waited in ends or changes, when the session settles
+///   anywhere but signed in, and when the app locks.
+/// - **Consumed once**, and memory only.
+final class ReminderTapInbox extends Notifier<String?> {
+  @override
+  String? build() {
+    ref.listen<SessionState>(sessionProvider, (previous, next) {
+      final sameSignIn =
+          previous is SessionSignedIn && next is SessionSignedIn && next.epoch == previous.epoch;
+      if ((previous is SessionSignedIn && !sameSignIn) || !_mayHold(next)) state = null;
+    });
+    ref.listen<bool>(appLockedProvider, (_, locked) {
+      if (locked) state = null;
+    });
+    return null;
+  }
+
+  /// A tap for [accountId] arrived: it replaces whatever waited, if a tap may wait now.
+  void offer(String accountId) {
+    if (_mayHold(ref.read(sessionProvider))) state = accountId;
+  }
+
+  /// The waiting card, forgotten as it is handed over.
+  String? consume() {
+    final waiting = state;
+    state = null;
+    return waiting;
+  }
+
+  static bool _mayHold(SessionState session) =>
+      session is SessionStarting || session is SessionSignedIn;
+}
+
+final reminderTapInboxProvider = NotifierProvider<ReminderTapInbox, String?>(ReminderTapInbox.new);
 
 final RegExp _id = RegExp(r'^[0-9A-Za-z-]{1,64}$');
 

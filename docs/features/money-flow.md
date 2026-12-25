@@ -244,7 +244,9 @@ Seven days covers the 5 in every time zone; older items have had their reminder.
   send the intent the plugin reads a tap from, so its payload is untrusted. It is acted on only if
   it is shaped like an id, and the card page resolves it through the household like any other id
   (`404` otherwise). It opens nothing before sign-in or behind the app lock, the gate a share
-  waits at. What stays on the phone: the plugin keeps its bookings (the fixed
+  waits at, and it waits as a share does (`ReminderTapInbox`): forgotten when the session ends or
+  the app locks, and dropped if it arrives once the phone has settled signed out, so it never
+  opens a card for whoever signs in next. What stays on the phone: the plugin keeps its bookings (the fixed
   text and a card's account id) in the app's private native storage, which is excluded from
   backups, and cancelling removes them. Ruled out: tampering and replay (a read); repudiation
   (nothing is written).
