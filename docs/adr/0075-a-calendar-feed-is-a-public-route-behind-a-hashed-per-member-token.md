@@ -54,7 +54,7 @@ controls are the exception's conditions.** Removing any of them reopens the deci
    numbers, balances, categories, payees, notes, the household's or members' names.
 7. **The token stays out of logs and referrers.** nginx's `location /cal/` has `access_log off`;
    the API never logs the token or its hash (feed id only); error bodies report the matched
-   pattern, never the URI (`ApiProblem.instanceOf`); `CalendarLinkLogFilter`, a Logback turbo filter,
+   pattern, never the URI (`ApiProblem.instanceOf`); `CalendarLinkLogFilter` (since #157 `CredentialPathLogFilter`, which covers invitation links too), a Logback turbo filter,
    drops any line carrying a link from any logger, so `FilterChainProxy` and `DispatcherServlet`
    cannot print one at `DEBUG`; every response carries `Referrer-Policy:
    no-referrer` and `Cache-Control: no-store, private`. A test captures the API's log at `DEBUG` around a

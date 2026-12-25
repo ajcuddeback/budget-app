@@ -11,6 +11,8 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 
 ## [Unreleased]
 
+- Invitation links are no longer written to the server's logs, even when detailed logging is on. (#157)
+
 ## [0.7.0] - 2026-12-24
 
 ### What's new

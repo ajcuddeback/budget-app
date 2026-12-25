@@ -104,14 +104,17 @@ What correct forwarding needs, end to end:
 Until all three hold, leave the API on the socket address. A shared limit is an inconvenience; a
 limit a caller can choose for themselves is no limit.
 
-## Calendar links and access logs
+## Calendar links, invitation links and access logs
 
-A member's calendar link (ADR-0075) carries its credential in the path: `/cal/<token>.ics`.
-The stack keeps it out of logs: the frontend's nginx has no access log for `/cal/`, and the API
-drops any log line that carries one. **Turning on Tomcat's access log**
+A member's calendar link (ADR-0075) carries its credential in the path: `/cal/<token>.ics`. So
+does an invitation link: `/join/<token>`, which the page sends on as
+`/api/invitations/<token>/accept`. The stack keeps both out of logs: the frontend's nginx has no
+access log for `/cal/`, writes `/join/[redacted]` and `/api/invitations/[redacted]` in its own, and
+the API drops any log line that carries either. **Turning on Tomcat's access log**
 (`SERVER_TOMCAT_ACCESSLOG_ENABLED`, or `server.tomcat.accesslog.enabled`) **would write every
 link to disk**, and so would an access log on a reverse proxy in front of the stack. Leave
-Tomcat's off, and exclude `/cal/` from any proxy's access log you keep.
+Tomcat's off, and exclude `/cal/`, `/join/` and `/api/invitations/` from any proxy's access log you
+keep.
 
 ## `restore-password-login.sh`
 

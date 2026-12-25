@@ -12,6 +12,8 @@
 # resolver and proxy_pass are exercised as Compose would: under the cap the body reaches it (200),
 # over the cap nginx answers 413 with the API's own problem code — with and without Content-Length
 # — and other /api routes keep the 1 MiB default.
+#
+# It also proves that the access and error logs keep invitation tokens out (#157).
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -98,5 +100,34 @@ check "nothing spooled to /var/cache/nginx ($spooled files)" "$([ "$spooled" -eq
 buffered=$(docker logs "$name" 2>&1 | grep -c 'buffered to a temporary file' || true)
 check "no import body was buffered to a temporary file ($buffered log lines)" \
   "$([ "$buffered" -eq 0 ] && echo ok)"
+
+# Invitation links (#157). The token is in the path of the page and of the API call, so the access
+# log must not write either, nor a Referer, nor a token in a query string; the join page must tell
+# the browser not to send its URL as a Referer; and the error log must not name the accept route's
+# request line when the API is down. Calendar links get the same error-log check. The token is
+# fake: the alphabet and length of a real one.
+fake=$(printf 'Q%.0s' $(seq 1 43))
+headers=$(curl -s -D - -o /dev/null "http://127.0.0.1:$port/join/$fake")
+check "the join page says Referrer-Policy: no-referrer" \
+  "$(printf '%s' "$headers" | grep -qi '^referrer-policy: no-referrer' && echo ok)"
+curl -s -o /dev/null -X POST -H 'Content-Type: application/json' --data '{}' \
+  "http://127.0.0.1:$port/api/invitations/$fake/accept"
+curl -s -o /dev/null "http://127.0.0.1:$port/api/accounts?page=1&token=$fake"
+curl -s -o /dev/null -H "Referer: http://127.0.0.1:$port/join/$fake" "http://127.0.0.1:$port/index.html"
+curl -s -o /dev/null "http://127.0.0.1:$port//join/$fake"
+curl -s -o /dev/null -X POST -H 'Content-Type: application/json' --data '{}' \
+  "http://127.0.0.1:$port/api//invitations/$fake/accept"
+# A calendar link (ADR-0075): a method other than GET is denied, which nginx writes to its error log.
+curl -s -o /dev/null -X PROPFIND "http://127.0.0.1:$port/cal/$fake.ics"
+docker stop "$upstream" >/dev/null
+curl -s -o /dev/null -X POST -H 'Content-Type: application/json' --data '{}' \
+  "http://127.0.0.1:$port/api/invitations/$fake/accept"
+curl -s -o /dev/null "http://127.0.0.1:$port/cal/$fake.ics"
+logged=$(docker logs "$name" 2>&1)
+# Pattern matches, not grep -q in a pipe: under pipefail an early exit would read as "absent".
+case "$logged" in *'"GET /join/[redacted] '*) redacted=ok ;; *) redacted= ;; esac
+check "the access log still writes requests, redacted" "$redacted"
+case "$logged" in *"$fake"*) absent= ;; *) absent=ok ;; esac
+check "no invitation or calendar token in the access or error log" "$absent"
 
 exit "$failed"

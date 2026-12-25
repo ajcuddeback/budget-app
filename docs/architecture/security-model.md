@@ -299,7 +299,7 @@ existing: off by default at the instance (and turning it off deletes every link)
 member, only a SHA-256 stored, one `404` for every refusal, the feed built as its member through
 the ordinary household-scoped services, deleted on a password change like every other credential,
 no amounts unless chosen and never an account, the token
-kept out of nginx's access log, the API's log (`CalendarLinkLogFilter` drops any line carrying a link, so
+kept out of nginx's access log, the API's log (`CredentialPathLogFilter` drops any line carrying a link, so
 `FilterChainProxy` and `DispatcherServlet` cannot print one at `DEBUG`) and every `Referer`, and rate limits per token and, for misses only, per address: behind a TLS proxy every client
 shares one address, so a working link is never address-limited.
 Removing any one of them reopens the decision.
@@ -378,6 +378,25 @@ that combination is rejected by browsers anyway and signals a misunderstanding.
   pins `org.hibernate.orm.core` and that resolver to `INFO`, with the reasoning beside them. If a
   field must not reach a log, the only thing that proves it is a test that captures the log at the
   level an operator will actually use: `CredentialDisclosureIT` and `AccountDisclosureIT` do.
+- **A credential in a URL is dropped from every log, by a filter rather than a level (#157).** Two
+  routes carry one in the path: a calendar link (`/cal/{token}.ics`) and an invitation (`/join/{token}`,
+  which the page sends as `POST /api/invitations/{token}/accept`). Spring Security and Spring MVC print
+  request lines at `DEBUG`, so `CredentialPathLogFilter`, a Logback turbo filter, drops any line from
+  any logger at any level whose message, arguments or exception messages carry one of those paths or a
+  query parameter named like a token. A logger level would be one environment variable from undone.
+  The frontend's nginx writes its access log in a format that redacts those paths and token-named
+  query parameters and never writes the `Referer`; the page every route is served from sends
+  `Referrer-Policy: no-referrer`, so the join page never offers its URL as one; and the acceptance
+  route and `/cal/` log only critical errors, because nginx's error log names the request line and
+  cannot be given a format. Tomcat's access log is off and must stay off: it would write every path. At
+  `TRACE`, Spring MVC prints a handler's arguments, the bare token among them, with no path to match;
+  the `HandlerMethod` pin is what holds there, and `InvitationLogDisclosureIT` tests it at `TRACE`.
+  `InvitationLogDisclosureIT`, `CalendarFeedIT` and `tools/nginx-check.sh` hold this. **A new route
+  must never take a credential in its path or query**; if one truly has to, it joins the filter's
+  pattern and nginx's map in the same change, with a test at `DEBUG`. Credentials in a body (a
+  password, a bank setup token, a notification token) are kept out by redacted `toString`s and the
+  pins above, and `CredentialDisclosureIT`, `BankDisclosureIT` and `NotificationLogDisclosureIT`
+  capture the log at `DEBUG` to prove it.
 - Error responses are RFC 7807 `application/problem+json` with a generic message. Stack traces,
   SQL, and framework internals never reach the client. The correlation id does — so support can
   find the real error in the logs.
