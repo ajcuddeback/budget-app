@@ -3,6 +3,7 @@ import 'package:budget_owl/core/dates/calendar_date.dart';
 import 'package:budget_owl/core/errors/app_error.dart';
 import 'package:budget_owl/core/l10n/l10n.dart';
 import 'package:budget_owl/core/money/money.dart';
+import 'package:budget_owl/core/theme/tokens.dart';
 import 'package:budget_owl/features/accounts/data/accounts.dart';
 import 'package:budget_owl/features/assets/data/moves_repository.dart';
 import 'package:budget_owl/features/assets/domain/asset.dart';
@@ -116,13 +117,30 @@ class _MoveMoneySheetState extends ConsumerState<MoveMoneySheet> {
       formKey: _form,
       error: _error,
       children: [
-        SegmentedButton<bool>(
-          segments: [
-            ButtonSegment(value: true, label: Text(l.moves_sheet_add)),
-            ButtonSegment(value: false, label: Text(l.moves_sheet_takeOut)),
-          ],
-          selected: {_add},
-          onSelectionChanged: (picked) => setState(() => _add = picked.first),
+        // The same two-way choice as an account's balance (Money in it / Below zero).
+        Semantics(
+          container: true,
+          label: l.moves_sheet_direction,
+          child: SegmentedButton<bool>(
+            style: const ButtonStyle(
+              padding: WidgetStatePropertyAll(
+                EdgeInsets.symmetric(horizontal: SpaceTokens.s3, vertical: SpaceTokens.s1),
+              ),
+            ),
+            segments: [
+              ButtonSegment(
+                value: true,
+                label: Text(l.moves_sheet_add, textAlign: TextAlign.center),
+              ),
+              ButtonSegment(
+                value: false,
+                label: Text(l.moves_sheet_takeOut, textAlign: TextAlign.center),
+              ),
+            ],
+            selected: {_add},
+            showSelectedIcon: false,
+            onSelectionChanged: (picked) => setState(() => _add = picked.first),
+          ),
         ),
         fieldGap,
         if (choices.isEmpty)

@@ -21,9 +21,11 @@ Future<void> _openAssets(WidgetTester tester) async {
   await tapText(tester, 'Assets');
 }
 
+/// Through Assets' button: Net worth is not listed under More (0.8.0), as on the web.
 Future<void> _openNetWorth(WidgetTester tester) async {
-  await tapText(tester, 'More');
-  await tapText(tester, 'Net worth');
+  await _openAssets(tester);
+  await tester.tap(find.widgetWithText(OutlinedButton, 'Net worth'));
+  await settle(tester);
 }
 
 Future<TestPhone> assetsPhone(

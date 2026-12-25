@@ -600,6 +600,9 @@ void main() {
       ];
       final ys = [for (final l in labels) tester.getTopLeft(find.text(l)).dy];
       expect(ys, [...ys]..sort());
+      // Reached from Home's card and Assets, as on the web; Banks only where bank connections
+      // are in use (0.8.0).
+      expect(find.text('Net worth'), findsNothing);
     });
 
     testWidgets('hides Admin from anyone else', (tester) async {

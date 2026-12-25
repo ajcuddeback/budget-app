@@ -68,10 +68,10 @@ test('@doc bank link', async ({ page, doc }) => {
   await expect(cards).toHaveCount(3);
   await doc.capture('list', "Link accounts, listing the bank accounts with Don't sync chosen.");
 
-  await cards.nth(0).getByLabel('Link to an existing account').check();
+  await cards.nth(0).getByLabel('Use it as').selectOption('LINK');
   await doc.capture(
     'existing',
-    'Checking set to Link to an existing account, with Account and Sync from.',
+    'Checking with Use it as set to An existing account, then Account and Sync from.',
     {
       focus: cards.nth(0),
     },
@@ -86,11 +86,11 @@ test('@doc bank link', async ({ page, doc }) => {
   );
   await cards.nth(0).getByLabel('Sync from').fill('2026-08-21');
 
-  await cards.nth(1).getByLabel('Create a new account').check();
+  await cards.nth(1).getByLabel('Use it as').selectOption('CREATE');
   await cards.nth(1).getByLabel('Type').selectOption('SAVINGS');
   await doc.capture(
     'create',
-    'Holiday Savings set to Create a new account, with Name, Type, Last four and Opening balance.',
+    'Holiday Savings with Use it as set to A new account: Name, Type, Last four and Opening balance.',
     {
       focus: cards.nth(1),
     },
@@ -146,16 +146,16 @@ test('@doc bank loan', async ({ page, doc }) => {
   const cards = page.locator('app-bank-link-card');
   await expect(cards).toHaveCount(4);
   const loan = cards.nth(3);
-  await loan.getByLabel('Track as a loan').check();
+  await loan.getByLabel('Use it as').selectOption('LOAN');
   await loan.getByLabel('Debt', { exact: true }).selectOption('deb-0002');
-  await doc.capture('existing', 'Auto Loan (5512) set to Track as a loan, with Car loan chosen.', {
+  await doc.capture('existing', 'Auto Loan (5512) with Use it as set to A loan, and Car loan chosen.', {
     focus: loan,
   });
   await loan.getByLabel('Debt', { exact: true }).selectOption('');
   await expect(loan.getByLabel('Monthly payment')).toBeVisible();
   await doc.capture(
     'new',
-    'Track as a loan with A new debt chosen: Debt name, Type set to Personal loan, Interest rate and Monthly payment.',
+    'A loan with A new debt chosen: Debt name, Type set to Personal loan, Interest rate and Monthly payment.',
     { focus: loan },
   );
 });
@@ -189,15 +189,15 @@ test('@doc bank relink', async ({ page, doc }) => {
   await stage(page, { linkedList: true, leftBehind: true });
   await page.goto('/bank-connections/bcn-1/accounts');
   const card = page.locator('app-bank-link-card').nth(0);
-  await card.getByLabel("Don't sync").check();
+  await card.getByLabel('Use it as').selectOption('SKIP');
   await doc.capture(
     'unlink',
-    "A linked account set to Don't sync, saying synced transactions stay.",
+    "A linked account with Use it as set to Don't sync, saying synced transactions stay.",
     {
       focus: card,
     },
   );
-  await card.getByLabel('Link to an existing account').check();
+  await card.getByLabel('Use it as').selectOption('LINK');
   await card.getByLabel('Account', { exact: true }).selectOption({ label: 'Joint Checking' });
   const move = card.getByLabel(/Move rows already synced/);
   await move.check();
@@ -209,7 +209,7 @@ test('@doc bank relink', async ({ page, doc }) => {
     },
   );
   const second = page.locator('app-bank-link-card').nth(1);
-  await second.getByLabel('Link to an existing account').check();
+  await second.getByLabel('Use it as').selectOption('LINK');
   await second.getByLabel('Account', { exact: true }).selectOption({ label: 'Rainy Day Savings' });
   await expect(second).toContainText("Opened with the bank's balance");
   await doc.capture(
@@ -217,7 +217,7 @@ test('@doc bank relink', async ({ page, doc }) => {
     'An account opened with the bank balance: no move tick box, and a note that earlier rows are in it.',
     { focus: second },
   );
-  await second.getByLabel("Don't sync").check();
+  await second.getByLabel('Use it as').selectOption('SKIP');
   await page.getByRole('button', { name: 'Save links' }).click();
   await expect(
     page.getByRole('heading', { name: 'Some rows stayed where they were' }),
@@ -271,12 +271,11 @@ test('@doc bank balance', async ({ page, doc }) => {
   await page.goto('/accounts');
   const line = page.getByRole('button', { name: /^Bank says \$2,510\.15 · Budget Owl says/ });
   await expect(line).toBeVisible();
-  const use = page.getByRole('button', { name: /^Use the bank's balance/ });
   await doc.capture(
     'difference',
     "Accounts, with one line giving the bank's balance and Budget Owl's.",
     {
-      highlight: use,
+      highlight: line,
       step: 2,
     },
   );
@@ -284,11 +283,13 @@ test('@doc bank balance', async ({ page, doc }) => {
   await expect(page.getByText("That's the whole difference.")).toBeVisible();
   await doc.capture(
     'gap',
-    'The line opened: two entries not at the bank yet, which are the whole difference.',
+    "The line opened: two entries not at the bank yet, the whole difference, and Use the bank's balance.",
     {
       highlight: page.locator('app-bank-balance-note .gap'),
     },
   );
+  // Inside the opened list, under what explains the difference (0.8.0).
+  const use = page.getByRole('button', { name: /^Use the bank's balance/ });
   await use.click();
   await expect(page.getByRole('dialog')).toContainText('Budget Owl has');
   await doc.capture(

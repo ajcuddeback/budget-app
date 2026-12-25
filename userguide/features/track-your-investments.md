@@ -114,7 +114,7 @@ holding to open it. **Add a holding** is at the bottom.
 
 If you track a brokerage from your bank, the bank's balance is the investment's value, recorded
 on every sync. The page says _"From your bank on"_ the date, and _"Your bank sets this value on
-every sync."_ See [Link your bank accounts](link-your-bank-accounts.md#track-as-an-investment).
+every sync."_ See [Link your bank accounts](link-your-bank-accounts.md#an-investment).
 
 ![The value of an investment the bank sets: from your bank on a date, with a note that the bank sets this value on every sync.](../images/track-your-investments--bank.png)
 

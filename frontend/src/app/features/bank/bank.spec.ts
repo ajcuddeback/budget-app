@@ -332,8 +332,14 @@ describe('Link accounts page', () => {
     return made;
   }
 
+  /** Picks [value] in the card's one "Use it as" dropdown (0.8.0). */
   const choose = async (fixture: ComponentFixture<unknown>, card: Element, value: string) => {
-    card.querySelector<HTMLInputElement>(`input[value="${value}"]`)?.click();
+    const select = card.querySelector<HTMLSelectElement>('select[id$="-action"]');
+    if (!select) {
+      throw new Error('no Use it as');
+    }
+    select.value = value;
+    select.dispatchEvent(new Event('change', { bubbles: true }));
     await settle(fixture);
   };
 
@@ -343,10 +349,15 @@ describe('Link accounts page', () => {
     await choose(fixture, cards[0], 'LINK');
     await choose(fixture, cards[1], 'LINK');
     const options = (index: number) =>
-      Array.from(cards[index].querySelectorAll('select option')).map((o) => o.textContent?.trim());
+      Array.from(cards[index].querySelectorAll('select[id$="-account"] option')).map((o) =>
+        o.textContent?.trim(),
+      );
     expect(options(0)).toContain('Checking');
     expect(options(1)).toEqual(['Choose an account', 'Rainy day']);
-    expect(cards[2].querySelector('input[value="LINK"]')).toBeNull();
+    // A currency Budget Owl does not hold: only the sentence, no choice at all.
+    expect(cards[2].querySelector('select')).toBeNull();
+    expect(cards[2].querySelector('input[type="radio"]')).toBeNull();
+    expect(cards[2].textContent).toContain("Budget Owl doesn't hold this currency.");
   });
 
   it('saves only what changed, with the default sync-from date', async () => {
@@ -428,11 +439,11 @@ describe('Link accounts page', () => {
     const box = (card: HTMLElement) =>
       card.querySelector<HTMLInputElement>('#bank-link-0-opening') as HTMLInputElement;
     const sideChosen = (card: HTMLElement) =>
-      [...card.querySelectorAll<HTMLLabelElement>('label.side')]
+      [...card.querySelectorAll<HTMLLabelElement>('label.two-way-option')]
         .find((label) => label.querySelector<HTMLInputElement>('input')?.checked)
         ?.textContent?.trim();
     const side = async (fixture: ComponentFixture<unknown>, card: HTMLElement, name: string) => {
-      const label = [...card.querySelectorAll<HTMLLabelElement>('label.side')].find(
+      const label = [...card.querySelectorAll<HTMLLabelElement>('label.two-way-option')].find(
         (one) => one.textContent?.trim() === name,
       );
       label?.querySelector<HTMLInputElement>('input')?.click();
@@ -624,11 +635,27 @@ describe('bank balance note', () => {
       b.textContent?.includes("Use the bank's balance"),
     );
 
-  it('says both figures on one line and offers to correct it', () => {
-    const { root } = render(differing);
+  it('says both figures on one line, and offers the correction under the reasons', async () => {
+    const { fixture, http, root } = render(differing);
     expect(text(root)).toContain('Bank says $100.00 · Budget Owl says $90.00');
     expect(text(root)).not.toContain('Bank balance');
-    expect(correct(root)).toBeDefined();
+    // Not one more button on the row: it sits in the opened list (0.8.0).
+    const region = root.querySelector<HTMLElement>('.gap');
+    expect(region?.hidden).toBe(true);
+    expect(correct(root)).toBeUndefined();
+
+    buttonNamed(root, 'Bank says $100.00 · Budget Owl says $90.00').click();
+    await settle(fixture);
+    http.expectOne('/api/accounts/a1/bank-gap').flush(GAP);
+    await settle(fixture);
+    expect(region?.hidden).toBe(false);
+    const whole = Array.from(region?.querySelectorAll('p') ?? []).find((p) =>
+      p.textContent?.includes("That's the whole difference."),
+    );
+    const button = correct(root);
+    expect(button).toBeDefined();
+    expect(region?.contains(button!)).toBe(true);
+    expect(whole!.compareDocumentPosition(button!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
   it('lists what the bank has not matched yet when the line is opened', async () => {
@@ -673,10 +700,20 @@ describe('bank balance note', () => {
   });
 
   it('hides the line when they agree or the bank has sent no balance', () => {
-    const agree = render({ ...differing, difference: '0.0000' }).root;
+    const agree = render({
+      ...differing,
+      difference: '0.0000',
+      lastSyncedAt: '2026-08-20T06:00:00Z',
+    }).root;
     expect(text(agree)).not.toContain('Bank says');
-    expect(text(agree)).toContain('Bank balance');
+    // They agree: "Synced …" says all there is to say (0.8.0).
+    expect(text(agree)).not.toContain('Bank balance');
+    expect(text(agree)).toContain('Synced');
     expect(correct(agree)).toBeUndefined();
+    TestBed.resetTestingModule();
+    // A server a release behind sends no figure of ours to compare: the bank's is still said.
+    const older = render({ balance: LINK.bankBalance, asOfDate: '2026-08-20' }).root;
+    expect(text(older)).toContain('Bank balance');
     TestBed.resetTestingModule();
     expect(text(render({ openQuestions: 0 }).root)).not.toContain('Bank says');
   });
@@ -891,9 +928,11 @@ describe('a loan from the bank (#165, rule 32b)', () => {
     });
     await settle(made.fixture);
     const card = made.root.querySelector('app-bank-link-card') as HTMLElement;
-    card.querySelector<HTMLInputElement>('input[value="LOAN"]')?.click();
+    const use = card.querySelector<HTMLSelectElement>('select[id$="-action"]') as HTMLSelectElement;
+    use.value = 'LOAN';
+    use.dispatchEvent(new Event('change', { bubbles: true }));
     await settle(made.fixture);
-    const options = Array.from(card.querySelectorAll('select option')).map((o) =>
+    const options = Array.from(card.querySelectorAll('select[id$="-debt"] option')).map((o) =>
       o.textContent?.trim(),
     );
     expect(options).toContain('Car loan');

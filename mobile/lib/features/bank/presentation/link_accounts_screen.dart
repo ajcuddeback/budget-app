@@ -495,33 +495,37 @@ class _LinkAccountsScreenState extends ConsumerState<LinkAccountsScreen> {
             if (currency == null)
               CardNote(l.bank_link_noCurrency)
             else
-              RadioGroup<_Choice>(
-                groupValue: draft.choice,
-                onChanged: (value) {
-                  if (value == null || _saving) return;
-                  setState(() {
-                    draft.choice = value;
-                    if (value == _Choice.link && draft.accountId == null) {
-                      final s = bank.suggestedAccountId;
-                      if (options.containsKey(s)) draft.accountId = s;
-                    }
-                  });
-                },
-                child: Column(
-                  children: [
+              // One choice per account (0.8.0): a dropdown rather than five radios. Its
+              // follow-up fields appear under it; what is sent is the same as before.
+              Padding(
+                padding: const EdgeInsetsDirectional.only(top: SpaceTokens.s3),
+                child: DropdownButtonFormField<_Choice>(
+                  key: ValueKey('${bank.accountKey}-choice-${draft.choice.name}'),
+                  initialValue: draft.choice,
+                  isExpanded: true,
+                  decoration: InputDecoration(labelText: l.bank_link_useAs),
+                  items: [
                     for (final (value, label) in [
                       (_Choice.skip, l.bank_link_SKIP),
-                      (_Choice.link, l.bank_link_LINK),
-                      (_Choice.create, l.bank_link_CREATE),
-                      (_Choice.invest, l.bank_link_INVEST),
-                      (_Choice.loan, l.bank_link_LOAN),
+                      (_Choice.link, l.bank_link_option_LINK),
+                      (_Choice.create, l.bank_link_option_CREATE),
+                      (_Choice.invest, l.bank_link_option_INVEST),
+                      (_Choice.loan, l.bank_link_option_LOAN),
                     ])
-                      RadioListTile<_Choice>(
-                        contentPadding: EdgeInsetsDirectional.zero,
-                        value: value,
-                        title: Text(label),
-                      ),
+                      DropdownMenuItem(value: value, child: Text(label)),
                   ],
+                  onChanged: _saving
+                      ? null
+                      : (value) {
+                          if (value == null) return;
+                          setState(() {
+                            draft.choice = value;
+                            if (value == _Choice.link && draft.accountId == null) {
+                              final s = bank.suggestedAccountId;
+                              if (options.containsKey(s)) draft.accountId = s;
+                            }
+                          });
+                        },
                 ),
               ),
             if (draft.choice == _Choice.skip && suggestion != null && current == null)

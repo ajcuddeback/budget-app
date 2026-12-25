@@ -25,9 +25,9 @@ leaves a visible entry, which is usually what you want when the account has been
 
 1. Select **Accounts** in the menu across the top.
 
-2. Find the account, and select **Correct balance** beside **Edit**.
+2. Find the account, select **More actions**, then **Correct balance**.
 
-   ![The Accounts screen with Correct balance circled on the Everyday Checking row, between Edit and Archive.](../images/correct-an-account-balance--button.png)
+   ![The Accounts screen with the Everyday Checking row's More actions menu open and Correct balance circled.](../images/correct-an-account-balance--button.png)
 
    A window opens: **Correct the balance of Everyday Checking**.
 

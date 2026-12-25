@@ -369,6 +369,18 @@ Future<void> tapVisible(WidgetTester tester, Finder finder) async {
   await settle(tester);
 }
 
+/// Link accounts' one choice per bank account (0.8.0): opens the "Use it as" dropdown in [card],
+/// or else the [index]th one (`-1` for the last), and picks [option].
+Future<void> useAs(WidgetTester tester, String option, {Finder? card, int index = 0}) async {
+  final labels = find.text('Use it as');
+  final field = card != null
+      ? find.descendant(of: card, matching: labels)
+      : (index < 0 ? labels.last : labels.at(index));
+  await tapVisible(tester, field);
+  await tester.tap(find.text(option).last);
+  await settle(tester);
+}
+
 /// Scrolls the front-most list until [finder] is built and on screen.
 Future<void> revealIn(WidgetTester tester, Finder finder) async {
   if (finder.evaluate().isEmpty) {

@@ -32,9 +32,9 @@ void main() {
 
   testWidgets('links the suggestion from today, and creates with the bank balance', (tester) async {
     final shape = await open(tester);
-    await tapVisible(tester, inCard(checkingKey, find.text('Link to an existing account')));
+    await useAs(tester, 'An existing account', card: find.byKey(const ValueKey(checkingKey)));
     expect(inCard(checkingKey, find.text('Everyday Checking')), findsOneWidget);
-    await tapVisible(tester, inCard(savingsKey, find.text('Create a new account')));
+    await useAs(tester, 'A new account', card: find.byKey(const ValueKey(savingsKey)));
     // Nothing is picked for the type: SimpleFIN does not say.
     await tapVisible(tester, find.text('Save links'));
     expect(shape.writes, hasLength(1));
@@ -62,7 +62,7 @@ void main() {
     Future<BankShape> creating(WidgetTester tester, String? balance, String type) async {
       final shape = BankShape(connections: [connection(links: [])])..savingsBalance = balance;
       await open(tester, shape);
-      await tapVisible(tester, inCard(savingsKey, find.text('Create a new account')));
+      await useAs(tester, 'A new account', card: find.byKey(const ValueKey(savingsKey)));
       await tapVisible(tester, inCard(savingsKey, find.text('Type')));
       await tester.tap(find.text(type).last);
       await settle(tester);
@@ -122,7 +122,7 @@ void main() {
     testWidgets('a figure typed before choosing a card is what it owes', (tester) async {
       final shape = BankShape(connections: [connection(links: [])])..savingsBalance = null;
       await open(tester, shape);
-      await tapVisible(tester, inCard(savingsKey, find.text('Create a new account')));
+      await useAs(tester, 'A new account', card: find.byKey(const ValueKey(savingsKey)));
       await tester.enterText(
         inCard(savingsKey, find.widgetWithText(TextFormField, l.accounts_openingBalance)),
         '400',
@@ -138,8 +138,8 @@ void main() {
 
   testWidgets('only same-currency, free accounts are offered, one to one', (tester) async {
     await open(tester);
-    await tapVisible(tester, inCard(checkingKey, find.text('Link to an existing account')));
-    await tapVisible(tester, inCard(savingsKey, find.text('Link to an existing account')));
+    await useAs(tester, 'An existing account', card: find.byKey(const ValueKey(checkingKey)));
+    await useAs(tester, 'An existing account', card: find.byKey(const ValueKey(savingsKey)));
     await tapVisible(tester, inCard(savingsKey, find.text('Account')));
     expect(find.text('Berlin Savings'), findsNothing);
     // Held by the other card.
@@ -172,7 +172,7 @@ void main() {
 
   testWidgets("choosing don't sync on a linked account asks before unlinking", (tester) async {
     final shape = await open(tester, BankShape()..linkedList = true);
-    await tapVisible(tester, inCard(checkingKey, find.text("Don't sync")));
+    await useAs(tester, "Don't sync", card: find.byKey(const ValueKey(checkingKey)));
     await tapVisible(tester, find.text('Save links'));
     expect(shape.writes, hasLength(1));
     await tester.tap(find.widgetWithText(OutlinedButton, "Don't sync"));
@@ -189,7 +189,7 @@ void main() {
     final (_, server) = await bankPhone(tester, shape);
     await openBank(tester);
     await tapVisible(tester, find.text('Link accounts'));
-    await tapVisible(tester, inCard(checkingKey, find.text('Link to an existing account')));
+    await useAs(tester, 'An existing account', card: find.byKey(const ValueKey(checkingKey)));
     server.noAnswer = true;
     await tapVisible(tester, find.text('Save links'));
     await revealIn(tester, find.text('No answer yet. Check the list before saving again.'));
@@ -284,7 +284,7 @@ void main() {
     final shape = BankShape(connections: [connection(links: [])])
       ..refusals['/links'] = problem(409, 'provider-list-stale');
     await open(tester, shape);
-    await tapVisible(tester, inCard(checkingKey, find.text('Link to an existing account')));
+    await useAs(tester, 'An existing account', card: find.byKey(const ValueKey(checkingKey)));
     await tapVisible(tester, find.text('Save links'));
     await revealIn(tester, find.text('Load the list again'));
     expect(shape.writes.where((w) => w.$1.endsWith('/provider-accounts')), hasLength(1));
@@ -295,7 +295,7 @@ void main() {
       tester,
       BankShape(connections: [connection(links: [])])..brokerage = true,
     );
-    await tapVisible(tester, inCard(brokerageKey, find.text('Track as an investment')));
+    await useAs(tester, 'An investment', card: find.byKey(const ValueKey(brokerageKey)));
     expect(
       inCard(
         brokerageKey,
@@ -319,7 +319,7 @@ void main() {
       tester,
       BankShape(connections: [connection(links: [])])..brokerage = true,
     );
-    await tapVisible(tester, inCard(brokerageKey, find.text('Track as an investment')));
+    await useAs(tester, 'An investment', card: find.byKey(const ValueKey(brokerageKey)));
     await tapVisible(tester, inCard(brokerageKey, find.text('Investment')));
     await tester.tap(find.text('A new investment').last);
     await settle(tester);
@@ -462,7 +462,7 @@ void main() {
     testWidgets('keeps an existing debt, offering only those in its currency', (tester) async {
       final shape = BankShape(connections: [connection(links: [])])..listAnswer = loanList();
       await open(tester, shape);
-      await tapVisible(tester, find.text('Track as a loan'));
+      await useAs(tester, 'A loan');
       expect(find.textContaining('Each sync updates the debt’s balance'), findsOneWidget);
       await tapVisible(tester, find.text('A new debt'));
       expect(find.text('Car loan').last, findsOneWidget);
@@ -480,7 +480,7 @@ void main() {
     testWidgets('a new debt asks for its rate and payment, as a Personal loan', (tester) async {
       final shape = BankShape(connections: [connection(links: [])])..listAnswer = loanList();
       await open(tester, shape);
-      await tapVisible(tester, find.text('Track as a loan'));
+      await useAs(tester, 'A loan');
       await tapVisible(tester, find.text('Save links'));
       expect(shape.writes.where((w) => w.$1.endsWith('/links')), isEmpty);
       await tester.enterText(find.widgetWithText(TextFormField, 'Interest rate (APR %)'), '11.9');

@@ -37,7 +37,7 @@ first, or download it again without a password.
 
    ![The Transactions screen with the Import a statement button, beside Move money, circled.](../images/import-a-bank-statement--ledger-button.png)
 
-   You can also select **Import** on an account's row on the **Accounts** screen, which starts the
+   You can also select **More actions**, then **Import**, on an account's row on the **Accounts** screen, which starts the
    import with that account already chosen.
 
 2. Choose the account the statement belongs to, in **Account**.

@@ -7,6 +7,7 @@ import {
   output,
   signal,
 } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { DateOnlyPipe, DateTimePipe, MoneyPipe } from '../../../core/i18n/format.pipes';
@@ -22,12 +23,12 @@ let nextId = 0;
  * What the bank says about a linked account (rules 32 and 32b). When it differs from Budget Owl,
  * one line says both figures: "Bank says … · Budget Owl says …". Opening it lists what was entered
  * that no bank line matches yet, each a link to the row in Transactions, where its usual actions
- * are. Every figure is the server's. Nothing is ever corrected on its own: Correct balance is
- * offered, as before.
+ * are, and under them *Use the bank's balance*. When the two agree only "Synced …" shows. Every
+ * figure is the server's. Nothing is ever corrected on its own: the button opens Correct balance.
  */
 @Component({
   selector: 'app-bank-balance-note',
-  imports: [RouterLink, TranslatePipe, MoneyPipe, DateOnlyPipe, DateTimePipe],
+  imports: [NgTemplateOutlet, RouterLink, TranslatePipe, MoneyPipe, DateOnlyPipe, DateTimePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="bank-note">
@@ -57,6 +58,7 @@ let nextId = 0;
         <div class="gap" [id]="regionId" [hidden]="!open()">
           @if (failed()) {
             <p class="small" role="alert">{{ 'bank.gap.loadFailed' | t }}</p>
+            <ng-container [ngTemplateOutlet]="useBank" />
           } @else if (gap(); as found) {
             @if (found.notAtBank.count > 0) {
               <p class="small muted">{{ 'bank.gap.notAtBank' | t }}</p>
@@ -88,6 +90,7 @@ let nextId = 0;
             } @else {
               <p class="small">{{ 'bank.gap.nothing' | t }}</p>
             }
+            <ng-container [ngTemplateOutlet]="useBank" />
             @if (found.later.count > 0) {
               <p class="small muted">
                 {{ 'bank.gap.later' | t: { date: (found.asOfDate | dateOnly) } }}
@@ -115,7 +118,9 @@ let nextId = 0;
             <p class="small muted" role="status">{{ 'common.loading' | t }}</p>
           }
         </div>
-      } @else if (bank().balance !== undefined) {
+      } @else if (bank().balance !== undefined && !comparable()) {
+        <!-- Only when Budget Owl's figure is not there to compare (a server a release behind):
+             when the two agree, "Synced …" says all there is to say. -->
         <p class="small">
           {{
             'bank.note.balance'
@@ -136,7 +141,14 @@ let nextId = 0;
             {{ (differs() ? 'bank.note.answerFirst' : 'bank.note.questions') | t }}
           </a>
         </p>
-      } @else if (differs() && canWrite()) {
+      }
+    </div>
+
+    <!-- Inside the opened list, under what explains the difference: the fix sits with the reasons
+         rather than as one more button on the row. Not while bank questions are open: answering
+         them may close the gap. -->
+    <ng-template #useBank>
+      @if (bank().openQuestions === 0 && canWrite()) {
         <p>
           <button
             type="button"
@@ -149,7 +161,7 @@ let nextId = 0;
           </button>
         </p>
       }
-    </div>
+    </ng-template>
   `,
   styles: `
     .bank-note p {
@@ -224,6 +236,11 @@ export class BankBalanceNoteComponent {
   protected readonly regionId = `bank-gap-${nextId++}`;
 
   protected readonly asOfDay = computed(() => this.bank().asOfDate ?? this.bank().asOf);
+  /** Budget Owl's figure came with the bank's, so the two can be compared at all. */
+  protected readonly comparable = computed(() => {
+    const { ledgerBalance, difference } = this.bank();
+    return ledgerBalance !== undefined && difference !== undefined;
+  });
   protected readonly differs = computed(() => {
     const { balance, difference, ledgerBalance } = this.bank();
     return (

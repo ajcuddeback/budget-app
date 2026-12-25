@@ -312,6 +312,41 @@ select.input {
   overflow-wrap: anywhere;
 }
 
+/* A two-way choice (#147): the account balance's *Money in it* / *Below zero*, and an
+   investment's *Add money* / *Take money out*. Two pills, the chosen one filled from the primary
+   colour, so it reads the same in both themes and never as the browser's own radio. */
+.two-way {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.two-way-option {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-block-size: 2.75rem;
+  padding-block: var(--space-1);
+  padding-inline: var(--space-3);
+  border: 1px solid var(--field-border);
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.two-way-option.is-chosen {
+  border-color: var(--color-primary);
+  background: color-mix(in srgb, var(--color-primary) 14%, var(--color-surface));
+  font-weight: 600;
+}
+
+.two-way-option input {
+  margin: 0;
+  accent-color: var(--color-primary);
+}
+
 /* ---- alerts ------------------------------------------------------------------------------ */
 
 .alert {

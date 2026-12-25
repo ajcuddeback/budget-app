@@ -19,8 +19,8 @@ These steps are for the web app. The app on your phone has the same screens,
 - You need to be an **Owner** or a **Member**. A **Viewer** can see money moved, but can't move
   any.
 - The investment needs to be in Budget Owl, on the **Investments** tab of **Assets**. See
-  [Track your investments](track-your-investments.md), or link it from your bank with **Track as
-  an investment** in [Link your bank accounts](link-your-bank-accounts.md).
+  [Track your investments](track-your-investments.md), or link it from your bank as **An
+  investment** in [Link your bank accounts](link-your-bank-accounts.md).
 - The account and the investment need to be in the same currency.
 
 ## File a row as money moved

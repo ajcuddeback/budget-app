@@ -53,6 +53,15 @@ void main() {
     expect(find.text(r"These don't explain $4.00 of it."), findsOneWidget);
     expect(find.textContaining('Entered after'), findsOneWidget);
     expect(find.text('And 2 more in Transactions.'), findsOneWidget);
+    // The fix sits under what explains the difference, not on the row.
+    final rest = tester.getTopLeft(find.text(r"These don't explain $4.00 of it.")).dy;
+    final use = find.widgetWithText(TextButton, "Use the bank's balance");
+    expect(use, findsOneWidget);
+    expect(tester.getTopLeft(use).dy, greaterThan(rest));
+    expect(
+      tester.getTopLeft(use).dy,
+      lessThan(tester.getTopLeft(find.textContaining('Entered after')).dy),
+    );
 
     // The ledger is asked to open on that row, where its usual actions are.
     await tapVisible(tester, find.text('Corner Diner'));
@@ -66,6 +75,7 @@ void main() {
     await accounts(
       tester,
       also: (server) => server.intercept = (method, uri, body) {
+        if (uri.path.endsWith('/bank-gap')) return (status: 200, body: gapBody());
         if (!uri.path.endsWith('/preview')) return null;
         asked.add(body);
         return (
@@ -82,6 +92,9 @@ void main() {
         );
       },
     );
+    // Not on the row: under the reasons, once the line is opened (0.8.0).
+    expect(find.widgetWithText(TextButton, "Use the bank's balance"), findsNothing);
+    await tapVisible(tester, find.text(r'Bank says $3,650.00 · Budget Owl says $3,603.40'));
     await tapVisible(tester, find.widgetWithText(TextButton, "Use the bank's balance"));
     await tester.pump(const Duration(seconds: 1));
     await settle(tester);
@@ -95,9 +108,13 @@ void main() {
     expect(find.widgetWithText(TextButton, "Use the bank's balance"), findsNothing);
   });
 
-  testWidgets('a matching balance offers no correction', (tester) async {
+  testWidgets('a matching balance says only when it synced, and offers no correction', (
+    tester,
+  ) async {
     await accounts(tester, difference: '0.0000');
-    await revealIn(tester, find.textContaining(r'Bank balance $3,650.00'));
+    await revealIn(tester, find.textContaining('Synced'));
+    // The two agree, so the bank's figure is not repeated (0.8.0).
+    expect(find.textContaining('Bank balance'), findsNothing);
     expect(find.textContaining('Bank says'), findsNothing);
     expect(find.widgetWithText(TextButton, "Use the bank's balance"), findsNothing);
   });

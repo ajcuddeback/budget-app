@@ -35,6 +35,10 @@ final class BankStatus {
 
   /// A key and the switch on: anything that asks the bank is offered only then.
   bool get usable => configured && enabled;
+
+  /// Whether More lists Banks (0.8.0, the web's rule too): switched on in Admin, or already in use
+  /// here (an answer waiting, or the notice accepted). An older server, with no switch, reads as on.
+  bool get listed => enabled || acknowledged || needsYou > 0;
 }
 
 /// A connection's one state. A value this app does not know (a newer server) is [unknown].

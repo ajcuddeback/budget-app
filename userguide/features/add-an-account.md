@@ -122,7 +122,7 @@ balance by the difference and changes nothing else you have recorded.
 
 ## Change an account
 
-1. Select **Edit** beside the account.
+1. Select **More actions** beside the account, then **Edit**.
 
    The **Edit account** window opens, filled in with what the account says now.
 
@@ -172,7 +172,7 @@ If your keyboard has one and you type it, Budget Owl takes it off the amount and
 **Below zero (overdrawn)**, or on a card **I owe this**, just as the accounts list shows money you owe.
 
 **The balance is out by the same amount on every account.**
-Check the opening balance of the account the difference came from. Select **Edit**, correct
+Check the opening balance of the account the difference came from. Select **More actions**, then **Edit**, correct
 **Opening balance**, and select **Save account**. If the account has been in use for a while, use
 [Correct an account balance](correct-an-account-balance.md) instead, which leaves a record.
 

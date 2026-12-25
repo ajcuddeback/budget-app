@@ -65,14 +65,15 @@ you don't count it twice. See
 
 1. Go to **Accounts**.
 
-   Each linked account shows **Bank balance**, the date it was true, and when it last synced. If
-   the two figures differ, that line becomes **Bank says** and **Budget Owl says**, side by side.
-   To see why they differ first, read
+   Each linked account shows when it last synced. When the bank's balance and Budget Owl's agree,
+   that's all. When they differ, a line says **Bank says** and **Budget Owl says**, side by side.
+
+   ![Accounts showing Everyday Checking with the line Bank says $2,510.15 · Budget Owl says $2,480.15 ringed.](../images/sync-your-bank-and-check-balances--difference.png)
+
+2. Select that line, then **Use the bank's balance** under what it lists.
+
+   The list says why the two differ. Read
    [When your bank and Budget Owl disagree](#when-your-bank-and-budget-owl-disagree).
-
-2. Select **Use the bank's balance**.
-
-   ![Accounts showing Everyday Checking with the line Bank says $2,510.15 · Budget Owl says $2,480.15, and Use the bank's balance ringed.](../images/sync-your-bank-and-check-balances--difference.png)
 
 3. Check the figures in the window that opens.
 
@@ -105,7 +106,7 @@ until a charge posts, it's in your balance but not in the bank's.
    made that no transaction from the bank matches yet, each with its amount. Below them you see
    either **That's the whole difference.** or how much of it they don't explain.
 
-   ![The line opened under Everyday Checking: Lantern Cafe -$18.50 and Fuel Stop -$11.50 under Not at the bank yet, often still pending, and the words That's the whole difference.](../images/sync-your-bank-and-check-balances--gap.png)
+   ![The line opened under Everyday Checking: Lantern Cafe -$18.50 and Fuel Stop -$11.50 under Not at the bank yet, often still pending, the words That's the whole difference, and Use the bank's balance.](../images/sync-your-bank-and-check-balances--gap.png)
 
    Entries dated after the bank's balance date are listed under **Entered after** and that date.
    They aren't in either figure yet.
@@ -128,10 +129,10 @@ Nothing here changes your balance on its own.
 
 The same figures are under each linked account on **Accounts**, and on a card's page. Tap
 **Bank says … · Budget Owl says …** to open the same list, and tap an entry to open it in
-**Transactions**. **Use the bank's balance** opens **Correct balance** filled in. **Sync now** is
+**Transactions**. **Use the bank's balance**, under the list, opens **Correct balance** filled in. **Sync now** is
 under **More**, then **Bank connections**, with its limit written below the buttons.
 
-![The app's Accounts tab with Bank says $3,650.00 · Budget Owl says $3,603.40 and Use the bank's balance under Everyday Checking.](../images/sync-your-bank-and-check-balances--phone.png)
+![The app's Accounts tab with Bank says $3,650.00 · Budget Owl says $3,603.40 under Everyday Checking.](../images/sync-your-bank-and-check-balances--phone.png)
 
 ![The line opened in the app: Corner Diner not at the bank yet, These don't explain $4.00 of it, and one entry under Entered after Aug 20, 2026.](../images/sync-your-bank-and-check-balances--phone-gap.png)
 

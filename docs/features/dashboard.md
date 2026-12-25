@@ -127,7 +127,11 @@ caller's membership, and are what the linked pages already call. **No server cha
   `section` named by its `h2`, and the heading is the link to the card's page.
 - **The nav is the phone's tabs (#91):** Home, Transactions, Budget, Accounts and **More**, on one
   row at every width. More is a `<details>` menu with every other page in the phone's More order
-  (Check-in first, Admin only for the instance admin, What's new last). It closes on Escape (focus
+  (Check-in first, Admin only for the instance admin, What's new last). **Banks** is listed only where
+  bank connections are in use (0.8.0, the phone's rule too): `GET /api/bank-connections/status`, read
+  at sign-in and each time More opens, says the Admin switch is on (or has no switch: an older
+  server), the notice was accepted, or a bank question is waiting. Net worth (Home's card, Assets)
+  and Import (Transactions, each account's menu) are reached from their pages, not More. It closes on Escape (focus
   back on More), on a click outside and on navigation, and More is underlined while one of its pages
   is open. Sixteen links on two rows hid the Planner.
 - **Desktop (from 48rem, the debt plan's breakpoint):** two columns. Left: Check-in (full width

@@ -3,6 +3,7 @@ import { mockApi, type MockSession } from '../../helpers/mock-api.js';
 import { DEBT_API } from '../../fixtures/debt-api.generated.js';
 import { mockBank, type BankOptions } from '../../helpers/mock-bank.js';
 import { expect, test } from '../../helpers/ui-test.js';
+import { openAccountMenu } from '../../helpers/account-menu.js';
 
 /**
  * Bank connections on the web: `docs/features/bank-connections.md`.
@@ -42,8 +43,8 @@ async function connectLinkSync(page: Page, ui: Ui, tag: string) {
   await expect(page.getByRole('heading', { name: 'Link accounts' })).toBeVisible();
   const cards = page.locator('app-bank-link-card');
   await expect(cards).toHaveCount(3);
-  await cards.nth(0).getByLabel('Link to an existing account').check();
-  await cards.nth(1).getByLabel('Create a new account').check();
+  await cards.nth(0).getByLabel('Use it as').selectOption('LINK');
+  await cards.nth(1).getByLabel('Use it as').selectOption('CREATE');
   await cards.nth(1).getByLabel('Type').selectOption('SAVINGS');
   await expect(page.getByText('Vaults not listed?')).toBeVisible();
   await check(ui, `bank-link-accounts-${tag}`);
@@ -184,7 +185,7 @@ async function newCard(page: Page, ui: Ui, tag: string) {
   const cards = page.locator('app-bank-link-card');
   await expect(cards).toHaveCount(4);
   const card = cards.nth(3);
-  await card.getByLabel('Create a new account').check();
+  await card.getByLabel('Use it as').selectOption('CREATE');
   await card.getByLabel('Type').selectOption('CREDIT_CARD');
   const figure = card.getByLabel('Owed when you started');
   await expect(figure).toHaveValue('523.10');
@@ -194,7 +195,7 @@ async function newCard(page: Page, ui: Ui, tag: string) {
 
   // Another account the bank shows with money in it, marked below zero without a minus key.
   const savings = cards.nth(1);
-  await savings.getByLabel('Create a new account').check();
+  await savings.getByLabel('Use it as').selectOption('CREATE');
   await savings.getByLabel('Type').selectOption('CHECKING');
   await expect(savings.getByRole('radio', { name: 'Money in it' })).toBeChecked();
   await savings.getByRole('radio', { name: 'Below zero (overdrawn)' }).check();
@@ -283,7 +284,7 @@ async function trackLoan(page: Page, ui: Ui, tag: string) {
   const calls = await start(page, { loans: true });
   await page.goto('/bank-connections/bcn-1/accounts');
   const loan = page.locator('app-bank-link-card').nth(3);
-  await loan.getByLabel('Track as a loan').check();
+  await loan.getByLabel('Use it as').selectOption('LOAN');
   await expect(loan.getByLabel('Monthly payment')).toBeVisible();
   await loan.getByLabel('Interest rate (APR %)').fill('6.4');
   await loan.getByLabel('Monthly payment').fill('342');
@@ -466,7 +467,7 @@ test.describe('bank connections, other people and other servers', () => {
     await page.getByLabel('SimpleFIN setup token').fill('aW52ZW50ZWQ=');
     await page.getByRole('button', { name: 'Connect', exact: true }).click();
     const card = page.locator('app-bank-link-card').nth(1);
-    await card.getByLabel('Link to an existing account').check();
+    await card.getByLabel('Use it as').selectOption('LINK');
     const account = card.getByLabel('Account', { exact: true });
     await account.selectOption('acc-0002');
     await expect(
@@ -512,8 +513,8 @@ test.describe('bank connections, other people and other servers', () => {
     await page
       .locator('app-bank-link-card')
       .nth(0)
-      .getByLabel('Link to an existing account')
-      .check();
+      .getByLabel('Use it as')
+      .selectOption('LINK');
     await page.getByRole('button', { name: 'Save links' }).click();
     await expect(
       page.getByRole('heading', { name: 'Some rows stayed where they were' }),
@@ -545,6 +546,7 @@ test.describe('bank connections, other people and other servers', () => {
     await start(page, { refuseDelete: true });
     await page.goto('/accounts');
     // Berlin Savings is empty, so Delete is offered; the server still refuses a linked account.
+    await openAccountMenu(page, 'Berlin Savings');
     await page.getByRole('button', { name: /^Delete Berlin Savings/ }).click();
     await page.getByRole('dialog').getByRole('button', { name: 'Delete' }).click();
     await expect(

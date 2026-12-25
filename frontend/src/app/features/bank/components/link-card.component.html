@@ -17,55 +17,30 @@
   @if (elsewhereLinked()) {
     <p class="card-note">{{ 'bank.link.elsewhere' | t }}</p>
   } @else {
-    <fieldset class="choices">
-      <legend class="visually-hidden">
-        {{ 'bank.link.choice' | t: { name: account().name } }}
-      </legend>
-      @if (account().currency !== null) {
-        <label class="checkbox">
-          <input
-            type="radio"
-            formControlName="action"
-            [attr.name]="id() + '-action'"
-            value="LINK"
-          />
-          {{ 'bank.link.LINK' | t }}
+    @if (account().currency !== null) {
+      <!-- One choice per account (0.8.0): a dropdown rather than five radios. Its follow-up
+           fields appear under it. The request is the same as before. -->
+      <div class="field choice">
+        <label [for]="id() + '-action'" [id]="id() + '-action-label'">
+          {{ 'bank.link.useAs' | t }}
         </label>
-        <label class="checkbox">
-          <input
-            type="radio"
-            formControlName="action"
-            [attr.name]="id() + '-action'"
-            value="CREATE"
-          />
-          {{ 'bank.link.CREATE' | t }}
-        </label>
-        <label class="checkbox">
-          <input
-            type="radio"
-            formControlName="action"
-            [attr.name]="id() + '-action'"
-            value="INVEST"
-          />
-          {{ 'bank.link.INVEST' | t }}
-        </label>
-        <label class="checkbox">
-          <input
-            type="radio"
-            formControlName="action"
-            [attr.name]="id() + '-action'"
-            value="LOAN"
-          />
-          {{ 'bank.link.LOAN' | t }}
-        </label>
-      } @else {
-        <p class="field-hint">{{ 'bank.link.noCurrency' | t }}</p>
-      }
-      <label class="checkbox">
-        <input type="radio" formControlName="action" [attr.name]="id() + '-action'" value="SKIP" />
-        {{ 'bank.link.SKIP' | t }}
-      </label>
-    </fieldset>
+        <!-- Named with the card's title too, so "Use it as" is never heard without the account. -->
+        <select
+          class="input"
+          formControlName="action"
+          [id]="id() + '-action'"
+          [attr.aria-labelledby]="id() + '-action-label ' + id() + '-title'"
+        >
+          <option value="SKIP">{{ 'bank.link.SKIP' | t }}</option>
+          <option value="LINK">{{ 'bank.link.option.LINK' | t }}</option>
+          <option value="CREATE">{{ 'bank.link.option.CREATE' | t }}</option>
+          <option value="INVEST">{{ 'bank.link.option.INVEST' | t }}</option>
+          <option value="LOAN">{{ 'bank.link.option.LOAN' | t }}</option>
+        </select>
+      </div>
+    } @else {
+      <p class="field-hint">{{ 'bank.link.noCurrency' | t }}</p>
+    }
 
     @if (action() === 'SKIP') {
       @if (account().linkId) {

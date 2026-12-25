@@ -120,8 +120,10 @@ void main() {
       final server = FixtureServer.load('assets', state: state)..history = history;
       final phone = TestPhone(server: server)..signedIn(who);
       await pumpApp(tester, phone);
+      // Net worth is not listed under More (0.8.0): Assets' button is a way in, as on the web.
       await tapVisible(tester, find.text('More'));
-      await tapVisible(tester, find.text('Net worth').last);
+      await tapVisible(tester, find.text('Assets'));
+      await tapVisible(tester, find.widgetWithText(OutlinedButton, 'Net worth'));
       return server;
     }
 

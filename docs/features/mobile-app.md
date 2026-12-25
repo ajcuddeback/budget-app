@@ -203,10 +203,17 @@ The one new API route. Public, so the app can identify a server before anyone si
 Each screen follows its feature doc and the design's 390-wide artboards. Bottom navigation holds
 **Home, Transactions, Budget, Accounts, More**, and sign-in lands on Home (`dashboard.md`, Phone).
 *More* lists **Check-in** first (`/more/check-in`; Home's card is its everyday way in), then the
-rest in the web's order: Debt plan, Goals, Assets, Net worth, Envelopes, Categories, Insights, Import,
-Household, Devices, Preferences, and Admin for an instance administrator, then About: this app's
+rest in the web's order: Debt plan, Goals, Assets, Envelopes, Categories, Insights, Import,
+Household, Devices, Bank connections, Preferences, and Admin for an instance administrator, then About: this app's
 version (`lib/core/config/app_version.dart`) and, for the administrator only, the server's, read
 from `GET /api/admin/instance` — `/api/meta` names no build (ADR-0042).
+**Net worth** has a route (`/more/net-worth`) but no line under More (0.8.0, as on the web): Home's
+Net worth card and Assets' **Net worth** button open it (`Destination.listed`). **Bank connections**
+is listed only where bank connections are in use, the web's rule: the status call says the Admin
+switch is on (or an older server, which has no switch), the person accepted the notice, or a bank
+question is waiting (`BankStatus.listed`). Administrators reach the switch through Admin either way.
+**Import** stays under More on the phone: unlike the web, Transactions and Accounts have no Import
+button there, and a file shared to the app opens it.
 
 | Area | Feature doc | Notes for mobile |
 |---|---|---|

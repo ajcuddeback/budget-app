@@ -107,7 +107,10 @@ It uses your own SimpleFIN account, can only read, and your instance talks to Si
    disable the old one at SimpleFIN if the owner did not claim it).
 6. **Connecting creates and changes nothing.** It leads to **Link accounts**, which lists every
    account SimpleFIN returns: bank name, account name, last four (only if the name ends in them),
-   bank balance. Each gets one of:
+   bank balance. Each gets one of, chosen in one **Use it as** dropdown per account (0.8.0; its
+   follow-up fields appear under it, and an account in a currency Budget Owl does not hold shows
+   only that sentence, with no dropdown): **Don't sync** (the default), **An existing account**
+   (`LINK`), **A new account** (`CREATE`), **An investment** (`INVEST`) or **A loan** (`LOAN`).
    - **Link to an existing account**: same currency, not archived;
    - **Create a new account**: the user picks the type from the existing account types, because
      SimpleFIN does not reliably report one. Name, last four and opening balance are prefilled and
@@ -260,7 +263,10 @@ It uses your own SimpleFIN account, can only read, and your instance talks to Si
     bank's line), **New one** (written as a new row), **Skip** (never written, never asked again).
     As in file import, a recorded row that already has an `external_id` or came from an import is
     never adopted, so only **New one** and **Skip** are offered for it. There is no batch, so
-    nothing here has an "undo"; delete the row instead.
+    nothing here has an "undo"; delete the row instead. On screen (0.8.0) a question is two compact
+    boxes and no title above them: *From the bank, in {account}* with payee · date · amount on one
+    line, and *Already entered* (or *You recorded*) with the same line, then the amount change and
+    the reason lines, then the answers.
 24. **An unanswered question stays held and never writes itself**, even if the row it resembled is
     later edited or deleted (the question then offers New one and Skip). Each sync does not ask it
     again. The match is re-derived when answered; if it changed, `409 bank-match-stale`.
@@ -829,10 +835,13 @@ Web and phone ship every screen, with existing components and tokens.
 
 ### On the phone, as built
 
-- **More → Bank connections**, listed only when the server answers the status call, so an older
-  server shows nothing new. Link accounts and the setup token open as full-screen sheets.
-- The bank balance, difference and **Use the bank's balance** (opens Correct balance filled with the bank's figure and date) sit
-  under the account's row in Accounts, and on a card's page. Synced ledger rows say *Synced*.
+- **More → Bank connections**, listed only where bank connections are in use (0.8.0, the web's
+  rule for **Banks** too): the status call says the Admin switch is on (absent on an older server,
+  read as on), the notice was accepted, or a question is waiting. No status (a server without
+  bank connections) lists nothing. Link accounts and the setup token open as full-screen sheets.
+- The last sync, the difference and, under the opened reasons, **Use the bank's balance** (opens
+  Correct balance filled with the bank's figure and date) sit under the account's row in Accounts,
+  and on a card's page. When the two agree only *Synced …* shows. Synced ledger rows say *Synced*.
 - "Same one?" is on Bank connections and in the check-in: under *Needs you* in step 1, or its own
   card when the server sends no step 1. **Skip** asks first.
 - The words are the web's `bank.` keys; the phone adds a few of its own.
