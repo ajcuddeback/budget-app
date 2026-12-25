@@ -349,7 +349,8 @@
         "planLink" : null,
         "splits" : [ ],
         "tags" : [ ],
-        "investment" : null
+        "investment" : null,
+        "debtPayment" : null
       }, {
         "id" : "txn-2026-08-19-everyday-checking-18-5000",
         "accountId" : "acc-everyday-checking",
@@ -379,7 +380,8 @@
         "planLink" : null,
         "splits" : [ ],
         "tags" : [ ],
-        "investment" : null
+        "investment" : null,
+        "debtPayment" : null
       }, {
         "id" : "txn-2026-06-14-everyday-checking-640-0000",
         "accountId" : "acc-everyday-checking",
@@ -409,7 +411,8 @@
         "planLink" : null,
         "splits" : [ ],
         "tags" : [ ],
-        "investment" : null
+        "investment" : null,
+        "debtPayment" : null
       } ],
       "pageTotal" : "-714.5000",
       "pageTotalCurrency" : "USD",
@@ -1077,7 +1080,8 @@
         "planLink" : null,
         "splits" : [ ],
         "tags" : [ ],
-        "investment" : null
+        "investment" : null,
+        "debtPayment" : null
       }, {
         "id" : "txn-2026-08-19-everyday-checking-18-5000",
         "accountId" : "acc-everyday-checking",
@@ -1107,7 +1111,8 @@
         "planLink" : null,
         "splits" : [ ],
         "tags" : [ ],
-        "investment" : null
+        "investment" : null,
+        "debtPayment" : null
       }, {
         "id" : "txn-2026-06-14-everyday-checking-640-0000",
         "accountId" : "acc-everyday-checking",
@@ -1137,7 +1142,8 @@
         "planLink" : null,
         "splits" : [ ],
         "tags" : [ ],
-        "investment" : null
+        "investment" : null,
+        "debtPayment" : null
       } ],
       "pageTotal" : "-714.5000",
       "pageTotalCurrency" : "USD",
@@ -1839,7 +1845,8 @@
         "planLink" : null,
         "splits" : [ ],
         "tags" : [ ],
-        "investment" : null
+        "investment" : null,
+        "debtPayment" : null
       }, {
         "id" : "txn-2026-08-19-everyday-checking-18-5000",
         "accountId" : "acc-everyday-checking",
@@ -1869,7 +1876,8 @@
         "planLink" : null,
         "splits" : [ ],
         "tags" : [ ],
-        "investment" : null
+        "investment" : null,
+        "debtPayment" : null
       }, {
         "id" : "txn-2026-06-14-everyday-checking-640-0000",
         "accountId" : "acc-everyday-checking",
@@ -1899,7 +1907,8 @@
         "planLink" : null,
         "splits" : [ ],
         "tags" : [ ],
-        "investment" : null
+        "investment" : null,
+        "debtPayment" : null
       } ],
       "pageTotal" : "-714.5000",
       "pageTotalCurrency" : "USD",
@@ -2576,7 +2585,8 @@
         "planLink" : null,
         "splits" : [ ],
         "tags" : [ ],
-        "investment" : null
+        "investment" : null,
+        "debtPayment" : null
       }, {
         "id" : "txn-2026-08-19-everyday-checking-18-5000",
         "accountId" : "acc-everyday-checking",
@@ -2606,7 +2616,8 @@
         "planLink" : null,
         "splits" : [ ],
         "tags" : [ ],
-        "investment" : null
+        "investment" : null,
+        "debtPayment" : null
       }, {
         "id" : "txn-2026-06-14-everyday-checking-640-0000",
         "accountId" : "acc-everyday-checking",
@@ -2636,7 +2647,8 @@
         "planLink" : null,
         "splits" : [ ],
         "tags" : [ ],
-        "investment" : null
+        "investment" : null,
+        "debtPayment" : null
       } ],
       "pageTotal" : "-714.5000",
       "pageTotalCurrency" : "USD",
@@ -3313,7 +3325,8 @@
         "planLink" : null,
         "splits" : [ ],
         "tags" : [ ],
-        "investment" : null
+        "investment" : null,
+        "debtPayment" : null
       }, {
         "id" : "txn-2026-08-19-everyday-checking-18-5000",
         "accountId" : "acc-everyday-checking",
@@ -3343,7 +3356,8 @@
         "planLink" : null,
         "splits" : [ ],
         "tags" : [ ],
-        "investment" : null
+        "investment" : null,
+        "debtPayment" : null
       }, {
         "id" : "txn-2026-06-14-everyday-checking-640-0000",
         "accountId" : "acc-everyday-checking",
@@ -3373,7 +3387,8 @@
         "planLink" : null,
         "splits" : [ ],
         "tags" : [ ],
-        "investment" : null
+        "investment" : null,
+        "debtPayment" : null
       } ],
       "pageTotal" : "-714.5000",
       "pageTotalCurrency" : "USD",
@@ -4047,7 +4062,8 @@
         "planLink" : null,
         "splits" : [ ],
         "tags" : [ ],
-        "investment" : null
+        "investment" : null,
+        "debtPayment" : null
       }, {
         "id" : "txn-2026-08-19-everyday-checking-18-5000",
         "accountId" : "acc-everyday-checking",
@@ -4077,7 +4093,8 @@
         "planLink" : null,
         "splits" : [ ],
         "tags" : [ ],
-        "investment" : null
+        "investment" : null,
+        "debtPayment" : null
       }, {
         "id" : "txn-2026-06-14-everyday-checking-640-0000",
         "accountId" : "acc-everyday-checking",
@@ -4107,7 +4124,8 @@
         "planLink" : null,
         "splits" : [ ],
         "tags" : [ ],
-        "investment" : null
+        "investment" : null,
+        "debtPayment" : null
       } ],
       "pageTotal" : "-714.5000",
       "pageTotalCurrency" : "USD",
@@ -4781,7 +4799,8 @@
         "planLink" : null,
         "splits" : [ ],
         "tags" : [ ],
-        "investment" : null
+        "investment" : null,
+        "debtPayment" : null
       }, {
         "id" : "txn-2026-08-19-everyday-checking-18-5000",
         "accountId" : "acc-everyday-checking",
@@ -4811,7 +4830,8 @@
         "planLink" : null,
         "splits" : [ ],
         "tags" : [ ],
-        "investment" : null
+        "investment" : null,
+        "debtPayment" : null
       }, {
         "id" : "txn-2026-06-14-everyday-checking-640-0000",
         "accountId" : "acc-everyday-checking",
@@ -4841,7 +4861,8 @@
         "planLink" : null,
         "splits" : [ ],
         "tags" : [ ],
-        "investment" : null
+        "investment" : null,
+        "debtPayment" : null
       } ],
       "pageTotal" : "-714.5000",
       "pageTotalCurrency" : "USD",
@@ -5465,7 +5486,8 @@
         "planLink" : null,
         "splits" : [ ],
         "tags" : [ ],
-        "investment" : null
+        "investment" : null,
+        "debtPayment" : null
       }, {
         "id" : "txn-2026-08-19-everyday-checking-18-5000",
         "accountId" : "acc-everyday-checking",
@@ -5495,7 +5517,8 @@
         "planLink" : null,
         "splits" : [ ],
         "tags" : [ ],
-        "investment" : null
+        "investment" : null,
+        "debtPayment" : null
       }, {
         "id" : "txn-2026-06-14-everyday-checking-640-0000",
         "accountId" : "acc-everyday-checking",
@@ -5525,7 +5548,8 @@
         "planLink" : null,
         "splits" : [ ],
         "tags" : [ ],
-        "investment" : null
+        "investment" : null,
+        "debtPayment" : null
       } ],
       "pageTotal" : "-714.5000",
       "pageTotalCurrency" : "USD",
@@ -6229,7 +6253,8 @@
         "planLink" : null,
         "splits" : [ ],
         "tags" : [ ],
-        "investment" : null
+        "investment" : null,
+        "debtPayment" : null
       }, {
         "id" : "txn-2026-08-19-everyday-checking-18-5000",
         "accountId" : "acc-everyday-checking",
@@ -6259,7 +6284,8 @@
         "planLink" : null,
         "splits" : [ ],
         "tags" : [ ],
-        "investment" : null
+        "investment" : null,
+        "debtPayment" : null
       }, {
         "id" : "txn-2026-06-14-everyday-checking-640-0000",
         "accountId" : "acc-everyday-checking",
@@ -6289,7 +6315,8 @@
         "planLink" : null,
         "splits" : [ ],
         "tags" : [ ],
-        "investment" : null
+        "investment" : null,
+        "debtPayment" : null
       } ],
       "pageTotal" : "-714.5000",
       "pageTotalCurrency" : "USD",
