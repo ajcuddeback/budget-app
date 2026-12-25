@@ -446,7 +446,7 @@ that, all linking and none writing a second transaction or moving a balance (ADR
   At most one candidate is `suggested`, first in the list: a charge rule for the payee and account
   whose bill's nearest unpaid occurrence fits the amount (`RULE_MATCH`), else the only bill whose
   name is the payee's (`NAME_MATCH`, #115: whole words, so `SPOTIFY AB` is `Spotify` and `ENT` is not
-  `Entergy`; two active bills named alike suggest nothing, even when only one has anything due near the date, which is the same question Mark paid's picker asks (0.8.0); a monthly bill counts once, not once per
+  `Entergy`; two active bills named alike suggest nothing, even when only one has anything due near the date, which is the same question Mark paid's picker asks (0.8.0). "Active" here means neither retired nor ended: a bill whose end date is before today (the instance's date) does not count, so a payee "Gym" suggests the new "The Gym" once the old "Gym" has ended (bill names are unique in a household, so the new bill needs another name; owner's decision, 0.8.0); a monthly bill counts once, not once per
   month). **Never the amount alone** (`AMOUNT_MATCH` was dropped in 0.6.4: in the owner's case it
   picked TECO for a $65 payment to ENT). "Fits" is the check-in's test: exact for a fixed bill,
   within the tolerance for one that varies, judged on the terms in force on the due date; it stays
@@ -696,14 +696,14 @@ half, all additive:
   from a file was recorded a second time. Each row of `transaction-candidates` now carries an
   optional `suggestedBy`, on at most one row: the nearest a **charge rule** ties to this bill
   (`RULE_MATCH`, its payee and account, and the amount fits the occurrence as the check-in judges it)
-  or, with none, the nearest whose **payee is named like this bill and like no other active bill**
+  or, with none, the nearest whose **payee is named like this bill and like no other active bill** (retired and ended bills do not count)
   (`NAME_MATCH`, `NameMatch`'s whole words). Never the amount alone, the same rule as the form's
   suggestion; an occurrence that is not open (settled with a transaction) suggests nothing. The rows
   keep their order, nearest first. **`GET /api/income/{id}/paychecks/{payDate}/deposit-candidates`**
   is the same list for a paycheck: money in, in the household's currency, owned by nothing (the
   very predicate What's left uses), not a transfer leg or balance correction, within 14 days either
   side, at most 50, `accountId` optional; `suggestedBy` is only `NAME_MATCH` (money in has no charge
-  rules), by the source's name against the other active sources'. It replaces the clients' own
+  rules), by the source's name against the other active sources' (retired ones do not count). It replaces the clients' own
   filtering of one ledger page, which offered a deposit a goal or a cash-back owned and missed rows
   past that page. Any member may read both; a bill, source or account that is not the household's is
   `404`; the date is in 1900–9999 or a `400`. They write nothing: a chosen row is linked through the
@@ -1474,7 +1474,7 @@ as **Retire** with **Restore** beside the retired list; deleting is separate, de
   auto-attach on create and on import (tolerance, other account, paid and skipped never touched).
   The recorded-row pickers (#115, 0.8.0): the nearest row named like the bill is `suggestedBy`
   and a same-amount stranger is not; a charge-rule row that fits beats a nearer name match, and one
-  that does not fit is no reason; a payee named like two bills suggests neither; linking the
+  that does not fit is no reason; a payee named like two bills suggests neither, and a bill that has ended does not share its name with a new one; linking the
   suggested row (bill or paycheck) leaves the row count and the account balance unchanged and drops
   it from the list; the deposit list leaves out money out, another currency and rows past 14 days;
   both lists are members-only and never reach another household.
