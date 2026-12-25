@@ -318,23 +318,24 @@ public class TransactionService {
         // what lets an amount be re-stated without the caller naming a currency.
         Account account = requireAccount(transaction.accountId(), householdId);
         holdIfCard(householdId, account);
+        // The row's own lock, after the account's (accounts, then transactions): what owns the row
+        // (a debt payment linking it, #170) is read while nobody can link or unlink it.
+        transactions.findByIdAndHouseholdIdForUpdate(transactionId, householdId);
 
         LocalDate previousDate = transaction.date();
         BigDecimal previousAmount = transaction.amount();
         UUID previousPayee = transaction.payeeId().orElse(null);
 
         if (changes.date() != null) {
-            if (!YearMonth.from(changes.date()).equals(YearMonth.from(previousDate))) {
-                // The payment's month is its interest month and its planned extra's (#170).
-                requireNotADebtPaymentsMoney(householdId, transaction);
-            }
+            // The payment's month is its interest month and its planned extra's (#170).
+            splits.requireMonthKept(transaction, changes.date());
             transaction.on(changes.date());
         }
         if (changes.amount() != null) {
             Money amount = money(changes.amount(), account.currency());
             if (amount.amount().compareTo(transaction.amount()) != 0) {
                 requireNotPaidCardItem(householdId, transaction);
-                requireNotADebtPaymentsMoney(householdId, transaction);
+                splits.requireNotADebtPaymentsMoney(transaction);
             }
             // Cash back is money arriving (#148): a cash back's row stays above zero, or it
             // would be earned spending. V76's trigger is the backstop.
@@ -806,6 +807,7 @@ public class TransactionService {
                     Map.of("field", "answer"));
         }
         requireNotPaidCardItem(householdId, transaction);
+        splits.requireNotADebtPaymentsMoney(transaction);
         transaction.correctAmount(corrected, account.currency());
         keepEntryInStep(
                 householdId,
@@ -1023,22 +1025,6 @@ public class TransactionService {
      * payment is the way back. {@code V25}'s trigger and foreign key say the same for every other
      * path.
      */
-    /**
-     * Refuses a new amount, sign or month on a row a debt payment names as its money (#170, "Match
-     * to a bill or debt"): the payment is that amount on that day, and the row would no longer be
-     * what it records. A row the payment recorded itself follows the payment instead, as before.
-     *
-     * @throws ConflictException {@code transaction-pays-a-debt}
-     */
-    private void requireNotADebtPaymentsMoney(UUID householdId, Transaction transaction) {
-        if (debtPayments.findSettling(householdId, List.of(transaction.id())).stream()
-                .anyMatch(settling -> !settling.recordedTransaction())) {
-            throw new ConflictException(
-                    ErrorCode.TRANSACTION_PAYS_A_DEBT,
-                    "a debt payment counts this transaction; remove the payment to change it");
-        }
-    }
-
     private void requireNotPaidCardItem(UUID householdId, Transaction transaction) {
         if (!cardItems.paymentsOf(householdId, List.of(transaction.id())).isEmpty()) {
             throw new ConflictException(

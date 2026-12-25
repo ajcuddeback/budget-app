@@ -1404,6 +1404,17 @@ or month."*). Payee, category, note, status and a date in the same month stay ed
 correction of the payment is checked against the row after both its changes, so a bigger amount or a
 move to a smaller row is `400 more-than-the-row`, as a log is.
 
+**One guard holds it** (`TransactionSplits.requireNotADebtPaymentsMoney`, `requireMonthKept`, and
+`requireAmountKept`, which every writer that re-states a row's amount already asks), so every way a
+row could change under its payment is refused the same way: a ledger edit, the bank's *Same one?*
+amount (`takeBankAmount`), pairing two rows into a transfer by hand (`409 transaction-pays-a-debt`)
+or any other way a row becomes a transfer leg (`TransferService.asLeg`), and the import's pairing,
+which never offers such a row (`ImportLedgerRepository.findUnpairedBetween`; the bank's auto-pair
+already leaves out every owned row). An import's *Same one* keeps such a row's month: the
+statement's day is taken only within it. The edit reads ownership under the row's lock (taken after
+the account's), linking a row moves its version so an edit read before the link is refused as
+stale, and a correction locks the row its payment names before the debt.
+
 **Count the extra** (in the one *Needs you*). When a money-out row matches a debt's bill by its
 statement name (#163), its amount is **above the top of the bill's range**, and the row's month has a
 planned extra for that debt with something left, the bill's usual out-of-range question is asked as

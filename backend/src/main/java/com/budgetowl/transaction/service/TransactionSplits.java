@@ -112,7 +112,44 @@ public class TransactionSplits {
      */
     public void requireAmountKept(Transaction transaction, Money amount) {
         if (transaction.amount().compareTo(amount.amount()) != 0) {
+            requireNotADebtPaymentsMoney(transaction);
             requireNotSplit(transaction);
+        }
+    }
+
+    /**
+     * Whether a debt payment names this row as its money (#170, "Match to a bill or debt"), so its
+     * amount, its sign and its month are the payment's. A row a payment recorded itself is not:
+     * that payment keeps the row in step with it.
+     */
+    public boolean paysADebt(Transaction transaction) {
+        return splits.isDebtPayment(transaction.householdId(), transaction.id());
+    }
+
+    /**
+     * Refuses anything that would give a row a debt payment names a new amount or sign, or make it
+     * something else (a transfer leg): <b>the one guard every such write asks</b>, so the next one
+     * cannot forget it. The caller holds the row's lock.
+     *
+     * @throws ConflictException {@code transaction-pays-a-debt}
+     */
+    public void requireNotADebtPaymentsMoney(Transaction transaction) {
+        if (paysADebt(transaction)) {
+            throw new ConflictException(
+                    ErrorCode.TRANSACTION_PAYS_A_DEBT,
+                    "a debt payment counts this transaction; remove the payment to change it");
+        }
+    }
+
+    /**
+     * Refuses moving a row a debt payment names into another month: the payment's month is its
+     * interest month and its planned extra's. A day in the same month is no change to it.
+     *
+     * @throws ConflictException {@code transaction-pays-a-debt}
+     */
+    public void requireMonthKept(Transaction transaction, java.time.LocalDate date) {
+        if (!java.time.YearMonth.from(date).equals(java.time.YearMonth.from(transaction.date()))) {
+            requireNotADebtPaymentsMoney(transaction);
         }
     }
 

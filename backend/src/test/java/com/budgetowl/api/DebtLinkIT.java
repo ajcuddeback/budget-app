@@ -325,6 +325,39 @@ class DebtLinkIT extends ImportApiTestBase {
     }
 
     @Test
+    void a_linked_row_is_never_paired_into_a_transfer_and_linking_moves_its_version() {
+        // Delta review: a leg's amount and date follow the transfer, which would reopen M2.
+        Home h = home(false);
+        UUID row = charge(h, DUE, "-50.00", "Acme Auto");
+        long before = ledgerRow(h, row).get("version").asLong();
+        assertThat(link(h.client(), h.loan(), row, "50.00", "").status()).isEqualTo(201);
+        long after = ledgerRow(h, row).get("version").asLong();
+        assertThat(after).as("an edit read before the link is stale").isGreaterThan(before);
+        ApiResponse stale =
+                h.client()
+                        .patch(
+                                "/api/transactions/" + row,
+                                "{\"version\":%d,\"note\":\"x\"}".formatted(before));
+        assertRefused(stale, 409, "stale-version");
+
+        UUID savings = createAccount(h.client(), "Savings", null);
+        UUID incoming = createTransaction(h.client(), savings, DUE.toString(), "50.00", null);
+        ApiResponse paired =
+                h.client()
+                        .post(
+                                "/api/transactions/" + row + "/pair",
+                                "{\"withTransactionId\":\"%s\",\"version\":%d,\"withVersion\":%d}"
+                                        .formatted(
+                                                incoming,
+                                                after,
+                                                ledgerRow(h, incoming).get("version").asLong()));
+
+        assertRefused(paired, 409, "transaction-pays-a-debt");
+        assertThat(ledgerRow(h, row).get("transferGroupId").isNull()).isTrue();
+        assertThat(ledgerRow(h, incoming).get("transferGroupId").isNull()).isTrue();
+    }
+
+    @Test
     void a_correction_is_checked_against_the_row_after_both_changes() {
         // Security review L1: a bigger amount, or the payment moved to a smaller row, is refused.
         Home h = home(false);

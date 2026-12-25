@@ -257,6 +257,8 @@ public class DebtPaymentService {
         payment.annotate(requested.note());
         if (linkedRow != null) {
             payment.settledBy(link(linkedRow.id(), household.id(), payment.id()));
+            // The row's version moves: an edit read before the link is refused as stale (#170).
+            linkedRow.touch();
         }
         if (bankRow != null) {
             if (!links.requireAccount(bankRow.accountId(), household.id())
@@ -450,11 +452,28 @@ public class DebtPaymentService {
             UUID actorId, UUID debtId, UUID paymentId, PaymentChanges changes) {
         HouseholdMember membership = memberships.requireWriteAccess(actorId);
         Household household = membership.household();
+        // Rows before the debt (the lock order): the row the payment names now, read without a
+        // lock only to learn which to take, so the after-check below (#170) runs while nobody can
+        // change the row; and the row a correction re-points it at.
+        UUID namedBefore =
+                payments.findOne(household.id(), debtId, paymentId)
+                        .filter(found -> !found.recordedTransaction())
+                        .flatMap(DebtPayment::transactionId)
+                        .orElse(null);
+        if (namedBefore != null) {
+            links.lockTransaction(namedBefore, household.id());
+        }
         if (changes.transactionId() instanceof Change.SetTo<UUID> linking) {
             links.lockTransaction(linking.value(), household.id());
         }
         Debt debt = lock(debtId, household.id());
         DebtPayment payment = requirePayment(household.id(), debt.id(), paymentId);
+        if (!payment.recordedTransaction()
+                && !Objects.equals(payment.transactionId().orElse(null), namedBefore)) {
+            // Re-pointed by someone else between the read and the debt's lock: try again.
+            throw new ConflictException(
+                    ErrorCode.STALE_VERSION, "the payment changed since it was read");
+        }
         requireNotFromACardPayment(payment);
         requireOnlyANoteOnABankCorrection(payment, changes);
         Currency currency = debt.currency();
@@ -533,9 +552,7 @@ public class DebtPaymentService {
             case Change.SetTo<UUID> settled ->
                     payment.settledBy(
                             link(
-                                    links.requireSpendingRow(
-                                                    settled.value(), household.id(), currency)
-                                            .id(),
+                                    linkedRow(settled.value(), household, currency).id(),
                                     household.id(),
                                     payment.id()));
         }
@@ -1188,6 +1205,13 @@ public class DebtPaymentService {
                     ErrorCode.DEBT_PAYMENT_TRANSACTION_LINKED,
                     "this payment recorded its transaction; delete the payment to change it");
         }
+    }
+
+    /** The row a correction re-points the payment at, checked, its version moved (#170). */
+    private Transaction linkedRow(UUID transactionId, Household household, Currency currency) {
+        Transaction row = links.requireSpendingRow(transactionId, household.id(), currency);
+        row.touch();
+        return row;
     }
 
     /** Refuses a payment bigger than the money-out row it names as its money (#170). */

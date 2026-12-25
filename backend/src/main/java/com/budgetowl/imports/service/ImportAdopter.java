@@ -8,7 +8,9 @@ import com.budgetowl.imports.service.Classified.LikelyMatch;
 import com.budgetowl.transaction.domain.Transaction;
 import com.budgetowl.transaction.domain.TransactionStatus;
 import com.budgetowl.transaction.persistence.TransactionRepository;
+import com.budgetowl.transaction.service.TransactionSplits;
 import java.time.LocalDate;
+import java.time.YearMonth;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -40,11 +42,14 @@ public class ImportAdopter {
     private final TransactionRepository transactions;
     private final ImportLedgerRepository ledger;
     private final ImportAdoptionRepository adoptions;
+    private final TransactionSplits held;
 
     public ImportAdopter(
             TransactionRepository transactions,
             ImportLedgerRepository ledger,
-            ImportAdoptionRepository adoptions) {
+            ImportAdoptionRepository adoptions,
+            TransactionSplits held) {
+        this.held = held;
         this.transactions = transactions;
         this.ledger = ledger;
         this.adoptions = adoptions;
@@ -79,12 +84,18 @@ public class ImportAdopter {
                         != asked.adoptable().payee()) {
             throw ImportWriter.stale();
         }
+        // A row a debt payment names keeps its month (#170): the payment's interest month and its
+        // planned extra's. Within the month the statement's day is taken as for any row.
+        LocalDate statementDate = line.row().date();
+        boolean keepsMonth =
+                !YearMonth.from(statementDate).equals(YearMonth.from(recorded.date()))
+                        && held.paysADebt(recorded);
         Previous previous =
                 take(
                         recorded,
                         now,
                         line.externalId(),
-                        line.row().date(),
+                        keepsMonth ? recorded.date() : statementDate,
                         line.row().payee() == null ? null : payeeIds.get(line.row().payee()));
         if (previous == null) {
             throw ImportWriter.stale();
