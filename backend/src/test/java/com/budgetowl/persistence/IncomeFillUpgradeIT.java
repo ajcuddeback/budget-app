@@ -39,7 +39,7 @@ import org.testcontainers.containers.PostgreSQLContainer;
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 class IncomeFillUpgradeIT {
 
-    private static final PostgreSQLContainer<?> POSTGRES = PayoffPlanExtraUpgradeIT.container();
+    private static final PostgreSQLContainer<?> POSTGRES = UpgradeDatabase.container();
 
     private static final UUID OWNER = UUID.fromString("00000000-0000-0000-0000-0000000000a1");
     private static final UUID DEMO = UUID.fromString("00000000-0000-0000-0000-0000000000b1");
@@ -52,18 +52,18 @@ class IncomeFillUpgradeIT {
 
     static {
         POSTGRES.start();
-        PayoffPlanExtraUpgradeIT.migrate(POSTGRES, "76");
-        try (Connection owner = PayoffPlanExtraUpgradeIT.connect(POSTGRES)) {
+        UpgradeDatabase.migrate(POSTGRES, "76");
+        try (Connection owner = UpgradeDatabase.connect(POSTGRES)) {
             owner.setAutoCommit(false);
-            PayoffPlanExtraUpgradeIT.household(owner, OWNER, "ada@example.com", DEMO, "Demo");
-            PayoffPlanExtraUpgradeIT.update(
+            UpgradeDatabase.household(owner, OWNER, "ada@example.com", DEMO, "Demo");
+            UpgradeDatabase.update(
                     owner,
                     "INSERT INTO accounts (id, household_id, name, type, currency,"
                             + " opening_balance) VALUES (?, ?, 'Everyday Checking', 'CHECKING',"
                             + " 'USD', 1641.75)",
                     CHECKING,
                     DEMO);
-            PayoffPlanExtraUpgradeIT.update(
+            UpgradeDatabase.update(
                     owner,
                     "INSERT INTO transactions (id, household_id, account_id, date, amount)"
                             + " VALUES (?, ?, ?, DATE '2026-08-20', 2620.0000),"
@@ -74,7 +74,7 @@ class IncomeFillUpgradeIT {
                     LATER,
                     DEMO,
                     CHECKING);
-            PayoffPlanExtraUpgradeIT.update(
+            UpgradeDatabase.update(
                     owner,
                     "INSERT INTO income_sources (id, household_id, name, amount, schedule,"
                             + " day_of_month, account_id) VALUES (?, ?, 'Northwind Systems',"
@@ -82,13 +82,13 @@ class IncomeFillUpgradeIT {
                     NORTHWIND,
                     DEMO,
                     CHECKING);
-            PayoffPlanExtraUpgradeIT.update(
+            UpgradeDatabase.update(
                     owner,
                     "INSERT INTO income_terms (id, household_id, income_source_id, pay_kind,"
                             + " amount) VALUES (gen_random_uuid(), ?, ?, 'FIXED', 2620.0000)",
                     DEMO,
                     NORTHWIND);
-            PayoffPlanExtraUpgradeIT.update(
+            UpgradeDatabase.update(
                     owner,
                     "INSERT INTO income_receipts (id, household_id, income_source_id, pay_date,"
                             + " received_amount, transaction_id) VALUES (gen_random_uuid(), ?, ?,"

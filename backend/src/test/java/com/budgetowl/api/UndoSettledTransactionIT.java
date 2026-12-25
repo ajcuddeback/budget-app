@@ -2,6 +2,7 @@ package com.budgetowl.api;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.math.BigDecimal;
 import java.time.YearMonth;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayNameGeneration;
@@ -28,14 +29,14 @@ class UndoSettledTransactionIT extends PlannerTestBase {
         UUID checking = createAccount(owner, "Checking", null);
         UUID bill = bill(owner, "Rent", "100.00", "{\"kind\":\"MONTHLY\",\"dayOfMonth\":9}");
         pay(owner, bill, MONTH.atDay(9).toString(), checking);
-        String paidBalance = balanceOf(owner, checking);
+        BigDecimal paidBalance = accountBalance(owner, checking);
         jdbc.update("UPDATE transactions SET status = 'RECONCILED'");
 
         ApiResponse undone = owner.delete("/api/bills/" + bill + "/occurrences/" + MONTH.atDay(9));
 
         assertThat(undone.status()).as(undone.body()).isEqualTo(409);
         assertThat(undone.body()).contains(CODE_BILL);
-        assertThat(balanceOf(owner, checking)).isEqualTo(paidBalance);
+        assertThat(accountBalance(owner, checking)).isEqualByComparingTo(paidBalance);
     }
 
     @Test
@@ -45,14 +46,14 @@ class UndoSettledTransactionIT extends PlannerTestBase {
         UUID checking = createAccount(owner, "Checking", null);
         UUID bill = bill(owner, "Rent", "100.00", "{\"kind\":\"MONTHLY\",\"dayOfMonth\":9}");
         pay(owner, bill, MONTH.atDay(9).toString(), checking);
-        String paidBalance = balanceOf(owner, checking);
+        BigDecimal paidBalance = accountBalance(owner, checking);
         jdbc.update("UPDATE transactions SET external_id = 'bank-line-1'");
 
         ApiResponse undone = owner.delete("/api/bills/" + bill + "/occurrences/" + MONTH.atDay(9));
 
         assertThat(undone.status()).as(undone.body()).isEqualTo(409);
         assertThat(undone.body()).contains(CODE_BILL);
-        assertThat(balanceOf(owner, checking)).isEqualTo(paidBalance);
+        assertThat(accountBalance(owner, checking)).isEqualByComparingTo(paidBalance);
         // Once the bank's word is gone, the same undo works and puts the balance back.
         jdbc.update("UPDATE transactions SET external_id = NULL");
         assertThat(owner.delete("/api/bills/" + bill + "/occurrences/" + MONTH.atDay(9)).status())
@@ -66,14 +67,14 @@ class UndoSettledTransactionIT extends PlannerTestBase {
         UUID checking = createAccount(owner, "Checking", null);
         UUID bill = bill(owner, "Registration", "180.00", ONE_TIME);
         pay(owner, bill, DATE, checking);
-        String paidBalance = balanceOf(owner, checking);
+        BigDecimal paidBalance = accountBalance(owner, checking);
         jdbc.update("UPDATE transactions SET external_id = 'bank-line-2'");
 
         ApiResponse undone = owner.delete("/api/bills/" + bill + "/occurrences/" + DATE);
 
         assertThat(undone.status()).as(undone.body()).isEqualTo(409);
         assertThat(undone.body()).contains(CODE_BILL);
-        assertThat(balanceOf(owner, checking)).isEqualTo(paidBalance);
+        assertThat(accountBalance(owner, checking)).isEqualByComparingTo(paidBalance);
     }
 
     @Test
@@ -89,7 +90,7 @@ class UndoSettledTransactionIT extends PlannerTestBase {
                                 .formatted(NOW.atDay(1), checking));
         assertThat(logged.status()).as(logged.body()).isEqualTo(201);
         String entry = logged.stringField("id");
-        String spentBalance = balanceOf(owner, checking);
+        BigDecimal spentBalance = accountBalance(owner, checking);
 
         jdbc.update("UPDATE transactions SET status = 'RECONCILED'");
         ApiResponse reconciled = owner.delete("/api/envelopes/" + groceries + "/entries/" + entry);
@@ -99,7 +100,7 @@ class UndoSettledTransactionIT extends PlannerTestBase {
         jdbc.update("UPDATE transactions SET status = 'CLEARED', external_id = 'bank-line-3'");
         ApiResponse matched = owner.delete("/api/envelopes/" + groceries + "/entries/" + entry);
         assertThat(matched.status()).isEqualTo(409);
-        assertThat(balanceOf(owner, checking)).isEqualTo(spentBalance);
+        assertThat(accountBalance(owner, checking)).isEqualByComparingTo(spentBalance);
         assertThat(jdbc.queryForObject("SELECT count(*) FROM envelope_entries", Long.class))
                 .as("the entry is still there too")
                 .isEqualTo(1L);
@@ -193,9 +194,5 @@ class UndoSettledTransactionIT extends PlannerTestBase {
         if (paid.status() != 200) {
             throw new AssertionError("could not pay: " + paid.body());
         }
-    }
-
-    private static String balanceOf(ApiClient client, UUID accountId) {
-        return client.get("/api/accounts/" + accountId).stringField("balance");
     }
 }

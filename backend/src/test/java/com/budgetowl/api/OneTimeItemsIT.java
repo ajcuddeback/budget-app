@@ -74,7 +74,7 @@ class OneTimeItemsIT extends PlannerTestBase {
         Household household = seedHousehold();
         ApiClient owner = household.owner();
         UUID checking = createAccount(owner, "Checking", null);
-        String start = balanceOf(owner, checking);
+        BigDecimal start = accountBalance(owner, checking);
         UUID bonus = oneTimeIncome(owner, "Bonus", "1500.00", checking);
 
         ApiResponse received =
@@ -83,12 +83,12 @@ class OneTimeItemsIT extends PlannerTestBase {
 
         assertThat(received.status()).as(received.body()).isEqualTo(200);
         assertThat(received.body()).contains("\"recordedTransaction\":true");
-        assertThat(bd(balanceOf(owner, checking))).isEqualByComparingTo(bd(start).add(bd("1500")));
+        assertThat(accountBalance(owner, checking)).isEqualByComparingTo(start.add(bd("1500")));
 
         ApiResponse undone = owner.delete("/api/income/" + bonus + "/paychecks/" + DATE);
 
         assertThat(undone.status()).isEqualTo(204);
-        assertThat(balanceOf(owner, checking)).isEqualTo(start);
+        assertThat(accountBalance(owner, checking)).isEqualByComparingTo(start);
         assertThat(
                         jdbc.queryForObject(
                                 "SELECT count(*) FROM transactions WHERE account_id = ?"
@@ -103,7 +103,7 @@ class OneTimeItemsIT extends PlannerTestBase {
         seedHousehold();
         ApiClient phone = mobile(OWNER_EMAIL, OWNER_SECRET, "Ada's phone");
         UUID checking = createAccount(phone, "Checking", null);
-        String start = balanceOf(phone, checking);
+        BigDecimal start = accountBalance(phone, checking);
         UUID bonus = oneTimeIncome(phone, "Bonus", "250.00", checking);
 
         assertThat(
@@ -113,7 +113,7 @@ class OneTimeItemsIT extends PlannerTestBase {
                                 .status())
                 .isEqualTo(200);
 
-        assertThat(bd(balanceOf(phone, checking))).isEqualByComparingTo(bd(start).add(bd("250")));
+        assertThat(accountBalance(phone, checking)).isEqualByComparingTo(start.add(bd("250")));
     }
 
     @Test
@@ -193,7 +193,7 @@ class OneTimeItemsIT extends PlannerTestBase {
         Household household = seedHousehold();
         ApiClient owner = household.owner();
         UUID checking = createAccount(owner, "Checking", null);
-        String start = balanceOf(owner, checking);
+        BigDecimal start = accountBalance(owner, checking);
         BigDecimal before = left(owner, MONTH);
         BigDecimal beforeNext = left(owner, MONTH.plusMonths(1));
 
@@ -216,13 +216,12 @@ class OneTimeItemsIT extends PlannerTestBase {
                         "{\"status\":\"PAID\",\"paidFromAccountId\":\"%s\"}".formatted(checking));
 
         assertThat(paid.status()).as(paid.body()).isEqualTo(200);
-        assertThat(bd(balanceOf(owner, checking)))
-                .isEqualByComparingTo(bd(start).subtract(bd("180")));
+        assertThat(accountBalance(owner, checking)).isEqualByComparingTo(start.subtract(bd("180")));
 
         ApiResponse undone = owner.delete("/api/bills/" + registration + "/occurrences/" + DATE);
 
         assertThat(undone.status()).isEqualTo(204);
-        assertThat(balanceOf(owner, checking)).isEqualTo(start);
+        assertThat(accountBalance(owner, checking)).isEqualByComparingTo(start);
     }
 
     @Test
@@ -373,10 +372,6 @@ class OneTimeItemsIT extends PlannerTestBase {
 
     private static BigDecimal incomeOf(ApiClient client, YearMonth month) {
         return bd(summary(client, month).get("income").asString());
-    }
-
-    private static String balanceOf(ApiClient client, UUID accountId) {
-        return client.get("/api/accounts/" + accountId).stringField("balance");
     }
 
     private static ApiResponse createIncome(ApiClient client, String schedule) {

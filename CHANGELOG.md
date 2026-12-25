@@ -40,6 +40,8 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 - Otherwise the server makes its own key the first time it starts, and an administrator turns bank connections on in Admin.
 - The server keeps that key in a storage area of its own that backups leave out on purpose. Moving to a new machine means reconnecting banks, or copying the key across.
 - If you set your own list of SimpleFIN servers in the settings file, it is now used; before, it was ignored and the usual SimpleFIN servers were used.
+- The server now refuses to start with `BCRYPT_STRENGTH` below 12, which weakens stored passwords. The upgrade script checks first and stops, changing nothing; remove that setting.
+- Passwords saved while that setting was lower keep working, and are stored more strongly the next time each person signs in.
 
 ## [0.7.0] - 2026-12-24
 

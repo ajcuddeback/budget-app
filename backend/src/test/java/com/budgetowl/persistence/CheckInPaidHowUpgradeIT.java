@@ -28,7 +28,7 @@ import org.testcontainers.containers.PostgreSQLContainer;
 @DisplayNameGeneration(DisplayNameGenerator.ReplaceUnderscores.class)
 class CheckInPaidHowUpgradeIT {
 
-    private static final PostgreSQLContainer<?> POSTGRES = PayoffPlanExtraUpgradeIT.container();
+    private static final PostgreSQLContainer<?> POSTGRES = UpgradeDatabase.container();
 
     private static final UUID OWNER = UUID.fromString("00000000-0000-0000-0000-0000000000a1");
     private static final UUID DEMO = UUID.fromString("00000000-0000-0000-0000-0000000000b1");
@@ -45,13 +45,13 @@ class CheckInPaidHowUpgradeIT {
 
     static {
         POSTGRES.start();
-        PayoffPlanExtraUpgradeIT.migrate(POSTGRES, "62");
-        try (Connection owner = PayoffPlanExtraUpgradeIT.connect(POSTGRES)) {
+        UpgradeDatabase.migrate(POSTGRES, "62");
+        try (Connection owner = UpgradeDatabase.connect(POSTGRES)) {
             owner.setAutoCommit(false);
-            PayoffPlanExtraUpgradeIT.household(owner, OWNER, "ada@example.com", DEMO, "Demo");
+            UpgradeDatabase.household(owner, OWNER, "ada@example.com", DEMO, "Demo");
             account(owner, CHECKING, "Checking");
             account(owner, SPARE, "Spare");
-            PayoffPlanExtraUpgradeIT.update(
+            UpgradeDatabase.update(
                     owner,
                     "INSERT INTO transactions (id, household_id, account_id, date, amount)"
                             + " VALUES (?, ?, ?, '2026-08-01'::date, -41.2000)",
@@ -61,7 +61,7 @@ class CheckInPaidHowUpgradeIT {
             bill(owner, RENT, "Rent");
             bill(owner, POWER, "Power");
             bill(owner, PHONE, "Phone");
-            PayoffPlanExtraUpgradeIT.update(
+            UpgradeDatabase.update(
                     owner,
                     "INSERT INTO check_ins (id, household_id, week_start, status, window_start)"
                             + " VALUES (?, ?, '2026-08-03'::date, 'DRAFT', '2026-07-27'::date)",
@@ -76,7 +76,7 @@ class CheckInPaidHowUpgradeIT {
     }
 
     private static void account(Connection owner, UUID id, String name) throws SQLException {
-        PayoffPlanExtraUpgradeIT.update(
+        UpgradeDatabase.update(
                 owner,
                 "INSERT INTO accounts (id, household_id, name, type, currency, opening_balance)"
                         + " VALUES (?, ?, ?, 'CHECKING', 'USD', 100.00)",
@@ -86,7 +86,7 @@ class CheckInPaidHowUpgradeIT {
     }
 
     private static void bill(Connection owner, UUID id, String name) throws SQLException {
-        PayoffPlanExtraUpgradeIT.update(
+        UpgradeDatabase.update(
                 owner,
                 "INSERT INTO bills (id, household_id, name, expected_amount, schedule,"
                         + " day_of_month) VALUES (?, ?, ?, 50.0000, 'MONTHLY', 1)",
@@ -97,7 +97,7 @@ class CheckInPaidHowUpgradeIT {
 
     private static void overdue(Connection owner, UUID id, UUID bill, String choice)
             throws SQLException {
-        PayoffPlanExtraUpgradeIT.update(
+        UpgradeDatabase.update(
                 owner,
                 "INSERT INTO check_in_answers (id, household_id, check_in_id, item_kind, choice,"
                         + " bill_id, due_date) VALUES (?, ?, ?, 'OVERDUE_BILL', ?, ?,"

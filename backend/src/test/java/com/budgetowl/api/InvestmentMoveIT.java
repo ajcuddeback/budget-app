@@ -710,21 +710,21 @@ class InvestmentMoveIT extends ApiTestBase {
     // ---------------------------------------------------------------------- roles and scope
 
     /** Every money-moved route, for {@link AuthorizationIT}'s sweep. */
-    static List<AuthorizationIT.Endpoint> everyRoute() {
+    static List<Endpoint> everyRoute() {
         UUID any = UUID.fromString("00000000-0000-4000-8000-00000000f00d");
         return List.of(
-                new AuthorizationIT.Endpoint("GET", "/api/assets/" + any + "/moves", null),
-                new AuthorizationIT.Endpoint(
+                new Endpoint("GET", "/api/assets/" + any + "/moves", null),
+                new Endpoint(
                         "POST",
                         "/api/assets/" + any + "/moves",
                         moveBody("CONTRIBUTION", any, "1.00", null)),
-                new AuthorizationIT.Endpoint(
+                new Endpoint(
                         "DELETE", "/api/assets/" + any + "/moves/" + any, null),
-                new AuthorizationIT.Endpoint(
+                new Endpoint(
                         "PUT",
                         "/api/transactions/" + any + "/investment-move",
                         "{\"assetId\":\"" + any + "\"}"),
-                new AuthorizationIT.Endpoint(
+                new Endpoint(
                         "DELETE", "/api/transactions/" + any + "/investment-move", null));
     }
 

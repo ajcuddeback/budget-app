@@ -30,7 +30,7 @@ import org.testcontainers.containers.PostgreSQLContainer;
 @DisplayNameGeneration(DisplayNameGenerator.ReplaceUnderscores.class)
 class LoanLinkUpgradeIT {
 
-    private static final PostgreSQLContainer<?> POSTGRES = PayoffPlanExtraUpgradeIT.container();
+    private static final PostgreSQLContainer<?> POSTGRES = UpgradeDatabase.container();
 
     private static final UUID OWNER = UUID.fromString("00000000-0000-0000-0000-0000000000a1");
     private static final UUID DEMO = UUID.fromString("00000000-0000-0000-0000-0000000000b1");
@@ -41,10 +41,10 @@ class LoanLinkUpgradeIT {
 
     static {
         POSTGRES.start();
-        PayoffPlanExtraUpgradeIT.migrate(POSTGRES, "83");
-        try (Connection owner = PayoffPlanExtraUpgradeIT.connect(POSTGRES)) {
+        UpgradeDatabase.migrate(POSTGRES, "83");
+        try (Connection owner = UpgradeDatabase.connect(POSTGRES)) {
             owner.setAutoCommit(false);
-            PayoffPlanExtraUpgradeIT.household(owner, OWNER, "ada@example.com", DEMO, "Demo");
+            UpgradeDatabase.household(owner, OWNER, "ada@example.com", DEMO, "Demo");
             debt(owner, LOAN, "Personal loan", "INSTALLMENT", "PERSONAL_LOAN", "4800.0000");
             debt(owner, CARD, "Travel card", "CREDIT_CARD", "CREDIT_CARD", "320.0000");
             payment(owner, "USER_LOGGED", "150.0000");
@@ -58,7 +58,7 @@ class LoanLinkUpgradeIT {
     private static void debt(
             Connection owner, UUID id, String name, String kind, String type, String balance)
             throws SQLException {
-        PayoffPlanExtraUpgradeIT.update(
+        UpgradeDatabase.update(
                 owner,
                 "INSERT INTO debts (id, household_id, name, kind, type, currency, apr,"
                         + " minimum_payment, anchor_balance, anchor_date, balance_source)"
@@ -72,7 +72,7 @@ class LoanLinkUpgradeIT {
                 balance,
                 STATED);
         // Every debt carries its terms since V49, as the app writes them.
-        PayoffPlanExtraUpgradeIT.update(
+        UpgradeDatabase.update(
                 owner,
                 "INSERT INTO debt_terms (id, household_id, debt_id, apr, minimum_payment)"
                         + " VALUES (gen_random_uuid(), ?, ?, 9.900, 150.0000)",
@@ -83,7 +83,7 @@ class LoanLinkUpgradeIT {
     /** A payment and a correction the household made, after the anchor so they count. */
     private static void payment(Connection owner, String provenance, String amount)
             throws SQLException {
-        PayoffPlanExtraUpgradeIT.update(
+        UpgradeDatabase.update(
                 owner,
                 "INSERT INTO debt_payments (id, household_id, debt_id, paid_date, amount,"
                         + " interest, principal, balance_after, provenance)"

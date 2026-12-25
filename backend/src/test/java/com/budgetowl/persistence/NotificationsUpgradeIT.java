@@ -43,7 +43,7 @@ import org.testcontainers.containers.PostgreSQLContainer;
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 class NotificationsUpgradeIT {
 
-    private static final PostgreSQLContainer<?> POSTGRES = PayoffPlanExtraUpgradeIT.container();
+    private static final PostgreSQLContainer<?> POSTGRES = UpgradeDatabase.container();
 
     private static final UUID OWNER = UUID.fromString("00000000-0000-0000-0000-0000000000a1");
     private static final UUID DEMO = UUID.fromString("00000000-0000-0000-0000-0000000000b1");
@@ -64,11 +64,11 @@ class NotificationsUpgradeIT {
 
     static {
         POSTGRES.start();
-        PayoffPlanExtraUpgradeIT.migrate(POSTGRES, "76");
-        try (Connection owner = PayoffPlanExtraUpgradeIT.connect(POSTGRES)) {
+        UpgradeDatabase.migrate(POSTGRES, "76");
+        try (Connection owner = UpgradeDatabase.connect(POSTGRES)) {
             owner.setAutoCommit(false);
-            PayoffPlanExtraUpgradeIT.household(owner, OWNER, "ada@example.com", DEMO, "Demo");
-            PayoffPlanExtraUpgradeIT.update(
+            UpgradeDatabase.household(owner, OWNER, "ada@example.com", DEMO, "Demo");
+            UpgradeDatabase.update(
                     owner,
                     "INSERT INTO accounts (id, household_id, name, type, currency, opening_balance)"
                             + " VALUES (?, ?, 'SoFi Checking', 'CHECKING', 'USD', 3000),"
@@ -77,7 +77,7 @@ class NotificationsUpgradeIT {
                     DEMO,
                     SAVINGS,
                     DEMO);
-            PayoffPlanExtraUpgradeIT.update(
+            UpgradeDatabase.update(
                     owner,
                     "INSERT INTO accounts (id, household_id, name, type, currency, opening_balance,"
                             + " due_day, apr) VALUES (?, ?, 'AMEX', 'CREDIT_CARD', 'USD', 0, ?,"
@@ -85,7 +85,7 @@ class NotificationsUpgradeIT {
                     AMEX,
                     DEMO,
                     TODAY.getDayOfMonth());
-            PayoffPlanExtraUpgradeIT.update(
+            UpgradeDatabase.update(
                     owner,
                     "INSERT INTO transactions (id, household_id, account_id, date, amount)"
                             + " VALUES (gen_random_uuid(), ?, ?, ?, -41.20),"
@@ -101,11 +101,10 @@ class NotificationsUpgradeIT {
                             + " day_of_month, amount_varies, active) VALUES (?, ?, ?, ?::numeric,"
                             + " 'MONTHLY', ?, false, true)";
             int due = TODAY.plusDays(1).getDayOfMonth();
-            PayoffPlanExtraUpgradeIT.update(owner, bill, RENT, DEMO, "Rent", "1200.00", due);
-            PayoffPlanExtraUpgradeIT.update(owner, bill, PHONE, DEMO, "Phone", "45.00", due);
-            PayoffPlanExtraUpgradeIT.update(
-                    owner, bill, CARD_BILL, DEMO, "AMEX payment", "35.00", due);
-            PayoffPlanExtraUpgradeIT.update(
+            UpgradeDatabase.update(owner, bill, RENT, DEMO, "Rent", "1200.00", due);
+            UpgradeDatabase.update(owner, bill, PHONE, DEMO, "Phone", "45.00", due);
+            UpgradeDatabase.update(owner, bill, CARD_BILL, DEMO, "AMEX payment", "35.00", due);
+            UpgradeDatabase.update(
                     owner,
                     "INSERT INTO debts (id, household_id, name, kind, type, currency, apr,"
                             + " minimum_payment, payment, months_left, bill_id, escrow_per_payment,"

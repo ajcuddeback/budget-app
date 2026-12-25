@@ -685,7 +685,7 @@ class ImportSameOneAndCardIT extends ImportApiTestBase {
                                 bill))
                 .as("the bill that pays the card's debt")
                 .isEqualTo("PAID/AUTO_MATCHED");
-        assertThat(balanceOf(household.owner(), current)).isEqualTo("50.0000");
+        assertThat(accountBalance(household.owner(), current)).isEqualByComparingTo("50.0000");
     }
 
     @Test
@@ -740,7 +740,7 @@ class ImportSameOneAndCardIT extends ImportApiTestBase {
         assertThat(count("transactions WHERE transfer_group_id IS NULL")).isEqualTo(2);
         assertThat(count("transactions WHERE transfer_group_id IS NOT NULL")).isZero();
         assertThat(count("import_card_rules")).as("Not a card payment saves nothing").isZero();
-        assertThat(balanceOf(household.owner(), amex)).isEqualTo("0.0000");
+        assertThat(accountBalance(household.owner(), amex)).isEqualByComparingTo("0.0000");
     }
 
     // ====================================================================== #65, split across
@@ -779,9 +779,9 @@ class ImportSameOneAndCardIT extends ImportApiTestBase {
                 .as(
                         "the first leaving leg carries the line too, so the unique index covers a split")
                 .isEqualTo(1);
-        assertThat(balanceOf(household.owner(), current)).isEqualTo("-200.0000");
-        assertThat(balanceOf(household.owner(), amex)).isEqualTo("80.0000");
-        assertThat(balanceOf(household.owner(), visa)).isEqualTo("120.0000");
+        assertThat(accountBalance(household.owner(), current)).isEqualByComparingTo("-200.0000");
+        assertThat(accountBalance(household.owner(), amex)).isEqualByComparingTo("80.0000");
+        assertThat(accountBalance(household.owner(), visa)).isEqualByComparingTo("120.0000");
         assertThat(count("card_item_payments")).as("the item was paid").isEqualTo(1);
 
         JsonNode again = previewOf(household.owner(), current, file);
@@ -1558,7 +1558,7 @@ class ImportSameOneAndCardIT extends ImportApiTestBase {
                                 + "\"}]");
 
         assertThat(committed.status()).as(committed.body()).isEqualTo(201);
-        assertThat(balanceOf(household.owner(), amex)).isEqualTo("300.0000");
+        assertThat(accountBalance(household.owner(), amex)).isEqualByComparingTo("300.0000");
         ApiClient viewerPhone = mobile(VIEWER_EMAIL, VIEWER_SECRET, "Alan's phone");
         assertThat(viewerPhone.get("/api/accounts/" + amex + "/import-card-rules").status())
                 .isEqualTo(200);
@@ -2277,10 +2277,6 @@ class ImportSameOneAndCardIT extends ImportApiTestBase {
             throw new AssertionError("could not create a bill: " + response.body());
         }
         return UUID.fromString(response.stringField("id"));
-    }
-
-    private static String balanceOf(ApiClient client, UUID account) {
-        return client.get("/api/accounts/" + account).stringField("balance");
     }
 
     private BigDecimal stillOwed(UUID item) {

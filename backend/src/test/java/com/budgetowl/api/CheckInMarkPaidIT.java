@@ -50,12 +50,12 @@ class CheckInMarkPaidIT extends CheckInTestBase {
                 .isEqualTo(chase.toString());
         assertThat(item(week, key(store)).at("/answer/transactionId").isNull()).isTrue();
         answer(owner, "alloc", "{\"choice\":\"ROLL_OVER\",\"amount\":\"63.00\"}");
-        BigDecimal before = balance(owner, chase);
+        BigDecimal before = accountBalance(owner, chase);
         long rows = count("transactions");
 
         ok(complete(owner), 200);
 
-        assertThat(balance(owner, chase))
+        assertThat(accountBalance(owner, chase))
                 .isEqualByComparingTo(before.subtract(new BigDecimal("25.00")));
         assertThat(count("transactions")).isEqualTo(rows + 1);
         JsonNode paid = occurrence(owner, store);
@@ -81,12 +81,12 @@ class CheckInMarkPaidIT extends CheckInTestBase {
         assertThat(item(week, key(store)).at("/answer/transactionId").asString())
                 .isEqualTo(charge.toString());
         answer(owner, "alloc", "{\"choice\":\"ROLL_OVER\",\"amount\":\"63.00\"}");
-        BigDecimal before = balance(owner, chase);
+        BigDecimal before = accountBalance(owner, chase);
         long rows = count("transactions");
 
         ok(complete(owner), 200);
 
-        assertThat(balance(owner, chase)).isEqualByComparingTo(before);
+        assertThat(accountBalance(owner, chase)).isEqualByComparingTo(before);
         assertThat(count("transactions")).isEqualTo(rows);
         JsonNode paid = occurrence(owner, store);
         assertThat(paid.get("status").asString()).isEqualTo("PAID");
@@ -114,14 +114,14 @@ class CheckInMarkPaidIT extends CheckInTestBase {
                         W34 + "/answers/" + key(store),
                         "{\"choice\":\"MARK_PAID\",\"version\":%d}".formatted(version));
         answer(owner, "alloc", "{\"choice\":\"ROLL_OVER\",\"amount\":\"63.00\"}");
-        BigDecimal before = balance(owner, chase);
+        BigDecimal before = accountBalance(owner, chase);
         long rows = count("transactions");
         ok(complete(owner), 200);
 
         assertThat(refused.status()).as(refused.body()).isEqualTo(422);
         assertThat(refused.stringField("code")).isEqualTo("bill-paid-needs-transaction");
         assertThat(bare.status()).as(bare.body()).isEqualTo(200);
-        assertThat(balance(owner, chase)).isEqualByComparingTo(before);
+        assertThat(accountBalance(owner, chase)).isEqualByComparingTo(before);
         assertThat(count("transactions")).isEqualTo(rows);
         assertThat(occurrence(owner, store).get("status").asString()).isEqualTo("PAID");
         assertThat(occurrence(owner, store).get("paidWithoutTransaction").asBoolean()).isTrue();
@@ -228,7 +228,7 @@ class CheckInMarkPaidIT extends CheckInTestBase {
                         "/api/transactions/" + charge + "/plan-link",
                         "{\"billId\":\"%s\",\"dueDate\":\"2026-08-21\"}".formatted(third)),
                 200);
-        BigDecimal before = balance(owner, chase);
+        BigDecimal before = accountBalance(owner, chase);
         long rows = count("transactions");
         long paid = count("bill_occurrences WHERE status = 'PAID'");
 
@@ -239,7 +239,7 @@ class CheckInMarkPaidIT extends CheckInTestBase {
         assertThat(finish.status()).as(finish.body()).isEqualTo(409);
         assertThat(count("bill_occurrences WHERE status = 'PAID'")).isEqualTo(paid);
         assertThat(occurrence(owner, store).get("status").asString()).isEqualTo("DUE");
-        assertThat(balance(owner, chase)).isEqualByComparingTo(before);
+        assertThat(accountBalance(owner, chase)).isEqualByComparingTo(before);
         assertThat(count("transactions")).isEqualTo(rows);
     }
 
@@ -253,7 +253,7 @@ class CheckInMarkPaidIT extends CheckInTestBase {
         UUID debt = debt(owner, "Store card", "CREDIT_CARD", "400.00", "9.90", "25.00", store);
         UUID charge = spend(owner, chase, DUE, "-30.00", "Store", null);
         String original = owner.get("/api/debts/" + debt).stringField("balance");
-        BigDecimal before = balance(owner, chase);
+        BigDecimal before = accountBalance(owner, chase);
 
         answerFirstThenTheCanvas(
                 canvas,
@@ -266,7 +266,9 @@ class CheckInMarkPaidIT extends CheckInTestBase {
 
         String paid = owner.get("/api/debts/" + debt).stringField("balance");
         assertThat(new BigDecimal(paid)).isLessThan(new BigDecimal(original));
-        assertThat(balance(owner, chase)).as("a link moves no money").isEqualByComparingTo(before);
+        assertThat(accountBalance(owner, chase))
+                .as("a link moves no money")
+                .isEqualByComparingTo(before);
         // The payment is the charge's (30.00, not the 25.00 budgeted) and names it.
         assertThat(
                         jdbc.queryForObject(
@@ -282,7 +284,7 @@ class CheckInMarkPaidIT extends CheckInTestBase {
 
         assertThat(owner.get("/api/debts/" + debt).stringField("balance")).isEqualTo(original);
         assertThat(count("debt_payments WHERE debt_id = '" + debt + "'")).isZero();
-        assertThat(balance(owner, chase)).isEqualByComparingTo(before);
+        assertThat(accountBalance(owner, chase)).isEqualByComparingTo(before);
     }
 
     @Test
@@ -375,14 +377,14 @@ class CheckInMarkPaidIT extends CheckInTestBase {
                 "UPDATE check_in_answers SET linked_transaction_id = ? WHERE bill_id = ?",
                 charge2,
                 b);
-        BigDecimal balanceBefore = balance(other, next.id("chase"));
+        BigDecimal balanceBefore = accountBalance(other, next.id("chase"));
 
         ApiResponse refused = complete(other);
 
         assertThat(refused.status()).as(refused.body()).isEqualTo(409);
         assertThat(occurrenceOn(other, a, DUE).get("status").asString()).isEqualTo("DUE");
         assertThat(occurrenceOn(other, b, "2026-08-20").get("status").asString()).isEqualTo("DUE");
-        assertThat(balance(other, next.id("chase"))).isEqualByComparingTo(balanceBefore);
+        assertThat(accountBalance(other, next.id("chase"))).isEqualByComparingTo(balanceBefore);
     }
 
     @Test
@@ -424,14 +426,14 @@ class CheckInMarkPaidIT extends CheckInTestBase {
                 owner,
                 "bill." + shop + ".2026-08-20",
                 "{\"choice\":\"MARK_PAID\",\"paidFromAccountId\":\"%s\"}".formatted(chase));
-        BigDecimal before = balance(owner, chase);
+        BigDecimal before = accountBalance(owner, chase);
         long rows = count("transactions");
 
         ApiResponse finish = complete(canvas.household().viewer());
 
         assertThat(finish.status()).isEqualTo(403);
         assertThat(count("transactions")).isEqualTo(rows);
-        assertThat(balance(owner, chase)).isEqualByComparingTo(before);
+        assertThat(accountBalance(owner, chase)).isEqualByComparingTo(before);
         assertThat(occurrence(owner, store).get("status").asString()).isEqualTo("DUE");
     }
 
@@ -475,10 +477,6 @@ class CheckInMarkPaidIT extends CheckInTestBase {
             }
         }
         throw new AssertionError("no occurrence on " + due);
-    }
-
-    private BigDecimal balance(ApiClient client, UUID account) {
-        return new BigDecimal(client.get("/api/accounts/" + account).stringField("balance"));
     }
 
     private long count(String tableAndWhere) {

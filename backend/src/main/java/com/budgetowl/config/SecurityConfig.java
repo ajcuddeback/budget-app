@@ -224,10 +224,19 @@ public class SecurityConfig {
      */
     @Bean
     PasswordEncoder passwordEncoder(SecurityProperties properties) {
+        return delegatingPasswordEncoder(properties.bcryptStrength());
+    }
+
+    /**
+     * The encoder itself, at any cost. Package-private so the test suite can build the same shape
+     * at a cheap cost; configuration can only reach it through {@link SecurityProperties}, which
+     * refuses anything under {@value SecurityProperties#MINIMUM_BCRYPT_STRENGTH}.
+     */
+    static PasswordEncoder delegatingPasswordEncoder(int bcryptStrength) {
         Map<String, PasswordEncoder> encoders =
                 Map.of(
                         "bcrypt",
-                        new BCryptPasswordEncoder(properties.bcryptStrength()),
+                        new BCryptPasswordEncoder(bcryptStrength),
                         "pbkdf2",
                         Pbkdf2PasswordEncoder.defaultsForSpringSecurity_v5_8());
         return new DelegatingPasswordEncoder("bcrypt", encoders);

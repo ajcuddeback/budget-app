@@ -82,7 +82,7 @@ class AssetSaleLedgerRaceIT extends ApiTestBase {
                     .allSatisfy(s -> assertThat(s).isLessThan(500));
             assertThat(statuses).allMatch(s -> s == 204 || s == 404 || s == 409);
             assertThat(count("transactions")).as("no orphan transaction").isZero();
-            assertThat(balanceOf(household.owner(), sofi)).isEqualTo("100.0000");
+            assertThat(accountBalance(household.owner(), sofi)).isEqualByComparingTo("100.0000");
             long entries = count("metal_entries WHERE id = '" + entry + "'");
             BigDecimal quantity =
                     jdbc.queryForObject(
@@ -135,7 +135,7 @@ class AssetSaleLedgerRaceIT extends ApiTestBase {
                     .as("round %d", round)
                     .allMatch(s -> s == 204 || s == 404 || s == 409);
             assertThat(count("transactions")).as("no orphan transaction").isZero();
-            assertThat(balanceOf(household.owner(), sofi)).isEqualTo("100.0000");
+            assertThat(accountBalance(household.owner(), sofi)).isEqualByComparingTo("100.0000");
             Boolean stillSold =
                     jdbc.queryForObject(
                             "SELECT sold_on IS NOT NULL FROM assets WHERE id = ?",
@@ -186,10 +186,6 @@ class AssetSaleLedgerRaceIT extends ApiTestBase {
 
     private long count(String tableAndWhere) {
         return jdbc.queryForObject("SELECT count(*) FROM " + tableAndWhere, Long.class);
-    }
-
-    private static String balanceOf(ApiClient client, UUID account) {
-        return client.get("/api/accounts/" + account).stringField("balance");
     }
 
     private UUID create(ApiClient client, String body) {

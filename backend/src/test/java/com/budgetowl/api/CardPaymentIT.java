@@ -79,8 +79,8 @@ class CardPaymentIT extends ApiTestBase {
         assertThat(transaction(household.owner(), newer).get("cardItem").get("owed").asString())
                 .as("what is left over pays part of the next")
                 .isEqualTo("20.0000");
-        assertThat(balanceOf(household.owner(), checking)).isEqualTo("450.0000");
-        assertThat(balanceOf(household.owner(), card)).isEqualTo("-20.0000");
+        assertThat(accountBalance(household.owner(), checking)).isEqualByComparingTo("450.0000");
+        assertThat(accountBalance(household.owner(), card)).isEqualByComparingTo("-20.0000");
         assertThat(count("card_payment_groups")).isZero();
         assertThat(
                         jdbc.queryForObject(
@@ -122,11 +122,11 @@ class CardPaymentIT extends ApiTestBase {
                 .isEqualTo(amex.toString());
         assertThat(body.get("payments").get(1).get("amount").asString()).isEqualTo("30.0000");
 
-        assertThat(balanceOf(household.owner(), checking)).isEqualTo("430.0000");
-        assertThat(balanceOf(household.owner(), amex)).isEqualTo("0.0000");
-        assertThat(balanceOf(household.owner(), visa))
+        assertThat(accountBalance(household.owner(), checking)).isEqualByComparingTo("430.0000");
+        assertThat(accountBalance(household.owner(), amex)).isEqualByComparingTo("0.0000");
+        assertThat(accountBalance(household.owner(), visa))
                 .as("30.00 paid on a 25.00 item: the rest is simply paid into the card")
-                .isEqualTo("5.0000");
+                .isEqualByComparingTo("5.0000");
         assertThat(transaction(household.owner(), amexItem).get("cardItem").get("paid").asBoolean())
                 .isTrue();
         assertThat(transaction(household.owner(), visaItem).get("cardItem").get("paid").asBoolean())
@@ -388,7 +388,7 @@ class CardPaymentIT extends ApiTestBase {
         JsonNode one = JSON.readTree(paid.body()).get("payments").get(0);
         assertThat(one.get("debtPaymentId").isNull()).isTrue();
         assertThat(one.get("debtNotUpdated").asString()).isEqualTo("invalid-date");
-        assertThat(balanceOf(household.owner(), amex)).isEqualTo("-800.0000");
+        assertThat(accountBalance(household.owner(), amex)).isEqualByComparingTo("-800.0000");
         assertThat(count("debt_payments")).isZero();
         assertThat(debtPayments(household.owner(), debt).get("content")).isEmpty();
     }
@@ -608,7 +608,7 @@ class CardPaymentIT extends ApiTestBase {
         assertThat(occurrence.get("paidByCardPayment").isNull()).isTrue();
         assertThat(transaction(household.owner(), item).get("cardItem").get("paid").asBoolean())
                 .isFalse();
-        assertThat(balanceOf(household.owner(), checking)).isEqualTo("500.0000");
+        assertThat(accountBalance(household.owner(), checking)).isEqualByComparingTo("500.0000");
     }
 
     @Test
@@ -699,12 +699,38 @@ class CardPaymentIT extends ApiTestBase {
                                 BigDecimal.class,
                                 group))
                 .isEqualByComparingTo("30.00");
-        assertThat(balanceOf(household.owner(), amex)).isEqualTo("-100.0000");
-        assertThat(balanceOf(household.owner(), visa)).isEqualTo("-70.0000");
+        assertThat(accountBalance(household.owner(), amex)).isEqualByComparingTo("-100.0000");
+        assertThat(accountBalance(household.owner(), visa)).isEqualByComparingTo("-70.0000");
 
         assertThat(household.owner().delete("/api/transfers/" + second).status()).isEqualTo(204);
         assertThat(count("card_payment_groups")).isZero();
-        assertThat(balanceOf(household.owner(), visa)).isEqualTo("-100.0000");
+        assertThat(accountBalance(household.owner(), visa)).isEqualByComparingTo("-100.0000");
+    }
+
+    @Test
+    void undoing_every_card_of_a_lump_sum_returns_the_source_account_to_its_balance() {
+        Household household = seedHousehold();
+        UUID amex = card(household.owner(), "Amex", "-100.00");
+        UUID visa = card(household.owner(), "Visa", "-100.00");
+        UUID checking = account(household.owner(), "Checking", "CHECKING", "GBP", "500.00");
+        JsonNode paid =
+                JSON.readTree(
+                        payCards(
+                                        household.owner(),
+                                        checking,
+                                        TODAY.toString(),
+                                        amex,
+                                        "40.00",
+                                        visa,
+                                        "30.00")
+                                .body());
+        assertThat(accountBalance(household.owner(), checking)).isEqualByComparingTo("430.00");
+
+        for (JsonNode payment : paid.get("payments")) {
+            household.owner().delete("/api/transfers/" + payment.get("transferGroupId").asString());
+        }
+
+        assertThat(accountBalance(household.owner(), checking)).isEqualByComparingTo("500.00");
     }
 
     @Test
@@ -900,7 +926,7 @@ class CardPaymentIT extends ApiTestBase {
                 .isEqualTo(unknown.stringField("code"));
         assertThat(count("transactions WHERE transfer_group_id IS NOT NULL")).isZero();
         assertThat(count("card_payment_groups")).isZero();
-        assertThat(balanceOf(household.owner(), checking)).isEqualTo("500.0000");
+        assertThat(accountBalance(household.owner(), checking)).isEqualByComparingTo("500.0000");
     }
 
     @Test
@@ -986,7 +1012,7 @@ class CardPaymentIT extends ApiTestBase {
                                 .post("/api/card-payments", body)
                                 .status())
                 .isEqualTo(403);
-        assertThat(balanceOf(household.owner(), checking)).isEqualTo("500.0000");
+        assertThat(accountBalance(household.owner(), checking)).isEqualByComparingTo("500.0000");
     }
 
     // ------------------------------------------------------------------------- concurrency
@@ -1115,7 +1141,7 @@ class CardPaymentIT extends ApiTestBase {
         assertThat(undone.status()).as(undone.body()).isEqualTo(204);
         assertThat(paid.status()).as(paid.body()).isEqualTo(201);
         assertThat(count("debt_payments")).as("only the second payment's").isEqualTo(1L);
-        assertThat(balanceOf(household.owner(), checking)).isEqualTo("950.0000");
+        assertThat(accountBalance(household.owner(), checking)).isEqualByComparingTo("950.0000");
     }
 
     // ------------------------------------------------------------------------- the database
@@ -1221,7 +1247,7 @@ class CardPaymentIT extends ApiTestBase {
         assertThat(date.status()).isEqualTo(409);
         assertThat(date.stringField("code")).isEqualTo("card-payment-has-effects");
         assertThat(note.status()).as(note.body()).isEqualTo(200);
-        assertThat(balanceOf(household.owner(), amex)).isEqualTo("-850.0000");
+        assertThat(accountBalance(household.owner(), amex)).isEqualByComparingTo("-850.0000");
     }
 
     @Test
@@ -1252,7 +1278,7 @@ class CardPaymentIT extends ApiTestBase {
                                 "{\"amount\":\"120.00\",\"version\":" + version + "}");
 
         assertThat(edited.status()).as(edited.body()).isEqualTo(200);
-        assertThat(balanceOf(household.owner(), amex)).isEqualTo("-880.0000");
+        assertThat(accountBalance(household.owner(), amex)).isEqualByComparingTo("-880.0000");
     }
 
     @Test
@@ -1320,8 +1346,8 @@ class CardPaymentIT extends ApiTestBase {
         assertThat(count("card_payment_groups")).isZero();
         assertThat(count("card_item_payments")).isZero();
         assertThat(count("debt_payments")).isZero();
-        assertThat(balanceOf(household.owner(), checking)).isEqualTo("500.0000");
-        assertThat(balanceOf(household.owner(), card)).isEqualTo("-100.0000");
+        assertThat(accountBalance(household.owner(), checking)).isEqualByComparingTo("500.0000");
+        assertThat(accountBalance(household.owner(), card)).isEqualByComparingTo("-100.0000");
     }
 
     private long count(String tableAndFilter) {
@@ -1430,10 +1456,6 @@ class CardPaymentIT extends ApiTestBase {
 
     private static JsonNode transaction(ApiClient client, UUID id) {
         return JSON.readTree(client.get("/api/transactions/" + id).body());
-    }
-
-    private static String balanceOf(ApiClient client, UUID account) {
-        return client.get("/api/accounts/" + account).stringField("balance");
     }
 
     private BigDecimal stillOwed(UUID item) {

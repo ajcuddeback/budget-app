@@ -31,33 +31,33 @@ class BillStatementNameIT extends ApiTestBase {
     /** A date at most three days ago whose day of the month every month has. */
     static final LocalDate DUE = TODAY.getDayOfMonth() <= 28 ? TODAY : TODAY.withDayOfMonth(28);
 
-    static List<AuthorizationIT.Endpoint> everyRoute() {
+    static List<Endpoint> everyRoute() {
         UUID any = UUID.fromString("00000000-0000-4000-8000-00000000f00d");
         return List.of(
-                new AuthorizationIT.Endpoint("GET", "/api/bills/" + any + "/statement-names", null),
-                new AuthorizationIT.Endpoint(
+                new Endpoint("GET", "/api/bills/" + any + "/statement-names", null),
+                new Endpoint(
                         "PUT",
                         "/api/bills/" + any + "/statement-names",
                         "{\"names\":[{\"matchText\":\"TECO\"}]}"),
-                new AuthorizationIT.Endpoint(
+                new Endpoint(
                         "POST",
                         "/api/bills/" + any + "/statement-names",
                         "{\"matchText\":\"TECO\"}"),
-                new AuthorizationIT.Endpoint(
+                new Endpoint(
                         "POST", "/api/statement-names/preview", "{\"matchText\":\"TECO\"}"),
-                new AuthorizationIT.Endpoint("GET", "/api/bill-matches", null),
-                new AuthorizationIT.Endpoint("POST", "/api/bill-matches/" + any + "/undo", null),
-                new AuthorizationIT.Endpoint(
+                new Endpoint("GET", "/api/bill-matches", null),
+                new Endpoint("POST", "/api/bill-matches/" + any + "/undo", null),
+                new Endpoint(
                         "POST",
                         "/api/bill-matches/" + any + "/mark-paid",
                         "{\"billId\":\"" + any + "\",\"dueDate\":\"2026-11-01\"}"),
-                new AuthorizationIT.Endpoint(
+                new Endpoint(
                         "POST", "/api/bill-matches/" + any + "/not-this-bill", null),
-                new AuthorizationIT.Endpoint(
+                new Endpoint(
                         "POST", "/api/bill-matches/reviewed", "{\"ids\":[\"" + any + "\"]}"));
     }
 
-    static List<AuthorizationIT.Endpoint> writes() {
+    static List<Endpoint> writes() {
         return everyRoute().stream()
                 .filter(route -> !route.method().equals("GET"))
                 .filter(route -> !route.path().endsWith("/preview"))
@@ -766,7 +766,7 @@ class BillStatementNameIT extends ApiTestBase {
 
     @ParameterizedTest(name = "{0}")
     @MethodSource("writes")
-    void a_viewer_is_refused_every_write(AuthorizationIT.Endpoint endpoint) {
+    void a_viewer_is_refused_every_write(Endpoint endpoint) {
         Household home = seedHousehold();
 
         assertThat(endpoint.callWith(home.viewer()).status()).isEqualTo(403);
@@ -774,7 +774,7 @@ class BillStatementNameIT extends ApiTestBase {
 
     @ParameterizedTest(name = "{0}")
     @MethodSource("writes")
-    void a_session_write_needs_its_csrf_token(AuthorizationIT.Endpoint endpoint) {
+    void a_session_write_needs_its_csrf_token(Endpoint endpoint) {
         Household home = seedHousehold();
 
         ApiResponse response = endpoint.callWith(home.owner().withoutCsrfToken());

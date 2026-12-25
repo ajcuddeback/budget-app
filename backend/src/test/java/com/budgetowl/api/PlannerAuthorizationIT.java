@@ -23,21 +23,21 @@ class PlannerAuthorizationIT extends PlannerTestBase {
      * reads this list too, so a planner route added here without authentication fails there. Any id
      * will do: a 401 comes before the scenario is looked up.
      */
-    static List<AuthorizationIT.Endpoint> everyRoute() {
+    static List<Endpoint> everyRoute() {
         UUID any = UUID.fromString("00000000-0000-4000-8000-00000000f00d");
         String scenario = "/api/scenarios/" + any;
         return List.of(
-                new AuthorizationIT.Endpoint("GET", "/api/scenarios", null),
-                new AuthorizationIT.Endpoint("POST", "/api/scenarios", "{\"name\":\"x\"}"),
-                new AuthorizationIT.Endpoint("GET", scenario, null),
-                new AuthorizationIT.Endpoint("PATCH", scenario, "{\"name\":\"x\",\"version\":0}"),
-                new AuthorizationIT.Endpoint("DELETE", scenario, null),
-                new AuthorizationIT.Endpoint("POST", scenario + "/changes", "{}"),
-                new AuthorizationIT.Endpoint("PATCH", scenario + "/changes/" + any, "{}"),
-                new AuthorizationIT.Endpoint("DELETE", scenario + "/changes/" + any, null),
-                new AuthorizationIT.Endpoint("POST", scenario + "/changes/" + any + "/apply", "{}"),
-                new AuthorizationIT.Endpoint("GET", scenario + "/comparison", null),
-                new AuthorizationIT.Endpoint("GET", scenario + "/months", null));
+                new Endpoint("GET", "/api/scenarios", null),
+                new Endpoint("POST", "/api/scenarios", "{\"name\":\"x\"}"),
+                new Endpoint("GET", scenario, null),
+                new Endpoint("PATCH", scenario, "{\"name\":\"x\",\"version\":0}"),
+                new Endpoint("DELETE", scenario, null),
+                new Endpoint("POST", scenario + "/changes", "{}"),
+                new Endpoint("PATCH", scenario + "/changes/" + any, "{}"),
+                new Endpoint("DELETE", scenario + "/changes/" + any, null),
+                new Endpoint("POST", scenario + "/changes/" + any + "/apply", "{}"),
+                new Endpoint("GET", scenario + "/comparison", null),
+                new Endpoint("GET", scenario + "/months", null));
     }
 
     @Test
@@ -47,7 +47,7 @@ class PlannerAuthorizationIT extends PlannerTestBase {
         // token a write is refused for that first, and the 401 would prove nothing.
         ApiClient nobody = browser();
 
-        for (AuthorizationIT.Endpoint route : everyRoute()) {
+        for (Endpoint route : everyRoute()) {
             assertThat(route.callWith(nobody).status()).as(route.toString()).isEqualTo(401);
         }
     }

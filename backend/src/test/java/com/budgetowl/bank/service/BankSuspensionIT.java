@@ -124,7 +124,7 @@ class BankSuspensionIT extends BankTestBase {
         forgetQuota();
         ok(syncNow(home.owner(), connection));
 
-        assertThat(balance(home.owner(), account)).isEqualByComparingTo("98.00");
+        assertThat(accountBalance(home.owner(), account)).isEqualByComparingTo("98.00");
         assertThat(ok(home.owner().get("/api/admin/bank-connections/events")).body())
                 .contains("SUSPENDED", "RESUMED");
     }

@@ -43,7 +43,7 @@ class ConnectionsKeyFailClosedIT {
     /** 32 zero bytes: the key the install lost. A test key, plainly not a secret. */
     private static final String LOST_KEY = "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=";
 
-    private static final PostgreSQLContainer<?> POSTGRES = PayoffPlanExtraUpgradeIT.container();
+    private static final PostgreSQLContainer<?> POSTGRES = UpgradeDatabase.container();
 
     private static final UUID OWNER = UUID.fromString("00000000-0000-0000-0000-0000000000a1");
     private static final UUID DEMO = UUID.fromString("00000000-0000-0000-0000-0000000000b1");
@@ -58,24 +58,24 @@ class ConnectionsKeyFailClosedIT {
             throw new IllegalStateException(e);
         }
         POSTGRES.start();
-        PayoffPlanExtraUpgradeIT.migrate(POSTGRES, "84");
+        UpgradeDatabase.migrate(POSTGRES, "84");
         SealedSecret sealed =
                 SecretSealer.fromBase64(LOST_KEY, "")
                         .seal(
                                 Secret.of("https://user:pass@beta-bridge.simplefin.org/simplefin"),
                                 new SecretContext(ProviderId.SIMPLEFIN, CONNECTION, DEMO));
-        try (Connection owner = PayoffPlanExtraUpgradeIT.connect(POSTGRES)) {
+        try (Connection owner = UpgradeDatabase.connect(POSTGRES)) {
             owner.setAutoCommit(false);
-            PayoffPlanExtraUpgradeIT.household(owner, OWNER, "ada@example.com", DEMO, "Demo");
-            PayoffPlanExtraUpgradeIT.update(
+            UpgradeDatabase.household(owner, OWNER, "ada@example.com", DEMO, "Demo");
+            UpgradeDatabase.update(
                     owner, "UPDATE users SET is_instance_admin = true WHERE id = ?", OWNER);
             UUID marker = UUID.randomUUID();
-            PayoffPlanExtraUpgradeIT.update(
+            UpgradeDatabase.update(
                     owner,
                     "INSERT INTO instance_restore_marker (id, marker) VALUES (1, ?)"
                             + " ON CONFLICT (id) DO UPDATE SET marker = EXCLUDED.marker",
                     marker);
-            PayoffPlanExtraUpgradeIT.update(
+            UpgradeDatabase.update(
                     owner,
                     "INSERT INTO bank_connections (id, household_id, provider, secret, nonce,"
                             + " key_id, status, confirmed_marker, created_by) VALUES (?, ?,"

@@ -95,9 +95,9 @@ class AdviceIT extends ApiTestBase {
         // the 90 still fits after both.
         assertThat(onCard.get("incomeCovers").asBoolean()).isTrue();
         // A figure: it moved no money.
-        assertThat(balanceOf(household.owner(), checking)).isEqualTo("1860.0000");
-        assertThat(balanceOf(household.owner(), savings)).isEqualTo("5000.0000");
-        assertThat(balanceOf(household.owner(), amex)).isEqualTo("-90.0000");
+        assertThat(accountBalance(household.owner(), checking)).isEqualByComparingTo("1860.0000");
+        assertThat(accountBalance(household.owner(), savings)).isEqualByComparingTo("5000.0000");
+        assertThat(accountBalance(household.owner(), amex)).isEqualByComparingTo("-90.0000");
     }
 
     @Test
@@ -259,7 +259,7 @@ class AdviceIT extends ApiTestBase {
 
         assertThat(dismissed.status()).as(dismissed.body()).isEqualTo(204);
         assertThat(advice(household.owner(), MONTH).get("tips").isEmpty()).isTrue();
-        assertThat(balanceOf(household.owner(), amex)).isEqualTo("-250.0000");
+        assertThat(accountBalance(household.owner(), amex)).isEqualByComparingTo("-250.0000");
     }
 
     @Test
@@ -286,8 +286,8 @@ class AdviceIT extends ApiTestBase {
                                 Long.class,
                                 key))
                 .isEqualTo(1);
-        assertThat(balanceOf(household.owner(), checking)).isEqualTo("3000.0000");
-        assertThat(balanceOf(household.owner(), amex)).isEqualTo("-1240.0000");
+        assertThat(accountBalance(household.owner(), checking)).isEqualByComparingTo("3000.0000");
+        assertThat(accountBalance(household.owner(), amex)).isEqualByComparingTo("-1240.0000");
     }
 
     /** A household with a card tip on offer, and that tip's key. */
@@ -465,7 +465,7 @@ class AdviceIT extends ApiTestBase {
 
         // 500 − 4,000 of rent goes below zero before the 4,000 arrives, on the same day.
         assertThat(line.get("incomeCovers").asBoolean()).isFalse();
-        assertThat(balanceOf(household.owner(), checking)).isEqualTo("500.0000");
+        assertThat(accountBalance(household.owner(), checking)).isEqualByComparingTo("500.0000");
     }
 
     @Test
@@ -501,12 +501,6 @@ class AdviceIT extends ApiTestBase {
     private static ApiResponse dismiss(ApiClient client, String key) {
         return client.post(
                 "/api/tips/dismissals", "{\"key\":\"%s\"}".formatted(key.replace("\"", "")));
-    }
-
-    private String balanceOf(ApiClient client, UUID account) {
-        ApiResponse response = client.get("/api/accounts/" + account);
-        assertThat(response.status()).as(response.body()).isEqualTo(200);
-        return response.stringField("balance");
     }
 
     /**

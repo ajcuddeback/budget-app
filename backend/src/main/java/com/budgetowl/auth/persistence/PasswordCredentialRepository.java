@@ -56,4 +56,26 @@ public interface PasswordCredentialRepository extends Repository<PasswordCredent
             """)
     int updatePassword(
             @Param("userId") UUID userId, @Param("encodedPassword") String encodedPassword);
+
+    /**
+     * Replaces a user's password only where it is still {@code currentEncoded}: the login path's
+     * upgrade of a weaker hash ({@code AuthenticationService}). A password changed since the login
+     * read it is left alone, so a sign-in racing a password change cannot put the old password
+     * back. Matching the column in a {@code WHERE} reveals nothing; it is never selected.
+     *
+     * @return 1 when the stored hash was still {@code currentEncoded} and is now {@code
+     *     upgradedEncoded}, 0 otherwise
+     */
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
+    @Query(
+            """
+            update PasswordCredential c
+               set c.passwordHash = :upgradedEncoded
+             where c.userId = :userId
+               and c.passwordHash = :currentEncoded
+            """)
+    int upgradePassword(
+            @Param("userId") UUID userId,
+            @Param("currentEncoded") String currentEncoded,
+            @Param("upgradedEncoded") String upgradedEncoded);
 }

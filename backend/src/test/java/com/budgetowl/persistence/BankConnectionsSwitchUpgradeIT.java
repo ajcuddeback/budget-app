@@ -49,7 +49,7 @@ class BankConnectionsSwitchUpgradeIT {
     /** 32 zero bytes: a test key, plainly not a secret. */
     static final String KEY = "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=";
 
-    private static final PostgreSQLContainer<?> POSTGRES = PayoffPlanExtraUpgradeIT.container();
+    private static final PostgreSQLContainer<?> POSTGRES = UpgradeDatabase.container();
 
     private static final UUID OWNER = UUID.fromString("00000000-0000-0000-0000-0000000000a1");
     private static final UUID DEMO = UUID.fromString("00000000-0000-0000-0000-0000000000b1");
@@ -64,25 +64,25 @@ class BankConnectionsSwitchUpgradeIT {
 
     static {
         POSTGRES.start();
-        PayoffPlanExtraUpgradeIT.migrate(POSTGRES, "83");
-        try (Connection owner = PayoffPlanExtraUpgradeIT.connect(POSTGRES)) {
+        UpgradeDatabase.migrate(POSTGRES, "83");
+        try (Connection owner = UpgradeDatabase.connect(POSTGRES)) {
             owner.setAutoCommit(false);
-            PayoffPlanExtraUpgradeIT.household(owner, OWNER, "ada@example.com", DEMO, "Demo");
-            PayoffPlanExtraUpgradeIT.update(
+            UpgradeDatabase.household(owner, OWNER, "ada@example.com", DEMO, "Demo");
+            UpgradeDatabase.update(
                     owner,
                     "INSERT INTO accounts (id, household_id, name, last_four, type, currency,"
                             + " opening_balance) VALUES (?, ?, 'Checking', '2211', 'CHECKING',"
                             + " 'USD', 1000.00)",
                     CHECKING,
                     DEMO);
-            PayoffPlanExtraUpgradeIT.update(
+            UpgradeDatabase.update(
                     owner,
                     "INSERT INTO transactions (id, household_id, account_id, date, amount)"
                             + " VALUES (gen_random_uuid(), ?, ?, DATE '2026-12-09', -41.20)",
                     DEMO,
                     CHECKING);
             UUID marker = UUID.randomUUID();
-            PayoffPlanExtraUpgradeIT.update(
+            UpgradeDatabase.update(
                     owner,
                     "INSERT INTO instance_restore_marker (id, marker) VALUES (1, ?)"
                             + " ON CONFLICT (id) DO UPDATE SET marker = EXCLUDED.marker",
@@ -90,7 +90,7 @@ class BankConnectionsSwitchUpgradeIT {
             marker =
                     UUID.fromString(
                             queryString(owner, "SELECT marker::text FROM instance_restore_marker"));
-            PayoffPlanExtraUpgradeIT.update(
+            UpgradeDatabase.update(
                     owner,
                     "INSERT INTO bank_connections (id, household_id, provider, secret, nonce,"
                             + " key_id, status, confirmed_marker, created_by) VALUES (?, ?,"
@@ -183,14 +183,14 @@ class BankConnectionsSwitchUpgradeIT {
 
     @Test
     void an_install_with_no_bank_connection_comes_up_with_the_switch_off() throws SQLException {
-        try (PostgreSQLContainer<?> other = PayoffPlanExtraUpgradeIT.container()) {
+        try (PostgreSQLContainer<?> other = UpgradeDatabase.container()) {
             other.start();
-            PayoffPlanExtraUpgradeIT.migrate(other, "83");
-            try (Connection owner = PayoffPlanExtraUpgradeIT.connect(other)) {
+            UpgradeDatabase.migrate(other, "83");
+            try (Connection owner = UpgradeDatabase.connect(other)) {
                 // One transaction: the household must have its owner when it commits.
                 owner.setAutoCommit(false);
-                PayoffPlanExtraUpgradeIT.household(owner, OWNER, "ada@example.com", DEMO, "Demo");
-                PayoffPlanExtraUpgradeIT.update(
+                UpgradeDatabase.household(owner, OWNER, "ada@example.com", DEMO, "Demo");
+                UpgradeDatabase.update(
                         owner,
                         "INSERT INTO accounts (id, household_id, name, last_four, type, currency,"
                                 + " opening_balance) VALUES (?, ?, 'Checking', '2211', 'CHECKING',"
@@ -199,8 +199,8 @@ class BankConnectionsSwitchUpgradeIT {
                         DEMO);
                 owner.commit();
             }
-            PayoffPlanExtraUpgradeIT.migrate(other, "84");
-            try (Connection owner = PayoffPlanExtraUpgradeIT.connect(other)) {
+            UpgradeDatabase.migrate(other, "84");
+            try (Connection owner = UpgradeDatabase.connect(other)) {
                 assertThat(
                                 queryString(
                                         owner,

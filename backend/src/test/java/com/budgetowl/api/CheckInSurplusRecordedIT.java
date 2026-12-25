@@ -25,7 +25,7 @@ class CheckInSurplusRecordedIT extends CheckInTestBase {
         ApiClient owner = canvas.household().owner();
         answerTheCanvas(canvas, owner);
         UUID chase = canvas.id("chase");
-        BigDecimal before = balance(owner, chase);
+        BigDecimal before = accountBalance(owner, chase);
         JsonNode answered =
                 answer(
                         owner,
@@ -37,7 +37,7 @@ class CheckInSurplusRecordedIT extends CheckInTestBase {
 
         ok(complete(owner), 200);
 
-        assertThat(balance(owner, chase))
+        assertThat(accountBalance(owner, chase))
                 .isEqualByComparingTo(before.subtract(new BigDecimal("63")));
         var row =
                 jdbc.queryForMap(
@@ -58,7 +58,7 @@ class CheckInSurplusRecordedIT extends CheckInTestBase {
         Canvas canvas = canvasWeek();
         ApiClient owner = canvas.household().owner();
         answerTheCanvas(canvas, owner);
-        BigDecimal before = balance(owner, canvas.id("chase"));
+        BigDecimal before = accountBalance(owner, canvas.id("chase"));
         answer(
                 owner,
                 "alloc",
@@ -67,7 +67,7 @@ class CheckInSurplusRecordedIT extends CheckInTestBase {
 
         ok(complete(owner), 200);
 
-        assertThat(balance(owner, canvas.id("chase"))).isEqualByComparingTo(before);
+        assertThat(accountBalance(owner, canvas.id("chase"))).isEqualByComparingTo(before);
         assertThat(
                         jdbc.queryForObject(
                                 "SELECT recorded_transaction || ' ' || coalesce(transaction_id::text,"
@@ -122,7 +122,7 @@ class CheckInSurplusRecordedIT extends CheckInTestBase {
         UUID chase = canvas.id("chase");
         UUID savings = createAccount(owner, "Savings", "9999");
         UUID kept = keptGoal(owner, savings);
-        BigDecimal before = balance(owner, chase);
+        BigDecimal before = accountBalance(owner, chase);
         answer(
                 owner,
                 "alloc",
@@ -131,9 +131,9 @@ class CheckInSurplusRecordedIT extends CheckInTestBase {
 
         ok(complete(owner), 200);
 
-        assertThat(balance(owner, chase))
+        assertThat(accountBalance(owner, chase))
                 .isEqualByComparingTo(before.subtract(new BigDecimal("63")));
-        assertThat(balance(owner, savings)).isEqualByComparingTo("163.00");
+        assertThat(accountBalance(owner, savings)).isEqualByComparingTo("163.00");
         var row =
                 jdbc.queryForMap(
                         """
@@ -164,6 +164,79 @@ class CheckInSurplusRecordedIT extends CheckInTestBase {
 
         assertThat(count("transactions")).isEqualTo(before);
         assertThat(count("goal_contributions WHERE provenance = 'CHECK_IN'")).isEqualTo(1);
+    }
+
+    @Test
+    void a_surplus_to_a_goal_from_the_goals_own_account_leaves_that_balance_where_it_was() {
+        Canvas canvas = canvasWeek();
+        ApiClient owner = canvas.household().owner();
+        answerTheCanvas(canvas, owner);
+        UUID savings = createAccount(owner, "Savings", "9999");
+        UUID kept = keptGoal(owner, savings);
+        answer(
+                owner,
+                "alloc",
+                "{\"choice\":\"GOAL\",\"goalId\":\"%s\",\"amount\":\"63.00\",\"accountId\":\"%s\"}"
+                        .formatted(kept, savings));
+
+        ok(complete(owner), 200);
+
+        assertThat(accountBalance(owner, savings)).isEqualByComparingTo("100.00");
+    }
+
+    // A completed check-in has no undo: each record it wrote is corrected where it lives
+    // (weekly-check-in.md, "A completed check-in is read-only"). Removing that record must take
+    // back the movement it recorded, as removing the same record logged by hand does.
+
+    @Test
+    void deleting_the_check_ins_debt_payment_takes_back_the_spending_it_recorded() {
+        Canvas canvas = canvasWeek();
+        ApiClient owner = canvas.household().owner();
+        answerTheCanvas(canvas, owner);
+        UUID chase = canvas.id("chase");
+        UUID visa = canvas.id("visaDebt");
+        BigDecimal before = accountBalance(owner, chase);
+        answer(
+                owner,
+                "alloc",
+                "{\"choice\":\"DEBT\",\"debtId\":\"%s\",\"amount\":\"63.00\",\"accountId\":\"%s\"}"
+                        .formatted(visa, chase));
+        ok(complete(owner), 200);
+        UUID payment =
+                jdbc.queryForObject(
+                        "SELECT id FROM debt_payments WHERE provenance = 'CHECK_IN'", UUID.class);
+
+        ApiResponse deleted = owner.delete("/api/debts/" + visa + "/payments/" + payment);
+
+        assertThat(deleted.status()).as(deleted.body()).isEqualTo(204);
+        assertThat(accountBalance(owner, chase)).isEqualByComparingTo(before);
+    }
+
+    @Test
+    void removing_the_check_ins_goal_contribution_takes_back_the_transfer_it_recorded() {
+        Canvas canvas = canvasWeek();
+        ApiClient owner = canvas.household().owner();
+        answerTheCanvas(canvas, owner);
+        UUID chase = canvas.id("chase");
+        UUID savings = createAccount(owner, "Savings", "9999");
+        UUID kept = keptGoal(owner, savings);
+        BigDecimal before = accountBalance(owner, chase);
+        answer(
+                owner,
+                "alloc",
+                "{\"choice\":\"GOAL\",\"goalId\":\"%s\",\"amount\":\"63.00\",\"accountId\":\"%s\"}"
+                        .formatted(kept, chase));
+        ok(complete(owner), 200);
+        UUID contribution =
+                jdbc.queryForObject(
+                        "SELECT id FROM goal_contributions WHERE provenance = 'CHECK_IN'",
+                        UUID.class);
+
+        ApiResponse removed = owner.delete("/api/goals/" + kept + "/contributions/" + contribution);
+
+        assertThat(removed.status()).as(removed.body()).isEqualTo(204);
+        assertThat(accountBalance(owner, chase)).isEqualByComparingTo(before);
+        assertThat(accountBalance(owner, savings)).isEqualByComparingTo("100.00");
     }
 
     @Test
@@ -259,9 +332,5 @@ class CheckInSurplusRecordedIT extends CheckInTestBase {
 
     private long count(String tableAndWhere) {
         return jdbc.queryForObject("SELECT count(*) FROM " + tableAndWhere, Long.class);
-    }
-
-    private static BigDecimal balance(ApiClient client, UUID accountId) {
-        return new BigDecimal(client.get("/api/accounts/" + accountId).stringField("balance"));
     }
 }

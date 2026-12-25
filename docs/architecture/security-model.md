@@ -94,6 +94,29 @@ Rules:
 
 - Hash with **BCrypt** (strength ≥ 12) via `DelegatingPasswordEncoder`, so the algorithm can be
   upgraded later without a flag day.
+- The application **refuses to start** with `BCRYPT_STRENGTH` below 12 (`SecurityProperties`). There
+  is no override: the test suite swaps the encoder bean (`FastPasswordHashing`) instead. The
+  shipped `docker-compose.yml` does not pass `BCRYPT_STRENGTH` to the api, so only an install that
+  added it (an override file, an edited compose file, its own `docker run`) can have one, and
+  `deploy/upgrade.sh` stops before changing anything when it would be below 12, saying to remove
+  it.
+- **A weaker stored hash is upgraded at sign-in.** A hash made at a lower cost (an install that once
+  ran with a lower `BCRYPT_STRENGTH`) or with an older algorithm still verifies. After a successful
+  sign-in, and only then, `AuthenticationService` encodes the password just typed at today's
+  settings (`PasswordEncoder.upgradeEncoding`) and stores it with a guarded update
+  (`PasswordCredentialRepository.upgradePassword`: only where the stored hash is still the one
+  verified), so a password change racing the sign-in always wins. A hash already at today's cost is
+  never rewritten, and nothing is re-encoded on a failed attempt (legacy defect 7). The upgrade runs
+  after the sign-in's transaction commits, in its own (`PasswordHashUpgrader`, `REQUIRES_NEW`); a
+  failure there is logged with the user id and the exception class only, and the sign-in still
+  succeeds.
+- A stored hash in a form the encoder cannot read (`{argon2}`, `{scrypt}`, `{sha256}`, a bare
+  `$2a$`) is an ordinary failed sign-in (401), with one WARN, `unsupported password hash format`,
+  naming the user id, and the dummy comparison still runs.
+- **Accepted: a small timing difference while hashes upgrade.** The dummy hash an unknown address
+  is compared against is made at today's cost; a user still on a cost-10 hash takes less time to
+  refuse than an unknown address does at cost 12. That difference already existed before the
+  upgrade path, and it shrinks as each user signs in once. No code change is planned.
 - **Never** log, return, or include a password or hash in any DTO, error, or trace.
 - Minimum length 12, no composition rules, and check against a breached-password list.
   Length beats complexity; NIST agrees.

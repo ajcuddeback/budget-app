@@ -3,6 +3,7 @@ package com.budgetowl.api;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayNameGeneration;
 import org.junit.jupiter.api.DisplayNameGenerator;
@@ -445,7 +446,13 @@ class TransferIT extends ApiTestBase {
     /** A list rather than a sample — see {@code BillIT.everyRoute}. */
     static List<Endpoint> everyRoute() {
         return List.of(
-                new Endpoint("POST", "/api/transfers", null),
+                new Endpoint(
+                        "POST",
+                        "/api/transfers",
+                        """
+                        {"fromAccountId":"{from}","toAccountId":"{to}","date":"%s","amount":"1.00"}
+                        """
+                                .formatted(DATE)),
                 new Endpoint("GET", "/api/transfers/{id}", null),
                 new Endpoint("PATCH", "/api/transfers/{id}", "{\"amount\":\"1.00\",\"version\":0}"),
                 new Endpoint("DELETE", "/api/transfers/{id}", null));
@@ -465,7 +472,9 @@ class TransferIT extends ApiTestBase {
                 UUID.fromString(
                         transfer(household.owner(), current, savings, "250.00").stringField("id"));
 
-        ApiResponse response = endpoint.callWith(household.viewer(), id, current, savings);
+        ApiResponse response =
+                endpoint.resolve(Map.of("id", id, "from", current, "to", savings))
+                        .callWith(household.viewer());
 
         assertThat(response.status()).isEqualTo(403);
         assertThat(response.stringField("code")).isEqualTo("read-only-role");
@@ -495,26 +504,6 @@ class TransferIT extends ApiTestBase {
     }
 
     // ------------------------------------------------------------------------------- internals
-
-    record Endpoint(String method, String path, String body) {
-
-        ApiResponse callWith(ApiClient client, UUID transferId, UUID from, UUID to) {
-            String resolved = path.replace("{id}", transferId.toString());
-            String payload =
-                    "POST".equals(method)
-                            ? """
-                              {"fromAccountId":"%s","toAccountId":"%s","date":"%s","amount":"1.00"}
-                              """
-                                    .formatted(from, to, DATE)
-                            : body;
-            return client.send(method, resolved, payload);
-        }
-
-        @Override
-        public String toString() {
-            return method + " " + path;
-        }
-    }
 
     private ApiResponse transfer(ApiClient client, UUID from, UUID to, String amount) {
         return client.post(

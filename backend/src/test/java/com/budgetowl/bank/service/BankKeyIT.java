@@ -42,7 +42,7 @@ class BankKeyIT extends BankTestBase {
         bank("b1", "Everyday").row("t1", daysAgo(1), "-1.00", "Back");
         job.runDueWork();
 
-        assertThat(balance(home.owner(), account)).isEqualByComparingTo("99.00");
+        assertThat(accountBalance(home.owner(), account)).isEqualByComparingTo("99.00");
         assertThat(ok(home.owner().get("/api/bank-connections")).stringField("status"))
                 .isEqualTo("OK");
     }

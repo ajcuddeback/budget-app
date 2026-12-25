@@ -29,7 +29,7 @@ class BankChangedAmountIT extends BankTestBase {
         connectAndLink(home.owner(), "b1", account);
 
         // Held, not written: the balance is what was typed.
-        assertThat(balance(home.owner(), account)).isEqualByComparingTo("60.00");
+        assertThat(accountBalance(home.owner(), account)).isEqualByComparingTo("60.00");
         assertThat(rows(account)).isEqualTo(1);
         JsonNode question = onlyQuestion(home.viewer());
         assertThat(question.get("amount").asString()).isEqualTo("-48.0000");
@@ -42,7 +42,7 @@ class BankChangedAmountIT extends BankTestBase {
 
         answer(home.member(), question, "SAME");
 
-        assertThat(balance(home.owner(), account)).isEqualByComparingTo("52.00");
+        assertThat(accountBalance(home.owner(), account)).isEqualByComparingTo("52.00");
         assertThat(rows(account)).isEqualTo(1);
         assertThat(
                         jdbc.queryForObject(
@@ -64,7 +64,7 @@ class BankChangedAmountIT extends BankTestBase {
 
         assertThat(count("bank_pending_matches")).isZero();
         assertThat(rows(account)).isEqualTo(2);
-        assertThat(balance(home.owner(), account)).isEqualByComparingTo("8.00");
+        assertThat(accountBalance(home.owner(), account)).isEqualByComparingTo("8.00");
     }
 
     @Test
@@ -78,7 +78,7 @@ class BankChangedAmountIT extends BankTestBase {
 
         assertThat(count("bank_pending_matches")).isZero();
         assertThat(rows(account)).isEqualTo(2);
-        assertThat(balance(home.owner(), account)).isEqualByComparingTo("12.00");
+        assertThat(accountBalance(home.owner(), account)).isEqualByComparingTo("12.00");
     }
 
     @Test
@@ -94,7 +94,7 @@ class BankChangedAmountIT extends BankTestBase {
         JsonNode match = onlyQuestion(home.owner()).get("match");
         assertThat(match.get("transactionId").asString()).isEqualTo(exact.toString());
         assertThat(match.get("adoptsAmount").asBoolean()).isFalse();
-        assertThat(balance(home.owner(), account)).isEqualByComparingTo("12.00");
+        assertThat(accountBalance(home.owner(), account)).isEqualByComparingTo("12.00");
     }
 
     @Test
@@ -121,11 +121,11 @@ class BankChangedAmountIT extends BankTestBase {
         assertThat(match.get("adoptsAmount").asBoolean()).isFalse();
         assertThat(match.get("amountHeldBy").asString()).isEqualTo("BILL");
         assertThat(post(home.owner(), question, "SAME").status()).isEqualTo(400);
-        assertThat(balance(home.owner(), account)).isEqualByComparingTo("60.00");
+        assertThat(accountBalance(home.owner(), account)).isEqualByComparingTo("60.00");
 
         answer(home.owner(), question, "NEW");
 
-        assertThat(balance(home.owner(), account)).isEqualByComparingTo("12.00");
+        assertThat(accountBalance(home.owner(), account)).isEqualByComparingTo("12.00");
         assertThat(
                         jdbc.queryForObject(
                                 "SELECT actual_amount::text FROM bill_occurrences", String.class))
@@ -157,7 +157,7 @@ class BankChangedAmountIT extends BankTestBase {
         assertThat(match.get("adoptsAmount").asBoolean()).isFalse();
         assertThat(match.get("amountHeldBy").asString()).isEqualTo("SPLIT");
         assertThat(post(home.owner(), question, "SAME").status()).isEqualTo(400);
-        assertThat(balance(home.owner(), account)).isEqualByComparingTo("60.00");
+        assertThat(accountBalance(home.owner(), account)).isEqualByComparingTo("60.00");
         assertThat(
                         jdbc.queryForObject(
                                 "SELECT amount::text FROM transactions WHERE id = ?",
@@ -197,7 +197,7 @@ class BankChangedAmountIT extends BankTestBase {
         assertThat(match.get("sameOffered").asBoolean()).isFalse();
         assertThat(match.get("amountHeldBy").asString()).isEqualTo("INVESTMENT");
         assertThat(post(home.owner(), question, "SAME").status()).isEqualTo(400);
-        assertThat(balance(home.owner(), account)).isEqualByComparingTo("60.00");
+        assertThat(accountBalance(home.owner(), account)).isEqualByComparingTo("60.00");
         assertThat(
                         jdbc.queryForObject(
                                 "SELECT amount::text FROM transactions WHERE id = ?",
@@ -234,7 +234,7 @@ class BankChangedAmountIT extends BankTestBase {
 
         answer(home.owner(), onlyQuestion(home.owner()), "SAME");
 
-        assertThat(balance(home.owner(), account)).isEqualByComparingTo("52.00");
+        assertThat(accountBalance(home.owner(), account)).isEqualByComparingTo("52.00");
         assertThat(jdbc.queryForObject("SELECT amount FROM envelope_entries", BigDecimal.class))
                 .isEqualByComparingTo("48.00");
     }
@@ -245,19 +245,19 @@ class BankChangedAmountIT extends BankTestBase {
         UUID account = createAccount(home.owner(), "Checking", null);
         bank("b1", "Everyday").row("t1", daysAgo(1), "-48.00", "OLIVE GARDEN 1234");
         connectAndLink(home.owner(), "b1", account);
-        assertThat(balance(home.owner(), account)).isEqualByComparingTo("52.00");
+        assertThat(accountBalance(home.owner(), account)).isEqualByComparingTo("52.00");
 
         UUID typed = typed(home.member(), account, day(2), "-40.00", "Olive Garden");
 
         // Nothing changes until it is answered: both count.
-        assertThat(balance(home.owner(), account)).isEqualByComparingTo("12.00");
+        assertThat(accountBalance(home.owner(), account)).isEqualByComparingTo("12.00");
         JsonNode question = onlyQuestion(home.owner());
         assertThat(question.get("bankRowId").isNull()).isFalse();
         assertThat(question.get("match").get("adoptsAmount").asBoolean()).isTrue();
 
         answer(home.member(), question, "SAME");
 
-        assertThat(balance(home.owner(), account)).isEqualByComparingTo("52.00");
+        assertThat(accountBalance(home.owner(), account)).isEqualByComparingTo("52.00");
         assertThat(rows(account)).isEqualTo(1);
         assertThat(
                         jdbc.queryForObject(
@@ -302,7 +302,7 @@ class BankChangedAmountIT extends BankTestBase {
                 .isEqualTo(later.toString());
         assertThat(gap.get("unexplained").asString()).isEqualTo("0.0000");
         // Reading moved nothing.
-        assertThat(balance(home.owner(), account)).isEqualByComparingTo("45.00");
+        assertThat(accountBalance(home.owner(), account)).isEqualByComparingTo("45.00");
     }
 
     @Test
@@ -325,7 +325,7 @@ class BankChangedAmountIT extends BankTestBase {
         assertThat(notAtBank.get("count").asLong()).isEqualTo(1);
         assertThat(notAtBank.get("entries").get(0).get("transactionId").asString())
                 .isEqualTo(pending.toString());
-        assertThat(balance(home.owner(), account)).isEqualByComparingTo("53.00");
+        assertThat(accountBalance(home.owner(), account)).isEqualByComparingTo("53.00");
     }
 
     @Test

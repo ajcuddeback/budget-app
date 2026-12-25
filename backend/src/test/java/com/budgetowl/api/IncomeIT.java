@@ -467,18 +467,6 @@ class IncomeIT extends ApiTestBase {
         assertThat(response.status()).isLessThan(500);
     }
 
-    record Endpoint(String method, String path, String body) {
-
-        ApiResponse callWith(ApiClient client, UUID sourceId) {
-            return client.send(method, path.replace("{id}", sourceId.toString()), body);
-        }
-
-        @Override
-        public String toString() {
-            return method + " " + path;
-        }
-    }
-
     // ------------------------------------------------------------------------------- internals
 
     private static String monthly(int dayOfMonth) {

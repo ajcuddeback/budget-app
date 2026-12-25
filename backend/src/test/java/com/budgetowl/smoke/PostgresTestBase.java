@@ -11,6 +11,12 @@ import org.testcontainers.containers.PostgreSQLContainer;
  * <p>Started manually and never stopped: Ryuk reaps it when the JVM exits, and a container per test
  * class turns a fast suite into a slow one, which is how integration tests stop being run. The
  * image is pinned — "latest" makes the build depend on what Docker Hub published today.
+ *
+ * <p>Spring caches one context per distinct test configuration, and each keeps its own Hikari pool
+ * open for the whole run (10 connections each, and the cache holds up to 32 contexts). Past about
+ * nine contexts PostgreSQL's default of 100 connections is spent and whichever context loads next
+ * fails with "too many clients already", so the limit is raised here to room for all 32 (320)
+ * rather than every new configuration having to count connections.
  */
 public abstract class PostgresTestBase {
 
@@ -19,11 +25,6 @@ public abstract class PostgresTestBase {
                     .withDatabaseName("budgetowl")
                     .withUsername("budgetowl")
                     .withPassword("test-only-not-a-secret")
-                    // Each cached Spring test context keeps its own Hikari pool (10 connections),
-                    // and
-                    // the cache holds up to 32 contexts. Postgres's default of 100 runs out at
-                    // about
-                    // nine distinct contexts ("sorry, too many clients already"), so allow all 32.
                     .withCommand("postgres", "-c", "max_connections=400");
 
     static {

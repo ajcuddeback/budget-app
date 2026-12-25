@@ -1221,7 +1221,11 @@ more than 15 integer digits and more than 4 decimals **before** a `BigDecimal` e
 ArchUnit rule keeps `double`, `float`, `NumberFormat` and `DecimalFormat` out of the import
 package. `AmountText` itself should refuse exponents and non-ASCII digits too; that is a follow-up.
 
-_Added 2026-11-25 — slice 12._
+**Fixed (#154).** `AmountText.parse` now refuses anything that is not plain ASCII decimal notation
+before it builds a `BigDecimal`, and `AmountTextExponentTest` pins it. The rule above still holds
+for any other place that reads an amount from text.
+
+_Added 2026-11-25 — slice 12. Fixed 2026-12-24._
 
 ## Spring spools a multipart body to disk before any controller says no
 

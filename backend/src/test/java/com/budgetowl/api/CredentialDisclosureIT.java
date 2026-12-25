@@ -113,6 +113,46 @@ class CredentialDisclosureIT extends ApiTestBase {
         }
     }
 
+    /**
+     * A sign-in that upgrades an older hash handles the password and two hashes, the one it
+     * verified and the one it stores. None of the three may reach the log, even at DEBUG with
+     * Hibernate's entity printing unpinned.
+     */
+    @Test
+    void logsNeitherHashNorThePasswordWhenASignInUpgradesTheHash() {
+        seedHousehold();
+        String older =
+                "{pbkdf2}"
+                        + org.springframework.security.crypto.password.Pbkdf2PasswordEncoder
+                                .defaultsForSpringSecurity_v5_8()
+                                .encode(OWNER_SECRET);
+        jdbc.update(
+                "UPDATE users SET password_hash = ? WHERE email = CAST(? AS citext)",
+                older,
+                OWNER_EMAIL);
+        Logger ormCore = (Logger) LoggerFactory.getLogger("org.hibernate.orm.core");
+        Level pinned = ormCore.getLevel();
+        captureLogs(Level.DEBUG);
+        ormCore.setLevel(Level.DEBUG);
+        String upgraded;
+        try {
+            signIn(OWNER_EMAIL, OWNER_SECRET);
+            upgraded = storedPasswordHash();
+        } finally {
+            ormCore.setLevel(pinned);
+        }
+
+        assertThat(upgraded).as("the sign-in did upgrade the hash").startsWith("{bcrypt}");
+        String olderDigest = older.substring("{pbkdf2}".length());
+        String upgradedDigest = upgraded.substring("{bcrypt}".length());
+        assertThat(loggedLines(everything()))
+                .anyMatch(line -> line.contains("password hash upgraded"))
+                .noneMatch(line -> line.contains(olderDigest))
+                .noneMatch(line -> line.contains(upgradedDigest))
+                .noneMatch(line -> line.contains("$2a$") || line.contains("$2b$"))
+                .noneMatch(line -> line.contains(OWNER_SECRET));
+    }
+
     @Test
     void returnsATokenExactlyOnceAndNeverAgain() {
         captureLogs(Level.INFO);

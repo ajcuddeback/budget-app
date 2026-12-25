@@ -629,22 +629,6 @@ class TransactionIT extends ApiTestBase {
         assertThat(household.viewer().get("/api/transactions").body()).contains("Current");
     }
 
-    /** Method, path and body for one route, with {@code {id}} to be substituted. */
-    record Endpoint(String method, String path, String body) {
-
-        ApiResponse callWith(ApiClient client, UUID id) {
-            return client.send(
-                    method,
-                    path.replace("{id}", id.toString()),
-                    body == null ? null : body.replace("{id}", id.toString()));
-        }
-
-        @Override
-        public String toString() {
-            return method + " " + path;
-        }
-    }
-
     @Test
     void a_member_may_record_and_delete_a_transaction() {
         Household household = seedHousehold();

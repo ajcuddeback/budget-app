@@ -40,7 +40,7 @@ import org.testcontainers.containers.PostgreSQLContainer;
 @DisplayNameGeneration(DisplayNameGenerator.ReplaceUnderscores.class)
 class RulesUpgradeIT {
 
-    private static final PostgreSQLContainer<?> POSTGRES = PayoffPlanExtraUpgradeIT.container();
+    private static final PostgreSQLContainer<?> POSTGRES = UpgradeDatabase.container();
 
     private static final UUID OWNER = UUID.fromString("00000000-0000-0000-0000-0000000000a1");
     private static final UUID DEMO = UUID.fromString("00000000-0000-0000-0000-0000000000b1");
@@ -64,17 +64,17 @@ class RulesUpgradeIT {
 
     static {
         POSTGRES.start();
-        PayoffPlanExtraUpgradeIT.migrate(POSTGRES, "76");
-        try (Connection owner = PayoffPlanExtraUpgradeIT.connect(POSTGRES)) {
+        UpgradeDatabase.migrate(POSTGRES, "76");
+        try (Connection owner = UpgradeDatabase.connect(POSTGRES)) {
             owner.setAutoCommit(false);
-            PayoffPlanExtraUpgradeIT.household(owner, OWNER, "ada@example.com", DEMO, "Demo");
-            PayoffPlanExtraUpgradeIT.update(
+            UpgradeDatabase.household(owner, OWNER, "ada@example.com", DEMO, "Demo");
+            UpgradeDatabase.update(
                     owner,
                     "INSERT INTO accounts (id, household_id, name, type, currency, opening_balance)"
                             + " VALUES (?, ?, 'Checking', 'CHECKING', 'USD', 1200)",
                     CHECKING,
                     DEMO);
-            PayoffPlanExtraUpgradeIT.update(
+            UpgradeDatabase.update(
                     owner,
                     "INSERT INTO accounts (id, household_id, name, type, currency, opening_balance)"
                             + " VALUES (?, ?, 'Travel Card', 'CREDIT_CARD', 'USD', -215.24)",
@@ -83,7 +83,7 @@ class RulesUpgradeIT {
             category(owner, DINING, "Eating Out");
             category(owner, FOOD, "Groceries");
             category(owner, BILLS, "Bills");
-            PayoffPlanExtraUpgradeIT.update(
+            UpgradeDatabase.update(
                     owner,
                     "INSERT INTO categories (id, household_id, name, kind, parent_id)"
                             + " VALUES (?, ?, 'Utilities', 'EXPENSE', ?)",
@@ -91,7 +91,7 @@ class RulesUpgradeIT {
                     DEMO,
                     BILLS);
             category(owner, WEDDING, "Wedding");
-            PayoffPlanExtraUpgradeIT.update(
+            UpgradeDatabase.update(
                     owner, "UPDATE categories SET archived = true WHERE id = ?", WEDDING);
             payee(owner, ZED, "ZED MARKET");
             payee(owner, BLUE, "SQ *BLUE BOTTLE");
@@ -113,7 +113,7 @@ class RulesUpgradeIT {
     }
 
     private static void category(Connection owner, UUID id, String name) throws SQLException {
-        PayoffPlanExtraUpgradeIT.update(
+        UpgradeDatabase.update(
                 owner,
                 "INSERT INTO categories (id, household_id, name, kind) VALUES (?, ?, ?, 'EXPENSE')",
                 id,
@@ -122,7 +122,7 @@ class RulesUpgradeIT {
     }
 
     private static void payee(Connection owner, UUID id, String name) throws SQLException {
-        PayoffPlanExtraUpgradeIT.update(
+        UpgradeDatabase.update(
                 owner,
                 "INSERT INTO payees (id, household_id, name) VALUES (?, ?, ?)",
                 id,
@@ -132,7 +132,7 @@ class RulesUpgradeIT {
 
     private static void rule(Connection owner, UUID id, UUID payee, UUID category)
             throws SQLException {
-        PayoffPlanExtraUpgradeIT.update(
+        UpgradeDatabase.update(
                 owner,
                 "INSERT INTO payee_rules (id, household_id, payee_id, category_id, created_by)"
                         + " VALUES (?, ?, ?, ?, ?)",
@@ -151,7 +151,7 @@ class RulesUpgradeIT {
             String amount,
             LocalDate date)
             throws SQLException {
-        PayoffPlanExtraUpgradeIT.update(
+        UpgradeDatabase.update(
                 owner,
                 "INSERT INTO transactions (id, household_id, account_id, date, amount, status,"
                         + " payee_id, category_id)"

@@ -44,7 +44,7 @@ import org.testcontainers.containers.PostgreSQLContainer;
 @DisplayNameGeneration(DisplayNameGenerator.ReplaceUnderscores.class)
 class VehicleEstimateUpgradeIT {
 
-    private static final PostgreSQLContainer<?> POSTGRES = PayoffPlanExtraUpgradeIT.container();
+    private static final PostgreSQLContainer<?> POSTGRES = UpgradeDatabase.container();
 
     private static final UUID OWNER = UUID.fromString("00000000-0000-0000-0000-0000000000a1");
     private static final UUID DEMO = UUID.fromString("00000000-0000-0000-0000-0000000000b1");
@@ -58,10 +58,10 @@ class VehicleEstimateUpgradeIT {
 
     static {
         POSTGRES.start();
-        PayoffPlanExtraUpgradeIT.migrate(POSTGRES, "77");
-        try (Connection owner = PayoffPlanExtraUpgradeIT.connect(POSTGRES)) {
+        UpgradeDatabase.migrate(POSTGRES, "77");
+        try (Connection owner = UpgradeDatabase.connect(POSTGRES)) {
             owner.setAutoCommit(false);
-            PayoffPlanExtraUpgradeIT.household(owner, OWNER, "ada@example.com", DEMO, "Demo");
+            UpgradeDatabase.household(owner, OWNER, "ada@example.com", DEMO, "Demo");
             asset(owner, HOME, "Home", "PROPERTY", null);
             value(owner, HOME, "380000.00", TODAY.minusDays(400), "MANUAL");
             value(owner, HOME, "410000.00", TODAY.minusDays(30), "MANUAL");
@@ -73,7 +73,7 @@ class VehicleEstimateUpgradeIT {
             value(owner, BROKERAGE, "52000.00", TODAY.minusDays(1), "BANK");
             // V77's estimate: a home following the index from its typed value, with one estimate.
             asset(owner, COTTAGE, "Cottage", "PROPERTY", null);
-            PayoffPlanExtraUpgradeIT.update(
+            UpgradeDatabase.update(
                     owner,
                     "UPDATE assets SET estimate = 'HOUSE_PRICE_INDEX', index_area = 'STATE',"
                             + " index_place_id = 'OH', index_series = 'PURCHASE_ONLY'"
@@ -91,7 +91,7 @@ class VehicleEstimateUpgradeIT {
             throws SQLException {
         OffsetDateTime created =
                 OffsetDateTime.of(TODAY.minusDays(500), LocalTime.NOON, ZoneOffset.UTC);
-        PayoffPlanExtraUpgradeIT.update(
+        UpgradeDatabase.update(
                 owner,
                 "INSERT INTO assets (id, household_id, name, kind, currency, valuation, metal,"
                         + " quantity, unit, purity, created_at, updated_at)"
@@ -112,7 +112,7 @@ class VehicleEstimateUpgradeIT {
     private static void value(
             Connection owner, UUID asset, String value, LocalDate day, String source)
             throws SQLException {
-        PayoffPlanExtraUpgradeIT.update(
+        UpgradeDatabase.update(
                 owner,
                 "INSERT INTO asset_values (id, household_id, asset_id, value, value_as_of,"
                         + " source, created_at) VALUES (gen_random_uuid(), ?, ?, ?::numeric, ?,"

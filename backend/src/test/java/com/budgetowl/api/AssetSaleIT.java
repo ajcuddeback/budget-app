@@ -94,7 +94,7 @@ class AssetSaleIT extends ApiTestBase {
         assertThat(body.path("holdingQuantity").asString()).isEqualTo("6.000000");
         assertThat(body.path("received").asString()).isEqualTo("500.0000");
         assertThat(body.path("accountId").asString()).isEqualTo(sofi.toString());
-        assertThat(balanceOf(household.owner(), sofi)).isEqualTo("600.0000");
+        assertThat(accountBalance(household.owner(), sofi)).isEqualByComparingTo("600.0000");
         UUID transaction = UUID.fromString(body.path("transactionId").asString());
         Map<String, Object> row =
                 jdbc.queryForMap(
@@ -136,7 +136,7 @@ class AssetSaleIT extends ApiTestBase {
         assertThat(sold.status()).as(sold.body()).isEqualTo(200);
         assertThat(json(sold).path("soldOut").asBoolean()).isTrue();
         assertThat(json(sold).path("quantity").asString()).isEqualTo("10.000000");
-        assertThat(balanceOf(household.owner(), sofi)).isEqualTo("1080.0000");
+        assertThat(accountBalance(household.owner(), sofi)).isEqualByComparingTo("1080.0000");
         JsonNode asset = json(household.owner().get("/api/assets/" + gold));
         assertThat(asset.path("quantity").asString()).isEqualTo("0.000000");
         assertThat(asset.path("sold").asBoolean()).isTrue();
@@ -172,7 +172,7 @@ class AssetSaleIT extends ApiTestBase {
         assertThat(json(sold).path("transactionId").isNull()).isTrue();
         assertThat(json(sold).path("accountId").isNull()).isTrue();
         assertThat(count("transactions")).isZero();
-        assertThat(balanceOf(household.owner(), sofi)).isEqualTo("100.0000");
+        assertThat(accountBalance(household.owner(), sofi)).isEqualByComparingTo("100.0000");
         JsonNode entry = entries(household.owner(), gold).path("content").get(0);
         assertThat(entry.path("amount").asString()).isEqualTo("400.0000");
         assertThat(entry.path("transactionId").isNull()).isTrue();
@@ -187,7 +187,7 @@ class AssetSaleIT extends ApiTestBase {
                                                 + entry.path("id").asString())
                                 .status())
                 .isEqualTo(204);
-        assertThat(balanceOf(household.owner(), sofi)).isEqualTo("100.0000");
+        assertThat(accountBalance(household.owner(), sofi)).isEqualByComparingTo("100.0000");
     }
 
     @Test
@@ -198,13 +198,13 @@ class AssetSaleIT extends ApiTestBase {
         ApiResponse sold =
                 household.owner().post("/api/assets/" + gold + "/sale", sale(null, "980.00", sofi));
         UUID entry = UUID.fromString(sold.stringField("entryId"));
-        assertThat(balanceOf(household.owner(), sofi)).isEqualTo("1080.0000");
+        assertThat(accountBalance(household.owner(), sofi)).isEqualByComparingTo("1080.0000");
 
         ApiResponse undone =
                 household.owner().delete("/api/assets/" + gold + "/metal-entries/" + entry);
 
         assertThat(undone.status()).as(undone.body()).isEqualTo(204);
-        assertThat(balanceOf(household.owner(), sofi)).isEqualTo("100.0000");
+        assertThat(accountBalance(household.owner(), sofi)).isEqualByComparingTo("100.0000");
         assertThat(count("transactions")).isZero();
         JsonNode asset = json(household.owner().get("/api/assets/" + gold));
         assertThat(asset.path("quantity").asString()).isEqualTo("10.000000");
@@ -230,7 +230,7 @@ class AssetSaleIT extends ApiTestBase {
 
         assertThat(refused.status()).isEqualTo(409);
         assertThat(refused.stringField("code")).isEqualTo("asset-sale-settled");
-        assertThat(balanceOf(household.owner(), sofi)).isEqualTo("600.0000");
+        assertThat(accountBalance(household.owner(), sofi)).isEqualByComparingTo("600.0000");
         assertThat(count("transactions")).isEqualTo(1);
         assertThat(json(household.owner().get("/api/assets/" + gold)).path("quantity").asString())
                 .isEqualTo("6.000000");
@@ -255,7 +255,7 @@ class AssetSaleIT extends ApiTestBase {
         JsonNode entry = entries(household.owner(), gold).path("content").get(0);
         assertThat(entry.path("kind").asString()).isEqualTo("SOLD");
         assertThat(entry.path("transactionId").isNull()).isTrue();
-        assertThat(balanceOf(household.owner(), sofi)).isEqualTo("100.0000");
+        assertThat(accountBalance(household.owner(), sofi)).isEqualByComparingTo("100.0000");
         // And undoing it now deletes nothing from the ledger.
         assertThat(
                         household
@@ -318,7 +318,7 @@ class AssetSaleIT extends ApiTestBase {
         UUID bought = createAccount(household.owner(), "Bought from", null);
         UUID into = createAccount(household.owner(), "Into", null);
         UUID gold = create(household.owner(), goldPaid(bought));
-        assertThat(balanceOf(household.owner(), bought)).isEqualTo("-900.0000");
+        assertThat(accountBalance(household.owner(), bought)).isEqualByComparingTo("-900.0000");
 
         ApiResponse part =
                 household.owner().post("/api/assets/" + gold + "/sale", sale("4", "500.00", into));
@@ -338,7 +338,7 @@ class AssetSaleIT extends ApiTestBase {
             }
         }
         assertThat(gains).containsExactlyInAnyOrder("100.0000", "-100.0000");
-        assertThat(balanceOf(household.owner(), into)).isEqualTo("1100.0000");
+        assertThat(accountBalance(household.owner(), into)).isEqualByComparingTo("1100.0000");
     }
 
     @Test
@@ -362,7 +362,7 @@ class AssetSaleIT extends ApiTestBase {
 
         UUID gold = create(household.owner(), goldPaid(sofi));
 
-        assertThat(balanceOf(household.owner(), sofi)).isEqualTo("-900.0000");
+        assertThat(accountBalance(household.owner(), sofi)).isEqualByComparingTo("-900.0000");
         JsonNode entry = entries(household.owner(), gold).path("content").get(0);
         assertThat(entry.path("kind").asString()).isEqualTo("BOUGHT");
         assertThat(entry.path("amount").asString()).isEqualTo("1000.0000");
@@ -387,7 +387,7 @@ class AssetSaleIT extends ApiTestBase {
         assertThat(entry.path("amount").isNull()).isTrue();
         assertThat(entry.path("transactionId").isNull()).isTrue();
         assertThat(count("transactions")).isZero();
-        assertThat(balanceOf(household.owner(), sofi)).isEqualTo("100.0000");
+        assertThat(accountBalance(household.owner(), sofi)).isEqualByComparingTo("100.0000");
     }
 
     @Test
@@ -407,7 +407,7 @@ class AssetSaleIT extends ApiTestBase {
         assertThat(added.stringField("holdingQuantity")).isEqualTo("12.000000");
         assertThat(added.stringField("amount")).isEqualTo("250.0000");
         assertThat(added.stringField("accountId")).isEqualTo(sofi.toString());
-        assertThat(balanceOf(household.owner(), sofi)).isEqualTo("-150.0000");
+        assertThat(accountBalance(household.owner(), sofi)).isEqualByComparingTo("-150.0000");
 
         ApiResponse undone =
                 household
@@ -419,7 +419,7 @@ class AssetSaleIT extends ApiTestBase {
                                         + added.stringField("id"));
 
         assertThat(undone.status()).isEqualTo(204);
-        assertThat(balanceOf(household.owner(), sofi)).isEqualTo("100.0000");
+        assertThat(accountBalance(household.owner(), sofi)).isEqualByComparingTo("100.0000");
         assertThat(count("transactions")).isZero();
         assertThat(json(household.owner().get("/api/assets/" + gold)).path("quantity").asString())
                 .isEqualTo("10.000000");
@@ -441,7 +441,7 @@ class AssetSaleIT extends ApiTestBase {
         assertThat(added.status()).isEqualTo(201);
         assertThat(added.stringField("amount")).isEqualTo("250.0000");
         assertThat(count("transactions")).isZero();
-        assertThat(balanceOf(household.owner(), sofi)).isEqualTo("100.0000");
+        assertThat(accountBalance(household.owner(), sofi)).isEqualByComparingTo("100.0000");
     }
 
     @ParameterizedTest
@@ -469,7 +469,7 @@ class AssetSaleIT extends ApiTestBase {
 
         assertThat(refused.status()).isEqualTo(409);
         assertThat(refused.stringField("code")).isEqualTo("asset-purchase-settled");
-        assertThat(balanceOf(household.owner(), sofi)).isEqualTo("-150.0000");
+        assertThat(accountBalance(household.owner(), sofi)).isEqualByComparingTo("-150.0000");
         assertThat(json(household.owner().get("/api/assets/" + gold)).path("quantity").asString())
                 .isEqualTo("12.000000");
     }
@@ -564,7 +564,7 @@ class AssetSaleIT extends ApiTestBase {
         assertThat(sold.status()).as(sold.body()).isEqualTo(200);
         assertThat(json(sold).path("soldOut").asBoolean()).isTrue();
         assertThat(json(sold).path("entryId").isNull()).isTrue();
-        assertThat(balanceOf(household.owner(), sofi)).isEqualTo("400100.0000");
+        assertThat(accountBalance(household.owner(), sofi)).isEqualByComparingTo("400100.0000");
         JsonNode asset = json(household.owner().get("/api/assets/" + home));
         assertThat(asset.path("sold").asBoolean()).isTrue();
         assertThat(asset.path("soldOn").asString()).isEqualTo(TODAY.toString());
@@ -615,12 +615,12 @@ class AssetSaleIT extends ApiTestBase {
         UUID home = create(household.owner(), HOME);
         UUID sofi = createAccount(household.owner(), "SoFi", null);
         household.owner().post("/api/assets/" + home + "/sale", sale(null, "400000.00", sofi));
-        assertThat(balanceOf(household.owner(), sofi)).isEqualTo("400100.0000");
+        assertThat(accountBalance(household.owner(), sofi)).isEqualByComparingTo("400100.0000");
 
         ApiResponse undone = household.owner().delete("/api/assets/" + home + "/sale");
 
         assertThat(undone.status()).as(undone.body()).isEqualTo(204);
-        assertThat(balanceOf(household.owner(), sofi)).isEqualTo("100.0000");
+        assertThat(accountBalance(household.owner(), sofi)).isEqualByComparingTo("100.0000");
         assertThat(count("transactions")).isZero();
         JsonNode asset = json(household.owner().get("/api/assets/" + home));
         assertThat(asset.path("sold").asBoolean()).isFalse();
@@ -650,7 +650,7 @@ class AssetSaleIT extends ApiTestBase {
 
         assertThat(refused.status()).isEqualTo(409);
         assertThat(refused.stringField("code")).isEqualTo("asset-sale-settled");
-        assertThat(balanceOf(household.owner(), sofi)).isEqualTo("400100.0000");
+        assertThat(accountBalance(household.owner(), sofi)).isEqualByComparingTo("400100.0000");
         assertThat(json(household.owner().get("/api/assets/" + home)).path("sold").asBoolean())
                 .isTrue();
     }
@@ -684,7 +684,7 @@ class AssetSaleIT extends ApiTestBase {
         assertThat(json(priced).path("transactionId").isNull()).isTrue();
         assertThat(json(priced).path("opening").asBoolean()).isTrue();
         assertThat(count("transactions")).isZero();
-        assertThat(balanceOf(household.owner(), sofi)).isEqualTo("100.0000");
+        assertThat(accountBalance(household.owner(), sofi)).isEqualByComparingTo("100.0000");
         ApiResponse sold =
                 household.owner().post("/api/assets/" + gold + "/sale", sale("4", "500.00", null));
         assertThat(json(sold).path("costBasis").asString()).isEqualTo("400.0000");
@@ -839,7 +839,7 @@ class AssetSaleIT extends ApiTestBase {
         }
 
         assertThat(count("transactions")).isEqualTo(1);
-        assertThat(balanceOf(household.owner(), sofi)).isEqualTo("200.0000");
+        assertThat(accountBalance(household.owner(), sofi)).isEqualByComparingTo("200.0000");
         // A viewer reads the history, with what it recorded.
         assertThat(household.viewer().get("/api/assets/" + gold + "/metal-entries").status())
                 .isEqualTo(200);
@@ -856,7 +856,7 @@ class AssetSaleIT extends ApiTestBase {
         ApiResponse sold = phone.post("/api/assets/" + gold + "/sale", sale("2", "300.00", sofi));
 
         assertThat(sold.status()).as(sold.body()).isEqualTo(200);
-        assertThat(balanceOf(household.owner(), sofi)).isEqualTo("400.0000");
+        assertThat(accountBalance(household.owner(), sofi)).isEqualByComparingTo("400.0000");
         assertThat(
                         phone.delete(
                                         "/api/assets/"
@@ -865,7 +865,7 @@ class AssetSaleIT extends ApiTestBase {
                                                 + sold.stringField("entryId"))
                                 .status())
                 .isEqualTo(204);
-        assertThat(balanceOf(household.owner(), sofi)).isEqualTo("100.0000");
+        assertThat(accountBalance(household.owner(), sofi)).isEqualByComparingTo("100.0000");
     }
 
     @Test
@@ -915,7 +915,7 @@ class AssetSaleIT extends ApiTestBase {
                                 BigDecimal.class,
                                 theirGold))
                 .isEqualByComparingTo("3");
-        assertThat(balanceOf(household.owner(), sofi)).isEqualTo("100.0000");
+        assertThat(accountBalance(household.owner(), sofi)).isEqualByComparingTo("100.0000");
     }
 
     // ----------------------------------------------------------------------------- refusals
@@ -968,7 +968,7 @@ class AssetSaleIT extends ApiTestBase {
 
         assertThat(count("transactions")).isZero();
         assertThat(entries(household.owner(), gold).path("content")).hasSize(1);
-        assertThat(balanceOf(household.owner(), sofi)).isEqualTo("100.0000");
+        assertThat(accountBalance(household.owner(), sofi)).isEqualByComparingTo("100.0000");
     }
 
     @Test
@@ -1032,7 +1032,7 @@ class AssetSaleIT extends ApiTestBase {
                                 "SELECT quantity FROM assets WHERE id = ?", BigDecimal.class, gold))
                 .isEqualByComparingTo("3");
         assertThat(count("transactions")).isEqualTo(1);
-        assertThat(balanceOf(household.owner(), sofi)).isEqualTo("600.0000");
+        assertThat(accountBalance(household.owner(), sofi)).isEqualByComparingTo("600.0000");
     }
 
     @Test
@@ -1063,7 +1063,7 @@ class AssetSaleIT extends ApiTestBase {
 
         assertThat(statuses).containsExactlyInAnyOrder(200, 409);
         assertThat(count("transactions")).isEqualTo(1);
-        assertThat(balanceOf(household.owner(), sofi)).isEqualTo("400100.0000");
+        assertThat(accountBalance(household.owner(), sofi)).isEqualByComparingTo("400100.0000");
     }
 
     // ---------------------------------------------------------------------------------- helpers
@@ -1096,10 +1096,6 @@ class AssetSaleIT extends ApiTestBase {
 
     private long count(String tableAndWhere) {
         return jdbc.queryForObject("SELECT count(*) FROM " + tableAndWhere, Long.class);
-    }
-
-    private static String balanceOf(ApiClient client, UUID account) {
-        return client.get("/api/accounts/" + account).stringField("balance");
     }
 
     private UUID create(ApiClient client, String body) {

@@ -33,25 +33,24 @@ class RuleIT extends ImportApiTestBase {
             """;
 
     /** Every rule route, for {@link AuthorizationIT}'s sweep and the viewer test below. */
-    static List<AuthorizationIT.Endpoint> everyRoute() {
+    static List<Endpoint> everyRoute() {
         UUID any = UUID.fromString("00000000-0000-4000-8000-00000000f00d");
         return List.of(
-                new AuthorizationIT.Endpoint("GET", "/api/rules", null),
-                new AuthorizationIT.Endpoint("POST", "/api/rules", ruleBody("EXACT", "X", null)),
-                new AuthorizationIT.Endpoint(
+                new Endpoint("GET", "/api/rules", null),
+                new Endpoint("POST", "/api/rules", ruleBody("EXACT", "X", null)),
+                new Endpoint(
                         "PATCH",
                         "/api/rules/" + any,
                         "{\"matchKind\":\"EXACT\",\"matchText\":\"X\",\"renameTo\":\"Y\","
                                 + "\"version\":0}"),
-                new AuthorizationIT.Endpoint("DELETE", "/api/rules/" + any, null),
-                new AuthorizationIT.Endpoint(
-                        "PUT", "/api/rules/order", "{\"ids\":[\"" + any + "\"]}"),
-                new AuthorizationIT.Endpoint("POST", "/api/rules/" + any + "/apply-preview", null),
-                new AuthorizationIT.Endpoint("POST", "/api/rules/" + any + "/apply", null),
-                new AuthorizationIT.Endpoint("POST", "/api/rule-runs/" + any + "/undo", null));
+                new Endpoint("DELETE", "/api/rules/" + any, null),
+                new Endpoint("PUT", "/api/rules/order", "{\"ids\":[\"" + any + "\"]}"),
+                new Endpoint("POST", "/api/rules/" + any + "/apply-preview", null),
+                new Endpoint("POST", "/api/rules/" + any + "/apply", null),
+                new Endpoint("POST", "/api/rule-runs/" + any + "/undo", null));
     }
 
-    static List<AuthorizationIT.Endpoint> writes() {
+    static List<Endpoint> writes() {
         return everyRoute().stream().filter(route -> !route.method().equals("GET")).toList();
     }
 
@@ -207,7 +206,7 @@ class RuleIT extends ImportApiTestBase {
 
     @ParameterizedTest(name = "{0}")
     @MethodSource("writes")
-    void a_viewer_may_change_nothing(AuthorizationIT.Endpoint endpoint) {
+    void a_viewer_may_change_nothing(Endpoint endpoint) {
         Household household = seedHousehold();
 
         ApiResponse response = endpoint.callWith(household.viewer());
@@ -566,8 +565,7 @@ class RuleIT extends ImportApiTestBase {
 
     @ParameterizedTest(name = "{0}")
     @MethodSource("writes")
-    void a_write_without_a_csrf_token_is_refused_on_the_cookie_transport(
-            AuthorizationIT.Endpoint endpoint) {
+    void a_write_without_a_csrf_token_is_refused_on_the_cookie_transport(Endpoint endpoint) {
         seedHousehold();
 
         ApiResponse refused =

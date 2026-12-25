@@ -34,7 +34,7 @@ import org.testcontainers.containers.PostgreSQLContainer;
 @DisplayNameGeneration(DisplayNameGenerator.ReplaceUnderscores.class)
 class TransactionSplitsUpgradeIT {
 
-    private static final PostgreSQLContainer<?> POSTGRES = PayoffPlanExtraUpgradeIT.container();
+    private static final PostgreSQLContainer<?> POSTGRES = UpgradeDatabase.container();
 
     private static final UUID OWNER = UUID.fromString("00000000-0000-0000-0000-0000000000a1");
     private static final UUID DEMO = UUID.fromString("00000000-0000-0000-0000-0000000000b1");
@@ -49,11 +49,11 @@ class TransactionSplitsUpgradeIT {
 
     static {
         POSTGRES.start();
-        PayoffPlanExtraUpgradeIT.migrate(POSTGRES, "83");
-        try (Connection owner = PayoffPlanExtraUpgradeIT.connect(POSTGRES)) {
+        UpgradeDatabase.migrate(POSTGRES, "83");
+        try (Connection owner = UpgradeDatabase.connect(POSTGRES)) {
             owner.setAutoCommit(false);
-            PayoffPlanExtraUpgradeIT.household(owner, OWNER, "ada@example.com", DEMO, "Demo");
-            PayoffPlanExtraUpgradeIT.update(
+            UpgradeDatabase.household(owner, OWNER, "ada@example.com", DEMO, "Demo");
+            UpgradeDatabase.update(
                     owner,
                     "INSERT INTO accounts (id, household_id, name, type, currency, opening_balance)"
                             + " VALUES (?, ?, 'Checking', 'CHECKING', 'USD', 1000.00)",
@@ -65,13 +65,13 @@ class TransactionSplitsUpgradeIT {
             transaction(owner, UNFILED, "-12.5000", null);
             transaction(owner, PAY, "2400.0000", null);
             transaction(owner, FILED, "-30.0000", HOME);
-            PayoffPlanExtraUpgradeIT.update(
+            UpgradeDatabase.update(
                     owner,
                     "INSERT INTO envelopes (id, household_id, name, period, amount)"
                             + " VALUES (?, ?, 'Home', '2026-08-01'::date, 200.0000)",
                     ENVELOPE,
                     DEMO);
-            PayoffPlanExtraUpgradeIT.update(
+            UpgradeDatabase.update(
                     owner,
                     "INSERT INTO envelope_entries (id, household_id, envelope_id, date, amount,"
                             + " transaction_id, source)"
@@ -87,7 +87,7 @@ class TransactionSplitsUpgradeIT {
     }
 
     private static void category(Connection owner, UUID id, String name) throws SQLException {
-        PayoffPlanExtraUpgradeIT.update(
+        UpgradeDatabase.update(
                 owner,
                 "INSERT INTO categories (id, household_id, name, kind) VALUES (?, ?, ?, 'EXPENSE')",
                 id,
@@ -97,7 +97,7 @@ class TransactionSplitsUpgradeIT {
 
     private static void transaction(Connection owner, UUID id, String amount, UUID category)
             throws SQLException {
-        PayoffPlanExtraUpgradeIT.update(
+        UpgradeDatabase.update(
                 owner,
                 "INSERT INTO transactions (id, household_id, account_id, date, amount, category_id)"
                         + " VALUES (?, ?, ?, '2026-08-03'::date, ?::numeric, ?)",

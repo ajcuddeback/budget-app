@@ -25,17 +25,16 @@ class BillSuggestionIT extends ApiTestBase {
 
     private static final LocalDate TODAY = LocalDate.now(ZoneOffset.UTC);
 
-    static List<AuthorizationIT.Endpoint> everyRoute() {
+    static List<Endpoint> everyRoute() {
         UUID any = UUID.fromString("00000000-0000-4000-8000-00000000f00d");
         return List.of(
-                new AuthorizationIT.Endpoint("GET", "/api/bill-suggestions", null),
-                new AuthorizationIT.Endpoint(
+                new Endpoint("GET", "/api/bill-suggestions", null),
+                new Endpoint(
                         "POST",
                         "/api/bill-suggestions/dismissals",
                         "{\"payeeId\":\"" + any + "\"}"),
-                new AuthorizationIT.Endpoint(
-                        "DELETE", "/api/bill-suggestions/dismissals/" + any, null),
-                new AuthorizationIT.Endpoint(
+                new Endpoint("DELETE", "/api/bill-suggestions/dismissals/" + any, null),
+                new Endpoint(
                         "POST",
                         "/api/bill-suggestions/links",
                         "{\"payeeId\":\""
@@ -47,7 +46,7 @@ class BillSuggestionIT extends ApiTestBase {
                                 + "\"}"));
     }
 
-    static List<AuthorizationIT.Endpoint> writes() {
+    static List<Endpoint> writes() {
         return everyRoute().stream().filter(route -> !route.method().equals("GET")).toList();
     }
 
@@ -199,7 +198,7 @@ class BillSuggestionIT extends ApiTestBase {
 
     @ParameterizedTest(name = "{0}")
     @MethodSource("writes")
-    void a_viewer_may_answer_nothing(AuthorizationIT.Endpoint endpoint) {
+    void a_viewer_may_answer_nothing(Endpoint endpoint) {
         Household household = seedHousehold();
 
         ApiResponse response = endpoint.callWith(household.viewer());
@@ -209,8 +208,7 @@ class BillSuggestionIT extends ApiTestBase {
 
     @ParameterizedTest(name = "{0}")
     @MethodSource("writes")
-    void a_write_without_a_csrf_token_is_refused_on_the_cookie_transport(
-            AuthorizationIT.Endpoint endpoint) {
+    void a_write_without_a_csrf_token_is_refused_on_the_cookie_transport(Endpoint endpoint) {
         seedHousehold();
 
         ApiResponse refused =
