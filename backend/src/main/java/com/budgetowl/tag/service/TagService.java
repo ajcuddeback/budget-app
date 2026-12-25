@@ -12,6 +12,8 @@ import com.budgetowl.tag.domain.TransactionTag;
 import com.budgetowl.tag.persistence.TagRepository;
 import com.budgetowl.tag.persistence.TransactionTagName;
 import com.budgetowl.tag.persistence.TransactionTagRepository;
+import com.budgetowl.transaction.persistence.TransactionRepository;
+import com.budgetowl.transaction.service.TransactionLocks;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
@@ -20,6 +22,8 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
+import java.util.TreeSet;
 import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -50,12 +54,17 @@ public class TagService {
     private final TagRepository tags;
     private final TransactionTagRepository links;
     private final MembershipService memberships;
+    private final TransactionRepository transactions;
 
     public TagService(
-            TagRepository tags, TransactionTagRepository links, MembershipService memberships) {
+            TagRepository tags,
+            TransactionTagRepository links,
+            MembershipService memberships,
+            TransactionRepository transactions) {
         this.tags = tags;
         this.links = links;
         this.memberships = memberships;
+        this.transactions = transactions;
     }
 
     @Transactional(readOnly = true)
@@ -171,6 +180,7 @@ public class TagService {
             throw new InvalidRequestException(
                     ErrorCode.TAG_MERGE_SELF, "a tag cannot be merged into itself", Map.of());
         }
+        touchTagged(householdId, from.id());
         tags.copyTransactions(householdId, from.id(), into.id());
         tags.delete(from);
         log.info(
@@ -187,8 +197,33 @@ public class TagService {
     public void delete(UUID actorId, UUID tagId) {
         HouseholdMember membership = memberships.requireWriteAccess(actorId);
         UUID householdId = membership.household().id();
-        tags.delete(require(tagId, householdId));
+        Tag tag = require(tagId, householdId);
+        touchTagged(householdId, tag.id());
+        tags.delete(tag);
         log.info("tag deleted householdId={} tagId={} byUserId={}", householdId, tagId, actorId);
+    }
+
+    /**
+     * Locks every transaction carrying the tag, in the app's one order ({@link TransactionLocks},
+     * #149), before the link rows change, and moves each one's version. The inserts and deletes
+     * that follow take foreign-key locks on those rows; taken first, in UUID order, they cannot
+     * deadlock against a rule run or a pairing, and a person editing one of them meanwhile gets
+     * {@code stale-version} rather than saving over a tag list that changed under them. No account
+     * is locked: no money moves.
+     */
+    private void touchTagged(UUID householdId, UUID tagId) {
+        Set<UUID> held =
+                TransactionLocks.lockInOrder(
+                        transactions, householdId, tags.transactionIdsWith(householdId, tagId));
+        for (UUID id : new TreeSet<>(held)) {
+            transactions
+                    .findByIdAndHouseholdId(id, householdId)
+                    .ifPresent(
+                            row -> {
+                                row.touch();
+                                transactions.saveAndFlush(row);
+                            });
+        }
     }
 
     private TagSummary use(UUID householdId, Tag tag) {

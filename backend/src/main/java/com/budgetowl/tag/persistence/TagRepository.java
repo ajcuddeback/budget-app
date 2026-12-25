@@ -108,6 +108,13 @@ public interface TagRepository extends Repository<Tag, UUID> {
     void untagAll(
             @Param("householdId") UUID householdId, @Param("transactionId") UUID transactionId);
 
+    /** The transactions that carry this tag, for locking before a merge or a delete. */
+    @Query(
+            "select x.transactionId from TransactionTag x"
+                    + " where x.householdId = :householdId and x.tagId = :tagId")
+    List<UUID> transactionIdsWith(
+            @Param("householdId") UUID householdId, @Param("tagId") UUID tagId);
+
     /**
      * Moves every transaction from {@code fromId} to {@code intoId}, skipping one that already
      * carries {@code intoId}. Native, for {@code on conflict}; both tags are the caller's

@@ -116,7 +116,9 @@ several categories; the account still moves once, by the total. A **tag** is a f
 21. **Rename, merge and delete** are on the Categories page. Renaming to a name another tag has is
     `409 tag-name-taken`, and the screen offers **Merge** instead, which moves every transaction to
     the other tag and removes this one. Deleting a tag takes it off every transaction and moves no
-    money. A `VIEWER` reads tags and changes none.
+    money. A `VIEWER` reads tags and changes none. Merge and delete first lock every transaction
+    carrying the tag, in `TransactionLocks` order, and move each one's version, so they cannot
+    deadlock with a rule run or a pairing, and a stale edit of such a row is `409 stale-version`.
 22. **Filter and total by tag.** The ledger takes `tagId` and, with it, adds `tagTotal` and
     `tagTotalCurrency`: every matching row summed across all pages, `null` when they mix
     currencies. Both reports take `tagId` and then count only the rows that carry it.

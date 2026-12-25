@@ -336,6 +336,11 @@ class TagIT extends ApiTestBase {
         tag(household.owner(), onlyHols, "\"Hols\"");
         UUID hols = tagId(household.owner(), "Hols");
         UUID holiday = tagId(household.owner(), "Holiday");
+        UUID untouched = createTransaction(household.owner(), account, DATE, "-5.00", null);
+        tag(household.owner(), untouched, "\"Holiday\"");
+        long bothBefore = versionOf(household.owner(), both);
+        long onlyHolsBefore = versionOf(household.owner(), onlyHols);
+        long untouchedBefore = versionOf(household.owner(), untouched);
 
         ApiResponse merged =
                 household
@@ -351,7 +356,7 @@ class TagIT extends ApiTestBase {
                                 "{\"intoTagId\":\"%s\"}".formatted(holiday));
 
         assertThat(merged.status()).as(merged.body()).isEqualTo(200);
-        assertThat(merged.numberField("transactionCount")).isEqualTo(2);
+        assertThat(merged.numberField("transactionCount")).isEqualTo(3);
         assertThat(self.status()).isEqualTo(422);
         assertThat(self.stringField("code")).isEqualTo("tag-merge-self");
         assertThat(tagNames(read(household.owner().get("/api/transactions/" + both))))
@@ -360,7 +365,14 @@ class TagIT extends ApiTestBase {
                 .containsExactly("Holiday");
         assertThat(household.owner().patch("/api/tags/" + hols, "{\"name\":\"x\"}").status())
                 .isEqualTo(404);
-        assertThat(balanceOf(household.owner(), account)).isEqualTo("70.0000");
+        assertThat(versionOf(household.owner(), both))
+                .as("a merged row's tags changed, so a stale edit of it is refused")
+                .isGreaterThan(bothBefore);
+        assertThat(versionOf(household.owner(), onlyHols)).isGreaterThan(onlyHolsBefore);
+        assertThat(versionOf(household.owner(), untouched))
+                .as("a row that only carried the tag merged into is not touched")
+                .isEqualTo(untouchedBefore);
+        assertThat(balanceOf(household.owner(), account)).isEqualTo("65.0000");
     }
 
     @Test
@@ -369,6 +381,7 @@ class TagIT extends ApiTestBase {
         UUID account = createAccount(household.owner(), "Current", null);
         UUID row = createTransaction(household.owner(), account, DATE, "-10.00", null);
         tag(household.owner(), row, "\"Work\"");
+        long before = versionOf(household.owner(), row);
 
         assertThat(
                         household
@@ -379,6 +392,9 @@ class TagIT extends ApiTestBase {
 
         assertThat(tagNames(read(household.owner().get("/api/transactions/" + row)))).isEmpty();
         assertThat(read(household.owner().get("/api/tags")).get("content")).isEmpty();
+        assertThat(versionOf(household.owner(), row))
+                .as("its tags changed, so a stale edit of it is refused")
+                .isGreaterThan(before);
         assertThat(balanceOf(household.owner(), account)).isEqualTo("90.0000");
     }
 
