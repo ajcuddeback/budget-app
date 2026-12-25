@@ -13,6 +13,18 @@
   inline-size: auto;
 }
 
+/* The direction's group carries no box of its own: the two-way choice inside it is the control. */
+.direction {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.direction legend {
+  padding: 0;
+  margin-block-end: var(--space-1);
+}
+
 .split {
   border: 1px solid var(--color-divider);
   border-radius: var(--radius-md);

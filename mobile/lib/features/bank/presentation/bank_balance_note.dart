@@ -20,8 +20,9 @@ import 'package:material_ui/material_ui.dart';
 ///
 /// When the two differ, one line says both figures: "Bank says … · Budget Owl says …". Tapping it
 /// lists what was entered that no bank line matches yet, each opening its row in Transactions, where
-/// its usual actions are. **Nothing is ever corrected by itself**: [onCorrect] opens Correct balance
-/// with the bank's figure in it.
+/// its usual actions are, and under them *Use the bank's balance*. When the two agree only
+/// "Synced …" shows. **Nothing is ever corrected by itself**: [onCorrect] opens Correct balance with
+/// the bank's figure in it.
 class BankBalanceNote extends ConsumerStatefulWidget {
   const BankBalanceNote({required this.account, this.onCorrect, super.key});
 
@@ -48,6 +49,7 @@ class _BankBalanceNoteState extends ConsumerState<BankBalanceNote> {
     final balance = bank.balance;
     final ours = bank.ledgerBalance;
     final difference = bank.difference;
+    final comparable = ours != null && difference != null;
     final differs =
         balance != null && ours != null && difference != null && difference.amount.sign != 0;
     return Semantics(
@@ -80,8 +82,15 @@ class _BankBalanceNoteState extends ConsumerState<BankBalanceNote> {
                 ),
               ),
             ),
-            if (_open) _GapReasons(accountId: account.id),
-          ] else if (balance != null && bank.asOfDate != null)
+            if (_open)
+              _GapReasons(
+                accountId: account.id,
+                // Under the reasons, not on the row; not while bank questions may close the gap.
+                onCorrect: bank.openQuestions > 0 ? null : widget.onCorrect,
+              ),
+          ] else if (balance != null && bank.asOfDate != null && !comparable)
+            // Only when Budget Owl's figure is not there to compare (a server a release behind):
+            // when the two agree, "Synced …" says all there is to say.
             CardNote(l.bank_note_balance(context.money(balance), context.date(bank.asOfDate!))),
           if (synced != null)
             CardNote(
@@ -98,11 +107,7 @@ class _BankBalanceNoteState extends ConsumerState<BankBalanceNote> {
                 child: Text(l.bank_questions_title),
               ),
             ),
-          ] else if (differs && widget.onCorrect != null)
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: TextButton(onPressed: widget.onCorrect, child: Text(l.bank_note_correct)),
-            ),
+          ],
         ],
       ),
     );
@@ -111,19 +116,32 @@ class _BankBalanceNoteState extends ConsumerState<BankBalanceNote> {
 
 /// The likely reasons, read from the server when the line is opened (rule 32b). Read-only.
 class _GapReasons extends ConsumerWidget {
-  const _GapReasons({required this.accountId});
+  const _GapReasons({required this.accountId, required this.onCorrect});
 
   final String accountId;
+
+  /// *Use the bank's balance*, under what explains the difference. Null when not offered.
+  final VoidCallback? onCorrect;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
     final snapshot = ref.watch(bankGapProvider(accountId));
     final gap = snapshot.data;
+    final correct = onCorrect;
+    final useBank = correct == null
+        ? null
+        : Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: TextButton(onPressed: correct, child: Text(l.bank_note_correct)),
+          );
     final Widget body;
     if (gap == null) {
       body = snapshot.error != null
-          ? CardNote(l.bank_gap_loadFailed)
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [CardNote(l.bank_gap_loadFailed), ?useBank],
+            )
           : const Padding(
               padding: EdgeInsetsDirectional.all(SpaceTokens.s2),
               child: LinearProgressIndicator(),
@@ -147,6 +165,7 @@ class _GapReasons extends ConsumerWidget {
             ),
           ] else
             Sentence(l.bank_gap_nothing),
+          ?useBank,
           if (gap.later.count > 0) ...[
             CardNote(l.bank_gap_later(context.date(gap.asOfDate))),
             for (final entry in gap.later.entries) _GapRow(entry: entry),

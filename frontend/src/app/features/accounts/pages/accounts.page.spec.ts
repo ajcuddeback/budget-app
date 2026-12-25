@@ -144,9 +144,9 @@ describe('AccountsPage', () => {
 
   /** The side choice in the open dialog whose label reads [name]. */
   function side(fixture: ComponentFixture<AccountsPage>, name: string): HTMLInputElement {
-    const found = [...dialog(fixture).querySelectorAll<HTMLLabelElement>('label.side')].find(
-      (label) => label.textContent?.trim() === name,
-    );
+    const found = [
+      ...dialog(fixture).querySelectorAll<HTMLLabelElement>('label.two-way-option'),
+    ].find((label) => label.textContent?.trim() === name);
     const radio = found?.querySelector<HTMLInputElement>('input[type=radio]');
     if (!radio) {
       throw new Error(`no side named ${name}`);
@@ -155,7 +155,7 @@ describe('AccountsPage', () => {
   }
 
   function sideChosen(fixture: ComponentFixture<AccountsPage>): string | undefined {
-    return [...dialog(fixture).querySelectorAll<HTMLLabelElement>('label.side')]
+    return [...dialog(fixture).querySelectorAll<HTMLLabelElement>('label.two-way-option')]
       .find((label) => label.querySelector<HTMLInputElement>('input')?.checked)
       ?.textContent?.trim();
   }
@@ -304,6 +304,45 @@ describe('AccountsPage', () => {
     }
     // The one button a viewer does get is the archived toggle, which only reveals rows.
     expect(root(full).querySelectorAll('button')).toHaveLength(1);
+  });
+
+  it('puts each account’s actions behind one More actions menu, Delete marked apart', async () => {
+    const fixture = await render({ accounts: [CHASE, SAVINGS] });
+    const rowNamed = (name: string) =>
+      rows(fixture).find((row) => row.querySelector('.row-title')?.textContent?.includes(name))!;
+    const chase = rowNamed('Chase');
+    const savings = rowNamed('Savings');
+    for (const row of [chase, savings]) {
+      const menus = row.querySelectorAll('details');
+      expect(menus).toHaveLength(1);
+      expect(menus[0].querySelector('summary')?.textContent).toContain('More actions');
+      expect(menus[0].open).toBe(false);
+      // Nothing to press on the row itself but the menu's own button.
+      expect(Array.from(row.querySelectorAll('button')).every((b) => menus[0].contains(b))).toBe(
+        true,
+      );
+    }
+    const labels = (row: HTMLElement) =>
+      Array.from(row.querySelectorAll('.row-menu-item')).map((item) =>
+        item.textContent?.replace(/\s+/g, ' ').trim(),
+      );
+    expect(labels(savings)).toEqual([
+      'Import Savings',
+      'Edit Savings',
+      'Correct balance Savings',
+      'Archive Savings',
+      'Delete Savings',
+    ]);
+    const danger = chase.querySelector('.row-menu-item.is-danger');
+    expect(danger?.textContent).toContain('Delete');
+
+    // Picking an item shuts the menu and does what it says.
+    const menu = savings.querySelector('details') as HTMLDetailsElement;
+    menu.open = true;
+    buttonNamed(savings, 'Edit').click();
+    await settle(fixture);
+    expect(menu.open).toBe(false);
+    expect(dialog(fixture).textContent).toContain('Edit');
   });
 
   it('says so when the server is holding more accounts than it sent', async () => {

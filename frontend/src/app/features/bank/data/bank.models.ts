@@ -16,6 +16,15 @@ export interface BankStatus {
   enabled?: boolean;
 }
 
+/**
+ * Whether the menus list Banks (0.8.0, the same rule on the phone): switched on in Admin, or
+ * already in use here (an answer waiting, or the notice accepted). An older server, which has no
+ * switch, reads as on.
+ */
+export function bankListed(status: BankStatus): boolean {
+  return status.enabled !== false || status.acknowledged || status.needsYou > 0;
+}
+
 export type ConnectionStatus =
   | 'OK'
   | 'PARTIAL'

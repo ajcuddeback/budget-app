@@ -15,17 +15,17 @@ owe. Your payoff plan and net worth stay current without you typing anything.
 
 1. Go to **Banks**, then select **Link accounts**.
 
-2. Find the loan's box and choose **Track as a loan**.
+2. Find the loan's box and, in **Use it as**, choose **A loan**.
 
 3. In **Debt**, choose the debt you already keep, like **Car loan**.
 
-   ![Auto Loan (5512) set to Track as a loan, with Car loan chosen.](../images/track-a-loan-from-your-bank--existing.png)
+   ![Auto Loan (5512) with Use it as set to A loan, and Car loan chosen.](../images/track-a-loan-from-your-bank--existing.png)
 
    To make a new debt instead, choose **A new debt**. **Debt name** is filled in from the bank, and
    **Type** starts on **Personal loan**. Enter the **Interest rate (APR %)** and the **Monthly
    payment**, because the bank doesn't send them.
 
-   ![Track as a loan with A new debt chosen: Debt name, Type set to Personal loan, Interest rate and Monthly payment.](../images/track-a-loan-from-your-bank--new.png)
+   ![A loan with A new debt chosen: Debt name, Type set to Personal loan, Interest rate and Monthly payment.](../images/track-a-loan-from-your-bank--new.png)
 
 4. Select **Save links**.
 
@@ -48,7 +48,7 @@ If you correct the balance yourself, the next sync replaces it with the bank's f
 
 ## Stop tracking a loan
 
-Go to **Banks**, select **Link accounts**, and choose **Don't sync** for the loan. The debt stays,
+Go to **Banks**, select **Link accounts**, and set **Use it as** to **Don't sync** for the loan. The debt stays,
 with every balance recorded so far, and you keep its balance up to date yourself from then on.
 
 ## Things that can go wrong
@@ -58,7 +58,7 @@ The debt kept its last balance. It usually sorts itself out at the next sync. If
 the loan at SimpleFIN.
 
 **"The bank now reports this loan in another currency."**
-Nothing was changed. Choose **Don't sync** for it, or make a debt in that currency and link that.
+Nothing was changed. Set it to **Don't sync**, or make a debt in that currency and link that.
 
 **"This sync couldn't update the debt."**
 The next sync tries again. This also happens if you archived the debt.

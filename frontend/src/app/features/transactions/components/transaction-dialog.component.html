@@ -45,18 +45,20 @@
         <app-field-error [control]="form.controls.date" errorId="transaction-date-error" />
       </div>
 
-      <fieldset class="field">
-        <legend>{{ 'transactions.direction' | t }}</legend>
+      <fieldset class="field direction">
+        <legend class="field-label">{{ 'transactions.direction' | t }}</legend>
         <!-- Radios rather than a select: two options, both worth seeing at once, and getting this
-             wrong records income as spending. -->
-        <label class="choice">
-          <input type="radio" formControlName="direction" value="out" />
-          {{ 'transactions.directionOut' | t }}
-        </label>
-        <label class="choice">
-          <input type="radio" formControlName="direction" value="in" />
-          {{ 'transactions.directionIn' | t }}
-        </label>
+             wrong records income as spending. Drawn as the app's two-way choice, from tokens. -->
+        <div class="two-way">
+          <label class="two-way-option" [class.is-chosen]="outgoing()">
+            <input type="radio" formControlName="direction" value="out" />
+            {{ 'transactions.directionOut' | t }}
+          </label>
+          <label class="two-way-option" [class.is-chosen]="!outgoing()">
+            <input type="radio" formControlName="direction" value="in" />
+            {{ 'transactions.directionIn' | t }}
+          </label>
+        </div>
       </fieldset>
 
       <div class="field">

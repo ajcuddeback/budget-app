@@ -1,5 +1,6 @@
 import { expect, test } from '../../helpers/doc-capture.js';
 import { mockApi } from '../../helpers/mock-api.js';
+import { openAccountMenu } from '../../helpers/account-menu.js';
 
 /**
  * Screens for the correct-an-account-balance guide (#133). Renders against the demo fixtures
@@ -20,9 +21,10 @@ test('@doc correct an account balance', async ({ page, doc }) => {
     doc.guide('correct-an-account-balance');
     await stage(page);
     await page.goto('/accounts');
+    await openAccountMenu(page, 'Everyday Checking');
     const button = page.getByRole('button', { name: /^Correct balance Everyday Checking/ });
     await expect(button).toBeVisible();
-    await doc.capture('button', 'The Accounts screen with Correct balance beside Edit on the Everyday Checking row.', {
+    await doc.capture('button', "The Accounts screen with Everyday Checking's More actions menu open, showing Correct balance.", {
         highlight: button,
         step: 2,
     });
@@ -56,6 +58,7 @@ test('@doc a balance that already matches', async ({ page, doc }) => {
     doc.guide('correct-an-account-balance');
     await stage(page);
     await page.goto('/accounts');
+    await openAccountMenu(page, 'Everyday Checking');
     await page.getByRole('button', { name: /^Correct balance Everyday Checking/ }).click();
     const dialog = page.getByRole('dialog');
     await dialog.getByLabel('Balance at the bank').fill('2480.15');
@@ -67,6 +70,7 @@ test('@doc a credit card is asked what is owed', async ({ page, doc }) => {
     doc.guide('correct-an-account-balance');
     await stage(page);
     await page.goto('/accounts');
+    await openAccountMenu(page, 'Travel Card');
     await page.getByRole('button', { name: /^Correct balance Travel Card/ }).click();
     const dialog = page.getByRole('dialog');
     await dialog.getByLabel('Owed at the bank').fill('350.00');
@@ -80,6 +84,7 @@ test('@doc an overdrawn account', async ({ page, doc }) => {
     doc.guide('correct-an-account-balance');
     await stage(page);
     await page.goto('/accounts');
+    await openAccountMenu(page, 'Everyday Checking');
     await page.getByRole('button', { name: /^Correct balance Everyday Checking/ }).click();
     const dialog = page.getByRole('dialog');
     await dialog.getByRole('radio', { name: 'Below zero (overdrawn)' }).check();

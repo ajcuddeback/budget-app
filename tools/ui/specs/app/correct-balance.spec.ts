@@ -1,6 +1,7 @@
 import type { Page } from '@playwright/test';
 import { mockApi } from '../../helpers/mock-api.js';
 import { expect, test } from '../../helpers/ui-test.js';
+import { openAccountMenu } from '../../helpers/account-menu.js';
 
 /**
  * Correct balance: `docs/features/accounts.md`, "Correct balance" (#133), the web half.
@@ -28,6 +29,7 @@ async function open(page: Page): Promise<void> {
 const dialog = (page: Page) => page.getByRole('dialog');
 
 async function fillSheet(page: Page): Promise<void> {
+  await openAccountMenu(page, 'Everyday Checking');
   await page.getByRole('button', { name: /^Correct balance Everyday Checking/ }).click();
   await expect(dialog(page)).toContainText('Correct the balance of Everyday Checking');
   await dialog(page).getByLabel('Balance at the bank').fill('2500');
@@ -72,6 +74,7 @@ test.describe('Correct balance, as an owner', () => {
 
   test('a balance that already matches cannot be saved', async ({ page }) => {
     await open(page);
+    await openAccountMenu(page, 'Everyday Checking');
     await page.getByRole('button', { name: /^Correct balance Everyday Checking/ }).click();
     await dialog(page).getByLabel('Balance at the bank').fill('2480.15');
     await expect(dialog(page)).toContainText('Already matches. Nothing to correct.');
@@ -96,6 +99,7 @@ test.describe('Correct balance, in the dark theme', () => {
  */
 async function signs(page: Page, ui: Parameters<Parameters<typeof test>[2]>[0]['ui'], tag: string) {
   await open(page);
+  await openAccountMenu(page, 'Travel Card');
   await page.getByRole('button', { name: /^Correct balance Travel Card/ }).click();
   await expect(dialog(page)).toContainText('Correct the balance of Travel Card');
   const owed = dialog(page).getByRole('radiogroup', { name: 'Who owes whom' });
@@ -114,6 +118,7 @@ async function signs(page: Page, ui: Parameters<Parameters<typeof test>[2]>[0]['
   await ui.noOverflow();
   await dialog(page).getByRole('button', { name: 'Cancel' }).click();
 
+  await openAccountMenu(page, 'Everyday Checking');
   await page.getByRole('button', { name: /^Correct balance Everyday Checking/ }).click();
   const side = dialog(page).getByRole('radiogroup', { name: 'Money in it or below zero' });
   await expect(side.getByRole('radio', { name: 'Money in it' })).toBeChecked();
@@ -151,11 +156,13 @@ test.describe('Correct balance, as a viewer and on an older server', () => {
     await open(page);
     await expect(page.getByRole('heading', { name: 'Accounts', level: 1 })).toBeVisible();
     await expect(page.getByRole('button', { name: /Correct balance/ })).toHaveCount(0);
+    await expect(page.locator('summary').filter({ hasText: 'More actions' })).toHaveCount(0);
   });
 
   test('says so in words when the server has no such route', async ({ page, ui }) => {
     await mockApi(page, { session: 'owner', balanceCorrection: 'unsupported' });
     await open(page);
+    await openAccountMenu(page, 'Everyday Checking');
     await page.getByRole('button', { name: /^Correct balance Everyday Checking/ }).click();
     await dialog(page).getByLabel('Balance at the bank').fill('2500');
     await expect(dialog(page).getByRole('alert')).toBeVisible();

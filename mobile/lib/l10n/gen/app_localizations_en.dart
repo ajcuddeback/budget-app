@@ -257,6 +257,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get accounts_lede => 'Where your household\'s money sits. Add each account once.';
 
   @override
+  String get accounts_moreActions => 'More actions';
+
+  @override
   String get accounts_name => 'Name';
 
   @override
@@ -2752,18 +2755,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bank_lede => 'Bring in bank transactions automatically. Read-only.';
 
   @override
-  String get bank_link_CREATE => 'Create a new account';
-
-  @override
-  String get bank_link_INVEST => 'Track as an investment';
-
-  @override
-  String get bank_link_LINK => 'Link to an existing account';
-
-  @override
-  String get bank_link_LOAN => 'Track as a loan';
-
-  @override
   String get bank_link_SKIP => 'Don\'t sync';
 
   @override
@@ -2774,11 +2765,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bank_link_apr => 'Interest rate (APR %)';
-
-  @override
-  String bank_link_choice(String name) {
-    return 'What to do with $name';
-  }
 
   @override
   String get bank_link_debt => 'Debt';
@@ -2871,6 +2857,18 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get bank_link_option_CREATE => 'A new account';
+
+  @override
+  String get bank_link_option_INVEST => 'An investment';
+
+  @override
+  String get bank_link_option_LINK => 'An existing account';
+
+  @override
+  String get bank_link_option_LOAN => 'A loan';
+
+  @override
   String get bank_link_ownerOnly => 'Only an owner can link accounts.';
 
   @override
@@ -2909,6 +2907,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bank_link_unlinkTitle => 'Don\'t sync these accounts?';
+
+  @override
+  String get bank_link_useAs => 'Use it as';
 
   @override
   String get bank_link_vaults =>

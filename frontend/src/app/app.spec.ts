@@ -1,5 +1,5 @@
 import { provideHttpClient } from '@angular/common/http';
-import { provideHttpClientTesting } from '@angular/common/http/testing';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { App } from './app';
@@ -143,6 +143,52 @@ describe('App', () => {
     expect(fixture.nativeElement.textContent).not.toContain('Sign out');
   });
 
+  it('lists Banks only where bank connections are switched on or already used', async () => {
+    const auth = TestBed.inject(AuthService);
+    (auth as unknown as { current: { set(user: CurrentUser): void } }).current.set(OWNER);
+    const http = TestBed.inject(HttpTestingController);
+    const fixture = TestBed.createComponent(App);
+    const links = () =>
+      Array.from<HTMLAnchorElement>(fixture.nativeElement.querySelectorAll('nav a')).map((link) =>
+        link.textContent?.trim(),
+      );
+    const off = { configured: true, acknowledgementVersion: 1, enabled: false };
+
+    // Switched off in Admin and never used: not listed. Admin still has the switch.
+    fixture.detectChanges();
+    http
+      .expectOne('/api/bank-connections/status')
+      .flush({ ...off, acknowledged: false, needsYou: 0 });
+    await fixture.whenStable();
+    expect(links()).not.toContain('Banks');
+    expect(links()).toContain('Admin');
+
+    // Opening More reads it again: a bank question waiting means it is in use.
+    const more = fixture.nativeElement.querySelector('nav details') as HTMLDetailsElement;
+    more.open = true;
+    more.dispatchEvent(new Event('toggle'));
+    http
+      .expectOne('/api/bank-connections/status')
+      .flush({ ...off, acknowledged: false, needsYou: 1 });
+    await fixture.whenStable();
+    expect(links()).toContain('Banks');
+  });
+
+  it('lists no Banks on a server without bank connections', async () => {
+    const auth = TestBed.inject(AuthService);
+    (auth as unknown as { current: { set(user: CurrentUser): void } }).current.set(OWNER);
+    const fixture = TestBed.createComponent(App);
+    fixture.detectChanges();
+    TestBed.inject(HttpTestingController)
+      .expectOne('/api/bank-connections/status')
+      .flush(null, { status: 404, statusText: 'Not Found' });
+    await fixture.whenStable();
+    const links = Array.from<HTMLAnchorElement>(
+      fixture.nativeElement.querySelectorAll('nav a'),
+    ).map((link) => link.textContent?.trim());
+    expect(links).not.toContain('Banks');
+  });
+
   it('offers navigation and sign out once signed in, and signing out asks the server', async () => {
     const auth = TestBed.inject(AuthService);
     const logout = vi.spyOn(auth, 'logout').mockResolvedValue();
@@ -150,6 +196,10 @@ describe('App', () => {
     (auth as unknown as { current: { set(user: CurrentUser): void } }).current.set(OWNER);
 
     const fixture = TestBed.createComponent(App);
+    fixture.detectChanges();
+    TestBed.inject(HttpTestingController)
+      .expectOne('/api/bank-connections/status')
+      .flush({ configured: true, acknowledged: false, acknowledgementVersion: 1, needsYou: 0 });
     await fixture.whenStable();
 
     const links = Array.from<HTMLAnchorElement>(

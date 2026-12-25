@@ -23,8 +23,11 @@ class MoreScreen extends ConsumerWidget {
     final session = ref.watch(signedInProvider);
     final admin = session?.user.instanceAdmin ?? false;
     final server = session?.server;
-    final bank = ref.watch(bankStatusProvider).data != null;
-    final entries = moreEntries.where((e) => (!e.adminOnly || admin) && (!e.needsBank || bank));
+    // Banks only where bank connections are in use, the web's rule (0.8.0).
+    final bank = ref.watch(bankStatusProvider).data?.listed ?? false;
+    final entries = moreEntries.where(
+      (e) => e.listed && (!e.adminOnly || admin) && (!e.needsBank || bank),
+    );
     return Screen(
       title: l.more_title,
       body: Column(

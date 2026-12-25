@@ -499,12 +499,13 @@ household, 400 on bad input, 403 for a `VIEWER` write, identical under session a
 
 An account linked to a bank ([bank-connections.md](bank-connections.md), rules 31 and 32) carries
 an optional `bank` object; an older server sends none and nothing shows. Under the row both
-clients show the bank's balance and its date, and when it last synced. When the bank and Budget Owl
-differ, the balance line becomes one line with both figures, *"Bank says $1,240.10 · Budget Owl
+clients show when it last synced. When the two agree that is all (0.8.0): the bank's balance and its
+date are said only when the server sends no figure of ours to compare. When the bank and Budget Owl
+differ, one line says both figures, *"Bank says $1,240.10 · Budget Owl
 says $1,198.62"* (#166, bank-connections.md rule 32b). Tapping it lists what was entered that the
 bank has not matched yet, each opening in Transactions, and says whether they explain the whole
-difference. It also offers **Use the bank's balance**: the *Correct balance* sheet below, filled in
-with the bank's figure and date. While the account has unanswered "Same one?" questions it says to
+difference. Under that, inside the opened list, it offers **Use the bank's balance**: the *Correct
+balance* sheet below, filled in with the bank's figure and date. It is not a button on the row. While the account has unanswered "Same one?" questions it says to
 answer those first, and offers no correction. A `VIEWER` sees the figures and the reasons only.
 Nothing is corrected on its own.
 
@@ -593,8 +594,11 @@ What's left (`PeriodLedgerRepository`, all three queries), plan-link candidates 
 envelope, a transfer pair, a debt payment or a goal is refused. Balance, day totals and "has
 history" include it.
 
-**Screens (web and phone).** *Correct balance* sits beside Edit on an active account, for an
-`OWNER` or `MEMBER`. The form asks for the bank's balance, the date and an optional note, and
+**Screens (web and phone).** *Correct balance* is one of an active account's actions, for an
+`OWNER` or `MEMBER`: on the web in the row's one **More actions** menu (Import, Edit, Correct
+balance, Archive, then Delete set apart in the accent colour, only where the account is empty); on
+the phone in the sheet a row tap opens. An archived row keeps **Bring back** and, if empty, Delete
+as buttons. A `VIEWER` sees no menu. The form asks for the bank's balance, the date and an optional note, and
 shows what Budget Owl has, the correction, and (when later rows exist) what today's balance will
 be. Every figure comes from the preview; the client does no arithmetic. In the ledger the row
 reads **Balance correction** where a payee would be, with no "Needs a category", and offers only

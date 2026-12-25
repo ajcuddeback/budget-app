@@ -14,6 +14,25 @@ void main() {
     expect(find.textContaining('Bank balance'), findsNothing);
   });
 
+  testWidgets('More lists it only where bank connections are in use, as the web does', (
+    tester,
+  ) async {
+    // Switched off in Admin and never used here: nothing under More. Admin still has the switch.
+    await bankPhone(tester, BankShape(enabled: false, acknowledged: false, connections: []));
+    await openTab(tester, 'More');
+    expect(find.text('Bank connections'), findsNothing);
+    expect(find.text('Admin'), findsOneWidget);
+  });
+
+  testWidgets('switched off but already used here, More still lists it', (tester) async {
+    await bankPhone(
+      tester,
+      BankShape(enabled: false, acknowledged: false, questions: [question()]),
+    );
+    await openTab(tester, 'More');
+    expect(find.text('Bank connections'), findsOneWidget);
+  });
+
   testWidgets('with no usable key, says why in one sentence and offers only Disconnect', (
     tester,
   ) async {

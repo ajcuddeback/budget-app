@@ -94,3 +94,75 @@
   margin: 0 0 var(--space-2);
   color: var(--color-muted);
 }
+
+/* One menu per account (0.8.0): the button sits on the balance's line, and its list opens over
+   the rows below rather than pushing them down. Styled as the nav's More menu. */
+.row-menu {
+  position: relative;
+  flex: none;
+}
+
+.row-menu > summary {
+  list-style: none;
+}
+
+.row-menu > summary::-webkit-details-marker {
+  display: none;
+}
+
+.row-menu-list {
+  position: absolute;
+  inset-inline-end: 0;
+  inset-block-start: 100%;
+  z-index: 10;
+  min-inline-size: 12rem;
+  margin: var(--space-1) 0 0;
+  padding: var(--space-2);
+  list-style: none;
+  background: var(--color-surface);
+  border: 1px solid var(--color-divider);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+}
+
+.row-menu-item {
+  display: block;
+  inline-size: 100%;
+  min-block-size: 2.75rem;
+  padding: var(--space-2) var(--space-3);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  text-align: start;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.row-menu-item:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--color-text) 7%, transparent);
+}
+
+.row-menu-item:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* Delete is set apart by a rule and drawn in the accent, as .btn-danger is everywhere else: the
+   palette has no red, and the word says what it does. */
+.row-menu-danger {
+  margin-block-start: var(--space-1);
+  padding-block-start: var(--space-1);
+  border-block-start: 1px solid var(--color-divider);
+}
+
+.row-menu-item.is-danger {
+  color: var(--color-accent-text);
+  font-weight: 600;
+}
+
+.row-menu-item.is-danger:hover:not(:disabled) {
+  color: var(--color-accent-text-hover);
+  background: color-mix(in srgb, var(--color-accent) 14%, transparent);
+}

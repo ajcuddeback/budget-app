@@ -73,6 +73,102 @@
               <span class="amount">{{ account.balance | money: account.currency }}</span>
             </p>
 
+            @if (canWrite()) {
+              @if (archived()) {
+                <div class="row-actions">
+                  <button
+                    type="button"
+                    class="btn btn-secondary btn-small"
+                    [disabled]="busyId() === account.id"
+                    (click)="unarchiveRequested.emit(account)"
+                  >
+                    {{ 'accounts.unarchive' | t }}
+                    <span class="visually-hidden">{{ account.name }}</span>
+                  </button>
+                  @if (deletable(account)) {
+                    <button
+                      type="button"
+                      class="btn btn-danger btn-small"
+                      [disabled]="busyId() === account.id"
+                      (click)="deleteRequested.emit(account)"
+                    >
+                      {{ 'accounts.delete' | t }}
+                      <span class="visually-hidden">{{ account.name }}</span>
+                    </button>
+                  }
+                </div>
+              } @else {
+                <!-- One menu per account (0.8.0 simplicity pass): the row shows its figures, and
+                     the five things to do with it sit one tap away, as the nav's More does. A
+                     <details> because it needs no script and is announced without any. -->
+                <details class="row-menu" #menu>
+                  <summary class="btn btn-secondary btn-small">
+                    {{ 'accounts.moreActions' | t }}
+                    <span class="visually-hidden">{{ account.name }}</span>
+                  </summary>
+                  <ul class="row-menu-list">
+                    <li>
+                      <!-- Preselects this account on the import page. -->
+                      <a
+                        class="row-menu-item"
+                        routerLink="/import"
+                        [queryParams]="{ accountId: account.id }"
+                      >
+                        {{ 'accounts.import' | t }}
+                        <span class="visually-hidden">{{ account.name }}</span>
+                      </a>
+                    </li>
+                    <li>
+                      <button
+                        type="button"
+                        class="row-menu-item"
+                        [disabled]="busyId() === account.id"
+                        (click)="choose(menu, editRequested, account)"
+                      >
+                        {{ 'accounts.edit' | t }}
+                        <span class="visually-hidden">{{ account.name }}</span>
+                      </button>
+                    </li>
+                    <li>
+                      <button
+                        type="button"
+                        class="row-menu-item"
+                        [disabled]="busyId() === account.id"
+                        (click)="choose(menu, correctBalanceRequested, account)"
+                      >
+                        {{ 'accounts.correctBalance' | t }}
+                        <span class="visually-hidden">{{ account.name }}</span>
+                      </button>
+                    </li>
+                    <li>
+                      <button
+                        type="button"
+                        class="row-menu-item"
+                        [disabled]="busyId() === account.id"
+                        (click)="choose(menu, archiveRequested, account)"
+                      >
+                        {{ 'accounts.archive' | t }}
+                        <span class="visually-hidden">{{ account.name }}</span>
+                      </button>
+                    </li>
+                    @if (deletable(account)) {
+                      <li class="row-menu-danger">
+                        <button
+                          type="button"
+                          class="row-menu-item is-danger"
+                          [disabled]="busyId() === account.id"
+                          (click)="choose(menu, deleteRequested, account)"
+                        >
+                          {{ 'accounts.delete' | t }}
+                          <span class="visually-hidden">{{ account.name }}</span>
+                        </button>
+                      </li>
+                    }
+                  </ul>
+                </details>
+              }
+            }
+
             @if (account.bank; as bank) {
               <app-bank-balance-note
                 class="row-bank"
@@ -84,70 +180,6 @@
                 [busy]="busyId() === account.id"
                 (correctRequested)="bankCorrectionRequested.emit(account)"
               />
-            }
-
-            @if (canWrite()) {
-              <div class="row-actions">
-                @if (archived()) {
-                  <button
-                    type="button"
-                    class="btn btn-secondary btn-small"
-                    [disabled]="busyId() === account.id"
-                    (click)="unarchiveRequested.emit(account)"
-                  >
-                    {{ 'accounts.unarchive' | t }}
-                    <span class="visually-hidden">{{ account.name }}</span>
-                  </button>
-                } @else {
-                  <!-- Preselects this account on the import page; an archived one takes no import. -->
-                  <a
-                    class="btn btn-secondary btn-small"
-                    routerLink="/import"
-                    [queryParams]="{ accountId: account.id }"
-                  >
-                    {{ 'accounts.import' | t }}
-                    <span class="visually-hidden">{{ account.name }}</span>
-                  </a>
-                  <button
-                    type="button"
-                    class="btn btn-secondary btn-small"
-                    [disabled]="busyId() === account.id"
-                    (click)="editRequested.emit(account)"
-                  >
-                    {{ 'accounts.edit' | t }}
-                    <span class="visually-hidden">{{ account.name }}</span>
-                  </button>
-                  <button
-                    type="button"
-                    class="btn btn-secondary btn-small"
-                    [disabled]="busyId() === account.id"
-                    (click)="correctBalanceRequested.emit(account)"
-                  >
-                    {{ 'accounts.correctBalance' | t }}
-                    <span class="visually-hidden">{{ account.name }}</span>
-                  </button>
-                  <button
-                    type="button"
-                    class="btn btn-secondary btn-small"
-                    [disabled]="busyId() === account.id"
-                    (click)="archiveRequested.emit(account)"
-                  >
-                    {{ 'accounts.archive' | t }}
-                    <span class="visually-hidden">{{ account.name }}</span>
-                  </button>
-                }
-                @if (deletable(account)) {
-                  <button
-                    type="button"
-                    class="btn btn-danger btn-small"
-                    [disabled]="busyId() === account.id"
-                    (click)="deleteRequested.emit(account)"
-                  >
-                    {{ 'accounts.delete' | t }}
-                    <span class="visually-hidden">{{ account.name }}</span>
-                  </button>
-                }
-              </div>
             }
           </li>
         }

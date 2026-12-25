@@ -116,7 +116,7 @@ test.describe('a brokerage tracked from the bank', () => {
     await page.goto('/bank-connections/bcn-1/accounts');
     await expect(page.getByRole('heading', { name: 'Link accounts' })).toBeVisible();
     const brokerage = page.locator('app-bank-link-card').filter({ hasText: 'Brokerage (2231)' });
-    await brokerage.getByLabel('Track as an investment').check();
+    await brokerage.getByLabel('Use it as').selectOption('INVEST');
     await expect(brokerage.getByText(/Each sync records the bank’s balance/)).toBeVisible();
     await brokerage.getByLabel('Investment', { exact: true }).selectOption('ast-0010');
     await check(ui, 'bank-link-investment');

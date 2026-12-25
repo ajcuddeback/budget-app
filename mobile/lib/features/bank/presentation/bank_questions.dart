@@ -119,7 +119,7 @@ class _BankQuestionsSectionState extends ConsumerState<BankQuestionsSection> {
                       AmountText(q.amount),
                     ),
                     if (q.note case final note?) CardNote(note),
-                    const Divider(height: SpaceTokens.s6),
+                    const Divider(height: SpaceTokens.s4),
                     if (q.match case final match?)
                       ..._side(
                         context,
@@ -197,18 +197,26 @@ class _BankQuestionsSectionState extends ConsumerState<BankQuestionsSection> {
     Widget amount,
   ) {
     final text = Theme.of(context).textTheme;
+    // One compact line under the heading: payee · date, then the amount at the end.
     return [
       Text(heading, style: text.labelMedium?.copyWith(color: context.colors.muted)),
-      Wrap(
-        alignment: WrapAlignment.spaceBetween,
+      Row(
         spacing: SpaceTokens.s2,
         children: [
-          // A payee from a bank file is its own text, in its own direction.
-          Text(payee ?? '—', style: text.titleMedium),
+          Expanded(
+            child: Wrap(
+              spacing: SpaceTokens.s1,
+              crossAxisAlignment: WrapCrossAlignment.end,
+              children: [
+                // A payee from a bank file is its own text, in its own direction.
+                Text(payee ?? '—', style: text.titleSmall),
+                Text('· $date', style: text.bodySmall?.copyWith(color: context.colors.muted)),
+              ],
+            ),
+          ),
           amount,
         ],
       ),
-      CardNote(date),
     ];
   }
 }

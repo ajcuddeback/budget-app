@@ -125,11 +125,11 @@ test('@doc a brokerage tracked as an investment', async ({ page, doc }) => {
 
   await page.goto('/bank-connections/bcn-1/accounts');
   const card = page.locator('app-bank-link-card').filter({ hasText: 'Brokerage (2231)' });
-  await card.getByLabel('Track as an investment').check();
+  await card.getByLabel('Use it as').selectOption('INVEST');
   await card.getByLabel('Investment', { exact: true }).selectOption('ast-0010');
   await doc.capture(
     'invest',
-    'Brokerage (2231) set to Track as an investment, with Retirement brokerage chosen and the note that no transactions sync.',
+    'Brokerage (2231) with Use it as set to An investment, Retirement brokerage chosen, and the note that no transactions sync.',
     { focus: card },
   );
 

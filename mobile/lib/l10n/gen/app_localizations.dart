@@ -506,6 +506,12 @@ abstract class AppLocalizations {
   /// **'Where your household\'s money sits. Add each account once.'**
   String get accounts_lede;
 
+  /// Web en.json "accounts.moreActions".
+  ///
+  /// In en, this message translates to:
+  /// **'More actions'**
+  String get accounts_moreActions;
+
   /// Web en.json "accounts.name".
   ///
   /// In en, this message translates to:
@@ -4658,30 +4664,6 @@ abstract class AppLocalizations {
   /// **'Bring in bank transactions automatically. Read-only.'**
   String get bank_lede;
 
-  /// Web en.json "bank.link.CREATE".
-  ///
-  /// In en, this message translates to:
-  /// **'Create a new account'**
-  String get bank_link_CREATE;
-
-  /// Web en.json "bank.link.INVEST".
-  ///
-  /// In en, this message translates to:
-  /// **'Track as an investment'**
-  String get bank_link_INVEST;
-
-  /// Web en.json "bank.link.LINK".
-  ///
-  /// In en, this message translates to:
-  /// **'Link to an existing account'**
-  String get bank_link_LINK;
-
-  /// Web en.json "bank.link.LOAN".
-  ///
-  /// In en, this message translates to:
-  /// **'Track as a loan'**
-  String get bank_link_LOAN;
-
   /// Web en.json "bank.link.SKIP".
   ///
   /// In en, this message translates to:
@@ -4705,12 +4687,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Interest rate (APR %)'**
   String get bank_link_apr;
-
-  /// Web en.json "bank.link.choice".
-  ///
-  /// In en, this message translates to:
-  /// **'What to do with {name}'**
-  String bank_link_choice(String name);
 
   /// Web en.json "bank.link.debt".
   ///
@@ -4862,6 +4838,30 @@ abstract class AppLocalizations {
   /// **'The bank balance as of {date}.'**
   String bank_link_openingHint(String date);
 
+  /// Web en.json "bank.link.option.CREATE".
+  ///
+  /// In en, this message translates to:
+  /// **'A new account'**
+  String get bank_link_option_CREATE;
+
+  /// Web en.json "bank.link.option.INVEST".
+  ///
+  /// In en, this message translates to:
+  /// **'An investment'**
+  String get bank_link_option_INVEST;
+
+  /// Web en.json "bank.link.option.LINK".
+  ///
+  /// In en, this message translates to:
+  /// **'An existing account'**
+  String get bank_link_option_LINK;
+
+  /// Web en.json "bank.link.option.LOAN".
+  ///
+  /// In en, this message translates to:
+  /// **'A loan'**
+  String get bank_link_option_LOAN;
+
   /// Web en.json "bank.link.ownerOnly".
   ///
   /// In en, this message translates to:
@@ -4933,6 +4933,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Don\'t sync these accounts?'**
   String get bank_link_unlinkTitle;
+
+  /// Web en.json "bank.link.useAs".
+  ///
+  /// In en, this message translates to:
+  /// **'Use it as'**
+  String get bank_link_useAs;
 
   /// Web en.json "bank.link.vaults".
   ///

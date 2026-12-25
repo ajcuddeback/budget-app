@@ -353,6 +353,10 @@
   "@accounts_lede": {
     "description": "Web en.json \"accounts.lede\"."
   },
+  "accounts_moreActions": "More actions",
+  "@accounts_moreActions": {
+    "description": "Web en.json \"accounts.moreActions\"."
+  },
   "accounts_name": "Name",
   "@accounts_name": {
     "description": "Web en.json \"accounts.name\"."
@@ -4056,22 +4060,6 @@
   "@bank_lede": {
     "description": "Web en.json \"bank.lede\"."
   },
-  "bank_link_CREATE": "Create a new account",
-  "@bank_link_CREATE": {
-    "description": "Web en.json \"bank.link.CREATE\"."
-  },
-  "bank_link_INVEST": "Track as an investment",
-  "@bank_link_INVEST": {
-    "description": "Web en.json \"bank.link.INVEST\"."
-  },
-  "bank_link_LINK": "Link to an existing account",
-  "@bank_link_LINK": {
-    "description": "Web en.json \"bank.link.LINK\"."
-  },
-  "bank_link_LOAN": "Track as a loan",
-  "@bank_link_LOAN": {
-    "description": "Web en.json \"bank.link.LOAN\"."
-  },
   "bank_link_SKIP": "Don't sync",
   "@bank_link_SKIP": {
     "description": "Web en.json \"bank.link.SKIP\"."
@@ -4087,15 +4075,6 @@
   "bank_link_apr": "Interest rate (APR %)",
   "@bank_link_apr": {
     "description": "Web en.json \"bank.link.apr\"."
-  },
-  "bank_link_choice": "What to do with {name}",
-  "@bank_link_choice": {
-    "description": "Web en.json \"bank.link.choice\".",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
   },
   "bank_link_debt": "Debt",
   "@bank_link_debt": {
@@ -4227,6 +4206,22 @@
       }
     }
   },
+  "bank_link_option_CREATE": "A new account",
+  "@bank_link_option_CREATE": {
+    "description": "Web en.json \"bank.link.option.CREATE\"."
+  },
+  "bank_link_option_INVEST": "An investment",
+  "@bank_link_option_INVEST": {
+    "description": "Web en.json \"bank.link.option.INVEST\"."
+  },
+  "bank_link_option_LINK": "An existing account",
+  "@bank_link_option_LINK": {
+    "description": "Web en.json \"bank.link.option.LINK\"."
+  },
+  "bank_link_option_LOAN": "A loan",
+  "@bank_link_option_LOAN": {
+    "description": "Web en.json \"bank.link.option.LOAN\"."
+  },
   "bank_link_ownerOnly": "Only an owner can link accounts.",
   "@bank_link_ownerOnly": {
     "description": "Web en.json \"bank.link.ownerOnly\"."
@@ -4284,6 +4279,10 @@
   "bank_link_unlinkTitle": "Don't sync these accounts?",
   "@bank_link_unlinkTitle": {
     "description": "Web en.json \"bank.link.unlinkTitle\"."
+  },
+  "bank_link_useAs": "Use it as",
+  "@bank_link_useAs": {
+    "description": "Web en.json \"bank.link.useAs\"."
   },
   "bank_link_vaults": "Vaults not listed? Link savings once and use Goals for each vault.",
   "@bank_link_vaults": {

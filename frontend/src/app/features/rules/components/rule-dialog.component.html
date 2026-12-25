@@ -5,11 +5,12 @@
 
     <app-error-alert [error]="error()" />
 
-    <fieldset class="field">
-      <legend>{{ 'rules.matchLegend' | t }}</legend>
-      <div class="cluster">
+    <fieldset class="field match-kind">
+      <legend class="field-label">{{ 'rules.matchLegend' | t }}</legend>
+      <!-- The app's pill choice, from tokens, never the browser's own radios. -->
+      <div class="two-way">
         @for (kind of kinds; track kind) {
-          <label class="cluster">
+          <label class="two-way-option" [class.is-chosen]="matchKind() === kind">
             <input type="radio" formControlName="matchKind" [value]="kind" />
             {{ kindKey(kind) | t }}
           </label>

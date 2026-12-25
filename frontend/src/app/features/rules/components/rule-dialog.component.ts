@@ -8,6 +8,7 @@ import {
   output,
   signal,
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ApiError } from '../../../core/api-error';
 import { MessageKey } from '../../../core/i18n/messages';
@@ -51,6 +52,18 @@ const TEXT_MAX_LENGTH = 80;
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './rule-dialog.component.html',
+  styles: `
+    /* The match choice is the app's pill choice (.two-way): no box of its own around it. */
+    .match-kind {
+      margin: 0;
+      padding: 0;
+      border: 0;
+    }
+    .match-kind legend {
+      padding: 0;
+      margin-block-end: var(--space-1);
+    }
+  `,
 })
 export class RuleDialogComponent {
   private readonly fb = inject(NonNullableFormBuilder);
@@ -94,7 +107,13 @@ export class RuleDialogComponent {
   /** Set when Save was pressed with neither a category nor a new name. */
   protected readonly nothingToDo = signal(false);
 
+  /** The chosen match, so its pill can be drawn as chosen. */
+  protected readonly matchKind = signal<RuleMatchKind>('CONTAINS');
+
   constructor() {
+    this.form.controls.matchKind.valueChanges
+      .pipe(takeUntilDestroyed())
+      .subscribe((kind) => this.matchKind.set(kind));
     effect(() => {
       const rule = this.rule();
       const draft = rule ? null : this.draft();

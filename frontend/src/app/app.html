@@ -21,7 +21,7 @@
       <a routerLink="/accounts" routerLinkActive="active" ariaCurrentWhenActive="page">{{
         'nav.accounts' | t
       }}</a>
-      <details #more class="more" routerLinkActive="active">
+      <details #more class="more" routerLinkActive="active" (toggle)="moreToggled()">
         <summary>{{ 'nav.more' | t }}</summary>
         <ul class="more-menu">
           <li>
@@ -74,14 +74,18 @@
               'nav.devices' | t
             }}</a>
           </li>
-          <li>
-            <a
-              routerLink="/bank-connections"
-              routerLinkActive="active"
-              ariaCurrentWhenActive="page"
-              >{{ 'bank.nav' | t }}</a
-            >
-          </li>
+          <!-- Only where bank connections are in use, as on the phone (0.8.0). Administrators reach
+               the switch through Admin either way. -->
+          @if (banksListed()) {
+            <li>
+              <a
+                routerLink="/bank-connections"
+                routerLinkActive="active"
+                ariaCurrentWhenActive="page"
+                >{{ 'bank.nav' | t }}</a
+              >
+            </li>
+          }
           <li>
             <a routerLink="/preferences" routerLinkActive="active" ariaCurrentWhenActive="page">{{
               'nav.preferences' | t

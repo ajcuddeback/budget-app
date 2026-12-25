@@ -344,7 +344,9 @@ three.
 
 **The amount is typed unsigned and the direction is a separate choice.** Nobody writing down a £42
 shop types a minus sign, and asking them to is how a month of income ends up recorded as spending.
-"Money out" is preselected because it is the common case.
+"Money out" is preselected because it is the common case. The choice is drawn as the app's two-way control
+(*Money out* / *Money in*, the pills an account balance uses), from tokens in both themes; the phone
+uses its segmented button.
 
 Payee suggestions come from a native `<datalist>`: keyboard and screen-reader support for free,
 and if suggestions never arrive the field is still an ordinary text input rather than a broken

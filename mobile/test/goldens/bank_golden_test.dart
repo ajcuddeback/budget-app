@@ -117,8 +117,8 @@ final List<Scenario> scenarios = [
   Scenario('bank-link-choices', bothThemes, (tester, v) async {
     final phone = await _settings(tester, v, BankShape(connections: [connection(links: [])]));
     await tapText(tester, 'Link accounts');
-    await tapVisible(tester, find.text('Link to an existing account').first);
-    await tapVisible(tester, find.text('Create a new account').last);
+    await useAs(tester, 'An existing account');
+    await useAs(tester, 'A new account', index: -1);
     await _down(tester, 300);
     return phone;
   }),
@@ -131,7 +131,7 @@ final List<Scenario> scenarios = [
       BankShape(connections: [connection(links: [])])..brokerage = true,
     );
     await tapText(tester, 'Link accounts');
-    await tapVisible(tester, find.text('Track as an investment').last);
+    await useAs(tester, 'An investment', index: -1);
     await revealIn(tester, find.text('Investment name'));
     return phone;
   }),
@@ -156,7 +156,7 @@ final List<Scenario> scenarios = [
     final shape = BankShape(connections: [connection(links: [])])..savingsBalance = '-523.1000';
     final phone = await _settings(tester, v, shape);
     await tapText(tester, 'Link accounts');
-    await tapVisible(tester, find.text('Create a new account').last);
+    await useAs(tester, 'A new account', index: -1);
     await tapVisible(tester, find.text('Type').last);
     await tester.tap(find.text('Credit card').last);
     await settle(tester);
@@ -169,7 +169,7 @@ final List<Scenario> scenarios = [
   Scenario('bank-link-new-overdrawn', bothThemes, (tester, v) async {
     final phone = await _settings(tester, v, BankShape(connections: [connection(links: [])]));
     await tapText(tester, 'Link accounts');
-    await tapVisible(tester, find.text('Create a new account').last);
+    await useAs(tester, 'A new account', index: -1);
     await tapVisible(tester, find.text('Below zero (overdrawn)').last);
     await tester.ensureVisible(find.text('Money in it').last);
     await settle(tester);

@@ -56,17 +56,17 @@ import { MoveKind, RecordMoveRequest, ValueRule, valueRuleKey } from '../data/mo
 
         <app-error-alert [error]="error()" />
 
-        <fieldset class="cluster" role="radiogroup">
-          <legend class="visually-hidden">{{ 'moves.sheet.direction' | t }}</legend>
-          <label class="checkbox">
+        <!-- The app's two-way choice, as the account balance has it: tokens, not the browser's. -->
+        <div class="two-way" role="radiogroup" [attr.aria-label]="'moves.sheet.direction' | t">
+          <label class="two-way-option" [class.is-chosen]="kind() === 'CONTRIBUTION'">
             <input type="radio" formControlName="kind" value="CONTRIBUTION" />
-            <span>{{ 'moves.sheet.add' | t }}</span>
+            {{ 'moves.sheet.add' | t }}
           </label>
-          <label class="checkbox">
+          <label class="two-way-option" [class.is-chosen]="kind() === 'WITHDRAWAL'">
             <input type="radio" formControlName="kind" value="WITHDRAWAL" />
-            <span>{{ 'moves.sheet.takeOut' | t }}</span>
+            {{ 'moves.sheet.takeOut' | t }}
           </label>
-        </fieldset>
+        </div>
 
         <div class="field">
           <label for="move-account">

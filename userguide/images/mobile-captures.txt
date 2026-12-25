@@ -18,7 +18,7 @@ use-budget-owl-on-your-phone transactions transactions The Transactions tab, wit
 use-budget-owl-on-your-phone envelope-labels transactions-chips Transactions, with Envelope: Groceries under two rows and Corner Kitchen still needing a category.
 use-budget-owl-on-your-phone offline-stale transactions-offline-stale Transactions with the note Last updated 2 hours ago — you're offline, above the list.
 use-budget-owl-on-your-phone offline-write preferences-offline Your preferences with Save greyed out and the note You're offline — this needs a connection.
-use-budget-owl-on-your-phone more more The More tab: Check-in, Debt plan, Goals, Assets, Net worth, Envelopes, Categories, Insights, Import, Household, Devices, Preferences, Admin and About, then Server.
+use-budget-owl-on-your-phone more more The More tab: Check-in, Planner, Debt plan, Goals, Assets, Envelopes, Categories, Insights, Import, Household, Devices, Preferences and Admin.
 use-budget-owl-on-your-phone more-server more-pinned The bottom of the More tab: the server, the certificate authority it is trusted through, Change server, and Sign out.
 use-budget-owl-on-your-phone devices devices The Devices screen, with the row Phone · Android marked This phone and a Sign out here button.
 use-budget-owl-on-your-phone household-devices devices-household Household devices, as an owner sees them: Alan, a Viewer, with a phone and a browser, each with a Sign out button.
@@ -49,9 +49,9 @@ correct-an-account-balance phone-sheet correct-balance-preview The Correct balan
 correct-an-account-balance phone-ledger ledger-balance-correction A Balance correction row in the phone's Transactions list.
 connect-your-bank phone-notice bank-acknowledgement Bank connections in the app: the Before you connect notice with an I understand button.
 connect-your-bank phone-token bank-setup-token The app's Connect your bank screen, with the SimpleFIN setup token shown as dots and a Connect button.
-link-your-bank-accounts phone bank-link-choices Link accounts in the app: one account linked to Everyday Checking with a Sync from date, and another set to Create a new account.
-sync-your-bank-and-check-balances phone bank-account-difference The app's Accounts tab, with Bank says $3,650.00 · Budget Owl says $3,603.40 and Use the bank's balance under Everyday Checking.
-sync-your-bank-and-check-balances phone-gap bank-account-gap The line opened in the app: Corner Diner not at the bank yet, $4.00 they don't explain, and a row entered after the bank's date.
+link-your-bank-accounts phone bank-link-choices Link accounts in the app: Use it as set to An existing account, Everyday Checking with a Sync from date, and another set to A new account.
+sync-your-bank-and-check-balances phone bank-account-difference The app's Accounts tab, with Bank says $3,650.00 · Budget Owl says $3,603.40 under Everyday Checking.
+sync-your-bank-and-check-balances phone-gap bank-account-gap The line opened in the app: Corner Diner not at the bank yet, $4.00 they don't explain, Use the bank's balance, and a row entered after the bank's date.
 answer-bank-questions phone bank-same-one A Same one? question in the app, with Same one, New one and Skip, and a line saying Same one takes the bank's date.
 answer-bank-questions phone-after bank-same-one-after A question in the app saying You recorded this after the bank brought it in, with Keep yours, with the bank's details, Keep both and Remove the bank's copy.
 answer-bank-questions phone-changed bank-same-one-changed Two questions in the app showing Your $36.00 → bank's $42.50. The second says It paid a bill, so its amount stays, with only New one and Skip.
@@ -59,7 +59,7 @@ use-the-banks-row phone bank-row-mark-paid Marking a bill paid in the app, with 
 use-the-banks-row phone-card bank-row-pay-a-card Pay a card in the app, offering a bank row for Everyday Checking and another for Travel Card.
 track-your-investments phone investment-holdings-list What it holds in the app: AAPL, BND and VTI with their shares, price and change, then the cash line, and Add a holding.
 track-your-investments phone-holding investment-holding-sheet VTI opened in the app: Bought 2.5, and Owned before Mar 2, 2026 with 40 shares, then Bought or Sold, a date, Shares or units and Add.
-link-your-bank-accounts phone-invest bank-link-invest A brokerage in the app set to Track as an investment, with A new investment chosen and its name.
+link-your-bank-accounts phone-invest bank-link-invest A brokerage in the app with Use it as set to An investment, A new investment chosen, and its name.
 correct-an-account-balance phone-card correct-balance-card The Correct balance sheet for a credit card on the phone: Owed at the bank, with I owe this chosen and the figures read as owed.
 add-an-account phone-card account-add-card The Add an account screen on the phone for a credit card: Owed when you started holds 420.50, with I owe this chosen.
 record-cash-back phone card-cash-back The Cash back section in the mobile app: $87.08 earned in 2026, $131.20 in 2025, a 1.5% reward rate, about $1.55 this month, and four cash backs with Undo.

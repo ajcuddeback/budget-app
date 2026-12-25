@@ -1,4 +1,12 @@
-import { ChangeDetectionStrategy, Component, inject, input, output } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  OutputEmitterRef,
+  inject,
+  input,
+  output,
+} from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { CurrencyNamePipe, MoneyPipe } from '../../../core/i18n/format.pipes';
 import { I18nService } from '../../../core/i18n/i18n.service';
@@ -48,9 +56,14 @@ interface Section {
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './account-list.component.html',
   styleUrl: './account-list.component.css',
+  host: {
+    '(document:click)': 'closeMenusOutside($event)',
+    '(document:keydown.escape)': 'closeMenus(true)',
+  },
 })
 export class AccountListComponent {
   private readonly i18n = inject(I18nService);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
   readonly groups = input.required<readonly CurrencyGroup[]>();
   /** Only with more than one currency present: with one group a subtotal would be a household
@@ -111,5 +124,39 @@ export class AccountListComponent {
    */
   protected deletable(account: Account): boolean {
     return !isKnownToHaveHistory(account);
+  }
+
+  /**
+   * A menu item was picked: the menu shuts and focus goes back to its button before the request
+   * goes up, so the dialog that opens hands focus back to something on the page when it closes.
+   */
+  protected choose(menu: HTMLDetailsElement, request: OutputEmitterRef<Account>, account: Account) {
+    menu.open = false;
+    menu.querySelector('summary')?.focus();
+    request.emit(account);
+  }
+
+  /** Shuts any open row menu; from the keyboard, focus goes back to the button that opened it. */
+  protected closeMenus(refocus: boolean, keep?: Node): void {
+    for (const menu of this.openMenus()) {
+      if (keep && menu.contains(keep)) {
+        continue;
+      }
+      const hadFocus = menu.contains(document.activeElement);
+      menu.open = false;
+      if (refocus && hadFocus) {
+        menu.querySelector('summary')?.focus();
+      }
+    }
+  }
+
+  protected closeMenusOutside(event: Event): void {
+    this.closeMenus(false, event.target as Node);
+  }
+
+  private openMenus(): HTMLDetailsElement[] {
+    return Array.from(
+      this.host.nativeElement.querySelectorAll<HTMLDetailsElement>('details[open]'),
+    );
   }
 }

@@ -2,6 +2,7 @@ import type { Page } from '@playwright/test';
 import { DEMO_ACCOUNTS, DEMO_PROBLEMS } from '../../fixtures/demo-data.js';
 import { mockApi } from '../../helpers/mock-api.js';
 import { expect, test } from '../../helpers/ui-test.js';
+import { accountMenu, openAccountMenu } from '../../helpers/account-menu.js';
 
 /**
  * The accounts screen: `docs/features/accounts.md`, UI section.
@@ -165,8 +166,10 @@ test.describe('accounts, as an owner', () => {
     ui,
   }) => {
     await page.goto('/accounts');
-    const opener = page.getByRole('button', { name: /Edit\s+Travel Card/ });
+    // Edit is in the account's one menu; closing the dialog hands focus back to that menu.
+    const opener = accountMenu(page, 'Travel Card');
     await opener.click();
+    await page.getByRole('button', { name: /Edit\s+Travel Card/ }).click();
 
     const dialog = page.getByRole('dialog', { name: 'Edit account' });
     await expect(dialog.getByLabel('Name', { exact: true })).toHaveValue('Travel Card');
@@ -191,6 +194,7 @@ test.describe('accounts, as an owner', () => {
 
   test('archiving asks first and says what archiving does', async ({ page, ui }) => {
     await page.goto('/accounts');
+    await openAccountMenu(page, 'Everyday Checking');
     await page.getByRole('button', { name: /Archive\s+Everyday Checking/ }).click();
 
     const confirm = page.getByRole('dialog', { name: 'Archive Everyday Checking?' });
@@ -215,6 +219,7 @@ test.describe('accounts, as an owner', () => {
     await page.goto('/accounts');
     // Berlin Savings, because it is the one fixture account with no transactions — Delete is
     // offered only for an account with nothing to lose, and the server refuses the rest.
+    await openAccountMenu(page, 'Berlin Savings');
     await page.getByRole('button', { name: /Delete\s+Berlin Savings/ }).click();
 
     const confirm = page.getByRole('dialog', { name: 'Delete Berlin Savings?' });
@@ -246,6 +251,7 @@ test.describe('accounts, as an owner', () => {
           : route.fallback(),
     );
     await page.goto('/accounts');
+    await openAccountMenu(page, 'Berlin Savings');
     await page.getByRole('button', { name: /Delete\s+Berlin Savings/ }).click();
     await page
       .getByRole('dialog', { name: 'Delete Berlin Savings?' })
@@ -307,10 +313,19 @@ test.describe('accounts, as an owner', () => {
     await page.goto('/accounts');
 
     // Delete would be refused, so it is not offered; archiving still is.
+    await openAccountMenu(page, 'Everyday Checking');
     await expect(page.getByRole('button', { name: /Delete\s+Everyday Checking/ })).toHaveCount(0);
     await expect(page.getByRole('button', { name: /Archive\s+Everyday Checking/ })).toBeVisible();
+    await openAccountMenu(page, 'Berlin Savings');
     await expect(page.getByRole('button', { name: /Delete\s+Berlin Savings/ })).toBeVisible();
+    // One menu open at a time: opening Berlin's shut Everyday Checking's.
+    await expect(page.getByRole('button', { name: /Archive\s+Everyday Checking/ })).toBeHidden();
+    // Escape shuts it and hands focus back to its button.
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('button', { name: /Delete\s+Berlin Savings/ })).toBeHidden();
+    await expect(accountMenu(page, 'Berlin Savings')).toBeFocused();
 
+    await openAccountMenu(page, 'Everyday Checking');
     await page.getByRole('button', { name: /Edit\s+Everyday Checking/ }).click();
     const dialog = page.getByRole('dialog', { name: 'Edit account' });
     // Disabled with the reason beside it, never hidden: the person learns why.
@@ -358,6 +373,7 @@ test.describe('accounts, as an owner', () => {
       },
     );
     await page.goto('/accounts');
+    await openAccountMenu(page, 'Everyday Checking');
     await page.getByRole('button', { name: /Edit\s+Everyday Checking/ }).click();
 
     const dialog = page.getByRole('dialog', { name: 'Edit account' });
@@ -391,6 +407,7 @@ test.describe('accounts, as a viewer', () => {
     await expect(page.getByText('$8,281.71')).toBeVisible();
 
     await expect(page.getByRole('button', { name: 'Add an account' })).toHaveCount(0);
+    await expect(page.locator('summary').filter({ hasText: 'More actions' })).toHaveCount(0);
     await expect(page.getByRole('button', { name: /^Edit/ })).toHaveCount(0);
     await expect(page.getByRole('button', { name: /^Archive/ })).toHaveCount(0);
     await expect(page.getByRole('button', { name: /^Delete/ })).toHaveCount(0);
@@ -452,6 +469,7 @@ test.describe('accounts, in the dark theme', () => {
     expect(await ui.a11y('accounts, add dialog in dark')).toBe(0);
 
     await page.keyboard.press('Escape');
+    await openAccountMenu(page, 'Berlin Savings');
     await page.getByRole('button', { name: /Delete\s+Berlin Savings/ }).click();
     await expect(page.getByRole('dialog', { name: 'Delete Berlin Savings?' })).toBeVisible();
     await ui.shot('accounts-delete-confirm-dark');

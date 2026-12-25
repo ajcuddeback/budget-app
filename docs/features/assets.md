@@ -1507,7 +1507,8 @@ the ledger leaves it out.
   `currency-mismatch`). Filing again to the same investment answers as before; to another, `409
   transaction-already-planned`.
 - **From the investment.** **Add or take out money** opens one sheet: *Add money* or *Take money
-  out*, the account (open, the investment's currency), the amount and the day (not after today). Saving
+  out* (the app's two-way choice, as an account balance's *Money in it* / *Below zero*, from tokens
+  in both themes), the account (open, the investment's currency), the amount and the day (not after today). Saving
   **writes the account's row** (money out for Add money, money in for Take money out; no category;
   the investment's name as payee) and the move together (CLAUDE.md rule 13, ADR-0045). The bank's own
   row is offered first (rule 30): using it files that row and records nothing new. If a rule already
