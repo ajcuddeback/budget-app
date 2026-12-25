@@ -142,9 +142,9 @@ public class PlanLinkCandidateService {
         Household household = memberships.requireMembership(actorId).household();
         UUID householdId = household.id();
         CalendarRange.within(dueDate, "dueDate");
-        Bill bill =
-                bills.findByIdAndHouseholdId(billId, householdId)
-                        .orElseThrow(() -> new NotFoundException("no such bill"));
+        // The lookup is the household check: another household's bill is a 404, never a list.
+        bills.findByIdAndHouseholdId(billId, householdId)
+                .orElseThrow(() -> new NotFoundException("no such bill"));
         requireAccount(householdId, accountId);
         Set<List<UUID>> ruled = new HashSet<>();
         chargeRules
@@ -214,9 +214,9 @@ public class PlanLinkCandidateService {
         Household household = memberships.requireMembership(actorId).household();
         UUID householdId = household.id();
         CalendarRange.within(payDate, "payDate");
-        IncomeSource source =
-                sources.findByIdAndHouseholdId(sourceId, householdId)
-                        .orElseThrow(() -> new NotFoundException("no such income source"));
+        // The lookup is the household check: another household's source is a 404.
+        sources.findByIdAndHouseholdId(sourceId, householdId)
+                .orElseThrow(() -> new NotFoundException("no such income source"));
         requireAccount(householdId, accountId);
         List<IncomeSource> active = sources.findAllForHousehold(householdId, false);
         Picked picked =
