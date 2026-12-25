@@ -10,6 +10,7 @@ import com.budgetowl.common.AuthenticationFailedException;
 import com.budgetowl.common.ErrorCode;
 import com.budgetowl.common.ForbiddenException;
 import com.budgetowl.instance.persistence.InstanceSettingsRepository;
+import jakarta.persistence.EntityManager;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -39,6 +40,14 @@ import org.springframework.transaction.annotation.Transactional;
  *   <li>The rate limiter is keyed on the address that was <em>submitted</em>, not on one that was
  *       found, for the same reason.
  * </ul>
+ *
+ * <p><b>A weaker stored hash is upgraded on a successful sign-in.</b> A hash made at a lower BCrypt
+ * cost than the encoder's (an install that once set {@code BCRYPT_STRENGTH} lower, a carried-over
+ * legacy hash), or with an older algorithm, still verifies; once it has, the password the user just
+ * typed is encoded again at today's cost and stored, guarded so a concurrent password change wins.
+ * Raising the cost therefore never locks anybody out, and every active user moves to it at their
+ * next sign-in. Nothing is re-encoded on a failed attempt, and a hash already at today's cost is
+ * never rewritten.
  */
 @Service
 public class AuthenticationService {
@@ -50,6 +59,7 @@ public class AuthenticationService {
     private final InstanceSettingsRepository settings;
     private final PasswordEncoder passwordEncoder;
     private final AuthRateLimiter rateLimiter;
+    private final EntityManager entityManager;
 
     /** Stands in for a password too long to hash, so the comparison still happens. */
     private static final String OVERLONG_SUBSTITUTE = "not-a-password";
@@ -66,12 +76,14 @@ public class AuthenticationService {
             PasswordCredentialRepository credentials,
             InstanceSettingsRepository settings,
             PasswordEncoder passwordEncoder,
-            AuthRateLimiter rateLimiter) {
+            AuthRateLimiter rateLimiter,
+            EntityManager entityManager) {
         this.users = users;
         this.credentials = credentials;
         this.settings = settings;
         this.passwordEncoder = passwordEncoder;
         this.rateLimiter = rateLimiter;
+        this.entityManager = entityManager;
         // One UUID, not two: BCrypt refuses anything over 72 bytes, and two of them is 73.
         this.dummyHash = passwordEncoder.encode(UUID.randomUUID().toString());
     }
@@ -82,7 +94,7 @@ public class AuthenticationService {
      *     limiter keyed on a value the attacker chooses is not a rate limiter.
      * @throws AuthenticationFailedException for every failure, whatever the reason
      */
-    @Transactional(readOnly = true)
+    @Transactional
     public AuthenticatedUser authenticate(
             String email, String rawPassword, String clientIp, CredentialTransport transport) {
         List<String> keys = List.of(AuthRateLimiter.ip(clientIp), AuthRateLimiter.email(email));
@@ -92,6 +104,10 @@ public class AuthenticationService {
         String address = email.strip();
         Optional<PasswordCredential> credential = credentials.findByEmail(address);
         boolean matched = comparePassword(credential, rawPassword);
+        // Not left managed: this transaction now writes, and Hibernate's EntityPrinter prints
+        // every mapped column of every entity in the context at flush, the hash included. Same
+        // reasoning as PasswordService.
+        credential.ifPresent(entityManager::detach);
 
         Optional<UserAccount> user = matched ? users.findByEmail(address) : Optional.empty();
         if (!matched || user.isEmpty() || !user.get().isActive()) {
@@ -110,7 +126,16 @@ public class AuthenticationService {
                 transport,
                 user.get().id(),
                 clientIp);
-        return AuthenticatedUser.of(user.get());
+        AuthenticatedUser authenticated = AuthenticatedUser.of(user.get());
+        // Last, after everything read from the context: the guarded update clears it.
+        boolean upgraded =
+                credential
+                        .map(found -> found.rehashIfWeaker(rawPassword, this::storeStrongerHash))
+                        .orElse(false);
+        if (upgraded) {
+            log.info("password hash upgraded userId={}", user.get().id());
+        }
+        return authenticated;
     }
 
     /**
@@ -133,6 +158,19 @@ public class AuthenticationService {
         }
         passwordEncoder.matches(rawPassword, dummyHash);
         return false;
+    }
+
+    /**
+     * Encodes a just-verified password again when the stored form is weaker than what the encoder
+     * makes now ({@link PasswordEncoder#upgradeEncoding}: a lower BCrypt cost, or not BCrypt), and
+     * stores it only where the stored form is still the one that was verified.
+     */
+    private boolean storeStrongerHash(UUID userId, CharSequence rawPassword, String current) {
+        if (!passwordEncoder.upgradeEncoding(current)) {
+            return false;
+        }
+        return credentials.upgradePassword(userId, current, passwordEncoder.encode(rawPassword))
+                == 1;
     }
 
     /**

@@ -70,6 +70,23 @@ public class PasswordCredential {
     }
 
     /**
+     * Stores a stronger form of a password that has just been verified, if the stored one is weaker
+     * than what the encoder makes now. Call only after {@link #matches} returned {@code true} for
+     * the same {@code rawPassword}: this is the one place a password is re-encoded other than an
+     * explicit change, and it must never re-encode on anything but a proven password (legacy defect
+     * 7, docs/domain/legacy-app.md).
+     *
+     * @return whether a stronger form was stored
+     */
+    public boolean rehashIfWeaker(CharSequence rawPassword, PasswordRehash rehash) {
+        Objects.requireNonNull(rehash, "rehash");
+        if (passwordHash == null || rawPassword == null) {
+            return false;
+        }
+        return rehash.rehash(userId, rawPassword, passwordHash);
+    }
+
+    /**
      * Replaces the encoded password.
      *
      * @param encodedPassword output of a {@code PasswordEncoder}, never a plaintext password. The

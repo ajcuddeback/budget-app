@@ -99,7 +99,14 @@ Rules:
   shipped `docker-compose.yml` does not pass `BCRYPT_STRENGTH` to the api, so only an install that
   added it (an override file, an edited compose file, its own `docker run`) can have one, and
   `deploy/upgrade.sh` stops before changing anything when it would be below 12, saying to remove
-  it. Existing hashes keep working at whatever cost they were made with; they are not re-hashed.
+  it.
+- **A weaker stored hash is upgraded at sign-in.** A hash made at a lower cost (an install that once
+  ran with a lower `BCRYPT_STRENGTH`) or with an older algorithm still verifies. After a successful
+  sign-in, and only then, `AuthenticationService` encodes the password just typed at today's
+  settings (`PasswordEncoder.upgradeEncoding`) and stores it with a guarded update
+  (`PasswordCredentialRepository.upgradePassword`: only where the stored hash is still the one
+  verified), so a password change racing the sign-in always wins. A hash already at today's cost is
+  never rewritten, and nothing is re-encoded on a failed attempt (legacy defect 7).
 - **Never** log, return, or include a password or hash in any DTO, error, or trace.
 - Minimum length 12, no composition rules, and check against a breached-password list.
   Length beats complexity; NIST agrees.

@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.util.ArrayList;
 import java.util.List;
 import org.junit.jupiter.api.Test;
+import org.springframework.security.crypto.password.Pbkdf2PasswordEncoder;
 
 /**
  * Signing in, staying signed in, and stopping being signed in — on both transports (ADR-0018).
@@ -260,6 +261,51 @@ class AuthenticationIT extends ApiTestBase {
         assertThat(changed.status()).isEqualTo(200);
         assertThat(passwordHashOf(MEMBER_EMAIL)).isEqualTo(hashBefore);
         assertThat(attemptLogin(MEMBER_EMAIL, MEMBER_SECRET).status()).isEqualTo(200);
+    }
+
+    /**
+     * A hash the encoder would no longer make still signs its owner in, and is replaced by one at
+     * today's settings as they do. The suite's encoder is BCrypt cost 4, the lowest BCrypt allows,
+     * so the weaker hash here is the other kind {@code DelegatingPasswordEncoder} upgrades: an
+     * older algorithm. AuthenticationServiceTest covers cost 10 to 12 with the production cost.
+     */
+    @Test
+    void signsInWithAnOlderHashAndStoresTheCurrentKindInItsPlace() {
+        createFirstUser();
+        String older =
+                "{pbkdf2}"
+                        + Pbkdf2PasswordEncoder.defaultsForSpringSecurity_v5_8()
+                                .encode(OWNER_SECRET);
+        jdbc.update(
+                "UPDATE users SET password_hash = ? WHERE email = CAST(? AS citext)",
+                older,
+                OWNER_EMAIL);
+
+        assertThat(attemptLogin(OWNER_EMAIL, OWNER_SECRET).status()).isEqualTo(200);
+
+        String upgraded = passwordHashOf(OWNER_EMAIL);
+        assertThat(upgraded).isNotEqualTo(older).startsWith("{bcrypt}$2a$04$");
+        assertThat(attemptLogin(OWNER_EMAIL, OWNER_SECRET).status()).isEqualTo(200);
+        assertThat(passwordHashOf(OWNER_EMAIL))
+                .as("a hash already at today's settings is never rewritten")
+                .isEqualTo(upgraded);
+    }
+
+    @Test
+    void leavesAnOlderHashAloneWhenThePasswordIsWrong() {
+        createFirstUser();
+        String older =
+                "{pbkdf2}"
+                        + Pbkdf2PasswordEncoder.defaultsForSpringSecurity_v5_8()
+                                .encode(OWNER_SECRET);
+        jdbc.update(
+                "UPDATE users SET password_hash = ? WHERE email = CAST(? AS citext)",
+                older,
+                OWNER_EMAIL);
+
+        assertThat(attemptLogin(OWNER_EMAIL, "not-the-example-passphrase").status()).isEqualTo(401);
+
+        assertThat(passwordHashOf(OWNER_EMAIL)).isEqualTo(older);
     }
 
     private String passwordHashOf(String email) {

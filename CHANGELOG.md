@@ -14,6 +14,7 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 ### Upgrading
 
 - The server now refuses to start with `BCRYPT_STRENGTH` below 12, which weakens stored passwords. The upgrade script checks first and stops, changing nothing; remove that setting.
+- Passwords saved while that setting was lower keep working, and are stored more strongly the next time each person signs in.
 
 ## [0.7.0] - 2026-12-24
 
