@@ -982,7 +982,8 @@
         "planLink" : null,
         "splits" : [ ],
         "tags" : [ ],
-        "investment" : null
+        "investment" : null,
+        "debtPayment" : null
       } ],
       "pageTotal" : "-60.0000",
       "pageTotalCurrency" : "USD",
@@ -7063,7 +7064,8 @@
         "planLink" : null,
         "splits" : [ ],
         "tags" : [ ],
-        "investment" : null
+        "investment" : null,
+        "debtPayment" : null
       } ],
       "pageTotal" : "-60.0000",
       "pageTotalCurrency" : "USD",
@@ -11584,7 +11586,8 @@
         "planLink" : null,
         "splits" : [ ],
         "tags" : [ ],
-        "investment" : null
+        "investment" : null,
+        "debtPayment" : null
       } ],
       "pageTotal" : "-60.0000",
       "pageTotalCurrency" : "USD",
@@ -16057,7 +16060,8 @@
         "planLink" : null,
         "splits" : [ ],
         "tags" : [ ],
-        "investment" : null
+        "investment" : null,
+        "debtPayment" : null
       } ],
       "pageTotal" : "-60.0000",
       "pageTotalCurrency" : "USD",
@@ -20498,7 +20502,8 @@
         "planLink" : null,
         "splits" : [ ],
         "tags" : [ ],
-        "investment" : null
+        "investment" : null,
+        "debtPayment" : null
       } ],
       "pageTotal" : "-60.0000",
       "pageTotalCurrency" : "USD",
@@ -24937,7 +24942,8 @@
         "planLink" : null,
         "splits" : [ ],
         "tags" : [ ],
-        "investment" : null
+        "investment" : null,
+        "debtPayment" : null
       } ],
       "pageTotal" : "-60.0000",
       "pageTotalCurrency" : "USD",
@@ -29384,7 +29390,8 @@
         "planLink" : null,
         "splits" : [ ],
         "tags" : [ ],
-        "investment" : null
+        "investment" : null,
+        "debtPayment" : null
       } ],
       "pageTotal" : "-60.0000",
       "pageTotalCurrency" : "USD",
@@ -33885,7 +33892,8 @@
         "planLink" : null,
         "splits" : [ ],
         "tags" : [ ],
-        "investment" : null
+        "investment" : null,
+        "debtPayment" : null
       } ],
       "pageTotal" : "-60.0000",
       "pageTotalCurrency" : "USD",
@@ -38443,7 +38451,8 @@
         "planLink" : null,
         "splits" : [ ],
         "tags" : [ ],
-        "investment" : null
+        "investment" : null,
+        "debtPayment" : null
       } ],
       "pageTotal" : "-60.0000",
       "pageTotalCurrency" : "USD",
@@ -43204,7 +43213,8 @@
         "planLink" : null,
         "splits" : [ ],
         "tags" : [ ],
-        "investment" : null
+        "investment" : null,
+        "debtPayment" : null
       } ],
       "pageTotal" : "-60.0000",
       "pageTotalCurrency" : "USD",
@@ -47964,7 +47974,8 @@
         "planLink" : null,
         "splits" : [ ],
         "tags" : [ ],
-        "investment" : null
+        "investment" : null,
+        "debtPayment" : null
       } ],
       "pageTotal" : "-60.0000",
       "pageTotalCurrency" : "USD",
@@ -52442,7 +52453,8 @@
         "planLink" : null,
         "splits" : [ ],
         "tags" : [ ],
-        "investment" : null
+        "investment" : null,
+        "debtPayment" : null
       } ],
       "pageTotal" : "-60.0000",
       "pageTotalCurrency" : "USD",
@@ -56999,7 +57011,8 @@
         "planLink" : null,
         "splits" : [ ],
         "tags" : [ ],
-        "investment" : null
+        "investment" : null,
+        "debtPayment" : null
       } ],
       "pageTotal" : "-60.0000",
       "pageTotalCurrency" : "USD",
@@ -61475,7 +61488,8 @@
         "planLink" : null,
         "splits" : [ ],
         "tags" : [ ],
-        "investment" : null
+        "investment" : null,
+        "debtPayment" : null
       } ],
       "pageTotal" : "-60.0000",
       "pageTotalCurrency" : "USD",
@@ -66091,7 +66105,8 @@
         "planLink" : null,
         "splits" : [ ],
         "tags" : [ ],
-        "investment" : null
+        "investment" : null,
+        "debtPayment" : null
       } ],
       "pageTotal" : "-60.0000",
       "pageTotalCurrency" : "USD",
@@ -70706,7 +70721,8 @@
         "planLink" : null,
         "splits" : [ ],
         "tags" : [ ],
-        "investment" : null
+        "investment" : null,
+        "debtPayment" : null
       } ],
       "pageTotal" : "-60.0000",
       "pageTotalCurrency" : "USD",
@@ -75294,7 +75310,8 @@
         "planLink" : null,
         "splits" : [ ],
         "tags" : [ ],
-        "investment" : null
+        "investment" : null,
+        "debtPayment" : null
       } ],
       "pageTotal" : "-60.0000",
       "pageTotalCurrency" : "USD",
@@ -79876,7 +79893,8 @@
         "planLink" : null,
         "splits" : [ ],
         "tags" : [ ],
-        "investment" : null
+        "investment" : null,
+        "debtPayment" : null
       } ],
       "pageTotal" : "-60.0000",
       "pageTotalCurrency" : "USD",
@@ -84315,7 +84333,8 @@
         "planLink" : null,
         "splits" : [ ],
         "tags" : [ ],
-        "investment" : null
+        "investment" : null,
+        "debtPayment" : null
       } ],
       "pageTotal" : "-60.0000",
       "pageTotalCurrency" : "USD",
@@ -88748,7 +88767,8 @@
         "planLink" : null,
         "splits" : [ ],
         "tags" : [ ],
-        "investment" : null
+        "investment" : null,
+        "debtPayment" : null
       } ],
       "pageTotal" : "-60.0000",
       "pageTotalCurrency" : "USD",
@@ -93172,7 +93192,8 @@
         "planLink" : null,
         "splits" : [ ],
         "tags" : [ ],
-        "investment" : null
+        "investment" : null,
+        "debtPayment" : null
       } ],
       "pageTotal" : "-60.0000",
       "pageTotalCurrency" : "USD",
@@ -97641,7 +97662,8 @@
         "planLink" : null,
         "splits" : [ ],
         "tags" : [ ],
-        "investment" : null
+        "investment" : null,
+        "debtPayment" : null
       }, {
         "id" : "row-2026-07-25-acc-0001-out-60",
         "accountId" : "acc-0001",
@@ -97671,7 +97693,8 @@
         "planLink" : null,
         "splits" : [ ],
         "tags" : [ ],
-        "investment" : null
+        "investment" : null,
+        "debtPayment" : null
       } ],
       "pageTotal" : "-108.0000",
       "pageTotalCurrency" : "USD",
@@ -101802,7 +101825,8 @@
       "planLink" : null,
       "splits" : [ ],
       "tags" : [ ],
-      "investment" : null
+      "investment" : null,
+      "debtPayment" : null
     }
   }, {
     "state" : "paid-from",
@@ -101845,7 +101869,8 @@
         "planLink" : null,
         "splits" : [ ],
         "tags" : [ ],
-        "investment" : null
+        "investment" : null,
+        "debtPayment" : null
       } ],
       "pageTotal" : "-48.0000",
       "pageTotalCurrency" : "USD",
@@ -102234,7 +102259,8 @@
         "planLink" : null,
         "splits" : [ ],
         "tags" : [ ],
-        "investment" : null
+        "investment" : null,
+        "debtPayment" : null
       }, {
         "id" : "gen-0006",
         "accountId" : "acc-0001",
@@ -102268,7 +102294,8 @@
         "planLink" : null,
         "splits" : [ ],
         "tags" : [ ],
-        "investment" : null
+        "investment" : null,
+        "debtPayment" : null
       }, {
         "id" : "row-2026-07-25-acc-0001-out-60",
         "accountId" : "acc-0001",
@@ -102298,7 +102325,8 @@
         "planLink" : null,
         "splits" : [ ],
         "tags" : [ ],
-        "investment" : null
+        "investment" : null,
+        "debtPayment" : null
       } ],
       "pageTotal" : "-123.9900",
       "pageTotalCurrency" : "USD",
