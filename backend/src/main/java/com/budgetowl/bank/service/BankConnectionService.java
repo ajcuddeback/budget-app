@@ -93,13 +93,14 @@ public class BankConnectionService {
                 sealer.isConfigured(),
                 records.acknowledged(actorId, householdId, ACKNOWLEDGEMENT_VERSION),
                 ACKNOWLEDGEMENT_VERSION,
-                Math.toIntExact(matches.countByHouseholdId(householdId)));
+                Math.toIntExact(matches.countByHouseholdId(householdId)),
+                rules.switchedOn());
     }
 
     @Transactional
     public BankViews.Status acknowledge(UUID actorId, int textVersion) {
         UUID householdId = memberships.requireOwnership(actorId).household().id();
-        rules.requireConfigured();
+        rules.requireSwitchedOn();
         if (textVersion != ACKNOWLEDGEMENT_VERSION) {
             throw new InvalidRequestException(
                     ErrorCode.VALIDATION_FAILED,
@@ -111,7 +112,8 @@ public class BankConnectionService {
                 true,
                 true,
                 ACKNOWLEDGEMENT_VERSION,
-                Math.toIntExact(matches.countByHouseholdId(householdId)));
+                Math.toIntExact(matches.countByHouseholdId(householdId)),
+                true);
     }
 
     @Transactional
@@ -174,7 +176,7 @@ public class BankConnectionService {
     public BankViews.Connection resume(UUID actorId, UUID connectionId) {
         UUID householdId = memberships.requireOwnership(actorId).household().id();
         BankConnection connection = rules.lock(connectionId, householdId);
-        rules.requireConfigured();
+        rules.requireSwitchedOn();
         Optional<SuspendReason> reason = guard.reasonToSuspend(connection);
         if (reason.isEmpty()) {
             return views.view(connection, actorId);
@@ -215,7 +217,7 @@ public class BankConnectionService {
         if (connectionId != null) {
             rules.require(connectionId, householdId);
         }
-        rules.requireConfigured();
+        rules.requireSwitchedOn();
         if (!records.acknowledged(actorId, householdId, ACKNOWLEDGEMENT_VERSION)) {
             throw new ConflictException(
                     ErrorCode.ACKNOWLEDGEMENT_REQUIRED, "the notice has not been accepted");

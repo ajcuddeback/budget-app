@@ -380,6 +380,49 @@ class AppLocalizationsEn extends AppLocalizations {
   String get admin_administratorTag => 'Administrator';
 
   @override
+  String get admin_bankConnections_heading => 'Bank connections';
+
+  @override
+  String get admin_bankConnections_noKey =>
+      'Can’t be turned on: this server couldn’t make its key. The server’s log says why.';
+
+  @override
+  String get admin_bankConnections_off => 'Off. This server asks no bank for anything.';
+
+  @override
+  String get admin_bankConnections_on => 'On. Owners can link their household’s bank accounts.';
+
+  @override
+  String get admin_bankConnections_savedOff =>
+      'Bank connections are off. No bank is asked for anything more.';
+
+  @override
+  String get admin_bankConnections_savedOn =>
+      'Bank connections are on. Owners link banks on the Banks page.';
+
+  @override
+  String get admin_bankConnections_turnOff => 'Turn off bank connections';
+
+  @override
+  String get admin_bankConnections_turnOn => 'Turn on bank connections';
+
+  @override
+  String get admin_bankConnections_what_asks =>
+      'Your server then asks SimpleFIN for balances and transactions every six hours.';
+
+  @override
+  String get admin_bankConnections_what_readOnly =>
+      'Access is read-only. SimpleFIN sees your server’s IP address; your budget stays here.';
+
+  @override
+  String get admin_bankConnections_what_who =>
+      'When on, each household owner links their own SimpleFIN account on the Banks page.';
+
+  @override
+  String get admin_bankConnections_whenOff =>
+      'Off, nothing is asked. Connections and synced transactions stay for when it’s back on.';
+
+  @override
   String get admin_calendarFeeds_heading => 'Calendar links';
 
   @override
@@ -599,7 +642,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get admin_notifications_noKey =>
-      'Needs BUDGETOWL_CONNECTIONS_KEY set on the server first.';
+      'Can’t be turned on: this server couldn’t make its key. The server’s log says why.';
 
   @override
   String get admin_notifications_off => 'Off. This server sends no notifications.';
@@ -2581,6 +2624,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bank_investments => 'Tracked as investments';
 
   @override
+  String get bank_keyWarning_FILE_UNUSED =>
+      'The key in the settings file is used, so the server’s own key file isn’t.';
+
+  @override
+  String get bank_keyWarning_STORED_UNREADABLE =>
+      'Some saved connections need a key this server doesn’t have. Restore the old key.';
+
+  @override
   String bank_lastSynced(String whenValue) {
     return 'Last synced $whenValue';
   }
@@ -2833,20 +2884,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bank_notice_secure => 'You are responsible for keeping your Budget Owl server secure.';
 
   @override
-  String get bank_off_ask => 'Ask whoever runs your Budget Owl server to turn on bank connections.';
+  String get bank_off_admin => 'Bank connections are off until you turn them on in Admin.';
 
   @override
-  String get bank_off_body => 'This server has no connections key yet.';
+  String get bank_off_ask =>
+      'Bank connections are off until whoever runs your server turns them on.';
 
   @override
-  String get bank_off_heading => 'Bank connections are off';
-
-  @override
-  String get bank_off_how =>
-      'Set BUDGETOWL_CONNECTIONS_KEY in the server\'s .env file, then restart.';
-
-  @override
-  String get bank_off_script => 'With upgrade.sh, add a key by running:';
+  String get bank_off_noKey =>
+      'Bank connections can’t be used until this server can make its key; its log says why.';
 
   @override
   String get bank_oldServer => 'Update your Budget Owl server to use bank connections.';
@@ -2983,6 +3029,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bank_syncBlocked_noLinks => 'Link an account to sync.';
+
+  @override
+  String get bank_syncBlocked_off => 'Bank connections are turned off on this server.';
 
   @override
   String get bank_syncBlocked_reconnect => 'Sync now is off until you reconnect.';
@@ -8186,6 +8235,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get error_balance_out_of_range => 'That balance is too large to record.';
 
   @override
+  String get error_bank_connections_no_key =>
+      'Bank connections need the server’s key first. The server’s log says why it has none.';
+
+  @override
+  String get error_bank_connections_off => 'Bank connections are turned off on this server.';
+
+  @override
   String get error_bill_inactive =>
       'This bill is retired. Restore it to record anything new; what\'s recorded is kept.';
 
@@ -9439,6 +9495,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String health_checkedAt(String time) {
     return 'Checked $time';
   }
+
+  @override
+  String get health_connectionsKey => 'Connections key';
+
+  @override
+  String get health_connectionsKey_ENVIRONMENT => 'From the server’s settings file';
+
+  @override
+  String get health_connectionsKey_MANAGED => 'Kept by this server';
+
+  @override
+  String get health_connectionsKey_UNAVAILABLE => 'Unavailable. The server’s log says why';
 
   @override
   String get health_cuesTitle => 'Worth a look';

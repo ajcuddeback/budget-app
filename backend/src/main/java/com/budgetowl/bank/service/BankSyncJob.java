@@ -18,8 +18,8 @@ import org.springframework.stereotype.Service;
  * What the scheduler runs (rule 13): suspend what may no longer be used, then sync each connection
  * with links whose last attempt is six hours old. A system actor: each household comes from the
  * connection's own row (control C2). With no connection it does nothing, and it never runs without
- * a key: without one each pass is recorded as {@link JobResult#SKIPPED}, which System health shows
- * as Off (ADR-0070).
+ * a key or with the administrator's switch off (ADR-0077): then each pass is recorded as {@link
+ * JobResult#SKIPPED}, which System health shows as Off (ADR-0070).
  */
 @Service
 public class BankSyncJob {
@@ -41,6 +41,7 @@ public class BankSyncJob {
     private final ConnectionGuard guard;
     private final BankSyncService sync;
     private final SecretSealer sealer;
+    private final BankRules rules;
     private final Clock clock;
 
     /** The run record System health reads (ADR-0070). */
@@ -51,18 +52,21 @@ public class BankSyncJob {
             ConnectionGuard guard,
             BankSyncService sync,
             SecretSealer sealer,
+            BankRules rules,
             Clock clock,
             BackgroundJobs jobs) {
         this.records = records;
         this.guard = guard;
         this.sync = sync;
         this.sealer = sealer;
+        this.rules = rules;
         this.clock = clock;
         this.job = jobs.register(JOB_KEY, EVERY);
     }
 
+    /** A key, and the administrator's switch on (ADR-0077). */
     public boolean enabled() {
-        return sealer.isConfigured();
+        return sealer.isConfigured() && rules.switchedOn();
     }
 
     public void runDueWork() {

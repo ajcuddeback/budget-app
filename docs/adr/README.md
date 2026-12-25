@@ -97,4 +97,5 @@ in `memory/gotchas.md`. Reach for an ADR when the _reasoning_ is what needs pres
 | [0074](0074-notifications-go-to-a-member-chosen-ntfy-or-webhook-sealed-and-address-checked.md) | Notifications go to a member-chosen ntfy topic or webhook, sealed, address-checked at every send, and claimed before they are sent | Accepted | 2026-12-24 |
 | [0075](0075-a-calendar-feed-is-a-public-route-behind-a-hashed-per-member-token.md) | A calendar feed is a public, read-only route behind a hashed per-member token, off by default | Accepted | 2026-12-24 |
 | [0076](0076-rules-label-new-imported-and-synced-rows.md) | Rules label new imported and synced rows, and touch past rows only when asked | Accepted | 2026-12-24 |
+| [0077](0077-the-server-keeps-the-connections-key-in-its-own-key-file.md) | The server keeps the connections key in its own key file, and bank connections have an Admin switch | Accepted | 2026-12-25 |
 | [0080](0080-card-reminders-are-local-notifications-the-phone-books-itself.md) | Card reminders are local notifications the phone books itself | Accepted | 2026-12-24 |

@@ -55,7 +55,7 @@ public class BankSyncService {
                             UUID household =
                                     memberships.requireWriteAccess(actorId).household().id();
                             rules.require(connectionId, household);
-                            rules.requireConfigured();
+                            rules.requireSwitchedOn();
                             return household;
                         });
         ConnectionStatus failed = run(householdId, connectionId, SyncTrigger.SYNC_NOW, actorId);

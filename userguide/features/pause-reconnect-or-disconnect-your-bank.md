@@ -99,7 +99,7 @@ then [delete the account](archive-or-delete-an-account.md).
 ## If you think your setup token or server has been exposed
 
 Disable the token at SimpleFIN first. Then reconnect with a new one, and ask whoever looks after
-the server to [change the connections key](../installing.md#turn-on-bank-connections).
+the server to [change the connections key](../installing.md#change-the-bank-connections-key).
 
 ## Related
 

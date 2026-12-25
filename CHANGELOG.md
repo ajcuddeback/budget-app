@@ -16,6 +16,8 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 - **Split a transaction across categories**, such as one shop that was part groceries and part household, and **tag transactions** with your own labels to find and total them later. (#96)
 - **Card reminders.** When a card charge has been unpaid for 5 days, the phone app reminds you once, with nothing to set up. Turn it off in Preferences, under Notifications. (#23)
 - **No more paying a bill twice.** A new transaction picks the bill it matches by name or rule, and Mark paid and Received offer a payment you already recorded. (#115)
+- Bank connections now have an on/off switch in Admin, like the other settings, on the web and your phone. (#158)
+- Bank connections no longer need a key added to the server's settings file: the server makes and keeps its own. (#158)
 
 ### Fixed
 
@@ -23,6 +25,12 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 - Entering a balance now says "Money in it" or "Below zero", and on a card "I owe this", instead of accounting terms.
 - When a sale or a deleted entry would leave a metal or an investment below zero, the message says how much you'd be short and on which day. (#90)
 - An investment holding's first entry reads "Owned before" its date, as a metal's does, rather than saying you bought it that day. (#90)
+
+### Upgrading
+
+- If your settings file already has a bank connections key, nothing changes: it is still used, and banks you linked keep syncing.
+- Otherwise the server makes its own key the first time it starts, and an administrator turns bank connections on in Admin.
+- The server keeps that key in a storage area of its own that backups leave out on purpose. Moving to a new machine means reconnecting banks, or copying the key across.
 
 ## [0.7.0] - 2026-12-24
 

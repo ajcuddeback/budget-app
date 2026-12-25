@@ -14,11 +14,19 @@ void main() {
     expect(find.textContaining('Bank balance'), findsNothing);
   });
 
-  testWidgets('with no key, says how to enable it and offers only Disconnect', (tester) async {
+  testWidgets('with no usable key, says why in one sentence and offers only Disconnect', (
+    tester,
+  ) async {
     await bankPhone(tester, BankShape(configured: false));
     await openBank(tester);
-    expect(find.textContaining('no connections key'), findsOneWidget);
-    expect(find.textContaining('BUDGETOWL_CONNECTIONS_KEY'), findsOneWidget);
+    expect(
+      find.text(
+        'Bank connections can’t be used until this server can make its key; its log says why.',
+      ),
+      findsOneWidget,
+    );
+    expect(find.textContaining('BUDGETOWL_CONNECTIONS_KEY'), findsNothing);
+    expect(find.textContaining('upgrade.sh'), findsNothing);
     expect(find.text('Connect your bank'), findsNothing);
     await revealIn(tester, find.text('Disconnect'));
     expect(find.text('Sync now'), findsNothing);
@@ -26,15 +34,48 @@ void main() {
     expect(find.text('Link accounts'), findsNothing);
   });
 
-  testWidgets('with no key, a member is told to ask, not the command', (tester) async {
+  testWidgets('with no key, a member is told who can turn it on', (tester) async {
     await bankPhone(tester, BankShape(configured: false, connections: []), who: 'member');
     await openBank(tester);
     // The demo owner also administers the instance; the member here does not.
-    expect(find.textContaining('upgrade.sh'), findsNothing);
     expect(
-      find.text('Ask whoever runs your Budget Owl server to turn on bank connections.'),
+      find.text('Bank connections are off until whoever runs your server turns them on.'),
       findsOneWidget,
     );
+  });
+
+  testWidgets('switched off in Admin, one sentence names Admin, and only Disconnect is offered', (
+    tester,
+  ) async {
+    await bankPhone(tester, BankShape(enabled: false));
+    await openBank(tester);
+    expect(find.text('Bank connections are off until you turn them on in Admin.'), findsOneWidget);
+    expect(find.text('Connect your bank'), findsNothing);
+    expect(find.textContaining('Everyone in your household sees everything'), findsNothing);
+    // What is already connected is still listed, held.
+    await revealIn(tester, find.text('Disconnect'));
+    expect(find.text('Sync now'), findsNothing);
+    expect(find.text('Reconnect'), findsNothing);
+    expect(find.text('Link accounts'), findsNothing);
+  });
+
+  testWidgets('switched off, a member is told who can turn it on, with nothing to press', (
+    tester,
+  ) async {
+    await bankPhone(tester, BankShape(enabled: false), who: 'member');
+    await openBank(tester);
+    expect(
+      find.text('Bank connections are off until whoever runs your server turns them on.'),
+      findsOneWidget,
+    );
+    expect(find.text('Sync now'), findsNothing);
+  });
+
+  testWidgets('switched on, the owner is asked for the notice as before', (tester) async {
+    await bankPhone(tester, BankShape(enabled: true, acknowledged: false, connections: []));
+    await openBank(tester);
+    expect(find.text('Bank connections are off'), findsNothing);
+    expect(find.textContaining('Everyone in your household sees everything'), findsOneWidget);
   });
 
   testWidgets('an owner acknowledges before Connect is offered', (tester) async {

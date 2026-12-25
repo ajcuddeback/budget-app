@@ -521,6 +521,10 @@ export type AdminSettingsState = {
   notificationsConfigured: boolean;
   /** Calendar links (ADR-0075). Off ends every member's link. */
   calendarFeedsEnabled: boolean;
+  /** Bank connections (ADR-0077). Off keeps every connection; on needs a usable key. */
+  bankConnectionsEnabled: boolean;
+  /** Whether the server has a usable connections key. Never the key. */
+  bankConnectionsConfigured: boolean;
   /** The zone "today" is read in; null until the administrator's browser or they choose one. */
   timeZone: string | null;
   updatedAt: string;
@@ -1182,6 +1186,7 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
       'vinLookupEnabled',
       'notificationsEnabled',
       'calendarFeedsEnabled',
+      'bankConnectionsEnabled',
     ] as const) {
       if (typeof sent[flag] === 'boolean') adminSettings[flag] = sent[flag];
     }
@@ -1583,6 +1588,10 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
           !usableIssuer(field('oidcIssuerUri') as string)
         ) {
           return problem(route, DEMO_PROBLEMS.invalidIssuerUri);
+        }
+        // On needs a usable key, as `AdminService` refuses it (ADR-0077).
+        if (field('bankConnectionsEnabled') === true && !adminSettings.bankConnectionsConfigured) {
+          return problem(route, DEMO_PROBLEMS.bankConnectionsNoKey);
         }
         applySettingsPatch(
           typeof body === 'object' && body !== null ? (body as Record<string, unknown>) : {},

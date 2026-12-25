@@ -24,21 +24,18 @@
       </div>
     }
 
+    <!-- Off, or no key: one sentence, and only the administrator can change it (ADR-0077). -->
     @if (!server.configured) {
-      <section class="card" aria-labelledby="bank-off-heading">
-        <h2 class="card-title" id="bank-off-heading">{{ 'bank.off.heading' | t }}</h2>
-        @if (runsServer()) {
-          <p class="card-note">{{ 'bank.off.body' | t }}</p>
-          <p class="card-note">{{ 'bank.off.how' | t }}</p>
-          <p class="card-note">{{ 'bank.off.script' | t }}</p>
-          <p class="command"><code>deploy/upgrade.sh --no-pull</code></p>
-        } @else {
-          <p class="card-note">{{ 'bank.off.ask' | t }}</p>
-        }
-      </section>
+      <p class="card" data-testid="bank-no-key">
+        {{ (isAdmin() ? 'bank.off.noKey' : 'bank.off.ask') | t }}
+      </p>
+    } @else if (!usable()) {
+      <p class="card" data-testid="bank-switched-off">
+        {{ (isAdmin() ? 'bank.off.admin' : 'bank.off.ask') | t }}
+      </p>
     }
 
-    @if (server.configured && isOwner() && !server.acknowledged) {
+    @if (usable() && isOwner() && !server.acknowledged) {
       <section class="card" aria-labelledby="bank-notice-heading">
         <h2 class="card-title" id="bank-notice-heading">{{ 'bank.notice.heading' | t }}</h2>
         <div class="stack">
@@ -80,7 +77,7 @@
     @for (connection of connections(); track connection.id) {
       <app-bank-connection-card
         [connection]="connection"
-        [configured]="server.configured"
+        [configured]="usable()"
         [isOwner]="isOwner()"
         [canWrite]="canWrite()"
         [acknowledged]="server.acknowledged"
@@ -107,12 +104,12 @@
         }
       </app-bank-connection-card>
     } @empty {
-      @if (server.configured && !isOwner()) {
+      @if (usable() && !isOwner()) {
         <p class="card-note">{{ 'bank.noneForYou' | t }}</p>
       }
     }
 
-    @if (server.configured && isOwner() && server.acknowledged) {
+    @if (usable() && isOwner() && server.acknowledged) {
       @if (connections().length === 0 || adding()) {
         <section class="card" aria-labelledby="bank-connect-heading">
           <h2 class="card-title" id="bank-connect-heading">{{ 'bank.connectHeading' | t }}</h2>

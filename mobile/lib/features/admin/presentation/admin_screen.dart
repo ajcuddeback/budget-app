@@ -82,6 +82,9 @@ class _AdminScreenState extends ConsumerState<AdminScreen> {
   bool _calendarSaving = false;
   AppError? _calendarError;
   bool? _calendarSavedOn;
+  bool _bankSaving = false;
+  AppError? _bankError;
+  bool? _bankSavedOn;
   bool _zoneSaving = false;
   AppError? _zoneError;
   String? _zoneSaved;
@@ -332,6 +335,7 @@ class _AdminScreenState extends ConsumerState<AdminScreen> {
                   if (_opened?.housePriceIndexSource != null) _houseIndex(context, _opened!),
                   if (_opened?.vinLookupSource != null) _vinLookup(context, _opened!),
                   if (_opened?.notificationsEnabled != null) _notifications(context, _opened!),
+                  if (_opened?.bankConnectionsEnabled != null) _bankConnections(context, _opened!),
                   if (_opened?.calendarFeedsEnabled != null) _calendarFeeds(context, _opened!),
                   if (_opened != null) _signingIn(context, _opened!),
                 ],
@@ -878,6 +882,108 @@ class _AdminScreenState extends ConsumerState<AdminScreen> {
       if (mounted && latest != null) setState(() => _opened = latest);
     } finally {
       if (mounted) setState(() => _notificationsSaving = false);
+    }
+  }
+
+  /// Bank connections (ADR-0077): who links a bank, what the server then asks and of whom, and
+  /// that off keeps what is stored, in the shape of the other switches. Without a usable
+  /// key it says why in one line and offers no switch.
+  Widget _bankConnections(BuildContext context, InstanceSettings opened) {
+    final l = context.l10n;
+    final on = opened.bankConnectionsEnabled ?? false;
+    final online = canWriteNow(ref);
+    final error = _bankError;
+    return PlanCard(
+      title: l.admin_bankConnections_heading,
+      children: [
+        CardNote(on ? l.admin_bankConnections_on : l.admin_bankConnections_off),
+        const SizedBox(height: SpaceTokens.s2),
+        for (final sentence in [
+          l.admin_bankConnections_what_who,
+          l.admin_bankConnections_what_asks,
+          l.admin_bankConnections_what_readOnly,
+        ])
+          Sentence(sentence),
+        const SizedBox(height: SpaceTokens.s2),
+        CardNote(l.admin_bankConnections_whenOff),
+        for (final code in opened.bankConnectionsWarnings)
+          if (switch (code) {
+                'STORED_UNREADABLE' => l.bank_keyWarning_STORED_UNREADABLE,
+                'FILE_UNUSED' => l.bank_keyWarning_FILE_UNUSED,
+                _ => null,
+              }
+              case final warning?)
+            Padding(
+              padding: const EdgeInsetsDirectional.only(top: SpaceTokens.s2),
+              child: Sentence(
+                warning,
+                style: Theme.of(context).textTheme.bodySmall
+                    ?.copyWith(color: context.colors.accentText),
+              ),
+            ),
+        if (error != null)
+          Padding(
+            padding: const EdgeInsetsDirectional.only(top: SpaceTokens.s2),
+            child: NoticeBanner(icon: Icons.error_outline, text: context.errorMessage(error)),
+          ),
+        if (_bankSavedOn != null)
+          Padding(
+            padding: const EdgeInsetsDirectional.only(top: SpaceTokens.s2),
+            child: NoticeBanner(
+              success: true,
+              text: _bankSavedOn!
+                  ? l.admin_bankConnections_savedOn
+                  : l.admin_bankConnections_savedOff,
+            ),
+          ),
+        const SizedBox(height: SpaceTokens.s3),
+        if (!opened.bankConnectionsConfigured && !on)
+          CardNote(l.admin_bankConnections_noKey)
+        else
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: on
+                ? OutlinedButton(
+                    onPressed: _bankSaving || !online
+                        ? null
+                        : () => _setBankConnections(opened, false),
+                    child: Text(l.admin_bankConnections_turnOff),
+                  )
+                : FilledButton(
+                    onPressed: _bankSaving || !online
+                        ? null
+                        : () => _setBankConnections(opened, true),
+                    child: Text(l.admin_bankConnections_turnOn),
+                  ),
+          ),
+      ],
+    );
+  }
+
+  Future<void> _setBankConnections(InstanceSettings opened, bool on) async {
+    setState(() {
+      _bankSaving = true;
+      _bankError = null;
+      _bankSavedOn = null;
+    });
+    try {
+      final saved = await ref.read(adminWriterProvider).saveSettings({
+        'bankConnectionsEnabled': on,
+        'version': opened.version,
+      });
+      if (!mounted) return;
+      setState(() {
+        _opened = saved;
+        _bankSavedOn = saved.bankConnectionsEnabled ?? false;
+      });
+    } on AppError catch (error) {
+      if (!mounted) return;
+      setState(() => _bankError = error);
+      await ref.read(settingsProvider.notifier).refresh();
+      final latest = ref.read(settingsProvider).data;
+      if (mounted && latest != null) setState(() => _opened = latest);
+    } finally {
+      if (mounted) setState(() => _bankSaving = false);
     }
   }
 

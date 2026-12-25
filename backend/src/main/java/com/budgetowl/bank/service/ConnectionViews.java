@@ -15,6 +15,7 @@ import com.budgetowl.bank.persistence.BankFeedStore;
 import com.budgetowl.bank.persistence.BankInvestmentLinkRepository;
 import com.budgetowl.bank.persistence.PendingMatchRepository;
 import com.budgetowl.common.ErrorCode;
+import com.budgetowl.instance.persistence.InstanceSettingsRepository;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.ArrayList;
@@ -44,6 +45,7 @@ public class ConnectionViews {
     private final ProviderCallBudget budget;
     private final BankInvestmentLinkRepository investmentLinks;
     private final AssetRepository assets;
+    private final InstanceSettingsRepository settings;
     private final Clock clock;
 
     public ConnectionViews(
@@ -57,10 +59,12 @@ public class ConnectionViews {
             ProviderCallBudget budget,
             BankInvestmentLinkRepository investmentLinks,
             AssetRepository assets,
+            InstanceSettingsRepository settings,
             Clock clock) {
         this.budget = budget;
         this.investmentLinks = investmentLinks;
         this.assets = assets;
+        this.settings = settings;
         this.clock = clock;
         this.connections = connections;
         this.links = links;
@@ -164,6 +168,9 @@ public class ConnectionViews {
         Instant now = clock.instant();
         if (!sealer.isConfigured() || status == ConnectionStatus.KEY_UNAVAILABLE) {
             return new SyncNow(null, ErrorCode.CONNECTIONS_NOT_CONFIGURED);
+        }
+        if (!settings.findBankConnectionsEnabled().orElse(false)) {
+            return new SyncNow(null, ErrorCode.BANK_CONNECTIONS_OFF);
         }
         if (status == ConnectionStatus.SUSPENDED) {
             return new SyncNow(null, ErrorCode.CONNECTION_SUSPENDED);

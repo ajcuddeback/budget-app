@@ -1738,3 +1738,14 @@ only into a location that has none). A redacted `toString` or a pinned level fix
 `CredentialPathLogFilter` drops the API's lines and `frontend/nginx.conf` logs a redacting format;
 a new credential-bearing path must be added to both, with a test at `DEBUG`. Any new `add_header`
 in a location must repeat the security headers it needs.
+
+## A connections key added to `.env` replaces the one the server made
+
+(2026-12-25, #158, ADR-0077.) `BUDGETOWL_CONNECTIONS_KEY` wins over the server's own key file. So
+once a server has made its key (`/var/lib/budgetowl/keys/connections.key`, the `budgetowl-keys`
+volume), adding a key to `.env` does not add a second key: it replaces the first, and every bank
+connection and notification destination sealed under the file's key reads `KEY_UNAVAILABLE` until
+the line is removed. That is why `deploy/upgrade.sh` stopped adding one. To move a managed key into
+`.env`, copy the file's content, not a new `openssl rand`. The server logs a warning when both are
+there. Two smaller traps met on the way: `/proc/self` is a symlink, so its owner (the process's uid)
+must be read following links; and `docker compose down -v` now deletes the key with the database.

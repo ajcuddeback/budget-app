@@ -13,6 +13,7 @@ import com.budgetowl.bill.service.OccurrenceView;
 import com.budgetowl.common.jobs.BackgroundJobs;
 import com.budgetowl.common.jobs.JobResult;
 import com.budgetowl.common.jobs.JobStatus;
+import com.budgetowl.instance.persistence.InstanceSettingsRepository;
 import com.budgetowl.notify.domain.NotificationEvent;
 import com.budgetowl.notify.domain.NotificationSettings;
 import java.time.Clock;
@@ -64,6 +65,7 @@ public class AlertFinder {
     private final SecretSealer sealer;
     private final BackgroundJobs jobs;
     private final UserAccountRepository users;
+    private final InstanceSettingsRepository instance;
     private final Clock clock;
 
     public AlertFinder(
@@ -72,12 +74,14 @@ public class AlertFinder {
             SecretSealer sealer,
             BackgroundJobs jobs,
             UserAccountRepository users,
+            InstanceSettingsRepository instance,
             Clock clock) {
         this.bills = bills;
         this.connections = connections;
         this.sealer = sealer;
         this.jobs = jobs;
         this.users = users;
+        this.instance = instance;
         this.clock = clock;
     }
 
@@ -92,7 +96,10 @@ public class AlertFinder {
         if (settings.billsDue() || settings.debtPaymentsDue()) {
             found.addAll(due(member, settings));
         }
-        if (settings.bankSync() && sealer.isConfigured()) {
+        // With bank connections switched off nothing syncs, so nothing about a sync is news.
+        if (settings.bankSync()
+                && sealer.isConfigured()
+                && instance.findBankConnectionsEnabled().orElse(false)) {
             found.addAll(bank(member));
         }
         if (settings.systemHealth() && isAdministrator(member)) {

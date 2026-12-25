@@ -276,6 +276,13 @@ final List<Scenario> scenarios = [
     return phone;
   }),
 
+  // ---- Admin → Bank connections (#158, ADR-0077): the switch, and where the key is kept
+  Scenario('admin-bank-connections', bothThemes, (tester, v) async {
+    final phone = await openFromMore(tester, v, 'Admin');
+    await scrollTo(tester, 'This server itself and cloud metadata addresses are always refused.');
+    return phone;
+  }),
+
   Scenario('admin-signing-in', bothThemes, (tester, v) async {
     final phone = await openFromMore(tester, v, 'Admin');
     await tapVisible(tester, find.widgetWithText(SwitchListTile, 'Let anyone create an account'));

@@ -26,4 +26,5 @@ public record SettingsChanges(
         Boolean vinLookupEnabled,
         Boolean notificationsEnabled,
         List<String> notificationsLanHosts,
-        Boolean calendarFeedsEnabled) {}
+        Boolean calendarFeedsEnabled,
+        Boolean bankConnectionsEnabled) {}

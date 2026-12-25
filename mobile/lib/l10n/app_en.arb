@@ -523,6 +523,54 @@
   "@admin_administratorTag": {
     "description": "Web en.json \"admin.administratorTag\"."
   },
+  "admin_bankConnections_heading": "Bank connections",
+  "@admin_bankConnections_heading": {
+    "description": "Web en.json \"admin.bankConnections.heading\"."
+  },
+  "admin_bankConnections_noKey": "Can’t be turned on: this server couldn’t make its key. The server’s log says why.",
+  "@admin_bankConnections_noKey": {
+    "description": "Web en.json \"admin.bankConnections.noKey\"."
+  },
+  "admin_bankConnections_off": "Off. This server asks no bank for anything.",
+  "@admin_bankConnections_off": {
+    "description": "Web en.json \"admin.bankConnections.off\"."
+  },
+  "admin_bankConnections_on": "On. Owners can link their household’s bank accounts.",
+  "@admin_bankConnections_on": {
+    "description": "Web en.json \"admin.bankConnections.on\"."
+  },
+  "admin_bankConnections_savedOff": "Bank connections are off. No bank is asked for anything more.",
+  "@admin_bankConnections_savedOff": {
+    "description": "Web en.json \"admin.bankConnections.savedOff\"."
+  },
+  "admin_bankConnections_savedOn": "Bank connections are on. Owners link banks on the Banks page.",
+  "@admin_bankConnections_savedOn": {
+    "description": "Web en.json \"admin.bankConnections.savedOn\"."
+  },
+  "admin_bankConnections_turnOff": "Turn off bank connections",
+  "@admin_bankConnections_turnOff": {
+    "description": "Web en.json \"admin.bankConnections.turnOff\"."
+  },
+  "admin_bankConnections_turnOn": "Turn on bank connections",
+  "@admin_bankConnections_turnOn": {
+    "description": "Web en.json \"admin.bankConnections.turnOn\"."
+  },
+  "admin_bankConnections_what_asks": "Your server then asks SimpleFIN for balances and transactions every six hours.",
+  "@admin_bankConnections_what_asks": {
+    "description": "Web en.json \"admin.bankConnections.what.asks\"."
+  },
+  "admin_bankConnections_what_readOnly": "Access is read-only. SimpleFIN sees your server’s IP address; your budget stays here.",
+  "@admin_bankConnections_what_readOnly": {
+    "description": "Web en.json \"admin.bankConnections.what.readOnly\"."
+  },
+  "admin_bankConnections_what_who": "When on, each household owner links their own SimpleFIN account on the Banks page.",
+  "@admin_bankConnections_what_who": {
+    "description": "Web en.json \"admin.bankConnections.what.who\"."
+  },
+  "admin_bankConnections_whenOff": "Off, nothing is asked. Connections and synced transactions stay for when it’s back on.",
+  "@admin_bankConnections_whenOff": {
+    "description": "Web en.json \"admin.bankConnections.whenOff\"."
+  },
   "admin_calendarFeeds_heading": "Calendar links",
   "@admin_calendarFeeds_heading": {
     "description": "Web en.json \"admin.calendarFeeds.heading\"."
@@ -801,7 +849,7 @@
       }
     }
   },
-  "admin_notifications_noKey": "Needs BUDGETOWL_CONNECTIONS_KEY set on the server first.",
+  "admin_notifications_noKey": "Can’t be turned on: this server couldn’t make its key. The server’s log says why.",
   "@admin_notifications_noKey": {
     "description": "Web en.json \"admin.notifications.noKey\"."
   },
@@ -3828,6 +3876,14 @@
   "@bank_investments": {
     "description": "Web en.json \"bank.investments\"."
   },
+  "bank_keyWarning_FILE_UNUSED": "The key in the settings file is used, so the server’s own key file isn’t.",
+  "@bank_keyWarning_FILE_UNUSED": {
+    "description": "Web en.json \"bank.keyWarning.FILE_UNUSED\"."
+  },
+  "bank_keyWarning_STORED_UNREADABLE": "Some saved connections need a key this server doesn’t have. Restore the old key.",
+  "@bank_keyWarning_STORED_UNREADABLE": {
+    "description": "Web en.json \"bank.keyWarning.STORED_UNREADABLE\"."
+  },
   "bank_lastSynced": "Last synced {whenValue}",
   "@bank_lastSynced": {
     "description": "Web en.json \"bank.lastSynced\".",
@@ -4200,25 +4256,17 @@
   "@bank_notice_secure": {
     "description": "Web en.json \"bank.notice.secure\"."
   },
-  "bank_off_ask": "Ask whoever runs your Budget Owl server to turn on bank connections.",
+  "bank_off_admin": "Bank connections are off until you turn them on in Admin.",
+  "@bank_off_admin": {
+    "description": "Web en.json \"bank.off.admin\"."
+  },
+  "bank_off_ask": "Bank connections are off until whoever runs your server turns them on.",
   "@bank_off_ask": {
     "description": "Web en.json \"bank.off.ask\"."
   },
-  "bank_off_body": "This server has no connections key yet.",
-  "@bank_off_body": {
-    "description": "Web en.json \"bank.off.body\"."
-  },
-  "bank_off_heading": "Bank connections are off",
-  "@bank_off_heading": {
-    "description": "Web en.json \"bank.off.heading\"."
-  },
-  "bank_off_how": "Set BUDGETOWL_CONNECTIONS_KEY in the server's .env file, then restart.",
-  "@bank_off_how": {
-    "description": "Web en.json \"bank.off.how\"."
-  },
-  "bank_off_script": "With upgrade.sh, add a key by running:",
-  "@bank_off_script": {
-    "description": "Web en.json \"bank.off.script\"."
+  "bank_off_noKey": "Bank connections can’t be used until this server can make its key; its log says why.",
+  "@bank_off_noKey": {
+    "description": "Web en.json \"bank.off.noKey\"."
   },
   "bank_oldServer": "Update your Budget Owl server to use bank connections.",
   "@bank_oldServer": {
@@ -4411,6 +4459,10 @@
   "bank_syncBlocked_noLinks": "Link an account to sync.",
   "@bank_syncBlocked_noLinks": {
     "description": "Web en.json \"bank.syncBlocked.noLinks\"."
+  },
+  "bank_syncBlocked_off": "Bank connections are turned off on this server.",
+  "@bank_syncBlocked_off": {
+    "description": "Web en.json \"bank.syncBlocked.off\"."
   },
   "bank_syncBlocked_reconnect": "Sync now is off until you reconnect.",
   "@bank_syncBlocked_reconnect": {
@@ -12619,6 +12671,14 @@
   "@error_balance_out_of_range": {
     "description": "Web en.json \"error.balance-out-of-range\"."
   },
+  "error_bank_connections_no_key": "Bank connections need the server’s key first. The server’s log says why it has none.",
+  "@error_bank_connections_no_key": {
+    "description": "Web en.json \"error.bank-connections-no-key\"."
+  },
+  "error_bank_connections_off": "Bank connections are turned off on this server.",
+  "@error_bank_connections_off": {
+    "description": "Web en.json \"error.bank-connections-off\"."
+  },
   "error_bill_inactive": "This bill is retired. Restore it to record anything new; what's recorded is kept.",
   "@error_bill_inactive": {
     "description": "Web en.json \"error.bill-inactive\"."
@@ -14299,6 +14359,22 @@
         "type": "String"
       }
     }
+  },
+  "health_connectionsKey": "Connections key",
+  "@health_connectionsKey": {
+    "description": "Web en.json \"health.connectionsKey\"."
+  },
+  "health_connectionsKey_ENVIRONMENT": "From the server’s settings file",
+  "@health_connectionsKey_ENVIRONMENT": {
+    "description": "Web en.json \"health.connectionsKey.ENVIRONMENT\"."
+  },
+  "health_connectionsKey_MANAGED": "Kept by this server",
+  "@health_connectionsKey_MANAGED": {
+    "description": "Web en.json \"health.connectionsKey.MANAGED\"."
+  },
+  "health_connectionsKey_UNAVAILABLE": "Unavailable. The server’s log says why",
+  "@health_connectionsKey_UNAVAILABLE": {
+    "description": "Web en.json \"health.connectionsKey.UNAVAILABLE\"."
   },
   "health_cuesTitle": "Worth a look",
   "@health_cuesTitle": {

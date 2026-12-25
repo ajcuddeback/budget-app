@@ -15,8 +15,16 @@ public final class BankViews {
 
     private BankViews() {}
 
+    /**
+     * @param configured a usable connections key
+     * @param enabled the administrator's switch (ADR-0077)
+     */
     public record Status(
-            boolean configured, boolean acknowledged, int acknowledgementVersion, int needsYou) {}
+            boolean configured,
+            boolean acknowledged,
+            int acknowledgementVersion,
+            int needsYou,
+            boolean enabled) {}
 
     public record Connection(
             UUID id,

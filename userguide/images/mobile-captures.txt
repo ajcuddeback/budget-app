@@ -77,3 +77,5 @@ add-your-bills-to-your-calendar phone-made calendar-link-made A new calendar lin
 pay-a-credit-card phone-reminders preferences-card-reminders Preferences in the mobile app, with Card reminders switched on under Notifications.
 add-your-income phone-recorded receive-paycheck-recorded The phone window for a Salary paycheck with a deposit already recorded offered first and chosen, Suggested: the name matches under it, and Record a new one below.
 mark-a-bill-paid phone-recorded mark-paid-recorded The phone sheet How was Electricity paid? with a $92.15 payment to Metro Power already recorded offered first and chosen, and Record a new one below.
+connect-your-bank phone-off bank-switched-off Bank connections in the app saying they are off until you turn them on in Admin, with the connection still listed and Disconnect.
+turn-on-bank-connections phone admin-bank-connections The Bank connections section of Admin in the app, switched off, with what the server would ask and a Turn on bank connections button.

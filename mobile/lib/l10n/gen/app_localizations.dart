@@ -734,6 +734,78 @@ abstract class AppLocalizations {
   /// **'Administrator'**
   String get admin_administratorTag;
 
+  /// Web en.json "admin.bankConnections.heading".
+  ///
+  /// In en, this message translates to:
+  /// **'Bank connections'**
+  String get admin_bankConnections_heading;
+
+  /// Web en.json "admin.bankConnections.noKey".
+  ///
+  /// In en, this message translates to:
+  /// **'Can’t be turned on: this server couldn’t make its key. The server’s log says why.'**
+  String get admin_bankConnections_noKey;
+
+  /// Web en.json "admin.bankConnections.off".
+  ///
+  /// In en, this message translates to:
+  /// **'Off. This server asks no bank for anything.'**
+  String get admin_bankConnections_off;
+
+  /// Web en.json "admin.bankConnections.on".
+  ///
+  /// In en, this message translates to:
+  /// **'On. Owners can link their household’s bank accounts.'**
+  String get admin_bankConnections_on;
+
+  /// Web en.json "admin.bankConnections.savedOff".
+  ///
+  /// In en, this message translates to:
+  /// **'Bank connections are off. No bank is asked for anything more.'**
+  String get admin_bankConnections_savedOff;
+
+  /// Web en.json "admin.bankConnections.savedOn".
+  ///
+  /// In en, this message translates to:
+  /// **'Bank connections are on. Owners link banks on the Banks page.'**
+  String get admin_bankConnections_savedOn;
+
+  /// Web en.json "admin.bankConnections.turnOff".
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off bank connections'**
+  String get admin_bankConnections_turnOff;
+
+  /// Web en.json "admin.bankConnections.turnOn".
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on bank connections'**
+  String get admin_bankConnections_turnOn;
+
+  /// Web en.json "admin.bankConnections.what.asks".
+  ///
+  /// In en, this message translates to:
+  /// **'Your server then asks SimpleFIN for balances and transactions every six hours.'**
+  String get admin_bankConnections_what_asks;
+
+  /// Web en.json "admin.bankConnections.what.readOnly".
+  ///
+  /// In en, this message translates to:
+  /// **'Access is read-only. SimpleFIN sees your server’s IP address; your budget stays here.'**
+  String get admin_bankConnections_what_readOnly;
+
+  /// Web en.json "admin.bankConnections.what.who".
+  ///
+  /// In en, this message translates to:
+  /// **'When on, each household owner links their own SimpleFIN account on the Banks page.'**
+  String get admin_bankConnections_what_who;
+
+  /// Web en.json "admin.bankConnections.whenOff".
+  ///
+  /// In en, this message translates to:
+  /// **'Off, nothing is asked. Connections and synced transactions stay for when it’s back on.'**
+  String get admin_bankConnections_whenOff;
+
   /// Web en.json "admin.calendarFeeds.heading".
   ///
   /// In en, this message translates to:
@@ -1109,7 +1181,7 @@ abstract class AppLocalizations {
   /// Web en.json "admin.notifications.noKey".
   ///
   /// In en, this message translates to:
-  /// **'Needs BUDGETOWL_CONNECTIONS_KEY set on the server first.'**
+  /// **'Can’t be turned on: this server couldn’t make its key. The server’s log says why.'**
   String get admin_notifications_noKey;
 
   /// Web en.json "admin.notifications.off".
@@ -4388,6 +4460,18 @@ abstract class AppLocalizations {
   /// **'Tracked as investments'**
   String get bank_investments;
 
+  /// Web en.json "bank.keyWarning.FILE_UNUSED".
+  ///
+  /// In en, this message translates to:
+  /// **'The key in the settings file is used, so the server’s own key file isn’t.'**
+  String get bank_keyWarning_FILE_UNUSED;
+
+  /// Web en.json "bank.keyWarning.STORED_UNREADABLE".
+  ///
+  /// In en, this message translates to:
+  /// **'Some saved connections need a key this server doesn’t have. Restore the old key.'**
+  String get bank_keyWarning_STORED_UNREADABLE;
+
   /// Web en.json "bank.lastSynced".
   ///
   /// In en, this message translates to:
@@ -4832,35 +4916,23 @@ abstract class AppLocalizations {
   /// **'You are responsible for keeping your Budget Owl server secure.'**
   String get bank_notice_secure;
 
+  /// Web en.json "bank.off.admin".
+  ///
+  /// In en, this message translates to:
+  /// **'Bank connections are off until you turn them on in Admin.'**
+  String get bank_off_admin;
+
   /// Web en.json "bank.off.ask".
   ///
   /// In en, this message translates to:
-  /// **'Ask whoever runs your Budget Owl server to turn on bank connections.'**
+  /// **'Bank connections are off until whoever runs your server turns them on.'**
   String get bank_off_ask;
 
-  /// Web en.json "bank.off.body".
+  /// Web en.json "bank.off.noKey".
   ///
   /// In en, this message translates to:
-  /// **'This server has no connections key yet.'**
-  String get bank_off_body;
-
-  /// Web en.json "bank.off.heading".
-  ///
-  /// In en, this message translates to:
-  /// **'Bank connections are off'**
-  String get bank_off_heading;
-
-  /// Web en.json "bank.off.how".
-  ///
-  /// In en, this message translates to:
-  /// **'Set BUDGETOWL_CONNECTIONS_KEY in the server\'s .env file, then restart.'**
-  String get bank_off_how;
-
-  /// Web en.json "bank.off.script".
-  ///
-  /// In en, this message translates to:
-  /// **'With upgrade.sh, add a key by running:'**
-  String get bank_off_script;
+  /// **'Bank connections can’t be used until this server can make its key; its log says why.'**
+  String get bank_off_noKey;
 
   /// Web en.json "bank.oldServer".
   ///
@@ -5107,6 +5179,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Link an account to sync.'**
   String get bank_syncBlocked_noLinks;
+
+  /// Web en.json "bank.syncBlocked.off".
+  ///
+  /// In en, this message translates to:
+  /// **'Bank connections are turned off on this server.'**
+  String get bank_syncBlocked_off;
 
   /// Web en.json "bank.syncBlocked.reconnect".
   ///
@@ -13568,6 +13646,18 @@ abstract class AppLocalizations {
   /// **'That balance is too large to record.'**
   String get error_balance_out_of_range;
 
+  /// Web en.json "error.bank-connections-no-key".
+  ///
+  /// In en, this message translates to:
+  /// **'Bank connections need the server’s key first. The server’s log says why it has none.'**
+  String get error_bank_connections_no_key;
+
+  /// Web en.json "error.bank-connections-off".
+  ///
+  /// In en, this message translates to:
+  /// **'Bank connections are turned off on this server.'**
+  String get error_bank_connections_off;
+
   /// Web en.json "error.bill-inactive".
   ///
   /// In en, this message translates to:
@@ -15535,6 +15625,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Checked {time}'**
   String health_checkedAt(String time);
+
+  /// Web en.json "health.connectionsKey".
+  ///
+  /// In en, this message translates to:
+  /// **'Connections key'**
+  String get health_connectionsKey;
+
+  /// Web en.json "health.connectionsKey.ENVIRONMENT".
+  ///
+  /// In en, this message translates to:
+  /// **'From the server’s settings file'**
+  String get health_connectionsKey_ENVIRONMENT;
+
+  /// Web en.json "health.connectionsKey.MANAGED".
+  ///
+  /// In en, this message translates to:
+  /// **'Kept by this server'**
+  String get health_connectionsKey_MANAGED;
+
+  /// Web en.json "health.connectionsKey.UNAVAILABLE".
+  ///
+  /// In en, this message translates to:
+  /// **'Unavailable. The server’s log says why'**
+  String get health_connectionsKey_UNAVAILABLE;
 
   /// Web en.json "health.cuesTitle".
   ///

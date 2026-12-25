@@ -247,12 +247,16 @@ final class BankShape {
   BankShape({
     this.configured = true,
     this.acknowledged = true,
+    this.enabled,
     List<Map<String, Object?>>? connections,
     this.questions = const [],
   }) : connections = connections ?? [connection()];
 
   bool configured;
   bool acknowledged;
+
+  /// The administrator's switch (ADR-0077); null sends none, as a server older than 0.8.0.
+  bool? enabled;
   List<Map<String, Object?>> connections;
   List<Map<String, Object?>> questions;
 
@@ -283,6 +287,7 @@ final class BankShape {
     'acknowledged': acknowledged,
     'acknowledgementVersion': 1,
     'needsYou': questions.length,
+    'enabled': ?enabled,
   };
 
   Map<String, Object?> _page(List<Map<String, Object?>> content) => {

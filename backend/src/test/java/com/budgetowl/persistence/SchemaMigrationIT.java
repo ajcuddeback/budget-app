@@ -105,6 +105,7 @@ class SchemaMigrationIT extends PersistenceTestBase {
                         "V81__rules.sql",
                         "V82__recurring_dismissals.sql",
                         "V83__income_receipts_fill_restores.sql",
+                        "V84__bank_connections_switch.sql",
                         "V85__transaction_splits_and_tags.sql",
                         "V88__investment_opening_entry.sql");
 

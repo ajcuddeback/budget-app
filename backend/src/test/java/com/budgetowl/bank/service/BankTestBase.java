@@ -144,6 +144,8 @@ abstract class BankTestBase extends ApiTestBase {
 
     @BeforeEach
     void resetBank() {
+        // The administrator's switch (ADR-0077), on for the bank tests; BankSwitchIT turns it off.
+        jdbc.update("UPDATE instance_settings SET bank_connections_enabled = true WHERE id = 1");
         KEYS.current = KEY;
         KEYS.previous = "";
         banks.clear();

@@ -36,7 +36,10 @@ account that sees **Admin** in the menu. See
 ## What you'll see
 
 - **Server**: the version of Budget Owl, how long the server has been running, its time zone, and
-  which update to the database it has applied.
+  which update to the database it has applied. **Connections key** says where the key that locks
+  bank connections and reminder addresses comes from: **Kept by this server**, **From the server's
+  settings file**, or **Unavailable**, when the server's log says why. The key itself is never
+  shown. See [Turn on bank connections](turn-on-bank-connections.md).
 - **Backups**: when the last backup finished, how big it is, and whether it's encrypted. Under
   **Disk space**, how much room the database's disk and your backup folder's disk had at that
   backup. Budget Owl can't see the database's disk directly, so these figures are always from the

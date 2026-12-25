@@ -164,39 +164,6 @@ in_toc() { # in_toc <dump> <table> — whether the dump holds that table's rows.
 }
 meta_get() { sed -n "s/^$2=//p" "$1"; }
 
-step "A connections key is added to .env once, and never shown"
-(
-  . deploy/lib.sh
-  env="$work/key.env"
-  unset BUDGETOWL_CONNECTIONS_KEY
-  printf 'DB_PASSWORD=no-trailing-newline' > "$env"; chmod 640 "$env"
-  ensure_connections_key "$env" > "$work/key.out" 2>&1
-  key=$(sed -n 's/^BUDGETOWL_CONNECTIONS_KEY=//p' "$env")
-  [ "$(printf '%s' "$key" | base64 -d | wc -c)" -eq 32 ] || exit 1
-  grep -qx 'DB_PASSWORD=no-trailing-newline' "$env" || exit 2
-  [ "$(stat -c %a "$env")" = 640 ] || exit 3
-  ! grep -qF -- "$key" "$work/key.out" || exit 4
-  cp "$env" "$work/key.before"
-  ensure_connections_key "$env" >/dev/null 2>&1
-  cmp -s "$env" "$work/key.before" || exit 5
-  printf 'BUDGETOWL_CONNECTIONS_KEY=\n' > "$env"; cp "$env" "$work/key.before"
-  ensure_connections_key "$env" >/dev/null 2>&1
-  cmp -s "$env" "$work/key.before" || exit 6
-  for line in 'BUDGETOWL_CONNECTIONS_KEY: kept' '\357\273\277BUDGETOWL_CONNECTIONS_KEY=kept' \
-              'export BUDGETOWL_CONNECTIONS_KEY=kept'; do
-    printf "$line\n" > "$env"; cp "$env" "$work/key.before"
-    ensure_connections_key "$env" >/dev/null 2>&1
-    cmp -s "$env" "$work/key.before" || exit 8
-  done
-  printf 'BUDGETOWL_CONNECTIONS_KEY_PREVIOUS=old\n' > "$env"
-  ensure_connections_key "$env" >/dev/null 2>&1
-  grep -q '^BUDGETOWL_CONNECTIONS_KEY=' "$env" || exit 9
-  ensure_connections_key "$work/no-such.env" >/dev/null 2>&1
-  [ ! -e "$work/no-such.env" ] || exit 7
-) && key_ok=ok || key_ok="failed $?"
-check "32 bytes, mode and last line kept, not printed, existing lines left alone ($key_ok)" \
-  "$([ "$key_ok" = ok ] && echo ok)"
-
 step "Stack from nothing (project $COMPOSE_PROJECT_NAME, $base)"
 docker compose down -v --remove-orphans >/dev/null 2>&1 || true
 if docker image inspect "ghcr.io/ajcuddeback/budget-owl-api:$version" >/dev/null 2>&1 \
@@ -207,6 +174,23 @@ else
 fi
 if quiet docker compose up -d --no-build; then ok "docker compose up"; else bad "docker compose up"; exit 1; fi
 if wait_api; then ok "api healthy"; else bad "api never became healthy"; exit 1; fi
+
+step "The server makes its own connections key, in its own volume, and never shows it"
+# ADR-0077. No BUDGETOWL_CONNECTIONS_KEY in this check's env file, so the api made one at start-up.
+keyfile=/var/lib/budgetowl/keys/connections.key
+facts=$(docker compose exec -T api stat -c '%a %U' /var/lib/budgetowl/keys "$keyfile" 2>/dev/null | tr '\n' ' ')
+check "key folder 700 and key file 600, both the app user's ($facts)" \
+  "$([ "$facts" = '700 owl 600 owl ' ] && echo ok)"
+connections_key=$(docker compose exec -T api cat "$keyfile" 2>/dev/null | tr -d '\n')
+check "the key file holds 32 bytes of base64" \
+  "$([ "$(printf '%s' "$connections_key" | base64 -d 2>/dev/null | wc -c)" -eq 32 ] && echo ok)"
+check "the key is not in the api's log" \
+  "$([ -n "$connections_key" ] && ! docker compose logs api 2>&1 | grep -qF -- "$connections_key" && echo ok)"
+check "the key's folder is a named volume of its own (${COMPOSE_PROJECT_NAME}_budgetowl-keys)" \
+  "$(docker volume ls -q | grep -qx "${COMPOSE_PROJECT_NAME}_budgetowl-keys" && echo ok)"
+if quiet docker compose restart api && wait_api; then ok "api restarted"; else bad "api restarted"; fi
+check "a restart keeps the same key" \
+  "$([ "$(docker compose exec -T api cat "$keyfile" 2>/dev/null | tr -d '\n')" = "$connections_key" ] && echo ok)"
 
 step "Rotation never runs for an install with nobody in it"
 mkdir -m 700 "$work/empty-rotation"
@@ -256,6 +240,8 @@ mkdir -m 700 "$work/backups"
 plain=$(deploy/backup.sh --out "$work/backups" 2>"$work/backup.log" | tail -1) \
   || { sed 's/^/       /' "$work/backup.log"; bad "backup.sh"; exit 1; }
 ok "backup.sh wrote $(basename "$plain")"
+check "the backup does not contain the connections key" \
+  "$([ -n "$connections_key" ] && ! docker compose exec -T db pg_restore -f - < "$plain" 2>/dev/null | grep -qF -- "$connections_key" && ! grep -qaF -- "$connections_key" "$plain" && echo ok)"
 check "backup, .sha256, .sig and .meta are all mode 0600" "$(for x in "" .sha256 .sig .meta; do \
   [ "$(stat -c %a "$plain$x")" = 600 ] || echo no; done | grep -q no && echo no || echo ok)"
 check "name carries UTC time, version and schema" \

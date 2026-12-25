@@ -1920,8 +1920,11 @@
       "vinLookupSource" : "vin-lookup.invalid",
       "notificationsEnabled" : false,
       "notificationsLanHosts" : [ ],
-      "notificationsConfigured" : false,
-      "calendarFeedsEnabled" : false
+      "notificationsConfigured" : true,
+      "calendarFeedsEnabled" : false,
+      "bankConnectionsEnabled" : false,
+      "bankConnectionsConfigured" : true,
+      "bankConnectionsWarnings" : [ ]
     }
   }, {
     "state" : "household",
@@ -2119,7 +2122,9 @@
       "thresholds" : {
         "backupStaleAfterHours" : 48,
         "diskFreeWarningPercent" : 10
-      }
+      },
+      "connectionsKeySource" : "ENVIRONMENT",
+      "connectionsKeyWarnings" : [ ]
     }
   }, {
     "state" : "household",
@@ -2166,8 +2171,11 @@
       "vinLookupSource" : "vin-lookup.invalid",
       "notificationsEnabled" : false,
       "notificationsLanHosts" : [ ],
-      "notificationsConfigured" : false,
-      "calendarFeedsEnabled" : false
+      "notificationsConfigured" : true,
+      "calendarFeedsEnabled" : false,
+      "bankConnectionsEnabled" : false,
+      "bankConnectionsConfigured" : true,
+      "bankConnectionsWarnings" : [ ]
     },
     "then" : "zone-from-device"
   }, {
@@ -2202,8 +2210,11 @@
       "vinLookupSource" : "vin-lookup.invalid",
       "notificationsEnabled" : false,
       "notificationsLanHosts" : [ ],
-      "notificationsConfigured" : false,
-      "calendarFeedsEnabled" : false
+      "notificationsConfigured" : true,
+      "calendarFeedsEnabled" : false,
+      "bankConnectionsEnabled" : false,
+      "bankConnectionsConfigured" : true,
+      "bankConnectionsWarnings" : [ ]
     }
   }, {
     "state" : "zone-from-device",
@@ -2797,8 +2808,11 @@
       "vinLookupSource" : "vin-lookup.invalid",
       "notificationsEnabled" : false,
       "notificationsLanHosts" : [ ],
-      "notificationsConfigured" : false,
-      "calendarFeedsEnabled" : false
+      "notificationsConfigured" : true,
+      "calendarFeedsEnabled" : false,
+      "bankConnectionsEnabled" : false,
+      "bankConnectionsConfigured" : true,
+      "bankConnectionsWarnings" : [ ]
     }
   }, {
     "state" : "zone-from-device",
@@ -2867,8 +2881,11 @@
       "vinLookupSource" : "vin-lookup.invalid",
       "notificationsEnabled" : false,
       "notificationsLanHosts" : [ ],
-      "notificationsConfigured" : false,
-      "calendarFeedsEnabled" : false
+      "notificationsConfigured" : true,
+      "calendarFeedsEnabled" : false,
+      "bankConnectionsEnabled" : false,
+      "bankConnectionsConfigured" : true,
+      "bankConnectionsWarnings" : [ ]
     },
     "then" : "zone-picked"
   }, {
@@ -2903,8 +2920,11 @@
       "vinLookupSource" : "vin-lookup.invalid",
       "notificationsEnabled" : false,
       "notificationsLanHosts" : [ ],
-      "notificationsConfigured" : false,
-      "calendarFeedsEnabled" : false
+      "notificationsConfigured" : true,
+      "calendarFeedsEnabled" : false,
+      "bankConnectionsEnabled" : false,
+      "bankConnectionsConfigured" : true,
+      "bankConnectionsWarnings" : [ ]
     }
   }, {
     "state" : "zone-picked",
@@ -3498,8 +3518,11 @@
       "vinLookupSource" : "vin-lookup.invalid",
       "notificationsEnabled" : false,
       "notificationsLanHosts" : [ ],
-      "notificationsConfigured" : false,
-      "calendarFeedsEnabled" : false
+      "notificationsConfigured" : true,
+      "calendarFeedsEnabled" : false,
+      "bankConnectionsEnabled" : false,
+      "bankConnectionsConfigured" : true,
+      "bankConnectionsWarnings" : [ ]
     }
   }, {
     "state" : "zone-picked",
@@ -4132,8 +4155,11 @@
       "vinLookupSource" : "vin-lookup.invalid",
       "notificationsEnabled" : false,
       "notificationsLanHosts" : [ ],
-      "notificationsConfigured" : false,
-      "calendarFeedsEnabled" : false
+      "notificationsConfigured" : true,
+      "calendarFeedsEnabled" : false,
+      "bankConnectionsEnabled" : false,
+      "bankConnectionsConfigured" : true,
+      "bankConnectionsWarnings" : [ ]
     }
   }, {
     "state" : "health-attention",
@@ -4339,7 +4365,9 @@
       "thresholds" : {
         "backupStaleAfterHours" : 48,
         "diskFreeWarningPercent" : 10
-      }
+      },
+      "connectionsKeySource" : "ENVIRONMENT",
+      "connectionsKeyWarnings" : [ ]
     }
   }, {
     "state" : "health-none",
@@ -4918,8 +4946,11 @@
       "vinLookupSource" : "vin-lookup.invalid",
       "notificationsEnabled" : false,
       "notificationsLanHosts" : [ ],
-      "notificationsConfigured" : false,
-      "calendarFeedsEnabled" : false
+      "notificationsConfigured" : true,
+      "calendarFeedsEnabled" : false,
+      "bankConnectionsEnabled" : false,
+      "bankConnectionsConfigured" : true,
+      "bankConnectionsWarnings" : [ ]
     }
   }, {
     "state" : "health-none",
@@ -5113,7 +5144,9 @@
       "thresholds" : {
         "backupStaleAfterHours" : 48,
         "diskFreeWarningPercent" : 10
-      }
+      },
+      "connectionsKeySource" : "ENVIRONMENT",
+      "connectionsKeyWarnings" : [ ]
     }
   }, {
     "state" : "health-failed",
@@ -5692,8 +5725,11 @@
       "vinLookupSource" : "vin-lookup.invalid",
       "notificationsEnabled" : false,
       "notificationsLanHosts" : [ ],
-      "notificationsConfigured" : false,
-      "calendarFeedsEnabled" : false
+      "notificationsConfigured" : true,
+      "calendarFeedsEnabled" : false,
+      "bankConnectionsEnabled" : false,
+      "bankConnectionsConfigured" : true,
+      "bankConnectionsWarnings" : [ ]
     }
   }, {
     "state" : "health-failed",
@@ -5898,7 +5934,9 @@
       "thresholds" : {
         "backupStaleAfterHours" : 48,
         "diskFreeWarningPercent" : 10
-      }
+      },
+      "connectionsKeySource" : "ENVIRONMENT",
+      "connectionsKeyWarnings" : [ ]
     }
   }, {
     "state" : "household",
@@ -7356,8 +7394,11 @@
       "vinLookupSource" : "vin-lookup.invalid",
       "notificationsEnabled" : false,
       "notificationsLanHosts" : [ ],
-      "notificationsConfigured" : false,
-      "calendarFeedsEnabled" : true
+      "notificationsConfigured" : true,
+      "calendarFeedsEnabled" : true,
+      "bankConnectionsEnabled" : false,
+      "bankConnectionsConfigured" : true,
+      "bankConnectionsWarnings" : [ ]
     },
     "then" : "calendar-on"
   }, {
@@ -7392,8 +7433,11 @@
       "vinLookupSource" : "vin-lookup.invalid",
       "notificationsEnabled" : false,
       "notificationsLanHosts" : [ ],
-      "notificationsConfigured" : false,
-      "calendarFeedsEnabled" : true
+      "notificationsConfigured" : true,
+      "calendarFeedsEnabled" : true,
+      "bankConnectionsEnabled" : false,
+      "bankConnectionsConfigured" : true,
+      "bankConnectionsWarnings" : [ ]
     }
   }, {
     "state" : "calendar-on",
@@ -9969,8 +10013,11 @@
       "vinLookupSource" : "vin-lookup.invalid",
       "notificationsEnabled" : false,
       "notificationsLanHosts" : [ ],
-      "notificationsConfigured" : false,
-      "calendarFeedsEnabled" : false
+      "notificationsConfigured" : true,
+      "calendarFeedsEnabled" : false,
+      "bankConnectionsEnabled" : false,
+      "bankConnectionsConfigured" : true,
+      "bankConnectionsWarnings" : [ ]
     },
     "then" : "registration-open"
   }, {
@@ -10005,8 +10052,11 @@
       "vinLookupSource" : "vin-lookup.invalid",
       "notificationsEnabled" : false,
       "notificationsLanHosts" : [ ],
-      "notificationsConfigured" : false,
-      "calendarFeedsEnabled" : false
+      "notificationsConfigured" : true,
+      "calendarFeedsEnabled" : false,
+      "bankConnectionsEnabled" : false,
+      "bankConnectionsConfigured" : true,
+      "bankConnectionsWarnings" : [ ]
     }
   }, {
     "state" : "registration-open",
@@ -10061,8 +10111,11 @@
       "vinLookupSource" : "vin-lookup.invalid",
       "notificationsEnabled" : false,
       "notificationsLanHosts" : [ ],
-      "notificationsConfigured" : false,
-      "calendarFeedsEnabled" : false
+      "notificationsConfigured" : true,
+      "calendarFeedsEnabled" : false,
+      "bankConnectionsEnabled" : false,
+      "bankConnectionsConfigured" : true,
+      "bankConnectionsWarnings" : [ ]
     },
     "then" : "oidc-on"
   }, {
@@ -10642,8 +10695,11 @@
       "vinLookupSource" : "vin-lookup.invalid",
       "notificationsEnabled" : false,
       "notificationsLanHosts" : [ ],
-      "notificationsConfigured" : false,
-      "calendarFeedsEnabled" : false
+      "notificationsConfigured" : true,
+      "calendarFeedsEnabled" : false,
+      "bankConnectionsEnabled" : false,
+      "bankConnectionsConfigured" : true,
+      "bankConnectionsWarnings" : [ ]
     }
   }, {
     "state" : "oidc-on",
@@ -10712,8 +10768,11 @@
       "vinLookupSource" : "vin-lookup.invalid",
       "notificationsEnabled" : false,
       "notificationsLanHosts" : [ ],
-      "notificationsConfigured" : false,
-      "calendarFeedsEnabled" : false
+      "notificationsConfigured" : true,
+      "calendarFeedsEnabled" : false,
+      "bankConnectionsEnabled" : false,
+      "bankConnectionsConfigured" : true,
+      "bankConnectionsWarnings" : [ ]
     },
     "then" : "oidc-off"
   }, {
@@ -10748,8 +10807,11 @@
       "vinLookupSource" : "vin-lookup.invalid",
       "notificationsEnabled" : false,
       "notificationsLanHosts" : [ ],
-      "notificationsConfigured" : false,
-      "calendarFeedsEnabled" : false
+      "notificationsConfigured" : true,
+      "calendarFeedsEnabled" : false,
+      "bankConnectionsEnabled" : false,
+      "bankConnectionsConfigured" : true,
+      "bankConnectionsWarnings" : [ ]
     }
   }, {
     "state" : "oidc-off",
@@ -11343,8 +11405,11 @@
       "vinLookupSource" : "vin-lookup.invalid",
       "notificationsEnabled" : false,
       "notificationsLanHosts" : [ ],
-      "notificationsConfigured" : false,
-      "calendarFeedsEnabled" : false
+      "notificationsConfigured" : true,
+      "calendarFeedsEnabled" : false,
+      "bankConnectionsEnabled" : false,
+      "bankConnectionsConfigured" : true,
+      "bankConnectionsWarnings" : [ ]
     }
   }, {
     "state" : "admin-stale",
@@ -11431,8 +11496,11 @@
       "vinLookupSource" : "vin-lookup.invalid",
       "notificationsEnabled" : false,
       "notificationsLanHosts" : [ ],
-      "notificationsConfigured" : false,
-      "calendarFeedsEnabled" : false
+      "notificationsConfigured" : true,
+      "calendarFeedsEnabled" : false,
+      "bankConnectionsEnabled" : false,
+      "bankConnectionsConfigured" : true,
+      "bankConnectionsWarnings" : [ ]
     }
   }, {
     "state" : "admin-conflict",
@@ -11471,8 +11539,11 @@
       "vinLookupSource" : "vin-lookup.invalid",
       "notificationsEnabled" : false,
       "notificationsLanHosts" : [ ],
-      "notificationsConfigured" : false,
-      "calendarFeedsEnabled" : false
+      "notificationsConfigured" : true,
+      "calendarFeedsEnabled" : false,
+      "bankConnectionsEnabled" : false,
+      "bankConnectionsConfigured" : true,
+      "bankConnectionsWarnings" : [ ]
     },
     "then" : "conflict-saved"
   }, {
@@ -11507,8 +11578,11 @@
       "vinLookupSource" : "vin-lookup.invalid",
       "notificationsEnabled" : false,
       "notificationsLanHosts" : [ ],
-      "notificationsConfigured" : false,
-      "calendarFeedsEnabled" : false
+      "notificationsConfigured" : true,
+      "calendarFeedsEnabled" : false,
+      "bankConnectionsEnabled" : false,
+      "bankConnectionsConfigured" : true,
+      "bankConnectionsWarnings" : [ ]
     }
   }, {
     "state" : "conflict-saved",
@@ -12102,8 +12176,11 @@
       "vinLookupSource" : "vin-lookup.invalid",
       "notificationsEnabled" : false,
       "notificationsLanHosts" : [ ],
-      "notificationsConfigured" : false,
-      "calendarFeedsEnabled" : false
+      "notificationsConfigured" : true,
+      "calendarFeedsEnabled" : false,
+      "bankConnectionsEnabled" : false,
+      "bankConnectionsConfigured" : true,
+      "bankConnectionsWarnings" : [ ]
     }
   }, {
     "state" : "oidc-proven",
@@ -12714,8 +12791,11 @@
       "vinLookupSource" : "vin-lookup.invalid",
       "notificationsEnabled" : false,
       "notificationsLanHosts" : [ ],
-      "notificationsConfigured" : false,
-      "calendarFeedsEnabled" : false
+      "notificationsConfigured" : true,
+      "calendarFeedsEnabled" : false,
+      "bankConnectionsEnabled" : false,
+      "bankConnectionsConfigured" : true,
+      "bankConnectionsWarnings" : [ ]
     }
   }, {
     "state" : "proof-withdrawn",
@@ -12801,8 +12881,11 @@
       "vinLookupSource" : "vin-lookup.invalid",
       "notificationsEnabled" : false,
       "notificationsLanHosts" : [ ],
-      "notificationsConfigured" : false,
-      "calendarFeedsEnabled" : false
+      "notificationsConfigured" : true,
+      "calendarFeedsEnabled" : false,
+      "bankConnectionsEnabled" : false,
+      "bankConnectionsConfigured" : true,
+      "bankConnectionsWarnings" : [ ]
     }
   }, {
     "state" : "oidc-proven",
@@ -12839,8 +12922,11 @@
       "vinLookupSource" : "vin-lookup.invalid",
       "notificationsEnabled" : false,
       "notificationsLanHosts" : [ ],
-      "notificationsConfigured" : false,
-      "calendarFeedsEnabled" : false
+      "notificationsConfigured" : true,
+      "calendarFeedsEnabled" : false,
+      "bankConnectionsEnabled" : false,
+      "bankConnectionsConfigured" : true,
+      "bankConnectionsWarnings" : [ ]
     },
     "then" : "password-off"
   }, {
@@ -12875,8 +12961,11 @@
       "vinLookupSource" : "vin-lookup.invalid",
       "notificationsEnabled" : false,
       "notificationsLanHosts" : [ ],
-      "notificationsConfigured" : false,
-      "calendarFeedsEnabled" : false
+      "notificationsConfigured" : true,
+      "calendarFeedsEnabled" : false,
+      "bankConnectionsEnabled" : false,
+      "bankConnectionsConfigured" : true,
+      "bankConnectionsWarnings" : [ ]
     }
   }, {
     "state" : "password-off",

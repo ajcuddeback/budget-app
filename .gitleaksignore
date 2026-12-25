@@ -30,3 +30,9 @@ ae07516876ccfdc8633c2555ef98067b15e7f4f6:backend/src/test/java/com/budgetowl/per
 # tools/gitleaks-check.sh as first committed: the self-check's own sample of a real planner item
 # key, written out whole outside the exempt path. The script now assembles it instead.
 b180bec2e89b4e7dd1985b608edeaa6383e50c46:tools/gitleaks-check.sh:generic-api-key:51
+#
+# backend/src/main/java/com/budgetowl/config/BankConnectionsConfig.java: not a secret, the fixed id
+# of the Postgres advisory lock the connections-key decision is made under (0x426F776C4B657901,
+# "BowlKey" and a 1). It was named KEY_DECISION_LOCK in this one commit, which the generic rule read
+# as a key; the next commit renamed it STARTUP_DECISION_LOCK.
+74a31e6dd60c109858e9a32d9f8f542078428486:backend/src/main/java/com/budgetowl/config/BankConnectionsConfig.java:generic-api-key:39

@@ -75,7 +75,8 @@ public class AdminController {
                                 body.vinLookupEnabled(),
                                 body.notificationsEnabled(),
                                 body.notificationsLanHosts(),
-                                body.calendarFeedsEnabled())));
+                                body.calendarFeedsEnabled(),
+                                body.bankConnectionsEnabled())));
     }
 
     @GetMapping("/time-zones")

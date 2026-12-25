@@ -84,6 +84,11 @@ public class BankSyncLease {
     @Transactional
     Claim claim(UUID householdId, UUID connectionId, SyncTrigger trigger, UUID actorId) {
         BankConnection connection = rules.lock(connectionId, householdId);
+        // Under the connection's lock, so a sync that starts after the switch goes off asks
+        // nothing (ADR-0077). One already running finishes.
+        if (!rules.switchedOn()) {
+            return Claim.refused(BankRules.switchedOff());
+        }
         Instant now = clock.instant();
         if (connection.leaseHeld(now)) {
             return Claim.refused(

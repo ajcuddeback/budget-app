@@ -251,13 +251,16 @@ logging:
     # which FilterChainProxy and DispatcherServlet print at DEBUG. They are not pinned here:
     # CredentialPathLogFilter drops any line carrying one, whatever the levels, because a level
     # here is one env var from undone.
-  # Bank connections (docs/features/bank-connections.md, ADR-0066). Off unless a key is set. The
-  # empty defaults are deliberate: no key is a supported state, not a missing secret. A key that is
-  # set but malformed stops start-up.
+  # Bank connections (docs/features/bank-connections.md, ADR-0066, ADR-0077). Off until the
+  # administrator turns them on in Admin. The key comes from BUDGETOWL_CONNECTIONS_KEY when it is
+  # set (a malformed one stops start-up), else from connections.key in key-dir, which the server
+  # makes itself (mode 0600) the first time. In Docker key-dir is the budgetowl-keys volume, which
+  # no backup includes. An empty key-dir means the server keeps no key of its own.
   connections:
     key: ${BUDGETOWL_CONNECTIONS_KEY:}
     key-previous: ${BUDGETOWL_CONNECTIONS_KEY_PREVIOUS:}
+    key-dir: ${BUDGETOWL_KEY_DIR:/var/lib/budgetowl/keys}
     simplefin-hosts: ${BUDGETOWL_SIMPLEFIN_HOSTS:}
-    # The six-hourly sync. It does not start without a key, and does nothing without a
-    # connection. Off in the test suite.
+    # The six-hourly sync. It does nothing while the switch is off or there is no key, and nothing
+    # without a connection. Off in the test suite.
     scheduler-enabled: true

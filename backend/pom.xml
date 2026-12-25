@@ -244,6 +244,9 @@
             <budgetowl.net-worth-history.scheduler-enabled>false</budgetowl.net-worth-history.scheduler-enabled>
             <budgetowl.idempotency.scheduler-enabled>false</budgetowl.idempotency.scheduler-enabled>
             <budgetowl.connections.scheduler-enabled>false</budgetowl.connections.scheduler-enabled>
+            <!-- No key of the server's own (ADR-0077): a test that wants a key sets one, and none
+                 writes into /var/lib. -->
+            <budgetowl.connections.key-dir></budgetowl.connections.key-dir>
             <budgetowl.notifications.scheduler-enabled>false</budgetowl.notifications.scheduler-enabled>
             <!-- System health's backup record: a file the tests write and remove themselves. -->
             <budgetowl.health.backup-status-file>${project.build.directory}/health-status/last-backup</budgetowl.health.backup-status-file>
@@ -268,6 +271,9 @@
             <budgetowl.net-worth-history.scheduler-enabled>false</budgetowl.net-worth-history.scheduler-enabled>
             <budgetowl.idempotency.scheduler-enabled>false</budgetowl.idempotency.scheduler-enabled>
             <budgetowl.connections.scheduler-enabled>false</budgetowl.connections.scheduler-enabled>
+            <!-- No key of the server's own (ADR-0077): a test that wants a key sets one, and none
+                 writes into /var/lib. -->
+            <budgetowl.connections.key-dir></budgetowl.connections.key-dir>
             <budgetowl.notifications.scheduler-enabled>false</budgetowl.notifications.scheduler-enabled>
             <!-- System health's backup record: a file the tests write and remove themselves. -->
             <budgetowl.health.backup-status-file>${project.build.directory}/health-status/last-backup</budgetowl.health.backup-status-file>
