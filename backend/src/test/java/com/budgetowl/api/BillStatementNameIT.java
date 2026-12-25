@@ -440,9 +440,10 @@ class BillStatementNameIT extends ApiTestBase {
         assertThat(listed.get("names").get(0).get("matchKind").asString()).isEqualTo("CONTAINS");
         assertThat(listed.get("names").get(1).get("accountName").asString()).isEqualTo("Checking");
 
-        JsonNode preview =
-                JSON.readTree(
-                        home.viewer().get("/api/statement-names/preview?matchText=teco").body());
+        ApiResponse previewed =
+                home.viewer().post("/api/statement-names/preview", "{\"matchText\":\"teco\"}");
+        assertThat(previewed.status()).as("a viewer may preview: it writes nothing").isEqualTo(200);
+        JsonNode preview = JSON.readTree(previewed.body());
         assertThat(preview.get("matched").asInt()).isEqualTo(1);
         assertThat(preview.get("rows").get(0).get("payeeName").asString())
                 .isEqualTo("TECO PEOPLES GAS");
