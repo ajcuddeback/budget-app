@@ -5,6 +5,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import com.budgetowl.api.ApiClient;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.Arrays;
+import java.util.Base64;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import tools.jackson.databind.JsonNode;
@@ -227,7 +229,7 @@ class BankCheckIT extends BankTestBase {
         Linked linked = linkBoth(home, home.owner());
         allSay(home, linked, false, "OK");
 
-        KEYS.current = "enl4d3Z1dHNycXBvbm1sa2ppaGdmZWRjYmE5ODc2NTQ=";
+        KEYS.current = wrongKey();
         try {
             assertThat(jdbc.queryForObject("SELECT status FROM bank_connections", String.class))
                     .isEqualTo("OK");
@@ -278,5 +280,19 @@ class BankCheckIT extends BankTestBase {
                         .patch(
                                 "/api/households/current/members/" + membershipIdOf(MEMBER_EMAIL),
                                 "{\"role\":\"" + role + "\"}"));
+    }
+
+    /**
+     * A well-formed 32-byte key that is not the instance's, built here so no key-like literal sits
+     * in the source.
+     */
+    private static String wrongKey() {
+        byte[] bytes = new byte[32];
+        Arrays.fill(bytes, (byte) 0x5a);
+        String key = Base64.getEncoder().encodeToString(bytes);
+        if (key.equals(KEY)) {
+            throw new IllegalStateException("the wrong key must differ from the instance key");
+        }
+        return key;
     }
 }

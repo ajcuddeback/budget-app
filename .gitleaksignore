@@ -36,3 +36,8 @@ b180bec2e89b4e7dd1985b608edeaa6383e50c46:tools/gitleaks-check.sh:generic-api-key
 # "BowlKey" and a 1). It was named KEY_DECISION_LOCK in this one commit, which the generic rule read
 # as a key; the next commit renamed it STARTUP_DECISION_LOCK.
 74a31e6dd60c109858e9a32d9f8f542078428486:backend/src/main/java/com/budgetowl/config/BankConnectionsConfig.java:generic-api-key:39
+#
+# backend/src/test/java/com/budgetowl/bank/service/BankCheckIT.java: a made-up wrong key for the
+# "key unavailable" test, base64 of "zyxwvutsrqponmlkjihgfedcba987654" (the alphabet backwards and
+# 9 to 4). This commit only; the test now builds its wrong key at run time.
+c2cf5e0bbc14170e3dfb3765d94563ae9f15c572:backend/src/test/java/com/budgetowl/bank/service/BankCheckIT.java:generic-api-key:230
