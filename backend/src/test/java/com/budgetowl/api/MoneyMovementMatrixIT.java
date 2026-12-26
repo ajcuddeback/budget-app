@@ -1,0 +1,506 @@
+package com.budgetowl.api;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import com.budgetowl.api.MoneyMovements.Consumer;
+import com.budgetowl.api.MoneyMovements.MoneyAction;
+import com.budgetowl.api.MoneyMovements.Undo;
+import com.budgetowl.bank.service.BankRowsWritten;
+import com.budgetowl.billmatch.service.BillAutoMark;
+import com.budgetowl.networth.service.NetWorthHistoryJob;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.YearMonth;
+import java.util.ArrayList;
+import java.util.EnumMap;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
+import java.util.UUID;
+import java.util.stream.Stream;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Import;
+import org.springframework.jdbc.core.JdbcTemplate;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
+
+/**
+ * Every way money moves × everything that should notice it, then undo (#176).
+ *
+ * <p>One rich household, built through the API before each row: checking, savings, a card in the
+ * debt plan, a mortgage with its bill and statement name, a car loan with no bill, a paycheck, a
+ * goal kept in savings, an envelope, a planned extra and an investment. Each row of {@link
+ * MoneyMovements#ACTIONS} is done to it, every {@link Consumer} is read before and after, and the
+ * row's table says what each must show. Undo must then put every consumer back.
+ *
+ * <p>The clock is stopped on a Friday in August 2026, the day after the bill and the paycheck were
+ * due, so every date is the same on every run.
+ */
+@Import(ReportTestBase.ReportClock.class)
+class MoneyMovementMatrixIT extends ApiTestBase {
+
+    private static final JsonMapper JSON = JsonMapper.builder().build();
+
+    static final LocalDate TODAY = LocalDate.of(2026, 8, 21);
+    static final LocalDate DUE = TODAY.minusDays(1);
+    static final YearMonth MONTH = YearMonth.from(TODAY);
+
+    @Autowired private ReportTestBase.MovableClock clock;
+    @Autowired private NetWorthHistoryJob history;
+    @Autowired private BillAutoMark autoMark;
+
+    private Rich world;
+
+    static Stream<MoneyAction> actions() {
+        return MoneyMovements.ACTIONS.stream();
+    }
+
+    @BeforeEach
+    void buildTheRichHousehold() {
+        // Members are invited at the real time (an invitation's expiry is the database's now()),
+        // then the household's own day is the stopped one.
+        clock.moveTo(Instant.now());
+        Household household = seedHousehold();
+        clock.moveTo(Instant.parse("2026-08-21T12:00:00Z"));
+        world = new Rich(household);
+        world.build();
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("actions")
+    void every_consumer_sees_it_and_undo_restores_it(MoneyAction action) {
+        action.prepare().run(world);
+        Map<Consumer, Map<String, String>> before = snapshot();
+
+        Undo undo = action.perform().run(world);
+        Map<Consumer, Map<String, String>> after = snapshot();
+
+        List<String> failures = new ArrayList<>();
+        for (Consumer consumer : Consumer.values()) {
+            for (String failure :
+                    action.expects()
+                            .get(consumer)
+                            .failures(before.get(consumer), after.get(consumer))) {
+                failures.add(consumer + ": " + failure);
+            }
+        }
+        assertThat(failures).as("what each consumer saw after: " + action).isEmpty();
+
+        undo.run(world);
+        Map<Consumer, Map<String, String>> undone = snapshot();
+        List<String> left = new ArrayList<>();
+        for (Consumer consumer : Consumer.values()) {
+            if (!action.undoLeaves().containsKey(consumer)
+                    && !before.get(consumer).equals(undone.get(consumer))) {
+                left.add(consumer + ": " + before.get(consumer) + " -> " + undone.get(consumer));
+            }
+        }
+        assertThat(left).as("what undo left behind: " + action).isEmpty();
+    }
+
+    // ------------------------------------------------------------------------------ consumers
+
+    /** Every consumer's figures, with the caches brought up to date as the job would. */
+    private Map<Consumer, Map<String, String>> snapshot() {
+        history.runDueWork();
+        ApiClient owner = world.owner();
+        Map<Consumer, Map<String, String>> seen = new EnumMap<>(Consumer.class);
+        seen.put(
+                Consumer.ACCOUNT, list(get(owner, "/api/accounts"), "/content", "name", "balance"));
+        Map<String, String> debts = new TreeMap<>();
+        JsonNode debtList = get(owner, "/api/debts");
+        debts.putAll(list(debtList, "/debts", "name", "balance"));
+        debts.putAll(list(debtList, "/debts", "name", "paymentCount"));
+        seen.put(Consumer.DEBT, debts);
+        seen.put(
+                Consumer.PLANNED_EXTRA,
+                list(
+                        get(owner, "/api/debt-plan/planned-extras?month=" + MONTH),
+                        "/content",
+                        "debtName",
+                        "remaining"));
+        seen.put(Consumer.BILL, bills());
+        seen.put(Consumer.PAYCHECK, paychecks());
+        seen.put(Consumer.GOAL, list(get(owner, "/api/goals"), "/content", "name", "saved"));
+        seen.put(
+                Consumer.ENVELOPE,
+                list(get(owner, "/api/envelopes?period=" + MONTH), "/content", "name", "spent"));
+        seen.put(
+                Consumer.BUDGET_LEFT,
+                fields(
+                        get(owner, "/api/periods/" + MONTH + "/summary"),
+                        "left",
+                        "notInPlan",
+                        "billsOutstanding",
+                        "income"));
+        JsonNode plan = get(owner, "/api/debt-plan");
+        Map<String, String> planner = new TreeMap<>();
+        planner.put("debtFreeMonth", text(plan.at("/currencies/0/selected/debtFreeMonth")));
+        planner.put("owed", text(plan.at("/currencies/0/owed")));
+        seen.put(Consumer.PLANNER, planner);
+        JsonNode planHistory = get(owner, "/api/debt-plan/history");
+        Map<String, String> paidDown = list(planHistory, "/paidByMonth", "month", "paid");
+        JsonNode owedOn = planHistory.get("points");
+        paidDown.put(
+                "owed",
+                owedOn.isEmpty() ? null : text(owedOn.get(owedOn.size() - 1).get("balance")));
+        seen.put(Consumer.DEBT_PLAN_HISTORY, paidDown);
+        Map<String, String> worth = fields(get(owner, "/api/net-worth"), "netWorth", "debts");
+        JsonNode points = get(owner, "/api/net-worth/history").get("points");
+        worth.put("history", text(points.get(points.size() - 1).get("netWorth")));
+        seen.put(Consumer.NET_WORTH, worth);
+        seen.put(
+                Consumer.REPORTS,
+                fields(
+                        get(
+                                        owner,
+                                        "/api/reports/income-and-spending?from="
+                                                + MONTH
+                                                + "&to="
+                                                + MONTH)
+                                .at("/currencies/0/totals"),
+                        "income",
+                        "spending",
+                        "uncategorisedIn",
+                        "uncategorisedOut"));
+        seen.put(Consumer.CHECK_IN, checkIn(get(owner, "/api/check-ins/current")));
+        JsonNode inbox = get(owner, "/api/bill-matches");
+        Map<String, String> needsYou = new TreeMap<>();
+        needsYou.put("asks", text(inbox.get("asksTotal")));
+        needsYou.put("marked", Integer.toString(inbox.get("marked").size()));
+        seen.put(Consumer.NEEDS_YOU, needsYou);
+        return seen;
+    }
+
+    /** Each bill's occurrence this month: its status, amount and whether a row pays it. */
+    private Map<String, String> bills() {
+        Map<String, String> found = new TreeMap<>();
+        for (Map<String, Object> row :
+                jdbc.queryForList(
+                        """
+                        SELECT b.name, o.status, o.actual_amount, o.transaction_id,
+                               o.recorded_transaction
+                          FROM bill_occurrences o JOIN bills b ON b.id = o.bill_id
+                         WHERE o.due_date BETWEEN ? AND ?
+                        """,
+                        MONTH.atDay(1),
+                        MONTH.atEndOfMonth())) {
+            String paidBy =
+                    row.get("transaction_id") == null
+                            ? "none"
+                            : Boolean.TRUE.equals(row.get("recorded_transaction"))
+                                    ? "recorded"
+                                    : "linked";
+            String status = (String) row.get("status");
+            if ("DUE".equals(status)) {
+                // A due date with nothing recorded reads as no occurrence at all.
+                continue;
+            }
+            found.put(
+                    (String) row.get("name"),
+                    status + " " + row.get("actual_amount") + " " + paidBy);
+        }
+        return found;
+    }
+
+    private Map<String, String> paychecks() {
+        Map<String, String> found = new TreeMap<>();
+        for (Map<String, Object> row :
+                jdbc.queryForList(
+                        """
+                        SELECT s.name, r.received_amount, r.transaction_id, r.recorded_transaction
+                          FROM income_receipts r JOIN income_sources s ON s.id = r.income_source_id
+                         WHERE r.pay_date BETWEEN ? AND ?
+                        """,
+                        MONTH.atDay(1),
+                        MONTH.atEndOfMonth())) {
+            String paidBy =
+                    row.get("transaction_id") == null
+                            ? "none"
+                            : Boolean.TRUE.equals(row.get("recorded_transaction"))
+                                    ? "recorded"
+                                    : "linked";
+            found.put((String) row.get("name"), row.get("received_amount") + " " + paidBy);
+        }
+        return found;
+    }
+
+    /** What the week's check-in asks about, and which paychecks it counts as received. */
+    private static Map<String, String> checkIn(JsonNode week) {
+        Map<String, String> asked = new TreeMap<>();
+        for (JsonNode step : week.get("steps")) {
+            for (JsonNode item : step.path("items")) {
+                // By what it is about, not by its key: a key carries ids that differ every run. An
+                // item about nothing named is counted by its kind.
+                if (item.hasNonNull("billName")) {
+                    asked.put("bill." + text(item.get("billName")), text(item.get("kind")));
+                } else if (item.hasNonNull("payeeName")) {
+                    asked.put("row." + text(item.get("payeeName")), text(item.get("kind")));
+                } else {
+                    asked.merge(text(item.get("kind")), "1", MoneyMovementMatrixIT::plusOne);
+                }
+            }
+            for (JsonNode paycheck : step.path("income")) {
+                asked.put("income." + text(paycheck.get("name")), text(paycheck.get("received")));
+            }
+        }
+        return asked;
+    }
+
+    private static String plusOne(String count, String one) {
+        return Integer.toString(Integer.parseInt(count) + Integer.parseInt(one));
+    }
+
+    private static JsonNode get(ApiClient client, String path) {
+        ApiResponse response = client.get(path);
+        assertThat(response.status()).as(path + ": " + response.body()).isEqualTo(200);
+        return JSON.readTree(response.body());
+    }
+
+    private static Map<String, String> list(
+            JsonNode body, String pointer, String keyField, String valueField) {
+        Map<String, String> found = new TreeMap<>();
+        for (JsonNode each : body.at(pointer)) {
+            found.put(text(each.get(keyField)) + "." + valueField, text(each.get(valueField)));
+        }
+        return found;
+    }
+
+    private static Map<String, String> fields(JsonNode body, String... names) {
+        Map<String, String> found = new TreeMap<>();
+        for (String name : names) {
+            found.put(name, text(body.get(name)));
+        }
+        return found;
+    }
+
+    private static String text(JsonNode node) {
+        return node == null || node.isNull() ? null : node.asString();
+    }
+
+    // -------------------------------------------------------------------------------- the world
+
+    /** The rich household, and what the rows ask of the test. */
+    private final class Rich implements MoneyMovements.World {
+
+        private final Household household;
+        private final Map<String, UUID> ids = new HashMap<>();
+        private int synced;
+
+        Rich(Household household) {
+            this.household = household;
+        }
+
+        void build() {
+            ApiClient o = owner();
+            ids.put("Checking", account("Checking", "CHECKING", "5000.00"));
+            ids.put("Savings", account("Savings", "SAVINGS", "1000.00"));
+            ids.put("Visa", account("Visa", "CREDIT_CARD", "0.00"));
+            // A purchase on the card first: a card owing nothing has no terms to solve.
+            typed("Visa", "-300.00", "Grocer");
+            ids.put(
+                    "Visa debt",
+                    created(
+                            o.post(
+                                    "/api/accounts/" + id("Visa") + "/debt",
+                                    "{\"minimumPayment\":\"25.00\",\"apr\":\"20\"}")));
+            ids.put(
+                    "Mortgage bill",
+                    created(
+                            o.post(
+                                    "/api/bills",
+                                    """
+                                    {"name":"Mortgage","expectedAmount":"1800.00",
+                                     "schedule":{"kind":"MONTHLY","dayOfMonth":%d},
+                                     "paidFromAccountId":"%s"}
+                                    """
+                                            .formatted(DUE.getDayOfMonth(), id("Checking")))));
+            ok(
+                    o.put(
+                            "/api/bills/" + id("Mortgage bill") + "/statement-names",
+                            "{\"names\":[{\"matchText\":\"MORTGAGE PMT\"}]}"),
+                    200);
+            ids.put(
+                    "Mortgage",
+                    created(
+                            o.post(
+                                    "/api/debts",
+                                    """
+                                    {"name":"Mortgage","kind":"INSTALLMENT","type":"MORTGAGE",
+                                     "balance":"200000.00","balanceDate":"%s","apr":"6",
+                                     "minimumPayment":"1800.00","billId":"%s"}
+                                    """
+                                            .formatted(MONTH.atDay(1), id("Mortgage bill")))));
+            ids.put(
+                    "Car loan",
+                    created(
+                            o.post(
+                                    "/api/debts",
+                                    """
+                                    {"name":"Car loan","kind":"INSTALLMENT","type":"CAR_LOAN",
+                                     "balance":"10000.00","balanceDate":"%s","apr":"5",
+                                     "minimumPayment":"300.00"}
+                                    """
+                                            .formatted(MONTH.atDay(1)))));
+            ids.put(
+                    "Acme",
+                    created(
+                            o.post(
+                                    "/api/income",
+                                    """
+                                    {"name":"Acme","amount":"3000.00",
+                                     "schedule":{"kind":"MONTHLY","dayOfMonth":%d},
+                                     "accountId":"%s"}
+                                    """
+                                            .formatted(DUE.getDayOfMonth(), id("Checking")))));
+            ids.put(
+                    "Holiday",
+                    created(
+                            o.post(
+                                    "/api/goals",
+                                    "{\"name\":\"Holiday\",\"targetAmount\":\"6000.00\","
+                                            + "\"accountId\":\""
+                                            + id("Savings")
+                                            + "\"}")));
+            ids.put(
+                    "Groceries",
+                    created(
+                            o.post(
+                                    "/api/envelopes",
+                                    "{\"name\":\"Groceries\",\"period\":\"%s\",\"amount\":\"400.00\"}"
+                                            .formatted(MONTH))));
+            ids.put(
+                    "Mortgage extra",
+                    created(
+                            o.post(
+                                    "/api/debt-plan/planned-extras",
+                                    "{\"month\":\"%s\",\"amount\":\"500.00\",\"debtId\":\"%s\"}"
+                                            .formatted(MONTH, id("Mortgage")))));
+            ids.put(
+                    "Robo",
+                    created(
+                            o.post(
+                                    "/api/assets",
+                                    "{\"name\":\"Robo\",\"kind\":\"INVESTMENT\",\"valuation\":"
+                                            + "\"MANUAL\",\"currency\":\"GBP\",\"value\":\"1000.00\","
+                                            + "\"valueAsOf\":\""
+                                            + MONTH.atDay(1)
+                                            + "\"}")));
+        }
+
+        private UUID account(String name, String type, String opening) {
+            return created(
+                    owner().post(
+                                    "/api/accounts",
+                                    """
+                                    {"name":"%s","type":"%s","currency":"GBP","openingBalance":"%s"}
+                                    """
+                                            .formatted(name, type, opening)));
+        }
+
+        private UUID created(ApiResponse response) {
+            return UUID.fromString(ok(response, 201).stringField("id"));
+        }
+
+        @Override
+        public ApiClient owner() {
+            return household.owner();
+        }
+
+        @Override
+        public JdbcTemplate jdbc() {
+            return jdbc;
+        }
+
+        @Override
+        public UUID id(String name) {
+            UUID id = ids.get(name);
+            if (id == null) {
+                throw new AssertionError("the rich household has no " + name);
+            }
+            return id;
+        }
+
+        @Override
+        public String due() {
+            return DUE.toString();
+        }
+
+        @Override
+        public String today() {
+            return TODAY.toString();
+        }
+
+        @Override
+        public UUID typed(String account, String amount, String payee) {
+            return created(
+                    owner().post(
+                                    "/api/transactions",
+                                    """
+                                    {"accountId":"%s","date":"%s","amount":"%s","payeeName":"%s"}
+                                    """
+                                            .formatted(id(account), DUE, amount, payee)));
+        }
+
+        @Override
+        public UUID synced(String account, String amount, String payee) {
+            UUID household =
+                    jdbc.queryForObject(
+                            "SELECT household_id FROM accounts WHERE id = ?",
+                            UUID.class,
+                            id(account));
+            UUID payeeId =
+                    jdbc
+                            .query(
+                                    "SELECT id FROM payees WHERE household_id = ? AND name = ?",
+                                    (row, index) -> row.getObject(1, UUID.class),
+                                    household,
+                                    payee)
+                            .stream()
+                            .findFirst()
+                            .orElseGet(
+                                    () -> {
+                                        UUID made = UUID.randomUUID();
+                                        jdbc.update(
+                                                "INSERT INTO payees (id, household_id, name)"
+                                                        + " VALUES (?, ?, ?)",
+                                                made,
+                                                household,
+                                                payee);
+                                        return made;
+                                    });
+            UUID row = UUID.randomUUID();
+            jdbc.update(
+                    """
+                    INSERT INTO transactions (id, household_id, account_id, date, amount, payee_id,
+                                              status, external_id)
+                    VALUES (?, ?, ?, ?, CAST(? AS numeric), ?, 'CLEARED', ?)
+                    """,
+                    row,
+                    household,
+                    id(account),
+                    DUE,
+                    amount,
+                    payeeId,
+                    "sfin1:" + String.format("%064d", ++synced));
+            autoMark.onSynced(new BankRowsWritten(household, List.of(row)));
+            return row;
+        }
+
+        @Override
+        public ApiResponse ok(ApiResponse response, int... status) {
+            int[] wanted = status.length == 0 ? new int[] {200} : status;
+            for (int each : wanted) {
+                if (response.status() == each) {
+                    return response;
+                }
+            }
+            throw new AssertionError(
+                    "expected " + java.util.Arrays.toString(wanted) + ": " + response.body());
+        }
+    }
+}
