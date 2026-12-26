@@ -260,9 +260,13 @@ public class DebtPaymentService {
                     "an extra payment pays no bill date",
                     Map.of("field", "extraPayment", "reason", "extra-pays-no-bill-date"));
         }
-        if (expected == null && isAHandPayment(requested) && !saidExtra) {
+        if (expected == null
+                && isAHandPayment(requested)
+                && !saidExtra
+                && !Boolean.TRUE.equals(requested.confirmSecondPayment())) {
             // A payment the person called extra is on top, as a planned extra is: never asked.
-            requireNotPaidByItsBill(household.id(), debt, requested);
+            requireNotPaidByItsBill(
+                    household.id(), debt, requested.paidDate(), requested.billDueDate());
         }
         // The row the payment names, typed, imported or synced (#170), checked under its lock and
         // the debt's: money out in the debt's currency that nothing else owns, and at least as much
@@ -430,25 +434,42 @@ public class DebtPaymentService {
     }
 
     /**
-     * Refuses a payment logged by hand in a month the debt's bill already paid it down in (#176
-     * review, M1), unless the person confirmed it is another payment. Since #176 a synced "MORTGAGE
-     * PMT" pays the mortgage down by itself; a household used to logging it on the debt page as
-     * well would otherwise pay it down twice, and with <i>Take it out of</i> debit the account
-     * twice. Checked under the debt's lock, so a mark landing at the same moment is seen.
+     * A payment already saved that is the person's word alone, as {@link
+     * #isAHandPayment(NewDebtPayment)} is for one being logged: it answers no bill date, is not
+     * called extra, and names no row of the bank's or the ledger's after the correction (a row it
+     * recorded itself, <i>Take it out of</i>, is still its own word). The planned extra is decided
+     * by the caller.
+     */
+    private static boolean isAHandPayment(DebtPayment payment, Change<UUID> transactionChange) {
+        boolean namesARow =
+                switch (transactionChange) {
+                    case Change.SetTo<UUID> ignored -> true;
+                    case Change.Cleared<UUID> ignored -> false;
+                    case Change.Unchanged<UUID> ignored ->
+                            payment.transactionId().isPresent() && !payment.recordedTransaction();
+                };
+        return payment.billOccurrenceId().isEmpty() && !payment.isExtraPayment() && !namesARow;
+    }
+
+    /**
+     * Refuses a payment logged by hand, or one moved by a correction, onto a bill date the debt's
+     * bill already paid it down for (#176 review, M1; the security review of de30c0e5 for the
+     * correction). The caller skips it once the person confirmed it is another payment. Since #176
+     * a synced "MORTGAGE PMT" pays the mortgage down by itself; a household used to logging it on
+     * the debt page as well would otherwise pay it down twice, and with <i>Take it out of</i> debit
+     * the account twice. Checked under the debt's lock, so a mark landing at the same moment is
+     * seen.
      *
+     * @param billDueDate the bill date the person said it pays, or null
      * @throws ConflictException {@code debt-already-paid-this-month}, with that payment's {@code
      *     amount} and {@code paidDate} in {@code params}
      */
-    private void requireNotPaidByItsBill(UUID householdId, Debt debt, NewDebtPayment requested) {
-        if (Boolean.TRUE.equals(requested.confirmSecondPayment()) || requested.paidDate() == null) {
+    private void requireNotPaidByItsBill(
+            UUID householdId, Debt debt, LocalDate paidDate, LocalDate billDueDate) {
+        if (paidDate == null) {
             return;
         }
-        paidByItsBill(
-                        householdId,
-                        debt,
-                        requested.paidDate(),
-                        requested.billDueDate(),
-                        requested.plannedExtraId() != null)
+        paidByItsBill(householdId, debt, paidDate, billDueDate, false)
                 .ifPresent(
                         found -> {
                             throw new ConflictException(
@@ -832,6 +853,15 @@ public class DebtPaymentService {
 
         if (changes.paidDate() != null) {
             LocalDate moved = requireNotInTheFuture(changes.paidDate(), "paidDate");
+            if (!moved.equals(beforeCorrection)
+                    && !changes.confirmSecondPayment()
+                    && linkedTo == null
+                    && isAHandPayment(payment, changes.transactionId())) {
+                // Moved onto a date its bill already paid: the same question a payment logged
+                // there is asked (M1), under the same debt lock and the same claim rules.
+                requireNotPaidByItsBill(
+                        household.id(), debt, moved, payment.claimedDueDate().orElse(null));
+            }
             YearMonth into = YearMonth.from(moved);
             boolean leavesItsMonth = !into.equals(YearMonth.from(payment.paidDate()));
             payment.on(moved);

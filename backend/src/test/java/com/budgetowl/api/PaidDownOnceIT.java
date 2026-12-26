@@ -1535,4 +1535,51 @@ class PaidDownOnceIT extends ApiTestBase {
         assertThat(held(occurrence)).as("the mortgage's hold is not spent").isTrue();
         assertThat(heldAsks(mortgage)).as("and its question is still asked").hasSize(1);
     }
+
+    @Test
+    void a_hand_payment_moved_onto_a_date_its_bill_already_paid_is_a_409_until_confirmed() {
+        Loan loan = dueOnTheNineteenth();
+        // Paid by hand in last month's window, so it claims last month's date; then the bank's row
+        // pays this month's 19th down by itself.
+        LocalDate lastMonth = LAST_19TH.plusDays(3);
+        ApiResponse hand = byHand(loan, lastMonth, "");
+        assertThat(hand.status()).as(hand.body()).isEqualTo(201);
+        assertThat(pull(loan, NINETEENTH).status()).isEqualTo(201);
+        assertThat(payments(loan)).as("the bank's row paid the 19th down").isEqualTo(2);
+        BigDecimal before = balance(loan);
+        BigDecimal checking = accountBalance(loan.owner(), loan.checking());
+        String id = hand.stringField("id");
+        LocalDate eighteenth = NINETEENTH.minusDays(1);
+
+        ApiResponse moved = correct(loan, id, "\"paidDate\":\"%s\"".formatted(eighteenth));
+
+        assertThat(moved.status()).as(moved.body()).isEqualTo(409);
+        assertThat(moved.stringField("code")).isEqualTo("debt-already-paid-this-month");
+        assertThat(moved.body()).contains("\"dueDate\":\"" + NINETEENTH + "\"");
+        assertThat(balance(loan)).as("nothing moved").isEqualByComparingTo(before);
+        assertThat(paidDateOf(id)).isEqualTo(lastMonth);
+
+        ApiResponse confirmed =
+                correct(
+                        loan,
+                        id,
+                        "\"paidDate\":\"%s\",\"confirmSecondPayment\":true".formatted(eighteenth));
+
+        assertThat(confirmed.status()).as(confirmed.body()).isEqualTo(200);
+        assertThat(paidDateOf(id)).isEqualTo(eighteenth);
+        assertThat(payments(loan)).as("the person said it is another payment").isEqualTo(2);
+        // Moved into a month whose interest the bank's payment already carries, it is principal
+        // only (ADR-0043): the debt can only be lower, never paid down a third time.
+        assertThat(balance(loan)).isLessThanOrEqualTo(before);
+        assertThat(accountBalance(loan.owner(), loan.checking()))
+                .as("a correction moves no money")
+                .isEqualByComparingTo(checking);
+    }
+
+    private LocalDate paidDateOf(String paymentId) {
+        return jdbc.queryForObject(
+                "SELECT paid_date FROM debt_payments WHERE id = ?::uuid",
+                LocalDate.class,
+                paymentId);
+    }
 }

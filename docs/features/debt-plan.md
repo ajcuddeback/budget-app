@@ -2275,6 +2275,10 @@ item links to it. Bills, envelopes and paychecks did this first; manual debt pay
   - **Mark paid / Use a transaction** on that date show the payment as already logged, with the
     box unticked.
   - **M1:** a hand payment that may be a date its bill already paid gets the same `409` naming it.
+    So does a **correction** that moves a hand payment's `paidDate` onto such a date (the security
+    review of de30c0e5): the same claim rules under the same debt lock, and the same
+    `confirmSecondPayment: true` on the `PATCH` once the person says it is another payment.
+    Neither client edits a payment's date today; the API answers for any that does.
   - **Log a payment** asks, when the date is near none of the bill's dates, *"Is this the Dec 19
     payment? Yes / No, it's extra"* (the preview's `possibleDueDate`). Yes sends `billDueDate`,
     which the payment keeps (`claimed_due_date`), so the claim is the person's and certain. **No
