@@ -43,9 +43,10 @@ import {
   equitySaid,
   holdingSaid,
   homeIndexSaid,
-  valueSource,
+  sourceLines,
 } from '../data/asset-text';
 import { AssetsService } from '../data/assets.service';
+import { CheckFormatters } from '../../bank/data/bank-check';
 import { MetalRange } from '../data/metal-history.models';
 import { MetalHistoryService } from '../data/metal-history.service';
 import {
@@ -78,7 +79,13 @@ function readOpenMetals(): ReadonlySet<Metal> {
 /** One asset on the list, with its sentences already chosen. */
 interface AssetRow {
   readonly asset: Asset;
-  readonly source: Said;
+  /** Where the value came from, one fact a line (#174). */
+  readonly source: readonly Said[];
+  /**
+   * A way in to an estimate that is available and off (#173): a car's from what was paid, a
+   * home's from house prices in its area. Writers only.
+   */
+  readonly prompt: 'car' | 'home' | null;
   readonly holding: Said | null;
   readonly metal: MessageKey | null;
   readonly equity: Said | null;
@@ -180,6 +187,8 @@ export class AssetsPage {
 
   /** `undefined` while closed; `null` to add; an asset to edit it. */
   protected readonly editing = signal<Asset | null | undefined>(undefined);
+  /** The home form opens with Follow house prices ticked: its row's prompt was chosen (#173). */
+  protected readonly startFollowing = signal(false);
   protected readonly dialogBusy = signal(false);
   protected readonly dialogError = signal<ApiError | null>(null);
   protected readonly deleting = signal<Asset | null>(null);
@@ -405,10 +414,11 @@ export class AssetsPage {
     };
   });
 
-  private readonly formatters: Formatters = {
+  private readonly formatters: Formatters & Pick<CheckFormatters, 'time'> = {
     money: (amount, currency) => this.i18n.formatMoney(amount, currency),
     month: (period) => this.i18n.formatMonth(period),
     date: (iso) => this.i18n.formatDate(iso),
+    time: (iso) => this.i18n.formatTime(iso),
     duration: (seconds) => this.i18n.duration(seconds),
   };
 
@@ -446,6 +456,10 @@ export class AssetsPage {
     this.soldAssets.set(sold.content.filter((asset) => asset.sold === true));
     this.debts.set(debts.debts);
     this.livePrices.set(prices.enabled);
+    // A home's row offers house prices only once the index is on and downloaded (#173).
+    if (this.canWrite() && this.assets().some((asset) => asset.kind === 'PROPERTY')) {
+      void this.ensureHouseIndex();
+    }
   }
 
   /** The accounts a dialog offers. Read once, when first needed; a failure leaves none to offer. */
@@ -463,6 +477,7 @@ export class AssetsPage {
 
   protected openAdd(): void {
     this.dialogError.set(null);
+    this.startFollowing.set(false);
     this.editing.set(null);
     void this.ensureAccounts();
   }
@@ -576,6 +591,7 @@ export class AssetsPage {
 
   protected openEdit(asset: Asset): void {
     this.dialogError.set(null);
+    this.startFollowing.set(false);
     this.editing.set(asset);
     if (asset.kind === 'PROPERTY') {
       void this.ensureHouseIndex();
@@ -596,6 +612,12 @@ export class AssetsPage {
     } catch {
       this.houseIndexRead = false;
     }
+  }
+
+  /** A home's prompt: its form, with Follow house prices in your area already ticked (#173). */
+  protected openFollow(asset: Asset): void {
+    this.openEdit(asset);
+    this.startFollowing.set(true);
   }
 
   protected closeDialog(): void {
@@ -697,10 +719,32 @@ export class AssetsPage {
     return { asset, summary, canUndo: asset.kind !== 'PRECIOUS_METAL' };
   }
 
+  /**
+   * The estimate a row offers (#173): a car with its details but no estimate, and a home not
+   * following house prices while the index is on and downloaded. A sold asset is not listed here.
+   */
+  private prompt(asset: Asset): 'car' | 'home' | null {
+    if (!this.canWrite()) {
+      return null;
+    }
+    if (asset.kind === 'VEHICLE') {
+      return asset.vehicle && asset.estimate !== 'DEPRECIATION' ? 'car' : null;
+    }
+    const index = this.houseIndex();
+    const downloaded = index !== null && index.states.length + index.metros.length > 0;
+    return asset.kind === 'PROPERTY' &&
+      asset.estimate !== 'HOUSE_PRICE_INDEX' &&
+      index?.enabled === true &&
+      downloaded
+      ? 'home'
+      : null;
+  }
+
   private row(asset: Asset, now: Date): AssetRow {
     return {
       asset,
-      source: valueSource(asset, this.formatters, now),
+      source: sourceLines(asset, this.formatters, now),
+      prompt: this.prompt(asset),
       holding: holdingSaid(asset),
       metal: asset.metal === null ? null : METAL_KEY[asset.metal],
       equity: equitySaid(asset, this.formatters),

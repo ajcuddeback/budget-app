@@ -74,6 +74,11 @@ export interface BankConnection {
   lastFailure?: LastFailure | null;
   /** Bank loans tracked as debts (#165, rule 32b). Absent from an older server. */
   loans?: readonly LoanLink[];
+  /**
+   * When the schedule next tries it (#174); `null` when it will not (no links, stopped, switched
+   * off). Absent from an older server.
+   */
+  nextCheckAt?: string | null;
 }
 
 /** Why the last call to SimpleFIN failed. A reason and SimpleFIN's HTTP status, nothing it wrote. */

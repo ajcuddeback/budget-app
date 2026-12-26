@@ -75,6 +75,11 @@ export class ValueEntriesPage {
 
   /** From the route (`withComponentInputBinding`). */
   readonly id = input.required<string>();
+  /**
+   * `?details=edit` opens a car's details form, `?details=estimate` with Estimate its value ticked:
+   * the ways in from the Assets list (#173). Anything else opens nothing.
+   */
+  readonly details = input<string | undefined>(undefined);
 
   protected readonly loading = signal(true);
   protected readonly loadError = signal<ApiError | null>(null);

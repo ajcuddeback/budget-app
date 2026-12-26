@@ -33,6 +33,7 @@ import { Move, Moves, RecordMoveRequest, isNegative } from '../data/moves.models
 import { MovesService } from '../data/moves.service';
 import { Account } from '../../accounts/data/account.models';
 import { AccountsService } from '../../accounts/data/accounts.service';
+import { bankLines } from '../../bank/data/bank-check';
 
 /** Plain decimal text: shares to 8 places, a price or an amount to 4. The server checks again. */
 const SHARES = /^\d{1,9}(\.\d{1,8})?$/;
@@ -182,20 +183,33 @@ export class InvestmentHoldingsPage {
     return asset?.value == null ? null : this.money(asset.value, asset.currency);
   });
 
-  protected readonly sourceText = computed(() => {
+  /** Where the value came from, one fact a line: a bank's figure says its day and the last check. */
+  protected readonly sourceText = computed<readonly string[]>(() => {
     const asset = this.asset();
     if (!asset) {
-      return '';
+      return [];
     }
     if (asset.valueSource === 'BANK' && asset.valueAsOf) {
-      return this.t('assets.invest.fromBank', { date: this.i18n.formatDate(asset.valueAsOf) });
+      return bankLines(
+        asset.valueAsOf,
+        asset.bankCheck ?? null,
+        {
+          date: (iso) => this.i18n.formatDate(iso),
+          time: (iso) => this.i18n.formatTime(iso),
+        },
+        new Date(),
+      ).map((line) => this.t(line.key, line.params));
     }
     if (asset.valuation === 'HOLDINGS') {
-      return this.t(asset.value === null ? 'assets.invest.noneYet' : 'assets.invest.fromHoldings');
+      return [
+        this.t(asset.value === null ? 'assets.invest.noneYet' : 'assets.invest.fromHoldings'),
+      ];
     }
-    return asset.valueAsOf
-      ? this.t('assets.updated', { month: this.i18n.formatMonth(asset.valueAsOf.slice(0, 7)) })
-      : this.t('assets.noValue');
+    return [
+      asset.valueAsOf
+        ? this.t('assets.updated', { month: this.i18n.formatMonth(asset.valueAsOf.slice(0, 7)) })
+        : this.t('assets.noValue'),
+    ];
   });
 
   protected readonly hasCash = computed(() => this.holdings()?.cash != null);

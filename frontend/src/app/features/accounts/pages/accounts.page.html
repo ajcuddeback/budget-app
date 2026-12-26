@@ -55,6 +55,7 @@
         } @else {
           <app-account-list
             [groups]="activeGroups()"
+            [bankInUse]="bankInUse()"
             [showSubtotals]="multipleCurrencies()"
             [usage]="usageById()"
             [usageTotals]="usageTotals()"

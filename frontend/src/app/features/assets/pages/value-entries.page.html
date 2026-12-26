@@ -61,6 +61,7 @@
         [asset]="held"
         [canWrite]="canWrite() && !sold()"
         [lookup]="vinLookup()"
+        [openWith]="details()"
         (saved)="vehicleSaved()"
       />
     }

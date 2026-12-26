@@ -87,6 +87,7 @@ describe('AssetsPage', () => {
     metalPrices: vi.fn(),
     sell: vi.fn(),
     undoSale: vi.fn(),
+    houseIndex: vi.fn(),
   };
   const accountsService = { list: vi.fn() };
   const debtsService = { list: vi.fn() };
@@ -107,6 +108,8 @@ describe('AssetsPage', () => {
       /** The URL's `tab`. */
       tab?: string;
       values?: unknown;
+      /** What the house price index answers (#150); off by default. */
+      houseIndex?: unknown;
       /** Every account the household has; one USD and one EUR account by default. */
       accounts?: readonly { id: string; name: string; currency: string; archived: boolean }[];
     } = {},
@@ -145,6 +148,18 @@ describe('AssetsPage', () => {
         totalElements: accounts.length,
         totalPages: 1,
       }),
+    );
+    assetsService.houseIndex.mockReturnValue(
+      of(
+        options.houseIndex ?? {
+          enabled: false,
+          source: 'www.fhfa.gov',
+          loadedAt: null,
+          latest: null,
+          states: [],
+          metros: [],
+        },
+      ),
     );
     assetsService.metalPrices.mockReturnValue(
       of({ enabled: options.live ?? true, source: 'api.gold-api.com', prices: [] }),
@@ -1238,6 +1253,114 @@ describe('AssetsPage', () => {
       await settle(fixture);
 
       expect(assetsService.create).not.toHaveBeenCalled();
+    });
+  });
+  describe('a way in to an estimate (#173)', () => {
+    const CAR: Asset = {
+      ...HOME,
+      id: 'ast-0009',
+      name: 'Civic',
+      kind: 'VEHICLE',
+      debtId: null,
+      debtName: null,
+      debtBalance: null,
+      debtCurrency: null,
+      equity: null,
+      equityReason: 'no-debt',
+      estimate: null,
+      vehicle: {
+        modelYear: 2021,
+        make: 'Honda',
+        model: 'Civic',
+        trim: null,
+        vinEnding: null,
+        purchasePrice: null,
+        purchaseDate: null,
+        boughtNew: null,
+        newCarFirstYear: false,
+        estimateRate: '15.0',
+        estimateFrom: 'PURCHASE',
+        estimateStartValue: null,
+        estimateStartDate: null,
+        estimateShowsFrom: null,
+      },
+    };
+    const INDEX_ON = {
+      enabled: true,
+      source: 'www.fhfa.gov',
+      loadedAt: '2026-12-01T00:00:00Z',
+      latest: '2026-Q3',
+      states: [{ placeId: 'OH', name: 'Ohio' }],
+      metros: [],
+    };
+    const promptFor = (fixture: ComponentFixture<AssetsPage>, label: string) =>
+      [...root(fixture).querySelectorAll<HTMLElement>('.prompt')].find((el) =>
+        el.textContent?.includes(label),
+      );
+
+    it("offers a car's estimate, opening its details with the estimate ticked", async () => {
+      const fixture = await render({ assets: [CAR] });
+
+      const prompt = promptFor(fixture, 'Estimate its value from what you paid');
+      expect(prompt?.getAttribute('href')).toBe('/assets/ast-0009/values?details=estimate');
+    });
+
+    it('offers nothing for a car already estimated, or to a viewer', async () => {
+      let fixture = await render({ assets: [{ ...CAR, estimate: 'DEPRECIATION' }] });
+      expect(promptFor(fixture, 'Estimate its value')).toBeUndefined();
+
+      fixture = await render({ assets: [CAR], role: 'VIEWER' });
+      expect(promptFor(fixture, 'Estimate its value')).toBeUndefined();
+    });
+
+    it('offers house prices only once the index is on and downloaded', async () => {
+      let fixture = await render({ assets: [{ ...HOME, estimate: null }] });
+      expect(promptFor(fixture, 'Follow house prices')).toBeUndefined();
+
+      fixture = await render({
+        assets: [{ ...HOME, estimate: null }],
+        houseIndex: { ...INDEX_ON, states: [] },
+      });
+      expect(promptFor(fixture, 'Follow house prices')).toBeUndefined();
+
+      fixture = await render({
+        assets: [{ ...HOME, estimate: 'HOUSE_PRICE_INDEX' }],
+        houseIndex: INDEX_ON,
+      });
+      expect(promptFor(fixture, 'Follow house prices')).toBeUndefined();
+
+      fixture = await render({
+        assets: [{ ...HOME, estimate: null }],
+        houseIndex: INDEX_ON,
+        role: 'VIEWER',
+      });
+      expect(promptFor(fixture, 'Follow house prices')).toBeUndefined();
+    });
+
+    it("opens the home's form with Follow house prices ticked, saying no address is sent", async () => {
+      const fixture = await render({ assets: [{ ...HOME, estimate: null }], houseIndex: INDEX_ON });
+
+      promptFor(fixture, 'Follow house prices in your area')!.click();
+      await settle(fixture);
+
+      const box = dialog(fixture).querySelector<HTMLInputElement>(
+        'input[formcontrolname="followIndex"]',
+      )!;
+      expect(box.checked).toBe(true);
+      expect(dialog(fixture).querySelector('#asset-index-place')).not.toBeNull();
+      expect(dialog(fixture).textContent).toContain('Your address isn’t needed or sent.');
+    });
+
+    it("links a car's Edit to its details", async () => {
+      const fixture = await render({ assets: [CAR] });
+
+      buttonNamed(root(fixture), /Edit\s+Civic/).click();
+      await settle(fixture);
+
+      const link = [...dialog(fixture).querySelectorAll('a')].find((a) =>
+        a.textContent?.includes('Edit car details'),
+      );
+      expect(link?.getAttribute('href')).toBe('/assets/ast-0009/values?details=edit');
     });
   });
 });

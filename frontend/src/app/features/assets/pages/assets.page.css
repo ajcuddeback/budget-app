@@ -129,3 +129,22 @@
   font-variant-numeric: tabular-nums;
   line-height: 1.1;
 }
+
+/* A row's one-line way in to an estimate (#173): reads as a link, sits with the row's lines. */
+.prompt {
+  align-self: flex-start;
+  min-block-size: 1.5rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-accent-text);
+  font-family: var(--font-body);
+  text-align: start;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
+.prompt:hover {
+  color: var(--color-accent-text-hover);
+}

@@ -233,6 +233,7 @@
             ) | t
           }}
         </p>
+        <p class="field-hint">{{ 'assets.index.noAddress' | t }}</p>
         @if (following()) {
           @if (indexLoaded()) {
             <div class="cluster metal-weight">
@@ -266,6 +267,18 @@
           }
         }
       </fieldset>
+    }
+
+    @if (carDetails(); as id) {
+      <p>
+        <a
+          class="link"
+          [routerLink]="['/assets', id, 'values']"
+          [queryParams]="{ details: 'edit' }"
+        >
+          {{ 'assets.vehicle.detailsLink' | t }}
+        </a>
+      </p>
     }
 
     <div class="field">

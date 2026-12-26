@@ -216,6 +216,28 @@ describe('Bank connections page', () => {
     expect(root.textContent).toContain('15 minutes apart. Next: Aug');
   });
 
+  it('says when the bank was last reached and, apart, when it is next checked (#174)', async () => {
+    const { root } = await connections('VIEWER', {}, [
+      {
+        ...CONNECTION,
+        lastSuccessAt: '2026-08-20T15:12:00Z',
+        nextCheckAt: '2026-08-20T21:15:00Z',
+      },
+    ]);
+    expect(root.textContent).toContain('Checked with your bank on Aug 20, 2026');
+    expect(root.querySelector('[data-testid="bank-next-check"]')?.textContent).toMatch(
+      /Next check about Aug 20, 2026 at /,
+    );
+  });
+
+  it('says no next check when the schedule will not try, or an older server sent none', async () => {
+    const { root } = await connections('OWNER', {}, [{ ...CONNECTION, nextCheckAt: null }]);
+    expect(root.querySelector('[data-testid="bank-next-check"]')).toBeNull();
+    TestBed.resetTestingModule();
+    const older = await connections('OWNER', {}, [{ ...CONNECTION }]);
+    expect(older.root.querySelector('[data-testid="bank-next-check"]')).toBeNull();
+  });
+
   it('says to update a server that has no bank connections', async () => {
     const { fixture, http, root } = setup(BankConnectionsPage);
     await settle(fixture);
@@ -706,9 +728,9 @@ describe('bank balance note', () => {
       lastSyncedAt: '2026-08-20T06:00:00Z',
     }).root;
     expect(text(agree)).not.toContain('Bank says');
-    // They agree: "Synced …" says all there is to say (0.8.0).
+    // They agree: when the bank was last reached says all there is to say (0.8.0, #174).
     expect(text(agree)).not.toContain('Bank balance');
-    expect(text(agree)).toContain('Synced');
+    expect(text(agree)).toContain('Checked with your bank on Aug 20, 2026');
     expect(correct(agree)).toBeUndefined();
     TestBed.resetTestingModule();
     // A server a release behind sends no figure of ours to compare: the bank's is still said.
@@ -716,6 +738,37 @@ describe('bank balance note', () => {
     expect(text(older)).toContain('Bank balance');
     TestBed.resetTestingModule();
     expect(text(render({ openQuestions: 0 }).root)).not.toContain('Bank says');
+  });
+
+  it('says the day of the bank balance apart from when the bank was last reached (#174)', () => {
+    const older = render({
+      ...differing,
+      asOfDate: '2026-08-18',
+      lastSyncedAt: '2026-08-20T06:00:00Z',
+      checkFailing: false,
+    }).root;
+    expect(text(older)).toContain("Your bank's latest figure is from Aug 18, 2026");
+    expect(text(older)).toContain('Checked with your bank on Aug 20, 2026');
+    TestBed.resetTestingModule();
+    // Checked the same day as the figure: one line, not two.
+    const same = render({
+      ...differing,
+      asOfDate: '2026-08-20',
+      lastSyncedAt: '2026-08-20T12:00:00',
+      checkFailing: false,
+    }).root;
+    expect(text(same)).not.toContain('latest figure');
+    expect(text(same)).toContain('Checked with your bank');
+  });
+
+  it('says plainly when the bank cannot be reached (#174)', () => {
+    const failing = render({
+      ...differing,
+      lastSyncedAt: '2026-08-18T06:00:00Z',
+      checkFailing: true,
+    }).root;
+    expect(text(failing)).toContain("Couldn't reach your bank since Aug 18, 2026");
+    expect(text(failing)).not.toContain('Checked with your bank');
   });
 
   it('asks for the questions first and offers no correction before them', () => {

@@ -102,6 +102,8 @@ export interface AccountBank {
   difference?: string;
   openQuestions: number;
   lastSyncedAt?: string;
+  /** The connection is not reaching the bank now (#174). Absent from an older server. */
+  checkFailing?: boolean;
 }
 
 /** A card is the one type with terms and a page of its own. */

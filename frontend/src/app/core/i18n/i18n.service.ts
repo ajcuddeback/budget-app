@@ -111,6 +111,18 @@ export class I18nService {
     }).format(date);
   }
 
+  /** "3:12 PM" — the time of an instant, in the reader's own zone. */
+  formatTime(iso: string | null | undefined): string {
+    if (!iso) {
+      return '';
+    }
+    const date = new Date(iso);
+    if (Number.isNaN(date.getTime())) {
+      return '';
+    }
+    return new Intl.DateTimeFormat(this.locale(), { timeStyle: 'short' }).format(date);
+  }
+
   formatDate(iso: string | null | undefined): string {
     if (!iso) {
       return '';

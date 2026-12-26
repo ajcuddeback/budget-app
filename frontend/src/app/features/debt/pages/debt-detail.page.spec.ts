@@ -984,6 +984,37 @@ describe('DebtDetailPage', () => {
     expect(root.querySelector('dialog [role="alert"]')).not.toBeNull();
   });
 
+  it('says a debt no bank keeps is kept by you, with Log a payment beside it (#174)', async () => {
+    const fixture = await render();
+    const line = (fixture.nativeElement as HTMLElement).querySelector(
+      '[data-testid="debt-by-hand"]',
+    );
+
+    expect(line?.textContent).toContain('Kept by you, not your bank.');
+    expect(line?.querySelector('button')?.textContent).toContain('Log a payment');
+  });
+
+  it('says an estimate is one and what keeps it current, and a viewer gets no action', async () => {
+    const estimated: Debt = { ...VISA, balanceSource: 'ESTIMATED', estimatedMonths: 3 };
+    const fixture = await render({ detail: detailOf(estimated), role: 'VIEWER' });
+    const line = (fixture.nativeElement as HTMLElement).querySelector(
+      '[data-testid="debt-by-hand"]',
+    );
+
+    expect(line?.textContent).toContain('An estimate, kept by you.');
+    expect(line?.querySelector('button')).toBeNull();
+  });
+
+  it('says nothing kept by hand for a debt its bank keeps', async () => {
+    const linked: Debt = { ...VISA, balanceSource: 'LINKED_STATEMENT' };
+    const fixture = await render({ detail: detailOf(linked) });
+
+    expect(
+      (fixture.nativeElement as HTMLElement).querySelector('[data-testid="debt-by-hand"]'),
+    ).toBeNull();
+    expect(text(fixture)).toContain('Updated from your bank on');
+  });
+
   it('offers to confirm an estimate, saying what it assumed', async () => {
     const estimated: Debt = {
       ...VISA,

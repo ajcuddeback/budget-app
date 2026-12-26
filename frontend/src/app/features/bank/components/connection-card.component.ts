@@ -1,10 +1,12 @@
-import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { ApiError } from '../../../core/api-error';
 import { DateOnlyPipe, DateTimePipe, MoneyPipe } from '../../../core/i18n/format.pipes';
+import { I18nService } from '../../../core/i18n/i18n.service';
 import { MessageKey } from '../../../core/i18n/messages';
 import { TranslatePipe } from '../../../core/i18n/t.pipe';
 import { ErrorAlertComponent } from '../../../shared/components/error-alert.component';
+import { CheckFormatters, checkedSaid, nextCheckSaid } from '../data/bank-check';
 import { BankConnection, BankLink, InvestmentLink } from '../data/bank.models';
 import {
   FLAG_KEY,
@@ -76,6 +78,20 @@ export class BankConnectionCardComponent {
       ]),
     ].join(', '),
   );
+  private readonly i18n = inject(I18nService);
+  private readonly formats: CheckFormatters = {
+    date: (iso) => this.i18n.formatDate(iso),
+    time: (iso) => this.i18n.formatTime(iso),
+  };
+
+  /** When Budget Owl last reached the bank, and when the schedule tries next (#174). */
+  protected readonly checked = computed(() =>
+    checkedSaid(this.connection().lastSuccessAt, this.formats, new Date()),
+  );
+  protected readonly nextCheck = computed(() =>
+    nextCheckSaid(this.connection().nextCheckAt, this.formats, new Date()),
+  );
+
   protected readonly detail = computed(() => statusDetail(this.connection()));
   protected readonly lastFailure = computed(() => lastFailureText(this.connection()));
   protected readonly blocked = computed(() => syncBlockedBy(this.connection()));

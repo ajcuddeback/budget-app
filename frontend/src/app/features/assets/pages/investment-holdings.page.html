@@ -36,7 +36,9 @@
         <span class="holding-amount" data-testid="invest-value">
           {{ valueText() ?? ('assets.noValueShort' | t) }}
         </span>
-        <span class="holding-label" data-testid="invest-source">{{ sourceText() }}</span>
+        @for (line of sourceText(); track $index) {
+          <span class="holding-label" data-testid="invest-source">{{ line }}</span>
+        }
       </p>
       @if (holdings()?.bankLinked) {
         <p class="card-note" data-testid="bank-note">{{ 'assets.invest.bankNote' | t }}</p>

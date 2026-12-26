@@ -77,7 +77,12 @@ describe('VehicleCardComponent', () => {
   const assets = { updateVehicle: vi.fn(), lookUpVin: vi.fn() };
 
   async function render(
-    options: { asset?: Asset; canWrite?: boolean; lookup?: VinLookupStatus | null } = {},
+    options: {
+      asset?: Asset;
+      canWrite?: boolean;
+      lookup?: VinLookupStatus | null;
+      openWith?: string;
+    } = {},
   ): Promise<ComponentFixture<VehicleCardComponent>> {
     assets.updateVehicle.mockReset();
     assets.lookUpVin.mockReset();
@@ -88,6 +93,7 @@ describe('VehicleCardComponent', () => {
     fixture.componentRef.setInput('asset', options.asset ?? CAR);
     fixture.componentRef.setInput('canWrite', options.canWrite ?? true);
     fixture.componentRef.setInput('lookup', options.lookup ?? null);
+    fixture.componentRef.setInput('openWith', options.openWith);
     await settle(fixture);
     return fixture;
   }
@@ -241,6 +247,21 @@ describe('VehicleCardComponent', () => {
     });
     expect(saved).toHaveBeenCalledWith(CAR);
     expect(text(fixture)).toContain('Details saved.');
+  });
+
+  it('opens the form with Estimate its value ticked, arriving from the Assets list (#173)', async () => {
+    const fixture = await render({ asset: BARE, openWith: 'estimate' });
+
+    expect(root(fixture).querySelector<HTMLInputElement>('#vehicle-estimate')?.checked).toBe(true);
+    expect(root(fixture).querySelector('#vehicle-vin')).not.toBeNull();
+  });
+
+  it('opens the form unticked from Edit, and never for a viewer (#173)', async () => {
+    const fixture = await render({ asset: BARE, openWith: 'edit' });
+    expect(root(fixture).querySelector<HTMLInputElement>('#vehicle-estimate')?.checked).toBe(false);
+
+    const viewer = await render({ asset: BARE, openWith: 'estimate', canWrite: false });
+    expect(root(viewer).querySelector('#vehicle-vin')).toBeNull();
   });
 
   it('needs what was paid and when before it will estimate', async () => {
