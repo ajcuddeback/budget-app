@@ -28,6 +28,7 @@ import tools.jackson.databind.json.JsonMapper;
  * debt counted from its ledger and from a payment row at once.
  */
 @DisplayNameGeneration(DisplayNameGenerator.ReplaceUnderscores.class)
+@CoversMoneyWrites("DebtService#addCard")
 class CardIT extends ApiTestBase {
 
     private static final JsonMapper JSON = JsonMapper.builder().build();

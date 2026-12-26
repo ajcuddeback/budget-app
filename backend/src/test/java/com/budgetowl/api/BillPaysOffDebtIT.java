@@ -11,6 +11,7 @@ import org.junit.jupiter.api.Test;
 
 /** "This bill pays off a debt": the debt created or linked from the bill, in one save. */
 @DisplayNameGeneration(DisplayNameGenerator.ReplaceUnderscores.class)
+@CoversMoneyWrites({"BillDebts#create", "BillDebts#update", "DebtService#linkToBill"})
 class BillPaysOffDebtIT extends ApiTestBase {
 
     private static final String TODAY = LocalDate.now(ZoneOffset.UTC).toString();

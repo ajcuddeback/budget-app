@@ -19,6 +19,7 @@ import org.springframework.beans.factory.annotation.Autowired;
  * line back.
  */
 @DisplayNameGeneration(DisplayNameGenerator.ReplaceUnderscores.class)
+@CoversMoneyWrites("AssetSaleService#sell")
 class AssetSaleNetWorthHistoryIT extends ApiTestBase {
 
     private static final LocalDate TODAY = LocalDate.now(ZoneOffset.UTC);

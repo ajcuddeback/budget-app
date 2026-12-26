@@ -33,6 +33,7 @@ import tools.jackson.databind.json.JsonMapper;
  */
 @DisplayNameGeneration(DisplayNameGenerator.ReplaceUnderscores.class)
 @Import(DemoFixtureIT.DemoClock.class)
+@CoversMoneyWrites("DebtPastBalanceService#add")
 class DebtPastBalanceIT extends ApiTestBase {
 
     private static final Instant TODAY = Instant.parse("2026-08-20T12:00:00Z");

@@ -34,7 +34,12 @@ they hang off one flush hook that no path can forget.
    states its consumers, or in the short, reasoned list of writes that move no money. The writes are
    the ledger, transfers, debt payments and debts with their anchors, bill occurrences, paychecks
    received, goal contributions, envelope entries, the import ledger's bulk writes, the feed move,
-   and the money entities a flush writes.
+   the card's payments, allocations and planned-extra counts, planned extras, and the money
+   entities a flush writes (debts, goal contributions and envelope entries among them). A path is
+   any writing `@Transactional` entry, any listener, **any method that opens a transaction by hand
+   (`TransactionTemplate`) and any scheduled job**, and what a lambda in it calls is followed (the
+   security review of phase 2, F2). An IT named for a write must exist and claim it
+   (`@CoversMoneyWrites`), so the list cannot name a test that does not cover it.
 2. **A bill marked paid automatically pays down the debt behind it when that is certain.** One rule
    decides it (`PlanLinkDebts.paidAutomatically`): an installment debt in the plan, in the base
    currency, kept by hand (not a card), a date that was due, no payment answering it, and nothing

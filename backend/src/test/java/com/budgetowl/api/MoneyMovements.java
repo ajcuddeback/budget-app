@@ -216,6 +216,14 @@ public final class MoneyMovements {
         reasons.put("RuleService#undo", "takes back what RuleService#apply categorised");
         reasons.put("TagService#delete", "removes a tag from rows; touches only their version");
         reasons.put("TagService#merge", "re-tags rows; touches only their version");
+        reasons.put(
+                "PlannedExtraService#create",
+                "a planned extra is a planning figure: no money moves until a payment counts"
+                        + " toward it (PlannedExtrasIT)");
+        reasons.put("PlannedExtraService#update", "the planning figure's amount or month");
+        reasons.put(
+                "PlannedExtraService#delete",
+                "the planning figure goes; payments that counted toward it keep their money");
         return Collections.unmodifiableMap(reasons);
     }
 
@@ -299,7 +307,9 @@ public final class MoneyMovements {
                     paysTheMortgageBill(
                                     row("a synced row named like the mortgage bill marks it paid")
                                             .gap("G1")
-                                            .covers("BillAutoMark#onSynced")
+                                            .covers(
+                                                    "BillAutoMark#onSynced",
+                                                    "BillAutoMark#afterPairing")
                                             .perform(
                                                     world -> {
                                                         UUID row =
@@ -1285,6 +1295,16 @@ public final class MoneyMovements {
         its.put("BankSyncWriter#write", "BankSyncIT, BankRowIT");
         its.put("BankLoanRecorder#record", "BankLoanIT");
         its.put("BankPairService#undo", "BankPairIT");
+        // Programmatic transactions (#176 review, F2): the sync and what runs after it.
+        its.put("BankSyncService#syncNow", "BankSyncIT, BankRowIT: a sync writes the bank's rows");
+        its.put(
+                "BankLinkService#save",
+                "BankSyncIT: saving the links syncs at once, which writes the bank's rows");
+        its.put(
+                "BankPairService#afterSync",
+                "BankPairIT: card payments and transfers paired after a sync");
+        its.put("BankPairService#pairAutomatically", "BankPairIT");
+        its.put("BankPairService#answer", "BankPairIT: Which account paid this? answered");
         // #176 phase 2: a card-held debt's payment that moves money is a card payment.
         its.put("CardHeldDebtPayments#log", "CardPathsSettleIT (G3)");
         // Imports.
@@ -1336,6 +1356,9 @@ public final class MoneyMovements {
                         + " the Debt, Planner and Net worth figures; no account");
         its.put("DebtPastBalanceService#add", "DebtPastBalanceIT");
         its.put("DebtTermsHistoryService#remove", "BillAndDebtTermsIT");
+        its.put(
+                "DebtTermsHistoryService#replaceFrom",
+                "BillAndDebtTermsIT: new terms from a month change the debt's figures, no account");
         its.put("DebtPaymentService#on(Deleting)", "PaidDownOnceIT (review L2)");
         its.put("BillDebts#create", "BillPaysOffDebtIT");
         its.put("BillDebts#update", "BillPaysOffDebtIT");

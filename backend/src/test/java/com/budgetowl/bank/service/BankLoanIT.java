@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.budgetowl.api.ApiClient;
 import com.budgetowl.api.ApiResponse;
+import com.budgetowl.api.CoversMoneyWrites;
 import com.budgetowl.debt.service.DebtService;
 import java.math.BigDecimal;
 import java.sql.Connection;
@@ -26,6 +27,7 @@ import org.springframework.transaction.support.TransactionTemplate;
  * A loan at the bank tracked as a debt (#165, rule 32b, ADR-0078): each sync records what the bank
  * says is owed as the debt's balance for its day, through the debt's own anchor, and never a row.
  */
+@CoversMoneyWrites("BankLoanRecorder#record")
 class BankLoanIT extends BankTestBase {
 
     private static final String LOAN = "loan1";

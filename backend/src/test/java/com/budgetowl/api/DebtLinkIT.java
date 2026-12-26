@@ -29,6 +29,10 @@ import tools.jackson.databind.json.JsonMapper;
  * extra, asks once whether to count the extra toward it.
  */
 @DisplayNameGeneration(DisplayNameGenerator.ReplaceUnderscores.class)
+@CoversMoneyWrites({
+    "BillMatchInbox#markPaid(UUID, UUID, UUID, LocalDate, Boolean)",
+    "PlanLinkService#attachToBill(UUID, UUID, UUID, LocalDate, boolean, boolean, PlannedExtraPart)"
+})
 class DebtLinkIT extends ImportApiTestBase {
 
     private static final JsonMapper JSON = JsonMapper.builder().build();

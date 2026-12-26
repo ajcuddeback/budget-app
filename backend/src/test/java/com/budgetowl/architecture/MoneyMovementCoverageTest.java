@@ -2,14 +2,23 @@ package com.budgetowl.architecture;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.budgetowl.api.CoversMoneyWrites;
 import com.budgetowl.api.MoneyMovements;
 import com.budgetowl.bill.domain.BillOccurrence;
 import com.budgetowl.bill.persistence.BillOccurrenceRepository;
+import com.budgetowl.card.persistence.CardItemPaymentRepository;
+import com.budgetowl.card.persistence.CardPaymentGroupRepository;
+import com.budgetowl.card.persistence.CardSettlementAllocationRepository;
+import com.budgetowl.debt.domain.Debt;
 import com.budgetowl.debt.domain.DebtPayment;
+import com.budgetowl.debt.persistence.CardPaymentExtraRepository;
 import com.budgetowl.debt.persistence.DebtAnchorRepository;
 import com.budgetowl.debt.persistence.DebtPaymentRepository;
+import com.budgetowl.debt.persistence.DebtPlannedExtraRepository;
 import com.budgetowl.debt.persistence.DebtRepository;
+import com.budgetowl.envelope.domain.EnvelopeEntry;
 import com.budgetowl.envelope.persistence.EnvelopeEntryRepository;
+import com.budgetowl.goal.domain.GoalContribution;
 import com.budgetowl.goal.persistence.GoalContributionRepository;
 import com.budgetowl.imports.persistence.ImportLedgerRepository;
 import com.budgetowl.income.domain.IncomeReceipt;
@@ -87,7 +96,14 @@ class MoneyMovementCoverageTest {
                     IncomeReceiptRepository.class.getName(),
                     GoalContributionRepository.class.getName(),
                     EnvelopeEntryRepository.class.getName(),
-                    ImportLedgerRepository.class.getName());
+                    ImportLedgerRepository.class.getName(),
+                    // The card's side (#176 review, F2): what a card payment paid, its parts and
+                    // allocations, and the planned extras a payment counts toward.
+                    CardItemPaymentRepository.class.getName(),
+                    CardPaymentGroupRepository.class.getName(),
+                    CardSettlementAllocationRepository.class.getName(),
+                    CardPaymentExtraRepository.class.getName(),
+                    DebtPlannedExtraRepository.class.getName());
 
     /** Writes through {@code JdbcTemplate}, by {@code Class#method}. */
     private static final Set<String> JDBC_SINKS =
@@ -102,7 +118,10 @@ class MoneyMovementCoverageTest {
                     Transaction.class.getName(),
                     DebtPayment.class.getName(),
                     BillOccurrence.class.getName(),
-                    IncomeReceipt.class.getName());
+                    IncomeReceipt.class.getName(),
+                    Debt.class.getName(),
+                    GoalContribution.class.getName(),
+                    EnvelopeEntry.class.getName());
 
     private static final Set<String> TRANSFER_WRITES = Set.of("create", "pair");
 
@@ -126,11 +145,19 @@ class MoneyMovementCoverageTest {
                         .importPackages(root);
         Set<String> found = new TreeSet<>();
         for (JavaClass owner : classes) {
-            if (!owner.getPackageName().endsWith(".service")) {
-                continue;
-            }
+            boolean service = owner.getPackageName().endsWith(".service");
             for (JavaMethod method : owner.getMethods()) {
-                boolean path = isEntryTransaction(owner, method) || isListener(method);
+                if (method.getModifiers().contains(JavaModifier.SYNTHETIC)) {
+                    continue;
+                }
+                // A programmatic transaction (TransactionTemplate) or a scheduled job is a path of
+                // its own wherever it lives (#176 review, F2): BankSyncService#sync, BillAutoMark's
+                // per-row work and BankPairService's pairing open theirs by hand.
+                boolean path =
+                        (service && (isEntryTransaction(owner, method) || isListener(method)))
+                                || isScheduled(method)
+                                || (!method.getModifiers().contains(JavaModifier.PRIVATE)
+                                        && opensATransaction(method, new java.util.HashSet<>()));
                 if (path && reaches(method, new java.util.HashSet<>(), 0)) {
                     found.add(nameOf(owner, method));
                 }
@@ -138,6 +165,42 @@ class MoneyMovementCoverageTest {
         }
         return found;
     }
+
+    /** Spring's {@code @Scheduled}: no caller, so a path of its own. */
+    private static boolean isScheduled(JavaMethod method) {
+        return method.isAnnotatedWith("org.springframework.scheduling.annotation.Scheduled");
+    }
+
+    /**
+     * It calls {@code TransactionTemplate#execute} or {@code #executeWithoutResult}, itself or
+     * through a method of its own class ({@code BillAutoMark#afterPairing} through its private
+     * {@code run}): the non-private method is the path, named as its callers know it.
+     */
+    private static boolean opensATransaction(JavaCodeUnit unit, Set<JavaCodeUnit> seen) {
+        if (!seen.add(unit)) {
+            return false;
+        }
+        for (JavaCodeUnitAccess<?> call : callsFrom(unit)) {
+            if (TEMPLATES.contains(call.getTargetOwner().getName())
+                    && (call.getName().equals("execute")
+                            || call.getName().equals("executeWithoutResult"))) {
+                return true;
+            }
+            if (call.getTargetOwner().equals(unit.getOwner())) {
+                for (JavaCodeUnit target : resolve(call)) {
+                    if (opensATransaction(target, seen)) {
+                        return true;
+                    }
+                }
+            }
+        }
+        return false;
+    }
+
+    private static final Set<String> TEMPLATES =
+            Set.of(
+                    "org.springframework.transaction.support.TransactionTemplate",
+                    "org.springframework.transaction.support.TransactionOperations");
 
     /**
      * {@code Class#method}, or {@code Class#method(Type, …)} with the parameters' simple names when
@@ -202,10 +265,24 @@ class MoneyMovementCoverageTest {
         return found;
     }
 
-    /** Method calls and method references alike: {@code forEach(this::save)} is a call. */
+    /**
+     * Method calls and method references alike: {@code forEach(this::save)} is a call. So is what a
+     * lambda written in the unit calls ({@code own.execute(status -> repository.save(row))}): javac
+     * compiles it to a synthetic {@code lambda$<unit>$<n>} of the same class, which is followed as
+     * part of the unit (F2).
+     */
     private static List<JavaCodeUnitAccess<?>> callsFrom(JavaCodeUnit unit) {
         List<JavaCodeUnitAccess<?>> calls = new ArrayList<>(unit.getMethodCallsFromSelf());
         calls.addAll(unit.getMethodReferencesFromSelf());
+        if (!unit.getName().startsWith("lambda$")) {
+            String prefix = "lambda$" + unit.getName() + "$";
+            for (JavaMethod lambda : unit.getOwner().getMethods()) {
+                if (lambda.getName().startsWith(prefix)) {
+                    calls.addAll(lambda.getMethodCallsFromSelf());
+                    calls.addAll(lambda.getMethodReferencesFromSelf());
+                }
+            }
+        }
         return calls;
     }
 
@@ -267,6 +344,49 @@ class MoneyMovementCoverageTest {
 
         assertThat(stale)
                 .as("named in MoneyMovements, but no longer a @Transactional write: remove it")
+                .isEmpty();
+    }
+
+    @Test
+    void every_it_named_for_a_write_exists_and_claims_it() throws ClassNotFoundException {
+        JavaClasses tests =
+                new ClassFileImporter()
+                        .withImportOption(ImportOption.Predefined.ONLY_INCLUDE_TESTS)
+                        .importPackages("com.budgetowl");
+        Map<String, String> bySimpleName = new HashMap<>();
+        for (JavaClass test : tests) {
+            bySimpleName.put(test.getSimpleName(), test.getName());
+        }
+        java.util.regex.Pattern itName =
+                java.util.regex.Pattern.compile("\\b([A-Z][A-Za-z0-9]*IT)\\b");
+        List<String> problems = new ArrayList<>();
+        for (Map.Entry<String, String> entry : MoneyMovements.COVERED_BY_THEIR_OWN_IT.entrySet()) {
+            java.util.regex.Matcher found = itName.matcher(entry.getValue());
+            boolean any = false;
+            while (found.find()) {
+                any = true;
+                String name = found.group(1);
+                String type = bySimpleName.get(name);
+                if (type == null) {
+                    problems.add(entry.getKey() + " names " + name + ", which does not exist");
+                    continue;
+                }
+                CoversMoneyWrites claims =
+                        Class.forName(type).getAnnotation(CoversMoneyWrites.class);
+                if (claims == null || !List.of(claims.value()).contains(entry.getKey())) {
+                    problems.add(
+                            name + " does not claim " + entry.getKey() + " (@CoversMoneyWrites)");
+                }
+            }
+            if (!any) {
+                problems.add(entry.getKey() + " names no IT");
+            }
+        }
+
+        assertThat(problems)
+                .as(
+                        "every write MoneyMovements.COVERED_BY_THEIR_OWN_IT names an IT for is"
+                                + " claimed by that IT's @CoversMoneyWrites")
                 .isEmpty();
     }
 

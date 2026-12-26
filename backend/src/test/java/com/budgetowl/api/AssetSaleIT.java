@@ -33,6 +33,7 @@ import tools.jackson.databind.json.JsonMapper;
  * <p>The accounts these tests create are in GBP with an opening balance of 100.
  */
 @DisplayNameGeneration(DisplayNameGenerator.ReplaceUnderscores.class)
+@CoversMoneyWrites({"AssetSaleService#sell", "AssetSaleService#undoSale"})
 class AssetSaleIT extends ApiTestBase {
 
     private static final JsonMapper JSON = JsonMapper.builder().build();

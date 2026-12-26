@@ -33,6 +33,7 @@ import tools.jackson.databind.json.JsonMapper;
  * paid twice by two lump sums racing, a payment changed on the debt's side alone.
  */
 @DisplayNameGeneration(DisplayNameGenerator.ReplaceUnderscores.class)
+@CoversMoneyWrites("DebtService#addCard")
 class CardPaymentIT extends ApiTestBase {
 
     private static final JsonMapper JSON = JsonMapper.builder().build();

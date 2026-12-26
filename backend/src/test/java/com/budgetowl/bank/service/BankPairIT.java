@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import com.budgetowl.api.ApiClient;
 import com.budgetowl.api.ApiResponse;
 import com.budgetowl.api.BankPairRoutes;
+import com.budgetowl.api.CoversMoneyWrites;
 import com.budgetowl.bankpair.service.BankPairService;
 import java.math.BigDecimal;
 import java.util.ArrayList;
@@ -22,6 +23,12 @@ import tools.jackson.databind.json.JsonMapper;
  * Card payments and transfers matched between bank-linked accounts after a sync (ADR-0082,
  * bank-connections.md rule 28c): over real HTTP, with the fake bank.
  */
+@CoversMoneyWrites({
+    "BankPairService#afterSync",
+    "BankPairService#answer",
+    "BankPairService#pairAutomatically",
+    "BankPairService#undo"
+})
 class BankPairIT extends BankTestBase {
 
     private static final JsonMapper JSON = JsonMapper.builder().build();

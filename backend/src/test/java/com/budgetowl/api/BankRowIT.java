@@ -24,6 +24,12 @@ import tools.jackson.databind.json.JsonMapper;
 
 /** "Use the bank's row" (rule 30 of docs/features/bank-connections.md), action by action. */
 @DisplayNameGeneration(DisplayNameGenerator.ReplaceUnderscores.class)
+@CoversMoneyWrites({
+    "BankSyncService#syncNow",
+    "BankSyncWriter#write",
+    "IncomeService#receive(UUID, UUID, LocalDate, String, UUID, Boolean, boolean, String)",
+    "PlanLinkService#markBillPaidFromBankRow"
+})
 class BankRowIT extends ApiTestBase {
 
     private static final JsonMapper JSON = JsonMapper.builder().build();

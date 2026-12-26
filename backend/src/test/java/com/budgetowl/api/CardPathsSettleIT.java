@@ -24,6 +24,7 @@ import tools.jackson.databind.json.JsonMapper;
  * </ul>
  */
 @DisplayNameGeneration(DisplayNameGenerator.ReplaceUnderscores.class)
+@CoversMoneyWrites("CardHeldDebtPayments#log")
 class CardPathsSettleIT extends ApiTestBase {
 
     private static final JsonMapper JSON = JsonMapper.builder().build();

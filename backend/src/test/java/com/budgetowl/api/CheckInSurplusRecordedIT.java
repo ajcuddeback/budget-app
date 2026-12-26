@@ -17,6 +17,12 @@ import tools.jackson.databind.JsonNode;
  * payment.
  */
 @DisplayNameGeneration(DisplayNameGenerator.ReplaceUnderscores.class)
+@CoversMoneyWrites({
+    "DebtPaymentService#logFromCheckIn(UUID, UUID, Money)",
+    "DebtPaymentService#logFromCheckIn(UUID, UUID, Money, UUID)",
+    "GoalService#contributeFromCheckIn(UUID, UUID, Money)",
+    "GoalService#contributeFromCheckIn(UUID, UUID, Money, UUID)"
+})
 class CheckInSurplusRecordedIT extends CheckInTestBase {
 
     @Test

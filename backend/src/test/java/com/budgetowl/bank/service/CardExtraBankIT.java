@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.budgetowl.api.ApiClient;
 import com.budgetowl.api.ApiResponse;
+import com.budgetowl.api.CoversMoneyWrites;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.YearMonth;
@@ -18,6 +19,7 @@ import tools.jackson.databind.json.JsonMapper;
  * debt has a planned extra open that month (#172): Yes counts the extra toward it, Stop counting
  * this takes it back, and neither moves a balance. Over real HTTP, with the fake bank.
  */
+@CoversMoneyWrites("CardPaymentExtras#answer")
 class CardExtraBankIT extends BankTestBase {
 
     private static final JsonMapper JSON = JsonMapper.builder().build();

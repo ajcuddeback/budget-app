@@ -24,6 +24,7 @@ import org.junit.jupiter.params.provider.MethodSource;
  * touched, and that authorization holds on every route under both transports.
  */
 @DisplayNameGeneration(DisplayNameGenerator.ReplaceUnderscores.class)
+@CoversMoneyWrites({"GoalService#correct", "GoalService#removeContribution"})
 class GoalIT extends ApiTestBase {
 
     private static final LocalDate TODAY = LocalDate.now(ZoneOffset.UTC);

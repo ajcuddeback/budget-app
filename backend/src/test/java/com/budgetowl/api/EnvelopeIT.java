@@ -19,6 +19,12 @@ import org.junit.jupiter.params.provider.MethodSource;
  * envelopes.
  */
 @DisplayNameGeneration(DisplayNameGenerator.ReplaceUnderscores.class)
+@CoversMoneyWrites({
+    "EnvelopeService#deleteEntry",
+    "EnvelopeService#logEntry",
+    "EnvelopeService#recordInto",
+    "EnvelopeService#updateEntry"
+})
 class EnvelopeIT extends ApiTestBase {
 
     private static final String AUGUST = "2026-08";

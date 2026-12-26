@@ -20,6 +20,7 @@ import tools.jackson.databind.JsonNode;
  * (CLAUDE.md rule 13).
  */
 @DisplayNameGeneration(DisplayNameGenerator.ReplaceUnderscores.class)
+@CoversMoneyWrites({"BillService#recordFromCheckIn", "CheckInService#complete"})
 class CheckInMarkPaidIT extends CheckInTestBase {
 
     private static final String DUE = "2026-08-19";

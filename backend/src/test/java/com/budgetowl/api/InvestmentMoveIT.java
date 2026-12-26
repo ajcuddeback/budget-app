@@ -30,6 +30,7 @@ import tools.jackson.databind.json.JsonMapper;
  * CLAUDE.md rule 13 and "value stays honest, never double counted".
  */
 @DisplayNameGeneration(DisplayNameGenerator.ReplaceUnderscores.class)
+@CoversMoneyWrites({"InvestmentMoveService#undo(UUID, UUID, UUID)", "InvestmentMoveService#unfile"})
 class InvestmentMoveIT extends ApiTestBase {
 
     private static final JsonMapper JSON = JsonMapper.builder().build();

@@ -25,6 +25,12 @@ import tools.jackson.databind.json.JsonMapper;
  * attaching links, it never writes a second transaction (CLAUDE.md rule 13).
  */
 @DisplayNameGeneration(DisplayNameGenerator.ReplaceUnderscores.class)
+@CoversMoneyWrites({
+    "PlanLinkService#attach",
+    "PlanLinkService#attachToBill(UUID, UUID, UUID, LocalDate, boolean, boolean)",
+    "PlanLinkService#attachToIncome",
+    "PlanLinkService#detach"
+})
 class PlanLinkIT extends ImportApiTestBase {
 
     private static final JsonMapper JSON = JsonMapper.builder().build();

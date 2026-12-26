@@ -18,6 +18,7 @@ import org.junit.jupiter.api.Test;
  * and net worth counts the debt whatever it is held at.
  */
 @DisplayNameGeneration(DisplayNameGenerator.ReplaceUnderscores.class)
+@CoversMoneyWrites("DebtService#update")
 class DebtHeldAtIT extends ApiTestBase {
 
     private static final LocalDate TODAY = LocalDate.now(ZoneOffset.UTC);

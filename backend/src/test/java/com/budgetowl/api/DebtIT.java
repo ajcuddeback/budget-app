@@ -31,6 +31,15 @@ import tools.jackson.databind.node.ObjectNode;
  * behave as ADR-0035 says.
  */
 @DisplayNameGeneration(DisplayNameGenerator.ReplaceUnderscores.class)
+@CoversMoneyWrites({
+    "DebtService#archive",
+    "DebtService#confirmBalance",
+    "DebtService#create",
+    "DebtService#delete",
+    "DebtService#unarchive",
+    "DebtService#update",
+    "PayoffPlanService#update"
+})
 class DebtIT extends ApiTestBase {
 
     private static final String TODAY = LocalDate.now(ZoneOffset.UTC).toString();

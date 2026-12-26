@@ -52,6 +52,7 @@ class MoneyMovementMatrixIT extends ApiTestBase {
     @Autowired private ReportTestBase.MovableClock clock;
     @Autowired private NetWorthHistoryJob history;
     @Autowired private BillAutoMark autoMark;
+    @Autowired private com.budgetowl.bankpair.service.BankPairService pairs;
 
     private Rich world;
 
@@ -562,7 +563,17 @@ class MoneyMovementMatrixIT extends ApiTestBase {
                     amount,
                     payeeId,
                     "sfin1:" + String.format("%064d", ++synced));
-            autoMark.onSynced(new BankRowsWritten(household, List.of(row)));
+            // The sync's own path (#176 review, F2): the writer's event, which waits for pairing,
+            // then pairing, then the bill matcher, as BankSyncService runs them.
+            autoMark.onSynced(new BankRowsWritten(household, List.of(row), true));
+            UUID owner =
+                    jdbc.queryForObject(
+                            "SELECT user_id FROM household_members WHERE household_id = ?"
+                                    + " AND role = 'OWNER' ORDER BY created_at LIMIT 1",
+                            UUID.class,
+                            household);
+            pairs.afterSync(household, null, owner);
+            autoMark.afterPairing(household, List.of(row));
             return row;
         }
 

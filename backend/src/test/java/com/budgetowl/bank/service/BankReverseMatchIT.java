@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.budgetowl.api.ApiClient;
 import com.budgetowl.api.ApiResponse;
+import com.budgetowl.api.CoversMoneyWrites;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
@@ -17,6 +18,7 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
 /** The bank's row arrived first, and the same money was then recorded another way (rule 22a). */
+@CoversMoneyWrites("BankMatchService#answer")
 class BankReverseMatchIT extends BankTestBase {
 
     private static final JsonMapper JSON = JsonMapper.builder().build();

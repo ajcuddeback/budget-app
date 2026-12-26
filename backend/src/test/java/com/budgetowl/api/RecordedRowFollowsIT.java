@@ -17,6 +17,7 @@ import org.junit.jupiter.api.Test;
  * never disagree. What cannot follow is refused, saying where to change it.
  */
 @DisplayNameGeneration(DisplayNameGenerator.ReplaceUnderscores.class)
+@CoversMoneyWrites({"GoalService#on", "IncomeService#on"})
 class RecordedRowFollowsIT extends ApiTestBase {
 
     private static final LocalDate TODAY = LocalDate.now(ZoneOffset.UTC);

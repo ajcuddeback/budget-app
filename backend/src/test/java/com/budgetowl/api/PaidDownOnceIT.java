@@ -24,6 +24,10 @@ import tools.jackson.databind.json.JsonMapper;
  * same moment; and undoing one never takes back the other's.
  */
 @DisplayNameGeneration(DisplayNameGenerator.ReplaceUnderscores.class)
+@CoversMoneyWrites({
+    "DebtPaymentService#on(Deleting)",
+    "PlanLinkService#attachToBillPayingWhenCertain"
+})
 class PaidDownOnceIT extends ApiTestBase {
 
     private static final JsonMapper JSON = JsonMapper.builder().build();
