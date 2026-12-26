@@ -2972,9 +2972,9 @@
     "name": "log-a-debt-payment--already-recorded",
     "file": "userguide/images/log-a-debt-payment--already-recorded.png",
     "guide": "log-a-debt-payment",
-    "caption": "Above Record it in the Log a payment to Car loan window: Budget Owl already recorded $342.00 for the Aug 5, 2026 payment, on Aug 5, 2026, when its bill was paid. Record this only if you made another payment. Under it, an unticked box, This is another payment.",
+    "caption": "Above Record it in the Log a payment to Car loan window: This debt's bill already recorded $342.00 for the Aug 5, 2026 payment, paid on Aug 5, 2026. On the next line: Tick “This is another payment” only if you really made a second payment. Under it, an unticked box, This is another payment.",
     "capturedAt": "2026-12-26",
-    "commit": "2149f9a9",
+    "commit": "6886625d",
     "viewport": "1280x720"
   },
   {

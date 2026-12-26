@@ -2255,7 +2255,11 @@ item links to it. Bills, envelopes and paychecks did this first; manual debt pay
     bill paid by the bank's row, and nothing asked. Another household's bill date or payment, alone
     or mixed with one's own, is `404` on all three. Both clients say what Yes did, as *Same one*
     does: *"Counted as the Dec 19, 2026 payment."*, with **Undo** beside it (the claim's delete),
-    then *"Undone."*. No says nothing more.
+    then *"Undone."*. No says nothing more. The Undo lasts until the next answer or leaving the page.
+    **No client offers No's undo** (the payment's delete): the debt page has no payment Delete, so
+    the user guide (`keep-a-loan-your-bank-cant-sync.md`) takes the bill's payment back through
+    Correct this → Mark as due, then Mark paid with the debt box unticked. The held question's
+    *Yes, record it* has no client undo either, and the guide sends it the same way.
   - **Deleting the hand payment, taking back its claim, or editing it off the date (M2, N1, N2).**
     For each held date **the payment claimed or may have claimed** (worked out before it is
     deleted or edited) that has no payment: when no other hand payment claims it or may, the bank's
