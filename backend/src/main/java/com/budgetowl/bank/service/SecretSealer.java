@@ -212,6 +212,40 @@ public final class SecretSealer {
     }
 
     /**
+     * Whether a stored credential opens under the key it names, without ever making it a {@code
+     * String}: the plaintext stays in a buffer that is zeroed before this returns (#174). For a
+     * check of a connection's state, where only the answer is needed. False for a key this server
+     * does not hold, and for a secret altered or moved to another row; {@link #opens(String)} tells
+     * the two apart.
+     */
+    public boolean canOpen(SealedSecret sealed, SecretContext context) {
+        Objects.requireNonNull(sealed, "sealed");
+        Objects.requireNonNull(context, "context");
+        Optional<Key> key =
+                current.filter(k -> k.id().equals(sealed.keyId()))
+                        .or(() -> previous.filter(k -> k.id().equals(sealed.keyId())));
+        byte[] nonce = sealed.nonce();
+        if (key.isEmpty() || nonce.length != NONCE_BYTES) {
+            return false;
+        }
+        byte[] plaintext = null;
+        try {
+            plaintext =
+                    cipher(Cipher.DECRYPT_MODE, key.get(), nonce, context)
+                            .doFinal(sealed.ciphertext());
+            return true;
+        } catch (AEADBadTagException altered) {
+            return false;
+        } catch (GeneralSecurityException impossible) {
+            throw new IllegalStateException("AES-256-GCM is unavailable");
+        } finally {
+            if (plaintext != null) {
+                Arrays.fill(plaintext, (byte) 0);
+            }
+        }
+    }
+
+    /**
      * The same credential under the current key with a fresh nonce, or empty when it is already
      * there (or there is no current key), so running a rotation twice changes nothing.
      */

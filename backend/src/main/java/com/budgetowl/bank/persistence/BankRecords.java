@@ -249,11 +249,12 @@ public class BankRecords {
 
     // ------------------------------------------------------------------------ the instance
 
-    /** This database's marker, made on first use (and again after a restore, which loses it). */
     /**
-     * The instance's restore marker as stored, without making one: a read the live state of a
-     * connection can take inside a read-only transaction (#174). None means it was never made, or
-     * the database was restored to before it was.
+     * This database's restore marker as it is stored, or none. Only reads, so a check of a
+     * connection's state may call it inside a read-only transaction (#174); a check never makes
+     * one. None means no connection has been made, reconnected or resumed since this database was
+     * created or restored (a backup leaves the marker out), and every connection then reads as
+     * suspended by a restore (rule 4b).
      */
     public Optional<UUID> storedRestoreMarker() {
         return jdbc
@@ -262,6 +263,11 @@ public class BankRecords {
                 .findFirst();
     }
 
+    /**
+     * This database's restore marker, made if there is none: by connect, reconnect or resume, which
+     * stamp it on the connection; never by a check. A restore loses it (a backup leaves it out), so
+     * a restored database makes a new one and every older connection stops matching.
+     */
     public UUID restoreMarker() {
         jdbc.update(
                 "INSERT INTO instance_restore_marker (id, marker) VALUES (1, ?)"

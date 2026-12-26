@@ -7,6 +7,7 @@ import com.budgetowl.bank.domain.BankAccountLink;
 import com.budgetowl.bank.domain.BankConnection;
 import com.budgetowl.bank.persistence.BankAccountLinkRepository;
 import com.budgetowl.bank.persistence.BankConnectionRepository;
+import com.budgetowl.bank.persistence.BankRecords;
 import com.budgetowl.bank.persistence.PendingMatchRepository;
 import com.budgetowl.common.Money;
 import com.budgetowl.transaction.persistence.TransactionRepository;
@@ -15,6 +16,7 @@ import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -28,6 +30,7 @@ public class BankAccountFeed implements AccountBankFeed {
     private final PendingMatchRepository matches;
     private final TransactionRepository transactions;
     private final ConnectionState state;
+    private final BankRecords records;
     private final Clock clock;
 
     public BankAccountFeed(
@@ -36,8 +39,10 @@ public class BankAccountFeed implements AccountBankFeed {
             PendingMatchRepository matches,
             TransactionRepository transactions,
             ConnectionState state,
+            BankRecords records,
             Clock clock) {
         this.state = state;
+        this.records = records;
         this.links = links;
         this.connections = connections;
         this.matches = matches;
@@ -61,8 +66,14 @@ public class BankAccountFeed implements AccountBankFeed {
         accounts.forEach(account -> byId.put(account.id(), account));
         Map<UUID, AccountBank> found = new HashMap<>();
         Map<UUID, Boolean> failingByConnection = new HashMap<>();
-        for (BankAccountLink link :
-                links.findAllByHouseholdIdAndAccountIdIn(householdId, byId.keySet())) {
+        List<BankAccountLink> linkedHere =
+                links.findAllByHouseholdIdAndAccountIdIn(householdId, byId.keySet());
+        if (linkedHere.isEmpty()) {
+            return found;
+        }
+        // Read once for every connection.
+        Optional<UUID> marker = records.storedRestoreMarker();
+        for (BankAccountLink link : linkedHere) {
             Account account = byId.get(link.accountId());
             BankConnection connection =
                     connections
@@ -72,7 +83,7 @@ public class BankAccountFeed implements AccountBankFeed {
             boolean failing =
                     failingByConnection.computeIfAbsent(
                             connection.id(),
-                            id -> state.check(connection, clock.instant()).failing());
+                            id -> state.check(connection, marker, clock.instant()).failing());
             int open = Math.toIntExact(matches.countByHouseholdIdAndLinkId(householdId, link.id()));
             Money balance = link.bankBalance(account.currency()).orElse(null);
             LocalDate asOfDate = null;

@@ -238,6 +238,27 @@ class BankCheckIT extends BankTestBase {
     }
 
     @Test
+    void aRestoredDatabaseFailsEveryFigureAsBanksSaysAndNoReadMakesAMarker() {
+        Household home = seedHousehold();
+        Linked linked = linkBoth(home, home.owner());
+        allSay(home, linked, false, "OK");
+
+        jdbc.update("DELETE FROM instance_restore_marker");
+
+        allSay(home, linked, true, "SUSPENDED");
+        assertThat(count("instance_restore_marker")).as("reads never make the marker").isZero();
+        assertThat(syncNow(home.owner(), linked.connection()).stringField("code"))
+                .isEqualTo("connection-suspended");
+
+        ok(home.owner().post("/api/bank-connections/" + linked.connection() + "/resume", "{}"));
+
+        assertThat(count("instance_restore_marker")).isOne();
+        forgetQuota();
+        ok(syncNow(home.owner(), linked.connection()));
+        allSay(home, linked, false, "OK");
+    }
+
+    @Test
     void aPhoneReadsTheInvestmentsCheckWithItsBearerToken() {
         Household home = seedHousehold();
         Linked linked = linkBoth(home, home.owner());
