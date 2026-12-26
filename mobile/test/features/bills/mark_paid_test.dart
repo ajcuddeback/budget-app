@@ -529,14 +529,17 @@ void main() {
       await bills(
         tester,
         s,
-        prepare: (server) => server.transform = (path, body) {
-          if (path != '/api/bills' || body is! Map<String, Object?>) return null;
-          return {
-            ...body,
-            'content': [
-              for (final bill in body['content']! as List<Object?>)
-                carLoanBill(bill! as Map<String, Object?>, prompt: false),
-            ],
+        prepare: (server) {
+          debtsWithoutACard(server);
+          server.transform = (path, body) {
+            if (path != '/api/bills' || body is! Map<String, Object?>) return null;
+            return {
+              ...body,
+              'content': [
+                for (final bill in body['content']! as List<Object?>)
+                  carLoanBill(bill! as Map<String, Object?>, prompt: false),
+              ],
+            };
           };
         },
       );

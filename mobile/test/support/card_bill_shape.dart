@@ -61,3 +61,19 @@ void cardHeldBill(FixtureServer server) {
       return null;
     };
 }
+
+/// The debts list from the debt recording, for a test whose bill says the box does not apply
+/// (`debtPrompt` false) about a debt held at no card: Mark paid reads the debts to find a card,
+/// finds none, and offers Paid from as before. Keeps any intercept already set.
+void debtsWithoutACard(FixtureServer server) {
+  final before = server.intercept;
+  server.intercept = (method, uri, body) {
+    if (method == 'GET' && uri.path == '/api/debts') {
+      return (
+        status: 200,
+        body: fixtureBody('debt', state: 'plans', path: '/api/debts?includeArchived=false'),
+      );
+    }
+    return before?.call(method, uri, body);
+  };
+}
