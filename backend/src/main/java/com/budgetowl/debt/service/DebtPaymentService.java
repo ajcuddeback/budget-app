@@ -743,7 +743,7 @@ public class DebtPaymentService {
                                                                                 found)))));
         Set<UUID> lockedRows = links.lockTransactionsInOrder(toLock, household.id());
         Debt debt = lock(debtId, household.id());
-        DebtPayment payment = requirePayment(household.id(), debt.id(), paymentId);
+        DebtPayment payment = requirePaymentReadBefore(household.id(), debt.id(), paymentId);
         // The held dates it claims or may claim before the edit, read again under the debt's lock.
         Set<LocalDate> heldBefore = datesHeldFor(household.id(), debt, payment);
         requireHeldRowsLocked(household.id(), debt, heldBefore, lockedRows);
@@ -1233,7 +1233,7 @@ public class DebtPaymentService {
         UUID householdId = membership.household().id();
         Set<UUID> heldRows = lockHeldRowsFor(householdId, debtId, paymentId);
         Debt debt = lock(debtId, householdId);
-        DebtPayment payment = requirePayment(householdId, debt.id(), paymentId);
+        DebtPayment payment = requirePaymentReadBefore(householdId, debt.id(), paymentId);
         requireNotFromACardPayment(payment);
         // The dates this payment claims or may claim, worked out before it is gone (N1): only
         // those can be the bank's to record now. Any other held date is Needs you's to ask.
@@ -1410,7 +1410,7 @@ public class DebtPaymentService {
         UUID householdId = membership.household().id();
         Set<UUID> heldRows = lockHeldRowsFor(householdId, debtId, paymentId);
         Debt debt = lock(debtId, householdId);
-        DebtPayment payment = requirePayment(householdId, debt.id(), paymentId);
+        DebtPayment payment = requirePaymentReadBefore(householdId, debt.id(), paymentId);
         if (payment.claimedDueDate().isEmpty()) {
             throw new ConflictException(ErrorCode.CONFLICT, "this payment claims no bill date");
         }
@@ -2228,6 +2228,18 @@ public class DebtPaymentService {
     private DebtPayment requirePayment(UUID householdId, UUID debtId, UUID paymentId) {
         return payments.findOne(householdId, debtId, paymentId)
                 .orElseThrow(() -> new NotFoundException("no such payment"));
+    }
+
+    /**
+     * {@link #requirePayment} under the debt's lock for a payment this transaction read before it,
+     * to learn which rows to lock first ({@link #lockHeldRowsFor}, a correction's): read again as
+     * committed ({@link DebtLocks#readAgain}). Otherwise a delete racing an edit of the same
+     * payment would delete the instance read before the edit, fail its version check, and answer
+     * {@code 409 stale-version} for a payment it could delete, and a correction would not see that
+     * the payment was re-pointed meanwhile. One that is gone is a 404, as before.
+     */
+    private DebtPayment requirePaymentReadBefore(UUID householdId, UUID debtId, UUID paymentId) {
+        return locks.readAgain(requirePayment(householdId, debtId, paymentId));
     }
 
     /**
