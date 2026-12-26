@@ -273,7 +273,63 @@ public class BillMatchController {
             String currency,
             List<CardExtraResponse> cardExtras,
             List<CardPaymentAskResponse> cardPaymentAsks,
-            List<ClaimAskResponse> claimAsks) {}
+            List<ClaimAskResponse> claimAsks,
+            List<HeldAskResponse> heldAsks) {}
+
+    /**
+     * "Your bank paid {billName} {rowAmount} on {rowDate}. Record it on {debtName}?" (the review of
+     * 993b8a2f): the bank's row paid {@code dueDate} while a payment logged by hand held the debt's
+     * pay-down back, and nothing claims the date now. Answered at {@code POST
+     * /api/bill-matches/held/{occurrenceId}/record} (Yes; returns the payment, whose delete is the
+     * undo) or {@code .../leave} (No; records nothing). Absent from a server a release behind.
+     */
+    public record HeldAskResponse(
+            UUID occurrenceId,
+            UUID billId,
+            String billName,
+            LocalDate dueDate,
+            UUID debtId,
+            String debtName,
+            BigDecimal rowAmount,
+            LocalDate rowDate,
+            String currency) {
+
+        static HeldAskResponse of(PossibleClaimQuestions.HeldAsk ask) {
+            return new HeldAskResponse(
+                    ask.occurrenceId(),
+                    ask.billId(),
+                    ask.billName(),
+                    ask.dueDate(),
+                    ask.debtId(),
+                    ask.debtName(),
+                    ask.rowAmount().amount(),
+                    ask.rowDate(),
+                    ask.rowAmount().currency().getCurrencyCode());
+        }
+
+        @Override
+        public String toString() {
+            return "HeldAskResponse[" + occurrenceId + "]";
+        }
+    }
+
+    /**
+     * Yes, record it: the payment logged, for its Undo ({@code DELETE
+     * /api/debts/{id}/payments/{pid}}).
+     */
+    public record HeldRecordResponse(UUID paymentId) {}
+
+    @PostMapping("/api/bill-matches/held/{occurrenceId}/record")
+    @com.budgetowl.idempotency.web.Idempotent
+    HeldRecordResponse heldRecord(TransportAuthentication caller, @PathVariable UUID occurrenceId) {
+        return new HeldRecordResponse(claimQuestions.record(caller.userId(), occurrenceId));
+    }
+
+    @PostMapping("/api/bill-matches/held/{occurrenceId}/leave")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void heldLeave(TransportAuthentication caller, @PathVariable UUID occurrenceId) {
+        claimQuestions.leave(caller.userId(), occurrenceId);
+    }
 
     /**
      * "Was your {paymentAmount} payment on {paymentDate} the {dueDate} payment for {debtName}?"
@@ -319,18 +375,17 @@ public class BillMatchController {
     }
 
     /** Yes: which hand payment it was. */
-    public record ClaimYesRequest(@jakarta.validation.constraints.NotNull UUID paymentId) {}
+    public record ClaimYesRequest(@NotNull UUID paymentId) {}
 
     /** No: the payment logged now, for its Undo ({@code DELETE /api/debts/{id}/payments/{pid}}). */
     public record ClaimNoResponse(UUID paymentId) {}
 
     @PostMapping("/api/bill-matches/claims/{occurrenceId}/yes")
-    @org.springframework.web.bind.annotation.ResponseStatus(
-            org.springframework.http.HttpStatus.NO_CONTENT)
+    @ResponseStatus(HttpStatus.NO_CONTENT)
     void claimYes(
             TransportAuthentication caller,
             @PathVariable UUID occurrenceId,
-            @jakarta.validation.Valid @RequestBody ClaimYesRequest body) {
+            @Valid @RequestBody ClaimYesRequest body) {
         claimQuestions.yes(caller.userId(), occurrenceId, body.paymentId());
     }
 
@@ -486,6 +541,9 @@ public class BillMatchController {
                         .toList(),
                 claimQuestions.questions(caller.userId()).stream()
                         .map(ClaimAskResponse::of)
+                        .toList(),
+                claimQuestions.heldAsks(caller.userId()).stream()
+                        .map(HeldAskResponse::of)
                         .toList());
     }
 

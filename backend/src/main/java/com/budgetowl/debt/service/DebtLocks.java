@@ -2,6 +2,7 @@ package com.budgetowl.debt.service;
 
 import com.budgetowl.common.NotFoundException;
 import com.budgetowl.debt.domain.Debt;
+import com.budgetowl.debt.domain.DebtPayment;
 import com.budgetowl.debt.domain.DebtPlannedExtra;
 import com.budgetowl.debt.persistence.DebtPlannedExtraRepository;
 import com.budgetowl.debt.persistence.DebtRepository;
@@ -118,6 +119,20 @@ public class DebtLocks {
         for (UUID debtId : lockOrder(debtIds)) {
             lockedFresh(debtId, householdId);
         }
+    }
+
+    /**
+     * A payment of a debt this transaction holds the lock of, read again as committed. A payment
+     * read before its debt's lock (to learn which rows to lock first) stays in the persistence
+     * context as it was then, and every later query hands that instance back: an edit that
+     * committed while this transaction waited for the debt would be invisible, and the write would
+     * act on what the payment no longer is, or fail its version check. Under the debt's lock the
+     * payment cannot change or go again before this transaction ends.
+     */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public DebtPayment readAgain(DebtPayment payment) {
+        entityManager.refresh(payment);
+        return payment;
     }
 
     /**

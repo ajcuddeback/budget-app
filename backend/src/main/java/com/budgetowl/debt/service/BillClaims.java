@@ -6,6 +6,7 @@ import com.budgetowl.bill.domain.Bill;
 import com.budgetowl.bill.domain.BillOccurrence;
 import com.budgetowl.bill.persistence.BillOccurrenceRepository;
 import com.budgetowl.bill.persistence.BillRepository;
+import com.budgetowl.bill.persistence.HeldBillDate;
 import com.budgetowl.billmatch.domain.StatementMatch;
 import com.budgetowl.debt.domain.Debt;
 import com.budgetowl.debt.domain.DebtKind;
@@ -124,6 +125,17 @@ public class BillClaims {
     public List<BillOccurrence> heldDates(UUID householdId, Debt debt) {
         return debt.billId()
                 .map(billId -> occurrences.findDebtPaymentHeld(householdId, billId))
+                .orElse(List.of());
+    }
+
+    /**
+     * {@link #heldDates}, the date and the row only, as the database holds them now: for a check
+     * made under the debt's lock that must see a mark committed since this transaction first read
+     * the dates (N4).
+     */
+    public List<HeldBillDate> heldRowsNow(UUID householdId, Debt debt) {
+        return debt.billId()
+                .map(billId -> occurrences.findDebtPaymentHeldRows(householdId, billId))
                 .orElse(List.of());
     }
 

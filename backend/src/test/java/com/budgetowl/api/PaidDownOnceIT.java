@@ -28,11 +28,13 @@ import tools.jackson.databind.json.JsonMapper;
         value = {
             "DebtPaymentService#on(Deleting)",
             "DebtPaymentService#unclaimBillDate",
-            "PlanLinkService#attachToBillPayingWhenCertain"
+            "PlanLinkService#attachToBillPayingWhenCertain",
+            "PossibleClaimQuestions#leave"
         },
         writers = {
             com.budgetowl.debt.service.DebtPaymentService.class,
-            com.budgetowl.planlink.service.PlanLinkService.class
+            com.budgetowl.planlink.service.PlanLinkService.class,
+            com.budgetowl.planlink.service.PossibleClaimQuestions.class
         })
 class PaidDownOnceIT extends ApiTestBase {
 
@@ -1252,5 +1254,464 @@ class PaidDownOnceIT extends ApiTestBase {
         assertThat(accountBalance(loan.owner(), loan.checking()))
                 .as("the extra moved no money of checking's; the bank's row did")
                 .isEqualByComparingTo(checking.subtract(new BigDecimal("300")));
+    }
+
+    // ----------------------------------- the review of 993b8a2f: a held date is never silent
+
+    private static JsonNode heldAsks(Loan loan) {
+        return JSON.readTree(loan.owner().get("/api/bill-matches").body()).get("heldAsks");
+    }
+
+    private boolean held(UUID occurrence) {
+        return Boolean.TRUE.equals(
+                jdbc.queryForObject(
+                        "SELECT debt_payment_held FROM bill_occurrences WHERE id = ?",
+                        Boolean.class,
+                        occurrence));
+    }
+
+    private long paymentsFor(UUID occurrence) {
+        return jdbc.queryForObject(
+                "SELECT count(*) FROM debt_payments WHERE bill_occurrence_id = ?",
+                Long.class,
+                occurrence);
+    }
+
+    private static ApiResponse deletePayment(Loan loan, String paymentId) {
+        return loan.owner().delete("/api/debts/" + loan.debt() + "/payments/" + paymentId);
+    }
+
+    private ApiResponse correct(Loan loan, String paymentId, String fields) {
+        String path = "/api/debts/" + loan.debt() + "/payments/" + paymentId;
+        long version =
+                jdbc.queryForObject(
+                        "SELECT version FROM debt_payments WHERE id = ?::uuid",
+                        Long.class,
+                        paymentId);
+        return loan.owner().patch(path, "{%s,\"version\":%d}".formatted(fields, version));
+    }
+
+    @Test
+    void n1_a_bank_payment_deleted_once_never_comes_back() {
+        Loan loan = dueOnTheNineteenth();
+        BigDecimal opening = balance(loan);
+        JsonNode ask = heldOnTheNineteenth(loan, NINETEENTH);
+        UUID occurrence = UUID.fromString(ask.get("occurrenceId").asString());
+
+        assertThat(deletePayment(loan, ask.get("paymentId").asString()).status()).isEqualTo(204);
+        assertThat(payments(loan)).as("the bank's payment is recorded").isEqualTo(1);
+        assertThat(held(occurrence)).as("and the hold is spent").isFalse();
+        UUID recorded =
+                jdbc.queryForObject(
+                        "SELECT id FROM debt_payments WHERE debt_id = ?", UUID.class, loan.debt());
+
+        // Its documented undo.
+        assertThat(deletePayment(loan, recorded.toString()).status()).isEqualTo(204);
+        assertThat(payments(loan)).isZero();
+        assertThat(balance(loan)).isEqualByComparingTo(opening);
+        assertThat(claimAsks(loan)).isEmpty();
+        assertThat(heldAsks(loan)).as("the person took it off; nothing to ask").isEmpty();
+
+        // Months later, an unrelated extra payment logged and deleted records nothing.
+        ApiResponse extra = byHand(loan, NINETEENTH, ",\"extraPayment\":true");
+        assertThat(extra.status()).as(extra.body()).isEqualTo(201);
+        assertThat(deletePayment(loan, extra.stringField("id")).status()).isEqualTo(204);
+        assertThat(payments(loan)).as("the deleted payment never comes back").isZero();
+        assertThat(balance(loan)).isEqualByComparingTo(opening);
+        assertThat(statusOn(loan, NINETEENTH)).isEqualTo("PAID");
+    }
+
+    @Test
+    void n2_moving_the_hand_payment_off_the_held_date_records_the_banks_payment() {
+        Loan loan = dueOnTheNineteenth();
+        BigDecimal opening = balance(loan);
+        BigDecimal checking = accountBalance(loan.owner(), loan.checking());
+        JsonNode ask = heldOnTheNineteenth(loan, NINETEENTH);
+        UUID occurrence = UUID.fromString(ask.get("occurrenceId").asString());
+        BigDecimal afterTheHandPayment = balance(loan);
+
+        ApiResponse moved =
+                correct(
+                        loan,
+                        ask.get("paymentId").asString(),
+                        "\"paidDate\":\"%s\""
+                                .formatted(NINETEENTH.withDayOfMonth(3).minusMonths(1)));
+        assertThat(moved.status()).as(moved.body()).isEqualTo(200);
+
+        assertThat(paymentsFor(occurrence))
+                .as("the 19th is paid down by the bank's row")
+                .isEqualTo(1);
+        assertThat(payments(loan)).isEqualTo(2);
+        assertThat(balance(loan)).isLessThan(afterTheHandPayment).isLessThan(opening);
+        assertThat(held(occurrence)).isFalse();
+        assertThat(claimAsks(loan)).isEmpty();
+        assertThat(heldAsks(loan)).isEmpty();
+        assertThat(accountBalance(loan.owner(), loan.checking()))
+                .as("only the bank's row took money out")
+                .isEqualByComparingTo(checking.subtract(new BigDecimal("300")));
+    }
+
+    @Test
+    void n2_counting_the_hand_payment_toward_a_planned_extra_records_the_banks_payment() {
+        Loan loan = dueOnTheNineteenth();
+        JsonNode ask = heldOnTheNineteenth(loan, NINETEENTH);
+        UUID occurrence = UUID.fromString(ask.get("occurrenceId").asString());
+        BigDecimal afterTheHandPayment = balance(loan);
+        ApiResponse planned =
+                loan.owner()
+                        .post(
+                                "/api/debt-plan/planned-extras",
+                                "{\"debtId\":\"%s\",\"month\":\"%s\",\"amount\":\"300.00\"}"
+                                        .formatted(
+                                                loan.debt(),
+                                                NINETEENTH.toString().substring(0, 7)));
+        assertThat(planned.status()).as(planned.body()).isEqualTo(201);
+
+        ApiResponse edited =
+                correct(
+                        loan,
+                        ask.get("paymentId").asString(),
+                        "\"plannedExtraId\":\"%s\"".formatted(planned.stringField("id")));
+        assertThat(edited.status()).as(edited.body()).isEqualTo(200);
+
+        assertThat(paymentsFor(occurrence))
+                .as("an extra is on top: the bank's row is the 19th's payment")
+                .isEqualTo(1);
+        assertThat(balance(loan)).isLessThan(afterTheHandPayment);
+        assertThat(claimAsks(loan)).isEmpty();
+        assertThat(heldAsks(loan)).isEmpty();
+    }
+
+    @Test
+    void n3_mark_paid_on_an_out_of_range_row_holds_and_deleting_the_hand_payment_records_it() {
+        Loan loan = dueOnTheNineteenth();
+        BigDecimal opening = balance(loan);
+        ApiResponse hand = byHand(loan, NINETEENTH.withDayOfMonth(3), "");
+        assertThat(hand.status()).isEqualTo(201);
+        // The escrow changed: the bank's row is above the bill's range, so Needs you asks.
+        ApiResponse row =
+                loan.owner()
+                        .post(
+                                "/api/transactions",
+                                "{\"accountId\":\"%s\",\"date\":\"%s\",\"amount\":\"-450.00\",\"payeeName\":\"ALLY AUTO PMT\"}"
+                                        .formatted(loan.checking(), NINETEENTH));
+        assertThat(row.status()).isEqualTo(201);
+        JsonNode asks = JSON.readTree(loan.owner().get("/api/bill-matches").body()).get("asks");
+        assertThat(asks).hasSize(1);
+        assertThat(asks.get(0).get("reason").asString()).isEqualTo("OUT_OF_RANGE");
+
+        ApiResponse marked =
+                loan.owner()
+                        .post(
+                                "/api/bill-matches/"
+                                        + asks.get(0).get("id").asString()
+                                        + "/mark-paid",
+                                "{\"billId\":\"%s\",\"dueDate\":\"%s\"}"
+                                        .formatted(loan.bill(), NINETEENTH));
+        assertThat(marked.status()).as(marked.body()).isEqualTo(204);
+        assertThat(statusOn(loan, NINETEENTH)).isEqualTo("PAID");
+        assertThat(payments(loan)).as("the hand payment may be the 19th's").isEqualTo(1);
+        JsonNode claim = claimAsks(loan);
+        assertThat(claim).as("so the date is held and asked about").hasSize(1);
+        UUID occurrence = UUID.fromString(claim.get(0).get("occurrenceId").asString());
+        assertThat(held(occurrence)).isTrue();
+
+        assertThat(deletePayment(loan, hand.stringField("id")).status()).isEqualTo(204);
+
+        assertThat(paymentsFor(occurrence)).as("the bank's row pays the debt down").isEqualTo(1);
+        assertThat(
+                        jdbc.queryForObject(
+                                "SELECT amount FROM debt_payments WHERE bill_occurrence_id = ?",
+                                BigDecimal.class,
+                                occurrence))
+                .isEqualByComparingTo("450.00");
+        assertThat(balance(loan)).isLessThan(opening);
+        assertThat(heldAsks(loan)).isEmpty();
+    }
+
+    /**
+     * A held date no hand payment claims any more: the state a build before this one left when the
+     * hand payment was deleted with its date not recorded (N1's third step), which every path now
+     * records or refuses, and what a row also dating a payment of the debt leaves (N5). The hand
+     * payment goes the way that build's delete took it, without the bank's being recorded. Returns
+     * the question.
+     */
+    private JsonNode heldWithNothingToClaimIt(Loan loan) {
+        JsonNode ask = heldOnTheNineteenth(loan, NINETEENTH);
+        jdbc.update(
+                "DELETE FROM debt_payments WHERE id = ?::uuid", ask.get("paymentId").asString());
+        assertThat(payments(loan)).isZero();
+        assertThat(claimAsks(loan)).isEmpty();
+        JsonNode asks = heldAsks(loan);
+        assertThat(asks).as("never silent").hasSize(1);
+        return asks.get(0);
+    }
+
+    @Test
+    void the_held_question_yes_records_the_banks_payment_and_its_undo_takes_back_only_that() {
+        Loan loan = dueOnTheNineteenth();
+        BigDecimal opening = balance(loan);
+        BigDecimal checking = accountBalance(loan.owner(), loan.checking());
+        JsonNode ask = heldWithNothingToClaimIt(loan);
+        assertThat(ask.get("debtName").asString()).isEqualTo("Mortgage");
+        assertThat(new BigDecimal(ask.get("rowAmount").asString())).isEqualByComparingTo("300.00");
+        assertThat(ask.get("rowDate").asString()).isEqualTo(NINETEENTH.toString());
+        assertThat(balance(loan)).isEqualByComparingTo(opening);
+        String record = "/api/bill-matches/held/" + ask.get("occurrenceId").asString() + "/record";
+
+        assertThat(home.viewer().post(record, "{}").status()).isEqualTo(403);
+        ApiResponse yes = loan.owner().post(record, "{}");
+        assertThat(yes.status()).as(yes.body()).isEqualTo(200);
+        assertThat(loan.owner().post(record, "{}").stringField("paymentId"))
+                .as("the same answer again records nothing more")
+                .isEqualTo(yes.stringField("paymentId"));
+
+        assertThat(payments(loan)).isEqualTo(1);
+        assertThat(balance(loan)).isLessThan(opening);
+        assertThat(heldAsks(loan)).isEmpty();
+        assertThat(accountBalance(loan.owner(), loan.checking()))
+                .as("recording it moved no money; the bank's row did")
+                .isEqualByComparingTo(checking.subtract(new BigDecimal("300")));
+
+        assertThat(deletePayment(loan, yes.stringField("paymentId")).status()).isEqualTo(204);
+        assertThat(payments(loan)).isZero();
+        assertThat(balance(loan)).isEqualByComparingTo(opening);
+        assertThat(statusOn(loan, NINETEENTH))
+                .as("the bank's row still paid the bill")
+                .isEqualTo("PAID");
+        assertThat(heldAsks(loan)).as("the hold was spent: deleting it was the answer").isEmpty();
+    }
+
+    @Test
+    void the_held_question_no_leaves_the_debt_as_it_is_and_is_not_asked_again() {
+        Loan loan = dueOnTheNineteenth();
+        BigDecimal opening = balance(loan);
+        JsonNode ask = heldWithNothingToClaimIt(loan);
+        UUID occurrence = UUID.fromString(ask.get("occurrenceId").asString());
+        String leave = "/api/bill-matches/held/" + occurrence + "/leave";
+
+        assertThat(home.viewer().post(leave, "{}").status()).isEqualTo(403);
+        assertThat(held(occurrence)).isTrue();
+        assertThat(loan.owner().post(leave, "{}").status()).isEqualTo(204);
+        assertThat(loan.owner().post(leave, "{}").status())
+                .as("the same answer again")
+                .isEqualTo(204);
+
+        assertThat(held(occurrence)).isFalse();
+        assertThat(payments(loan)).isZero();
+        assertThat(balance(loan)).isEqualByComparingTo(opening);
+        assertThat(heldAsks(loan)).isEmpty();
+        assertThat(statusOn(loan, NINETEENTH)).isEqualTo("PAID");
+        assertThat(
+                        loan.owner()
+                                .post("/api/bill-matches/held/" + occurrence + "/record", "{}")
+                                .status())
+                .as("no longer asked")
+                .isEqualTo(409);
+    }
+
+    // ------------------------------------------- the security review of de30c0e5's follow-ups
+
+    @Test
+    void a_payment_naming_another_debts_held_date_is_a_400_and_that_debts_question_stays() {
+        Loan mortgage = dueOnTheNineteenth();
+        UUID occurrence =
+                UUID.fromString(heldWithNothingToClaimIt(mortgage).get("occurrenceId").asString());
+        Loan car = loanOnThe19th(home.owner(), mortgage.checking(), "Car loan", "CAPITAL AUTO");
+        BigDecimal carOpening = balance(car);
+
+        ApiResponse crossed =
+                car.owner()
+                        .post(
+                                "/api/debts/" + car.debt() + "/payments",
+                                "{\"paidDate\":\"%s\",\"amount\":\"300.00\",\"billOccurrenceId\":\"%s\"}"
+                                        .formatted(NINETEENTH, occurrence));
+
+        assertThat(crossed.status()).as(crossed.body()).isEqualTo(400);
+        assertThat(crossed.stringField("code")).isEqualTo("validation-failed");
+        assertThat(crossed.stringField("field")).isEqualTo("billOccurrenceId");
+        assertThat(payments(car)).isZero();
+        assertThat(balance(car)).isEqualByComparingTo(carOpening);
+        assertThat(held(occurrence)).as("the mortgage's hold is not spent").isTrue();
+        assertThat(heldAsks(mortgage)).as("and its question is still asked").hasSize(1);
+    }
+
+    @Test
+    void a_hand_payment_moved_onto_a_date_its_bill_already_paid_is_a_409_until_confirmed() {
+        Loan loan = dueOnTheNineteenth();
+        // Paid by hand in last month's window, so it claims last month's date; then the bank's row
+        // pays this month's 19th down by itself.
+        LocalDate lastMonth = LAST_19TH.plusDays(3);
+        ApiResponse hand = byHand(loan, lastMonth, "");
+        assertThat(hand.status()).as(hand.body()).isEqualTo(201);
+        assertThat(pull(loan, NINETEENTH).status()).isEqualTo(201);
+        assertThat(payments(loan)).as("the bank's row paid the 19th down").isEqualTo(2);
+        BigDecimal before = balance(loan);
+        BigDecimal checking = accountBalance(loan.owner(), loan.checking());
+        String id = hand.stringField("id");
+        LocalDate eighteenth = NINETEENTH.minusDays(1);
+
+        ApiResponse moved = correct(loan, id, "\"paidDate\":\"%s\"".formatted(eighteenth));
+
+        assertThat(moved.status()).as(moved.body()).isEqualTo(409);
+        assertThat(moved.stringField("code")).isEqualTo("debt-already-paid-this-month");
+        assertThat(moved.body()).contains("\"dueDate\":\"" + NINETEENTH + "\"");
+        assertThat(balance(loan)).as("nothing moved").isEqualByComparingTo(before);
+        assertThat(paidDateOf(id)).isEqualTo(lastMonth);
+
+        ApiResponse confirmed =
+                correct(
+                        loan,
+                        id,
+                        "\"paidDate\":\"%s\",\"confirmSecondPayment\":true".formatted(eighteenth));
+
+        assertThat(confirmed.status()).as(confirmed.body()).isEqualTo(200);
+        assertThat(paidDateOf(id)).isEqualTo(eighteenth);
+        assertThat(payments(loan)).as("the person said it is another payment").isEqualTo(2);
+        // Moved into a month whose interest the bank's payment already carries, it is principal
+        // only (ADR-0043): the debt can only be lower, never paid down a third time.
+        assertThat(balance(loan)).isLessThanOrEqualTo(before);
+        assertThat(accountBalance(loan.owner(), loan.checking()))
+                .as("a correction moves no money")
+                .isEqualByComparingTo(checking);
+    }
+
+    private LocalDate paidDateOf(String paymentId) {
+        return jdbc.queryForObject(
+                "SELECT paid_date FROM debt_payments WHERE id = ?::uuid",
+                LocalDate.class,
+                paymentId);
+    }
+
+    @Test
+    void n4_a_mark_committed_while_a_delete_waits_for_the_debt_is_a_409_and_the_retry_records_it()
+            throws Exception {
+        Loan loan = dueOnTheNineteenth();
+        ApiResponse hand = byHand(loan, NINETEENTH, "");
+        assertThat(hand.status()).isEqualTo(201);
+        UUID household =
+                jdbc.queryForObject(
+                        "SELECT household_id FROM debts WHERE id = ?", UUID.class, loan.debt());
+        // The 19th has a row of its own, still due, so the delete reads it (as an entity) while
+        // working out which held rows to lock, before the debt's lock.
+        UUID occurrence = UUID.randomUUID();
+        jdbc.update(
+                """
+                INSERT INTO bill_occurrences (id, household_id, bill_id, period, due_date,
+                                              expected_amount, status)
+                VALUES (?, ?, ?, ?, ?, 300.0000, 'DUE')
+                """,
+                occurrence,
+                household,
+                loan.bill(),
+                NINETEENTH.withDayOfMonth(1),
+                NINETEENTH);
+        UUID row =
+                createTransaction(
+                        loan.owner(), loan.checking(), NINETEENTH.toString(), "-300.00", null);
+        ExecutorService pool = Executors.newSingleThreadExecutor();
+        ApiResponse deleted;
+        try (Connection gate = jdbc.getDataSource().getConnection()) {
+            gate.setAutoCommit(false);
+            holdRow(gate, "debts", loan.debt());
+            Future<ApiResponse> deleting =
+                    pool.submit(() -> deletePayment(loan, hand.stringField("id")));
+            awaitABackendBlockedBy(gate);
+            // Meanwhile an automatic mark pays the 19th with the row, holding the pay-down back for
+            // the hand payment, and commits: what the delete must now see under the debt's lock.
+            try (PreparedStatement marked =
+                    gate.prepareStatement(
+                            """
+                            UPDATE bill_occurrences
+                               SET status = 'PAID', status_source = 'AUTO_MATCHED',
+                                   actual_amount = 300.0000, paid_date = ?, transaction_id = ?,
+                                   debt_payment_held = true
+                             WHERE id = ?
+                            """)) {
+                marked.setObject(1, NINETEENTH);
+                marked.setObject(2, row);
+                marked.setObject(3, occurrence);
+                marked.executeUpdate();
+            }
+            gate.commit();
+            deleted = deleting.get(30, TimeUnit.SECONDS);
+        } finally {
+            pool.shutdownNow();
+        }
+
+        assertThat(deleted.status()).as(deleted.body()).isEqualTo(409);
+        assertThat(deleted.stringField("code")).isEqualTo("record-busy");
+        assertThat(payments(loan)).as("the hand payment stays").isEqualTo(1);
+
+        // Tried again, the row is locked first, and the bank's payment is recorded (M2).
+        assertThat(deletePayment(loan, hand.stringField("id")).status()).isEqualTo(204);
+        assertThat(paymentsFor(occurrence)).isEqualTo(1);
+        assertThat(held(occurrence)).isFalse();
+    }
+
+    @Test
+    void the_held_questions_answers_need_their_csrf_token() {
+        Loan loan = dueOnTheNineteenth();
+        UUID occurrence =
+                UUID.fromString(heldWithNothingToClaimIt(loan).get("occurrenceId").asString());
+        ApiClient forged = loan.owner().withoutCsrfToken();
+
+        ApiResponse record = forged.post("/api/bill-matches/held/" + occurrence + "/record", "{}");
+        ApiResponse leave = forged.post("/api/bill-matches/held/" + occurrence + "/leave", "{}");
+
+        assertThat(record.status()).isEqualTo(403);
+        assertThat(record.stringField("code")).isEqualTo("csrf-token-required");
+        assertThat(leave.status()).isEqualTo(403);
+        assertThat(leave.stringField("code")).isEqualTo("csrf-token-required");
+        assertThat(payments(loan)).isZero();
+        assertThat(held(occurrence)).isTrue();
+        assertThat(heldAsks(loan)).as("still asked").hasSize(1);
+    }
+
+    @Test
+    void the_held_questions_record_racing_a_hand_payment_on_its_date_pays_the_debt_down_once()
+            throws Exception {
+        Loan loan = dueOnTheNineteenth();
+        BigDecimal opening = balance(loan);
+        String record =
+                "/api/bill-matches/held/"
+                        + heldWithNothingToClaimIt(loan).get("occurrenceId").asString()
+                        + "/record";
+        ExecutorService pool = Executors.newFixedThreadPool(2);
+        ApiResponse recorded;
+        ApiResponse typed;
+        try (Connection gate = jdbc.getDataSource().getConnection()) {
+            gate.setAutoCommit(false);
+            holdRow(gate, "debts", loan.debt());
+            // Both wait for the debt's lock: Record holding the bank's row, the hand payment not.
+            Future<ApiResponse> recording = pool.submit(() -> home.owner().post(record, "{}"));
+            Future<ApiResponse> byHandToo =
+                    pool.submit(
+                            () ->
+                                    home.member()
+                                            .post(
+                                                    "/api/debts/" + loan.debt() + "/payments",
+                                                    "{\"paidDate\":\"%s\",\"amount\":\"300.00\"}"
+                                                            .formatted(NINETEENTH)));
+            awaitBackendsBlockedBy(gate, 2);
+            gate.commit();
+            recorded = recording.get(30, TimeUnit.SECONDS);
+            typed = byHandToo.get(30, TimeUnit.SECONDS);
+        } finally {
+            pool.shutdownNow();
+        }
+
+        if (recorded.status() == 200) {
+            // Record won: the hand payment is M1's question, not a second pay-down.
+            assertThat(typed.status()).as(typed.body()).isEqualTo(409);
+            assertThat(typed.stringField("code")).isEqualTo("debt-already-paid-this-month");
+        } else {
+            // The hand payment won and claims the date: the held question is no longer asked.
+            assertThat(typed.status()).as(typed.body()).isEqualTo(201);
+            assertThat(recorded.status()).as(recorded.body()).isEqualTo(409);
+        }
+        assertThat(payments(loan)).as("one of them, never both").isEqualTo(1);
+        assertThat(balance(loan)).isLessThan(opening);
+        assertThat(heldAsks(loan)).isEmpty();
     }
 }

@@ -6026,6 +6026,30 @@ abstract class AppLocalizations {
   /// **'Name on the statement'**
   String get billMatch_field_text;
 
+  /// Web en.json "billMatch.held.detail".
+  ///
+  /// In en, this message translates to:
+  /// **'Recording it pays {debt} down. Your accounts don\'t change.'**
+  String billMatch_held_detail(String debt);
+
+  /// Web en.json "billMatch.held.leave".
+  ///
+  /// In en, this message translates to:
+  /// **'No, leave the debt as is'**
+  String get billMatch_held_leave;
+
+  /// Web en.json "billMatch.held.record".
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, record it'**
+  String get billMatch_held_record;
+
+  /// Web en.json "billMatch.held.title".
+  ///
+  /// In en, this message translates to:
+  /// **'Your bank paid {bill} {amount} on {date}. Record it on {debt}?'**
+  String billMatch_held_title(String bill, String amount, String date, String debt);
+
   /// Web en.json "billMatch.kind.CONTAINS".
   ///
   /// In en, this message translates to:

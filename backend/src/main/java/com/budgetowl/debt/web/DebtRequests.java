@@ -574,6 +574,21 @@ public final class DebtRequests {
 
         @NotNull private Long version;
 
+        /**
+         * Optional (the security review of de30c0e5): {@code true} once the person has said this is
+         * another payment, after moving it onto a date its bill already paid was {@code 409
+         * debt-already-paid-this-month}, as on Log a payment (M1). Absent: asked, as before.
+         */
+        private Boolean confirmSecondPayment;
+
+        public void setConfirmSecondPayment(Boolean confirmSecondPayment) {
+            this.confirmSecondPayment = confirmSecondPayment;
+        }
+
+        public Boolean confirmSecondPayment() {
+            return confirmSecondPayment;
+        }
+
         public void setPlannedExtraId(UUID plannedExtraId) {
             this.plannedExtraId = plannedExtraId;
             this.plannedExtraIdMentioned = true;

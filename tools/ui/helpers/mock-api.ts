@@ -106,6 +106,7 @@ import {
   CARD_PAYMENT_ASK,
   CAR_LOAN,
   CLAIM_ASK,
+  HELD_ASK,
   NEXT_DUE,
   PAID_BY_ITS_BILL,
 } from '../fixtures/money-follows.js';
@@ -700,6 +701,12 @@ export type MockOptions = {
    */
   moneyFollows?: 'demo';
   /**
+   * "Your bank paid … Record it on Car loan?" (#176, the review of 993b8a2f): Needs you's
+   * question about a held bank payment nothing claims. Off by default, so every other capture is
+   * what it was; either answer takes the question away.
+   */
+  heldAsks?: 'demo';
+  /**
    * Cash back (#148). `unsupported` (default) answers every cash back route with 404, as a server
    * a release behind does, so the card page and Insights draw no section and no other capture
    * moves; `demo` has the Travel Card's cash back (`fixtures/cash-back.ts`), stateful per page:
@@ -1127,6 +1134,7 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
   const cardExtras = options.cardExtras === 'demo';
   const moneyFollows = options.moneyFollows === 'demo';
   let claimAsks: unknown[] = moneyFollows ? [structuredClone(CLAIM_ASK)] : [];
+  let heldAsks: unknown[] = options.heldAsks === 'demo' ? [structuredClone(HELD_ASK)] : [];
   let cardPaymentAsks: unknown[] = moneyFollows ? [structuredClone(CARD_PAYMENT_ASK)] : [];
   /** What each card payment counts toward a planned extra in this run (#172), by transfer. */
   const counted = new Map<string, { plannedExtraId: string; month: string; part: string }>();
@@ -1455,7 +1463,18 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
       }
       if (at === 'GET /api/bill-matches') {
         const inbox = cardExtras ? { ...billMatches, cardExtras: cardAsks } : billMatches;
-        return json(route, 200, moneyFollows ? { ...inbox, claimAsks, cardPaymentAsks } : inbox);
+        const asked = options.heldAsks === 'demo' ? { ...inbox, heldAsks } : inbox;
+        return json(route, 200, moneyFollows ? { ...asked, claimAsks, cardPaymentAsks } : asked);
+      }
+      // "Record it on Car loan?" (#176): Yes returns the payment it logged; No records nothing.
+      const heldAnswer = /^\/api\/bill-matches\/held\/([^/]+)\/(record|leave)$/.exec(url.pathname);
+      if (heldAnswer && method === 'POST' && options.heldAsks === 'demo') {
+        heldAsks = (heldAsks as (typeof HELD_ASK)[]).filter(
+          (one) => one.occurrenceId !== heldAnswer[1],
+        );
+        return heldAnswer[2] === 'record'
+          ? json(route, 200, { paymentId: 'pay-car-0805' })
+          : route.fulfill({ status: 204 });
       }
       // "Was your payment on the 28th the 5th's?" (#176): either answer takes the question away.
       const claimed = /^\/api\/bill-matches\/claims\/([^/]+)\/(yes|no)$/.exec(url.pathname);

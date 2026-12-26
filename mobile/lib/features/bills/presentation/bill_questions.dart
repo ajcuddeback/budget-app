@@ -94,6 +94,20 @@ class _BillQuestionsSectionState extends ConsumerState<BillQuestionsSection> {
     }
   }
 
+  Future<void> _answerHeld(HeldAsk ask, {required bool record}) async {
+    setState(() {
+      _busy = ask.occurrenceId;
+      _error = null;
+    });
+    try {
+      await ref.read(statementNamesWriterProvider).answerHeld(ask, record: record);
+    } on AppError catch (error) {
+      if (mounted) setState(() => _error = writeFailureText(context, ref, error));
+    } finally {
+      if (mounted) setState(() => _busy = null);
+    }
+  }
+
   /// [cardId] is Yes, to that card; null is No.
   Future<void> _answerCardPayment(CardPaymentAsk ask, String? cardId) async {
     setState(() {
@@ -124,6 +138,7 @@ class _BillQuestionsSectionState extends ConsumerState<BillQuestionsSection> {
             inbox.cardExtras.isEmpty &&
             inbox.cardPaymentAsks.isEmpty &&
             inbox.claimAsks.isEmpty &&
+            inbox.heldAsks.isEmpty &&
             _error == null)) {
       return const SizedBox.shrink();
     }
@@ -139,6 +154,8 @@ class _BillQuestionsSectionState extends ConsumerState<BillQuestionsSection> {
           gutter(_cardItem(context, ask, canAnswer: writer, online: online)),
         for (final ask in inbox.claimAsks)
           gutter(_claimItem(context, ask, canAnswer: writer, online: online)),
+        for (final ask in inbox.heldAsks)
+          gutter(_heldItem(context, ask, canAnswer: writer, online: online)),
         for (final ask in inbox.cardPaymentAsks)
           gutter(_cardPaymentItem(context, ask, canAnswer: writer, online: online)),
       ],
@@ -177,6 +194,40 @@ class _BillQuestionsSectionState extends ConsumerState<BillQuestionsSection> {
               InboxAction(
                 l.billMatch_claim_another,
                 enabled ? () => _answerClaim(ask, same: false) : null,
+              ),
+            ]
+          : const [],
+    );
+  }
+
+  /// "Your bank paid Mortgage $1,800.00 on Dec 19. Record it on Mortgage?" (#176).
+  Widget _heldItem(
+    BuildContext context,
+    HeldAsk ask, {
+    required bool canAnswer,
+    required bool online,
+  }) {
+    final l = context.l10n;
+    final enabled = online && _busy == null;
+    return InboxItem(
+      key: ValueKey('held-${ask.occurrenceId}'),
+      title: l.billMatch_held_title(
+        ask.billName,
+        context.money(ask.rowAmount),
+        context.date(ask.rowDate),
+        ask.debtName,
+      ),
+      detail: l.billMatch_held_detail(ask.debtName),
+      actions: canAnswer
+          ? [
+              InboxAction(
+                l.billMatch_held_record,
+                enabled ? () => _answerHeld(ask, record: true) : null,
+                primary: true,
+              ),
+              InboxAction(
+                l.billMatch_held_leave,
+                enabled ? () => _answerHeld(ask, record: false) : null,
               ),
             ]
           : const [],

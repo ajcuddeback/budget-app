@@ -117,6 +117,17 @@ You can avoid this question. When you log a payment early, the window asks
 **Is this the Sep 5, 2026 payment?** under **Date paid**. Select **Yes**. See
 [Log a payment against a debt](log-a-debt-payment.md).
 
+**It also asks** when you delete or change a payment you logged by hand, and Budget Owl can't tell
+by itself whether the bank's payment for that bill belongs on the loan:
+
+![Needs you asking Your bank paid Car payment $342.00 on Aug 5, 2026. Record it on Car loan?, saying Recording it pays Car loan down. Your accounts don't change., with Yes, record it and No, leave the debt as is.](../images/keep-a-loan-your-bank-cant-sync--needs-you-held.png)
+
+- **Yes, record it** — the bank's payment is logged on the loan, and the loan is paid down. Your
+  accounts don't change, because the bank's row already took the money out.
+- **No, leave the debt as is** — nothing is recorded, and you aren't asked about it again.
+
+To take back **Yes, record it**, delete that payment on the loan's page. You aren't asked again.
+
 **It doesn't ask:**
 
 - about a payment you logged with **Take it out of** ticked. It's already in both places.

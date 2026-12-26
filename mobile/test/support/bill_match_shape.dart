@@ -9,6 +9,7 @@ Map<String, Object?> inbox({
   bool card = false,
   bool cardPayment = false,
   bool claim = false,
+  bool held = false,
 }) => {
   'marked': [
     if (marked)
@@ -90,6 +91,21 @@ Map<String, Object?> inbox({
         'paymentId': 'pay-1',
         'paymentAmount': '1800.0000',
         'paymentDate': '2026-08-03',
+        'rowAmount': '1800.0000',
+        'rowDate': '2026-08-19',
+        'currency': 'USD',
+      },
+    ],
+  // #176, the review of 993b8a2f: a held bank payment nothing claims any more.
+  if (held)
+    'heldAsks': [
+      {
+        'occurrenceId': 'occ-2',
+        'billId': 'bil-0002',
+        'billName': 'Mortgage',
+        'dueDate': '2026-08-19',
+        'debtId': 'deb-0002',
+        'debtName': 'Home loan',
         'rowAmount': '1800.0000',
         'rowDate': '2026-08-19',
         'currency': 'USD',

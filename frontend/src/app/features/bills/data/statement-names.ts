@@ -143,6 +143,23 @@ export interface ClaimAsk {
   currency: string;
 }
 
+/**
+ * "Your bank paid {billName} {rowAmount} on {rowDate}. Record it on {debtName}?" (#176, the review
+ * of 993b8a2f): the bank's row paid the bill while a payment logged by hand held the debt's pay-down
+ * back, and nothing claims the date now. Absent from a server a release behind.
+ */
+export interface HeldAsk {
+  occurrenceId: string;
+  billId: string;
+  billName: string;
+  dueDate: string;
+  debtId: string;
+  debtName: string;
+  rowAmount: string;
+  rowDate: string;
+  currency: string;
+}
+
 export interface BillMatchInbox {
   marked: BillMark[];
   asks: BillAsk[];
@@ -154,6 +171,8 @@ export interface BillMatchInbox {
   cardPaymentAsks?: CardPaymentAsk[];
   /** Absent from a server a release behind (#176). */
   claimAsks?: ClaimAsk[];
+  /** Absent from a server a release behind (#176, the review of 993b8a2f). */
+  heldAsks?: HeldAsk[];
 }
 
 export type Decided = 'NONE' | 'MARKED' | 'ASKED';
@@ -265,6 +284,22 @@ export class StatementNamesService {
     return this.writes
       .post<unknown>(`/api/bill-matches/claims/${encodeURIComponent(ask.occurrenceId)}/no`, {})
       .pipe(map(() => undefined));
+  }
+
+  /** Yes, record it: the bank's payment is logged on the debt. Its undo is that payment's delete. */
+  recordHeld(ask: HeldAsk): Observable<void> {
+    // Logs a debt payment: keyed, so a retry records it once (ADR-0063).
+    return this.writes
+      .post<unknown>(`/api/bill-matches/held/${encodeURIComponent(ask.occurrenceId)}/record`, {})
+      .pipe(map(() => undefined));
+  }
+
+  /** No, leave the debt as is: nothing is recorded, and the date is not asked about again. */
+  leaveHeld(ask: HeldAsk): Observable<void> {
+    return this.http.post<void>(
+      `/api/bill-matches/held/${encodeURIComponent(ask.occurrenceId)}/leave`,
+      {},
+    );
   }
 
   notThisBill(id: string): Observable<void> {

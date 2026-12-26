@@ -305,6 +305,9 @@ final class AuthorizationEndpoints {
                         "{\"paymentId\":\"%s\"}".formatted(any)),
                 new Endpoint("POST", "/api/bill-matches/claims/" + any + "/no", "{}"),
                 new Endpoint("DELETE", "/api/debts/" + any + "/payments/" + any + "/claim", null),
+                // "Your bank paid ... Record it on {debt}?" (the review of 993b8a2f): Yes and No.
+                new Endpoint("POST", "/api/bill-matches/held/" + any + "/record", "{}"),
+                new Endpoint("POST", "/api/bill-matches/held/" + any + "/leave", "{}"),
                 // "Was this a payment to {card}?" (#176, G11): Yes through Pay a card, and No.
                 new Endpoint(
                         "POST",

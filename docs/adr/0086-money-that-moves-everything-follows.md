@@ -74,6 +74,13 @@ they hang off one flush hook that no path can forget.
    you asks about it however old it is, and deleting or un-claiming that hand payment records the
    bank's payment when nothing else may be it. A payment the person calls extra (V96) claims no
    date.
+9. **A held date with no payment on it is always recorded or asked about, never silent** (the
+   review of 993b8a2f). Needs you's *Mark paid* holds a date back as an automatic mark does. The
+   hold is spent when a payment answering the date is logged, or the person says to leave the debt
+   as is, so a payment deleted once never comes back. Deleting, un-claiming or editing a hand
+   payment records the bank's payment only for the dates that payment claimed or may have claimed;
+   every other held date that nothing claims asks *"Your bank paid {bill} {amount} on {date}.
+   Record it on {debt}?"*, which is the backstop for every edge the paths leave.
 
 Automatic only when certain; otherwise one plain question in the one *Needs you*. Every automatic
 step is undoable, and undo removes only what it recorded (ADR-0045).

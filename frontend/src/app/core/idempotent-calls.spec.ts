@@ -115,6 +115,12 @@ const covered: [string, string, string, () => Observable<unknown>][] = [
     () => TestBed.inject(StatementNamesService).claimNo({ occurrenceId: 'o' } as never),
   ],
   [
+    "the bank's held payment (Needs you Record it)",
+    'POST',
+    '/api/bill-matches/held/o/record',
+    () => TestBed.inject(StatementNamesService).recordHeld({ occurrenceId: 'o' } as never),
+  ],
+  [
     'check-in complete',
     'POST',
     '/api/check-ins/2026-W49/complete',

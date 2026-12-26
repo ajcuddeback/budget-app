@@ -214,6 +214,8 @@ class BillMatchCrossHouseholdIT extends ApiTestBase {
                             "{\"paymentId\":\"%s\"}".formatted(payment)));
         }
         notFound(owner.post("/api/bill-matches/claims/" + theirs.occurrence() + "/no", "{}"));
+        notFound(owner.post("/api/bill-matches/held/" + theirs.occurrence() + "/record", "{}"));
+        notFound(owner.post("/api/bill-matches/held/" + theirs.occurrence() + "/leave", "{}"));
         notFound(
                 owner.delete("/api/debts/" + ourDebt + "/payments/" + theirs.payment() + "/claim"));
         notFound(
