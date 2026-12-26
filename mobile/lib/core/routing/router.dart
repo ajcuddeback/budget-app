@@ -195,14 +195,22 @@ class _TabShell extends StatelessWidget {
     final l = AppLocalizations.of(context);
     return Scaffold(
       body: shell,
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: shell.currentIndex,
-        onDestinationSelected: (index) =>
-            shell.goBranch(index, initialLocation: index == shell.currentIndex),
-        destinations: [
-          for (final tab in tabs) NavigationDestination(icon: Icon(tab.icon), label: tab.label(l)),
-          NavigationDestination(icon: const Icon(Icons.more_horiz), label: l.nav_more),
-        ],
+      // The labels are --text-micro, the smallest size in the scale; Material lets them grow to
+      // 1.3x, where "Transactions" no longer fits a fifth of a 390-wide phone and wraps. Held at
+      // the token's own size (0.8.0's 10 px labels reached 13 px at 1.3x). Phase 1 rebuilds this
+      // bar (docs/plans/redesign-a.md).
+      bottomNavigationBar: MediaQuery.withClampedTextScaling(
+        maxScaleFactor: 1,
+        child: NavigationBar(
+          selectedIndex: shell.currentIndex,
+          onDestinationSelected: (index) =>
+              shell.goBranch(index, initialLocation: index == shell.currentIndex),
+          destinations: [
+            for (final tab in tabs)
+              NavigationDestination(icon: Icon(tab.icon), label: tab.label(l)),
+            NavigationDestination(icon: const Icon(Icons.more_horiz), label: l.nav_more),
+          ],
+        ),
       ),
     );
   }

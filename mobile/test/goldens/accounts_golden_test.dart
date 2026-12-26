@@ -73,6 +73,13 @@ final List<Scenario> scenarios = [
     await tapText(tester, 'Add an account');
     await tester.enterText(find.widgetWithText(TextFormField, 'Name'), 'Metro Credit Card');
     await _chooseType(tester, 'Credit card');
+    // The sheet's list builds lazily: at double text size the field is past what is built, so
+    // scroll the sheet itself (the last Scrollable is a text field's own).
+    await tester.scrollUntilVisible(
+      find.widgetWithText(TextFormField, 'Owed when you started'),
+      200,
+      scrollable: find.ancestor(of: find.text('Currency'), matching: find.byType(Scrollable)).first,
+    );
     await revealIn(tester, find.widgetWithText(TextFormField, 'Owed when you started'));
     await tester.enterText(find.widgetWithText(TextFormField, 'Owed when you started'), '420.50');
     await settle(tester);
@@ -115,6 +122,6 @@ final List<Scenario> scenarios = [
 
 Future<void> _chooseType(WidgetTester tester, String type) async {
   await tapVisible(tester, find.text('Current account').last);
-  await tester.tap(find.text(type).last);
-  await settle(tester);
+  // At double text size the menu scrolls, and 0.9.0's taller lines put the type below its fold.
+  await tapVisible(tester, find.text(type).last);
 }
