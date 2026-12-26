@@ -45,6 +45,11 @@ RUN apk upgrade --no-cache
 
 # Never root. A container escape should not start from uid 0.
 RUN addgroup -S owl && adduser -S -G owl owl
+# The folder the server keeps its own connections key in (ADR-0077): the app user's, and nobody
+# else's. Compose mounts the budgetowl-keys volume here; a new volume takes this owner and mode.
+RUN mkdir -p /var/lib/budgetowl/keys \
+ && chown owl:owl /var/lib/budgetowl/keys \
+ && chmod 700 /var/lib/budgetowl/keys
 WORKDIR /app
 COPY --from=build --chown=owl:owl /build/target/*.jar app.jar
 USER owl

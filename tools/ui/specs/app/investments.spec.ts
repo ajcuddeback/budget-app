@@ -60,7 +60,8 @@ test.describe('investment holdings', () => {
 
     await held.getByRole('button', { name: /Details VTI/ }).click();
     await expect(held.getByText('Bought 2.5', { exact: true })).toBeVisible();
-    await expect(held.getByText('Bought 40', { exact: true })).toBeVisible();
+    await expect(held.getByText('Owned before Mar 2, 2026', { exact: true })).toBeVisible();
+    await expect(held.getByText('40 shares', { exact: true })).toBeVisible();
     await expect(held.getByRole('button', { name: 'Set price' })).toBeVisible();
     await check(ui, 'investment-holding-details');
   });
@@ -80,7 +81,7 @@ test.describe('investment holdings', () => {
 
     const held = page.getByRole('region', { name: 'What it holds' });
     await held.getByRole('button', { name: /Details VTI/ }).click();
-    await expect(held.getByText('Bought 40', { exact: true })).toBeVisible();
+    await expect(held.getByText('Owned before Mar 2, 2026', { exact: true })).toBeVisible();
     await expect(held.getByRole('button', { name: /Delete/ })).toHaveCount(0);
     await expect(held.getByRole('button', { name: 'Set price' })).toHaveCount(0);
     await check(ui, 'investment-holdings-viewer');
@@ -115,7 +116,7 @@ test.describe('a brokerage tracked from the bank', () => {
     await page.goto('/bank-connections/bcn-1/accounts');
     await expect(page.getByRole('heading', { name: 'Link accounts' })).toBeVisible();
     const brokerage = page.locator('app-bank-link-card').filter({ hasText: 'Brokerage (2231)' });
-    await brokerage.getByLabel('Track as an investment').check();
+    await brokerage.getByLabel('Use it as').selectOption('INVEST');
     await expect(brokerage.getByText(/Each sync records the bank’s balance/)).toBeVisible();
     await brokerage.getByLabel('Investment', { exact: true }).selectOption('ast-0010');
     await check(ui, 'bank-link-investment');
@@ -166,7 +167,7 @@ test.describe('investments, in the dark theme', () => {
     await expect(page.getByTestId('invest-value')).toHaveText('$19,680.36');
     const held = page.getByRole('region', { name: 'What it holds' });
     await held.getByRole('button', { name: /Details VTI/ }).click();
-    await expect(held.getByText('Bought 40', { exact: true })).toBeVisible();
+    await expect(held.getByText('Owned before Mar 2, 2026', { exact: true })).toBeVisible();
     await check(ui, 'investment-holdings-dark');
   });
 

@@ -14,7 +14,14 @@ import {
   type,
 } from '../../testing/helpers';
 import { BankBalanceNoteComponent } from './components/balance-note.component';
-import { BankConnection, BankQuestion, BankStatus, ProviderList } from './data/bank.models';
+import {
+  BankConnection,
+  BankGap,
+  BankQuestion,
+  BankStatus,
+  ProviderList,
+} from './data/bank.models';
+import { NO_PAIRS } from './data/bank-pairs.models';
 import { choiceFor, enableFor, linkForm, plainAmount } from './data/link-form';
 import { syncBlockedBy } from './data/bank-text';
 import { CONNECTION, LINK, PROVIDER_LIST, QUESTION, page } from './bank-testing';
@@ -42,13 +49,14 @@ function setup<T>(
   component: Type<T>,
   role: 'OWNER' | 'MEMBER' | 'VIEWER' = 'OWNER',
   params: Record<string, string> = {},
+  user = as(role),
 ) {
   TestBed.configureTestingModule({
     providers: [
       provideHttpClient(withInterceptors([apiErrorInterceptor])),
       provideHttpClientTesting(),
       provideRouter([{ path: '**', component: Blank }]),
-      { provide: AuthService, useValue: fakeAuth(as(role)) },
+      { provide: AuthService, useValue: fakeAuth(user) },
       {
         provide: ActivatedRoute,
         useValue: {
@@ -66,8 +74,9 @@ async function connections(
   role: 'OWNER' | 'MEMBER' | 'VIEWER' = 'OWNER',
   status: Partial<BankStatus> = {},
   list: BankConnection[] = [CONNECTION],
+  user = as(role),
 ) {
-  const made = setup(BankConnectionsPage, role);
+  const made = setup(BankConnectionsPage, role, {}, user);
   await settle(made.fixture);
   made.http.expectOne('/api/bank-connections/status').flush({ ...STATUS, ...status });
   made.http.expectOne((r) => r.url === '/api/bank-connections').flush(page(list));
@@ -81,17 +90,71 @@ const names = (root: HTMLElement) =>
   );
 
 describe('Bank connections page', () => {
-  it('without a key says how to turn it on and offers only Disconnect', async () => {
+  it('without a usable key tells the administrator why and offers only Disconnect', async () => {
     const { root } = await connections('OWNER', { configured: false });
-    expect(root.textContent).toContain('BUDGETOWL_CONNECTIONS_KEY');
+    expect(root.querySelector('[data-testid="bank-no-key"]')?.textContent?.trim()).toBe(
+      'Bank connections can’t be used until this server can make its key; its log says why.',
+    );
+    expect(root.textContent).not.toContain('BUDGETOWL_CONNECTIONS_KEY');
+    expect(root.textContent).not.toContain('.env');
     expect(names(root)).toEqual(['Disconnect']);
     expect(root.querySelector('input[type="password"]')).toBeNull();
   });
 
   it.each(['MEMBER', 'VIEWER'] as const)('tells a %s to ask, with no command', async (role) => {
     const { root } = await connections(role, { configured: false }, []);
-    expect(root.textContent).toContain('Ask whoever runs your Budget Owl server');
+    expect(root.textContent).toContain(
+      'Bank connections are off until whoever runs your server turns them on.',
+    );
     expect(root.textContent).not.toContain('upgrade.sh');
+  });
+
+  describe('switched off in Admin (#158)', () => {
+    it('says so in one sentence, naming Admin, and offers only Disconnect', async () => {
+      const { root } = await connections('OWNER', { enabled: false });
+      const off = root.querySelector('[data-testid="bank-switched-off"]');
+      expect(off?.textContent?.trim()).toBe(
+        'Bank connections are off until you turn them on in Admin.',
+      );
+      expect(off?.querySelectorAll('a, button')).toHaveLength(0);
+      expect(names(root)).toEqual(['Disconnect']);
+      expect(root.querySelector('input[type="password"]')).toBeNull();
+      expect(root.textContent).not.toContain('Everyone in your household sees everything');
+    });
+
+    it('still lists what is already connected', async () => {
+      const { root } = await connections('OWNER', { enabled: false });
+      expect(root.querySelectorAll('app-bank-connection-card')).toHaveLength(1);
+    });
+
+    it('tells an owner who does not run the server to ask', async () => {
+      const { root } = await connections('OWNER', { enabled: false }, [], {
+        ...as('OWNER'),
+        instanceAdmin: false,
+      });
+      expect(root.querySelector('[data-testid="bank-switched-off"]')?.textContent?.trim()).toBe(
+        'Bank connections are off until whoever runs your server turns them on.',
+      );
+      expect(root.querySelector('input[type="password"]')).toBeNull();
+    });
+
+    it.each(['MEMBER', 'VIEWER'] as const)('gives a %s nothing to press', async (role) => {
+      const { root } = await connections(role, { enabled: false });
+      expect(root.textContent).toContain('until whoever runs your server turns them on');
+      expect(names(root)).toEqual([]);
+    });
+
+    it('asks for the acknowledgement once it is back on', async () => {
+      const { root } = await connections('OWNER', { enabled: true, acknowledged: false }, []);
+      expect(root.querySelector('[data-testid="bank-switched-off"]')).toBeNull();
+      expect(root.textContent).toContain('Everyone in your household sees everything');
+    });
+  });
+
+  it('reads a server older than the switch, which sends none, as on', async () => {
+    const { root } = await connections('OWNER', { enabled: undefined }, []);
+    expect(root.querySelector('[data-testid="bank-switched-off"]')).toBeNull();
+    expect(root.querySelector('input[type="password"]')).not.toBeNull();
   });
 
   it('asks an owner to accept the notice before the first connect', async () => {
@@ -181,6 +244,7 @@ describe('sync blocked', () => {
     ['sync-in-progress', 'bank.syncBlocked.inProgress'],
     ['connection-suspended', 'bank.syncBlocked.suspended'],
     ['connections-not-configured', 'bank.syncBlocked.key'],
+    ['bank-connections-off', 'bank.syncBlocked.off'],
     ['rate-limited', 'bank.syncBlocked.limited'],
   ] as const)('takes the server’s %s', (syncNowBlockedReason, reason) => {
     expect(syncBlockedBy({ ...CONNECTION, syncNowBlockedReason })).toBe(reason);
@@ -268,8 +332,14 @@ describe('Link accounts page', () => {
     return made;
   }
 
+  /** Picks [value] in the card's one "Use it as" dropdown (0.8.0). */
   const choose = async (fixture: ComponentFixture<unknown>, card: Element, value: string) => {
-    card.querySelector<HTMLInputElement>(`input[value="${value}"]`)?.click();
+    const select = card.querySelector<HTMLSelectElement>('select[id$="-action"]');
+    if (!select) {
+      throw new Error('no Use it as');
+    }
+    select.value = value;
+    select.dispatchEvent(new Event('change', { bubbles: true }));
     await settle(fixture);
   };
 
@@ -279,10 +349,15 @@ describe('Link accounts page', () => {
     await choose(fixture, cards[0], 'LINK');
     await choose(fixture, cards[1], 'LINK');
     const options = (index: number) =>
-      Array.from(cards[index].querySelectorAll('select option')).map((o) => o.textContent?.trim());
+      Array.from(cards[index].querySelectorAll('select[id$="-account"] option')).map((o) =>
+        o.textContent?.trim(),
+      );
     expect(options(0)).toContain('Checking');
     expect(options(1)).toEqual(['Choose an account', 'Rainy day']);
-    expect(cards[2].querySelector('input[value="LINK"]')).toBeNull();
+    // A currency Budget Owl does not hold: only the sentence, no choice at all.
+    expect(cards[2].querySelector('select')).toBeNull();
+    expect(cards[2].querySelector('input[type="radio"]')).toBeNull();
+    expect(cards[2].textContent).toContain("Budget Owl doesn't hold this currency.");
   });
 
   it('saves only what changed, with the default sync-from date', async () => {
@@ -364,11 +439,11 @@ describe('Link accounts page', () => {
     const box = (card: HTMLElement) =>
       card.querySelector<HTMLInputElement>('#bank-link-0-opening') as HTMLInputElement;
     const sideChosen = (card: HTMLElement) =>
-      [...card.querySelectorAll<HTMLLabelElement>('label.side')]
+      [...card.querySelectorAll<HTMLLabelElement>('label.two-way-option')]
         .find((label) => label.querySelector<HTMLInputElement>('input')?.checked)
         ?.textContent?.trim();
     const side = async (fixture: ComponentFixture<unknown>, card: HTMLElement, name: string) => {
-      const label = [...card.querySelectorAll<HTMLLabelElement>('label.side')].find(
+      const label = [...card.querySelectorAll<HTMLLabelElement>('label.two-way-option')].find(
         (one) => one.textContent?.trim() === name,
       );
       label?.querySelector<HTMLInputElement>('input')?.click();
@@ -382,7 +457,7 @@ describe('Link accounts page', () => {
       const { fixture, http, root, card } = await creating('-523.1000', 'CREDIT_CARD');
       expect(card.textContent).toContain('Owed when you started');
       expect(box(card).value).toBe('523.10');
-      expect(sideChosen(card)).toBe('Owed');
+      expect(sideChosen(card)).toBe('I owe this');
       buttonNamed(root, 'Save links').click();
       await settle(fixture);
       expect(sent(http)).toMatchObject({ type: 'CREDIT_CARD', openingBalance: '-523.10' });
@@ -390,7 +465,7 @@ describe('Link accounts page', () => {
 
     it('sends a card in credit as positive', async () => {
       const { fixture, http, root, card } = await creating('-523.1000', 'CREDIT_CARD');
-      await side(fixture, card, 'In credit');
+      await side(fixture, card, 'Card owes me');
       buttonNamed(root, 'Save links').click();
       await settle(fixture);
       expect(sent(http)).toMatchObject({ type: 'CREDIT_CARD', openingBalance: '523.10' });
@@ -399,8 +474,8 @@ describe('Link accounts page', () => {
     it('records an overdrawn checking account as negative, without a minus key', async () => {
       const { fixture, http, root, card } = await creating('250.5000', 'CHECKING');
       expect(card.textContent).toContain('Opening balance');
-      expect(sideChosen(card)).toBe('In the black');
-      await side(fixture, card, 'Overdrawn');
+      expect(sideChosen(card)).toBe('Money in it');
+      await side(fixture, card, 'Below zero (overdrawn)');
       buttonNamed(root, 'Save links').click();
       await settle(fixture);
       expect(sent(http)).toMatchObject({ type: 'CHECKING', openingBalance: '-250.50' });
@@ -410,14 +485,14 @@ describe('Link accounts page', () => {
       const { fixture, http, root, card } = await creating(null, 'CHECKING');
       type(card, '#bank-link-0-opening', '400');
       await settle(fixture);
-      expect(sideChosen(card)).toBe('In the black');
+      expect(sideChosen(card)).toBe('Money in it');
       const select = card.querySelector<HTMLSelectElement>(
         '#bank-link-0-type',
       ) as HTMLSelectElement;
       select.value = 'CREDIT_CARD';
       select.dispatchEvent(new Event('change', { bubbles: true }));
       await settle(fixture);
-      expect(sideChosen(card)).toBe('Owed');
+      expect(sideChosen(card)).toBe('I owe this');
       buttonNamed(root, 'Save links').click();
       await settle(fixture);
       expect(sent(http)).toMatchObject({ type: 'CREDIT_CARD', openingBalance: '-400' });
@@ -428,7 +503,7 @@ describe('Link accounts page', () => {
       type(card, '#bank-link-0-opening', '-80');
       await settle(fixture);
       expect(box(card).value).toBe('80');
-      expect(sideChosen(card)).toBe('Overdrawn');
+      expect(sideChosen(card)).toBe('Below zero (overdrawn)');
       buttonNamed(root, 'Save links').click();
       await settle(fixture);
       expect(sent(http)).toMatchObject({ openingBalance: '-80' });
@@ -442,11 +517,12 @@ describe('Link accounts page', () => {
   });
 });
 
-describe('Same one? page', () => {
+describe('Needs you page', () => {
   async function open(role: 'MEMBER' | 'VIEWER', questions: BankQuestion[] = [QUESTION]) {
     const made = setup(BankQuestionsPage, role);
     await settle(made.fixture);
     made.http.expectOne((r) => r.url === '/api/bank-matches').flush(page(questions));
+    made.http.expectOne('/api/bank-pairs').flush(NO_PAIRS);
     await settle(made.fixture);
     return made;
   }
@@ -496,6 +572,7 @@ describe('Same one? page', () => {
       .flush({ code: 'bank-match-stale' }, { status: 409, statusText: 'Conflict' });
     await settle(fixture);
     http.expectOne((r) => r.url === '/api/bank-matches').flush(page([QUESTION]));
+    http.expectOne('/api/bank-pairs').flush(NO_PAIRS);
     await settle(fixture);
     expect(root.textContent).toContain('The bank rows changed');
   });
@@ -509,14 +586,21 @@ describe('Same one? page', () => {
 
 describe('bank balance note', () => {
   function render(bank: Record<string, unknown>, canWrite = true) {
-    TestBed.configureTestingModule({ providers: [provideHttpClient(), provideRouter([])] });
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
+    });
     const fixture = TestBed.createComponent(BankBalanceNoteComponent);
     fixture.componentRef.setInput('bank', { openQuestions: 0, ...bank });
+    fixture.componentRef.setInput('accountId', 'a1');
     fixture.componentRef.setInput('currency', 'USD');
     fixture.componentRef.setInput('name', 'Checking');
     fixture.componentRef.setInput('canWrite', canWrite);
     fixture.detectChanges();
-    return fixture.nativeElement as HTMLElement;
+    return {
+      fixture,
+      http: TestBed.inject(HttpTestingController),
+      root: fixture.nativeElement as HTMLElement,
+    };
   }
 
   const differing = {
@@ -526,19 +610,402 @@ describe('bank balance note', () => {
     difference: '10.0000',
   };
 
-  it('shows the difference and offers to correct it', () => {
-    const root = render(differing);
-    expect(root.textContent).toContain('Difference $10.00');
-    expect(root.querySelector('button')).not.toBeNull();
+  const GAP: BankGap = {
+    currency: 'USD',
+    bankBalance: '100.0000',
+    asOf: '2026-08-20T06:00:00Z',
+    asOfDate: '2026-08-20',
+    ledgerBalance: '90.0000',
+    difference: '10.0000',
+    openQuestions: 0,
+    notAtBank: {
+      count: 1,
+      total: '-10.0000',
+      entries: [
+        { transactionId: 't9', date: '2026-08-19', amount: '-10.0000', payeeName: 'Diner' },
+      ],
+    },
+    later: { count: 0, total: '0.0000', entries: [] },
+    unexplained: '0.0000',
+  };
+
+  const text = (root: HTMLElement) => root.textContent?.replace(/\s+/g, ' ') ?? '';
+  const correct = (root: HTMLElement) =>
+    Array.from(root.querySelectorAll('button')).find((b) =>
+      b.textContent?.includes("Use the bank's balance"),
+    );
+
+  it('says both figures on one line, and offers the correction under the reasons', async () => {
+    const { fixture, http, root } = render(differing);
+    expect(text(root)).toContain('Bank says $100.00 · Budget Owl says $90.00');
+    expect(text(root)).not.toContain('Bank balance');
+    // Not one more button on the row: it sits in the opened list (0.8.0).
+    const region = root.querySelector<HTMLElement>('.gap');
+    expect(region?.hidden).toBe(true);
+    expect(correct(root)).toBeUndefined();
+
+    buttonNamed(root, 'Bank says $100.00 · Budget Owl says $90.00').click();
+    await settle(fixture);
+    http.expectOne('/api/accounts/a1/bank-gap').flush(GAP);
+    await settle(fixture);
+    expect(region?.hidden).toBe(false);
+    const whole = Array.from(region?.querySelectorAll('p') ?? []).find((p) =>
+      p.textContent?.includes("That's the whole difference."),
+    );
+    const button = correct(root);
+    expect(button).toBeDefined();
+    expect(region?.contains(button!)).toBe(true);
+    expect(whole!.compareDocumentPosition(button!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
-  it('offers no correction when they agree, to a viewer, or before the questions', () => {
-    expect(render({ ...differing, difference: '0.0000' }).querySelector('button')).toBeNull();
+  it('lists what the bank has not matched yet when the line is opened', async () => {
+    const { fixture, http, root } = render(differing, false);
+    const line = buttonNamed(root, 'Bank says $100.00 · Budget Owl says $90.00');
+    expect(line.getAttribute('aria-expanded')).toBe('false');
+
+    line.click();
+    await settle(fixture);
+    http.expectOne('/api/accounts/a1/bank-gap').flush(GAP);
+    await settle(fixture);
+
+    expect(line.getAttribute('aria-expanded')).toBe('true');
+    expect(text(root)).toContain('Not at the bank yet');
+    expect(text(root)).toContain('Diner');
+    expect(text(root)).toContain('-$10.00');
+    expect(text(root)).toContain("That's the whole difference.");
+    const link = root.querySelector<HTMLAnchorElement>('a.entry');
+    expect(link?.getAttribute('href')).toBe('/transactions?transaction=t9');
+    // A viewer reads it all and is offered no correction.
+    expect(correct(root)).toBeUndefined();
+  });
+
+  it('says what the entries do not explain, and what came after the bank date', async () => {
+    const { fixture, http, root } = render(differing);
+    buttonNamed(root, 'Bank says $100.00 · Budget Owl says $90.00').click();
+    await settle(fixture);
+    http.expectOne('/api/accounts/a1/bank-gap').flush({
+      ...GAP,
+      unexplained: '4.0000',
+      later: {
+        count: 3,
+        total: '-6.0000',
+        entries: [{ transactionId: 't8', date: '2026-08-21', amount: '-6.0000', payeeName: null }],
+      },
+    });
+    await settle(fixture);
+
+    expect(text(root)).toContain("These don't explain $4.00 of it.");
+    expect(text(root)).toContain('Entered after');
+    expect(text(root)).toContain('And 2 more in Transactions.');
+  });
+
+  it('hides the line when they agree or the bank has sent no balance', () => {
+    const agree = render({
+      ...differing,
+      difference: '0.0000',
+      lastSyncedAt: '2026-08-20T06:00:00Z',
+    }).root;
+    expect(text(agree)).not.toContain('Bank says');
+    // They agree: "Synced …" says all there is to say (0.8.0).
+    expect(text(agree)).not.toContain('Bank balance');
+    expect(text(agree)).toContain('Synced');
+    expect(correct(agree)).toBeUndefined();
     TestBed.resetTestingModule();
-    expect(render(differing, false).querySelector('button')).toBeNull();
+    // A server a release behind sends no figure of ours to compare: the bank's is still said.
+    const older = render({ balance: LINK.bankBalance, asOfDate: '2026-08-20' }).root;
+    expect(text(older)).toContain('Bank balance');
     TestBed.resetTestingModule();
-    const asked = render({ ...differing, openQuestions: 2 });
-    expect(asked.querySelector('button')).toBeNull();
+    expect(text(render({ openQuestions: 0 }).root)).not.toContain('Bank says');
+  });
+
+  it('asks for the questions first and offers no correction before them', () => {
+    const asked = render({ ...differing, openQuestions: 2 }).root;
+    expect(correct(asked)).toBeUndefined();
     expect(asked.textContent).toContain('Answer the bank questions first');
+  });
+});
+
+describe('why SimpleFIN failed (rule 33a)', () => {
+  async function failedList(code: string, status = 502) {
+    const made = setup(LinkAccountsPage, 'OWNER', { id: 'c1' });
+    await settle(made.fixture);
+    made.http
+      .expectOne((r) => r.url === '/api/bank-connections')
+      .flush(page([{ ...CONNECTION, links: [] }]));
+    await settle(made.fixture);
+    made.http
+      .expectOne('/api/bank-connections/c1/provider-accounts')
+      .flush({ code }, { status, statusText: 'Bad Gateway' });
+    await settle(made.fixture);
+    return made;
+  }
+
+  it.each([
+    [
+      'provider-refused',
+      'SimpleFIN refused this connection. Get a new setup token and connect again.',
+    ],
+    [
+      'provider-payment-required',
+      'SimpleFIN says your subscription needs attention. Check your SimpleFIN account.',
+    ],
+    ['provider-error', 'SimpleFIN answered with an error. Try again later.'],
+    [
+      'provider-unreadable',
+      "Budget Owl couldn't read SimpleFIN's answer. Connect a bank there first, or try later.",
+    ],
+    [
+      'provider-redirected',
+      'SimpleFIN sent Budget Owl elsewhere. Get a new setup token at beta-bridge.simplefin.org.',
+    ],
+    ['provider-unavailable', 'SimpleFIN could not be reached. Try again later.'],
+  ])('says %s in its own words on Link accounts', async (code, words) => {
+    const { root } = await failedList(code);
+    expect(root.textContent).toContain(words);
+    expect(root.textContent).not.toContain(code);
+    expect(buttonNamed(root, 'Try again')).toBeTruthy();
+  });
+
+  it('says whose limit stopped it, and when to try again', async () => {
+    const ours = await failedList('bank-calls-limited', 429);
+    expect(ours.root.textContent).toContain('Budget Owl asks SimpleFIN only so often');
+    expect(ours.root.textContent).not.toContain('SimpleFIN asked');
+    TestBed.resetTestingModule();
+    const theirs = await failedList('provider-rate-limited', 429);
+    expect(theirs.root.textContent).toContain('SimpleFIN asked Budget Owl to slow down');
+  });
+
+  it('says a newer server’s code in generic words, never the code', async () => {
+    const { root } = await failedList('provider-something-new');
+    expect(root.textContent).not.toContain('provider-something-new');
+    expect(root.textContent).toContain('Something went wrong');
+  });
+
+  it('says SimpleFIN sent nothing, how to fix it, and SimpleFIN’s own words', async () => {
+    const made = setup(LinkAccountsPage, 'OWNER', { id: 'c1' });
+    await settle(made.fixture);
+    made.http
+      .expectOne((r) => r.url === '/api/bank-connections')
+      .flush(page([{ ...CONNECTION, links: [] }]));
+    await settle(made.fixture);
+    made.http.expectOne('/api/bank-connections/c1/provider-accounts').flush({
+      ...PROVIDER_LIST,
+      accounts: [],
+      messages: ['Connect a financial institution first'],
+    });
+    await settle(made.fixture);
+    const text = made.root.textContent ?? '';
+    expect(text).toContain(
+      'No accounts from SimpleFIN yet. Connect a bank there under Financial Institutions.',
+    );
+    expect(text).toContain('SimpleFIN says: Connect a financial institution first');
+    expect(made.root.querySelector('details')).toBeNull();
+  });
+
+  it('folds several of SimpleFIN’s messages under one line', async () => {
+    const made = setup(LinkAccountsPage, 'OWNER', { id: 'c1' });
+    await settle(made.fixture);
+    made.http
+      .expectOne((r) => r.url === '/api/bank-connections')
+      .flush(page([{ ...CONNECTION, links: [] }]));
+    await settle(made.fixture);
+    made.http
+      .expectOne('/api/bank-connections/c1/provider-accounts')
+      .flush({ ...PROVIDER_LIST, messages: ['First', 'Second'] });
+    await settle(made.fixture);
+    const folded = made.root.querySelector('details');
+    expect(folded?.querySelector('summary')?.textContent).toContain('SimpleFIN says (2)');
+    expect(folded?.hasAttribute('open')).toBe(false);
+  });
+
+  it('shows when the list came from SimpleFIN, and Refresh asks again', async () => {
+    const made = setup(LinkAccountsPage, 'OWNER', { id: 'c1' });
+    await settle(made.fixture);
+    made.http
+      .expectOne((r) => r.url === '/api/bank-connections')
+      .flush(page([{ ...CONNECTION, links: [] }]));
+    await settle(made.fixture);
+    made.http
+      .expectOne('/api/bank-connections/c1/provider-accounts')
+      .flush({ ...PROVIDER_LIST, listedAt: '2026-08-20T09:15:00Z' });
+    await settle(made.fixture);
+    expect(made.root.textContent).toContain('From SimpleFIN at');
+    buttonNamed(made.root, 'Refresh').click();
+    await settle(made.fixture);
+    made.http
+      .expectOne((r) => r.url === '/api/bank-connections')
+      .flush(page([{ ...CONNECTION, links: [] }]));
+    await settle(made.fixture);
+    made.http
+      .expectOne('/api/bank-connections/c1/provider-accounts?refresh=true')
+      .flush(PROVIDER_LIST);
+    await settle(made.fixture);
+  });
+
+  it.each([
+    [
+      { reason: 'PAYMENT_REQUIRED', httpStatus: 402 },
+      'SimpleFIN says your subscription needs attention.',
+    ],
+    [{ reason: 'PROVIDER_ERROR', httpStatus: 503 }, 'SimpleFIN answered with error 503.'],
+    [{ reason: 'REFUSED', httpStatus: 403 }, 'SimpleFIN refused this connection.'],
+    [{ reason: 'UNREADABLE', httpStatus: null }, "Budget Owl couldn't read SimpleFIN's answer."],
+    [{ reason: 'SOMETHING_NEW', httpStatus: null }, 'Last attempt failed.'],
+  ] as const)('shows the last failure on the Banks page: %o', async (lastFailure, words) => {
+    const { root } = await connections('VIEWER', {}, [
+      { ...CONNECTION, lastFailure } as unknown as BankConnection,
+    ]);
+    const line = root.querySelector('[data-testid="bank-last-failure"]')?.textContent ?? '';
+    expect(line).toContain('Last attempt failed');
+    expect(line).toContain(words);
+  });
+
+  it('shows no failure line after a success or from an older server', async () => {
+    const { root } = await connections('OWNER', {}, [{ ...CONNECTION, lastFailure: null }]);
+    expect(root.querySelector('[data-testid="bank-last-failure"]')).toBeNull();
+  });
+});
+
+describe('a loan from the bank (#165, rule 32b)', () => {
+  const loan = {
+    ...PROVIDER_LIST.accounts[0],
+    accountKey: 'k9',
+    name: 'Auto Loan (5512)',
+    balance: '-10650.0000',
+  };
+
+  it('keeps an existing debt by its id, and sends nothing when it already does', () => {
+    const form = linkForm(loan);
+    form.patchValue({ action: 'LOAN', debtId: 'd1' });
+    enableFor(form);
+    expect(form.valid).toBe(true);
+    expect(choiceFor(loan, form, false)).toEqual({
+      accountKey: 'k9',
+      action: 'LOAN',
+      debtId: 'd1',
+    });
+
+    const kept = { ...loan, loanLinkId: 'll1', linkedDebtId: 'd1' };
+    const again = linkForm(kept);
+    enableFor(again);
+    expect(again.controls.action.value).toBe('LOAN');
+    expect(choiceFor(kept, again, false)).toBeNull();
+    again.patchValue({ action: 'SKIP' });
+    expect(choiceFor(kept, again, false)).toEqual({ accountKey: 'k9', action: 'SKIP' });
+  });
+
+  it('asks a new debt for its rate and payment, and defaults to Personal loan', () => {
+    const form = linkForm(loan);
+    form.patchValue({ action: 'LOAN', debtId: '' });
+    enableFor(form);
+    expect(form.valid).toBe(false);
+    form.patchValue({ apr: '6.4', minimumPayment: '342' });
+    expect(form.valid).toBe(true);
+    expect(choiceFor(loan, form, false)).toEqual({
+      accountKey: 'k9',
+      action: 'LOAN',
+      name: 'Auto Loan (5512)',
+      debtType: 'PERSONAL_LOAN',
+      apr: '6.4',
+      minimumPayment: '342',
+    });
+  });
+
+  it('offers Track as a loan on the card, with the debts in its currency', async () => {
+    const made = setup(LinkAccountsPage, 'OWNER', { id: 'c1' });
+    await settle(made.fixture);
+    made.http
+      .expectOne((r) => r.url === '/api/bank-connections')
+      .flush(page([{ ...CONNECTION, links: [] }]));
+    await settle(made.fixture);
+    made.http.expectOne('/api/bank-connections/c1/provider-accounts').flush({
+      ...PROVIDER_LIST,
+      accounts: [loan],
+      linkableDebts: [
+        { debtId: 'd1', name: 'Car loan', type: 'CAR_LOAN', currency: 'USD' },
+        { debtId: 'd2', name: 'Euro loan', type: 'OTHER', currency: 'EUR' },
+      ],
+    });
+    await settle(made.fixture);
+    const card = made.root.querySelector('app-bank-link-card') as HTMLElement;
+    const use = card.querySelector<HTMLSelectElement>('select[id$="-action"]') as HTMLSelectElement;
+    use.value = 'LOAN';
+    use.dispatchEvent(new Event('change', { bubbles: true }));
+    await settle(made.fixture);
+    const options = Array.from(card.querySelectorAll('select[id$="-debt"] option')).map((o) =>
+      o.textContent?.trim(),
+    );
+    expect(options).toContain('Car loan');
+    expect(options).not.toContain('Euro loan');
+    expect(card.textContent).toContain('Each sync updates the debt’s balance from the bank.');
+  });
+
+  it('lists a kept loan on the Banks page, with no new button', async () => {
+    const { root } = await connections('VIEWER', {}, [
+      {
+        ...CONNECTION,
+        loans: [
+          {
+            id: 'll1',
+            debtId: 'd1',
+            debtName: 'Car loan',
+            bankName: 'Harbor',
+            bankAccountName: 'Auto Loan (5512)',
+            createdDebt: false,
+            flag: null,
+            bankBalance: '10650.0000',
+            currency: 'USD',
+            balanceAsOf: '2026-08-20T06:00:00Z',
+          },
+        ],
+      },
+    ]);
+    expect(root.textContent).toContain('Car loan');
+    expect(root.textContent).toContain('owed at the bank');
+    expect(names(root)).toEqual([]);
+  });
+});
+
+describe('a changed amount (rule 22a)', () => {
+  async function open(question: BankQuestion) {
+    const made = setup(BankQuestionsPage, 'MEMBER');
+    await settle(made.fixture);
+    made.http.expectOne((r) => r.url === '/api/bank-matches').flush(page([question]));
+    made.http.expectOne('/api/bank-pairs').flush(NO_PAIRS);
+    await settle(made.fixture);
+    return made;
+  }
+
+  it('shows the old and the new amount and offers Same one', async () => {
+    const { root } = await open({
+      ...QUESTION,
+      amount: '-48.0000',
+      match: { ...QUESTION.match!, amount: '-40.0000', adoptsAmount: true, amountHeldBy: null },
+    });
+    expect(root.textContent).toContain("Your $40.00 → bank's $48.00");
+    expect(names(root)).toContain('Same one');
+  });
+
+  it('says in one line why a bill payment keeps its amount', async () => {
+    const { root } = await open({
+      ...QUESTION,
+      amount: '-48.0000',
+      match: {
+        ...QUESTION.match!,
+        amount: '-40.0000',
+        sameOffered: false,
+        adoptsAmount: false,
+        amountHeldBy: 'BILL',
+      },
+    });
+    expect(root.textContent).toContain("Your $40.00 → bank's $48.00");
+    expect(root.textContent).toContain('It paid a bill, so its amount stays.');
+    expect(root.textContent).not.toContain('already came from a bank');
+    expect(names(root)).not.toContain('Same one');
+  });
+
+  it('shows no change for an exact match', async () => {
+    const { root } = await open(QUESTION);
+    expect(root.textContent).not.toContain('→');
   });
 });

@@ -64,10 +64,10 @@ test('@doc an investment and its holdings', async ({ page, doc }) => {
 
   await held.getByRole('button', { name: /Details VTI/ }).click();
   const detail = held.locator('#holding-detail-pos-0001');
-  await expect(detail.getByText('Bought 40', { exact: true })).toBeVisible();
+  await expect(detail.getByText('Owned before Mar 2, 2026', { exact: true })).toBeVisible();
   await doc.capture(
     'details',
-    'VTI opened: Bought 2.5 and Bought 40 with their dates, then boxes to add a Bought or Sold entry, set a price and change its type.',
+    'VTI opened: Bought 2.5 with its date, and Owned before Mar 2, 2026 with 40 shares, then boxes to add a Bought or Sold entry, set a price and change its type.',
     { focus: detail },
   );
 
@@ -125,11 +125,11 @@ test('@doc a brokerage tracked as an investment', async ({ page, doc }) => {
 
   await page.goto('/bank-connections/bcn-1/accounts');
   const card = page.locator('app-bank-link-card').filter({ hasText: 'Brokerage (2231)' });
-  await card.getByLabel('Track as an investment').check();
+  await card.getByLabel('Use it as').selectOption('INVEST');
   await card.getByLabel('Investment', { exact: true }).selectOption('ast-0010');
   await doc.capture(
     'invest',
-    'Brokerage (2231) set to Track as an investment, with Retirement brokerage chosen and the note that no transactions sync.',
+    'Brokerage (2231) with Use it as set to An investment, Retirement brokerage chosen, and the note that no transactions sync.',
     { focus: card },
   );
 

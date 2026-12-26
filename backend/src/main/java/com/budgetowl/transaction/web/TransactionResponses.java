@@ -1,6 +1,7 @@
 package com.budgetowl.transaction.web;
 
 import com.budgetowl.planlink.web.PlanLinkResponses.PlanLinkResponse;
+import com.budgetowl.tag.service.TagView;
 import com.budgetowl.transaction.domain.CardCharge;
 import com.budgetowl.transaction.domain.TransactionStatus;
 import com.budgetowl.transaction.service.TransactionView;
@@ -9,6 +10,7 @@ import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.YearMonth;
+import java.util.List;
 import java.util.UUID;
 
 /** Response bodies for the transaction endpoints. The entity never appears in one. */
@@ -42,6 +44,10 @@ public final class TransactionResponses {
      * @param balanceCorrection true for the row Correct balance recorded (#133): shown as a Balance
      *     correction where a payee would be, never needing a category, and offering only its note
      *     and Delete
+     * @param splits the lines of a split row (#96), or empty; on a split row {@code categoryId} is
+     *     null and the lines carry the categories
+     * @param tags the row's tags, by name, or empty
+     * @param debtPayment the debt payment this row is the money of, or null — the row's chip (#170)
      * @param planLink set only on the answer to a create or edit that carried {@code planLink}
      *     (#115): what the transaction was attached to in that same save. A later read says the
      *     same through {@code bill} or {@code income}
@@ -73,7 +79,11 @@ public final class TransactionResponses {
             GoalChip goal,
             IncomeChip income,
             PlanLinkResponse planLink,
-            @JsonInclude(JsonInclude.Include.NON_DEFAULT) boolean synced) {
+            @JsonInclude(JsonInclude.Include.NON_DEFAULT) boolean synced,
+            List<SplitLineResponse> splits,
+            List<TagChip> tags,
+            InvestmentChip investment,
+            DebtChip debtPayment) {
 
         /**
          * Redacted. A generated {@code toString} would put the household's amounts, payees and
@@ -116,7 +126,11 @@ public final class TransactionResponses {
                     GoalChip.of(transaction.goal()),
                     IncomeChip.of(transaction.income()),
                     null,
-                    transaction.synced());
+                    transaction.synced(),
+                    transaction.splits().stream().map(SplitLineResponse::of).toList(),
+                    transaction.tags().stream().map(TagChip::of).toList(),
+                    InvestmentChip.of(transaction.investment()),
+                    DebtChip.of(transaction.debt()));
         }
 
         /** This answer, saying what the same save attached it to. */
@@ -148,7 +162,51 @@ public final class TransactionResponses {
                     goal,
                     income,
                     attached,
-                    synced);
+                    synced,
+                    splits,
+                    tags,
+                    investment,
+                    debtPayment);
+        }
+    }
+
+    /**
+     * One line of a split (#96), in the order entered.
+     *
+     * @param amount a string, signed like the transaction's, in its currency
+     */
+    public record SplitLineResponse(
+            UUID id,
+            UUID categoryId,
+            String categoryName,
+            String categoryParentName,
+            BigDecimal amount) {
+
+        static SplitLineResponse of(TransactionView.SplitLine line) {
+            return new SplitLineResponse(
+                    line.id(),
+                    line.categoryId(),
+                    line.categoryName(),
+                    line.categoryParentName(),
+                    line.amount().amount());
+        }
+
+        @Override
+        public String toString() {
+            return "SplitLineResponse[id=" + id + "]";
+        }
+    }
+
+    /** A tag on a row (#96). */
+    public record TagChip(UUID id, String name) {
+
+        static TagChip of(TagView tag) {
+            return new TagChip(tag.id(), tag.name());
+        }
+
+        @Override
+        public String toString() {
+            return "TagChip[id=" + id + "]";
         }
     }
 
@@ -159,7 +217,7 @@ public final class TransactionResponses {
      * @param truncated more matched than the {@code 10} returned; the nearest dates come first
      */
     public record DuplicateCheckResponse(
-            int windowDays, java.util.List<LikelyDuplicate> duplicates, boolean truncated) {
+            int windowDays, List<LikelyDuplicate> duplicates, boolean truncated) {
 
         static DuplicateCheckResponse of(com.budgetowl.transaction.service.DuplicateCheck view) {
             return new DuplicateCheckResponse(
@@ -229,7 +287,55 @@ public final class TransactionResponses {
         }
     }
 
+    /**
+     * The debt payment this row is the money of (#170), for the row's chip.
+     *
+     * @param recordedTransaction whether the payment wrote this row, so deleting the payment
+     *     deletes the row; when false the payment only names it, and deleting it keeps the row
+     */
+    public record DebtChip(UUID debtId, String name, UUID paymentId, boolean recordedTransaction) {
+
+        static DebtChip of(TransactionView.DebtLink link) {
+            return link == null
+                    ? null
+                    : new DebtChip(link.debtId(), link.name(), link.paymentId(), link.recorded());
+        }
+
+        /** Redacted: a debt's name says who somebody owes. */
+        @Override
+        public String toString() {
+            return "DebtChip[debtId=" + debtId + "]";
+        }
+    }
+
     /** The goal contribution a transaction is linked to. */
+    /**
+     * Money moved to or from an investment that this row is (#161): neither spending nor income.
+     *
+     * @param kind {@code CONTRIBUTION} (money went into the investment) or {@code WITHDRAWAL}
+     * @param recordedTransaction whether the move wrote this row, so undoing it deletes the row
+     */
+    public record InvestmentChip(
+            UUID assetId, String name, UUID moveId, String kind, boolean recordedTransaction) {
+
+        static InvestmentChip of(TransactionView.InvestmentLink link) {
+            return link == null
+                    ? null
+                    : new InvestmentChip(
+                            link.assetId(),
+                            link.name(),
+                            link.moveId(),
+                            link.contribution() ? "CONTRIBUTION" : "WITHDRAWAL",
+                            link.recorded());
+        }
+
+        /** Redacted: an investment's name says where somebody keeps their money. */
+        @Override
+        public String toString() {
+            return "InvestmentChip[assetId=" + assetId + "]";
+        }
+    }
+
     public record GoalChip(UUID goalId, String name, UUID contributionId) {
 
         static GoalChip of(TransactionView.GoalLink link) {
@@ -322,13 +428,15 @@ public final class TransactionResponses {
      *     currencies — never a converted figure
      */
     public record LedgerResponse(
-            java.util.List<TransactionResponse> content,
+            List<TransactionResponse> content,
             BigDecimal pageTotal,
             String pageTotalCurrency,
             int page,
             int size,
             long totalElements,
-            int totalPages) {
+            int totalPages,
+            BigDecimal tagTotal,
+            String tagTotalCurrency) {
 
         /**
          * Redacted, like every other DTO in this slice. A generated {@code toString} would print

@@ -1,5 +1,7 @@
 package com.budgetowl.report.persistence;
 
+import com.budgetowl.investmove.persistence.MovedRows;
+import com.budgetowl.tag.persistence.TransactionTagRepository;
 import com.budgetowl.transaction.domain.Transaction;
 import java.time.LocalDate;
 import java.util.List;
@@ -21,6 +23,9 @@ import org.springframework.data.repository.query.Param;
  * each one separately by lifting the database's own cross-household guards and seeding rows that
  * cross households (docs/features/reporting.md, attack 1).
  *
+ * <p><b>Money moved to or from an investment is excluded the same way</b> (#161, {@link
+ * MovedRows#NOT_MOVED}): it is neither income nor spending.
+ *
  * <p><b>Transfers are excluded on the base query</b>, once, with {@code t.transferGroupId is null}.
  * A transfer leg has no category ({@code ck_transactions_transfer_has_no_category}), so without the
  * predicate every leg in the household would land in the uncategorised bucket — the trap the
@@ -34,6 +39,10 @@ import org.springframework.data.repository.query.Param;
  * <p><b>One statement per scan.</b> The signed splits are {@code sum(case …)} over a single pass,
  * so a report costs one query however many months or categories it has, and the query-count
  * assertions in the integration tests fail an N+1.
+ *
+ * <p><b>Categories come from {@code TransactionCategoryLine}</b> (#96): an unsplit row is one line
+ * and a split row is its lines, so each part of a split counts under its own category and the
+ * totals are the rows' totals. Counts are of distinct transactions, never of lines.
  *
  * <p>{@code PENDING} rows count, because an account's balance counts them ({@code
  * TransactionRepository.totalsByAccount} has no status filter) and the two must agree.
@@ -58,32 +67,41 @@ public interface ReportRepository extends Repository<Transaction, UUID> {
                        extract(month from t.date),
                        a.currency,
                        sum(case when c.kind = com.budgetowl.category.domain.CategoryKind.INCOME
-                                then t.amount else 0 end),
+                                then l.amount else 0 end),
                        sum(case when c.kind = com.budgetowl.category.domain.CategoryKind.EXPENSE
-                                then t.amount else 0 end),
-                       sum(case when t.categoryId is null and t.amount > 0
-                                then t.amount else 0 end),
-                       sum(case when t.categoryId is null and t.amount < 0
-                                then t.amount else 0 end),
-                       sum(t.amount),
-                       sum(case when t.categoryId is null then 1 else 0 end),
-                       count(t))
+                                then l.amount else 0 end),
+                       sum(case when l.categoryId is null and l.amount > 0
+                                then l.amount else 0 end),
+                       sum(case when l.categoryId is null and l.amount < 0
+                                then l.amount else 0 end),
+                       sum(l.amount),
+                       count(distinct case when l.categoryId is null then t.id end),
+                       count(distinct t.id))
             from Transaction t
             join Account a on a.id = t.accountId
-            left join Category c on c.id = t.categoryId
+            join TransactionCategoryLine l on l.transactionId = t.id
+            left join Category c on c.id = l.categoryId
             where t.householdId = :householdId
               and a.householdId = :householdId
-              and (t.categoryId is null or c.householdId = :householdId)
+              and l.householdId = :householdId
+              and (l.categoryId is null or c.householdId = :householdId)
               and t.transferGroupId is null
               and t.balanceCorrection = false
               and t.date >= :from
               and t.date < :until
+              and
+            """
+                    + TransactionTagRepository.TAGGED
+                    + " and"
+                    + MovedRows.NOT_MOVED
+                    + """
             group by extract(year from t.date), extract(month from t.date), a.currency
             """)
     List<MonthTotals> monthTotals(
             @Param("householdId") UUID householdId,
             @Param("from") LocalDate from,
-            @Param("until") LocalDate until);
+            @Param("until") LocalDate until,
+            @Param("tagId") UUID tagId);
 
     /**
      * Report 2: one row per (currency, category) across the requested range and the range before
@@ -108,27 +126,36 @@ public interface ReportRepository extends Repository<Transaction, UUID> {
                        a.currency,
                        c.id, c.name, c.archived, c.kind,
                        p.id, p.name, p.archived,
-                       sum(case when t.date >= :from then t.amount else 0 end),
-                       sum(case when t.date < :from then t.amount else 0 end),
-                       sum(case when t.date >= :from and t.amount < 0 then t.amount else 0 end),
-                       sum(case when t.date >= :from and t.amount < 0 then 1 else 0 end))
+                       sum(case when t.date >= :from then l.amount else 0 end),
+                       sum(case when t.date < :from then l.amount else 0 end),
+                       sum(case when t.date >= :from and l.amount < 0 then l.amount else 0 end),
+                       count(distinct case when t.date >= :from and l.amount < 0 then t.id end))
             from Transaction t
             join Account a on a.id = t.accountId
-            left join Category c on c.id = t.categoryId
+            join TransactionCategoryLine l on l.transactionId = t.id
+            left join Category c on c.id = l.categoryId
             left join Category p on p.id = c.parentId
             where t.householdId = :householdId
               and a.householdId = :householdId
-              and (t.categoryId is null or c.householdId = :householdId)
+              and l.householdId = :householdId
+              and (l.categoryId is null or c.householdId = :householdId)
               and (c.parentId is null or p.householdId = :householdId)
               and t.transferGroupId is null
               and t.balanceCorrection = false
               and t.date >= :scanFrom
               and t.date < :until
+              and
+            """
+                    + TransactionTagRepository.TAGGED
+                    + " and"
+                    + MovedRows.NOT_MOVED
+                    + """
             group by a.currency, c.id, c.name, c.archived, c.kind, p.id, p.name, p.archived
             """)
     List<CategoryTotals> categoryTotals(
             @Param("householdId") UUID householdId,
             @Param("scanFrom") LocalDate scanFrom,
             @Param("from") LocalDate from,
-            @Param("until") LocalDate until);
+            @Param("until") LocalDate until,
+            @Param("tagId") UUID tagId);
 }

@@ -56,16 +56,16 @@ of them.
    currency symbol and no minus sign.
 
    - For a **Credit card** the box is called **Owed when you started**. Type what you owed, as
-     your bank shows it, such as **420.50**. **Owed** is already chosen beside it. Choose
-     **In credit** only if you had paid the card off and more.
-   - For any other account, **In the black** is chosen. If the account was overdrawn, choose
-     **Overdrawn** and type the amount it was below zero.
+     your bank shows it, such as **420.50**. **I owe this** is already chosen beside it. Choose
+     **Card owes me** only if you had paid the card off and more.
+   - For any other account, **Money in it** is chosen. If the account was overdrawn, choose
+     **Below zero (overdrawn)** and type the amount it was below zero.
 
-   ![The Add an account window scrolled down to the Owed when you started box, which contains 420.50 with Owed chosen beside it, and the card terms below it: Credit limit, Statement day, Payment due day and APR.](../images/add-an-account--opening-balance.png)
+   ![The Add an account window scrolled down to the Owed when you started box, which contains 420.50 with I owe this chosen beside it, and the card terms below it: Credit limit, Statement day, Payment due day and APR.](../images/add-an-account--opening-balance.png)
 
    On the phone the choice is a pair of buttons under the box.
 
-   ![The phone's Add an account screen for a credit card, with 420.50 in Owed when you started and Owed chosen beneath it.](../images/add-an-account--phone-card.png)
+   ![The phone's Add an account screen for a credit card, with 420.50 in Owed when you started and I owe this chosen beneath it.](../images/add-an-account--phone-card.png)
 
    For a **Credit card**, the window also asks for its **Card terms**: the **Credit limit**, the
    **Statement day**, the **Payment due day** and the **APR**. All are optional; you can add them
@@ -110,9 +110,9 @@ currency is counted on its own.
 It is the balance on the day you want Budget Owl to start from — usually today, and usually the
 balance your bank shows you right now.
 
-- A current account with 1,641.75 in it: type **1641.75**, with **In the black** chosen.
-- A current account overdrawn by 80.00: type **80**, and choose **Overdrawn**.
-- A credit card you owe 420.50 on: type **420.50**, with **Owed** chosen. Budget Owl counts it as
+- A current account with 1,641.75 in it: type **1641.75**, with **Money in it** chosen.
+- A current account overdrawn by 80.00: type **80**, and choose **Below zero (overdrawn)**.
+- A credit card you owe 420.50 on: type **420.50**, with **I owe this** chosen. Budget Owl counts it as
   money you owe, so the list shows it as **-$420.50**.
 - A brand-new account with nothing in it yet: type **0**.
 
@@ -122,7 +122,7 @@ balance by the difference and changes nothing else you have recorded.
 
 ## Change an account
 
-1. Select **Edit** beside the account.
+1. Select **More actions** beside the account, then **Edit**.
 
    The **Edit account** window opens, filled in with what the account says now.
 
@@ -167,12 +167,12 @@ That is right. You type what you owe, and the list shows it as a minus because i
 owe. It brings the subtotal for that currency down, which is what you owe doing its job.
 
 **My phone's keyboard has no minus key.**
-You don't need one. Choose **Overdrawn** or **In credit** beside the amount instead.
+You don't need one. Choose **Below zero (overdrawn)**, or on a card **Card owes me**, beside the amount instead.
 If your keyboard has one and you type it, Budget Owl takes it off the amount and chooses
-**Overdrawn**, or on a card **Owed**, just as the accounts list shows money you owe.
+**Below zero (overdrawn)**, or on a card **I owe this**, just as the accounts list shows money you owe.
 
 **The balance is out by the same amount on every account.**
-Check the opening balance of the account the difference came from. Select **Edit**, correct
+Check the opening balance of the account the difference came from. Select **More actions**, then **Edit**, correct
 **Opening balance**, and select **Save account**. If the account has been in use for a while, use
 [Correct an account balance](correct-an-account-balance.md) instead, which leaves a record.
 

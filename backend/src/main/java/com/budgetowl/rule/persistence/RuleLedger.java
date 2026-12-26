@@ -1,6 +1,7 @@
 package com.budgetowl.rule.persistence;
 
 import com.budgetowl.checkin.domain.RuleMatchKind;
+import com.budgetowl.investmove.persistence.MovedRows;
 import java.math.BigDecimal;
 import java.sql.Timestamp;
 import java.time.Instant;
@@ -90,6 +91,30 @@ public class RuleLedger {
         return found;
     }
 
+    /** The household's investments by id, for the rules that file rows to one (#161). */
+    public Map<UUID, String> investmentNames(UUID householdId) {
+        Map<UUID, String> found = new HashMap<>();
+        jdbc.query(
+                "SELECT id, name FROM assets WHERE household_id = ? AND kind = 'INVESTMENT'",
+                row -> {
+                    found.put(row.getObject("id", UUID.class), row.getString("name"));
+                },
+                householdId);
+        return found;
+    }
+
+    /** Whether this is one of the household's investments, not sold. */
+    public boolean isInvestment(UUID householdId, UUID assetId) {
+        Integer found =
+                jdbc.queryForObject(
+                        "SELECT count(*) FROM assets WHERE household_id = ? AND id = ?"
+                                + " AND kind = 'INVESTMENT' AND sold_on IS NULL",
+                        Integer.class,
+                        householdId,
+                        assetId);
+        return found != null && found > 0;
+    }
+
     /** A past row that still needs a category, as a rule sees it. */
     public record PastRow(
             UUID id,
@@ -108,8 +133,9 @@ public class RuleLedger {
     /**
      * Rows that still need a category and whose payee meets this rule's text, account and range,
      * newest first. "Still needs a category" is the strictest reading (rule 8): no category, not a
-     * transfer leg, not a balance correction, not part of a card payment, and not filed in an
-     * envelope.
+     * transfer leg, not a balance correction, not part of a card payment, not filed in an envelope,
+     * and not split (#96): a split row has no category of its own because its lines carry them, and
+     * filing it under one would break the split (V85's trigger refuses it at commit).
      *
      * @param folded the rule's text, already lower-cased; the caller re-checks every row in Java,
      *     so a difference between PostgreSQL's {@code lower} and Java's only ever leaves a row out
@@ -149,6 +175,12 @@ public class RuleLedger {
                            AND NOT EXISTS (SELECT 1 FROM envelope_entries e
                                             WHERE e.household_id = t.household_id
                                               AND e.transaction_id = t.id)
+                           AND NOT EXISTS (SELECT 1 FROM transaction_splits s
+                                            WHERE s.household_id = t.household_id
+                                              AND s.transaction_id = t.id)
+                           AND"""
+                                + MovedRows.NOT_MOVED_SQL
+                                + """
                            AND\s""");
         sql.append(textTest);
         if (accountId != null) {
@@ -184,6 +216,20 @@ public class RuleLedger {
                 jdbc.queryForObject(
                         """
                         SELECT EXISTS (SELECT 1 FROM envelope_entries
+                                        WHERE household_id = ? AND transaction_id = ?)
+                        """,
+                        Boolean.class,
+                        householdId,
+                        transactionId);
+        return Boolean.TRUE.equals(found);
+    }
+
+    /** Whether the row is split into lines (#96); checked again under the row's lock. */
+    public boolean split(UUID householdId, UUID transactionId) {
+        Boolean found =
+                jdbc.queryForObject(
+                        """
+                        SELECT EXISTS (SELECT 1 FROM transaction_splits
                                         WHERE household_id = ? AND transaction_id = ?)
                         """,
                         Boolean.class,

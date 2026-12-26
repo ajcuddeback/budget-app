@@ -6,6 +6,7 @@ import com.sun.net.httpserver.HttpServer;
 import java.io.IOException;
 import java.net.InetSocketAddress;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -277,6 +278,59 @@ class ImportIT extends ImportApiTestBase {
                 .as("the account is inside the hash, so the other bank's FITIDs suppress nothing")
                 .isEqualTo(5);
         assertThat(count("transactions")).isEqualTo(10);
+    }
+
+    /**
+     * "Already recorded?" and the import ask about the same rows (#115, decision 5): every row the
+     * entry form's check would warn about is one the import suspects too, so a statement never
+     * slips a hand-typed payment in twice. The import compares no payee (a bank's text is not what
+     * was typed), so it may suspect more, never less.
+     */
+    @Test
+    void every_row_the_entry_forms_check_flags_the_import_suspects_too() {
+        Household household = seedHousehold();
+        UUID account = createAccount(household.owner(), "Current", null);
+        ApiResponse typed =
+                household
+                        .owner()
+                        .post(
+                                "/api/transactions",
+                                """
+                                {"accountId":"%s","date":"2026-08-11","amount":"-65.00",
+                                 "payeeName":"ENT"}
+                                """
+                                        .formatted(account));
+        assertThat(typed.status()).as(typed.body()).isEqualTo(201);
+
+        for (int offset = -4; offset <= 4; offset++) {
+            LocalDate date = LocalDate.of(2026, 8, 11).plusDays(offset);
+            ApiResponse check =
+                    household
+                            .owner()
+                            .get(
+                                    "/api/transactions/duplicates?accountId=%s&amount=-65.00&date=%s&payeeName=ENT"
+                                            .formatted(account, date));
+            assertThat(check.status()).as(check.body()).isEqualTo(200);
+            boolean warned = check.body().contains(typed.stringField("id"));
+            String line =
+                    "D%d/%d'26\nT-65.00\nPENT CREDIT UNION 0042\n^\n"
+                            .formatted(date.getMonthValue(), date.getDayOfMonth());
+
+            ApiResponse previewed =
+                    preview(
+                            household.owner(),
+                            account,
+                            "QIF",
+                            utf8("!Type:Bank\n" + line),
+                            QIF_OPTIONS);
+
+            assertThat(warned)
+                    .as("the form's window is three days, offset %d", offset)
+                    .isEqualTo(Math.abs(offset) <= 3);
+            if (warned) {
+                assertThat(previewed.numberField("suspected")).as("offset %d", offset).isEqualTo(1);
+            }
+        }
     }
 
     @Test

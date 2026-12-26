@@ -28,12 +28,43 @@ public final class ProviderException extends Exception {
     private final Kind kind;
     private final int status;
     private final String failure;
+    private final Answer answer;
 
-    private ProviderException(Kind kind, int status, String failure) {
+    /**
+     * What came back, described without its content (rule 33a): never the body, a header's text
+     * beyond a media type, or a URL. Each field is checked against a narrow shape where it is made.
+     *
+     * @param contentType a lower-case {@code type/subtype}, {@code none} or {@code other}
+     * @param bytes the body's length, read or declared; -1 when not known
+     * @param redirectHost the host a {@code 3xx} pointed at, when it names one plainly
+     */
+    record Answer(String contentType, long bytes, String redirectHost)
+            implements java.io.Serializable {
+
+        static final Answer UNKNOWN = new Answer("none", -1, null);
+    }
+
+    private ProviderException(Kind kind, int status, String failure, Answer answer) {
         super(kind + " (" + failure + (status == NO_STATUS ? "" : " " + status) + ")");
         this.kind = kind;
         this.status = status;
         this.failure = failure;
+        this.answer = answer;
+    }
+
+    private ProviderException(Kind kind, int status, String failure) {
+        this(kind, status, failure, Answer.UNKNOWN);
+    }
+
+    /** The same failure, with what came back described. */
+    ProviderException describing(Answer described) {
+        ProviderException copy = new ProviderException(kind, status, failure, described);
+        copy.setStackTrace(getStackTrace());
+        return copy;
+    }
+
+    Answer answer() {
+        return answer;
     }
 
     static ProviderException of(Kind kind, String failure) {

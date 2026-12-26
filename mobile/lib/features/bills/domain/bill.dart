@@ -725,6 +725,7 @@ final class PeriodSummary {
     this.breakdown,
     this.overPlan,
     this.notInPlan,
+    this.movedToInvestments,
   });
 
   factory PeriodSummary.fromJson(JsonMap json) => PeriodSummary(
@@ -753,6 +754,8 @@ final class PeriodSummary {
     // ADR-0064 (#108): absent from a server older than the change, which then shows what it did.
     overPlan: json.amountOrNull('overPlan'),
     notInPlan: json.amountOrNull('notInPlan'),
+    // #161: absent from an older server.
+    movedToInvestments: json.amountOrNull('movedToInvestments'),
   );
 
   /// Envelopes spent past their allocation, and all spending from archived ones; null from an
@@ -761,6 +764,10 @@ final class PeriodSummary {
 
   /// Spending no bill, envelope, debt payment, goal or paycheck owns; null from an older server.
   final String? notInPlan;
+
+  /// Money moved into investments this month, less what came back out (#161): not spending, but
+  /// it comes off what's left. Null from an older server.
+  final String? movedToInvestments;
 
   /// Whether a negative What's left is the household's spending past its plan rather than a plan
   /// that does not fit its income (ADR-0064): the two terms add to something, and income covers
@@ -995,8 +1002,8 @@ final class CommittedItem {
   final String? billName;
 }
 
-/// One thing that adds nothing this month, and why: `NOTHING_THIS_MONTH`, `OTHER_CURRENCY` or
-/// `ARCHIVED`. A reason this phone does not know is shown as the name alone.
+/// One thing that adds nothing this month, and why: `NOTHING_THIS_MONTH`, `OTHER_CURRENCY`,
+/// `ARCHIVED` or `PAID_OFF_BY_PLAN`. A reason this phone does not know is shown as the name alone.
 final class NotCountedItem {
   const NotCountedItem({
     required this.id,

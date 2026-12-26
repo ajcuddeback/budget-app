@@ -809,19 +809,6 @@ class GoalIT extends ApiTestBase {
 
     // ----------------------------------------------------------------- scoping and the roles
 
-    /** Method, path and body for each route, with {@code {id}} to be substituted. */
-    record Endpoint(String method, String path, String body) {
-
-        ApiResponse callWith(ApiClient client, UUID goalId) {
-            return client.send(method, path.replace("{id}", goalId.toString()), body);
-        }
-
-        @Override
-        public String toString() {
-            return method + " " + path;
-        }
-    }
-
     /** The fifteen routes of the feature doc's API table. */
     static List<Endpoint> everyRoute() {
         String today = LocalDate.now(ZoneOffset.UTC).toString();

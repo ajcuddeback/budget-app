@@ -1,5 +1,7 @@
 package com.budgetowl.transaction.persistence;
 
+import com.budgetowl.investmove.persistence.MovedRows;
+import com.budgetowl.tag.persistence.TransactionTagRepository;
 import com.budgetowl.transaction.domain.Transaction;
 import jakarta.persistence.LockModeType;
 import java.time.LocalDate;
@@ -155,15 +157,57 @@ public interface TransactionRepository extends Repository<Transaction, UUID> {
             @Param("id") UUID id, @Param("householdId") UUID householdId);
 
     /**
+     * The ledger's filters, shared by the page, its count and the tag total so the three cannot
+     * disagree about which rows are in it.
+     *
+     * <p>Category filters read {@code TransactionCategoryLine} (#96), so a split row is found by
+     * any of its lines' categories, and is in "Needs a category" when one of its lines has none.
+     */
+    String LEDGER_WHERE =
+            """
+            where t.householdId = :householdId
+              and (:accountId is null or t.accountId = :accountId)
+              and (:categoryId is null
+                   or exists (select 1 from TransactionCategoryLine l
+                              where l.householdId = :householdId and l.transactionId = t.id
+                                and l.categoryId = :categoryId))
+              and (:uncategorisedOnly = false
+                   or (t.transferGroupId is null and t.balanceCorrection = false
+                       and"""
+                    + MovedRows.NOT_MOVED
+                    + """
+                       and not exists (select 1 from BankRowAnswer o
+                                       where o.householdId = :householdId
+                                         and o.transactionId = t.id
+                                         and o.answer = com.budgetowl.bankpair.domain.BankRowAnswer.Kind.OUTSIDE)
+                       and exists (select 1 from TransactionCategoryLine l
+                                   where l.householdId = :householdId and l.transactionId = t.id
+                                     and l.categoryId is null)))
+              and """
+                    + TransactionTagRepository.TAGGED
+                    + """
+              and t.date >= :from
+              and t.date <= :to
+              and (lower(coalesce(t.note, '')) like :search escape '\\'
+                   or t.payeeId in (
+                       select p.id from Payee p
+                       where p.householdId = :householdId
+                         and lower(p.name) like :search escape '\\'))
+            """;
+
+    /**
      * The ledger: one household's transactions, newest first, narrowed by whichever filters the
      * caller supplied.
      *
      * @param accountId null for every account
      * @param categoryId null for every category. A null cannot express "uncategorised only",
      *     because it already means "do not filter" — hence the separate flag below
-     * @param uncategorisedOnly true for the work queue: transactions with no category, excluding
-     *     transfers. It composes with every other filter here, so "what still needs a category on
-     *     the current account" is one query and one answer
+     * @param uncategorisedOnly true for the work queue: transactions with no category (or a split
+     *     line with none), excluding transfers and card payments marked as paid from an account the
+     *     household does not track (ADR-0082). It composes with every other filter here, so "what
+     *     still needs a category on the current account" is one query and one answer
+     * @param tagId null for every row; otherwise only the rows carrying this tag, which the caller
+     *     has already checked is the household's
      * @param from the inclusive lower bound, and <b>never null</b> — "no lower bound" is {@code
      *     LedgerFilter.EARLIEST}. See the class note on why.
      * @param to the inclusive upper bound, never null — "no upper bound" is {@code
@@ -177,49 +221,40 @@ public interface TransactionRepository extends Repository<Transaction, UUID> {
      */
     @Query(
             value =
-                    """
-                    select t from Transaction t
-                    where t.householdId = :householdId
-                      and (:accountId is null or t.accountId = :accountId)
-                      and (:categoryId is null or t.categoryId = :categoryId)
-                      and (:uncategorisedOnly = false
-                           or (t.categoryId is null and t.transferGroupId is null
-                               and t.balanceCorrection = false))
-                      and t.date >= :from
-                      and t.date <= :to
-                      and (lower(coalesce(t.note, '')) like :search escape '\\'
-                           or t.payeeId in (
-                               select p.id from Payee p
-                               where p.householdId = :householdId
-                                 and lower(p.name) like :search escape '\\'))
-                    order by t.date desc, t.id desc
-                    """,
-            countQuery =
-                    """
-                    select count(t) from Transaction t
-                    where t.householdId = :householdId
-                      and (:accountId is null or t.accountId = :accountId)
-                      and (:categoryId is null or t.categoryId = :categoryId)
-                      and (:uncategorisedOnly = false
-                           or (t.categoryId is null and t.transferGroupId is null
-                               and t.balanceCorrection = false))
-                      and t.date >= :from
-                      and t.date <= :to
-                      and (lower(coalesce(t.note, '')) like :search escape '\\'
-                           or t.payeeId in (
-                               select p.id from Payee p
-                               where p.householdId = :householdId
-                                 and lower(p.name) like :search escape '\\'))
-                    """)
+                    "select t from Transaction t "
+                            + LEDGER_WHERE
+                            + " order by t.date desc, t.id desc",
+            countQuery = "select count(t) from Transaction t " + LEDGER_WHERE)
     Page<Transaction> findLedger(
             @Param("householdId") UUID householdId,
             @Param("accountId") UUID accountId,
             @Param("categoryId") UUID categoryId,
             @Param("uncategorisedOnly") boolean uncategorisedOnly,
+            @Param("tagId") UUID tagId,
             @Param("from") LocalDate from,
             @Param("to") LocalDate to,
             @Param("search") String search,
             Pageable pageable);
+
+    /**
+     * Every row {@link #findLedger} would return, on any page, summed per currency (#96): the total
+     * for a tag. The account carries its own household predicate, as in the reports.
+     */
+    @Query(
+            "select new com.budgetowl.transaction.persistence.CurrencyTotal(a.currency, sum(t.amount))"
+                    + " from Transaction t join Account a on a.id = t.accountId"
+                    + " and a.householdId = :householdId "
+                    + LEDGER_WHERE
+                    + " group by a.currency")
+    List<CurrencyTotal> ledgerTotals(
+            @Param("householdId") UUID householdId,
+            @Param("accountId") UUID accountId,
+            @Param("categoryId") UUID categoryId,
+            @Param("uncategorisedOnly") boolean uncategorisedOnly,
+            @Param("tagId") UUID tagId,
+            @Param("from") LocalDate from,
+            @Param("to") LocalDate to,
+            @Param("search") String search);
 
     /**
      * The posted total per account, with each account's currency alongside it.

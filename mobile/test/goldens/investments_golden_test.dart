@@ -78,10 +78,43 @@ final List<Scenario> scenarios = [
     light,
   ], (tester, v) => _holdings(tester, v, fake: InvestmentFake(bank: true))),
 
+  // A bank-kept holding open: its opening entry is the bank's first figure, and says so (#90).
+  Scenario('investment-holding-sheet-bank', [light], (tester, v) async {
+    final phone = await _holdings(tester, v, fake: InvestmentFake(bank: true));
+    await revealIn(tester, find.text('VTI'));
+    await tapVisible(tester, find.text('VTI'));
+    return phone;
+  }),
+
   // Nothing held yet.
   Scenario('investment-holdings-empty', [
     light,
   ], (tester, v) => _holdings(tester, v, fake: InvestmentFake(empty: true))),
+
+  // #161: the growth sentence and Add or take out money, in the value card.
+  Scenario(
+    'investment-moves',
+    everyWay,
+    (tester, v) => _holdings(tester, v, fake: InvestmentFake(moves: true)),
+  ),
+
+  // The sentence opened: the money moved, each with Undo.
+  Scenario('investment-moves-list', bothThemes, (tester, v) async {
+    final phone = await _holdings(tester, v, fake: InvestmentFake(moves: true));
+    await tapVisible(tester, find.textContaining('Since Jul 20, 2026'));
+    return phone;
+  }),
+
+  // The one sheet: Add money or Take money out, the account, the amount, the day, and what the
+  // value does.
+  Scenario('investment-move-sheet', bothThemes, (tester, v) async {
+    final phone = await _holdings(tester, v, fake: InvestmentFake(moves: true));
+    await revealIn(tester, find.widgetWithText(OutlinedButton, 'Add or take out money'));
+    await tapVisible(tester, find.widgetWithText(OutlinedButton, 'Add or take out money'));
+    await tester.enterText(find.widgetWithText(TextFormField, 'Amount (USD)'), '250.00');
+    await tester.pumpAndSettle();
+    return phone;
+  }),
 
   // A viewer: everything read, nothing to write.
   Scenario('investment-holdings-viewer', [light], (tester, v) async {

@@ -16,6 +16,7 @@ import jakarta.persistence.Version;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
@@ -293,6 +294,15 @@ public class Transaction implements HouseholdOwned {
 
     public Instant createdAt() {
         return createdAt;
+    }
+
+    /**
+     * Marks the row changed, so its version moves although only its split lines or tags were
+     * written. Strictly later than before by the microsecond PostgreSQL stores, so the row is dirty
+     * even under a coarse clock; {@code @UpdateTimestamp} then writes the real time.
+     */
+    public void touch() {
+        this.updatedAt = updatedAt == null ? Instant.EPOCH : updatedAt.plus(1, ChronoUnit.MICROS);
     }
 
     public Instant updatedAt() {

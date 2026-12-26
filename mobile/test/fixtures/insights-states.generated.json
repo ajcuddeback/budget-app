@@ -299,7 +299,9 @@
       "page" : 0,
       "size" : 50,
       "totalElements" : 0,
-      "totalPages" : 0
+      "totalPages" : 0,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null
     }
   }, {
     "state" : "empty",
@@ -438,7 +440,8 @@
           "goalWithdrawals" : "0.0000",
           "notCounted" : [ ]
         }
-      }
+      },
+      "movedToInvestments" : "0.0000"
     }
   }, {
     "state" : "empty",
@@ -1067,7 +1070,11 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ],
+        "investment" : null,
+        "debtPayment" : null
       }, {
         "id" : "row-2026-07-20-berlin-savings-in-450",
         "accountId" : "acc-berlin-savings",
@@ -1094,7 +1101,11 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ],
+        "investment" : null,
+        "debtPayment" : null
       }, {
         "id" : "row-2026-07-11-everyday-checking-out-61.2",
         "accountId" : "acc-everyday-checking",
@@ -1121,7 +1132,11 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ],
+        "investment" : null,
+        "debtPayment" : null
       }, {
         "id" : "row-2026-07-08-berlin-savings-out-84.3",
         "accountId" : "acc-berlin-savings",
@@ -1148,7 +1163,11 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ],
+        "investment" : null,
+        "debtPayment" : null
       }, {
         "id" : "row-2026-07-03-everyday-checking-out-198.6",
         "accountId" : "acc-everyday-checking",
@@ -1175,7 +1194,11 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ],
+        "investment" : null,
+        "debtPayment" : null
       }, {
         "id" : "row-2026-07-01-everyday-checking-in-3200",
         "accountId" : "acc-everyday-checking",
@@ -1202,7 +1225,11 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ],
+        "investment" : null,
+        "debtPayment" : null
       }, {
         "id" : "row-2026-06-20-berlin-savings-in-450",
         "accountId" : "acc-berlin-savings",
@@ -1229,7 +1256,11 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ],
+        "investment" : null,
+        "debtPayment" : null
       }, {
         "id" : "row-2026-06-04-everyday-checking-out-212.4",
         "accountId" : "acc-everyday-checking",
@@ -1256,7 +1287,11 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ],
+        "investment" : null,
+        "debtPayment" : null
       }, {
         "id" : "row-2026-06-01-everyday-checking-in-3200",
         "accountId" : "acc-everyday-checking",
@@ -1283,14 +1318,20 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ],
+        "investment" : null,
+        "debtPayment" : null
       } ],
       "pageTotal" : null,
       "pageTotalCurrency" : null,
       "page" : 0,
       "size" : 50,
       "totalElements" : 9,
-      "totalPages" : 1
+      "totalPages" : 1,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null
     }
   }, {
     "state" : "two-currencies",
@@ -1429,7 +1470,8 @@
           "goalWithdrawals" : "0.0000",
           "notCounted" : [ ]
         }
-      }
+      },
+      "movedToInvestments" : "0.0000"
     }
   }, {
     "state" : "two-currencies",

@@ -2,6 +2,8 @@ package com.budgetowl.api;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.time.YearMonth;
+import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -19,6 +21,9 @@ import tools.jackson.databind.json.JsonMapper;
 class BillEndDateIT extends ApiTestBase {
 
     private static final JsonMapper JSON = JsonMapper.builder().build();
+
+    /** The car payment's last month: two months ahead. */
+    private static final YearMonth LAST_MONTH = YearMonth.now(ZoneOffset.UTC).plusMonths(2);
 
     /** The owner's case: the gym stops in June. */
     @Test
@@ -240,17 +245,20 @@ class BillEndDateIT extends ApiTestBase {
                                 """
                                 {"name":"Car payment","expectedAmount":"400.00",
                                  "schedule":{"kind":"MONTHLY","dayOfMonth":12},
-                                 "endDate":"2099-06-30",
+                                 "endDate":"%s",
                                  "paysOffDebt":{"create":{"type":"CAR_LOAN",
                                   "balance":"18400.00","balanceDate":"2026-01-01","apr":"6.4"}}}
-                                """);
+                                """
+                                        .formatted(LAST_MONTH.atEndOfMonth()));
         assertThat(created.status()).isEqualTo(201);
 
-        ApiResponse june = household.owner().get("/api/periods/2099-06/summary");
+        // Months ahead, before the payoff plan clears the loan (ADR-0081).
+        ApiResponse june = household.owner().get("/api/periods/" + LAST_MONTH + "/summary");
         assertThat(june.stringField("bills")).isEqualTo("400.0000");
         assertThat(june.stringField("debtMinimumsNotInBills")).isEqualTo("0.0000");
 
-        ApiResponse july = household.owner().get("/api/periods/2099-07/summary");
+        ApiResponse july =
+                household.owner().get("/api/periods/" + LAST_MONTH.plusMonths(1) + "/summary");
         assertThat(july.stringField("bills")).isEqualTo("0.0000");
         assertThat(july.stringField("debtMinimumsNotInBills")).isEqualTo("400.0000");
     }

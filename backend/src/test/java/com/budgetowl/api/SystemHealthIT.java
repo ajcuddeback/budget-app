@@ -383,7 +383,8 @@ class SystemHealthIT extends ApiTestBase {
 
         assertThat(json(response).get("backup").get("state").asString()).isEqualTo("UNREADABLE");
         assertThat(warningCodes(json(response))).contains("BACKUP_UNREADABLE");
-        assertThat(response.body()).doesNotContain(url).doesNotContain("connection");
+        // The record's own line, not the word: "connectionsKeySource" is a field of the page.
+        assertThat(response.body()).doesNotContain(url).doesNotContain("connection=");
     }
 
     @Test

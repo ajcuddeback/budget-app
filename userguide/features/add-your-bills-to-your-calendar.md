@@ -24,7 +24,7 @@ Read this before you make a link:
 
 ## Steps
 
-1. Go to **Preferences**.
+1. Select **More** in the menu across the top, then **Preferences**.
 
    On your phone, go to **More**, then **Preferences**. The **Calendar link** section is below
    **Display**.
@@ -82,7 +82,7 @@ household or being removed from it: make a new one and add it again.
 
 This is for whoever runs your Budget Owl server, the one account that sees **Admin** in the menu.
 
-1. Select **Admin**.
+1. Select **More** in the menu across the top, then **Admin**.
 
 2. Find **Calendar links**, inside **This instance**.
 

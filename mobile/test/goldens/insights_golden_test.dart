@@ -68,7 +68,7 @@ final List<Scenario> scenarios = [
     final container = ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
     await tester.runAsync(
       () => container
-          .read(incomeAndSpendingProvider((from: '2025-09', to: '2026-08')).notifier)
+          .read(incomeAndSpendingProvider((from: '2025-09', to: '2026-08', tagId: null)).notifier)
           .refresh(),
     );
     await settle(tester);

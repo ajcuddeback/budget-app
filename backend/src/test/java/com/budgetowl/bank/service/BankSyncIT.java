@@ -82,7 +82,7 @@ class BankSyncIT extends BankTestBase {
 
         UUID connection = connectAndLink(home.owner(), "b1", account);
 
-        assertThat(balance(home.owner(), account)).isEqualByComparingTo("115.50");
+        assertThat(accountBalance(home.owner(), account)).isEqualByComparingTo("115.50");
         assertThat(
                         jdbc.queryForObject(
                                 "SELECT count(*) FROM transactions WHERE external_id LIKE 'sfin1:%'"
@@ -117,7 +117,7 @@ class BankSyncIT extends BankTestBase {
 
         connectAndLink(home.owner(), "b1", account);
 
-        assertThat(balance(home.owner(), account)).isEqualByComparingTo("86.00");
+        assertThat(accountBalance(home.owner(), account)).isEqualByComparingTo("86.00");
         assertThat(
                         jdbc.queryForObject(
                                 "SELECT p.name FROM transactions t JOIN payees p ON p.id = t.payee_id"
@@ -145,7 +145,7 @@ class BankSyncIT extends BankTestBase {
         assertThat(body)
                 .contains("\"ledgerBalance\":\"100.0000\"")
                 .contains("\"difference\":\"-10.0000\"");
-        assertThat(balance(home.owner(), account)).isEqualByComparingTo("100.00");
+        assertThat(accountBalance(home.owner(), account)).isEqualByComparingTo("100.00");
     }
 
     @Test
@@ -166,7 +166,7 @@ class BankSyncIT extends BankTestBase {
         ok(syncNow(home.owner(), connection));
 
         assertThat(rows(account)).isZero();
-        assertThat(balance(home.owner(), account)).isEqualByComparingTo("100.00");
+        assertThat(accountBalance(home.owner(), account)).isEqualByComparingTo("100.00");
     }
 
     @Test
@@ -182,7 +182,7 @@ class BankSyncIT extends BankTestBase {
 
         assertThat(rows(account)).isEqualTo(2);
         assertThat(count("bank_pending_matches")).isZero();
-        assertThat(balance(home.owner(), account)).isEqualByComparingTo("93.00");
+        assertThat(accountBalance(home.owner(), account)).isEqualByComparingTo("93.00");
     }
 
     @Test
@@ -195,7 +195,7 @@ class BankSyncIT extends BankTestBase {
         UUID connection = connect(home.owner());
         listBankAccounts(home.owner(), connection);
         ok(save(home.owner(), connection, link("b1", account, day(3))));
-        assertThat(balance(home.owner(), account)).isEqualByComparingTo("99.00");
+        assertThat(accountBalance(home.owner(), account)).isEqualByComparingTo("99.00");
 
         ok(
                 home.owner()
@@ -207,7 +207,7 @@ class BankSyncIT extends BankTestBase {
         forgetQuota();
         ok(syncNow(home.owner(), connection));
 
-        assertThat(balance(home.owner(), account)).isEqualByComparingTo("89.00");
+        assertThat(accountBalance(home.owner(), account)).isEqualByComparingTo("89.00");
     }
 
     @Test
@@ -219,7 +219,7 @@ class BankSyncIT extends BankTestBase {
 
         UUID connection = connectAndLink(home.owner(), "b1", account);
 
-        assertThat(balance(home.owner(), account)).isEqualByComparingTo("88.00");
+        assertThat(accountBalance(home.owner(), account)).isEqualByComparingTo("88.00");
         assertThat(ok(home.viewer().get("/api/bank-connections/status")).numberField("needsYou"))
                 .isEqualTo(1);
         // Asked once: the next sync neither writes it nor asks again.
@@ -240,7 +240,7 @@ class BankSyncIT extends BankTestBase {
 
         answer(home.member(), question, "SAME");
 
-        assertThat(balance(home.owner(), account)).isEqualByComparingTo("88.00");
+        assertThat(accountBalance(home.owner(), account)).isEqualByComparingTo("88.00");
         assertThat(rows(account)).isEqualTo(1);
         assertThat(
                         jdbc.queryForObject(
@@ -268,7 +268,7 @@ class BankSyncIT extends BankTestBase {
 
         assertThat(again.body()).isEqualTo(first.body());
         assertThat(rows(account)).isEqualTo(2);
-        assertThat(balance(home.owner(), account)).isEqualByComparingTo("76.00");
+        assertThat(accountBalance(home.owner(), account)).isEqualByComparingTo("76.00");
     }
 
     @Test
@@ -284,7 +284,7 @@ class BankSyncIT extends BankTestBase {
         ok(syncNow(home.owner(), connection));
 
         assertThat(rows(account)).isEqualTo(1);
-        assertThat(balance(home.owner(), account)).isEqualByComparingTo("88.00");
+        assertThat(accountBalance(home.owner(), account)).isEqualByComparingTo("88.00");
         assertThat(count("bank_pending_matches")).isZero();
     }
 
@@ -317,7 +317,7 @@ class BankSyncIT extends BankTestBase {
                                 answerBody(now, "SAME"));
         assertThat(same.status()).isEqualTo(400);
         answer(home.owner(), now, "NEW");
-        assertThat(balance(home.owner(), account)).isEqualByComparingTo("88.00");
+        assertThat(accountBalance(home.owner(), account)).isEqualByComparingTo("88.00");
     }
 
     @Test
@@ -343,7 +343,7 @@ class BankSyncIT extends BankTestBase {
                                         + "\"type\":\"SAVINGS\"}"));
 
         UUID account = UUID.fromString(saved.stringField("accountId"));
-        assertThat(balance(home.owner(), account)).isEqualByComparingTo("230.00");
+        assertThat(accountBalance(home.owner(), account)).isEqualByComparingTo("230.00");
         assertThat(rows(account)).isEqualTo(1);
         assertThat(ok(home.owner().get("/api/accounts/" + account)).stringField("lastFour"))
                 .isEqualTo("4321");
@@ -440,10 +440,10 @@ class BankSyncIT extends BankTestBase {
 
         assertThat(saved.numberField("moved")).isEqualTo(1);
         assertThat(saved.body()).contains(stays.toString());
-        assertThat(balance(home.owner(), right)).isEqualByComparingTo("80.00");
+        assertThat(accountBalance(home.owner(), right)).isEqualByComparingTo("80.00");
         forgetQuota();
         ok(syncNow(home.owner(), connection));
-        assertThat(balance(home.owner(), right)).isEqualByComparingTo("80.00");
+        assertThat(accountBalance(home.owner(), right)).isEqualByComparingTo("80.00");
         assertThat(count("bank_pending_matches")).isZero();
     }
 
@@ -480,7 +480,7 @@ class BankSyncIT extends BankTestBase {
                 .isEqualTo(204);
         assertThat(count("bank_connections")).isZero();
         assertThat(count("bank_seen_transactions")).isEqualTo(1);
-        assertThat(balance(home.owner(), account)).isEqualByComparingTo("87.00");
+        assertThat(accountBalance(home.owner(), account)).isEqualByComparingTo("87.00");
     }
 
     @Test
@@ -540,7 +540,7 @@ class BankSyncIT extends BankTestBase {
 
         assertThat(synced.stringField("status")).isEqualTo("PARTIAL");
         assertThat(synced.body()).contains("\"flag\":\"CURRENCY_MISMATCH\"");
-        assertThat(balance(home.owner(), second)).isEqualByComparingTo("98.00");
+        assertThat(accountBalance(home.owner(), second)).isEqualByComparingTo("98.00");
         assertThat(watermark(first)).isAfter(before);
         assertThat(watermark(second)).isBefore(before);
 
@@ -592,7 +592,7 @@ class BankSyncIT extends BankTestBase {
         assertThat(rows(account)).isZero();
         assertThat(ok(home.owner().get("/api/bank-connections")).body())
                 .contains("\"flag\":\"TOO_MANY_ROWS\"");
-        assertThat(balance(home.owner(), account)).isEqualByComparingTo("100.00");
+        assertThat(accountBalance(home.owner(), account)).isEqualByComparingTo("100.00");
     }
 
     @Test
@@ -629,7 +629,7 @@ class BankSyncIT extends BankTestBase {
         forgetQuota();
         ApiResponse down = syncNow(home.owner(), connection);
         assertThat(down.status()).isEqualTo(502);
-        assertThat(down.stringField("code")).isEqualTo("provider-unavailable");
+        assertThat(down.stringField("code")).isEqualTo("provider-error");
 
         accountsStatus = 429;
         forgetQuota();
@@ -650,6 +650,7 @@ class BankSyncIT extends BankTestBase {
         bank("b1", "Everyday");
         // One account list and one first sync: two of the eight unscheduled calls.
         UUID connection = connectAndLink(home.owner(), "b1", account);
+        settleIn();
         ok(syncNow(home.owner(), connection));
         assertThat(syncNow(home.owner(), connection).status())
                 .as("once in 15 minutes")
@@ -671,7 +672,7 @@ class BankSyncIT extends BankTestBase {
                                 .post(
                                         "/api/bank-connections/"
                                                 + connection
-                                                + "/provider-accounts",
+                                                + "/provider-accounts?refresh=true",
                                         "{}")
                                 .status())
                 .as("eight unscheduled calls are spent")
@@ -704,7 +705,7 @@ class BankSyncIT extends BankTestBase {
         jdbc.update("UPDATE bank_connections SET last_sync_at = now() - interval '7 hours'");
         job.runDueWork();
 
-        assertThat(balance(home.owner(), account)).isEqualByComparingTo("96.00");
+        assertThat(accountBalance(home.owner(), account)).isEqualByComparingTo("96.00");
         assertThat(
                         jdbc.queryForObject(
                                 "SELECT count(*) FROM bank_connection_events WHERE event = 'SYNCED'"

@@ -86,22 +86,27 @@ two-way choice beside it, on web and phone alike:
 
 | Account type | Field label | Choice | Stored |
 | --- | --- | --- | --- |
-| `CREDIT_CARD` | *Owed when you started* / *Owed at the bank* | **Owed** (default) / In credit | owed 523.10 → `-523.10`; in credit 12.50 → `12.50` |
-| anything else | *Opening balance* / *Balance at the bank* | **In the black** (default) / Overdrawn | overdrawn 80 → `-80` |
+| `CREDIT_CARD` | *Owed when you started* / *Owed at the bank* | **I owe this** (default) / Card owes me | owed 523.10 → `-523.10`; in credit 12.50 → `12.50` |
+| anything else | *Opening balance* / *Balance at the bank* | **Money in it** (default) / Below zero (overdrawn) | overdrawn 80 → `-80` |
 
 - A card is asked what is **owed, as the bank shows it**, because that is the figure on the
-  statement and in the bank's app. *In credit* is for the rare overpaid card.
+  statement and in the bank's app. *Card owes me* is for the rare overpaid card.
+- The choices are plain words, not accounting idioms: 0.8.0 replaced *In the black* / *Overdrawn*
+  and *Owed* / *In credit*, which the owner misread ("in the blank"). *Card owes me (in credit)*
+  was cut to *Card owes me*: in the phone's bank-link card it broke as "(in / credit)". The
+  phone's segments are padded and centred so a label that wraps at large text stays clear of the
+  border.
 - The conversion is the client's alone (`signed-balance.ts` on the web, `signed_balance.dart` on
   the phone). The API is unchanged: it still takes the signed string, so a phone a release behind,
   the bank-balance prompt and any script keep working.
 - A minus typed at the front, where a keyboard has one, moves to the choice and leaves the box. It
   is read as the app's own signed value, whatever the label says: it always picks the below-zero
-  side, **Overdrawn** on an account and **Owed** on a card (the app shows a card owing 400 as
+  side, **Below zero (overdrawn)** on an account and **I owe this** on a card (the app shows a card owing 400 as
   `-400`). A plus picks the other side. The choice shows which, in words, before anything is saved.
 - Until somebody picks a side, or the form opens on a figure that has one, the side follows the
   type: typing 400 and then choosing *Credit card* records 400 owed. Zero never carries a sign.
 - Each choice is a radio group (web) or segmented button (phone) with its own accessible name
-  (*In the black or overdrawn*, *Owed or in credit*), so it is not read as the amount's label.
+  (*Money in it or below zero*, *Who owes whom*), so it is not read as the amount's label.
 - In *Correct balance* on a card, the preview reads as owed too: *Budget Owl has £500.00 owed*,
   *Correction: £23.10 more owed*. The figures are still the server's; only the sign is put in words.
 
@@ -493,12 +498,16 @@ household, 400 on bad input, 403 for a `VIEWER` write, identical under session a
 ## Linked bank accounts
 
 An account linked to a bank ([bank-connections.md](bank-connections.md), rules 31 and 32) carries
-an optional `bank` object; an older server sends none and nothing shows. Under the row the web
-shows the bank's balance and its date, and when it last synced. When the bank and Budget Owl
-differ it also shows Budget Owl's figure and the difference, all from the server, and offers
-**Use the bank's balance**: the *Correct balance* sheet below, filled in with the bank's figure and
-date. While the account has unanswered "Same one?" questions it says to answer those first, and
-offers no correction. A `VIEWER` sees the figures only. Nothing is corrected on its own.
+an optional `bank` object; an older server sends none and nothing shows. Under the row both
+clients show when it last synced. When the two agree that is all (0.8.0): the bank's balance and its
+date are said only when the server sends no figure of ours to compare. When the bank and Budget Owl
+differ, one line says both figures, *"Bank says $1,240.10 · Budget Owl
+says $1,198.62"* (#166, bank-connections.md rule 32b). Tapping it lists what was entered that the
+bank has not matched yet, each opening in Transactions, and says whether they explain the whole
+difference. Under that, inside the opened list, it offers **Use the bank's balance**: the *Correct
+balance* sheet below, filled in with the bank's figure and date. It is not a button on the row. While the account has unanswered "Same one?" questions it says to
+answer those first, and offers no correction. A `VIEWER` sees the figures and the reasons only.
+Nothing is corrected on its own.
 
 A linked account cannot be deleted: the server answers `409 account-bank-linked` and the screen
 says to unlink it first, with a link to Bank connections.
@@ -585,8 +594,11 @@ What's left (`PeriodLedgerRepository`, all three queries), plan-link candidates 
 envelope, a transfer pair, a debt payment or a goal is refused. Balance, day totals and "has
 history" include it.
 
-**Screens (web and phone).** *Correct balance* sits beside Edit on an active account, for an
-`OWNER` or `MEMBER`. The form asks for the bank's balance, the date and an optional note, and
+**Screens (web and phone).** *Correct balance* is one of an active account's actions, for an
+`OWNER` or `MEMBER`: on the web in the row's one **More actions** menu (Import, Edit, Correct
+balance, Archive, then Delete set apart in the accent colour, only where the account is empty); on
+the phone in the sheet a row tap opens. An archived row keeps **Bring back** and, if empty, Delete
+as buttons. A `VIEWER` sees no menu. The form asks for the bank's balance, the date and an optional note, and
 shows what Budget Owl has, the correction, and (when later rows exist) what today's balance will
 be. Every figure comes from the preview; the client does no arithmetic. In the ledger the row
 reads **Balance correction** where a payee would be, with no "Needs a category", and offers only

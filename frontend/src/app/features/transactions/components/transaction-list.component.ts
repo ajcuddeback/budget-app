@@ -4,7 +4,18 @@ import { DateOnlyPipe, MoneyPipe } from '../../../core/i18n/format.pipes';
 import { MessageKey } from '../../../core/i18n/messages';
 import { TranslatePipe } from '../../../core/i18n/t.pipe';
 import { CardCharge, localToday, unpaidAge } from '../../accounts/data/card.models';
-import { Transaction, transactionStatusKey, transferGroupIdOf } from '../data/transaction.models';
+import {
+  Transaction,
+  isSplit,
+  needsCategory,
+  splitsOf,
+  tagsOf,
+  transactionStatusKey,
+  transferGroupIdOf,
+} from '../data/transaction.models';
+
+/** How many line categories a split row names before it says "+N". */
+const SPLIT_NAMES_SHOWN = 2;
 
 /**
  * The ledger.
@@ -42,6 +53,8 @@ export class TransactionListComponent {
   readonly showAccount = input(true);
   /** The envelopes' currency — the household's. Only spending in it can be put in an envelope. */
   readonly envelopeCurrency = input('');
+  /** Card payments waiting for the bank's side (ADR-0082): said instead of "Needs a category". */
+  readonly waitingIds = input<ReadonlySet<string>>(new Set());
 
   readonly editRequested = output<Transaction>();
   readonly deleteRequested = output<Transaction>();
@@ -61,6 +74,42 @@ export class TransactionListComponent {
 
   protected isCorrection(transaction: Transaction): boolean {
     return transaction.balanceCorrection === true;
+  }
+
+  protected readonly isSplit = isSplit;
+  protected readonly needsCategory = needsCategory;
+  protected readonly tagsOf = tagsOf;
+
+  /**
+   * "Groceries, Household +1": the categories a split row's lines are filed under, each named
+   * once, in the order entered. A line with no category is not named; the row says "Needs a
+   * category" for it instead.
+   */
+  protected splitSummary(transaction: Transaction): { names: string; more: number } {
+    const names: string[] = [];
+    for (const line of splitsOf(transaction)) {
+      if (line.categoryName !== null && !names.includes(line.categoryName)) {
+        names.push(line.categoryName);
+      }
+    }
+    return {
+      names: names.slice(0, SPLIT_NAMES_SHOWN).join(', '),
+      more: Math.max(0, names.length - SPLIT_NAMES_SHOWN),
+    };
+  }
+
+  /**
+   * "Add a category" is for an unsplit row with none. A split row's missing line is fixed from
+   * Edit, where the lines are: one category cannot file several lines.
+   */
+  protected canCategorise(transaction: Transaction): boolean {
+    return (
+      !transaction.transfer &&
+      !isSplit(transaction) &&
+      // Money moved to or from an investment (#161) needs no category.
+      !transaction.investment &&
+      transaction.categoryId === null
+    );
   }
 
   protected readonly statusKey = transactionStatusKey;
@@ -90,9 +139,12 @@ export class TransactionListComponent {
   protected canPutInEnvelope(transaction: Transaction): boolean {
     return (
       !transaction.transfer &&
+      !transaction.investment &&
       this.outgoing(transaction) &&
       !transaction.envelope &&
       !transaction.bill &&
+      // An envelope owns the whole of its row, so a split row is never put in one (rule 15).
+      !isSplit(transaction) &&
       transaction.currency === this.envelopeCurrency()
     );
   }
@@ -106,6 +158,7 @@ export class TransactionListComponent {
   protected canLinkToPlan(transaction: Transaction): boolean {
     return (
       !transaction.transfer &&
+      !transaction.investment &&
       !transaction.envelope &&
       !transaction.goal &&
       !transaction.cardItem &&

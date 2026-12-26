@@ -8,7 +8,7 @@ import { expect, test } from '../../helpers/ui-test.js';
  * The browser's clock is the demo instant, 20 August 2026, because the fixtures describe August
  * and Home reads the device's own month. What it pins:
  *
- * - `/` lands on Home, and Home is first in the nav;
+ * - `/` lands on Home, and Home is first in the nav, which is the phone's four places and More;
  * - each card restates its endpoint's own figures and opens its page;
  * - a `VIEWER` sees the same cards, and the check-in button reads **Open**;
  * - every empty state, from a household that has set nothing up;
@@ -39,6 +39,31 @@ const CARDS = [
 test.describe('home, as an owner', () => {
   test.beforeEach(async ({ page }) => {
     await mockApi(page, { session: 'owner', today: DEMO_TODAY });
+  });
+
+  test('the bar is the phone\'s four places and More, on one row (#91)', async ({ page, ui }) => {
+    await open(page);
+    const nav = page.getByRole('navigation', { name: 'Main' });
+
+    await expect(nav.getByRole('link')).toHaveText(['Home', 'Transactions', 'Budget', 'Accounts']);
+    const tops = await nav
+      .locator(':scope > a, :scope > details > summary')
+      .evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().top)));
+    expect(new Set(tops).size).toBe(1);
+
+    await nav.getByText('More', { exact: true }).click();
+    await expect(nav.getByRole('link', { name: 'Planner' })).toBeVisible();
+    await ui.shot('nav-more-open');
+    expect(await ui.a11y('nav, More open')).toBe(0);
+
+    await page.keyboard.press('Escape');
+    await expect(nav.getByRole('link', { name: 'Planner' })).toBeHidden();
+
+    await nav.getByText('More', { exact: true }).click();
+    await nav.getByRole('link', { name: 'Check-in' }).click();
+    await expect(page).toHaveURL(/\/check-in$/);
+    await expect(nav.getByRole('link', { name: 'Check-in' })).toBeHidden();
+    ui.noErrors();
   });
 
   test('lands on Home and shows every card from the demo household', async ({ page, ui }) => {
@@ -76,7 +101,7 @@ test.describe('home, as an owner', () => {
     });
     await expect(spendingRows.getByRole('listitem')).toHaveCount(4);
     await expect(spendingRows.getByRole('listitem').first()).toContainText('Bills');
-    await expect(spendingRows.getByRole('listitem').first()).toContainText('$1,578.30');
+    await expect(spendingRows.getByRole('listitem').first()).toContainText('$1,548.30');
     await expect(spendingRows.getByText('Bills', { exact: true })).toHaveAttribute('dir', 'auto');
     await expect(
       spending.getByRole('link', { name: '$92.15 needs a category (1)' }),
@@ -264,6 +289,14 @@ test.describe('home, in the dark theme', () => {
     expect(await ui.a11y('home, dark')).toBe(0);
     await ui.noOverflow();
     ui.noErrors();
+  });
+
+  test('the More menu stays legible', async ({ page, ui }) => {
+    await open(page);
+    await page.getByRole('navigation', { name: 'Main' }).getByText('More', { exact: true }).click();
+
+    await ui.shot('nav-more-open-dark');
+    expect(await ui.a11y('nav, More open, dark')).toBe(0);
   });
 });
 

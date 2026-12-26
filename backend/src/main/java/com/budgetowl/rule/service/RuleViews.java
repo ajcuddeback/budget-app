@@ -34,7 +34,9 @@ public final class RuleViews {
             boolean categoryArchived,
             String renameTo,
             RunView lastRun,
-            long version) {
+            long version,
+            UUID investmentId,
+            String investmentName) {
 
         @Override
         public String toString() {

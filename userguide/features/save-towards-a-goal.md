@@ -12,7 +12,7 @@ every goal and every figure, but can't change anything.
 
 ## Steps
 
-1. Select **Goals** in the menu across the top.
+1. Select **More** in the menu across the top, then **Goals**.
 
    ![The Goals page: New laptop, Japan and Emergency fund, each with a bar, how much is saved of the target, and a sentence saying when it gets there.](../images/save-towards-a-goal--list.png)
 

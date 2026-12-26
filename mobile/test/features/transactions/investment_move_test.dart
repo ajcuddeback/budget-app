@@ -1,0 +1,137 @@
+import 'package:budget_owl/core/json/json.dart';
+import 'package:budget_owl/features/transactions/domain/transaction.dart';
+import 'package:budget_owl/l10n/gen/app_localizations_en.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../support/fixture_server.dart';
+import '../../support/harness.dart';
+import '../../support/investment_shape.dart';
+
+/// A ledger row filed as money moved to or from an investment (#161), from the row's actions. The
+/// ledger is the demo's recording with one row put first by hand.
+void main() {
+  final l = AppLocalizationsEn();
+  const rowId = 'row-sofi-1';
+
+  Map<String, Object?> sofiRow({Map<String, Object?>? investment, String amount = '-500.0000'}) => {
+    'id': rowId,
+    'accountId': 'acc-0001',
+    'accountName': 'Everyday Checking',
+    'date': '2026-08-20',
+    'amount': amount,
+    'currency': 'USD',
+    'payeeId': null,
+    'payeeName': 'SOFI INVEST',
+    'categoryId': null,
+    'categoryName': null,
+    'categoryParentName': null,
+    'note': null,
+    'status': 'CLEARED',
+    'transferGroupId': null,
+    'transfer': false,
+    'envelope': null,
+    'bill': null,
+    'cardItem': null,
+    'cardCharge': null,
+    'createdAt': '2026-08-20T12:00:00Z',
+    'updatedAt': '2026-08-20T12:00:00Z',
+    'version': 0,
+    'goal': null,
+    'income': null,
+    'planLink': null,
+    'investment': investment,
+  };
+
+  const filed = {
+    'assetId': InvestmentFake.id,
+    'name': 'Retirement brokerage',
+    'moveId': 'mov-1',
+    'kind': 'CONTRIBUTION',
+    'recordedTransaction': false,
+  };
+
+  group('the model', () {
+    test('a filed row needs no category and takes no other plan link', () {
+      final t = Transaction.fromJson(sofiRow(investment: filed));
+
+      expect(t.investment!.name, 'Retirement brokerage');
+      expect(t.investment!.contribution, isTrue);
+      expect(t.needsCategory, isFalse);
+      expect(t.canPutInEnvelope('USD'), isFalse);
+      expect(t.canLinkToPlan('USD'), isFalse);
+      expect(t.canMoveToInvestment, isFalse);
+    });
+
+    test('a row from an older server is an ordinary one', () {
+      final t = Transaction.fromJson(sofiRow()..remove('investment'));
+
+      expect(t.investment, isNull);
+      expect(t.needsCategory, isTrue);
+      expect(t.canMoveToInvestment, isTrue);
+    });
+  });
+
+  Future<List<(String, Object?)>> open(
+    WidgetTester tester, {
+    Map<String, Object?>? investment,
+  }) async {
+    final writes = <(String, Object?)>[];
+    final fake = InvestmentFake();
+    final assets = fake.assets();
+    final server = FixtureServer.load('assets', state: 'plans')
+      ..transform = ((path, body) {
+        if (path == '/api/transactions' && body is Map) {
+          final page = body as JsonMap;
+          return {
+            ...page,
+            'content': [sofiRow(investment: investment), ...page['content']! as List<Object?>],
+          };
+        }
+        return assets(path, body);
+      })
+      ..intercept = ((method, uri, body) {
+        if (!uri.path.endsWith('/investment-move')) return null;
+        writes.add(('$method ${uri.path}', body));
+        return method == 'DELETE'
+            ? (status: 204, body: null)
+            : (status: 200, body: <String, Object?>{'id': 'mov-new'});
+      });
+    await pumpApp(tester, TestPhone(server: server)..signedIn('owner'));
+    await openTab(tester, 'Transactions');
+    return writes;
+  }
+
+  testWidgets('money out offers Moved to an investment, and saving files the row', (tester) async {
+    final writes = await open(tester);
+
+    await tapVisible(tester, find.text('SOFI INVEST'));
+    await tapVisible(tester, find.text(l.moves_field_movedTo));
+    await tapVisible(tester, find.text(l.moves_sheet_chooseInvestment));
+    await tapVisible(tester, find.text('Retirement brokerage').last);
+    await tapVisible(tester, find.widgetWithText(FilledButton, l.common_save));
+
+    expect(writes.single.$1, 'PUT /api/transactions/$rowId/investment-move');
+    expect(writes.single.$2, {'assetId': InvestmentFake.id});
+    expect(find.text(l.moves_filed), findsOneWidget);
+  });
+
+  testWidgets('a filed row says where it went and offers Not an investment move', (tester) async {
+    final writes = await open(tester, investment: filed);
+
+    expect(find.textContaining(l.moves_row_movedTo('Retirement brokerage')), findsOneWidget);
+    await tapVisible(tester, find.text('SOFI INVEST'));
+    expect(find.text(l.moves_field_movedTo), findsNothing);
+    expect(find.text(l.transactions_categorise), findsNothing);
+    await tapVisible(tester, find.text(l.moves_notAMove));
+
+    expect(writes.single.$1, 'DELETE /api/transactions/$rowId/investment-move');
+  });
+
+  testWidgets('a row Add money wrote is undone from the investment, not here', (tester) async {
+    await open(tester, investment: {...filed, 'recordedTransaction': true});
+
+    await tapVisible(tester, find.text('SOFI INVEST'));
+    expect(find.text(l.moves_notAMove), findsNothing);
+  });
+}

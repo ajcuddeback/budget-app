@@ -57,21 +57,6 @@ class MetalEntryIT extends ApiTestBase {
         jdbc.execute("CREATE UNIQUE INDEX uq_households_singleton ON households ((true))");
     }
 
-    record Endpoint(String method, String path, String body) {
-
-        ApiResponse callWith(ApiClient client, UUID assetId, UUID entryId) {
-            return client.send(
-                    method,
-                    path.replace("{id}", assetId.toString()).replace("{entry}", entryId.toString()),
-                    body);
-        }
-
-        @Override
-        public String toString() {
-            return method + " " + path;
-        }
-    }
-
     static List<Endpoint> everyRoute() {
         return List.of(
                 new Endpoint("GET", "/api/assets/{id}/metal-entries", null),
@@ -358,6 +343,7 @@ class MetalEntryIT extends ApiTestBase {
         assertThat(refused.status()).isEqualTo(400);
         assertThat(refused.stringField("code")).isEqualTo("metal-quantity-negative");
         assertThat(refused.stringField("date")).isEqualTo(TODAY.toString());
+        assertThat(refused.stringField("short")).isEqualTo("0.000001");
         assertThat(refused.body()).contains("\"quantity\"");
         assertThat(entries(household.owner(), gold).path("content")).hasSize(1);
         assertThat(household.owner().get("/api/assets/" + gold).stringField("quantity"))
@@ -389,6 +375,7 @@ class MetalEntryIT extends ApiTestBase {
         assertThat(refused.status()).isEqualTo(400);
         assertThat(refused.stringField("code")).isEqualTo("metal-quantity-negative");
         assertThat(refused.stringField("date")).isEqualTo(TODAY.minusDays(10).toString());
+        assertThat(refused.stringField("short")).isEqualTo("1");
         // Before the holding was first bought there was nothing to sell.
         ApiResponse tooEarly =
                 household

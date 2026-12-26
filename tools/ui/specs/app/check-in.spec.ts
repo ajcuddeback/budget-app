@@ -1,5 +1,6 @@
 import { mockApi } from '../../helpers/mock-api.js';
 import { expect, test } from '../../helpers/ui-test.js';
+import { openMore } from '../../helpers/nav.js';
 
 /**
  * The weekly check-in: `docs/features/weekly-check-in.md`, UI section.
@@ -32,6 +33,7 @@ test.describe('the weekly check-in, as an owner', () => {
     await expect(page.getByRole('button', { name: 'Start check-in' })).toBeVisible();
     // Not started: the items are shown, and nothing can be answered until it is.
     await expect(page.getByRole('button', { name: 'Leave it' })).toHaveCount(0);
+    await openMore(page);
     await expect(page.getByRole('link', { name: 'Check-in' })).toBeVisible();
 
     await ui.shot('check-in-not-started');

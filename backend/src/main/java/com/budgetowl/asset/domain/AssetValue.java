@@ -99,6 +99,22 @@ public class AssetValue implements HouseholdOwned {
         return row;
     }
 
+    /**
+     * The value entry money moved adds to an investment typed by hand (#161, ADR-0079). Its value
+     * is the entry before it plus or minus the money, worked out by its move, never typed.
+     *
+     * @param source {@link AssetValueSource#CONTRIBUTION} or {@link AssetValueSource#WITHDRAWAL}
+     */
+    public static AssetValue fromMove(
+            Asset asset, Money value, LocalDate asOf, AssetValueSource source) {
+        if (!source.fromMoneyMoved()) {
+            throw new IllegalArgumentException("a move writes a contribution or a withdrawal");
+        }
+        AssetValue row = of(asset, value, asOf);
+        row.source = source;
+        return row;
+    }
+
     /** A second value for the same day replaces the first. */
     public void revalue(Asset asset, Money newValue) {
         Objects.requireNonNull(newValue, "value");

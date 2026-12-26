@@ -131,7 +131,9 @@ security change and needs review as one.
   invitation. **This is the only way to register once the first user exists.**
 - The invited email is a label, not an authorization: possession of the link is what grants
   access, so the link is a credential and must be treated as one — never logged, never in a URL
-  we record.
+  we record. The token is in the link's path, which Spring prints at `DEBUG`; `CredentialPathLogFilter`
+  drops those lines, the frontend's nginx redacts `/join/…` and `/api/invitations/…` in its access log
+  and the join page sends no `Referer` (#157, `InvitationLogDisclosureIT`, `tools/nginx-check.sh`).
 
 ### Removing and leaving
 
@@ -374,6 +376,7 @@ listed as ruled out — that is what stops this analysis being redone.
 | First-user-only setup | database check in the same transaction as the insert |
 | Password hashing | Spring Security `PasswordEncoder`, adaptive (argon2/bcrypt) |
 | Constant-response login | service layer: dummy-hash compare when no user found |
+| Weaker hash upgraded on sign-in | `AuthenticationService`: after a successful sign-in only, guarded by the hash it verified |
 | Rate limiting per IP and per email | `AuthRateLimiter`, called first in the auth services (see below) |
 | CSRF token on state-changing session requests | `SecurityConfig`, session transport only |
 | Session id rotation on login | `SecurityConfig` |

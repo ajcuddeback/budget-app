@@ -94,6 +94,29 @@ Rules:
 
 - Hash with **BCrypt** (strength ≥ 12) via `DelegatingPasswordEncoder`, so the algorithm can be
   upgraded later without a flag day.
+- The application **refuses to start** with `BCRYPT_STRENGTH` below 12 (`SecurityProperties`). There
+  is no override: the test suite swaps the encoder bean (`FastPasswordHashing`) instead. The
+  shipped `docker-compose.yml` does not pass `BCRYPT_STRENGTH` to the api, so only an install that
+  added it (an override file, an edited compose file, its own `docker run`) can have one, and
+  `deploy/upgrade.sh` stops before changing anything when it would be below 12, saying to remove
+  it.
+- **A weaker stored hash is upgraded at sign-in.** A hash made at a lower cost (an install that once
+  ran with a lower `BCRYPT_STRENGTH`) or with an older algorithm still verifies. After a successful
+  sign-in, and only then, `AuthenticationService` encodes the password just typed at today's
+  settings (`PasswordEncoder.upgradeEncoding`) and stores it with a guarded update
+  (`PasswordCredentialRepository.upgradePassword`: only where the stored hash is still the one
+  verified), so a password change racing the sign-in always wins. A hash already at today's cost is
+  never rewritten, and nothing is re-encoded on a failed attempt (legacy defect 7). The upgrade runs
+  after the sign-in's transaction commits, in its own (`PasswordHashUpgrader`, `REQUIRES_NEW`); a
+  failure there is logged with the user id and the exception class only, and the sign-in still
+  succeeds.
+- A stored hash in a form the encoder cannot read (`{argon2}`, `{scrypt}`, `{sha256}`, a bare
+  `$2a$`) is an ordinary failed sign-in (401), with one WARN, `unsupported password hash format`,
+  naming the user id, and the dummy comparison still runs.
+- **Accepted: a small timing difference while hashes upgrade.** The dummy hash an unknown address
+  is compared against is made at today's cost; a user still on a cost-10 hash takes less time to
+  refuse than an unknown address does at cost 12. That difference already existed before the
+  upgrade path, and it shrinks as each user signs in once. No code change is planned.
 - **Never** log, return, or include a password or hash in any DTO, error, or trace.
 - Minimum length 12, no composition rules, and check against a breached-password list.
   Length beats complexity; NIST agrees.
@@ -274,7 +297,8 @@ the same way, with three differences:
 **member** chooses rather than the environment. Off until the administrator switches them on; then
 each member may name their own ntfy topic or webhook:
 - **The destination is a secret.** The URL (with the topic) and any token are sealed with the
-  instance key (`BUDGETOWL_CONNECTIONS_KEY`), bound to the member, household and purpose, and never
+  instance key (`BUDGETOWL_CONNECTIONS_KEY`, or the key file the server makes itself, ADR-0077),
+  bound to the member, household and purpose, and never
   returned: the API says only the kind, the host and whether a token is saved.
 - **Every send is address-checked at connection time** on the exact addresses the socket uses:
   loopback, link-local, metadata, the Docker bridge gateway, the server's real default gateways
@@ -299,7 +323,7 @@ existing: off by default at the instance (and turning it off deletes every link)
 member, only a SHA-256 stored, one `404` for every refusal, the feed built as its member through
 the ordinary household-scoped services, deleted on a password change like every other credential,
 no amounts unless chosen and never an account, the token
-kept out of nginx's access log, the API's log (`CalendarLinkLogFilter` drops any line carrying a link, so
+kept out of nginx's access log, the API's log (`CredentialPathLogFilter` drops any line carrying a link, so
 `FilterChainProxy` and `DispatcherServlet` cannot print one at `DEBUG`) and every `Referer`, and rate limits per token and, for misses only, per address: behind a TLS proxy every client
 shares one address, so a working link is never address-limited.
 Removing any one of them reopens the decision.
@@ -361,6 +385,13 @@ that combination is rejected by browsers anyway and signals a misunderstanding.
 - No secrets in source, `application.yml`, tests, fixtures, or docs. Environment variables only.
 - `application.yml` holds structure and non-secret defaults; every secret is `${ENV_VAR}` with
   **no fallback default**. A missing secret must fail startup loudly, not silently use a default.
+- **One exception, the connections key** (ADR-0077): the server makes it itself when
+  `BUDGETOWL_CONNECTIONS_KEY` is not set, as `connections.key` (0600) in its own key folder (0700,
+  the `budgetowl-keys` volume), and never in the database or a backup. The folder and file are held
+  to the backup scripts' ownership and mode rules (`ConnectionsKeyFile`); anything doubtful leaves
+  bank connections and notifications **unavailable**, not the server stopped, with one log line.
+  The key, its id and its path never reach a response, a log line or System health: only where it
+  came from (`ENVIRONMENT`, `MANAGED`, `UNAVAILABLE`). An existing key file is never replaced.
 - A `PreToolUse` hook blocks writes containing likely secrets. If it fires on real content,
   fix the content — do not restructure the string to sneak past the check.
 
@@ -378,6 +409,25 @@ that combination is rejected by browsers anyway and signals a misunderstanding.
   pins `org.hibernate.orm.core` and that resolver to `INFO`, with the reasoning beside them. If a
   field must not reach a log, the only thing that proves it is a test that captures the log at the
   level an operator will actually use: `CredentialDisclosureIT` and `AccountDisclosureIT` do.
+- **A credential in a URL is dropped from every log, by a filter rather than a level (#157).** Two
+  routes carry one in the path: a calendar link (`/cal/{token}.ics`) and an invitation (`/join/{token}`,
+  which the page sends as `POST /api/invitations/{token}/accept`). Spring Security and Spring MVC print
+  request lines at `DEBUG`, so `CredentialPathLogFilter`, a Logback turbo filter, drops any line from
+  any logger at any level whose message, arguments or exception messages carry one of those paths or a
+  query parameter named like a token. A logger level would be one environment variable from undone.
+  The frontend's nginx writes its access log in a format that redacts those paths and token-named
+  query parameters and never writes the `Referer`; the page every route is served from sends
+  `Referrer-Policy: no-referrer`, so the join page never offers its URL as one; and the acceptance
+  route and `/cal/` log only critical errors, because nginx's error log names the request line and
+  cannot be given a format. Tomcat's access log is off and must stay off: it would write every path. At
+  `TRACE`, Spring MVC prints a handler's arguments, the bare token among them, with no path to match;
+  the `HandlerMethod` pin is what holds there, and `InvitationLogDisclosureIT` tests it at `TRACE`.
+  `InvitationLogDisclosureIT`, `CalendarFeedIT` and `tools/nginx-check.sh` hold this. **A new route
+  must never take a credential in its path or query**; if one truly has to, it joins the filter's
+  pattern and nginx's map in the same change, with a test at `DEBUG`. Credentials in a body (a
+  password, a bank setup token, a notification token) are kept out by redacted `toString`s and the
+  pins above, and `CredentialDisclosureIT`, `BankDisclosureIT` and `NotificationLogDisclosureIT`
+  capture the log at `DEBUG` to prove it.
 - Error responses are RFC 7807 `application/problem+json` with a generic message. Stack traces,
   SQL, and framework internals never reach the client. The correlation id does — so support can
   find the real error in the logs.

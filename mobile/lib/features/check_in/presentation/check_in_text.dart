@@ -63,24 +63,27 @@ final class CheckInWords {
     StepName.nextWeek => l.checkIn_nextStep_NEXT_WEEK,
   };
 
-  /// "Both handled", "1 waiting on you", "Nothing to answer".
-  String stepStatus(CheckInStep step) {
-    if (step.questions == 0) return l.checkIn_status_nothingToAnswer;
-    if (step.answeredCount >= step.questions) {
-      return step.questions == 2 ? l.checkIn_status_bothHandled : l.checkIn_status_allHandled;
+  /// "Both handled", "1 waiting on you", "Nothing to answer". [extra] is open questions the
+  /// server's counts leave out: the bill questions in What's new's Needs you (#163).
+  String stepStatus(CheckInStep step, {int extra = 0}) {
+    final questions = step.questions + extra;
+    if (questions == 0) return l.checkIn_status_nothingToAnswer;
+    if (step.answeredCount >= questions) {
+      return questions == 2 ? l.checkIn_status_bothHandled : l.checkIn_status_allHandled;
     }
-    final waiting = step.questions - step.answeredCount;
+    final waiting = questions - step.answeredCount;
     return waiting == 1 ? l.checkIn_status_waitingOne : l.checkIn_status_waiting(count(waiting));
   }
 
   /// Each screen's own heading, a message with parameters (the canvas's four screens).
-  String heading(CheckInStep step) => switch (step.step) {
+  /// [extra] as for [stepStatus].
+  String heading(CheckInStep step, {int extra = 0}) => switch (step.step) {
     StepName.whatsNew =>
-      step.questions == 0
+      step.questions + extra == 0
           ? l.checkIn_whatsNew_headingQuiet
-          : step.questions == 1
+          : step.questions + extra == 1
           ? l.checkIn_whatsNew_headingOne
-          : l.checkIn_whatsNew_heading(count(step.questions)),
+          : l.checkIn_whatsNew_heading(count(step.questions + extra)),
     StepName.categorize =>
       step.questions == 0
           ? l.checkIn_categorize_headingPlaced

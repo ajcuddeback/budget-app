@@ -2,8 +2,10 @@ package com.budgetowl.persistence;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import jakarta.persistence.EntityManagerFactory;
 import java.util.List;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 
 /**
@@ -104,13 +106,31 @@ class SchemaMigrationIT extends PersistenceTestBase {
                         "V80__calendar_feeds.sql",
                         "V81__rules.sql",
                         "V82__recurring_dismissals.sql",
-                        "V83__income_receipts_fill_restores.sql");
+                        "V83__income_receipts_fill_restores.sql",
+                        "V84__bank_connections_switch.sql",
+                        "V85__transaction_splits_and_tags.sql",
+                        "V87__bank_loan_links.sql",
+                        "V88__investment_opening_entry.sql",
+                        "V89__investment_moves.sql",
+                        "V90__bank_auto_pairs.sql",
+                        "V91__bill_statement_names.sql");
 
         Integer failures =
                 jdbc.queryForObject(
                         "SELECT count(*) FROM flyway_schema_history WHERE NOT success",
                         Integer.class);
         assertThat(failures).isZero();
+    }
+
+    @Autowired private EntityManagerFactory entityManagerFactory;
+
+    @Test
+    void hibernateValidatesTheSchemaAndNeverChangesIt() {
+        // Legacy defect 8 (docs/domain/legacy-app.md): sequelize.sync() managed the schema. Only
+        // Flyway writes it (ADR-0007); "update" or "create" here would be the same defect again.
+        Object action = entityManagerFactory.getProperties().get("hibernate.hbm2ddl.auto");
+
+        assertThat(action).hasToString("validate");
     }
 
     @Test

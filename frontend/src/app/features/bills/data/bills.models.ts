@@ -521,11 +521,16 @@ export interface PeriodSummary {
   overPlan?: string;
   /** Spending nothing in the plan owns (ADR-0064). Absent from a server older than #108. */
   notInPlan?: string;
+  /**
+   * #161: money moved into investments this month, less what came back out, never below zero.
+   * Not spending, but it comes off what's left. Absent from an older server.
+   */
+  movedToInvestments?: string;
 }
 
 /** Why an item adds nothing to the month. A reason this client does not know shows no words. */
 export type NotCountedReason =
-  'NOTHING_THIS_MONTH' | 'OTHER_CURRENCY' | 'ARCHIVED' | 'COVERED_BY_PLAN';
+  'NOTHING_THIS_MONTH' | 'OTHER_CURRENCY' | 'ARCHIVED' | 'COVERED_BY_PLAN' | 'PAID_OFF_BY_PLAN';
 
 export interface CommittedItem {
   id: string;

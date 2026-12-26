@@ -1,0 +1,58 @@
+<div class="stack">
+  <app-line-chart
+    [series]="series()"
+    [label]="'planner.run.chart' | t"
+    [coincidentLabel]="'planner.run.coincident' | t"
+    chartId="planner-run-chart"
+    scale="fit"
+    [yFormat]="yFormat"
+  />
+
+  @if (debtFree(); as dates) {
+    <p>{{ 'planner.run.debtFree' | t: dates }}</p>
+  }
+
+  <div
+    class="figures-wrap"
+    role="region"
+    tabindex="0"
+    [attr.aria-label]="'planner.run.caption' | t"
+  >
+    <table class="figures">
+      <caption class="visually-hidden">
+        {{
+          'planner.run.caption' | t
+        }}
+      </caption>
+      <thead>
+        <tr>
+          <th scope="col">{{ 'planner.run.month' | t }}</th>
+          <th scope="col" class="num">{{ 'planner.figures.real' | t }}</th>
+          <th scope="col" class="num">{{ 'planner.figures.scenario' | t }}</th>
+          <th scope="col" class="num">{{ 'planner.figures.difference' | t }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of rows(); track row.month) {
+          <tr>
+            <th scope="row">{{ row.name }}</th>
+            <td class="num" [attr.data-label]="'planner.figures.real' | t">
+              {{ row.real | money: run().currency }}
+            </td>
+            <td class="num" [attr.data-label]="'planner.figures.scenario' | t">
+              {{ row.scenario | money: run().currency }}
+            </td>
+            <td
+              class="num diff"
+              [attr.data-label]="'planner.figures.difference' | t"
+              [class.tone-good]="row.tone === 'good'"
+              [class.tone-worse]="row.tone === 'worse'"
+            >
+              {{ row.diffKey | t: { amount: (row.amount | money: run().currency) } }}
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</div>

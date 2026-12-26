@@ -48,7 +48,18 @@
     <Or>
       <Class name="com.budgetowl.rule.persistence.RuleLedger"/>
       <Class name="com.budgetowl.bill.persistence.RecurringLedger"/>
+      <!-- #166: the rows "Same one?" and the balance gap read; the same injected JdbcTemplate. -->
+      <Class name="com.budgetowl.bank.persistence.RecordedRows"/>
     </Or>
+    <Bug pattern="EI_EXPOSE_REP2"/>
+  </Match>
+
+  <!--
+    EI_EXPOSE_REP2 on MoveLocks (#161): the same injected JdbcTemplate, for the investment's
+    SKIP LOCKED row lock on sync and import. Named by class for the same reason.
+  -->
+  <Match>
+    <Class name="com.budgetowl.investmove.persistence.MoveLocks"/>
     <Bug pattern="EI_EXPOSE_REP2"/>
   </Match>
 

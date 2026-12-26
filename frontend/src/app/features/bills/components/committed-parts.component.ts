@@ -52,6 +52,7 @@ const REASONS: Record<string, MessageKey> = {
   NOTHING_THIS_MONTH: 'bills.committed.reason.NOTHING_THIS_MONTH',
   OTHER_CURRENCY: 'bills.committed.reason.OTHER_CURRENCY',
   ARCHIVED: 'bills.committed.reason.ARCHIVED',
+  PAID_OFF_BY_PLAN: 'bills.committed.reason.PAID_OFF_BY_PLAN',
 };
 
 /**
@@ -235,6 +236,15 @@ const REASONS: Record<string, MessageKey> = {
           }
         </li>
       }
+      @if (nonZero(movedToInvestments())) {
+        <!-- #161: not spending, but it left the accounts, so it is part of what is committed. -->
+        <li class="part" data-testid="committed-moved">
+          <span class="part-toggle">
+            <span class="part-name">{{ 'bills.summary.movedToInvestments' | t }}</span>
+            <span class="part-amount">{{ movedToInvestments() | money: currency() }}</span>
+          </span>
+        </li>
+      }
       @if (notInPlan(); as outside) {
         <li class="part">
           <button
@@ -399,6 +409,8 @@ export class CommittedPartsComponent {
   private readonly i18n = inject(I18nService);
 
   readonly breakdown = input.required<CommittedBreakdown>();
+  /** #161: money moved into investments this month. A plain line, shown when there is some. */
+  readonly movedToInvestments = input<string | undefined>(undefined);
   readonly currency = input.required<string>();
   /** The month on screen, `YYYY-MM`: the Envelopes part links to that month's envelopes. */
   readonly period = input.required<string>();

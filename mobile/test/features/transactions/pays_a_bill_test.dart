@@ -69,16 +69,13 @@ void main() {
   Future<void> save(WidgetTester tester) =>
       tapInForm(tester, find.widgetWithText(FilledButton, 'Save'));
 
-  PlanLinkShape electricity({bool suggested = false, String? debt}) =>
+  /// Electricity and Internet near the date; Electricity suggested when [suggestedBy] is set.
+  PlanLinkShape electricity({String? suggestedBy, String? debt}) =>
       PlanLinkShape(answerSaves: true)
         ..form = formQuestion(
           bills: [
             billCandidate(billId: 'bil-0004', name: 'Internet', dueDate: '2026-08-25'),
-            billCandidate(
-              suggested: suggested,
-              suggestedBy: suggested ? 'NAME_MATCH' : null,
-              debtName: debt,
-            ),
+            billCandidate(suggested: suggestedBy != null, suggestedBy: suggestedBy, debtName: debt),
           ],
         );
 
@@ -93,7 +90,6 @@ void main() {
       expect(find.text(l.transactions_planNone), findsOneWidget);
       // Quiet: no list, no suggestion line, until it is opened.
       expect(find.byType(RadioGroup<String>), findsNothing);
-      expect(find.text(l.transactions_planLinkIt), findsNothing);
       final asked = shape.formQueries.last;
       expect(asked['direction'], 'OUT');
       expect(asked['accountId'], 'acc-0001');
@@ -156,40 +152,189 @@ void main() {
       });
     });
 
-    testWidgets('a suggestion is one line with Link, and is never chosen for the person', (
+    for (final (by, reason) in [
+      ('RULE_MATCH', l.planLink_suggestedRule),
+      ('NAME_MATCH', l.planLink_suggestedName),
+    ]) {
+      testWidgets('a suggestion by $by is chosen, the reason is the hint, and it is sent', (
+        tester,
+      ) async {
+        final shape = electricity(suggestedBy: by);
+        await ledger(tester, shape);
+        await openForm(tester);
+        await fill(tester, payee: 'Corner Kitchen');
+
+        expect(
+          find.text(l.transactions_planBillOption('Electricity', 'Aug 18, 2026', r'$92.15')),
+          findsOneWidget,
+        );
+        expect(find.text(reason), findsOneWidget);
+        expect(find.text(l.transactions_planNone), findsNothing);
+        await save(tester);
+
+        expect(shape.saves.single['planLink'], {'billId': 'bil-0003', 'dueDate': '2026-08-18'});
+      });
+    }
+
+    testWidgets('never on the amount alone: an amount that matches chooses nothing', (
       tester,
     ) async {
-      final shape = electricity(suggested: true);
+      // The server flags the amount and suggests nothing; the phone does not guess from it.
+      final shape = PlanLinkShape(answerSaves: true)..form = formQuestion(bills: [billCandidate()]);
+      await ledger(tester, shape);
+      await openForm(tester);
+      await fill(tester, amount: '92.15', payee: 'Corner Kitchen');
+
+      expect(find.text(l.transactions_planNone), findsOneWidget);
+      await save(tester);
+      expect(shape.saves.single.containsKey('planLink'), isFalse);
+    });
+
+    testWidgets('a suggestion it has no words for is still chosen, with the plain hint', (
+      tester,
+    ) async {
+      final shape = electricity(suggestedBy: 'SOMETHING_NEW');
       await ledger(tester, shape);
       await openForm(tester);
       await fill(tester, payee: 'Corner Kitchen');
 
       expect(
-        find.text(l.transactions_planSuggestion('Electricity', 'Aug 18, 2026')),
+        find.text(l.transactions_planBillOption('Electricity', 'Aug 18, 2026', r'$92.15')),
         findsOneWidget,
       );
-      expect(find.text(l.transactions_planNone), findsOneWidget);
+      expect(find.text(l.planLink_suggestedRule), findsNothing);
+      expect(find.text(l.planLink_suggestedName), findsNothing);
+      await tapInForm(tester, find.text(l.transactions_paysBill));
+      expect(find.text(l.transactions_planBillHint), findsOneWidget);
+    });
 
-      // Saved as it stands: not linked.
+    testWidgets('a re-read without the suggestion puts it back on Not linked', (tester) async {
+      final shape = electricity(suggestedBy: 'NAME_MATCH');
+      await ledger(tester, shape);
+      await openForm(tester);
+      await fill(tester, payee: 'Corner Kitchen');
+      expect(find.text(l.planLink_suggestedName), findsOneWidget);
+
+      shape.form = formQuestion(
+        bills: [
+          billCandidate(billId: 'bil-0004', name: 'Internet', dueDate: '2026-08-25'),
+          billCandidate(),
+        ],
+      );
+      await tester.enterText(find.widgetWithText(TextFormField, 'Who it was with'), 'Gr');
+      await tester.pump(const Duration(seconds: 1));
+      await settle(tester);
+
+      expect(find.text(l.transactions_planNone), findsOneWidget);
+      expect(find.text(l.planLink_suggestedName), findsNothing);
       await save(tester);
       expect(shape.saves.single.containsKey('planLink'), isFalse);
     });
 
-    testWidgets('Link takes the suggestion, one tap, and opens its options', (tester) async {
-      final shape = electricity(suggested: true);
+    testWidgets('a re-read with another suggestion moves to it', (tester) async {
+      final shape = electricity(suggestedBy: 'NAME_MATCH');
       await ledger(tester, shape);
       await openForm(tester);
       await fill(tester, payee: 'Corner Kitchen');
 
-      await tapInForm(tester, find.text(l.transactions_planLinkIt));
-      expect(find.text(l.planLink_suggestedName), findsOneWidget);
-      expect(find.text(l.planLink_remember('Corner Kitchen')), findsOneWidget);
+      shape.form = formQuestion(
+        bills: [
+          billCandidate(
+            billId: 'bil-0004',
+            name: 'Internet',
+            dueDate: '2026-08-25',
+            suggested: true,
+            suggestedBy: 'RULE_MATCH',
+          ),
+          billCandidate(),
+        ],
+      );
+      await tester.enterText(find.widgetWithText(TextFormField, 'Who it was with'), 'Gr');
+      await tester.pump(const Duration(seconds: 1));
+      await settle(tester);
+      expect(find.text(l.planLink_suggestedRule), findsOneWidget);
       await save(tester);
 
-      expect(shape.saves.single['planLink'], {'billId': 'bil-0003', 'dueDate': '2026-08-18'});
+      expect(shape.saves.single['planLink'], {'billId': 'bil-0004', 'dueDate': '2026-08-25'});
     });
 
-    testWidgets('money in is a Paycheck, linked by source and date', (tester) async {
+    testWidgets('the person choosing Not linked sticks across a re-read', (tester) async {
+      final shape = electricity(suggestedBy: 'NAME_MATCH');
+      await ledger(tester, shape);
+      await openForm(tester);
+      await fill(tester, payee: 'Corner Kitchen');
+
+      await tapInForm(tester, find.text(l.transactions_paysBill));
+      await tapInForm(tester, find.text(l.transactions_planNone));
+      // The reason belongs to a choice made for the person, and this one is theirs.
+      expect(find.text(l.planLink_suggestedName), findsOneWidget, reason: 'the row tag only');
+
+      await tester.enterText(find.widgetWithText(TextFormField, 'Who it was with'), 'Co');
+      await tester.pump(const Duration(seconds: 1));
+      await settle(tester);
+      await save(tester);
+
+      expect(shape.saves.single.containsKey('planLink'), isFalse);
+    });
+
+    testWidgets('a bill the person chose sticks across a re-read that suggests another', (
+      tester,
+    ) async {
+      final shape = electricity(suggestedBy: 'NAME_MATCH');
+      await ledger(tester, shape);
+      await openForm(tester);
+      await fill(tester, payee: 'Corner Kitchen');
+      await tapInForm(tester, find.text(l.transactions_paysBill));
+      await tapInForm(tester, find.textContaining('Internet ·'));
+
+      shape.form = formQuestion(
+        bills: [
+          billCandidate(billId: 'bil-0004', name: 'Internet', dueDate: '2026-08-25'),
+          billCandidate(suggested: true, suggestedBy: 'RULE_MATCH'),
+        ],
+      );
+      await tester.enterText(find.widgetWithText(TextFormField, 'Who it was with'), 'Gr');
+      await tester.pump(const Duration(seconds: 1));
+      await settle(tester);
+      await save(tester);
+
+      expect(shape.saves.single['planLink'], {'billId': 'bil-0004', 'dueDate': '2026-08-25'});
+    });
+
+    testWidgets('an envelope chosen first means nothing is chosen for the person', (tester) async {
+      final shape = PlanLinkShape(answerSaves: true)..form = formQuestion(bills: [billCandidate()]);
+      final server = FixtureServer.load('envelopes', state: 'put-in');
+      shape.on(server);
+      final phone = TestPhone(server: server)..signedIn('owner');
+      await pumpApp(tester, phone);
+      await openTab(tester, 'Transactions');
+      await tapVisible(tester, find.text(l.transactions_add).last);
+      await tester.pump(const Duration(seconds: 1));
+      await settle(tester);
+
+      await tapVisible(tester, find.text(l.transactions_noEnvelope).last);
+      await revealIn(tester, find.text('Eating Out').last);
+      await tester.tap(find.text('Eating Out').last);
+      await settle(tester);
+      expect(find.text(l.transactions_paysBill), findsNothing);
+
+      // The server would now suggest a bill; the person puts the envelope back to none.
+      shape.form = formQuestion(bills: [billCandidate(suggested: true, suggestedBy: 'RULE_MATCH')]);
+      await tester.enterText(find.widgetWithText(TextFormField, l.transactions_amount), '9.75');
+      await tapVisible(tester, find.text('Eating Out').last);
+      await revealIn(tester, find.text(l.transactions_noEnvelope).last);
+      await tester.tap(find.text(l.transactions_noEnvelope).last);
+      await tester.pump(const Duration(seconds: 1));
+      await settle(tester);
+
+      expect(find.text(l.transactions_paysBill), findsOneWidget);
+      expect(find.text(l.transactions_planNone), findsOneWidget);
+      expect(find.text(l.planLink_suggestedRule), findsNothing);
+    });
+
+    testWidgets('money in is a Paycheck, chosen by the server, linked by source and date', (
+      tester,
+    ) async {
       final shape = PlanLinkShape(answerSaves: true)
         ..form = formQuestion(kind: 'INCOME', income: [incomeCandidate(suggested: true)]);
       await ledger(tester, shape);
@@ -199,12 +344,7 @@ void main() {
 
       expect(shape.formQueries.last['direction'], 'IN');
       expect(find.text(l.transactions_paycheck), findsOneWidget);
-      expect(
-        find.text(l.transactions_phone_planSuggestionIncome('Northwind Systems', 'Aug 1, 2026')),
-        findsOneWidget,
-      );
-
-      await tapInForm(tester, find.text(l.transactions_planLinkIt));
+      expect(find.text(l.planLink_suggestedRule), findsOneWidget);
       await save(tester);
 
       expect(shape.saves.single['planLink'], {
@@ -402,6 +542,20 @@ void main() {
       });
       // An edit never asks "Already recorded?".
       expect(shape.duplicateQueries, isEmpty);
+    });
+
+    testWidgets('editing: a suggestion is never chosen for the person', (tester) async {
+      final shape = electricity(suggestedBy: 'RULE_MATCH');
+      await ledger(tester, shape);
+      await tapVisible(tester, find.text('Greenfield Market').first);
+      await tapVisible(tester, find.text(l.common_edit));
+      await settle(tester);
+      await tester.pump(const Duration(seconds: 1));
+      await settle(tester);
+
+      expect(find.text(l.transactions_paysBill), findsOneWidget);
+      expect(find.text(l.transactions_planNone), findsOneWidget);
+      expect(find.text(l.planLink_suggestedRule), findsNothing);
     });
 
     testWidgets('a VIEWER has no form to see it in', (tester) async {

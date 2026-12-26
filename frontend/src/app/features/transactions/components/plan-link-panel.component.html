@@ -81,12 +81,7 @@
               </span>
               <span class="cluster plan-link-tags">
                 @if (bill.suggested) {
-                  <span class="tag">{{
-                    (bill.suggestedBy === 'RULE_MATCH'
-                      ? 'planLink.suggestedRule'
-                      : 'planLink.suggestedName'
-                    ) | t
-                  }}</span>
+                  <span class="tag">{{ suggestionTag(bill.suggestedBy) | t }}</span>
                 }
                 @if (bill.overdue) {
                   <span class="tag tag-neutral">{{ 'planLink.overdue' | t }}</span>
@@ -116,7 +111,7 @@
               </span>
               <span class="cluster plan-link-tags">
                 @if (paycheck.suggested) {
-                  <span class="tag">{{ 'planLink.suggestedName' | t }}</span>
+                  <span class="tag">{{ suggestionTag(paycheck.suggestedBy) | t }}</span>
                 }
                 @if (paycheck.receivedWithoutDeposit) {
                   <span class="tag tag-neutral">{{ 'planLink.receivedNoDeposit' | t }}</span>

@@ -52,6 +52,31 @@ class PasswordCredentialTest {
     }
 
     @Test
+    void handsItsOwnHashToTheRehashAndReportsWhatItDid() {
+        PasswordCredential credential = new PasswordCredential();
+        credential.replaceWith(ENCODED);
+
+        assertThat(
+                        credential.rehashIfWeaker(
+                                "hunter2",
+                                (userId, raw, encoded) ->
+                                        encoded.equals(ENCODED) && "hunter2".contentEquals(raw)))
+                .isTrue();
+        assertThat(credential.rehashIfWeaker("hunter2", (userId, raw, encoded) -> false)).isFalse();
+    }
+
+    @Test
+    void neverRehashesWithoutAPasswordOrAStoredHash() {
+        PasswordCredential unset = new PasswordCredential();
+        PasswordCredential set = new PasswordCredential();
+        set.replaceWith(ENCODED);
+
+        assertThat(unset.rehashIfWeaker("hunter2", (userId, raw, encoded) -> true)).isFalse();
+        assertThat(set.rehashIfWeaker(null, (userId, raw, encoded) -> true)).isFalse();
+        assertThatNullPointerException().isThrownBy(() -> set.rehashIfWeaker("hunter2", null));
+    }
+
+    @Test
     void canBeClearedWithoutDeletingTheUser() {
         PasswordCredential credential = new PasswordCredential();
         credential.replaceWith(ENCODED);

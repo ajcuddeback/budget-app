@@ -71,8 +71,8 @@ class BalanceController extends ChangeNotifier {
 }
 
 /// A balance field that works on any keyboard (#147): the figure, and a two-way choice for which
-/// side of zero it is on. A card offers *Owed* / *In credit*, anything else *In the black* /
-/// *Overdrawn*. The web's `app-balance-field`.
+/// side of zero it is on. A card offers *I owe this* / *Card owes me*, anything else
+/// *Money in it* / *Below zero (overdrawn)*. The web's `app-balance-field`.
 class BalanceField extends StatelessWidget {
   const BalanceField({
     required this.controller,
@@ -131,9 +131,19 @@ class BalanceField extends StatelessWidget {
               container: true,
               label: card ? l.accounts_sign_cardLabel : l.accounts_sign_label,
               child: SegmentedButton<bool>(
+                // The plain-words labels wrap at large text sizes: room above and below, centred,
+                // so a second line does not touch the border.
+                style: const ButtonStyle(
+                  padding: WidgetStatePropertyAll(
+                    EdgeInsets.symmetric(horizontal: SpaceTokens.s3, vertical: SpaceTokens.s1),
+                  ),
+                ),
                 segments: [
                   for (final (negative, text) in sides)
-                    ButtonSegment(value: negative, label: Text(text)),
+                    ButtonSegment(
+                      value: negative,
+                      label: Text(text, textAlign: TextAlign.center),
+                    ),
                 ],
                 selected: {controller.negative},
                 showSelectedIcon: false,

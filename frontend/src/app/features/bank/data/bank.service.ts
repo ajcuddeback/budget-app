@@ -7,6 +7,7 @@ import {
   BankAnswer,
   BankAnswered,
   BankConnection,
+  BankGap,
   BankLeg,
   BankRowOffers,
   BankQuestion,
@@ -87,10 +88,13 @@ export class BankService {
     });
   }
 
-  /** Asks SimpleFIN, so it spends one of the day's requests. */
-  providerAccounts(id: string): Observable<ProviderList> {
+  /**
+   * The bank's accounts. A list SimpleFIN gave in the last 15 minutes is shown again for free;
+   * `refresh` asks SimpleFIN anyway, which spends one of the day's requests (rule 15c).
+   */
+  providerAccounts(id: string, refresh = false): Observable<ProviderList> {
     return this.http.post<ProviderList>(
-      `${BASE}/${encodeURIComponent(id)}/provider-accounts`,
+      `${BASE}/${encodeURIComponent(id)}/provider-accounts${refresh ? '?refresh=true' : ''}`,
       null,
     );
   }
@@ -108,6 +112,11 @@ export class BankService {
     return this.http.delete<void>(
       `/api/bank-account-links/${encodeURIComponent(linkId)}/unreadable-rows`,
     );
+  }
+
+  /** Why a linked account differs from the bank (rule 32b). Reads only; any member. */
+  gap(accountId: string): Observable<BankGap> {
+    return this.http.get<BankGap>(`/api/accounts/${encodeURIComponent(accountId)}/bank-gap`);
   }
 
   questions(): Observable<Page<BankQuestion>> {

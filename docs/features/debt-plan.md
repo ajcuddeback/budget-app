@@ -5,7 +5,7 @@
   the **Owed** card, the demo fixtures and the user guide have all shipped. See
   [What slice 10 has built](#what-slice-10-has-built) and [Known gaps](#known-gaps)
 - **Owner:** Repository owner
-- **Last updated:** 2026-12-02 (actual progress, Today line and old statements, #73; the detail page's sections are tabs, #59; a bill pays its debt on its cadence; groups by type; interest saved; roll-over in words; no saving without a rate; the baseline starts at the next payment month)
+- **Last updated:** 2026-12-24 (future months leave out debts the plan has cleared, #84); 2026-12-02 (actual progress, Today line and old statements, #73; the detail page's sections are tabs, #59; a bill pays its debt on its cadence; groups by type; interest saved; roll-over in words; no saving without a rate; the baseline starts at the next payment month)
 - **Depends on:** accounts (3), transactions (5), bills & income (7)
 - **Related:** ADR-0006 (money), ADR-0017 (households), ADR-0022 (currency), ADR-0025 (a plan
   record is not a transaction), ADR-0031 (one transaction, one entry), ADR-0032 (projected, not
@@ -395,6 +395,27 @@ summary rule, so a scenario that ends a debt's bill counts the minimum on its ow
 after (`ScenarioDatedBillChangeIT`). `DebtBillEndIT` pins it: the payments either side of the end,
 the payoff month and interest equal to the same loan with no bill paying $100 of its own until that
 month, the debt plan's rung, and What's left's `debtPayments` in both months.
+
+**A future month leaves out a debt the plan has cleared** (#84, ADR-0081). What's left for a month
+after this one reads each debt's payoff month from this page's own projection (`PlanPayoffs`, the
+selected strategy, the extra and the planned extras). From the month after a debt's payoff month:
+
+- it asks for no minimum and has no share; the debt payments list it as not counted, *"paid off by
+  then in your debt plan"* (`PAID_OFF_BY_PLAN`);
+- its linked bill stops, as if it ended on the last day of the payoff month (#85), listed with the
+  same reason; a recorded occurrence still counts;
+- what it paid of its own (`OwnPayments.paymentIn`: the bill's payments toward the loan, or the
+  minimum, plus its own extra) rolls on inside the plan's extra while a ranked debt that takes
+  roll-over still owes, exactly as the ladder rolls it. **What's left does not rise while the money
+  moves to the next debt;**
+- once no debt that takes roll-over owes (the month after the debt-free month, or only debts that
+  refuse roll-over are left), the plan's extra, freed minimums and rolled payments leave the month,
+  and What's left rises by them.
+
+The payoff month itself, this month and past months count the debt as before. A household with no
+plan row is projected at its minimums, which roll on in the same way. The Planner runs the same rule
+on each side's own plan. `DebtPayoffMonthsIT` pins the agreement month by month, with an extra, a
+planned extra, no plan row, and a scenario's extra against `/debt-plan/projection`.
 
 **A payment recorded from a bill records what went to the loan.** The check-in's *"Also record this
 against …"* writes the occurrence's amount less the parts, or, unconfirmed and above the minimum per
@@ -1320,6 +1341,122 @@ instead of `recordTransaction` or `transactionId`: the payment links the synced 
 records nothing, and deleting the payment keeps the row ([bank-connections](bank-connections.md),
 rule 30).
 
+### Match a row to a debt, and Count the extra (#170, 0.8.0)
+
+The owner's request: an extra debt payment could be linked only to a row the bank synced, and only
+from the Pay extra sheet. Now any money-out row can be named as a debt's payment, and starting from
+the row.
+
+**Match to a bill or debt** (web: the transaction dialog; phone: the transaction sheet). #163's
+*Match to a bill* button is renamed; it stays **one button**, in the form's body (not the sticky
+footer), and never on a split row. It opens *Match this row to*: the month's active bills (as
+before, only for a row with a payee: a bill choice saves the payee as a statement name) and the
+household's **open debts** (not archived, not paid off, in the row's currency, and **not a card the
+plan reads from its account**, `balanceFromAccount`, which is paid with *Pay a card*; when the
+household has one, a line says *"Paying a card? Use Pay a card on Transactions."*). Each is a chip,
+and **a tap applies it**: the form keeps its one Save and Cancel (owner, 0.8.0).
+
+- Picking a debt calls `POST /api/debts/{id}/payments` with `transactionId` (the row),
+  `paidDate` and `amount` from the row and `recordTransaction: false`. **No second row is written:
+  the money already moved** (rule 13, ADR-0045). The account does not move; the debt does.
+- With a planned extra for that debt in the row's month with something left (its own, or *Let the
+  plan decide* sending it here, the log form's `openExtrasFor`), *Counts toward {Month}'s planned
+  extra* appears under the result, unticked. Ticking it corrects the payment at once (`PATCH` with
+  `plannedExtraId` and the part: what is left, capped at the row); unticking clears the link. The
+  existing part rules apply, checked under the debt's and the planned extra's locks.
+- A row already a debt's payment (the ledger's new `debtPayment` chip, *Debt: Car loan*) shows
+  *Paid toward {debt}* and **Remove** in the button's place. Remove is `DELETE
+  /api/debts/{id}/payments/{paymentId}`: the payment goes, **the row stays** (undo removes only what
+  the item recorded, which is nothing). A payment that recorded its own row shows nothing there:
+  it is removed from the debt page, which deletes its row.
+- The button is offered on a money-out row that is not a transfer or a balance correction, when
+  there is something to offer: a payee (for a bill), or a row nothing owns (for a debt), or the
+  payment to remove.
+
+**What the server accepts as `transactionId`** (`DebtLinks.requireSpendingRow`, under the row's lock
+and then the debt's, for a log and for a correction that re-points the link). Any row the household
+recorded, typed, imported or synced alike, that is: money out (`422 plan-link-not-applicable`,
+`params.reason` `WRONG_DIRECTION`); not half of a transfer (`TRANSFER`), a card payment
+(`CARD_PAYMENT`) or a card's interest or fee (`CARD_CHARGE`); in the debt's currency
+(`FOREIGN_CURRENCY`); not split (`409 transaction-split`); owned by nothing else in the plan (`409
+transaction-already-planned`: a bill, a paycheck, a goal, an envelope, a card payment's allocation,
+cash back, an asset bought or sold, an investment move, or a debt payment a bill's mark logged for
+it); and not already a debt payment (`409 conflict`, as before). The payment **takes the row's
+date**, as a bank row's does, and may not be more than the row (`400 validation-failed`,
+`params.reason` `more-than-the-row`); it may be less (a mortgage payment whose escrow is not the
+loan's). Before #170 the server accepted any row of the household here; nothing the clients sent
+relied on that.
+
+**A linked row is owned.** Nothing else may claim it, and every route says so: a second debt (`409
+conflict`), an envelope entry, a goal contribution, a bill's *Paid from* link or a paycheck's
+deposit (`409 transaction-already-planned`, `RecordedTransactionGuard.requireNotRecordedByDebtPayment`,
+which refuses a row any payment names, linked or recorded), a bill's attach (`409
+transaction-already-planned`, `PeriodLedgerRepository.OWNED`),
+the statement-name matcher (decides nothing), an investment filing (`409`), the bank's auto-pair
+(`BankPairRowRepository` excludes `OWNED`), *Same one?* (`RecordedRows.amountHolds` says `DEBT`), and
+**splitting** (`409 transaction-split`, `params.reason` `debt-payment`). A row a payment *recorded*
+may still be split, as before (#96).
+
+**A linked row keeps its amount, sign and month** while the payment names it (security review,
+0.8.0): a ledger edit that changes the amount or sign, or moves the date into another month, is `409
+transaction-pays-a-debt` (*"This paid toward a debt. Remove that payment first to change the amount
+or month."*). Payee, category, note, status and a date in the same month stay editable. A
+correction of the payment is checked against the row after both its changes, so a bigger amount or a
+move to a smaller row is `400 more-than-the-row`, as a log is.
+
+**One guard holds it** (`TransactionSplits.requireNotADebtPaymentsMoney`, `requireMonthKept`, and
+`requireAmountKept`, which every writer that re-states a row's amount already asks), so every way a
+row could change under its payment is refused the same way: a ledger edit, the bank's *Same one?*
+amount (`takeBankAmount`), pairing two rows into a transfer by hand (`409 transaction-pays-a-debt`)
+or any other way a row becomes a transfer leg (`TransferService.asLeg`), and the import's pairing,
+which never offers such a row (`ImportLedgerRepository.findUnpairedBetween`; the bank's auto-pair
+already leaves out every owned row). An import's *Same one* keeps such a row's month: the
+statement's day is taken only within it. The edit reads ownership under the row's lock (taken after
+the account's), linking a row moves its version so an edit read before the link is refused as
+stale, and a correction locks the row its payment names before the debt.
+
+**Count the extra** (in the one *Needs you*). When a money-out row matches a debt's bill by its
+statement name (#163), its amount is **above the top of the bill's range**, and the row's month has a
+planned extra for that debt with something left, the bill's usual out-of-range question is asked as
+**"Count the extra $X toward {Month}'s planned extra?"**, with the detail *"Car loan: $450.00 on
+Aug 19, 2026. Usually $342.00."*. `X` is the row less the scheduled amount (the bill's expected
+amount on that date, not the top of its range), capped at what is left of the planned extra
+(`ExtraCount`).
+
+- **Yes, count it**: the bill date is marked paid with the row and the debt payment recorded,
+  linked to the row, at the row's whole amount (the hand attach's `recordDebtPayment`, so the loan's
+  escrow split applies as always), counting `X` toward the planned extra.
+- **No, just mark paid**: the same, without counting the extra.
+- **Not this bill** stays reachable under *Other answers*, so the item has two answers.
+- **Undo** is the row's existing unlink from the bill (*See bill link*, *Unlink*): the date goes
+  back to due and the debt payment the answer recorded goes with it, so the planned extra's
+  progress and the debt's balance are exactly as before; the account never moved.
+- The offer is worked out on every read and again under the row's and the item's locks when it is
+  answered; an offer that has gone since (the planned extra deleted or paid) is `409 conflict` and
+  nothing is written. It is never asked for a card read from its account.
+
+**API (only grows).** The question stays `reason: OUT_OF_RANGE` and gains an optional `countExtra`
+(`{plannedExtraId, month, amount, debtId, debtName}`, null on every other question), so a phone a
+release behind asks its usual question and its *Mark paid* behaves as before. `POST
+/api/bill-matches/{id}/mark-paid` gains an optional `countExtra` boolean; without it the answer is
+the plain *Mark paid*. The ledger row gains an optional `debtPayment` (`{debtId, name, paymentId,
+recordedTransaction}`). No migration.
+
+**Bank-linked loans (#165).** A loan the bank keeps is re-anchored to the bank's figure each sync
+through `DebtService.reanchor`, which absorbs the payments dated on or after the anchor's day. So a
+payment linked to a row and then a sync whose figure already includes it leaves the debt at the
+bank's figure, not that figure less the payment (`BankLoanIT.aPaymentLinkedToARow…`). A payment
+linked *after* that day's sync shows below the bank's figure until the next sync re-anchors it.
+
+**Tests.** `ExtraCountTest` (the extra and its edges, which planned extra), `DebtLinkIT` (typed,
+imported and synced rows; the row's date; never more than the row; the planned extra; Remove keeps
+the row; every refusal; envelopes and goals refusing a linked row; amount, sign and month held;
+corrections checked; ownership against bills, the matcher, splits and investments; Count the
+extra Yes, No, the cap, no offer, undo, a gone offer; VIEWER `403` and another household's ids
+`404`; the account balance never moving), `BankPairIT.aRowADebtPaymentNames…`,
+`BankLoanIT.aPaymentLinkedToARow…`; web `debt-link.spec.ts`; phone `debt_link_test.dart`,
+`bill_matches_test.dart` and the `check-in-count-extra` and `transaction-match-debt` goldens.
+
 ### Balance sources
 
 `CONFIRMED` · `ESTIMATED` · `LINKED_STATEMENT`, and **the UI never renders two of them
@@ -1330,8 +1467,10 @@ identically**.
   was paid. The designs give it its own screen and its own words: *"This one's an estimate. I've
   assumed three $118 payments since June — if that's right, tap confirm and it becomes the real
   balance."* Confirming it writes a `CONFIRMED` anchor at today's date.
-- `LINKED_STATEMENT` — from a connected account. **Not reachable in slice 10** (slice 16), like
-  `AUTO_MATCHED` and like a bill's `ChargeRule`.
+- `LINKED_STATEMENT` — from the bank: a loan tracked as this debt through a bank connection
+  (#165, [bank-connections.md](bank-connections.md) rule 32b, ADR-0078). Each sync anchors the
+  bank's figure for its day through the same step as Confirm balance (a correction row when it
+  disagrees). Shown as *"Updated from your bank on {date}"*.
 
 Estimation rules: never estimate past today; never estimate a month in which a payment is logged;
 estimate whole months only, from the anchor date; and apply the same interest formula as everything
@@ -2163,7 +2302,6 @@ bounded and these unbounded:
 - **Auto-matched payments and the "and always" standing rule** — needs a connected account
   (slice 16). The `AUTO_MATCHED` provenance and the `transaction_id` column exist from day one so
   that nothing has to be backfilled; the matching, the confirm sheet and the rule do not.
-- **`LINKED_STATEMENT` balances** — same slice, same reason.
 - **The by-hand transaction picker.** `transactionId` is accepted by the API and uniqueness is
   enforced; the UI for choosing a transaction from the ledger arrives with import or matching,
   exactly as it does for bill occurrences.
@@ -2575,7 +2713,7 @@ beside it in code:
 | Bound | Value | Where |
 |---|---|---|
 | Debts per household | 50 | `DebtService.MAXIMUM_PER_HOUSEHOLD`, `409 debt-limit-reached` |
-| Payments per debt | 2,000 | `DebtService.MAXIMUM_PAYMENTS_PER_DEBT`, `409 conflict` |
+| Payments per debt | 2,000, not counting a bank loan's corrections (one a day at most, rule 32b of bank-connections.md) | `DebtService.MAXIMUM_PAYMENTS_PER_DEBT`, `409 conflict` |
 | Points in one chart line | 60 | `PayoffPlanService.MAXIMUM_SERIES_POINTS` |
 | Estimated months | 12 | `DebtBalanceService.MAXIMUM_ESTIMATED_MONTHS`, then **stale** |
 | Solves per caller per minute | 60 | `TermsSolveRateLimiter`, `429` with `Retry-After` |

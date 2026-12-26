@@ -6,6 +6,7 @@ import {
   sameAmount,
   subtractAmounts,
   trimAmount,
+  magnitude,
 } from './money';
 
 /**
@@ -116,5 +117,11 @@ describe('money', () => {
     expect(amountFraction('500.0000', '0')).toBeNull();
     expect(amountFraction('nope', '1000.0000')).toBeNull();
     expect(amountFraction('500.0000', 'nope')).toBeNull();
+  });
+
+  it('takes the size of a signed amount without touching its digits', () => {
+    expect(magnitude('-1200.0000')).toBe('1200.0000');
+    expect(magnitude('42.50')).toBe('42.50');
+    expect(magnitude('')).toBe('');
   });
 });

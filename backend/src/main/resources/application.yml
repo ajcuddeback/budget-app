@@ -98,8 +98,8 @@ budgetowl:
   # Filled in by Maven at build time (pom.xml, budgetowl.version), so the jar knows its version.
   version: "@budgetowl.version@"
   security:
-    # BCrypt via DelegatingPasswordEncoder, strength >= 12 (security-model.md). Configurable only
-    # so the test suite can run a cheap factor; a deployment has no reason to lower it.
+    # BCrypt via DelegatingPasswordEncoder, strength >= 12 (security-model.md). It may be raised;
+    # SecurityProperties refuses to start below 12. Tests swap the encoder bean instead.
     bcrypt-strength: ${BCRYPT_STRENGTH:12}
     session:
       # Absolute cap, server-enforced, independent of activity.
@@ -193,6 +193,21 @@ budgetowl:
   # test suite, which calls the purge itself.
   idempotency:
     scheduler-enabled: true
+  # Bank connections (docs/features/bank-connections.md, ADR-0066, ADR-0077). Off until the
+  # administrator turns them on in Admin. The key comes from BUDGETOWL_CONNECTIONS_KEY when it is
+  # set (a malformed one stops start-up), else from connections.key in key-dir, which the server
+  # makes itself (mode 0600) the first time. In Docker key-dir is the budgetowl-keys volume, which
+  # no backup includes. An empty BUDGETOWL_KEY_DIR means this default. Before 0.8.0 this block sat
+  # under logging: by mistake, so none of these defaults applied (BUDGETOWL_CONNECTIONS_KEY and
+  # _PREVIOUS still bound straight from the environment).
+  connections:
+    key: ${BUDGETOWL_CONNECTIONS_KEY:}
+    key-previous: ${BUDGETOWL_CONNECTIONS_KEY_PREVIOUS:}
+    key-dir: ${BUDGETOWL_KEY_DIR:/var/lib/budgetowl/keys}
+    simplefin-hosts: ${BUDGETOWL_SIMPLEFIN_HOSTS:}
+    # The six-hourly sync. It does nothing while the switch is off or there is no key, and nothing
+    # without a connection. Off in the test suite.
+    scheduler-enabled: true
 
 logging:
   level:
@@ -224,7 +239,9 @@ logging:
     org.hibernate.orm.core: INFO
     org.springframework.web.servlet.mvc.method.annotation.ExceptionHandlerExceptionResolver: INFO
     # The same logger prints the same MethodArgumentNotValidException, rejected value and all, so
-    # pinning only the resolver above was half a control.
+    # pinning only the resolver above was half a control. At TRACE it also prints every handler's
+    # arguments, "Arguments: [<token>, ...]": a bare invitation or calendar token with no path for
+    # CredentialPathLogFilter to see (#157, InvitationLogDisclosureIT at TRACE).
     org.springframework.web.method.HandlerMethod: INFO
     #
     # Tomcat's request plumbing writes CREDENTIALS, not merely user data, which security-model.md
@@ -245,16 +262,7 @@ logging:
     org.apache.tomcat.util.http.Rfc6265CookieProcessor: INFO
     org.apache.catalina.connector.CoyoteAdapter: INFO
     #
-    # Calendar links (ADR-0075) carry their credential in the path, which FilterChainProxy and
-    # DispatcherServlet print at DEBUG. They are not pinned here: CalendarLinkLogFilter drops any
-    # line carrying a link, whatever the levels, because a level here is one env var from undone.
-  # Bank connections (docs/features/bank-connections.md, ADR-0066). Off unless a key is set. The
-  # empty defaults are deliberate: no key is a supported state, not a missing secret. A key that is
-  # set but malformed stops start-up.
-  connections:
-    key: ${BUDGETOWL_CONNECTIONS_KEY:}
-    key-previous: ${BUDGETOWL_CONNECTIONS_KEY_PREVIOUS:}
-    simplefin-hosts: ${BUDGETOWL_SIMPLEFIN_HOSTS:}
-    # The six-hourly sync. It does not start without a key, and does nothing without a
-    # connection. Off in the test suite.
-    scheduler-enabled: true
+    # Calendar links (ADR-0075) and invitation links (#157) carry their credential in the path,
+    # which FilterChainProxy and DispatcherServlet print at DEBUG. They are not pinned here:
+    # CredentialPathLogFilter drops any line carrying one, whatever the levels, because a level
+    # here is one env var from undone.

@@ -2,6 +2,7 @@ import type { Page } from '@playwright/test';
 import { DEMO_ACCOUNTS, DEMO_PROBLEMS } from '../../fixtures/demo-data.js';
 import { expect, test } from '../../helpers/doc-capture.js';
 import { mockApi } from '../../helpers/mock-api.js';
+import { openAccountMenu } from '../../helpers/account-menu.js';
 
 /**
  * Screens for the slice 3 guides: add-an-account and archive-or-delete-an-account.
@@ -61,7 +62,7 @@ test('@doc the accounts screen, and adding one', async ({ page, doc }) => {
     await dialog
         .locator('app-balance-field')
         .evaluate((element: HTMLElement) => element.scrollIntoView({ block: 'center' }));
-    await doc.capture('opening-balance', 'The Owed when you started field, reached by scrolling down inside the window, with 420.50 in it and Owed chosen beside it.', {
+    await doc.capture('opening-balance', 'The Owed when you started field, reached by scrolling down inside the window, with 420.50 in it and I owe this chosen beside it.', {
         highlight: dialog.locator('app-balance-field .field'),
         step: 7,
     });
@@ -105,6 +106,7 @@ test('@doc a household whose accounts are all in one currency', async ({ page, d
 test('@doc correcting an account', async ({ page, doc }) => {
     doc.guide('add-an-account');
     await page.goto('/accounts');
+    await openAccountMenu(page, 'Everyday Checking');
     await page.getByRole('button', { name: /Edit\s+Everyday Checking/ }).click();
     const dialog = page.getByRole('dialog', { name: 'Edit account' });
     await expect(dialog).toBeVisible();
@@ -126,6 +128,7 @@ test('@doc a currency that can no longer be changed', async ({ page, doc }) => {
     );
     await serveAccounts(page, withHistory);
     await page.goto('/accounts');
+    await openAccountMenu(page, 'Everyday Checking');
     await page.getByRole('button', { name: /Edit\s+Everyday Checking/ }).click();
     const dialog = page.getByRole('dialog', { name: 'Edit account' });
     await expect(dialog.getByLabel('Currency')).toBeDisabled();
@@ -147,7 +150,8 @@ test('@doc the accounts screen as a viewer', async ({ page, doc }) => {
 test('@doc archiving an account and bringing it back', async ({ page, doc }) => {
     doc.guide('archive-or-delete-an-account');
     await page.goto('/accounts');
-    await doc.capture('archive-button', 'The Travel Card row, with its Archive button.', {
+    await openAccountMenu(page, 'Travel Card');
+    await doc.capture('archive-button', "The Travel Card row's More actions menu, open, with Archive in it.", {
         fullPage: true,
         highlight: page.getByRole('button', { name: /Archive\s+Travel Card/ }),
         step: 2,
@@ -187,6 +191,7 @@ test('@doc archiving an account and bringing it back', async ({ page, doc }) => 
 test('@doc deleting an account', async ({ page, doc }) => {
     doc.guide('archive-or-delete-an-account');
     await page.goto('/accounts');
+    await openAccountMenu(page, 'Berlin Savings');
     await page.getByRole('button', { name: /Delete\s+Berlin Savings/ }).click();
     const confirm = page.getByRole('dialog', { name: 'Delete Berlin Savings?' });
     await expect(confirm).toBeVisible();
@@ -212,6 +217,7 @@ test('@doc a delete the app will not do', async ({ page, doc }) => {
                 : route.fallback(),
     );
     await page.goto('/accounts');
+    await openAccountMenu(page, 'Berlin Savings');
     await page.getByRole('button', { name: /Delete\s+Berlin Savings/ }).click();
     await page.getByRole('dialog', { name: 'Delete Berlin Savings?' }).getByRole('button', { name: 'Delete' }).click();
     await expect(page.getByRole('alert')).toContainText('Archive it instead');
@@ -228,8 +234,10 @@ test('@doc an account with transactions is offered no Delete', async ({ page, do
     );
     await serveAccounts(page, withHistory);
     await page.goto('/accounts');
+    await openAccountMenu(page, 'Everyday Checking');
+    await expect(page.getByRole('button', { name: /Archive\s+Everyday Checking/ })).toBeVisible();
     await expect(page.getByRole('button', { name: /Delete\s+Everyday Checking/ })).toHaveCount(0);
-    await doc.capture('delete-not-offered', 'The Everyday Checking row, which has transactions: Edit and Archive, and no Delete.', {
+    await doc.capture('delete-not-offered', "Everyday Checking's More actions menu: it has transactions, so Archive and no Delete.", {
         fullPage: true,
         highlight: page.getByRole('button', { name: /Archive\s+Everyday Checking/ }),
     });

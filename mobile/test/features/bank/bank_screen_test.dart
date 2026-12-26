@@ -14,11 +14,38 @@ void main() {
     expect(find.textContaining('Bank balance'), findsNothing);
   });
 
-  testWidgets('with no key, says how to enable it and offers only Disconnect', (tester) async {
+  testWidgets('More lists it only where bank connections are in use, as the web does', (
+    tester,
+  ) async {
+    // Switched off in Admin and never used here: nothing under More. Admin still has the switch.
+    await bankPhone(tester, BankShape(enabled: false, acknowledged: false, connections: []));
+    await openTab(tester, 'More');
+    expect(find.text('Bank connections'), findsNothing);
+    expect(find.text('Admin'), findsOneWidget);
+  });
+
+  testWidgets('switched off but already used here, More still lists it', (tester) async {
+    await bankPhone(
+      tester,
+      BankShape(enabled: false, acknowledged: false, questions: [question()]),
+    );
+    await openTab(tester, 'More');
+    expect(find.text('Bank connections'), findsOneWidget);
+  });
+
+  testWidgets('with no usable key, says why in one sentence and offers only Disconnect', (
+    tester,
+  ) async {
     await bankPhone(tester, BankShape(configured: false));
     await openBank(tester);
-    expect(find.textContaining('no connections key'), findsOneWidget);
-    expect(find.textContaining('BUDGETOWL_CONNECTIONS_KEY'), findsOneWidget);
+    expect(
+      find.text(
+        'Bank connections can’t be used until this server can make its key; its log says why.',
+      ),
+      findsOneWidget,
+    );
+    expect(find.textContaining('BUDGETOWL_CONNECTIONS_KEY'), findsNothing);
+    expect(find.textContaining('upgrade.sh'), findsNothing);
     expect(find.text('Connect your bank'), findsNothing);
     await revealIn(tester, find.text('Disconnect'));
     expect(find.text('Sync now'), findsNothing);
@@ -26,15 +53,48 @@ void main() {
     expect(find.text('Link accounts'), findsNothing);
   });
 
-  testWidgets('with no key, a member is told to ask, not the command', (tester) async {
+  testWidgets('with no key, a member is told who can turn it on', (tester) async {
     await bankPhone(tester, BankShape(configured: false, connections: []), who: 'member');
     await openBank(tester);
     // The demo owner also administers the instance; the member here does not.
-    expect(find.textContaining('upgrade.sh'), findsNothing);
     expect(
-      find.text('Ask whoever runs your Budget Owl server to turn on bank connections.'),
+      find.text('Bank connections are off until whoever runs your server turns them on.'),
       findsOneWidget,
     );
+  });
+
+  testWidgets('switched off in Admin, one sentence names Admin, and only Disconnect is offered', (
+    tester,
+  ) async {
+    await bankPhone(tester, BankShape(enabled: false));
+    await openBank(tester);
+    expect(find.text('Bank connections are off until you turn them on in Admin.'), findsOneWidget);
+    expect(find.text('Connect your bank'), findsNothing);
+    expect(find.textContaining('Everyone in your household sees everything'), findsNothing);
+    // What is already connected is still listed, held.
+    await revealIn(tester, find.text('Disconnect'));
+    expect(find.text('Sync now'), findsNothing);
+    expect(find.text('Reconnect'), findsNothing);
+    expect(find.text('Link accounts'), findsNothing);
+  });
+
+  testWidgets('switched off, a member is told who can turn it on, with nothing to press', (
+    tester,
+  ) async {
+    await bankPhone(tester, BankShape(enabled: false), who: 'member');
+    await openBank(tester);
+    expect(
+      find.text('Bank connections are off until whoever runs your server turns them on.'),
+      findsOneWidget,
+    );
+    expect(find.text('Sync now'), findsNothing);
+  });
+
+  testWidgets('switched on, the owner is asked for the notice as before', (tester) async {
+    await bankPhone(tester, BankShape(enabled: true, acknowledged: false, connections: []));
+    await openBank(tester);
+    expect(find.text('Bank connections are off'), findsNothing);
+    expect(find.textContaining('Everyone in your household sees everything'), findsOneWidget);
   });
 
   testWidgets('an owner acknowledges before Connect is offered', (tester) async {
@@ -215,5 +275,70 @@ void main() {
     );
     await tapVisible(tester, find.text('Stop tracking'));
     expect(shape.writes.single.$1, 'DELETE /api/bank-investment-links/inv-link-1');
+  });
+
+  group('the last failure, in words (rule 33a)', () {
+    const cases = {
+      'PAYMENT_REQUIRED': 'Last attempt failed: SimpleFIN says your subscription needs attention.',
+      'PROVIDER_ERROR': 'Last attempt failed: SimpleFIN answered with error 503.',
+      'REFUSED': 'Last attempt failed: SimpleFIN refused this connection.',
+      'UNREADABLE': "Last attempt failed: Budget Owl couldn't read SimpleFIN's answer.",
+      'REDIRECTED': 'Last attempt failed: SimpleFIN sent Budget Owl elsewhere.',
+      'SOMETHING_NEW': 'Last attempt failed.',
+    };
+    for (final entry in cases.entries) {
+      testWidgets(entry.key, (tester) async {
+        await bankPhone(
+          tester,
+          BankShape(
+            connections: [
+              connection(lastFailure: {'reason': entry.key, 'httpStatus': 503}),
+            ],
+          ),
+          who: 'viewer',
+        );
+        await openBank(tester);
+        await revealIn(tester, find.text(entry.value));
+      });
+    }
+
+    testWidgets('nothing is said after a success', (tester) async {
+      await bankPhone(tester, BankShape());
+      await openBank(tester);
+      expect(find.textContaining('Last attempt failed'), findsNothing);
+    });
+  });
+
+  testWidgets('a loan kept from the bank is listed with what is owed, and no new button', (
+    tester,
+  ) async {
+    await bankPhone(
+      tester,
+      BankShape(
+        connections: [
+          {
+            ...connection(),
+            'loans': [
+              {
+                'id': 'lln-1',
+                'debtId': 'deb-0002',
+                'debtName': 'Car loan',
+                'bankName': 'SoFi',
+                'bankAccountName': 'Auto Loan',
+                'createdDebt': false,
+                'flag': null,
+                'bankBalance': '10650.0000',
+                'currency': 'USD',
+                'balanceAsOf': '2026-08-20T09:00:00Z',
+              },
+            ],
+          },
+        ],
+      ),
+      who: 'viewer',
+    );
+    await openBank(tester);
+    await revealIn(tester, find.text('Car loan'));
+    await revealIn(tester, find.textContaining('owed at the bank'));
   });
 }

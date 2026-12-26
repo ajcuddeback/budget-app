@@ -1,8 +1,8 @@
 package com.budgetowl.bank.service;
 
+import com.budgetowl.bank.domain.BankLimitException;
 import com.budgetowl.bank.domain.CallKind;
 import com.budgetowl.bank.persistence.BankRecords;
-import com.budgetowl.common.RateLimitedException;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
@@ -29,6 +29,15 @@ public class ProviderCallBudget {
     /** Everything but the schedule together; the other four are the schedule's. */
     static final int UNSCHEDULED_PER_DAY = 8;
 
+    /**
+     * Setting up (rule 15a): for a day after a connection is made, eight more unscheduled requests,
+     * so a few retries while linking do not lock a person out. 20 in a day is still under the 24
+     * SimpleFIN's guide expects, which it says has leeway for setting up.
+     */
+    static final Duration SETUP = Duration.ofHours(24);
+
+    static final int SETUP_EXTRA = 8;
+
     static final int SYNC_NOW_PER_DAY = 4;
     static final Duration SYNC_NOW_GAP = Duration.ofMinutes(15);
 
@@ -51,39 +60,62 @@ public class ProviderCallBudget {
         Instant now = clock.instant();
         List<Instant> recent = records.claimsSince(householdId, now.minus(HOUR));
         if (recent.size() >= CLAIMS_PER_HOUR) {
-            throw limited(recent.getFirst().plus(HOUR), now);
+            throw BankLimitException.ours(recent.getFirst().plus(HOUR), now);
         }
         records.forgetCallsBefore(householdId, now.minus(KEPT));
         records.countCall(householdId, null, CallKind.CLAIM.name(), now);
     }
 
-    /** One request on a connection whose row the caller holds locked. */
+    /**
+     * One request on a connection whose row the caller holds locked.
+     *
+     * @param connectedAt when the connection was made: its first day has the setup leeway
+     * @return when it was counted, for {@link #giveBack}
+     */
     @Transactional(propagation = Propagation.MANDATORY)
-    public void take(UUID householdId, UUID connectionId, CallKind kind) {
+    public Instant take(UUID householdId, UUID connectionId, Instant connectedAt, CallKind kind) {
         Instant now = clock.instant();
-        Optional<Instant> blocked = blockedUntil(householdId, connectionId, kind, now);
+        Optional<Instant> blocked = blockedUntil(householdId, connectionId, connectedAt, kind, now);
         if (blocked.isPresent()) {
-            throw limited(blocked.get(), now);
+            throw BankLimitException.ours(blocked.get(), now);
         }
         records.forgetCallsBefore(householdId, now.minus(KEPT));
         records.countCall(householdId, connectionId, kind.name(), now);
+        return now;
+    }
+
+    /**
+     * Gives back a request that never reached the provider (rule 15b): refused by our own checks,
+     * or failed at DNS, TCP or TLS before anything was sent. Removes the latest one of that kind
+     * counted since {@code countedAt}, and nothing else.
+     */
+    @Transactional
+    public void giveBack(UUID householdId, UUID connectionId, CallKind kind, Instant countedAt) {
+        records.uncountCall(householdId, connectionId, kind.name(), countedAt);
     }
 
     /** When the quota next allows a Sync now, or empty when it does now. Takes nothing. */
     @Transactional(readOnly = true)
-    public Optional<Instant> syncNowBlockedUntil(UUID householdId, UUID connectionId) {
-        return blockedUntil(householdId, connectionId, CallKind.SYNC_NOW, clock.instant());
+    public Optional<Instant> syncNowBlockedUntil(
+            UUID householdId, UUID connectionId, Instant connectedAt) {
+        return blockedUntil(
+                householdId, connectionId, connectedAt, CallKind.SYNC_NOW, clock.instant());
+    }
+
+    private static boolean setup(Instant connectedAt, Instant now) {
+        return connectedAt != null && connectedAt.plus(SETUP).isAfter(now);
     }
 
     /** The latest of the limits in the way, so that waiting until then is enough. */
     private Optional<Instant> blockedUntil(
-            UUID householdId, UUID connectionId, CallKind kind, Instant now) {
+            UUID householdId, UUID connectionId, Instant connectedAt, CallKind kind, Instant now) {
         BankRecords.Usage used = records.usageSince(householdId, connectionId, now.minus(DAY));
+        int extra = setup(connectedAt, now) ? SETUP_EXTRA : 0;
         List<Instant> waits = new ArrayList<>(4);
-        if (used.total() >= CALLS_PER_DAY) {
+        if (used.total() >= CALLS_PER_DAY + extra) {
             waits.add(used.oldest().plus(DAY));
         }
-        if (kind != CallKind.SCHEDULE && used.notScheduled() >= UNSCHEDULED_PER_DAY) {
+        if (kind != CallKind.SCHEDULE && used.notScheduled() >= UNSCHEDULED_PER_DAY + extra) {
             waits.add(used.oldestNotScheduled().plus(DAY));
         }
         if (kind == CallKind.SYNC_NOW) {
@@ -95,11 +127,5 @@ public class ProviderCallBudget {
             }
         }
         return waits.stream().max(Comparator.naturalOrder());
-    }
-
-    private static RateLimitedException limited(Instant until, Instant now) {
-        Duration wait = Duration.between(now, until);
-        return new RateLimitedException(
-                wait.compareTo(Duration.ofSeconds(1)) < 0 ? Duration.ofSeconds(1) : wait);
     }
 }

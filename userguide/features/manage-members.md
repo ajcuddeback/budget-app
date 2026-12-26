@@ -22,7 +22,7 @@ if they are not in it at all. Every person you invite is told this before they j
 
 ## See who is in your household
 
-1. Select **Household** in the menu across the top.
+1. Select **More** in the menu across the top, then **Household**.
 
    You'll see the **Household** screen. Under **Members**, each person is listed with their name,
    email address, the date they joined, and their role. You are marked **You**.
@@ -37,7 +37,7 @@ or a role list beside other people's names.
 
 You need to be an owner.
 
-1. Go to **Household**.
+1. Select **More** in the menu across the top, then **Household**.
 
 2. Find the person under **Members**.
 
@@ -58,7 +58,7 @@ You cannot change your own role. There is no list beside your name.
 
 You need to be an owner.
 
-1. Go to **Household**.
+1. Select **More** in the menu across the top, then **Household**.
 
 2. Select **Remove** beside the person's name.
 
@@ -80,7 +80,7 @@ They will need a new link.
 
 You are asked to confirm, and you lose access straight away.
 
-1. Go to **Household**.
+1. Select **More** in the menu across the top, then **Household**.
 
 2. Select **Leave** beside your own name.
 

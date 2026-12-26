@@ -245,6 +245,23 @@ class PlannerLimitsIT extends PlannerTestBase {
     }
 
     @Test
+    void the_twelve_month_run_counts_as_one_read_against_the_same_limit() {
+        ApiClient owner = seedHousehold().owner();
+        UUID scenario = scenario(owner, "Busy");
+        for (int read = 1; read <= 29; read++) {
+            assertThat(owner.get("/api/scenarios/" + scenario + "/comparison").status())
+                    .as("read %d", read)
+                    .isEqualTo(200);
+        }
+        assertThat(owner.get("/api/scenarios/" + scenario + "/months").status()).isEqualTo(200);
+
+        ApiResponse refused = owner.get("/api/scenarios/" + scenario + "/months");
+
+        assertThat(refused.status()).isEqualTo(429);
+        assertThat(refused.header("Retry-After")).isPresent();
+    }
+
+    @Test
     void the_limit_is_per_person_so_one_member_cannot_lock_out_another() {
         Household household = seedHousehold();
         UUID scenario = scenario(household.owner(), "Busy");

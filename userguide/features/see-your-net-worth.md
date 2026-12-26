@@ -22,7 +22,7 @@ you've already entered: [your assets](track-what-you-own.md), your accounts and 
 
 2. Select **Net worth** at the top of the card.
 
-   The **Net worth** page opens. In the mobile app, it's under **More**.
+   The **Net worth** page opens. It works the same way in the mobile app.
 
    ![The Net worth page: net worth today with assets, accounts and debts, assets by kind, the Berlin Savings account not in the total, and net worth over time.](../images/see-your-net-worth--page.png)
 

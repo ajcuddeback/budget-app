@@ -4,6 +4,7 @@ import com.budgetowl.bill.domain.BillOccurrence;
 import com.budgetowl.transaction.persistence.TransactionAccount;
 import java.time.LocalDate;
 import java.time.YearMonth;
+import java.util.ArrayList;
 import java.util.Currency;
 import java.util.List;
 import java.util.Map;
@@ -45,6 +46,36 @@ public record BillInputs(
                 recorded,
                 paidFrom,
                 otherTerms,
+                categories,
+                payingAccounts,
+                linkedDebts);
+    }
+
+    /**
+     * The same inputs with these bills ending on these days, unless one already ends sooner: the
+     * bills that pay a debt the plan clears (ADR-0081). A real-plan rule, not a scenario change, so
+     * every reader of the summary gets it.
+     */
+    public BillInputs endingOn(Map<UUID, LocalDate> lastDays) {
+        if (lastDays.isEmpty()) {
+            return this;
+        }
+        List<BillRow> ended = new ArrayList<>(bills.size());
+        for (BillRow row : bills) {
+            LocalDate last = lastDays.get(row.id());
+            ended.add(
+                    last == null || (row.endDate() != null && !row.endDate().isAfter(last))
+                            ? row
+                            : row.endingOn(last));
+        }
+        return new BillInputs(
+                currency,
+                today,
+                period,
+                List.copyOf(ended),
+                recorded,
+                paidFrom,
+                terms,
                 categories,
                 payingAccounts,
                 linkedDebts);

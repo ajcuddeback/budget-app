@@ -37,7 +37,7 @@ Same cards, same fields, same order on every viewport (`design/README.md` rule 1
 
 | # | Card | Reads | Shows | Empty state | Tap opens |
 |---|---|---|---|---|---|
-| 1 | **Check-in** | `GET /api/check-ins/current` | The existing prompt: "Due Sunday. 3 charges waiting on a category." from the `CATEGORIZE` step's counts; **Start now** / **Continue** | Hidden when the week is `COMPLETED`, or on any error | `/check-in` |
+| 1 | **Check-in** | `GET /api/check-ins/current` | The existing prompt: "Due Sunday. 3 charges waiting on a category." from the `CATEGORIZE` step's counts; **Start now** / **Continue** | Hidden when the week is `COMPLETED` (unless bank or bill questions still need you, #163: then it reads *"n waiting on you."* with **Open**), or on any error | `/check-in` |
 | 2 | **What's left** | `GET /api/periods/{M}/summary` | `left` as the headline, negative rendered negative; "£3,200.00 income − £2,363.00 committed" from `income` and `committed` when the server sends it (ADR-0049); the sentence "£266.00 of £1,200.00 still to pay" from `billsOutstanding` and `bills`, left out when `bills` is zero | Every term zero: "Nothing planned for November yet" | `/bills` |
 | 2a | **Over by** and **Tips** (#30, #31, 0.7.0) | `GET /api/periods/{M}/advice` | Under What's left, when it is below zero: where the shortfall came from, by account (`money-flow.md`, "Over by"). Then a **Tips** card with the current tips and their arithmetic, each with **Pay** (a link to the card's page with `?pay=`, for an owner or member) and **no Dismiss**, because Home writes nothing | Both hidden when there is nothing to say, on any error, and on an older server (404) | `/bills` |
 | 3 | **Spending by category** (#142, 0.6.10) | `GET /api/reports/spending-by-category?from={M}&to={M}` | A horizontal bar chart of this month's spending so far, by top-level category. [Below](#spending-by-category-137) | "No spending yet in December" | `/insights` |
@@ -87,6 +87,15 @@ Insights' *Where {month} went* card: the same endpoint and the same figures, dra
 - **Older server.** The endpoint exists since reporting shipped; a failed read shows the card's own
   "Couldn't load this".
 
+**Matched on its own (#162, #163).** Under the check-in card, **one** line while anything matched
+on its own is unreviewed: the bank's paired transfers and card payments (`GET /api/bank-pairs`)
+and bills marked paid by their statement name (`GET /api/bill-matches`), counted together:
+*"Budget Owl matched 3 things from your bank · Review"* (0.8.0 integration: one line, not one per
+feature). **Review** opens *Needs you*, which lists both under *Matched from your bank*, each with
+**Undo**; **Hide** (a member) dismisses the pairs and marks the bills reviewed. Nothing is drawn
+with none, or against a server without the routes. Home has no other surface for either: the
+questions are in Needs you, counted on the check-in card.
+
 **Check-in's "needs you" items stay in the check-in.** Home shows the count the prompt already
 shows and a button into the check-in; it does not list or answer items. Answering is a versioned
 write into a draft (`weekly-check-in.md`, The draft), and a second place to answer would split the
@@ -116,6 +125,15 @@ caller's membership, and are what the linked pages already call. **No server cha
 - **Route `/home`**, first in the nav; `/` lands there instead of `/transactions`. Header: "November
   2026 · day 29 of 30" through the i18n date formatters, as the page's `h1`. Each card is a
   `section` named by its `h2`, and the heading is the link to the card's page.
+- **The nav is the phone's tabs (#91):** Home, Transactions, Budget, Accounts and **More**, on one
+  row at every width. More is a `<details>` menu with every other page in the phone's More order
+  (Check-in first, Admin only for the instance admin, What's new last). **Banks** is listed only where
+  bank connections are in use (0.8.0, the phone's rule too): `GET /api/bank-connections/status`, read
+  at sign-in and each time More opens, says the Admin switch is on (or has no switch: an older
+  server), the notice was accepted, or a bank question is waiting. Net worth (Home's card, Assets)
+  and Import (Transactions, each account's menu) are reached from their pages, not More. It closes on Escape (focus
+  back on More), on a click outside and on navigation, and More is underlined while one of its pages
+  is open. Sixteen links on two rows hid the Planner.
 - **Desktop (from 48rem, the debt plan's breakpoint):** two columns. Left: Check-in (full width
   above both columns when shown), What's left, Coming up, Envelopes. Right: Accounts, Goals, Debt.
   **Narrow:** one column in the table's order.

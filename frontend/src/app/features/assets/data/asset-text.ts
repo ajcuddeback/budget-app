@@ -1,3 +1,4 @@
+import { ApiError } from '../../../core/api-error';
 import { MessageKey, MessageParams } from '../../../core/i18n/messages';
 import { trimAmount } from '../../../core/money';
 import {
@@ -63,6 +64,18 @@ export function trimDecimal(text: string): string {
     return text;
   }
   return text.replace(/0+$/, '').replace(/\.$/, '');
+}
+
+/**
+ * How much a holding would be short by, in the page's words ("2 g", "5 shares"), for the refusal's
+ * `{short}` (#90). Empty when the refusal names no shortfall.
+ */
+export function shortfall(
+  error: ApiError | null,
+  say: (quantity: string) => string,
+): Readonly<Record<string, string>> {
+  const short = error?.params['short'];
+  return typeof short === 'string' && short !== '' ? { short: say(short) } : {};
 }
 
 /** A day older than this shows its date rather than an age. */

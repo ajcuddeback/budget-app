@@ -8,10 +8,22 @@ import 'package:intl/intl.dart';
 /// The sentence a person is shown for [error], in their language.
 ///
 /// The web's resolution order (frontend/src/app/core/i18n/error-text.ts): a code-and-reason key
-/// (`error.transfer-pair-mismatch.same-sign`), then the code, then the generic sentence. An
-/// unknown code — a newer server than this app — gets the generic sentence, **never the raw code
-/// and never the server's `title` or `detail`**, which this app does not even keep.
-String errorText(AppLocalizations l, AppError error, String locale) {
+/// (`error.transfer-pair-mismatch.same-sign`), a code-and-short key when the server said how much a
+/// holding would be short by and the caller wrote it with its unit
+/// (`error.metal-quantity-negative.short`, #90), then the code, then the
+/// generic sentence. An unknown code — a newer server than this app — gets the generic sentence,
+/// **never the raw code and never the server's `title` or `detail`**, which this app does not even
+/// keep.
+///
+/// [values] are the caller's own words for a param it can say better than a bare number: the
+/// shortfall with its unit ("2 g") from the screen that knows the holding. Without it the earlier
+/// sentence is kept, never a bare number.
+String errorText(
+  AppLocalizations l,
+  AppError error,
+  String locale, {
+  Map<String, String> values = const {},
+}) {
   switch (error.kind) {
     case AppErrorKind.offline:
     case AppErrorKind.noAnswer:
@@ -37,9 +49,18 @@ String errorText(AppLocalizations l, AppError error, String locale) {
     'date': _dayText(error.params['date'], locale),
     'month': monthText(error.params['period'] as String?, locale),
     'minutes': durationText(l, error.retryAfterSeconds ?? 0, locale),
+    // When a limit ends, in the reader's time: bank connections' `retryAt` (rule 15).
+    'when': _whenText(error.params['retryAt'], locale),
+    ...values,
   };
   final reason = error.reason;
+  // The short sentence needs the caller's unit ("2 g"); without it, the earlier sentence (#90).
+  final short =
+      error.params['short'] is String &&
+      error.params['short'] != '' &&
+      (values['short']?.isNotEmpty ?? false);
   return (reason == null ? null : lookupMessage(l, 'error.$code.$reason', args)) ??
+      (short ? lookupMessage(l, 'error.$code.short', args) : null) ??
       lookupMessage(l, 'error.$code', args) ??
       // Bank connections keep their codes' words under `bank.error.`, on both clients.
       lookupMessage(l, 'bank.error.$code', args) ??
@@ -56,6 +77,13 @@ String durationText(AppLocalizations l, int seconds, String locale) {
   if (minutes < 60) return l.duration_minutes(numbers.format(minutes));
   final hours = (minutes + 59) ~/ 60;
   return hours == 1 ? l.duration_hour : l.duration_hours(numbers.format(hours));
+}
+
+/// An instant the server named (`retryAt`), as a local date and time; empty when it is not one.
+String _whenText(Object? iso, String locale) {
+  if (iso is! String) return '';
+  final at = DateTime.tryParse(iso);
+  return at == null ? '' : DateFormat.MMMd(locale).add_jm().format(at.toLocal());
 }
 
 /// A day the server named (`metal-quantity-negative`'s `date`), written for the reader's locale; empty

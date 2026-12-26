@@ -918,6 +918,12 @@ export class DebtDetailPage {
         date,
       });
     }
+    if (debt.balanceSource === 'LINKED_STATEMENT') {
+      // Kept by a loan at the bank (#165): one line, nothing the household confirmed.
+      return said('debt.balanceSource.LINKED_STATEMENT', {
+        date: this.i18n.formatDate(debt.balanceAsOf),
+      });
+    }
     return said('debt.balance.confirmedLine', {
       source: this.i18n.t(balanceSourceKey(debt.balanceSource), {
         date: this.i18n.formatDate(debt.balanceAsOf),

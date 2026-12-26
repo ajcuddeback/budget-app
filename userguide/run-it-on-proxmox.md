@@ -91,6 +91,10 @@ Docker stops at the VM, and Docker needs no special settings there.
    cat /opt/budget-owl/.env
    ```
 
+   If you'll link banks, keep the key that locks them away as well. Budget Owl makes it the first
+   time it starts, and no backup includes it. See
+   [Keep a copy of the bank connections key](installing.md#keep-a-copy-of-the-bank-connections-key).
+
 10. Check Budget Owl is running:
 
     ```bash

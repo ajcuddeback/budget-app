@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../goldens/plans_golden_helpers.dart' show below;
+import '../../support/bank_row_shape.dart';
 import '../../support/fixture_server.dart';
 import '../../support/harness.dart';
 import '../../support/plan_link_shape.dart';
@@ -253,6 +254,238 @@ void main() {
     }
   });
 
+  group('Mark paid with a payment already recorded', () {
+    /// Electricity pays from its own account, so Mark paid is the one tap.
+    void ownAccount(FixtureServer server) => server.transform = (path, body) {
+      if (!path.startsWith('/api/bills') || body is! Map<String, Object?>) return null;
+      final content = body['content'];
+      if (content is! List<Object?>) return null;
+      for (final bill in content.whereType<Map<String, Object?>>()) {
+        if (bill['id'] == 'bil-0003') {
+          bill['paidFromAccountId'] = 'acc-0002';
+          bill['paidFromAccountName'] = 'Emergency Fund';
+        }
+      }
+      return body;
+    };
+
+    Map<String, Object?> metroPower({String? by = 'RULE_MATCH', String id = 'txn-a'}) => pick(
+      id,
+      payee: 'Metro Power',
+      date: '2026-08-19',
+      amount: '-92.1500',
+      daysFromDue: 1,
+      suggestedBy: by,
+    );
+
+    String offered() => l.bills_recorded_use(r'$92.15', 'Metro Power', 'Aug 19, 2026');
+
+    bool chosen(WidgetTester tester, {required bool useIt}) =>
+        tester.widget<RadioGroup<bool>>(find.byType(RadioGroup<bool>)).groupValue == useIt;
+
+    testWidgets('the one tap records nothing: it offers the row, chosen, and links it', (
+      tester,
+    ) async {
+      final s = shape(
+        rows: [
+          metroPower(),
+          metroPower(by: null, id: 'txn-b'),
+        ],
+      );
+      await bills(tester, s, prepare: ownAccount);
+
+      await markPaid(tester, 'Electricity');
+      expect(s.puts, isEmpty);
+      expect(find.text(l.bills_phone_markPaidTitle('Electricity')), findsOneWidget);
+      expect(find.text(offered()), findsOneWidget);
+      expect(find.text(l.planLink_suggestedRule), findsOneWidget);
+      expect(find.text(l.bank_row_recordNew), findsOneWidget);
+      expect(chosen(tester, useIt: true), isTrue);
+      // Asked about every account, not only the bill's own.
+      expect(
+        s.asked.where((q) => q.contains('transaction-candidates')).first,
+        'GET /api/bills/bil-0003/occurrences/2026-08-18/transaction-candidates',
+      );
+      // Paid from is the other choice's.
+      expect(find.text(l.bills_paidFrom), findsNothing);
+
+      await tapVisible(tester, find.widgetWithText(FilledButton, l.bills_markPaid));
+      expect(s.putRequests, ['PUT /api/bills/bil-0003/occurrences/2026-08-18']);
+      expect(s.puts.single, {
+        'status': 'PAID',
+        'transactionId': 'txn-a',
+        'requireTransaction': true,
+      });
+      expect(find.text(l.bills_useTransactionDone), findsOneWidget);
+    });
+
+    testWidgets("Record a new one is the Paid from form, on the bill's own account", (
+      tester,
+    ) async {
+      final s = shape(rows: [metroPower(by: 'NAME_MATCH')]);
+      await bills(tester, s, prepare: ownAccount);
+
+      await markPaid(tester, 'Electricity');
+      expect(find.text(l.planLink_suggestedName), findsOneWidget);
+      await tapVisible(tester, find.text(l.bank_row_recordNew));
+      expect(find.text(l.bills_paidFrom), findsOneWidget);
+      await tapVisible(tester, find.widgetWithText(FilledButton, l.bills_recordIt));
+
+      expect(s.puts.single, {
+        'status': 'PAID',
+        'today': '2026-08-20',
+        'paidFromAccountId': 'acc-0002',
+        'requireTransaction': true,
+      });
+    });
+
+    testWidgets('no row suggested: the one tap records, as before', (tester) async {
+      final s = shape(rows: [metroPower(by: null)]);
+      await bills(tester, s, prepare: ownAccount);
+
+      await markPaid(tester, 'Electricity');
+      expect(find.text(l.bills_phone_markPaidTitle('Electricity')), findsNothing);
+      expect(s.puts.single['paidFromAccountId'], 'acc-0002');
+    });
+
+    testWidgets('a read that fails: the one tap records, as before', (tester) async {
+      final s = shape(rows: [metroPower()])..pickerNotFound = true;
+      await bills(tester, s, prepare: ownAccount);
+
+      await markPaid(tester, 'Electricity');
+      expect(find.text(l.bills_phone_markPaidTitle('Electricity')), findsNothing);
+      expect(s.puts.single['paidFromAccountId'], 'acc-0002');
+    });
+
+    testWidgets('a server a release behind: the one tap records, as before', (tester) async {
+      final s = PlanLinkShape(answerPuts: true);
+      await bills(
+        tester,
+        s,
+        prepare: (server) {
+          ownAccount(server);
+          final answering = server.intercept!;
+          server.intercept = (method, uri, body) =>
+              uri.path.endsWith('/transaction-candidates') ? null : answering(method, uri, body);
+        },
+      );
+
+      await markPaid(tester, 'Electricity');
+      expect(find.text(l.bills_phone_markPaidTitle('Electricity')), findsNothing);
+      expect(s.puts.single['paidFromAccountId'], 'acc-0002');
+    });
+
+    testWidgets('the sheet that asks how offers it too, above Paid from', (tester) async {
+      final s = shape(rows: [metroPower()]);
+      await bills(tester, s);
+
+      await markPaid(tester, 'Electricity');
+      expect(find.text(offered()), findsOneWidget);
+      expect(chosen(tester, useIt: true), isTrue);
+      await tapVisible(tester, find.widgetWithText(FilledButton, l.bills_markPaid));
+
+      expect(s.puts.single, {
+        'status': 'PAID',
+        'transactionId': 'txn-a',
+        'requireTransaction': true,
+      });
+    });
+
+    testWidgets("the bank's offer of the same row is the only offer", (tester) async {
+      final s = shape(rows: [metroPower(id: 'tx-bank-0')]);
+      final bank = BankRowServer();
+      await bills(
+        tester,
+        s,
+        prepare: (server) {
+          ownAccount(server);
+          bank.on(server, answerWrites: false);
+        },
+      );
+
+      await markPaid(tester, 'Electricity');
+      expect(find.text(l.bank_row_heading), findsOneWidget);
+      expect(find.text(offered()), findsNothing);
+      expect(find.byType(RadioGroup<bool>), findsNothing);
+    });
+
+    testWidgets('a read the one tap saw fail is not asked again by the sheet', (tester) async {
+      final s = shape(rows: [metroPower()])..pickerNotFound = true;
+      final bank = BankRowServer();
+      await bills(
+        tester,
+        s,
+        prepare: (server) {
+          ownAccount(server);
+          bank.on(server, answerWrites: false);
+        },
+      );
+
+      await markPaid(tester, 'Electricity');
+      expect(find.text(l.bank_row_heading), findsOneWidget);
+      expect(s.asked.where((q) => q.contains('transaction-candidates')), hasLength(1));
+    });
+
+    testWidgets('a reason this phone has no words for still reads Suggested', (tester) async {
+      final s = shape(rows: [metroPower(by: 'SOMETHING_NEW')]);
+      await bills(tester, s, prepare: ownAccount);
+
+      await markPaid(tester, 'Electricity');
+      expect(find.text(offered()), findsOneWidget);
+      expect(find.text(l.planLink_phone_suggested), findsOneWidget);
+    });
+
+    testWidgets("the bank's offer of another row leaves ours on top", (tester) async {
+      final s = shape(rows: [metroPower()]);
+      final bank = BankRowServer();
+      await bills(
+        tester,
+        s,
+        prepare: (server) {
+          ownAccount(server);
+          bank.on(server, answerWrites: false);
+        },
+      );
+
+      await markPaid(tester, 'Electricity');
+      expect(find.text(offered()), findsOneWidget);
+      // The bank's row belongs to recording a new one.
+      expect(find.text(l.bank_row_heading), findsNothing);
+      await tapVisible(tester, find.text(l.bank_row_recordNew));
+      expect(find.text(l.bank_row_heading), findsOneWidget);
+    });
+
+    testWidgets('a debt bill links it with the debt payment, as the picker does', (tester) async {
+      final s = shape(rows: [metroPower()])..pickerExtra = {'debtPrompt': true};
+      await bills(
+        tester,
+        s,
+        prepare: (server) => server.transform = (path, body) {
+          if (path != '/api/bills' || body is! Map<String, Object?>) return null;
+          return {
+            ...body,
+            'content': [
+              for (final bill in body['content']! as List<Object?>)
+                {...bill! as Map<String, Object?>, 'debtId': 'deb-1', 'debtName': 'Car loan'},
+            ],
+          };
+        },
+      );
+
+      await markPaid(tester, 'Electricity');
+      expect(find.text(l.bills_markPaid_recordDebt('Car loan')), findsOneWidget);
+      await tapVisible(tester, find.widgetWithText(FilledButton, l.bills_markPaid));
+
+      expect(s.puts.single, {
+        'status': 'PAID',
+        'transactionId': 'txn-a',
+        'requireTransaction': true,
+        'recordDebtPayment': true,
+      });
+      expect(find.text(l.planLink_doneBillDebt), findsOneWidget);
+    });
+  });
+
   group('Paid, no transaction', () {
     testWidgets('says so, and Link a transaction fills it through the attach', (tester) async {
       final s = shape(
@@ -403,7 +636,7 @@ void main() {
       });
     });
 
-    testWidgets('"Use a deposit already recorded" lists money in, nearest first, and links one', (
+    testWidgets('a server without deposit-candidates: the ledger is read, nearest first', (
       tester,
     ) async {
       final s = shape()
@@ -463,6 +696,96 @@ void main() {
       expect(find.text(l.bills_income_recordDepositFirst), findsNothing);
       expect(find.text('Record a transaction'), findsWidgets);
       expect(s.puts, isEmpty);
+    });
+
+    Map<String, Object?> payroll({String? by = 'RULE_MATCH', String id = 'dep-near'}) =>
+        pick(id, payee: 'Acme Payroll', date: '2026-08-14', amount: '1850.0000', suggestedBy: by);
+
+    String offeredDeposit() =>
+        l.bills_recorded_useDeposit(r'$1,850.00', 'Acme Payroll', 'Aug 14, 2026');
+
+    testWidgets('a suggested deposit is chosen, and one confirm links it', (tester) async {
+      final s = shape()..depositRows = [payroll(), payroll(by: null, id: 'dep-far')];
+      await bills(tester, s, state: 'unmapped');
+
+      await receive(tester, 'Salary');
+      expect(find.text(offeredDeposit()), findsOneWidget);
+      expect(tester.widget<RadioGroup<bool>>(find.byType(RadioGroup<bool>)).groupValue, isTrue);
+      // The amount is the deposit's: nothing to type.
+      expect(find.text(l.bills_income_receivedAmount), findsNothing);
+      expect(s.depositQueries.single['accountId'], isNotNull);
+      await tapVisible(tester, find.widgetWithText(FilledButton, 'Received').last);
+
+      expect(s.putRequests, ['PUT /api/income/inc-0001/paychecks/2026-08-14']);
+      expect(s.puts.single, {'transactionId': 'dep-near', 'requireDeposit': true});
+      expect(find.text(l.bills_income_receivedDone), findsOneWidget);
+    });
+
+    testWidgets('Record a new one records the deposit, as before', (tester) async {
+      final s = shape()..depositRows = [payroll()];
+      await bills(tester, s, state: 'unmapped');
+
+      await receive(tester, 'Salary');
+      await tapVisible(tester, find.text(l.bank_row_recordNew));
+      expect(find.text(l.bills_phone_depositGoesTo('Everyday Checking')), findsOneWidget);
+      await tapVisible(tester, find.widgetWithText(FilledButton, 'Received').last);
+
+      expect(s.puts.single, {
+        'receivedAmount': '1850',
+        'recordDeposit': true,
+        'requireDeposit': true,
+      });
+    });
+
+    testWidgets('no deposit suggested: the sheet is as it was', (tester) async {
+      final s = shape()..depositRows = [payroll(by: null)];
+      await bills(tester, s, state: 'unmapped');
+
+      await receive(tester, 'Salary');
+      expect(find.byType(RadioGroup<bool>), findsNothing);
+      expect(find.text(l.bills_income_receivedAmount), findsOneWidget);
+    });
+
+    testWidgets('a source with no account can link the suggested deposit in one confirm', (
+      tester,
+    ) async {
+      final s = shape()..depositRows = [payroll()];
+      await bills(tester, s, state: 'unmapped');
+
+      await receive(tester, 'Freelance');
+      expect(find.text(offeredDeposit()), findsOneWidget);
+      expect(s.depositQueries.single.containsKey('accountId'), isFalse);
+      await tapVisible(tester, find.widgetWithText(FilledButton, 'Received').last);
+      expect(s.puts.single, {'transactionId': 'dep-near', 'requireDeposit': true});
+    });
+
+    testWidgets('a source with no account: Record a new one says why it cannot', (tester) async {
+      final s = shape()..depositRows = [payroll()];
+      await bills(tester, s, state: 'unmapped');
+
+      await receive(tester, 'Freelance');
+      await tapVisible(tester, find.text(l.bank_row_recordNew));
+      expect(find.text(l.bills_phone_noDepositAccount), findsOneWidget);
+      final received = find.widgetWithText(FilledButton, 'Received').last;
+      expect(tester.widget<FilledButton>(received).onPressed, isNull);
+    });
+
+    testWidgets('"Use a deposit already recorded" lists what the server lists', (tester) async {
+      final s = shape()
+        ..depositRows = [payroll(by: null), payroll(by: null, id: 'dep-far')]
+        ..deposits = [ledgerRow('never-read', date: '2026-08-14', amount: '1.0000')];
+      await bills(tester, s, state: 'unmapped');
+
+      await receive(tester, 'Salary');
+      await tapVisible(tester, find.widgetWithText(OutlinedButton, l.bills_income_useDeposit));
+
+      expect(find.text(l.bills_useTransactionUse), findsNWidgets(2));
+      // Read once, when Received opened, and handed on rather than asked again.
+      expect(s.depositQueries.single['accountId'], isNotNull);
+      // The ledger is not read when the server lists them.
+      expect(s.asked.where((q) => q.startsWith('GET /api/transactions?')), isEmpty);
+      await tapVisible(tester, find.text(l.bills_useTransactionUse).first);
+      expect(s.puts.single, {'transactionId': 'dep-near', 'requireDeposit': true});
     });
 
     testWidgets('paycheck-needs-deposit is said in plain words', (tester) async {

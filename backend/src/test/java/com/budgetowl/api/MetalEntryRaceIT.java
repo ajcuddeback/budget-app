@@ -5,15 +5,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
-import java.util.concurrent.Callable;
-import java.util.concurrent.CountDownLatch;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
-import java.util.concurrent.Future;
-import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.DisplayNameGeneration;
 import org.junit.jupiter.api.DisplayNameGenerator;
 import org.junit.jupiter.api.Test;
@@ -47,35 +40,6 @@ class MetalEntryRaceIT extends ApiTestBase {
         return UUID.fromString(response.stringField("id"));
     }
 
-    /** Runs both at once, released together, and returns their answers in order. */
-    private static List<ApiResponse> together(
-            Callable<ApiResponse> first, Callable<ApiResponse> second) throws Exception {
-        ExecutorService pool = Executors.newFixedThreadPool(2);
-        try {
-            CountDownLatch ready = new CountDownLatch(2);
-            CountDownLatch go = new CountDownLatch(1);
-            List<Future<ApiResponse>> running = new ArrayList<>();
-            for (Callable<ApiResponse> call : List.of(first, second)) {
-                running.add(
-                        pool.submit(
-                                () -> {
-                                    ready.countDown();
-                                    go.await();
-                                    return call.call();
-                                }));
-            }
-            assertThat(ready.await(10, TimeUnit.SECONDS)).isTrue();
-            go.countDown();
-            List<ApiResponse> answers = new ArrayList<>();
-            for (Future<ApiResponse> future : running) {
-                answers.add(future.get(30, TimeUnit.SECONDS));
-            }
-            return answers;
-        } finally {
-            pool.shutdownNow();
-        }
-    }
-
     private BigDecimal sumOfEntries(UUID asset) {
         return jdbc.queryForObject(
                 "SELECT COALESCE(SUM(CASE kind WHEN 'BOUGHT' THEN quantity ELSE -quantity END), 0)"
@@ -98,7 +62,7 @@ class MetalEntryRaceIT extends ApiTestBase {
             String path = "/api/assets/" + gold + "/metal-entries";
 
             List<ApiResponse> answers =
-                    together(
+                    Concurrently.together(
                             () -> household.owner().post(path, entry("SOLD", "6")),
                             () -> household.member().post(path, entry("SOLD", "6")));
 
@@ -124,7 +88,7 @@ class MetalEntryRaceIT extends ApiTestBase {
             long version = household.owner().get("/api/assets/" + gold).numberField("version");
 
             List<ApiResponse> answers =
-                    together(
+                    Concurrently.together(
                             () ->
                                     household
                                             .owner()

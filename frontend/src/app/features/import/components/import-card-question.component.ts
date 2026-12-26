@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import { magnitude } from '../../../core/money';
 import { DateOnlyPipe, MoneyPipe } from '../../../core/i18n/format.pipes';
 import { TranslatePipe } from '../../../core/i18n/t.pipe';
 import {
@@ -46,7 +47,7 @@ export class ImportCardQuestionComponent {
   protected readonly isBank = computed(() => this.question().side === 'BANK');
 
   /** The amount without its sign: the question says "$300.00", not "-$300.00". */
-  protected readonly shown = computed(() => this.row().amount.replace(/^-/, ''));
+  protected readonly shown = computed(() => magnitude(this.row().amount));
 
   protected readonly selected = computed(() => {
     const choice = this.choice();

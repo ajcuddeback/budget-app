@@ -144,6 +144,7 @@ class _SellSheetState extends ConsumerState<SellSheet> {
       busy: _busy,
       formKey: _form,
       error: _error,
+      errorValues: shortfall(_error, (quantity) => metalQuantityText(l, asset.unit, quantity)),
       children: [
         if (_metal) ...[
           TextFormField(

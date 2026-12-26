@@ -3,11 +3,15 @@
 - **Status:** In progress. Phases A (keys, sealing, the SimpleFIN client), B (the engine and
   API), B2 (use the bank's row) and C (the web screens) are built
 - **Owner:** Repository owner
-- **Last updated:** 2026-12-23 (investment links, #99)
+- **Last updated:** 2026-12-25 (the Admin switch and the server's own key, #158, ADR-0077; why a call
+  to SimpleFIN failed, version 2 answers, #159; transfers and card payments matched after a sync,
+  #162, ADR-0082)
 - **Related:** [ADR-0020](../adr/0020-bank-connections-use-user-credentials.md) (your own credentials, read-only,
-  opt-in), [ADR-0066](../adr/0066-bank-connections-simplefin-first-credentials-sealed-with-an-instance-key.md)
+  opt-in), [ADR-0077](../adr/0077-the-server-keeps-the-connections-key-in-its-own-key-file.md) (the key file and the switch),
+  [ADR-0066](../adr/0066-bank-connections-simplefin-first-credentials-sealed-with-an-instance-key.md)
   (SimpleFIN, sealing, SSRF), [file-import.md](file-import.md) (duplicate rules reused here),
   [accounts.md](accounts.md) (Correct balance), [weekly-check-in.md](weekly-check-in.md), [goals.md](goals.md),
+  [ADR-0082](../adr/0082-synced-transfers-and-card-payments-pair-themselves-when-unambiguous.md) (matching),
   [deployment.md](deployment.md)
 
 ## Purpose
@@ -27,12 +31,23 @@ It uses your own SimpleFIN account, can only read, and your instance talks to Si
 
 ### Turning it on
 
-1. **Off unless the instance has a connections key** (`BUDGETOWL_CONNECTIONS_KEY`). Without one,
-   the Bank connections screen says how to enable it and offers nothing else, except listing and
-   **Disconnect** for connections that already exist. A key that is set but not 32 bytes of base64
-   stops the server at startup; it is never treated as "off". An empty value means no key; a value
-   of only spaces is malformed; spaces around a key are ignored. A previous key with no current key
-   leaves the feature off.
+1. **Off until the administrator turns it on, and only with a usable key** (ADR-0077). The switch
+   is **Bank connections** in Admin → This instance (`bankConnectionsEnabled`, V84), on the web and
+   the phone, like the other integrations: off on a new install, and turned on by V84 where any
+   household already had a connection. Turning it on needs a usable key (`422
+   bank-connections-no-key`). **Off**, nothing talks to the bank: the notice, connect, reconnect,
+   listing the bank's accounts, saving links, Resume and Sync now answer `409 bank-connections-off`,
+   and the schedule skips (System health shows Bank sync as Off). Everything stored stays and stays
+   usable: the list, the questions, Use the bank's row, changing Sync from, unlinking and
+   Disconnect. The Banks screen says so in one sentence: to the administrator, that it is off until
+   they turn it on in Admin; to everyone else, that it is off until whoever runs the server turns
+   it on.
+   **The key** is `BUDGETOWL_CONNECTIONS_KEY` when it is set, else the server's own (rule 3a).
+   Without a usable one (rare: the key folder could not be used), the screen says so, the switch
+   cannot be turned on, and only listing and **Disconnect** work. A variable that is set but not 32
+   bytes of base64 stops the server at startup; it is never treated as "off". An empty value means
+   not set; a value of only spaces is malformed; spaces around a key are ignored. A previous key
+   with no current key does nothing.
 2. **No outbound call, ever, until an owner connects.** With a key and no connection, nothing is
    scheduled. The status endpoint never calls out. Provider calls go **directly** from the server:
    no HTTP proxy is used, so the server needs direct egress to the bridge on port 443.
@@ -40,21 +55,34 @@ It uses your own SimpleFIN account, can only read, and your instance talks to Si
    reconnect: you use your own SimpleFIN account under its terms; you are responsible for securing
    your instance; access is read-only; Budget Owl's makers never see your data; **every household
    member sees everything synced**. Who, when and which text version are recorded.
-3a. **The key lives in `.env`.** The Proxmox bootstrap generates it for a new install.
-   `deploy/upgrade.sh` appends one if missing: it never prints it, never changes an existing value,
-   keeps the file's mode and copes with a missing trailing newline. A hand install follows
-   `.env.example`. An existing line is left alone even when empty (`KEY=`, `KEY: value` and a leading byte order
-    mark all count), and nothing is added when the variable is set in the shell. An upgrade runs the script that was
-    there before it, so the key is added by the first upgrade *after* the one that brings this
-    feature (or by running `upgrade.sh --no-pull` again). **`backup.sh` archives do not contain it** (deployment rule 2): keep it with the
-   copy of `.env` in a password manager. A whole-VM backup (vzdump) does contain it, beside the
-   database.
+3a. **The server keeps its own key** (ADR-0077). With no `BUDGETOWL_CONNECTIONS_KEY`, it reads
+   `connections.key` in its key folder (`BUDGETOWL_KEY_DIR`, default `/var/lib/budgetowl/keys`, also when empty; in
+   Docker the `budgetowl-keys` volume, mounted only into the api), and makes one there the first
+   time: 32 random bytes as base64, mode `0600`, in a folder of mode `0700`, written to a temporary
+   file and linked into place only if there is still none. The folder must be the server's or
+   root's and writable by nobody else, as must every folder above it unless root's and sticky; the
+   file must be a regular file, the server's, with no group or other bits. Otherwise the feature is
+   unavailable, the server still starts, and one log line says why. An existing file is never
+   replaced. **Fails closed:** a key is made only when no bank credential or notification address
+   is stored, and a key (from either source) that opens none of the stored rows leaves the feature
+   unavailable; each says so in the log, and System health and Admin say in one line that stored
+   connections need a key this server lacks. **The variable still wins**, so a 0.7.0 install whose `.env` has one keeps using it;
+   with both, the log says the file is not used. `deploy/upgrade.sh` no longer adds a key to `.env`
+   (a key added after the server made its own would replace it) and never removes one; the Proxmox
+   bootstrap writes none. Only where the key comes from is shown, on System health
+   (`ENVIRONMENT`, `MANAGED`, `UNAVAILABLE`): never the key, its id or the path. **No backup
+   contains it**: `backup.sh` dumps the database only, and the volume is not in it (deployment rule
+   2). `docker compose down -v` deletes it. To move to a new machine, copy it into the new
+   machine's `.env` as `BUDGETOWL_CONNECTIONS_KEY`, or reconnect each bank there. A whole-VM backup
+   (vzdump) does contain it, beside the database.
 3b. **A wrong or missing key destroys nothing.** A connection sealed under a key the server does not
    have shows `KEY_UNAVAILABLE` and is not synced. Its ciphertext is never deleted or overwritten
    for that reason, Disconnect still works, and when the right key returns, syncing resumes without
    reconnecting.
-3c. **Rotating:** set the new key, and the old one as `BUDGETOWL_CONNECTIONS_KEY_PREVIOUS`. Rows are
-   re-encrypted at startup, one at a time, each atomically; running it twice changes nothing.
+3c. **Rotating:** set the new key as `BUDGETOWL_CONNECTIONS_KEY`, and the old one (the variable's,
+   or the content of the server's key file) as `BUDGETOWL_CONNECTIONS_KEY_PREVIOUS`. Rotation is
+   environment-only (ADR-0077). Rows are re-encrypted at startup, one at a time, each atomically;
+   running it twice changes nothing.
 3d. **If the key or the access URL may be exposed:** disable the token at SimpleFIN, reconnect with
    a new one, then rotate the key. Rotation does nothing for backups already taken.
 
@@ -79,7 +107,10 @@ It uses your own SimpleFIN account, can only read, and your instance talks to Si
    disable the old one at SimpleFIN if the owner did not claim it).
 6. **Connecting creates and changes nothing.** It leads to **Link accounts**, which lists every
    account SimpleFIN returns: bank name, account name, last four (only if the name ends in them),
-   bank balance. Each gets one of:
+   bank balance. Each gets one of, chosen in one **Use it as** dropdown per account (0.8.0; its
+   follow-up fields appear under it, and an account in a currency Budget Owl does not hold shows
+   only that sentence, with no dropdown): **Don't sync** (the default), **An existing account**
+   (`LINK`), **A new account** (`CREATE`), **An investment** (`INVEST`) or **A loan** (`LOAN`).
    - **Link to an existing account**: same currency, not archived;
    - **Create a new account**: the user picks the type from the existing account types, because
      SimpleFIN does not reliably report one. Name, last four and opening balance are prefilled and
@@ -128,6 +159,22 @@ It uses your own SimpleFIN account, can only read, and your instance talks to Si
     account-list calls included. 4 are reserved for the schedule, so everything else together gets
     at most 8. The count is stored in the database and taken atomically before the call. This
     assumes SimpleFIN allows about 24 a day per access token. One sync is one request.
+15a. **Setting up gets room** (#159): for 24 hours after a connection is made, 8 more unscheduled
+    requests (16, so 20 in all). Still under the 24 a day SimpleFIN's guide expects, which it says
+    has leeway for setting up; a few retries while linking no longer lock a person out for a day.
+15b. **Only a request that may have reached SimpleFIN counts.** One refused by our own checks, or
+    that failed at DNS, TCP or the TLS handshake before anything was sent, is given back. A
+    deadline, a TLS failure after the handshake, or any answer counts, because SimpleFIN may have
+    counted it.
+15c. **Link accounts does not ask twice.** Opening it within 15 minutes of the last list shows that
+    list again (with SimpleFIN's messages and *"From SimpleFIN at …"*) and spends nothing.
+    **Refresh** asks again and spends one (`POST …/provider-accounts?refresh=true`). The list is the
+    one already kept for rule 7a; nothing new is stored.
+15d. **A refusal says whose limit it is.** Ours is `429 bank-calls-limited`: *"Budget Owl asks
+    SimpleFIN only so often, to keep your access safe. Try again at …"*. SimpleFIN's own 429 is
+    `429 provider-rate-limited`: *"SimpleFIN asked Budget Owl to slow down. Try again at …"*. Both
+    carry `retryAfterSeconds` and `retryAt`. `syncNowBlockedReason` keeps `rate-limited` for both,
+    as before.
 16. **One sync per connection at a time.** A sync claims a lease (owner token and expiry, longer
     than the total request deadline) atomically; a second attempt answers `409 sync-in-progress`.
     The write then locks the connection row (`SELECT ... FOR UPDATE`), the same lock disconnect,
@@ -148,9 +195,19 @@ It uses your own SimpleFIN account, can only read, and your instance talks to Si
 18a. **Provider rows are checked before use** (controls below). A bad row is rejected and counted,
     never repaired. A zero amount is rejected
     and listed like any unreadable row (rule 17). An account whose transactions are not a list is
-    unreadable as a whole, so no watermark moves past it. A date more than 24 hours ahead counts as future.
+    unreadable as a whole, so no watermark moves past it. A date more than **7 days** ahead counts as
+    future (listed as unreadable, never a failure of the link or the list): banks date weekend and
+    holiday rows ahead, and SimpleFIN's own demo dates its rows 31 to 39 hours ahead. A week covers
+    a long holiday weekend with room to spare; the date is kept as the bank gave it, never moved.
     Display text is the exception: it is cleaned and cut to length. A row dated before the sync-from is ignored. The same transaction id twice in
     one answer is written once; the repeat counts as rejected but does not hold the watermark.
+17a. **SimpleFIN's request rules** (its developer guide): at most 24 `/accounts` requests a day
+    (we make at most 12, rule 15); a window of at most **90 days** per request, so a sync asks for
+    no more than the last 90 days and rows before that come from a file import; windows overlap by
+    about 5 days (we overlap 14, rule 17); and scheduled fetches off the top of the hour. Ours
+    are: the schedule looks every 10 minutes from the server's start and syncs a connection 6
+    hours after its last try, so the minute follows when it was first synced, not the clock.
+    Requests ask for `version=2`.
 18b. **Currency is rechecked every sync.** A mismatch rejects that link's rows and flags the link.
 18c. **More than 10,000 rows for one link** fails that link's run: nothing of it is written.
 
@@ -175,12 +232,41 @@ It uses your own SimpleFIN account, can only read, and your instance talks to Si
     equal amount, date within 3 days, one to one, closest first; balance corrections excluded,
     rule 9a). A recorded row already claimed by tier 1 in the same fetch is not a candidate, so two
     real identical purchases synced a day apart are not questioned.
+22a. **A changed amount (#166): also held, also only a question.** A dinner typed as $40 often posts
+    as $48 with the tip, and a fuel or hotel hold settles at another figure. After tier 2 has had
+    first pick, a bank row it left is also held when an **unmatched recorded row** (no
+    `external_id`, not from an import, not a balance correction) in the same account is:
+    - in the **same direction** and at most **5 days** away. SimpleFIN's guidance is that a pending
+      charge usually posts within about 5 days, and a tip or a hold only changes when it posts;
+    - within **25%** of the recorded amount (`|bank − yours| ≤ 0.25 × |yours|`, both ends
+      included). A generous tip is 20 to 25%; past that it is more likely another purchase;
+    - **the same payee**, never the amount alone: the recorded row's payee and the bank's text (or
+      the name a household rule renames it to), folded as file import's card rules fold text
+      (upper case, punctuation and runs of 5+ digits removed), are equal or one is found whole
+      inside the other (*Olive Garden* in *OLIVE GARDEN #1234 TAMPA FL*). A row with no payee is
+      never asked.
+
+    One to one, closest first: fewest days apart, then the smallest change, then the earlier row.
+    An exact amount within 3 days always wins (rule 22 runs first). *Same one* makes the recorded
+    row take the bank's **amount** as well as its line (rule 23); the question shows
+    *"Your $40.00 → bank's $48.00"*. An envelope entry the row is in follows the amount, as an
+    edit does. A row whose amount something else owns keeps it, and only **New one** and **Skip**
+    are offered, with one line saying why: a bill payment, a debt payment, a goal contribution, a
+    paycheck, a card item a payment paid, a card payment, a cash back, a transfer leg, a reconciled
+    row, a split row (#96: its lines must add up to it), money moved to an investment (#161: it set
+    the investment's value), a card charge, a metal entry or an asset sale (`amountHeldBy`). Fixing the amount there
+    makes the two equal, and the question then offers *Same one* as an ordinary tier 2 match. The
+    question is re-derived when read and answered, like every other (rule 24). File import's
+    tier 2 does not do this yet (file-import.md, #57, follow-up).
 23. **"Same one?"** has the answers and adopt rules of
     [#57](file-import.md#57-same-one-for-a-likely-match): **Same one** (the recorded row adopts the
     bank's line), **New one** (written as a new row), **Skip** (never written, never asked again).
     As in file import, a recorded row that already has an `external_id` or came from an import is
     never adopted, so only **New one** and **Skip** are offered for it. There is no batch, so
-    nothing here has an "undo"; delete the row instead.
+    nothing here has an "undo"; delete the row instead. On screen (0.8.0) a question is two compact
+    boxes and no title above them: *From the bank, in {account}* with payee · date · amount on one
+    line, and *Already entered* (or *You recorded*) with the same line, then the amount change and
+    the reason lines, then the answers.
 24. **An unanswered question stays held and never writes itself**, even if the row it resembled is
     later edited or deleted (the question then offers New one and Skip). Each sync does not ask it
     again. The match is re-derived when answered; if it changed, `409 bank-match-stale`.
@@ -190,14 +276,20 @@ It uses your own SimpleFIN account, can only read, and your instance talks to Si
 26. **Uncategorised synced rows** (no rule matched) appear in the check-in's existing Categorize
     step and the ledger's "Needs a category" queue, with no new behavior.
 27. **Never attaches** to a bill, envelope or debt payment
-    ([file-import.md rule 10](file-import.md#10-what-import-never-does)).
-28. **Never creates a transfer.** Money moved between two linked accounts arrives as two rows, and
-    the existing pairing action joins them ([rule 12](file-import.md#12-pairing-two-rows-into-a-transfer)).
-    The same applies to card payments; sync asks no card-payment question.
+    ([file-import.md rule 10](file-import.md#10-what-import-never-does)). **Amended (0.8.0, #163,
+    ADR-0083):** a synced row a bill's statement name points at is linked to that bill when the
+    amount and the date leave no doubt, and asked about in *Needs you* otherwise
+    ([bills-and-income.md](bills-and-income.md#how-it-shows-on-your-statement-163-080)). Envelopes,
+    debt payments and goals are still never attached.
+28. **Never writes a transfer itself.** Money moved between two linked accounts arrives as two
+    rows. Since 0.8.0 the matcher pairs them after the sync when the match is unambiguous, and asks
+    otherwise (rule 28c, ADR-0082); the hand pairing ([rule 12](file-import.md#12-pairing-two-rows-into-a-transfer))
+    still joins anything it leaves.
 28a. **The other way round.** When the bank's row arrived first and the same money is then recorded
     by a path that offered no bank row (typed by hand, the check-in at finish, *Mark paid*, a card
     charge, an import's card leg), the same *"Same one?"* question is raised at the end of that save,
-    about the two rows now in the ledger (same account, equal amount, within 3 days, one to one).
+    about the two rows now in the ledger (same account, equal amount, within 3 days, one to one;
+    then, for what that leaves, rule 22a's changed amount with the synced row's payee).
     Only synced rows of a currently linked account that nothing uses and nobody has been asked about
     qualify. **Nothing is removed or changed until it is answered, so until then both count.**
     *Same one*: the recorded row adopts the bank's line and the synced row is removed (with any
@@ -217,6 +309,47 @@ It uses your own SimpleFIN account, can only read, and your instance talks to Si
     contribution's date that row stands for move with it. A paycheck keeps its pay date. A row a
     metal entry or an asset sale records keeps its own date. A bank date that has not come yet is
     adopted by neither: the row and what it paid keep their dates.
+28c. **Transfers and card payments are matched after every sync (#162, ADR-0082).** The owner pays
+    a card from the bank, and the card's side usually arrives a day or two before the bank's. After
+    each sync's rows are in, every synced row of a linked, unarchived account dated in the last 30
+    days that nothing uses (not a transfer leg, not a balance correction, not reconciled, linked by
+    no plan item, not a card item anything has paid, not in an open *Same one?*, not answered about)
+    is matched:
+    - **Partners:** two such rows in different accounts, one currency, equal and opposite amounts,
+      dates at most **5 days** apart either way.
+    - **Exactly one partner each way** (mutual and unique), **and clearly one movement** (into a
+      card: the card's line reads as a card payment, and the bank's row is uncategorised or reads
+      as one too; between two bank accounts: neither row has a category): paired automatically through the hand
+      pairing's code, so rule 12's guards and `V15` apply, each row keeps its own date, and a bank
+      row's payee and category are kept aside (`V69`). A pair into a card from a non-card account
+      then settles the card through the one settlement path (`CardPaymentSettlement`, money-flow.md
+      "Card items"). A mutual pair that is not clearly one movement is asked, with its one
+      candidate. A card credit naming a refund, reward, cash back or interest is never matched.
+    - **Two or more:** never guessed. *"Which account paid this?"* (or *"Which account did this go
+      to?"* when only the leaving side is in doubt) joins *Needs you* with two answers: **Choose
+      the account** opens the candidates (account · date), and one tap pairs them as above; **None
+      of these** is remembered, and the row is never asked about or paired automatically again.
+    - **None, on a card, reading as a payment** (*PAYMENT*, *PMT*, *AUTOPAY*, *THANK YOU*; not a
+      refund, return, reward or cash back): the ledger row says *Waiting for the payment from your
+      bank* instead of *Needs a category* for 5 days, then *Needs you* asks *"Paid from an account
+      Budget Owl doesn't track?"* **Yes, mark it** keeps it out of *Needs a category* (ledger and
+      check-in) and out of matching. It settles nothing (the owner's decision): the card's charges
+      stay unpaid, no debt payment, no balance moves (*"Marked as paid from outside. Card charges
+      stay unpaid."*). **No** stops asking.
+    - **Quiet:** automatic pairs are counted on Home in one line, *"Budget Owl matched 3 things from
+      your bank · Review"*, with **Hide** for a member. Review is *Needs you*, which lists them
+      under *Matched from your bank*, each *"Paired the $500.00 card payment from Checking (Nov 3 to
+      Nov 5)"* with **Undo**. A pair the person chose is not listed. The matcher's questions are
+      counted with *Same one?* in the check-in's step 1 and Home's check-in card.
+    - **Undo** takes back the card items the pair paid (only those; if anything else was paid with
+      it since, `409 bank-pair-changed`), splits the pair so both rows are exactly as they were,
+      payee and category included, and the two rows are never paired automatically or offered again.
+      A pair split or deleted by hand is remembered the same way.
+    - **Who acts:** a sync someone started pairs as them; a scheduled sync as the member who connected
+      the bank, while they are still a member who may write. Otherwise nothing is paired.
+    - Typed and file-imported rows are never candidates (ADR-0082 decision 7); rule 12 is unchanged
+      for them. A row in a split (#96) is never a candidate: `BankPairRowRepository.NOT_IN_A_SPLIT`
+      is the one predicate to wire to `transaction_splits` when splits merge.
 29. A file import after a sync sees synced rows as tier-2 matches, not tier-1 (different scheme).
 30. **Use the bank's row (the reverse order of rule 22).** When a synced row arrived first, every
     action that records money (*Mark received*, *Mark paid* with an amount, *Pay a card*, a goal
@@ -224,7 +357,8 @@ It uses your own SimpleFIN account, can only read, and your instance talks to Si
     unattached** row in the
     same account with the **same signed amount** and a date within 3 days (closest first, balance
     corrections excluded). *Unattached* means not a transfer leg and not linked to any plan item
-    (bill, debt, goal, envelope, income, card payment group, a card's cash back). If one exists it
+    (bill, debt, goal, envelope, income, card payment group, a card's cash back, money moved to or
+    from an investment, #161). If one exists it
     is offered and
     preselected: *"Use the $120.00 from the bank on Nov 3"* or *Record a new one*.
     - The server sends a **match token** with the offer; the client sends back its choice and the
@@ -270,6 +404,7 @@ request's account, amount and date.
 | Pay a card | `POST /api/accounts/{id}/card-payments` | `bankMatchTokens` (up to 2) | as before |
 | Pay cards | `POST /api/card-payments` | `bankMatchTokens` (up to 10) | as before |
 | Set aside, take out | `POST /api/goals/{id}/contributions` | `bankMatchTokens` (up to 2) | as before. No `transactionId` |
+| Add money / Take money out | `POST /api/assets/{id}/moves` | `bankMatchToken` | `kind`, `accountId`, `amount`, `date`. The leg is that account, money out for Add money (#161, ADR-0079) |
 | Record cash back | `POST /api/accounts/{id}/cash-back` | `bankMatchToken` | `amount`, `date`, `depositAccountId` (none: the card). The leg is that account, money in (money-flow.md, "Cash back", #148) |
 
 **Declined.** The same six requests, and *Record cash back*, take an optional `bankRowsDeclined: true` when the person was
@@ -320,7 +455,7 @@ is unchanged.
 leaves its debt payment behind.
 
 Move money doesn't offer bank rows, nor does the check-in's draft (see *As built on the web*); two linked accounts' sides of a transfer arrive
-as two rows and are joined with the pairing action (rule 28). This includes *Counts toward a goal*
+as two rows and are matched after the sync (rule 28c) or joined with the pairing action (rule 28). This includes *Counts toward a goal*
 on `POST /api/transfers`.
 
 ### Balances
@@ -331,6 +466,21 @@ on `POST /api/transfers`.
     both, the difference and the as-of time, and offers **Correct balance** prefilled with the
     bank's figure and date. **Nothing is ever corrected automatically.** While the account has
     unanswered questions, it says to answer those first.
+32b. **Why they differ (#166).** When the bank's balance and Budget Owl's differ, the account shows
+    one line, *"Bank says $1,240.10 · Budget Owl says $1,198.62"* (the same figures as rule 32),
+    in place of the bank-balance line. Opening it lists the likely reasons, read-only: rows somebody
+    recorded that no bank line matches yet (no `external_id`, not from an import, not reconciled,
+    not a balance correction), dated from the link's sync-from date on, or from 10 days before the
+    bank's balance date when that is earlier: a charge still pending when the account was linked is
+    dated before the sync-from (rule 8's default is the day after the newest entry), and is exactly
+    what the bank has not posted yet. Those on or before the bank's
+    balance date are *"Not at the bank yet, often still pending"*: in Budget Owl's figure, not yet in
+    the bank's. The line says whether they are the whole difference or how much they leave
+    unexplained. Those after the bank's date are listed under *"Entered after {date}"*: they are in
+    neither figure, and are why today's balance is not the bank's. Each row opens in Transactions,
+    where its usual actions are. At most 25 a group are listed, newest first, with a count of the
+    rest. The line is hidden when the figures match or the bank has sent no balance in the
+    account's currency (rule 18b). A `VIEWER` sees it all. No setting, and nothing is corrected.
 32a. **An investment link is valued, never corrected** (#99, ADR-0071). Rule 32 is about the ledger
     and does not change. A bank account tracked as an investment writes **no ledger row**: each sync
     records the bank's balance as the investment's value for the balance's day (a `BANK` value entry,
@@ -339,6 +489,27 @@ on `POST /api/transfers`.
     carries a `holdings` list (SimpleFIN Bridge; unverified), positions are filled from it as
     [assets.md](assets.md#the-bank-simplefin) says; anything in it that cannot be read is ignored, and
     it never fails a sync. Only this applies automatically, and only to investment links.
+32b. **A loan link keeps a debt's balance, never a row** (#165, ADR-0078). A loan at the bank (a
+    personal loan, car loan, mortgage) is linked with **Track as a loan** to a debt: an open
+    installment one (Personal loan, Car loan, Student loan, Mortgage, Medical, Other loan) in the
+    same currency, or a new one named after the bank's account, with its type (Personal loan unless
+    changed), rate and monthly payment, because the bank sends neither. A line of credit is revolving
+    and spent from, so it is linked as a card account instead. Each sync records what the bank says
+    is owed as the debt's balance for the bank's day: the sign is dropped (SimpleFIN gives a
+    liability as negative; some banks send what is owed as positive), the figure becomes the debt's
+    anchor with the source `LINKED_STATEMENT` through the step Confirm balance takes (a figure that
+    disagrees with the arithmetic writes a correction row, one a day at most, which a second
+    differing figure that day amends and which never counts toward the debt's payments cap; every
+    anchor is kept for the history), a
+    figure older than the debt's anchor is not recorded, one dated ahead is recorded for today, and
+    the same figure for the same day writes nothing. It writes **no ledger row**: the loan's rows
+    are the other side of payments already recorded from checking. Another currency, no balance, or
+    a debt that can no longer be kept (archived, held at a card) flags the link and never fails the
+    sync; the link's figure and flag are written in the debt's own transaction, so a debt deleted
+    mid-sync fails nothing else. One debt is kept by one bank loan at most. Unlinking (**Don't sync**, or `DELETE
+    /api/bank-loan-links/{id}`) keeps the debt and every balance recorded. The debt page says
+    *"Updated from your bank on {date}"*; the payoff plan, net worth and history read the anchors as
+    they already do. A household's own Confirm balance is replaced by the next sync's figure.
 
 ### When it fails
 
@@ -350,13 +521,54 @@ on `POST /api/transfers`.
 | `PARTIAL` | some accounts or rows failed; the rest were written | runs |
 | `SUSPENDED` | its owner lost the role (4a), or the database was restored (4b) | stops |
 | `KEY_UNAVAILABLE` | the server lacks the key it was sealed with (3b) | waits for the key |
-| `NEEDS_RECONNECT` | access refused, subscription lapsed, the stored URL no longer passes the allowlist, or the secret fails authentication under the right key | stops |
+| `NEEDS_RECONNECT` | access refused, the stored URL no longer passes the allowlist, or the secret fails authentication under the right key | stops |
 | `PROVIDER_DOWN` | unreachable, timed out, or an unreadable answer | runs |
 | `RATE_LIMITED` | SimpleFIN refused for volume | waits 24 hours |
 
-SimpleFIN's `errors` messages (at most 10, 300 characters each) are shown as plain text to every
-member, `VIEWER` included; they often say to sign in again at the bank. They are never logged or
-audited. A linked account missing from the answer makes the state `PARTIAL`.
+SimpleFIN's own messages (at most 10, 300 characters each) are shown as plain text to every
+member, `VIEWER` included, on the Banks page and on *Link accounts*; they often say to sign in again
+at the bank. SimpleFIN's guide says to always show them. They come from version 2's structured
+`errlist` (`{code, msg, conn_id, account_id}`: the `msg`, named by its connection when it gives one)
+and from version 1's `errors` strings, are cleaned and cut like any display text, and are never
+logged or audited. A linked account missing from the answer makes the state `PARTIAL`.
+
+33a. **Every failure says why** (#159). Claiming a token, asking for the account list and a sync
+each map SimpleFIN's answer to one outcome, with its own error code and one sentence on the web and
+the phone:
+
+| SimpleFIN answered | Outcome | Code (all `502` but the first two rows) | Connection state after |
+|---|---|---|---|
+| a claim refused (any other 4xx), or a malformed or disallowed token | setup token rejected | `422 setup-token-rejected` | (no connection) |
+| 429 | rate limited | `429 rate-limited` | `RATE_LIMITED` |
+| 401 or 403 (or the stored address no longer passes the allowlist) | refused | `provider-refused` | `NEEDS_RECONNECT` |
+| 402 (SimpleFIN's subscription: the access URL still works once it is paid) | payment required | `provider-payment-required` | unchanged |
+| 3xx (never followed: it would drop the path and send the credential to another host) | redirected | `provider-redirected` | unchanged by a list; `PROVIDER_DOWN` by a sync |
+| any other status | an error status | `provider-error` | unchanged by a list; `PROVIDER_DOWN` by a sync |
+| 200, but not readable: not JSON, compressed, over the cap, or malformed HTTP | unreadable | `provider-unreadable` | unchanged by a list; `PROVIDER_DOWN` by a sync |
+| nothing: the deadline, DNS, TCP or TLS | unreachable | `provider-unavailable` | unchanged by a list; `PROVIDER_DOWN` by a sync |
+
+- **Sync now** answers `200` with the connection for a refusal or a rate limit (its state says
+  so), and the outcome's `502` otherwise, a payment included. A claim's 402 and 3xx get their own outcome;
+  its other 4xx are the token's.
+- **No accounts is not a failure.** A SimpleFIN account with no bank connected answers an empty
+  list (or no list, with messages): *Link accounts* says *"SimpleFIN didn't send any accounts."* and
+  how to connect one at SimpleFIN, with SimpleFIN's messages. An unreadable answer adds the same
+  hint, because that is its most likely cause.
+- **The reason is kept** in `last_error` as `KIND (failure)` or `KIND (failure STATUS)` (for
+  example `PROVIDER_DOWN (status 402)`), for every outcome, an unreachable bank included; a list
+  that found the bank unreachable keeps the state as it was. A success clears it; a later
+  successful list clears one that set no state. `GET /api/bank-connections` returns it read back
+  as `lastFailure: {reason, httpStatus}` (`null` otherwise), and the Banks page says *"Last attempt
+  failed: …"* in words. A reason a client does not know reads *"Last attempt failed."*
+- **One WARN line per failed call**, and nothing else from it:
+  `bank provider call failed provider=SIMPLEFIN call=ACCOUNT_LIST connectionId=… kind=PROVIDER_DOWN
+  failure=status status=402 contentType=text/html bytes=42 redirectHost=none outcome=PAYMENT_REQUIRED`.
+  `call` is `CLAIM` (`connectionId=new` for a first connection), `ACCOUNT_LIST` or `SYNC`. Every
+  field is an id, a fixed word, an exception's simple class name held to `[A-Za-z0-9-]`, a status,
+  a media type held to `type/subtype` (`other` otherwise), a length, or the host a redirect names
+  held to a host name's letters. Never the access URL, a credential, the body, an account name or
+  an amount (C10); `BankDisclosureIT` captures the log at `DEBUG` to prove it.
+- An older client shows its generic error sentence for the new codes. The server upgrades first.
 
 ## Data model
 
@@ -375,6 +587,9 @@ Additive only. All tables carry the household and every query filters by it.
 | `bank_rejected_rows` | link, provider transaction id hash, reason code, dismissed (rule 17) |
 | `bank_investment_links` | connection, provider account id hash, the bank's names, investment asset (unique), bank value `NUMERIC(19,4)`, value as-of, holdings read and skipped, flag, whether this link created the asset (V75, rule 32a) |
 | `bank_connection_events` | household, connection, actor (null for the schedule), event, time, counts; survives disconnect |
+| `bank_auto_pairs` | the two rows the matcher paired (or the person chose), the transfer, chosen, dismissed at, undone at; the refusal memory (V90, rule 28c) |
+| `bank_auto_pair_allocations` | the card item allocations such a pair made, for its undo (V90) |
+| `bank_row_answers` | a row answered `NONE` or `OUTSIDE` (V90) |
 | `connection_acknowledgements` | user, household, text version, time |
 | `instance_restore_marker` | one random id; **its data is left out of backups**, so a restore loses it |
 
@@ -390,7 +605,15 @@ nullable columns (`unpaired_payee_id`, `unpaired_category_id`), described under 
 an owner connects; a phone a release behind sees synced rows as ordinary transactions. The upgrade
 is tested by `BankConnectionsUpgradeIT` against demo-shaped data.
 
-Migrations: `V68__bank_connections.sql` and `V69__bank_row_unpaired_payee_and_category.sql`.
+**Upgrading across V90** (rule 28c): three empty tables; nothing is paired by the upgrade. The
+first sync afterwards pairs the unambiguous synced transfers and card payments dated in the last 30
+days, lists them on Home's one line for Review and Undo, and asks about the rest. Typed and imported
+rows are untouched. `BankAutoPairsUpgradeIT` upgrades demo-shaped data across it. A phone a release
+behind shows the pairs as ordinary transfers and never sees the questions; the web and phone of
+this release draw nothing of it against a server a release behind.
+
+Migrations: `V68__bank_connections.sql`, `V69__bank_row_unpaired_payee_and_category.sql` and
+`V90__bank_auto_pairs.sql` (rule 28c: three new tables, nothing backfilled).
 
 ## API
 
@@ -399,7 +622,7 @@ household's id is `404`; a disallowed role is `403`.
 
 | Method | Path | Purpose | Who |
 |---|---|---|---|
-| `GET` | `/api/bank-connections/status` | key configured, caller has acknowledged, needs-you count | any member |
+| `GET` | `/api/bank-connections/status` | key configured, switched on (`enabled`, 0.8.0; absent reads as on), caller has acknowledged, needs-you count | any member |
 | `POST` | `/api/bank-connections/acknowledgement` | record it | `OWNER` |
 | `POST` | `/api/bank-connections` | `{ "setupToken" }`; claim and seal. `201` | `OWNER` |
 | `PUT` | `/api/bank-connections/{id}/credential` | reconnect with a new setup token | `OWNER` |
@@ -411,10 +634,17 @@ household's id is `404`; a disallowed role is `403`.
 | `PATCH` | `/api/bank-account-links/{id}` | change sync-from | `OWNER` |
 | `DELETE` | `/api/bank-account-links/{id}` | unlink | `OWNER` |
 | `DELETE` | `/api/bank-investment-links/{id}` | stop tracking a brokerage as an investment; its values and positions stay (rule 32a) | `OWNER` |
+| `DELETE` | `/api/bank-loan-links/{id}` | stop tracking a loan as a debt; the debt and its balances stay (rule 32b) | `OWNER` |
 | `POST` | `/api/bank-connections/{id}/sync` | Sync now | `OWNER`, `MEMBER` |
 | `DELETE` | `/api/bank-account-links/{id}/unreadable-rows` | put away "bank rows couldn't be read" (rule 17) | `OWNER`, `MEMBER` |
 | `GET` | `/api/bank-matches` | open questions | any member |
+| `GET` | `/api/accounts/{id}/bank-gap` | why a linked account differs from the bank (rule 32b). Reads only; `404` when not linked or no bank balance in its currency | any member |
 | `POST` | `/api/bank-matches/{id}/answer` | `SAME`, `NEW` or `SKIP`, with the match token from the list. `@Idempotent` | `OWNER`, `MEMBER` |
+| `GET` | `/api/bank-pairs` | what the matcher paired (notices), its questions, card payments waiting (rule 28c) | any member |
+| `POST` | `/api/bank-pairs/rows/{transactionId}/answer` | `{answer: PAIR \| NONE \| OUTSIDE, withTransactionId?}`. `@Idempotent` | `OWNER`, `MEMBER` |
+| `DELETE` | `/api/bank-pairs/rows/{transactionId}/answer` | take back `NONE` / `OUTSIDE`. `204` | `OWNER`, `MEMBER` |
+| `POST` | `/api/bank-pairs/{id}/undo` | undo a matched pair. `204`, `@Idempotent` | `OWNER`, `MEMBER` |
+| `POST` | `/api/bank-pairs/dismiss` | `{ids: [1–50]}`: hide Home's matched line; the pairs stand. `204` | `OWNER`, `MEMBER` |
 | `DELETE` | `/api/bank-connections/{id}` | disconnect | `OWNER` |
 | `GET` | `/api/admin/bank-connections/events` | connection events, counts only | instance administrator |
 
@@ -422,10 +652,12 @@ Account responses gain an optional `bank` object (balance, as-of, difference, op
 A suggested link is same currency and last four or name; it is never applied without a save.
 
 Errors: `409 connections-not-configured`, `409 acknowledgement-required`, `409 sync-in-progress`,
-`409 bank-match-stale`, `409 bank-row-fixed`, `409 account-already-linked`, `409 connection-suspended`,
+`409 bank-match-stale`, `409 bank-row-fixed`, `409 bank-pair-stale`, `409 bank-pair-changed`, `409 account-already-linked`, `409 connection-suspended`,
 `409 provider-list-stale`, `422 link-currency-mismatch`,
-`422 setup-token-rejected`, `429` (rules 14, 15), `502 provider-unavailable`. Nothing changes for
-existing endpoints except added response fields.
+`422 setup-token-rejected`, `429` (rules 14, 15), `502 provider-unavailable`, `502 provider-refused`,
+`502 provider-payment-required`, `502 provider-redirected`, `502 provider-error`,
+`502 provider-unreadable` (rule 33a). Nothing changes for existing endpoints except added response
+fields.
 
 ### Shapes, as built
 
@@ -481,7 +713,9 @@ DELETE /api/bank-account-links/{id}, /{id}/unreadable-rows -> 204
 
 GET /api/bank-matches -> page of
   {id, connectionId, linkId, accountId, accountName, date, amount, currency, payeeName, note,
-   match: {transactionId, date, amount, payeeName, adoptsDate, adoptsPayee, sameOffered} | null,
+   match: {transactionId, date, amount, payeeName, adoptsDate, adoptsPayee, sameOffered,
+           adoptsAmount,                    // #166: Same one takes the bank's amount (rule 22a)
+           amountHeldBy: BILL|DEBT|GOAL|PAYCHECK|CARD|TRANSFER|RECONCILED|SPLIT|INVESTMENT|OTHER|null} | null,
    bankRowId (null: a held row; else the synced row already in the ledger, which SAME and SKIP
    remove), matchToken, createdAt}
 POST /api/bank-matches/{id}/answer {answer: SAME|NEW|SKIP, matchToken}
@@ -492,6 +726,12 @@ GET /api/admin/bank-connections/events -> page of
 
 AccountResponse.bank (only when linked) = {balance, asOf, asOfDate, ledgerBalance,
   difference (bank minus ours), openQuestions, lastSyncedAt}
+GET /api/accounts/{id}/bank-gap -> {currency, bankBalance, asOf, asOfDate, ledgerBalance,
+  difference, openQuestions,
+  notAtBank: Group,             // on or before asOfDate: ours only
+  later: Group,                 // after asOfDate: in neither figure
+  unexplained}                  // difference + notAtBank.total; 0 when they explain it all
+  Group = {count, total, entries: [{transactionId, date, amount, payeeName}]}   // ≤ 25, newest first
 TransactionResponse.synced = true (the field is absent otherwise)
 Check-in step WHATS_NEW: bankQuestions = n (absent when none); counted in questions
 ```
@@ -499,8 +739,9 @@ Check-in step WHATS_NEW: bankQuestions = n (absent when none); counted in questi
 - `accountKey` is an opaque hash; SimpleFIN's own ids never leave the server.
 - A `PUT /links` changes only the accounts it names. `SKIP` on a linked one unlinks it. `LINK` to
   the same account keeps the link and applies `syncFrom` if given.
-- `Sync now` answers `200` with the connection, whose `status` says what happened, except an
-  unreachable bank (`502 provider-unavailable`).
+- `Sync now` answers `200` with the connection, whose `status` says what happened, except a bank
+  that gave nothing usable (`502` with rule 33a's code). A connection carries `lastFailure`
+  (`{reason, httpStatus}` or `null`).
 
 ### Choices made while building Phase B
 
@@ -531,22 +772,29 @@ Web and phone ship every screen, with existing components and tokens.
 - **Link accounts:** one card per bank account with the three choices and the sync-from date.
 - **"Same one?":** each held row beside the entry it resembles, with the answers. Also in the
   check-in.
-- **Account page:** "Synced" note with last sync time, and the balance-difference prompt (rule 32).
+- **Account page:** "Synced" note with last sync time, and the balance-difference prompt (rule 32):
+  one line, *Bank says … · Budget Owl says …*, that opens the reasons (rule 32b).
 
 ### As built on the web
 
 `frontend/src/app/features/bank/`. The pages are `/bank-connections` (the nav item **Banks**),
 `/bank-connections/{id}/accounts` (Link accounts) and `/bank-connections/questions`.
 
-- With no key, only an `OWNER` or the instance administrator is shown how to set one; everyone else
-  is told to ask whoever runs the server.
+- Switched off (`enabled: false`), the page shows one sentence and no control: to the instance
+  administrator *Bank connections are off until you turn them on in Admin.*; to everyone else
+  *Bank connections are off until whoever runs your server turns them on.* Existing connections
+  are listed with **Disconnect** only. With no usable key, the administrator reads *Bank
+  connections can't be used until this server can make its key; its log says why.* Nobody is
+  shown a command or a variable.
 - The setup token field is obscured, is cleared as it is sent, and is posted without the retry
   store that would keep its body in memory.
 - Reconnecting a connection another owner made is confirmed first: it replaces theirs.
 - **Sync now** is disabled, with the reason, from the connection's `syncNowBlockedReason` (with
   the time when rate limited), and for a reconnect-needed or unlinked connection. The list is read
   again when that time comes.
-- *Link accounts* asks SimpleFIN once each time it is opened, and sends only the accounts whose
+- *Link accounts* shows a list from the last 15 minutes again, or asks SimpleFIN (rule 15c), with
+  *"From SimpleFIN at …"* and **Refresh** above the boxes. SimpleFIN's messages are one line, or
+  folded under *"SimpleFIN says (n)"* when there are several. It sends only the accounts whose
   choice changed. *Move this link's synced rows* is offered with **Link** only; rows that could not
   move are listed on the same screen, each with why.
 - **Use the bank's row** (rule 30) is one component, `pages/bank-row-offer.component.ts`, on:
@@ -564,18 +812,44 @@ Web and phone ship every screen, with existing components and tokens.
   *Keep yours, with the bank's details*, *Keep both* and *Remove the bank's copy*. Once the two no
   longer match, only *Keep both* is offered.
 - A sheet that showed bank rows and was told to record a new one sends `bankRowsDeclined: true`.
+- **A changed amount** (rule 22a, #166) adds one line under the two rows, *"Your $40.00 → bank's
+  $48.00"* (unsigned), and, when `amountHeldBy` is set, one line saying why the amount stays
+  (`bank.question.amountHeld.*`) in place of the "already came from a bank" line. The same
+  component is the check-in's, so both show it.
+- **The balance gap** (rule 32b) is `components/balance-note.component.ts`, under each linked row
+  on Accounts. The line is a disclosure button (`aria-expanded`); opening it reads
+  `GET /api/accounts/{id}/bank-gap` each time, and each row links to `/transactions?transaction=`.
 - A server older than this feature answers `404 request-rejected`; the page says to update it, and
   accounts and the check-in show nothing.
 
+- **Matched and asked (rule 28c, #162).** `GET /api/bank-pairs` is read by the *Needs you*
+  page (`/bank-connections/questions`, titled *Needs you* since 0.8.0), the check-in's step 1 and
+  Home. *Needs you* lists *Matched from your bank* (each with **Undo**) above the questions; the
+  matcher's questions use the generic `app-inbox-item` (title, one detail line, at most two
+  answers; `shared/components/inbox-item.component.ts`), and Home's one line is the generic
+  `app-inbox-line` (`shared/components/inbox-line.component.ts`) in `app-home-bank-lines`. Bills
+  marked paid by statement name (#163) are counted in the same line and listed under *Matched
+  from your bank* with Undo; the bill questions sit in *Needs you* on the same inbox item. The
+  ledger row of a waiting card payment reads *Waiting for the payment from your bank*. A failure,
+  an older server's included, draws none of it.
+
 ### On the phone, as built
 
-- **More → Bank connections**, listed only when the server answers the status call, so an older
-  server shows nothing new. Link accounts and the setup token open as full-screen sheets.
-- The bank balance, difference and **Use the bank's balance** (opens Correct balance filled with the bank's figure and date) sit
-  under the account's row in Accounts, and on a card's page. Synced ledger rows say *Synced*.
+- **More → Bank connections**, listed only where bank connections are in use (0.8.0, the web's
+  rule for **Banks** too): the status call says the Admin switch is on (absent on an older server,
+  read as on), the notice was accepted, or a question is waiting. No status (a server without
+  bank connections) lists nothing. Link accounts and the setup token open as full-screen sheets.
+- The last sync, the difference and, under the opened reasons, **Use the bank's balance** (opens
+  Correct balance filled with the bank's figure and date) sit under the account's row in Accounts,
+  and on a card's page. When the two agree only *Synced …* shows. Synced ledger rows say *Synced*.
 - "Same one?" is on Bank connections and in the check-in: under *Needs you* in step 1, or its own
   card when the server sends no step 1. **Skip** asks first.
 - The words are the web's `bank.` keys; the phone adds a few of its own.
+- **A changed amount** (rule 22a) shows *Your … → bank's …* and the reason line, as on the web.
+  An older server sends neither field, and nothing changes.
+- **The balance gap** (rule 32b): the line under the account's row on Accounts and on a card's
+  page is tappable (48 dp) and opens the reasons in place, read through `bankGapProvider` when
+  opened. A row opens the ledger on it (`ledgerFocusProvider`), as *Paid from* does.
 - **Move this link's synced rows** is offered with Link only, never with Create. Rows left behind
   are listed with why before the screen closes.
 - **Sync now** is held, with the reason, from `syncNowBlockedReason`.
@@ -591,11 +865,19 @@ Web and phone ship every screen, with existing components and tokens.
   removing the bank's copy asks first. **Record a new one** sends `bankRowsDeclined`.
 - An account opened with the bank's balance offers no move, and its Sync from starts no earlier
   than `openedFromBankOn`.
-- With no key, only an owner or instance administrator is shown the upgrade command.
+- Switched off, or with no usable key, the same one sentence as the web's, in a notice. A server
+  older than 0.8.0 sends no `enabled`, which reads as on.
 - Calls that ask the bank wait 60 s, saving links 90 s, and none is retried. The setup token lives
   only in its field, which is emptied when sent.
 - Deleting a linked account that the server refuses (`409 account-bank-linked`) offers the way to
   Bank connections.
+
+- **Matched and asked (rule 28c, #162).** `bankPairsProvider` reads `GET /api/bank-pairs`.
+  `BankPairInboxSection` sits above the *Same one?* list on the bank screen (with *Matched from
+  your bank* and **Undo**) and in the check-in's step 1; its items are the generic `InboxItem`
+  (`lib/shared/widgets/inbox.dart`), and Home's line is the generic `InboxLine` in `HomeBankLines`.
+  The ledger row of a waiting card payment says so. A `404` (a server a release behind) draws
+  nothing.
 
 ### Investments, as built (#99, rule 32a)
 
@@ -670,20 +952,21 @@ position; the SimpleFIN request quota.
 | C3 | Suspend on role change or removal, and recheck "creator is an active `OWNER`" at lease claim and inside the write lock (catches deactivation by any path) | `MembershipChanged` to `ConnectionGuard`; `BankSyncLease`, `BankSyncWriter` |
 | C4 | Sync only if the connection's confirmed marker equals the current `instance_restore_marker`; its data excluded from dumps | `backup.sh`; `ConnectionGuard` |
 | C5 | Lease with owner token; connection row `FOR UPDATE`; recheck token, account, sync-from; token-guarded status writes | `BankSyncWriter`; rule 16 |
-| C6 | URL policy: `https`, port 443, exact host match (no suffix, trailing dot or IP literal), no userinfo on the claim URL, no query or fragment. Allowlist: SimpleFIN Bridge hosts, replaced by `BUDGETOWL_SIMPLEFIN_HOSTS`. The access URL is checked before sealing **and after every decrypt** | `ProviderUrlPolicy` |
+| C6 | URL policy: `https`, port 443, exact host match (no suffix, trailing dot or IP literal), no userinfo on the claim URL, no query or fragment. Allowlist: SimpleFIN Bridge hosts, replaced by `BUDGETOWL_SIMPLEFIN_HOSTS` (empty or only commas means the defaults, never any host; before 0.8.0 the variable was ignored, because its line in application.yml sat under `logging:`). The access URL is checked before sealing **and after every decrypt** | `ProviderUrlPolicy` |
 | C7 | Every A/AAAA answer must be public, else refuse: loopback, private, link-local, ULA `fc00::/7`, NAT64, 6to4, Teredo, CGNAT `100.64/10`, `0/8`, multicast, reserved, and Azure's platform address `168.63.129.16`. IPv4-mapped answers are judged as the IPv4 address they carry (Java converts them), so a mapped private address is refused. | `ProviderDnsResolver` |
 | C8 | The connection goes to the checked address through a pluggable resolver that keeps SNI and hostname verification (e.g. Apache HttpClient 5 `DnsResolver`; Phase A picks). TLS verification is never disabled. No redirects, no proxy (including system properties) | `SimpleFinHttpClient` |
 | C9 | A total deadline (30 s) for the whole exchange, name lookup included (not per read, as ADR-0050); no `Accept-Encoding`, or a cap on decompressed bytes; 10 MB answers, 4 KB for the claim; JSON depth, string and number limits; at most 100 accounts, ids of at most 255 characters, names cut to 100 and row text to 500, 10,000 rows per link | `SimpleFinHttpClient`, `SimpleFinParser` |
 | C10 | Access URL held in a type with a redacted `toString`; userinfo split into an `Authorization` header before the HTTP client sees the URL; provider failures recorded as class and status only, with no message, cause chain or body; setup token never stored | `Secret` type; `SimpleFinHttpClient`, `HttpClientLogSilencer` (the HTTP library logs tokens and bodies at `DEBUG`, so its logging below `WARN` is dropped whatever is configured) |
 | C11 | No DTO carries token or URL; provider error text capped, never logged; phone obscures the field and never persists, queues or crash-logs it | response DTOs; `BankConnectionService`; Flutter connect screen |
-| C12 | AES-256-GCM, random nonce, AAD = purpose, version, provider, connection id and household id; key only in the environment | `SecretSealer` |
+| C12 | AES-256-GCM, random nonce, AAD = purpose, version, provider, connection id and household id; key only in the environment or the server's own key file (ADR-0077), never the database or a backup | `SecretSealer`, `ConnectionsKeyFile` |
 | C13 | Key id = first 8 bytes of SHA-256 over a purpose label and the key; per-row, atomic, idempotent re-encryption (`WHERE key_id = old`); a missing key never deletes or overwrites; disconnect needs no key | `SecretSealer`, `BankKeyRotation` |
 | C14 | Text must match `^[+-]?\d{1,15}(\.\d{1,4})?$` (the typed-entry limit) **before** `new BigDecimal`, for amounts and balances; reject future dates and `posted=0`; ISO currency only, never fetched | `SimpleFinParser`; `NUMERIC(19,4)` |
 | C15 | Strip control and bidirectional/format characters; cap length | `SimpleFinParser` |
 | C16 | Seen key (21) and `sfin1` unique index; in-memory dedupe; per-link watermark advancing only on full success; cutoff instant; currency recheck | `BankSyncWriter`; unique constraints |
 | C17 | No `TransactionsCreated` from sync; no transfer or plan link written | `BankSyncWriter` |
 | C18 | Rule 30: match token, `FOR UPDATE`, signed amount, unattached definition, persisted "linked, not recorded" | each money action's service |
-| C19 | Persistent atomic budget, reserved schedule calls, Sync now caps, claim limit per household | `ProviderCallBudget` |
+| C19 | Rule 28c: candidates only synced, unattached rows of linked open accounts; pair only when mutual and unique; every write locks the household's linked accounts in UUID order, then rows, re-deciding under the lock; pairing through `TransferService.pair`; the acting member re-checked as a writer of this household; refusal memory; undo releases only its own allocations | `BankPairService`, `PairMatcher` |
+| C19 | Persistent atomic budget, reserved schedule calls, Sync now caps, claim limit per household; setup room for a day, a request that never left given back, a list shown again for 15 minutes (15a to 15c) | `ProviderCallBudget`, `BankLinkService` |
 | C20 | CSRF on every cookie-transport write, including provider-accounts (`POST`); bearer identical otherwise (ADR-0018) | security filter chain |
 | C21 | Connect, reconnect, resume, suspend, link, unlink, disconnect and each sync outcome recorded with actor (or "schedule") and counts, never amounts, payees, names or numbers | `bank_connection_events` |
 
@@ -709,7 +992,8 @@ Each fails if its control is removed.
 | C16 | Same fetch twice; delete then sync; relink to another account; duplicate id; failing link keeps its watermark while others advance; over-cap writes nothing; currency change; a malformed row is listed and the watermark still advances; relink-move moves only unattached non-transfer rows, and a re-sync writes none of them again; reconciled rows and rows a metal entry or asset sale points at are not moved, by the update itself; a currency mismatch drops the stored bank balance; a row recorded after the bank's raises the question (rule 28a), and one recorded with a bank match token does not; no move into an account opened from the bank, linked or not; relinking it defaults to the opening date, refuses an earlier one and skips rows up to that instant |
 | C17 | A synced row matching a bill and an envelope attaches to neither; no event published |
 | C18 | Per action: stale token `409`; each excluded link type not offered; opposite sign not offered; two concurrent actions claim one row once; undo keeps the row and balance; amend leaves amount and date; one-leg-matched transfer records only the other; a repeat with any effect-changing field altered is `409`; another household's token is `404` on every action |
-| C19 | Fifth Sync now refused with the schedule's four still available; failures and list calls count; count survives restart; sixth claim in an hour refused; no account-list call while rate limited; the connection says when Sync now is next allowed |
+| C19 | `PairMatcherTest` (window edges, amounts, sign, account, currency, ambiguity either side, mutual uniqueness, refusals, card-payment words); `BankPairIT` (card side first then bank 2 days later, balances, reports; savings transfer; typed rows never; window, reconciled, archived; question then choice; None of these; outside; undo restores payee and category and never re-pairs; card items paid and unpaid; dismiss; four concurrent matchers pair once; a scheduled sync acting for a viewer pairs nothing; `VIEWER` `403`; CSRF; bearer; unknown ids `404`) |
+| C19 | Fifth Sync now refused with the schedule's four still available; failures and list calls count; count survives restart; sixth claim in an hour refused; no account-list call while rate limited; the connection says when Sync now is next allowed; a list reopened within 15 minutes asks nothing and Refresh spends one; a request that never resolved is not counted, one SimpleFIN failed is; 16 requests on the first day and 8 after it; each refusal names whose limit it is (`BankBudgetIT`) |
 | C20 | Each write without a CSRF token is `403`; the same calls work with a phone bearer token |
 | C21 | Every listed action leaves an event, containing no amount or text |
 
@@ -723,6 +1007,8 @@ Each fails if its control is removed.
 | A SimpleFIN bridge on a LAN or private address is not supported | C7 wins over convenience |
 | A VM snapshot rollback or hand-made `pg_dump` restore is not detected by C4 | Only `backup.sh` archives carry the exclusion; disabling the token at SimpleFIN is the sure stop |
 | SimpleFIN, or whoever runs an allowlisted bridge, sees the data and can send false rows | It is the chosen data source (ADR-0020) |
+| A row up to 7 days ahead sits in the ledger on its future date until that day (rule 18a) | It is the bank's date; refusing it hid real purchases, and moving it would break matching |
+| The WARN line names the host a redirect points at (rule 33a) | SimpleFIN chooses it, it carries no household data, and it is held to a host name's letters; it says where a token should come from |
 
 ## Edge cases
 
@@ -782,8 +1068,11 @@ to D go into one release.
 Each is answered by the owner's first real connection or SimpleFIN's current documentation.
 
 - Do SoFi Vaults arrive as separate accounts?
-- SimpleFIN's exact rate limit (assumed about 24 requests a day per access token; rule 15).
-- SimpleFIN's history window (assumed about 90 days, possibly less per bank).
+- SimpleFIN's rate limit: answered by its developer guide, 24 `/accounts` requests a day, with
+  warnings in `errors` before a token is disabled (rule 17a).
+- SimpleFIN's history window: a request covers at most 90 days; history per bank varies (17a).
+- What exactly SimpleFIN answers for an account with no bank connected (the owner's first
+  connection, #159): the WARN line's status, media type and length will say.
 - Does `posted` carry a usable time of day, or a UTC date that the instance time zone would shift
   by one (rule 19)?
 - Do card balances arrive negative when owed, as Budget Owl stores them (rule 32)?
@@ -794,7 +1083,14 @@ The security tests are in the table under *Security considerations*. Also:
 
 - Every write test asserts the **account balance**, not only rows.
 - Identical purchases on consecutive days both arrive.
+- A changed amount (rule 22a) and the balance gap (rule 32b): `ChangedAmountTest` (window and
+  percentage edges both sides, payee words, direction, one to one, closest first) and
+  `BankChangedAmountIT` (a tip asked and adopted with the balance asserted, 30% and another payee
+  not asked, exact first, a bill payment keeps its amount, an envelope entry follows, the other way
+  round, the gap's figures and lists, `404`s); web `bank.spec.ts`; phone `bank_questions_test.dart`
+  and `bank_account_test.dart`.
 - A held row changes no balance until answered; each answer's balance effect.
-- No key, or no connection: no outbound call.
-- Migrations are tested on the demo fixtures; `upgrade.sh` on an `.env` with no trailing newline,
-  keeping its mode and printing no key.
+- No key, no connection, or the switch off: no outbound call (`BankSwitchIT`).
+- Migrations are tested on the demo fixtures; V84's backfill with and without a connection
+  (`BankConnectionsSwitchUpgradeIT`). The key file's rules are `ConnectionsKeyFileTest`; the
+  volume, its modes and a restart keeping the key are `tools/deploy-check.sh`.

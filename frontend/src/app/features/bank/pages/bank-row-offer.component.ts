@@ -11,6 +11,7 @@ import {
 } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { ApiError } from '../../../core/api-error';
+import { magnitude } from '../../../core/money';
 import { DateOnlyPipe, MoneyPipe } from '../../../core/i18n/format.pipes';
 import { TranslatePipe } from '../../../core/i18n/t.pipe';
 import { BankLeg, BankRowCandidate } from '../data/bank.models';
@@ -44,7 +45,7 @@ let nextId = 0;
   template: `
     @for (view of views(); track $index; let i = $index) {
       @if (view.candidates.length > 0) {
-        <fieldset class="offer">
+        <fieldset class="row-offer">
           <legend class="field-label">
             @if (views().length > 1) {
               {{ 'bank.row.headingFor' | t: { account: view.accountName } }}
@@ -53,14 +54,14 @@ let nextId = 0;
             }
           </legend>
           @for (row of view.candidates; track row.token) {
-            <label class="checkbox choice">
+            <label class="checkbox">
               <input
                 type="radio"
                 [name]="name + i"
                 [checked]="view.picked === row.token"
                 (change)="pick(i, row.token)"
               />
-              <span class="choice-text">
+              <span class="row-offer-text">
                 <span>{{
                   'bank.row.use'
                     | t
@@ -75,7 +76,7 @@ let nextId = 0;
               </span>
             </label>
           }
-          <label class="checkbox choice">
+          <label class="checkbox">
             <input
               type="radio"
               [name]="name + i"
@@ -91,31 +92,6 @@ let nextId = 0;
   styles: `
     :host {
       display: contents;
-    }
-    .offer {
-      display: flex;
-      flex-direction: column;
-      gap: var(--space-2);
-      margin: 0;
-      padding: var(--space-3);
-      border: 1px solid var(--color-divider);
-      border-radius: var(--radius-sm);
-    }
-    .choice {
-      align-items: flex-start;
-    }
-    .choice input {
-      inline-size: 1.25rem;
-      block-size: 1.25rem;
-      margin: 0;
-      flex: none;
-      accent-color: var(--color-primary);
-    }
-    .choice-text {
-      display: flex;
-      flex-direction: column;
-      min-inline-size: 0;
-      overflow-wrap: anywhere;
     }
   `,
 })
@@ -244,7 +220,7 @@ export class BankRowOfferComponent {
 
   /** "Use the $120.00 from the bank": the action already says which way the money goes. */
   protected size(amount: string): string {
-    return amount.replace(/^-/, '');
+    return magnitude(amount);
   }
 
   protected pick(index: number, token: string): void {

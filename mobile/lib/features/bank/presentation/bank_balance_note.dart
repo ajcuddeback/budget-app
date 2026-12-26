@@ -1,20 +1,29 @@
 import 'package:budget_owl/core/config/environment.dart';
 import 'package:budget_owl/core/l10n/l10n.dart';
 import 'package:budget_owl/core/money/money.dart';
+import 'package:budget_owl/core/routing/router.dart' show Routes;
 import 'package:budget_owl/core/theme/app_theme.dart';
 import 'package:budget_owl/core/theme/tokens.dart';
 import 'package:budget_owl/features/accounts/data/accounts.dart';
 import 'package:budget_owl/features/accounts/presentation/correct_balance_sheet.dart';
+import 'package:budget_owl/features/bank/data/bank_repository.dart';
+import 'package:budget_owl/features/bank/domain/bank.dart';
+import 'package:budget_owl/features/transactions/presentation/ledger_focus.dart';
 import 'package:budget_owl/shared/widgets/plan_widgets.dart';
 import 'package:budget_owl/shared/widgets/status.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// What the bank says about a linked account, beside ours (rule 32). Draws nothing for an account
-/// with no `bank` field: not linked, or a server older than bank connections. **Nothing is ever
-/// corrected by itself**: [onCorrect] opens Correct balance with the bank's figure in it.
-class BankBalanceNote extends ConsumerWidget {
+/// What the bank says about a linked account, beside ours (rules 32 and 32b). Draws nothing for an
+/// account with no `bank` field: not linked, or a server older than bank connections.
+///
+/// When the two differ, one line says both figures: "Bank says … · Budget Owl says …". Tapping it
+/// lists what was entered that no bank line matches yet, each opening its row in Transactions, where
+/// its usual actions are, and under them *Use the bank's balance*. When the two agree only
+/// "Synced …" shows. **Nothing is ever corrected by itself**: [onCorrect] opens Correct balance with
+/// the bank's figure in it.
+class BankBalanceNote extends ConsumerStatefulWidget {
   const BankBalanceNote({required this.account, this.onCorrect, super.key});
 
   final Account account;
@@ -23,37 +32,70 @@ class BankBalanceNote extends ConsumerWidget {
   final VoidCallback? onCorrect;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<BankBalanceNote> createState() => _BankBalanceNoteState();
+}
+
+class _BankBalanceNoteState extends ConsumerState<BankBalanceNote> {
+  bool _open = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final account = widget.account;
     final bank = account.bank;
     if (bank == null) return const SizedBox.shrink();
     final l = context.l10n;
     final text = Theme.of(context).textTheme;
     final synced = bank.lastSyncedAt;
     final balance = bank.balance;
+    final ours = bank.ledgerBalance;
     final difference = bank.difference;
-    final differs = difference != null && difference.amount.sign != 0;
+    final comparable = ours != null && difference != null;
+    final differs =
+        balance != null && ours != null && difference != null && difference.amount.sign != 0;
     return Semantics(
       container: true,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (balance != null && bank.asOfDate != null)
+          if (differs) ...[
+            Semantics(
+              button: true,
+              expanded: _open,
+              child: InkWell(
+                onTap: () => setState(() => _open = !_open),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: 48),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Sentence(
+                          l.bank_gap_line(context.money(balance), context.money(ours)),
+                          style: text.titleSmall?.copyWith(color: context.colors.accentText),
+                        ),
+                      ),
+                      Icon(
+                        _open ? Icons.expand_less : Icons.expand_more,
+                        color: context.colors.accentText,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            if (_open)
+              _GapReasons(
+                accountId: account.id,
+                // Under the reasons, not on the row; not while bank questions may close the gap.
+                onCorrect: bank.openQuestions > 0 ? null : widget.onCorrect,
+              ),
+          ] else if (balance != null && bank.asOfDate != null && !comparable)
+            // Only when Budget Owl's figure is not there to compare (a server a release behind):
+            // when the two agree, "Synced …" says all there is to say.
             CardNote(l.bank_note_balance(context.money(balance), context.date(bank.asOfDate!))),
           if (synced != null)
             CardNote(
               l.bank_note_synced(
                 agoText(l, ref.watch(clockProvider)(), synced, context.localeName),
-              ),
-            ),
-          if (differs && bank.ledgerBalance != null)
-            Padding(
-              padding: const EdgeInsetsDirectional.only(top: SpaceTokens.s1),
-              child: Sentence(
-                l.bank_note_difference(
-                  context.money(bank.ledgerBalance!),
-                  context.money(difference),
-                ),
-                style: text.titleSmall?.copyWith(color: context.colors.accentText),
               ),
             ),
           if (bank.openQuestions > 0) ...[
@@ -65,12 +107,119 @@ class BankBalanceNote extends ConsumerWidget {
                 child: Text(l.bank_questions_title),
               ),
             ),
-          ] else if (differs && onCorrect != null)
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: TextButton(onPressed: onCorrect, child: Text(l.bank_note_correct)),
-            ),
+          ],
         ],
+      ),
+    );
+  }
+}
+
+/// The likely reasons, read from the server when the line is opened (rule 32b). Read-only.
+class _GapReasons extends ConsumerWidget {
+  const _GapReasons({required this.accountId, required this.onCorrect});
+
+  final String accountId;
+
+  /// *Use the bank's balance*, under what explains the difference. Null when not offered.
+  final VoidCallback? onCorrect;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
+    final snapshot = ref.watch(bankGapProvider(accountId));
+    final gap = snapshot.data;
+    final correct = onCorrect;
+    final useBank = correct == null
+        ? null
+        : Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: TextButton(onPressed: correct, child: Text(l.bank_note_correct)),
+          );
+    final Widget body;
+    if (gap == null) {
+      body = snapshot.error != null
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [CardNote(l.bank_gap_loadFailed), ?useBank],
+            )
+          : const Padding(
+              padding: EdgeInsetsDirectional.all(SpaceTokens.s2),
+              child: LinearProgressIndicator(),
+            );
+    } else {
+      final notAtBank = gap.notAtBank;
+      body = Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (notAtBank.count > 0) ...[
+            CardNote(l.bank_gap_notAtBank),
+            for (final entry in notAtBank.entries) _GapRow(entry: entry),
+            if (notAtBank.more > 0) CardNote(l.bank_gap_more('${notAtBank.more}')),
+            Padding(
+              padding: const EdgeInsetsDirectional.only(top: SpaceTokens.s1),
+              child: Sentence(
+                gap.unexplained.amount.sign == 0
+                    ? l.bank_gap_whole
+                    : l.bank_gap_rest(context.money(gap.unexplained)),
+              ),
+            ),
+          ] else
+            Sentence(l.bank_gap_nothing),
+          ?useBank,
+          if (gap.later.count > 0) ...[
+            CardNote(l.bank_gap_later(context.date(gap.asOfDate))),
+            for (final entry in gap.later.entries) _GapRow(entry: entry),
+            if (gap.later.more > 0) CardNote(l.bank_gap_more('${gap.later.more}')),
+          ],
+        ],
+      );
+    }
+    return Container(
+      padding: const EdgeInsetsDirectional.only(start: SpaceTokens.s3, bottom: SpaceTokens.s2),
+      decoration: BoxDecoration(
+        border: BorderDirectional(start: BorderSide(color: context.colors.divider, width: 2)),
+      ),
+      child: body,
+    );
+  }
+}
+
+/// One entry: opens it in Transactions, on its account and day, where its actions are.
+class _GapRow extends ConsumerWidget {
+  const _GapRow({required this.entry});
+
+  final GapEntry entry;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final text = Theme.of(context).textTheme;
+    return InkWell(
+      onTap: () {
+        ref.read(ledgerFocusProvider.notifier).transaction = entry.transactionId;
+        context.go(Routes.transactions);
+      },
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 48),
+        child: Row(
+          spacing: SpaceTokens.s2,
+          children: [
+            // The payee above its date, so a large text size still shows the name.
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(entry.payeeName ?? context.l10n.transactions_noPayee),
+                  Text(
+                    context.date(entry.date),
+                    style: text.bodySmall?.copyWith(color: context.colors.muted),
+                  ),
+                ],
+              ),
+            ),
+            AmountText(entry.amount),
+          ],
+        ),
       ),
     );
   }

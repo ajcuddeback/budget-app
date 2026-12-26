@@ -144,9 +144,9 @@ describe('AccountsPage', () => {
 
   /** The side choice in the open dialog whose label reads [name]. */
   function side(fixture: ComponentFixture<AccountsPage>, name: string): HTMLInputElement {
-    const found = [...dialog(fixture).querySelectorAll<HTMLLabelElement>('label.side')].find(
-      (label) => label.textContent?.trim() === name,
-    );
+    const found = [
+      ...dialog(fixture).querySelectorAll<HTMLLabelElement>('label.two-way-option'),
+    ].find((label) => label.textContent?.trim() === name);
     const radio = found?.querySelector<HTMLInputElement>('input[type=radio]');
     if (!radio) {
       throw new Error(`no side named ${name}`);
@@ -155,7 +155,7 @@ describe('AccountsPage', () => {
   }
 
   function sideChosen(fixture: ComponentFixture<AccountsPage>): string | undefined {
-    return [...dialog(fixture).querySelectorAll<HTMLLabelElement>('label.side')]
+    return [...dialog(fixture).querySelectorAll<HTMLLabelElement>('label.two-way-option')]
       .find((label) => label.querySelector<HTMLInputElement>('input')?.checked)
       ?.textContent?.trim();
   }
@@ -306,6 +306,45 @@ describe('AccountsPage', () => {
     expect(root(full).querySelectorAll('button')).toHaveLength(1);
   });
 
+  it('puts each account’s actions behind one More actions menu, Delete marked apart', async () => {
+    const fixture = await render({ accounts: [CHASE, SAVINGS] });
+    const rowNamed = (name: string) =>
+      rows(fixture).find((row) => row.querySelector('.row-title')?.textContent?.includes(name))!;
+    const chase = rowNamed('Chase');
+    const savings = rowNamed('Savings');
+    for (const row of [chase, savings]) {
+      const menus = row.querySelectorAll('details');
+      expect(menus).toHaveLength(1);
+      expect(menus[0].querySelector('summary')?.textContent).toContain('More actions');
+      expect(menus[0].open).toBe(false);
+      // Nothing to press on the row itself but the menu's own button.
+      expect(Array.from(row.querySelectorAll('button')).every((b) => menus[0].contains(b))).toBe(
+        true,
+      );
+    }
+    const labels = (row: HTMLElement) =>
+      Array.from(row.querySelectorAll('.row-menu-item')).map((item) =>
+        item.textContent?.replace(/\s+/g, ' ').trim(),
+      );
+    expect(labels(savings)).toEqual([
+      'Import Savings',
+      'Edit Savings',
+      'Correct balance Savings',
+      'Archive Savings',
+      'Delete Savings',
+    ]);
+    const danger = chase.querySelector('.row-menu-item.is-danger');
+    expect(danger?.textContent).toContain('Delete');
+
+    // Picking an item shuts the menu and does what it says.
+    const menu = savings.querySelector('details') as HTMLDetailsElement;
+    menu.open = true;
+    buttonNamed(savings, 'Edit').click();
+    await settle(fixture);
+    expect(menu.open).toBe(false);
+    expect(dialog(fixture).textContent).toContain('Edit');
+  });
+
   it('says so when the server is holding more accounts than it sent', async () => {
     const fixture = await render({ accounts: [CHASE, SAVINGS], totalElements: 205 });
 
@@ -363,7 +402,7 @@ describe('AccountsPage', () => {
     await settle(fixture);
 
     expect(dialog(fixture).textContent).toContain('Owed when you started');
-    expect(sideChosen(fixture)).toBe('Owed');
+    expect(sideChosen(fixture)).toBe('I owe this');
     buttonNamed(dialog(fixture), 'Save account').click();
     await settle(fixture);
 
@@ -380,7 +419,7 @@ describe('AccountsPage', () => {
     await settle(fixture);
     const box = dialog(fixture).querySelector<HTMLInputElement>('#account-opening-balance');
     expect(box?.value).toBe('400');
-    expect(sideChosen(fixture)).toBe('Owed');
+    expect(sideChosen(fixture)).toBe('I owe this');
 
     typeInto(dialog(fixture), '#account-name', 'Chase Visa');
     buttonNamed(dialog(fixture), 'Save account').click();
@@ -396,8 +435,8 @@ describe('AccountsPage', () => {
     buttonNamed(root(fixture), 'Add your first account').click();
     await settle(fixture);
     typeInto(dialog(fixture), '#account-name', 'Current');
-    expect(sideChosen(fixture)).toBe('In the black');
-    side(fixture, 'Overdrawn').click();
+    expect(sideChosen(fixture)).toBe('Money in it');
+    side(fixture, 'Below zero (overdrawn)').click();
     await settle(fixture);
     typeInto(dialog(fixture), '#account-opening-balance', '35.20');
     await settle(fixture);
@@ -897,7 +936,7 @@ describe('AccountsPage', () => {
         await open(fixture);
 
         expect(dialog(fixture).textContent).toContain('Owed at the bank');
-        expect(sideChosen(fixture)).toBe('Owed');
+        expect(sideChosen(fixture)).toBe('I owe this');
         typeInto(dialog(fixture), '#correct-balance-stated', '523.10');
         typeInto(dialog(fixture), '#correct-balance-date', '2026-12-10');
         await wait(fixture);
@@ -930,7 +969,7 @@ describe('AccountsPage', () => {
           }),
         );
         await open(fixture);
-        side(fixture, 'In credit').click();
+        side(fixture, 'Card owes me').click();
         await settle(fixture);
         typeInto(dialog(fixture), '#correct-balance-stated', '12.50');
         typeInto(dialog(fixture), '#correct-balance-date', '2026-12-10');
@@ -949,7 +988,7 @@ describe('AccountsPage', () => {
         const fixture = await render({ accounts: [CHASE] });
         service.previewCorrection.mockReturnValue(of(CARD_PREVIEW));
         await open(fixture);
-        side(fixture, 'In credit').click();
+        side(fixture, 'Card owes me').click();
         await settle(fixture);
         typeInto(dialog(fixture), '#correct-balance-stated', '-400');
         typeInto(dialog(fixture), '#correct-balance-date', '2026-12-10');
@@ -957,7 +996,7 @@ describe('AccountsPage', () => {
 
         const box = dialog(fixture).querySelector<HTMLInputElement>('#correct-balance-stated');
         expect(box?.value).toBe('400');
-        expect(sideChosen(fixture)).toBe('Owed');
+        expect(sideChosen(fixture)).toBe('I owe this');
         expect(service.previewCorrection).toHaveBeenLastCalledWith('a1', {
           statedBalance: '-400',
           asOf: '2026-12-10',
@@ -971,8 +1010,8 @@ describe('AccountsPage', () => {
       await open(fixture);
 
       expect(dialog(fixture).textContent).toContain('Balance at the bank');
-      expect(sideChosen(fixture)).toBe('In the black');
-      side(fixture, 'Overdrawn').click();
+      expect(sideChosen(fixture)).toBe('Money in it');
+      side(fixture, 'Below zero (overdrawn)').click();
       await settle(fixture);
       typeInto(dialog(fixture), '#correct-balance-stated', '80');
       typeInto(dialog(fixture), '#correct-balance-date', '2026-12-10');
@@ -982,12 +1021,12 @@ describe('AccountsPage', () => {
         asOf: '2026-12-10',
       });
 
-      side(fixture, 'In the black').click();
+      side(fixture, 'Money in it').click();
 
       await settle(fixture);
       typeInto(dialog(fixture), '#correct-balance-stated', '-75');
       await wait(fixture);
-      expect(sideChosen(fixture)).toBe('Overdrawn');
+      expect(sideChosen(fixture)).toBe('Below zero (overdrawn)');
       expect(service.previewCorrection).toHaveBeenLastCalledWith('a2', {
         statedBalance: '-75',
         asOf: '2026-12-10',

@@ -10,6 +10,8 @@ import java.util.List;
  *     Null rather than a converted figure: ADR-0022 keeps conversion in the display layer, and a
  *     server-side total across currencies would be a number nobody could check. A single-account
  *     ledger always has one currency, which is the case the total is for
+ * @param tagTotal with a tag filter (#96), every matching row on every page summed; null without
+ *     one, when nothing matched, or when the rows mix currencies, for the reason above
  */
 public record TransactionPage(
         List<TransactionView> transactions,
@@ -17,4 +19,5 @@ public record TransactionPage(
         int page,
         int size,
         long totalElements,
-        int totalPages) {}
+        int totalPages,
+        Money tagTotal) {}

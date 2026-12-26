@@ -29,9 +29,11 @@ public interface PeriodLedgerRepository extends Repository<Transaction, UUID> {
     /**
      * A row that something in the plan already owns, so it is that item's money and not unplanned:
      * a bill payment, a debt payment, a goal contribution or withdrawal, an envelope entry, a
-     * paycheck, the sale of an asset (money in, and not income), or cash back a card earned (money
-     * in, and neither income nor a refund; #148). A <em>purchase</em> of an asset is deliberately
-     * not here: gold bought from checking leaves the account and is not free to spend.
+     * paycheck, the sale of an asset (money in, and not income), cash back a card earned (money in,
+     * and neither income nor a refund; #148), or money moved to or from an investment (#161: What's
+     * left counts it as its own term, {@code movedToInvestments}). A <em>purchase</em> of an asset
+     * is deliberately not here: gold bought from checking leaves the account and is not free to
+     * spend.
      */
     String OWNED =
             """
@@ -51,7 +53,9 @@ public interface PeriodLedgerRepository extends Repository<Transaction, UUID> {
              or exists (select 1 from Asset s
                         where s.householdId = :householdId and s.soldTransactionId = t.id)
              or exists (select 1 from CardCashBack k
-                        where k.householdId = :householdId and k.transactionId = t.id))
+                        where k.householdId = :householdId and k.transactionId = t.id)
+             or exists (select 1 from InvestmentMove v
+                        where v.householdId = :householdId and v.transactionId = t.id))
             """;
 
     /**
@@ -191,4 +195,26 @@ public interface PeriodLedgerRepository extends Repository<Transaction, UUID> {
             @Param("householdId") UUID householdId,
             @Param("currency") String currency,
             @Param("period") LocalDate period);
+
+    /**
+     * Money moved to investments in {@code [from, to]}, less what came back out of them, from the
+     * base currency's accounts (#161): positive when more went in. The rows' own amounts.
+     */
+    @Query(
+            """
+            select sum(-t.amount)
+            from InvestmentMove m
+            join Transaction t on t.id = m.transactionId
+            join Account a on a.id = t.accountId
+            where m.householdId = :householdId
+              and t.householdId = :householdId
+              and a.householdId = :householdId
+              and a.currency = :currency
+              and t.date >= :from and t.date <= :to
+            """)
+    Optional<BigDecimal> movedToInvestments(
+            @Param("householdId") UUID householdId,
+            @Param("currency") String currency,
+            @Param("from") LocalDate from,
+            @Param("to") LocalDate to);
 }

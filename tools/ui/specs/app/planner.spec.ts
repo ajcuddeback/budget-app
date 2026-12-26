@@ -15,6 +15,7 @@ import { expect, test } from '../../helpers/ui-test.js';
  *   version. A stale version and a gone target are each said in a few words.
  * - **A viewer sees every figure and no control that writes.**
  * - **A 429 keeps the figures on screen** and says when to try again.
+ * - **The month first** (#91), then the next 12 months (#86), then the changes.
  *
  * Everything runs on the frozen demo day, 20 August 2026, so next month is September 2026. The
  * figures come from `fixtures/planner.ts`, a shape fixture; nothing here pins the application's
@@ -30,6 +31,9 @@ async function open(page: Page, path: string): Promise<void> {
 
 const region = (page: Page, name: string) => page.getByRole('region', { name, exact: true });
 const dialog = (page: Page) => page.getByRole('dialog');
+/** The one-month table; the 12-month run (#86) has a table of its own. */
+const monthTable = (page: Page) =>
+  page.getByRole('region', { name: 'One month', exact: true }).getByRole('table');
 const monthPicker = (page: Page) => page.getByRole('combobox', { name: 'Month', exact: true });
 
 for (const theme of ['light', 'dark'] as const) {
@@ -84,7 +88,7 @@ for (const theme of ['light', 'dark'] as const) {
       });
       // Nothing changed yet, so the scenario is the real plan.
       await expect(page.getByText('No changes yet. This matches your real plan.')).toBeVisible();
-      await expect(page.getByRole('table').getByText('No change').first()).toBeVisible();
+      await expect(monthTable(page).getByText('No change').first()).toBeVisible();
 
       await ui.shot(`planner-new-scenario-${theme}`);
       expect(await ui.a11y(`new scenario, ${theme}`)).toBe(0);
@@ -146,7 +150,7 @@ for (const theme of ['light', 'dark'] as const) {
       // Opens on next month.
       await expect(monthPicker(page)).toHaveValue('2026-09');
 
-      const table = page.getByRole('table');
+      const table = monthTable(page);
       const left = table.getByRole('row', { name: /What's left/ });
       await expect(left).toContainText('$445.00');
       await expect(left).toContainText('$970.00');
@@ -156,14 +160,17 @@ for (const theme of ['light', 'dark'] as const) {
 
       const bills = region(page, 'Bills');
       await expect(bills.getByText('Car loan').locator('..').getByText('Added')).toBeVisible();
-      await expect(bills.getByText('Rent').locator('..').getByText('Changed')).toBeVisible();
+      // Rent changed in the real plan since: its line says what the Changes list says (#91).
+      await expect(bills.getByText('Rent').locator('..').getByText('Needs a look')).toBeVisible();
       await expect(bills.getByText('Gym').locator('..').getByText('Removed')).toBeVisible();
       await expect(
         bills.getByText('Old streaming').locator('..').getByText('Needs a look'),
       ).toBeVisible();
       await expect(region(page, 'Income').getByText('Added')).toBeVisible();
       // One short line for the future-month rule.
-      await expect(page.getByText("Later months still count today's unpaid debts.")).toBeVisible();
+      await expect(
+        page.getByText('A debt your plan pays off before this month is left out, with its bill.'),
+      ).toBeVisible();
       // A change whose real item moved says so, and keeps its value.
       await expect(
         page.getByText('Rent changed in your real plan. The scenario keeps its value.'),
@@ -192,7 +199,9 @@ for (const theme of ['light', 'dark'] as const) {
         .poll(() => calls.filter((c) => c.path.endsWith('/comparison')).length)
         .toBeGreaterThan(1);
       // This month carries no note: only a later month does.
-      await expect(page.getByText("Later months still count today's unpaid debts.")).toHaveCount(0);
+      await expect(
+        page.getByText('A debt your plan pays off before this month is left out, with its bill.'),
+      ).toHaveCount(0);
       await ui.shot(`planner-this-month-${theme}`);
       ui.noErrors();
     });
@@ -435,7 +444,7 @@ for (const theme of ['light', 'dark'] as const) {
       await expect(roof).toContainText('Scenario $75.00');
       await expect(roof).not.toContainText('Paused from');
       await expect(roof).toContainText('Pauses from October 2026.');
-      await expect(page.getByText('Change Japan\'s monthly amount')).toBeVisible();
+      await expect(page.getByText("Change Japan's monthly amount")).toBeVisible();
       await expect(page.getByText('Pause goal Roof')).toBeVisible();
       await ui.shot(`planner-goal-lines-${theme}`);
       expect(await ui.a11y(`goal lines, ${theme}`)).toBe(0);
@@ -452,7 +461,9 @@ for (const theme of ['light', 'dark'] as const) {
       // A goal has no Remove: only a month and an amount, and 0 pauses it.
       await expect(goals.getByRole('button', { name: /^Remove/ })).toHaveCount(0);
       await goals.getByRole('button', { name: 'Edit Japan' }).click();
-      await expect(dialog(page).getByRole('heading', { name: "Change Japan's monthly amount" })).toBeVisible();
+      await expect(
+        dialog(page).getByRole('heading', { name: "Change Japan's monthly amount" }),
+      ).toBeVisible();
       await expect(dialog(page)).toContainText("Scenario: your real budget won't change.");
       await expect(dialog(page)).toContainText('Enter 0 to pause the goal from that month.');
       await dialog(page).getByLabel('Monthly amount').fill('0');
@@ -489,11 +500,13 @@ for (const theme of ['light', 'dark'] as const) {
         targetVersion: 2,
         today: '2026-08-20',
       });
-      await expect(page.getByText('Applied. Japan is now $60.00 a month from September 2026.')).toBeVisible();
+      await expect(
+        page.getByText('Applied. Japan is now $60.00 a month from September 2026.'),
+      ).toBeVisible();
       // The real column moved to meet the scenario's.
-      await expect(region(page, 'Goals').getByRole('listitem').filter({ hasText: 'Japan' })).toContainText(
-        'Real $60.00',
-      );
+      await expect(
+        region(page, 'Goals').getByRole('listitem').filter({ hasText: 'Japan' }),
+      ).toContainText('Real $60.00');
       ui.noErrors();
     });
 
@@ -552,10 +565,38 @@ for (const theme of ['light', 'dark'] as const) {
       ui.noErrors();
     });
 
+    test('opens on the month, then the next 12 months, then the changes (#86, #91)', async ({
+      page,
+      ui,
+    }) => {
+      await mockApi(page, { session: 'owner', planner: 'demo' });
+      await page.setViewportSize({ width: 1280, height: 720 });
+      await open(page, '/planner/scn-0002');
+
+      const headings = page.getByRole('heading', { level: 2 });
+      await expect(headings).toHaveText(['One month', 'Next 12 months', 'Changes']);
+      // At 1280 by 720 the month's figures are what is on screen first.
+      await expect(monthTable(page)).toBeInViewport();
+
+      const run = region(page, 'Next 12 months');
+      await expect(run.getByRole('row')).toHaveCount(13);
+      await expect(run.getByRole('row').nth(1)).toContainText('September 2026');
+      await expect(run.getByRole('row').nth(12)).toContainText('August 2027');
+      await expect(run).toContainText('more left');
+      // A chart with its words: each line says where it starts and ends.
+      await expect(run.getByRole('img')).toBeVisible();
+      await ui.shot(`planner-run-${theme}`);
+      await run.scrollIntoViewIfNeeded();
+      await ui.shot(`planner-run-table-${theme}`);
+      expect(await ui.a11y(`planner run, ${theme}`)).toBe(0);
+      await ui.noOverflow();
+      ui.noErrors();
+    });
+
     test('keeps the figures and says when to try again on a 429', async ({ page, ui }) => {
       await mockApi(page, { session: 'owner', planner: 'demo' });
       await open(page, '/planner/scn-0002');
-      await expect(page.getByRole('table')).toContainText('$970.00');
+      await expect(monthTable(page)).toContainText('$970.00');
 
       await page.route('**/api/scenarios/*/comparison*', (route) =>
         route.fulfill({
@@ -571,9 +612,11 @@ for (const theme of ['light', 'dark'] as const) {
       );
       await monthPicker(page).selectOption('2026-10');
 
-      await expect(page.getByRole('alert')).toContainText('Too many attempts. Wait');
+      await expect(region(page, 'One month').getByRole('alert')).toContainText(
+        'Too many attempts. Wait',
+      );
       // The last good figures stay on screen, and there is a way to try again.
-      await expect(page.getByRole('table')).toContainText('$970.00');
+      await expect(monthTable(page)).toContainText('$970.00');
       await expect(page.getByRole('button', { name: 'Try again' })).toBeVisible();
       await ui.shot(`planner-rate-limited-${theme}`);
       expect(await ui.a11y(`rate limited, ${theme}`)).toBe(0);
@@ -619,7 +662,7 @@ for (const theme of ['light', 'dark'] as const) {
     test('reads every figure and every change, and can change none', async ({ page, ui }) => {
       await open(page, '/planner/scn-0002');
 
-      await expect(page.getByRole('table')).toContainText('+$525.00 more left');
+      await expect(monthTable(page)).toContainText('+$525.00 more left');
       await expect(page.getByText('You can look, not change.')).toBeVisible();
       await expect(page.getByText('Change bill Rent')).toBeVisible();
       for (const name of [/^Add/, /^Edit/, /^Remove/, /^Undo/, /^Apply/, /^Rename/, /^Put back/]) {

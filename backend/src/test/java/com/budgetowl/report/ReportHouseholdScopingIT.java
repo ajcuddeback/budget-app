@@ -161,8 +161,9 @@ class ReportHouseholdScopingIT extends PersistenceTestBase {
     @Test
     void aSecondHouseholdWithTheSameNamesMonthsAndCurrencyChangesNoFigure() {
         // given: this household's reports, read before anyone else exists
-        String incomeBefore = render(reports.incomeAndSpending(ours.owner, JULY, AUGUST));
-        String spendingBefore = render(reports.spendingByCategory(ours.owner, AUGUST, AUGUST));
+        String incomeBefore = render(reports.incomeAndSpending(ours.owner, JULY, AUGUST, null));
+        String spendingBefore =
+                render(reports.spendingByCategory(ours.owner, AUGUST, AUGUST, null));
 
         // when: a second household with the same category names, the same months, the same
         // currency, and different figures
@@ -170,11 +171,11 @@ class ReportHouseholdScopingIT extends PersistenceTestBase {
         seedLedger(theirs, "7");
 
         // then: to the last digit
-        assertThat(render(reports.incomeAndSpending(ours.owner, JULY, AUGUST)))
+        assertThat(render(reports.incomeAndSpending(ours.owner, JULY, AUGUST, null)))
                 .isEqualTo(incomeBefore);
-        assertThat(render(reports.spendingByCategory(ours.owner, AUGUST, AUGUST)))
+        assertThat(render(reports.spendingByCategory(ours.owner, AUGUST, AUGUST, null)))
                 .isEqualTo(spendingBefore);
-        assertThat(render(reports.incomeAndSpending(theirs.owner, JULY, AUGUST)))
+        assertThat(render(reports.incomeAndSpending(theirs.owner, JULY, AUGUST, null)))
                 .as("and theirs is really there, and different")
                 .isNotEqualTo(incomeBefore);
     }
@@ -184,8 +185,9 @@ class ReportHouseholdScopingIT extends PersistenceTestBase {
         // given: both households, and this household's reports before anything crosses
         transaction.executeWithoutResult(status -> seedHousehold(theirs, "Hopper", "grace"));
         seedLedger(theirs, "7");
-        String incomeBefore = render(reports.incomeAndSpending(ours.owner, AUGUST, AUGUST));
-        String spendingBefore = render(reports.spendingByCategory(ours.owner, AUGUST, AUGUST));
+        String incomeBefore = render(reports.incomeAndSpending(ours.owner, AUGUST, AUGUST, null));
+        String spendingBefore =
+                render(reports.spendingByCategory(ours.owner, AUGUST, AUGUST, null));
 
         // when: the database's own cross-household guards are lifted, and one row per predicate
         // is written that only that predicate can keep out
@@ -220,9 +222,9 @@ class ReportHouseholdScopingIT extends PersistenceTestBase {
         transactionRow(ours.household, ours.account, nested, "2026-07-10", "-4600.0000");
 
         // then: nothing moved
-        assertThat(render(reports.incomeAndSpending(ours.owner, AUGUST, AUGUST)))
+        assertThat(render(reports.incomeAndSpending(ours.owner, AUGUST, AUGUST, null)))
                 .isEqualTo(incomeBefore);
-        assertThat(render(reports.spendingByCategory(ours.owner, AUGUST, AUGUST)))
+        assertThat(render(reports.spendingByCategory(ours.owner, AUGUST, AUGUST, null)))
                 .as("and no name of theirs is printed in our tree")
                 .isEqualTo(spendingBefore)
                 .doesNotContain("Hopper");

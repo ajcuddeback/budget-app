@@ -27,7 +27,7 @@ import org.testcontainers.containers.PostgreSQLContainer;
 @SpringBootTest
 class EnvelopeEntryDateUpgradeIT {
 
-    private static final PostgreSQLContainer<?> POSTGRES = PayoffPlanExtraUpgradeIT.container();
+    private static final PostgreSQLContainer<?> POSTGRES = UpgradeDatabase.container();
 
     private static final UUID OWNER = UUID.fromString("00000000-0000-0000-0000-0000000000a1");
     private static final UUID DEMO = UUID.fromString("00000000-0000-0000-0000-0000000000b1");
@@ -46,11 +46,11 @@ class EnvelopeEntryDateUpgradeIT {
 
     static {
         POSTGRES.start();
-        PayoffPlanExtraUpgradeIT.migrate(POSTGRES, "45");
-        try (Connection owner = PayoffPlanExtraUpgradeIT.connect(POSTGRES)) {
+        UpgradeDatabase.migrate(POSTGRES, "45");
+        try (Connection owner = UpgradeDatabase.connect(POSTGRES)) {
             owner.setAutoCommit(false);
-            PayoffPlanExtraUpgradeIT.household(owner, OWNER, "ada@example.com", DEMO, "Demo");
-            PayoffPlanExtraUpgradeIT.update(
+            UpgradeDatabase.household(owner, OWNER, "ada@example.com", DEMO, "Demo");
+            UpgradeDatabase.update(
                     owner,
                     "INSERT INTO accounts (id, household_id, name, type, currency,"
                             + " opening_balance) VALUES (?, ?, 'Everyday', 'CHECKING', 'USD', 0)",
@@ -143,7 +143,7 @@ class EnvelopeEntryDateUpgradeIT {
 
     private static void envelope(Connection connection, UUID id, String period)
             throws SQLException {
-        PayoffPlanExtraUpgradeIT.update(
+        UpgradeDatabase.update(
                 connection,
                 "INSERT INTO envelopes (id, household_id, name, period, amount)"
                         + " VALUES (?, ?, 'Groceries', ?::date, 400)",
@@ -167,7 +167,7 @@ class EnvelopeEntryDateUpgradeIT {
             boolean entryEditedLast)
             throws SQLException {
         UUID transaction = UUID.randomUUID();
-        PayoffPlanExtraUpgradeIT.update(
+        UpgradeDatabase.update(
                 connection,
                 "INSERT INTO transactions (id, household_id, account_id, date, amount, updated_at)"
                         + " VALUES (?, ?, ?, ?::date, ?::numeric, '2026-11-30T10:00:00Z')",
@@ -176,7 +176,7 @@ class EnvelopeEntryDateUpgradeIT {
                 ACCOUNT,
                 transactionDate,
                 transactionAmount);
-        PayoffPlanExtraUpgradeIT.update(
+        UpgradeDatabase.update(
                 connection,
                 "INSERT INTO envelope_entries (id, household_id, envelope_id, date, amount,"
                         + " source, transaction_id, updated_at)"

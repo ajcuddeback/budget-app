@@ -92,6 +92,13 @@ public class InstanceSettings {
     private boolean calendarFeedsEnabled;
 
     /**
+     * Bank connections (V84, ADR-0077). Off until the administrator turns them on; V84 turned it on
+     * for an instance that already had a connection.
+     */
+    @Column(name = "bank_connections_enabled", nullable = false)
+    private boolean bankConnectionsEnabled;
+
+    /**
      * Notifications to members' own ntfy topics and webhooks (V79, ADR-0074). Off until turned on.
      */
     @Column(name = "notifications_enabled", nullable = false)
@@ -341,6 +348,18 @@ public class InstanceSettings {
         this.calendarFeedsEnabled = allowed;
     }
 
+    public boolean isBankConnectionsEnabled() {
+        return bankConnectionsEnabled;
+    }
+
+    /**
+     * Whether bank connections may talk to the bank (ADR-0077). Whether the instance key exists is
+     * the caller's to check. Off keeps every connection, link and synced row.
+     */
+    public void allowBankConnections(boolean allowed) {
+        this.bankConnectionsEnabled = allowed;
+    }
+
     public String timeZone() {
         return timeZone;
     }
@@ -406,6 +425,8 @@ public class InstanceSettings {
                 + notificationsLanHosts.length
                 + ", calendarFeedsEnabled="
                 + calendarFeedsEnabled
+                + ", bankConnectionsEnabled="
+                + bankConnectionsEnabled
                 + "]";
     }
 }

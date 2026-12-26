@@ -19,7 +19,8 @@ record BankSyncPlan(
         Secret credential,
         FetchWindow window,
         Instant claimedAt,
-        List<PlannedLink> links) {
+        List<PlannedLink> links,
+        Instant countedAt) {
 
     record PlannedLink(UUID linkId, UUID accountId, LocalDate syncFrom) {}
 

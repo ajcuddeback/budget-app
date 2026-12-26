@@ -280,6 +280,22 @@ public class BillOccurrence implements HouseholdOwned {
     }
 
     /**
+     * Undoes {@link #fillTransaction}: the link goes and the amount is put back at what it was paid
+     * at, so the occurrence is "Paid, no transaction" again, as a person left it (ADR-0045: undo
+     * removes only what it did). The status, source and paid date were never changed by the fill.
+     */
+    public void unfill(BigDecimal paidBefore) {
+        if (status != OccurrenceStatus.PAID || transactionId == null || recordedTransaction) {
+            throw new IllegalStateException("only a paid occurrence with a linked row is unfilled");
+        }
+        if (paidBefore == null || paidBefore.signum() < 0) {
+            throw new IllegalArgumentException("a paid amount cannot be negative");
+        }
+        this.actualAmount = paidBefore;
+        this.transactionId = null;
+    }
+
+    /**
      * A card payment paid this bill's debt: marked paid automatically, and remembered, so undoing
      * the card payment can return it to unpaid (and only while it is still this).
      */

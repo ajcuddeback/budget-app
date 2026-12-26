@@ -211,15 +211,15 @@ public final class PlanLinkResponses {
      * @param debtPrompt the client asks whether to record a payment on the bill's debt
      * @param existingPayment a payment already logged on that debt this month, or null
      */
-    record BillTransactionCandidatesResponse(
+    record TransactionCandidatesResponse(
             String currency,
             List<TransactionCandidateResponse> transactions,
             boolean truncated,
             boolean debtPrompt,
             ExistingPaymentResponse existingPayment) {
 
-        static BillTransactionCandidatesResponse of(TransactionPicks view) {
-            return new BillTransactionCandidatesResponse(
+        static TransactionCandidatesResponse of(TransactionPicks view) {
+            return new TransactionCandidatesResponse(
                     view.currency(),
                     view.transactions().stream().map(TransactionCandidateResponse::of).toList(),
                     view.truncated(),
@@ -229,13 +229,15 @@ public final class PlanLinkResponses {
 
         @Override
         public String toString() {
-            return "BillTransactionCandidatesResponse[count=" + transactions.size() + "]";
+            return "TransactionCandidatesResponse[count=" + transactions.size() + "]";
         }
     }
 
     /**
      * @param amount signed, as in the ledger: negative is money out
      * @param daysFromDue negative before the due date, positive after
+     * @param suggestedBy {@code RULE_MATCH} or {@code NAME_MATCH} on the one row that looks like
+     *     the payment (#115), else null
      */
     record TransactionCandidateResponse(
             UUID id,
@@ -245,7 +247,8 @@ public final class PlanLinkResponses {
             BigDecimal amount,
             String currency,
             String payeeName,
-            int daysFromDue) {
+            int daysFromDue,
+            SuggestedBy suggestedBy) {
 
         static TransactionCandidateResponse of(TransactionPick view) {
             return new TransactionCandidateResponse(
@@ -256,7 +259,8 @@ public final class PlanLinkResponses {
                     view.amount().amount(),
                     view.amount().currency().getCurrencyCode(),
                     view.payeeName(),
-                    view.daysFromDue());
+                    view.daysFromDue(),
+                    view.suggestedBy());
         }
 
         @Override

@@ -312,7 +312,9 @@
       "page" : 0,
       "size" : 50,
       "totalElements" : 0,
-      "totalPages" : 0
+      "totalPages" : 0,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null
     }
   }, {
     "state" : "household",
@@ -451,7 +453,8 @@
           "goalWithdrawals" : "0.0000",
           "notCounted" : [ ]
         }
-      }
+      },
+      "movedToInvestments" : "0.0000"
     }
   }, {
     "state" : "household",
@@ -925,7 +928,9 @@
       "page" : 0,
       "size" : 50,
       "totalElements" : 0,
-      "totalPages" : 0
+      "totalPages" : 0,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null
     }
   }, {
     "state" : "household",
@@ -1064,7 +1069,8 @@
           "goalWithdrawals" : "0.0000",
           "notCounted" : [ ]
         }
-      }
+      },
+      "movedToInvestments" : "0.0000"
     }
   }, {
     "state" : "household",
@@ -1538,7 +1544,9 @@
       "page" : 0,
       "size" : 50,
       "totalElements" : 0,
-      "totalPages" : 0
+      "totalPages" : 0,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null
     }
   }, {
     "state" : "household",
@@ -1677,7 +1685,8 @@
           "goalWithdrawals" : "0.0000",
           "notCounted" : [ ]
         }
-      }
+      },
+      "movedToInvestments" : "0.0000"
     }
   }, {
     "state" : "household",
@@ -1914,8 +1923,11 @@
       "vinLookupSource" : "vin-lookup.invalid",
       "notificationsEnabled" : false,
       "notificationsLanHosts" : [ ],
-      "notificationsConfigured" : false,
-      "calendarFeedsEnabled" : false
+      "notificationsConfigured" : true,
+      "calendarFeedsEnabled" : false,
+      "bankConnectionsEnabled" : false,
+      "bankConnectionsConfigured" : true,
+      "bankConnectionsWarnings" : [ ]
     }
   }, {
     "state" : "household",
@@ -2113,7 +2125,9 @@
       "thresholds" : {
         "backupStaleAfterHours" : 48,
         "diskFreeWarningPercent" : 10
-      }
+      },
+      "connectionsKeySource" : "ENVIRONMENT",
+      "connectionsKeyWarnings" : [ ]
     }
   }, {
     "state" : "household",
@@ -2160,8 +2174,11 @@
       "vinLookupSource" : "vin-lookup.invalid",
       "notificationsEnabled" : false,
       "notificationsLanHosts" : [ ],
-      "notificationsConfigured" : false,
-      "calendarFeedsEnabled" : false
+      "notificationsConfigured" : true,
+      "calendarFeedsEnabled" : false,
+      "bankConnectionsEnabled" : false,
+      "bankConnectionsConfigured" : true,
+      "bankConnectionsWarnings" : [ ]
     },
     "then" : "zone-from-device"
   }, {
@@ -2196,8 +2213,11 @@
       "vinLookupSource" : "vin-lookup.invalid",
       "notificationsEnabled" : false,
       "notificationsLanHosts" : [ ],
-      "notificationsConfigured" : false,
-      "calendarFeedsEnabled" : false
+      "notificationsConfigured" : true,
+      "calendarFeedsEnabled" : false,
+      "bankConnectionsEnabled" : false,
+      "bankConnectionsConfigured" : true,
+      "bankConnectionsWarnings" : [ ]
     }
   }, {
     "state" : "zone-from-device",
@@ -2498,7 +2518,9 @@
       "page" : 0,
       "size" : 50,
       "totalElements" : 0,
-      "totalPages" : 0
+      "totalPages" : 0,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null
     }
   }, {
     "state" : "zone-from-device",
@@ -2637,7 +2659,8 @@
           "goalWithdrawals" : "0.0000",
           "notCounted" : [ ]
         }
-      }
+      },
+      "movedToInvestments" : "0.0000"
     }
   }, {
     "state" : "zone-from-device",
@@ -2789,8 +2812,11 @@
       "vinLookupSource" : "vin-lookup.invalid",
       "notificationsEnabled" : false,
       "notificationsLanHosts" : [ ],
-      "notificationsConfigured" : false,
-      "calendarFeedsEnabled" : false
+      "notificationsConfigured" : true,
+      "calendarFeedsEnabled" : false,
+      "bankConnectionsEnabled" : false,
+      "bankConnectionsConfigured" : true,
+      "bankConnectionsWarnings" : [ ]
     }
   }, {
     "state" : "zone-from-device",
@@ -2859,8 +2885,11 @@
       "vinLookupSource" : "vin-lookup.invalid",
       "notificationsEnabled" : false,
       "notificationsLanHosts" : [ ],
-      "notificationsConfigured" : false,
-      "calendarFeedsEnabled" : false
+      "notificationsConfigured" : true,
+      "calendarFeedsEnabled" : false,
+      "bankConnectionsEnabled" : false,
+      "bankConnectionsConfigured" : true,
+      "bankConnectionsWarnings" : [ ]
     },
     "then" : "zone-picked"
   }, {
@@ -2895,8 +2924,11 @@
       "vinLookupSource" : "vin-lookup.invalid",
       "notificationsEnabled" : false,
       "notificationsLanHosts" : [ ],
-      "notificationsConfigured" : false,
-      "calendarFeedsEnabled" : false
+      "notificationsConfigured" : true,
+      "calendarFeedsEnabled" : false,
+      "bankConnectionsEnabled" : false,
+      "bankConnectionsConfigured" : true,
+      "bankConnectionsWarnings" : [ ]
     }
   }, {
     "state" : "zone-picked",
@@ -3197,7 +3229,9 @@
       "page" : 0,
       "size" : 50,
       "totalElements" : 0,
-      "totalPages" : 0
+      "totalPages" : 0,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null
     }
   }, {
     "state" : "zone-picked",
@@ -3336,7 +3370,8 @@
           "goalWithdrawals" : "0.0000",
           "notCounted" : [ ]
         }
-      }
+      },
+      "movedToInvestments" : "0.0000"
     }
   }, {
     "state" : "zone-picked",
@@ -3488,8 +3523,11 @@
       "vinLookupSource" : "vin-lookup.invalid",
       "notificationsEnabled" : false,
       "notificationsLanHosts" : [ ],
-      "notificationsConfigured" : false,
-      "calendarFeedsEnabled" : false
+      "notificationsConfigured" : true,
+      "calendarFeedsEnabled" : false,
+      "bankConnectionsEnabled" : false,
+      "bankConnectionsConfigured" : true,
+      "bankConnectionsWarnings" : [ ]
     }
   }, {
     "state" : "zone-picked",
@@ -3829,7 +3867,9 @@
       "page" : 0,
       "size" : 50,
       "totalElements" : 0,
-      "totalPages" : 0
+      "totalPages" : 0,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null
     }
   }, {
     "state" : "health-attention",
@@ -3968,7 +4008,8 @@
           "goalWithdrawals" : "0.0000",
           "notCounted" : [ ]
         }
-      }
+      },
+      "movedToInvestments" : "0.0000"
     }
   }, {
     "state" : "health-attention",
@@ -4120,8 +4161,11 @@
       "vinLookupSource" : "vin-lookup.invalid",
       "notificationsEnabled" : false,
       "notificationsLanHosts" : [ ],
-      "notificationsConfigured" : false,
-      "calendarFeedsEnabled" : false
+      "notificationsConfigured" : true,
+      "calendarFeedsEnabled" : false,
+      "bankConnectionsEnabled" : false,
+      "bankConnectionsConfigured" : true,
+      "bankConnectionsWarnings" : [ ]
     }
   }, {
     "state" : "health-attention",
@@ -4327,7 +4371,9 @@
       "thresholds" : {
         "backupStaleAfterHours" : 48,
         "diskFreeWarningPercent" : 10
-      }
+      },
+      "connectionsKeySource" : "ENVIRONMENT",
+      "connectionsKeyWarnings" : [ ]
     }
   }, {
     "state" : "health-none",
@@ -4613,7 +4659,9 @@
       "page" : 0,
       "size" : 50,
       "totalElements" : 0,
-      "totalPages" : 0
+      "totalPages" : 0,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null
     }
   }, {
     "state" : "health-none",
@@ -4752,7 +4800,8 @@
           "goalWithdrawals" : "0.0000",
           "notCounted" : [ ]
         }
-      }
+      },
+      "movedToInvestments" : "0.0000"
     }
   }, {
     "state" : "health-none",
@@ -4904,8 +4953,11 @@
       "vinLookupSource" : "vin-lookup.invalid",
       "notificationsEnabled" : false,
       "notificationsLanHosts" : [ ],
-      "notificationsConfigured" : false,
-      "calendarFeedsEnabled" : false
+      "notificationsConfigured" : true,
+      "calendarFeedsEnabled" : false,
+      "bankConnectionsEnabled" : false,
+      "bankConnectionsConfigured" : true,
+      "bankConnectionsWarnings" : [ ]
     }
   }, {
     "state" : "health-none",
@@ -5099,7 +5151,9 @@
       "thresholds" : {
         "backupStaleAfterHours" : 48,
         "diskFreeWarningPercent" : 10
-      }
+      },
+      "connectionsKeySource" : "ENVIRONMENT",
+      "connectionsKeyWarnings" : [ ]
     }
   }, {
     "state" : "health-failed",
@@ -5385,7 +5439,9 @@
       "page" : 0,
       "size" : 50,
       "totalElements" : 0,
-      "totalPages" : 0
+      "totalPages" : 0,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null
     }
   }, {
     "state" : "health-failed",
@@ -5524,7 +5580,8 @@
           "goalWithdrawals" : "0.0000",
           "notCounted" : [ ]
         }
-      }
+      },
+      "movedToInvestments" : "0.0000"
     }
   }, {
     "state" : "health-failed",
@@ -5676,8 +5733,11 @@
       "vinLookupSource" : "vin-lookup.invalid",
       "notificationsEnabled" : false,
       "notificationsLanHosts" : [ ],
-      "notificationsConfigured" : false,
-      "calendarFeedsEnabled" : false
+      "notificationsConfigured" : true,
+      "calendarFeedsEnabled" : false,
+      "bankConnectionsEnabled" : false,
+      "bankConnectionsConfigured" : true,
+      "bankConnectionsWarnings" : [ ]
     }
   }, {
     "state" : "health-failed",
@@ -5882,7 +5942,9 @@
       "thresholds" : {
         "backupStaleAfterHours" : 48,
         "diskFreeWarningPercent" : 10
-      }
+      },
+      "connectionsKeySource" : "ENVIRONMENT",
+      "connectionsKeyWarnings" : [ ]
     }
   }, {
     "state" : "household",
@@ -6374,7 +6436,9 @@
       "page" : 0,
       "size" : 50,
       "totalElements" : 0,
-      "totalPages" : 0
+      "totalPages" : 0,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null
     }
   }, {
     "state" : "renamed",
@@ -6513,7 +6577,8 @@
           "goalWithdrawals" : "0.0000",
           "notCounted" : [ ]
         }
-      }
+      },
+      "movedToInvestments" : "0.0000"
     }
   }, {
     "state" : "renamed",
@@ -7025,7 +7090,9 @@
       "page" : 0,
       "size" : 50,
       "totalElements" : 0,
-      "totalPages" : 0
+      "totalPages" : 0,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null
     }
   }, {
     "state" : "prefs-saved",
@@ -7164,7 +7231,8 @@
           "goalWithdrawals" : "0.0000",
           "notCounted" : [ ]
         }
-      }
+      },
+      "movedToInvestments" : "0.0000"
     }
   }, {
     "state" : "prefs-saved",
@@ -7336,8 +7404,11 @@
       "vinLookupSource" : "vin-lookup.invalid",
       "notificationsEnabled" : false,
       "notificationsLanHosts" : [ ],
-      "notificationsConfigured" : false,
-      "calendarFeedsEnabled" : true
+      "notificationsConfigured" : true,
+      "calendarFeedsEnabled" : true,
+      "bankConnectionsEnabled" : false,
+      "bankConnectionsConfigured" : true,
+      "bankConnectionsWarnings" : [ ]
     },
     "then" : "calendar-on"
   }, {
@@ -7372,8 +7443,11 @@
       "vinLookupSource" : "vin-lookup.invalid",
       "notificationsEnabled" : false,
       "notificationsLanHosts" : [ ],
-      "notificationsConfigured" : false,
-      "calendarFeedsEnabled" : true
+      "notificationsConfigured" : true,
+      "calendarFeedsEnabled" : true,
+      "bankConnectionsEnabled" : false,
+      "bankConnectionsConfigured" : true,
+      "bankConnectionsWarnings" : [ ]
     }
   }, {
     "state" : "calendar-on",
@@ -7674,7 +7748,9 @@
       "page" : 0,
       "size" : 50,
       "totalElements" : 0,
-      "totalPages" : 0
+      "totalPages" : 0,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null
     }
   }, {
     "state" : "calendar-on",
@@ -7813,7 +7889,8 @@
           "goalWithdrawals" : "0.0000",
           "notCounted" : [ ]
         }
-      }
+      },
+      "movedToInvestments" : "0.0000"
     }
   }, {
     "state" : "calendar-on",
@@ -8229,7 +8306,9 @@
       "page" : 0,
       "size" : 50,
       "totalElements" : 0,
-      "totalPages" : 0
+      "totalPages" : 0,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null
     }
   }, {
     "state" : "calendar-made",
@@ -8368,7 +8447,8 @@
           "goalWithdrawals" : "0.0000",
           "notCounted" : [ ]
         }
-      }
+      },
+      "movedToInvestments" : "0.0000"
     }
   }, {
     "state" : "calendar-made",
@@ -8843,7 +8923,9 @@
       "page" : 0,
       "size" : 50,
       "totalElements" : 0,
-      "totalPages" : 0
+      "totalPages" : 0,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null
     }
   }, {
     "state" : "grace-owner",
@@ -8982,7 +9064,8 @@
           "goalWithdrawals" : "0.0000",
           "notCounted" : [ ]
         }
-      }
+      },
+      "movedToInvestments" : "0.0000"
     }
   }, {
     "state" : "grace-owner",
@@ -9523,7 +9606,9 @@
       "page" : 0,
       "size" : 50,
       "totalElements" : 0,
-      "totalPages" : 0
+      "totalPages" : 0,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null
     }
   }, {
     "state" : "grace-demoted",
@@ -9662,7 +9747,8 @@
           "goalWithdrawals" : "0.0000",
           "notCounted" : [ ]
         }
-      }
+      },
+      "movedToInvestments" : "0.0000"
     }
   }, {
     "state" : "grace-demoted",
@@ -9941,8 +10027,11 @@
       "vinLookupSource" : "vin-lookup.invalid",
       "notificationsEnabled" : false,
       "notificationsLanHosts" : [ ],
-      "notificationsConfigured" : false,
-      "calendarFeedsEnabled" : false
+      "notificationsConfigured" : true,
+      "calendarFeedsEnabled" : false,
+      "bankConnectionsEnabled" : false,
+      "bankConnectionsConfigured" : true,
+      "bankConnectionsWarnings" : [ ]
     },
     "then" : "registration-open"
   }, {
@@ -9977,8 +10066,11 @@
       "vinLookupSource" : "vin-lookup.invalid",
       "notificationsEnabled" : false,
       "notificationsLanHosts" : [ ],
-      "notificationsConfigured" : false,
-      "calendarFeedsEnabled" : false
+      "notificationsConfigured" : true,
+      "calendarFeedsEnabled" : false,
+      "bankConnectionsEnabled" : false,
+      "bankConnectionsConfigured" : true,
+      "bankConnectionsWarnings" : [ ]
     }
   }, {
     "state" : "registration-open",
@@ -10033,8 +10125,11 @@
       "vinLookupSource" : "vin-lookup.invalid",
       "notificationsEnabled" : false,
       "notificationsLanHosts" : [ ],
-      "notificationsConfigured" : false,
-      "calendarFeedsEnabled" : false
+      "notificationsConfigured" : true,
+      "calendarFeedsEnabled" : false,
+      "bankConnectionsEnabled" : false,
+      "bankConnectionsConfigured" : true,
+      "bankConnectionsWarnings" : [ ]
     },
     "then" : "oidc-on"
   }, {
@@ -10321,7 +10416,9 @@
       "page" : 0,
       "size" : 50,
       "totalElements" : 0,
-      "totalPages" : 0
+      "totalPages" : 0,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null
     }
   }, {
     "state" : "oidc-on",
@@ -10460,7 +10557,8 @@
           "goalWithdrawals" : "0.0000",
           "notCounted" : [ ]
         }
-      }
+      },
+      "movedToInvestments" : "0.0000"
     }
   }, {
     "state" : "oidc-on",
@@ -10612,8 +10710,11 @@
       "vinLookupSource" : "vin-lookup.invalid",
       "notificationsEnabled" : false,
       "notificationsLanHosts" : [ ],
-      "notificationsConfigured" : false,
-      "calendarFeedsEnabled" : false
+      "notificationsConfigured" : true,
+      "calendarFeedsEnabled" : false,
+      "bankConnectionsEnabled" : false,
+      "bankConnectionsConfigured" : true,
+      "bankConnectionsWarnings" : [ ]
     }
   }, {
     "state" : "oidc-on",
@@ -10682,8 +10783,11 @@
       "vinLookupSource" : "vin-lookup.invalid",
       "notificationsEnabled" : false,
       "notificationsLanHosts" : [ ],
-      "notificationsConfigured" : false,
-      "calendarFeedsEnabled" : false
+      "notificationsConfigured" : true,
+      "calendarFeedsEnabled" : false,
+      "bankConnectionsEnabled" : false,
+      "bankConnectionsConfigured" : true,
+      "bankConnectionsWarnings" : [ ]
     },
     "then" : "oidc-off"
   }, {
@@ -10718,8 +10822,11 @@
       "vinLookupSource" : "vin-lookup.invalid",
       "notificationsEnabled" : false,
       "notificationsLanHosts" : [ ],
-      "notificationsConfigured" : false,
-      "calendarFeedsEnabled" : false
+      "notificationsConfigured" : true,
+      "calendarFeedsEnabled" : false,
+      "bankConnectionsEnabled" : false,
+      "bankConnectionsConfigured" : true,
+      "bankConnectionsWarnings" : [ ]
     }
   }, {
     "state" : "oidc-off",
@@ -11020,7 +11127,9 @@
       "page" : 0,
       "size" : 50,
       "totalElements" : 0,
-      "totalPages" : 0
+      "totalPages" : 0,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null
     }
   }, {
     "state" : "admin-stale",
@@ -11159,7 +11268,8 @@
           "goalWithdrawals" : "0.0000",
           "notCounted" : [ ]
         }
-      }
+      },
+      "movedToInvestments" : "0.0000"
     }
   }, {
     "state" : "admin-stale",
@@ -11311,8 +11421,11 @@
       "vinLookupSource" : "vin-lookup.invalid",
       "notificationsEnabled" : false,
       "notificationsLanHosts" : [ ],
-      "notificationsConfigured" : false,
-      "calendarFeedsEnabled" : false
+      "notificationsConfigured" : true,
+      "calendarFeedsEnabled" : false,
+      "bankConnectionsEnabled" : false,
+      "bankConnectionsConfigured" : true,
+      "bankConnectionsWarnings" : [ ]
     }
   }, {
     "state" : "admin-stale",
@@ -11399,8 +11512,11 @@
       "vinLookupSource" : "vin-lookup.invalid",
       "notificationsEnabled" : false,
       "notificationsLanHosts" : [ ],
-      "notificationsConfigured" : false,
-      "calendarFeedsEnabled" : false
+      "notificationsConfigured" : true,
+      "calendarFeedsEnabled" : false,
+      "bankConnectionsEnabled" : false,
+      "bankConnectionsConfigured" : true,
+      "bankConnectionsWarnings" : [ ]
     }
   }, {
     "state" : "admin-conflict",
@@ -11439,8 +11555,11 @@
       "vinLookupSource" : "vin-lookup.invalid",
       "notificationsEnabled" : false,
       "notificationsLanHosts" : [ ],
-      "notificationsConfigured" : false,
-      "calendarFeedsEnabled" : false
+      "notificationsConfigured" : true,
+      "calendarFeedsEnabled" : false,
+      "bankConnectionsEnabled" : false,
+      "bankConnectionsConfigured" : true,
+      "bankConnectionsWarnings" : [ ]
     },
     "then" : "conflict-saved"
   }, {
@@ -11475,8 +11594,11 @@
       "vinLookupSource" : "vin-lookup.invalid",
       "notificationsEnabled" : false,
       "notificationsLanHosts" : [ ],
-      "notificationsConfigured" : false,
-      "calendarFeedsEnabled" : false
+      "notificationsConfigured" : true,
+      "calendarFeedsEnabled" : false,
+      "bankConnectionsEnabled" : false,
+      "bankConnectionsConfigured" : true,
+      "bankConnectionsWarnings" : [ ]
     }
   }, {
     "state" : "conflict-saved",
@@ -11777,7 +11899,9 @@
       "page" : 0,
       "size" : 50,
       "totalElements" : 0,
-      "totalPages" : 0
+      "totalPages" : 0,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null
     }
   }, {
     "state" : "oidc-proven",
@@ -11916,7 +12040,8 @@
           "goalWithdrawals" : "0.0000",
           "notCounted" : [ ]
         }
-      }
+      },
+      "movedToInvestments" : "0.0000"
     }
   }, {
     "state" : "oidc-proven",
@@ -12068,8 +12193,11 @@
       "vinLookupSource" : "vin-lookup.invalid",
       "notificationsEnabled" : false,
       "notificationsLanHosts" : [ ],
-      "notificationsConfigured" : false,
-      "calendarFeedsEnabled" : false
+      "notificationsConfigured" : true,
+      "calendarFeedsEnabled" : false,
+      "bankConnectionsEnabled" : false,
+      "bankConnectionsConfigured" : true,
+      "bankConnectionsWarnings" : [ ]
     }
   }, {
     "state" : "oidc-proven",
@@ -12387,7 +12515,9 @@
       "page" : 0,
       "size" : 50,
       "totalElements" : 0,
-      "totalPages" : 0
+      "totalPages" : 0,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null
     }
   }, {
     "state" : "proof-withdrawn",
@@ -12526,7 +12656,8 @@
           "goalWithdrawals" : "0.0000",
           "notCounted" : [ ]
         }
-      }
+      },
+      "movedToInvestments" : "0.0000"
     }
   }, {
     "state" : "proof-withdrawn",
@@ -12678,8 +12809,11 @@
       "vinLookupSource" : "vin-lookup.invalid",
       "notificationsEnabled" : false,
       "notificationsLanHosts" : [ ],
-      "notificationsConfigured" : false,
-      "calendarFeedsEnabled" : false
+      "notificationsConfigured" : true,
+      "calendarFeedsEnabled" : false,
+      "bankConnectionsEnabled" : false,
+      "bankConnectionsConfigured" : true,
+      "bankConnectionsWarnings" : [ ]
     }
   }, {
     "state" : "proof-withdrawn",
@@ -12765,8 +12899,11 @@
       "vinLookupSource" : "vin-lookup.invalid",
       "notificationsEnabled" : false,
       "notificationsLanHosts" : [ ],
-      "notificationsConfigured" : false,
-      "calendarFeedsEnabled" : false
+      "notificationsConfigured" : true,
+      "calendarFeedsEnabled" : false,
+      "bankConnectionsEnabled" : false,
+      "bankConnectionsConfigured" : true,
+      "bankConnectionsWarnings" : [ ]
     }
   }, {
     "state" : "oidc-proven",
@@ -12803,8 +12940,11 @@
       "vinLookupSource" : "vin-lookup.invalid",
       "notificationsEnabled" : false,
       "notificationsLanHosts" : [ ],
-      "notificationsConfigured" : false,
-      "calendarFeedsEnabled" : false
+      "notificationsConfigured" : true,
+      "calendarFeedsEnabled" : false,
+      "bankConnectionsEnabled" : false,
+      "bankConnectionsConfigured" : true,
+      "bankConnectionsWarnings" : [ ]
     },
     "then" : "password-off"
   }, {
@@ -12839,8 +12979,11 @@
       "vinLookupSource" : "vin-lookup.invalid",
       "notificationsEnabled" : false,
       "notificationsLanHosts" : [ ],
-      "notificationsConfigured" : false,
-      "calendarFeedsEnabled" : false
+      "notificationsConfigured" : true,
+      "calendarFeedsEnabled" : false,
+      "bankConnectionsEnabled" : false,
+      "bankConnectionsConfigured" : true,
+      "bankConnectionsWarnings" : [ ]
     }
   }, {
     "state" : "password-off",

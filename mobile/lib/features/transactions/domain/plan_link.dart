@@ -196,61 +196,21 @@ final class PlanCandidates {
       (kind == PlanLinkKind.bill && bills.isNotEmpty) ||
       (kind == PlanLinkKind.income && income.isNotEmpty);
 
-  /// The choice to open on: the server's `suggested` one, else nothing. Never ranked or guessed here.
-  String? get suggestedKey {
+  /// The server's `suggested` candidate and why, else null: the choice to open on. Never ranked
+  /// or guessed here.
+  ({String key, SuggestedBy? by})? get suggestion {
     for (final bill in bills) {
-      if (bill.suggested) return bill.key;
+      if (bill.suggested) return (key: bill.key, by: bill.suggestedBy);
     }
     for (final paycheck in income) {
-      if (paycheck.suggested) return paycheck.key;
+      if (paycheck.suggested) return (key: paycheck.key, by: paycheck.suggestedBy);
     }
     return null;
   }
 
-  /// The server's one suggestion, for the single line under the form's field. Never ranked here.
-  PlanSuggestion? get suggestion {
-    for (final bill in bills) {
-      if (bill.suggested) {
-        return PlanSuggestion(
-          key: bill.key,
-          name: bill.billName,
-          date: bill.dueDate,
-          income: false,
-        );
-      }
-    }
-    for (final paycheck in income) {
-      if (paycheck.suggested) {
-        return PlanSuggestion(
-          key: paycheck.key,
-          name: paycheck.incomeSourceName,
-          date: paycheck.payDate,
-          income: true,
-        );
-      }
-    }
-    return null;
-  }
-
-  /// The listed candidate's name and date for a chosen key, for the collapsed field's summary.
-  PlanSuggestion? describe(String? key) {
-    for (final bill in bills) {
-      if (bill.key == key) {
-        return PlanSuggestion(key: key!, name: bill.billName, date: bill.dueDate, income: false);
-      }
-    }
-    for (final paycheck in income) {
-      if (paycheck.key == key) {
-        return PlanSuggestion(
-          key: key!,
-          name: paycheck.incomeSourceName,
-          date: paycheck.payDate,
-          income: true,
-        );
-      }
-    }
-    return null;
-  }
+  /// Whether [key] is one of the listed candidates.
+  bool offers(String? key) =>
+      bills.any((bill) => bill.key == key) || income.any((paycheck) => paycheck.key == key);
 
   BillCandidate? billFor(String? key) {
     for (final bill in bills) {
@@ -283,22 +243,8 @@ final class PlanCandidates {
   }
 }
 
-/// What the one-line "Looks like Electric, due Dec 12" says.
-final class PlanSuggestion {
-  const PlanSuggestion({
-    required this.key,
-    required this.name,
-    required this.date,
-    required this.income,
-  });
-
-  final String key;
-  final String name;
-  final CalendarDate date;
-  final bool income;
-}
-
-/// One unowned money-out transaction near a bill's due date, for the bill's own picker.
+/// One unowned transaction near a bill's due date (money out) or a paycheck's pay date (money in),
+/// for the bill's or the paycheck's own picker.
 final class TransactionCandidate {
   const TransactionCandidate({
     required this.id,
@@ -307,6 +253,7 @@ final class TransactionCandidate {
     required this.date,
     required this.amount,
     this.payeeName,
+    this.suggestedBy,
   });
 
   factory TransactionCandidate.fromJson(JsonMap json) => TransactionCandidate(
@@ -316,6 +263,8 @@ final class TransactionCandidate {
     date: CalendarDate.parse(json.string('date')),
     amount: Money.fromWire(json.string('amount'), json.string('currency')),
     payeeName: json.stringOrNull('payeeName'),
+    // Absent from a server a release behind: nothing is suggested.
+    suggestedBy: SuggestedBy.parse(json.stringOrNull('suggestedBy')),
   );
 
   final String id;
@@ -325,18 +274,23 @@ final class TransactionCandidate {
   final Money amount;
   final String? payeeName;
 
+  /// Set on at most one row: the one Mark paid or Received offers to use (#115).
+  final SuggestedBy? suggestedBy;
+
   String get title => payeeName ?? accountName;
 }
 
-final class BillTransactionCandidates {
-  const BillTransactionCandidates({
+/// `GET .../transaction-candidates` (a bill) or `.../deposit-candidates` (a paycheck): the same
+/// shape, nearest first.
+final class RecordedCandidates {
+  const RecordedCandidates({
     required this.transactions,
     required this.truncated,
     this.debtPrompt,
     this.existingPayment,
   });
 
-  factory BillTransactionCandidates.fromJson(JsonMap json) => BillTransactionCandidates(
+  factory RecordedCandidates.fromJson(JsonMap json) => RecordedCandidates(
     transactions: json['transactions'] == null
         ? const []
         : [for (final one in json.objects('transactions')) TransactionCandidate.fromJson(one)],
@@ -351,6 +305,10 @@ final class BillTransactionCandidates {
 
   final List<TransactionCandidate> transactions;
   final bool truncated;
+
+  /// The row the server suggests using, never picked here by amount or date.
+  TransactionCandidate? get suggested =>
+      transactions.where((row) => row.suggestedBy != null).firstOrNull;
 }
 
 /// What an attach answered. Only whether a debt payment was written matters to the screen.

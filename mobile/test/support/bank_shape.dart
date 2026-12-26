@@ -44,6 +44,7 @@ Map<String, Object?> connection({
   String? syncNowBlockedReason,
   String? syncNowAllowedAt,
   List<Map<String, Object?>>? investments,
+  Map<String, Object?>? lastFailure,
 }) => {
   'id': connectionId,
   'status': status,
@@ -57,6 +58,7 @@ Map<String, Object?> connection({
   'syncNowAllowedAt': syncNowAllowedAt,
   'syncNowBlockedReason': syncNowBlockedReason,
   'investments': ?investments,
+  'lastFailure': ?lastFailure,
 };
 
 const brokerageKey = 'cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc';
@@ -82,6 +84,9 @@ Map<String, Object?> question({
   bool sameOffered = true,
   bool matched = true,
   String? bankRowId,
+  String? recordedAmount,
+  bool adoptsAmount = false,
+  String? amountHeldBy,
 }) => {
   'id': id,
   'connectionId': connectionId,
@@ -97,11 +102,13 @@ Map<String, Object?> question({
       ? {
           'transactionId': 'tx-typed',
           'date': '2026-08-18',
-          'amount': '-42.5000',
+          'amount': recordedAmount ?? '-42.5000',
           'payeeName': 'Blue Bottle',
           'adoptsDate': true,
           'adoptsPayee': false,
           'sameOffered': sameOffered,
+          'adoptsAmount': adoptsAmount,
+          'amountHeldBy': amountHeldBy,
         }
       : null,
   'matchToken': 'token-of-$id',
@@ -247,12 +254,20 @@ final class BankShape {
   BankShape({
     this.configured = true,
     this.acknowledged = true,
+    this.enabled,
     List<Map<String, Object?>>? connections,
     this.questions = const [],
+    this.pairs,
   }) : connections = connections ?? [connection()];
+
+  /// `GET /api/bank-pairs` (ADR-0082); null answers as a server a release behind does.
+  Map<String, Object?>? pairs;
 
   bool configured;
   bool acknowledged;
+
+  /// The administrator's switch (ADR-0077); null sends none, as a server older than 0.8.0.
+  bool? enabled;
   List<Map<String, Object?>> connections;
   List<Map<String, Object?>> questions;
 
@@ -272,17 +287,24 @@ final class BankShape {
   /// The bank's signed balance for Vault savings, or null when it gives none.
   String? savingsBalance = '900.2500';
 
+  /// The provider list answers this instead, when set: an empty one, SimpleFIN's words (rule 33a).
+  Map<String, Object?>? listAnswer;
+
   /// The rows a saved relink could not move.
   List<Map<String, Object?>> notMovedRows = [];
 
   /// Every write, `METHOD /path` with its body.
   final List<(String, Object?)> writes = [];
 
+  /// Every write's full address, query included.
+  final List<Uri> uris = [];
+
   Map<String, Object?> get _status => {
     'configured': configured,
     'acknowledged': acknowledged,
     'acknowledgementVersion': 1,
     'needsYou': questions.length,
+    'enabled': ?enabled,
   };
 
   Map<String, Object?> _page(List<Map<String, Object?>> content) => {
@@ -299,17 +321,29 @@ final class BankShape {
       if (path == '/api/bank-connections/status') return (status: 200, body: _status);
       if (path == '/api/bank-connections') return (status: 200, body: _page(connections));
       if (path == '/api/bank-matches') return (status: 200, body: _page(questions));
+      if (path == '/api/bank-pairs') {
+        return pairs == null ? (status: 404, body: null) : (status: 200, body: pairs);
+      }
       return null;
     }
     writes.add(('$method $path', body));
+    uris.add(uri);
     for (final refusal in refusals.entries) {
       if (path.contains(refusal.key)) return refusal.value;
+    }
+    if (path.startsWith('/api/bank-pairs')) {
+      // What answering, undoing or hiding leaves: nothing more to show.
+      pairs = pairOverview();
+      return path.endsWith('/answer')
+          ? (status: 200, body: {'answer': (body! as Map)['answer'], 'transferGroupId': null})
+          : (status: 204, body: null);
     }
     if (path.endsWith('/acknowledgement')) {
       acknowledged = true;
       return (status: 200, body: _status);
     }
     if (path.endsWith('/provider-accounts')) {
+      if (listAnswer case final answer?) return (status: 200, body: answer);
       return (
         status: 200,
         body: providerList(
@@ -381,3 +415,95 @@ Object? withBankQuestions(Object? body, int count) {
     ],
   };
 }
+
+/// One synced row as `/api/bank-pairs` shows it.
+Map<String, Object?> pairRow(
+  String id, {
+  String accountName = 'Everyday Checking',
+  String amount = '-500.0000',
+  String date = '2026-08-18',
+}) => {
+  'transactionId': id,
+  'accountId': 'acc-$id',
+  'accountName': accountName,
+  'date': date,
+  'amount': amount,
+  'currency': 'USD',
+  'payeeName': null,
+  'note': null,
+};
+
+/// `GET /api/bank-pairs`, empty unless given.
+Map<String, Object?> pairOverview({
+  List<Map<String, Object?>> paired = const [],
+  List<Map<String, Object?>> questions = const [],
+  List<Map<String, Object?>> waiting = const [],
+}) => {'paired': paired, 'questions': questions, 'waiting': waiting};
+
+/// One of each: a card payment matched, a question with two accounts, one asked and one waiting.
+Map<String, Object?> busyPairs() => pairOverview(
+  paired: [
+    {
+      'id': 'p-1',
+      'transferGroupId': 'g-1',
+      'amount': '500.0000',
+      'currency': 'USD',
+      'cardPayment': true,
+      'from': pairRow('out-1'),
+      'to': pairRow('in-1', accountName: 'Amex', amount: '500.0000', date: '2026-08-19'),
+      'createdAt': '2026-08-20T10:00:00Z',
+    },
+  ],
+  questions: [
+    {
+      'row': pairRow('credit', accountName: 'Amex', amount: '250.0000', date: '2026-08-19'),
+      'candidates': [
+        pairRow('from-savings', accountName: 'Vault savings', amount: '-250.0000'),
+        pairRow('from-checking', amount: '-250.0000', date: '2026-08-17'),
+      ],
+    },
+  ],
+  waiting: [
+    {
+      'row': pairRow('ask', accountName: 'Amex', amount: '90.0000', date: '2026-08-10'),
+      'state': 'ASK',
+      'askFrom': '2026-08-16',
+    },
+    {
+      'row': pairRow('wait', accountName: 'Amex', amount: '40.0000', date: '2026-08-19'),
+      'state': 'WAITING',
+      'askFrom': '2026-08-25',
+    },
+  ],
+);
+
+/// A gap answer: one entry not at the bank yet, three after the bank's date (one listed).
+Map<String, Object?> gapBody() => {
+  'currency': 'USD',
+  'bankBalance': '3650.0000',
+  'asOf': '2026-08-20T09:00:00Z',
+  'asOfDate': '2026-08-20',
+  'ledgerBalance': '3603.4000',
+  'difference': '46.6000',
+  'openQuestions': 0,
+  'notAtBank': {
+    'count': 1,
+    'total': '-42.6000',
+    'entries': [
+      {
+        'transactionId': 'tx-gap',
+        'date': '2026-08-19',
+        'amount': '-42.6000',
+        'payeeName': 'Corner Diner',
+      },
+    ],
+  },
+  'later': {
+    'count': 3,
+    'total': '-9.0000',
+    'entries': [
+      {'transactionId': 'tx-later', 'date': '2026-08-21', 'amount': '-3.0000', 'payeeName': null},
+    ],
+  },
+  'unexplained': '4.0000',
+};

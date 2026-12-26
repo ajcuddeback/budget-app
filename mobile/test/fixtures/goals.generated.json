@@ -299,7 +299,9 @@
       "page" : 0,
       "size" : 50,
       "totalElements" : 0,
-      "totalPages" : 0
+      "totalPages" : 0,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null
     }
   }, {
     "state" : "empty",
@@ -438,7 +440,8 @@
           "goalWithdrawals" : "0.0000",
           "notCounted" : [ ]
         }
-      }
+      },
+      "movedToInvestments" : "0.0000"
     }
   }, {
     "state" : "empty",
@@ -895,14 +898,20 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ],
+        "investment" : null,
+        "debtPayment" : null
       } ],
       "pageTotal" : "-60.0000",
       "pageTotalCurrency" : "USD",
       "page" : 0,
       "size" : 50,
       "totalElements" : 1,
-      "totalPages" : 1
+      "totalPages" : 1,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null
     }
   }, {
     "state" : "plans",
@@ -1518,7 +1527,8 @@
           "goalWithdrawals" : "0.0000",
           "notCounted" : [ ]
         }
-      }
+      },
+      "movedToInvestments" : "0.0000"
     }
   }, {
     "state" : "plans",
@@ -6412,14 +6422,20 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ],
+        "investment" : null,
+        "debtPayment" : null
       } ],
       "pageTotal" : "-60.0000",
       "pageTotalCurrency" : "USD",
       "page" : 0,
       "size" : 50,
       "totalElements" : 1,
-      "totalPages" : 1
+      "totalPages" : 1,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null
     }
   }, {
     "state" : "viewer",
@@ -7035,7 +7051,8 @@
           "goalWithdrawals" : "0.0000",
           "notCounted" : [ ]
         }
-      }
+      },
+      "movedToInvestments" : "0.0000"
     }
   }, {
     "state" : "viewer",
@@ -11579,14 +11596,20 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ],
+        "investment" : null,
+        "debtPayment" : null
       } ],
       "pageTotal" : "-60.0000",
       "pageTotalCurrency" : "USD",
       "page" : 0,
       "size" : 50,
       "totalElements" : 1,
-      "totalPages" : 1
+      "totalPages" : 1,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null
     }
   }, {
     "state" : "goal-added",
@@ -12207,7 +12230,8 @@
           "goalWithdrawals" : "0.0000",
           "notCounted" : [ ]
         }
-      }
+      },
+      "movedToInvestments" : "0.0000"
     }
   }, {
     "state" : "goal-added",
@@ -16749,14 +16773,20 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ],
+        "investment" : null,
+        "debtPayment" : null
       } ],
       "pageTotal" : "-60.0000",
       "pageTotalCurrency" : "USD",
       "page" : 0,
       "size" : 50,
       "totalElements" : 1,
-      "totalPages" : 1
+      "totalPages" : 1,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null
     }
   }, {
     "state" : "goal-added",
@@ -17377,7 +17407,8 @@
           "goalWithdrawals" : "0.0000",
           "notCounted" : [ ]
         }
-      }
+      },
+      "movedToInvestments" : "0.0000"
     }
   }, {
     "state" : "goal-added",
@@ -22013,14 +22044,20 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ],
+        "investment" : null,
+        "debtPayment" : null
       } ],
       "pageTotal" : "-60.0000",
       "pageTotalCurrency" : "USD",
       "page" : 0,
       "size" : 50,
       "totalElements" : 1,
-      "totalPages" : 1
+      "totalPages" : 1,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null
     }
   }, {
     "state" : "set-aside",
@@ -22641,7 +22678,8 @@
           "goalWithdrawals" : "0.0000",
           "notCounted" : [ ]
         }
-      }
+      },
+      "movedToInvestments" : "0.0000"
     }
   }, {
     "state" : "set-aside",
@@ -27295,14 +27333,20 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ],
+        "investment" : null,
+        "debtPayment" : null
       } ],
       "pageTotal" : "-60.0000",
       "pageTotalCurrency" : "USD",
       "page" : 0,
       "size" : 50,
       "totalElements" : 1,
-      "totalPages" : 1
+      "totalPages" : 1,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null
     }
   }, {
     "state" : "taken-out",
@@ -27923,7 +27967,8 @@
           "goalWithdrawals" : "50.0000",
           "notCounted" : [ ]
         }
-      }
+      },
+      "movedToInvestments" : "0.0000"
     }
   }, {
     "state" : "taken-out",
@@ -32664,14 +32709,20 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ],
+        "investment" : null,
+        "debtPayment" : null
       } ],
       "pageTotal" : "-60.0000",
       "pageTotalCurrency" : "USD",
       "page" : 0,
       "size" : 50,
       "totalElements" : 1,
-      "totalPages" : 1
+      "totalPages" : 1,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null
     }
   }, {
     "state" : "goal-edited",
@@ -33292,7 +33343,8 @@
           "goalWithdrawals" : "50.0000",
           "notCounted" : [ ]
         }
-      }
+      },
+      "movedToInvestments" : "0.0000"
     }
   }, {
     "state" : "goal-edited",
@@ -38035,14 +38087,20 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ],
+        "investment" : null,
+        "debtPayment" : null
       } ],
       "pageTotal" : "-60.0000",
       "pageTotalCurrency" : "USD",
       "page" : 0,
       "size" : 50,
       "totalElements" : 1,
-      "totalPages" : 1
+      "totalPages" : 1,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null
     }
   }, {
     "state" : "plan-changed",
@@ -38663,7 +38721,8 @@
           "goalWithdrawals" : "50.0000",
           "notCounted" : [ ]
         }
-      }
+      },
+      "movedToInvestments" : "0.0000"
     }
   }, {
     "state" : "plan-changed",
@@ -43292,14 +43351,20 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ],
+        "investment" : null,
+        "debtPayment" : null
       } ],
       "pageTotal" : "-60.0000",
       "pageTotalCurrency" : "USD",
       "page" : 0,
       "size" : 50,
       "totalElements" : 1,
-      "totalPages" : 1
+      "totalPages" : 1,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null
     }
   }, {
     "state" : "contribution-removed",
@@ -43920,7 +43985,8 @@
           "goalWithdrawals" : "50.0000",
           "notCounted" : [ ]
         }
-      }
+      },
+      "movedToInvestments" : "0.0000"
     }
   }, {
     "state" : "contribution-removed",
@@ -48561,14 +48627,20 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ],
+        "investment" : null,
+        "debtPayment" : null
       } ],
       "pageTotal" : "-60.0000",
       "pageTotalCurrency" : "USD",
       "page" : 0,
       "size" : 50,
       "totalElements" : 1,
-      "totalPages" : 1
+      "totalPages" : 1,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null
     }
   }, {
     "state" : "archived",
@@ -49189,7 +49261,8 @@
           "goalWithdrawals" : "50.0000",
           "notCounted" : [ ]
         }
-      }
+      },
+      "movedToInvestments" : "0.0000"
     }
   }, {
     "state" : "archived",
@@ -53830,14 +53903,20 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ],
+        "investment" : null,
+        "debtPayment" : null
       } ],
       "pageTotal" : "-60.0000",
       "pageTotalCurrency" : "USD",
       "page" : 0,
       "size" : 50,
       "totalElements" : 1,
-      "totalPages" : 1
+      "totalPages" : 1,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null
     }
   }, {
     "state" : "unarchived",
@@ -54458,7 +54537,8 @@
           "goalWithdrawals" : "50.0000",
           "notCounted" : [ ]
         }
-      }
+      },
+      "movedToInvestments" : "0.0000"
     }
   }, {
     "state" : "unarchived",
@@ -59070,14 +59150,20 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ],
+        "investment" : null,
+        "debtPayment" : null
       } ],
       "pageTotal" : "-60.0000",
       "pageTotalCurrency" : "USD",
       "page" : 0,
       "size" : 50,
       "totalElements" : 1,
-      "totalPages" : 1
+      "totalPages" : 1,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null
     }
   }, {
     "state" : "deleted",
@@ -59693,7 +59779,8 @@
           "goalWithdrawals" : "50.0000",
           "notCounted" : [ ]
         }
-      }
+      },
+      "movedToInvestments" : "0.0000"
     }
   }, {
     "state" : "deleted",

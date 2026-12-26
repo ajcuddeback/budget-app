@@ -41,6 +41,20 @@ public class MembershipService {
     }
 
     /**
+     * The household's first {@code OWNER} (the earliest to join, then by id): who a scheduled job
+     * with no member behind it acts as, so it passes the same role checks a person would
+     * (ADR-0083). Empty only for a household with no owner, which the database refuses.
+     */
+    public Optional<UUID> firstOwner(UUID householdId) {
+        return members.findAllByHouseholdId(householdId).stream()
+                .filter(member -> member.role().isOwner())
+                .min(
+                        java.util.Comparator.comparing(HouseholdMember::joinedAt)
+                                .thenComparing(HouseholdMember::id))
+                .map(member -> member.user().id());
+    }
+
+    /**
      * @throws ForbiddenException when the caller has no membership at all
      */
     public HouseholdMember requireMembership(UUID userId) {

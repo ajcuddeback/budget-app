@@ -9,11 +9,16 @@ import 'package:budget_owl/core/session/current_user.dart';
 import 'package:budget_owl/core/session/session.dart';
 import 'package:budget_owl/core/theme/app_theme.dart';
 import 'package:budget_owl/core/theme/tokens.dart';
+import 'package:budget_owl/features/bank/data/bank_pairs_repository.dart';
 import 'package:budget_owl/features/bank/data/bank_repository.dart';
 import 'package:budget_owl/features/bank/domain/bank.dart';
+import 'package:budget_owl/features/bank/presentation/bank_pair_inbox.dart';
 import 'package:budget_owl/features/bank/presentation/bank_questions.dart';
 import 'package:budget_owl/features/bank/presentation/link_accounts_screen.dart';
 import 'package:budget_owl/features/bank/presentation/setup_token_sheet.dart';
+import 'package:budget_owl/features/bills/presentation/bill_marks_section.dart';
+import 'package:budget_owl/features/bills/presentation/bill_questions.dart';
+import 'package:budget_owl/l10n/message_lookup.g.dart';
 import 'package:budget_owl/shared/widgets/plan_widgets.dart';
 import 'package:budget_owl/shared/widgets/screen.dart';
 import 'package:budget_owl/shared/widgets/status.dart';
@@ -66,6 +71,7 @@ class _BankScreenState extends ConsumerState<BankScreen> {
     ref.read(bankStatusProvider.notifier).refresh(),
     ref.read(bankConnectionsProvider.notifier).refresh(),
     ref.read(bankQuestionsProvider.notifier).refresh(),
+    ref.read(bankPairsProvider.notifier).refresh(),
   ]);
 
   Future<void> _run(Future<void> Function() action, {String? done}) async {
@@ -168,8 +174,8 @@ class _BankScreenState extends ConsumerState<BankScreen> {
     final l = context.l10n;
     final session = ref.watch(signedInProvider);
     final role = session?.membership?.role;
-    // Who is told the command: an owner, or whoever administers the instance.
-    final runsServer = role == Role.owner || (session?.user.instanceAdmin ?? false);
+    // Only the administrator can turn the feature on, so only they are told where (ADR-0077).
+    final isAdmin = session?.user.instanceAdmin ?? false;
     final online = canWriteNow(ref);
     final status = ref.watch(bankStatusProvider);
     final connections = ref.watch(bankConnectionsProvider);
@@ -193,8 +199,14 @@ class _BankScreenState extends ConsumerState<BankScreen> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 if (stale != null) Gutter(child: stale),
-                ..._setup(context, status, role, online, connections, runsServer: runsServer),
+                ..._setup(context, status, role, online, connections, isAdmin: isAdmin),
+                const BankPairInboxSection(review: true),
+                // Bills marked paid on their own (#163), with the bank's matches above.
+                const BillMarksSection(),
                 const BankQuestionsSection(),
+                const BankPairInboxSection(),
+                // Bill questions (#163) in the same Needs you list.
+                const BillQuestionsSection(),
                 SnapshotView<List<BankConnection>>(
                   snapshot: connections,
                   onRetry: _refresh,
@@ -218,25 +230,29 @@ class _BankScreenState extends ConsumerState<BankScreen> {
     Role? role,
     bool online,
     Snapshot<List<BankConnection>> connections, {
-    required bool runsServer,
+    required bool isAdmin,
   }) {
     final l = context.l10n;
     final none = connections.data?.isEmpty ?? false;
+    // Off, or no key: one sentence, and only the administrator can change it (ADR-0077).
     if (!status.configured) {
       return [
         Gutter(
-          child: NoticeBanner(text: l.bank_off_heading, icon: Icons.info_outline),
-        ),
-        if (runsServer) ...[
-          Lede(l.bank_off_body),
-          Lede(l.bank_off_how),
-          Lede(l.bank_off_script),
-          // A command, not a sentence: the same in every language.
-          const Gutter(
-            child: SelectableText('deploy/upgrade.sh --no-pull', textDirection: TextDirection.ltr),
+          child: NoticeBanner(
+            text: isAdmin ? l.bank_off_noKey : l.bank_off_ask,
+            icon: Icons.info_outline,
           ),
-        ] else
-          Lede(l.bank_off_ask),
+        ),
+      ];
+    }
+    if (!status.enabled) {
+      return [
+        Gutter(
+          child: NoticeBanner(
+            text: isAdmin ? l.bank_off_admin : l.bank_off_ask,
+            icon: Icons.info_outline,
+          ),
+        ),
       ];
     }
     if (role != Role.owner) {
@@ -300,20 +316,20 @@ class _BankScreenState extends ConsumerState<BankScreen> {
     final banks = {
       for (final link in c.links) ?link.bankName,
       for (final link in c.investments) ?link.bankName,
+      for (final link in c.loans) link.bankName,
     };
     final title = banks.isEmpty ? l.bank_unnamed : banks.join(', ');
     final detail = _detail(context, c);
     final blocked = _syncBlocked(context, c);
     final linkable =
-        status.configured &&
-        c.status != BankState.suspended &&
-        c.status != BankState.keyUnavailable;
+        status.usable && c.status != BankState.suspended && c.status != BankState.keyUnavailable;
     final lastSuccess = c.lastSuccessAt;
     return PlanCard(
       title: title,
       action: Tag(context.message('bank.state.${c.status.wire}'), strong: c.status != BankState.ok),
       children: [
         if (detail != null) Sentence(detail),
+        if (c.lastFailure case final failure?) CardNote(_lastFailure(context, failure)),
         CardNote(
           lastSuccess == null
               ? l.bank_neverSynced
@@ -327,7 +343,7 @@ class _BankScreenState extends ConsumerState<BankScreen> {
           // The provider's own words, as plain text.
           for (final message in c.messages) CardNote(message),
         ],
-        if (c.links.isEmpty && c.investments.isEmpty) CardNote(l.bank_noLinks),
+        if (c.links.isEmpty && c.investments.isEmpty && c.loans.isEmpty) CardNote(l.bank_noLinks),
         for (final link in c.links) ...[
           const Divider(height: SpaceTokens.s6),
           Text(link.accountName, style: text.titleSmall),
@@ -404,19 +420,38 @@ class _BankScreenState extends ConsumerState<BankScreen> {
             ),
         ],
         if (c.investments.isNotEmpty) CardNote(l.bank_investment_note),
+        // Loans tracked as debts (#165): the debt's balance each sync, never a row (rule 32b).
+        for (final link in c.loans) ...[
+          const Divider(height: SpaceTokens.s6),
+          Text(link.debtName, style: text.titleSmall),
+          CardNote([link.bankName, link.bankAccountName].join(' · ')),
+          if (link.bankBalance case final owed?)
+            CardNote(
+              '${context.money(owed)} '
+              '${l.bank_owedAtBank(context.date(CalendarDate.of((link.balanceAsOf ?? DateTime.now()).toLocal())))}',
+            ),
+          if (link.flag case final flag?)
+            Padding(
+              padding: const EdgeInsetsDirectional.only(top: SpaceTokens.s2),
+              child: Sentence(
+                context.message('bank.loan.flag.$flag'),
+                style: text.bodySmall?.copyWith(color: context.colors.accentText),
+              ),
+            ),
+        ],
         if (writer) ...[
           const SizedBox(height: SpaceTokens.s3),
           Wrap(
             spacing: SpaceTokens.s2,
             runSpacing: SpaceTokens.s2,
             children: [
-              if (status.configured)
+              if (status.usable)
                 FilledButton(
                   onPressed: enabled && blocked == null ? () => _sync(c) : null,
                   child: Text(_syncing == c.id ? l.bank_syncing : l.bank_syncNow),
                 ),
               if (owner &&
-                  status.configured &&
+                  status.usable &&
                   c.status == BankState.suspended &&
                   c.suspendReason == 'RESTORED')
                 FilledButton(
@@ -428,7 +463,7 @@ class _BankScreenState extends ConsumerState<BankScreen> {
                   onPressed: enabled ? () => _link(c.id) : null,
                   child: Text(l.bank_linkAccounts),
                 ),
-              if (owner && status.configured && status.acknowledged)
+              if (owner && status.usable && status.acknowledged)
                 OutlinedButton(
                   onPressed: enabled ? () => _reconnect(c) : null,
                   child: Text(l.bank_reconnect),
@@ -441,7 +476,7 @@ class _BankScreenState extends ConsumerState<BankScreen> {
                 ),
             ],
           ),
-          if (status.configured) CardNote(blocked ?? l.bank_syncNow_limit),
+          if (status.usable) CardNote(blocked ?? l.bank_syncNow_limit),
         ],
       ],
     );
@@ -455,6 +490,8 @@ class _BankScreenState extends ConsumerState<BankScreen> {
     switch (c.syncNowBlockedReason) {
       case 'connections-not-configured':
         return l.bank_syncBlocked_key;
+      case 'bank-connections-off':
+        return l.bank_syncBlocked_off;
       case 'connection-suspended':
         return l.bank_syncBlocked_suspended;
       case 'sync-in-progress':
@@ -472,9 +509,20 @@ class _BankScreenState extends ConsumerState<BankScreen> {
       BankState.suspended => l.bank_syncBlocked_suspended,
       BankState.keyUnavailable => l.bank_syncBlocked_key,
       BankState.needsReconnect => l.bank_syncBlocked_reconnect,
-      _ => c.links.isEmpty && c.investments.isEmpty ? l.bank_syncBlocked_noLinks : null,
+      _ =>
+        c.links.isEmpty && c.investments.isEmpty && c.loans.isEmpty
+            ? l.bank_syncBlocked_noLinks
+            : null,
     };
   }
+
+  /// Why the last call to SimpleFIN failed (rule 33a); a reason this app does not know still
+  /// says that it failed.
+  String _lastFailure(BuildContext context, LastFailure failure) =>
+      lookupMessage(context.l10n, 'bank.lastFailure.${failure.reason}', {
+        'status': '${failure.httpStatus ?? ''}',
+      }) ??
+      context.l10n.bank_lastFailure_unknown;
 
   String? _detail(BuildContext context, BankConnection c) => switch (c.status) {
     BankState.ok || BankState.unknown => null,

@@ -7,6 +7,7 @@ import {
 } from '../../fixtures/demo-data.js';
 import { mockApi } from '../../helpers/mock-api.js';
 import { expect, test } from '../../helpers/ui-test.js';
+import { openAccountMenu } from '../../helpers/account-menu.js';
 
 /**
  * Importing a bank statement, and pairing two rows into a transfer:
@@ -54,6 +55,7 @@ test.describe('importing a statement, as an owner', () => {
     await expect(page.getByRole('link', { name: 'Import a statement' })).toBeVisible();
 
     await page.goto('/accounts');
+    await openAccountMenu(page, 'Emergency Fund');
     await page.getByRole('link', { name: /Import\s+Emergency Fund/ }).click();
     await expect(page).toHaveURL(/\/import\?accountId=acc-0002/);
     // The account row's action preselects that account; it is only a starting choice.

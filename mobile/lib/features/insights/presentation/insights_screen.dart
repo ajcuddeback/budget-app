@@ -14,6 +14,7 @@ import 'package:budget_owl/features/insights/data/reports_repository.dart';
 import 'package:budget_owl/features/insights/domain/reports.dart';
 import 'package:budget_owl/features/insights/presentation/cash_back_insight.dart';
 import 'package:budget_owl/features/insights/presentation/income_chart.dart';
+import 'package:budget_owl/features/tags/data/tags.dart';
 import 'package:budget_owl/l10n/gen/app_localizations.dart';
 import 'package:budget_owl/shared/widgets/screen.dart';
 import 'package:budget_owl/shared/widgets/status.dart';
@@ -43,6 +44,9 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
   RangeMonths _range = RangeMonths.twelve;
   String? _month;
   String? _currency;
+
+  /// The one tag the reports count, or null for every transaction (#96).
+  String? _tagId;
   bool _showAll = false;
   final Set<String> _expanded = {};
   ReportName? _exporting;
@@ -67,9 +71,14 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
 
   DateTime get _today => ref.read(clockProvider)();
 
-  ({String from, String to}) get _rangeQuery => lastMonths(_range, _today);
+  ReportRange get _rangeQuery {
+    final months = lastMonths(_range, _today);
+    return (from: months.from, to: months.to, tagId: _tagId);
+  }
 
   String get _shownMonth => _month ?? lastCompleteMonth(_today);
+
+  ReportMonth get _monthQuery => (month: _shownMonth, tagId: _tagId);
 
   /// The next month exists only up to the current one: the future has nothing to show yet.
   bool get _canGoForward => _shownMonth.compareTo(periodOf(_today)) < 0;
@@ -93,7 +102,9 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
       _exportError = null;
     });
     try {
-      await ref.read(csvExporterProvider).export(report, from: from, to: to, origin: origin);
+      await ref
+          .read(csvExporterProvider)
+          .export(report, from: from, to: to, tagId: _tagId, origin: origin);
     } on Object catch (error) {
       if (mounted) setState(() => _exportError = error);
     } finally {
@@ -105,12 +116,12 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final income = ref.watch(incomeAndSpendingProvider(_rangeQuery));
-    final spending = ref.watch(spendingByCategoryProvider(_shownMonth));
+    final spending = ref.watch(spendingByCategoryProvider(_monthQuery));
     return Screen(
       title: l.insights_title,
       onRefresh: () => Future.wait([
         ref.read(incomeAndSpendingProvider(_rangeQuery).notifier).refresh(),
-        ref.read(spendingByCategoryProvider(_shownMonth).notifier).refresh(),
+        ref.read(spendingByCategoryProvider(_monthQuery).notifier).refresh(),
         ref.read(cashBackReportProvider.notifier).refresh(),
       ]),
       body: Column(
@@ -127,6 +138,7 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
                 },
               ),
             ),
+          _tagChoice(context),
           SnapshotView<IncomeAndSpending>(
             snapshot: income,
             onRetry: () => ref.read(incomeAndSpendingProvider(_rangeQuery).notifier).refresh(),
@@ -148,6 +160,37 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
             },
           ),
         ],
+      ),
+    );
+  }
+
+  /// **Tag**: every chart and table then counts only that tag's rows. Offered once the server has
+  /// listed some; an older one has none.
+  Widget _tagChoice(BuildContext context) {
+    final l = context.l10n;
+    final tags = ref.watch(tagsProvider).data?.tags ?? const <HouseholdTag>[];
+    final chosen = tags.any((tag) => tag.id == _tagId) ? _tagId : null;
+    if (tags.isEmpty) return const SizedBox.shrink();
+    return Gutter(
+      child: DropdownButtonFormField<String?>(
+        key: ValueKey('insights-tag-$chosen'),
+        initialValue: chosen,
+        isExpanded: true,
+        decoration: InputDecoration(
+          labelText: l.insights_tag_label,
+          helperText: chosen == null
+              ? null
+              : l.insights_tag_note(tags.firstWhere((tag) => tag.id == chosen).name),
+        ),
+        items: [
+          DropdownMenuItem<String?>(child: Text(l.insights_tag_all)),
+          for (final tag in tags) DropdownMenuItem<String?>(value: tag.id, child: Text(tag.name)),
+        ],
+        onChanged: (id) => setState(() {
+          _tagId = id;
+          _showAll = false;
+          _expanded.clear();
+        }),
       ),
     );
   }
@@ -311,7 +354,7 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
         ),
         SnapshotView<SpendingByCategory>(
           snapshot: snapshot,
-          onRetry: () => ref.read(spendingByCategoryProvider(_shownMonth).notifier).refresh(),
+          onRetry: () => ref.read(spendingByCategoryProvider(_monthQuery).notifier).refresh(),
           builder: (context, report, stale) {
             final figures = report.of(currency);
             final rows = figures?.categories ?? const <CategorySpending>[];

@@ -25,6 +25,31 @@ describe('errorMessage', () => {
     expect(text).not.toContain('metal-quantity-negative');
   });
 
+  it("says how much a holding would be short by when the server names it, in the caller's words (#90)", () => {
+    const refused = apiError(400, 'metal-quantity-negative', {
+      field: 'quantity',
+      date: '2026-11-15',
+      short: '2.5',
+    });
+
+    expect(errorMessage(i18n, refused, { short: '2.5 g' })).toBe(
+      "You'd be 2.5 g short on Nov 15, 2026. Check the dates and weights.",
+    );
+    // A caller with no unit to give keeps the earlier sentence, never a bare number.
+    expect(errorMessage(i18n, refused)).toContain('less than zero on');
+  });
+
+  it('keeps the earlier sentence when the server names no shortfall', () => {
+    const text = errorMessage(
+      i18n,
+      apiError(400, 'investment-quantity-negative', { field: 'quantity', date: '2026-01-01' }),
+      { short: 'unused' },
+    );
+
+    expect(text).toContain('less than zero on');
+    expect(text).not.toContain('unused');
+  });
+
   it('renders the sentence for a known code', () => {
     expect(errorMessage(i18n, apiError(401, 'authentication-failed'))).toBe(
       'The email address or password is not right.',
@@ -61,6 +86,14 @@ describe('errorMessage', () => {
     expect(errorMessage(i18n, error)).toBe(
       'That password is too short. Use at least 12 characters.',
     );
+  });
+
+  it('says what to do when a card payment split is refused because it paid more since', () => {
+    const text = errorMessage(
+      i18n,
+      apiError(409, 'card-payment-allocated', { reason: 'paid-since' }),
+    );
+    expect(text).toBe('Undo the later card payment first, then split this one.');
   });
 
   it('falls back to the plain code when the reason has no sentence of its own', () => {

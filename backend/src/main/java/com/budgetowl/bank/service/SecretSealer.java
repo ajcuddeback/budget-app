@@ -23,7 +23,8 @@ import javax.crypto.spec.SecretKeySpec;
 
 /**
  * Seals bank credentials with AES-256-GCM under the instance's connections key (ADR-0066, controls
- * C12 and C13). The key lives in the environment and never reaches the database.
+ * C12 and C13). The key comes from the environment or the server's own key file (ADR-0077) and
+ * never reaches the database.
  *
  * <p>Each seal draws a fresh random 96-bit nonce. The additional authenticated data is a
  * fixed-length encoding of a purpose, a version, the provider, the connection and the household, so
@@ -55,6 +56,7 @@ public final class SecretSealer {
 
     private final Optional<Key> current;
     private final Optional<Key> previous;
+    private final ConnectionsKeySource source;
     private final SecureRandom random = new SecureRandom();
 
     private record Key(SecretKey secret, String id) {
@@ -64,21 +66,37 @@ public final class SecretSealer {
         }
     }
 
-    private SecretSealer(Optional<Key> current, Optional<Key> previous) {
+    private SecretSealer(
+            Optional<Key> current, Optional<Key> previous, ConnectionsKeySource source) {
         this.current = current;
         this.previous = previous;
+        this.source = current.isPresent() ? source : ConnectionsKeySource.UNAVAILABLE;
     }
 
     /**
+     * A key from the environment.
+     *
      * @param currentKey base64 of 32 bytes; empty means bank connections are off
      * @param previousKey the key being rotated away from; empty when not rotating
      * @throws IllegalStateException for a key that is set but is not 32 bytes of base64. The
      *     message names the variable and never repeats the value
      */
     public static SecretSealer fromBase64(String currentKey, String previousKey) {
+        return fromBase64(currentKey, ConnectionsKeySource.ENVIRONMENT, previousKey);
+    }
+
+    /**
+     * As {@link #fromBase64(String, String)}, saying where the current key came from (ADR-0077).
+     * With no current key the source is {@link ConnectionsKeySource#UNAVAILABLE}, whatever is
+     * passed.
+     */
+    public static SecretSealer fromBase64(
+            String currentKey, ConnectionsKeySource source, String previousKey) {
+        Objects.requireNonNull(source, "source");
         return new SecretSealer(
                 parse(currentKey, "BUDGETOWL_CONNECTIONS_KEY"),
-                parse(previousKey, "BUDGETOWL_CONNECTIONS_KEY_PREVIOUS"));
+                parse(previousKey, "BUDGETOWL_CONNECTIONS_KEY_PREVIOUS"),
+                source);
     }
 
     private static Optional<Key> parse(String text, String variable) {
@@ -120,9 +138,27 @@ public final class SecretSealer {
         }
     }
 
-    /** Whether there is a current key, which is what turns the feature on (rule 1). */
+    /**
+     * Whether there is a current key. Bank connections also need the administrator's switch
+     * (ADR-0077); notifications need their own.
+     */
     public boolean isConfigured() {
         return current.isPresent();
+    }
+
+    /**
+     * Whether the current or previous key is the one a stored secret names (its key id), so a
+     * secret sealed under it can be opened. The id is no secret: every row stores it.
+     */
+    public boolean opens(String keyId) {
+        return keyId != null
+                && (current.map(k -> k.id().equals(keyId)).orElse(false)
+                        || previous.map(k -> k.id().equals(keyId)).orElse(false));
+    }
+
+    /** Where the current key came from; the one fact about it that may be shown (ADR-0077). */
+    public ConnectionsKeySource source() {
+        return source;
     }
 
     /**

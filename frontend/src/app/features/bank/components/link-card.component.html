@@ -17,46 +17,30 @@
   @if (elsewhereLinked()) {
     <p class="card-note">{{ 'bank.link.elsewhere' | t }}</p>
   } @else {
-    <fieldset class="choices">
-      <legend class="visually-hidden">
-        {{ 'bank.link.choice' | t: { name: account().name } }}
-      </legend>
-      @if (account().currency !== null) {
-        <label class="checkbox">
-          <input
-            type="radio"
-            formControlName="action"
-            [attr.name]="id() + '-action'"
-            value="LINK"
-          />
-          {{ 'bank.link.LINK' | t }}
+    @if (account().currency !== null) {
+      <!-- One choice per account (0.8.0): a dropdown rather than five radios. Its follow-up
+           fields appear under it. The request is the same as before. -->
+      <div class="field choice">
+        <label [for]="id() + '-action'" [id]="id() + '-action-label'">
+          {{ 'bank.link.useAs' | t }}
         </label>
-        <label class="checkbox">
-          <input
-            type="radio"
-            formControlName="action"
-            [attr.name]="id() + '-action'"
-            value="CREATE"
-          />
-          {{ 'bank.link.CREATE' | t }}
-        </label>
-        <label class="checkbox">
-          <input
-            type="radio"
-            formControlName="action"
-            [attr.name]="id() + '-action'"
-            value="INVEST"
-          />
-          {{ 'bank.link.INVEST' | t }}
-        </label>
-      } @else {
-        <p class="field-hint">{{ 'bank.link.noCurrency' | t }}</p>
-      }
-      <label class="checkbox">
-        <input type="radio" formControlName="action" [attr.name]="id() + '-action'" value="SKIP" />
-        {{ 'bank.link.SKIP' | t }}
-      </label>
-    </fieldset>
+        <!-- Named with the card's title too, so "Use it as" is never heard without the account. -->
+        <select
+          class="input"
+          formControlName="action"
+          [id]="id() + '-action'"
+          [attr.aria-labelledby]="id() + '-action-label ' + id() + '-title'"
+        >
+          <option value="SKIP">{{ 'bank.link.SKIP' | t }}</option>
+          <option value="LINK">{{ 'bank.link.option.LINK' | t }}</option>
+          <option value="CREATE">{{ 'bank.link.option.CREATE' | t }}</option>
+          <option value="INVEST">{{ 'bank.link.option.INVEST' | t }}</option>
+          <option value="LOAN">{{ 'bank.link.option.LOAN' | t }}</option>
+        </select>
+      </div>
+    } @else {
+      <p class="field-hint">{{ 'bank.link.noCurrency' | t }}</p>
+    }
 
     @if (action() === 'SKIP') {
       @if (account().linkId) {
@@ -146,6 +130,70 @@
           </div>
         }
         <p class="field-hint">{{ 'bank.link.investHint' | t }}</p>
+      </div>
+    }
+
+    @if (action() === 'LOAN') {
+      <div class="stack">
+        <div class="field">
+          <label [for]="id() + '-debt'">{{ 'bank.link.debt' | t }}</label>
+          <select class="input" formControlName="debtId" [id]="id() + '-debt'">
+            <option value="">{{ 'bank.link.newDebt' | t }}</option>
+            @for (option of debts(); track option.debtId) {
+              <option [value]="option.debtId">{{ option.name }}</option>
+            }
+          </select>
+        </div>
+        @if (chosenDebt() === '') {
+          <div class="field">
+            <label [for]="id() + '-debt-name'">{{ 'bank.link.debtName' | t }}</label>
+            <input
+              class="input"
+              type="text"
+              maxlength="60"
+              formControlName="debtName"
+              [id]="id() + '-debt-name'"
+            />
+            <app-field-error
+              [control]="form().controls.debtName"
+              [errorId]="id() + '-debt-name-err'"
+            />
+          </div>
+          <div class="field">
+            <label [for]="id() + '-debt-type'">{{ 'bank.link.debtType' | t }}</label>
+            <select class="input" formControlName="debtType" [id]="id() + '-debt-type'">
+              @for (type of loanTypes; track type) {
+                <option [value]="type">{{ loanTypeKey(type) | t }}</option>
+              }
+            </select>
+          </div>
+          <div class="field">
+            <label [for]="id() + '-apr'">{{ 'bank.link.apr' | t }}</label>
+            <input
+              class="input"
+              type="text"
+              inputmode="decimal"
+              formControlName="apr"
+              [id]="id() + '-apr'"
+            />
+            <app-field-error [control]="form().controls.apr" [errorId]="id() + '-apr-err'" />
+          </div>
+          <div class="field">
+            <label [for]="id() + '-minimum'">{{ 'bank.link.minimumPayment' | t }}</label>
+            <input
+              class="input"
+              type="text"
+              inputmode="decimal"
+              formControlName="minimumPayment"
+              [id]="id() + '-minimum'"
+            />
+            <app-field-error
+              [control]="form().controls.minimumPayment"
+              [errorId]="id() + '-minimum-err'"
+            />
+          </div>
+        }
+        <p class="field-hint">{{ 'bank.link.loanHint' | t }}</p>
       </div>
     }
 

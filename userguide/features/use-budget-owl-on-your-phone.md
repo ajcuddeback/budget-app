@@ -325,7 +325,7 @@ in again with their password.
 
 1. Sign in to Budget Owl on the web, from any browser.
 
-2. Go to **Devices**.
+2. Select **More** in the menu across the top, then **Devices**.
 
 3. Find your phone by its name: the **Name for this phone** you gave it when you signed in.
 
@@ -362,9 +362,10 @@ Most of Budget Owl works the same way on your phone, and the other guides apply 
 are the differences.
 
 **Five tabs along the bottom: Home, Transactions, Budget, Accounts and More.** Everything else is
-under **More**: **Check-in** first, then **Debt plan**, **Goals**, **Assets**, **Net worth**, **Envelopes**, **Categories**,
+under **More**: **Check-in** first, then **Debt plan**, **Goals**, **Assets**, **Envelopes**, **Categories**,
 **Insights**, **Import**, **Household**, **Devices** and **Preferences**, plus **Admin** for the
-person who runs the server.
+person who runs the server. **Bank connections** is there too once bank connections are turned on.
+**Net worth** opens from its card on **Home**, or from **Assets**.
 
 **Home is where the app opens.** It shows how this month is going: **What's left this month**
 (your income less what's committed, as on the
@@ -378,7 +379,7 @@ a weekly check-in is waiting, its card is next: select **Start now** or **Contin
 
 ![The Transactions tab, with the Record a transaction button and the five tabs along the bottom.](../images/use-budget-owl-on-your-phone--transactions.png)
 
-![The More tab: Check-in, Debt plan, Goals, Assets, Net worth, Envelopes, Categories, Insights, Import, Household, Devices, Preferences, Admin and About, then Server.](../images/use-budget-owl-on-your-phone--more.png)
+![The More tab: Check-in, Planner, Debt plan, Goals, Assets, Envelopes, Categories, Insights, Import, Household, Devices, Preferences and Admin.](../images/use-budget-owl-on-your-phone--more.png)
 
 - **Record a transaction** is a round button at the bottom right of **Transactions**. **Move money**
   is at the top.

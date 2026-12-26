@@ -1,7 +1,6 @@
 import 'dart:async';
-import 'dart:io';
 
-import 'package:budget_owl/core/config/environment.dart';
+import 'package:budget_owl/core/storage/device_word.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -42,30 +41,18 @@ final class ThemeChoiceNotifier extends Notifier<ThemeChoice> {
     return ThemeChoice.system;
   }
 
-  Future<File> get _file async =>
-      File('${(await ref.read(supportDirectoryProvider.future)).path}/$fileName');
+  static const DeviceWord _word = DeviceWord(fileName);
 
   Future<void> _load() async {
-    try {
-      final file = await _file;
-      if (!file.existsSync()) return;
-      final stored = ThemeChoice.parse(await file.readAsString());
-      if (ref.mounted) state = stored;
-    } on Object {
-      // An unreadable file is no preference: the phone's own setting stands.
-    }
+    // Nothing stored leaves the state alone: a choice made while this read was in flight stands.
+    final stored = await _word.read(ref);
+    if (stored != null && ref.mounted) state = ThemeChoice.parse(stored);
   }
 
-  /// Applies [choice] at once, then keeps it. A theme is not worth an error if the write fails.
+  /// Applies [choice] at once, then keeps it.
   Future<void> choose(ThemeChoice choice) async {
     state = choice;
-    try {
-      final file = await _file;
-      await file.create(recursive: true);
-      await file.writeAsString(choice.name, flush: true);
-    } on Object {
-      // The choice still holds for this run.
-    }
+    await _word.write(ref, choice.name);
   }
 }
 

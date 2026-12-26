@@ -12,6 +12,7 @@ final class BankStatus {
     required this.acknowledged,
     required this.acknowledgementVersion,
     required this.needsYou,
+    this.enabled = true,
   });
 
   factory BankStatus.fromJson(JsonMap json) => BankStatus(
@@ -19,12 +20,25 @@ final class BankStatus {
     acknowledged: json.boolean('acknowledged'),
     acknowledgementVersion: json.integer('acknowledgementVersion'),
     needsYou: json.integer('needsYou'),
+    // Absent from a server older than 0.8.0, where a key alone turned the feature on.
+    enabled: json.booleanOr('enabled', fallback: true),
   );
 
+  /// The server has a usable connections key. Never the key.
   final bool configured;
   final bool acknowledged;
   final int acknowledgementVersion;
   final int needsYou;
+
+  /// The administrator has turned bank connections on (ADR-0077).
+  final bool enabled;
+
+  /// A key and the switch on: anything that asks the bank is offered only then.
+  bool get usable => configured && enabled;
+
+  /// Whether More lists Banks (0.8.0, the web's rule too): switched on in Admin, or already in use
+  /// here (an answer waiting, or the notice accepted). An older server, with no switch, reads as on.
+  bool get listed => enabled || acknowledged || needsYou > 0;
 }
 
 /// A connection's one state. A value this app does not know (a newer server) is [unknown].
@@ -60,9 +74,15 @@ final class BankConnection {
     this.syncNowAllowedAt,
     this.syncNowBlockedReason,
     this.investments = const [],
+    this.lastFailure,
+    this.loans = const [],
   });
 
   factory BankConnection.fromJson(JsonMap json) => BankConnection(
+    // A server a release behind sends none (#165).
+    loans: json['loans'] == null
+        ? const []
+        : [for (final link in json.objects('loans')) LoanLink.fromJson(link)],
     id: json.string('id'),
     status: BankState.parse(json.string('status')),
     suspendReason: json.stringOrNull('suspendReason'),
@@ -78,10 +98,21 @@ final class BankConnection {
     investments: json['investments'] == null
         ? const []
         : [for (final link in json.objects('investments')) InvestmentLink.fromJson(link)],
+    // A server a release behind sends none (rule 33a).
+    lastFailure: switch (json.objectOrNull('lastFailure')) {
+      final JsonMap failure => LastFailure.fromJson(failure),
+      null => null,
+    },
   );
 
   final String id;
   final BankState status;
+
+  /// Why the last call to SimpleFIN failed (rule 33a); null after a success.
+  final LastFailure? lastFailure;
+
+  /// Bank loans tracked as debts (#165, rule 32b): no rows, the debt's balance each sync.
+  final List<LoanLink> loans;
 
   /// Bank accounts tracked as investments: no rows synced, a value each sync (rule 32a).
   final List<InvestmentLink> investments;
@@ -104,6 +135,59 @@ final class BankConnection {
   /// `connections-not-configured`, or null.
   final String? syncNowBlockedReason;
   final DateTime? syncNowAllowedAt;
+}
+
+/// `bank_loan_links` (#165): a loan at the bank kept as a debt. [bankBalance] is what is owed.
+final class LoanLink {
+  const LoanLink({
+    required this.id,
+    required this.debtId,
+    required this.debtName,
+    required this.bankName,
+    required this.bankAccountName,
+    this.flag,
+    this.bankBalance,
+    this.balanceAsOf,
+  });
+
+  factory LoanLink.fromJson(JsonMap json) {
+    return LoanLink(
+      id: json.string('id'),
+      debtId: json.string('debtId'),
+      debtName: json.string('debtName'),
+      bankName: json.string('bankName'),
+      bankAccountName: json.string('bankAccountName'),
+      flag: json.stringOrNull('flag'),
+      bankBalance: moneyOrNull(json, 'bankBalance', 'currency'),
+      balanceAsOf: _instant(json, 'balanceAsOf'),
+    );
+  }
+
+  final String id;
+  final String debtId;
+  final String debtName;
+  final String bankName;
+  final String bankAccountName;
+
+  /// `MISSING`, `CURRENCY_MISMATCH`, `NOT_RECORDED`, or one a newer server knows.
+  final String? flag;
+  final Money? bankBalance;
+  final DateTime? balanceAsOf;
+}
+
+/// Why the last call to SimpleFIN failed: a reason and SimpleFIN's HTTP status, nothing it wrote.
+final class LastFailure {
+  const LastFailure({required this.reason, this.httpStatus});
+
+  factory LastFailure.fromJson(JsonMap json) => LastFailure(
+    reason: json.string('reason'),
+    httpStatus: json['httpStatus'] is int ? json['httpStatus']! as int : null,
+  );
+
+  /// `REFUSED`, `PAYMENT_REQUIRED`, `REDIRECTED`, `PROVIDER_ERROR`, `UNREADABLE`, `UNREACHABLE`,
+  /// `RATE_LIMITED`, or one a newer server knows.
+  final String reason;
+  final int? httpStatus;
 }
 
 /// `bank_investment_links` (#99): a brokerage tracked as an investment. Its value is the bank's
@@ -216,6 +300,8 @@ final class BankAccountChoice {
     this.suggestedAccountId,
     this.investmentLinkId,
     this.linkedAssetId,
+    this.loanLinkId,
+    this.linkedDebtId,
   });
 
   factory BankAccountChoice.fromJson(JsonMap json) => BankAccountChoice(
@@ -234,11 +320,18 @@ final class BankAccountChoice {
     createdAccount: json.booleanOr('createdAccount', fallback: false),
     investmentLinkId: json.stringOrNull('investmentLinkId'),
     linkedAssetId: json.stringOrNull('linkedAssetId'),
+    // A server a release behind sends neither (#165).
+    loanLinkId: json.stringOrNull('loanLinkId'),
+    linkedDebtId: json.stringOrNull('linkedDebtId'),
   );
 
   /// Tracked as an investment (#99); null from a server a release behind.
   final String? investmentLinkId;
   final String? linkedAssetId;
+
+  /// Tracked as a loan (#165): the link and the debt it keeps.
+  final String? loanLinkId;
+  final String? linkedDebtId;
 
   final String accountKey;
   final String? bankName;
@@ -298,9 +391,24 @@ final class ProviderList {
     required this.linkableAccounts,
     required this.messages,
     this.linkableInvestments = const [],
+    this.listedAt,
+    this.linkableDebts = const [],
   });
 
   factory ProviderList.fromJson(JsonMap json) => ProviderList(
+    linkableDebts: json['linkableDebts'] == null
+        ? const []
+        : [
+            for (final d in json.objects('linkableDebts'))
+              (
+                debtId: d.string('debtId'),
+                name: d.string('name'),
+                type: d.string('type'),
+                currency: d.string('currency'),
+              ),
+          ],
+    // A server a release behind sends none (rule 15c).
+    listedAt: _instant(json, 'listedAt'),
     accounts: [for (final a in json.objects('accounts')) BankAccountChoice.fromJson(a)],
     linkableAccounts: [
       for (final a in json.objects('linkableAccounts')) LinkableAccount.fromJson(a),
@@ -324,6 +432,12 @@ final class ProviderList {
   final List<BankAccountChoice> accounts;
   final List<LinkableAccount> linkableAccounts;
   final List<String> messages;
+
+  /// When SimpleFIN gave this list.
+  final DateTime? listedAt;
+
+  /// Debts a bank loan may keep (#165): open installment debts, not kept by another.
+  final List<({String debtId, String name, String type, String currency})> linkableDebts;
 }
 
 /// The answer to `PUT /{id}/links`.
@@ -432,6 +546,38 @@ final class TrackInvestment extends LinkChoice {
   };
 }
 
+/// Track a bank loan as a debt (#165): an existing one, or a new one with its rate and payment.
+final class TrackLoan extends LinkChoice {
+  const TrackLoan(
+    super.accountKey, {
+    this.debtId,
+    this.name,
+    this.debtType,
+    this.apr,
+    this.minimumPayment,
+  });
+
+  final String? debtId;
+  final String? name;
+  final String? debtType;
+  final String? apr;
+  final String? minimumPayment;
+
+  @override
+  Map<String, Object?> toJson() => {
+    'accountKey': accountKey,
+    'action': 'LOAN',
+    if (debtId != null)
+      'debtId': debtId
+    else ...{
+      'name': name,
+      'debtType': debtType,
+      'apr': apr,
+      'minimumPayment': minimumPayment,
+    },
+  };
+}
+
 final class DontSync extends LinkChoice {
   const DontSync(super.accountKey);
 
@@ -448,6 +594,8 @@ final class MatchCandidate {
     required this.adoptsPayee,
     required this.sameOffered,
     this.payeeName,
+    this.adoptsAmount = false,
+    this.amountHeldBy,
   });
 
   final CalendarDate date;
@@ -456,6 +604,17 @@ final class MatchCandidate {
   final bool adoptsDate;
   final bool adoptsPayee;
   final bool sameOffered;
+
+  /// Same one takes the bank's amount, which is not this row's (rule 22a). False from an older
+  /// server, which never asks about a changed amount.
+  final bool adoptsAmount;
+
+  /// What keeps this row's amount when the bank's differs (`BILL`, `DEBT`, `GOAL`, `PAYCHECK`,
+  /// `CARD`, `TRANSFER`, `RECONCILED`, `OTHER`); Same one is then not offered.
+  final String? amountHeldBy;
+
+  /// Whether the bank's amount is not this row's: "Your $40.00 → bank's $48.00".
+  bool get amountChanges => adoptsAmount || amountHeldBy != null;
 }
 
 /// One "Same one?" question.
@@ -493,6 +652,8 @@ final class BankQuestion {
               adoptsDate: match.boolean('adoptsDate'),
               adoptsPayee: match.boolean('adoptsPayee'),
               sameOffered: match.boolean('sameOffered'),
+              adoptsAmount: match.booleanOr('adoptsAmount', fallback: false),
+              amountHeldBy: match.stringOrNull('amountHeldBy'),
             ),
     );
   }
@@ -576,4 +737,76 @@ final class BankCandidate {
   final Money amount;
   final String? payeeName;
   final String? note;
+}
+
+/// A recorded row no bank line matches yet (rule 32b).
+final class GapEntry {
+  const GapEntry({
+    required this.transactionId,
+    required this.date,
+    required this.amount,
+    this.payeeName,
+  });
+
+  final String transactionId;
+  final CalendarDate date;
+  final Money amount;
+  final String? payeeName;
+}
+
+/// One group of [GapEntry]: how many, what they add up to, and the newest few.
+final class GapGroup {
+  const GapGroup({required this.count, required this.total, required this.entries});
+
+  factory GapGroup.fromJson(JsonMap json, String currency) => GapGroup(
+    count: json.integer('count'),
+    total: Money.fromWire(json.string('total'), currency),
+    entries: [
+      for (final entry in json.objects('entries'))
+        GapEntry(
+          transactionId: entry.string('transactionId'),
+          date: CalendarDate.parse(entry.string('date')),
+          amount: Money.fromWire(entry.string('amount'), currency),
+          payeeName: entry.stringOrNull('payeeName'),
+        ),
+    ],
+  );
+
+  final int count;
+  final Money total;
+  final List<GapEntry> entries;
+
+  /// How many more there are than are listed.
+  int get more => count > entries.length ? count - entries.length : 0;
+}
+
+/// Why a linked account differs from the bank (rule 32b). Every figure is the server's.
+final class BankGap {
+  const BankGap({
+    required this.asOfDate,
+    required this.notAtBank,
+    required this.later,
+    required this.unexplained,
+  });
+
+  factory BankGap.fromJson(JsonMap json) {
+    final currency = json.string('currency');
+    return BankGap(
+      asOfDate: CalendarDate.parse(json.string('asOfDate')),
+      notAtBank: GapGroup.fromJson(json.object('notAtBank'), currency),
+      later: GapGroup.fromJson(json.object('later'), currency),
+      unexplained: Money.fromWire(json.string('unexplained'), currency),
+    );
+  }
+
+  final CalendarDate asOfDate;
+
+  /// On or before [asOfDate]: in Budget Owl's figure, not yet in the bank's.
+  final GapGroup notAtBank;
+
+  /// After [asOfDate]: in neither figure.
+  final GapGroup later;
+
+  /// What [notAtBank] does not account for; zero when it explains it all.
+  final Money unexplained;
 }

@@ -30,8 +30,14 @@ public final class MetalMovements {
         return sum;
     }
 
+    /**
+     * The first day a holding would end below zero, and by how much: {@code amount} is above zero,
+     * the quantity missing at the end of that day.
+     */
+    public record Shortfall(LocalDate date, BigDecimal amount) {}
+
     /** The first date on which the running quantity is below zero, if there is one. */
-    public static Optional<LocalDate> firstNegativeDate(List<Movement> movements) {
+    public static Optional<Shortfall> firstShortfall(List<Movement> movements) {
         List<Movement> ordered = new ArrayList<>(movements);
         ordered.sort(Comparator.comparing(Movement::date));
         BigDecimal running = BigDecimal.ZERO;
@@ -41,7 +47,7 @@ public final class MetalMovements {
                     i + 1 == ordered.size()
                             || !ordered.get(i + 1).date().equals(ordered.get(i).date());
             if (endOfDay && running.signum() < 0) {
-                return Optional.of(ordered.get(i).date());
+                return Optional.of(new Shortfall(ordered.get(i).date(), running.negate()));
             }
         }
         return Optional.empty();

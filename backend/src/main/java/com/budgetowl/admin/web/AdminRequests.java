@@ -70,6 +70,12 @@ public final class AdminRequests {
          */
         private Boolean calendarFeedsEnabled;
 
+        /**
+         * Optional; absent leaves bank connections as they are. On needs a usable connections key;
+         * off keeps every connection, link and synced row (ADR-0077).
+         */
+        private Boolean bankConnectionsEnabled;
+
         /** Optional; absent leaves the time zone as it is. Checked against the tz database. */
         @Size(max = 64)
         private String timeZone;
@@ -157,6 +163,14 @@ public final class AdminRequests {
 
         public Boolean calendarFeedsEnabled() {
             return calendarFeedsEnabled;
+        }
+
+        public void setBankConnectionsEnabled(Boolean bankConnectionsEnabled) {
+            this.bankConnectionsEnabled = bankConnectionsEnabled;
+        }
+
+        public Boolean bankConnectionsEnabled() {
+            return bankConnectionsEnabled;
         }
 
         public void setTimeZone(String timeZone) {

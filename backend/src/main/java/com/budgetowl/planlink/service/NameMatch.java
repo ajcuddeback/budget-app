@@ -2,9 +2,11 @@ package com.budgetowl.planlink.service;
 
 import java.text.Normalizer;
 import java.util.Arrays;
+import java.util.Collection;
 import java.util.HashSet;
 import java.util.Locale;
 import java.util.Set;
+import java.util.function.Function;
 
 /**
  * Whether a payee's name and a plan item's name (a bill, a source of income) are the same words,
@@ -33,6 +35,24 @@ final class NameMatch {
         Set<String> longer = shorter == payee ? planned : payee;
         return longer.containsAll(shorter)
                 && shorter.stream().mapToInt(String::length).sum() >= MINIMUM_LENGTH;
+    }
+
+    /**
+     * The one item named like the payee, or null when none is or several are. Every suggestion by
+     * name asks this of all the household's active bills (or sources), so a name two of them share
+     * is never a reason, whichever screen asks.
+     */
+    static <T> T onlyNamed(String payeeName, Collection<T> items, Function<T, String> name) {
+        T found = null;
+        for (T each : items) {
+            if (matches(payeeName, name.apply(each))) {
+                if (found != null) {
+                    return null;
+                }
+                found = each;
+            }
+        }
+        return found;
     }
 
     private static Set<String> words(String name) {

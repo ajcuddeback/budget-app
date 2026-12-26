@@ -380,28 +380,41 @@ release_notes() {
   '
 }
 
-# ensure_connections_key <env-file> — give an install a key for bank connections (ADR-0066) if its
-# env file has none. An existing line is never changed, even an empty one; the key is never printed
-# or passed to another program; and appending keeps the file's mode and owner. With no env file,
-# or with the variable set in the environment (which Compose prefers), there is nothing to add.
-ensure_connections_key() {
-  local file="$1" key
-  [ -f "$file" ] || return 0
-  [ -z "${BUDGETOWL_CONNECTIONS_KEY+set}" ] || return 0
-  # Compose also reads "KEY: value", and a file saved on Windows may start with a byte order mark.
-  if LC_ALL=C grep -qE $'^(\xEF\xBB\xBF)?[[:space:]]*(export[[:space:]]+)?BUDGETOWL_CONNECTIONS_KEY[[:space:]]*([=:]|$)' "$file"; then
+# bcrypt_strength_too_low — reads `docker compose config --format json` on stdin and prints the
+# BCRYPT_STRENGTH the api would be given when it is below 12 (or is not a number). From 0.8.0 the
+# api refuses to start with one (docs/architecture/security-model.md), so an upgrade must stop
+# before anything is rebuilt rather than leave a stack that never becomes healthy. The shipped
+# docker-compose.yml does not pass BCRYPT_STRENGTH at all; only an override file or an edited
+# compose file can, and `docker compose config` shows the result of all of them together.
+bcrypt_strength_too_low() {
+  local found value
+  found=$(LC_ALL=C grep -oE '"BCRYPT_STRENGTH"[[:space:]]*:[[:space:]]*("[^"]*"|[0-9]+|null)' \
+    | head -1) || true
+  [ -n "$found" ] || return 0
+  value=$(printf '%s' "$found" | sed -E 's/^"BCRYPT_STRENGTH"[[:space:]]*:[[:space:]]*//; s/^"(.*)"$/\1/')
+  # null: listed with no value, so absent in the container and the default of 12 applies.
+  [ "$value" != null ] || return 0
+  if ! [[ "$value" =~ ^[0-9]{1,9}$ ]] || [ $((10#$value)) -lt 12 ]; then
+    printf '%s\n' "${value:-(empty)}"
+  fi
+}
+
+# check_bcrypt_strength <how things stand> — stop when the api would be given BCRYPT_STRENGTH
+# below 12, before anything is rebuilt or restarted. A warning only when compose cannot show its
+# settings: `docker compose up` would then fail on its own, saying why.
+check_bcrypt_strength() {
+  local state="${1:-nothing was changed}" config low
+  if ! config=$(dc config --format json 2>/dev/null); then
+    log "warning: could not read the Compose settings to check BCRYPT_STRENGTH"
     return 0
   fi
-  key=$(head -c 32 /dev/urandom | base64 | tr -d '\n')
-  if [ "${#key}" -ne 44 ] || [ ! -w "$file" ]; then
-    log "warning: could not add BUDGETOWL_CONNECTIONS_KEY to $file, so bank connections stay off."
-    return 0
-  fi
-  # A file whose last line has no newline would otherwise get the key glued onto that line.
-  [ -z "$(tail -c 1 "$file")" ] || printf '\n' >> "$file"
-  printf '# Seals bank connections. Not in backups: keep a copy of this file somewhere safe.\nBUDGETOWL_CONNECTIONS_KEY=%s\n' "$key" >> "$file"
-  log "Added BUDGETOWL_CONNECTIONS_KEY to $file. It is not in backups: keep a copy of that file in"
-  log "your password manager."
+  low=$(printf '%s' "$config" | bcrypt_strength_too_low)
+  [ -z "$low" ] && return 0
+  log "BCRYPT_STRENGTH is set to '$low' for the api. Budget Owl now refuses to start with it below"
+  log "12, because a lower value weakens how every new password is stored."
+  log "Remove the BCRYPT_STRENGTH line from wherever you set it (docker-compose.override.yml, or"
+  log "your own edit to docker-compose.yml), or set it to 12 or more, then run this again."
+  die 1 "BCRYPT_STRENGTH is below 12; $state"
 }
 
 # print_help <script> — the comment block at the top of a script, up to its first code line.

@@ -196,7 +196,7 @@ switch, so a client can explain why there is no button rather than offer one tha
 | A1 | A stranger guesses a token. | 256 bits; infeasible. Misses are limited per address (`CalendarFeedRateLimiter`: 120 an hour), which bounds the cost of trying anyway. Behind a TLS proxy every client shares that address, so the limit can only ever refuse misses, never a working link. |
 | A2 | A stranger tells "switch off", "unknown", "revoked" and "member removed" apart to learn that the instance has the feature, or that a token once worked. | One code path answers all four the same `404`, with the framework's own not-found body (`CalendarFeedIT`). |
 | A3 | Timing tells the refusals apart, or leaks the token. | Every request, malformed or not, runs the same two queries: the household, then one lookup (`CalendarFeedRepository.findLive`) that checks the switch, the token's hash, the membership and the active user together, so no refusal is cheaper than another. The lookup is an index probe on a SHA-256, so a timing difference could leak at most a prefix of a hash, which leads nowhere. A valid token takes longer because it builds a calendar; that tells the caller only what the `200` already does. |
-| A4 | The token leaks into a log: nginx's access log, Tomcat or Spring debug logging, an error body's `instance`, our own log lines. | nginx `location /cal/` has `access_log off`; Spring Boot's Tomcat access log is off and stays off; `CalendarLinkLogFilter` drops any line, from any logger at any level, carrying `/cal/<token>`, since `FilterChainProxy` and `DispatcherServlet` print the path at `DEBUG`; our log lines carry the feed id, never the token or its hash; `ApiProblem.instanceOf` reports the matched pattern `/cal/{file}`, never the URI; `CalendarFeedIT` captures the log at `DEBUG` for a fetch and asserts the token is absent. |
+| A4 | The token leaks into a log: nginx's access log, Tomcat or Spring debug logging, an error body's `instance`, our own log lines. | nginx `location /cal/` has `access_log off`; Spring Boot's Tomcat access log is off and stays off; `CredentialPathLogFilter` drops any line, from any logger at any level, carrying `/cal/<token>`, since `FilterChainProxy` and `DispatcherServlet` print the path at `DEBUG`; our log lines carry the feed id, never the token or its hash; `ApiProblem.instanceOf` reports the matched pattern `/cal/{file}`, never the URI; `CalendarFeedIT` captures the log at `DEBUG` for a fetch and asserts the token is absent. |
 | A5 | The token leaks through `Referer` or a cache. | `Referrer-Policy: no-referrer` and `Cache-Control: no-store, private` on every feed response (asserted). The feed is plain text with no links, so a calendar app has nothing to follow. |
 | A6 | A leaked link is used for ever. | Members see last-used and can delete or replace; the admin's switch ends all links; removal from the household ends a member's (FK cascade); a disabled user's link answers `404`. |
 | A7 | A removed member keeps reading the household's bills. | `fk_calendar_feeds_member` deletes the row with the membership, and the fetch re-reads membership through `BillService`/`IncomeService` as the feed's user, which refuses a non-member (`CalendarFeedIT.a_removed_member…`). |
@@ -228,13 +228,14 @@ Angular interpolation).
   and the screen says so plainly before the link is made. Off by default, at two levels.
 - **The link has no expiry.** Calendar subscriptions are expected to keep working; an expiring
   link would silently freeze a calendar. Mitigated by last-used, delete, replace and the switch.
-- **nginx's error log** can include the request line when the API container is down (`upstream
-  connect error ... request: "GET /cal/... HTTP/1.1"`). nginx has no way to redact that line. It
-  is the operator's own box, the API being down is rare, and the token is useless while it is.
+- **nginx's error log** names the request line when the API container is down (`upstream
+  connect error ... request: "GET /cal/... HTTP/1.1"`) and when a method other than `GET` is
+  denied, and nginx cannot redact that line. Since #157 `location /cal/` writes only critical
+  errors there (`tools/nginx-check.sh` proves both cases). The cost: a 502 on a feed no longer
+  shows in nginx's log.
 - **Rate limits are in memory and per instance**, as every other limiter's are (ADR-0026).
 - **The miss limit is shared behind a TLS proxy.** Every client has the proxy's address, so a stranger's misses can use up that address's misses for an hour. Only misses are refused then; a working link still answers.
 - **Tomcat's access log would record links.** It is off; an operator who turns it on (`server.tomcat.accesslog.enabled`) writes every link to disk. `deploy/README.md` says so.
-- **Invitation tokens at `DEBUG`.** The same two loggers print `POST /api/invitations/{token}/accept` at `DEBUG`. Pre-existing, and outside this feature; `CalendarLinkLogFilter` covers calendar links only. Worth the same treatment.
 
 ### Tests (each fails if its control is removed)
 

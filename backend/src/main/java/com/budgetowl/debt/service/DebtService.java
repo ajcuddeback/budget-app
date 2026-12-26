@@ -170,7 +170,8 @@ public class DebtService {
                         Set.of(),
                         null,
                         List.of(),
-                        Set.of());
+                        Set.of(),
+                        PlanPayoffs.NONE);
         return new DebtsView(
                 List.copyOf(views),
                 plans.selectedStrategyFor(household.id()),
@@ -190,24 +191,11 @@ public class DebtService {
     }
 
     /**
-     * The four debt figures the Bills &amp; Income summary carries.
-     *
-     * <p>Composed by {@code PeriodSummaryService} rather than queried there, so there is one
-     * definition of "what the household owes" and the page's headline cannot drift from the Owed
-     * card printed beside it.
-     *
-     * @param billsAlreadyCounted the ids of the bills whose amounts the <b>same month's</b> bills
-     *     term already carries — taken from the very {@code BillsForPeriod} that term is summed
-     *     from, never re-derived here. That is what makes the counted-once rule true by
-     *     construction instead of by two services agreeing: a retired bill, a yearly one outside
-     *     its month and a skipped occurrence are all absent from this set, and the minimum
-     *     therefore counts, which is right in all three cases
-     * @throws com.budgetowl.common.ForbiddenException if the caller is not a member. A {@code
-     *     VIEWER} may read this, as it may read everything
+     * When the plan clears each base-currency debt, from loaded inputs (ADR-0081): the projection
+     * {@code /debt-plan} draws, with the inputs' plan, so a scenario's extra moves the months.
      */
-    @Transactional(readOnly = true)
-    public DebtFigures figuresFor(UUID actorId, YearMonth month, Set<UUID> billsAlreadyCounted) {
-        return figuresFor(inputsFor(actorId), month, billsAlreadyCounted);
+    public PlanPayoffs payoffsFor(DebtInputs inputs) {
+        return plans.payoffsFor(inputs.plan(), inputs.base(), inputs.facts(), inputs.book());
     }
 
     /**
@@ -236,11 +224,28 @@ public class DebtService {
     }
 
     /**
-     * The compute half: the month's debt figures from loaded inputs, with no repository read. The
-     * planner calls it on inputs carrying a scenario's plan.
+     * The four debt figures the Bills &amp; Income summary carries, from loaded inputs, with no
+     * repository read: the compute half, which the planner calls on inputs carrying a scenario's
+     * plan.
+     *
+     * <p>Composed by {@code PeriodSummaryService} rather than queried there, so there is one
+     * definition of "what the household owes" and the page's headline cannot drift from the Owed
+     * card printed beside it.
+     *
+     * @param billsAlreadyCounted the ids of the bills whose amounts the <b>same month's</b> bills
+     *     term already carries — taken from the very {@code BillsForPeriod} that term is summed
+     *     from, never re-derived here. That is what makes the counted-once rule true by
+     *     construction instead of by two services agreeing: a retired bill, a yearly one outside
+     *     its month and a skipped occurrence are all absent from this set, and the minimum
+     *     therefore counts, which is right in all three cases
+     * @param payoffs when the plan clears each debt: one it cleared before {@code month} asks for
+     *     no minimum, and its own payment rolls on in the plan's extra (ADR-0081)
      */
     public DebtFigures figuresFor(
-            DebtInputs inputs, YearMonth month, Set<UUID> billsAlreadyCounted) {
+            DebtInputs inputs,
+            YearMonth month,
+            Set<UUID> billsAlreadyCounted,
+            PlanPayoffs payoffs) {
         List<DebtFacts> facts = inputs.facts();
         DebtFigures figures =
                 figures(
@@ -248,9 +253,11 @@ public class DebtService {
                         inputs.base(),
                         month,
                         billsAlreadyCounted,
-                        plans.extraFor(inputs.plan(), inputs.base(), facts, month).orElse(null),
+                        plans.extraFor(inputs.plan(), inputs.base(), facts, month, payoffs)
+                                .orElse(null),
                         inputs.archived(),
-                        inputs.goneDebts());
+                        inputs.goneDebts(),
+                        payoffs);
         return new DebtFigures(
                 figures.owed(),
                 figures.count(),
@@ -745,51 +752,21 @@ public class DebtService {
                 AmountText.parse(
                         confirmation.balance(), currency, AmountText.Sign.NOT_NEGATIVE, "balance");
         LocalDate asOf = requireNotInTheFuture(confirmation.balanceDate(), "balanceDate");
-
-        DebtFacts before = balances.factsFor(debt);
-        Money derived = before.balance();
-        Money difference = confirmed.minus(derived);
-        if (!difference.isZero()) {
-            // This writes a payment row, so it is bound by the same cap as logging one. Checked
-            // only inside the `if`: a confirmation that agrees with the derived figure writes
-            // nothing, and refusing it at the cap would make a debt at 2,000 payments impossible
-            // to confirm the balance of.
-            DebtPaymentService.requireRoomForAPayment(payments, household.id(), debt.id());
-
-            // The row runs the other way to a payment: a statement that says the balance is
-            // HIGHER is a negative amount against a rising balance, which is why no sign
-            // constraint exists on these columns.
-            payments.saveAndFlush(
-                    annotated(
-                            DebtPayment.of(
-                                    debt,
-                                    asOf,
-                                    difference.negated(),
-                                    Money.zero(currency),
-                                    derived,
-                                    PaymentProvenance.STATEMENT_CORRECTION),
-                            confirmation.note()));
-        }
-
-        // The anchor is the figure as at the START of its date, and the derivation re-applies the
-        // payments recorded on that date. So the anchor has to absorb them, or the balance on
-        // screen would differ from the statement figure by exactly the payments the household
-        // logged that day — which is the one case where "the anchor is the statement" and "a
-        // payment made today moves the balance" cannot both be literally true.
-        debt.anchorAt(confirmed.plus(sameDayPrincipal(debt, asOf)), asOf, BalanceSource.CONFIRMED);
-        if (confirmed.isPositive()) {
-            debt.reopen();
-        } else {
-            // A debt the estimate had already cleared left the ladder then, not now.
-            debt.settle(before.clearedAt().orElseGet(balances::now));
-        }
+        boolean corrected =
+                reanchor(
+                        household.id(),
+                        debt,
+                        confirmed,
+                        asOf,
+                        BalanceSource.CONFIRMED,
+                        confirmation.note());
         Debt saved = save(debt);
         log.info(
                 "debt balance confirmed householdId={} debtId={} byUserId={} corrected={}",
                 household.id(),
                 debtId,
                 actorId,
-                !difference.isZero());
+                corrected);
         return detail(household, saved);
     }
 
@@ -1349,7 +1326,8 @@ public class DebtService {
             Set<UUID> billsAlreadyCounted,
             Money planExtra,
             List<MonthTerm.NotCounted> archived,
-            Set<UUID> goneDebts) {
+            Set<UUID> goneDebts,
+            PlanPayoffs payoffs) {
         Money owed = Money.zero(base);
         Money minimums = Money.zero(base);
         Money notInBills = Money.zero(base);
@@ -1371,6 +1349,14 @@ public class DebtService {
                 continue;
             }
             owed = owed.plus(debt.balance());
+            if (payoffs.clearedBefore(debt.id(), month)) {
+                // The plan pays it off before this month (ADR-0081): no minimum, no share, and
+                // its bill stopped with it. What it paid rolls on in the plan's extra.
+                notCounted.add(
+                        new MonthTerm.NotCounted(
+                                debt.id(), debt.debt().name(), MonthTerm.Reason.PAID_OFF_BY_PLAN));
+                continue;
+            }
             if (goneDebts.contains(debt.id())) {
                 // A scenario says this debt is gone (#135): it still counts as owed and in the
                 // plan, but it asks for no minimum this month and has no share.
@@ -1714,6 +1700,103 @@ public class DebtService {
                     Map.of("field", "type"));
         }
         return type;
+    }
+
+    /**
+     * Moves a locked debt's anchor to a figure somebody (or the bank) stated (rule: <b>a statement
+     * wins</b>, and the gap is logged rather than applied silently). Shared by Confirm balance and
+     * a bank-linked loan (bank-connections.md rule 32b), which differ only in the source recorded.
+     *
+     * @return whether the figure disagreed with the arithmetic, so a correction row was written
+     */
+    boolean reanchor(
+            UUID householdId,
+            Debt debt,
+            Money confirmed,
+            LocalDate asOf,
+            BalanceSource source,
+            String note) {
+        Currency currency = debt.currency();
+
+        DebtFacts before = balances.factsFor(debt);
+        Money derived = before.balance();
+        Money difference = confirmed.minus(derived);
+        if (source == BalanceSource.LINKED_STATEMENT) {
+            bankCorrection(householdId, debt, asOf, difference, derived);
+        } else if (!difference.isZero()) {
+            // This writes a payment row, so it is bound by the same cap as logging one. Checked
+            // only inside the `if`: a confirmation that agrees with the derived figure writes
+            // nothing, and refusing it at the cap would make a debt at 2,000 payments impossible
+            // to confirm the balance of.
+            DebtPaymentService.requireRoomForAPayment(payments, householdId, debt.id());
+
+            // The row runs the other way to a payment: a statement that says the balance is
+            // HIGHER is a negative amount against a rising balance, which is why no sign
+            // constraint exists on these columns.
+            payments.saveAndFlush(
+                    annotated(
+                            DebtPayment.of(
+                                    debt,
+                                    asOf,
+                                    difference.negated(),
+                                    Money.zero(currency),
+                                    derived,
+                                    PaymentProvenance.STATEMENT_CORRECTION),
+                            note));
+        }
+
+        // The anchor is the figure as at the START of its date, and the derivation re-applies the
+        // payments recorded on that date. So the anchor has to absorb them, or the balance on
+        // screen would differ from the statement figure by exactly the payments the household
+        // logged that day — which is the one case where "the anchor is the statement" and "a
+        // payment made today moves the balance" cannot both be literally true.
+        debt.anchorAt(confirmed.plus(sameDayPrincipal(debt, asOf)), asOf, source);
+        if (confirmed.isPositive()) {
+            debt.reopen();
+        } else {
+            // A debt the estimate had already cleared left the ladder then, not now.
+            debt.settle(before.clearedAt().orElseGet(balances::now));
+        }
+        return !difference.isZero();
+    }
+
+    /**
+     * The bank's correction for its day (rule 32b): at most one row per debt per day, so a second
+     * differing figure that day amends the first rather than adding to it, and a figure that comes
+     * back to the arithmetic removes it. Outside the payments cap, so no bank fills it.
+     */
+    private void bankCorrection(
+            UUID householdId, Debt debt, LocalDate asOf, Money difference, Money derived) {
+        Currency currency = debt.currency();
+        Optional<DebtPayment> sameDay =
+                payments.findByHouseholdIdAndDebtIdAndPaidDateAndFromBankTrue(
+                        householdId, debt.id(), asOf);
+        if (sameDay.isEmpty()) {
+            if (!difference.isZero()) {
+                payments.saveAndFlush(
+                        DebtPayment.of(
+                                        debt,
+                                        asOf,
+                                        difference.negated(),
+                                        Money.zero(currency),
+                                        derived,
+                                        PaymentProvenance.STATEMENT_CORRECTION)
+                                .fromTheBank());
+            }
+            return;
+        }
+        if (difference.isZero()) {
+            return;
+        }
+        DebtPayment row = sameDay.get();
+        Money amended = Money.of(row.amount(), currency).minus(difference);
+        if (amended.isZero()) {
+            // Flushed by the anchor's own query below, which reads this table.
+            payments.delete(row);
+        } else {
+            row.correctAmount(amended);
+            payments.saveAndFlush(row);
+        }
     }
 
     /** A balance's date: see {@link DebtDates} — not before 1900, not after today anywhere. */

@@ -35,7 +35,9 @@ account to seeing your first month's budget.
 | [Archive or delete an account](features/archive-or-delete-an-account.md)        | Put away an account you have closed, bring it back, or remove one for good                                       |
 | [Record a transaction](features/record-a-transaction.md)                        | Write down what you spent or received, and fix it if you get it wrong                                            |
 | [Give a transaction a category](features/give-a-transaction-a-category.md)      | Work through everything you left unfiled                                                                         |
-| [Organise your categories](features/organise-your-categories.md)                | Rename, group and retire the categories you file things under                                                    |
+| [Split a transaction across categories](features/split-a-transaction-across-categories.md) | One payment for two things: give each part its own category, Left to split and Adds up, undo a split, and what can't be split |
+| [Tag your transactions](features/tag-your-transactions.md) | Label transactions across categories, see everything with a tag and its total, and rename, merge or delete a tag |
+| [Organise your categories](features/organise-your-categories.md)                | Rename, group and retire the categories you file things under, and find your tags                                                   |
 | [File new rows with rules](features/file-new-rows-with-rules.md) | Rules that file and rename rows from your bank and imports, their order, making one from a transaction, and filing past rows |
 | [Set up an envelope](features/set-up-an-envelope.md)                            | Set money aside for the spending that changes week to week                                                       |
 | [Log spend in an envelope](features/log-spend-in-an-envelope.md)                | Write down what you spent and see what's left, straight away                                                     |
@@ -46,6 +48,7 @@ account to seeing your first month's budget.
 | [Add a one-time income or bill](features/add-a-one-time-income-or-bill.md) | A bonus, a refund or a one-off bill: one date, counted in that month only, and what moves when you mark it received or paid |
 | [Add a bill](features/add-a-bill.md)                                            | Something that leaves on a date, the six kinds of schedule, and retiring one you've stopped paying              |
 | [Turn regular charges into bills](features/turn-regular-charges-into-bills.md) | Looks like a bill on Budget: add a regular charge as a bill, link it to one you have, or say it isn't one |
+| [Match bills to your bank statement](features/match-bills-to-your-bank-statement.md) | Tell a bill how it shows on your statement, so it's marked paid when your bank syncs, or asked about when the amount looks off |
 | [Change a bill or debt from a date](features/change-a-bill-or-debt-from-a-date.md) | A rent rise, a new escrow figure or a refinance: earlier months keep the old amount, and you can take a change back |
 | [Stop a bill on a date](features/stop-a-bill-on-a-date.md) | A gym that stops in June: nothing is due after the day you choose, and earlier months stay as they were |
 | [Add your bills and paydays to your calendar](features/add-your-bills-to-your-calendar.md) | A private link Google, Apple or Outlook subscribe to, who can read it, and how to end it |
@@ -59,11 +62,13 @@ account to seeing your first month's budget.
 | [Import a bank statement](features/import-a-bank-statement.md) | Bring in an OFX, QFX, QIF or CSV file from your bank, see what will be added first, and undo it |
 | [Connect your bank](features/connect-your-bank.md) | Bring transactions in automatically through SimpleFIN, a paid service you sign up for. Read-only |
 | [Link your bank accounts](features/link-your-bank-accounts.md) | Match each bank account to yours, or make a new one; the Sync from date; savings vaults |
+| [Track a loan from your bank](features/track-a-loan-from-your-bank.md) | Link a loan at your bank to its debt, so the balance follows the bank |
 | [Sync your bank and check balances](features/sync-your-bank-and-check-balances.md) | Sync now and its limits, what comes in, and when your balance differs from the bank's |
 | [Record a payment your bank has already brought in](features/use-the-banks-row.md) | Use the bank's row when you mark a bill or paycheck, pay a debt or card, or move goal money |
 | [Answer "Same one?" questions from your bank](features/answer-bank-questions.md) | What to do when the bank sends something that looks like what you already entered, or you record something the bank already brought in |
 | [Pause, reconnect or disconnect your bank](features/pause-reconnect-or-disconnect-your-bank.md) | Resume after a restore, swap the setup token, remove the bank, delete a linked account |
 | [Answer the questions an import asks](features/import-card-payments.md) | Same one, New one or Skip for a line that looks like one you typed; which card a payment went to; a card's Import rules; undo |
+| [How card payments and transfers are matched](features/how-card-payments-and-transfers-are-matched.md) | What Budget Owl pairs on its own after a bank sync, how to answer when it asks, and how to undo a match |
 | [Pair two rows into a transfer](features/pair-two-rows-into-a-transfer.md) | Tell Budget Owl that money out of one account and into another was one move, and split it again |
 | [Add a debt](features/add-a-debt.md)                                            | Put a card or a loan in from your statement, and link its minimum to the bill that pays it                       |
 | [Choose how to clear your debts](features/choose-how-to-clear-your-debts.md)    | The order of attack, setting your own order, what you put in each month, and what the cards compare              |
@@ -79,12 +84,14 @@ account to seeing your first month's budget.
 | [Keep the value of your home or car over time](features/keep-the-value-of-your-home-or-car-over-time.md) | The tabs on Assets, Value over time, and a Value history page to add a past value or delete one |
 | [Follow house prices for your home](features/follow-house-prices-for-your-home.md) | Let a home's value follow house prices in its state or city, from what you paid, and type a value to stop |
 | [Estimate your car's value](features/estimate-your-cars-value.md) | Fill in your car's details, look up its VIN, and let Budget Owl estimate what it's worth now |
+| [Move money to and from an investment](features/move-money-to-and-from-an-investment.md) | File money sent to a brokerage or retirement account, or taken back out, so it is not spending or income; add or take out money on the investment |
 | [Sell an asset or part of a holding](features/sell-an-asset-or-part-of-a-holding.md) | Sell some or all of a metal, or a whole home or car, into an account or not; add more; say what you paid; undo |
 | [Track your investments](features/track-your-investments.md) | A brokerage or retirement account by what it holds: each fund or share, buying and selling, prices, and its split by type |
 | [See your net worth](features/see-your-net-worth.md)                            | What you own minus what you owe, each thing counted once, and how it has changed over time                       |
 | [Turn on live metal prices](features/turn-on-live-metal-prices.md)              | For whoever runs the server: let it look up gold and silver prices, and exactly what that sends where            |
 | [Turn on investment prices](features/turn-on-investment-prices.md) | For whoever runs the server: let it look up closing prices for funds and shares, and exactly what that sends where |
 | [Turn on the house price index](features/turn-on-the-house-price-index.md) | For whoever runs the server: let it download FHFA's house price index monthly, and why nothing is sent |
+| [Turn on bank connections](features/turn-on-bank-connections.md) | For whoever runs the server: let household owners link their banks through SimpleFIN, and what that asks of whom |
 | [Do your weekly check-in](features/do-your-weekly-check-in.md)                  | Four short steps on a Sunday: what's new, what needs a category, which bills cleared, and what next week can hold |
 | _Recurring transactions_                                                        | Not written yet                                                                                                  |
 | _Reports_                                                                       | Not written yet                                                                                                  |

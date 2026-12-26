@@ -22,6 +22,12 @@ import { NoHouseholdComponent } from '../../../shared/components/no-household.co
 import { PayLinkComponent } from '../../../shared/components/pay-link.component';
 import { Answered, BankQuestionListComponent } from '../../bank/components/question-list.component';
 import { BankQuestionsStore } from '../../bank/data/bank-questions.store';
+import {
+  BillAnswer,
+  BillQuestionListComponent,
+} from '../../bills/components/bill-question-list.component';
+import { BillMatchesStore } from '../../bills/data/bill-matches.store';
+import { BankPairInboxComponent } from '../../bank/components/pair-inbox.component';
 import { CardPaymentNoticeComponent } from '../../accounts/components/card-payment-notice.component';
 import { PayACardSheetComponent } from '../../accounts/pages/pay-a-card-sheet.component';
 import {
@@ -36,7 +42,6 @@ import { GoalsService } from '../../goals/data/goals.service';
 import { LastAccountService } from '../../../core/last-account.service';
 import { PlanLinkService } from '../../transactions/data/plan-link.service';
 import { TransactionCandidate } from '../../transactions/data/plan-link.models';
-import { Transaction } from '../../transactions/data/transaction.models';
 import { BillsService } from '../../bills/data/bills.service';
 import { IncomeService } from '../../bills/data/income.service';
 import { CategoriesService } from '../../categories/data/categories.service';
@@ -154,10 +159,12 @@ interface BillPick {
     PayLinkComponent,
     PayACardSheetComponent,
     CardPaymentNoticeComponent,
+    BankPairInboxComponent,
     BankQuestionListComponent,
+    BillQuestionListComponent,
     NgTemplateOutlet,
   ],
-  providers: [BankQuestionsStore],
+  providers: [BankQuestionsStore, BillMatchesStore],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './check-in.page.html',
   styleUrl: './check-in.page.css',
@@ -166,6 +173,8 @@ export class CheckInPage {
   private readonly service = inject(CheckInService);
   /** The bank's "Same one?" questions (bank-connections.md, rule 25): outside the draft. */
   protected readonly bank = inject(BankQuestionsStore);
+  /** Bills a statement name matched but could not mark paid (#163): the same Needs you list. */
+  protected readonly billMatches = inject(BillMatchesStore);
   private readonly categoriesService = inject(CategoriesService);
   private readonly income = inject(IncomeService);
   private readonly billsService = inject(BillsService);
@@ -210,7 +219,7 @@ export class CheckInPage {
     this.accounts().some((account) => account.id === this.receiveAccountId() && !!account.bank),
   );
   /** Money in near the pay date that nothing owns, for "Use a deposit already recorded" (#115). */
-  protected readonly deposits = signal<readonly Transaction[]>([]);
+  protected readonly deposits = signal<readonly TransactionCandidate[]>([]);
   protected readonly depositsLoading = signal(false);
 
   /**
@@ -254,7 +263,9 @@ export class CheckInPage {
   );
   protected readonly bankShown = computed(
     () =>
-      this.bank.total() > 0 ||
+      this.bank.needsYou() > 0 ||
+      this.billMatches.asksTotal() > 0 ||
+      this.billMatches.answerError() !== null ||
       this.bank.notice() !== null ||
       this.bank.answerError() !== null ||
       this.bank.loadError() !== null,
@@ -354,6 +365,7 @@ export class CheckInPage {
       void this.loadSurplusSources();
       void this.loadOneTime(week);
       void this.bank.load();
+      void this.billMatches.load();
     } catch (thrown) {
       const error = asApiError(thrown);
       if (error.status === 403 && error.code !== 'read-only-role') {
@@ -435,6 +447,21 @@ export class CheckInPage {
   /** An answer writes at once, so the server's counts are read again after it. */
   protected async answerBank(answered: Answered): Promise<void> {
     await this.bank.answer(answered.question, answered.answer);
+    await this.reread();
+  }
+
+  /** Mark paid or Not this bill: at once, outside the draft, like the bank's questions. */
+  protected async answerBill(answered: BillAnswer): Promise<void> {
+    if (answered.choice?.dueDate) {
+      await this.billMatches.markPaid(
+        answered.ask,
+        answered.choice.billId,
+        answered.choice.dueDate,
+        answered.countExtra,
+      );
+    } else {
+      await this.billMatches.notThisBill(answered.ask);
+    }
     await this.reread();
   }
 
@@ -606,9 +633,14 @@ export class CheckInPage {
    * once, outside the draft, and the week is re-read for the figures it moves.
    */
   protected async openReceive(line: IncomeLine): Promise<void> {
+    const sequence = ++this.receiveSequence;
     this.receiveError.set(null);
     this.deposits.set([]);
+    this.depositsLoading.set(false);
     const account = await this.sourceAccount(line);
+    if (sequence !== this.receiveSequence) {
+      return;
+    }
     this.receiveAccount.set(account?.name ?? null);
     this.receiveAccountId.set(account?.id ?? null);
     this.receiving.set({
@@ -626,8 +658,15 @@ export class CheckInPage {
   }
 
   protected closeReceive(): void {
+    this.receiveSequence++;
     this.receiving.set(null);
   }
+
+  /**
+   * Bumped as the dialog opens and closes. An answer that lands after the dialog moved to another
+   * paycheck is dropped: its suggested deposit is not this paycheck's, and would be one tap away.
+   */
+  private receiveSequence = 0;
 
   /**
    * The income source's account name, or null when it has none or cannot be read. The line's own
@@ -654,17 +693,23 @@ export class CheckInPage {
     if (!target) {
       return;
     }
+    const sequence = this.receiveSequence;
     this.depositsLoading.set(true);
     try {
-      this.deposits.set(
-        await firstValueFrom(
-          this.planLinks.deposits(target.paycheck.payDate, this.receiveAccountId()),
-        ),
+      const found = await firstValueFrom(
+        this.planLinks.deposits(target.paycheck, this.receiveAccountId()),
       );
+      if (sequence === this.receiveSequence) {
+        this.deposits.set(found);
+      }
     } catch (thrown) {
-      this.receiveError.set(asApiError(thrown));
+      if (sequence === this.receiveSequence) {
+        this.receiveError.set(asApiError(thrown));
+      }
     } finally {
-      this.depositsLoading.set(false);
+      if (sequence === this.receiveSequence) {
+        this.depositsLoading.set(false);
+      }
     }
   }
 
@@ -1109,11 +1154,19 @@ export class CheckInPage {
   }
 
   protected heading(step: Step): Said {
-    return stepHeading(step, this.formatters);
+    return stepHeading(this.withBillQuestions(step), this.formatters);
   }
 
   protected statusOf(step: Step): Said {
-    return stepStatus(step);
+    return stepStatus(this.withBillQuestions(step));
+  }
+
+  /** What's new counts the bill questions in its Needs you too (#163); the server's count has none. */
+  private withBillQuestions(step: Step): Step {
+    const asks = this.billMatches.asksTotal();
+    return step.step === 'WHATS_NEW' && asks > 0
+      ? { ...step, questions: step.questions + asks }
+      : step;
   }
 
   protected reasonOf(item: Item): Said | null {

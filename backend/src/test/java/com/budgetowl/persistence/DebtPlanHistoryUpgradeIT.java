@@ -38,7 +38,7 @@ import org.testcontainers.containers.PostgreSQLContainer;
 @DisplayNameGeneration(DisplayNameGenerator.ReplaceUnderscores.class)
 class DebtPlanHistoryUpgradeIT {
 
-    private static final PostgreSQLContainer<?> POSTGRES = PayoffPlanExtraUpgradeIT.container();
+    private static final PostgreSQLContainer<?> POSTGRES = UpgradeDatabase.container();
 
     private static final UUID OWNER = UUID.fromString("00000000-0000-0000-0000-0000000000a1");
     private static final UUID DEMO = UUID.fromString("00000000-0000-0000-0000-0000000000b1");
@@ -50,13 +50,13 @@ class DebtPlanHistoryUpgradeIT {
 
     static {
         POSTGRES.start();
-        PayoffPlanExtraUpgradeIT.migrate(POSTGRES, "46");
-        try (Connection owner = PayoffPlanExtraUpgradeIT.connect(POSTGRES)) {
+        UpgradeDatabase.migrate(POSTGRES, "46");
+        try (Connection owner = UpgradeDatabase.connect(POSTGRES)) {
             owner.setAutoCommit(false);
-            PayoffPlanExtraUpgradeIT.household(owner, OWNER, "ada@example.com", DEMO, "Demo");
+            UpgradeDatabase.household(owner, OWNER, "ada@example.com", DEMO, "Demo");
             visa = debt(owner, "Visa", "CREDIT_CARD", "22.900", "185.00", "6180.00", 60);
             car = debt(owner, "Car loan", "INSTALLMENT", "6.400", "342.00", "10650.00", 30);
-            PayoffPlanExtraUpgradeIT.update(
+            UpgradeDatabase.update(
                     owner,
                     "INSERT INTO debt_payments (id, household_id, debt_id, paid_date, amount,"
                             + " interest, principal, balance_after, provenance)"
@@ -65,7 +65,7 @@ class DebtPlanHistoryUpgradeIT {
                     DEMO,
                     visa,
                     TODAY.minusDays(40));
-            PayoffPlanExtraUpgradeIT.update(
+            UpgradeDatabase.update(
                     owner,
                     "INSERT INTO debt_payments (id, household_id, debt_id, paid_date, amount,"
                             + " interest, principal, balance_after, provenance)"
@@ -81,7 +81,7 @@ class DebtPlanHistoryUpgradeIT {
                         {"AVALANCHE", "670.00", TODAY.minusDays(45)},
                         {"SNOWBALL", "670.00", TODAY.minusDays(20)}
                     }) {
-                PayoffPlanExtraUpgradeIT.update(
+                UpgradeDatabase.update(
                         owner,
                         "INSERT INTO payoff_plan_snapshots (id, household_id, taken_at, strategy,"
                                 + " monthly_amount, currency)"
@@ -98,7 +98,7 @@ class DebtPlanHistoryUpgradeIT {
         }
         // V47 as the previous release shipped it: it keeps one anchor per debt and marks the
         // household for the rebuild that the job never got to run.
-        PayoffPlanExtraUpgradeIT.migrate(POSTGRES, "47");
+        UpgradeDatabase.migrate(POSTGRES, "47");
     }
 
     /** A debt as V46 holds it: with its type, which the helper written for V23 does not set. */
@@ -112,7 +112,7 @@ class DebtPlanHistoryUpgradeIT {
             int anchoredDaysAgo)
             throws SQLException {
         UUID id = UUID.randomUUID();
-        PayoffPlanExtraUpgradeIT.update(
+        UpgradeDatabase.update(
                 owner,
                 "INSERT INTO debts (id, household_id, name, kind, type, currency, apr,"
                         + " minimum_payment, anchor_balance, anchor_date, balance_source)"

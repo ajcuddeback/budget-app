@@ -70,6 +70,23 @@ final bankQuestionsProvider =
       BankQuestionsResource.new,
     );
 
+/// `GET /api/accounts/{id}/bank-gap` (rule 32b): why a linked account differs from the bank. Read
+/// when the balance-gap line is opened. Any member, a viewer included.
+final class BankGapResource extends CachedResource<BankGap> {
+  BankGapResource(this.accountId);
+
+  final String accountId;
+
+  @override
+  String get path => '/api/accounts/${Uri.encodeComponent(accountId)}/bank-gap';
+
+  @override
+  BankGap decode(JsonMap json) => BankGap.fromJson(json);
+}
+
+final bankGapProvider = NotifierProvider.autoDispose
+    .family<BankGapResource, Snapshot<BankGap>, String>(BankGapResource.new);
+
 /// Every bank write. Sent only when the server was last reached, **never queued and never retried**.
 ///
 /// The setup token is an argument and nothing else: it is in no provider, field, cache or
@@ -169,11 +186,12 @@ final class BankWriter {
     return _read<BankConnection>(json, BankConnection.fromJson);
   }
 
-  /// Asks the bank for its accounts: it spends one of the connection's daily requests.
-  Future<ProviderList> providerAccounts(String id) async {
+  /// The bank's accounts. A list SimpleFIN gave in the last 15 minutes comes back for free;
+  /// [refresh] asks SimpleFIN anyway, which spends one of the day's requests (rule 15c).
+  Future<ProviderList> providerAccounts(String id, {bool refresh = false}) async {
     final json = await _write(
       'POST',
-      '${_one(id)}/provider-accounts',
+      '${_one(id)}/provider-accounts${refresh ? '?refresh=true' : ''}',
       changes: false,
       timeout: bankCallTimeout,
     );

@@ -5,11 +5,12 @@
 
     <app-error-alert [error]="error()" />
 
-    <fieldset class="field">
-      <legend>{{ 'rules.matchLegend' | t }}</legend>
-      <div class="cluster">
+    <fieldset class="field match-kind">
+      <legend class="field-label">{{ 'rules.matchLegend' | t }}</legend>
+      <!-- The app's pill choice, from tokens, never the browser's own radios. -->
+      <div class="two-way">
         @for (kind of kinds; track kind) {
-          <label class="cluster">
+          <label class="two-way-option" [class.is-chosen]="matchKind() === kind">
             <input type="radio" formControlName="matchKind" [value]="kind" />
             {{ kindKey(kind) | t }}
           </label>
@@ -45,6 +46,14 @@
         }
         @for (category of choosableCategories(); track category.id) {
           <option [value]="category.id">{{ category.name }}</option>
+        }
+        @if (investments().length > 0) {
+          <!-- #161: a matching row is money moved, so it takes no category. -->
+          <optgroup [label]="'rules.movedGroup' | t">
+            @for (investment of investments(); track investment.id) {
+              <option [value]="movePrefix + investment.id">{{ investment.name }}</option>
+            }
+          </optgroup>
         }
       </select>
     </div>

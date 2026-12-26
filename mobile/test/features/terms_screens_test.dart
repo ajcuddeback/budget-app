@@ -107,6 +107,21 @@ void main() {
 
   Finder text(String value) => find.text(value, skipOffstage: false);
 
+  /// The open sheet's own list, found from its Name field while that is built. Held by its element,
+  /// which outlives rebuilds, so it is still found once the field has scrolled away; the front-most
+  /// list is not always the sheet's.
+  Finder sheetList(WidgetTester tester) {
+    final list = tester.element(
+      find
+          .ancestor(
+            of: find.widgetWithText(TextFormField, 'Name'),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
+    return find.byElementPredicate((e) => e == list, description: "the sheet's list");
+  }
+
   /// Scrolls the bill sheet down to its Amount history. The sheet is a lazily built list, and the
   /// history sits below the form fields, so it is not built until the sheet is scrolled to it.
   Future<void> toHistory(WidgetTester tester) => reveal(tester, find.text('Amount history'));
@@ -122,6 +137,7 @@ void main() {
     testWidgets('only once the amount differs, defaulting to today', (tester) async {
       final p = await bills(tester);
       await editPhone(p);
+      final sheet = sheetList(tester);
       final own = tester
           .widget<TextFormField>(find.widgetWithText(TextFormField, 'Amount'))
           .controller!
@@ -130,6 +146,9 @@ void main() {
       expect(text('From when?'), findsNothing);
 
       await type(tester, 'Amount', '48');
+      // The bill sheet is lazily built and, since #163, has "How it shows on your statement" above
+      // the question, so the sheet is scrolled to it before it is looked for.
+      await tester.scrollUntilVisible(find.text('From when?'), 200, scrollable: sheet);
       expect(text('From when?'), findsOneWidget);
       expect(text('Aug 20, 2026'), findsWidgets);
       expect(
@@ -138,6 +157,11 @@ void main() {
       );
 
       // Putting the amount back is no change at all: the question goes with it.
+      await tester.scrollUntilVisible(
+        find.widgetWithText(TextFormField, 'Amount'),
+        -200,
+        scrollable: sheet,
+      );
       await type(tester, 'Amount', own);
       expect(text('From when?'), findsNothing);
     });

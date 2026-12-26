@@ -135,6 +135,14 @@
               <span class="headline-amount">{{ one.balance | money: one.currency }}</span>
               <span class="headline-label">{{ balanceSourceLabel() | t }}</span>
             </p>
+            @if (one.balanceSource === 'LINKED_STATEMENT') {
+              <!-- Kept by a loan at the bank (#165, bank-connections.md rule 32b). -->
+              <p class="card-note">
+                {{
+                  'debt.balanceSource.LINKED_STATEMENT' | t: { date: (one.balanceAsOf | dateOnly) }
+                }}
+              </p>
+            }
             @if (progress(); as said) {
               <p class="progress">{{ said.key | t: said.params }}</p>
             } @else {

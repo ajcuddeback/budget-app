@@ -18,8 +18,9 @@ a goal, you still make that payment or move that money at your bank.
 
    ![The Weekly check-in card at the top of Home: due Sunday, 3 charges waiting on a category, with a Start now button.](../images/do-your-weekly-check-in--prompt.png)
 
-   The card says how many charges are waiting on a category. You can also select **Check-in** in
-   the menu across the top. If you've already started this week's check-in, the button says
+   The card says how many charges are waiting on a category. You can also select **More** in
+   the menu across the top, then **Check-in**. If you've already started this week's check-in,
+   the button says
    **Continue**. On a phone, the card is at the top of **Home**, and **Check-in** is first under
    **More**.
 

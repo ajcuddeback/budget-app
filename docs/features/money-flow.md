@@ -1,11 +1,12 @@
 # Feature: Money flow
 
 - **Status:** Agreed 2026-11-28 — steps 1 to 5 shipped on the web and the phone; step 6's Over by
-  by account and tips built for 0.7.0 (#30, #31); card reminders (step 6) not yet built
+  by account and tips (#30, #31) and card reminders on the phone (#23) built for 0.7.0
 - **Owner:** Repository owner
-- **Last updated:** 2026-12-23 (cash back, #148; card limits, #64; over by and tips, #30, #31)
-- **Related:** ADR-0045 (this rule), ADR-0033 (transfers), ADR-0035, ADR-0043, ADR-0044, `transactions.md`,
-  `envelopes.md`, `bills-and-income.md`, `goals.md`, `debt-plan.md`, `file-import.md`
+- **Last updated:** 2026-12-24 (card reminders, #23; cash back, #148; card limits, #64; over by and
+  tips, #30, #31)
+- **Related:** ADR-0045 (this rule), ADR-0033 (transfers), ADR-0035, ADR-0043, ADR-0044, ADR-0080,
+  `transactions.md`, `envelopes.md`, `bills-and-income.md`, `goals.md`, `debt-plan.md`, `file-import.md`
 
 ## Purpose
 
@@ -44,6 +45,11 @@ and every plan item can show what fulfilled it.
 | The check-in's **surplus to a goal**, **From** an account | the `CHECK_IN` contribution + the same transfer a set-aside records, written when the check-in completes | as the transfer |
 | **Set money aside** for a goal, **From** an account   | contribution + transfer to the goal's "kept in" account when that differs; an earmark when it is the same account | as the transfer                              |
 | A transfer marked **Counts toward a goal**            | transfer + contribution linked to its destination leg                                                             | as the transfer                              |
+| **Add money** to an investment, **From** an account   | money-out transaction + investment move owning it (#161, ADR-0079); not spending                                  | that account down                            |
+| **Take money out** of an investment, **Into** an account | money-in transaction + investment move owning it; not income                                                   | that account up                              |
+| **Moved to / Came from an investment** on a row       | investment move linked to the row (#161); the row needs no category and is in no total                            | none (already recorded)                      |
+| **Match to a bill or debt** on a row, a debt chosen   | debt payment linked to the row (#170), at its amount and date; nothing written; *Remove* keeps the row            | none (already recorded); the debt down       |
+| *Needs you*: **Count the extra?** answered            | the bill date paid by the row + a debt payment linked to it at its whole amount; Yes also counts the extra toward the planned extra (#170) | none (already recorded); the debt down |
 | **Log interest** / the **annual fee** on a card       | spending transaction on the card, category "Interest & fees"                                                      | card down                                    |
 | **Import a statement**                                | transactions; each one that matches something already recorded is merged, not added (below)                       | as imported                                  |
 
@@ -105,8 +111,23 @@ that already existed (put in an envelope, a check-in's charge).
   reaches only in part stays unpaid showing what is still owed; anything beyond every item is
   simply paid into the card. Ticks that need more than the amount are refused. **Pay the whole
   balance** enters what the card owes and ticks every item.
-- An unpaid item shows its **age** from its date (*"unpaid 6 days"*). Reminders are step 6: after
-  **more than 5 days** the phone shows **one** local notification for it (#23); none once paid.
+- An unpaid item shows its **age** from its date (*"unpaid 6 days"*). After 5 days the phone shows
+  **one** local notification for it, and none once it is paid (*Card reminders*, below).
+- **A card payment made by pairing two rows** settles the card through one path,
+  `CardPaymentSettlement` (ADR-0082): the card leg pays the unpaid items oldest first, then the
+  debt payment and the card's bill follow through `CardPaymentEffects`, dated on the card leg. The
+  hand pairing from the ledger ("These two rows are one transfer"), the bank matcher
+  ([bank-connections.md](bank-connections.md) rule 28c), an answered "Which account paid this?" and
+  an import's pair (file-import.md rule 13) all call it. What it allocated is recorded against the
+  pair (`card_settlement_allocations`, V90); splitting or undoing the pair takes back that and only
+  that, and is refused (`409 card-payment-allocated`, reason `paid-since`, *"Undo the later card
+  payment first, then split this one."*; `bank-pair-changed` for the matcher's Undo) only when more
+  was paid with this pair's own payment since; another payment on the same card never blocks it. A
+  pair across two currencies settles nothing, as Pay a card refuses one. **Upgrade:** hand pairs made before 0.8.0 settled nothing and stay as they are; there is
+  no backfill.
+- **A card payment marked as paid from an account Budget Owl doesn't track** settles nothing (the
+  owner's decision, 2026-12-25): its charges stay unpaid, no debt payment is logged, no balance
+  moves, and the card reminders keep coming for those charges.
 - **Undo** is deleting the payment's transfer: its items return to unpaid. A paid or part-paid item
   can't be deleted, re-stated, moved or made into a transfer leg until its payments are undone
   (`409 card-item-paid`), and a payment can't be split, re-stated below what it paid or moved off
@@ -181,6 +202,94 @@ service; the trigger holds the item and payment rows (`FOR UPDATE`) while it jud
 that skips the service still queues. No amount, name or digit is logged; log lines carry ids. Not addressed: who made a payment
 (the same gap transfers have), and `Idempotency-Key`, which no money endpoint has yet: a retried
 **Pay from** after a timeout can record a second payment, which the person can see and undo.
+
+## Card reminders (#23, 0.7.0)
+
+One notification on the phone when a card item has sat unpaid for 5 days, so a forgotten one is
+paid before it costs interest. The owner's design (#23, decision 3), built as ADR-0080 records.
+Phone only: the web shows no notifications, so it has no switch.
+
+### What a person sees
+
+- At **9 am, 5 days after a card item's date** (in the phone's time zone), the phone shows
+  *"Time to pay your card"* / *"A card charge has been unpaid for 5 days."* Nothing else: no
+  amount, payee or card, because the lock screen shows it to whoever holds the phone. On Android it
+  may arrive a little after 9 (an inexact alarm); never before.
+- Tapping it opens the card's page, with the item, its age and **Pay from…**.
+- Once per item at most, and none once the item is paid, on this phone or anywhere else.
+- **Preferences → Notifications → Card reminders** turns it off or on, for this phone only. It is on by
+  default. A `VIEWER` is not offered it and gets none: there is nothing they could pay. It sits in
+  the same card as the server's notifications (notifications.md, ADR-0074), whose row is named
+  **Bills, debts and bank sync**: one place for every nudge, two rows that each say what they
+  cover. The server sends no alert about card charges, so nothing is reminded of twice.
+- Notifications are asked for the **first time a reminder is booked**, never at install or sign-in.
+  If the person says no, the switch turns off, so they are not asked again. Turning it back on asks
+  there and then; if the phone still says no, the switch stays off and says *"Notifications are off
+  for Budget Owl. Turn them on in your phone's settings."*
+
+### How the phone keeps them
+
+Each **sync** reads `GET /api/card-reminders`, books a reminder for each listed item whose time is
+still to come, and cancels every booked one that is no longer listed. A sync runs at sign-in, after
+every write, when the app comes back to the front, and when the switch moves. Signing out, a
+`VIEWER` or the switch off cancels every one. A failed read keeps what is booked.
+
+- **Once at most, with nothing remembered:** a reminder whose time has passed is never booked, so
+  the next sync after it shows (or after its time, if the phone was off) books nothing for it.
+- **Limits (accepted, ADR-0080):** there is no re-check just before it shows, so a phone that has
+  not synced since the item was paid elsewhere can still show it; and an item this phone first
+  sees after its 9 am gets no reminder. An iPhone that is never opened books nothing new. Neither
+  says anything private, and the card's page always shows the ages.
+- After a restart, Android books them again (`RECEIVE_BOOT_COMPLETED`); iOS keeps them.
+
+### API (only grows)
+
+| Method | Path | |
+| ------ | ---- | - |
+| `GET` | `/api/card-reminders` | `{items: [{transactionId, accountId, date}]}`: the household's unpaid card items dated in the last 7 days on its open cards, newest first, at most 200. No amount, payee or note. Any member. |
+
+The same card-item rule as the card's page (money out, not a transfer leg or a balance correction,
+recorded since the card's items count, not yet paid in full), on unarchived `CREDIT_CARD` accounts.
+Seven days covers the 5 in every time zone; older items have had their reminder. No migration.
+
+### Security
+
+- **Assets:** that a household has unpaid card spending, and when. Already visible to every member
+  on each card's page; this read returns less (no amounts, payees or notes).
+- **Attacks considered:** another household's items: the household comes from the caller's
+  membership and the query holds both the transaction and the account to it (no id in the
+  request), so there is none to forge. A stranger: `401` (AuthorizationIT). A `VIEWER` reading it:
+  allowed, as the card pages are; the phone books nothing for them. Size: at most 200 rows from a
+  one-week window. The lock screen: the text is fixed and generic. A forged tap: any Android app can
+  send the intent the plugin reads a tap from, so its payload is untrusted. It is acted on only if
+  it is shaped like an id, and the card page resolves it through the household like any other id
+  (`404` otherwise). It opens nothing before sign-in or behind the app lock, the gate a share
+  waits at, and it waits as a share does (`ReminderTapInbox`): forgotten when the session ends or
+  the app locks, and dropped if it arrives once the phone has settled signed out, so it never
+  opens a card for whoever signs in next. What stays on the phone: the plugin keeps its bookings (the fixed
+  text and a card's account id) in the app's private native storage, which is excluded from
+  backups, and cancelling removes them. Ruled out: tampering and replay (a read); repudiation
+  (nothing is written).
+- **Controls:** `CardService.reminders` resolves the household with `requireMembership`;
+  `CardItemPaymentRepository.unpaidItemsSince` filters `householdId` on `t` and `a`; the response
+  record has three fields; the sync's text is three fixed strings; a tap passes
+  `canOpenFromOutside` and an id-shaped check before it opens anything; no push service, no background
+  work, no exact-alarm permission, receivers not exported (`platform_config_test`).
+- **Tests:** `CardReminderIT` (window, newest first, the three fields, paid and part-paid, undo,
+  open cards only, `card_items_since`, empty, every role on the session and the phone, `401`);
+  `AuthorizationIT`; `card_reminders_test.dart` (times across month ends and a leap day, once
+  only, ids, booking, cancelling on payment, sign-out, the switch, a `VIEWER`, permission asked
+  once, a refusal, a failed read, a pass that fails during sign-out, the tap, a tap that opened the
+  app, a tap behind the lock, a payload that is not an id); `platform_config_test` (permissions, receivers, the iOS
+  delegate).
+- **Accepted risks:** the limits above.
+
+### Upgrade
+
+Nothing on the server changes meaning and nothing is stored. An older phone never asks for the
+read. A new phone against an older server gets a `404`, which it takes as a failed read, so it
+books nothing. At the first sync after the new APK, unpaid items from the last 5 days get
+reminders; older ones get none.
 
 ## Credit limits and usage (#64, #31 parts 1–2, 0.7.0)
 
@@ -1021,8 +1130,8 @@ build with this change against a server a release behind sends exactly what it s
 3. Goals **From** an account and transfers **Counts toward a goal**. (#24)
 4. Import matching.
 5. Unplanned spending and room/over figures. (#30) — shipped: What's left counts it (#108, #111).
-6. Card reminders (local notifications) and tips. (#23, #31) — Over by named by account and the
-   tips built for 0.7.0; card reminders not yet built.
+6. Card reminders (local notifications) and tips. (#23, #31) — Over by named by account, the tips
+   and the card reminders built for 0.7.0.
 
 Each step ships on its own, with its own migration, tests, user-guide pages and upgrade proof.
 
@@ -1074,6 +1183,15 @@ Each step ships on its own, with its own migration, tests, user-guide pages and 
     dismissal hides the tip for everyone, as the issue asks, and it returns with the card's next
     due date or the next month. Home shows tips but does not dismiss them, because Home writes
     nothing; Bills & Income and the card's page do.
+17. **A card reminder is never booked for a time that has passed** (agent, pending owner, #23): an
+    item is reminded of once at most with nothing remembered, and a first sync shows no burst for
+    items the person is looking at. There is no re-check with the server just before it shows
+    (ADR-0080): that needs the token in the background, and iOS cannot.
+18. **9 am, 5 days after the item's date** (agent, pending owner, #23): the issue's "charge date +
+    5 days", at an hour that is not the middle of the night; the text says *5 days*, as the owner's
+    wording does.
+19. **Refusing notifications turns reminders off on that phone** (agent, pending owner, #23), so the
+    person is asked once, and turning the switch back on is the way to be asked again.
 
 ## Out of scope
 

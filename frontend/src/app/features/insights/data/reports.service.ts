@@ -16,15 +16,16 @@ const BASE = '/api/reports';
 export class ReportsService {
   private readonly http = inject(HttpClient);
 
-  incomeAndSpending(from: string, to: string): Observable<IncomeAndSpending> {
+  /** @param tagId count only the rows carrying this tag (#96); absent counts every row */
+  incomeAndSpending(from: string, to: string, tagId?: string): Observable<IncomeAndSpending> {
     return this.http.get<IncomeAndSpending>(`${BASE}/income-and-spending`, {
-      params: { from, to },
+      params: params(from, to, tagId),
     });
   }
 
-  spendingByCategory(from: string, to: string): Observable<SpendingByCategory> {
+  spendingByCategory(from: string, to: string, tagId?: string): Observable<SpendingByCategory> {
     return this.http.get<SpendingByCategory>(`${BASE}/spending-by-category`, {
-      params: { from, to },
+      params: params(from, to, tagId),
     });
   }
 
@@ -33,11 +34,16 @@ export class ReportsService {
    * (decision 8). Exactly the rows the page's table shows, because the server builds both from
    * one value.
    */
-  csv(report: ReportName, from: string, to: string): Observable<Blob> {
+  csv(report: ReportName, from: string, to: string, tagId?: string): Observable<Blob> {
     return this.http.get(`${BASE}/${report}`, {
-      params: { from, to },
+      params: params(from, to, tagId),
       headers: { Accept: 'text/csv' },
       responseType: 'blob',
     });
   }
+}
+
+/** `tagId` only when one is chosen: an empty one would be a filter that matches nothing. */
+function params(from: string, to: string, tagId?: string): Record<string, string> {
+  return tagId ? { from, to, tagId } : { from, to };
 }

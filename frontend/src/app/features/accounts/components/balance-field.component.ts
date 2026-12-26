@@ -21,8 +21,8 @@ import {
 
 /**
  * A balance field that works on any keyboard (#147): the figure, unsigned, and a two-way choice
- * for which side of zero it is on. A card is asked what is **owed** (*Owed* / *In credit*);
- * anything else what it **holds** (*In the black* / *Overdrawn*).
+ * for which side of zero it is on. A card is asked what is **owed** (*I owe this* / *Card owes
+ * me*); anything else what it **holds** (*Money in it* / *Below zero (overdrawn)*).
  *
  * The form control it is given holds the **ledger's signed string**, exactly as the API takes it,
  * so the form, its validators, its patch and a prefilled figure from the bank all work as before.
@@ -58,9 +58,9 @@ import {
         (input)="typed($any($event.target))"
         (blur)="control().markAsTouched()"
       />
-      <div class="sides" role="radiogroup" [attr.aria-label]="sidesLabel() | t">
+      <div class="two-way" role="radiogroup" [attr.aria-label]="sidesLabel() | t">
         @for (side of sides(); track side.key) {
-          <label class="side" [class.is-chosen]="negative() === side.negative">
+          <label class="two-way-option" [class.is-chosen]="negative() === side.negative">
             <input
               type="radio"
               [name]="fieldId() + '-side'"
@@ -77,36 +77,6 @@ import {
       }
       <app-field-error [control]="control()" [errorId]="fieldId() + '-error'" />
     </div>
-  `,
-  styles: `
-    .sides {
-      display: flex;
-      flex-wrap: wrap;
-      gap: var(--space-2);
-    }
-
-    .side {
-      display: inline-flex;
-      align-items: center;
-      gap: var(--space-2);
-      min-block-size: 2.75rem;
-      padding-block: var(--space-1);
-      padding-inline: var(--space-3);
-      border: 1px solid var(--field-border);
-      border-radius: 999px;
-      cursor: pointer;
-    }
-
-    .side.is-chosen {
-      border-color: var(--color-primary);
-      background: color-mix(in srgb, var(--color-primary) 14%, var(--color-surface));
-      font-weight: 600;
-    }
-
-    .side input {
-      margin: 0;
-      accent-color: var(--color-primary);
-    }
   `,
 })
 export class BalanceFieldComponent {

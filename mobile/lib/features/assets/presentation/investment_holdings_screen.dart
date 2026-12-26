@@ -11,9 +11,12 @@ import 'package:budget_owl/core/theme/app_theme.dart';
 import 'package:budget_owl/core/theme/tokens.dart';
 import 'package:budget_owl/features/assets/data/assets_repository.dart';
 import 'package:budget_owl/features/assets/data/investment_repository.dart';
+import 'package:budget_owl/features/assets/data/moves_repository.dart';
 import 'package:budget_owl/features/assets/domain/asset.dart';
 import 'package:budget_owl/features/assets/domain/investment.dart';
 import 'package:budget_owl/features/assets/domain/metal_history.dart';
+import 'package:budget_owl/features/assets/presentation/asset_text.dart';
+import 'package:budget_owl/features/assets/presentation/money_moved_section.dart';
 import 'package:budget_owl/features/assets/presentation/value_history_card.dart';
 import 'package:budget_owl/l10n/gen/app_localizations.dart';
 import 'package:budget_owl/shared/widgets/plan_widgets.dart';
@@ -52,7 +55,14 @@ class _InvestmentHoldingsScreenState extends ConsumerState<InvestmentHoldingsScr
   Future<void> _refresh() => Future.wait([
     ref.read(assetsProvider.notifier).refresh(),
     ref.read(holdingsProvider(_key).notifier).refresh(),
+    ref.read(movesProvider(_key).notifier).refresh(),
   ]);
+
+  /// A move was recorded or undone (#161): the value, the holdings and the moves are read again.
+  void _moved(String said) {
+    setState(() => _notice = said);
+    unawaited(_refresh());
+  }
 
   Future<void> _open(Asset asset, Holdings holdings, Position position) async {
     final said = await openSheet(
@@ -121,6 +131,7 @@ class _InvestmentHoldingsScreenState extends ConsumerState<InvestmentHoldingsScr
               onRange: (range) => setState(() => _range = range),
               onOpen: (position) => _open(asset, holdings.data!, position),
               onAdd: () => _add(asset, holdings.data!),
+              onMoved: _moved,
             ),
     );
   }
@@ -184,6 +195,7 @@ class _Body extends ConsumerWidget {
     required this.onRange,
     required this.onOpen,
     required this.onAdd,
+    required this.onMoved,
   });
 
   final Asset asset;
@@ -196,6 +208,7 @@ class _Body extends ConsumerWidget {
   final ValueChanged<MetalRange> onRange;
   final ValueChanged<Position> onOpen;
   final VoidCallback onAdd;
+  final ValueChanged<String> onMoved;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -227,6 +240,8 @@ class _Body extends ConsumerWidget {
                     ? l.assets_invest_feedOn(prices.source)
                     : l.assets_invest_feedOff,
               ),
+            // #161: money in and out, and what it grew by; and one button to move money.
+            MoneyMovedSection(asset: asset, range: range.wire, canWrite: canWrite, onSaid: onMoved),
           ],
         ),
         if (notice != null) Gutter(child: NoticeBanner(text: notice!, success: true)),
@@ -502,11 +517,32 @@ class _HoldingSheetState extends ConsumerState<_HoldingSheet> {
     if (mounted && _error == null) Navigator.of(context).pop(_said);
   }
 
+  /// A quantity of this holding as a bare figure: "42.5", or an amount for cash.
+  String _amount(String quantity) => widget.position.isCash
+      ? context.money(Money.fromWire(trimDecimal(quantity), widget.currency))
+      : trimDecimal(quantity);
+
+  /// A quantity of this holding: "42.5 shares", or an amount for cash.
+  String _held(AppLocalizations l, String quantity) =>
+      widget.position.isCash ? _amount(quantity) : l.assets_invest_shares(_amount(quantity));
+
+  /// The line under an entry's title. The opening entry's title has its date; this says what was held.
+  String _entrySub(AppLocalizations l, InvestmentEntry entry) {
+    if (entry.opening) {
+      // The title has the date; the line says what was held, and that the bank said so.
+      final held = _held(l, entry.quantity);
+      return entry.source == 'BANK' ? l.assets_invest_entry_heldFromBank(held) : held;
+    }
+    final day = context.date(CalendarDate.parse(entry.date));
+    return entry.source == 'BANK' ? l.assets_invest_entry_fromBank(day) : day;
+  }
+
   String _entryTitle(AppLocalizations l, InvestmentEntry entry) {
+    if (entry.opening) {
+      return l.assets_history2_opening(context.date(CalendarDate.parse(entry.date)));
+    }
     final cash = widget.position.isCash;
-    final quantity = cash
-        ? context.money(Money.fromWire(trimDecimal(entry.quantity), widget.currency))
-        : trimDecimal(entry.quantity);
+    final quantity = _amount(entry.quantity);
     return switch ((entry.kind, cash)) {
       ('BOUGHT', true) => l.assets_invest_entry_added(quantity),
       ('BOUGHT', false) => l.assets_invest_entry_bought(quantity),
@@ -532,6 +568,7 @@ class _HoldingSheetState extends ConsumerState<_HoldingSheet> {
         busy: _busy,
         formKey: _form,
         error: _error,
+        errorValues: shortfall(_error, (quantity) => _held(l, quantity)),
         children: [
           if (_said != null) ...[NoticeBanner(text: _said!, success: true), fieldGap],
           if (_problem != null) ...[
@@ -560,11 +597,7 @@ class _HoldingSheetState extends ConsumerState<_HoldingSheet> {
                               children: [
                                 Text(_entryTitle(l, entry), style: text.bodyLarge),
                                 Text(
-                                  entry.source == 'BANK'
-                                      ? l.assets_invest_entry_fromBank(
-                                          context.date(CalendarDate.parse(entry.date)),
-                                        )
-                                      : context.date(CalendarDate.parse(entry.date)),
+                                  _entrySub(l, entry),
                                   style: text.bodySmall?.copyWith(color: context.colors.muted),
                                 ),
                               ],

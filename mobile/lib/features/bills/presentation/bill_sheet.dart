@@ -7,10 +7,12 @@ import 'package:budget_owl/features/accounts/data/accounts.dart';
 import 'package:budget_owl/features/accounts/presentation/account_choice.dart';
 import 'package:budget_owl/features/bills/data/bill_suggestions.dart';
 import 'package:budget_owl/features/bills/data/bills_repository.dart';
+import 'package:budget_owl/features/bills/data/statement_names.dart';
 import 'package:budget_owl/features/bills/domain/bill.dart';
 import 'package:budget_owl/features/bills/domain/requests.dart';
 import 'package:budget_owl/features/bills/domain/terms.dart';
 import 'package:budget_owl/features/bills/presentation/schedule_fields.dart';
+import 'package:budget_owl/features/bills/presentation/statement_names_field.dart';
 import 'package:budget_owl/features/categories/data/categories.dart';
 import 'package:budget_owl/features/debt/data/debt_repository.dart';
 import 'package:budget_owl/features/debt/domain/debt.dart';
@@ -60,6 +62,20 @@ class BillSheet extends ConsumerStatefulWidget {
 class _BillSheetState extends ConsumerState<BillSheet> {
   final _form = GlobalKey<FormState>();
   late final BillSuggestion? _from = widget.bill == null ? widget.suggestion : null;
+
+  /// "How it shows on your statement" (#163): what the sheet shows, and what was there before (null
+  /// while an edit's own have not been read). A new bill from a suggestion starts with what its
+  /// link will save, so saving it as it stands sends nothing more.
+  late List<StatementNameDraft> _names = _from == null
+      ? const []
+      : [
+          StatementNameDraft(
+            matchText: _from.payeeName,
+            matchKind: MatchKind.exact,
+            accountId: _from.accountId,
+          ),
+        ];
+  late List<StatementNameDraft>? _namesBefore = widget.bill == null ? _names : null;
   late final TextEditingController _name = TextEditingController(
     text: widget.bill?.name ?? _cut(_from?.payeeName ?? ''),
   );
@@ -108,6 +124,23 @@ class _BillSheetState extends ConsumerState<BillSheet> {
   /// "From when?": today unless somebody says otherwise (ADR-0056).
   late CalendarDate _effectiveFrom = CalendarDate.of(ref.read(clockProvider)());
   Set<String> _refused = const {};
+
+  @override
+  void initState() {
+    super.initState();
+    // An edit's own names, read once: what the sheet starts from and compares with at save.
+    if (widget.bill case final bill?) {
+      ref.listenManual(statementNamesProvider(bill.id), (_, next) {
+        final loaded = next.data;
+        if (_namesBefore == null && loaded != null && mounted) {
+          setState(() {
+            _names = loaded;
+            _namesBefore = loaded;
+          });
+        }
+      }, fireImmediately: true);
+    }
+  }
 
   @override
   void dispose() {
@@ -293,10 +326,18 @@ class _BillSheetState extends ConsumerState<BillSheet> {
             // Said nowhere: the suggestion simply stays until answered.
           }
         }
-        if (mounted) Navigator.of(context).pop(l.bills_created);
+        final names = created == null || await _saveNames(created);
+        if (mounted) {
+          Navigator.of(context).pop(names ? l.bills_created : l.billMatch_field_saveFailed);
+        }
       } else {
         final sent = await writer.updateBill(bill, form);
-        if (mounted) Navigator.of(context).pop(sent ? l.bills_updated : null);
+        final names = await _saveNames(bill.id);
+        final changed = sent || _namesChanged;
+        if (mounted) {
+          Navigator.of(context)
+              .pop(!names ? l.billMatch_field_saveFailed : (changed ? l.bills_updated : null));
+        }
       }
     } on AppError catch (error) {
       if (error.status == 409) ref.read(dataRevisionProvider.notifier).bump();
@@ -309,6 +350,29 @@ class _BillSheetState extends ConsumerState<BillSheet> {
       }
     } finally {
       if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  /// The names as they would be sent: trimmed, blanks left out.
+  List<StatementNameDraft> get _cleanNames => [
+    for (final name in _names)
+      if (name.matchText.trim().isNotEmpty) name.copyWith(matchText: name.matchText.trim()),
+  ];
+
+  bool get _namesChanged {
+    final before = _namesBefore;
+    return before != null && !sameNames(before, _cleanNames);
+  }
+
+  /// "How it shows on your statement", after the bill is saved: the bill exists either way, so a
+  /// refusal here says so plainly rather than failing the save. True when nothing was refused.
+  Future<bool> _saveNames(String billId) async {
+    if (!_namesChanged) return true;
+    try {
+      await ref.read(statementNamesWriterProvider).replace(billId, _cleanNames);
+      return true;
+    } on AppError {
+      return false;
     }
   }
 
@@ -651,6 +715,18 @@ class _BillSheetState extends ConsumerState<BillSheet> {
             validator: (value) => amountProblem(context, value),
           ),
         ],
+        fieldGap,
+        StatementNamesField(
+          names: _names,
+          onChanged: (names) => setState(() => _names = names),
+          billName: _name.text,
+          currency: widget.currency,
+          accounts: [
+            for (final account in widget.accounts)
+              if (!account.archived) account,
+          ],
+          enabled: !_busy,
+        ),
         if (_asksFromWhen) ...[fieldGap, _fromField(context)],
         ..._history(context),
         fieldGap,

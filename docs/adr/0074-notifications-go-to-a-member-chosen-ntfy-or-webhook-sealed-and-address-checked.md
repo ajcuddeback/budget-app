@@ -3,6 +3,9 @@
 - **Status:** Accepted
 - **Date:** 2026-12-24
 - **Deciders:** Repository owner (#152)
+- **Amended by:** [ADR-0077](0077-the-server-keeps-the-connections-key-in-its-own-key-file.md) —
+  the instance key is the server's own unless `BUDGETOWL_CONNECTIONS_KEY` is set, so "no key" is now
+  rare (decision 2)
 
 ## Context
 

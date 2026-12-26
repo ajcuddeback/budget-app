@@ -26,6 +26,25 @@ public class RateLimitedException extends DomainException {
         this.retryAfter = retryAfter;
     }
 
+    /**
+     * A limit with its own code, for a screen that must say whose limit it is (bank connections,
+     * rule 15): the wait, and the instant it ends as {@code retryAt}.
+     */
+    protected RateLimitedException(ErrorCode code, Duration retryAfter, java.time.Instant retryAt) {
+        super(
+                code,
+                "too many attempts",
+                Map.of(
+                        "retryAfterSeconds",
+                        Objects.requireNonNull(retryAfter).toSeconds(),
+                        "retryAt",
+                        Objects.requireNonNull(retryAt).toString()));
+        if (code.status() != 429) {
+            throw new IllegalArgumentException("not a limit: " + code.code());
+        }
+        this.retryAfter = retryAfter;
+    }
+
     public Duration retryAfter() {
         return retryAfter;
     }

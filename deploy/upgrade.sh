@@ -63,6 +63,8 @@ if [ "$pull" -eq 1 ]; then
   [ -z "$(git status --porcelain --untracked-files=no)" ] \
     || die 1 "files in this checkout have been changed locally (git status). Commit or undo them first."
 fi
+# The new version refuses to start with BCRYPT_STRENGTH below 12: say so before anything changes.
+check_bcrypt_strength
 old_rev=$(git rev-parse --short HEAD 2>/dev/null || echo unknown)
 old_schema=""
 
@@ -104,8 +106,13 @@ fi
 new_rev=$(git rev-parse --short HEAD 2>/dev/null || echo unknown)
 log "Code: $old_rev -> $new_rev"
 
-# A key for bank connections, for an install made before there was one.
-ensure_connections_key .env
+# The bank connections key: nothing to do. The server makes and keeps its own (ADR-0077), and a
+# BUDGETOWL_CONNECTIONS_KEY already in .env is left exactly as it is and still wins. Nothing is
+# added to .env any more: a key added there now would replace the one the server made, and every
+# connection sealed under that one would stop until it was removed again.
+
+# Again with the new code's compose file. The version you had is still the one running.
+check_bcrypt_strength "the new code is checked out, but the version you had is still running; fix it, then run this again with --no-pull"
 
 # 3. Images. Budget Owl's images are built here from the checkout; they are not published to a
 #    registry yet. --pull fetches patched base images (postgres, nginx, the JRE) as it goes.

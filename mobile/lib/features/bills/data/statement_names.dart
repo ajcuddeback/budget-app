@@ -1,0 +1,338 @@
+import 'package:budget_owl/core/cache/cached_resource.dart';
+import 'package:budget_owl/core/dates/calendar_date.dart';
+import 'package:budget_owl/core/errors/app_error.dart';
+import 'package:budget_owl/core/http/api_client.dart';
+import 'package:budget_owl/core/http/reachability.dart';
+import 'package:budget_owl/core/json/json.dart';
+import 'package:budget_owl/core/money/money.dart';
+import 'package:budget_owl/core/session/session.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+/// A bill's statement names and what they marked or ask (#163, ADR-0083,
+/// docs/features/bills-and-income.md, "How it shows on your statement"). The household is the
+/// caller's; every id is a lookup key.
+enum MatchKind {
+  contains('CONTAINS'),
+  startsWith('STARTS_WITH'),
+  exact('EXACT');
+
+  MatchKind(this.wire);
+
+  final String wire;
+
+  static MatchKind parse(String wire) =>
+      values.firstWhere((kind) => kind.wire == wire, orElse: () => MatchKind.contains);
+}
+
+/// One name, as the form edits it and the server keeps it.
+final class StatementNameDraft {
+  const StatementNameDraft({
+    required this.matchText,
+    this.matchKind = MatchKind.contains,
+    this.accountId,
+  });
+
+  factory StatementNameDraft.fromJson(JsonMap json) => StatementNameDraft(
+    matchText: json.string('matchText'),
+    matchKind: MatchKind.parse(json.string('matchKind')),
+    accountId: json.stringOrNull('accountId'),
+  );
+
+  final String matchText;
+  final MatchKind matchKind;
+  final String? accountId;
+
+  StatementNameDraft copyWith({
+    String? matchText,
+    MatchKind? matchKind,
+    String? Function()? accountId,
+  }) => StatementNameDraft(
+    matchText: matchText ?? this.matchText,
+    matchKind: matchKind ?? this.matchKind,
+    accountId: accountId == null ? this.accountId : accountId(),
+  );
+
+  Map<String, Object?> toJson() => {
+    'matchText': matchText.trim(),
+    'matchKind': matchKind.wire,
+    if (accountId != null) 'accountId': accountId,
+  };
+
+  String get _key => '${matchKind.wire}|${matchText.trim().toLowerCase()}|${accountId ?? ''}';
+}
+
+/// Whether two lists say the same thing, ignoring case, surrounding spaces and order.
+bool sameNames(List<StatementNameDraft> a, List<StatementNameDraft> b) {
+  final left = [for (final one in a) one._key]..sort();
+  final right = [for (final one in b) one._key]..sort();
+  if (left.length != right.length) return false;
+  for (var i = 0; i < left.length; i++) {
+    if (left[i] != right[i]) return false;
+  }
+  return true;
+}
+
+enum AskReason { outOfRange, twoDates, noDate, severalBills }
+
+AskReason _reason(String wire) => switch (wire) {
+  'OUT_OF_RANGE' => AskReason.outOfRange,
+  'TWO_DATES' => AskReason.twoDates,
+  'SEVERAL_BILLS' => AskReason.severalBills,
+  _ => AskReason.noDate,
+};
+
+/// A bill a question offers: the date Mark paid links to (or none), and its range.
+final class AskChoice {
+  const AskChoice({
+    required this.billId,
+    required this.billName,
+    required this.dueDate,
+    required this.low,
+    required this.high,
+  });
+
+  factory AskChoice.fromJson(JsonMap json, String currency) => AskChoice(
+    billId: json.string('billId'),
+    billName: json.string('billName'),
+    dueDate: switch (json.stringOrNull('dueDate')) {
+      final date? => CalendarDate.parse(date),
+      null => null,
+    },
+    low: Money.fromWire(json.string('low'), currency),
+    high: Money.fromWire(json.string('high'), currency),
+  );
+
+  final String billId;
+  final String billName;
+  final CalendarDate? dueDate;
+  final Money low;
+  final Money high;
+}
+
+/// "Count the extra {amount} toward {month}'s planned extra?" (#170): a debt's bill paid above its
+/// range in a month with a planned extra left for that debt. Absent from an older server.
+final class AskCountExtra {
+  const AskCountExtra({
+    required this.plannedExtraId,
+    required this.month,
+    required this.amount,
+    required this.debtName,
+  });
+
+  factory AskCountExtra.fromJson(JsonMap json, String currency) => AskCountExtra(
+    plannedExtraId: json.string('plannedExtraId'),
+    month: json.string('month'),
+    amount: Money.fromWire(json.string('amount'), currency),
+    debtName: json.string('debtName'),
+  );
+
+  final String plannedExtraId;
+
+  /// `YYYY-MM`.
+  final String month;
+
+  /// What of the payment would count toward the planned extra.
+  final Money amount;
+  final String debtName;
+}
+
+final class BillAsk {
+  const BillAsk({
+    required this.id,
+    required this.reason,
+    required this.date,
+    required this.amount,
+    required this.payeeName,
+    required this.choices,
+    this.countExtra,
+  });
+
+  factory BillAsk.fromJson(JsonMap json, String currency) => BillAsk(
+    id: json.string('id'),
+    reason: _reason(json.string('reason')),
+    date: CalendarDate.parse(json.string('date')),
+    amount: Money.fromWire(json.string('amount'), currency),
+    payeeName: json.string('payeeName'),
+    choices: [for (final c in json.objects('choices')) AskChoice.fromJson(c, currency)],
+    countExtra: switch (json.objectOrNull('countExtra')) {
+      final JsonMap offer => AskCountExtra.fromJson(offer, currency),
+      null => null,
+    },
+  );
+
+  final String id;
+  final AskReason reason;
+  final CalendarDate date;
+  final Money amount;
+  final String payeeName;
+  final List<AskChoice> choices;
+
+  /// The offer to count the extra toward a planned extra, or null for the usual question.
+  final AskCountExtra? countExtra;
+}
+
+final class BillMark {
+  const BillMark({
+    required this.id,
+    required this.billName,
+    required this.date,
+    required this.amount,
+    required this.accountName,
+  });
+
+  factory BillMark.fromJson(JsonMap json, String currency) => BillMark(
+    id: json.string('id'),
+    billName: json.string('billName'),
+    date: CalendarDate.parse(json.string('date')),
+    amount: Money.fromWire(json.string('amount'), currency),
+    accountName: json.string('accountName'),
+  );
+
+  final String id;
+  final String billName;
+  final CalendarDate date;
+  final Money amount;
+  final String accountName;
+}
+
+final class BillMatchInbox {
+  const BillMatchInbox({required this.marked, required this.asks, required this.asksTotal});
+
+  factory BillMatchInbox.fromJson(JsonMap json) {
+    final currency = json.string('currency');
+    return BillMatchInbox(
+      marked: [for (final m in json.objects('marked')) BillMark.fromJson(m, currency)],
+      asks: [for (final a in json.objects('asks')) BillAsk.fromJson(a, currency)],
+      asksTotal: json.integer('asksTotal'),
+    );
+  }
+
+  static const BillMatchInbox empty = BillMatchInbox(marked: [], asks: [], asksTotal: 0);
+
+  final List<BillMark> marked;
+  final List<BillAsk> asks;
+  final int asksTotal;
+}
+
+/// `GET /api/bill-matches`. A server a release behind answers 404, which reads as nothing.
+final class BillMatchesResource extends CachedResource<BillMatchInbox> {
+  @override
+  String get path => '/api/bill-matches';
+
+  @override
+  BillMatchInbox decode(JsonMap json) => BillMatchInbox.fromJson(json);
+}
+
+final billMatchesProvider =
+    NotifierProvider.autoDispose<BillMatchesResource, Snapshot<BillMatchInbox>>(
+      BillMatchesResource.new,
+    );
+
+/// `GET /api/bills/{id}/statement-names`: the bill form reads it once per edit.
+final class StatementNamesResource extends CachedResource<List<StatementNameDraft>> {
+  StatementNamesResource(this.billId);
+
+  final String billId;
+
+  @override
+  String get path => '/api/bills/${Uri.encodeComponent(billId)}/statement-names';
+
+  @override
+  List<StatementNameDraft> decode(JsonMap json) => [
+    for (final name in json.objects('names')) StatementNameDraft.fromJson(name),
+  ];
+}
+
+final statementNamesProvider = NotifierProvider.autoDispose
+    .family<StatementNamesResource, Snapshot<List<StatementNameDraft>>, String>(
+      StatementNamesResource.new,
+    );
+
+/// What the preview shows: the first row it matches, and how many in all.
+final class StatementPreview {
+  const StatementPreview({required this.matched, this.payeeName, this.amount, this.date});
+
+  final int matched;
+  final String? payeeName;
+  final Money? amount;
+  final CalendarDate? date;
+}
+
+/// Every write — `TransactionsWriter`'s pattern: sent only when the last request reached the
+/// server, never queued, and followed by every screen re-reading.
+final class StatementNamesWriter {
+  StatementNamesWriter(this._ref);
+
+  final Ref _ref;
+
+  ApiClient get _api {
+    final api = _ref.read(apiClientProvider);
+    if (api == null) throw const AppError.unexpected();
+    return api;
+  }
+
+  Future<JsonMap?> _write(String method, String path, [Object? body]) async {
+    if (!_ref.read(reachabilityProvider).canWrite) throw const AppError.offline();
+    try {
+      return await _api.write(method, path, body: body);
+    } finally {
+      if (_ref.mounted) _ref.read(dataRevisionProvider.notifier).bump();
+    }
+  }
+
+  Future<void> replace(String billId, List<StatementNameDraft> names) =>
+      _write('PUT', '/api/bills/${Uri.encodeComponent(billId)}/statement-names', {
+        'names': [for (final name in names) name.toJson()],
+      });
+
+  /// "Match to a bill" on a row: saves the payee, exactly, and decides that row. Returns `MARKED`,
+  /// `ASKED` or `NONE`.
+  Future<String> add(String billId, String payee, String transactionId) async {
+    final json = await _write('POST', '/api/bills/${Uri.encodeComponent(billId)}/statement-names', {
+      'matchText': payee,
+      'matchKind': 'EXACT',
+      'transactionId': transactionId,
+    });
+    return json?.stringOrNull('decided') ?? 'NONE';
+  }
+
+  Future<void> undo(String id) =>
+      _write('POST', '/api/bill-matches/${Uri.encodeComponent(id)}/undo');
+
+  /// Mark paid with [choice]. [countExtra] answers "Count the extra?" (#170) and is sent only
+  /// then: either answer also records the debt payment; true counts the extra too.
+  Future<void> markPaid(String id, AskChoice choice, {bool? countExtra}) => _write(
+    'POST',
+    '/api/bill-matches/${Uri.encodeComponent(id)}/mark-paid',
+    {'billId': choice.billId, 'dueDate': choice.dueDate!.iso, 'countExtra': ?countExtra},
+  );
+
+  Future<void> notThisBill(String id) =>
+      _write('POST', '/api/bill-matches/${Uri.encodeComponent(id)}/not-this-bill');
+
+  Future<void> reviewed(List<String> ids) =>
+      _write('POST', '/api/bill-matches/reviewed', {'ids': ids});
+
+  /// Up to five recent rows the name matches. Writes nothing; a failure reads as no preview.
+  Future<StatementPreview?> preview(StatementNameDraft draft, String currency) async {
+    try {
+      // A POST that writes nothing, so the text being typed never lands in a URL. Not [_write]:
+      // nothing changed, so no screen is asked to read again.
+      if (!_ref.read(reachabilityProvider).canWrite) return null;
+      final json = await _api.write('POST', '/api/statement-names/preview', body: draft.toJson());
+      if (json == null) return null;
+      final rows = json.objects('rows');
+      final first = rows.isEmpty ? null : rows.first;
+      return StatementPreview(
+        matched: json.integer('matched'),
+        payeeName: first?.string('payeeName'),
+        amount: first == null ? null : Money.fromWire(first.string('amount'), currency),
+        date: first == null ? null : CalendarDate.parse(first.string('date')),
+      );
+    } on Object {
+      return null;
+    }
+  }
+}
+
+final statementNamesWriterProvider = Provider<StatementNamesWriter>(StatementNamesWriter.new);

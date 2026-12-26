@@ -78,7 +78,8 @@ public class RuleBook {
                             rule.amountMin(),
                             rule.amountMax(),
                             files,
-                            rule.renameTo()));
+                            rule.renameTo(),
+                            rule.investmentAssetId()));
             shown.put(rule.id(), text);
         }
         Map<UUID, String> categoryNames = new HashMap<>();

@@ -37,6 +37,7 @@ import com.budgetowl.transaction.service.NewTransaction;
 import com.budgetowl.transaction.service.PlannedSpending;
 import com.budgetowl.transaction.service.RecordedTransactionGuard;
 import com.budgetowl.transaction.service.TransactionService;
+import com.budgetowl.transaction.service.TransactionSplits;
 import com.budgetowl.transaction.service.TransactionView;
 import java.math.BigDecimal;
 import java.time.Clock;
@@ -113,6 +114,7 @@ public class EnvelopeService {
     private final RecordedTransactionGuard recordedElsewhere;
     private final EntryPlacement placement;
     private final Clock clock;
+    private final TransactionSplits splits;
 
     public EnvelopeService(
             EnvelopeRepository envelopes,
@@ -129,7 +131,8 @@ public class EnvelopeService {
             IncomeReceiptRepository incomeReceipts,
             RecordedTransactionGuard recordedElsewhere,
             EntryPlacement placement,
-            Clock clock) {
+            Clock clock,
+            TransactionSplits splits) {
         this.envelopes = envelopes;
         this.series = series;
         this.accounts = accounts;
@@ -145,6 +148,7 @@ public class EnvelopeService {
         this.recordedElsewhere = recordedElsewhere;
         this.placement = placement;
         this.clock = clock;
+        this.splits = splits;
     }
 
     // ------------------------------------------------------------------------------- envelopes
@@ -865,6 +869,8 @@ public class EnvelopeService {
                     ErrorCode.TRANSACTION_ALREADY_IN_ENVELOPE,
                     "this transaction is already in an envelope");
         }
+        // An envelope holds the whole of a row; a split's lines already divide it (#96).
+        splits.requireNotSplit(transaction);
 
         // One plan item per recorded transaction. Undoing or moving the bill payment that recorded
         // it deletes it, and an entry attached to it would go on counting money nothing records.

@@ -52,6 +52,50 @@
           }
         </p>
       }
+      @if (moves(); as moved) {
+        @if (moved.count > 0) {
+          <!-- #161: one plain sentence, worked out by the server; it opens the moves. -->
+          <details class="moves" data-testid="moves">
+            <summary data-testid="growth-line">{{ growthText() }}</summary>
+            <ul class="rows">
+              @for (move of moved.moves; track move.id) {
+                <li class="row">
+                  <span class="row-main">
+                    <span class="row-title">{{ moveTitle(move) }}</span>
+                    <span class="row-sub">{{ moveDate(move) }}</span>
+                  </span>
+                  <span class="row-actions">
+                    <span class="amount">{{ moveAmount(move) }}</span>
+                    @if (canWrite()) {
+                      <button
+                        type="button"
+                        class="btn btn-secondary btn-small"
+                        [disabled]="busy()"
+                        [attr.aria-label]="'moves.undoFor' | t: { what: moveTitle(move) }"
+                        (click)="undoMove(move)"
+                      >
+                        {{ 'moves.undo' | t }}
+                      </button>
+                    }
+                  </span>
+                </li>
+              }
+            </ul>
+          </details>
+        }
+      }
+      @if (canWrite() && moves() !== null && !held.soldOn) {
+        <div>
+          <button
+            type="button"
+            class="btn btn-secondary"
+            data-testid="move-money"
+            (click)="openMove()"
+          >
+            {{ 'moves.open' | t }}
+          </button>
+        </div>
+      }
     </section>
 
     @if (notice(); as said) {
@@ -59,7 +103,7 @@
         <p>{{ said }}</p>
       </div>
     }
-    <app-error-alert [error]="failure()" />
+    <app-error-alert [error]="failure()" [values]="failureValues()" />
 
     @if (allocation().length > 0) {
       <section class="card" aria-labelledby="invest-allocation-heading">
@@ -151,7 +195,7 @@
                         <li class="row">
                           <div class="row-main">
                             <span class="row-title">{{ entryTitle(position, entry) }}</span>
-                            <span class="row-sub">{{ entrySub(entry) }}</span>
+                            <span class="row-sub">{{ entrySub(position, entry) }}</span>
                           </div>
                           @if (canWrite()) {
                             <button
@@ -413,6 +457,18 @@
     }
   }
 </div>
+
+@if (moveOpen() && asset(); as held) {
+  <app-move-money-dialog
+    [asset]="held"
+    [accounts]="accounts()"
+    [valueRule]="moves()?.valueRule ?? 'VALUE_ENTRY'"
+    [busy]="busy()"
+    [error]="moveError()"
+    (submitted)="recordMove($event)"
+    (closed)="moveOpen.set(false)"
+  />
+}
 
 @if (deleting(); as position) {
   <app-confirm-dialog

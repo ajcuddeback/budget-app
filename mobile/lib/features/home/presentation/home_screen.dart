@@ -19,7 +19,9 @@ import 'package:budget_owl/features/assets/data/assets_repository.dart';
 import 'package:budget_owl/features/assets/domain/asset.dart';
 import 'package:budget_owl/features/assets/domain/net_worth_history.dart';
 import 'package:budget_owl/features/assets/presentation/net_worth_history_card.dart';
+import 'package:budget_owl/features/bank/presentation/bank_pair_inbox.dart';
 import 'package:budget_owl/features/bills/data/bills_repository.dart';
+import 'package:budget_owl/features/bills/data/statement_names.dart';
 import 'package:budget_owl/features/bills/domain/bill.dart';
 import 'package:budget_owl/features/categories/data/categories.dart';
 import 'package:budget_owl/features/check_in/data/check_in_repository.dart';
@@ -52,8 +54,8 @@ import 'package:material_ui/material_ui.dart';
 /// - **Seven windows onto screens that exist.** Each card reads the endpoint its screen reads,
 ///   through the same provider and so the same cached copy, restates that endpoint's figures, and
 ///   opens that screen. No card adds up another's numbers, and nothing is summed across currencies.
-/// - **Home writes nothing**, so a `VIEWER` sees what a member sees; only the check-in's button
-///   reads *Open* rather than *Start now*.
+/// - **Home writes nothing** but hiding the bank's "matched" line, which a `VIEWER` is not offered;
+///   only the check-in's button reads *Open* rather than *Start now*.
 /// - **Cards load and fail on their own.** A failed read says so in that card, with Try again; the
 ///   check-in card is a convenience and simply stays hidden.
 /// - **The month is the phone's own**, as on Bills & income.
@@ -74,7 +76,7 @@ class HomeScreen extends ConsumerWidget {
     final summary = ref.watch(periodSummaryProvider(period));
     final bills = ref.watch(billsProvider(BillsQuery(period)));
     final nextBills = next == null ? null : ref.watch(billsProvider(BillsQuery(next)));
-    final spending = ref.watch(spendingByCategoryProvider(period.wire));
+    final spending = ref.watch(spendingByCategoryProvider((month: period.wire, tagId: null)));
     final envelopes = ref.watch(envelopesProvider(period.wire));
     final accounts = ref.watch(accountsProvider);
     final goals = ref.watch(goalsProvider);
@@ -90,7 +92,7 @@ class HomeScreen extends ConsumerWidget {
       ref.read(adviceProvider(period).notifier).refresh(),
       ref.read(billsProvider(BillsQuery(period)).notifier).refresh(),
       if (next != null) ref.read(billsProvider(BillsQuery(next)).notifier).refresh(),
-      ref.read(spendingByCategoryProvider(period.wire).notifier).refresh(),
+      ref.read(spendingByCategoryProvider((month: period.wire, tagId: null)).notifier).refresh(),
       ref.read(envelopesProvider(period.wire).notifier).refresh(),
       ref.read(accountsProvider.notifier).refresh(),
       ref.read(goalsProvider.notifier).refresh(),
@@ -146,7 +148,14 @@ class HomeScreen extends ConsumerWidget {
                 label: Text(l.envelopes_addToThisMonth),
               ),
             ),
-          _CheckInCard(snapshot: checkIn, canWrite: canWrite),
+          _CheckInCard(
+            snapshot: checkIn,
+            canWrite: canWrite,
+            billAsks: ref.watch(billMatchesProvider).data?.asksTotal ?? 0,
+          ),
+          // One quiet line for what was matched on its own: the bank's transfers and card payments
+          // (bank-connections.md rule 28c) and bills marked paid (#163). Only when there is some.
+          HomeBankLines(onOpen: () => context.go('/more/bank')),
           _LeftCard(snapshot: summary, period: period),
           // #30, #31: Home writes nothing, so its tips offer Pay and no Dismiss.
           MonthAdvice(period: period, canWrite: canWrite, dismissible: false),
@@ -291,24 +300,27 @@ class _Read<T> extends ConsumerWidget {
   }
 }
 
-/// 1. Check-in: the prompt that used to sit above the ledger. Hidden on a completed week and on
-/// any failure — a convenience, never a gate.
+/// 1. Check-in: the prompt that used to sit above the ledger. Hidden on a completed week, unless
+/// something still needs you (bank and bill questions, #163: Home's one count of the one Needs you
+/// list), and on any failure — a convenience, never a gate.
 class _CheckInCard extends StatelessWidget {
-  const _CheckInCard({required this.snapshot, required this.canWrite});
+  const _CheckInCard({required this.snapshot, required this.canWrite, this.billAsks = 0});
 
   final Snapshot<Week> snapshot;
   final bool canWrite;
+  final int billAsks;
 
   @override
   Widget build(BuildContext context) {
     final week = snapshot.data;
-    if (week == null || snapshot.error != null || week.status == CheckInStatus.completed) {
+    final completed = week?.status == CheckInStatus.completed;
+    final fromBank = (week?.stepNamed(StepName.whatsNew)?.bankQuestions ?? 0) + billAsks;
+    if (week == null || snapshot.error != null || (completed && fromBank == 0)) {
       return const SizedBox.shrink();
     }
     final l = context.l10n;
     final step = week.stepNamed(StepName.categorize);
-    final uncategorised = step == null ? 0 : step.questions - step.answeredCount;
-    final fromBank = week.stepNamed(StepName.whatsNew)?.bankQuestions ?? 0;
+    final uncategorised = completed || step == null ? 0 : step.questions - step.answeredCount;
     final waiting = (uncategorised < 0 ? 0 : uncategorised) + fromBank;
     final count = intl.NumberFormat.decimalPattern(context.localeName).format(waiting);
     final line = waiting <= 0
@@ -319,7 +331,7 @@ class _CheckInCard extends StatelessWidget {
         : waiting == 1
         ? l.checkIn_prompt_waitingOne
         : l.checkIn_prompt_waiting(count);
-    final action = !canWrite
+    final action = !canWrite || completed
         ? l.debt_open
         : week.status == CheckInStatus.draft
         ? l.checkIn_prompt_continue
@@ -327,7 +339,7 @@ class _CheckInCard extends StatelessWidget {
     return _HomeCard(
       title: l.checkIn_prompt_label,
       children: [
-        Sentence('${l.checkIn_prompt_due} $line'),
+        Sentence(completed ? line : '${l.checkIn_prompt_due} $line'),
         const SizedBox(height: SpaceTokens.s3),
         Align(
           alignment: AlignmentDirectional.centerStart,
@@ -410,8 +422,11 @@ class _SpendingCard extends ConsumerWidget {
       children: [
         _Read(
           snapshot: snapshot,
-          onRetry: () =>
-              unawaited(ref.read(spendingByCategoryProvider(period.wire).notifier).refresh()),
+          onRetry: () => unawaited(
+            ref
+                .read(spendingByCategoryProvider((month: period.wire, tagId: null)).notifier)
+                .refresh(),
+          ),
           builder: (report) {
             final group = spendingGroup(report);
             final rows = group == null ? const <CategorySpending>[] : spendingRows(group);

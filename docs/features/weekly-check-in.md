@@ -147,6 +147,12 @@ started too; a `VIEWER` only reads. The web reads them from `GET /api/bank-match
 week after an answer. In a completed check-in they show in a *Needs you* card of their own. Home's
 check-in card adds them to its count and then says *"n waiting on you."*
 
+**Bill questions (#163).** The same list holds a bill's statement-name questions
+(`GET /api/bill-matches`, [bills-and-income.md](bills-and-income.md#how-it-shows-on-your-statement-163-080)):
+*"TECO: $142.10 on Nov 3"* with one line of why, and **Mark paid** / **Not this bill**, answered at
+once outside the draft, like the bank's. They count on Home's check-in card, which then shows on a
+completed week too; the server's step counts do not include them.
+
 **Questions and information are apart.** The step's heading counts only its questions
 (*"One thing to look at"*). Under it, **Needs you** holds the questions and **For your
 information** the paycheck lines, so a line that needs nothing is never counted as one that does.
@@ -246,6 +252,8 @@ alongside so you decide with context. Writes: category, payee rule."*
 - The queue is the window's **uncategorised, non-transfer rows**. That is the ledger's "Needs a
   category" predicate (`t.categoryId is null and t.transferGroupId is null`) bounded by date.
   Deposits are included, since an uncategorised salary is the same problem.
+- A row filed as money moved to or from an investment (#161, ADR-0079) is never in the queue, and
+  is in none of the week's spending or income figures.
 - At most **200 rows** are shown, newest first, which is the API's page maximum. When there are
   more, the step says *"and 312 more in the ledger"* and links to the filtered ledger. A
   four-minute pass is not the tool for a ten-thousand-row first import.

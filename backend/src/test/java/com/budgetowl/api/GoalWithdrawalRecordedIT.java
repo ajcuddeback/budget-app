@@ -59,8 +59,8 @@ class GoalWithdrawalRecordedIT extends ImportApiTestBase {
         assertThat(taken.body()).contains("\"recordedTransaction\":true");
         assertThat(taken.stringField("intoAccountName")).isEqualTo("Checking");
         assertThat(taken.body()).contains("\"fromAccountId\":null");
-        assertThat(balanceOf(household.owner(), checking)).isEqualTo("200.0000");
-        assertThat(balanceOf(household.owner(), savings)).isEqualTo("0.0000");
+        assertThat(accountBalance(household.owner(), checking)).isEqualByComparingTo("200.0000");
+        assertThat(accountBalance(household.owner(), savings)).isEqualByComparingTo("0.0000");
         assertThat(
                         jdbc.queryForObject(
                                 "SELECT amount FROM transactions WHERE id = ?::uuid",
@@ -87,7 +87,7 @@ class GoalWithdrawalRecordedIT extends ImportApiTestBase {
         assertThat(taken.status()).as(taken.body()).isEqualTo(201);
         assertThat(taken.body()).contains("\"recordedTransaction\":true");
         assertThat(taken.stringField("intoAccountName")).isEqualTo("Checking");
-        assertThat(balanceOf(household.owner(), checking)).isEqualTo("220.0000");
+        assertThat(accountBalance(household.owner(), checking)).isEqualByComparingTo("220.0000");
         var row =
                 jdbc.queryForMap(
                         "SELECT account_id, amount, transfer_group_id, status FROM transactions");
@@ -122,7 +122,7 @@ class GoalWithdrawalRecordedIT extends ImportApiTestBase {
 
         assertThat(withdraw(phone, goal, "-20.00", checking).status()).isEqualTo(201);
 
-        assertThat(balanceOf(household.owner(), checking)).isEqualTo("120.0000");
+        assertThat(accountBalance(household.owner(), checking)).isEqualByComparingTo("120.0000");
     }
 
     @Test
@@ -142,7 +142,7 @@ class GoalWithdrawalRecordedIT extends ImportApiTestBase {
         assertThat(taken.status()).isEqualTo(201);
         assertThat(taken.body()).contains("\"recordedTransaction\":false");
         assertThat(transactions()).isZero();
-        assertThat(balanceOf(household.owner(), checking)).isEqualTo("100.0000");
+        assertThat(accountBalance(household.owner(), checking)).isEqualByComparingTo("100.0000");
     }
 
     // --------------------------------------------------------------------------------- undo
@@ -175,8 +175,43 @@ class GoalWithdrawalRecordedIT extends ImportApiTestBase {
 
         assertThat(transactions()).isZero();
         assertThat(contributions()).isZero();
-        assertThat(balanceOf(household.owner(), checking)).isEqualTo("100.0000");
-        assertThat(balanceOf(household.owner(), savings)).isEqualTo("100.0000");
+        assertThat(accountBalance(household.owner(), checking)).isEqualByComparingTo("100.0000");
+        assertThat(accountBalance(household.owner(), savings)).isEqualByComparingTo("100.0000");
+    }
+
+    @Test
+    void a_release_into_the_goals_own_account_moves_no_balance() {
+        Household household = seedHousehold();
+        UUID savings = createAccount(household.owner(), "Savings", "2222");
+        UUID goal = goalKeptIn(household.owner(), savings);
+
+        ApiResponse taken = withdraw(household.owner(), goal, "-50.00", savings);
+
+        assertThat(taken.status()).as(taken.body()).isEqualTo(201);
+        assertThat(accountBalance(household.owner(), savings)).isEqualByComparingTo("100.00");
+    }
+
+    @Test
+    void removing_a_withdrawal_that_only_linked_a_deposit_leaves_the_balance_it_made() {
+        Household household = seedHousehold();
+        UUID checking = createAccount(household.owner(), "Checking", "1111");
+        UUID goal = goal(household.owner(), "Holiday", null);
+        UUID typed =
+                createTransaction(household.owner(), checking, TODAY.toString(), "75.00", null);
+        String linked =
+                household
+                        .owner()
+                        .post(
+                                "/api/goals/" + goal + "/contributions",
+                                "{\"amount\":\"-75.00\",\"date\":\"%s\",\"transactionId\":\"%s\"}"
+                                        .formatted(TODAY, typed))
+                        .stringField("id");
+
+        ApiResponse removed =
+                household.owner().delete("/api/goals/" + goal + "/contributions/" + linked);
+
+        assertThat(removed.status()).isEqualTo(204);
+        assertThat(accountBalance(household.owner(), checking)).isEqualByComparingTo("175.00");
     }
 
     @Test
@@ -291,7 +326,7 @@ class GoalWithdrawalRecordedIT extends ImportApiTestBase {
 
         assertThat(transactions()).isEqualTo(1);
         assertThat(contributions()).isEqualTo(2);
-        assertThat(balanceOf(household.owner(), checking)).isEqualTo("200.0000");
+        assertThat(accountBalance(household.owner(), checking)).isEqualByComparingTo("200.0000");
         jdbc.update("UPDATE transactions SET external_id = NULL");
         assertThat(household.owner().delete(path).status()).isEqualTo(204);
         assertThat(transactions()).isZero();
@@ -323,11 +358,11 @@ class GoalWithdrawalRecordedIT extends ImportApiTestBase {
 
         assertThat(transactions()).isEqualTo(2);
         assertThat(contributions()).isEqualTo(2);
-        assertThat(balanceOf(household.owner(), checking)).isEqualTo("200.0000");
-        assertThat(balanceOf(household.owner(), savings)).isEqualTo("0.0000");
+        assertThat(accountBalance(household.owner(), checking)).isEqualByComparingTo("200.0000");
+        assertThat(accountBalance(household.owner(), savings)).isEqualByComparingTo("0.0000");
         jdbc.update("UPDATE transactions SET external_id = NULL");
         assertThat(household.owner().delete(path).status()).isEqualTo(204);
-        assertThat(balanceOf(household.owner(), checking)).isEqualTo("100.0000");
+        assertThat(accountBalance(household.owner(), checking)).isEqualByComparingTo("100.0000");
     }
 
     // ------------------------------------------------------------------------------- refusals
@@ -533,7 +568,7 @@ class GoalWithdrawalRecordedIT extends ImportApiTestBase {
 
         assertThat(contributions()).isEqualTo(3);
         assertThat(transactions()).isEqualTo(4);
-        assertThat(balanceOf(household.owner(), checking)).isEqualTo("200.0000");
+        assertThat(accountBalance(household.owner(), checking)).isEqualByComparingTo("200.0000");
     }
 
     @Test
@@ -565,7 +600,7 @@ class GoalWithdrawalRecordedIT extends ImportApiTestBase {
 
         assertThat(statuses).containsExactlyInAnyOrder(204, 404);
         assertThat(transactions()).isZero();
-        assertThat(balanceOf(household.owner(), checking)).isEqualTo("100.0000");
+        assertThat(accountBalance(household.owner(), checking)).isEqualByComparingTo("100.0000");
     }
 
     // ---------------------------------------------------------------------------------- import
@@ -647,10 +682,6 @@ class GoalWithdrawalRecordedIT extends ImportApiTestBase {
                         "/api/goals/" + goal + "/contributions",
                         "{\"amount\":\"%s\",\"date\":\"%s\"}".formatted(amount, TODAY));
         assertThat(set.status()).as(set.body()).isEqualTo(201);
-    }
-
-    private static String balanceOf(ApiClient client, UUID accountId) {
-        return client.get("/api/accounts/" + accountId).stringField("balance");
     }
 
     private long transactions() {

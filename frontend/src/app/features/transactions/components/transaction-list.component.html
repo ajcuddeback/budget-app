@@ -18,6 +18,17 @@
             } @else {
               <span class="unnamed">{{ 'transactions.noPayee' | t }}</span>
             }
+            @if (tagsOf(transaction).length > 0) {
+              <!-- After the payee, small: a label a person chose, rendered as text. -->
+              <span class="row-tags">
+                <span class="visually-hidden">{{ 'transactions.tagsSaid' | t }}</span>
+                @for (tag of tagsOf(transaction); track tag.id) {
+                  <span class="tag tag-neutral row-tag"
+                    ><bdi dir="auto">{{ tag.name }}</bdi></span
+                  >
+                }
+              </span>
+            }
           </span>
           <span
             class="row-amount"
@@ -44,6 +55,29 @@
                  Saying "needs a category" here would put an unanswerable task in front of
                  somebody; the badge below says what it actually is. -->
             <span class="row-category">{{ 'transactions.betweenAccounts' | t }}</span>
+          } @else if (isSplit(transaction)) {
+            <!-- Where its category would be: Split, then where the lines went (#96). -->
+            @let summary = splitSummary(transaction);
+            <span class="row-category">
+              <span class="badge">{{ 'transactions.splitBadge' | t }}</span>
+              @if (summary.names) {
+                {{
+                  (summary.more > 0 ? 'transactions.splitMore' : 'transactions.splitNames')
+                    | t: { names: summary.names, count: summary.more }
+                }}
+              }
+            </span>
+            @if (needsCategory(transaction)) {
+              <span class="row-sep" aria-hidden="true">·</span>
+              <span class="needs-category">{{ 'transactions.needsCategory' | t }}</span>
+            }
+          } @else if (transaction.investment; as moved) {
+            <!-- Money moved to or from an investment (#161): neither spending nor income, so it
+                 needs no category. Opens the investment. -->
+            <a class="row-category" [routerLink]="['/assets', moved.assetId, 'holdings']">{{
+              (moved.kind === 'CONTRIBUTION' ? 'moves.row.movedTo' : 'moves.row.cameFrom')
+                | t: { name: moved.name }
+            }}</a>
           } @else if (transaction.categoryName) {
             <span class="row-category">
               @if (transaction.categoryParentName) {
@@ -60,6 +94,8 @@
                 {{ transaction.categoryName }}
               }
             </span>
+          } @else if (waitingIds().has(transaction.id)) {
+            <span class="row-category">{{ 'bank.pairs.waiting' | t }}</span>
           } @else {
             <!-- A state to act on, not a blank to skim past. -->
             <span class="needs-category">{{ 'transactions.needsCategory' | t }}</span>
@@ -91,7 +127,8 @@
           transaction.bill ||
           transaction.income ||
           transaction.cardItem ||
-          transaction.goal
+          transaction.goal ||
+          transaction.debtPayment
         ) {
           <!-- What this fulfils in the plan. Each opens the page it is planned on. -->
           <p class="cluster row-chips">
@@ -137,6 +174,11 @@
             @if (transaction.goal; as goal) {
               <a class="tag" [routerLink]="['/goals', goal.goalId]">{{
                 'moneyFlow.goalChip' | t: { name: goal.name }
+              }}</a>
+            }
+            @if (transaction.debtPayment; as debt) {
+              <a class="tag" [routerLink]="['/debt-plan', debt.debtId]">{{
+                'transactions.fulfilsDebt' | t: { name: debt.name }
               }}</a>
             }
           </p>
@@ -245,7 +287,7 @@
                 {{ 'transactions.markCleared' | t }}
               </button>
             }
-            @if (!transaction.categoryId && !transaction.transfer) {
+            @if (canCategorise(transaction)) {
               <button
                 type="button"
                 class="btn btn-secondary btn-small"
@@ -263,14 +305,17 @@
             >
               {{ 'common.edit' | t }}
             </button>
-            <button
-              type="button"
-              class="btn btn-secondary btn-small"
-              [disabled]="busyId() === transaction.id"
-              (click)="pairRequested.emit(transaction)"
-            >
-              {{ 'transactions.pair' | t }}
-            </button>
+            @if (!isSplit(transaction)) {
+              <!-- A split row is never paired into a transfer (rule 15). -->
+              <button
+                type="button"
+                class="btn btn-secondary btn-small"
+                [disabled]="busyId() === transaction.id"
+                (click)="pairRequested.emit(transaction)"
+              >
+                {{ 'transactions.pair' | t }}
+              </button>
+            }
             <button
               type="button"
               class="btn btn-danger btn-small"

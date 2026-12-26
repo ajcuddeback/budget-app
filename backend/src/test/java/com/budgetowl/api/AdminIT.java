@@ -523,18 +523,6 @@ class AdminIT extends ApiTestBase {
                 new Endpoint("GET", "/api/admin/health", null));
     }
 
-    record Endpoint(String method, String path, String body) {
-
-        ApiResponse callWith(ApiClient client) {
-            return client.send(method, path, body);
-        }
-
-        @Override
-        public String toString() {
-            return method + " " + path;
-        }
-    }
-
     /** Takes the instance to the state the lockout rule guards: OIDC proven, passwords hidden. */
     private void hidePasswordLogin(Household household) {
         ApiResponse hidden =

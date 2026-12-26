@@ -383,20 +383,13 @@ public class PayoffPlanService {
 
     private Projected projected(
             PlanRow plan, Currency base, List<DebtFacts> facts, PlannedExtraBook book) {
-        PayoffStrategy strategy =
-                plan == null ? PayoffStrategy.AVALANCHE : strategyNamed(plan.strategy());
+        PayoffStrategy strategy = strategyOf(plan);
         Map<UUID, PlanAllocation> allocations = new HashMap<>();
         PoolTargets pool = PoolTargets.NONE;
         for (Map.Entry<Currency, List<DebtFacts>> group : groupByCurrency(facts).entrySet()) {
-            Money amount = groupAmount(plan, base, group.getKey(), group.getValue(), facts);
             PayoffProjection projection =
-                    ladder.project(
-                            strategy,
-                            amount,
-                            ladderDebts(group.getValue(), book),
-                            firstMonth(),
-                            paidOutsideTheLadder(facts, group.getKey(), book),
-                            plannedFor(book, base, group.getKey(), facts, group.getValue()));
+                    projectGroup(
+                            strategy, plan, base, group.getKey(), group.getValue(), facts, book);
             if (projection instanceof PayoffProjection.Ranked ranked) {
                 if (group.getKey().equals(base)) {
                     pool = PoolTargets.of(ranked);
@@ -417,6 +410,50 @@ public class PayoffPlanService {
             }
         }
         return new Projected(Map.copyOf(allocations), pool);
+    }
+
+    /** One currency's ladder, from the book's month: the projection every plan figure reads. */
+    private PayoffProjection projectGroup(
+            PayoffStrategy strategy,
+            PlanRow plan,
+            Currency base,
+            Currency currency,
+            List<DebtFacts> inCurrency,
+            List<DebtFacts> facts,
+            PlannedExtraBook book) {
+        return ladder.project(
+                strategy,
+                groupAmount(plan, base, currency, inCurrency, facts),
+                ladderDebts(inCurrency, book),
+                book.current(),
+                paidOutsideTheLadder(facts, currency, book),
+                plannedFor(book, base, currency, facts, inCurrency));
+    }
+
+    /**
+     * When the plan clears each base-currency debt it ranks, from the same projection {@code
+     * /debt-plan} draws, over inputs already loaded (ADR-0081). It reads no repository.
+     *
+     * @param plan the plan row, or null for a household with none (planned at its minimums)
+     */
+    public PlanPayoffs payoffsFor(
+            PlanRow plan, Currency base, List<DebtFacts> facts, PlannedExtraBook book) {
+        List<DebtFacts> inBase = groupByCurrency(facts).get(base);
+        if (inBase == null) {
+            return PlanPayoffs.NONE;
+        }
+        PayoffProjection projection =
+                projectGroup(strategyOf(plan), plan, base, base, inBase, facts, book);
+        if (!(projection instanceof PayoffProjection.Ranked ranked)) {
+            return PlanPayoffs.NONE;
+        }
+        Map<UUID, YearMonth> months = new HashMap<>();
+        for (PayoffProjection.Rung rung : ranked.rungs()) {
+            if (rung.payoffMonth() != null) {
+                months.put(rung.debt().id(), rung.payoffMonth());
+            }
+        }
+        return new PlanPayoffs(months, ranked.debtFreeMonth());
     }
 
     /**
@@ -443,57 +480,63 @@ public class PayoffPlanService {
     }
 
     /**
-     * What the plan puts towards debt beyond the minimums, in the base currency: the household's
-     * extra and the minimums its paid-off debts freed.
+     * What the plan puts towards debt beyond the minimums in {@code month}, in the base currency:
+     * the household's extra, the minimums its paid-off debts freed, and each debt's own regular
+     * extra. Over a plan row already loaded, the compute half the planner shares (ADR-0061); it
+     * reads no repository.
      *
-     * <p>For the Bills &amp; Income summary, which <b>reports it beside {@code left} and never
-     * subtracts it</b> (docs/features/goals.md, decision 3): goals and the plan are not coupled by
-     * arithmetic, and the only interaction is a sentence when the extra exceeds what is left. A
-     * freed minimum is in it because the summary no longer counts that debt's minimum, and only
-     * while a base-currency debt is still ranked to receive it, as the plan itself counts it. No
-     * projection is computed, for the reason {@link #selectedStrategyFor} gives.
+     * <p>For the Bills &amp; Income summary, which takes it off {@code left} (ADR-0052). A freed
+     * minimum is in it because the summary no longer counts that debt's minimum, and only while a
+     * base-currency debt is still ranked to receive it, as the plan itself counts it.
+     *
+     * <p><b>A debt the plan clears before {@code month}</b> ({@code payoffs}, ADR-0081) has no
+     * minimum in that month, and what it paid of its own rolls on to the next rung, as the ladder
+     * rolls it: its own payment in the month, its bill's payments toward the loan and its own
+     * extra. So the month's debt money is the plan's until no ranked debt that takes roll-over
+     * still owes; then the plan spends neither its extra nor what was freed, and that money is back
+     * in What's left.
      *
      * @param facts the household's debts, as the caller already derived them
-     * @return empty with no plan row
-     */
-    @Transactional(readOnly = true)
-    public Optional<Money> extraFor(Household household, List<DebtFacts> facts, YearMonth month) {
-        return extraFor(
-                plans.findByHouseholdId(household.id()).map(PlanRow::of).orElse(null),
-                household.baseCurrency(),
-                facts,
-                month);
-    }
-
-    /**
-     * {@link #extraFor(Household, List, YearMonth)} over a plan row already loaded, the compute
-     * half the planner shares (ADR-0061). It reads no repository.
+     * @return empty with no plan row and nothing the plan rolls on
      */
     public Optional<Money> extraFor(
-            PlanRow plan, Currency base, List<DebtFacts> facts, YearMonth month) {
-        Money own = ownExtras(facts, base, month);
-        // With no ranked debt left that takes roll-over, the plan spends neither its extra nor
-        // what was freed: that money is back in What's left.
+            PlanRow plan,
+            Currency base,
+            List<DebtFacts> facts,
+            YearMonth month,
+            PlanPayoffs payoffs) {
+        Money own = Money.zero(base);
+        Money rolledOn = Money.zero(base);
         boolean anyRanked = false;
         boolean anyTakesIt = false;
+        boolean anyCleared = false;
         for (DebtFacts debt : facts) {
-            boolean ranked = debt.isInThePlan() && debt.debt().currency().equals(base);
-            anyRanked |= ranked;
-            anyTakesIt |= ranked && !debt.debt().noRollOver();
+            if (!debt.isInThePlan() || !debt.debt().currency().equals(base)) {
+                continue;
+            }
+            OwnPayments payments = debt.monthly().ownIn(month);
+            if (payoffs.clearedBefore(debt.id(), month)) {
+                anyCleared = true;
+                rolledOn = rolledOn.plus(payments.paymentIn(month));
+                continue;
+            }
+            own = own.plus(payments.extraPerMonth());
+            anyRanked = true;
+            anyTakesIt |= !debt.debt().noRollOver();
         }
-        Optional<Money> planned =
-                anyTakesIt || !anyRanked
-                        ? Optional.ofNullable(plan)
-                                .map(
-                                        row ->
-                                                row.extraAmount(base)
-                                                        .plus(
-                                                                freedSince(
-                                                                        row.freedSince(),
-                                                                        facts,
-                                                                        base,
-                                                                        month)))
-                        : Optional.empty();
+        // A household with no ranked debt at all keeps its plan's extra committed, as it always
+        // did; one whose debts the plan has cleared by this month has nothing left to pay.
+        boolean spends = anyTakesIt || !(anyRanked || anyCleared);
+        Optional<Money> planned = Optional.empty();
+        if (spends && plan != null) {
+            planned =
+                    Optional.of(
+                            plan.extraAmount(base)
+                                    .plus(freedSince(plan.freedSince(), facts, base, month))
+                                    .plus(rolledOn));
+        } else if (spends && rolledOn.isPositive()) {
+            planned = Optional.of(rolledOn);
+        }
         // A debt's own regular extra is paid outside any bill whether or not there is a plan row
         // (ADR-0047), so it is reported beside `left` as the plan's extra is.
         if (planned.isEmpty()) {
@@ -1569,20 +1612,6 @@ public class PayoffPlanService {
         return debt.monthly().minimumIn(month).plus(own.extraPerMonth());
     }
 
-    /**
-     * The own regular extras of the base-currency debts the plan ranks, from each one's row in
-     * force in {@code month}.
-     */
-    private static Money ownExtras(List<DebtFacts> facts, Currency base, YearMonth month) {
-        Money extras = Money.zero(base);
-        for (DebtFacts debt : facts) {
-            if (debt.isInThePlan() && debt.debt().currency().equals(base)) {
-                extras = extras.plus(debt.monthly().ownIn(month).extraPerMonth());
-            }
-        }
-        return extras;
-    }
-
     /** The minimums of the base-currency debts the plan ranks. */
     private static Money baseMinimums(List<DebtFacts> facts, Currency base) {
         Money minimums = Money.zero(base);
@@ -1646,6 +1675,10 @@ public class PayoffPlanService {
     }
 
     private static PayoffStrategy strategyOf(PayoffPlan plan) {
+        return plan == null ? PayoffStrategy.AVALANCHE : strategyNamed(plan.strategy());
+    }
+
+    private static PayoffStrategy strategyOf(PlanRow plan) {
         return plan == null ? PayoffStrategy.AVALANCHE : strategyNamed(plan.strategy());
     }
 

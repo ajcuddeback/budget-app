@@ -52,23 +52,6 @@ class InvestmentIT extends ApiTestBase {
         jdbc.execute("CREATE UNIQUE INDEX uq_households_singleton ON households ((true))");
     }
 
-    record Endpoint(String method, String path, String body) {
-
-        ApiResponse callWith(ApiClient client, UUID assetId, UUID positionId, UUID entryId) {
-            return client.send(
-                    method,
-                    path.replace("{id}", assetId.toString())
-                            .replace("{position}", positionId.toString())
-                            .replace("{entry}", entryId.toString()),
-                    body);
-        }
-
-        @Override
-        public String toString() {
-            return method + " " + path;
-        }
-    }
-
     static List<Endpoint> everyRoute() {
         return List.of(
                 new Endpoint("GET", "/api/assets/{id}/positions", null),
@@ -568,6 +551,28 @@ class InvestmentIT extends ApiTestBase {
     // -------------------------------------------------------------------------- the entries
 
     @Test
+    void the_entry_a_position_is_added_with_is_its_opening_entry_and_later_ones_are_not() {
+        Household household = seedHousehold();
+        UUID brokerage = create(household.owner(), BROKERAGE);
+        UUID vti =
+                addPosition(
+                        household.owner(),
+                        brokerage,
+                        "{\"symbol\":\"VTI\",\"type\":\"FUND\",\"quantity\":\"10\",\"date\":\"%s\"}"
+                                .formatted(TODAY.minusDays(10)));
+        String path = "/api/assets/" + brokerage + "/positions/" + vti + "/entries";
+
+        ApiResponse added = household.owner().post(path, bought("2", TODAY));
+
+        assertThat(json(added).path("entry").path("opening").asBoolean()).isFalse();
+        JsonNode content = entries(household.owner(), brokerage, vti).path("content");
+        assertThat(content.get(0).path("opening").asBoolean()).isFalse();
+        assertThat(content.get(1).path("opening").asBoolean()).isTrue();
+        assertThat(content.get(1).path("date").asString())
+                .isEqualTo(TODAY.minusDays(10).toString());
+    }
+
+    @Test
     void entries_move_the_quantity_and_a_position_never_goes_below_zero_on_any_date() {
         Household household = seedHousehold();
         UUID brokerage = create(household.owner(), BROKERAGE);
@@ -586,7 +591,8 @@ class InvestmentIT extends ApiTestBase {
         ApiResponse oversold = household.owner().post(entries, sold("1", TODAY.minusDays(20)));
         assertThat(oversold.status()).isEqualTo(400);
         assertThat(oversold.stringField("code")).isEqualTo("investment-quantity-negative");
-        assertThat(oversold.body()).contains(TODAY.minusDays(20).toString());
+        assertThat(oversold.stringField("date")).isEqualTo(TODAY.minusDays(20).toString());
+        assertThat(oversold.stringField("short")).isEqualTo("1");
 
         UUID opening =
                 UUID.fromString(
@@ -598,6 +604,7 @@ class InvestmentIT extends ApiTestBase {
         ApiResponse needed = household.owner().delete(entries + "/" + opening);
         assertThat(needed.status()).isEqualTo(400);
         assertThat(needed.stringField("code")).isEqualTo("investment-quantity-negative");
+        assertThat(needed.stringField("short")).isEqualTo("4");
 
         ApiResponse everything = household.owner().post(entries, sold("6.00000000", TODAY));
         assertThat(everything.status()).isEqualTo(201);
@@ -745,6 +752,45 @@ class InvestmentIT extends ApiTestBase {
                                         .formatted(settings.path("version").asLong()));
         assertThat(on.status()).isEqualTo(422);
         assertThat(on.stringField("code")).isEqualTo("security-prices-no-key");
+    }
+
+    // ------------------------------------------------------------------- retries (ADR-0063)
+
+    @Test
+    void a_retried_new_position_is_added_once_and_the_investment_is_worth_it_once() {
+        Household household = seedHousehold();
+        UUID brokerage = create(household.owner(), BROKERAGE);
+
+        Retry.twice(
+                household.owner(),
+                "POST",
+                "/api/assets/" + brokerage + "/positions",
+                position("VTI", "10", "200.00"));
+
+        assertThat(count("investment_positions")).isEqualTo(1);
+        ApiResponse asset = household.owner().get("/api/assets/" + brokerage);
+        assertThat(asset.numberField("positionCount")).isEqualTo(1);
+        assertThat(asset.stringField("value")).isEqualTo("2000.0000");
+    }
+
+    @Test
+    void a_retried_bought_entry_adds_its_quantity_once() {
+        Household household = seedHousehold();
+        UUID brokerage = create(household.owner(), BROKERAGE);
+        UUID vti = addPosition(household.owner(), brokerage, position("VTI", "10", "200.00"));
+        long entriesBefore = count("investment_entries");
+
+        ApiResponse first =
+                Retry.twice(
+                        household.owner(),
+                        "POST",
+                        "/api/assets/" + brokerage + "/positions/" + vti + "/entries",
+                        bought("2", TODAY));
+
+        assertThat(first.stringField("positionQuantity")).isEqualTo("12.00000000");
+        assertThat(count("investment_entries")).isEqualTo(entriesBefore + 1);
+        assertThat(household.owner().get("/api/assets/" + brokerage).stringField("value"))
+                .isEqualTo("2400.0000");
     }
 
     // ------------------------------------------------------------------------------- helpers

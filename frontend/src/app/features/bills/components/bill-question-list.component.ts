@@ -1,0 +1,203 @@
+import { ChangeDetectionStrategy, Component, inject, input, output, signal } from '@angular/core';
+import { I18nService } from '../../../core/i18n/i18n.service';
+import { TranslatePipe } from '../../../core/i18n/t.pipe';
+import { InboxAction, InboxItemComponent } from '../../../shared/components/inbox-item.component';
+import { AskChoice, BillAsk } from '../data/statement-names';
+
+export interface BillAnswer {
+  ask: BillAsk;
+  /** Mark paid with this choice; null is "Not this bill". */
+  choice: AskChoice | null;
+  /**
+   * The answer to "Count the extra?" (#170), set only on that question: both mark the bill paid
+   * and record the debt payment, and `true` also counts the extra toward the planned extra.
+   */
+  countExtra?: boolean;
+}
+
+/**
+ * The bill questions in the one Needs you list (#163, ADR-0083): a row whose statement name
+ * matched, but whose amount, date or bill was not certain. Each is one shared inbox item
+ * ({@link InboxItemComponent}, as the bank matcher's are) with two answers: Mark paid and Not this
+ * bill. When the name fits several bills, Mark paid opens the short list of them in place. A
+ * `VIEWER` reads and answers nothing.
+ *
+ * A debt's bill paid above its range, in a month with a planned extra left, asks instead "Count the
+ * extra $X toward December's planned extra?" (#170): Yes and No, with Not this bill one tap further
+ * in, so the item still has two answers.
+ */
+@Component({
+  selector: 'app-bill-question-list',
+  imports: [InboxItemComponent, TranslatePipe],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <ul class="inbox">
+      @for (ask of asks(); track ask.id) {
+        <li
+          app-inbox-item
+          [title]="title(ask)"
+          [detail]="detail(ask)"
+          [actions]="actionsFor(ask)"
+          [canAnswer]="canAnswer()"
+          [busy]="busyId() !== null"
+          (acted)="onAction(ask, $event)"
+        >
+          @if (countsExtra(ask) && canAnswer()) {
+            <details class="more">
+              <summary>{{ 'billMatch.ask.otherAnswers' | t }}</summary>
+              <button
+                type="button"
+                class="btn btn-secondary btn-small"
+                [disabled]="busyId() !== null"
+                (click)="answered.emit({ ask, choice: null })"
+              >
+                {{ 'billMatch.action.notThisBill' | t }}
+              </button>
+            </details>
+          }
+          @if (open() === ask.id && canAnswer()) {
+            <div class="cluster" role="group" [attr.aria-label]="'billMatch.action.markPaid' | t">
+              @for (choice of payable(ask); track choice.billId) {
+                <button
+                  type="button"
+                  class="btn btn-secondary btn-small"
+                  [disabled]="busyId() !== null"
+                  (click)="answered.emit({ ask, choice })"
+                >
+                  {{ 'billMatch.action.markBill' | t: { bill: choice.billName } }}
+                </button>
+              }
+            </div>
+          }
+        </li>
+      }
+    </ul>
+  `,
+  styles: `
+    .inbox {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    .more summary {
+      cursor: pointer;
+      color: var(--color-accent-text);
+      padding-block: var(--space-2);
+    }
+  `,
+})
+export class BillQuestionListComponent {
+  private readonly i18n = inject(I18nService);
+
+  readonly asks = input.required<readonly BillAsk[]>();
+  readonly currency = input.required<string>();
+  readonly canAnswer = input(false);
+  readonly busyId = input<string | null>(null);
+
+  readonly answered = output<BillAnswer>();
+
+  /** The question whose bills are showing (several bills share the name). */
+  protected readonly open = signal<string | null>(null);
+
+  /** Mark paid (when there is a bill with a date to link) and Not this bill: two at most. */
+  protected actionsFor(ask: BillAsk): readonly InboxAction[] {
+    if (this.countsExtra(ask)) {
+      return [
+        { id: 'count', label: this.i18n.t('billMatch.action.countExtra'), primary: true },
+        { id: 'plain', label: this.i18n.t('billMatch.action.dontCount') },
+      ];
+    }
+    const actions: InboxAction[] = [];
+    if (this.payable(ask).length > 0) {
+      actions.push({ id: 'mark', label: this.i18n.t('billMatch.action.markPaid'), primary: true });
+    }
+    actions.push({ id: 'not', label: this.i18n.t('billMatch.action.notThisBill') });
+    return actions;
+  }
+
+  protected onAction(ask: BillAsk, action: string): void {
+    if (action === 'count' || action === 'plain') {
+      this.answered.emit({ ask, choice: this.payable(ask)[0], countExtra: action === 'count' });
+      return;
+    }
+    if (action === 'not') {
+      this.answered.emit({ ask, choice: null });
+      return;
+    }
+    const payable = this.payable(ask);
+    if (payable.length === 1) {
+      this.answered.emit({ ask, choice: payable[0] });
+      return;
+    }
+    this.open.set(this.open() === ask.id ? null : ask.id);
+  }
+
+  /** The choices Mark paid can act on: a bill with a date to link. */
+  protected payable(ask: BillAsk): AskChoice[] {
+    return ask.choices.filter((choice) => choice.dueDate !== null);
+  }
+
+  /** "Count the extra?" is asked only with one bill and a date to mark it paid on. */
+  protected countsExtra(ask: BillAsk): boolean {
+    return !!ask.countExtra && ask.reason === 'OUT_OF_RANGE' && this.payable(ask).length === 1;
+  }
+
+  protected title(ask: BillAsk): string {
+    if (ask.countExtra && this.countsExtra(ask)) {
+      return this.i18n.t('billMatch.ask.countExtra', {
+        amount: this.i18n.formatMoney(ask.countExtra.amount, this.currency()),
+        month: this.i18n.formatMonth(ask.countExtra.month),
+      });
+    }
+    const amount = this.i18n.formatMoney(ask.amount, this.currency());
+    const date = this.i18n.formatDate(ask.date);
+    const bill = ask.choices[0]?.billName;
+    return ask.reason === 'SEVERAL_BILLS' || !bill
+      ? this.i18n.t('billMatch.ask.titlePayee', { amount, payee: ask.payeeName, date })
+      : this.i18n.t('billMatch.ask.title', { bill, amount, date });
+  }
+
+  protected detail(ask: BillAsk): string {
+    const first = ask.choices[0];
+    if (first && this.countsExtra(ask)) {
+      const paid = {
+        bill: first.billName,
+        amount: this.i18n.formatMoney(ask.amount, this.currency()),
+        date: this.i18n.formatDate(ask.date),
+      };
+      return first.low === first.high
+        ? this.i18n.t('billMatch.ask.countExtraFixed', {
+            ...paid,
+            usual: this.i18n.formatMoney(first.low, this.currency()),
+          })
+        : this.i18n.t('billMatch.ask.countExtraRange', {
+            ...paid,
+            low: this.i18n.formatMoney(first.low, this.currency()),
+            high: this.i18n.formatMoney(first.high, this.currency()),
+          });
+    }
+    switch (ask.reason) {
+      case 'OUT_OF_RANGE':
+        if (!first) {
+          return '';
+        }
+        return first.low === first.high
+          ? this.i18n.t('billMatch.ask.fixed', {
+              amount: this.i18n.formatMoney(first.low, this.currency()),
+            })
+          : this.i18n.t('billMatch.ask.range', {
+              low: this.i18n.formatMoney(first.low, this.currency()),
+              high: this.i18n.formatMoney(first.high, this.currency()),
+            });
+      case 'TWO_DATES':
+        return this.i18n.t('billMatch.ask.twoDates', { bill: first?.billName ?? '' });
+      case 'NO_DATE':
+        return this.i18n.t('billMatch.ask.noDate', { bill: first?.billName ?? '' });
+      case 'SEVERAL_BILLS':
+        return this.i18n.t('billMatch.ask.severalBills', {
+          first: ask.choices[0]?.billName ?? '',
+          second: ask.choices[1]?.billName ?? '',
+        });
+    }
+  }
+}

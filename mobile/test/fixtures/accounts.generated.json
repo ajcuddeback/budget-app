@@ -428,7 +428,11 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ],
+        "investment" : null,
+        "debtPayment" : null
       }, {
         "id" : "txn-2026-08-03-everyday-checking-86-4000",
         "accountId" : "acc-everyday-checking",
@@ -455,7 +459,11 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ],
+        "investment" : null,
+        "debtPayment" : null
       }, {
         "id" : "txn-2026-08-01-everyday-checking-3200-0000",
         "accountId" : "acc-everyday-checking",
@@ -482,7 +490,11 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ],
+        "investment" : null,
+        "debtPayment" : null
       }, {
         "id" : "txn-2026-07-15-old-joint-account-310-0000",
         "accountId" : "acc-old-joint-account",
@@ -509,14 +521,20 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ],
+        "investment" : null,
+        "debtPayment" : null
       } ],
       "pageTotal" : "2762.4000",
       "pageTotalCurrency" : "USD",
       "page" : 0,
       "size" : 50,
       "totalElements" : 4,
-      "totalPages" : 1
+      "totalPages" : 1,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null
     }
   }, {
     "state" : "accounts",
@@ -667,7 +685,8 @@
           "goalWithdrawals" : "0.0000",
           "notCounted" : [ ]
         }
-      }
+      },
+      "movedToInvestments" : "0.0000"
     }
   }, {
     "state" : "accounts",
@@ -1232,7 +1251,11 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ],
+        "investment" : null,
+        "debtPayment" : null
       }, {
         "id" : "txn-2026-08-03-everyday-checking-86-4000",
         "accountId" : "acc-everyday-checking",
@@ -1259,7 +1282,11 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ],
+        "investment" : null,
+        "debtPayment" : null
       }, {
         "id" : "txn-2026-08-01-everyday-checking-3200-0000",
         "accountId" : "acc-everyday-checking",
@@ -1286,7 +1313,11 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ],
+        "investment" : null,
+        "debtPayment" : null
       }, {
         "id" : "txn-2026-07-15-old-joint-account-310-0000",
         "accountId" : "acc-old-joint-account",
@@ -1313,14 +1344,20 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ],
+        "investment" : null,
+        "debtPayment" : null
       } ],
       "pageTotal" : "2762.4000",
       "pageTotalCurrency" : "USD",
       "page" : 0,
       "size" : 50,
       "totalElements" : 4,
-      "totalPages" : 1
+      "totalPages" : 1,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null
     }
   }, {
     "state" : "accounts-viewer",
@@ -1471,7 +1508,8 @@
           "goalWithdrawals" : "0.0000",
           "notCounted" : [ ]
         }
-      }
+      },
+      "movedToInvestments" : "0.0000"
     }
   }, {
     "state" : "accounts-viewer",
@@ -2064,7 +2102,11 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ],
+        "investment" : null,
+        "debtPayment" : null
       }, {
         "id" : "txn-2026-08-03-everyday-checking-86-4000",
         "accountId" : "acc-everyday-checking",
@@ -2091,7 +2133,11 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ],
+        "investment" : null,
+        "debtPayment" : null
       }, {
         "id" : "txn-2026-08-01-everyday-checking-3200-0000",
         "accountId" : "acc-everyday-checking",
@@ -2118,7 +2164,11 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ],
+        "investment" : null,
+        "debtPayment" : null
       }, {
         "id" : "txn-2026-07-15-old-joint-account-310-0000",
         "accountId" : "acc-old-joint-account",
@@ -2145,14 +2195,20 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ],
+        "investment" : null,
+        "debtPayment" : null
       } ],
       "pageTotal" : "2762.4000",
       "pageTotalCurrency" : "USD",
       "page" : 0,
       "size" : 50,
       "totalElements" : 4,
-      "totalPages" : 1
+      "totalPages" : 1,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null
     }
   }, {
     "state" : "account-added",
@@ -2303,7 +2359,8 @@
           "goalWithdrawals" : "0.0000",
           "notCounted" : [ ]
         }
-      }
+      },
+      "movedToInvestments" : "0.0000"
     }
   }, {
     "state" : "account-added",
@@ -2874,7 +2931,11 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ],
+        "investment" : null,
+        "debtPayment" : null
       }, {
         "id" : "txn-2026-08-03-everyday-checking-86-4000",
         "accountId" : "acc-everyday-checking",
@@ -2901,7 +2962,11 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ],
+        "investment" : null,
+        "debtPayment" : null
       }, {
         "id" : "txn-2026-08-01-everyday-checking-3200-0000",
         "accountId" : "acc-everyday-checking",
@@ -2928,7 +2993,11 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ],
+        "investment" : null,
+        "debtPayment" : null
       }, {
         "id" : "txn-2026-07-15-old-joint-account-310-0000",
         "accountId" : "acc-old-joint-account",
@@ -2955,14 +3024,20 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ],
+        "investment" : null,
+        "debtPayment" : null
       } ],
       "pageTotal" : "2762.4000",
       "pageTotalCurrency" : "USD",
       "page" : 0,
       "size" : 50,
       "totalElements" : 4,
-      "totalPages" : 1
+      "totalPages" : 1,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null
     }
   }, {
     "state" : "account-edited",
@@ -3113,7 +3188,8 @@
           "goalWithdrawals" : "0.0000",
           "notCounted" : [ ]
         }
-      }
+      },
+      "movedToInvestments" : "0.0000"
     }
   }, {
     "state" : "account-edited",
@@ -3680,7 +3756,11 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ],
+        "investment" : null,
+        "debtPayment" : null
       }, {
         "id" : "txn-2026-08-03-everyday-checking-86-4000",
         "accountId" : "acc-everyday-checking",
@@ -3707,7 +3787,11 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ],
+        "investment" : null,
+        "debtPayment" : null
       }, {
         "id" : "txn-2026-08-01-everyday-checking-3200-0000",
         "accountId" : "acc-everyday-checking",
@@ -3734,7 +3818,11 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ],
+        "investment" : null,
+        "debtPayment" : null
       }, {
         "id" : "txn-2026-07-15-old-joint-account-310-0000",
         "accountId" : "acc-old-joint-account",
@@ -3761,14 +3849,20 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ],
+        "investment" : null,
+        "debtPayment" : null
       } ],
       "pageTotal" : "2762.4000",
       "pageTotalCurrency" : "USD",
       "page" : 0,
       "size" : 50,
       "totalElements" : 4,
-      "totalPages" : 1
+      "totalPages" : 1,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null
     }
   }, {
     "state" : "account-archived",
@@ -3919,7 +4013,8 @@
           "goalWithdrawals" : "0.0000",
           "notCounted" : [ ]
         }
-      }
+      },
+      "movedToInvestments" : "0.0000"
     }
   }, {
     "state" : "account-archived",
@@ -4486,7 +4581,11 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ],
+        "investment" : null,
+        "debtPayment" : null
       }, {
         "id" : "txn-2026-08-03-everyday-checking-86-4000",
         "accountId" : "acc-everyday-checking",
@@ -4513,7 +4612,11 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ],
+        "investment" : null,
+        "debtPayment" : null
       }, {
         "id" : "txn-2026-08-01-everyday-checking-3200-0000",
         "accountId" : "acc-everyday-checking",
@@ -4540,7 +4643,11 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ],
+        "investment" : null,
+        "debtPayment" : null
       }, {
         "id" : "txn-2026-07-15-old-joint-account-310-0000",
         "accountId" : "acc-old-joint-account",
@@ -4567,14 +4674,20 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ],
+        "investment" : null,
+        "debtPayment" : null
       } ],
       "pageTotal" : "2762.4000",
       "pageTotalCurrency" : "USD",
       "page" : 0,
       "size" : 50,
       "totalElements" : 4,
-      "totalPages" : 1
+      "totalPages" : 1,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null
     }
   }, {
     "state" : "account-unarchived",
@@ -4725,7 +4838,8 @@
           "goalWithdrawals" : "0.0000",
           "notCounted" : [ ]
         }
-      }
+      },
+      "movedToInvestments" : "0.0000"
     }
   }, {
     "state" : "account-unarchived",
@@ -5258,7 +5372,11 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ],
+        "investment" : null,
+        "debtPayment" : null
       }, {
         "id" : "txn-2026-08-03-everyday-checking-86-4000",
         "accountId" : "acc-everyday-checking",
@@ -5285,7 +5403,11 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ],
+        "investment" : null,
+        "debtPayment" : null
       }, {
         "id" : "txn-2026-08-01-everyday-checking-3200-0000",
         "accountId" : "acc-everyday-checking",
@@ -5312,7 +5434,11 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ],
+        "investment" : null,
+        "debtPayment" : null
       }, {
         "id" : "txn-2026-07-15-old-joint-account-310-0000",
         "accountId" : "acc-old-joint-account",
@@ -5339,14 +5465,20 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ],
+        "investment" : null,
+        "debtPayment" : null
       } ],
       "pageTotal" : "2762.4000",
       "pageTotalCurrency" : "USD",
       "page" : 0,
       "size" : 50,
       "totalElements" : 4,
-      "totalPages" : 1
+      "totalPages" : 1,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null
     }
   }, {
     "state" : "account-deleted",
@@ -5497,7 +5629,8 @@
           "goalWithdrawals" : "0.0000",
           "notCounted" : [ ]
         }
-      }
+      },
+      "movedToInvestments" : "0.0000"
     }
   }, {
     "state" : "account-deleted",
@@ -6041,7 +6174,11 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ],
+        "investment" : null,
+        "debtPayment" : null
       }, {
         "id" : "txn-2026-08-03-everyday-checking-86-4000",
         "accountId" : "acc-everyday-checking",
@@ -6068,7 +6205,11 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ],
+        "investment" : null,
+        "debtPayment" : null
       }, {
         "id" : "txn-2026-08-01-everyday-checking-3200-0000",
         "accountId" : "acc-everyday-checking",
@@ -6095,7 +6236,11 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ],
+        "investment" : null,
+        "debtPayment" : null
       }, {
         "id" : "txn-2026-07-15-old-joint-account-310-0000",
         "accountId" : "acc-old-joint-account",
@@ -6122,14 +6267,20 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ],
+        "investment" : null,
+        "debtPayment" : null
       } ],
       "pageTotal" : "2762.4000",
       "pageTotalCurrency" : "USD",
       "page" : 0,
       "size" : 50,
       "totalElements" : 4,
-      "totalPages" : 1
+      "totalPages" : 1,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null
     }
   }, {
     "state" : "account-conflict",
@@ -6280,7 +6431,8 @@
           "goalWithdrawals" : "0.0000",
           "notCounted" : [ ]
         }
-      }
+      },
+      "movedToInvestments" : "0.0000"
     }
   }, {
     "state" : "account-conflict",
@@ -6859,7 +7011,11 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ],
+        "investment" : null,
+        "debtPayment" : null
       }, {
         "id" : "txn-2026-08-03-everyday-checking-86-4000",
         "accountId" : "acc-everyday-checking",
@@ -6886,7 +7042,11 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ],
+        "investment" : null,
+        "debtPayment" : null
       }, {
         "id" : "txn-2026-08-01-everyday-checking-3200-0000",
         "accountId" : "acc-everyday-checking",
@@ -6913,7 +7073,11 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ],
+        "investment" : null,
+        "debtPayment" : null
       }, {
         "id" : "txn-2026-07-15-old-joint-account-310-0000",
         "accountId" : "acc-old-joint-account",
@@ -6940,14 +7104,20 @@
         "version" : 0,
         "goal" : null,
         "income" : null,
-        "planLink" : null
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ],
+        "investment" : null,
+        "debtPayment" : null
       } ],
       "pageTotal" : "2762.4000",
       "pageTotalCurrency" : "USD",
       "page" : 0,
       "size" : 50,
       "totalElements" : 4,
-      "totalPages" : 1
+      "totalPages" : 1,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null
     }
   }, {
     "state" : "account-overwritten",
@@ -7098,7 +7268,8 @@
           "goalWithdrawals" : "0.0000",
           "notCounted" : [ ]
         }
-      }
+      },
+      "movedToInvestments" : "0.0000"
     }
   }, {
     "state" : "account-overwritten",

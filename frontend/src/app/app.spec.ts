@@ -1,7 +1,7 @@
 import { provideHttpClient } from '@angular/common/http';
-import { provideHttpClientTesting } from '@angular/common/http/testing';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { Router, provideRouter } from '@angular/router';
 import { App } from './app';
 import { AuthService } from './core/auth.service';
 import { CurrentUser } from './core/auth.models';
@@ -84,12 +84,109 @@ describe('App', () => {
     expect(links).toContain('Household');
   });
 
+  describe('More (#91)', () => {
+    async function signedIn() {
+      const auth = TestBed.inject(AuthService);
+      (auth as unknown as { current: { set(user: CurrentUser): void } }).current.set(OWNER);
+      const fixture = TestBed.createComponent(App);
+      await fixture.whenStable();
+      const more = fixture.nativeElement.querySelector('nav details') as HTMLDetailsElement;
+      return { fixture, more, summary: more.querySelector('summary') as HTMLElement };
+    }
+
+    it('starts shut, so the bar is one row', async () => {
+      const { more } = await signedIn();
+
+      expect(more.open).toBe(false);
+    });
+
+    it('shuts on Escape and gives focus back to More', async () => {
+      const { more, summary } = await signedIn();
+      more.open = true;
+      more
+        .querySelector('a')!
+        .dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+
+      expect(more.open).toBe(false);
+      expect(document.activeElement).toBe(summary);
+    });
+
+    it('shuts on a click outside it and stays open on a click inside it', async () => {
+      const { fixture, more } = await signedIn();
+      more.open = true;
+
+      more.querySelector('ul')!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+      expect(more.open).toBe(true);
+
+      (fixture.nativeElement as HTMLElement)
+        .querySelector('main')!
+        .dispatchEvent(new MouseEvent('click', { bubbles: true }));
+      expect(more.open).toBe(false);
+    });
+
+    it('shuts after a navigation', async () => {
+      const { fixture, more } = await signedIn();
+      more.open = true;
+
+      await TestBed.inject(Router).navigateByUrl('/');
+      await fixture.whenStable();
+
+      expect(more.open).toBe(false);
+    });
+  });
+
   it('offers no household navigation to someone who is signed out', async () => {
     const fixture = TestBed.createComponent(App);
     await fixture.whenStable();
 
     expect(fixture.nativeElement.querySelector('nav')).toBeNull();
     expect(fixture.nativeElement.textContent).not.toContain('Sign out');
+  });
+
+  it('lists Banks only where bank connections are switched on or already used', async () => {
+    const auth = TestBed.inject(AuthService);
+    (auth as unknown as { current: { set(user: CurrentUser): void } }).current.set(OWNER);
+    const http = TestBed.inject(HttpTestingController);
+    const fixture = TestBed.createComponent(App);
+    const links = () =>
+      Array.from<HTMLAnchorElement>(fixture.nativeElement.querySelectorAll('nav a')).map((link) =>
+        link.textContent?.trim(),
+      );
+    const off = { configured: true, acknowledgementVersion: 1, enabled: false };
+
+    // Switched off in Admin and never used: not listed. Admin still has the switch.
+    fixture.detectChanges();
+    http
+      .expectOne('/api/bank-connections/status')
+      .flush({ ...off, acknowledged: false, needsYou: 0 });
+    await fixture.whenStable();
+    expect(links()).not.toContain('Banks');
+    expect(links()).toContain('Admin');
+
+    // Opening More reads it again: a bank question waiting means it is in use.
+    const more = fixture.nativeElement.querySelector('nav details') as HTMLDetailsElement;
+    more.open = true;
+    more.dispatchEvent(new Event('toggle'));
+    http
+      .expectOne('/api/bank-connections/status')
+      .flush({ ...off, acknowledged: false, needsYou: 1 });
+    await fixture.whenStable();
+    expect(links()).toContain('Banks');
+  });
+
+  it('lists no Banks on a server without bank connections', async () => {
+    const auth = TestBed.inject(AuthService);
+    (auth as unknown as { current: { set(user: CurrentUser): void } }).current.set(OWNER);
+    const fixture = TestBed.createComponent(App);
+    fixture.detectChanges();
+    TestBed.inject(HttpTestingController)
+      .expectOne('/api/bank-connections/status')
+      .flush(null, { status: 404, statusText: 'Not Found' });
+    await fixture.whenStable();
+    const links = Array.from<HTMLAnchorElement>(
+      fixture.nativeElement.querySelectorAll('nav a'),
+    ).map((link) => link.textContent?.trim());
+    expect(links).not.toContain('Banks');
   });
 
   it('offers navigation and sign out once signed in, and signing out asks the server', async () => {
@@ -99,17 +196,22 @@ describe('App', () => {
     (auth as unknown as { current: { set(user: CurrentUser): void } }).current.set(OWNER);
 
     const fixture = TestBed.createComponent(App);
+    fixture.detectChanges();
+    TestBed.inject(HttpTestingController)
+      .expectOne('/api/bank-connections/status')
+      .flush({ configured: true, acknowledged: false, acknowledgementVersion: 1, needsYou: 0 });
     await fixture.whenStable();
 
     const links = Array.from<HTMLAnchorElement>(
       fixture.nativeElement.querySelectorAll('nav a'),
     ).map((link) => link.textContent?.trim());
+    // The phone's four tabs, then More in the phone's order (#91).
     expect(links).toEqual([
       'Home',
       'Transactions',
-      'Check-in',
-      'Accounts',
       'Budget',
+      'Accounts',
+      'Check-in',
       'Planner',
       'Debt plan',
       'Goals',
@@ -121,9 +223,14 @@ describe('App', () => {
       'Devices',
       'Banks',
       'Preferences',
-      "What's new",
       'Admin',
+      "What's new",
     ]);
+    const more = fixture.nativeElement.querySelector('nav details') as HTMLDetailsElement;
+    expect(more.querySelector('summary')?.textContent?.trim()).toBe('More');
+    expect(Array.from(more.querySelectorAll('a')).map((a) => a.textContent?.trim())).toContain(
+      'Planner',
+    );
 
     const signOut = Array.from<HTMLButtonElement>(
       fixture.nativeElement.querySelectorAll('button'),

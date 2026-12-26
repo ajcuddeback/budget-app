@@ -57,14 +57,14 @@ class _PlanLinkCardState extends State<PlanLinkCard> {
   @override
   void initState() {
     super.initState();
-    _choice = widget.candidates?.suggestedKey;
+    _choice = widget.candidates?.suggestion?.key;
   }
 
   @override
   void didUpdateWidget(PlanLinkCard old) {
     super.didUpdateWidget(old);
     if (!identical(old.candidates, widget.candidates)) {
-      _choice = widget.candidates?.suggestedKey;
+      _choice = widget.candidates?.suggestion?.key;
       _remember = false;
       _recordDebt = false;
     }

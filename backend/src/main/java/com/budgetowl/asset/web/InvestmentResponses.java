@@ -122,6 +122,7 @@ public final class InvestmentResponses {
             LocalDate date,
             BigDecimal quantity,
             InvestmentSource source,
+            boolean opening,
             Instant createdAt) {
 
         static InvestmentEntryResponse of(EntryView view) {
@@ -131,6 +132,7 @@ public final class InvestmentResponses {
                     view.date(),
                     view.quantity(),
                     view.source(),
+                    view.opening(),
                     view.createdAt());
         }
 

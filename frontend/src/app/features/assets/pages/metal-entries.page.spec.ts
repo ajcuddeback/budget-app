@@ -561,7 +561,9 @@ describe('MetalEntriesPage', () => {
     it('shows a refusal in the dialog and leaves the page as it was', async () => {
       const fixture = await render();
       assetsService.sell.mockReturnValue(
-        throwError(() => apiError(400, 'metal-quantity-negative', { date: '2026-11-15' })),
+        throwError(() =>
+          apiError(400, 'metal-quantity-negative', { date: '2026-11-15', short: '437.8' }),
+        ),
       );
 
       buttonNamed(root(fixture), 'Sell').click();
@@ -571,7 +573,7 @@ describe('MetalEntriesPage', () => {
       inDialog(fixture, 'Sell').click();
       await settle(fixture);
 
-      expect(dialogText(fixture)).toContain('less than zero on');
+      expect(dialogText(fixture)).toContain("You'd be 437.8 g short on Nov 15, 2026.");
       // One message: the alert says it, and the weight field does not say "not accepted" too.
       expect(dialogText(fixture)).not.toContain('was not accepted');
       expect(root(fixture).querySelector('[data-testid="holding-now"]')?.textContent).toContain(
@@ -832,6 +834,24 @@ describe('MetalEntriesPage', () => {
       expect(root(fixture).querySelector('dialog')).toBeNull();
       expect(text(fixture)).toContain('Sold 2 g');
       expect(notice(fixture)).toBe('');
+    });
+
+    it('says how much deleting a purchase would leave the holding short, in its unit (#90)', async () => {
+      const fixture = await render();
+      historyService.remove.mockReturnValue(
+        throwError(() =>
+          apiError(400, 'metal-quantity-negative', { date: '2026-11-15', short: '2' }),
+        ),
+      );
+
+      buttonNamed(root(fixture), /Undo sale\s+Sold/).click();
+      await settle(fixture);
+      confirm(fixture, 'Undo sale');
+      await settle(fixture);
+
+      expect(root(fixture).querySelector('[role="alert"]')?.textContent).toContain(
+        "You'd be 2 g short on Nov 15, 2026.",
+      );
     });
   });
 

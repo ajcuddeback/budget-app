@@ -14,7 +14,7 @@ see every investment and its holdings, but can't change them.
 
 ## Add an investment
 
-1. Select **Assets** in the menu across the top, then **Add an asset**.
+1. Select **More** in the menu across the top, then **Assets**, then **Add an asset**.
 
 2. In **What it is**, choose **Investments**, and type a **Name**, like **Retirement brokerage**.
 
@@ -82,9 +82,11 @@ and an amount.
 
 1. Select **Details** beside a holding, like **VTI**.
 
-   It opens to show **Bought and sold**: each entry, newest first.
+   It opens to show **Bought and sold**: each entry, newest first. The last one reads **Owned
+   before** and the date you added the holding, with what you held then. It doesn't say you bought
+   them that day.
 
-   ![VTI opened: Bought 2.5 and Bought 40 with their dates, then boxes to add a Bought or Sold entry, set a price and change its type.](../images/track-your-investments--details.png)
+   ![VTI opened: Bought 2.5 with its date, and Owned before Mar 2, 2026 with 40 shares, then boxes to add a Bought or Sold entry, set a price and change its type.](../images/track-your-investments--details.png)
 
 2. To record shares you bought or sold, choose **Bought** or **Sold** in **What happened**, the
    **Date**, and the **Shares or units**. Select **Add**.
@@ -95,7 +97,8 @@ and an amount.
 
 4. To change its type, choose one in **Type** and select **Save type**.
 
-To delete a single entry, select **Delete** beside it. To remove the whole holding and everything
+To delete a single entry, select **Delete** beside it. If a sale or a later entry needs it, the
+page says _"You'd be"_ how many shares short, and on which day, and nothing is deleted. To remove the whole holding and everything
 recorded for it, select **Delete holding**.
 
 ## On the phone
@@ -105,13 +108,13 @@ holding to open it. **Add a holding** is at the bottom.
 
 ![What it holds in the app: AAPL, BND and VTI with their shares, price and change, then the cash line, and Add a holding.](../images/track-your-investments--phone.png)
 
-![VTI opened in the app: Bought 2.5 and Bought 40, then Bought or Sold, a date, Shares or units and Add.](../images/track-your-investments--phone-holding.png)
+![VTI opened in the app: Bought 2.5, and Owned before Mar 2, 2026 with 40 shares, then Bought or Sold, a date, Shares or units and Add.](../images/track-your-investments--phone-holding.png)
 
 ## If your bank values it
 
 If you track a brokerage from your bank, the bank's balance is the investment's value, recorded
 on every sync. The page says _"From your bank on"_ the date, and _"Your bank sets this value on
-every sync."_ See [Link your bank accounts](link-your-bank-accounts.md#track-as-an-investment).
+every sync."_ See [Link your bank accounts](link-your-bank-accounts.md#an-investment).
 
 ![The value of an investment the bank sets: from your bank on a date, with a note that the bank sets this value on every sync.](../images/track-your-investments--bank.png)
 

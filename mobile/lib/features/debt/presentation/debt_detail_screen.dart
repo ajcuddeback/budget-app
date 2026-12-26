@@ -502,6 +502,9 @@ class _DetailBody extends ConsumerWidget {
                     fontStyle: debt.estimated ? FontStyle.italic : null,
                   ),
                 ),
+                // Kept by a loan at the bank (#165, bank-connections.md rule 32b): one line.
+                if (debt.balanceSource == 'LINKED_STATEMENT')
+                  CardNote(context.said(balanceLineOf(debt, f))),
                 const SizedBox(height: SpaceTokens.s2),
                 switch (progressOf(debt, f)) {
                   final Said progress => Sentence(context.said(progress)),

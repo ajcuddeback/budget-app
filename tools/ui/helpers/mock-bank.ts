@@ -13,6 +13,8 @@ import { DEMO_ACCOUNTS, DEMO_TRANSACTIONS } from '../fixtures/demo-data.js';
 export type BankOptions = {
   /** `false`: the server has no connections key. */
   configured?: boolean;
+  /** `false`: the administrator has switched bank connections off (ADR-0077). Default on. */
+  enabled?: boolean;
   acknowledged?: boolean;
   /** `none`: nothing connected yet. `restored` / `ownerGone`: suspended. */
   connection?: 'none' | 'linked' | 'restored' | 'ownerGone' | 'someoneElses';
@@ -36,6 +38,80 @@ export type BankOptions = {
   investments?: boolean;
   /** *Link accounts* also lists a card the bank shows owing 523.10, as `-523.1000`. */
   cardInList?: boolean;
+  /** *Link accounts* is refused with this `502` code (rule 33a), e.g. `provider-unreadable`. */
+  listFailure?: string;
+  /** *Link accounts* gets no accounts: SimpleFIN has no bank connected (rule 33a). */
+  emptyList?: boolean;
+  /** *Link accounts* also lists a personal loan, and Car loan as a debt it could keep (#165). */
+  loans?: boolean;
+  /** The connection keeps the bank's personal loan as Car loan (#165, rule 32b). */
+  loanLinked?: boolean;
+  /** The connection says why its last call to SimpleFIN failed (rule 33a). */
+  lastFailure?: { reason: string; httpStatus: number | null };
+  /**
+   * Rule 22a: the first question's bank amount is not the one typed (a tip), and the second's is
+   * held by the bill it paid.
+   */
+  changedAmount?: boolean;
+  /**
+   * The matcher (ADR-0082): a card payment it paired, a "Which account paid this?", a card
+   * payment asked about and one still waiting (txn-9331, a Travel Card row of 40.00).
+   */
+  pairs?: boolean;
+};
+
+const pairRow = (
+  transactionId: string,
+  accountId: string,
+  accountName: string,
+  date: string,
+  amount: string,
+) => ({
+  transactionId,
+  accountId,
+  accountName,
+  date,
+  amount,
+  currency: 'USD',
+  payeeName: null,
+  note: null,
+});
+
+/** What `GET /api/bank-pairs` answers with `pairs`. */
+export const BANK_PAIRS = {
+  paired: [
+    {
+      id: 'bpr-1',
+      transferGroupId: 'tgr-9001',
+      amount: '500.0000',
+      currency: 'USD',
+      cardPayment: true,
+      from: pairRow('txn-9301', 'acc-0001', 'Everyday Checking', '2026-08-18', '-500.0000'),
+      to: pairRow('txn-9302', 'acc-0003', 'Travel Card', '2026-08-16', '500.0000'),
+      createdAt: '2026-08-20T06:00:00Z',
+    },
+  ],
+  questions: [
+    {
+      row: pairRow('txn-9311', 'acc-0003', 'Travel Card', '2026-08-19', '250.0000'),
+      candidates: [
+        pairRow('txn-9312', 'acc-0002', 'Emergency Fund', '2026-08-19', '-250.0000'),
+        pairRow('txn-9313', 'acc-0001', 'Everyday Checking', '2026-08-17', '-250.0000'),
+      ],
+    },
+  ],
+  waiting: [
+    {
+      row: pairRow('txn-9321', 'acc-0003', 'Travel Card', '2026-08-10', '90.0000'),
+      state: 'ASK',
+      askFrom: '2026-08-16',
+    },
+    {
+      row: pairRow('txn-9331', 'acc-0003', 'Travel Card', '2026-08-19', '40.0000'),
+      state: 'WAITING',
+      askFrom: '2026-08-26',
+    },
+  ],
 };
 
 export type BankCall = { method: string; path: string; body?: unknown };
@@ -128,6 +204,37 @@ const QUESTIONS = [
   },
 ];
 
+/** Rule 32b: why checking differs by 30.00. Two entries the bank has not posted explain it all. */
+const GAP = {
+  currency: 'USD',
+  bankBalance: '2510.1500',
+  asOf: AT,
+  asOfDate: '2026-08-20',
+  ledgerBalance: '2480.1500',
+  difference: '30.0000',
+  openQuestions: 0,
+  notAtBank: {
+    count: 2,
+    total: '-30.0000',
+    entries: [
+      {
+        transactionId: 'txn-gap-1',
+        date: '2026-08-19',
+        amount: '-18.5000',
+        payeeName: 'Lantern Cafe',
+      },
+      {
+        transactionId: 'txn-gap-2',
+        date: '2026-08-18',
+        amount: '-11.5000',
+        payeeName: 'Fuel Stop',
+      },
+    ],
+  },
+  later: { count: 0, total: '0.0000', entries: [] },
+  unexplained: '0.0000',
+};
+
 const bankAccount = (key: string, name: string, lastFour: string | null, balance: string) => ({
   accountKey: key.repeat(64),
   bankName: 'Harbor Credit Union',
@@ -169,10 +276,26 @@ export async function mockBank(page: Page, options: BankOptions = {}): Promise<B
     ? QUESTIONS.map((one, index) => ({
         ...one,
         bankRowId: options.afterwards ? `txn-after-${index}` : (null as string | null),
-        match: options.afterwardsGone && index === 1 ? null : one.match,
+        match:
+          options.afterwardsGone && index === 1
+            ? null
+            : options.changedAmount
+              ? index === 0
+                ? { ...one.match, amount: '-36.0000', adoptsAmount: true, amountHeldBy: null }
+                : {
+                    ...one.match,
+                    amount: '-13.9900',
+                    sameOffered: false,
+                    adoptsAmount: false,
+                    amountHeldBy: 'BILL',
+                  }
+              : one.match,
       }))
     : [];
   let corrected = false;
+  let pairs = options.pairs
+    ? structuredClone(BANK_PAIRS)
+    : { paired: [], questions: [], waiting: [] };
 
   const made = (links: unknown[], over: Record<string, unknown> = {}) => ({
     id: 'bcn-1',
@@ -184,13 +307,33 @@ export async function mockBank(page: Page, options: BankOptions = {}): Promise<B
     messages: [] as string[],
     openQuestions: questions.length,
     links,
+    lastFailure: options.lastFailure ?? null,
+    loans:
+      options.loanLinked && links.length
+        ? [
+            {
+              id: 'lln-1',
+              debtId: 'deb-0002',
+              debtName: 'Car loan',
+              bankName: 'Harbor Credit Union',
+              bankAccountName: 'Auto Loan (5512)',
+              createdDebt: false,
+              flag: null,
+              bankBalance: '10650.0000',
+              currency: 'USD',
+              balanceAsOf: AT,
+            },
+          ]
+        : [],
     ...(options.investments ? { investments: links.length ? [INVESTMENT_LINK] : [] } : {}),
     syncNowAllowedAt: (options.limited ? '2026-08-20T15:30:00Z' : null) as string | null,
-    syncNowBlockedReason: (over['status'] === 'SUSPENDED'
-      ? 'connection-suspended'
-      : options.limited
-        ? 'rate-limited'
-        : null) as string | null,
+    syncNowBlockedReason: (options.enabled === false
+      ? 'bank-connections-off'
+      : over['status'] === 'SUSPENDED'
+        ? 'connection-suspended'
+        : options.limited
+          ? 'rate-limited'
+          : null) as string | null,
     ...over,
   });
 
@@ -218,6 +361,7 @@ export async function mockBank(page: Page, options: BankOptions = {}): Promise<B
     acknowledged,
     acknowledgementVersion: 1,
     needsYou: questions.length,
+    enabled: options.enabled ?? true,
   });
 
   const accounts = () =>
@@ -295,6 +439,9 @@ export async function mockBank(page: Page, options: BankOptions = {}): Promise<B
         ),
       });
     }
+    if (at === 'GET /api/accounts/acc-0001/bank-gap' && !corrected) {
+      return json(route, 200, GAP);
+    }
     if (!path.startsWith('/api/bank-')) {
       return route.fallback();
     }
@@ -346,6 +493,17 @@ export async function mockBank(page: Page, options: BankOptions = {}): Promise<B
       connections = [made(LINKS)];
       return json(route, 200, connections[0]);
     }
+    if (at === 'POST /api/bank-connections/bcn-1/provider-accounts' && options.listFailure) {
+      return refusal(route, 502, options.listFailure);
+    }
+    if (at === 'POST /api/bank-connections/bcn-1/provider-accounts' && options.emptyList) {
+      return json(route, 200, {
+        accounts: [],
+        linkableAccounts: [],
+        messages: ['You have no financial institutions connected yet.'],
+        listedAt: AT,
+      });
+    }
     if (at === 'POST /api/bank-connections/bcn-1/provider-accounts') {
       return json(route, 200, {
         accounts: [
@@ -364,7 +522,15 @@ export async function mockBank(page: Page, options: BankOptions = {}): Promise<B
           ...(options.investments
             ? [{ ...bankAccount('e', 'Brokerage (2231)', '2231', '19680.3600') }]
             : []),
+          ...(options.loans ? [bankAccount('f', 'Auto Loan (5512)', '5512', '-10650.0000')] : []),
         ],
+        ...(options.loans
+          ? {
+              linkableDebts: [
+                { debtId: 'deb-0002', name: 'Car loan', type: 'CAR_LOAN', currency: 'USD' },
+              ],
+            }
+          : {}),
         ...(options.investments
           ? {
               linkableInvestments: [
@@ -442,6 +608,30 @@ export async function mockBank(page: Page, options: BankOptions = {}): Promise<B
     }
     if (at === 'DELETE /api/bank-investment-links/bil-1') {
       connections = connections.map((one) => ({ ...one, investments: [] }));
+      return route.fulfill({ status: 204 });
+    }
+    if (at === 'GET /api/bank-pairs') return json(route, 200, pairs);
+    const pairAnswer = /^\/api\/bank-pairs\/rows\/([^/]+)\/answer$/.exec(path);
+    if (method === 'POST' && pairAnswer) {
+      const id = pairAnswer[1];
+      pairs = {
+        ...pairs,
+        questions: pairs.questions.filter((one) => one.row.transactionId !== id),
+        waiting: pairs.waiting.filter((one) => one.row.transactionId !== id),
+      };
+      const said = (body as { answer: string }).answer;
+      return json(route, 200, {
+        answer: said,
+        transferGroupId: said === 'PAIR' ? 'tgr-9002' : null,
+      });
+    }
+    const pairUndo = /^\/api\/bank-pairs\/([^/]+)\/undo$/.exec(path);
+    if (method === 'POST' && pairUndo) {
+      pairs = { ...pairs, paired: pairs.paired.filter((one) => one.id !== pairUndo[1]) };
+      return route.fulfill({ status: 204 });
+    }
+    if (at === 'POST /api/bank-pairs/dismiss') {
+      pairs = { ...pairs, paired: [] };
       return route.fulfill({ status: 204 });
     }
     if (at === 'GET /api/bank-matches') return json(route, 200, paged(questions));

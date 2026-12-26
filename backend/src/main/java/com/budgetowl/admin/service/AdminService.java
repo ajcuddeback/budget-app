@@ -3,6 +3,7 @@ package com.budgetowl.admin.service;
 import com.budgetowl.auth.domain.UserAccount;
 import com.budgetowl.auth.domain.UserSummary;
 import com.budgetowl.auth.persistence.UserAccountRepository;
+import com.budgetowl.bank.service.ConnectionsKeyCheck;
 import com.budgetowl.bank.service.SecretSealer;
 import com.budgetowl.calendar.service.CalendarFeedService;
 import com.budgetowl.common.Change;
@@ -65,6 +66,7 @@ public class AdminService {
     private final VinDecoder vinDecoder;
     private final InstanceTimeZone timeZone;
     private final SecretSealer sealer;
+    private final ConnectionsKeyCheck keyCheck;
     private final CalendarFeedService calendarFeeds;
     private final String version;
 
@@ -78,6 +80,7 @@ public class AdminService {
             VinDecoder vinDecoder,
             InstanceTimeZone timeZone,
             SecretSealer sealer,
+            ConnectionsKeyCheck keyCheck,
             CalendarFeedService calendarFeeds,
             @Value("${budgetowl.version}") String version) {
         this.administrators = administrators;
@@ -89,6 +92,7 @@ public class AdminService {
         this.vinDecoder = vinDecoder;
         this.timeZone = timeZone;
         this.sealer = sealer;
+        this.keyCheck = keyCheck;
         this.calendarFeeds = calendarFeeds;
         this.version = version;
     }
@@ -211,6 +215,19 @@ public class AdminService {
                 calendarFeeds.deleteTheHouseholdsLinks();
             }
             current.allowCalendarFeeds(changes.calendarFeedsEnabled());
+        }
+
+        if (changes.bankConnectionsEnabled() != null) {
+            // On needs a usable key (ADR-0077): a switch that could be on while nothing could be
+            // sealed would promise a link that never comes. Off is always allowed, and keeps every
+            // connection, link and synced row.
+            if (changes.bankConnectionsEnabled() && !sealer.isConfigured()) {
+                throw new InvalidRequestException(
+                        ErrorCode.BANK_CONNECTIONS_NO_KEY,
+                        "bank connections need a usable connections key",
+                        Map.of("field", "bankConnectionsEnabled"));
+            }
+            current.allowBankConnections(changes.bankConnectionsEnabled());
         }
 
         if (changes.timeZone() != null) {
@@ -437,6 +454,9 @@ public class AdminService {
         if (changes.calendarFeedsEnabled() != null) {
             named.add("calendarFeedsEnabled");
         }
+        if (changes.bankConnectionsEnabled() != null) {
+            named.add("bankConnectionsEnabled");
+        }
         if (changes.timeZone() != null) {
             named.add("timeZone");
         }
@@ -471,7 +491,10 @@ public class AdminService {
                 current.isNotificationsEnabled(),
                 current.notificationsLanHosts(),
                 sealer.isConfigured(),
-                current.isCalendarFeedsEnabled());
+                current.isCalendarFeedsEnabled(),
+                current.isBankConnectionsEnabled(),
+                sealer.isConfigured(),
+                keyCheck.warnings());
     }
 
     /** Locked until commit, so a calendar link cannot be made while the switch goes off. */

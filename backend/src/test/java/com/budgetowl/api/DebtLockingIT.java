@@ -13,7 +13,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.Callable;
-import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
@@ -398,7 +397,7 @@ class DebtLockingIT extends CheckInTestBase {
                                     "{\"paidDate\":\"2026-08-10\",\"version\":%d}"
                                             .formatted(payment.numberField("version"))));
         }
-        for (ApiResponse moved : together(moves)) {
+        for (ApiResponse moved : Concurrently.together(moves)) {
             assertThat(moved.status()).as(moved.body()).isEqualTo(200);
         }
 
@@ -440,7 +439,7 @@ class DebtLockingIT extends CheckInTestBase {
                                                     .formatted(today)));
         }
 
-        together(writes);
+        Concurrently.together(writes);
 
         for (UUID debt : debts) {
             ApiResponse read = owner.get("/api/debts/" + debt);
@@ -480,7 +479,7 @@ class DebtLockingIT extends CheckInTestBase {
                                                     .formatted(today)));
         }
 
-        together(writes);
+        Concurrently.together(writes);
 
         for (UUID debt : debts) {
             BigDecimal[] correction =
@@ -539,31 +538,6 @@ class DebtLockingIT extends CheckInTestBase {
                         "/api/debts/" + debt + "/payments",
                         "{\"paidDate\":\"%s\",\"amount\":\"%s\"}".formatted(date, amount)),
                 201);
-    }
-
-    /** Runs every call at the same moment and waits for all of them. */
-    private static List<ApiResponse> together(List<Callable<ApiResponse>> calls) throws Exception {
-        CountDownLatch start = new CountDownLatch(1);
-        ExecutorService pool = Executors.newFixedThreadPool(calls.size());
-        try {
-            List<Future<ApiResponse>> futures = new ArrayList<>();
-            for (Callable<ApiResponse> call : calls) {
-                futures.add(
-                        pool.submit(
-                                () -> {
-                                    start.await();
-                                    return call.call();
-                                }));
-            }
-            start.countDown();
-            List<ApiResponse> responses = new ArrayList<>();
-            for (Future<ApiResponse> future : futures) {
-                responses.add(future.get(60, TimeUnit.SECONDS));
-            }
-            return responses;
-        } finally {
-            pool.shutdownNow();
-        }
     }
 
     private static void lock(Connection connection, UUID debt) throws SQLException {

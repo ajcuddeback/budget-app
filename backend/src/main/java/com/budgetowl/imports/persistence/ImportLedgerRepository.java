@@ -69,6 +69,17 @@ public interface ImportLedgerRepository extends Repository<Transaction, UUID> {
             """)
     long countRemovable(@Param("householdId") UUID householdId, @Param("batchId") UUID batchId);
 
+    /** The rows an undo would remove, by id: what money moved must take back first (#161). */
+    @Query(
+            """
+            select t.id from Transaction t
+            where t.householdId = :householdId
+              and t.importBatchId = :batchId
+              and t.transferGroupId is null
+            """)
+    List<UUID> findRemovableIds(
+            @Param("householdId") UUID householdId, @Param("batchId") UUID batchId);
+
     /**
      * Undo: the batch's rows that are not transfer legs. A row since paired into a transfer stays,
      * because removing one leg would leave money that left one account and arrived nowhere.
@@ -126,9 +137,9 @@ public interface ImportLedgerRepository extends Repository<Transaction, UUID> {
     /**
      * Rows that could be paired (rule 12) with a statement line: money one way in these accounts
      * between two dates, not yet half of a transfer, and none of the rows pairing refuses: one
-     * logged against an envelope or a bill, recorded by a goal contribution, or a card's cash back
-     * (#148; offering one failed the whole import's commit). Each is locked and read again before
-     * it is used.
+     * logged against an envelope or a bill, recorded by a goal contribution, a card's cash back
+     * (#148; offering one failed the whole import's commit), or a row a debt payment names (#170).
+     * Each is locked and read again before it is used.
      *
      * @param positive true for money in, false for money out
      */
@@ -153,6 +164,11 @@ public interface ImportLedgerRepository extends Repository<Transaction, UUID> {
                                  and g.recordedTransaction = true)
               and not exists (select 1 from CardCashBack k
                                where k.householdId = :householdId and k.transactionId = t.id)
+              and not exists (select 1 from InvestmentMove v
+                               where v.householdId = :householdId and v.transactionId = t.id)
+              and not exists (select 1 from DebtPayment p
+                               where p.householdId = :householdId and p.transactionId = t.id
+                                 and p.recordedTransaction = false)
             order by t.date asc, t.createdAt asc, t.id asc
             """)
     List<PairCandidate> findUnpairedBetween(

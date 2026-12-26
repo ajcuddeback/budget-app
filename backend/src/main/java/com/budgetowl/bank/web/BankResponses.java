@@ -3,6 +3,8 @@ package com.budgetowl.bank.web;
 import com.budgetowl.bank.domain.ConnectionStatus;
 import com.budgetowl.bank.domain.InvestmentLinkFlag;
 import com.budgetowl.bank.domain.LinkFlag;
+import com.budgetowl.bank.domain.LoanLinkFlag;
+import com.budgetowl.bank.domain.ProviderFailure;
 import com.budgetowl.bank.domain.SuspendReason;
 import com.budgetowl.bank.service.BankEventService;
 import com.budgetowl.bank.service.BankViews;
@@ -72,7 +74,9 @@ public final class BankResponses {
             int openQuestions,
             Instant syncNowAllowedAt,
             String syncNowBlockedReason,
-            List<InvestmentLinkResponse> investments) {
+            List<InvestmentLinkResponse> investments,
+            LastFailureResponse lastFailure,
+            List<LoanLinkResponse> loans) {
 
         static ConnectionResponse of(BankViews.Connection view) {
             return new ConnectionResponse(
@@ -87,7 +91,12 @@ public final class BankResponses {
                     view.openQuestions(),
                     view.syncNowAllowedAt(),
                     view.syncNowBlockedReason(),
-                    view.investments().stream().map(InvestmentLinkResponse::of).toList());
+                    view.investments().stream().map(InvestmentLinkResponse::of).toList(),
+                    view.lastFailure() == null
+                            ? null
+                            : new LastFailureResponse(
+                                    view.lastFailure().reason(), view.lastFailure().httpStatus()),
+                    view.loans().stream().map(LoanLinkResponse::of).toList());
         }
 
         @Override
@@ -95,6 +104,12 @@ public final class BankResponses {
             return "ConnectionResponse[id=" + id + ", status=" + status + "]";
         }
     }
+
+    /**
+     * Why the last call to the bank failed (rule 33a); null after a success. A reason and the
+     * bank's HTTP status only, never anything the bank wrote.
+     */
+    public record LastFailureResponse(ProviderFailure reason, Integer httpStatus) {}
 
     /** A bank account tracked as an investment (#99, rule 32a). */
     public record InvestmentLinkResponse(
@@ -133,15 +148,25 @@ public final class BankResponses {
         }
     }
 
+    /**
+     * @param configured the server has a usable connections key
+     * @param enabled the administrator has switched bank connections on (ADR-0077). Added in 0.8.0:
+     *     a client that does not know it sees {@code configured} as before
+     */
     public record StatusResponse(
-            boolean configured, boolean acknowledged, int acknowledgementVersion, int needsYou) {
+            boolean configured,
+            boolean acknowledged,
+            int acknowledgementVersion,
+            int needsYou,
+            boolean enabled) {
 
         static StatusResponse of(BankViews.Status status) {
             return new StatusResponse(
                     status.configured(),
                     status.acknowledged(),
                     status.acknowledgementVersion(),
-                    status.needsYou());
+                    status.needsYou(),
+                    status.enabled());
         }
     }
 
@@ -160,7 +185,9 @@ public final class BankResponses {
             int syncedElsewhere,
             boolean createdAccount,
             UUID investmentLinkId,
-            UUID linkedAssetId) {
+            UUID linkedAssetId,
+            UUID loanLinkId,
+            UUID linkedDebtId) {
 
         static BankAccountResponse of(BankViews.BankAccountChoice account) {
             return new BankAccountResponse(
@@ -178,7 +205,9 @@ public final class BankResponses {
                     account.syncedElsewhere(),
                     account.createdAccount(),
                     account.investmentLinkId(),
-                    account.linkedAssetId());
+                    account.linkedAssetId(),
+                    account.loanLinkId(),
+                    account.linkedDebtId());
         }
 
         @Override
@@ -212,6 +241,53 @@ public final class BankResponses {
     }
 
     /** An investment a bank account may be tracked as (#99). */
+    /** A debt a bank loan may keep (#165): an open installment debt, not kept by another. */
+    public record LinkableDebtResponse(UUID debtId, String name, String type, String currency) {
+
+        static LinkableDebtResponse of(BankViews.LinkableDebt debt) {
+            return new LinkableDebtResponse(
+                    debt.debtId(), debt.name(), debt.type(), debt.currency());
+        }
+
+        @Override
+        public String toString() {
+            return "LinkableDebtResponse[debtId=" + debtId + "]";
+        }
+    }
+
+    /** A bank loan tracked as a debt (#165, rule 32b). {@code bankBalance} is what is owed. */
+    public record LoanLinkResponse(
+            UUID id,
+            UUID debtId,
+            String debtName,
+            String bankName,
+            String bankAccountName,
+            boolean createdDebt,
+            LoanLinkFlag flag,
+            BigDecimal bankBalance,
+            String currency,
+            Instant balanceAsOf) {
+
+        static LoanLinkResponse of(BankViews.LoanLink link) {
+            return new LoanLinkResponse(
+                    link.id(),
+                    link.debtId(),
+                    link.debtName(),
+                    link.bankName(),
+                    link.bankAccountName(),
+                    link.createdDebt(),
+                    link.flag(),
+                    link.bankBalance() == null ? null : link.bankBalance().amount(),
+                    link.currency(),
+                    link.balanceAsOf());
+        }
+
+        @Override
+        public String toString() {
+            return "LoanLinkResponse[id=" + id + "]";
+        }
+    }
+
     public record LinkableInvestmentResponse(UUID assetId, String name, String currency) {
 
         static LinkableInvestmentResponse of(BankViews.LinkableInvestment investment) {
@@ -229,7 +305,9 @@ public final class BankResponses {
             List<BankAccountResponse> accounts,
             List<LinkableAccountResponse> linkableAccounts,
             List<String> messages,
-            List<LinkableInvestmentResponse> linkableInvestments) {
+            List<LinkableInvestmentResponse> linkableInvestments,
+            Instant listedAt,
+            List<LinkableDebtResponse> linkableDebts) {
 
         static ProviderListResponse of(BankViews.ProviderList list) {
             return new ProviderListResponse(
@@ -238,7 +316,9 @@ public final class BankResponses {
                     list.messages(),
                     list.linkableInvestments().stream()
                             .map(LinkableInvestmentResponse::of)
-                            .toList());
+                            .toList(),
+                    list.listedAt(),
+                    list.linkableDebts().stream().map(LinkableDebtResponse::of).toList());
         }
 
         @Override
@@ -291,7 +371,9 @@ public final class BankResponses {
             String payeeName,
             boolean adoptsDate,
             boolean adoptsPayee,
-            boolean sameOffered) {
+            boolean sameOffered,
+            boolean adoptsAmount,
+            String amountHeldBy) {
 
         static CandidateResponse of(BankViews.Candidate candidate) {
             return candidate == null
@@ -303,7 +385,9 @@ public final class BankResponses {
                             candidate.payeeName(),
                             candidate.adoptsDate(),
                             candidate.adoptsPayee(),
-                            candidate.sameOffered());
+                            candidate.sameOffered(),
+                            candidate.adoptsAmount(),
+                            candidate.amountHeldBy());
         }
 
         @Override

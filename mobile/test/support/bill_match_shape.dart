@@ -1,0 +1,70 @@
+import 'fixture_server.dart';
+
+/// The bill-match inbox (#163), **written by hand** to bills-and-income.md's API: the recordings
+/// predate it. Answered through a test's `intercept`.
+Map<String, Object?> inbox({bool marked = true, bool asked = true, bool countExtra = false}) => {
+  'marked': [
+    if (marked)
+      {
+        'id': 'm-1',
+        'transactionId': 't-1',
+        'billId': 'bil-0001',
+        'billName': 'TECO',
+        'dueDate': '2026-08-01',
+        'date': '2026-08-03',
+        'amount': '65.0000',
+        'accountName': 'Everyday Checking',
+      },
+  ],
+  'asks': [
+    if (asked)
+      {
+        'id': 'q-1',
+        'reason': 'OUT_OF_RANGE',
+        'transactionId': 't-2',
+        'date': '2026-08-03',
+        'amount': '142.1000',
+        'payeeName': 'TECO PEOPLES',
+        'accountName': 'Everyday Checking',
+        'choices': [
+          {
+            'billId': 'bil-0002',
+            'billName': 'Metro Power',
+            'dueDate': '2026-08-01',
+            'low': '60.0000',
+            'high': '80.0000',
+            'amountVaries': true,
+          },
+        ],
+        // #170: a debt's bill paid above its range, with a planned extra left that month.
+        if (countExtra)
+          'countExtra': {
+            'plannedExtraId': 'pex-2',
+            'month': '2026-08',
+            'amount': '62.1000',
+            'debtId': 'deb-0002',
+            'debtName': 'Car loan',
+          },
+      },
+  ],
+  'asksTotal': asked ? 1 : 0,
+  'currency': 'USD',
+};
+
+/// The server's side: the inbox, and every write the phone sent.
+final class MatchShape {
+  MatchShape(this.body);
+
+  Map<String, Object?> body;
+  final List<(String, Object?)> writes = [];
+
+  HistoryAnswer? call(String method, Uri uri, Object? sent) {
+    if (method == 'GET' && uri.path == '/api/bill-matches') return (status: 200, body: body);
+    if (method == 'POST' && uri.path.startsWith('/api/bill-matches/')) {
+      writes.add(('POST ${uri.path}', sent));
+      body = inbox(marked: false, asked: false);
+      return (status: 204, body: null);
+    }
+    return null;
+  }
+}

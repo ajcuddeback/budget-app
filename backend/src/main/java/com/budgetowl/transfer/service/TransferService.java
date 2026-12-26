@@ -7,6 +7,7 @@ import com.budgetowl.bill.persistence.BillOccurrenceRepository;
 import com.budgetowl.bill.service.BillService;
 import com.budgetowl.card.persistence.CardCashBackRepository;
 import com.budgetowl.card.persistence.CardItemPaymentRepository;
+import com.budgetowl.card.persistence.CardSettlementAllocationRepository;
 import com.budgetowl.card.service.CardPaymentEffects;
 import com.budgetowl.common.AmountText;
 import com.budgetowl.common.Change;
@@ -22,12 +23,14 @@ import com.budgetowl.goal.persistence.GoalContributionRepository;
 import com.budgetowl.household.domain.Household;
 import com.budgetowl.household.domain.HouseholdMember;
 import com.budgetowl.household.service.MembershipService;
+import com.budgetowl.investmove.persistence.InvestmentMoveRepository;
 import com.budgetowl.transaction.domain.Transaction;
 import com.budgetowl.transaction.domain.TransactionStatus;
 import com.budgetowl.transaction.persistence.TransactionAccount;
 import com.budgetowl.transaction.persistence.TransactionRepository;
 import com.budgetowl.transaction.service.TransactionLocks;
 import com.budgetowl.transaction.service.TransactionService;
+import com.budgetowl.transaction.service.TransactionSplits;
 import com.budgetowl.transaction.service.TransactionView;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -98,6 +101,9 @@ public class TransferService {
     private final CardPaymentEffects cardPayments;
     private final CardItemPaymentRepository cardItems;
     private final CardCashBackRepository cashBacks;
+    private final TransactionSplits splits;
+    private final InvestmentMoveRepository investmentMoves;
+    private final CardSettlementAllocationRepository settlements;
 
     public TransferService(
             TransactionRepository transactions,
@@ -109,8 +115,14 @@ public class TransferService {
             GoalContributionRepository goalContributions,
             CardPaymentEffects cardPayments,
             CardItemPaymentRepository cardItems,
-            CardCashBackRepository cashBacks) {
+            CardCashBackRepository cashBacks,
+            TransactionSplits splits,
+            InvestmentMoveRepository investmentMoves,
+            CardSettlementAllocationRepository settlements) {
         this.cashBacks = cashBacks;
+        this.splits = splits;
+        this.investmentMoves = investmentMoves;
+        this.settlements = settlements;
         this.transactions = transactions;
         this.accounts = accounts;
         this.memberships = memberships;
@@ -410,7 +422,11 @@ public class TransferService {
         }
     }
 
-    private static Transaction asLeg(Transaction row, UUID groupId) {
+    /** A transfer leg has no category, so a split bank row is never taken as one (#96). */
+    private Transaction asLeg(Transaction row, UUID groupId) {
+        splits.requireNotSplit(row);
+        // Every way a row becomes a leg comes through here (#170).
+        splits.requireNotADebtPaymentsMoney(row);
         row.linkToTransfer(groupId);
         row.fileUnder(null);
         row.payTo(null);
@@ -522,6 +538,16 @@ public class TransferService {
                 throw new ConflictException(
                         ErrorCode.TRANSACTION_ALREADY_PLANNED, "one of these rows is cash back");
             }
+            // Money moved to or from an investment (#161) is one row already: paired, it would be
+            // a transfer and a contribution at once. Take it out of the investment first.
+            if (investmentMoves.existsByHouseholdIdAndTransactionId(householdId, leg.id())) {
+                throw new ConflictException(
+                        ErrorCode.TRANSACTION_ALREADY_PLANNED,
+                        "one of these rows is money moved to or from an investment");
+            }
+            // A debt payment names the row as its money (#170): as a leg it would be a transfer and
+            // a payment at once, and a transfer's edit would move its amount and date.
+            splits.requireNotADebtPaymentsMoney(leg);
             // A bill payment that recorded the row would later move or delete one leg of the
             // pair, or record the payment a second time beside it.
             if (billOccurrences.findByTransaction(householdId, leg.id()).isPresent()) {
@@ -544,11 +570,8 @@ public class TransferService {
         requireOpen(second);
 
         UUID groupId = UUID.randomUUID();
-        for (Transaction leg : List.of(one, other)) {
-            leg.linkToTransfer(groupId);
-            leg.fileUnder(null);
-            leg.payTo(null);
-        }
+        asLeg(one, groupId);
+        asLeg(other, groupId);
         // Flushed so the response carries the versions the database now holds, and so a second
         // pairing racing for the same row fails here, at its UPDATE ... WHERE version = ?, rather
         // than after this method has answered (docs/memory/gotchas.md). The pair trigger is
@@ -593,6 +616,7 @@ public class TransferService {
         holdLegs(householdId, legs);
         UUID cardPaymentGroupId = cardPaymentGroupOf(legs);
         Optional<BillService.Reverted> reverted = cardPayments.undo(actorId, transferGroupId);
+        releaseSettlement(householdId, transferGroupId, legs);
         for (Transaction leg : legs) {
             leg.linkToTransfer(null);
         }
@@ -618,6 +642,34 @@ public class TransferService {
                 transferGroupId,
                 actorId);
         return ledger.rowsOf(householdId, saved);
+    }
+
+    /**
+     * Takes back the card items this pair's settlement paid ({@code CardPaymentSettlement}), so the
+     * two rows can part. Only those: an allocation made since is somebody's, and the split is
+     * refused ({@code 409 card-payment-allocated}) rather than take it back. A pair that settled
+     * nothing (one made before 0.8.0, or not into a card) is untouched.
+     */
+    private void releaseSettlement(UUID householdId, UUID transferGroupId, List<Transaction> legs) {
+        List<UUID> made = settlements.allocationIdsOf(householdId, transferGroupId);
+        if (made.isEmpty()) {
+            return;
+        }
+        List<UUID> held = new java.util.ArrayList<>();
+        for (Transaction leg : legs) {
+            held.addAll(cardItems.allocationIdsOf(householdId, leg.id()));
+        }
+        if (!made.containsAll(held)) {
+            // Only this pair's own payment counts: another payment paying other items on the same
+            // card is not held here and never blocks it.
+            throw new ConflictException(
+                    ErrorCode.CARD_PAYMENT_ALLOCATED,
+                    "this card payment has paid more card items since it was paired",
+                    Map.of("reason", "paid-since"));
+        }
+        if (!held.isEmpty()) {
+            cardItems.deleteByIds(householdId, held);
+        }
     }
 
     /** The two rows to pair, each at the version the caller read. */

@@ -219,10 +219,24 @@ public class DebtPaymentService {
         Currency currency = debt.currency();
         Money amount =
                 AmountText.parse(requested.amount(), currency, AmountText.Sign.POSITIVE, "amount");
-        // The bank's row says when the money moved, as a linked transaction does for a bill.
-        LocalDate paidDate =
-                requireNotInTheFuture(
-                        bankRow == null ? requested.paidDate() : bankRow.date(), "paidDate");
+        // The row the payment names, typed, imported or synced (#170), checked under its lock and
+        // the debt's: money out in the debt's currency that nothing else owns, and at least as much
+        // as the payment says went to the loan.
+        Transaction linkedRow =
+                requested.transactionId() == null
+                        ? null
+                        : links.requireSpendingRow(
+                                requested.transactionId(), household.id(), currency);
+        if (linkedRow != null) {
+            requireCoveredBy(linkedRow, amount);
+        }
+        // The bank's row says when the money moved, as a linked transaction does for a bill, and so
+        // does a row the household recorded.
+        LocalDate movedOn =
+                bankRow != null
+                        ? bankRow.date()
+                        : linkedRow != null ? linkedRow.date() : requested.paidDate();
+        LocalDate paidDate = requireNotInTheFuture(movedOn, "paidDate");
         if (expected != null && requested.billOccurrenceId() != null) {
             // What the bill carries is the debt's terms in the month the payment is dated in
             // (ADR-0056), and the bill's amount on the day.
@@ -241,8 +255,10 @@ public class DebtPaymentService {
 
         DebtPayment payment = draft(debt, paidDate, amount, PaymentProvenance.USER_LOGGED).row();
         payment.annotate(requested.note());
-        if (requested.transactionId() != null) {
-            payment.settledBy(link(requested.transactionId(), household.id(), payment.id()));
+        if (linkedRow != null) {
+            payment.settledBy(link(linkedRow.id(), household.id(), payment.id()));
+            // The row's version moves: an edit read before the link is refused as stale (#170).
+            linkedRow.touch();
         }
         if (bankRow != null) {
             if (!links.requireAccount(bankRow.accountId(), household.id())
@@ -436,12 +452,30 @@ public class DebtPaymentService {
             UUID actorId, UUID debtId, UUID paymentId, PaymentChanges changes) {
         HouseholdMember membership = memberships.requireWriteAccess(actorId);
         Household household = membership.household();
+        // Rows before the debt (the lock order): the row the payment names now, read without a
+        // lock only to learn which to take, so the after-check below (#170) runs while nobody can
+        // change the row; and the row a correction re-points it at.
+        UUID namedBefore =
+                payments.findOne(household.id(), debtId, paymentId)
+                        .filter(found -> !found.recordedTransaction())
+                        .flatMap(DebtPayment::transactionId)
+                        .orElse(null);
+        if (namedBefore != null) {
+            links.lockTransaction(namedBefore, household.id());
+        }
         if (changes.transactionId() instanceof Change.SetTo<UUID> linking) {
             links.lockTransaction(linking.value(), household.id());
         }
         Debt debt = lock(debtId, household.id());
         DebtPayment payment = requirePayment(household.id(), debt.id(), paymentId);
+        if (!payment.recordedTransaction()
+                && !Objects.equals(payment.transactionId().orElse(null), namedBefore)) {
+            // Re-pointed by someone else between the read and the debt's lock: try again.
+            throw new ConflictException(
+                    ErrorCode.STALE_VERSION, "the payment changed since it was read");
+        }
         requireNotFromACardPayment(payment);
+        requireOnlyANoteOnABankCorrection(payment, changes);
         Currency currency = debt.currency();
 
         requireCurrentVersion(payment.version(), changes.version());
@@ -516,7 +550,11 @@ public class DebtPaymentService {
             }
             case Change.Cleared<UUID> ignored -> payment.settledBy(null);
             case Change.SetTo<UUID> settled ->
-                    payment.settledBy(link(settled.value(), household.id(), payment.id()));
+                    payment.settledBy(
+                            link(
+                                    linkedRow(settled.value(), household, currency).id(),
+                                    household.id(),
+                                    payment.id()));
         }
         switch (changes.paidFromAccountId()) {
             case Change.Unchanged<UUID> ignored -> {
@@ -555,6 +593,13 @@ public class DebtPaymentService {
                             payment.paidDate(),
                             partText,
                             Money.of(othersLinked, currency)));
+        }
+        // Both changes applied, then checked, as a log checks (#170): a payment that names a row
+        // is never more than that row, whether its amount grew or it now names a smaller one.
+        if (!payment.recordedTransaction() && payment.transactionId().isPresent()) {
+            requireCoveredBy(
+                    links.requireTransactionRow(payment.transactionId().get(), household.id()),
+                    Money.of(payment.amount(), currency));
         }
 
         DebtPayment saved = save(payment);
@@ -1162,6 +1207,23 @@ public class DebtPaymentService {
         }
     }
 
+    /** The row a correction re-points the payment at, checked, its version moved (#170). */
+    private Transaction linkedRow(UUID transactionId, Household household, Currency currency) {
+        Transaction row = links.requireSpendingRow(transactionId, household.id(), currency);
+        row.touch();
+        return row;
+    }
+
+    /** Refuses a payment bigger than the money-out row it names as its money (#170). */
+    private static void requireCoveredBy(Transaction row, Money amount) {
+        if (amount.amount().compareTo(row.amount().negate()) > 0) {
+            throw new InvalidRequestException(
+                    ErrorCode.VALIDATION_FAILED,
+                    "a payment cannot be more than the transaction it names",
+                    Map.of("field", "amount", "reason", "more-than-the-row"));
+        }
+    }
+
     /** A drafted row and the interest decision it was built from. */
     private record Drafted(DebtPayment row, MonthInterest.Decision decision) {}
 
@@ -1248,7 +1310,9 @@ public class DebtPaymentService {
      */
     static void requireRoomForAPayment(
             DebtPaymentRepository payments, UUID householdId, UUID debtId) {
-        if (payments.countByHouseholdIdAndDebtId(householdId, debtId)
+        // A bank's corrections are left out: a daily-interest loan would otherwise fill the cap
+        // and stop the household logging a payment (rule 32b).
+        if (payments.countByHouseholdIdAndDebtIdAndFromBankFalse(householdId, debtId)
                 >= DebtService.MAXIMUM_PAYMENTS_PER_DEBT) {
             throw new ConflictException(
                     ErrorCode.CONFLICT, "this debt already has the most payments we allow");
@@ -1304,6 +1368,25 @@ public class DebtPaymentService {
     }
 
     /** Such a payment is the card payment's, and is undone with it (ADR-0058). */
+    /**
+     * A bank's correction keeps its day and figure (rule 32b): moving it would free that day for
+     * another uncapped row. Its note may change, and it may be deleted.
+     */
+    private static void requireOnlyANoteOnABankCorrection(
+            DebtPayment payment, PaymentChanges changes) {
+        if (payment.fromBank()
+                && (changes.paidDate() != null
+                        || changes.amount() != null
+                        || !(changes.transactionId() instanceof Change.Unchanged<UUID>)
+                        || !(changes.paidFromAccountId() instanceof Change.Unchanged<UUID>)
+                        || !(changes.plannedExtraId() instanceof Change.Unchanged<UUID>)
+                        || !(changes.plannedExtraPart() instanceof Change.Unchanged<String>))) {
+            throw new ConflictException(
+                    ErrorCode.CONFLICT,
+                    "this correction came from the bank; only its note can change");
+        }
+    }
+
     private static void requireNotFromACardPayment(DebtPayment payment) {
         if (payment.cardPaymentTransferGroupId().isPresent()) {
             throw new ConflictException(

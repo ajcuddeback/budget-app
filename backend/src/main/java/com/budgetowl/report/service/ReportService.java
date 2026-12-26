@@ -15,6 +15,7 @@ import com.budgetowl.report.service.IncomeAndSpendingReport.MonthFigures;
 import com.budgetowl.report.service.SpendingByCategoryReport.CategorySpending;
 import com.budgetowl.report.service.SpendingByCategoryReport.CurrencySpending;
 import com.budgetowl.report.service.SpendingByCategoryReport.Uncategorised;
+import com.budgetowl.tag.service.TagService;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.Clock;
@@ -66,26 +67,32 @@ public class ReportService {
     private final MembershipService memberships;
     private final ReportRepository reports;
     private final Clock clock;
+    private final TagService tags;
 
-    public ReportService(MembershipService memberships, ReportRepository reports, Clock clock) {
+    public ReportService(
+            MembershipService memberships, ReportRepository reports, Clock clock, TagService tags) {
         this.memberships = memberships;
         this.reports = reports;
         this.clock = clock;
+        this.tags = tags;
     }
 
     /**
      * Report 1: income, spending, the uncategorised terms and kept, for every month in the range,
      * per currency — with the average and the best month over the complete months.
      *
+     * @param tagId only the rows carrying this tag (#96), or null for all
      * @throws com.budgetowl.common.ForbiddenException {@code not-a-member}, before any query
      * @throws com.budgetowl.common.InvalidRequestException {@code report-range-invalid} or {@code
      *     report-range-too-long}, before any report query
      */
     @Transactional(readOnly = true)
-    public IncomeAndSpendingReport incomeAndSpending(UUID actorId, YearMonth from, YearMonth to) {
+    public IncomeAndSpendingReport incomeAndSpending(
+            UUID actorId, YearMonth from, YearMonth to, UUID tagId) {
         HouseholdMember membership = memberships.requireMembership(actorId);
         ReportRange range = new ReportRange(from, to);
         Household household = membership.household();
+        tags.requireTagIfAny(household.id(), tagId);
         log.debug(
                 "report read report=income-and-spending userId={} from={} to={}",
                 actorId,
@@ -94,7 +101,8 @@ public class ReportService {
 
         Map<Currency, Map<YearMonth, MonthTotals>> byCurrency = new HashMap<>();
         for (MonthTotals row :
-                reports.monthTotals(household.id(), range.firstDay(), range.endExclusive())) {
+                reports.monthTotals(
+                        household.id(), range.firstDay(), range.endExclusive(), tagId)) {
             byCurrency
                     .computeIfAbsent(Currency.getInstance(row.currency()), any -> new HashMap<>())
                     .put(YearMonth.of(row.year(), row.month()), row);
@@ -114,16 +122,19 @@ public class ReportService {
      * Report 2: spending per expense category over the range, against the preceding range of the
      * same length, as a two-level tree per currency, with the uncategorised outflow beside it.
      *
+     * @param tagId only the rows carrying this tag (#96), or null for all
      * @throws com.budgetowl.common.ForbiddenException {@code not-a-member}, before any query
      * @throws com.budgetowl.common.InvalidRequestException {@code report-range-invalid} or {@code
      *     report-range-too-long}, before any report query
      */
     @Transactional(readOnly = true)
-    public SpendingByCategoryReport spendingByCategory(UUID actorId, YearMonth from, YearMonth to) {
+    public SpendingByCategoryReport spendingByCategory(
+            UUID actorId, YearMonth from, YearMonth to, UUID tagId) {
         HouseholdMember membership = memberships.requireMembership(actorId);
         ReportRange range = new ReportRange(from, to);
         ReportRange compared = range.preceding();
         Household household = membership.household();
+        tags.requireTagIfAny(household.id(), tagId);
         log.debug(
                 "report read report=spending-by-category userId={} from={} to={}",
                 actorId,
@@ -136,7 +147,8 @@ public class ReportService {
                         household.id(),
                         compared.firstDay(),
                         range.firstDay(),
-                        range.endExclusive())) {
+                        range.endExclusive(),
+                        tagId)) {
             byCurrency
                     .computeIfAbsent(Currency.getInstance(row.currency()), any -> new ArrayList<>())
                     .add(row);

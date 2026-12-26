@@ -198,13 +198,19 @@ export class I18nService {
    * An empty string for anything that is not an amount: a figure we cannot trust is better absent
    * than approximated.
    */
-  formatMoney(amount: string | null | undefined, currency: string): string {
+  formatMoney(amount: string | null | undefined, currency: string, exact = false): string {
     const value = (amount ?? '').trim();
     if (!isAmount(value)) {
       return '';
     }
     try {
-      return new Intl.NumberFormat(this.locale(), { style: 'currency', currency }).format(value);
+      // `exact` keeps the server's four places where the figure has them; the currency's own
+      // minimum still applies, so `12.5` is `£12.50` either way.
+      return new Intl.NumberFormat(this.locale(), {
+        style: 'currency',
+        currency,
+        ...(exact ? { maximumFractionDigits: 4 } : {}),
+      }).format(value);
     } catch {
       // A code `Intl` does not know. The figure and the code are still true and still readable.
       return `${value} ${currency}`;

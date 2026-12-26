@@ -81,3 +81,100 @@ describe('TransactionListComponent balance corrections', () => {
     );
   });
 });
+
+describe('TransactionListComponent splits and tags (#96)', () => {
+  const line = (id: string, categoryName: string | null, amount: string) => ({
+    id,
+    categoryId: categoryName === null ? null : `c-${id}`,
+    categoryName,
+    categoryParentName: null,
+    amount,
+  });
+
+  const SPLIT: Transaction = {
+    ...BASE,
+    id: 't3',
+    amount: '-60.0000',
+    status: 'CLEARED',
+    payeeName: 'Greenfield Market',
+    splits: [
+      line('s1', 'Groceries', '-30.0000'),
+      line('s2', 'Household', '-20.0000'),
+      line('s3', 'Gifts', '-10.0000'),
+    ],
+    tags: [
+      { id: 'g1', name: 'vacation-2027' },
+      { id: 'g2', name: '<script>' },
+    ],
+  };
+
+  it('shows Split where the category would be, then the lines’ categories', async () => {
+    const { root, text } = await render(SPLIT);
+
+    expect(root.querySelector('.row-category .badge')?.textContent).toContain('Split');
+    expect(text()).toContain('Groceries, Household +1');
+    expect(root.querySelector('.needs-category')).toBeNull();
+  });
+
+  it('names each category once', async () => {
+    const { text } = await render({
+      ...SPLIT,
+      splits: [line('s1', 'Groceries', '-30.0000'), { ...line('s1b', 'Groceries', '-30.0000') }],
+    });
+
+    expect(text()).toContain('Groceries');
+    expect(text()).not.toContain('Groceries, Groceries');
+  });
+
+  it('says a split row with a line in no category needs one, and offers Edit, not Categorise', async () => {
+    const { root, buttons } = await render({
+      ...SPLIT,
+      splits: [line('s1', 'Groceries', '-30.0000'), line('s2', null, '-30.0000')],
+    });
+
+    expect(root.querySelector('.needs-category')?.textContent).toContain('Needs a category');
+    expect(buttons()).toContain('Edit');
+    expect(buttons()).not.toContain('Add a category');
+  });
+
+  it('offers no envelope or transfer pairing on a split row: the server refuses both', async () => {
+    const { buttons } = await render(SPLIT);
+
+    expect(buttons()).not.toContain('Put in envelope');
+    expect(buttons()).not.toContain('This is a transfer…');
+    expect(buttons()).toEqual(expect.arrayContaining(['Edit', 'Delete']));
+  });
+
+  it('shows tags as small chips after the payee, as text and never as markup', async () => {
+    const { root } = await render(SPLIT);
+
+    const chips = Array.from(root.querySelectorAll('.row-payee .row-tag')).map((chip) =>
+      chip.textContent?.trim(),
+    );
+    expect(chips).toEqual(['vacation-2027', '<script>']);
+    expect(root.querySelector('script')).toBeNull();
+  });
+
+  it('shows no tag chips on a row without any', async () => {
+    const { root } = await render(BASE);
+
+    expect(root.querySelector('.row-tags')).toBeNull();
+  });
+});
+
+describe('TransactionListComponent card payments waiting for the bank (ADR-0082)', () => {
+  it('says the card payment is waiting instead of needing a category', async () => {
+    TestBed.configureTestingModule({ providers: [provideRouter([])] });
+    await TestBed.inject(I18nService).use('en-GB');
+    const fixture = TestBed.createComponent(TransactionListComponent);
+    const waiting: Transaction = { ...BASE, id: 'wait', amount: '500.0000', status: 'CLEARED' };
+    fixture.componentRef.setInput('transactions', [waiting, { ...BASE, id: 'other' }]);
+    fixture.componentRef.setInput('waitingIds', new Set(['wait']));
+    fixture.detectChanges();
+    const root = fixture.nativeElement as HTMLElement;
+    const rows = Array.from(root.querySelectorAll('li'));
+    const said = rows.map((row) => row.textContent ?? '');
+    expect(said.some((one) => one.includes('Waiting for the payment from your bank'))).toBe(true);
+    expect(said.filter((one) => one.includes('Needs a category')).length).toBe(1);
+  });
+});

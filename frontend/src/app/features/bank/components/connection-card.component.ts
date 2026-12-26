@@ -6,7 +6,13 @@ import { MessageKey } from '../../../core/i18n/messages';
 import { TranslatePipe } from '../../../core/i18n/t.pipe';
 import { ErrorAlertComponent } from '../../../shared/components/error-alert.component';
 import { BankConnection, BankLink, InvestmentLink } from '../data/bank.models';
-import { FLAG_KEY, STATUS_KEY, statusDetail, syncBlockedBy } from '../data/bank-text';
+import {
+  FLAG_KEY,
+  STATUS_KEY,
+  lastFailureText,
+  statusDetail,
+  syncBlockedBy,
+} from '../data/bank-text';
 
 /**
  * One connection: its state in words, when it last synced, its linked accounts and what can be
@@ -40,6 +46,15 @@ export class BankConnectionCardComponent {
   readonly untrackRequested = output<InvestmentLink>();
 
   protected readonly investments = computed(() => this.connection().investments ?? []);
+  /** Bank loans kept as debts (#165); none from an older server. */
+  protected readonly loans = computed(() => this.connection().loans ?? []);
+  protected readonly loanFlagKey: Readonly<
+    Record<'MISSING' | 'CURRENCY_MISMATCH' | 'NOT_RECORDED', MessageKey>
+  > = {
+    MISSING: 'bank.loan.flag.MISSING',
+    CURRENCY_MISMATCH: 'bank.loan.flag.CURRENCY_MISMATCH',
+    NOT_RECORDED: 'bank.loan.flag.NOT_RECORDED',
+  };
 
   protected readonly statusKey = STATUS_KEY;
   protected readonly flagKey = FLAG_KEY;
@@ -57,10 +72,12 @@ export class BankConnectionCardComponent {
       ...new Set([
         ...this.connection().links.map((link) => link.bankName),
         ...(this.connection().investments ?? []).map((link) => link.bankName),
+        ...(this.connection().loans ?? []).map((link) => link.bankName),
       ]),
     ].join(', '),
   );
   protected readonly detail = computed(() => statusDetail(this.connection()));
+  protected readonly lastFailure = computed(() => lastFailureText(this.connection()));
   protected readonly blocked = computed(() => syncBlockedBy(this.connection()));
   protected readonly suspended = computed(() => this.connection().status === 'SUSPENDED');
   protected readonly failing = computed(() => this.connection().status !== 'OK');

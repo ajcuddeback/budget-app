@@ -143,7 +143,10 @@ class _LineRow extends StatelessWidget {
             runSpacing: SpaceTokens.s1,
             children: [
               Text(name, style: text.titleSmall),
-              if (mark != null) Tag(markText(context, mark), strong: mark == LineMark.stale),
+              if (line.needsLook)
+                Tag(l.planner_mark_STALE, strong: true)
+              else if (mark != null)
+                Tag(markText(context, mark), strong: mark == LineMark.stale),
             ],
           ),
           FigureLine(

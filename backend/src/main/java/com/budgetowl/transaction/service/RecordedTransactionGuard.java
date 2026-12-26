@@ -7,6 +7,7 @@ import com.budgetowl.common.ErrorCode;
 import com.budgetowl.debt.persistence.DebtPaymentRepository;
 import com.budgetowl.goal.persistence.GoalContributionRepository;
 import com.budgetowl.income.persistence.IncomeReceiptRepository;
+import com.budgetowl.investmove.persistence.InvestmentMoveRepository;
 import com.budgetowl.transaction.persistence.TransactionRepository;
 import java.util.UUID;
 import org.springframework.stereotype.Component;
@@ -31,6 +32,7 @@ public class RecordedTransactionGuard {
     private final IncomeReceiptRepository incomeReceipts;
     private final TransactionRepository transactions;
     private final CardCashBackRepository cashBacks;
+    private final InvestmentMoveRepository investmentMoves;
 
     public RecordedTransactionGuard(
             DebtPaymentRepository debtPayments,
@@ -38,7 +40,9 @@ public class RecordedTransactionGuard {
             BillOccurrenceRepository billOccurrences,
             IncomeReceiptRepository incomeReceipts,
             TransactionRepository transactions,
-            CardCashBackRepository cashBacks) {
+            CardCashBackRepository cashBacks,
+            InvestmentMoveRepository investmentMoves) {
+        this.investmentMoves = investmentMoves;
         this.debtPayments = debtPayments;
         this.goalContributions = goalContributions;
         this.billOccurrences = billOccurrences;
@@ -77,13 +81,22 @@ public class RecordedTransactionGuard {
     }
 
     /**
-     * @throws ConflictException {@code transaction-recorded-by-debt-payment}
+     * A debt payment's row, recorded by it or only named by it (#170, "Match to a bill or debt"),
+     * is that payment's money: an envelope, a goal, a bill or a paycheck linking it too would count
+     * it twice.
+     *
+     * @throws ConflictException {@code transaction-recorded-by-debt-payment} when the payment wrote
+     *     the row; {@code transaction-already-planned} when it names a row recorded another way
      */
     public void requireNotRecordedByDebtPayment(UUID householdId, UUID transactionId) {
         if (debtPayments.existsRecordedBy(householdId, transactionId)) {
             throw new ConflictException(
                     ErrorCode.TRANSACTION_RECORDED_BY_DEBT_PAYMENT,
                     "a debt payment recorded this transaction");
+        }
+        if (debtPayments.existsByHouseholdIdAndTransactionId(householdId, transactionId)) {
+            throw new ConflictException(
+                    ErrorCode.TRANSACTION_ALREADY_PLANNED, "a debt payment owns this transaction");
         }
     }
 
@@ -117,6 +130,13 @@ public class RecordedTransactionGuard {
             throw new ConflictException(
                     ErrorCode.TRANSACTION_ALREADY_PLANNED,
                     "this transaction is a card's cash back");
+        }
+        // Money moved to or from an investment (#161) is neither spending nor income, so no bill,
+        // paycheck, debt payment, goal or envelope may count it too.
+        if (investmentMoves.existsByHouseholdIdAndTransactionId(householdId, transactionId)) {
+            throw new ConflictException(
+                    ErrorCode.TRANSACTION_ALREADY_PLANNED,
+                    "this transaction is money moved to or from an investment");
         }
     }
 }

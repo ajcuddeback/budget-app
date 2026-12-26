@@ -1,7 +1,7 @@
 # Link your bank accounts
 
 Choose what happens to each account at your bank: bring it into an account you already have, make
-a new one, track a brokerage as an investment, or leave it out.
+a new one, track a brokerage as an investment or a loan as a debt, or leave it out.
 
 ## Before you start
 
@@ -10,23 +10,24 @@ a new one, track a brokerage as an investment, or leave it out.
 
 ## Steps
 
-1. Go to **Banks**.
+1. Select **More** in the menu across the top, then **Banks**.
 
 2. Select **Link accounts**.
 
    Right after you connect, you're already there. You see one box for each account SimpleFIN
-   found, with its balance at the bank. Every box starts on **Don't sync**. A line above the boxes
+   found, with its balance at the bank. Each box has one list, **Use it as**, and every one starts
+   on **Don't sync**. A line above the boxes
    says what to do about [savings vaults](#checking-savings-and-vaults).
 
-   ![Link accounts showing a checking account with four choices: Link to an existing account, Create a new account, Track as an investment and Don't sync, which is chosen. Underneath it says Looks like Everyday Checking.](../images/link-your-bank-accounts--list.png)
+   ![Link accounts showing a checking account with Use it as set to Don't sync. Underneath it says Looks like Everyday Checking.](../images/link-your-bank-accounts--list.png)
 
-3. For each account, pick one of the four choices below.
+3. For each account, choose one of these in **Use it as**. What to fill in appears under it.
 
-### Link to an existing account
+### An existing account
 
 Use this for an account you already keep in Budget Owl. It stops you ending up with two copies.
 
-4. Choose **Link to an existing account**.
+4. In **Use it as**, choose **An existing account**.
 
 5. Pick yours in **Account**.
 
@@ -49,11 +50,11 @@ Use this for an account you already keep in Budget Owl. It stops you ending up w
 
    ![Sync from moved to July 1, with the line Older rows can come in. The opening balance may need changing.](../images/link-your-bank-accounts--earlier.png)
 
-### Create a new account
+### A new account
 
 Use this for a bank account that isn't in Budget Owl yet.
 
-7. Choose **Create a new account**.
+7. In **Use it as**, choose **A new account**.
 
    **Name** and **Opening balance** are filled in from the bank. Pick a **Type** yourself, for
    example Savings. Budget Owl doesn't guess whether it is checking or savings.
@@ -61,20 +62,20 @@ Use this for a bank account that isn't in Budget Owl yet.
    The **Opening balance** is the bank's balance on the date shown under it. Only transactions
    after that are brought in, so nothing is counted twice.
 
-   You type the amount without a minus. Beside it, **In the black** or **Overdrawn** is already
+   You type the amount without a minus. Beside it, **Money in it** or **Below zero (overdrawn)** is already
    chosen to match the bank. For a **Credit card** the box is called **Owed when you started**,
-   and the choice is **Owed** or **In credit**. A card the bank shows as owing starts on
-   **Owed**.
+   and the choice is **I owe this** or **Card owes me**. A card the bank shows as owing starts on
+   **I owe this**.
 
-   ![A new account form for Holiday Savings with Name, Type set to Savings, Last four digits, and Opening balance 800.00 with In the black chosen beside it.](../images/link-your-bank-accounts--create.png)
+   ![A new account form for Holiday Savings with Name, Type set to Savings, Last four digits, and Opening balance 800.00 with Money in it chosen beside it.](../images/link-your-bank-accounts--create.png)
 
-### Track as an investment
+### An investment
 
 Use this for a brokerage or retirement account. Its transactions don't come in. Instead, each sync
 records the bank's balance as what the investment is worth. That's a value, not money moving, so
 none of your accounts changes.
 
-1. Choose **Track as an investment**.
+1. In **Use it as**, choose **An investment**.
 
    An **Investment** list appears, with the note _"No transactions sync. Each sync records the
    bank's balance as its value."_
@@ -82,7 +83,7 @@ none of your accounts changes.
 2. In **Investment**, choose the investment you already keep, like **Retirement brokerage**. Or
    choose **A new investment** and type its name in **Investment name**.
 
-   ![Brokerage (2231) set to Track as an investment, with Retirement brokerage chosen and the note that no transactions sync.](../images/link-your-bank-accounts--invest.png)
+   ![Brokerage (2231) with Use it as set to An investment, Retirement brokerage chosen, and the note that no transactions sync.](../images/link-your-bank-accounts--invest.png)
 
 After you save, the connection lists it under **Tracked as investments**, with _"Value from the
 bank. No transactions sync."_ If your bank also sent what the account holds, those holdings show
@@ -95,12 +96,18 @@ the value yourself from then on.
 
 In the app on your phone, the choice is the same.
 
-![A brokerage in the app set to Track as an investment, with A new investment chosen and its name.](../images/link-your-bank-accounts--phone-invest.png)
+![A brokerage in the app with Use it as set to An investment, A new investment chosen, and its name.](../images/link-your-bank-accounts--phone-invest.png)
+
+### A loan
+
+Use this for a personal loan, car loan or mortgage at your bank. No transactions come in. Each sync
+changes the debt's balance to what the bank says you owe. See
+[Track a loan from your bank](track-a-loan-from-your-bank.md).
 
 ### Don't sync
 
-Leave **Don't sync** chosen for anything you don't want here. An account in a currency Budget Owl
-doesn't hold can only be left out, and says so.
+Leave **Use it as** on **Don't sync** for anything you don't want here. An account in a currency
+Budget Owl doesn't hold has no list: it only says so, and is left out.
 
 ## Save
 
@@ -108,15 +115,15 @@ doesn't hold can only be left out, and says so.
 
    Budget Owl syncs for the first time, then goes back to **Bank connections** and shows **Saved.**
 
-   ![The end of Link accounts: a points account that can only be Don't sync, and Save links ringed.](../images/link-your-bank-accounts--nocurrency.png)
+   ![The end of Link accounts: a points account saying Budget Owl doesn't hold this currency, and Save links ringed.](../images/link-your-bank-accounts--nocurrency.png)
 
 ## On the phone
 
-Open **More**, then **Bank connections**, then tap **Link accounts**. The choices and **Sync
+Open **More**, then **Bank connections**, then tap **Link accounts**. **Use it as** and **Sync
 from** are the same, and **Save links** is at the bottom. If a choice stops an account syncing,
 the app asks **Don't sync these accounts?** first. Tap **Don't sync** to go ahead.
 
-![Link accounts in the app: one account linked to Everyday Checking with a Sync from date, another set to Create a new account.](../images/link-your-bank-accounts--phone.png)
+![Link accounts in the app: Use it as set to An existing account, Everyday Checking with a Sync from date, and another set to A new account.](../images/link-your-bank-accounts--phone.png)
 
 ## Checking, savings and vaults
 
@@ -128,10 +135,10 @@ a [goal](save-towards-a-goal.md) for each vault. The goals keep track of what ea
 
 ## Change or remove a link
 
-Go back to **Banks**, then **Link accounts**. Change the choice and select **Save links**. Only the
+Go back to **Banks**, then **Link accounts**. Change **Use it as** and select **Save links**. Only the
 boxes you changed are affected.
 
-- To stop syncing an account, choose **Don't sync**. The transactions already brought in stay.
+- To stop syncing an account, set **Use it as** to **Don't sync**. The transactions already brought in stay.
   Unanswered questions for that account are dropped.
 
   ![A linked account set to Don't sync, saying Synced transactions stay. Open questions are dropped.](../images/link-your-bank-accounts--unlink.png)
@@ -146,7 +153,7 @@ boxes you changed are affected.
 
 ### An account that was opened from the bank
 
-An account made with **Create a new account** started from the bank's balance on one day. That
+An account made with **A new account** started from the bank's balance on one day. That
 balance already includes everything before it. So when you link to such an account:
 
 - you see **Opened with the bank's balance on** that date
@@ -179,12 +186,41 @@ You left the screen open for more than half an hour. Select **Load the list agai
 choices again.
 
 **"No free account in this currency."**
-Every matching account is already linked or chosen. Use **Create a new account**.
+Every matching account is already linked or chosen. Choose **A new account** instead.
 
 **An account you expected isn't listed.**
-Check that it is added to your SimpleFIN account. Opening **Link accounts** asks SimpleFIN
-each time, and these requests [have a daily limit](sync-your-bank-and-check-balances.md#how-often-it-syncs),
-so avoid opening it over and over.
+Check that it is added to your SimpleFIN account, then select **Refresh** beside **From SimpleFIN
+at** and the time. Opening **Link accounts** again within 15 minutes shows the same list without
+asking SimpleFIN. **Refresh** asks again, and these requests
+[have a daily limit](sync-your-bank-and-check-balances.md#how-often-it-syncs).
+
+### When SimpleFIN doesn't send your accounts
+
+**"No accounts from SimpleFIN yet."**
+Your SimpleFIN account has no bank connected yet, or none it can read right now. Sign in at
+SimpleFIN, choose **Financial Institutions**, then **New connection**, and connect your bank there.
+Then open **Link accounts** again. If SimpleFIN says something about it, its words show under the
+line, starting **SimpleFIN says:**.
+
+![Link accounts saying No accounts from SimpleFIN yet, with SimpleFIN's own message under it.](../images/link-your-bank-accounts--empty.png)
+
+**"Budget Owl couldn't read SimpleFIN's answer."**
+SimpleFIN answered, but not with your accounts. The most likely reason is the same: no bank is
+connected at SimpleFIN yet. Connect one, then select **Try again**. If it keeps happening, whoever
+looks after your server can find the reason in the server's log.
+
+![Link accounts saying Budget Owl couldn't read SimpleFIN's answer, with a Try again button.](../images/link-your-bank-accounts--unreadable.png)
+
+The other messages say what SimpleFIN did, and what to do:
+
+| It says | What to do |
+|---|---|
+| **"SimpleFIN refused this connection."** | Make a new setup token at SimpleFIN and [reconnect](pause-reconnect-or-disconnect-your-bank.md#reconnect). |
+| **"SimpleFIN says your subscription needs attention."** | Sign in at SimpleFIN and check your subscription. Then select **Try again**. |
+| **"SimpleFIN sent Budget Owl elsewhere."** | Make a new setup token at beta-bridge.simplefin.org and [reconnect](pause-reconnect-or-disconnect-your-bank.md#reconnect). |
+| **"SimpleFIN answered with an error."** | A problem at SimpleFIN. Try again later. |
+| **"SimpleFIN could not be reached."** | SimpleFIN didn't answer, or your server can't reach the internet. Try again later. |
+| **"Budget Owl asks SimpleFIN only so often…"** | Wait until the time it shows. See [how often it syncs](sync-your-bank-and-check-balances.md#how-often-it-syncs). |
 
 ## Related
 

@@ -176,8 +176,8 @@ class BankReviewIT extends BankTestBase {
         assertThat(saved.numberField("moved")).isEqualTo(1);
         assertThat(saved.body()).contains(reconciled.toString(), metal.toString(), sale.toString());
         assertThat(rows(wrong)).isEqualTo(3);
-        assertThat(balance(home.owner(), wrong)).isEqualByComparingTo("110.00");
-        assertThat(balance(home.owner(), right)).isEqualByComparingTo("99.00");
+        assertThat(accountBalance(home.owner(), wrong)).isEqualByComparingTo("110.00");
+        assertThat(accountBalance(home.owner(), right)).isEqualByComparingTo("99.00");
     }
 
     private UUID rowOf(String amount) {
@@ -216,10 +216,16 @@ class BankReviewIT extends BankTestBase {
 
         ApiResponse refused =
                 home.owner()
-                        .post("/api/bank-connections/" + connection + "/provider-accounts", "{}");
+                        .post(
+                                "/api/bank-connections/"
+                                        + connection
+                                        + "/provider-accounts?refresh=true",
+                                "{}");
 
         assertThat(refused.status()).isEqualTo(429);
         assertThat(refused.header("Retry-After")).isPresent();
+        // SimpleFIN's own limit, said as SimpleFIN's (rule 15).
+        assertThat(refused.stringField("code")).isEqualTo("provider-rate-limited");
         assertThat(FAKE.requests).hasSize(asked);
     }
 
@@ -365,8 +371,8 @@ class BankReviewIT extends BankTestBase {
         assertThat(refused.status()).isEqualTo(400);
         assertThat(refused.stringField("code")).isEqualTo("move-into-bank-opened-account");
         assertThat(rows(opened)).isZero();
-        assertThat(balance(home.owner(), opened)).isEqualByComparingTo("100.00");
-        assertThat(balance(home.owner(), wrong)).isEqualByComparingTo("99.00");
+        assertThat(accountBalance(home.owner(), opened)).isEqualByComparingTo("100.00");
+        assertThat(accountBalance(home.owner(), wrong)).isEqualByComparingTo("99.00");
     }
 
     @Test
@@ -408,14 +414,14 @@ class BankReviewIT extends BankTestBase {
                 .isEqualTo(day(3));
         assertThat(connections(home)).contains("\"createdAccount\":false");
         assertThat(rows(account)).isEqualTo(1);
-        assertThat(balance(home.owner(), account)).isEqualByComparingTo("230.00");
+        assertThat(accountBalance(home.owner(), account)).isEqualByComparingTo("230.00");
 
         String path = "/api/bank-account-links/" + linkOf(account);
         ApiResponse patched = home.owner().patch(path, "{\"syncFrom\":\"" + day(4) + "\"}");
         assertThat(patched.stringField("code")).isEqualTo("sync-from-before-opening");
         ok(home.owner().patch(path, "{\"syncFrom\":\"" + day(2) + "\"}"));
         ok(home.owner().patch(path, "{\"syncFrom\":\"" + day(3) + "\"}"));
-        assertThat(balance(home.owner(), account)).isEqualByComparingTo("230.00");
+        assertThat(accountBalance(home.owner(), account)).isEqualByComparingTo("230.00");
     }
 
     @Test

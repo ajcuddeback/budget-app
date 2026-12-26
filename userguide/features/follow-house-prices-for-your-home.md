@@ -25,7 +25,7 @@ estimate. It's labelled as one everywhere it shows.
 
 ## Steps
 
-1. Go to **Assets** and select the **Property** tab.
+1. Select **More** in the menu across the top, then **Assets**, and select the **Property** tab.
 
    Your home is listed with its value and when it was last updated.
 

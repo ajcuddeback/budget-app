@@ -1,7 +1,9 @@
 import { expect, test } from '../../helpers/doc-capture.js';
 import { mockApi, type MockSession } from '../../helpers/mock-api.js';
+import { DEBT_API } from '../../fixtures/debt-api.generated.js';
 import { mockBank, type BankOptions } from '../../helpers/mock-bank.js';
 import type { Page } from '@playwright/test';
+import { openMore } from '../../helpers/nav.js';
 
 /**
  * Screens for the bank connection guides. The bank and every figure are invented
@@ -24,6 +26,7 @@ test('@doc bank connect', async ({ page, doc }) => {
   await stage(page, { connection: 'none', acknowledged: false });
   await page.goto('/bank-connections');
   await expect(page.getByRole('heading', { name: 'Before you connect' })).toBeVisible();
+  await openMore(page);
   await doc.capture(
     'notice',
     'Bank connections with the Before you connect notice and Banks in the menu.',
@@ -47,13 +50,12 @@ test('@doc bank connect', async ({ page, doc }) => {
 
 test('@doc bank off', async ({ page, doc }) => {
   doc.guide('connect-your-bank');
-  await stage(page, { configured: false, connection: 'none' });
+  await stage(page, { enabled: false, connection: 'none' });
   await page.goto('/bank-connections');
-  await expect(page.getByRole('heading', { name: 'Bank connections are off' })).toBeVisible();
-  await doc.capture(
-    'off',
-    'Bank connections are off, with what the person who runs the server does.',
-  );
+  await expect(
+    page.getByText('Bank connections are off until you turn them on in Admin.'),
+  ).toBeVisible();
+  await doc.capture('off', 'Bank connections saying they are off until you turn them on in Admin.');
 });
 
 test('@doc bank link', async ({ page, doc }) => {
@@ -66,10 +68,10 @@ test('@doc bank link', async ({ page, doc }) => {
   await expect(cards).toHaveCount(3);
   await doc.capture('list', "Link accounts, listing the bank accounts with Don't sync chosen.");
 
-  await cards.nth(0).getByLabel('Link to an existing account').check();
+  await cards.nth(0).getByLabel('Use it as').selectOption('LINK');
   await doc.capture(
     'existing',
-    'Checking set to Link to an existing account, with Account and Sync from.',
+    'Checking with Use it as set to An existing account, then Account and Sync from.',
     {
       focus: cards.nth(0),
     },
@@ -84,11 +86,11 @@ test('@doc bank link', async ({ page, doc }) => {
   );
   await cards.nth(0).getByLabel('Sync from').fill('2026-08-21');
 
-  await cards.nth(1).getByLabel('Create a new account').check();
+  await cards.nth(1).getByLabel('Use it as').selectOption('CREATE');
   await cards.nth(1).getByLabel('Type').selectOption('SAVINGS');
   await doc.capture(
     'create',
-    'Holiday Savings set to Create a new account, with Name, Type, Last four and Opening balance.',
+    'Holiday Savings with Use it as set to A new account: Name, Type, Last four and Opening balance.',
     {
       focus: cards.nth(1),
     },
@@ -104,20 +106,98 @@ test('@doc bank link', async ({ page, doc }) => {
   );
 });
 
+test('@doc bank link failed', async ({ page, doc }) => {
+  doc.guide('link-your-bank-accounts');
+  await stage(page, { listFailure: 'provider-unreadable' });
+  await page.goto('/bank-connections/bcn-1/accounts');
+  await expect(page.getByText(/couldn't read SimpleFIN's answer/)).toBeVisible();
+  await doc.capture(
+    'unreadable',
+    "Link accounts saying Budget Owl couldn't read SimpleFIN's answer, with a Try again button.",
+  );
+});
+
+test('@doc bank link empty', async ({ page, doc }) => {
+  doc.guide('link-your-bank-accounts');
+  await stage(page, { emptyList: true });
+  await page.goto('/bank-connections/bcn-1/accounts');
+  await expect(page.getByText(/No accounts from SimpleFIN yet/)).toBeVisible();
+  await doc.capture(
+    'empty',
+    "Link accounts saying No accounts from SimpleFIN yet, with SimpleFIN's own message under it.",
+  );
+});
+
+test('@doc bank last failure', async ({ page, doc }) => {
+  doc.guide('sync-your-bank-and-check-balances');
+  await stage(page, { lastFailure: { reason: 'PAYMENT_REQUIRED', httpStatus: 402 } });
+  await page.goto('/bank-connections');
+  await expect(page.getByText(/Last attempt failed/)).toBeVisible();
+  await doc.capture(
+    'last-failure',
+    'A connection saying Last attempt failed: SimpleFIN says your subscription needs attention.',
+  );
+});
+
+test('@doc bank loan', async ({ page, doc }) => {
+  doc.guide('track-a-loan-from-your-bank');
+  await stage(page, { loans: true });
+  await page.goto('/bank-connections/bcn-1/accounts');
+  const cards = page.locator('app-bank-link-card');
+  await expect(cards).toHaveCount(4);
+  const loan = cards.nth(3);
+  await loan.getByLabel('Use it as').selectOption('LOAN');
+  await loan.getByLabel('Debt', { exact: true }).selectOption('deb-0002');
+  await doc.capture('existing', 'Auto Loan (5512) with Use it as set to A loan, and Car loan chosen.', {
+    focus: loan,
+  });
+  await loan.getByLabel('Debt', { exact: true }).selectOption('');
+  await expect(loan.getByLabel('Monthly payment')).toBeVisible();
+  await doc.capture(
+    'new',
+    'A loan with A new debt chosen: Debt name, Type set to Personal loan, Interest rate and Monthly payment.',
+    { focus: loan },
+  );
+});
+
+test('@doc bank loan linked', async ({ page, doc }) => {
+  doc.guide('track-a-loan-from-your-bank');
+  await stage(page, { loanLinked: true });
+  await page.goto('/bank-connections');
+  await expect(page.getByText('Auto Loan (5512)')).toBeVisible();
+  await doc.capture(
+    'connection',
+    'The connection lists Car loan as a loan from the bank, with what is owed at the bank.',
+    { fullPage: true },
+  );
+  await page.route('**/api/debts/deb-0002', (route) => {
+    const detail = structuredClone(DEBT_API['GET /api/debts/deb-0002']) as {
+      debt: Record<string, unknown>;
+    };
+    detail.debt['balanceSource'] = 'LINKED_STATEMENT';
+    return route.fulfill({ json: detail });
+  });
+  await page.goto('/debt-plan/deb-0002');
+  await expect(page.getByText('Updated from your bank on Aug 20, 2026')).toBeVisible();
+  await doc.capture('debt', 'Car loan saying Updated from your bank on Aug 20, 2026.', {
+    focus: page.locator('section[aria-labelledby="balance-heading"]'),
+  });
+});
+
 test('@doc bank relink', async ({ page, doc }) => {
   doc.guide('link-your-bank-accounts');
   await stage(page, { linkedList: true, leftBehind: true });
   await page.goto('/bank-connections/bcn-1/accounts');
   const card = page.locator('app-bank-link-card').nth(0);
-  await card.getByLabel("Don't sync").check();
+  await card.getByLabel('Use it as').selectOption('SKIP');
   await doc.capture(
     'unlink',
-    "A linked account set to Don't sync, saying synced transactions stay.",
+    "A linked account with Use it as set to Don't sync, saying synced transactions stay.",
     {
       focus: card,
     },
   );
-  await card.getByLabel('Link to an existing account').check();
+  await card.getByLabel('Use it as').selectOption('LINK');
   await card.getByLabel('Account', { exact: true }).selectOption({ label: 'Joint Checking' });
   const move = card.getByLabel(/Move rows already synced/);
   await move.check();
@@ -129,7 +209,7 @@ test('@doc bank relink', async ({ page, doc }) => {
     },
   );
   const second = page.locator('app-bank-link-card').nth(1);
-  await second.getByLabel('Link to an existing account').check();
+  await second.getByLabel('Use it as').selectOption('LINK');
   await second.getByLabel('Account', { exact: true }).selectOption({ label: 'Rainy Day Savings' });
   await expect(second).toContainText("Opened with the bank's balance");
   await doc.capture(
@@ -137,7 +217,7 @@ test('@doc bank relink', async ({ page, doc }) => {
     'An account opened with the bank balance: no move tick box, and a note that earlier rows are in it.',
     { focus: second },
   );
-  await second.getByLabel("Don't sync").check();
+  await second.getByLabel('Use it as').selectOption('SKIP');
   await page.getByRole('button', { name: 'Save links' }).click();
   await expect(
     page.getByRole('heading', { name: 'Some rows stayed where they were' }),
@@ -189,16 +269,27 @@ test('@doc bank balance', async ({ page, doc }) => {
   doc.guide('sync-your-bank-and-check-balances');
   await stage(page, {});
   await page.goto('/accounts');
-  await expect(page.getByText('Difference $30.00')).toBeVisible();
-  const use = page.getByRole('button', { name: /^Use the bank's balance/ });
+  const line = page.getByRole('button', { name: /^Bank says \$2,510\.15 · Budget Owl says/ });
+  await expect(line).toBeVisible();
   await doc.capture(
     'difference',
-    'Accounts, showing the bank balance, the Budget Owl balance and the difference.',
+    "Accounts, with one line giving the bank's balance and Budget Owl's.",
     {
-      highlight: use,
+      highlight: line,
       step: 2,
     },
   );
+  await line.click();
+  await expect(page.getByText("That's the whole difference.")).toBeVisible();
+  await doc.capture(
+    'gap',
+    "The line opened: two entries not at the bank yet, the whole difference, and Use the bank's balance.",
+    {
+      highlight: page.locator('app-bank-balance-note .gap'),
+    },
+  );
+  // Inside the opened list, under what explains the difference (0.8.0).
+  const use = page.getByRole('button', { name: /^Use the bank's balance/ });
   await use.click();
   await expect(page.getByRole('dialog')).toContainText('Budget Owl has');
   await doc.capture(
@@ -242,7 +333,7 @@ test('@doc bank questions', async ({ page, doc }) => {
   await expect(page.getByRole('button', { name: 'Same one' })).toBeVisible();
   await doc.capture(
     'list',
-    'Same one?, with each bank row beside the entry already there, and the answers.',
+    'Needs you, with each bank row beside the entry already there, and the answers.',
     {
       fullPage: true,
     },
@@ -250,6 +341,21 @@ test('@doc bank questions', async ({ page, doc }) => {
   await page.getByRole('button', { name: 'Same one' }).click();
   await expect(page.getByText('Matched to your entry.')).toBeVisible();
   await doc.capture('answered', 'Matched to your entry., with one question left.');
+});
+
+test('@doc bank changed amount', async ({ page, doc }) => {
+  doc.guide('answer-bank-questions');
+  await stage(page, { questions: true, changedAmount: true });
+  await page.goto('/bank-connections/questions');
+  const change = page.getByText("Your $36.00 → bank's $42.00");
+  await expect(change).toBeVisible();
+  await doc.capture(
+    'changed',
+    "A question whose bank amount differs, saying Your $36.00 → bank's $42.00.",
+    {
+      highlight: change,
+    },
+  );
 });
 
 test('@doc bank questions after', async ({ page, doc }) => {
@@ -360,17 +466,17 @@ test('@doc bank viewer questions', async ({ page, doc }) => {
   await stage(page, { questions: true }, 'viewer');
   await page.goto('/bank-connections/questions');
   await expect(page.getByText('An owner or member answers these.')).toBeVisible();
-  await doc.capture('viewer', 'Same one? as a Viewer sees it, with no answer buttons.');
+  await doc.capture('viewer', 'Needs you as a Viewer sees it, with no answer buttons.');
 });
 
 test('@doc bank off for a member', async ({ page, doc }) => {
   doc.guide('connect-your-bank');
-  await stage(page, { configured: false, connection: 'none' }, 'member');
+  await stage(page, { enabled: false, connection: 'none' }, 'member');
   await page.goto('/bank-connections');
-  await expect(page.getByText('Ask whoever runs your Budget Owl server')).toBeVisible();
+  await expect(page.getByText('until whoever runs your server turns them on')).toBeVisible();
   await doc.capture(
     'off-member',
-    'Bank connections are off, telling a member to ask whoever runs the server.',
+    'Bank connections saying they are off until whoever runs your server turns them on.',
   );
 });
 

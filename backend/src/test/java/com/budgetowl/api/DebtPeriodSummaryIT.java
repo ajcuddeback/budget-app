@@ -2,6 +2,8 @@ package com.budgetowl.api;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.time.YearMonth;
+import java.time.ZoneOffset;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayNameGeneration;
 import org.junit.jupiter.api.DisplayNameGenerator;
@@ -24,7 +26,13 @@ import org.junit.jupiter.api.Test;
 @DisplayNameGeneration(DisplayNameGenerator.ReplaceUnderscores.class)
 class DebtPeriodSummaryIT extends ApiTestBase {
 
-    private static final String MARCH = "2099-03";
+    /** A month ahead, before the payoff plan clears any of these debts (ADR-0081). */
+    private static final YearMonth MONTH_AHEAD = YearMonth.now(ZoneOffset.UTC).plusMonths(2);
+
+    private static final String MARCH = MONTH_AHEAD.toString();
+
+    /** The month the yearly bill falls in: three months after {@link #MARCH}. */
+    private static final YearMonth DUE = MONTH_AHEAD.plusMonths(3);
 
     @Test
     void a_minimum_that_is_also_a_bill_is_counted_once() {
@@ -296,7 +304,8 @@ class DebtPeriodSummaryIT extends ApiTestBase {
         createIncome(household.owner(), "Salary", "2400.00");
         // A YEARLY bill due in June. In March its occurrence list is empty, so it adds nothing to
         // the bills term — and the debt's link to it survives, which is the trap.
-        UUID yearly = createYearlyBill(household.owner(), "Car payment", "342.00", 6);
+        UUID yearly =
+                createYearlyBill(household.owner(), "Car payment", "342.00", DUE.getMonthValue());
         createDebt(household.owner(), "Visa", "6180.00", "22.900", "185.00", null);
         createDebt(household.owner(), "Car loan", "10650.00", "6.400", "342.00", yearly);
         createDebt(household.owner(), "Nelnet", "9650.00", "4.500", "118.00", null);
@@ -314,7 +323,7 @@ class DebtPeriodSummaryIT extends ApiTestBase {
         // the headline does not move. That is the counted-once rule doing its job in both
         // directions, which is what makes it a rule rather than a subtraction that happens to
         // work this month.
-        ApiResponse june = household.owner().get("/api/periods/2099-06/summary");
+        ApiResponse june = household.owner().get("/api/periods/" + DUE + "/summary");
         assertThat(june.stringField("bills")).isEqualTo("342.0000");
         assertThat(june.stringField("debtMinimumsNotInBills")).isEqualTo("303.0000");
         assertThat(june.stringField("left")).isEqualTo("1755.0000");

@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.budgetowl.api.ApiClient;
 import com.budgetowl.api.ApiResponse;
+import com.budgetowl.api.BankPairRoutes;
 import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
@@ -30,17 +31,36 @@ class BankAccessIT extends BankTestBase {
                         "/api/bank-account-links/" + link,
                         "{\"syncFrom\":\"2026-01-01\"}"),
                 new Call("DELETE", "/api/bank-account-links/" + link, null),
+                new Call("DELETE", "/api/bank-loan-links/" + link, null),
                 new Call("DELETE", base + "/" + connection, null));
     }
 
     private static List<Call> writerCalls(UUID connection, UUID link, UUID match) {
-        return List.of(
-                new Call("POST", "/api/bank-connections/" + connection + "/sync", "{}"),
-                new Call(
-                        "POST",
-                        "/api/bank-matches/" + match + "/answer",
-                        "{\"answer\":\"SKIP\",\"matchToken\":\"x\"}"),
-                new Call("DELETE", "/api/bank-account-links/" + link + "/unreadable-rows", null));
+        List<Call> calls =
+                new java.util.ArrayList<>(
+                        List.of(
+                                new Call(
+                                        "POST",
+                                        "/api/bank-connections/" + connection + "/sync",
+                                        "{}"),
+                                new Call(
+                                        "POST",
+                                        "/api/bank-matches/" + match + "/answer",
+                                        "{\"answer\":\"SKIP\",\"matchToken\":\"x\"}"),
+                                new Call(
+                                        "DELETE",
+                                        "/api/bank-account-links/" + link + "/unreadable-rows",
+                                        null)));
+        // The matcher's writes (ADR-0082), from the one list of its routes.
+        calls.addAll(pairWrites(match));
+        return List.copyOf(calls);
+    }
+
+    private static List<Call> pairWrites(UUID id) {
+        return BankPairRoutes.everyRoute(id, id).stream()
+                .filter(BankPairRoutes.Route::write)
+                .map(route -> new Call(route.method(), route.path(), route.body()))
+                .toList();
     }
 
     private static ApiResponse send(ApiClient client, Call call) {
@@ -91,13 +111,20 @@ class BankAccessIT extends BankTestBase {
                                 "/api/bank-account-links/" + unknown,
                                 "{\"syncFrom\":\"2026-01-01\"}"),
                         new Call("DELETE", "/api/bank-account-links/" + unknown, null),
+                        new Call("DELETE", "/api/bank-loan-links/" + unknown, null),
                         new Call(
                                 "POST",
                                 "/api/bank-matches/" + unknown + "/answer",
                                 "{\"answer\":\"SKIP\",\"matchToken\":\"x\"}"),
-                        new Call("DELETE", "/api/bank-connections/" + unknown, null));
+                        new Call("DELETE", "/api/bank-connections/" + unknown, null),
+                        new Call("GET", "/api/accounts/" + unknown + "/bank-gap", null));
         for (Call call : calls) {
             assertThat(send(home.owner(), call).status()).as("%s", call).isEqualTo(404);
+        }
+        // Every matcher write names a pair or a row; dismissing skips one that is not there.
+        for (Call call : pairWrites(unknown)) {
+            int expected = call.path().endsWith("/dismiss") ? 204 : 404;
+            assertThat(send(home.owner(), call).status()).as("%s", call).isEqualTo(expected);
         }
         assertThat(FAKE.requests).isEmpty();
     }
@@ -166,10 +193,15 @@ class BankAccessIT extends BankTestBase {
 
         UUID connection = connectAndLink(phone, "b1", account);
 
-        assertThat(balance(phone, account)).isEqualByComparingTo("99.00");
+        assertThat(accountBalance(phone, account)).isEqualByComparingTo("99.00");
         assertThat(syncNow(viewerPhone, connection).status()).isEqualTo(403);
         ok(syncNow(phone, connection));
         ok(viewerPhone.get("/api/bank-matches"));
+        // Why a balance differs (#166) is read on the bearer path too, by any member.
+        ok(viewerPhone.get("/api/accounts/" + account + "/bank-gap"));
+        ok(phone.get("/api/accounts/" + account + "/bank-gap"));
+        assertThat(anonymous().get("/api/accounts/" + account + "/bank-gap").status())
+                .isEqualTo(401);
         assertThat(viewerPhone.delete("/api/bank-connections/" + connection).status())
                 .isEqualTo(403);
         assertThat(phone.delete("/api/bank-connections/" + connection).status()).isEqualTo(204);

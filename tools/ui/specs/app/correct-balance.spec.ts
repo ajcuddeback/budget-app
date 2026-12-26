@@ -1,6 +1,7 @@
 import type { Page } from '@playwright/test';
 import { mockApi } from '../../helpers/mock-api.js';
 import { expect, test } from '../../helpers/ui-test.js';
+import { openAccountMenu } from '../../helpers/account-menu.js';
 
 /**
  * Correct balance: `docs/features/accounts.md`, "Correct balance" (#133), the web half.
@@ -28,6 +29,7 @@ async function open(page: Page): Promise<void> {
 const dialog = (page: Page) => page.getByRole('dialog');
 
 async function fillSheet(page: Page): Promise<void> {
+  await openAccountMenu(page, 'Everyday Checking');
   await page.getByRole('button', { name: /^Correct balance Everyday Checking/ }).click();
   await expect(dialog(page)).toContainText('Correct the balance of Everyday Checking');
   await dialog(page).getByLabel('Balance at the bank').fill('2500');
@@ -72,6 +74,7 @@ test.describe('Correct balance, as an owner', () => {
 
   test('a balance that already matches cannot be saved', async ({ page }) => {
     await open(page);
+    await openAccountMenu(page, 'Everyday Checking');
     await page.getByRole('button', { name: /^Correct balance Everyday Checking/ }).click();
     await dialog(page).getByLabel('Balance at the bank').fill('2480.15');
     await expect(dialog(page)).toContainText('Already matches. Nothing to correct.');
@@ -92,14 +95,15 @@ test.describe('Correct balance, in the dark theme', () => {
 
 /**
  * A sign without a minus key (#147): a card is asked what is owed, as the bank shows it, and any
- * other account has In the black / Overdrawn beside the figure. Both themes, both viewports.
+ * other account has Money in it / Below zero (overdrawn) beside the figure. Both themes, both viewports.
  */
 async function signs(page: Page, ui: Parameters<Parameters<typeof test>[2]>[0]['ui'], tag: string) {
   await open(page);
+  await openAccountMenu(page, 'Travel Card');
   await page.getByRole('button', { name: /^Correct balance Travel Card/ }).click();
   await expect(dialog(page)).toContainText('Correct the balance of Travel Card');
-  const owed = dialog(page).getByRole('radiogroup', { name: 'Owed or in credit' });
-  await expect(owed.getByRole('radio', { name: 'Owed', exact: true })).toBeChecked();
+  const owed = dialog(page).getByRole('radiogroup', { name: 'Who owes whom' });
+  await expect(owed.getByRole('radio', { name: 'I owe this', exact: true })).toBeChecked();
   const preview = page.waitForRequest(
     (request) =>
       request.url().endsWith('/balance-corrections/preview') &&
@@ -114,10 +118,11 @@ async function signs(page: Page, ui: Parameters<Parameters<typeof test>[2]>[0]['
   await ui.noOverflow();
   await dialog(page).getByRole('button', { name: 'Cancel' }).click();
 
+  await openAccountMenu(page, 'Everyday Checking');
   await page.getByRole('button', { name: /^Correct balance Everyday Checking/ }).click();
-  const side = dialog(page).getByRole('radiogroup', { name: 'In the black or overdrawn' });
-  await expect(side.getByRole('radio', { name: 'In the black' })).toBeChecked();
-  await side.getByRole('radio', { name: 'Overdrawn' }).check();
+  const side = dialog(page).getByRole('radiogroup', { name: 'Money in it or below zero' });
+  await expect(side.getByRole('radio', { name: 'Money in it' })).toBeChecked();
+  await side.getByRole('radio', { name: 'Below zero (overdrawn)' }).check();
   const overdrawn = page.waitForRequest(
     (request) =>
       request.url().endsWith('/balance-corrections/preview') &&
@@ -151,11 +156,13 @@ test.describe('Correct balance, as a viewer and on an older server', () => {
     await open(page);
     await expect(page.getByRole('heading', { name: 'Accounts', level: 1 })).toBeVisible();
     await expect(page.getByRole('button', { name: /Correct balance/ })).toHaveCount(0);
+    await expect(page.locator('summary').filter({ hasText: 'More actions' })).toHaveCount(0);
   });
 
   test('says so in words when the server has no such route', async ({ page, ui }) => {
     await mockApi(page, { session: 'owner', balanceCorrection: 'unsupported' });
     await open(page);
+    await openAccountMenu(page, 'Everyday Checking');
     await page.getByRole('button', { name: /^Correct balance Everyday Checking/ }).click();
     await dialog(page).getByLabel('Balance at the bank').fill('2500');
     await expect(dialog(page).getByRole('alert')).toBeVisible();

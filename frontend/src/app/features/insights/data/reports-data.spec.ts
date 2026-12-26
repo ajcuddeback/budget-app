@@ -100,6 +100,20 @@ describe('ReportsService', () => {
 
   afterEach(() => http.verify());
 
+  it('sends tagId to both reports and the CSV only when a tag is chosen (#96)', () => {
+    service.incomeAndSpending('2025-09', '2026-08', 'g1').subscribe();
+    service.spendingByCategory('2026-07', '2026-07', 'g1').subscribe();
+    service.csv('spending-by-category', '2026-07', '2026-07', 'g1').subscribe();
+    const tagged = http.match((r) => r.url.startsWith('/api/reports/'));
+    expect(tagged.map((r) => r.request.params.get('tagId'))).toEqual(['g1', 'g1', 'g1']);
+    tagged.forEach((r) => r.flush(null));
+
+    service.incomeAndSpending('2025-09', '2026-08').subscribe();
+    const plain = http.expectOne((r) => r.url === '/api/reports/income-and-spending');
+    expect(plain.request.params.has('tagId')).toBe(false);
+    plain.flush(null);
+  });
+
   it('asks for income and spending with both periods, and keeps every amount a string', async () => {
     const report = firstValueFrom(service.incomeAndSpending('2025-09', '2026-08'));
 

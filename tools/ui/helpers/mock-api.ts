@@ -63,6 +63,8 @@ import {
   DEMO_REPORTS,
   DEMO_REPORT_STATES,
   DEMO_PERIOD_SUMMARY_OVERSPENT,
+  DEMO_RECORDED_DEPOSIT,
+  DEMO_RECORDED_PAYMENT,
 } from '../fixtures/demo-data.js';
 import { DEBT_API } from '../fixtures/debt-api.generated.js';
 import { createPlannerMock, type PlannerMode } from '../fixtures/planner.js';
@@ -92,7 +94,13 @@ import {
 } from '../fixtures/pay-a-card.js';
 import { ASSET_API } from '../fixtures/asset-api.generated.js';
 import { type AdviceMode, demoAdvice } from '../fixtures/advice.js';
+import {
+  DEMO_BILL_MATCHES,
+  DEMO_STATEMENT_NAMES,
+  DEMO_STATEMENT_PREVIEW,
+} from '../fixtures/bill-matches.js';
 import { DEMO_CASH_BACK, DEMO_CASH_BACK_REPORT } from '../fixtures/cash-back.js';
+import { DEMO_MOVE_ADDED, DEMO_MOVES } from '../fixtures/moves.js';
 import {
   DEMO_BILL_SUGGESTIONS,
   DEMO_IMPORT_RULED,
@@ -140,6 +148,24 @@ import { CHECK_IN_API } from '../fixtures/check-in-api.generated.js';
 
 /** A generated response by its key, or undefined. The keys are built at run time from a request. */
 const generated = (key: string): unknown => (DEBT_API as Record<string, unknown>)[key];
+
+/**
+ * The categories a ledger row is filed under (#96, rule 18), as the server's
+ * `transaction_category_lines` view reads them: a split row's lines, or the row's own category as
+ * its one line.
+ */
+function categoryLinesOf(row: {
+  categoryId: string | null;
+}): readonly { categoryId: string | null }[] {
+  return 'splits' in row && Array.isArray(row.splits) && row.splits.length > 0
+    ? row.splits
+    : [{ categoryId: row.categoryId }];
+}
+
+/** A ledger row's tags (#96); a fixture row without any has none. */
+function tagsOfRow(row: object): readonly { id: string }[] {
+  return 'tags' in row && Array.isArray(row.tags) ? row.tags : [];
+}
 
 /** A two-place amount string as whole cents, so the mock never puts money through a double. */
 function cents(amount: string): bigint {
@@ -501,6 +527,10 @@ export type AdminSettingsState = {
   notificationsConfigured: boolean;
   /** Calendar links (ADR-0075). Off ends every member's link. */
   calendarFeedsEnabled: boolean;
+  /** Bank connections (ADR-0077). Off keeps every connection; on needs a usable key. */
+  bankConnectionsEnabled: boolean;
+  /** Whether the server has a usable connections key. Never the key. */
+  bankConnectionsConfigured: boolean;
   /** The zone "today" is read in; null until the administrator's browser or they choose one. */
   timeZone: string | null;
   updatedAt: string;
@@ -595,6 +625,14 @@ export type MockOptions = {
    */
   planForm?: 'demo' | 'unsupported';
   /**
+   * A transaction already recorded that Mark paid and Received offer first (#115). `suggest` adds
+   * a payment named as the bill to every bill's `transaction-candidates` and the Northwind deposit
+   * to every paycheck's `deposit-candidates`, each with `suggestedBy`. Default: the same lists with
+   * nothing flagged, so Mark paid is one tap as before. `unsupported` answers `deposit-candidates`
+   * 404 `request-rejected`, as a server a release behind does; the client then reads the ledger.
+   */
+  recorded?: 'plain' | 'suggest' | 'unsupported';
+  /**
    * Adjusts the bills `GET /api/bills` returns, for a user-guide shot that needs a state the demo
    * household is not in (a bill with a remembered account, a payment recorded with no transaction).
    * Called on a copy, once per request; never used by the default captures.
@@ -644,12 +682,25 @@ export type MockOptions = {
    */
   cashBack?: 'demo' | 'unsupported';
   /**
+   * Money moved to and from an investment (#161). `unsupported` (default) answers its routes with
+   * 404, as a server a release behind does, so every other capture is what it was; `demo` has the
+   * brokerage's two moves and its growth line (`fixtures/moves.ts`), stateful per page.
+   */
+  moves?: 'demo' | 'unsupported';
+  /**
    * Rules (#97) and "Looks like a bill" (#98). `unsupported` (default) answers their routes with
    * 404, as a server a release behind does, so every other capture is what it was; `demo` has
    * three rules, two steady charges and an import preview with two rows a rule files
    * (`fixtures/rules.ts`), stateful per page.
    */
   rules?: 'demo' | 'unsupported';
+  /**
+   * A bill's statement names and what they marked or ask (#163). `unsupported` (default) answers
+   * their routes with 404, as a server a release behind does, so every other capture is what it
+   * was; `demo` has two marks, one question and Phone's statement name (`fixtures/bill-matches.ts`),
+   * stateful per page: Undo, Done, Mark paid and Not this bill move them.
+   */
+  billMatches?: 'demo' | 'unsupported';
   /**
    * Credit limits and usage (#64, #31). `unsupported` (default) sends no `usage` on the card's
    * page and answers `/api/card-usage` with 404, as a server a release behind does, so every other
@@ -998,7 +1049,37 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
   const card = structuredClone(DEMO_CARD);
   /** The Travel Card's cash back, moved by Record cash back, Undo and the rate. */
   const cashBackMode = options.cashBack ?? 'unsupported';
+  const movesMode = options.moves ?? 'unsupported';
+  const moves = structuredClone(DEMO_MOVES) as typeof DEMO_MOVES;
+  // As the server sums them (ADR-0079): what went in and came out after the range's first day; the
+  // cash line moves with each, so the value follows and the growth stays what the market did.
+  // Ten-thousandths as BigInt, never a float.
+  const units = (text: string) => {
+    const [whole, part = ''] = text.split('.');
+    return BigInt(whole) * 10000n + BigInt((part + '0000').slice(0, 4));
+  };
+  const text4 = (value: bigint) => {
+    const sign = value < 0n ? '-' : '';
+    const abs = value < 0n ? -value : value;
+    return `${sign}${abs / 10000n}.${(abs % 10000n).toString().padStart(4, '0')}`;
+  };
+  const resumMoves = () => {
+    const counted = moves.moves.filter((one) => one.date > moves.from);
+    const sum = (kind: string) =>
+      counted.filter((one) => one.kind === kind).reduce((all, one) => all + units(one.amount), 0n);
+    const putIn = sum('CONTRIBUTION');
+    const takenOut = sum('WITHDRAWAL');
+    const net = putIn - takenOut - (units(DEMO_MOVES.putIn) - units(DEMO_MOVES.takenOut));
+    const valueAtEnd = units(DEMO_MOVES.valueAtEnd) + net;
+    moves.putIn = text4(putIn);
+    moves.takenOut = text4(takenOut);
+    moves.valueAtEnd = text4(valueAtEnd);
+    moves.growth = text4(valueAtEnd - units(moves.valueAtStart) - (putIn - takenOut));
+  };
   const rulesMode = options.rules ?? 'unsupported';
+  const billMatchesMode = options.billMatches ?? 'unsupported';
+  let billMatches = structuredClone(DEMO_BILL_MATCHES);
+  const statementNames = structuredClone(DEMO_STATEMENT_NAMES);
   let rules = structuredClone(DEMO_RULES) as Record<string, unknown>[];
   let billSuggestions = structuredClone(DEMO_BILL_SUGGESTIONS) as Record<string, unknown>[];
   const rulesPage = () => ({
@@ -1049,6 +1130,8 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
   };
   /** Correct balance: the rows recorded in this run, newest first, and each account's balance. */
   const corrections: Record<string, unknown>[] = [];
+  /** The date of each transaction a candidates list offered, so linking one paid it that day. */
+  const offeredDates = new Map<string, string>();
   const correctedBalance = new Map<string, bigint>();
   /** Over by and tips: the tips this page has dismissed. */
   const dismissedTips = new Set<string>();
@@ -1152,6 +1235,7 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
       'vinLookupEnabled',
       'notificationsEnabled',
       'calendarFeedsEnabled',
+      'bankConnectionsEnabled',
     ] as const) {
       if (typeof sent[flag] === 'boolean') adminSettings[flag] = sent[flag];
     }
@@ -1302,6 +1386,75 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
     if (at === 'POST /api/notification-settings/test') {
       Object.assign(notificationSettings, { lastSuccessAt: SETTINGS_SAVED_AT });
       return json(route, 200, { delivered: true, failure: null, status: null });
+    }
+
+    // ---- statement names (#163) ---------------------------------------------------------------
+    if (
+      /^\/api\/(bill-matches|statement-names)(\/|$)/.test(url.pathname) ||
+      /^\/api\/bills\/[^/]+\/statement-names$/.test(url.pathname)
+    ) {
+      if (billMatchesMode === 'unsupported') {
+        return json(
+          route,
+          404,
+          { status: 404, code: 'request-rejected', title: 'Request rejected' },
+          'application/problem+json',
+        );
+      }
+      if (session === 'viewer' && method !== 'GET' && !url.pathname.endsWith('/preview')) {
+        return json(
+          route,
+          403,
+          { status: 403, code: 'read-only-role', title: 'Read-only role' },
+          'application/problem+json',
+        );
+      }
+      if (at === 'GET /api/bill-matches') return json(route, 200, billMatches);
+      if (at === 'POST /api/statement-names/preview')
+        return json(route, 200, DEMO_STATEMENT_PREVIEW);
+      const named = /^\/api\/bills\/([^/]+)\/statement-names$/.exec(url.pathname);
+      if (named && method === 'GET') {
+        return json(route, 200, { names: statementNames[named[1]] ?? [] });
+      }
+      if (named && method === 'PUT') {
+        const sent = (field('names') as Record<string, unknown>[] | undefined) ?? [];
+        statementNames[named[1]] = sent.map((one, index) => ({
+          id: `name-new-${index + 1}`,
+          accountId: null,
+          accountName: null,
+          ...one,
+        }));
+        return json(route, 200, { names: statementNames[named[1]] });
+      }
+      if (named && method === 'POST') {
+        return json(route, 201, {
+          name: {
+            id: 'name-new',
+            matchKind: 'EXACT',
+            matchText: field('matchText'),
+            accountId: null,
+            accountName: null,
+          },
+          decided: 'MARKED',
+        });
+      }
+      const answered = /^\/api\/bill-matches\/([^/]+)\/(undo|mark-paid|not-this-bill)$/.exec(
+        url.pathname,
+      );
+      if (answered) {
+        billMatches = {
+          ...billMatches,
+          marked: billMatches.marked.filter((one) => one.id !== answered[1]),
+          asks: billMatches.asks.filter((one) => one.id !== answered[1]),
+        };
+        billMatches.asksTotal = billMatches.asks.length;
+        return route.fulfill({ status: 204 });
+      }
+      if (at === 'POST /api/bill-matches/reviewed') {
+        billMatches = { ...billMatches, marked: [] };
+        return route.fulfill({ status: 204 });
+      }
+      return problem(route, DEMO_PROBLEMS.notFound);
     }
 
     // ---- rules (#97) and "Looks like a bill" (#98) --------------------------------------------
@@ -1553,6 +1706,10 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
           !usableIssuer(field('oidcIssuerUri') as string)
         ) {
           return problem(route, DEMO_PROBLEMS.invalidIssuerUri);
+        }
+        // On needs a usable key, as `AdminService` refuses it (ADR-0077).
+        if (field('bankConnectionsEnabled') === true && !adminSettings.bankConnectionsConfigured) {
+          return problem(route, DEMO_PROBLEMS.bankConnectionsNoKey);
         }
         applySettingsPatch(
           typeof body === 'object' && body !== null ? (body as Record<string, unknown>) : {},
@@ -2045,6 +2202,7 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
       const from = url.searchParams.get('from');
       const to = url.searchParams.get('to');
       const search = (url.searchParams.get('search') ?? '').toLowerCase();
+      const tagId = url.searchParams.get('tagId');
 
       // A recorded correction has the fixture rows' shape; the cast keeps their field types.
       const rows = [
@@ -2054,8 +2212,13 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
         if (accountId && one.accountId !== accountId) return false;
         // Transfers have no category and never will: moving money between your own accounts is
         // neither income nor spending, so they stay out of the work queue (the server agrees).
-        if (uncategorised && (one.categoryId !== null || one.transfer)) return false;
-        if (categoryId && one.categoryId !== categoryId) return false;
+        // A split row's lines are its categories (#96, rule 18): it needs one when a line has
+        // none, and a category filter finds it by any line.
+        const lines = categoryLinesOf(one);
+        const needs = lines.some((line) => line.categoryId === null);
+        if (uncategorised && (!needs || one.transfer)) return false;
+        if (categoryId && !lines.some((line) => line.categoryId === categoryId)) return false;
+        if (tagId && !tagsOfRow(one).some((tag) => tag.id === tagId)) return false;
         if (from && one.date < from) return false;
         if (to && one.date > to) return false;
         if (search) {
@@ -2073,10 +2236,22 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
           ? rows.reduce((sum, one) => sum + Number(one.amount), 0).toFixed(2)
           : null;
 
+      // With a tag, the server also sums every matching row, in cents here so no double is used.
+      const tagTotals = tagId
+        ? {
+            tagTotal:
+              currencies.size === 1
+                ? fromCents(rows.reduce((sum, one) => sum + cents(one.amount), 0n))
+                : null,
+            tagTotalCurrency: currencies.size === 1 ? [...currencies][0] : null,
+          }
+        : {};
+
       return json(route, 200, {
         content: rows,
         pageTotal: total,
         pageTotalCurrency: currencies.size === 1 ? [...currencies][0] : null,
+        ...tagTotals,
         page: 0,
         size: 50,
         totalElements: rows.length,
@@ -2307,14 +2482,81 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
         daysFromDue: days,
       });
       const accountId = url.searchParams.get('accountId');
+      const bill = DEMO_BILLS.find((one) => one.id === billPicks[1]);
       const all = [
-        pick('txn-5001', -2, '-186.00', 'Greenfield Market', 'Everyday Checking'),
-        pick('txn-5002', 3, '-41.20', 'Corner Kitchen', 'Travel Card'),
+        ...(options.recorded === 'suggest' && bill
+          ? [
+              {
+                ...DEMO_RECORDED_PAYMENT,
+                date: near(DEMO_RECORDED_PAYMENT.daysFromDue),
+                amount: `-${bill.expectedAmount.replace(/(\.\d\d)00$/, '$1')}`,
+                payeeName: bill.name,
+              },
+            ]
+          : []),
+        {
+          ...pick('txn-5001', -2, '-186.00', 'Greenfield Market', 'Everyday Checking'),
+          suggestedBy: null,
+        },
+        { ...pick('txn-5002', 3, '-41.20', 'Corner Kitchen', 'Travel Card'), suggestedBy: null },
       ];
+      all.forEach((one) => offeredDates.set(one.id, one.date));
       return json(route, 200, {
         currency: 'USD',
         transactions: all.filter((one) => !accountId || one.accountId === accountId),
         truncated: false,
+      });
+    }
+    // "Use a deposit already recorded" (#115): unowned money in within 14 days, nearest first.
+    const depositPicks = /^\/api\/income\/([^/]+)\/paychecks\/([^/]+)\/deposit-candidates$/.exec(
+      url.pathname,
+    );
+    if (depositPicks && method === 'GET') {
+      if (options.recorded === 'unsupported') {
+        return json(route, 404, {
+          type: 'https://budgetowl.app/errors/request-rejected',
+          title: 'Request rejected',
+          status: 404,
+          code: 'request-rejected',
+          correlationId: 'demo0000000000000000000000000098',
+        });
+      }
+      const payDate = depositPicks[2];
+      const accountId = url.searchParams.get('accountId');
+      const daysFrom = (date: string): number =>
+        Math.round(
+          (Date.parse(`${date}T00:00:00Z`) - Date.parse(`${payDate}T00:00:00Z`)) / 86_400_000,
+        );
+      const ledger = DEMO_TRANSACTIONS.filter(
+        (row) =>
+          !row.amount.startsWith('-') &&
+          !row.transfer &&
+          !('bill' in row && row.bill) &&
+          !('income' in row && row.income) &&
+          Math.abs(daysFrom(row.date)) <= 14,
+      ).map((row) => ({
+        id: row.id,
+        accountId: row.accountId,
+        accountName: row.accountName,
+        date: row.date,
+        amount: row.amount,
+        currency: row.currency,
+        payeeName: row.payeeName,
+        daysFromDue: daysFrom(row.date),
+        suggestedBy: null,
+      }));
+      const rows = [
+        ...(options.recorded === 'suggest' ? [{ ...DEMO_RECORDED_DEPOSIT, date: payDate }] : []),
+        ...ledger,
+      ]
+        .filter((row) => !accountId || row.accountId === accountId)
+        .sort((a, b) => Math.abs(a.daysFromDue) - Math.abs(b.daysFromDue));
+      return json(route, 200, {
+        currency: 'USD',
+        transactions: rows,
+        truncated: false,
+        debtPrompt: false,
+        existingPayment: null,
       });
     }
     const planPath = /^\/api\/transactions\/([^/]+)\/plan-(candidates|link)$/.exec(url.pathname);
@@ -2702,7 +2944,14 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
         expectedAmount: bill.expectedAmount,
         status,
         actualAmount,
-        paidDate: paid ? (field('paidDate') ?? dueDate) : null,
+        // Linked, the server dates the payment by the transaction (PlanLinkIT), not by the tap.
+        paidDate: !paid
+          ? null
+          : linkedId !== null
+            ? (offeredDates.get(linkedId) ??
+              DEMO_TRANSACTIONS.find((one) => one.id === linkedId)?.date ??
+              dueDate)
+            : (field('paidDate') ?? dueDate),
         transactionId: paidFrom ? 'txn-0098' : linkedId,
         paidFromAccountId: paidFrom?.id ?? null,
         paidFromAccountName: paidFrom?.name ?? null,
@@ -3417,7 +3666,7 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
       if (!metalEntries.has(holding)) {
         return json(route, 404, DEMO_PROBLEMS.notFound, 'application/problem+json');
       }
-      const negative = (date: string) =>
+      const negative = ({ negativeOn: date, short }: { negativeOn: string; short: string }) =>
         json(
           route,
           400,
@@ -3426,7 +3675,7 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
             title: 'Metal quantity would be negative',
             status: 400,
             code: 'metal-quantity-negative',
-            params: { field: 'quantity', date },
+            params: { field: 'quantity', date, short },
             correlationId: 'demo0000000000000000000000000002',
           },
           'application/problem+json',
@@ -3454,7 +3703,7 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
             typeof field('fromAccountId') === 'string' ? String(field('fromAccountId')) : undefined,
         });
         return 'negativeOn' in recorded
-          ? negative(recorded.negativeOn)
+          ? negative(recorded)
           : json(route, 201, { ...recorded.entry, holdingQuantity: recorded.holdingQuantity });
       }
       if (method === 'PATCH' && entryId !== undefined) {
@@ -3477,7 +3726,7 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
       }
       if (method === 'DELETE' && entryId !== undefined) {
         const refused = metalEntries.remove(holding, entryId);
-        return refused ? negative(refused.negativeOn) : route.fulfill({ status: 204 });
+        return refused ? negative(refused) : route.fulfill({ status: 204 });
       }
     }
     // ---- sell an asset, or undo the sale of a non-metal one (#103) -----------------------------
@@ -3526,6 +3775,7 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
             return refuse(400, 'metal-quantity-negative', {
               field: 'quantity',
               date: sold.negativeOn,
+              short: sold.short,
             });
           }
           return json(route, 200, {
@@ -3577,6 +3827,45 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
           return refuse(409, 'asset-not-sold');
         }
         assetSales.undo(soldId);
+        return route.fulfill({ status: 204 });
+      }
+    }
+    // ---- money moved to and from an investment (#161) ---------------------------------------
+    const movesPath = /^\/api\/assets\/([^/]+)\/moves(?:\/([^/]+))?$/.exec(url.pathname);
+    const rowMovePath = /^\/api\/transactions\/([^/]+)\/investment-move$/.exec(url.pathname);
+    if (movesPath || rowMovePath) {
+      if (movesMode === 'unsupported') {
+        return json(route, 404, DEMO_PROBLEMS.notFound, 'application/problem+json');
+      }
+      if (rowMovePath) {
+        return method === 'DELETE'
+          ? route.fulfill({ status: 204 })
+          : json(route, 200, { ...DEMO_MOVE_ADDED, id: 'mov-row', recordedTransaction: false });
+      }
+      if (method === 'GET') {
+        return json(route, 200, moves);
+      }
+      if (method === 'POST') {
+        const contribution = field('kind') === 'CONTRIBUTION';
+        const account = DEMO_ACCOUNTS.find((one) => one.id === field('accountId'));
+        const recorded = {
+          ...DEMO_MOVE_ADDED,
+          id: `mov-new-${moves.moves.length + 1}`,
+          kind: contribution ? 'CONTRIBUTION' : 'WITHDRAWAL',
+          date: String(field('date') ?? '2026-08-20'),
+          amount: String(field('amount') ?? '0'),
+          accountId: account?.id ?? 'acc-0001',
+          accountName: account?.name ?? 'Everyday Checking',
+        };
+        moves.moves = [recorded, ...moves.moves];
+        moves.count = moves.moves.length;
+        resumMoves();
+        return json(route, 201, recorded);
+      }
+      if (method === 'DELETE') {
+        moves.moves = moves.moves.filter((one) => one.id !== movesPath![2]);
+        moves.count = moves.moves.length;
+        resumMoves();
         return route.fulfill({ status: 204 });
       }
     }

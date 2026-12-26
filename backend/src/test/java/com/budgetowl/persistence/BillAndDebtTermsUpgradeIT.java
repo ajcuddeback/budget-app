@@ -30,7 +30,7 @@ import org.testcontainers.containers.PostgreSQLContainer;
 @DisplayNameGeneration(DisplayNameGenerator.ReplaceUnderscores.class)
 class BillAndDebtTermsUpgradeIT {
 
-    private static final PostgreSQLContainer<?> POSTGRES = PayoffPlanExtraUpgradeIT.container();
+    private static final PostgreSQLContainer<?> POSTGRES = UpgradeDatabase.container();
 
     private static final UUID OWNER = UUID.fromString("00000000-0000-0000-0000-0000000000a1");
     private static final UUID DEMO = UUID.fromString("00000000-0000-0000-0000-0000000000b1");
@@ -44,14 +44,13 @@ class BillAndDebtTermsUpgradeIT {
 
     static {
         POSTGRES.start();
-        PayoffPlanExtraUpgradeIT.migrate(POSTGRES, "48");
-        try (Connection owner = PayoffPlanExtraUpgradeIT.connect(POSTGRES)) {
+        UpgradeDatabase.migrate(POSTGRES, "48");
+        try (Connection owner = UpgradeDatabase.connect(POSTGRES)) {
             owner.setAutoCommit(false);
-            PayoffPlanExtraUpgradeIT.household(owner, OWNER, "ada@example.com", DEMO, "Demo");
+            UpgradeDatabase.household(owner, OWNER, "ada@example.com", DEMO, "Demo");
             // One household per instance is a unique index; a second is seeded around it.
-            PayoffPlanExtraUpgradeIT.update(owner, "DROP INDEX IF EXISTS uq_households_singleton");
-            PayoffPlanExtraUpgradeIT.household(
-                    owner, OTHER_OWNER, "grace@example.com", OTHER, "Other");
+            UpgradeDatabase.update(owner, "DROP INDEX IF EXISTS uq_households_singleton");
+            UpgradeDatabase.household(owner, OTHER_OWNER, "grace@example.com", OTHER, "Other");
             UUID mortgageBill = bill(owner, DEMO, "Mortgage payment", "2100.00", false, null, true);
             bill(owner, DEMO, "Rent", "1450.00", false, null, true);
             bill(owner, DEMO, "Electricity", "120.00", true, "22.00", true);
@@ -83,7 +82,7 @@ class BillAndDebtTermsUpgradeIT {
                             null,
                             mortgageBill,
                             "600.00");
-            PayoffPlanExtraUpgradeIT.update(
+            UpgradeDatabase.update(
                     owner,
                     "UPDATE debts SET insurance_per_payment = 20.00, fees_per_payment = 5.00,"
                             + " extra_per_month = 100.00, original_term_months = 360,"
@@ -101,7 +100,7 @@ class BillAndDebtTermsUpgradeIT {
                             null,
                             null,
                             null);
-            PayoffPlanExtraUpgradeIT.update(
+            UpgradeDatabase.update(
                     owner, "UPDATE debts SET archived = true WHERE id = ?", archived);
             UUID settled =
                     debt(
@@ -115,7 +114,7 @@ class BillAndDebtTermsUpgradeIT {
                             null,
                             null,
                             null);
-            PayoffPlanExtraUpgradeIT.update(
+            UpgradeDatabase.update(
                     owner, "UPDATE debts SET paid_off_at = now() WHERE id = ?", settled);
             debt(
                     owner,
@@ -129,7 +128,7 @@ class BillAndDebtTermsUpgradeIT {
                     null,
                     null);
             // A mark the previous release left, from a day: the migration replaces it with "all".
-            PayoffPlanExtraUpgradeIT.update(
+            UpgradeDatabase.update(
                     owner,
                     "INSERT INTO net_worth_dirty (household_id, from_day, marked_at)"
                             + " VALUES (?, DATE '2026-05-01', now())",
@@ -143,13 +142,13 @@ class BillAndDebtTermsUpgradeIT {
         } catch (SQLException e) {
             throw new IllegalStateException("could not seed the V48 database", e);
         }
-        PayoffPlanExtraUpgradeIT.migrate(POSTGRES, "49");
+        UpgradeDatabase.migrate(POSTGRES, "49");
     }
 
     @Test
     void every_bill_and_debt_has_exactly_one_undated_row_from_its_own_columns()
             throws SQLException {
-        try (Connection connection = PayoffPlanExtraUpgradeIT.connect(POSTGRES)) {
+        try (Connection connection = UpgradeDatabase.connect(POSTGRES)) {
             assertThat(bills).isEqualTo(5);
             assertThat(debts).isEqualTo(6);
             assertThat(count(connection, "bill_terms")).isEqualTo(bills);
@@ -211,7 +210,7 @@ class BillAndDebtTermsUpgradeIT {
 
     @Test
     void nothing_that_existed_changes_meaning() throws SQLException {
-        try (Connection connection = PayoffPlanExtraUpgradeIT.connect(POSTGRES)) {
+        try (Connection connection = UpgradeDatabase.connect(POSTGRES)) {
             assertThat(fingerprint(connection, "bills"))
                     .as("every bill column, byte for byte")
                     .isEqualTo(billsBefore);
@@ -233,7 +232,7 @@ class BillAndDebtTermsUpgradeIT {
     @Test
     void every_household_is_marked_for_a_full_rebuild_and_a_mark_it_had_is_widened()
             throws SQLException {
-        try (Connection connection = PayoffPlanExtraUpgradeIT.connect(POSTGRES)) {
+        try (Connection connection = UpgradeDatabase.connect(POSTGRES)) {
             assertThat(scalar(connection, "SELECT count(*) FROM net_worth_dirty")).isEqualTo(2);
             assertThat(
                             scalar(
@@ -256,7 +255,7 @@ class BillAndDebtTermsUpgradeIT {
             boolean active)
             throws SQLException {
         UUID id = UUID.randomUUID();
-        PayoffPlanExtraUpgradeIT.update(
+        UpgradeDatabase.update(
                 owner,
                 "INSERT INTO bills (id, household_id, name, expected_amount, schedule, day_of_month,"
                         + " amount_varies, tolerance, active) VALUES (?, ?, ?, ?::numeric,"
@@ -284,7 +283,7 @@ class BillAndDebtTermsUpgradeIT {
             String escrow)
             throws SQLException {
         UUID id = UUID.randomUUID();
-        PayoffPlanExtraUpgradeIT.update(
+        UpgradeDatabase.update(
                 owner,
                 "INSERT INTO debts (id, household_id, name, kind, type, currency, apr,"
                         + " minimum_payment, payment, months_left, bill_id, escrow_per_payment,"

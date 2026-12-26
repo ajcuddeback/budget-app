@@ -343,9 +343,12 @@ public class InvestmentBankService {
         MetalEntryKind kind = difference.signum() > 0 ? MetalEntryKind.BOUGHT : MetalEntryKind.SOLD;
         InvestmentEntry entry =
                 InvestmentEntry.of(position, kind, day, difference.abs(), InvestmentSource.BANK);
+        if (movements.isEmpty() && kind == MetalEntryKind.BOUGHT) {
+            entry.asOpening();
+        }
         movements.add(entry.movement());
         BigDecimal total = MetalMovements.total(movements);
-        if (MetalMovements.firstNegativeDate(movements).isPresent()
+        if (MetalMovements.firstShortfall(movements).isPresent()
                 || total.compareTo(InvestmentPosition.MAXIMUM_QUANTITY) >= 0) {
             return false;
         }

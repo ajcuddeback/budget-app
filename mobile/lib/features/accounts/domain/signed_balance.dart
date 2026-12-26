@@ -8,7 +8,7 @@
 ///
 /// **A card is asked what is owed**, as the bank shows it: owing 523.10 is stored as `-523.10`,
 /// the ledger's sign for a card. Being in credit is the other side. **Any other account** is
-/// asked what it holds: in the black is positive, overdrawn negative.
+/// asked what it holds: money in it is positive, below zero negative.
 ///
 /// Nothing here parses an amount. The figure stays the string that was typed; only its sign moves.
 library;

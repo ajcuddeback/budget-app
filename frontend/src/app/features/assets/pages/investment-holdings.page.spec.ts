@@ -120,7 +120,12 @@ describe('InvestmentHoldingsPage', () => {
   };
 
   async function render(
-    options: { role?: HouseholdRole; asset?: Asset; holdings?: Holdings | Error } = {},
+    options: {
+      role?: HouseholdRole;
+      asset?: Asset;
+      holdings?: Holdings | Error;
+      openingSource?: 'MANUAL' | 'BANK';
+    } = {},
   ): Promise<ComponentFixture<InvestmentHoldingsPage>> {
     for (const fn of [assetsService.list, ...Object.values(investments)]) {
       fn.mockReset();
@@ -145,7 +150,8 @@ describe('InvestmentHoldingsPage', () => {
             kind: 'BOUGHT',
             date: '2026-06-03',
             quantity: '2.50000000',
-            source: 'MANUAL',
+            source: 'BANK',
+            opening: false,
             createdAt: '2026-06-03T09:00:00Z',
           },
           {
@@ -153,7 +159,8 @@ describe('InvestmentHoldingsPage', () => {
             kind: 'BOUGHT',
             date: '2026-03-02',
             quantity: '37.50000000',
-            source: 'BANK',
+            source: options.openingSource ?? 'MANUAL',
+            opening: true,
             createdAt: '2026-03-02T09:00:00Z',
           },
         ],
@@ -289,6 +296,73 @@ describe('InvestmentHoldingsPage', () => {
       quantity: '1',
     });
     expect(text(fixture)).toContain('No money moves');
+  });
+
+  it('shows the entry a holding was added with as owned before its date, with what was held', async () => {
+    const fixture = await render();
+
+    buttonNamed(root(fixture), /Details\s*VTI/).click();
+    await settle(fixture);
+
+    expect(text(fixture)).toContain('Owned before Mar 2, 2026');
+    expect(text(fixture)).toContain('37.5 shares');
+    expect(text(fixture)).not.toContain('Bought 37.5');
+    expect(
+      buttonNamed(root(fixture), /Delete\s*VTI, Owned before Mar 2, 2026, 37\.5 shares/),
+    ).toBeTruthy();
+  });
+
+  it('says a bank-kept opening entry came from the bank, as every bank entry does (#90)', async () => {
+    const fixture = await render({ openingSource: 'BANK' });
+
+    buttonNamed(root(fixture), /Details\s*VTI/).click();
+    await settle(fixture);
+
+    expect(text(fixture)).toContain('Owned before Mar 2, 2026');
+    expect(text(fixture)).toContain('37.5 shares · from your bank');
+    expect(text(fixture)).toContain('Jun 3, 2026 · from your bank');
+  });
+
+  it('says how many shares an entry would leave it short, and on which day (#90)', async () => {
+    const fixture = await render();
+    investments.addEntry.mockReturnValue(
+      throwError(() =>
+        apiError(400, 'investment-quantity-negative', {
+          field: 'quantity',
+          date: '2026-01-01',
+          short: '3.5',
+        }),
+      ),
+    );
+
+    buttonNamed(root(fixture), /Details\s*VTI/).click();
+    await settle(fixture);
+    type(root(fixture), '#entry-quantity-pos-0001', '500');
+    buttonNamed(root(fixture), /^\s*Add\s*$/).click();
+    await settle(fixture);
+
+    expect(text(fixture)).toContain('You’d be 3.5 shares short on Jan 1, 2026.');
+  });
+
+  it('says a cash shortfall as an amount of money', async () => {
+    const fixture = await render();
+    investments.addEntry.mockReturnValue(
+      throwError(() =>
+        apiError(400, 'investment-quantity-negative', {
+          field: 'quantity',
+          date: '2026-01-01',
+          short: '40',
+        }),
+      ),
+    );
+
+    buttonNamed(root(fixture), /Details\s*Cash/).click();
+    await settle(fixture);
+    type(root(fixture), '#entry-quantity-pos-0004', '5000');
+    buttonNamed(root(fixture), /^\s*Add\s*$/).click();
+    await settle(fixture);
+
+    expect(text(fixture)).toContain('You’d be $40.00 short on Jan 1, 2026.');
   });
 
   it('says the refusal when an entry would sell what was not held', async () => {

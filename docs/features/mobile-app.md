@@ -203,10 +203,17 @@ The one new API route. Public, so the app can identify a server before anyone si
 Each screen follows its feature doc and the design's 390-wide artboards. Bottom navigation holds
 **Home, Transactions, Budget, Accounts, More**, and sign-in lands on Home (`dashboard.md`, Phone).
 *More* lists **Check-in** first (`/more/check-in`; Home's card is its everyday way in), then the
-rest in the web's order: Debt plan, Goals, Assets, Net worth, Envelopes, Categories, Insights, Import,
-Household, Devices, Preferences, and Admin for an instance administrator, then About: this app's
+rest in the web's order: Debt plan, Goals, Assets, Envelopes, Categories, Insights, Import,
+Household, Devices, Bank connections, Preferences, and Admin for an instance administrator, then About: this app's
 version (`lib/core/config/app_version.dart`) and, for the administrator only, the server's, read
 from `GET /api/admin/instance` — `/api/meta` names no build (ADR-0042).
+**Net worth** has a route (`/more/net-worth`) but no line under More (0.8.0, as on the web): Home's
+Net worth card and Assets' **Net worth** button open it (`Destination.listed`). **Bank connections**
+is listed only where bank connections are in use, the web's rule: the status call says the Admin
+switch is on (or an older server, which has no switch), the person accepted the notice, or a bank
+question is waiting (`BankStatus.listed`). Administrators reach the switch through Admin either way.
+**Import** stays under More on the phone: unlike the web, Transactions and Accounts have no Import
+button there, and a file shared to the app opens it.
 
 | Area | Feature doc | Notes for mobile |
 |---|---|---|
@@ -379,7 +386,8 @@ been removed; someone reading a bug report or crash log.
   email and password, and says so if the server has password login disabled.
 - **App lock (biometrics/PIN)** — the accepted risk above; a later slice.
 - **Push notifications** — would need a service we operate (ADR-0016) or one the self-hoster
-  runs; not now.
+  runs; not now. Card reminders (#23) are **local** notifications the phone books itself
+  (money-flow.md, "Card reminders"; ADR-0080), with no push service and no background work.
 - **Home-screen widgets, background sync** — platform channels, later. (Share-sheet import shipped
   in #119: see *As built (#119)*.)
 - **Store publishing** — this slice produces builds the owner installs (a debug APK, and iOS from
@@ -871,6 +879,7 @@ way to record "offered, then refused". `DemoFixtureIT` changed **only** in six m
 | Where | The web / the spec | Built | Why |
 | ----- | ------------------ | ----- | --- |
 | Theme override | Web: a masthead light/dark toggle in `localStorage`; Data model: shared prefs | Automatic / Light / Dark under Preferences, in a one-word file in Application Support (`budget_owl.theme`) | `guards_test` bans `SharedPreferences` from the app; secure storage is for credentials and is wiped on sign-out, while a theme outlives a sign-out as on the web. The file holds only `light`, `dark` or `system`; anything else reads as `system` |
+| Card reminders | Web: none (the web shows no notifications) | Local notifications, and a **Card reminders** switch in Preferences' Notifications card in a one-word file (`budget_owl.card_reminders`: `on` or `off`) | Reminders are this phone's, so the switch is too; refusing notifications turns it off (money-flow.md, "Card reminders"; ADR-0080). The plugin (flutter_local_notifications 23) needs androidx.core 1.19, which must compile against API 37, so `android/app` sets **compileSdk 37** while minSdk and targetSdk stay Flutter's; compiling against a newer API changes nothing at run time, and pinning an older plugin would hold back its fixes. No Maven artifact is added, so the verification metadata is unchanged |
 | Language preference | Web applies it to text and to date and number formatting | **Saved, not applied** on the phone; the hint says so (`preferences.localeHintPhone`) instead of the web's *"Dates and numbers always follow your choice"* | Only English ships and `context.localeName` comes from `Localizations` in core; applying a member's locale is a cross-cutting core change. Known gap below |
 | Currency names | Web: `Intl` currency names in a select | ISO codes with intl's symbol (`EUR · €`), from a list in `household/domain/currencies.dart` | Dart's `intl` has no currency names or code list. The server re-validates every code |
 | Locale names | Web: `Intl.DisplayNames` | A table of endonyms beside the web's 21 tags | No display-names API in Dart; endonyms read the same in every language, so they are data, not ARB keys |
@@ -1244,8 +1253,14 @@ the manifest, Kotlin, Swift and plist for each):
 | iOS: only a file inside our own `Documents/Inbox` or `tmp/<bundle id>-Inbox`; deleted after reading; both Inboxes swept at launch (except the file the launch was opened with) | `SharedStatement` | the same |
 | Expected failures are typed answers, not exceptions | `read` catches, answers `unreadable` | `shared_file_test` (channel) |
 | A replayed intent (recreated activity, reopened from recents) is not offered twice; the activity's own intent is blanked | `MainActivity.onCreate`, `acceptShare` | the same |
-| Cleared on sign-out, lock; consumed once; never routed before sign-in | `SharedFileInbox`, `canDeliverShare` | `shared_file_test`, `shared_import_test` |
+| Cleared on sign-out, lock; consumed once; never routed before sign-in | `SharedFileInbox`, `canOpenFromOutside` | `shared_file_test`, `shared_import_test` |
 
-Not verified here: no Android SDK or Xcode, so the Kotlin and Swift have not been compiled, and no
-device has shown the share sheet. See the PR for what to check by hand (share a CSV from a bank app
-on a phone cold and warm; a `file://` share from a test app; a 6 MB file; a UTI on iOS).
+What has been verified: the Kotlin compiles. The Release APK workflow has built signed APKs from
+v0.6.5 on, and a debug APK built on a cloud machine on 2026-12-24 (#119 follow-up, Android SDK 36,
+dependency verification on). That APK's packaged manifest has exactly the twelve statement MIME
+types on `SEND` and `VIEW`, `content` only on `VIEW`, `singleTask` with `taskAffinity=""`, and no
+exported provider; `text/plain` appears only in share_plus's `<queries>`. `tools/verify.sh` builds
+the debug APK whenever an Android SDK is present. **Not verified:** no device or emulator has shown
+the share sheet (the cloud machine has no KVM), and the Swift has not been compiled (no Xcode). By
+hand on a phone: share a CSV from a bank app cold and warm, a `file://` share from a test app, a 6 MB
+file, and on iOS each UTI.

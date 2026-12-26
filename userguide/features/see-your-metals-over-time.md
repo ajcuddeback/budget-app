@@ -15,7 +15,7 @@ charts and every holding, but can't change them.
 
 ## See your metals over time
 
-1. Select **Assets** in the menu across the top.
+1. Select **More** in the menu across the top, then **Assets**.
 
    The **Assets** page opens on the **Metals** tab. It shows the **Total** of your metals first,
    then **Metals over time**, then one row for each metal.

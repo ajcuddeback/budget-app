@@ -141,3 +141,18 @@
     text-align: start;
   }
 }
+
+/* A row's tags, after the payee: small, and wrapping rather than pushing the amount out. */
+.row-tags {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin-inline-start: var(--space-2);
+  vertical-align: middle;
+  font-weight: 400;
+}
+
+.row-tag {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}

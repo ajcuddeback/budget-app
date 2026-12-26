@@ -272,10 +272,10 @@ test('@doc your display currency and language', async ({ page, doc }) => {
     await page.getByLabel('Language and number format').selectOption('de-DE');
     await doc.capture('preferences-chosen', 'Euro and German chosen, before saving.', {
         fullPage: true,
-        highlight: page.getByRole('button', { name: 'Save' }),
+        highlight: page.getByRole('button', { name: 'Save', exact: true }),
         step: 3,
     });
-    await page.getByRole('button', { name: 'Save' }).click();
+    await page.getByRole('button', { name: 'Save', exact: true }).click();
     await expect(page.getByText('Preferences saved.')).toBeVisible();
     await doc.capture('preferences-saved', 'The preferences screen confirming that they were saved.', { fullPage: true });
 });

@@ -36,6 +36,7 @@ final class Destination {
     required this.screen,
     this.adminOnly = false,
     this.needsBank = false,
+    this.listed = true,
   });
 
   final String path;
@@ -46,8 +47,13 @@ final class Destination {
   /// Shown only to an instance administrator. The admin API refuses anyone else regardless.
   final bool adminOnly;
 
-  /// Listed only when the server says it has bank connections: an older one shows nothing new.
+  /// Listed only where bank connections are in use (`BankStatus.listed`): switched on in Admin, or
+  /// already used. A server without them shows nothing new.
   final bool needsBank;
+
+  /// False for a screen that has a route but no line under More, because another screen is its
+  /// way in (Net worth: Home's card and Assets).
+  final bool listed;
 }
 
 /// The bottom navigation: the five most-used destinations (mobile-app.md, Screens).
@@ -126,6 +132,8 @@ final List<Destination> moreEntries = [
     label: (l) => l.netWorth_title,
     icon: Icons.account_balance_wallet_outlined,
     screen: (_) => const NetWorthScreen(),
+    // Reached from Home's Net worth card and from Assets, as on the web; not listed under More.
+    listed: false,
   ),
 
   Destination(

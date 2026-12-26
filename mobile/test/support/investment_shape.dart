@@ -19,6 +19,7 @@ final class InvestmentFake {
     this.unsupported = false,
     this.empty = false,
     this.feedOn = false,
+    this.moves = false,
     ValuesFake? values,
   }) : values = values ?? ValuesFake(canWrite: canWrite);
 
@@ -29,6 +30,10 @@ final class InvestmentFake {
   final bool unsupported;
   final bool empty;
   final bool feedOn;
+
+  /// Answers `/api/assets/{id}/moves` (#161) with two moves and a growth line; without it the
+  /// route answers 404, as a server a release behind does.
+  final bool moves;
   final ValuesFake values;
 
   /// Answered once, to the next write.
@@ -124,14 +129,16 @@ final class InvestmentFake {
     'bankLinked': bank,
   };
 
-  static const _entries = {
+  /// VTI's entries: typed, or for a bank-valued investment, the bank's (#90).
+  Map<String, List<Map<String, Object?>>> get _entries => {
     'pos-0001': [
       {
         'id': 'ive-2',
         'kind': 'BOUGHT',
         'date': '2026-06-03',
         'quantity': '2.50000000',
-        'source': 'MANUAL',
+        'source': bank ? 'BANK' : 'MANUAL',
+        'opening': false,
         'createdAt': '2026-08-20T12:00:00Z',
       },
       {
@@ -139,10 +146,45 @@ final class InvestmentFake {
         'kind': 'BOUGHT',
         'date': '2026-03-02',
         'quantity': '40.00000000',
-        'source': 'MANUAL',
+        'source': bank ? 'BANK' : 'MANUAL',
+        'opening': true,
         'createdAt': '2026-08-20T12:00:00Z',
       },
     ],
+  };
+
+  static Map<String, Object?> _move(String moveId, String kind, String amount) => {
+    'id': moveId,
+    'assetId': id,
+    'transactionId': 'txn-$moveId',
+    'kind': kind,
+    'date': '2026-08-10',
+    'amount': amount,
+    'currency': 'USD',
+    'accountId': 'acc-0001',
+    'accountName': 'Everyday Checking',
+    'recordedTransaction': true,
+    'filedBy': 'PERSON',
+    'fromBank': false,
+    'valueRule': 'CASH_LINE',
+    'valueChanged': true,
+  };
+
+  /// What `/moves` answers: $500 in, $100 out, and $212.01 of growth since 20 July.
+  Map<String, Object?> get movesBody => {
+    'assetId': id,
+    'currency': 'USD',
+    'range': '1m',
+    'from': '2026-07-20',
+    'to': '2026-08-20',
+    'putIn': '500.0000',
+    'takenOut': '100.0000',
+    'valueAtStart': '19068.3500',
+    'valueAtEnd': '19680.3600',
+    'growth': '212.0100',
+    'valueRule': 'CASH_LINE',
+    'moves': [_move('mov-2', 'WITHDRAWAL', '100.0000'), _move('mov-1', 'CONTRIBUTION', '500.0000')],
+    'count': 2,
   };
 
   HistoryAnswer? answer(String method, Uri uri, Object? body) {
@@ -178,6 +220,20 @@ final class InvestmentFake {
           ],
         },
       );
+    }
+    if (s.length >= 4 && s[1] == 'assets' && s[2] == id && s[3] == 'moves') {
+      // Without [moves], the server a release behind: no such route.
+      if (!moves) return (status: 404, body: {'code': 'not-found'});
+      if (method == 'GET') return (status: 200, body: movesBody);
+      writes.add(('$method ${uri.path}', body));
+      if (!canWrite) return (status: 403, body: {'code': 'read-only-role'});
+      final refusal = refuseNext;
+      if (refusal != null) {
+        refuseNext = null;
+        return refusal;
+      }
+      if (method == 'DELETE') return (status: 204, body: null);
+      return (status: 201, body: _move('mov-new', 'CONTRIBUTION', '500.0000'));
     }
     if (s.length < 4 || s[0] != 'api' || s[1] != 'assets' || s[2] != id || s[3] != 'positions') {
       return values.answer(method, uri, body);

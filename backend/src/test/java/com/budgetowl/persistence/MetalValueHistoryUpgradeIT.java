@@ -47,7 +47,7 @@ import org.testcontainers.containers.PostgreSQLContainer;
 @DisplayNameGeneration(DisplayNameGenerator.ReplaceUnderscores.class)
 class MetalValueHistoryUpgradeIT {
 
-    private static final PostgreSQLContainer<?> POSTGRES = PayoffPlanExtraUpgradeIT.container();
+    private static final PostgreSQLContainer<?> POSTGRES = UpgradeDatabase.container();
 
     private static final UUID OWNER = UUID.fromString("00000000-0000-0000-0000-0000000000a1");
     private static final UUID DEMO = UUID.fromString("00000000-0000-0000-0000-0000000000b1");
@@ -60,13 +60,13 @@ class MetalValueHistoryUpgradeIT {
 
     static {
         POSTGRES.start();
-        PayoffPlanExtraUpgradeIT.migrate(POSTGRES, "52");
-        try (Connection owner = PayoffPlanExtraUpgradeIT.connect(POSTGRES)) {
+        UpgradeDatabase.migrate(POSTGRES, "52");
+        try (Connection owner = UpgradeDatabase.connect(POSTGRES)) {
             owner.setAutoCommit(false);
-            PayoffPlanExtraUpgradeIT.household(owner, OWNER, "ada@example.com", DEMO, "Demo");
+            UpgradeDatabase.household(owner, OWNER, "ada@example.com", DEMO, "Demo");
             // New York: 02:30 UTC is the evening before there, so the entry's date must be read in
             // the instance's zone, not in UTC.
-            PayoffPlanExtraUpgradeIT.update(
+            UpgradeDatabase.update(
                     owner, "UPDATE instance_settings SET time_zone = 'America/New_York'");
             asset(
                     owner, CAR, "Subaru", "VEHICLE", "MANUAL", null, null, null, null, TODAY,
@@ -133,7 +133,7 @@ class MetalValueHistoryUpgradeIT {
             throws SQLException {
         OffsetDateTime created =
                 OffsetDateTime.of(createdOn, java.time.LocalTime.parse(atUtc), ZoneOffset.UTC);
-        PayoffPlanExtraUpgradeIT.update(
+        UpgradeDatabase.update(
                 owner,
                 "INSERT INTO assets (id, household_id, name, kind, currency, valuation, metal,"
                         + " quantity, unit, purity, created_at, updated_at)"
@@ -150,7 +150,7 @@ class MetalValueHistoryUpgradeIT {
                 created,
                 created);
         if (valuation.equals("MANUAL")) {
-            PayoffPlanExtraUpgradeIT.update(
+            UpgradeDatabase.update(
                     owner,
                     "INSERT INTO asset_values (id, household_id, asset_id, value, value_as_of)"
                             + " VALUES (gen_random_uuid(), ?, ?, 17200.00, ?)",
@@ -163,7 +163,7 @@ class MetalValueHistoryUpgradeIT {
     private static void price(Connection owner, String metal, LocalDate day, String price)
             throws SQLException {
         OffsetDateTime at = OffsetDateTime.of(day, java.time.LocalTime.NOON, ZoneOffset.UTC);
-        PayoffPlanExtraUpgradeIT.update(
+        UpgradeDatabase.update(
                 owner,
                 "INSERT INTO metal_prices (metal, price_day, price, currency, taken_at,"
                         + " fetched_at) VALUES (?, ?, ?::numeric, 'USD', ?, ?)",

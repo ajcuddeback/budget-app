@@ -32,7 +32,7 @@ Future<String?> showAccountSheet(
 ///
 /// - **The opening balance is text**, sent as typed (ADR-0006), with the sign the choice beside it
 ///   gives ([BalanceField], #147). A card is asked what it owed, so owing 400 is sent as `-400`;
-///   anything else what it held, in the black or overdrawn. Zero is valid.
+///   anything else what it held, money in it or below zero. Zero is valid.
 /// - **A locked currency is disabled with the reason beside it**, not hidden.
 /// - **An edit sends only what changed**; an untouched sheet sends nothing.
 /// - **A `409 stale-version` stops and asks**: the server's copy is read again, each field that

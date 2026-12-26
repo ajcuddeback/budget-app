@@ -1,0 +1,204 @@
+import 'package:budget_owl/features/bills/data/statement_names.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../support/bill_match_shape.dart';
+import '../../support/fixture_server.dart';
+import '../../support/harness.dart';
+import '../plans_harness.dart';
+
+void main() {
+  test('names compare without case, spaces or order, and send trimmed', () {
+    const teco = StatementNameDraft(matchText: 'TECO');
+    expect(sameNames([teco], [const StatementNameDraft(matchText: ' teco ')]), isTrue);
+    expect(
+      sameNames([teco], [const StatementNameDraft(matchText: 'TECO', matchKind: MatchKind.exact)]),
+      isFalse,
+    );
+    expect(sameNames([teco], const []), isFalse);
+    expect(const StatementNameDraft(matchText: ' TECO ', accountId: 'a').toJson(), {
+      'matchText': 'TECO',
+      'matchKind': 'CONTAINS',
+      'accountId': 'a',
+    });
+    expect(MatchKind.parse('STARTS_WITH'), MatchKind.startsWith);
+    expect(MatchKind.parse('???'), MatchKind.contains);
+  });
+
+  test('the inbox reads every reason and the range', () {
+    final read = BillMatchInbox.fromJson(inbox());
+    expect(read.asksTotal, 1);
+    expect(read.asks.single.reason, AskReason.outOfRange);
+    expect(read.asks.single.choices.single.dueDate?.iso, '2026-08-01');
+    expect(read.marked.single.billName, 'TECO');
+    for (final (wire, reason) in [
+      ('TWO_DATES', AskReason.twoDates),
+      ('NO_DATE', AskReason.noDate),
+      ('SEVERAL_BILLS', AskReason.severalBills),
+    ]) {
+      final one = {...(inbox()['asks']! as List).single as Map<String, Object?>, 'reason': wire};
+      expect(BillAsk.fromJson(one, 'USD').reason, reason);
+    }
+  });
+
+  testWidgets('Home counts what was marked in its one line, and Hide clears it', (tester) async {
+    final shape = MatchShape(inbox(asked: false));
+    final server = FixtureServer.load('check-in', state: 'not-started')..intercept = shape.call;
+    final phone = TestPhone(server: server)..signedIn('owner');
+    await pumpApp(tester, phone);
+    // One line with the bank's own matches (ADR-0082); no second line for bills.
+    await revealIn(tester, find.text('Budget Owl matched 1 thing from your bank'));
+    expect(find.text('Budget Owl marked 1 bill paid'), findsNothing);
+    await tapVisible(tester, find.text('Hide'));
+    expect(shape.writes.single.$1, 'POST /api/bill-matches/reviewed');
+    expect(shape.writes.single.$2, {
+      'ids': ['m-1'],
+    });
+  });
+
+  testWidgets('a bill question is in Needs you, counted on Home, and Mark paid sends its choice', (
+    tester,
+  ) async {
+    final shape = MatchShape(inbox(marked: false));
+    final server = FixtureServer.load('check-in', state: 'prepaid')..intercept = shape.call;
+    final phone = TestPhone(server: server)..signedIn('owner');
+    await pumpApp(tester, phone);
+    await openTab(tester, 'More');
+    await tapVisible(tester, find.text('Check-in'));
+    await revealIn(tester, find.text(r'Metro Power: $142.10 on Aug 3, 2026'));
+    expect(find.text(r'Usually $60.00–$80.00. Is it this bill?'), findsOneWidget);
+    expect(find.text('Not this bill'), findsOneWidget);
+    // The step's heading counts the bill question with the server's own (#163).
+    expect(find.text('2 things to look at'), findsOneWidget);
+    await tapVisible(tester, find.text('Mark paid'));
+    expect(shape.writes.single.$1, 'POST /api/bill-matches/q-1/mark-paid');
+    expect(shape.writes.single.$2, {'billId': 'bil-0002', 'dueDate': '2026-08-01'});
+  });
+
+  testWidgets('a debt bill paid above its range asks to count the extra, with two answers (#170)', (
+    tester,
+  ) async {
+    final shape = MatchShape(inbox(marked: false, countExtra: true));
+    final server = FixtureServer.load('check-in', state: 'prepaid')..intercept = shape.call;
+    final phone = TestPhone(server: server)..signedIn('owner');
+    await pumpApp(tester, phone);
+    await openTab(tester, 'More');
+    await tapVisible(tester, find.text('Check-in'));
+    await revealIn(
+      tester,
+      find.text(r"Count the extra $62.10 toward August 2026's planned extra?"),
+    );
+    expect(
+      find.text(r'Metro Power: $142.10 on Aug 3, 2026. Usually $60.00–$80.00.'),
+      findsOneWidget,
+    );
+    expect(find.text('Yes, count it'), findsOneWidget);
+    expect(find.text('No, just mark paid'), findsOneWidget);
+    expect(find.text('Not this bill'), findsNothing, reason: 'one tap further in');
+    await tapVisible(tester, find.text('Other answers'));
+    expect(find.text('Not this bill'), findsOneWidget);
+
+    await tapVisible(tester, find.text('Yes, count it'));
+    expect(shape.writes.single.$1, 'POST /api/bill-matches/q-1/mark-paid');
+    expect(shape.writes.single.$2, {
+      'billId': 'bil-0002',
+      'dueDate': '2026-08-01',
+      'countExtra': true,
+    });
+  });
+
+  testWidgets('No marks it paid without the extra (#170)', (tester) async {
+    final shape = MatchShape(inbox(marked: false, countExtra: true));
+    final server = FixtureServer.load('check-in', state: 'prepaid')..intercept = shape.call;
+    final phone = TestPhone(server: server)..signedIn('owner');
+    await pumpApp(tester, phone);
+    await openTab(tester, 'More');
+    await tapVisible(tester, find.text('Check-in'));
+    await tapVisible(tester, find.text('No, just mark paid'));
+    expect(shape.writes.single.$2, {
+      'billId': 'bil-0002',
+      'dueDate': '2026-08-01',
+      'countExtra': false,
+    });
+  });
+
+  testWidgets('a viewer reads "Count the extra?" and has no answers (#170)', (tester) async {
+    final shape = MatchShape(inbox(marked: false, countExtra: true));
+    final server = FixtureServer.load('check-in', state: 'viewer-draft')..intercept = shape.call;
+    final phone = TestPhone(server: server)..signedIn('viewer');
+    await pumpApp(tester, phone);
+    await openTab(tester, 'More');
+    await tapVisible(tester, find.text('Check-in'));
+    await revealIn(
+      tester,
+      find.text(r"Count the extra $62.10 toward August 2026's planned extra?"),
+    );
+    expect(find.text('Yes, count it'), findsNothing);
+    expect(find.text('Other answers'), findsNothing);
+  });
+
+  test('an older server sends no offer, and the question is the usual one', () {
+    final read = BillMatchInbox.fromJson(inbox());
+    expect(read.asks.single.countExtra, isNull);
+    final offered = BillMatchInbox.fromJson(inbox(countExtra: true)).asks.single.countExtra!;
+    expect(offered.plannedExtraId, 'pex-2');
+    expect(offered.month, '2026-08');
+    expect(offered.debtName, 'Car loan');
+  });
+
+  testWidgets('a viewer reads the question and has no answers', (tester) async {
+    final shape = MatchShape(inbox(marked: false));
+    final server = FixtureServer.load('check-in', state: 'viewer-draft')..intercept = shape.call;
+    final phone = TestPhone(server: server)..signedIn('viewer');
+    await pumpApp(tester, phone);
+    await openTab(tester, 'More');
+    await tapVisible(tester, find.text('Check-in'));
+    await revealIn(tester, find.text(r'Metro Power: $142.10 on Aug 3, 2026'));
+    expect(find.text('Mark paid'), findsNothing);
+    expect(find.text('Not this bill'), findsNothing);
+  });
+
+  testWidgets('the bill form shows one statement name and sends it after the bill', (tester) async {
+    Object? sent;
+    final p = await Plans.open(
+      tester,
+      file: 'bills',
+      state: 'bill-added',
+      prepare: (server) => server.intercept = (method, uri, body) {
+        if (uri.path == '/api/statement-names/preview') {
+          return (status: 200, body: {'rows': <Object?>[], 'matched': 0});
+        }
+        if (uri.path != '/api/bills/bil-0002/statement-names') return null;
+        if (method == 'GET') return (status: 200, body: {'names': <Object?>[]});
+        sent = body;
+        return (status: 200, body: body);
+      },
+      on: (p) => p.tap('Budget'),
+    );
+
+    await p.tapTooltip('Actions for Phone');
+    await p.tap('Edit');
+    final label = find.text('How it shows on your statement');
+    await tester.scrollUntilVisible(
+      label,
+      200,
+      scrollable: find
+          .byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down)
+          .last,
+    );
+    await tester.pumpAndSettle();
+    final field = find.ancestor(of: label, matching: find.byType(TextField));
+    expect(find.text('More options'), findsOneWidget);
+    await tester.enterText(field, ' VODAFONE ');
+    await p.tap('Save');
+
+    expect(p.writes.where((one) => !one.endsWith('/preview')), [
+      'PUT /api/bills/bil-0002/statement-names',
+    ]);
+    expect(sent, {
+      'names': [
+        {'matchText': 'VODAFONE', 'matchKind': 'CONTAINS'},
+      ],
+    });
+  });
+}

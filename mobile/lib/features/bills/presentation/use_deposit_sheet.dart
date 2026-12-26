@@ -1,14 +1,14 @@
 import 'dart:async';
 
-import 'package:budget_owl/core/cache/cached_resource.dart';
 import 'package:budget_owl/core/dates/calendar_date.dart';
 import 'package:budget_owl/core/errors/app_error.dart';
 import 'package:budget_owl/core/l10n/l10n.dart';
 import 'package:budget_owl/core/theme/app_theme.dart';
 import 'package:budget_owl/core/theme/tokens.dart';
 import 'package:budget_owl/features/bills/data/bills_repository.dart';
+import 'package:budget_owl/features/bills/presentation/sheet_write.dart';
 import 'package:budget_owl/features/transactions/data/plan_link_repository.dart';
-import 'package:budget_owl/features/transactions/domain/transaction.dart';
+import 'package:budget_owl/features/transactions/domain/plan_link.dart';
 import 'package:budget_owl/shared/widgets/plan_widgets.dart';
 import 'package:budget_owl/shared/widgets/status.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -16,7 +16,8 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// "Use a deposit already recorded" (#115): receive a paycheck from money in that is already in
-/// the ledger, rather than recording a second deposit beside it.
+/// the ledger, rather than recording a second deposit beside it. The server lists them
+/// (`deposit-candidates`); a server a release behind has the ledger read instead.
 ///
 /// Picking a row only names it: the server marks the paycheck received from that deposit as it
 /// stands, so no amount is typed or worked out here, and nothing is written but the link. Pops with
@@ -27,6 +28,8 @@ class UseDepositSheet extends ConsumerStatefulWidget {
     required this.currency,
     required this.incomeSourceId,
     required this.payDate,
+    this.accountId,
+    this.listed,
     super.key,
   });
 
@@ -35,52 +38,52 @@ class UseDepositSheet extends ConsumerStatefulWidget {
   final String incomeSourceId;
   final CalendarDate payDate;
 
+  /// The source's own account, to narrow the list to it as the server allows.
+  final String? accountId;
+
+  /// The deposits the paycheck's sheet already read from the server, if it did; else read here.
+  final List<TransactionCandidate>? listed;
+
   @override
   ConsumerState<UseDepositSheet> createState() => _UseDepositSheetState();
 }
 
-class _UseDepositSheetState extends ConsumerState<UseDepositSheet> {
-  List<Transaction>? _found;
-  bool _loading = true;
-  bool _busy = false;
-  AppError? _error;
+class _UseDepositSheetState extends ConsumerState<UseDepositSheet> with SheetWrite {
+  late List<TransactionCandidate>? _found = widget.listed;
+  late bool _loading = widget.listed == null;
 
   @override
   void initState() {
     super.initState();
-    unawaited(_load());
+    if (_loading) unawaited(_load());
   }
 
   Future<void> _load() async {
     try {
       final found = await ref
           .read(planLinkApiProvider)
-          .deposits(widget.payDate, currency: widget.currency);
+          .deposits(
+            widget.incomeSourceId,
+            widget.payDate,
+            currency: widget.currency,
+            accountId: widget.accountId,
+          );
       if (mounted) setState(() => _found = found);
     } on AppError catch (error) {
-      if (mounted) setState(() => _error = error);
+      if (mounted) setState(() => failure = error);
     } finally {
       if (mounted) setState(() => _loading = false);
     }
   }
 
-  Future<void> _use(Transaction pick) async {
+  Future<void> _use(TransactionCandidate pick) {
     final l = context.l10n;
-    setState(() {
-      _busy = true;
-      _error = null;
-    });
-    try {
+    return write(() async {
       await ref
           .read(billsWriterProvider)
           .linkDeposit(widget.incomeSourceId, widget.payDate, pick.id);
-      if (mounted) Navigator.of(context).pop(l.bills_income_receivedDone);
-    } on AppError catch (error) {
-      if (error.status == 409) ref.read(dataRevisionProvider.notifier).bump();
-      if (mounted) setState(() => _error = error);
-    } finally {
-      if (mounted) setState(() => _busy = false);
-    }
+      return l.bills_income_receivedDone;
+    });
   }
 
   /// Closes this sheet and the paycheck's under it, then opens Transactions to record the deposit.
@@ -101,8 +104,8 @@ class _UseDepositSheetState extends ConsumerState<UseDepositSheet> {
     final found = _found;
     return SheetFrame(
       title: l.bills_income_useDeposit,
-      busy: _busy,
-      error: _error,
+      busy: busy,
+      error: failure,
       children: [
         Sentence(l.bills_phone_useDepositLede(widget.name)),
         fieldGap,
@@ -115,7 +118,7 @@ class _UseDepositSheetState extends ConsumerState<UseDepositSheet> {
           fieldGap,
           OutlinedButton(
             style: ButtonStyle(minimumSize: WidgetStateProperty.all(const Size(48, 48))),
-            onPressed: _busy ? null : _openTransactions,
+            onPressed: busy ? null : _openTransactions,
             child: Text(l.bills_income_openTransactions),
           ),
         ] else if (found != null)
@@ -123,7 +126,7 @@ class _UseDepositSheetState extends ConsumerState<UseDepositSheet> {
             _DepositRow(
               pick: pick,
               name: widget.name,
-              enabled: !_busy && online,
+              enabled: !busy && online,
               onUse: () => _use(pick),
             ),
             const SizedBox(height: SpaceTokens.s2),
@@ -142,7 +145,7 @@ class _DepositRow extends StatelessWidget {
     required this.onUse,
   });
 
-  final Transaction pick;
+  final TransactionCandidate pick;
   final String name;
   final bool enabled;
   final VoidCallback onUse;
@@ -153,7 +156,7 @@ class _DepositRow extends StatelessWidget {
     final c = context.colors;
     final text = Theme.of(context).textTheme;
     final date = context.date(pick.date);
-    final title = pick.payeeName ?? pick.accountName;
+    final title = pick.title;
     return Container(
       padding: const EdgeInsetsDirectional.all(SpaceTokens.s3),
       decoration: BoxDecoration(

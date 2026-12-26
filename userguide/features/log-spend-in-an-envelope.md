@@ -11,7 +11,7 @@ You need an envelope. If you haven't set one up, start with
 
 ## Steps
 
-1. Select **Envelopes** in the menu across the top.
+1. Select **More** in the menu across the top, then **Envelopes**.
 
 2. Find the envelope and select **Log spend**.
 

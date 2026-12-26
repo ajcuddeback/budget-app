@@ -4,6 +4,7 @@ import com.budgetowl.common.Money;
 import com.budgetowl.planner.service.ApplyService;
 import com.budgetowl.planner.service.ChangeView;
 import com.budgetowl.planner.service.Comparison;
+import com.budgetowl.planner.service.ComparisonRun;
 import com.budgetowl.planner.service.ScenarioView;
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -158,6 +159,53 @@ public final class PlannerResponses {
         }
     }
 
+    /**
+     * A run of months, real beside scenario (#86).
+     *
+     * @param realDebtFree when the real plan clears its last debt, as {@code 2027-03}; absent when
+     *     one never clears or there is none
+     * @param scenarioDebtFree the same with the scenario's changes
+     */
+    public record RunResponse(
+            String currency,
+            List<RunMonthResponse> months,
+            String realDebtFree,
+            String scenarioDebtFree) {
+
+        public static RunResponse of(ComparisonRun run) {
+            return new RunResponse(
+                    run.currency().getCurrencyCode(),
+                    run.months().stream().map(RunMonthResponse::of).toList(),
+                    run.realDebtFree() == null ? null : run.realDebtFree().toString(),
+                    run.scenarioDebtFree() == null ? null : run.scenarioDebtFree().toString());
+        }
+
+        @Override
+        public String toString() {
+            return "RunResponse[months=" + months.size() + "]";
+        }
+    }
+
+    public record RunMonthResponse(
+            String month,
+            FiguresResponse real,
+            FiguresResponse scenario,
+            FiguresResponse difference) {
+
+        static RunMonthResponse of(ComparisonRun.Month month) {
+            return new RunMonthResponse(
+                    month.month().toString(),
+                    FiguresResponse.of(month.real()),
+                    FiguresResponse.of(month.scenario()),
+                    FiguresResponse.of(month.difference()));
+        }
+
+        @Override
+        public String toString() {
+            return "RunMonthResponse[month=" + month + "]";
+        }
+    }
+
     public record FiguresResponse(
             BigDecimal income,
             BigDecimal billsExcludingDebts,
@@ -189,6 +237,8 @@ public final class PlannerResponses {
      *     scenario; absent otherwise
      * @param pausedFrom on a goal's line the scenario pauses (a monthly amount of zero) from a
      *     month at or before the one shown, as {@code 2027-03}; absent otherwise (#136)
+     * @param needsLook the line's change no longer applies as written, so the client says <em>Needs
+     *     a look</em> as the change list does; false on a line no change touches (#91)
      */
     public record LineResponse(
             UUID id,
@@ -197,7 +247,8 @@ public final class PlannerResponses {
             BigDecimal scenario,
             String mark,
             DebtRemovedResponse debtRemoved,
-            String pausedFrom) {
+            String pausedFrom,
+            boolean needsLook) {
 
         static LineResponse of(Comparison.Line line) {
             return new LineResponse(
@@ -207,7 +258,8 @@ public final class PlannerResponses {
                     amount(line.scenario()),
                     line.mark() == null ? null : line.mark().name(),
                     DebtRemovedResponse.of(line.debtRemoved()),
-                    line.pausedFrom() == null ? null : line.pausedFrom().toString());
+                    line.pausedFrom() == null ? null : line.pausedFrom().toString(),
+                    line.needsLook());
         }
 
         @Override
@@ -216,13 +268,15 @@ public final class PlannerResponses {
         }
     }
 
-    public record PlanLineResponse(BigDecimal real, BigDecimal scenario, String mark) {
+    public record PlanLineResponse(
+            BigDecimal real, BigDecimal scenario, String mark, boolean needsLook) {
 
         static PlanLineResponse of(Comparison.PlanLine line) {
             return new PlanLineResponse(
                     amount(line.real()),
                     amount(line.scenario()),
-                    line.mark() == null ? null : line.mark().name());
+                    line.mark() == null ? null : line.mark().name(),
+                    line.needsLook());
         }
     }
 

@@ -1,3 +1,4 @@
+import { MessageKey } from '../../../core/i18n/messages';
 import { sameAmount } from '../../../core/money';
 import { shiftPeriod } from '../../../core/period';
 import { ScheduleFormValue, buildScheduleRequest, sameSchedule } from '../../bills/data/bill-patch';
@@ -5,6 +6,7 @@ import { Schedule, ScheduleRequest } from '../../bills/data/schedule.models';
 import {
   ChangeKind,
   ChangePayload,
+  Figures,
   MONTHS_AHEAD,
   RealItem,
   ScenarioChange,
@@ -42,6 +44,28 @@ export function directionOf(difference: string): Direction {
 /** The magnitude of a signed amount string, for "$120.00 more left". */
 export function magnitude(difference: string): string {
   return difference.trim().replace(/^[-+]/, '');
+}
+
+/** How a difference reads: more money in, less committed and more left are good. */
+export type Tone = 'good' | 'worse' | 'none';
+
+export function toneOf(name: keyof Figures, direction: Direction): Tone {
+  if (direction === 'same') {
+    return 'none';
+  }
+  const raisesLeft = name === 'income' || name === 'left';
+  return raisesLeft === (direction === 'more') ? 'good' : 'worse';
+}
+
+/** The words a difference is said in, beside its amount. */
+export function diffKey(name: keyof Figures, direction: Direction): MessageKey {
+  if (direction === 'same') {
+    return 'planner.diff.same';
+  }
+  if (name === 'left') {
+    return direction === 'more' ? 'planner.diff.moreLeft' : 'planner.diff.lessLeft';
+  }
+  return direction === 'more' ? 'planner.diff.more' : 'planner.diff.less';
 }
 
 /** What the change form holds. Every field is a string, as an input gives it back. */

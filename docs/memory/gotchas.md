@@ -1221,7 +1221,11 @@ more than 15 integer digits and more than 4 decimals **before** a `BigDecimal` e
 ArchUnit rule keeps `double`, `float`, `NumberFormat` and `DecimalFormat` out of the import
 package. `AmountText` itself should refuse exponents and non-ASCII digits too; that is a follow-up.
 
-_Added 2026-11-25 — slice 12._
+**Fixed (#154).** `AmountText.parse` now refuses anything that is not plain ASCII decimal notation
+before it builds a `BigDecimal`, and `AmountTextExponentTest` pins it. The rule above still holds
+for any other place that reads an amount from text.
+
+_Added 2026-11-25 — slice 12. Fixed 2026-12-24._
 
 ## Spring spools a multipart body to disk before any controller says no
 
@@ -1657,6 +1661,16 @@ variable, so `HttpClientLogSilencer` drops everything below `WARN` with a Logbac
 Closing a response reads the rest of its body, and after `request.cancel()` it throws instead:
 `SimpleFinHttpClient` closes the client (`CloseMode.IMMEDIATE`) and never the response.
 
+## Maven Central answers a cloud machine's Gradle with 429
+
+(2026-12-24, #119.) `flutter build apk` on a cloud session failed with `429 Too Many Requests`
+from `repo.maven.apache.org`; Maven itself was fine. Point Gradle at Google's mirror of Central with
+a machine-local init script (`~/.gradle/init.d/`, never in the repo) that **rewrites the Central
+URL in place** in each repository list. Adding the mirror as a new repository instead breaks the
+build twice over: `settings.gradle.kts` prefers settings repositories, and a plugin marker POM
+fetched from a different repository than the one `verification-metadata.xml` recorded fails
+dependency verification. With the rewrite, the debug APK builds and verification passes.
+
 ## A change to `upgrade.sh` does not run during the upgrade that brings it
 
 Bash keeps reading the old file after `git checkout` replaces it, so a new step in `upgrade.sh`
@@ -1716,3 +1730,35 @@ With several worktrees on one machine, that was often another checkout's build �
 passed or failed on code it was not checking. It now uses a running app only when `UI_BASE_URL`
 names it, and otherwise starts this checkout's own server under `flock /tmp/budgetowl-ui.lock`
 (override with `UI_LOCK`), so it waits its turn instead of borrowing someone else's.
+
+## A credential in a URL reaches the log three ways, and a level stops none of them
+
+(2026-12-24, #157.) An invitation token is in the path of `/join/<token>` and
+`POST /api/invitations/<token>/accept`. It reached a log by: Spring's `FilterChainProxy` and
+`DispatcherServlet` request lines at `DEBUG`; nginx's default access log, at its normal level, which
+writes every path and every `Referer`; and the `Referer` itself, because `location = /index.html`
+had its own `add_header` and so dropped the server's `Referrer-Policy` (nginx inherits `add_header`
+only into a location that has none). A redacted `toString` or a pinned level fixes none of these.
+`CredentialPathLogFilter` drops the API's lines and `frontend/nginx.conf` logs a redacting format;
+a new credential-bearing path must be added to both, with a test at `DEBUG`. Any new `add_header`
+in a location must repeat the security headers it needs.
+
+## A connections key added to `.env` replaces the one the server made
+
+(2026-12-25, #158, ADR-0077.) `BUDGETOWL_CONNECTIONS_KEY` wins over the server's own key file. So
+once a server has made its key (`/var/lib/budgetowl/keys/connections.key`, the `budgetowl-keys`
+volume), adding a key to `.env` does not add a second key: it replaces the first, and every bank
+connection and notification destination sealed under the file's key reads `KEY_UNAVAILABLE` until
+the line is removed. That is why `deploy/upgrade.sh` stopped adding one. To move a managed key into
+`.env`, copy the file's content, not a new `openssl rand`. The server logs a warning when both are
+there. Two smaller traps met on the way: `/proc/self` is a symlink, so its owner (the process's uid)
+must be read following links; and `docker compose down -v` now deletes the key with the database.
+
+## The shared test Postgres runs out of connections
+
+Spring caches every distinct test context, and each keeps its own Hikari pool open against the one
+container in `PostgresTestBase`. With Postgres's default `max_connections=100`, a full
+`mvn verify` failed late with *"FATAL: sorry, too many clients already"* in whichever ITs started a
+new context then (the bank ITs and `ApplicationIT`), not in the tests that caused it. The container
+now starts with `max_connections=400`, room for the 32 contexts the cache holds. A new test that
+needs its own context should also keep its pool small (`spring.datasource.hikari.maximum-pool-size`), as the bank tests do.

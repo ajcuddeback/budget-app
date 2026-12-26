@@ -15,13 +15,13 @@ same money afterwards. Budget Owl asks about that as well, with different answer
 
 ## Steps
 
-1. Go to **Banks**.
+1. Select **More** in the menu across the top, then **Banks**.
 
 2. Select the line saying how many **bank transactions need an answer**.
 
    ![A connection with the line 2 bank transactions need an answer ringed.](../images/answer-bank-questions--link.png)
 
-   You see **Same one?**. Each question shows the bank's version beside the one **Already entered**.
+   You see **Needs you**. Each question shows the bank's version beside the one **Already entered**.
    When a question has a **Skip** button, a line at the top reminds you that **Skip** keeps the
    bank row out for good.
 
@@ -43,16 +43,35 @@ same money afterwards. Budget Owl asks about that as well, with different answer
 There is no undo button here. If you chose **New one** by mistake, delete the extra row in
 **Transactions**.
 
+## When the bank's amount is different
+
+A dinner you entered as $36.00 can post as $42.00 once the tip is added. Budget Owl still asks
+**Same one?** when the payee matches, the dates are within 5 days, and the amounts are within a
+quarter of each other. The question shows both amounts, for example
+**Your $36.00 → bank's $42.00**.
+
+![A Corner Bakery question saying Your $36.00 → bank's $42.00, with Same one, New one and Skip.](../images/answer-bank-questions--changed.png)
+
+- **Same one** changes your entry to the bank's amount. If it's in an envelope, the envelope
+  follows.
+- If your entry paid a bill, a debt or a goal, or is a paycheck or part of a card payment or
+  transfer, its amount stays, and a line says so, for example **It paid a bill, so its amount
+  stays. Change it on the bill first.** Only **New one** and **Skip** are offered. Change the
+  amount there, and the question then offers **Same one**.
+
+A bigger difference, or a different payee, isn't asked about: it comes in as a new transaction.
+
 ## When you recorded it after the bank
 
 Sometimes the bank brings a payment in before you record it. Then you type the same purchase in,
 or mark a bill paid in the check-in, and Budget Owl can't offer you the bank's row there. When the
 account, the amount and a date within 3 days all match, Budget Owl asks you about the two
-afterwards.
+afterwards. It also asks when the payee matches and the amount is
+[a little different](#when-the-banks-amount-is-different).
 
 **Until you answer, both are in your balance**, so the money counts twice for now.
 
-1. Go to **Banks**.
+1. Select **More** in the menu across the top, then **Banks**.
 
 2. Select the line saying how many **bank transactions need an answer**.
 
@@ -113,6 +132,11 @@ A question about something you recorded after the bank has the same three answer
 Tapping **Remove the bank's copy** asks you to confirm first.
 
 ![A question in the app saying You recorded this after the bank brought it in, with Keep yours, with the bank's details, Keep both and Remove the bank's copy.](../images/answer-bank-questions--phone-after.png)
+
+A different amount shows the same way, **Your … → bank's …**, with the line saying why when the
+amount has to stay.
+
+![Two questions in the app showing Your $36.00 → bank's $42.50. The second says It paid a bill, so its amount stays, with only New one and Skip.](../images/answer-bank-questions--phone-changed.png)
 
 ## During your weekly check-in
 

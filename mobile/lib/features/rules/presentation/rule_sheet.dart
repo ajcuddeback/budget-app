@@ -3,6 +3,8 @@ import 'package:budget_owl/core/errors/app_error.dart';
 import 'package:budget_owl/core/l10n/l10n.dart';
 import 'package:budget_owl/core/theme/tokens.dart';
 import 'package:budget_owl/features/accounts/data/accounts.dart';
+import 'package:budget_owl/features/assets/data/assets_repository.dart';
+import 'package:budget_owl/features/assets/domain/asset.dart';
 import 'package:budget_owl/features/categories/data/categories.dart';
 import 'package:budget_owl/features/rules/data/rules.dart';
 import 'package:budget_owl/shared/widgets/status.dart';
@@ -80,7 +82,9 @@ class _RuleSheetState extends ConsumerState<RuleSheet> {
     _rename.text = editing?.renameTo ?? '';
     _min.text = _trim(editing?.amountMin);
     _max.text = _trim(editing?.amountMax);
-    _categoryId = editing?.categoryId ?? draft?.categoryId ?? '';
+    _categoryId = editing?.investmentId != null
+        ? '$ruleMovePrefix${editing!.investmentId}'
+        : editing?.categoryId ?? draft?.categoryId ?? '';
     _accountId = editing?.accountId ?? '';
   }
 
@@ -147,6 +151,11 @@ class _RuleSheetState extends ConsumerState<RuleSheet> {
     final categories = pickableCategories(widget.categories);
     final archived = editing != null && editing.categoryArchived && editing.categoryId != null;
     final accounts = widget.accounts.where((a) => !a.archived || a.id == _accountId).toList();
+    // #161: the investments a rule may file matching rows to. None from a failed read.
+    final investments = [
+      for (final asset in ref.watch(assetsProvider).data?.content ?? const <Asset>[])
+        if (asset.isInvestment && !asset.sold) asset,
+    ];
     const gap = SizedBox(height: SpaceTokens.s4);
 
     return Scaffold(
@@ -169,20 +178,50 @@ class _RuleSheetState extends ConsumerState<RuleSheet> {
               if (error != null) ...[NoticeBanner(text: error), gap],
               Text(l.rules_matchLegend, style: Theme.of(context).textTheme.labelLarge),
               const SizedBox(height: SpaceTokens.s2),
-              RadioGroup<String>(
-                groupValue: _kind,
-                onChanged: (value) => setState(() => _kind = value ?? _kind),
-                child: Column(
-                  children: [
-                    for (final kind in ruleMatchKinds)
-                      RadioListTile<String>(
-                        value: kind,
-                        contentPadding: EdgeInsetsDirectional.zero,
-                        title: Text(context.message(matchKindKey(kind))),
+              // The app's segmented choice, as an account balance's side and the web's pills.
+              Semantics(
+                container: true,
+                label: l.rules_matchLegend,
+                child: Builder(
+                  builder: (context) {
+                    // Three labels side by side; at a large text size they stack, so no word
+                    // breaks, with a card's corners rather than a pill's.
+                    final stacked = MediaQuery.textScalerOf(context).scale(1) > 1.3;
+                    return SegmentedButton<String>(
+                      direction: stacked ? Axis.vertical : Axis.horizontal,
+                      style: ButtonStyle(
+                        padding: const WidgetStatePropertyAll(
+                          EdgeInsets.symmetric(
+                            horizontal: SpaceTokens.s2,
+                            vertical: SpaceTokens.s1,
+                          ),
+                        ),
+                        shape: stacked
+                            ? const WidgetStatePropertyAll(
+                                RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.all(Radius.circular(RadiusTokens.md)),
+                                ),
+                              )
+                            : null,
                       ),
-                  ],
+                      segments: [
+                        for (final kind in ruleMatchKinds)
+                          ButtonSegment(
+                            value: kind,
+                            label: Text(
+                              context.message(matchKindKey(kind)),
+                              textAlign: TextAlign.center,
+                            ),
+                          ),
+                      ],
+                      selected: {_kind},
+                      showSelectedIcon: false,
+                      onSelectionChanged: (chosen) => setState(() => _kind = chosen.first),
+                    );
+                  },
                 ),
               ),
+              gap,
               TextFormField(
                 controller: _text,
                 maxLength: 80,
@@ -207,6 +246,18 @@ class _RuleSheetState extends ConsumerState<RuleSheet> {
                     ),
                   for (final category in categories)
                     DropdownMenuItem(value: category.id, child: Text(category.name)),
+                  // #161: a matching row is money moved to or from an investment, not spending.
+                  for (final asset in investments)
+                    DropdownMenuItem(
+                      value: '$ruleMovePrefix${asset.id}',
+                      child: Text(l.moves_ruleOption(asset.name)),
+                    ),
+                  if (editing?.investmentId case final id?
+                      when !investments.any((asset) => asset.id == id))
+                    DropdownMenuItem(
+                      value: '$ruleMovePrefix$id',
+                      child: Text(l.moves_ruleOption(editing!.investmentName ?? '')),
+                    ),
                 ],
                 onChanged: (value) => setState(() => _categoryId = value ?? ''),
               ),

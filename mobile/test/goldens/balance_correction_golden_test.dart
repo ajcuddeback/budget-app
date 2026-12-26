@@ -38,7 +38,7 @@ final List<Scenario> scenarios = [
     return phone;
   }),
 
-  // #147: a card is asked what is owed, with Owed / In credit beside it, and reads as owed.
+  // #147: a card is asked what is owed, with I owe this / Card owes me beside it, and reads as owed.
   Scenario('correct-balance-card', everyWay, (tester, v) async {
     final server = FixtureServer.load('accounts', state: 'accounts')
       ..intercept = (method, uri, body) => method == 'POST' && uri.path.endsWith('/preview')

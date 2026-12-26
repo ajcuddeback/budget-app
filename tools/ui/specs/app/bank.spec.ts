@@ -1,7 +1,9 @@
 import type { Page } from '@playwright/test';
 import { mockApi, type MockSession } from '../../helpers/mock-api.js';
+import { DEBT_API } from '../../fixtures/debt-api.generated.js';
 import { mockBank, type BankOptions } from '../../helpers/mock-bank.js';
 import { expect, test } from '../../helpers/ui-test.js';
+import { openAccountMenu } from '../../helpers/account-menu.js';
 
 /**
  * Bank connections on the web: `docs/features/bank-connections.md`.
@@ -41,8 +43,8 @@ async function connectLinkSync(page: Page, ui: Ui, tag: string) {
   await expect(page.getByRole('heading', { name: 'Link accounts' })).toBeVisible();
   const cards = page.locator('app-bank-link-card');
   await expect(cards).toHaveCount(3);
-  await cards.nth(0).getByLabel('Link to an existing account').check();
-  await cards.nth(1).getByLabel('Create a new account').check();
+  await cards.nth(0).getByLabel('Use it as').selectOption('LINK');
+  await cards.nth(1).getByLabel('Use it as').selectOption('CREATE');
   await cards.nth(1).getByLabel('Type').selectOption('SAVINGS');
   await expect(page.getByText('Vaults not listed?')).toBeVisible();
   await check(ui, `bank-link-accounts-${tag}`);
@@ -77,7 +79,7 @@ async function answer(page: Page, ui: Ui, tag: string) {
   await start(page, { questions: true });
   await page.goto('/bank-connections');
   await page.getByRole('link', { name: '2 bank transactions need an answer' }).first().click();
-  await expect(page.getByRole('heading', { name: 'Same one?', level: 1 })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Needs you', level: 1 })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Same one' })).toHaveCount(1);
   await expect(page.getByText('Skip keeps the bank row out for good.')).toBeVisible();
   await check(ui, `bank-questions-${tag}`);
@@ -90,8 +92,21 @@ async function answer(page: Page, ui: Ui, tag: string) {
 async function difference(page: Page, ui: Ui, tag: string) {
   await start(page, {});
   await page.goto('/accounts');
-  await expect(page.getByText('Difference $30.00')).toBeVisible();
+  const line = page.getByRole('button', {
+    name: /Bank says \$2,510\.15 · Budget Owl says \$2,480\.15/,
+  });
+  await expect(line).toBeVisible();
+  await expect(line).toHaveAttribute('aria-expanded', 'false');
   await check(ui, `bank-accounts-difference-${tag}`);
+  await line.click();
+  await expect(line).toHaveAttribute('aria-expanded', 'true');
+  await expect(page.getByText('Not at the bank yet, often still pending')).toBeVisible();
+  await expect(page.getByRole('link', { name: /Lantern Cafe/ })).toHaveAttribute(
+    'href',
+    '/transactions?transaction=txn-gap-1',
+  );
+  await expect(page.getByText("That's the whole difference.")).toBeVisible();
+  await check(ui, `bank-accounts-gap-${tag}`);
   await page.getByRole('button', { name: /^Use the bank's balance/ }).click();
   const dialog = page.getByRole('dialog');
   await expect(dialog.getByLabel('Balance at the bank')).toHaveValue('2510.15');
@@ -99,11 +114,23 @@ async function difference(page: Page, ui: Ui, tag: string) {
   await check(ui, `bank-correct-balance-${tag}`);
   await dialog.getByRole('button', { name: 'Correct balance', exact: true }).click();
   await expect(page.getByText('Balance corrected.')).toBeVisible();
-  await expect(page.getByText('Difference $30.00')).toHaveCount(0);
+  await expect(page.getByText(/Bank says/)).toHaveCount(0);
 
   await page.goto('/transactions');
   await expect(page.locator('.ledger').getByText('Synced').first()).toBeVisible();
   await check(ui, `bank-ledger-${tag}`);
+}
+
+async function changedAmount(page: Page, ui: Ui, tag: string) {
+  await start(page, { questions: true, changedAmount: true });
+  await page.goto('/bank-connections/questions');
+  await expect(page.getByText("Your $36.00 → bank's $42.00")).toBeVisible();
+  await expect(page.getByText("Your $13.99 → bank's $15.99")).toBeVisible();
+  await expect(
+    page.getByText('It paid a bill, so its amount stays. Change it on the bill first.'),
+  ).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Same one' })).toHaveCount(1);
+  await check(ui, `bank-changed-amount-${tag}`);
 }
 
 async function suspended(page: Page, ui: Ui, tag: string) {
@@ -158,20 +185,20 @@ async function newCard(page: Page, ui: Ui, tag: string) {
   const cards = page.locator('app-bank-link-card');
   await expect(cards).toHaveCount(4);
   const card = cards.nth(3);
-  await card.getByLabel('Create a new account').check();
+  await card.getByLabel('Use it as').selectOption('CREATE');
   await card.getByLabel('Type').selectOption('CREDIT_CARD');
   const figure = card.getByLabel('Owed when you started');
   await expect(figure).toHaveValue('523.10');
-  await expect(card.getByRole('radio', { name: 'Owed', exact: true })).toBeChecked();
+  await expect(card.getByRole('radio', { name: 'I owe this', exact: true })).toBeChecked();
   await card.scrollIntoViewIfNeeded();
   await check(ui, `bank-link-card-${tag}`);
 
-  // Another account the bank shows in the black, marked overdrawn without a minus key.
+  // Another account the bank shows with money in it, marked below zero without a minus key.
   const savings = cards.nth(1);
-  await savings.getByLabel('Create a new account').check();
+  await savings.getByLabel('Use it as').selectOption('CREATE');
   await savings.getByLabel('Type').selectOption('CHECKING');
-  await expect(savings.getByRole('radio', { name: 'In the black' })).toBeChecked();
-  await savings.getByRole('radio', { name: 'Overdrawn' }).check();
+  await expect(savings.getByRole('radio', { name: 'Money in it' })).toBeChecked();
+  await savings.getByRole('radio', { name: 'Below zero (overdrawn)' }).check();
   await page.getByRole('button', { name: 'Save links' }).click();
   await expect(page.getByText('Saved.')).toBeVisible();
 
@@ -189,6 +216,117 @@ async function afterwardsInCheckIn(page: Page, ui: Ui, tag: string) {
   await page.goto('/check-in');
   await expect(page.getByRole('button', { name: 'Keep both' }).first()).toBeVisible();
   await check(ui, `bank-check-in-after-${tag}`);
+}
+
+/**
+ * As {@link check}, for a page whose one `502` is the answer under test: that answer is taken out
+ * of what the harness saw, and anything else still fails.
+ */
+async function checkRefused(ui: Ui, label: string, path: string) {
+  const expected = (entry: string) =>
+    entry === 'Failed to load resource: the server responded with a status of 502 (Bad Gateway)' ||
+    entry.endsWith(path);
+  for (const list of [ui.consoleErrors, ui.failedRequests]) {
+    const kept = list.filter((entry) => !expected(entry));
+    expect(list.length - kept.length, 'the 502 under test').toBeGreaterThan(0);
+    list.splice(0, list.length, ...kept);
+  }
+  await check(ui, label);
+}
+
+/** Rule 33a: Link accounts says why SimpleFIN failed, and what to do when it sent nothing. */
+async function linkUnreadable(page: Page, ui: Ui, tag: string) {
+  await start(page, { listFailure: 'provider-unreadable' });
+  await page.goto('/bank-connections/bcn-1/accounts');
+  await expect(page.getByText("Budget Owl couldn't read SimpleFIN's answer.")).toBeVisible();
+  await expect(page.getByText(/Connect a bank there first/)).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Try again' })).toBeVisible();
+  await checkRefused(
+    ui,
+    `bank-link-unreadable-${tag}`,
+    '/api/bank-connections/bcn-1/provider-accounts',
+  );
+}
+
+async function linkPayment(page: Page, ui: Ui, tag: string) {
+  await start(page, { listFailure: 'provider-payment-required' });
+  await page.goto('/bank-connections/bcn-1/accounts');
+  await expect(page.getByText(/SimpleFIN says your subscription needs attention/)).toBeVisible();
+  await expect(page.getByText(/Connect a bank there/)).toHaveCount(0);
+  await checkRefused(
+    ui,
+    `bank-link-payment-${tag}`,
+    '/api/bank-connections/bcn-1/provider-accounts',
+  );
+}
+
+async function linkEmpty(page: Page, ui: Ui, tag: string) {
+  await start(page, { emptyList: true });
+  await page.goto('/bank-connections/bcn-1/accounts');
+  await expect(page.getByText(/No accounts from SimpleFIN yet/)).toBeVisible();
+  await expect(page.getByText(/From SimpleFIN at/)).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Refresh' })).toBeVisible();
+  await expect(page.getByText(/You have no financial institutions connected yet\./)).toBeVisible();
+  await check(ui, `bank-link-empty-${tag}`);
+}
+
+async function lastFailure(page: Page, ui: Ui, tag: string) {
+  await start(page, { lastFailure: { reason: 'PROVIDER_ERROR', httpStatus: 503 } });
+  await page.goto('/bank-connections');
+  await expect(
+    page.getByText('Last attempt failed: SimpleFIN answered with error 503.'),
+  ).toBeVisible();
+  await check(ui, `bank-last-failure-${tag}`);
+}
+
+/** #165: a bank loan is one more choice, kept as a debt; the connection lists it. */
+async function trackLoan(page: Page, ui: Ui, tag: string) {
+  const calls = await start(page, { loans: true });
+  await page.goto('/bank-connections/bcn-1/accounts');
+  const loan = page.locator('app-bank-link-card').nth(3);
+  await loan.getByLabel('Use it as').selectOption('LOAN');
+  await expect(loan.getByLabel('Monthly payment')).toBeVisible();
+  await loan.getByLabel('Interest rate (APR %)').fill('6.4');
+  await loan.getByLabel('Monthly payment').fill('342');
+  await loan.scrollIntoViewIfNeeded();
+  await check(ui, `bank-link-loan-${tag}`);
+  await page.getByRole('button', { name: 'Save links' }).click();
+  await expect(page.getByText('Saved.')).toBeVisible();
+  const saved = calls.find((one) => one.path.endsWith('/links'))?.body as {
+    links: Array<Record<string, unknown>>;
+  };
+  expect(saved.links).toEqual([
+    {
+      accountKey: 'f'.repeat(64),
+      action: 'LOAN',
+      name: 'Auto Loan (5512)',
+      debtType: 'PERSONAL_LOAN',
+      apr: '6.4',
+      minimumPayment: '342',
+    },
+  ]);
+}
+
+async function loanListed(page: Page, ui: Ui, tag: string) {
+  await start(page, { loanLinked: true });
+  await page.goto('/bank-connections');
+  await expect(page.getByText('Auto Loan (5512)')).toBeVisible();
+  await check(ui, `bank-loan-listed-${tag}`);
+
+  // The debt it keeps says where its balance came from, in one line.
+  await page.route('**/api/debts/deb-0002', (route) => route.fulfill({ json: keptByTheBank() }));
+  await page.goto('/debt-plan/deb-0002');
+  await expect(page.getByText('Updated from your bank on Aug 20, 2026')).toBeVisible();
+  await check(ui, `bank-loan-debt-${tag}`);
+}
+
+/** The demo's Car loan as the server answers once a bank loan keeps it (rule 32b). */
+function keptByTheBank(): unknown {
+  const detail = structuredClone(DEBT_API['GET /api/debts/deb-0002']) as {
+    debt: Record<string, unknown>;
+  };
+  detail.debt['balanceSource'] = 'LINKED_STATEMENT';
+  return detail;
 }
 
 for (const theme of ['light', 'dark'] as const) {
@@ -215,11 +353,32 @@ for (const theme of ['light', 'dark'] as const) {
     test('a balance difference is corrected', async ({ page, ui }) => {
       await difference(page, ui, theme);
     });
+    test('a changed amount shows yours and the bank’s', async ({ page, ui }) => {
+      await changedAmount(page, ui, theme);
+    });
     test('a restored connection is resumed', async ({ page, ui }) => {
       await suspended(page, ui, theme);
     });
     test('the check-in lists the questions', async ({ page, ui }) => {
       await checkIn(page, ui, theme);
+    });
+    test('link accounts says it could not read SimpleFIN', async ({ page, ui }) => {
+      await linkUnreadable(page, ui, theme);
+    });
+    test('link accounts says SimpleFIN wants payment', async ({ page, ui }) => {
+      await linkPayment(page, ui, theme);
+    });
+    test('link accounts says SimpleFIN sent no accounts', async ({ page, ui }) => {
+      await linkEmpty(page, ui, theme);
+    });
+    test('a bank loan is tracked as a debt', async ({ page, ui }) => {
+      await trackLoan(page, ui, theme);
+    });
+    test('the Banks page lists a loan from the bank', async ({ page, ui }) => {
+      await loanListed(page, ui, theme);
+    });
+    test('the Banks page says why the last attempt failed', async ({ page, ui }) => {
+      await lastFailure(page, ui, theme);
     });
   });
 }
@@ -239,10 +398,24 @@ test.describe('bank connections, other people and other servers', () => {
     await check(ui, 'bank-viewer-questions');
   });
 
-  test('without a key it says how to turn it on', async ({ page, ui }) => {
+  test('a viewer opens the balance gap and is offered no correction', async ({ page, ui }) => {
+    await start(page, {}, 'viewer');
+    await page.goto('/accounts');
+    await page.getByRole('button', { name: /Bank says \$2,510\.15/ }).click();
+    await expect(page.getByRole('link', { name: /Fuel Stop/ })).toBeVisible();
+    await expect(page.getByRole('button', { name: /^Use the bank's balance/ })).toHaveCount(0);
+    await check(ui, 'bank-viewer-gap');
+  });
+
+  test('without a usable key it says why in one sentence', async ({ page, ui }) => {
     await start(page, { configured: false });
     await page.goto('/bank-connections');
-    await expect(page.getByRole('heading', { name: 'Bank connections are off' })).toBeVisible();
+    await expect(
+      page.getByText(
+        'Bank connections can’t be used until this server can make its key; its log says why.',
+      ),
+    ).toBeVisible();
+    await expect(page.getByText('BUDGETOWL_CONNECTIONS_KEY')).toHaveCount(0);
     await expect(page.getByRole('button', { name: 'Disconnect' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Sync now' })).toHaveCount(0);
     await check(ui, 'bank-not-configured');
@@ -251,11 +424,37 @@ test.describe('bank connections, other people and other servers', () => {
     await check(ui, 'bank-disconnect-confirm');
   });
 
-  test('a member without a key is told who to ask', async ({ page, ui }) => {
+  test('switched off in Admin, one sentence says so and names Admin (#158)', async ({
+    page,
+    ui,
+  }) => {
+    const calls = await start(page, { enabled: false });
+    await page.goto('/bank-connections');
+    await expect(
+      page.getByText('Bank connections are off until you turn them on in Admin.'),
+    ).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Disconnect' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Sync now' })).toHaveCount(0);
+    await expect(page.getByLabel('SimpleFIN setup token')).toHaveCount(0);
+    await check(ui, 'bank-switched-off');
+    expect(calls.filter((c) => c.method !== 'GET')).toEqual([]);
+  });
+
+  test('switched off, a member is told who can turn them on', async ({ page, ui }) => {
+    await start(page, { enabled: false }, 'member');
+    await page.goto('/bank-connections');
+    await expect(
+      page.getByText('Bank connections are off until whoever runs your server turns them on.'),
+    ).toBeVisible();
+    await check(ui, 'bank-switched-off-member');
+  });
+
+  test('a member without a key is told who can turn them on', async ({ page, ui }) => {
     await start(page, { configured: false }, 'member');
     await page.goto('/bank-connections');
-    await expect(page.getByText('Ask whoever runs your Budget Owl server')).toBeVisible();
+    await expect(page.getByText('until whoever runs your server turns them on')).toBeVisible();
     await expect(page.getByText('upgrade.sh')).toHaveCount(0);
+    await expect(page.getByText('BUDGETOWL_CONNECTIONS_KEY')).toHaveCount(0);
     await check(ui, 'bank-not-configured-member');
   });
 
@@ -268,7 +467,7 @@ test.describe('bank connections, other people and other servers', () => {
     await page.getByLabel('SimpleFIN setup token').fill('aW52ZW50ZWQ=');
     await page.getByRole('button', { name: 'Connect', exact: true }).click();
     const card = page.locator('app-bank-link-card').nth(1);
-    await card.getByLabel('Link to an existing account').check();
+    await card.getByLabel('Use it as').selectOption('LINK');
     const account = card.getByLabel('Account', { exact: true });
     await account.selectOption('acc-0002');
     await expect(
@@ -314,8 +513,8 @@ test.describe('bank connections, other people and other servers', () => {
     await page
       .locator('app-bank-link-card')
       .nth(0)
-      .getByLabel('Link to an existing account')
-      .check();
+      .getByLabel('Use it as')
+      .selectOption('LINK');
     await page.getByRole('button', { name: 'Save links' }).click();
     await expect(
       page.getByRole('heading', { name: 'Some rows stayed where they were' }),
@@ -347,6 +546,7 @@ test.describe('bank connections, other people and other servers', () => {
     await start(page, { refuseDelete: true });
     await page.goto('/accounts');
     // Berlin Savings is empty, so Delete is offered; the server still refuses a linked account.
+    await openAccountMenu(page, 'Berlin Savings');
     await page.getByRole('button', { name: /^Delete Berlin Savings/ }).click();
     await page.getByRole('dialog').getByRole('button', { name: 'Delete' }).click();
     await expect(

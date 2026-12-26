@@ -33,25 +33,24 @@ class RuleIT extends ImportApiTestBase {
             """;
 
     /** Every rule route, for {@link AuthorizationIT}'s sweep and the viewer test below. */
-    static List<AuthorizationIT.Endpoint> everyRoute() {
+    static List<Endpoint> everyRoute() {
         UUID any = UUID.fromString("00000000-0000-4000-8000-00000000f00d");
         return List.of(
-                new AuthorizationIT.Endpoint("GET", "/api/rules", null),
-                new AuthorizationIT.Endpoint("POST", "/api/rules", ruleBody("EXACT", "X", null)),
-                new AuthorizationIT.Endpoint(
+                new Endpoint("GET", "/api/rules", null),
+                new Endpoint("POST", "/api/rules", ruleBody("EXACT", "X", null)),
+                new Endpoint(
                         "PATCH",
                         "/api/rules/" + any,
                         "{\"matchKind\":\"EXACT\",\"matchText\":\"X\",\"renameTo\":\"Y\","
                                 + "\"version\":0}"),
-                new AuthorizationIT.Endpoint("DELETE", "/api/rules/" + any, null),
-                new AuthorizationIT.Endpoint(
-                        "PUT", "/api/rules/order", "{\"ids\":[\"" + any + "\"]}"),
-                new AuthorizationIT.Endpoint("POST", "/api/rules/" + any + "/apply-preview", null),
-                new AuthorizationIT.Endpoint("POST", "/api/rules/" + any + "/apply", null),
-                new AuthorizationIT.Endpoint("POST", "/api/rule-runs/" + any + "/undo", null));
+                new Endpoint("DELETE", "/api/rules/" + any, null),
+                new Endpoint("PUT", "/api/rules/order", "{\"ids\":[\"" + any + "\"]}"),
+                new Endpoint("POST", "/api/rules/" + any + "/apply-preview", null),
+                new Endpoint("POST", "/api/rules/" + any + "/apply", null),
+                new Endpoint("POST", "/api/rule-runs/" + any + "/undo", null));
     }
 
-    static List<AuthorizationIT.Endpoint> writes() {
+    static List<Endpoint> writes() {
         return everyRoute().stream().filter(route -> !route.method().equals("GET")).toList();
     }
 
@@ -207,7 +206,7 @@ class RuleIT extends ImportApiTestBase {
 
     @ParameterizedTest(name = "{0}")
     @MethodSource("writes")
-    void a_viewer_may_change_nothing(AuthorizationIT.Endpoint endpoint) {
+    void a_viewer_may_change_nothing(Endpoint endpoint) {
         Household household = seedHousehold();
 
         ApiResponse response = endpoint.callWith(household.viewer());
@@ -471,6 +470,56 @@ class RuleIT extends ImportApiTestBase {
     }
 
     @Test
+    void apply_to_past_rows_leaves_a_split_row_whose_lines_carry_its_categories() {
+        Household household = seedHousehold();
+        UUID account = createAccount(household.owner(), "Current", "2211");
+        UUID food = createCategory(household.owner(), "Food", "EXPENSE", null);
+        UUID home = createCategory(household.owner(), "Household goods", "EXPENSE", null);
+        String plain = transaction(household.owner(), account, "-10.00", "KROGER #1", null);
+        String split = transaction(household.owner(), account, "-30.00", "KROGER #2", null);
+        // One line with no category: the row still "needs a category" in the ledger, yet it has
+        // no category of its own to give, so a rule must leave it.
+        ApiResponse divided =
+                household
+                        .owner()
+                        .patch(
+                                "/api/transactions/" + split,
+                                "{\"version\":0,\"splits\":[{\"amount\":\"-20.00\",\"categoryId\":\""
+                                        + home
+                                        + "\"},{\"amount\":\"-10.00\",\"categoryId\":null}]}");
+        assertThat(divided.status()).as(divided.body()).isEqualTo(200);
+        String balanceBefore =
+                household.owner().get("/api/accounts/" + account).stringField("balance");
+        UUID rule =
+                createRule(
+                        household.owner(),
+                        "{\"matchKind\":\"CONTAINS\",\"matchText\":\"kroger\",\"categoryId\":\""
+                                + food
+                                + "\"}");
+
+        JsonNode previewed =
+                read(household.owner().post("/api/rules/" + rule + "/apply-preview", null));
+        assertThat(previewed.get("count").asInt()).as("only the unsplit row").isEqualTo(1);
+        ApiResponse applied = household.owner().post("/api/rules/" + rule + "/apply", null);
+
+        assertThat(applied.status()).as(applied.body()).isEqualTo(200);
+        assertThat(applied.numberField("filed")).isEqualTo(1);
+        assertThat(categoryOf(plain)).isEqualTo(food);
+        assertThat(categoryOf(split)).as("a split row keeps no category of its own").isNull();
+        assertThat(
+                        jdbc.queryForList(
+                                "SELECT category_id FROM transaction_splits"
+                                        + " WHERE transaction_id = ?::uuid ORDER BY position",
+                                UUID.class,
+                                split))
+                .as("its lines are as the person left them")
+                .containsExactly(home, null);
+        assertThat(household.owner().get("/api/accounts/" + account).stringField("balance"))
+                .as("a rule moves no money")
+                .isEqualTo(balanceBefore);
+    }
+
+    @Test
     void undo_leaves_a_row_that_has_since_been_filed_in_an_envelope() {
         Household household = seedHousehold();
         UUID account = createAccount(household.owner(), "Current", "2211");
@@ -516,8 +565,7 @@ class RuleIT extends ImportApiTestBase {
 
     @ParameterizedTest(name = "{0}")
     @MethodSource("writes")
-    void a_write_without_a_csrf_token_is_refused_on_the_cookie_transport(
-            AuthorizationIT.Endpoint endpoint) {
+    void a_write_without_a_csrf_token_is_refused_on_the_cookie_transport(Endpoint endpoint) {
         seedHousehold();
 
         ApiResponse refused =

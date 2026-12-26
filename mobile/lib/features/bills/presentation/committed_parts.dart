@@ -70,6 +70,21 @@ class _CommittedPartsState extends State<CommittedParts> {
           _spentPast(context, over),
         if (parts.notInPlan case final NotInPlanLine outside when _positive(outside.amount))
           _spentOutside(context, outside),
+        // #161: a plain line, only when something was moved.
+        if (widget.summary.movedToInvestments case final String moved when _positive(moved))
+          _box([
+            ConstrainedBox(
+              key: const ValueKey('committed-moved'),
+              constraints: const BoxConstraints(minHeight: 48),
+              child: Row(
+                children: [
+                  const SizedBox(width: 20 + SpaceTokens.s2),
+                  Expanded(child: Text(l.bills_summary_movedToInvestments)),
+                  Text(context.money(widget.summary.money(moved))),
+                ],
+              ),
+            ),
+          ]),
       ],
     );
   }
@@ -312,6 +327,7 @@ class _CommittedPartsState extends State<CommittedParts> {
         'NOTHING_THIS_MONTH' => l.bills_committed_reason_NOTHING_THIS_MONTH,
         'OTHER_CURRENCY' => l.bills_committed_reason_OTHER_CURRENCY,
         'ARCHIVED' => l.bills_committed_reason_ARCHIVED,
+        'PAID_OFF_BY_PLAN' => l.bills_committed_reason_PAID_OFF_BY_PLAN,
         _ => '',
       };
       final path = switch (key) {

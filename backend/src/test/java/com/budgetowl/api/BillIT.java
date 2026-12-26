@@ -838,18 +838,6 @@ class BillIT extends ApiTestBase {
                 .isLessThan(500);
     }
 
-    record Endpoint(String method, String path, String body) {
-
-        ApiResponse callWith(ApiClient client, UUID billId) {
-            return client.send(method, path.replace("{id}", billId.toString()), body);
-        }
-
-        @Override
-        public String toString() {
-            return method + " " + path;
-        }
-    }
-
     // ------------------------------------------------------------------------------- internals
 
     private static String monthly(int dayOfMonth) {

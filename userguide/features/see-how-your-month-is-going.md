@@ -39,7 +39,7 @@ opens **Envelopes** with that window ready (see [Set up an envelope](set-up-an-e
    spending has no category yet, a line says how much and how many charges, and selecting it opens
    those charges so you can sort them out. With no spending yet this month, the card says so.
 
-   ![The Spending by category card: $1,872.65 spent so far in August 2026 and $1,943.10 in all in July 2026, then bars for Bills $1,578.30, Groceries $191.15, Transport $62.00 and Eating Out $41.20, and a link saying $92.15 needs a category.](../images/see-how-your-month-is-going--spending.png)
+   ![The Spending by category card: $1,872.65 spent so far in August 2026 and $1,943.10 in all in July 2026, then bars for Bills $1,548.30, Groceries $191.15, Transport $92.00 and Eating Out $41.20, and a link saying $92.15 needs a category.](../images/see-how-your-month-is-going--spending.png)
 
 4. Check **Coming up** for bills you still have to pay.
 
@@ -92,7 +92,7 @@ a month to see it there.
 
 **The Weekly check-in card isn't there.**
 This week's check-in is already done, or Budget Owl couldn't load it. You can always select
-**Check-in** in the menu across the top.
+**More** in the menu across the top, then **Check-in**.
 
 ## Related
 

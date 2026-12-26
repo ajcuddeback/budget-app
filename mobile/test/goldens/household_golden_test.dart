@@ -18,10 +18,19 @@ Future<TestPhone> openFromMore(
   WidgetTester tester,
   Variant v,
   String entry, {
+  String file = 'household',
   String state = 'household',
   String who = 'owner',
+  bool cardReminders = true,
 }) async {
-  final phone = await signedInPhone(tester, v, file: 'household', state: state, who: who);
+  final phone = await signedInPhone(
+    tester,
+    v,
+    file: file,
+    state: state,
+    who: who,
+    cardReminders: cardReminders,
+  );
   await tapText(tester, 'More');
   await tapText(tester, entry);
   return phone;
@@ -162,6 +171,38 @@ final List<Scenario> scenarios = [
     return openFromMore(tester, v, 'Preferences', who: 'viewer');
   }),
 
+  // Card reminders (#23): an owner on a household with a card, reminders on.
+  Scenario('preferences-card-reminders', const [light, dark, large], (tester, v) async {
+    final phone = await openFromMore(
+      tester,
+      v,
+      'Preferences',
+      file: 'cards',
+      state: 'card-interest',
+    );
+    await revealIn(tester, find.text('Card reminders'));
+    return phone;
+  }),
+
+  // Turned on where the phone refuses notifications: the switch stays off and says why.
+  Scenario('preferences-card-reminders-refused', bothThemes, (tester, v) async {
+    final phone = await openFromMore(
+      tester,
+      v,
+      'Preferences',
+      file: 'cards',
+      state: 'card-interest',
+      cardReminders: false,
+    );
+    phone.reminders
+      ..notificationsAllowed = false
+      ..allowsWhenAsked = false;
+    await revealIn(tester, find.text('Card reminders'));
+    await tapText(tester, 'Card reminders');
+    await revealIn(tester, find.textContaining('Notifications are off'));
+    return phone;
+  }),
+
   Scenario('preferences-saved', bothThemes, (tester, v) async {
     final phone = await openFromMore(tester, v, 'Preferences', state: 'prefs-saved', who: 'viewer');
     return phone;
@@ -232,6 +273,13 @@ final List<Scenario> scenarios = [
   Scenario('admin-notifications', bothThemes, (tester, v) async {
     final phone = await openFromMore(tester, v, 'Admin');
     await scrollTo(tester, 'Servers on your own network');
+    return phone;
+  }),
+
+  // ---- Admin → Bank connections (#158, ADR-0077): the switch, and where the key is kept
+  Scenario('admin-bank-connections', bothThemes, (tester, v) async {
+    final phone = await openFromMore(tester, v, 'Admin');
+    await scrollTo(tester, 'This server itself and cloud metadata addresses are always refused.');
     return phone;
   }),
 
@@ -355,3 +403,6 @@ final List<Scenario> scenarios = [
     return phone;
   }),
 ];
+
+/// Preferences for the owner of the card story (`cards.generated.json`), which records the
+/// reminders read that a phone with reminders on makes.

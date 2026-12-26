@@ -1,5 +1,7 @@
+import { currentPeriod, shiftPeriod } from '../core/period';
 import {
   Comparison,
+  ComparisonRun,
   Figures,
   Scenario,
   ScenarioChange,
@@ -77,6 +79,23 @@ export function scenario(overrides: Partial<Scenario> = {}): Scenario {
     updatedAt: '2026-12-02T09:00:00Z',
     version: 2,
     changes: [],
+    ...overrides,
+  };
+}
+
+/** Twelve months from next month, each the one-month fixture's figures. */
+export function run(overrides: Partial<ComparisonRun> = {}): ComparisonRun {
+  const months = Array.from({ length: 12 }, (_, i) => ({
+    month: shiftPeriod(currentPeriod(), i + 1),
+    real: REAL_FIGURES,
+    scenario: SCENARIO_FIGURES,
+    difference: DIFFERENCE,
+  }));
+  return {
+    currency: 'USD',
+    months,
+    realDebtFree: null,
+    scenarioDebtFree: null,
     ...overrides,
   };
 }

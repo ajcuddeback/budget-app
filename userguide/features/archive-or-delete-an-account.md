@@ -26,9 +26,9 @@ with no buttons beside them.
 
 1. Select **Accounts** in the menu across the top.
 
-2. Select **Archive** beside the account.
+2. Select **More actions** beside the account, then **Archive**.
 
-   ![The Accounts screen with the Archive button on the Travel Card row circled.](../images/archive-or-delete-an-account--archive-button.png)
+   ![The Accounts screen with the Travel Card row's More actions menu open and Archive circled.](../images/archive-or-delete-an-account--archive-button.png)
 
 3. Read what the window says.
 
@@ -78,7 +78,7 @@ instead.
 
 1. Select **Accounts** in the menu across the top.
 
-2. Select **Delete** beside the account.
+2. Select **More actions** beside the account, then **Delete**. It's last in the menu, set apart.
 
    Archived accounts have a **Delete** button too, in the **Archived** section.
 
@@ -102,12 +102,12 @@ instead.
 [unlink it](pause-reconnect-or-disconnect-your-bank.md#deleting-a-linked-account). Archiving it
 stops it syncing.
 
-## When there is no Delete button
+## When there is no Delete
 
-An account that has transactions recorded against it shows only **Edit** and **Archive**. The
-**Delete** button is not there, because deleting it would take your records with it.
+An account that has transactions recorded against it has no **Delete** in its **More actions**
+menu, because deleting it would take your records with it.
 
-![The Accounts screen where the Everyday Checking row has only Edit and Archive, with Archive circled.](../images/archive-or-delete-an-account--delete-not-offered.png)
+![The Everyday Checking row's More actions menu, open: Import, Edit, Correct balance and Archive, with Archive circled and no Delete.](../images/archive-or-delete-an-account--delete-not-offered.png)
 
 Archive it instead. You keep every transaction, and the account stops appearing in your lists.
 

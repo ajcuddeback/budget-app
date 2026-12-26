@@ -25,10 +25,47 @@ void main() {
     return server;
   }
 
-  testWidgets('shows the bank balance, ours and the difference', (tester) async {
-    await accounts(tester);
-    await revealIn(tester, find.text(r'Budget Owl has $3,603.40. Difference $46.60.'));
-    expect(find.textContaining(r'Bank balance $3,650.00 as of'), findsOneWidget);
+  testWidgets('says both figures on one line, and opening it lists what the bank lacks', (
+    tester,
+  ) async {
+    final asked = <String>[];
+    await accounts(
+      tester,
+      also: (server) => server.intercept = (method, uri, body) {
+        if (uri.path == '/api/transactions/tx-gap') {
+          asked.add('$method ${uri.path}');
+          return problem(404, 'not-found');
+        }
+        if (!uri.path.endsWith('/bank-gap')) return null;
+        asked.add('$method ${uri.path}');
+        return (status: 200, body: gapBody());
+      },
+    );
+    await revealIn(tester, find.text(r'Bank says $3,650.00 · Budget Owl says $3,603.40'));
+    expect(find.textContaining(r'Bank balance $3,650.00 as of'), findsNothing);
+    expect(asked, isEmpty);
+
+    await tapVisible(tester, find.text(r'Bank says $3,650.00 · Budget Owl says $3,603.40'));
+
+    expect(asked, ['GET /api/accounts/acc-0001/bank-gap']);
+    expect(find.text('Not at the bank yet, often still pending'), findsOneWidget);
+    expect(find.text('Corner Diner'), findsOneWidget);
+    expect(find.text(r"These don't explain $4.00 of it."), findsOneWidget);
+    expect(find.textContaining('Entered after'), findsOneWidget);
+    expect(find.text('And 2 more in Transactions.'), findsOneWidget);
+    // The fix sits under what explains the difference, not on the row.
+    final rest = tester.getTopLeft(find.text(r"These don't explain $4.00 of it.")).dy;
+    final use = find.widgetWithText(TextButton, "Use the bank's balance");
+    expect(use, findsOneWidget);
+    expect(tester.getTopLeft(use).dy, greaterThan(rest));
+    expect(
+      tester.getTopLeft(use).dy,
+      lessThan(tester.getTopLeft(find.textContaining('Entered after')).dy),
+    );
+
+    // The ledger is asked to open on that row, where its usual actions are.
+    await tapVisible(tester, find.text('Corner Diner'));
+    expect(asked.last, 'GET /api/transactions/tx-gap');
   });
 
   testWidgets('Correct balance opens with the bank figure and date, and writes nothing', (
@@ -38,6 +75,7 @@ void main() {
     await accounts(
       tester,
       also: (server) => server.intercept = (method, uri, body) {
+        if (uri.path.endsWith('/bank-gap')) return (status: 200, body: gapBody());
         if (!uri.path.endsWith('/preview')) return null;
         asked.add(body);
         return (
@@ -54,6 +92,9 @@ void main() {
         );
       },
     );
+    // Not on the row: under the reasons, once the line is opened (0.8.0).
+    expect(find.widgetWithText(TextButton, "Use the bank's balance"), findsNothing);
+    await tapVisible(tester, find.text(r'Bank says $3,650.00 · Budget Owl says $3,603.40'));
     await tapVisible(tester, find.widgetWithText(TextButton, "Use the bank's balance"));
     await tester.pump(const Duration(seconds: 1));
     await settle(tester);
@@ -67,16 +108,27 @@ void main() {
     expect(find.widgetWithText(TextButton, "Use the bank's balance"), findsNothing);
   });
 
-  testWidgets('a matching balance offers no correction', (tester) async {
+  testWidgets('a matching balance says only when it synced, and offers no correction', (
+    tester,
+  ) async {
     await accounts(tester, difference: '0.0000');
-    await revealIn(tester, find.textContaining(r'Bank balance $3,650.00'));
-    expect(find.textContaining('Difference'), findsNothing);
+    await revealIn(tester, find.textContaining('Synced'));
+    // The two agree, so the bank's figure is not repeated (0.8.0).
+    expect(find.textContaining('Bank balance'), findsNothing);
+    expect(find.textContaining('Bank says'), findsNothing);
     expect(find.widgetWithText(TextButton, "Use the bank's balance"), findsNothing);
   });
 
-  testWidgets('a viewer sees the figures and no control', (tester) async {
-    await accounts(tester, who: 'viewer');
-    await revealIn(tester, find.text(r'Budget Owl has $3,603.40. Difference $46.60.'));
+  testWidgets('a viewer sees the figures and their reasons, and no correction', (tester) async {
+    await accounts(
+      tester,
+      who: 'viewer',
+      also: (server) => server.intercept = (method, uri, body) => uri.path.endsWith('/bank-gap')
+          ? (status: 200, body: gapBody())
+          : meAs('viewer', method, uri),
+    );
+    await tapVisible(tester, find.text(r'Bank says $3,650.00 · Budget Owl says $3,603.40'));
+    expect(find.text('Corner Diner'), findsOneWidget);
     expect(find.widgetWithText(TextButton, "Use the bank's balance"), findsNothing);
   });
 

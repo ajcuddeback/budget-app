@@ -5,6 +5,7 @@ import '../support/bank_row_shape.dart';
 import '../support/bank_shape.dart';
 import '../support/fixture_server.dart';
 import '../support/harness.dart';
+import '../support/plan_link_shape.dart';
 import 'golden_harness.dart';
 import 'plans_golden_helpers.dart' show below, settlePreview;
 
@@ -18,10 +19,12 @@ Future<TestPhone> _phone(
   Variant v,
   BankShape shape, {
   Object? Function(String path, Object? body)? transform,
+  HistoryAnswer? Function(String method, Uri uri, Object? body)? intercept,
 }) {
   final server = FixtureServer.load('demo', state: 'demo')
     ..bank = shape.call
-    ..transform = transform;
+    ..transform = transform
+    ..intercept = intercept;
   return pumpPhone(tester, v, TestPhone(server: server)..signedIn('owner'));
 }
 
@@ -78,6 +81,13 @@ final List<Scenario> scenarios = [
     (tester, v) => _settings(tester, v, BankShape(configured: false)),
   ),
 
+  // Switched off in Admin (#158, ADR-0077): what the administrator reads, and the way to Admin.
+  Scenario(
+    'bank-switched-off',
+    bothThemes,
+    (tester, v) => _settings(tester, v, BankShape(enabled: false)),
+  ),
+
   Scenario(
     'bank-suspended',
     bothThemes,
@@ -107,8 +117,8 @@ final List<Scenario> scenarios = [
   Scenario('bank-link-choices', bothThemes, (tester, v) async {
     final phone = await _settings(tester, v, BankShape(connections: [connection(links: [])]));
     await tapText(tester, 'Link accounts');
-    await tapVisible(tester, find.text('Link to an existing account').first);
-    await tapVisible(tester, find.text('Create a new account').last);
+    await useAs(tester, 'An existing account');
+    await useAs(tester, 'A new account', index: -1);
     await _down(tester, 300);
     return phone;
   }),
@@ -121,7 +131,7 @@ final List<Scenario> scenarios = [
       BankShape(connections: [connection(links: [])])..brokerage = true,
     );
     await tapText(tester, 'Link accounts');
-    await tapVisible(tester, find.text('Track as an investment').last);
+    await useAs(tester, 'An investment', index: -1);
     await revealIn(tester, find.text('Investment name'));
     return phone;
   }),
@@ -141,16 +151,27 @@ final List<Scenario> scenarios = [
     return phone;
   }),
 
-  // A new card from the bank: its opening balance is what it owes, with Owed chosen (#147).
+  // A new card from the bank: its opening balance is what it owes, with I owe this chosen (#147).
   Scenario('bank-link-new-card', bothThemes, (tester, v) async {
     final shape = BankShape(connections: [connection(links: [])])..savingsBalance = '-523.1000';
     final phone = await _settings(tester, v, shape);
     await tapText(tester, 'Link accounts');
-    await tapVisible(tester, find.text('Create a new account').last);
+    await useAs(tester, 'A new account', index: -1);
     await tapVisible(tester, find.text('Type').last);
     await tester.tap(find.text('Credit card').last);
     await settle(tester);
-    await tester.ensureVisible(find.text('Owed').last);
+    await tester.ensureVisible(find.text('I owe this').last);
+    await settle(tester);
+    return phone;
+  }),
+
+  // A new account from the bank, marked below zero: the plain-words pair inside the inset card.
+  Scenario('bank-link-new-overdrawn', bothThemes, (tester, v) async {
+    final phone = await _settings(tester, v, BankShape(connections: [connection(links: [])]));
+    await tapText(tester, 'Link accounts');
+    await useAs(tester, 'A new account', index: -1);
+    await tapVisible(tester, find.text('Below zero (overdrawn)').last);
+    await tester.ensureVisible(find.text('Money in it').last);
     await settle(tester);
     return phone;
   }),
@@ -159,6 +180,28 @@ final List<Scenario> scenarios = [
     final phone = await _settings(tester, v, BankShape(questions: [question()]));
     return phone;
   }),
+
+  // Rule 28c (ADR-0082): what the matcher paired, its question and a card payment asked about,
+  // in Needs you, and Home's one line.
+  Scenario('bank-pairs-needs-you', everyWay, (tester, v) async {
+    final phone = await _settings(tester, v, BankShape(pairs: busyPairs()));
+    return phone;
+  }),
+
+  Scenario('bank-pairs-choose', bothThemes, (tester, v) async {
+    final phone = await _settings(tester, v, BankShape(pairs: busyPairs()));
+    await revealIn(tester, find.text('Which account paid this?'));
+    await tapVisible(tester, find.text('Choose the account'));
+    await settle(tester);
+    return phone;
+  }),
+
+  // Home as it opens: the line sits under the check-in card, above the month's cards.
+  Scenario(
+    'bank-pairs-home',
+    bothThemes,
+    (tester, v) => _phone(tester, v, BankShape(pairs: busyPairs())),
+  ),
 
   Scenario(
     'bank-sync-held',
@@ -221,6 +264,8 @@ final List<Scenario> scenarios = [
   // **Use the bank's row** (rule 30), on the sheets that record money.
   Scenario('bank-row-mark-paid', everyWay, (tester, v) async {
     final server = FixtureServer.load('bills', state: 'plans');
+    // A current server: the bill's picker is there, and suggests nothing already recorded.
+    PlanLinkShape().on(server);
     BankRowServer().on(server);
     final phone = await pumpPhone(tester, v, TestPhone(server: server)..signedIn('owner'));
     await tapText(tester, 'Budget');
@@ -277,7 +322,41 @@ final List<Scenario> scenarios = [
   Scenario('bank-account-difference', everyWay, (tester, v) async {
     final phone = await _phone(tester, v, BankShape(), transform: withBankOnChecking);
     await tapText(tester, 'Accounts');
-    await revealIn(tester, find.textContaining('Difference'));
+    await revealIn(tester, find.textContaining('Bank says'));
+    return phone;
+  }),
+
+  // Rule 32b: the line opened, listing what the bank has not matched yet.
+  Scenario('bank-account-gap', everyWay, (tester, v) async {
+    final phone = await _phone(
+      tester,
+      v,
+      BankShape(),
+      transform: withBankOnChecking,
+      intercept: (method, uri, body) =>
+          uri.path.endsWith('/bank-gap') ? (status: 200, body: gapBody()) : null,
+    );
+    await tapText(tester, 'Accounts');
+    await revealIn(tester, find.textContaining('Bank says'));
+    await tester.tap(find.textContaining('Bank says'));
+    await settle(tester);
+    await revealIn(tester, find.text('Corner Diner'));
+    return phone;
+  }),
+
+  // Rule 22a: a tip, and a bill payment that keeps its amount.
+  Scenario('bank-same-one-changed', everyWay, (tester, v) async {
+    final phone = await _settings(
+      tester,
+      v,
+      BankShape(
+        questions: [
+          question(recordedAmount: '-36.0000', adoptsAmount: true),
+          question(id: 'q-2', recordedAmount: '-36.0000', sameOffered: false, amountHeldBy: 'BILL'),
+        ],
+      ),
+    );
+    await revealIn(tester, find.textContaining('\uFFFC').first);
     return phone;
   }),
 

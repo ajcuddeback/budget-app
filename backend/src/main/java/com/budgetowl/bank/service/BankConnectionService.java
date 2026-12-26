@@ -1,7 +1,9 @@
 package com.budgetowl.bank.service;
 
 import com.budgetowl.bank.domain.BankConnection;
+import com.budgetowl.bank.domain.BankLimitException;
 import com.budgetowl.bank.domain.ConnectionEvent;
+import com.budgetowl.bank.domain.ProviderFailure;
 import com.budgetowl.bank.domain.ProviderUnavailableException;
 import com.budgetowl.bank.domain.SealedSecret;
 import com.budgetowl.bank.domain.Secret;
@@ -13,7 +15,6 @@ import com.budgetowl.bank.persistence.PendingMatchRepository;
 import com.budgetowl.common.ConflictException;
 import com.budgetowl.common.ErrorCode;
 import com.budgetowl.common.InvalidRequestException;
-import com.budgetowl.common.RateLimitedException;
 import com.budgetowl.household.domain.HouseholdMember;
 import com.budgetowl.household.service.MembershipService;
 import java.time.Clock;
@@ -93,13 +94,14 @@ public class BankConnectionService {
                 sealer.isConfigured(),
                 records.acknowledged(actorId, householdId, ACKNOWLEDGEMENT_VERSION),
                 ACKNOWLEDGEMENT_VERSION,
-                Math.toIntExact(matches.countByHouseholdId(householdId)));
+                Math.toIntExact(matches.countByHouseholdId(householdId)),
+                rules.switchedOn());
     }
 
     @Transactional
     public BankViews.Status acknowledge(UUID actorId, int textVersion) {
         UUID householdId = memberships.requireOwnership(actorId).household().id();
-        rules.requireConfigured();
+        rules.requireSwitchedOn();
         if (textVersion != ACKNOWLEDGEMENT_VERSION) {
             throw new InvalidRequestException(
                     ErrorCode.VALIDATION_FAILED,
@@ -111,7 +113,8 @@ public class BankConnectionService {
                 true,
                 true,
                 ACKNOWLEDGEMENT_VERSION,
-                Math.toIntExact(matches.countByHouseholdId(householdId)));
+                Math.toIntExact(matches.countByHouseholdId(householdId)),
+                true);
     }
 
     @Transactional
@@ -123,7 +126,7 @@ public class BankConnectionService {
     /** Claims the token once and keeps only the sealed access URL (rule 5). Links nothing. */
     public BankViews.Connection connect(UUID actorId, Secret setupToken) {
         UUID householdId = Objects.requireNonNull(transaction.execute(s -> admit(actorId, null)));
-        Secret access = claim(setupToken);
+        Secret access = claim(setupToken, null);
         UUID connectionId = UUID.randomUUID();
         SealedSecret sealed =
                 sealer.seal(access, new SecretContext(provider.id(), connectionId, householdId));
@@ -153,7 +156,7 @@ public class BankConnectionService {
     public BankViews.Connection reconnect(UUID actorId, UUID connectionId, Secret setupToken) {
         UUID householdId =
                 Objects.requireNonNull(transaction.execute(s -> admit(actorId, connectionId)));
-        Secret access = claim(setupToken);
+        Secret access = claim(setupToken, connectionId);
         SealedSecret sealed =
                 sealer.seal(access, new SecretContext(provider.id(), connectionId, householdId));
         return Objects.requireNonNull(
@@ -174,7 +177,7 @@ public class BankConnectionService {
     public BankViews.Connection resume(UUID actorId, UUID connectionId) {
         UUID householdId = memberships.requireOwnership(actorId).household().id();
         BankConnection connection = rules.lock(connectionId, householdId);
-        rules.requireConfigured();
+        rules.requireSwitchedOn();
         Optional<SuspendReason> reason = guard.reasonToSuspend(connection);
         if (reason.isEmpty()) {
             return views.view(connection, actorId);
@@ -215,7 +218,7 @@ public class BankConnectionService {
         if (connectionId != null) {
             rules.require(connectionId, householdId);
         }
-        rules.requireConfigured();
+        rules.requireSwitchedOn();
         if (!records.acknowledged(actorId, householdId, ACKNOWLEDGEMENT_VERSION)) {
             throw new ConflictException(
                     ErrorCode.ACKNOWLEDGEMENT_REQUIRED, "the notice has not been accepted");
@@ -224,20 +227,26 @@ public class BankConnectionService {
         return householdId;
     }
 
-    private Secret claim(Secret setupToken) {
+    /**
+     * @param connectionId the connection a reconnect is for; null for a first connection
+     */
+    private Secret claim(Secret setupToken, UUID connectionId) {
         try {
             return provider.claim(setupToken);
         } catch (ProviderException failed) {
-            // Its message is a kind, a fixed word and a status, and nothing else (control C10).
-            log.warn("bank setup token claim failed: {}", failed.getMessage());
-            throw switch (failed.kind()) {
+            // A kind, a fixed word and a status, and nothing else (control C10).
+            ProviderFailures.warn(ProviderFailures.Call.CLAIM, provider.id(), connectionId, failed);
+            ProviderFailure said = ProviderFailures.of(failed);
+            throw switch (said) {
                 case SETUP_TOKEN_REJECTED ->
                         new InvalidRequestException(
                                 ErrorCode.SETUP_TOKEN_REJECTED,
                                 "the setup token was not accepted",
                                 Map.of("field", "setupToken"));
-                case RATE_LIMITED -> new RateLimitedException(Duration.ofHours(1));
-                default -> new ProviderUnavailableException();
+                case RATE_LIMITED ->
+                        BankLimitException.provider(
+                                clock.instant().plus(Duration.ofHours(1)), clock.instant());
+                default -> new ProviderUnavailableException(said);
             };
         }
     }

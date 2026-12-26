@@ -115,6 +115,22 @@
               />
             </section>
           }
+          @if (current.bankConnectionsEnabled !== undefined) {
+            <section class="subsection" aria-labelledby="admin-bank-connections-heading">
+              <h3 class="subsection-title" id="admin-bank-connections-heading">
+                {{ 'admin.bankConnections.heading' | t }}
+              </h3>
+              <app-bank-connections-switch
+                [enabled]="current.bankConnectionsEnabled === true"
+                [configured]="current.bankConnectionsConfigured === true"
+                [warnings]="current.bankConnectionsWarnings ?? []"
+                [busy]="bankSaving()"
+                [error]="bankError()"
+                [savedOn]="bankSavedOn()"
+                (toggled)="setBankConnections($event)"
+              />
+            </section>
+          }
           @if (current.calendarFeedsEnabled !== undefined) {
             <section class="subsection" aria-labelledby="admin-calendar-feeds-heading">
               <h3 class="subsection-title" id="admin-calendar-feeds-heading">

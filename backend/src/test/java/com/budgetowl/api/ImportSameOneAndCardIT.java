@@ -685,7 +685,7 @@ class ImportSameOneAndCardIT extends ImportApiTestBase {
                                 bill))
                 .as("the bill that pays the card's debt")
                 .isEqualTo("PAID/AUTO_MATCHED");
-        assertThat(balanceOf(household.owner(), current)).isEqualTo("50.0000");
+        assertThat(accountBalance(household.owner(), current)).isEqualByComparingTo("50.0000");
     }
 
     @Test
@@ -740,7 +740,7 @@ class ImportSameOneAndCardIT extends ImportApiTestBase {
         assertThat(count("transactions WHERE transfer_group_id IS NULL")).isEqualTo(2);
         assertThat(count("transactions WHERE transfer_group_id IS NOT NULL")).isZero();
         assertThat(count("import_card_rules")).as("Not a card payment saves nothing").isZero();
-        assertThat(balanceOf(household.owner(), amex)).isEqualTo("0.0000");
+        assertThat(accountBalance(household.owner(), amex)).isEqualByComparingTo("0.0000");
     }
 
     // ====================================================================== #65, split across
@@ -779,9 +779,9 @@ class ImportSameOneAndCardIT extends ImportApiTestBase {
                 .as(
                         "the first leaving leg carries the line too, so the unique index covers a split")
                 .isEqualTo(1);
-        assertThat(balanceOf(household.owner(), current)).isEqualTo("-200.0000");
-        assertThat(balanceOf(household.owner(), amex)).isEqualTo("80.0000");
-        assertThat(balanceOf(household.owner(), visa)).isEqualTo("120.0000");
+        assertThat(accountBalance(household.owner(), current)).isEqualByComparingTo("-200.0000");
+        assertThat(accountBalance(household.owner(), amex)).isEqualByComparingTo("80.0000");
+        assertThat(accountBalance(household.owner(), visa)).isEqualByComparingTo("120.0000");
         assertThat(count("card_item_payments")).as("the item was paid").isEqualTo(1);
 
         JsonNode again = previewOf(household.owner(), current, file);
@@ -1116,6 +1116,57 @@ class ImportSameOneAndCardIT extends ImportApiTestBase {
                 .as("the file's rows went; the typed ones stay")
                 .isEqualTo(2);
         assertThat(count("card_item_payments")).isZero();
+    }
+
+    @Test
+    void an_incoming_card_row_is_never_offered_a_payment_a_debt_payment_names() {
+        // #170: that row is a loan's payment; pairing it would make it a transfer leg too.
+        Household household = seedHousehold();
+        UUID current = createAccount(household.owner(), "Current", "2211");
+        UUID amex = card(household.owner(), "Amex", "1234", "-1000.00");
+        UUID theirs = createTransaction(household.owner(), current, "2026-08-10", "-80.00", null);
+        ApiResponse loan =
+                household
+                        .owner()
+                        .post(
+                                "/api/debts",
+                                """
+                                {"name":"Car loan","kind":"INSTALLMENT","type":"CAR_LOAN",
+                                 "balance":"5000.00","balanceDate":"2026-07-01","apr":"6",
+                                 "minimumPayment":"80"}
+                                """);
+        assertThat(loan.status()).as(loan.body()).isEqualTo(201);
+        ApiResponse linked =
+                household
+                        .owner()
+                        .post(
+                                "/api/debts/" + loan.stringField("id") + "/payments",
+                                ("{\"paidDate\":\"2026-08-10\",\"amount\":\"80.00\","
+                                                + "\"transactionId\":\"%s\",\"recordTransaction\":false}")
+                                        .formatted(theirs));
+        assertThat(linked.status()).as(linked.body()).isEqualTo(201);
+        byte[] file = csv("12/08/2026,PAYMENT THANK YOU,R1,80.00");
+
+        JsonNode previewed = previewOf(household.owner(), amex, file);
+
+        assertThat(previewed.get("cardPayments")).as("nothing to pair it with").isEmpty();
+        assertThat(
+                        commit(
+                                        household.owner(),
+                                        amex,
+                                        "CSV",
+                                        file,
+                                        CSV_OPTIONS,
+                                        previewed.get("previewDigest").asString(),
+                                        null)
+                                .numberField("imported"))
+                .isEqualTo(1);
+        assertThat(
+                        jdbc.queryForObject(
+                                "SELECT transfer_group_id FROM transactions WHERE id = ?",
+                                UUID.class,
+                                theirs))
+                .isNull();
     }
 
     @Test
@@ -1558,7 +1609,7 @@ class ImportSameOneAndCardIT extends ImportApiTestBase {
                                 + "\"}]");
 
         assertThat(committed.status()).as(committed.body()).isEqualTo(201);
-        assertThat(balanceOf(household.owner(), amex)).isEqualTo("300.0000");
+        assertThat(accountBalance(household.owner(), amex)).isEqualByComparingTo("300.0000");
         ApiClient viewerPhone = mobile(VIEWER_EMAIL, VIEWER_SECRET, "Alan's phone");
         assertThat(viewerPhone.get("/api/accounts/" + amex + "/import-card-rules").status())
                 .isEqualTo(200);
@@ -1968,6 +2019,54 @@ class ImportSameOneAndCardIT extends ImportApiTestBase {
                 .isNotNull();
     }
 
+    @Test
+    void a_pair_split_by_hand_releases_its_items_and_the_import_still_undoes_cleanly() {
+        Household household = seedHousehold();
+        UUID current = createAccount(household.owner(), "Current", "2211");
+        UUID amex = card(household.owner(), "Amex", "1234", "-1000.00");
+        createTransaction(household.owner(), amex, "2026-08-01", "-100.00", null);
+        UUID theirRow = createTransaction(household.owner(), amex, "2026-08-04", "300.00", null);
+        byte[] file = csv("03/08/2026,AMEX EPAYMENT 1234,R1,-300.00");
+        JsonNode previewed = previewOf(household.owner(), current, file);
+        ApiResponse committed =
+                commit(
+                        household.owner(),
+                        current,
+                        "CSV",
+                        file,
+                        CSV_OPTIONS,
+                        previewed.get("previewDigest").asString(),
+                        "\"cardPayments\":[{\"row\":2,\"kind\":\"PAIR\",\"cardAccountId\":\""
+                                + amex
+                                + "\"}]");
+        assertThat(committed.status()).as(committed.body()).isEqualTo(201);
+        assertThat(count("card_item_payments")).isEqualTo(1);
+        UUID group =
+                jdbc.queryForObject(
+                        "SELECT transfer_group_id FROM transactions WHERE id = ?",
+                        UUID.class,
+                        theirRow);
+        long version = household.owner().get("/api/transfers/" + group).numberField("version");
+
+        // Since 0.8.0 the split takes back what the pairing's settlement paid (ADR-0082); before,
+        // the database refused it.
+        ApiResponse split =
+                household
+                        .owner()
+                        .post(
+                                "/api/transfers/" + group + "/split",
+                                "{\"version\":" + version + "}");
+
+        assertThat(split.status()).as(split.body()).isEqualTo(200);
+        assertThat(count("card_item_payments")).isZero();
+        assertThat(count("import_pair_allocations")).isZero();
+        ApiResponse undone =
+                household.owner().delete("/api/imports/" + committed.stringField("id"));
+        assertThat(undone.status()).as(undone.body()).isEqualTo(204);
+        assertThat(count("import_batches")).isZero();
+        assertThat(count("transactions")).as("the item and the card's own row stay").isEqualTo(2);
+    }
+
     // ====================================================================== review: batch locks
 
     @Test
@@ -2229,10 +2328,6 @@ class ImportSameOneAndCardIT extends ImportApiTestBase {
             throw new AssertionError("could not create a bill: " + response.body());
         }
         return UUID.fromString(response.stringField("id"));
-    }
-
-    private static String balanceOf(ApiClient client, UUID account) {
-        return client.get("/api/accounts/" + account).stringField("balance");
     }
 
     private BigDecimal stillOwed(UUID item) {

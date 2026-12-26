@@ -375,7 +375,7 @@ void main() {
       await open(tester);
       await openSheet(tester);
       expect(find.text(l.accounts_sign_held), findsOneWidget);
-      expect(chosen(tester), isFalse, reason: 'an account starts in the black');
+      expect(chosen(tester), isFalse, reason: 'an account starts on money in it');
 
       await tapVisible(tester, find.text(l.accounts_sign_overdrawn));
       await type(tester, '80');

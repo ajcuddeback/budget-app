@@ -3,11 +3,13 @@ package com.budgetowl.api;
 import com.budgetowl.asset.service.VinLookupRateLimiter;
 import com.budgetowl.auth.service.AuthRateLimiter;
 import com.budgetowl.calendar.service.CalendarFeedRateLimiter;
+import com.budgetowl.config.FastPasswordHashing;
 import com.budgetowl.debt.service.TermsSolveRateLimiter;
 import com.budgetowl.imports.service.ImportRateLimiter;
 import com.budgetowl.instance.service.MetaRateLimiter;
 import com.budgetowl.planner.service.ComparisonRateLimiter;
 import com.budgetowl.smoke.PostgresTestBase;
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
 import java.util.UUID;
@@ -16,8 +18,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
+import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.test.context.TestPropertySource;
 
 /**
  * The application, over real HTTP, against a real PostgreSQL.
@@ -27,14 +29,15 @@ import org.springframework.test.context.TestPropertySource;
  * the session cookie's attributes. A servlet simulation can be configured to pass while the real
  * chain fails, and this is the one feature where that would matter most.
  *
- * <p>Two properties are overridden, both to make the suite runnable rather than to make it pass:
- * BCrypt's cost, because a 250ms hash per login turns this into a suite nobody runs; and the
- * session cookie's {@code Secure} flag, because the tests speak plain HTTP. {@code
+ * <p>Two things are overridden, both to make the suite runnable rather than to make it pass:
+ * BCrypt's cost, because a 250ms hash per login turns this into a suite nobody runs ({@link
+ * FastPasswordHashing}, since configuration cannot lower it); and the session cookie's {@code
+ * Secure} flag, because the tests speak plain HTTP. {@code
  * TransportIT.givesTheBrowserASessionCookieABrowserCanDefend} asserts the shipped default is the
  * opposite.
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
-@TestPropertySource(properties = "budgetowl.security.bcrypt-strength=4")
+@Import(FastPasswordHashing.class)
 public abstract class ApiTestBase extends PostgresTestBase {
 
     protected static final String OWNER_EMAIL = "ada@example.com";
@@ -129,6 +132,7 @@ public abstract class ApiTestBase extends PostgresTestBase {
                        notifications_enabled = false,
                        notifications_lan_hosts = '{}',
                        calendar_feeds_enabled = false,
+                       bank_connections_enabled = false,
                        time_zone = NULL,
                        version = 0
                  WHERE id = 1
@@ -392,6 +396,20 @@ public abstract class ApiTestBase extends PostgresTestBase {
         return UUID.fromString(response.stringField("id"));
     }
 
+    /**
+     * An account's balance as the API reports it ({@code GET /api/accounts/{id}}), the figure a
+     * person sees. Non-negotiable #13: a money-movement test asserts this, not only the plan item.
+     * Compare with {@code isEqualByComparingTo}: the wire carries four decimal places.
+     */
+    protected static BigDecimal accountBalance(ApiClient client, UUID accountId) {
+        ApiResponse response = client.get("/api/accounts/" + accountId);
+        if (response.status() != 200) {
+            throw new AssertionError(
+                    "could not read account " + accountId + ": " + response.body());
+        }
+        return new BigDecimal(response.stringField("balance"));
+    }
+
     protected UUID membershipIdOf(String email) {
         return jdbc.queryForObject(
                 """
@@ -433,6 +451,84 @@ public abstract class ApiTestBase extends PostgresTestBase {
             Thread.sleep(50);
         }
         throw new AssertionError("nothing ever waited on the held row");
+    }
+
+    /**
+     * Takes one row's lock on {@code gate}, an open transaction of the test's own, so requests that
+     * need the row queue behind it in the order they arrive. The table name is a literal from a
+     * test.
+     */
+    protected static void holdRow(java.sql.Connection gate, String table, UUID id)
+            throws java.sql.SQLException {
+        try (java.sql.PreparedStatement select =
+                gate.prepareStatement("SELECT id FROM " + table + " WHERE id = ? FOR UPDATE")) {
+            select.setObject(1, id);
+            select.executeQuery().close();
+        }
+    }
+
+    /**
+     * Waits until {@code count} backends are waiting on the gate, directly or in the queue behind
+     * it: a second waiter for one row waits on the first waiter, not on the row's holder.
+     */
+    protected void awaitBackendsBlockedBy(java.sql.Connection gate, int count) throws Exception {
+        int pid = pidOf(gate);
+        for (int poll = 0; poll < 200; poll++) {
+            Long waiting =
+                    jdbc.queryForObject(
+                            """
+                            WITH RECURSIVE queued(pid) AS (
+                                SELECT pid FROM pg_stat_activity
+                                 WHERE ? = ANY(pg_blocking_pids(pid))
+                                UNION
+                                SELECT a.pid FROM pg_stat_activity a, queued q
+                                 WHERE q.pid = ANY(pg_blocking_pids(a.pid)))
+                            SELECT count(*) FROM queued
+                            """,
+                            Long.class,
+                            pid);
+            if (waiting != null && waiting >= count) {
+                return;
+            }
+            Thread.sleep(50);
+        }
+        throw new AssertionError(count + " requests never waited on the gate");
+    }
+
+    /**
+     * Waits until the request has answered, or is waiting on a lock held by someone other than the
+     * gate — the request the gate is holding up.
+     */
+    protected void awaitDoneOrBlockedBehindAnother(
+            java.util.concurrent.Future<ApiResponse> request, java.sql.Connection gate)
+            throws Exception {
+        int pid = pidOf(gate);
+        for (int poll = 0; poll < 200; poll++) {
+            if (request.isDone()) {
+                return;
+            }
+            Long waiting =
+                    jdbc.queryForObject(
+                            "SELECT count(*) FROM pg_stat_activity"
+                                    + " WHERE cardinality(pg_blocking_pids(pid)) > 0"
+                                    + " AND NOT ? = ANY(pg_blocking_pids(pid))",
+                            Long.class,
+                            pid);
+            if (waiting != null && waiting > 0) {
+                return;
+            }
+            Thread.sleep(50);
+        }
+        throw new AssertionError("the request neither answered nor waited");
+    }
+
+    private static int pidOf(java.sql.Connection connection) throws java.sql.SQLException {
+        try (java.sql.PreparedStatement select =
+                        connection.prepareStatement("SELECT pg_backend_pid()");
+                java.sql.ResultSet row = select.executeQuery()) {
+            row.next();
+            return row.getInt(1);
+        }
     }
 
     /** The three roles, each signed in. */

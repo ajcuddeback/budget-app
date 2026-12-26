@@ -13,12 +13,17 @@ Budget Owl syncs on its own every 6 hours, and once right after links are saved.
 do anything.
 
 You can also sync by hand, about once every 15 minutes and 4 times in 24 hours for each
-connection. SimpleFIN limits how often it can be asked, so there's a daily ceiling on everything
-together, including failed tries.
+connection. Budget Owl limits how often it asks SimpleFIN, so SimpleFIN never switches your access
+off for asking too much. A try that couldn't reach SimpleFIN at all doesn't count, and in the first
+day after you connect there's extra room while you set things up.
+
+If you reach the limit, you see **"Budget Owl asks SimpleFIN only so often, to keep your access
+safe. Try again at"** and a time. If SimpleFIN itself asks for fewer requests, you see **"SimpleFIN
+asked Budget Owl to slow down."** instead.
 
 ## Sync now
 
-1. Go to **Banks**.
+1. Select **More** in the menu across the top, then **Banks**.
 
 2. Select **Sync now**.
 
@@ -60,12 +65,15 @@ you don't count it twice. See
 
 1. Go to **Accounts**.
 
-   Each linked account shows **Bank balance**, the date it was true, and when it last synced. If
-   the two figures differ, you also see **Budget Owl has** and the **Difference**.
+   Each linked account shows when it last synced. When the bank's balance and Budget Owl's agree,
+   that's all. When they differ, a line says **Bank says** and **Budget Owl says**, side by side.
 
-2. Select **Use the bank's balance**.
+   ![Accounts showing Everyday Checking with the line Bank says $2,510.15 · Budget Owl says $2,480.15 ringed.](../images/sync-your-bank-and-check-balances--difference.png)
 
-   ![Accounts showing Everyday Checking with a bank balance of $2,510.15, Budget Owl's $2,480.15, a difference of $30.00, and Use the bank's balance ringed.](../images/sync-your-bank-and-check-balances--difference.png)
+2. Select that line, then **Use the bank's balance** under what it lists.
+
+   The list says why the two differ. Read
+   [When your bank and Budget Owl disagree](#when-your-bank-and-budget-owl-disagree).
 
 3. Check the figures in the window that opens.
 
@@ -84,13 +92,49 @@ first, such as a payment recorded twice or a row you skipped.
 If the account has [unanswered questions](answer-bank-questions.md), you're asked to answer those
 first, because the answers can change the difference.
 
+## When your bank and Budget Owl disagree
+
+The two can differ for a while, and usually for a simple reason: you entered something the bank
+hasn't finished processing yet. Budget Owl only brings in transactions the bank has finished, so
+until a charge posts, it's in your balance but not in the bank's.
+
+1. Go to **Accounts**.
+
+2. Select the line **Bank says … · Budget Owl says …** under the account.
+
+   It opens a short list. Under **Not at the bank yet, often still pending** are the entries you
+   made that no transaction from the bank matches yet, each with its amount. Below them you see
+   either **That's the whole difference.** or how much of it they don't explain.
+
+   ![The line opened under Everyday Checking: Lantern Cafe -$18.50 and Fuel Stop -$11.50 under Not at the bank yet, often still pending, the words That's the whole difference, and Use the bank's balance.](../images/sync-your-bank-and-check-balances--gap.png)
+
+   Entries dated after the bank's balance date are listed under **Entered after** and that date.
+   They aren't in either figure yet.
+
+3. Select an entry to open it in **Transactions**, where you can edit or delete it as usual.
+
+What to do next:
+
+- **The whole difference is still pending.** Nothing. When the bank posts each one, Budget Owl
+  asks whether it's [the same one](answer-bank-questions.md), even if the amount changed, like a
+  tip, and the difference goes away.
+- **An entry is a mistake or a duplicate.** Open it and delete it.
+- **Part of it isn't explained.** Look for something missing, or answer any
+  [questions](answer-bank-questions.md) first. If you're sure, use
+  [Use the bank's balance](#compare-with-the-banks-balance).
+
+Nothing here changes your balance on its own.
+
 ### On the phone
 
-The same figures are under each linked account on **Accounts**, and on a card's page. **Use the
-bank's balance** opens **Correct balance** filled in. **Sync now** is under **More**, then **Bank
-connections**, with its limit written below the buttons.
+The same figures are under each linked account on **Accounts**, and on a card's page. Tap
+**Bank says … · Budget Owl says …** to open the same list, and tap an entry to open it in
+**Transactions**. **Use the bank's balance**, under the list, opens **Correct balance** filled in. **Sync now** is
+under **More**, then **Bank connections**, with its limit written below the buttons.
 
-![The app's Accounts tab with the bank balance, Budget Owl's figure, the difference and Use the bank's balance under Everyday Checking.](../images/sync-your-bank-and-check-balances--phone.png)
+![The app's Accounts tab with Bank says $3,650.00 · Budget Owl says $3,603.40 under Everyday Checking.](../images/sync-your-bank-and-check-balances--phone.png)
+
+![The line opened in the app: Corner Diner not at the bank yet, These don't explain $4.00 of it, and one entry under Entered after Aug 20, 2026.](../images/sync-your-bank-and-check-balances--phone-gap.png)
 
 ## What the connection tells you
 
@@ -107,12 +151,21 @@ connections**, with its limit written below the buttons.
 Under **SimpleFIN says:** are messages from SimpleFIN itself. They often ask you to sign in to
 your bank again, which you do on SimpleFIN's website.
 
+When the last try failed, a line under the state says why, starting **Last attempt failed:**. For
+example, **"Last attempt failed: SimpleFIN says your subscription needs attention."** means you
+sign in at SimpleFIN and check your subscription. What each reason means is in
+[Link your bank accounts](link-your-bank-accounts.md#when-simplefin-doesnt-send-your-accounts).
+The line goes away after the next sync that works.
+
+![A connection saying Last attempt failed: SimpleFIN says your subscription needs attention.](../images/sync-your-bank-and-check-balances--last-failure.png)
+
 ![A connection marked Some problems, with a message from SimpleFIN asking to sign in again at the bank, and one bank row that couldn't be read.](../images/sync-your-bank-and-check-balances--problems.png)
 
 ## If you're a Viewer
 
 You can open **Banks** and see each connection, its state, its messages and its balances. There
-are no buttons to sync or change anything.
+are no buttons to sync or change anything. On **Accounts** you can open
+**Bank says … · Budget Owl says …** and read the list, but there's no **Use the bank's balance**.
 
 ![Bank connections as a Viewer sees it: the accounts and balances, with no buttons.](../images/sync-your-bank-and-check-balances--viewer.png)
 

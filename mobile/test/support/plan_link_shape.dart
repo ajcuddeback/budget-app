@@ -55,9 +55,14 @@ final class PlanLinkShape {
   final List<String> putRequests = [];
   final List<Map<String, Object?>> puts = [];
 
-  /// Money in the ledger a paycheck could be received from: `GET /api/transactions?from=&to=`.
-  /// Null leaves that read to the recordings.
+  /// Money in the ledger a paycheck could be received from: `GET /api/transactions?from=&to=`,
+  /// read only from a server without [depositRows]. Null leaves that read to the recordings.
   List<Map<String, Object?>>? deposits;
+
+  /// `GET /api/income/{id}/paychecks/{date}/deposit-candidates` (#115). Null answers `404
+  /// request-rejected`, as a server a release behind does. [depositQueries] is every query asked.
+  List<Map<String, Object?>>? depositRows;
+  final List<Map<String, String>> depositQueries = [];
 
   /// Answered once, to the next write.
   HistoryAnswer? refuseNext;
@@ -89,6 +94,27 @@ final class PlanLinkShape {
       return found == null
           ? _noRoute
           : (status: 200, body: {'windowDays': 3, 'duplicates': found, 'truncated': false});
+    }
+    if (method == 'GET' &&
+        s.length == 6 &&
+        s[1] == 'income' &&
+        s[3] == 'paychecks' &&
+        s[5] == 'deposit-candidates') {
+      asked.add('GET ${uri.path}${uri.hasQuery ? '?${uri.query}' : ''}');
+      depositQueries.add(uri.queryParameters);
+      final rows = depositRows;
+      return rows == null
+          ? _noRoute
+          : (
+              status: 200,
+              body: {
+                'currency': 'USD',
+                'transactions': rows,
+                'truncated': false,
+                'debtPrompt': false,
+                'existingPayment': null,
+              },
+            );
     }
     if (answerSaves &&
         ((method == 'POST' && uri.path == '/api/transactions') ||
@@ -282,6 +308,7 @@ Map<String, Object?> pick(
   String accountId = 'acc-0001',
   String accountName = 'Everyday Checking',
   int daysFromDue = 0,
+  String? suggestedBy,
 }) => {
   'id': id,
   'accountId': accountId,
@@ -291,6 +318,7 @@ Map<String, Object?> pick(
   'currency': 'USD',
   'payeeName': payee,
   'daysFromDue': daysFromDue,
+  'suggestedBy': suggestedBy,
 };
 
 /// What `GET /api/plan-candidates` answers for the entry form: no transaction behind it.

@@ -11,6 +11,7 @@ import { ErrorAlertComponent } from '../../../shared/components/error-alert.comp
 import { ModalDirective } from '../../../shared/components/modal.directive';
 import { NoHouseholdComponent } from '../../../shared/components/no-household.component';
 import { Account } from '../../accounts/data/account.models';
+import { AssetsService } from '../../assets/data/assets.service';
 import { AccountsService } from '../../accounts/data/accounts.service';
 import { CategoriesService } from '../../categories/data/categories.service';
 import { Category } from '../../categories/data/category.models';
@@ -69,6 +70,22 @@ export class RulesPage {
   private readonly service = inject(RulesService);
   private readonly categoriesService = inject(CategoriesService);
   private readonly accountsService = inject(AccountsService);
+  private readonly assetsService = inject(AssetsService);
+  protected readonly investments = signal<readonly { id: string; name: string }[]>([]);
+
+  /** #161: a server or a list that fails leaves the investment choice off the form. */
+  private async loadInvestments(): Promise<void> {
+    try {
+      const assets = await firstValueFrom(this.assetsService.list('ACTIVE'));
+      this.investments.set(
+        assets.content
+          .filter((asset) => asset.kind === 'INVESTMENT')
+          .map((asset) => ({ id: asset.id, name: asset.name })),
+      );
+    } catch {
+      this.investments.set([]);
+    }
+  }
   private readonly auth = inject(AuthService);
   private readonly i18n = inject(I18nService);
   private readonly router = inject(Router);
@@ -152,6 +169,7 @@ export class RulesPage {
       this.rules.set(rules.content);
       this.categories.set(categories.content);
       this.accounts.set(accounts.content);
+      void this.loadInvestments();
     } catch (thrown) {
       const error = asApiError(thrown);
       if (error.status === 403) {

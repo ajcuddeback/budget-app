@@ -39,6 +39,67 @@
   font-weight: 700;
 }
 
+/* More: the phone's More tab as a disclosure. The menu drops below its control and never pushes
+   the page down. */
+.more {
+  position: relative;
+}
+
+.more > summary {
+  padding: var(--space-1) var(--space-2);
+  color: var(--color-text);
+  cursor: pointer;
+  border-block-end: 2px solid transparent;
+}
+
+.more > summary:hover {
+  color: var(--color-accent-text);
+}
+
+.more.active > summary {
+  border-block-end-color: var(--color-accent-text);
+  font-weight: 700;
+}
+
+.more-menu {
+  position: absolute;
+  inset-inline-end: 0;
+  inset-block-start: 100%;
+  z-index: 10;
+  min-inline-size: 12rem;
+  margin: var(--space-1) 0 0;
+  padding: var(--space-2);
+  list-style: none;
+  background: var(--color-surface);
+  border: 1px solid var(--color-divider);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+}
+
+.more-menu a {
+  display: block;
+  border-block-end: 0;
+  border-inline-start: 2px solid transparent;
+}
+
+.more-menu a.active {
+  border-inline-start-color: var(--color-accent-text);
+}
+
+/* On a phone-sized window the five places share one row, spread across it. */
+@media (max-width: 40rem) {
+  .nav {
+    inline-size: 100%;
+    justify-content: space-between;
+    gap: 0;
+  }
+
+  .nav > a,
+  .more > summary {
+    padding-inline: var(--space-1);
+  }
+}
+
 .masthead-actions {
   display: flex;
   flex-wrap: wrap;

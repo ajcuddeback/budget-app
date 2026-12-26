@@ -42,7 +42,7 @@ describe('signed balance (#147)', () => {
       expect(fromLedger('-215.24', true)).toEqual({ figure: '215.24', negative: true });
     });
 
-    it('reads a positive balance as in credit on a card, in the black elsewhere', () => {
+    it('reads a positive balance as in credit on a card, money in it elsewhere', () => {
       expect(fromLedger('40.00', true)).toEqual({ figure: '40.00', negative: false });
       expect(fromLedger('40.00', false)).toEqual({ figure: '40.00', negative: false });
     });
@@ -61,7 +61,7 @@ describe('signed balance (#147)', () => {
     });
   });
 
-  it('starts a card on owed and anything else in the black', () => {
+  it('starts a card on owed and anything else on money in it', () => {
     expect(startingNegative(true)).toBe(true);
     expect(startingNegative(false)).toBe(false);
   });

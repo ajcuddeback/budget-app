@@ -506,6 +506,12 @@ abstract class AppLocalizations {
   /// **'Where your household\'s money sits. Add each account once.'**
   String get accounts_lede;
 
+  /// Web en.json "accounts.moreActions".
+  ///
+  /// In en, this message translates to:
+  /// **'More actions'**
+  String get accounts_moreActions;
+
   /// Web en.json "accounts.name".
   ///
   /// In en, this message translates to:
@@ -581,37 +587,37 @@ abstract class AppLocalizations {
   /// Web en.json "accounts.sign.cardLabel".
   ///
   /// In en, this message translates to:
-  /// **'Owed or in credit'**
+  /// **'Who owes whom'**
   String get accounts_sign_cardLabel;
 
   /// Web en.json "accounts.sign.held".
   ///
   /// In en, this message translates to:
-  /// **'In the black'**
+  /// **'Money in it'**
   String get accounts_sign_held;
 
   /// Web en.json "accounts.sign.inCredit".
   ///
   /// In en, this message translates to:
-  /// **'In credit'**
+  /// **'Card owes me'**
   String get accounts_sign_inCredit;
 
   /// Web en.json "accounts.sign.label".
   ///
   /// In en, this message translates to:
-  /// **'In the black or overdrawn'**
+  /// **'Money in it or below zero'**
   String get accounts_sign_label;
 
   /// Web en.json "accounts.sign.overdrawn".
   ///
   /// In en, this message translates to:
-  /// **'Overdrawn'**
+  /// **'Below zero (overdrawn)'**
   String get accounts_sign_overdrawn;
 
   /// Web en.json "accounts.sign.owed".
   ///
   /// In en, this message translates to:
-  /// **'Owed'**
+  /// **'I owe this'**
   String get accounts_sign_owed;
 
   /// Web en.json "accounts.state".
@@ -733,6 +739,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Administrator'**
   String get admin_administratorTag;
+
+  /// Web en.json "admin.bankConnections.heading".
+  ///
+  /// In en, this message translates to:
+  /// **'Bank connections'**
+  String get admin_bankConnections_heading;
+
+  /// Web en.json "admin.bankConnections.noKey".
+  ///
+  /// In en, this message translates to:
+  /// **'Can’t be turned on: this server couldn’t make its key. The server’s log says why.'**
+  String get admin_bankConnections_noKey;
+
+  /// Web en.json "admin.bankConnections.off".
+  ///
+  /// In en, this message translates to:
+  /// **'Off. This server asks no bank for anything.'**
+  String get admin_bankConnections_off;
+
+  /// Web en.json "admin.bankConnections.on".
+  ///
+  /// In en, this message translates to:
+  /// **'On. Owners can link their household’s bank accounts.'**
+  String get admin_bankConnections_on;
+
+  /// Web en.json "admin.bankConnections.savedOff".
+  ///
+  /// In en, this message translates to:
+  /// **'Bank connections are off. No bank is asked for anything more.'**
+  String get admin_bankConnections_savedOff;
+
+  /// Web en.json "admin.bankConnections.savedOn".
+  ///
+  /// In en, this message translates to:
+  /// **'Bank connections are on. Owners link banks on the Banks page.'**
+  String get admin_bankConnections_savedOn;
+
+  /// Web en.json "admin.bankConnections.turnOff".
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off bank connections'**
+  String get admin_bankConnections_turnOff;
+
+  /// Web en.json "admin.bankConnections.turnOn".
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on bank connections'**
+  String get admin_bankConnections_turnOn;
+
+  /// Web en.json "admin.bankConnections.what.asks".
+  ///
+  /// In en, this message translates to:
+  /// **'Your server then asks SimpleFIN for balances and transactions every six hours.'**
+  String get admin_bankConnections_what_asks;
+
+  /// Web en.json "admin.bankConnections.what.readOnly".
+  ///
+  /// In en, this message translates to:
+  /// **'Access is read-only. SimpleFIN sees your server’s IP address; your budget stays here.'**
+  String get admin_bankConnections_what_readOnly;
+
+  /// Web en.json "admin.bankConnections.what.who".
+  ///
+  /// In en, this message translates to:
+  /// **'When on, each household owner links their own SimpleFIN account on the Banks page.'**
+  String get admin_bankConnections_what_who;
+
+  /// Web en.json "admin.bankConnections.whenOff".
+  ///
+  /// In en, this message translates to:
+  /// **'Off, nothing is asked. Connections and synced transactions stay for when it’s back on.'**
+  String get admin_bankConnections_whenOff;
 
   /// Web en.json "admin.calendarFeeds.heading".
   ///
@@ -1109,7 +1187,7 @@ abstract class AppLocalizations {
   /// Web en.json "admin.notifications.noKey".
   ///
   /// In en, this message translates to:
-  /// **'Needs BUDGETOWL_CONNECTIONS_KEY set on the server first.'**
+  /// **'Can’t be turned on: this server couldn’t make its key. The server’s log says why.'**
   String get admin_notifications_noKey;
 
   /// Web en.json "admin.notifications.off".
@@ -2816,6 +2894,12 @@ abstract class AppLocalizations {
   /// **'{date} · from your bank'**
   String assets_invest_entry_fromBank(String date);
 
+  /// Web en.json "assets.invest.entry.heldFromBank".
+  ///
+  /// In en, this message translates to:
+  /// **'{held} · from your bank'**
+  String assets_invest_entry_heldFromBank(String held);
+
   /// Web en.json "assets.invest.entry.sold".
   ///
   /// In en, this message translates to:
@@ -4238,11 +4322,29 @@ abstract class AppLocalizations {
   /// **'Read and accept the notice first.'**
   String get bank_error_acknowledgement_required;
 
+  /// Web en.json "bank.error.bank-calls-limited".
+  ///
+  /// In en, this message translates to:
+  /// **'Budget Owl asks SimpleFIN only so often, to keep your access safe. Try again at {whenValue}.'**
+  String bank_error_bank_calls_limited(String whenValue);
+
   /// Web en.json "bank.error.bank-match-stale".
   ///
   /// In en, this message translates to:
   /// **'The bank rows changed. Check your choice and try again.'**
   String get bank_error_bank_match_stale;
+
+  /// Web en.json "bank.error.bank-pair-changed".
+  ///
+  /// In en, this message translates to:
+  /// **'That was changed since it was matched. Undo the card payment instead.'**
+  String get bank_error_bank_pair_changed;
+
+  /// Web en.json "bank.error.bank-pair-stale".
+  ///
+  /// In en, this message translates to:
+  /// **'That changed since you looked. Check the list again.'**
+  String get bank_error_bank_pair_stale;
 
   /// Web en.json "bank.error.bank-row-fixed".
   ///
@@ -4280,17 +4382,53 @@ abstract class AppLocalizations {
   /// **'Rows can only move to an account you already have.'**
   String get bank_error_move_needs_existing_account;
 
+  /// Web en.json "bank.error.provider-error".
+  ///
+  /// In en, this message translates to:
+  /// **'SimpleFIN answered with an error. Try again later.'**
+  String get bank_error_provider_error;
+
   /// Web en.json "bank.error.provider-list-stale".
   ///
   /// In en, this message translates to:
   /// **'The list of bank accounts is out of date.'**
   String get bank_error_provider_list_stale;
 
+  /// Web en.json "bank.error.provider-payment-required".
+  ///
+  /// In en, this message translates to:
+  /// **'SimpleFIN says your subscription needs attention. Check your SimpleFIN account.'**
+  String get bank_error_provider_payment_required;
+
+  /// Web en.json "bank.error.provider-rate-limited".
+  ///
+  /// In en, this message translates to:
+  /// **'SimpleFIN asked Budget Owl to slow down. Try again at {whenValue}.'**
+  String bank_error_provider_rate_limited(String whenValue);
+
+  /// Web en.json "bank.error.provider-redirected".
+  ///
+  /// In en, this message translates to:
+  /// **'SimpleFIN sent Budget Owl elsewhere. Get a new setup token at beta-bridge.simplefin.org.'**
+  String get bank_error_provider_redirected;
+
+  /// Web en.json "bank.error.provider-refused".
+  ///
+  /// In en, this message translates to:
+  /// **'SimpleFIN refused this connection. Get a new setup token and connect again.'**
+  String get bank_error_provider_refused;
+
   /// Web en.json "bank.error.provider-unavailable".
   ///
   /// In en, this message translates to:
   /// **'SimpleFIN could not be reached. Try again later.'**
   String get bank_error_provider_unavailable;
+
+  /// Web en.json "bank.error.provider-unreadable".
+  ///
+  /// In en, this message translates to:
+  /// **'Budget Owl couldn\'t read SimpleFIN\'s answer. Connect a bank there first, or try later.'**
+  String get bank_error_provider_unreadable;
 
   /// Web en.json "bank.error.setup-token-rejected".
   ///
@@ -4327,6 +4465,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Too many rows at once, so none were added.'**
   String get bank_flag_TOO_MANY_ROWS;
+
+  /// Web en.json "bank.gap.later".
+  ///
+  /// In en, this message translates to:
+  /// **'Entered after {date}'**
+  String bank_gap_later(String date);
+
+  /// Web en.json "bank.gap.line".
+  ///
+  /// In en, this message translates to:
+  /// **'Bank says {bank} · Budget Owl says {ours}'**
+  String bank_gap_line(String bank, String ours);
+
+  /// Web en.json "bank.gap.loadFailed".
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load the reasons. Try again.'**
+  String get bank_gap_loadFailed;
+
+  /// Web en.json "bank.gap.more".
+  ///
+  /// In en, this message translates to:
+  /// **'And {count} more in Transactions.'**
+  String bank_gap_more(String count);
+
+  /// Web en.json "bank.gap.notAtBank".
+  ///
+  /// In en, this message translates to:
+  /// **'Not at the bank yet, often still pending'**
+  String get bank_gap_notAtBank;
+
+  /// Web en.json "bank.gap.nothing".
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing you entered explains it.'**
+  String get bank_gap_nothing;
+
+  /// Web en.json "bank.gap.rest".
+  ///
+  /// In en, this message translates to:
+  /// **'These don\'t explain {amount} of it.'**
+  String bank_gap_rest(String amount);
+
+  /// Web en.json "bank.gap.whole".
+  ///
+  /// In en, this message translates to:
+  /// **'That\'s the whole difference.'**
+  String get bank_gap_whole;
+
+  /// Web en.json "bank.home.hide".
+  ///
+  /// In en, this message translates to:
+  /// **'Hide'**
+  String get bank_home_hide;
+
+  /// Web en.json "bank.home.matched".
+  ///
+  /// In en, this message translates to:
+  /// **'Budget Owl matched {count} things from your bank'**
+  String bank_home_matched(String count);
+
+  /// Web en.json "bank.home.matchedOne".
+  ///
+  /// In en, this message translates to:
+  /// **'Budget Owl matched 1 thing from your bank'**
+  String get bank_home_matchedOne;
+
+  /// Web en.json "bank.home.review".
+  ///
+  /// In en, this message translates to:
+  /// **'Review'**
+  String get bank_home_review;
 
   /// Web en.json "bank.investment.flag.CURRENCY_MISMATCH".
   ///
@@ -4382,6 +4592,66 @@ abstract class AppLocalizations {
   /// **'Tracked as investments'**
   String get bank_investments;
 
+  /// Web en.json "bank.keyWarning.FILE_UNUSED".
+  ///
+  /// In en, this message translates to:
+  /// **'The key in the settings file is used, so the server’s own key file isn’t.'**
+  String get bank_keyWarning_FILE_UNUSED;
+
+  /// Web en.json "bank.keyWarning.STORED_UNREADABLE".
+  ///
+  /// In en, this message translates to:
+  /// **'Some saved connections need a key this server doesn’t have. Restore the old key.'**
+  String get bank_keyWarning_STORED_UNREADABLE;
+
+  /// Web en.json "bank.lastFailure.PAYMENT_REQUIRED".
+  ///
+  /// In en, this message translates to:
+  /// **'Last attempt failed: SimpleFIN says your subscription needs attention.'**
+  String get bank_lastFailure_PAYMENT_REQUIRED;
+
+  /// Web en.json "bank.lastFailure.PROVIDER_ERROR".
+  ///
+  /// In en, this message translates to:
+  /// **'Last attempt failed: SimpleFIN answered with error {status}.'**
+  String bank_lastFailure_PROVIDER_ERROR(String status);
+
+  /// Web en.json "bank.lastFailure.RATE_LIMITED".
+  ///
+  /// In en, this message translates to:
+  /// **'Last attempt failed: SimpleFIN asked for fewer requests.'**
+  String get bank_lastFailure_RATE_LIMITED;
+
+  /// Web en.json "bank.lastFailure.REDIRECTED".
+  ///
+  /// In en, this message translates to:
+  /// **'Last attempt failed: SimpleFIN sent Budget Owl elsewhere.'**
+  String get bank_lastFailure_REDIRECTED;
+
+  /// Web en.json "bank.lastFailure.REFUSED".
+  ///
+  /// In en, this message translates to:
+  /// **'Last attempt failed: SimpleFIN refused this connection.'**
+  String get bank_lastFailure_REFUSED;
+
+  /// Web en.json "bank.lastFailure.UNREACHABLE".
+  ///
+  /// In en, this message translates to:
+  /// **'Last attempt failed: SimpleFIN could not be reached.'**
+  String get bank_lastFailure_UNREACHABLE;
+
+  /// Web en.json "bank.lastFailure.UNREADABLE".
+  ///
+  /// In en, this message translates to:
+  /// **'Last attempt failed: Budget Owl couldn\'t read SimpleFIN\'s answer.'**
+  String get bank_lastFailure_UNREADABLE;
+
+  /// Web en.json "bank.lastFailure.unknown".
+  ///
+  /// In en, this message translates to:
+  /// **'Last attempt failed.'**
+  String get bank_lastFailure_unknown;
+
   /// Web en.json "bank.lastSynced".
   ///
   /// In en, this message translates to:
@@ -4393,24 +4663,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Bring in bank transactions automatically. Read-only.'**
   String get bank_lede;
-
-  /// Web en.json "bank.link.CREATE".
-  ///
-  /// In en, this message translates to:
-  /// **'Create a new account'**
-  String get bank_link_CREATE;
-
-  /// Web en.json "bank.link.INVEST".
-  ///
-  /// In en, this message translates to:
-  /// **'Track as an investment'**
-  String get bank_link_INVEST;
-
-  /// Web en.json "bank.link.LINK".
-  ///
-  /// In en, this message translates to:
-  /// **'Link to an existing account'**
-  String get bank_link_LINK;
 
   /// Web en.json "bank.link.SKIP".
   ///
@@ -4430,11 +4682,29 @@ abstract class AppLocalizations {
   /// **'Starts after the opening balance.'**
   String get bank_link_afterOpening;
 
-  /// Web en.json "bank.link.choice".
+  /// Web en.json "bank.link.apr".
   ///
   /// In en, this message translates to:
-  /// **'What to do with {name}'**
-  String bank_link_choice(String name);
+  /// **'Interest rate (APR %)'**
+  String get bank_link_apr;
+
+  /// Web en.json "bank.link.debt".
+  ///
+  /// In en, this message translates to:
+  /// **'Debt'**
+  String get bank_link_debt;
+
+  /// Web en.json "bank.link.debtName".
+  ///
+  /// In en, this message translates to:
+  /// **'Debt name'**
+  String get bank_link_debtName;
+
+  /// Web en.json "bank.link.debtType".
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get bank_link_debtType;
 
   /// Web en.json "bank.link.earlier".
   ///
@@ -4451,7 +4721,7 @@ abstract class AppLocalizations {
   /// Web en.json "bank.link.empty".
   ///
   /// In en, this message translates to:
-  /// **'SimpleFIN returned no accounts.'**
+  /// **'No accounts from SimpleFIN yet. Connect a bank there under Financial Institutions.'**
   String get bank_link_empty;
 
   /// Web en.json "bank.link.endsIn".
@@ -4490,11 +4760,29 @@ abstract class AppLocalizations {
   /// **'Choose what to do with each bank account.'**
   String get bank_link_lede;
 
+  /// Web en.json "bank.link.listedAt".
+  ///
+  /// In en, this message translates to:
+  /// **'From SimpleFIN at {time}'**
+  String bank_link_listedAt(String time);
+
   /// Web en.json "bank.link.loading".
   ///
   /// In en, this message translates to:
   /// **'Asking SimpleFIN for your accounts…'**
   String get bank_link_loading;
+
+  /// Web en.json "bank.link.loanHint".
+  ///
+  /// In en, this message translates to:
+  /// **'No transactions sync. Each sync updates the debt’s balance from the bank.'**
+  String get bank_link_loanHint;
+
+  /// Web en.json "bank.link.minimumPayment".
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly payment'**
+  String get bank_link_minimumPayment;
 
   /// Web en.json "bank.link.move".
   ///
@@ -4507,6 +4795,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Moved {count} synced rows.'**
   String bank_link_moved(String count);
+
+  /// Web en.json "bank.link.newDebt".
+  ///
+  /// In en, this message translates to:
+  /// **'A new debt'**
+  String get bank_link_newDebt;
 
   /// Web en.json "bank.link.newInvestment".
   ///
@@ -4544,6 +4838,30 @@ abstract class AppLocalizations {
   /// **'The bank balance as of {date}.'**
   String bank_link_openingHint(String date);
 
+  /// Web en.json "bank.link.option.CREATE".
+  ///
+  /// In en, this message translates to:
+  /// **'A new account'**
+  String get bank_link_option_CREATE;
+
+  /// Web en.json "bank.link.option.INVEST".
+  ///
+  /// In en, this message translates to:
+  /// **'An investment'**
+  String get bank_link_option_INVEST;
+
+  /// Web en.json "bank.link.option.LINK".
+  ///
+  /// In en, this message translates to:
+  /// **'An existing account'**
+  String get bank_link_option_LINK;
+
+  /// Web en.json "bank.link.option.LOAN".
+  ///
+  /// In en, this message translates to:
+  /// **'A loan'**
+  String get bank_link_option_LOAN;
+
   /// Web en.json "bank.link.ownerOnly".
   ///
   /// In en, this message translates to:
@@ -4561,6 +4879,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Choose a type'**
   String get bank_link_pickType;
+
+  /// Web en.json "bank.link.refresh".
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh'**
+  String get bank_link_refresh;
 
   /// Web en.json "bank.link.reload".
   ///
@@ -4610,6 +4934,12 @@ abstract class AppLocalizations {
   /// **'Don\'t sync these accounts?'**
   String get bank_link_unlinkTitle;
 
+  /// Web en.json "bank.link.useAs".
+  ///
+  /// In en, this message translates to:
+  /// **'Use it as'**
+  String get bank_link_useAs;
+
   /// Web en.json "bank.link.vaults".
   ///
   /// In en, this message translates to:
@@ -4627,6 +4957,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Linked accounts'**
   String get bank_linkedAccounts;
+
+  /// Web en.json "bank.loan.flag.CURRENCY_MISMATCH".
+  ///
+  /// In en, this message translates to:
+  /// **'The bank now reports this loan in another currency.'**
+  String get bank_loan_flag_CURRENCY_MISMATCH;
+
+  /// Web en.json "bank.loan.flag.MISSING".
+  ///
+  /// In en, this message translates to:
+  /// **'The bank didn’t send this loan’s balance last time.'**
+  String get bank_loan_flag_MISSING;
+
+  /// Web en.json "bank.loan.flag.NOT_RECORDED".
+  ///
+  /// In en, this message translates to:
+  /// **'This sync couldn’t update the debt. The next one tries again.'**
+  String get bank_loan_flag_NOT_RECORDED;
+
+  /// Web en.json "bank.loans".
+  ///
+  /// In en, this message translates to:
+  /// **'Tracked as loans'**
+  String get bank_loans;
 
   /// Web en.json "bank.match.removeBody".
   ///
@@ -4663,6 +5017,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'SimpleFIN says:'**
   String get bank_messages;
+
+  /// Web en.json "bank.messagesCount".
+  ///
+  /// In en, this message translates to:
+  /// **'SimpleFIN says ({count})'**
+  String bank_messagesCount(String count);
 
   /// Web en.json "bank.nav".
   ///
@@ -4754,12 +5114,6 @@ abstract class AppLocalizations {
   /// **'Use the bank\'s balance'**
   String get bank_note_correct;
 
-  /// Web en.json "bank.note.difference".
-  ///
-  /// In en, this message translates to:
-  /// **'Budget Owl has {ours}. Difference {difference}.'**
-  String bank_note_difference(String ours, String difference);
-
   /// Web en.json "bank.note.neverSynced".
   ///
   /// In en, this message translates to:
@@ -4826,35 +5180,23 @@ abstract class AppLocalizations {
   /// **'You are responsible for keeping your Budget Owl server secure.'**
   String get bank_notice_secure;
 
+  /// Web en.json "bank.off.admin".
+  ///
+  /// In en, this message translates to:
+  /// **'Bank connections are off until you turn them on in Admin.'**
+  String get bank_off_admin;
+
   /// Web en.json "bank.off.ask".
   ///
   /// In en, this message translates to:
-  /// **'Ask whoever runs your Budget Owl server to turn on bank connections.'**
+  /// **'Bank connections are off until whoever runs your server turns them on.'**
   String get bank_off_ask;
 
-  /// Web en.json "bank.off.body".
+  /// Web en.json "bank.off.noKey".
   ///
   /// In en, this message translates to:
-  /// **'This server has no connections key yet.'**
-  String get bank_off_body;
-
-  /// Web en.json "bank.off.heading".
-  ///
-  /// In en, this message translates to:
-  /// **'Bank connections are off'**
-  String get bank_off_heading;
-
-  /// Web en.json "bank.off.how".
-  ///
-  /// In en, this message translates to:
-  /// **'Set BUDGETOWL_CONNECTIONS_KEY in the server\'s .env file, then restart.'**
-  String get bank_off_how;
-
-  /// Web en.json "bank.off.script".
-  ///
-  /// In en, this message translates to:
-  /// **'With upgrade.sh, add a key by running:'**
-  String get bank_off_script;
+  /// **'Bank connections can’t be used until this server can make its key; its log says why.'**
+  String get bank_off_noKey;
 
   /// Web en.json "bank.oldServer".
   ///
@@ -4867,6 +5209,132 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Open Bank connections'**
   String get bank_openPage;
+
+  /// Web en.json "bank.owedAtBank".
+  ///
+  /// In en, this message translates to:
+  /// **'owed at the bank, {date}'**
+  String bank_owedAtBank(String date);
+
+  /// Web en.json "bank.pairs.answered.NONE".
+  ///
+  /// In en, this message translates to:
+  /// **'Got it. We won\'t ask about that one again.'**
+  String get bank_pairs_answered_NONE;
+
+  /// Web en.json "bank.pairs.answered.OUTSIDE".
+  ///
+  /// In en, this message translates to:
+  /// **'Marked as paid from outside. Card charges stay unpaid.'**
+  String get bank_pairs_answered_OUTSIDE;
+
+  /// Web en.json "bank.pairs.answered.PAIR".
+  ///
+  /// In en, this message translates to:
+  /// **'Paired. It now counts as money between your accounts.'**
+  String get bank_pairs_answered_PAIR;
+
+  /// Web en.json "bank.pairs.ask.no".
+  ///
+  /// In en, this message translates to:
+  /// **'No'**
+  String get bank_pairs_ask_no;
+
+  /// Web en.json "bank.pairs.ask.title".
+  ///
+  /// In en, this message translates to:
+  /// **'Paid from an account Budget Owl doesn\'t track?'**
+  String get bank_pairs_ask_title;
+
+  /// Web en.json "bank.pairs.ask.yes".
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, mark it'**
+  String get bank_pairs_ask_yes;
+
+  /// Web en.json "bank.pairs.candidate".
+  ///
+  /// In en, this message translates to:
+  /// **'{account} · {date}'**
+  String bank_pairs_candidate(String account, String date);
+
+  /// Web en.json "bank.pairs.choose".
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the account'**
+  String get bank_pairs_choose;
+
+  /// Web en.json "bank.pairs.matchedTitle".
+  ///
+  /// In en, this message translates to:
+  /// **'Matched from your bank'**
+  String get bank_pairs_matchedTitle;
+
+  /// Web en.json "bank.pairs.none".
+  ///
+  /// In en, this message translates to:
+  /// **'None of these'**
+  String get bank_pairs_none;
+
+  /// Web en.json "bank.pairs.paired.card".
+  ///
+  /// In en, this message translates to:
+  /// **'Paired the {amount} card payment from {from} ({fromDate} to {toDate})'**
+  String bank_pairs_paired_card(String amount, String from, String fromDate, String toDate);
+
+  /// Web en.json "bank.pairs.paired.transfer".
+  ///
+  /// In en, this message translates to:
+  /// **'Paired the {amount} from {from} to {to} ({fromDate} to {toDate})'**
+  String bank_pairs_paired_transfer(
+    String amount,
+    String from,
+    String to,
+    String fromDate,
+    String toDate,
+  );
+
+  /// Web en.json "bank.pairs.question.in".
+  ///
+  /// In en, this message translates to:
+  /// **'Which account paid this?'**
+  String get bank_pairs_question_in;
+
+  /// Web en.json "bank.pairs.question.out".
+  ///
+  /// In en, this message translates to:
+  /// **'Which account did this go to?'**
+  String get bank_pairs_question_out;
+
+  /// Web en.json "bank.pairs.rowIn".
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} into {account} · {date}'**
+  String bank_pairs_rowIn(String amount, String account, String date);
+
+  /// Web en.json "bank.pairs.rowOut".
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} from {account} · {date}'**
+  String bank_pairs_rowOut(String amount, String account, String date);
+
+  /// Web en.json "bank.pairs.undo".
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get bank_pairs_undo;
+
+  /// Web en.json "bank.pairs.undone".
+  ///
+  /// In en, this message translates to:
+  /// **'Undone. Both are back as they were.'**
+  String get bank_pairs_undone;
+
+  /// Web en.json "bank.pairs.waiting".
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for the payment from your bank'**
+  String get bank_pairs_waiting;
 
   /// Web en.json "bank.prompt.waiting".
   ///
@@ -4885,6 +5353,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You recorded this after the bank brought it in.'**
   String get bank_question_afterLede;
+
+  /// Web en.json "bank.question.amountChange".
+  ///
+  /// In en, this message translates to:
+  /// **'Your {yours} → bank\'s {bank}'**
+  String bank_question_amountChange(String yours, String bank);
+
+  /// Web en.json "bank.question.amountHeld.BILL".
+  ///
+  /// In en, this message translates to:
+  /// **'It paid a bill, so its amount stays. Change it on the bill first.'**
+  String get bank_question_amountHeld_BILL;
+
+  /// Web en.json "bank.question.amountHeld.CARD".
+  ///
+  /// In en, this message translates to:
+  /// **'It\'s part of a card payment, so its amount stays.'**
+  String get bank_question_amountHeld_CARD;
+
+  /// Web en.json "bank.question.amountHeld.DEBT".
+  ///
+  /// In en, this message translates to:
+  /// **'It\'s a debt payment, so its amount stays. Change it there first.'**
+  String get bank_question_amountHeld_DEBT;
+
+  /// Web en.json "bank.question.amountHeld.GOAL".
+  ///
+  /// In en, this message translates to:
+  /// **'It\'s a goal record, so its amount stays. Change it there first.'**
+  String get bank_question_amountHeld_GOAL;
+
+  /// Web en.json "bank.question.amountHeld.INVESTMENT".
+  ///
+  /// In en, this message translates to:
+  /// **'It\'s money moved to an investment, so its amount stays.'**
+  String get bank_question_amountHeld_INVESTMENT;
+
+  /// Web en.json "bank.question.amountHeld.OTHER".
+  ///
+  /// In en, this message translates to:
+  /// **'Something else uses its amount, so it stays.'**
+  String get bank_question_amountHeld_OTHER;
+
+  /// Web en.json "bank.question.amountHeld.PAYCHECK".
+  ///
+  /// In en, this message translates to:
+  /// **'It\'s a paycheck, so its amount stays. Change it there first.'**
+  String get bank_question_amountHeld_PAYCHECK;
+
+  /// Web en.json "bank.question.amountHeld.RECONCILED".
+  ///
+  /// In en, this message translates to:
+  /// **'It\'s in a reconciled statement, so its amount stays.'**
+  String get bank_question_amountHeld_RECONCILED;
+
+  /// Web en.json "bank.question.amountHeld.SPLIT".
+  ///
+  /// In en, this message translates to:
+  /// **'It\'s split across categories, so its amount stays. Change the lines first.'**
+  String get bank_question_amountHeld_SPLIT;
+
+  /// Web en.json "bank.question.amountHeld.TRANSFER".
+  ///
+  /// In en, this message translates to:
+  /// **'It\'s part of a transfer, so its amount stays.'**
+  String get bank_question_amountHeld_TRANSFER;
 
   /// Web en.json "bank.question.fromBank".
   ///
@@ -4931,7 +5465,7 @@ abstract class AppLocalizations {
   /// Web en.json "bank.questions.lede".
   ///
   /// In en, this message translates to:
-  /// **'These look like something you already entered.'**
+  /// **'Things from your bank that need an answer.'**
   String get bank_questions_lede;
 
   /// Web en.json "bank.questions.more".
@@ -4949,7 +5483,7 @@ abstract class AppLocalizations {
   /// Web en.json "bank.questions.title".
   ///
   /// In en, this message translates to:
-  /// **'Same one?'**
+  /// **'Needs you'**
   String get bank_questions_title;
 
   /// Web en.json "bank.reconnect".
@@ -5102,6 +5636,12 @@ abstract class AppLocalizations {
   /// **'Link an account to sync.'**
   String get bank_syncBlocked_noLinks;
 
+  /// Web en.json "bank.syncBlocked.off".
+  ///
+  /// In en, this message translates to:
+  /// **'Bank connections are turned off on this server.'**
+  String get bank_syncBlocked_off;
+
   /// Web en.json "bank.syncBlocked.reconnect".
   ///
   /// In en, this message translates to:
@@ -5209,6 +5749,318 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count} bank row couldn\'t be read. Type it by hand.'**
   String bank_unreadableOne(String count);
+
+  /// Web en.json "billMatch.account.any".
+  ///
+  /// In en, this message translates to:
+  /// **'Any account'**
+  String get billMatch_account_any;
+
+  /// Web en.json "billMatch.account.label".
+  ///
+  /// In en, this message translates to:
+  /// **'Only in this account'**
+  String get billMatch_account_label;
+
+  /// Web en.json "billMatch.action.countExtra".
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, count it'**
+  String get billMatch_action_countExtra;
+
+  /// Web en.json "billMatch.action.dontCount".
+  ///
+  /// In en, this message translates to:
+  /// **'No, just mark paid'**
+  String get billMatch_action_dontCount;
+
+  /// Web en.json "billMatch.action.markBill".
+  ///
+  /// In en, this message translates to:
+  /// **'Mark {bill} paid'**
+  String billMatch_action_markBill(String bill);
+
+  /// Web en.json "billMatch.action.markPaid".
+  ///
+  /// In en, this message translates to:
+  /// **'Mark paid'**
+  String get billMatch_action_markPaid;
+
+  /// Web en.json "billMatch.action.notThisBill".
+  ///
+  /// In en, this message translates to:
+  /// **'Not this bill'**
+  String get billMatch_action_notThisBill;
+
+  /// Web en.json "billMatch.add".
+  ///
+  /// In en, this message translates to:
+  /// **'Add another name'**
+  String get billMatch_add;
+
+  /// Web en.json "billMatch.ask.countExtra".
+  ///
+  /// In en, this message translates to:
+  /// **'Count the extra {amount} toward {month}\'s planned extra?'**
+  String billMatch_ask_countExtra(String amount, String month);
+
+  /// Web en.json "billMatch.ask.countExtraFixed".
+  ///
+  /// In en, this message translates to:
+  /// **'{bill}: {amount} on {date}. Usually {usual}.'**
+  String billMatch_ask_countExtraFixed(String bill, String amount, String date, String usual);
+
+  /// Web en.json "billMatch.ask.countExtraRange".
+  ///
+  /// In en, this message translates to:
+  /// **'{bill}: {amount} on {date}. Usually {low}–{high}.'**
+  String billMatch_ask_countExtraRange(
+    String bill,
+    String amount,
+    String date,
+    String low,
+    String high,
+  );
+
+  /// Web en.json "billMatch.ask.fixed".
+  ///
+  /// In en, this message translates to:
+  /// **'Usually {amount}. Is it this bill?'**
+  String billMatch_ask_fixed(String amount);
+
+  /// Web en.json "billMatch.ask.noDate".
+  ///
+  /// In en, this message translates to:
+  /// **'No unpaid {bill} bill near then.'**
+  String billMatch_ask_noDate(String bill);
+
+  /// Web en.json "billMatch.ask.otherAnswers".
+  ///
+  /// In en, this message translates to:
+  /// **'Other answers'**
+  String get billMatch_ask_otherAnswers;
+
+  /// Web en.json "billMatch.ask.range".
+  ///
+  /// In en, this message translates to:
+  /// **'Usually {low}–{high}. Is it this bill?'**
+  String billMatch_ask_range(String low, String high);
+
+  /// Web en.json "billMatch.ask.severalBills".
+  ///
+  /// In en, this message translates to:
+  /// **'It matches {first} and {second}.'**
+  String billMatch_ask_severalBills(String first, String second);
+
+  /// Web en.json "billMatch.ask.title".
+  ///
+  /// In en, this message translates to:
+  /// **'{bill}: {amount} on {date}'**
+  String billMatch_ask_title(String bill, String amount, String date);
+
+  /// Web en.json "billMatch.ask.titlePayee".
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} to {payee} on {date}'**
+  String billMatch_ask_titlePayee(String amount, String payee, String date);
+
+  /// Web en.json "billMatch.ask.twoDates".
+  ///
+  /// In en, this message translates to:
+  /// **'{bill} has 2 unpaid dates near then.'**
+  String billMatch_ask_twoDates(String bill);
+
+  /// Web en.json "billMatch.field.hint".
+  ///
+  /// In en, this message translates to:
+  /// **'When a bank row has this name and the amount fits, the bill is marked paid.'**
+  String get billMatch_field_hint;
+
+  /// Web en.json "billMatch.field.label".
+  ///
+  /// In en, this message translates to:
+  /// **'How it shows on your statement'**
+  String get billMatch_field_label;
+
+  /// Web en.json "billMatch.field.placeholder".
+  ///
+  /// In en, this message translates to:
+  /// **'For example, {name}'**
+  String billMatch_field_placeholder(String name);
+
+  /// Web en.json "billMatch.field.saveFailed".
+  ///
+  /// In en, this message translates to:
+  /// **'The bill is saved, but not how it shows on your statement. Try again.'**
+  String get billMatch_field_saveFailed;
+
+  /// Web en.json "billMatch.field.text".
+  ///
+  /// In en, this message translates to:
+  /// **'Name on the statement'**
+  String get billMatch_field_text;
+
+  /// Web en.json "billMatch.kind.CONTAINS".
+  ///
+  /// In en, this message translates to:
+  /// **'Contains this'**
+  String get billMatch_kind_CONTAINS;
+
+  /// Web en.json "billMatch.kind.EXACT".
+  ///
+  /// In en, this message translates to:
+  /// **'Is exactly this'**
+  String get billMatch_kind_EXACT;
+
+  /// Web en.json "billMatch.kind.STARTS_WITH".
+  ///
+  /// In en, this message translates to:
+  /// **'Starts with this'**
+  String get billMatch_kind_STARTS_WITH;
+
+  /// Web en.json "billMatch.kind.label".
+  ///
+  /// In en, this message translates to:
+  /// **'Match when the name'**
+  String get billMatch_kind_label;
+
+  /// Web en.json "billMatch.more".
+  ///
+  /// In en, this message translates to:
+  /// **'More options'**
+  String get billMatch_more;
+
+  /// Web en.json "billMatch.others".
+  ///
+  /// In en, this message translates to:
+  /// **'Another name'**
+  String get billMatch_others;
+
+  /// Web en.json "billMatch.preview.none".
+  ///
+  /// In en, this message translates to:
+  /// **'No recent rows have this name.'**
+  String get billMatch_preview_none;
+
+  /// Web en.json "billMatch.preview.one".
+  ///
+  /// In en, this message translates to:
+  /// **'Matches 1 recent row: {payee} · {amount} · {date}'**
+  String billMatch_preview_one(String payee, String amount, String date);
+
+  /// Web en.json "billMatch.preview.some".
+  ///
+  /// In en, this message translates to:
+  /// **'Matches {count} recent rows, like {payee} · {amount} · {date}'**
+  String billMatch_preview_some(String count, String payee, String amount, String date);
+
+  /// Web en.json "billMatch.remove".
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get billMatch_remove;
+
+  /// Web en.json "billMatch.review.item".
+  ///
+  /// In en, this message translates to:
+  /// **'Marked {bill} paid: {amount} from {account} on {date}'**
+  String billMatch_review_item(String bill, String amount, String account, String date);
+
+  /// Web en.json "billMatch.review.undo".
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get billMatch_review_undo;
+
+  /// Web en.json "billMatch.review.undoFor".
+  ///
+  /// In en, this message translates to:
+  /// **'Undo {bill}'**
+  String billMatch_review_undoFor(String bill);
+
+  /// Web en.json "billMatch.row.action".
+  ///
+  /// In en, this message translates to:
+  /// **'Match to a bill or debt'**
+  String get billMatch_row_action;
+
+  /// Web en.json "billMatch.row.asked".
+  ///
+  /// In en, this message translates to:
+  /// **'Saved. Check it under Needs you in the check-in.'**
+  String get billMatch_row_asked;
+
+  /// Web en.json "billMatch.row.billHint".
+  ///
+  /// In en, this message translates to:
+  /// **'New rows named “{payee}” will match the bill too.'**
+  String billMatch_row_billHint(String payee);
+
+  /// Web en.json "billMatch.row.bills".
+  ///
+  /// In en, this message translates to:
+  /// **'Bills'**
+  String get billMatch_row_bills;
+
+  /// Web en.json "billMatch.row.cards".
+  ///
+  /// In en, this message translates to:
+  /// **'Paying a card? Use Pay a card on Transactions.'**
+  String get billMatch_row_cards;
+
+  /// Web en.json "billMatch.row.debts".
+  ///
+  /// In en, this message translates to:
+  /// **'Debts'**
+  String get billMatch_row_debts;
+
+  /// Web en.json "billMatch.row.linkedDebt".
+  ///
+  /// In en, this message translates to:
+  /// **'Paid toward {debt}'**
+  String billMatch_row_linkedDebt(String debt);
+
+  /// Web en.json "billMatch.row.marked".
+  ///
+  /// In en, this message translates to:
+  /// **'Saved. {bill} is marked paid with this row.'**
+  String billMatch_row_marked(String bill);
+
+  /// Web en.json "billMatch.row.nothing".
+  ///
+  /// In en, this message translates to:
+  /// **'Add a bill on Budget or a debt on Debt plan first.'**
+  String get billMatch_row_nothing;
+
+  /// Web en.json "billMatch.row.paidDebt".
+  ///
+  /// In en, this message translates to:
+  /// **'Saved. This row is a payment on {debt}.'**
+  String billMatch_row_paidDebt(String debt);
+
+  /// Web en.json "billMatch.row.pick".
+  ///
+  /// In en, this message translates to:
+  /// **'Match this row to'**
+  String get billMatch_row_pick;
+
+  /// Web en.json "billMatch.row.remove".
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get billMatch_row_remove;
+
+  /// Web en.json "billMatch.row.removed".
+  ///
+  /// In en, this message translates to:
+  /// **'Removed. The row stays in your account.'**
+  String get billMatch_row_removed;
+
+  /// Web en.json "billMatch.row.saved".
+  ///
+  /// In en, this message translates to:
+  /// **'Saved. New rows with this name will be matched.'**
+  String get billMatch_row_saved;
 
   /// Web en.json "bills.actualAmount".
   ///
@@ -5509,6 +6361,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'in another currency'**
   String get bills_committed_reason_OTHER_CURRENCY;
+
+  /// Web en.json "bills.committed.reason.PAID_OFF_BY_PLAN".
+  ///
+  /// In en, this message translates to:
+  /// **'paid off by then in your debt plan'**
+  String get bills_committed_reason_PAID_OFF_BY_PLAN;
 
   /// Web en.json "bills.committed.repeatsFrom".
   ///
@@ -6710,6 +7568,18 @@ abstract class AppLocalizations {
   /// **'Record a payment for {name}'**
   String bills_recordTitle(String name);
 
+  /// Web en.json "bills.recorded.use".
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} to {payee} on {date}, already recorded'**
+  String bills_recorded_use(String amount, String payee, String date);
+
+  /// Web en.json "bills.recorded.useDeposit".
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} from {payee} on {date}, already recorded'**
+  String bills_recorded_useDeposit(String amount, String payee, String date);
+
   /// Web en.json "bills.restore".
   ///
   /// In en, this message translates to:
@@ -6985,6 +7855,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Which bill is it?'**
   String get bills_suggest_whichBill;
+
+  /// Web en.json "bills.summary.movedToInvestments".
+  ///
+  /// In en, this message translates to:
+  /// **'Moved to investments'**
+  String get bills_summary_movedToInvestments;
 
   /// Web en.json "bills.surprising".
   ///
@@ -10331,7 +11207,7 @@ abstract class AppLocalizations {
   /// Web en.json "debt.balanceSource.LINKED_STATEMENT".
   ///
   /// In en, this message translates to:
-  /// **'From a statement on {date}'**
+  /// **'Updated from your bank on {date}'**
   String debt_balanceSource_LINKED_STATEMENT(String date);
 
   /// Web en.json "debt.balanceSource.unknown".
@@ -13550,6 +14426,18 @@ abstract class AppLocalizations {
   /// **'That balance is too large to record.'**
   String get error_balance_out_of_range;
 
+  /// Web en.json "error.bank-connections-no-key".
+  ///
+  /// In en, this message translates to:
+  /// **'Bank connections need the server’s key first. The server’s log says why it has none.'**
+  String get error_bank_connections_no_key;
+
+  /// Web en.json "error.bank-connections-off".
+  ///
+  /// In en, this message translates to:
+  /// **'Bank connections are turned off on this server.'**
+  String get error_bank_connections_off;
+
   /// Web en.json "error.bill-inactive".
   ///
   /// In en, this message translates to:
@@ -13609,6 +14497,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This payment has paid items on a card. Undo it on the card\'s page instead.'**
   String get error_card_payment_allocated;
+
+  /// Web en.json "error.card-payment-allocated.paid-since".
+  ///
+  /// In en, this message translates to:
+  /// **'Undo the later card payment first, then split this one.'**
+  String get error_card_payment_allocated_paid_since;
 
   /// Web en.json "error.card-payment-has-effects".
   ///
@@ -13988,6 +14882,18 @@ abstract class AppLocalizations {
   /// **'Your bank sets this investment’s value while it’s linked.'**
   String get error_investment_bank_valued;
 
+  /// Web en.json "error.investment-move-already-filed".
+  ///
+  /// In en, this message translates to:
+  /// **'Your bank\'s row from {date} is already filed here.'**
+  String error_investment_move_already_filed(String date);
+
+  /// Web en.json "error.investment-move-settled".
+  ///
+  /// In en, this message translates to:
+  /// **'This is matched to your bank, so undo isn\'t possible here. Delete it in Transactions.'**
+  String get error_investment_move_settled;
+
   /// Web en.json "error.investment-position-exists".
   ///
   /// In en, this message translates to:
@@ -13999,6 +14905,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You’d hold less than zero on {date}. Check the dates and amounts.'**
   String error_investment_quantity_negative(String date);
+
+  /// Web en.json "error.investment-quantity-negative.short".
+  ///
+  /// In en, this message translates to:
+  /// **'You’d be {short} short on {date}. Check the dates and amounts.'**
+  String error_investment_quantity_negative_short(String short, String date);
 
   /// Web en.json "error.investment-value-too-large".
   ///
@@ -14047,6 +14959,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You\'d hold less than zero on {date}. Check the dates and weights.'**
   String error_metal_quantity_negative(String date);
+
+  /// Web en.json "error.metal-quantity-negative.short".
+  ///
+  /// In en, this message translates to:
+  /// **'You\'d be {short} short on {date}. Check the dates and weights.'**
+  String error_metal_quantity_negative_short(String short, String date);
 
   /// Web en.json "error.network".
   ///
@@ -14354,11 +15272,41 @@ abstract class AppLocalizations {
   /// **'This instance has already been set up. Sign in instead.'**
   String get error_setup_already_complete;
 
+  /// Web en.json "error.split-sum-mismatch".
+  ///
+  /// In en, this message translates to:
+  /// **'The lines don\'t add up to the amount. Check Left to split.'**
+  String get error_split_sum_mismatch;
+
   /// Web en.json "error.stale-version".
   ///
   /// In en, this message translates to:
   /// **'Somebody else changed this while you were editing it. Nothing has been saved.'**
   String get error_stale_version;
+
+  /// Web en.json "error.statement-name-limit-reached".
+  ///
+  /// In en, this message translates to:
+  /// **'This household has as many statement names as it can hold.'**
+  String get error_statement_name_limit_reached;
+
+  /// Web en.json "error.tag-limit-reached".
+  ///
+  /// In en, this message translates to:
+  /// **'That\'s too many tags: 10 on a transaction, 200 in a household.'**
+  String get error_tag_limit_reached;
+
+  /// Web en.json "error.tag-merge-self".
+  ///
+  /// In en, this message translates to:
+  /// **'A tag can\'t be merged into itself.'**
+  String get error_tag_merge_self;
+
+  /// Web en.json "error.tag-name-taken".
+  ///
+  /// In en, this message translates to:
+  /// **'Another tag already has that name.'**
+  String get error_tag_name_taken;
 
   /// Web en.json "error.terms-first-row-required".
   ///
@@ -14377,6 +15325,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Another answer this week already uses that transaction.'**
   String get error_transaction_already_planned_check_in;
+
+  /// Web en.json "error.transaction-pays-a-debt".
+  ///
+  /// In en, this message translates to:
+  /// **'This paid toward a debt. Remove that payment first to change the amount or month.'**
+  String get error_transaction_pays_a_debt;
 
   /// Web en.json "error.transaction-recorded-by-bill".
   ///
@@ -14401,6 +15355,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'A paycheck recorded this deposit, so it can\'t be linked to anything else.'**
   String get error_transaction_recorded_by_income;
+
+  /// Web en.json "error.transaction-split".
+  ///
+  /// In en, this message translates to:
+  /// **'This transaction is split. Change its lines from Edit, or undo the split.'**
+  String get error_transaction_split;
+
+  /// Web en.json "error.transaction-split.cash-back".
+  ///
+  /// In en, this message translates to:
+  /// **'Cash back can\'t be split.'**
+  String get error_transaction_split_cash_back;
+
+  /// Web en.json "error.transaction-split.envelope".
+  ///
+  /// In en, this message translates to:
+  /// **'A transaction in an envelope can\'t be split. Take it out first.'**
+  String get error_transaction_split_envelope;
 
   /// Web en.json "error.transfer-leg-in-envelope".
   ///
@@ -14551,6 +15523,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'A card can\'t be paid from a card. Choose a bank or cash account.'**
   String get error_validation_failed_source_is_card;
+
+  /// Web en.json "error.validation-failed.split".
+  ///
+  /// In en, this message translates to:
+  /// **'A split transaction has no category of its own. Choose one or the other.'**
+  String get error_validation_failed_split;
 
   /// Web en.json "error.validation-failed.thresholds-out-of-order".
   ///
@@ -15457,6 +16435,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Checked {time}'**
   String health_checkedAt(String time);
+
+  /// Web en.json "health.connectionsKey".
+  ///
+  /// In en, this message translates to:
+  /// **'Connections key'**
+  String get health_connectionsKey;
+
+  /// Web en.json "health.connectionsKey.ENVIRONMENT".
+  ///
+  /// In en, this message translates to:
+  /// **'From the server’s settings file'**
+  String get health_connectionsKey_ENVIRONMENT;
+
+  /// Web en.json "health.connectionsKey.MANAGED".
+  ///
+  /// In en, this message translates to:
+  /// **'Kept by this server'**
+  String get health_connectionsKey_MANAGED;
+
+  /// Web en.json "health.connectionsKey.UNAVAILABLE".
+  ///
+  /// In en, this message translates to:
+  /// **'Unavailable. The server’s log says why'**
+  String get health_connectionsKey_UNAVAILABLE;
 
   /// Web en.json "health.cuesTitle".
   ///
@@ -17833,6 +18835,12 @@ abstract class AppLocalizations {
   /// **'{month} (so far)'**
   String insights_soFar(String month);
 
+  /// Web en.json "insights.status.allTags".
+  ///
+  /// In en, this message translates to:
+  /// **'Showing all transactions.'**
+  String get insights_status_allTags;
+
   /// Web en.json "insights.status.month".
   ///
   /// In en, this message translates to:
@@ -17844,6 +18852,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Showing {range}.'**
   String insights_status_range(String range);
+
+  /// Web en.json "insights.status.tag".
+  ///
+  /// In en, this message translates to:
+  /// **'Showing transactions tagged {name}.'**
+  String insights_status_tag(String name);
+
+  /// Web en.json "insights.tag.all".
+  ///
+  /// In en, this message translates to:
+  /// **'All transactions'**
+  String get insights_tag_all;
+
+  /// Web en.json "insights.tag.label".
+  ///
+  /// In en, this message translates to:
+  /// **'Tag'**
+  String get insights_tag_label;
+
+  /// Web en.json "insights.tag.note".
+  ///
+  /// In en, this message translates to:
+  /// **'Only transactions tagged {name}.'**
+  String insights_tag_note(String name);
 
   /// Web en.json "insights.title".
   ///
@@ -18469,6 +19501,240 @@ abstract class AppLocalizations {
   /// **'More'**
   String get more_title;
 
+  /// Web en.json "moves.added".
+  ///
+  /// In en, this message translates to:
+  /// **'Added from {account}'**
+  String moves_added(String account);
+
+  /// Web en.json "moves.addedNotice".
+  ///
+  /// In en, this message translates to:
+  /// **'Added {amount} from {account}.'**
+  String moves_addedNotice(String amount, String account);
+
+  /// Web en.json "moves.field.cameFrom".
+  ///
+  /// In en, this message translates to:
+  /// **'Came from an investment'**
+  String get moves_field_cameFrom;
+
+  /// Web en.json "moves.field.movedTo".
+  ///
+  /// In en, this message translates to:
+  /// **'Moved to an investment'**
+  String get moves_field_movedTo;
+
+  /// Web en.json "moves.field.recorded".
+  ///
+  /// In en, this message translates to:
+  /// **'Added from the investment. Undo it there.'**
+  String get moves_field_recorded;
+
+  /// Web en.json "moves.filed".
+  ///
+  /// In en, this message translates to:
+  /// **'Saved. It\'s money moved, not spending or income.'**
+  String get moves_filed;
+
+  /// Web en.json "moves.growth".
+  ///
+  /// In en, this message translates to:
+  /// **'Since {date} you put in {putIn}, took out {takenOut}, and it grew {growth} (worked out).'**
+  String moves_growth(String date, String putIn, String takenOut, String growth);
+
+  /// Web en.json "moves.growthDown".
+  ///
+  /// In en, this message translates to:
+  /// **'Since {date} you put in {putIn}, took out {takenOut}, and it fell {growth} (worked out).'**
+  String moves_growthDown(String date, String putIn, String takenOut, String growth);
+
+  /// Web en.json "moves.growthNone".
+  ///
+  /// In en, this message translates to:
+  /// **'Since {date} you put in {putIn} and took out {takenOut}.'**
+  String moves_growthNone(String date, String putIn, String takenOut);
+
+  /// Web en.json "moves.notAMove".
+  ///
+  /// In en, this message translates to:
+  /// **'Not an investment move'**
+  String get moves_notAMove;
+
+  /// Web en.json "moves.open".
+  ///
+  /// In en, this message translates to:
+  /// **'Add or take out money'**
+  String get moves_open;
+
+  /// Web en.json "moves.row.cameFrom".
+  ///
+  /// In en, this message translates to:
+  /// **'Came from {name}'**
+  String moves_row_cameFrom(String name);
+
+  /// Web en.json "moves.row.movedTo".
+  ///
+  /// In en, this message translates to:
+  /// **'Moved to {name}'**
+  String moves_row_movedTo(String name);
+
+  /// Web en.json "moves.rule.CASH_LINE".
+  ///
+  /// In en, this message translates to:
+  /// **'Its cash goes up or down by this.'**
+  String get moves_rule_CASH_LINE;
+
+  /// Web en.json "moves.rule.FROM_BANK".
+  ///
+  /// In en, this message translates to:
+  /// **'Value comes from your bank. This only files the money.'**
+  String get moves_rule_FROM_BANK;
+
+  /// Web en.json "moves.rule.VALUE_ENTRY".
+  ///
+  /// In en, this message translates to:
+  /// **'Value updated by this.'**
+  String get moves_rule_VALUE_ENTRY;
+
+  /// Web en.json "moves.ruleOption".
+  ///
+  /// In en, this message translates to:
+  /// **'Money moved: {name}'**
+  String moves_ruleOption(String name);
+
+  /// Web en.json "moves.sheet.add".
+  ///
+  /// In en, this message translates to:
+  /// **'Add money'**
+  String get moves_sheet_add;
+
+  /// Web en.json "moves.sheet.amount".
+  ///
+  /// In en, this message translates to:
+  /// **'Amount ({currency})'**
+  String moves_sheet_amount(String currency);
+
+  /// Web en.json "moves.sheet.chooseAccount".
+  ///
+  /// In en, this message translates to:
+  /// **'Choose an account'**
+  String get moves_sheet_chooseAccount;
+
+  /// Web en.json "moves.sheet.chooseInvestment".
+  ///
+  /// In en, this message translates to:
+  /// **'Choose an investment'**
+  String get moves_sheet_chooseInvestment;
+
+  /// Web en.json "moves.sheet.date".
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get moves_sheet_date;
+
+  /// Web en.json "moves.sheet.direction".
+  ///
+  /// In en, this message translates to:
+  /// **'Which way'**
+  String get moves_sheet_direction;
+
+  /// Web en.json "moves.sheet.from".
+  ///
+  /// In en, this message translates to:
+  /// **'From'**
+  String get moves_sheet_from;
+
+  /// Web en.json "moves.sheet.into".
+  ///
+  /// In en, this message translates to:
+  /// **'Into'**
+  String get moves_sheet_into;
+
+  /// Web en.json "moves.sheet.investment".
+  ///
+  /// In en, this message translates to:
+  /// **'Investment'**
+  String get moves_sheet_investment;
+
+  /// Web en.json "moves.sheet.noAccounts".
+  ///
+  /// In en, this message translates to:
+  /// **'No open account in {currency}.'**
+  String moves_sheet_noAccounts(String currency);
+
+  /// Web en.json "moves.sheet.none".
+  ///
+  /// In en, this message translates to:
+  /// **'No investment in {currency} yet. Add one in Assets.'**
+  String moves_sheet_none(String currency);
+
+  /// Web en.json "moves.sheet.rowLede".
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} at {payee}. It won\'t count as spending or income.'**
+  String moves_sheet_rowLede(String amount, String payee);
+
+  /// Web en.json "moves.sheet.saveAdd".
+  ///
+  /// In en, this message translates to:
+  /// **'Add money'**
+  String get moves_sheet_saveAdd;
+
+  /// Web en.json "moves.sheet.saveTakeOut".
+  ///
+  /// In en, this message translates to:
+  /// **'Take money out'**
+  String get moves_sheet_saveTakeOut;
+
+  /// Web en.json "moves.sheet.takeOut".
+  ///
+  /// In en, this message translates to:
+  /// **'Take money out'**
+  String get moves_sheet_takeOut;
+
+  /// Web en.json "moves.sheet.title".
+  ///
+  /// In en, this message translates to:
+  /// **'Move money: {name}'**
+  String moves_sheet_title(String name);
+
+  /// Web en.json "moves.takenOut".
+  ///
+  /// In en, this message translates to:
+  /// **'Taken out to {account}'**
+  String moves_takenOut(String account);
+
+  /// Web en.json "moves.takenOutNotice".
+  ///
+  /// In en, this message translates to:
+  /// **'Took {amount} out to {account}.'**
+  String moves_takenOutNotice(String amount, String account);
+
+  /// Web en.json "moves.undo".
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get moves_undo;
+
+  /// Web en.json "moves.undoFor".
+  ///
+  /// In en, this message translates to:
+  /// **'Undo {what}'**
+  String moves_undoFor(String what);
+
+  /// Web en.json "moves.undone".
+  ///
+  /// In en, this message translates to:
+  /// **'Undone.'**
+  String get moves_undone;
+
+  /// Web en.json "moves.unfiled".
+  ///
+  /// In en, this message translates to:
+  /// **'It needs a category again.'**
+  String get moves_unfiled;
+
   /// Web en.json "nav.accounts".
   ///
   /// In en, this message translates to:
@@ -18559,7 +19825,7 @@ abstract class AppLocalizations {
   /// **'Main'**
   String get nav_label;
 
-  /// Mobile only (l10n/mobile.en.json "nav.more").
+  /// Web en.json "nav.more".
   ///
   /// In en, this message translates to:
   /// **'More'**
@@ -20695,11 +21961,11 @@ abstract class AppLocalizations {
   /// **'That scenario could not be found.'**
   String get planner_notFound;
 
-  /// Web en.json "planner.note.future-month-counts-todays-debts".
+  /// Web en.json "planner.note.paid-off-debts-left-out".
   ///
   /// In en, this message translates to:
-  /// **'Later months still count today\'s unpaid debts.'**
-  String get planner_note_future_month_counts_todays_debts;
+  /// **'A debt your plan pays off before this month is left out, with its bill.'**
+  String get planner_note_paid_off_debts_left_out;
 
   /// Mobile only (l10n/mobile.en.json "planner.phone.parts").
   ///
@@ -20767,6 +22033,54 @@ abstract class AppLocalizations {
   /// **'Rename {name}'**
   String planner_row_renameNamed(String name);
 
+  /// Web en.json "planner.run.caption".
+  ///
+  /// In en, this message translates to:
+  /// **'What\'s left each month for the next 12 months, real and scenario'**
+  String get planner_run_caption;
+
+  /// Web en.json "planner.run.chart".
+  ///
+  /// In en, this message translates to:
+  /// **'What\'s left each month, real and scenario'**
+  String get planner_run_chart;
+
+  /// Web en.json "planner.run.coincident".
+  ///
+  /// In en, this message translates to:
+  /// **'Real and scenario are the same every month, so they are one line.'**
+  String get planner_run_coincident;
+
+  /// Web en.json "planner.run.debtFree".
+  ///
+  /// In en, this message translates to:
+  /// **'Debt-free in {scenario}. Without these changes, {real}.'**
+  String planner_run_debtFree(String scenario, String real);
+
+  /// Web en.json "planner.run.heading".
+  ///
+  /// In en, this message translates to:
+  /// **'Next 12 months'**
+  String get planner_run_heading;
+
+  /// Web en.json "planner.run.month".
+  ///
+  /// In en, this message translates to:
+  /// **'Month'**
+  String get planner_run_month;
+
+  /// Web en.json "planner.run.said.real".
+  ///
+  /// In en, this message translates to:
+  /// **'Real: {first} left in {firstMonth}, {last} in {lastMonth}.'**
+  String planner_run_said_real(String first, String firstMonth, String last, String lastMonth);
+
+  /// Web en.json "planner.run.said.scenario".
+  ///
+  /// In en, this message translates to:
+  /// **'Scenario: {first} left in {firstMonth}, {last} in {lastMonth}.'**
+  String planner_run_said_scenario(String first, String firstMonth, String last, String lastMonth);
+
   /// Web en.json "planner.scenarioLede".
   ///
   /// In en, this message translates to:
@@ -20802,6 +22116,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You can look, not change.'**
   String get planner_viewer;
+
+  /// Mobile only (l10n/mobile.en.json "preferences.cardReminders").
+  ///
+  /// In en, this message translates to:
+  /// **'Card reminders'**
+  String get preferences_cardReminders;
+
+  /// Mobile only (l10n/mobile.en.json "preferences.cardRemindersBlocked").
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications are off for Budget Owl. Turn them on in your phone\'s settings.'**
+  String get preferences_cardRemindersBlocked;
+
+  /// Mobile only (l10n/mobile.en.json "preferences.cardRemindersHint").
+  ///
+  /// In en, this message translates to:
+  /// **'Reminds you once when a card charge is unpaid for 5 days. This phone only.'**
+  String get preferences_cardRemindersHint;
 
   /// Web en.json "preferences.currency".
   ///
@@ -20863,6 +22195,18 @@ abstract class AppLocalizations {
   /// **'Preferences saved.'**
   String get preferences_saved;
 
+  /// Mobile only (l10n/mobile.en.json "preferences.serverNotifications").
+  ///
+  /// In en, this message translates to:
+  /// **'Bills, debts and bank sync'**
+  String get preferences_serverNotifications;
+
+  /// Mobile only (l10n/mobile.en.json "preferences.serverNotificationsHint").
+  ///
+  /// In en, this message translates to:
+  /// **'Sent by your Budget Owl server to your own ntfy or a webhook, once you set it up.'**
+  String get preferences_serverNotificationsHint;
+
   /// Mobile only (l10n/mobile.en.json "preferences.theme").
   ///
   /// In en, this message translates to:
@@ -20910,6 +22254,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Budget Owl is hidden while the app is in the background.'**
   String get privacy_hidden;
+
+  /// Mobile only (l10n/mobile.en.json "reminders.cardBody").
+  ///
+  /// In en, this message translates to:
+  /// **'A card charge has been unpaid for {days} days.'**
+  String reminders_cardBody(String days);
+
+  /// Mobile only (l10n/mobile.en.json "reminders.cardChannel").
+  ///
+  /// In en, this message translates to:
+  /// **'Card reminders'**
+  String get reminders_cardChannel;
+
+  /// Mobile only (l10n/mobile.en.json "reminders.cardTitle").
+  ///
+  /// In en, this message translates to:
+  /// **'Time to pay your card'**
+  String get reminders_cardTitle;
 
   /// Web en.json "role.MEMBER".
   ///
@@ -21199,6 +22561,18 @@ abstract class AppLocalizations {
   /// **'Move up'**
   String get rules_moveUp;
 
+  /// Web en.json "rules.movedGroup".
+  ///
+  /// In en, this message translates to:
+  /// **'Money moved to or from an investment'**
+  String get rules_movedGroup;
+
+  /// Web en.json "rules.movesTo".
+  ///
+  /// In en, this message translates to:
+  /// **'Files it as money moved with {name}'**
+  String rules_movesTo(String name);
+
   /// Web en.json "rules.noCategory".
   ///
   /// In en, this message translates to:
@@ -21390,6 +22764,162 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This phone couldn\'t finish signing out. Try again, or remove Budget Owl from the phone.'**
   String get signOut_incomplete;
+
+  /// Web en.json "tags.count".
+  ///
+  /// In en, this message translates to:
+  /// **'{count} transactions'**
+  String tags_count(String count);
+
+  /// Web en.json "tags.countOne".
+  ///
+  /// In en, this message translates to:
+  /// **'1 transaction'**
+  String get tags_countOne;
+
+  /// Web en.json "tags.deleteAction".
+  ///
+  /// In en, this message translates to:
+  /// **'Delete tag'**
+  String get tags_deleteAction;
+
+  /// Web en.json "tags.deleteFor".
+  ///
+  /// In en, this message translates to:
+  /// **'Delete {name}'**
+  String tags_deleteFor(String name);
+
+  /// Web en.json "tags.deleteHeading".
+  ///
+  /// In en, this message translates to:
+  /// **'Delete the tag {name}?'**
+  String tags_deleteHeading(String name);
+
+  /// Web en.json "tags.deleteMessage".
+  ///
+  /// In en, this message translates to:
+  /// **'It comes off {count} transactions. No money moves.'**
+  String tags_deleteMessage(String count);
+
+  /// Web en.json "tags.deleteMessageOne".
+  ///
+  /// In en, this message translates to:
+  /// **'It comes off 1 transaction. No money moves.'**
+  String get tags_deleteMessageOne;
+
+  /// Web en.json "tags.deleted".
+  ///
+  /// In en, this message translates to:
+  /// **'Tag deleted. No money moved.'**
+  String get tags_deleted;
+
+  /// Web en.json "tags.empty".
+  ///
+  /// In en, this message translates to:
+  /// **'No tags yet. Add one when you record a transaction.'**
+  String get tags_empty;
+
+  /// Web en.json "tags.heading".
+  ///
+  /// In en, this message translates to:
+  /// **'Tags'**
+  String get tags_heading;
+
+  /// Web en.json "tags.lede".
+  ///
+  /// In en, this message translates to:
+  /// **'Labels you add to transactions. Changing them moves no money.'**
+  String get tags_lede;
+
+  /// Web en.json "tags.merge".
+  ///
+  /// In en, this message translates to:
+  /// **'Merge into…'**
+  String get tags_merge;
+
+  /// Web en.json "tags.mergeAction".
+  ///
+  /// In en, this message translates to:
+  /// **'Merge'**
+  String get tags_mergeAction;
+
+  /// Web en.json "tags.mergeFor".
+  ///
+  /// In en, this message translates to:
+  /// **'Merge {name} into another tag'**
+  String tags_mergeFor(String name);
+
+  /// Web en.json "tags.mergeHint".
+  ///
+  /// In en, this message translates to:
+  /// **'Its transactions move to that tag, and {name} goes.'**
+  String tags_mergeHint(String name);
+
+  /// Web en.json "tags.mergeInstead".
+  ///
+  /// In en, this message translates to:
+  /// **'Merge into {name} instead'**
+  String tags_mergeInstead(String name);
+
+  /// Web en.json "tags.mergeInto".
+  ///
+  /// In en, this message translates to:
+  /// **'Into'**
+  String get tags_mergeInto;
+
+  /// Web en.json "tags.mergeTitle".
+  ///
+  /// In en, this message translates to:
+  /// **'Merge {name} into…'**
+  String tags_mergeTitle(String name);
+
+  /// Web en.json "tags.merged".
+  ///
+  /// In en, this message translates to:
+  /// **'Tags merged.'**
+  String get tags_merged;
+
+  /// Web en.json "tags.name".
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get tags_name;
+
+  /// Web en.json "tags.noOther".
+  ///
+  /// In en, this message translates to:
+  /// **'There\'s no other tag to merge into.'**
+  String get tags_noOther;
+
+  /// Mobile only (l10n/mobile.en.json "tags.phone.mergeConfirm").
+  ///
+  /// In en, this message translates to:
+  /// **'Merge {from} into {into}?'**
+  String tags_phone_mergeConfirm(String from, String into);
+
+  /// Web en.json "tags.rename".
+  ///
+  /// In en, this message translates to:
+  /// **'Rename'**
+  String get tags_rename;
+
+  /// Web en.json "tags.renameFor".
+  ///
+  /// In en, this message translates to:
+  /// **'Rename {name}'**
+  String tags_renameFor(String name);
+
+  /// Web en.json "tags.renameTitle".
+  ///
+  /// In en, this message translates to:
+  /// **'Rename {name}'**
+  String tags_renameTitle(String name);
+
+  /// Web en.json "tags.renamed".
+  ///
+  /// In en, this message translates to:
+  /// **'Tag renamed.'**
+  String get tags_renamed;
 
   /// Web en.json "terms.bill.changesFrom".
   ///
@@ -21901,6 +23431,12 @@ abstract class AppLocalizations {
   /// **'All categories'**
   String get transactions_allCategories;
 
+  /// Web en.json "transactions.allTags".
+  ///
+  /// In en, this message translates to:
+  /// **'All tags'**
+  String get transactions_allTags;
+
   /// Web en.json "transactions.amount".
   ///
   /// In en, this message translates to:
@@ -22111,6 +23647,12 @@ abstract class AppLocalizations {
   /// **'Bill: {name}'**
   String transactions_fulfilsBill(String name);
 
+  /// Web en.json "transactions.fulfilsDebt".
+  ///
+  /// In en, this message translates to:
+  /// **'Debt: {name}'**
+  String transactions_fulfilsDebt(String name);
+
   /// Web en.json "transactions.fulfilsEnvelope".
   ///
   /// In en, this message translates to:
@@ -22267,11 +23809,17 @@ abstract class AppLocalizations {
   /// **'Pays a bill'**
   String get transactions_paysBill;
 
-  /// Mobile only (l10n/mobile.en.json "transactions.phone.planSuggestionIncome").
+  /// Mobile only (l10n/mobile.en.json "transactions.phone.tagChosen").
   ///
   /// In en, this message translates to:
-  /// **'Looks like {name}, expected {date}.'**
-  String transactions_phone_planSuggestionIncome(String name, String date);
+  /// **'Tag: {name}'**
+  String transactions_phone_tagChosen(String name);
+
+  /// Mobile only (l10n/mobile.en.json "transactions.phone.tagSuggestions").
+  ///
+  /// In en, this message translates to:
+  /// **'Your tags'**
+  String get transactions_phone_tagSuggestions;
 
   /// Web en.json "transactions.planBillHint".
   ///
@@ -22309,12 +23857,6 @@ abstract class AppLocalizations {
   /// **'You can also link it later from the transaction.'**
   String get transactions_planLater;
 
-  /// Web en.json "transactions.planLinkIt".
-  ///
-  /// In en, this message translates to:
-  /// **'Link'**
-  String get transactions_planLinkIt;
-
   /// Web en.json "transactions.planNone".
   ///
   /// In en, this message translates to:
@@ -22332,12 +23874,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No paychecks expected within a week of this date'**
   String get transactions_planNoneNearIncome;
-
-  /// Web en.json "transactions.planSuggestion".
-  ///
-  /// In en, this message translates to:
-  /// **'Looks like {name}, due {date}.'**
-  String transactions_planSuggestion(String name, String date);
 
   /// Web en.json "transactions.putInEnvelope".
   ///
@@ -22399,6 +23935,102 @@ abstract class AppLocalizations {
   /// **'Split into two rows'**
   String get transactions_split;
 
+  /// Web en.json "transactions.splitAddLine".
+  ///
+  /// In en, this message translates to:
+  /// **'Add a line'**
+  String get transactions_splitAddLine;
+
+  /// Web en.json "transactions.splitAddsUp".
+  ///
+  /// In en, this message translates to:
+  /// **'Adds up'**
+  String get transactions_splitAddsUp;
+
+  /// Web en.json "transactions.splitAmount".
+  ///
+  /// In en, this message translates to:
+  /// **'Amount {n}'**
+  String transactions_splitAmount(String n);
+
+  /// Web en.json "transactions.splitBadge".
+  ///
+  /// In en, this message translates to:
+  /// **'Split'**
+  String get transactions_splitBadge;
+
+  /// Web en.json "transactions.splitCategory".
+  ///
+  /// In en, this message translates to:
+  /// **'Category {n}'**
+  String transactions_splitCategory(String n);
+
+  /// Web en.json "transactions.splitHint".
+  ///
+  /// In en, this message translates to:
+  /// **'Amounts without a sign. They add up to the total.'**
+  String get transactions_splitHint;
+
+  /// Web en.json "transactions.splitLeft".
+  ///
+  /// In en, this message translates to:
+  /// **'Left to split'**
+  String get transactions_splitLeft;
+
+  /// Web en.json "transactions.splitLegend".
+  ///
+  /// In en, this message translates to:
+  /// **'Split across categories'**
+  String get transactions_splitLegend;
+
+  /// Web en.json "transactions.splitMaxLines".
+  ///
+  /// In en, this message translates to:
+  /// **'{max} lines is the most.'**
+  String transactions_splitMaxLines(String max);
+
+  /// Web en.json "transactions.splitMore".
+  ///
+  /// In en, this message translates to:
+  /// **'{names} +{count}'**
+  String transactions_splitMore(String names, String count);
+
+  /// Web en.json "transactions.splitNames".
+  ///
+  /// In en, this message translates to:
+  /// **'{names}'**
+  String transactions_splitNames(String names);
+
+  /// Web en.json "transactions.splitRemove".
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get transactions_splitRemove;
+
+  /// Web en.json "transactions.splitRemoveLine".
+  ///
+  /// In en, this message translates to:
+  /// **'Remove line {n}'**
+  String transactions_splitRemoveLine(String n);
+
+  /// Web en.json "transactions.splitStart".
+  ///
+  /// In en, this message translates to:
+  /// **'Split'**
+  String get transactions_splitStart;
+
+  /// Web en.json "transactions.splitStop".
+  ///
+  /// In en, this message translates to:
+  /// **'Don\'t split'**
+  String get transactions_splitStop;
+
+  /// Web en.json "transactions.splitUnknown".
+  ///
+  /// In en, this message translates to:
+  /// **'Left to split: check the amounts.'**
+  String get transactions_splitUnknown;
+
   /// Web en.json "transactions.status.CLEARED".
   ///
   /// In en, this message translates to:
@@ -22434,6 +24066,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Status'**
   String get transactions_statusLabel;
+
+  /// Web en.json "transactions.tagFilter".
+  ///
+  /// In en, this message translates to:
+  /// **'Tag'**
+  String get transactions_tagFilter;
+
+  /// Web en.json "transactions.tagLimit".
+  ///
+  /// In en, this message translates to:
+  /// **'Up to {max} tags on a transaction.'**
+  String transactions_tagLimit(String max);
+
+  /// Web en.json "transactions.tagMixedCurrencies".
+  ///
+  /// In en, this message translates to:
+  /// **'No tag total — these mix currencies.'**
+  String get transactions_tagMixedCurrencies;
+
+  /// Web en.json "transactions.tagRemove".
+  ///
+  /// In en, this message translates to:
+  /// **'Remove tag {name}'**
+  String transactions_tagRemove(String name);
+
+  /// Web en.json "transactions.tagTooLong".
+  ///
+  /// In en, this message translates to:
+  /// **'A tag is 1 to {length} characters.'**
+  String transactions_tagTooLong(String length);
+
+  /// Web en.json "transactions.tagTotal".
+  ///
+  /// In en, this message translates to:
+  /// **'Tagged {name}, all pages:'**
+  String transactions_tagTotal(String name);
+
+  /// Web en.json "transactions.tags".
+  ///
+  /// In en, this message translates to:
+  /// **'Tags'**
+  String get transactions_tags;
+
+  /// Web en.json "transactions.tagsChosen".
+  ///
+  /// In en, this message translates to:
+  /// **'Tags on this transaction'**
+  String get transactions_tagsChosen;
+
+  /// Web en.json "transactions.tagsHint".
+  ///
+  /// In en, this message translates to:
+  /// **'Press Enter or a comma to add one. Up to {max}.'**
+  String transactions_tagsHint(String max);
+
+  /// Web en.json "transactions.tagsSaid".
+  ///
+  /// In en, this message translates to:
+  /// **'Tags:'**
+  String get transactions_tagsSaid;
 
   /// Web en.json "transactions.title".
   ///

@@ -167,7 +167,7 @@ final class FixtureServer implements HttpClientAdapter {
   Object? Function(String path, Object? body)? transform;
 
   /// `/api/bank-connections`, `/api/bank-account-links`, `/api/bank-investment-links` and
-  /// `/api/bank-matches`, **written by
+  /// `/api/bank-matches` and `/api/bank-pairs`, **written by
   /// hand** (`bank_shape.dart`): the recordings predate them. Unset, each answers 404 as a server
   /// older than bank connections does, which is how every other test stays what it was, and is not
   /// counted as a miss.
@@ -260,7 +260,7 @@ final class FixtureServer implements HttpClientAdapter {
     final planLinkRead =
         options.method == 'GET' &&
         RegExp(
-          r'^/api/(transactions/[^/]+/plan-candidates|plan-candidates|transactions/duplicates|bills/[^/]+/occurrences/[^/]+/transaction-candidates)$',
+          r'^/api/(transactions/[^/]+/plan-candidates|plan-candidates|transactions/duplicates|bills/[^/]+/occurrences/[^/]+/transaction-candidates|income/[^/]+/paychecks/[^/]+/deposit-candidates)$',
         ).hasMatch(uri.path);
     // Cash back (#148) is recorded only in `cash-back`. Every other recording predates it, so there
     // its reads answer 404 as a server a release behind does: not a miss, and the section is left
@@ -275,9 +275,17 @@ final class FixtureServer implements HttpClientAdapter {
     // Rules and "Looks like a bill" (#97, #98) postdate every recording: there their reads answer 404
     // as a server a release behind does, not a miss, and the phone leaves the section out. A test of
     // them answers through [intercept] (`rules_shape.dart`).
+    // Statement names (#163) postdate them too, the same way.
     final rulesRead =
-        options.method == 'GET' && RegExp(r'^/api/(rules|bill-suggestions)$').hasMatch(uri.path);
-    if (match == null && (planLinkRead || cashBackRead || houseIndexRead || rulesRead)) {
+        options.method == 'GET' &&
+        RegExp(r'^/api/(rules|bill-suggestions|bill-matches|bills/[^/]+/statement-names)$')
+            .hasMatch(uri.path);
+    // Tags (#96) are answered by a test's [intercept] (`tags_shape.dart`): every recording predates
+    // them. Unset, the list answers 404 as a server a release behind does: not a miss, and the phone
+    // offers neither Split nor Tags.
+    final tagsRead = options.method == 'GET' && uri.path == '/api/tags';
+    if (match == null &&
+        (planLinkRead || cashBackRead || houseIndexRead || rulesRead || tagsRead)) {
       // The shape ApiExceptionHandler gives a route that does not exist (NoResourceFoundException):
       // code request-rejected. A missing resource is code not-found, which is a different answer.
       return ResponseBody.fromString(
@@ -293,10 +301,13 @@ final class FixtureServer implements HttpClientAdapter {
         },
       );
     }
-    // Card usage (#64) is read beside the accounts list and a card's page. Only the cards and
-    // accounts recordings have it; elsewhere it answers 404 as a server a release behind does: not
-    // a miss, and the screen shows what it did before.
-    if (match == null && options.method == 'GET' && uri.path == '/api/card-usage') {
+    // Card usage (#64) is read beside the accounts list and a card's page, card reminders (#23)
+    // whenever the phone syncs them. Only the cards (and, for usage, accounts) recordings have
+    // them; elsewhere they answer 404 as a server a release behind does: not a miss, and the phone
+    // does what it did before.
+    if (match == null &&
+        options.method == 'GET' &&
+        (uri.path == '/api/card-usage' || uri.path == '/api/card-reminders')) {
       return ResponseBody.fromString(
         '{"code":"not-found"}',
         404,
@@ -462,6 +473,7 @@ final class FixtureServer implements HttpClientAdapter {
           'bank-account-links',
           'bank-investment-links',
           'bank-matches',
+          'bank-pairs',
         }.contains(segments[1])) {
       final shape = bank;
       serve = () => shape?.call(method, uri, body);

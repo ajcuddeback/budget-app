@@ -15,9 +15,9 @@ To link an asset to its loan, the loan needs to be in your debt plan first. See
 
 ## Steps
 
-1. Select **Assets** in the menu across the top.
+1. Select **More** in the menu across the top, then **Assets**.
 
-   ![The Assets link in the navigation bar.](../images/track-what-you-own--assets-link.png)
+   ![The Assets link in the More menu.](../images/track-what-you-own--assets-link.png)
 
    In the mobile app, it's under **More**.
 

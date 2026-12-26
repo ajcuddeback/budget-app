@@ -67,6 +67,19 @@
             }
           </dd>
         </div>
+        @if (keySourceKey(h.connectionsKeySource); as source) {
+          <div data-testid="health-connections-key">
+            <dt>{{ 'health.connectionsKey' | t }}</dt>
+            <dd>
+              {{ source | t }}
+              @for (code of h.connectionsKeyWarnings ?? []; track code) {
+                @if (keyWarningKey(code); as warning) {
+                  <span class="fact-sub key-warning">{{ warning | t }}</span>
+                }
+              }
+            </dd>
+          </div>
+        }
         <div>
           <dt>{{ 'health.schema' | t }}</dt>
           <dd>

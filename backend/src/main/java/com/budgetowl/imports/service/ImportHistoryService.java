@@ -11,6 +11,7 @@ import com.budgetowl.imports.persistence.ImportAdoptionRepository;
 import com.budgetowl.imports.persistence.ImportBatchRepository;
 import com.budgetowl.imports.persistence.ImportLedgerRepository;
 import com.budgetowl.imports.persistence.ImportPairRepository;
+import com.budgetowl.investmove.service.InvestmentMoveService;
 import com.budgetowl.networth.service.NetWorthHistoryChanged;
 import java.util.HashMap;
 import java.util.List;
@@ -42,6 +43,7 @@ public class ImportHistoryService {
     private final MembershipService memberships;
     private final ApplicationEventPublisher events;
     private final ImportUndoEffects undoEffects;
+    private final InvestmentMoveService investmentMoves;
     private final ImportAdoptionRepository adoptions;
     private final ImportPairRepository pairs;
 
@@ -53,13 +55,15 @@ public class ImportHistoryService {
             ApplicationEventPublisher events,
             ImportUndoEffects undoEffects,
             ImportAdoptionRepository adoptions,
-            ImportPairRepository pairs) {
+            ImportPairRepository pairs,
+            InvestmentMoveService investmentMoves) {
         this.batches = batches;
         this.ledger = ledger;
         this.accounts = accounts;
         this.memberships = memberships;
         this.events = events;
         this.undoEffects = undoEffects;
+        this.investmentMoves = investmentMoves;
         this.adoptions = adoptions;
         this.pairs = pairs;
     }
@@ -127,10 +131,17 @@ public class ImportHistoryService {
         ImportBatch batch =
                 batches.findByIdAndHouseholdIdForUpdate(batchId, householdId)
                         .orElseThrow(() -> new NotFoundException("no such import"));
+        // The investments its rows are filed to (#161), before undoEffects takes any account:
+        // asset, then account, then row, as every writer takes them (ADR-0079).
+        investmentMoves.holdForImportUndo(householdId, batch.id());
         // What the import did beyond inserting rows (rule 13): the card transfers it wrote, the
         // pairs it made, the rows it adopted. Before its own rows go, because a pair's bank row is
         // an ordinary row again only once the pair is split.
         undoEffects.undo(actorId, householdId, batch.id());
+        // A rule may have filed rows as money moved (#161): what each did to an investment's value
+        // goes before the rows, which take the moves with them.
+        investmentMoves.beforeRowsRemoved(
+                householdId, ledger.findRemovableIds(householdId, batch.id()));
         int removed = ledger.deleteRemovable(householdId, batch.id());
         // A bulk delete never reaches the session, so nothing watching the flush sees it
         // (NetWorthHistoryWatch): the days those rows were dated on are rebuilt because this says

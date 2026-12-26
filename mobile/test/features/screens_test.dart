@@ -219,7 +219,8 @@ void main() {
       findsOneWidget,
     );
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
-    await tester.pump();
+    // Resuming syncs what the phone keeps, card reminders among it: let that finish.
+    await settle(tester);
   });
 
   group('transactions', () {
@@ -599,6 +600,9 @@ void main() {
       ];
       final ys = [for (final l in labels) tester.getTopLeft(find.text(l)).dy];
       expect(ys, [...ys]..sort());
+      // Reached from Home's card and Assets, as on the web; Banks only where bank connections
+      // are in use (0.8.0).
+      expect(find.text('Net worth'), findsNothing);
     });
 
     testWidgets('hides Admin from anyone else', (tester) async {

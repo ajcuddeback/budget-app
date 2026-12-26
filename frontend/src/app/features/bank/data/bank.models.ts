@@ -4,10 +4,25 @@
  * the bank's own.
  */
 export interface BankStatus {
+  /** The server has a usable connections key. Never the key itself. */
   configured: boolean;
   acknowledged: boolean;
   acknowledgementVersion: number;
   needsYou: number;
+  /**
+   * The administrator has turned bank connections on (ADR-0077). Absent from a server older than
+   * 0.8.0, where a key alone turned them on: read absent as on.
+   */
+  enabled?: boolean;
+}
+
+/**
+ * Whether the menus list Banks (0.8.0, the same rule on the phone): switched on in Admin, or
+ * already in use here (an answer waiting, or the notice accepted). An older server, which has no
+ * switch, reads as on.
+ */
+export function bankListed(status: BankStatus): boolean {
+  return status.enabled !== false || status.acknowledged || status.needsYou > 0;
 }
 
 export type ConnectionStatus =
@@ -55,7 +70,27 @@ export interface BankConnection {
   syncNowBlockedReason?: string | null;
   /** Bank accounts tracked as investments (#99, rule 32a). Absent from an older server. */
   investments?: readonly InvestmentLink[];
+  /** Why the last call to SimpleFIN failed (rule 33a); `null` after a success, absent from an older server. */
+  lastFailure?: LastFailure | null;
+  /** Bank loans tracked as debts (#165, rule 32b). Absent from an older server. */
+  loans?: readonly LoanLink[];
 }
+
+/** Why the last call to SimpleFIN failed. A reason and SimpleFIN's HTTP status, nothing it wrote. */
+export interface LastFailure {
+  reason: LastFailureReason;
+  httpStatus: number | null;
+}
+
+export type LastFailureReason =
+  | 'REFUSED'
+  | 'PAYMENT_REQUIRED'
+  | 'REDIRECTED'
+  | 'PROVIDER_ERROR'
+  | 'UNREADABLE'
+  | 'UNREACHABLE'
+  | 'RATE_LIMITED'
+  | 'SETUP_TOKEN_REJECTED';
 
 /**
  * A bank account tracked as an investment: no rows synced, its value recorded each sync from the
@@ -96,6 +131,32 @@ export interface ProviderAccount {
   /** Tracked as an investment (#99); absent from an older server. */
   investmentLinkId?: string | null;
   linkedAssetId?: string | null;
+  /** Tracked as a loan (#165); absent from an older server. */
+  loanLinkId?: string | null;
+  linkedDebtId?: string | null;
+}
+
+/** A debt a bank loan may keep: an open installment debt, not kept by another (#165). */
+export interface LinkableDebt {
+  debtId: string;
+  name: string;
+  type: string;
+  currency: string;
+}
+
+/** A bank loan tracked as a debt (#165, rule 32b): its balance each sync, never a row. */
+export interface LoanLink {
+  id: string;
+  debtId: string;
+  debtName: string;
+  bankName: string;
+  bankAccountName: string;
+  createdDebt: boolean;
+  flag: 'MISSING' | 'CURRENCY_MISMATCH' | 'NOT_RECORDED' | null;
+  /** What the bank says is owed, never negative. */
+  bankBalance: string | null;
+  currency: string;
+  balanceAsOf: string | null;
 }
 
 /** An investment a bank account may be tracked as: not sold, not tracked by another (#99). */
@@ -121,6 +182,10 @@ export interface ProviderList {
   linkableAccounts: readonly LinkableAccount[];
   messages: readonly string[];
   linkableInvestments?: readonly LinkableInvestment[];
+  /** When SimpleFIN gave this list; a list from the last 15 minutes is shown again. Absent from an older server. */
+  listedAt?: string | null;
+  /** Debts a bank loan may keep (#165); absent from an older server. */
+  linkableDebts?: readonly LinkableDebt[];
 }
 
 export type LinkChoice =
@@ -140,6 +205,15 @@ export type LinkChoice =
       openingBalance?: string;
     }
   | { accountKey: string; action: 'INVEST'; assetId?: string; name?: string }
+  | {
+      accountKey: string;
+      action: 'LOAN';
+      debtId?: string;
+      name?: string;
+      debtType?: string;
+      apr?: string;
+      minimumPayment?: string;
+    }
   | { accountKey: string; action: 'SKIP' };
 
 export interface SavedLinks {
@@ -167,6 +241,54 @@ export interface BankMatchCandidate {
   adoptsDate: boolean;
   adoptsPayee: boolean;
   sameOffered: boolean;
+  /** Same one takes the bank's amount, which is not this row's (rule 22a). Absent: older server. */
+  adoptsAmount?: boolean;
+  /** What keeps this row's amount when the bank's differs; Same one is then not offered. */
+  amountHeldBy?: AmountHold | null;
+}
+
+export type AmountHold =
+  | 'BILL'
+  | 'DEBT'
+  | 'GOAL'
+  | 'PAYCHECK'
+  | 'CARD'
+  | 'TRANSFER'
+  | 'RECONCILED'
+  | 'SPLIT'
+  | 'INVESTMENT'
+  | 'OTHER';
+
+/** A recorded row no bank line matches yet (rule 32b). */
+export interface BankGapEntry {
+  transactionId: string;
+  date: string;
+  amount: string;
+  payeeName: string | null;
+}
+
+export interface BankGapGroup {
+  count: number;
+  total: string;
+  entries: BankGapEntry[];
+}
+
+/**
+ * Why a linked account differs from the bank (rule 32b). `notAtBank` is on or before the bank's
+ * date and counts in our figure only; `later` is after it. `unexplained` is what `notAtBank` does
+ * not account for. Every figure is the server's.
+ */
+export interface BankGap {
+  currency: string;
+  bankBalance: string;
+  asOf: string;
+  asOfDate: string;
+  ledgerBalance: string;
+  difference: string;
+  openQuestions: number;
+  notAtBank: BankGapGroup;
+  later: BankGapGroup;
+  unexplained: string;
 }
 
 export interface BankQuestion {

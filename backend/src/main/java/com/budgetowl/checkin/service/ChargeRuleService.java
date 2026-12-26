@@ -23,6 +23,7 @@ import java.util.Set;
 import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -44,16 +45,19 @@ public class ChargeRuleService {
     private final ChargeRuleRepository rules;
     private final CheckInLedgerRepository ledger;
     private final AccountRepository accounts;
+    private final ApplicationEventPublisher events;
 
     public ChargeRuleService(
             MembershipService memberships,
             ChargeRuleRepository rules,
             CheckInLedgerRepository ledger,
-            AccountRepository accounts) {
+            AccountRepository accounts,
+            ApplicationEventPublisher events) {
         this.memberships = memberships;
         this.rules = rules;
         this.ledger = ledger;
         this.accounts = accounts;
+        this.events = events;
     }
 
     /** By bill name. A {@code VIEWER} may read. */
@@ -140,6 +144,8 @@ public class ChargeRuleService {
             throw new ConflictException(
                     ErrorCode.CONFLICT, "a charge rule was written a moment ago");
         }
+        // Its statement name follows it, in this same transaction (ADR-0083).
+        events.publishEvent(new ChargeRuleRemembered(householdId, rule.id()));
         log.info(
                 "charge rule remembered householdId={} ruleId={} byUserId={}",
                 householdId,

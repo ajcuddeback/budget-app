@@ -14,7 +14,7 @@ Everyone in your household can read this page. Changing the order or the extra n
 
 ## Steps
 
-1. Select **Debt plan** in the menu across the top.
+1. Select **More** in the menu across the top, then **Debt plan**.
 
    ![The whole Debt plan page: the monthly commitment, the order of attack, the balance-to-zero chart, the two orders compared, and the table of debts.](../images/choose-how-to-clear-your-debts--page.png)
 

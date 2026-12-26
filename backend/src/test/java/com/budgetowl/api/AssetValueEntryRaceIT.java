@@ -4,15 +4,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import java.time.LocalDate;
 import java.time.ZoneOffset;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
-import java.util.concurrent.Callable;
-import java.util.concurrent.CountDownLatch;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
-import java.util.concurrent.Future;
-import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.DisplayNameGeneration;
 import org.junit.jupiter.api.DisplayNameGenerator;
 import org.junit.jupiter.api.Test;
@@ -32,34 +25,6 @@ class AssetValueEntryRaceIT extends ApiTestBase {
              "valueAsOf":"%s"}
             """
                     .formatted(TODAY.minusDays(100));
-
-    private static List<ApiResponse> together(
-            Callable<ApiResponse> first, Callable<ApiResponse> second) throws Exception {
-        ExecutorService pool = Executors.newFixedThreadPool(2);
-        try {
-            CountDownLatch ready = new CountDownLatch(2);
-            CountDownLatch go = new CountDownLatch(1);
-            List<Future<ApiResponse>> running = new ArrayList<>();
-            for (Callable<ApiResponse> call : List.of(first, second)) {
-                running.add(
-                        pool.submit(
-                                () -> {
-                                    ready.countDown();
-                                    go.await();
-                                    return call.call();
-                                }));
-            }
-            assertThat(ready.await(10, TimeUnit.SECONDS)).isTrue();
-            go.countDown();
-            List<ApiResponse> answers = new ArrayList<>();
-            for (Future<ApiResponse> future : running) {
-                answers.add(future.get(30, TimeUnit.SECONDS));
-            }
-            return answers;
-        } finally {
-            pool.shutdownNow();
-        }
-    }
 
     @Test
     void two_deletes_of_the_last_two_entries_at_once_leave_exactly_one() throws Exception {
@@ -84,7 +49,7 @@ class AssetValueEntryRaceIT extends ApiTestBase {
             assertThat(ids).hasSize(2);
 
             List<ApiResponse> answers =
-                    together(
+                    Concurrently.together(
                             () ->
                                     household
                                             .owner()
@@ -132,7 +97,7 @@ class AssetValueEntryRaceIT extends ApiTestBase {
                             "SELECT id FROM asset_values WHERE asset_id = ?", UUID.class, home);
             long version = household.owner().get("/api/assets/" + home).numberField("version");
 
-            together(
+            Concurrently.together(
                     () ->
                             household
                                     .owner()

@@ -42,7 +42,7 @@ import org.testcontainers.containers.PostgreSQLContainer;
 @DisplayNameGeneration(DisplayNameGenerator.ReplaceUnderscores.class)
 class AssetValueEntriesUpgradeIT {
 
-    private static final PostgreSQLContainer<?> POSTGRES = PayoffPlanExtraUpgradeIT.container();
+    private static final PostgreSQLContainer<?> POSTGRES = UpgradeDatabase.container();
 
     private static final UUID OWNER = UUID.fromString("00000000-0000-0000-0000-0000000000a1");
     private static final UUID DEMO = UUID.fromString("00000000-0000-0000-0000-0000000000b1");
@@ -63,10 +63,10 @@ class AssetValueEntriesUpgradeIT {
 
     static {
         POSTGRES.start();
-        PayoffPlanExtraUpgradeIT.migrate(POSTGRES, "56");
-        try (Connection owner = PayoffPlanExtraUpgradeIT.connect(POSTGRES)) {
+        UpgradeDatabase.migrate(POSTGRES, "56");
+        try (Connection owner = UpgradeDatabase.connect(POSTGRES)) {
             owner.setAutoCommit(false);
-            PayoffPlanExtraUpgradeIT.household(owner, OWNER, "ada@example.com", DEMO, "Demo");
+            UpgradeDatabase.household(owner, OWNER, "ada@example.com", DEMO, "Demo");
             asset(owner, HOME, "Home", "PROPERTY", "MANUAL", null);
             value(owner, HOME, "380000.00", TODAY.minusDays(400));
             value(owner, HOME, "395000.00", TODAY.minusDays(200));
@@ -93,7 +93,7 @@ class AssetValueEntriesUpgradeIT {
         OffsetDateTime created =
                 OffsetDateTime.of(TODAY.minusDays(500), java.time.LocalTime.NOON, ZoneOffset.UTC);
         boolean isMetal = metal != null;
-        PayoffPlanExtraUpgradeIT.update(
+        UpgradeDatabase.update(
                 owner,
                 "INSERT INTO assets (id, household_id, name, kind, currency, valuation, metal,"
                         + " quantity, unit, purity, created_at, updated_at)"
@@ -113,7 +113,7 @@ class AssetValueEntriesUpgradeIT {
 
     private static void value(Connection owner, UUID asset, String value, LocalDate day)
             throws SQLException {
-        PayoffPlanExtraUpgradeIT.update(
+        UpgradeDatabase.update(
                 owner,
                 "INSERT INTO asset_values (id, household_id, asset_id, value, value_as_of,"
                         + " created_at) VALUES (gen_random_uuid(), ?, ?, ?::numeric, ?, ?)",

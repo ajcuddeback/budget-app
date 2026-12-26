@@ -45,18 +45,20 @@
         <app-field-error [control]="form.controls.date" errorId="transaction-date-error" />
       </div>
 
-      <fieldset class="field">
-        <legend>{{ 'transactions.direction' | t }}</legend>
+      <fieldset class="field direction">
+        <legend class="field-label">{{ 'transactions.direction' | t }}</legend>
         <!-- Radios rather than a select: two options, both worth seeing at once, and getting this
-             wrong records income as spending. -->
-        <label class="choice">
-          <input type="radio" formControlName="direction" value="out" />
-          {{ 'transactions.directionOut' | t }}
-        </label>
-        <label class="choice">
-          <input type="radio" formControlName="direction" value="in" />
-          {{ 'transactions.directionIn' | t }}
-        </label>
+             wrong records income as spending. Drawn as the app's two-way choice, from tokens. -->
+        <div class="two-way">
+          <label class="two-way-option" [class.is-chosen]="outgoing()">
+            <input type="radio" formControlName="direction" value="out" />
+            {{ 'transactions.directionOut' | t }}
+          </label>
+          <label class="two-way-option" [class.is-chosen]="!outgoing()">
+            <input type="radio" formControlName="direction" value="in" />
+            {{ 'transactions.directionIn' | t }}
+          </label>
+        </div>
       </fieldset>
 
       <div class="field">
@@ -105,24 +107,172 @@
         <p class="field-hint" id="transaction-payee-hint">{{ 'transactions.payeeHint' | t }}</p>
       </div>
 
-      <div class="field">
-        <label for="transaction-category">{{ 'transactions.category' | t }}</label>
-        <select id="transaction-category" class="input" formControlName="categoryId">
-          <!-- First, and named: leaving it uncategorised is a choice, not a failure to choose. -->
-          <option value="">{{ 'transactions.needsCategory' | t }}</option>
-          @for (category of choosableCategories(); track category.id) {
-            <option [value]="category.id">
-              @if (category.parentName) {
-                {{
-                  'transactions.categoryPath'
-                    | t: { parent: category.parentName, name: category.name }
-                }}
-              } @else {
-                {{ category.name }}
-              }
-            </option>
+      @if (splitting()) {
+        <!-- One purchase filed under several categories (#96). The account still moves once, by
+             the total; the lines only say where the money went. -->
+        <fieldset class="field split" aria-describedby="split-remainder">
+          <legend>{{ 'transactions.splitLegend' | t }}</legend>
+          <p class="field-hint">{{ 'transactions.splitHint' | t }}</p>
+          <ol class="split-lines" formArrayName="splits">
+            @for (line of lines; track line; let index = $index) {
+              <li class="split-line" [formGroupName]="index">
+                <div class="field split-amount">
+                  <label [for]="'split-amount-' + index">
+                    {{ 'transactions.splitAmount' | t: { n: index + 1 } }}
+                  </label>
+                  <!-- Text, never type="number": a number input hands back a double (ADR-0006). -->
+                  <input
+                    [id]="'split-amount-' + index"
+                    type="text"
+                    class="input"
+                    inputmode="decimal"
+                    autocomplete="off"
+                    formControlName="amount"
+                    [attr.aria-describedby]="'split-amount-error-' + index"
+                    [attr.aria-invalid]="
+                      line.controls.amount.invalid && line.controls.amount.touched ? 'true' : null
+                    "
+                  />
+                  <app-field-error
+                    [control]="line.controls.amount"
+                    [errorId]="'split-amount-error-' + index"
+                  />
+                </div>
+                <div class="field split-category">
+                  <label [for]="'split-category-' + index">
+                    {{ 'transactions.splitCategory' | t: { n: index + 1 } }}
+                  </label>
+                  <ng-container
+                    *ngTemplateOutlet="
+                      categorySelect;
+                      context: {
+                        id: 'split-category-' + index,
+                        control: line.controls.categoryId,
+                      }
+                    "
+                  />
+                </div>
+                @if (lineCount() > minLines) {
+                  <button
+                    type="button"
+                    class="btn btn-ghost btn-small split-remove"
+                    [attr.aria-label]="'transactions.splitRemoveLine' | t: { n: index + 1 }"
+                    (click)="removeLine(index)"
+                  >
+                    {{ 'transactions.splitRemove' | t }}
+                  </button>
+                }
+              </li>
+            }
+          </ol>
+          <!-- Live, so a screen reader hears the remainder move as the lines fill. -->
+          <p
+            class="split-remainder"
+            id="split-remainder"
+            aria-live="polite"
+            [class.adds-up]="addsUp()"
+          >
+            @if (addsUp()) {
+              <span aria-hidden="true">✓</span> {{ 'transactions.splitAddsUp' | t }}
+            } @else if (remainder(); as left) {
+              {{ 'transactions.splitLeft' | t }}
+              <span class="split-figure">{{ left | money: currency() : true }}</span>
+            } @else {
+              {{ 'transactions.splitUnknown' | t }}
+            }
+          </p>
+          <div class="cluster split-actions">
+            @if (lineCount() < maxLines) {
+              <button type="button" class="btn btn-secondary btn-small" (click)="addLine()">
+                {{ 'transactions.splitAddLine' | t }}
+              </button>
+            } @else {
+              <p class="field-hint">{{ 'transactions.splitMaxLines' | t: { max: maxLines } }}</p>
+            }
+            <button type="button" class="btn btn-secondary btn-small" (click)="stopSplit()">
+              {{ 'transactions.splitStop' | t }}
+            </button>
+          </div>
+        </fieldset>
+      } @else {
+        <div class="field">
+          <label for="transaction-category">{{ 'transactions.category' | t }}</label>
+          <div class="category-row">
+            <ng-container
+              *ngTemplateOutlet="
+                categorySelect;
+                context: {
+                  id: 'transaction-category',
+                  control: form.controls.categoryId,
+                  moves: true,
+                }
+              "
+            />
+            @if (offersSplit()) {
+              <button
+                type="button"
+                id="transaction-split"
+                class="btn btn-secondary btn-small"
+                (click)="startSplit()"
+              >
+                {{ 'transactions.splitStart' | t }}
+              </button>
+            }
+          </div>
+          @if (recordedMove()) {
+            <p class="field-hint">{{ 'moves.field.recorded' | t }}</p>
           }
-        </select>
+        </div>
+      }
+
+      <div class="field">
+        <label for="transaction-tags">{{ 'transactions.tags' | t }}</label>
+        @if (tags().length > 0) {
+          <ul class="cluster tag-chips" [attr.aria-label]="'transactions.tagsChosen' | t">
+            @for (name of tags(); track name) {
+              <li class="tag tag-neutral tag-chip">
+                <bdi dir="auto">{{ name }}</bdi>
+                <button
+                  type="button"
+                  class="tag-remove"
+                  [attr.aria-label]="'transactions.tagRemove' | t: { name }"
+                  (click)="removeTag(name)"
+                >
+                  <span aria-hidden="true">×</span>
+                </button>
+              </li>
+            }
+          </ul>
+        }
+        <input
+          id="transaction-tags"
+          type="text"
+          class="input"
+          autocomplete="off"
+          list="transaction-tag-suggestions"
+          [maxlength]="tagMaxLength"
+          [formControl]="tagDraft"
+          aria-describedby="transaction-tags-hint transaction-tags-error"
+          [attr.aria-invalid]="tagProblem() ? 'true' : null"
+          (keydown)="onTagKey($event)"
+          (input)="onTagInput($any($event.target).value)"
+        />
+        <!-- Native, like payee suggestions: if they never arrive this is still a text field. -->
+        <datalist id="transaction-tag-suggestions">
+          @for (name of tagChoices(); track name) {
+            <option [value]="name"></option>
+          }
+        </datalist>
+        <p class="field-hint" id="transaction-tags-hint">
+          {{ 'transactions.tagsHint' | t: { max: tagLimit } }}
+        </p>
+        <div id="transaction-tags-error" aria-live="polite">
+          @if (tagProblem(); as problem) {
+            <p class="field-error">
+              {{ problem | t: { max: tagLimit, length: tagMaxLength } }}
+            </p>
+          }
+        </div>
       </div>
 
       @if (offersEnvelope()) {
@@ -146,8 +296,8 @@
       }
 
       @if (offersPlan()) {
-        <!-- Optional and quiet: nothing is linked unless the person says so (#115). The list is the
-             server's own, a week either side of the date. -->
+        <!-- Optional. Empty unless the server names a suggestion by a charge rule or the payee's
+             name, never by amount alone (#115). The list is the server's own, a week either side. -->
         <div class="field">
           <label for="transaction-plan">{{ planLabelKey() | t }}</label>
           <select
@@ -198,24 +348,13 @@
               }
             }
           </select>
-          @if (suggestion(); as hint) {
-            <p class="field-hint plan-suggestion" id="transaction-plan-hint">
-              {{
-                'transactions.planSuggestion' | t: { name: hint.name, date: (hint.date | dateOnly) }
-              }}
-              <button
-                type="button"
-                class="btn btn-secondary btn-small"
-                (click)="takeSuggestion(hint.key)"
-              >
-                {{ 'transactions.planLinkIt' | t }}
-              </button>
-            </p>
-          } @else {
-            <p class="field-hint" id="transaction-plan-hint">
+          <p class="field-hint" id="transaction-plan-hint">
+            @if (prefillReasonKey(); as reason) {
+              {{ reason | t }}
+            } @else {
               {{ (outgoing() ? 'transactions.planBillHint' : 'transactions.planIncomeHint') | t }}
-            </p>
-          }
+            }
+          </p>
           <p class="field-hint" id="transaction-plan-later">{{ 'transactions.planLater' | t }}</p>
           @if (canRemember()) {
             <label class="checkbox">
@@ -279,8 +418,31 @@
       </div>
     }
 
+    @if (transaction(); as row) {
+      @if (!row.transfer && !isCorrection() && isOutflow(row.amount) && matchable(row)) {
+        <!-- #163, #170: one button for a bill or a debt. A bill needs the payee (it saves the
+             name); a debt needs a row nothing else owns. -->
+        <app-match-to-bill
+          [transactionId]="row.id"
+          [payee]="row.payeeName"
+          [date]="row.date"
+          [amount]="row.amount"
+          [currency]="row.currency"
+          [debtsAllowed]="debtLinkable(row)"
+          [debtPayment]="row.debtPayment ?? null"
+          [disabled]="busy()"
+          (matched)="billMatched.emit()"
+        />
+      }
+    }
+
     <div class="cluster dialog-actions">
-      <button type="submit" class="btn btn-primary" [disabled]="busy()">
+      <button
+        type="submit"
+        class="btn btn-primary"
+        [disabled]="busy() || saveHeld() || saveBlocked()"
+        [attr.aria-describedby]="splitting() ? 'split-remainder' : null"
+      >
         {{ (busy() ? 'common.saving' : 'common.save') | t }}
       </button>
       <button type="button" class="btn btn-secondary" [disabled]="busy()" (click)="closed.emit()">
@@ -301,3 +463,32 @@
     </div>
   </form>
 </dialog>
+
+<!-- A category picker, the one category field's and each split line's. The whole select is the
+     template, not only its options: an option must sit inside its own select to register with it. -->
+<ng-template #categorySelect let-id="id" let-control="control" let-moves="moves">
+  <select [id]="id" class="input" [formControl]="control">
+    <!-- First, and named: leaving it uncategorised is a choice, not a failure to choose. -->
+    <option value="">{{ 'transactions.needsCategory' | t }}</option>
+    @for (category of choosableCategories(); track category.id) {
+      <option [value]="category.id">
+        @if (category.parentName) {
+          {{
+            'transactions.categoryPath' | t: { parent: category.parentName, name: category.name }
+          }}
+        } @else {
+          {{ category.name }}
+        }
+      </option>
+    }
+    @if (moves && moveTargets().length > 0) {
+      <!-- #161: money moved to or from an investment is not spending or income. The row's own
+           field only: a split line is part of a category's spending, never a move. -->
+      <optgroup [label]="moveGroupKey() | t">
+        @for (target of moveTargets(); track target.id) {
+          <option [value]="movePrefix + target.id">{{ target.name }}</option>
+        }
+      </optgroup>
+    }
+  </select>
+</ng-template>

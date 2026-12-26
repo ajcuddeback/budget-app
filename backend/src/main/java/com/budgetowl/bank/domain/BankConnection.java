@@ -205,6 +205,21 @@ public class BankConnection implements HouseholdOwned {
                 failedAs == ConnectionStatus.RATE_LIMITED ? now.plus(Duration.ofHours(24)) : null;
     }
 
+    /**
+     * A call that failed without changing the state (an account list that found the bank
+     * unreachable): only the reason is kept, for the Banks page (rule 33a).
+     *
+     * @param failure a class and status, never a message from anywhere (control C10)
+     */
+    public void attemptFailed(String failure) {
+        this.lastError = failure;
+    }
+
+    /** Why the last call failed, as a kind, a fixed word and a status; null after a success. */
+    public String lastError() {
+        return lastError;
+    }
+
     /** A sync that failed for a reason of ours: the state stays, and the schedule waits. */
     public void attempted(Instant now) {
         this.lastSyncAt = now;
@@ -222,8 +237,26 @@ public class BankConnection implements HouseholdOwned {
         }
     }
 
+    /**
+     * The bank answered the account list. A reason kept by an earlier failure that left the state
+     * alone is now out of date; one that set a state stays with it until a sync or a reconnect.
+     */
+    /**
+     * The bank answered the account list, with these words of its own: shown on the Banks page and
+     * with a list shown again (rule 15c).
+     */
+    public void accountsListed(Instant at, List<String> messages) {
+        accountsListed(at);
+        this.providerMessages = messages.toArray(String[]::new);
+    }
+
     public void accountsListed(Instant at) {
         this.accountsListedAt = at;
+        if (status != ConnectionStatus.NEEDS_RECONNECT
+                && status != ConnectionStatus.RATE_LIMITED
+                && status != ConnectionStatus.PROVIDER_DOWN) {
+            this.lastError = null;
+        }
     }
 
     /** Links changed, so the schedule takes it up at its next pass (rule 13). */

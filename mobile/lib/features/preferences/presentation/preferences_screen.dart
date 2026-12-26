@@ -1,11 +1,13 @@
 import 'package:budget_owl/core/errors/app_error.dart';
 import 'package:budget_owl/core/l10n/l10n.dart';
+import 'package:budget_owl/core/platform/reminders.dart';
 import 'package:budget_owl/core/session/session.dart';
 import 'package:budget_owl/core/theme/tokens.dart';
 import 'package:budget_owl/features/calendar/presentation/calendar_link_section.dart';
 import 'package:budget_owl/features/household/data/household_repository.dart';
 import 'package:budget_owl/features/household/domain/currencies.dart';
 import 'package:budget_owl/features/household/presentation/section_card.dart';
+import 'package:budget_owl/features/preferences/data/card_reminders_choice.dart';
 import 'package:budget_owl/features/preferences/data/theme_choice.dart';
 import 'package:budget_owl/features/preferences/domain/locales.dart';
 import 'package:budget_owl/shared/widgets/screen.dart';
@@ -22,6 +24,10 @@ import 'package:material_ui/material_ui.dart';
 ///   they are self-scoped.
 /// - **The theme** is the web's light/dark override, kept on this phone only and applied at once.
 ///   It needs no connection and is never sent anywhere.
+/// - **Notifications** are one card with two rows. **Card reminders** are this phone's own
+///   (money-flow.md, "Card reminders"; ADR-0080): on by default, off here or when notifications
+///   were refused, never offered to a `VIEWER`. **Bills, debts and bank sync** opens the server's
+///   notifications (notifications.md; ADR-0074), the member's own, a `VIEWER` included.
 class PreferencesScreen extends ConsumerStatefulWidget {
   const PreferencesScreen({super.key});
 
@@ -35,6 +41,7 @@ class _PreferencesScreenState extends ConsumerState<PreferencesScreen> {
   int _formRevision = 0;
   bool _saving = false;
   bool _saved = false;
+  bool _remindersBlocked = false;
   AppError? _error;
 
   @override
@@ -74,12 +81,22 @@ class _PreferencesScreenState extends ConsumerState<PreferencesScreen> {
     }
   }
 
+  /// Turning reminders on asks for notifications here, where the person has just asked for them;
+  /// if the phone says no, the switch stays off and says where to allow them.
+  Future<void> _setReminders({required bool on}) async {
+    final allowed = !on || await ref.read(reminderPlatformProvider).ensureAllowed();
+    if (!mounted) return;
+    setState(() => _remindersBlocked = !allowed);
+    await ref.read(cardRemindersChoiceProvider.notifier).choose(on: on && allowed);
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
     final membership = ref.watch(signedInProvider)?.membership;
     final online = canWriteNow(ref);
     final theme = ref.watch(themeChoiceProvider);
+    final reminders = ref.watch(cardRemindersChoiceProvider);
     final error = _error;
     const gap = SizedBox(height: SpaceTokens.s3);
     return Screen(
@@ -137,14 +154,29 @@ class _PreferencesScreenState extends ConsumerState<PreferencesScreen> {
                 const OfflineNote(),
               ],
             ),
+          // One place for everything that nudges the member. Card reminders are shown by this phone
+          // itself and need no setup (ADR-0080); the rest are sent by the server to the member's own
+          // ntfy or webhook (ADR-0074). Different things, so each row names what it covers.
           if (membership != null)
             SectionCard(
               title: l.notifications_heading,
               children: [
+                // A VIEWER pays no card, so is never reminded to (money-flow.md, "Card reminders").
+                if (membership.role.canWrite && reminders != null) ...[
+                  SwitchListTile(
+                    contentPadding: EdgeInsetsDirectional.zero,
+                    title: Text(l.preferences_cardReminders),
+                    subtitle: Text(l.preferences_cardRemindersHint),
+                    value: reminders,
+                    onChanged: (on) => _setReminders(on: on),
+                  ),
+                  if (_remindersBlocked) NoticeBanner(text: l.preferences_cardRemindersBlocked),
+                  gap,
+                ],
                 ListTile(
                   contentPadding: EdgeInsetsDirectional.zero,
-                  title: Text(l.notifications_heading),
-                  subtitle: Text(l.notifications_lede),
+                  title: Text(l.preferences_serverNotifications),
+                  subtitle: Text(l.preferences_serverNotificationsHint),
                   trailing: const Icon(Icons.chevron_right),
                   onTap: () => context.go('/more/preferences/notifications'),
                 ),

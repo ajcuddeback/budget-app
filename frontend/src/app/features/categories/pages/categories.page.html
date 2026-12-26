@@ -202,6 +202,9 @@
       </section>
     }
 
+    <!-- Made by naming them on a transaction; renamed, merged and deleted here (#96). -->
+    <app-tags-section [canWrite]="canWrite()" />
+
     <!-- #97: the payee rules are the rules, kept on their own screen. -->
     <section class="card" aria-labelledby="rules-link-heading">
       <h2 class="card-title" id="rules-link-heading">{{ 'rules.title' | t }}</h2>

@@ -400,7 +400,9 @@ public class BankFeedStore {
                   WHERE p.household_id = t.household_id
                     AND (p.item_id = t.id OR p.payment_id = t.id))
              AND NOT EXISTS (SELECT 1 FROM card_cash_backs k
-                  WHERE k.household_id = t.household_id AND k.transaction_id = t.id))
+                  WHERE k.household_id = t.household_id AND k.transaction_id = t.id)
+             AND NOT EXISTS (SELECT 1 FROM investment_moves v
+                  WHERE v.household_id = t.household_id AND v.transaction_id = t.id))
             """;
 
     /** Rows this bank account's sync wrote that now sit in another account than the target. */

@@ -8,11 +8,13 @@ import java.net.Socket;
 import java.net.URI;
 import java.security.NoSuchAlgorithmException;
 import java.time.Duration;
+import java.util.Locale;
 import java.util.Optional;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.FutureTask;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
+import java.util.regex.Pattern;
 import javax.net.ssl.SSLContext;
 import org.apache.hc.client5.http.classic.methods.HttpUriRequestBase;
 import org.apache.hc.client5.http.config.ConnectionConfig;
@@ -106,13 +108,28 @@ final class SimpleFinHttpClient {
         }
     }
 
-    /** The status, and the body of a {@code 200}. Any other body is never read. */
-    record Answer(int status, byte[] body) {
+    /**
+     * The status, the body of a {@code 200}, and what came back described without its content. Any
+     * other body is never read.
+     */
+    record Answer(int status, byte[] body, ProviderException.Answer described) {
+
+        Answer(int status, byte[] body) {
+            this(status, body, new ProviderException.Answer("none", body.length, null));
+        }
+
         @Override
         public String toString() {
             return "Answer[" + status + "]";
         }
     }
+
+    /** A media type, written as no more than that (rule 33a). */
+    private static final Pattern MEDIA_TYPE =
+            Pattern.compile("^[a-z0-9!#$&^_.+-]{1,40}/[a-z0-9!#$&^_.+-]{1,80}$");
+
+    /** A host name, written as no more than that. */
+    private static final Pattern HOST_NAME = Pattern.compile("^[a-z0-9.-]{1,253}$");
 
     Answer exchange(Call call) throws ProviderException {
         HttpClientLogSilencer.install();
@@ -166,24 +183,71 @@ final class SimpleFinHttpClient {
     private static Answer read(ClassicHttpResponse response, int maximumBytes)
             throws IOException, ProviderException {
         int status = response.getCode();
+        String type = mediaType(response.getFirstHeader("Content-Type"));
+        HttpEntity entity = response.getEntity();
         if (status != OK) {
-            return new Answer(status, new byte[0]);
+            return new Answer(
+                    status,
+                    new byte[0],
+                    new ProviderException.Answer(
+                            type,
+                            entity == null ? -1 : entity.getContentLength(),
+                            status >= 300 && status < 400
+                                    ? redirectHost(response.getFirstHeader("Location"))
+                                    : null));
         }
         Header encoding = response.getFirstHeader("Content-Encoding");
         if (encoding != null && !"identity".equalsIgnoreCase(encoding.getValue())) {
             // None was asked for, and none is unpacked: the cap is on the bytes that are used.
-            throw ProviderException.of(ProviderException.Kind.PROVIDER_DOWN, "compressed");
+            throw ProviderException.of(ProviderException.Kind.PROVIDER_DOWN, "compressed")
+                    .describing(
+                            new ProviderException.Answer(
+                                    type, entity == null ? -1 : entity.getContentLength(), null));
         }
-        HttpEntity entity = response.getEntity();
         if (entity == null) {
-            return new Answer(status, new byte[0]);
+            return new Answer(status, new byte[0], new ProviderException.Answer(type, 0, null));
         }
         InputStream content = entity.getContent();
         byte[] body = content.readNBytes(maximumBytes + 1);
         if (body.length > maximumBytes) {
-            throw ProviderException.of(ProviderException.Kind.PROVIDER_DOWN, "too-large");
+            throw ProviderException.of(ProviderException.Kind.PROVIDER_DOWN, "too-large")
+                    .describing(new ProviderException.Answer(type, body.length, null));
         }
-        return new Answer(status, body);
+        return new Answer(status, body, new ProviderException.Answer(type, body.length, null));
+    }
+
+    /** {@code type/subtype} in lower case, without parameters; {@code none} or {@code other}. */
+    static String mediaType(Header header) {
+        if (header == null) {
+            return "none";
+        }
+        String value = header.getValue();
+        int parameters = value.indexOf(';');
+        String type =
+                (parameters < 0 ? value : value.substring(0, parameters))
+                        .strip()
+                        .toLowerCase(Locale.ROOT);
+        return MEDIA_TYPE.matcher(type).matches() ? type : "other";
+    }
+
+    /** The host a redirect names, when it is a plain {@code https} or {@code http} URL. */
+    static String redirectHost(Header location) {
+        if (location == null) {
+            return null;
+        }
+        try {
+            URI target = URI.create(location.getValue().strip());
+            String host = target.getHost();
+            if (host == null
+                    || !("https".equalsIgnoreCase(target.getScheme())
+                            || "http".equalsIgnoreCase(target.getScheme()))) {
+                return null;
+            }
+            String name = host.toLowerCase(Locale.ROOT);
+            return HOST_NAME.matcher(name).matches() ? name : null;
+        } catch (IllegalArgumentException malformed) {
+            return null;
+        }
     }
 
     private CloseableHttpClient client() {

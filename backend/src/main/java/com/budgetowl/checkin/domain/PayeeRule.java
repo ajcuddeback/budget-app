@@ -67,6 +67,10 @@ public class PayeeRule implements HouseholdOwned {
     @Column(name = "rename_to")
     private String renameTo;
 
+    /** Files a matching row as money moved to or from this investment (#161). */
+    @Column(name = "investment_asset_id")
+    private UUID investmentAssetId;
+
     @Column(name = "position", nullable = false)
     private int position;
 
@@ -132,6 +136,7 @@ public class PayeeRule implements HouseholdOwned {
         this.amountMax = terms.amountMax();
         this.categoryId = terms.categoryId();
         this.renameTo = terms.renameTo();
+        this.investmentAssetId = terms.investmentId();
         this.createdBy = by;
     }
 
@@ -152,7 +157,20 @@ public class PayeeRule implements HouseholdOwned {
             BigDecimal amountMin,
             BigDecimal amountMax,
             UUID categoryId,
-            String renameTo) {
+            String renameTo,
+            UUID investmentId) {
+
+        /** A rule that moves no money to an investment. */
+        public Terms(
+                RuleMatchKind matchKind,
+                String matchText,
+                UUID accountId,
+                BigDecimal amountMin,
+                BigDecimal amountMax,
+                UUID categoryId,
+                String renameTo) {
+            this(matchKind, matchText, accountId, amountMin, amountMax, categoryId, renameTo, null);
+        }
 
         /** Ids only: the text is somebody's payee. */
         @Override
@@ -164,6 +182,8 @@ public class PayeeRule implements HouseholdOwned {
     /** Replaces where the payee files, as a later check-in's different answer does. */
     public void fileUnder(UUID newCategoryId, UUID by) {
         this.categoryId = Objects.requireNonNull(newCategoryId, "categoryId");
+        // A category and an investment are one or the other (V89): the later answer wins.
+        this.investmentAssetId = null;
         this.createdBy = by;
     }
 
@@ -207,6 +227,11 @@ public class PayeeRule implements HouseholdOwned {
 
     public String renameTo() {
         return renameTo;
+    }
+
+    /** The investment a matching row is filed to as money moved, or null (#161). */
+    public UUID investmentAssetId() {
+        return investmentAssetId;
     }
 
     public int position() {

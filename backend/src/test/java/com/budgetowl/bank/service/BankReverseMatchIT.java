@@ -39,7 +39,8 @@ class BankReverseMatchIT extends BankTestBase {
         UUID typed =
                 createTransaction(synced.home().member(), synced.account(), day(2), "-12.00", null);
 
-        assertThat(balance(synced.home().owner(), synced.account())).isEqualByComparingTo("76.00");
+        assertThat(accountBalance(synced.home().owner(), synced.account()))
+                .isEqualByComparingTo("76.00");
         JsonNode question = onlyQuestion(synced.home().owner());
         assertThat(question.get("bankRowId").asString()).isEqualTo(synced.bankRow().toString());
         assertThat(question.get("match").get("transactionId").asString())
@@ -47,7 +48,8 @@ class BankReverseMatchIT extends BankTestBase {
 
         answer(synced.home().member(), question, "SAME");
 
-        assertThat(balance(synced.home().owner(), synced.account())).isEqualByComparingTo("88.00");
+        assertThat(accountBalance(synced.home().owner(), synced.account()))
+                .isEqualByComparingTo("88.00");
         assertThat(
                         jdbc.queryForObject(
                                 "SELECT id::text || ' ' || date::text FROM transactions"
@@ -80,7 +82,8 @@ class BankReverseMatchIT extends BankTestBase {
         ok(syncNow(synced.home().owner(), synced.connection()));
 
         assertThat(rows(synced.account())).isEqualTo(4);
-        assertThat(balance(synced.home().owner(), synced.account())).isEqualByComparingTo("57.00");
+        assertThat(accountBalance(synced.home().owner(), synced.account()))
+                .isEqualByComparingTo("57.00");
         assertThat(count("bank_pending_matches")).isZero();
     }
 
@@ -334,7 +337,7 @@ class BankReverseMatchIT extends BankTestBase {
         for (String change : List.of("\"amount\":\"-120.00\"", "\"date\":\"" + day(9) + "\"")) {
             edit(synced, "\"amount\":\"-12.00\",\"date\":\"" + day(1) + "\"");
             edit(synced, change);
-            BigDecimal before = balance(synced.home().owner(), synced.account());
+            BigDecimal before = accountBalance(synced.home().owner(), synced.account());
             JsonNode now = onlyQuestion(synced.home().owner());
             assertThat(now.get("match").isNull()).as(change).isTrue();
             assertThat(now.get("matchToken").asString())
@@ -344,13 +347,14 @@ class BankReverseMatchIT extends BankTestBase {
                 assertThat(post(synced.home().owner(), now, answer).status()).isEqualTo(400);
             }
             assertThat(rows(synced.account())).isEqualTo(2);
-            assertThat(balance(synced.home().owner(), synced.account()))
+            assertThat(accountBalance(synced.home().owner(), synced.account()))
                     .isEqualByComparingTo(before);
         }
 
-        BigDecimal before = balance(synced.home().owner(), synced.account());
+        BigDecimal before = accountBalance(synced.home().owner(), synced.account());
         answer(synced.home().owner(), onlyQuestion(synced.home().owner()), "NEW");
-        assertThat(balance(synced.home().owner(), synced.account())).isEqualByComparingTo(before);
+        assertThat(accountBalance(synced.home().owner(), synced.account()))
+                .isEqualByComparingTo(before);
         assertThat(count("bank_pending_matches")).isZero();
     }
 
@@ -388,7 +392,7 @@ class BankReverseMatchIT extends BankTestBase {
                                         + " (SELECT date::text FROM transactions)",
                                 String.class))
                 .isEqualTo(day(3) + " " + day(3) + " " + day(3));
-        assertThat(balance(owner, account)).isEqualByComparingTo("88.00");
+        assertThat(accountBalance(owner, account)).isEqualByComparingTo("88.00");
     }
 
     @Test
@@ -487,7 +491,7 @@ class BankReverseMatchIT extends BankTestBase {
                                 "SELECT contributed_on::text FROM goal_contributions",
                                 String.class))
                 .isEqualTo(day(3));
-        assertThat(balance(owner, account)).isEqualByComparingTo("112.00");
+        assertThat(accountBalance(owner, account)).isEqualByComparingTo("112.00");
     }
 
     @Test
@@ -529,7 +533,7 @@ class BankReverseMatchIT extends BankTestBase {
                                         + " FROM transactions",
                                 String.class))
                 .isEqualTo(day(1) + " " + day(1));
-        assertThat(balance(owner, account)).isEqualByComparingTo("88.00");
+        assertThat(accountBalance(owner, account)).isEqualByComparingTo("88.00");
     }
 
     @Test
@@ -579,7 +583,7 @@ class BankReverseMatchIT extends BankTestBase {
         String interest = "SELECT interest FROM debt_payments WHERE amount = 12";
         assertThat(jdbc.queryForObject(interest, BigDecimal.class)).isPositive();
         BigDecimal owed = owed(owner, debt);
-        BigDecimal held = balance(owner, account);
+        BigDecimal held = accountBalance(owner, account);
 
         answer(owner, onlyQuestion(owner), "SAME");
 
@@ -595,7 +599,8 @@ class BankReverseMatchIT extends BankTestBase {
                 .isEqualByComparingTo(new BigDecimal("500.00").subtract(principal))
                 .isLessThan(owed);
         // The bank's row went and the recorded one stayed: the money left once.
-        assertThat(balance(owner, account)).isEqualByComparingTo(held.add(new BigDecimal("12.00")));
+        assertThat(accountBalance(owner, account))
+                .isEqualByComparingTo(held.add(new BigDecimal("12.00")));
     }
 
     /** The other writer is played by a trigger that lets no update of the occurrence land. */

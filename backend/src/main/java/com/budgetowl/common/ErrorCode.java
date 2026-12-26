@@ -239,6 +239,13 @@ public enum ErrorCode {
             "transaction-recorded-by-goal", 409, "A goal contribution recorded this transaction"),
 
     /**
+     * A debt payment names this row as its money (#170): its amount, its sign and its month are the
+     * payment's, so they change only once the payment is removed.
+     */
+    TRANSACTION_PAYS_A_DEBT(
+            "transaction-pays-a-debt", 409, "A debt payment counts this transaction"),
+
+    /**
      * A debt payment's transaction is not the payment's alone — reconciled, matched to a statement
      * line, or now half of a transfer — so an edit of the payment would rewrite the bank's word.
      * Delete the payment first (#88).
@@ -297,6 +304,25 @@ public enum ErrorCode {
      */
     ACCOUNT_HAS_CASH_BACK(
             "account-has-cash-back", 409, "This card has cash back recorded, so it stays a card"),
+
+    /**
+     * Undoing money moved to or from an investment would delete the ledger row it recorded, and the
+     * row is reconciled or matched to a statement line (#161). Delete the row from the ledger
+     * yourself, which takes the move with it.
+     */
+    INVESTMENT_MOVE_SETTLED(
+            "investment-move-settled",
+            409,
+            "This move's transaction is reconciled or matched to a statement"),
+
+    /**
+     * The bank's row for this money is already filed to this investment (#161), by a rule or by
+     * hand, so recording it again would count it twice. Params: {@code date}, the bank row's day.
+     */
+    INVESTMENT_MOVE_ALREADY_FILED(
+            "investment-move-already-filed",
+            409,
+            "The bank's row for this money is already filed to this investment"),
 
     /** Two income sources with the same name, for the reason {@link #BILL_NAME_TAKEN} gives. */
     INCOME_NAME_TAKEN("income-name-taken", 409, "An income source with this name already exists"),
@@ -554,8 +580,8 @@ public enum ErrorCode {
     /**
      * A Bought or Sold entry, added or deleted, would take a metal holding below zero on some date
      * (#80): selling what had not been bought yet, or removing a purchase a later sale relies on.
-     * Params: {@code field} ({@code quantity}) and {@code date}, the first date it would go
-     * negative.
+     * Params: {@code field} ({@code quantity}), {@code date}, the first date it would go negative,
+     * and {@code short}, how much it would be below zero then, in the holding's unit (#90).
      */
     METAL_QUANTITY_NEGATIVE(
             "metal-quantity-negative", 400, "A holding cannot go below zero on any date"),
@@ -598,7 +624,7 @@ public enum ErrorCode {
     /**
      * A Bought or Sold entry, added or deleted, would take an investment position below zero on
      * some date (#99), as {@link #METAL_QUANTITY_NEGATIVE} for a metal. Params: {@code field}
-     * ({@code quantity}) and {@code date}, the first date it would go negative.
+     * ({@code quantity}), {@code date} and {@code short}, in shares (or the currency, for cash).
      */
     INVESTMENT_QUANTITY_NEGATIVE(
             "investment-quantity-negative", 400, "A position cannot go below zero on any date"),
@@ -838,6 +864,9 @@ public enum ErrorCode {
     RULE_LIMIT_REACHED("rule-limit-reached", 409, "This household has too many rules"),
     CHARGE_RULE_LIMIT_REACHED(
             "charge-rule-limit-reached", 409, "This household has too many charge rules"),
+    /** #163: a bill's statement names, capped per household. */
+    STATEMENT_NAME_LIMIT_REACHED(
+            "statement-name-limit-reached", 409, "This household has too many statement names"),
 
     /** The planner (ADR-0061, docs/features/planner.md). */
     SCENARIO_LIMIT_REACHED("scenario-limit-reached", 409, "This household has too many scenarios"),
@@ -872,6 +901,15 @@ public enum ErrorCode {
     /** Bank connections are off: the server has no connections key, or not the one needed. */
     CONNECTIONS_NOT_CONFIGURED(
             "connections-not-configured", 409, "Bank connections are not set up on this server"),
+    /**
+     * The administrator has not switched bank connections on (ADR-0077): nothing talks to the bank.
+     * Listing, answering, unlinking and disconnecting still work.
+     */
+    BANK_CONNECTIONS_OFF(
+            "bank-connections-off", 409, "Bank connections are turned off on this server"),
+    /** The switch cannot go on without a usable connections key (ADR-0077). */
+    BANK_CONNECTIONS_NO_KEY(
+            "bank-connections-no-key", 422, "Bank connections need the server's key first"),
     ACKNOWLEDGEMENT_REQUIRED(
             "acknowledgement-required", 409, "Read and accept the bank connection notice first"),
     SYNC_IN_PROGRESS("sync-in-progress", 409, "This connection is already syncing"),
@@ -895,7 +933,21 @@ public enum ErrorCode {
     LINK_CURRENCY_MISMATCH(
             "link-currency-mismatch", 422, "The two accounts are in different currencies"),
     SETUP_TOKEN_REJECTED("setup-token-rejected", 422, "The setup token was not accepted"),
+    /** Unreachable: no answer in time, or no connection (DNS, TCP, TLS). */
     PROVIDER_UNAVAILABLE("provider-unavailable", 502, "The bank data provider is unavailable"),
+    /** The provider refused the credential (401, 403), or it no longer passes the allowlist. */
+    PROVIDER_REFUSED("provider-refused", 502, "The bank data provider refused this connection"),
+    /** The provider answered 402: the person's subscription there needs attention. */
+    PROVIDER_PAYMENT_REQUIRED(
+            "provider-payment-required", 502, "The bank data provider asked for payment"),
+    /** The provider answered with another error status. */
+    PROVIDER_ERROR("provider-error", 502, "The bank data provider answered with an error"),
+    /** An answer came, but compressed, too large, or not readable as the provider's format. */
+    PROVIDER_UNREADABLE(
+            "provider-unreadable", 502, "The bank data provider's answer could not be read"),
+    /** The provider answered with a redirect, which is never followed (control C8). */
+    PROVIDER_REDIRECTED(
+            "provider-redirected", 502, "The bank data provider sent the request elsewhere"),
     /**
      * The bank row an action chose is no longer what was offered: it changed, something else took
      * it, the offer expired, or the action no longer matches it. Ask for candidates again. The same
@@ -903,10 +955,46 @@ public enum ErrorCode {
      */
     BANK_MATCH_STALE("bank-match-stale", 409, "That bank match is no longer current"),
 
+    /**
+     * The matcher's question or waiting row is no longer what was shown: it was paired, answered,
+     * changed or left the window since it was read (ADR-0082). Read the list again.
+     */
+    BANK_PAIR_STALE("bank-pair-stale", 409, "That match is no longer current"),
+
+    /**
+     * Undoing a matched pair would take back more than the match made: the transfer was changed,
+     * split or paid more card items since (ADR-0082). Undo the card payment instead.
+     */
+    BANK_PAIR_CHANGED("bank-pair-changed", 409, "That match was changed since it was made"),
+
     /** An edit would rewrite the amount or date of a row the bank sent. */
     BANK_ROW_FIXED("bank-row-fixed", 409, "The bank's amount and date cannot be changed"),
 
+    /**
+     * The transaction is split across categories (#96): its lines say where the money went, so a
+     * single category, a new amount without new lines, an envelope, a transfer or cash back would
+     * contradict them. {@code params.reason} names the owner when one blocks the split.
+     */
+    TRANSACTION_SPLIT("transaction-split", 409, "This transaction is split across categories"),
+
+    /** The split lines do not add up to the amount; {@code params.remainder} is what is left. */
+    SPLIT_SUM_MISMATCH("split-sum-mismatch", 422, "The split does not add up to the amount"),
+
+    TAG_NAME_TAKEN("tag-name-taken", 409, "Another tag already has that name"),
+    TAG_LIMIT_REACHED("tag-limit-reached", 409, "This household has as many tags as it can have"),
+    TAG_MERGE_SELF("tag-merge-self", 422, "A tag cannot be merged into itself"),
+
     RATE_LIMITED("rate-limited", 429, "Too many attempts"),
+    /**
+     * Budget Owl's own limit on requests to the bank data provider (bank connections rule 15),
+     * which keeps the person's provider access from being disabled for over-asking. Never the
+     * provider's limit: that is {@link #PROVIDER_RATE_LIMITED}.
+     */
+    BANK_CALLS_LIMITED(
+            "bank-calls-limited", 429, "Budget Owl's limit on requests to the bank provider"),
+    /** The bank data provider itself answered 429. */
+    PROVIDER_RATE_LIMITED(
+            "provider-rate-limited", 429, "The bank data provider asked for fewer requests"),
     INTERNAL_ERROR("internal-error", 500, "Internal error");
 
     private final String code;

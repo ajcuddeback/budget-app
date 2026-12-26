@@ -13,7 +13,7 @@ month, and only that month, so your payoff dates move sooner before you have the
 
 ## Add a planned extra to one debt
 
-1. Select **Debt plan** in the menu across the top, then open the debt.
+1. Select **More** in the menu across the top, then **Debt plan**, then open the debt.
 
 2. Select the **Payments** tab.
 
@@ -153,7 +153,7 @@ with the debt each goes to. A **Let the plan decide** row says which debt it is 
 
 When a planned extra reaches a debt, that debt's own page shows what it does to the balance.
 
-1. Select **Debt plan** in the menu across the top, then open the debt.
+1. Select **More** in the menu across the top, then **Debt plan**, then open the debt.
 
 2. Find the **Balance over time** chart.
 
@@ -253,6 +253,44 @@ payment**, with the amount empty and the planned extra already counted.
 6. Select **Record it**.
 
    The payment is saved, the same as any other.
+
+## Use a payment that is already in your transactions
+
+If the money is already in **Transactions** (you typed it, imported it, or your bank sent it), use
+that row instead of logging the payment again.
+
+1. Go to **Transactions** and select **Edit** on the payment.
+
+2. Select **Match to a bill or debt**. It isn't offered on a transaction split across categories.
+
+3. Under **Debts**, select the debt.
+
+   You'll see *"Saved. This row is a payment on Car loan."* The debt's balance goes down. Your
+   account's balance doesn't change, because the money was already counted when the row was added.
+
+4. If the debt has a planned extra still unpaid that month, a box called **Counts toward August
+   2026's planned extra** appears under it. Tick it if this payment was the extra.
+
+While the row is a debt payment, you can change its payee, category or note, but not its amount or
+its month. Remove the payment first.
+
+The row now says **Debt: Car loan**. To undo it, open the row again and select **Remove** next to
+**Paid toward Car loan**. The payment comes off the debt and the row stays in your account.
+
+A credit card whose balance comes from its account isn't listed. Pay it with **Pay a card**.
+
+## When a bill payment is more than usual
+
+If a debt's bill is paid with more than it usually costs, in a month with a planned extra for that
+debt, your weekly check-in asks under **Needs you**: *"Count the extra $108.00 toward August 2026's
+planned extra?"*
+
+- **Yes, count it** marks the bill paid and counts the extra toward the planned extra.
+- **No, just mark paid** marks the bill paid and leaves the planned extra as it was.
+- If it isn't that bill, select **Other answers**, then **Not this bill**.
+
+Either answer takes the whole payment off the debt. Your account's balance doesn't change. To undo
+it, unlink the transaction from the bill.
 
 ## Change or remove a planned extra payment
 

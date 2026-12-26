@@ -104,6 +104,38 @@ class DebtPaymentTest {
     }
 
     @Test
+    void only_a_new_statement_correction_is_marked_as_the_banks() {
+        DebtPayment correction =
+                DebtPayment.of(
+                        debt(),
+                        PAID,
+                        Money.of("-4.10", "GBP"),
+                        Money.zero(GBP),
+                        Money.of("5852.94", "GBP"),
+                        PaymentProvenance.STATEMENT_CORRECTION);
+        assertThat(correction.fromBank()).isFalse();
+
+        assertThat(correction.fromTheBank()).isSameAs(correction);
+        assertThat(correction.fromBank()).isTrue();
+
+        DebtPayment logged = payment(Money.of("445.00", "GBP"), Money.zero(GBP));
+        assertThatExceptionOfType(IllegalStateException.class).isThrownBy(logged::fromTheBank);
+        assertThat(logged.fromBank()).isFalse();
+        DebtPayment saved = Ids.withId(correction("-1.00"));
+        assertThatExceptionOfType(IllegalStateException.class).isThrownBy(saved::fromTheBank);
+    }
+
+    private static DebtPayment correction(String amount) {
+        return DebtPayment.of(
+                debt(),
+                PAID,
+                Money.of(amount, "GBP"),
+                Money.zero(GBP),
+                Money.of("100.00", "GBP"),
+                PaymentProvenance.STATEMENT_CORRECTION);
+    }
+
+    @Test
     void correcting_the_amount_keeps_the_interest_that_was_true_on_the_day() {
         DebtPayment payment = payment(Money.of("445.00", "GBP"), Money.of("117.94", "GBP"));
 

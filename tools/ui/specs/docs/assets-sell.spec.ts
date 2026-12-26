@@ -93,8 +93,8 @@ test('@doc a sale larger than what you hold is refused', async ({ page, doc }) =
   await dialog.getByLabel('How much to sell').fill('500');
   await dialog.getByLabel(/What you got/).fill('1000');
   await dialog.getByRole('button', { name: 'Sell', exact: true }).click();
-  await expect(dialog.getByRole('alert')).toContainText(/less than zero on/);
-  await doc.capture('refused', 'The Sell window after a sale that is too large, with a message naming the date you would hold less than zero.', {
+  await expect(dialog.getByRole('alert')).toContainText(/420\.12 g short on/);
+  await doc.capture('refused', 'The Sell window after a sale that is too large, with a message saying you would be 420.12 g short and on which day.', {
     highlight: dialog.getByRole('alert'),
   });
 });

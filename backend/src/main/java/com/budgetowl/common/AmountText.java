@@ -3,6 +3,7 @@ package com.budgetowl.common;
 import java.math.BigDecimal;
 import java.util.Currency;
 import java.util.Map;
+import java.util.regex.Pattern;
 
 /**
  * Turns a decimal string from the wire into {@link Money}.
@@ -20,6 +21,13 @@ import java.util.Map;
  * having passed one, and the only check on the sign.
  */
 public final class AmountText {
+
+    /**
+     * Plain decimal notation in ASCII digits, the shape every edge {@code @Pattern} allows. {@code
+     * new BigDecimal(String)} also reads exponents and any script's digits, and spends seconds on
+     * {@code 1E+10000000}; none of that is an amount a client should send (#154).
+     */
+    private static final Pattern DECIMAL = Pattern.compile("[+-]?[0-9]+(?:\\.[0-9]+)?");
 
     private AmountText() {}
 
@@ -51,12 +59,11 @@ public final class AmountText {
         if (text == null) {
             throw refuse("an amount is required", field);
         }
-        BigDecimal parsed;
-        try {
-            parsed = new BigDecimal(text.strip());
-        } catch (NumberFormatException malformed) {
+        String plain = text.strip();
+        if (!DECIMAL.matcher(plain).matches()) {
             throw refuse("unparseable amount", field);
         }
+        BigDecimal parsed = new BigDecimal(plain);
         if (parsed.stripTrailingZeros().scale() > Money.SCALE) {
             // Refused rather than rounded (ADR-0006): rounding somebody's money without telling
             // them is the whole class of defect that decision exists to prevent.
