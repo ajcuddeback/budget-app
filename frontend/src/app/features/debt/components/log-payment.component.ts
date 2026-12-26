@@ -1,3 +1,4 @@
+import { DateOnlyPipe } from '../../../core/i18n/format.pipes';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -81,6 +82,7 @@ const PREVIEW_SETTLES_AFTER_MS = 350;
     TranslatePipe,
     MoneyPipe,
     PeriodPipe,
+    DateOnlyPipe,
     ModalDirective,
     FieldErrorComponent,
     ErrorAlertComponent,
@@ -157,6 +159,8 @@ export class LogPaymentComponent {
     linked: [false],
     /** How much of the payment counts toward it, as typed. */
     plannedExtraPart: ['', [positiveAmount, aboveZero]],
+    /** Which of the bill's dates this pays, when its month has more than one (#176). */
+    billDueDate: [''],
   });
 
   /** The month the payment will carry, `YYYY-MM`: which planned extra it could count toward. */
@@ -195,6 +199,16 @@ export class LogPaymentComponent {
     }
     const account = this.openAccounts().find((one) => one.id === this.paidFromId());
     return legsOf(leg(account, 'out', this.amountTyped(), this.paidDate()));
+  });
+
+  /**
+   * The debt's bill dates this payment would answer (#176): only a payment that moves money does,
+   * by recording its row or using the bank's, and the server's preview says which are still due.
+   */
+  protected readonly billDates = computed<readonly string[]>(() => {
+    const movesMoney =
+      this.bankTokens().length > 0 || (this.offersTakeFrom() && this.takeFromTicked());
+    return movesMoney ? (this.preview()?.billDatesDue ?? []) : [];
   });
 
   /** The "nothing is recorded" hint would be untrue beside a ticked "Take it out of". */
@@ -391,13 +405,17 @@ export class LogPaymentComponent {
       this.form.markAllAsTouched();
       return;
     }
-    const { linked, plannedExtraPart, recordTransaction, ...rest } = this.form.getRawValue();
+    const { linked, plannedExtraPart, recordTransaction, billDueDate, ...rest } =
+      this.form.getRawValue();
     const [bankMatchToken] = this.bankTokens();
     const value: PaymentFormValue = bankMatchToken
       ? { ...rest, bankMatchToken }
       : this.offersTakeFrom()
         ? { ...rest, recordTransaction }
         : rest;
+    if (this.billDates().length > 1 && billDueDate !== '') {
+      value.billDueDate = billDueDate;
+    }
     const offered = this.extra();
     if (this.bankDeclined()) {
       value.bankRowsDeclined = true;

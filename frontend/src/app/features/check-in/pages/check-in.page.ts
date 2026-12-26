@@ -1,3 +1,4 @@
+import { debtBoxTicked } from '../../../core/debt-box';
 import { NgTemplateOutlet } from '@angular/common';
 import {
   ChangeDetectionStrategy,
@@ -920,9 +921,16 @@ export class CheckInPage {
     return null;
   }
 
-  /** The debt-plan prompt: never assumed, and part of the answer it is ticked with. */
+  /**
+   * The debt-plan prompt, part of the answer it is ticked with: ticked for a debt's bill unless a
+   * payment is already logged that month, as Bills ticks it (#176).
+   */
   protected prompted(item: Item): boolean {
-    return this.prompts()[item.itemKey] ?? item.answer?.recordDebtPayment ?? false;
+    return (
+      this.prompts()[item.itemKey] ??
+      item.answer?.recordDebtPayment ??
+      debtBoxTicked(item.debtPrompt !== null, item.debtPrompt?.existingPayment)
+    );
   }
 
   protected togglePrompt(item: Item, checked: boolean): void {

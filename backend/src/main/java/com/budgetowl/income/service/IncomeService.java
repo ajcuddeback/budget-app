@@ -31,6 +31,7 @@ import com.budgetowl.planlink.service.PlanLinkGate;
 import com.budgetowl.transaction.domain.Transaction;
 import com.budgetowl.transaction.persistence.TransactionAccount;
 import com.budgetowl.transaction.persistence.TransactionRepository;
+import com.budgetowl.transaction.service.LedgerRowChange;
 import com.budgetowl.transaction.service.PlannedDeposit;
 import com.budgetowl.transaction.service.RecordedTransactionGuard;
 import com.budgetowl.transaction.service.TransactionService;
@@ -49,8 +50,11 @@ import java.util.Set;
 import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.context.event.EventListener;
+import org.springframework.core.annotation.Order;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
@@ -772,6 +776,43 @@ public class IncomeService {
                 payDate,
                 ownsDeposit,
                 actorId);
+    }
+
+    /**
+     * A paycheck's deposit edited in Transactions (#176, G5): the received amount follows the row,
+     * so the month's income says what really arrived.
+     *
+     * @throws InvalidRequestException {@code validation-failed}, reason {@code plan-row-direction},
+     *     for a deposit that would become money out
+     */
+    @EventListener
+    @Order(30)
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void on(LedgerRowChange.Amended amended) {
+        Transaction row = amended.row();
+        if (row.amount().compareTo(amended.previousAmount()) == 0) {
+            return;
+        }
+        IncomeReceipt receipt =
+                receipts.findByTransaction(amended.householdId(), row.id()).orElse(null);
+        if (receipt == null) {
+            return;
+        }
+        if (row.amount().signum() <= 0) {
+            throw LedgerRowChange.directionKept();
+        }
+        // A paycheck is in the household's currency, so the deposit it was received as is too.
+        java.util.Currency currency =
+                accounts.findByIdAndHouseholdId(row.accountId(), amended.householdId())
+                        .orElseThrow(() -> new NotFoundException("no such account"))
+                        .currency();
+        receipt.followDeposit(Money.of(row.amount(), currency), currency);
+        receipts.saveAndFlush(receipt);
+        log.info(
+                "paycheck followed its deposit householdId={} incomeSourceId={} payDate={}",
+                amended.householdId(),
+                receipt.incomeSourceId(),
+                receipt.payDate());
     }
 
     /**

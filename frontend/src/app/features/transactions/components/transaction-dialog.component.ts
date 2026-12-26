@@ -232,6 +232,15 @@ export class TransactionDialogComponent {
   });
 
   /** A row Add money or Take money out wrote is undone from the investment, not from here. */
+  /**
+   * A row a debt payment only names (#170): its amount is the payment's, so it is changed by
+   * removing the payment on the debt (#176). A row a payment recorded follows its edit instead.
+   */
+  protected readonly amountLockedBy = computed(() => {
+    const payment = this.transaction()?.debtPayment;
+    return payment && !payment.recordedTransaction ? payment.name : null;
+  });
+
   protected readonly recordedMove = computed(
     () => this.transaction()?.investment?.recordedTransaction === true,
   );

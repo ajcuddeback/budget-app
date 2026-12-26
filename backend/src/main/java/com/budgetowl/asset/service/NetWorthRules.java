@@ -31,8 +31,10 @@ import java.util.UUID;
  *   <li>An asset with no value is left out; a value in another currency is listed, not added.
  *   <li>An account's balance counts, a card's negative one against. The accounts passed in are the
  *       ones that count: the caller decides which are open.
- *   <li>A debt counts at its balance unless it is settled, or its balance is already in an account
- *       that counts (a card, or a loan held at one) — counting both would count it twice.
+ *   <li>A debt counts at its balance unless it is settled, or its balance is already in a card that
+ *       counts (the card's own debt, or one held at it) — counting both would count it twice. Only
+ *       a card carries a debt (#176): one "held at" checking or savings, as an older form allowed,
+ *       is still owed and still counts.
  * </ul>
  *
  * <p>Pure: no clock, no database, no household. The caller has already resolved the figures.
@@ -110,9 +112,13 @@ public final class NetWorthRules {
 
         Money accountTotal = Money.zero(base);
         Map<AccountType, Money> byAccountType = new EnumMap<>(AccountType.class);
-        Set<UUID> countedAccounts = new HashSet<>();
+        // Only a card carries a debt (#176): its balance is what the debt held at it owes, so
+        // the debt is counted through it. A debt "held at" checking or savings is still owed.
+        Set<UUID> countedCards = new HashSet<>();
         for (AccountItem account : accounts) {
-            countedAccounts.add(account.id());
+            if (account.type() == AccountType.CREDIT_CARD) {
+                countedCards.add(account.id());
+            }
             if (!account.balance().currency().equals(base)) {
                 notInTotal.add(
                         new NotInTotal(
@@ -127,7 +133,7 @@ public final class NetWorthRules {
         Map<DebtType, Money> byDebtType = new EnumMap<>(DebtType.class);
         for (DebtItem debt : debts) {
             if (debt.paidOff()
-                    || (debt.accountId() != null && countedAccounts.contains(debt.accountId()))) {
+                    || (debt.accountId() != null && countedCards.contains(debt.accountId()))) {
                 continue;
             }
             if (!debt.balance().currency().equals(base)) {

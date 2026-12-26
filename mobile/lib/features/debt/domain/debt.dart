@@ -848,6 +848,7 @@ final class PaymentPreview {
     required this.balanceAfter,
     this.monthInterest,
     this.interestMonth,
+    this.billDatesDue = const [],
   });
 
   factory PaymentPreview.fromJson(JsonMap json) => PaymentPreview(
@@ -857,7 +858,14 @@ final class PaymentPreview {
     balanceAfter: json.amount('balanceAfter'),
     monthInterest: json.stringOrNull('monthInterest'),
     interestMonth: json.monthOrNull('interestMonth'),
+    billDatesDue: json['billDatesDue'] == null
+        ? const []
+        : [for (final day in json.strings('billDatesDue')) CalendarDate.parse(day)],
   );
+
+  /// The debt's bill dates still due in the payment's month (#176): one is answered by a payment
+  /// that moves money; with more, the sheet asks which. Empty from an older server.
+  final List<CalendarDate> billDatesDue;
 
   final String currency;
   final String interest;

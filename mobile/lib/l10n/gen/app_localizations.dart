@@ -11957,7 +11957,7 @@ abstract class AppLocalizations {
   /// Web en.json "debt.field.accountHint".
   ///
   /// In en, this message translates to:
-  /// **'Optional. A debt tracked by hand is fine.'**
+  /// **'Only for a debt on a credit card. Leave a loan or mortgage empty.'**
   String get debt_field_accountHint;
 
   /// Web en.json "debt.field.apr".
@@ -12823,6 +12823,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Digits and a dot, like 445.00.'**
   String get debt_payment_amountHint;
+
+  /// Web en.json "debt.payment.billAnswered".
+  ///
+  /// In en, this message translates to:
+  /// **'This also marks its bill paid for {date}.'**
+  String debt_payment_billAnswered(String date);
+
+  /// Web en.json "debt.payment.billDate".
+  ///
+  /// In en, this message translates to:
+  /// **'Which bill date did this pay?'**
+  String get debt_payment_billDate;
+
+  /// Web en.json "debt.payment.billDateNone".
+  ///
+  /// In en, this message translates to:
+  /// **'None of them'**
+  String get debt_payment_billDateNone;
 
   /// Web en.json "debt.payment.carriesMonthInterest".
   ///
@@ -15326,6 +15344,12 @@ abstract class AppLocalizations {
   /// **'Another answer this week already uses that transaction.'**
   String get error_transaction_already_planned_check_in;
 
+  /// Web en.json "error.transaction-counts-toward-a-planned-extra".
+  ///
+  /// In en, this message translates to:
+  /// **'This counts toward a planned extra, so it stays in its month. Change its date on the debt.'**
+  String get error_transaction_counts_toward_a_planned_extra;
+
   /// Web en.json "error.transaction-pays-a-debt".
   ///
   /// In en, this message translates to:
@@ -15500,6 +15524,12 @@ abstract class AppLocalizations {
   /// **'Add the deposit or link a transaction, not both.'**
   String get error_validation_failed_one_or_the_other;
 
+  /// Web en.json "error.validation-failed.only-a-card-holds-a-debt".
+  ///
+  /// In en, this message translates to:
+  /// **'Only a credit card can hold a debt. Leave a loan or mortgage empty.'**
+  String get error_validation_failed_only_a_card_holds_a_debt;
+
   /// Web en.json "error.validation-failed.paid-from-the-card".
   ///
   /// In en, this message translates to:
@@ -15511,6 +15541,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This bill pays a credit card. Use Pay a card on the Transactions page.'**
   String get error_validation_failed_pay_the_card;
+
+  /// Web en.json "error.validation-failed.plan-row-direction".
+  ///
+  /// In en, this message translates to:
+  /// **'This pays a bill, a debt or a paycheck, so it stays money out or in. Undo it there first.'**
+  String get error_validation_failed_plan_row_direction;
 
   /// Web en.json "error.validation-failed.same-account".
   ///
@@ -23448,6 +23484,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'In {currency}, the currency of the account you chose.'**
   String transactions_amountHint(String currency);
+
+  /// Web en.json "transactions.amountLockedByDebt".
+  ///
+  /// In en, this message translates to:
+  /// **'A payment on {debt} counts this. Change the amount on {debt}.'**
+  String transactions_amountLockedByDebt(String debt);
 
   /// Web en.json "transactions.balanceCorrection".
   ///

@@ -246,6 +246,16 @@ public enum ErrorCode {
             "transaction-pays-a-debt", 409, "A debt payment counts this transaction"),
 
     /**
+     * A row whose debt payment counts toward a planned extra cannot move to another month from the
+     * ledger (#176): the planned extra is that month's. The payment's own date, on the debt's page,
+     * can move, and lets the planned extra go.
+     */
+    TRANSACTION_COUNTS_TOWARD_A_PLANNED_EXTRA(
+            "transaction-counts-toward-a-planned-extra",
+            409,
+            "A debt payment from this transaction counts toward a month's planned extra"),
+
+    /**
      * A debt payment's transaction is not the payment's alone — reconciled, matched to a statement
      * line, or now half of a transfer — so an edit of the payment would rewrite the bank's word.
      * Delete the payment first (#88).

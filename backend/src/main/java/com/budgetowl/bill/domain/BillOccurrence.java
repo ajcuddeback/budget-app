@@ -257,6 +257,25 @@ public class BillOccurrence implements HouseholdOwned {
     }
 
     /**
+     * Follows the row that pays it after the row was edited in Transactions (#176): the paid amount
+     * is the row's, and so is the paid date when it was the row's before. A date the person gave (a
+     * "Paid, no transaction" filled later) stays theirs.
+     */
+    public void followRow(
+            Money actual, LocalDate previousDate, LocalDate date, Currency baseCurrency) {
+        if (status != OccurrenceStatus.PAID || transactionId == null) {
+            throw new IllegalStateException("only a paid occurrence with a row follows it");
+        }
+        if (!actual.currency().equals(baseCurrency) || actual.isNegative()) {
+            throw new IllegalArgumentException("a paid amount is positive, in the base currency");
+        }
+        this.actualAmount = actual.amount();
+        if (previousDate.equals(paidDate)) {
+            this.paidDate = date;
+        }
+    }
+
+    /**
      * Links a transaction to an occurrence that was already {@code PAID} with none (#115). It stays
      * paid, by whoever said so and when: the status, source and paid date are the person's
      * assertion and are kept; only the amount (now the transaction's own) and the link are filled

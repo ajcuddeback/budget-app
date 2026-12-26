@@ -104,3 +104,4 @@ in `memory/gotchas.md`. Reach for an ADR when the _reasoning_ is what needs pres
 | [0081](0081-a-future-month-leaves-out-the-debts-the-plan-has-cleared.md) | A future month leaves out the debts the payoff plan has cleared by then | Accepted | 2026-12-24 |
 | [0082](0082-synced-transfers-and-card-payments-pair-themselves-when-unambiguous.md) | Synced transfers and card payments pair themselves when the match is unambiguous, and ask otherwise | Accepted | 2026-12-25 |
 | [0083](0083-a-bill-is-matched-by-its-statement-name-the-amount-only-decides-auto-vs-flag.md) | A bill is matched by its statement name; the amount only decides auto or ask | Accepted | 2026-12-25 |
+| [0084](0084-money-that-moves-everything-follows.md) | Money that moves, everything follows: every consumer stated and tested, ownership followed both ways | Accepted | 2026-12-26 |

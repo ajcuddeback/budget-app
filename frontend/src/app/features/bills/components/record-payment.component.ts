@@ -1,3 +1,4 @@
+import { debtBoxTicked } from '../../../core/debt-box';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -161,7 +162,7 @@ export class RecordPaymentComponent {
           : occurrence?.transactionId
             ? ''
             : this.defaultAccountId(),
-        recordDebt: !this.bill().existingPayment,
+        recordDebt: debtBoxTicked(true, this.bill().existingPayment),
       });
       this.syncDebtBox();
     });
@@ -192,7 +193,7 @@ export class RecordPaymentComponent {
       box.disable({ emitEvent: false });
     } else if (box.disabled) {
       box.enable({ emitEvent: false });
-      box.setValue(!this.bill().existingPayment, { emitEvent: false });
+      box.setValue(debtBoxTicked(true, this.bill().existingPayment), { emitEvent: false });
     }
   }
 

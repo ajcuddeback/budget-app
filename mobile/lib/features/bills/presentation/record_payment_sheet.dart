@@ -18,6 +18,7 @@ import 'package:budget_owl/features/bills/presentation/record_debt_tile.dart';
 import 'package:budget_owl/features/bills/presentation/use_transaction_sheet.dart';
 import 'package:budget_owl/features/transactions/data/plan_link_repository.dart'
     show planLinkSupportProvider;
+import 'package:budget_owl/shared/debt_box.dart';
 import 'package:budget_owl/shared/figures.dart';
 import 'package:budget_owl/shared/widgets/plan_widgets.dart';
 import 'package:budget_owl/shared/widgets/status.dart';
@@ -68,7 +69,8 @@ class _RecordPaymentSheetState extends ConsumerState<RecordPaymentSheet> {
 
   /// The person's own choice; until then a payment already logged leaves the box unticked.
   bool? _debtChoice;
-  bool get _recordDebt => _debtChoice ?? widget.bill.existingPayment == null;
+  bool get _recordDebt =>
+      _debtChoice ?? debtBoxTicked(offered: true, loggedThisMonth: widget.bill.existingPayment);
 
   /// "Paid from", once the person has chosen; until then [_paidFromNow] decides.
   String? _paidFrom;

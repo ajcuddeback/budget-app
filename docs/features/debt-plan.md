@@ -1464,7 +1464,10 @@ identically**.
 
 - `CONFIRMED` — an anchor the household entered or confirmed, with the date it was true.
 - `ESTIMATED` — the anchor rolled forward over months with no logged payment, assuming the minimum
-  was paid. The designs give it its own screen and its own words: *"This one's an estimate. I've
+  was paid. **Month by month (#176):** every month since the anchor with no payment in it assumes
+  its minimum, before the last payment as well as after it. It used to count only from the last
+  payment, so a payment logged after two missed months stopped assuming them and the balance
+  jumped up. A month whose only payment is an extra still counts as paid (known gap below). The designs give it its own screen and its own words: *"This one's an estimate. I've
   assumed three $118 payments since June — if that's right, tap confirm and it becomes the real
   balance."* Confirming it writes a `CONFIRMED` anchor at today's date.
 - `LINKED_STATEMENT` — from the bank: a loan tracked as this debt through a bank connection
@@ -1804,7 +1807,12 @@ does not re-derive them:
 
 **Add a debt / Edit terms** is not drawn as its own artboard. Its fields are the table's columns
 plus onboarding step 2's three: name, type, servicer, balance (and the date it was true), APR,
-minimum, optionally the account it is held at, optionally the bill that pays its minimum. Amounts
+minimum, optionally the card it is held at, optionally the bill that pays its minimum. **Only a
+credit card holds a debt (#176):** net worth counts the card's balance in place of a debt held at
+it, so a loan "held at" checking used to drop out of net worth. The form lists cards only, and a
+new write naming another account is `400 validation-failed`, `reason: only-a-card-holds-a-debt`. A debt held at
+checking or savings before 0.8.1 keeps its account while it is not changed, and counts in net worth
+and its history again (`NetWorthRules`, `NetWorthHistoryEngine`). Amounts
 are `type="text"` with `inputmode="decimal"`, never `type="number"` (ADR-0006).
 
 ### `/debt-plan/{id}` — the detail
@@ -2033,7 +2041,23 @@ item links to it. Bills, envelopes and paychecks did this first; manual debt pay
   alone. Deleting the transaction
   from the ledger instead leaves the payment standing and unlinked (the database clears
   `recorded_transaction` with the link).
-- **Edit.** An amount or date edit of a payment amends the transaction it recorded. As for a
+- **Answers its bill (#176).** A payment that moves money (*Take it out of*, or the bank's row) on
+  a debt with a bill also answers the bill's date in the payment's month: the occurrence is marked
+  `PAID` with the payment's row, linked, and the payment names the occurrence. Otherwise the bill
+  stayed due and *Paid from* would take the money out a second time. One date due is answered on
+  its own; with two (a weekly or fortnightly bill), the sheet asks *Which bill date did this pay?*
+  from the preview's `billDatesDue` and sends `billDueDate`; with none chosen nothing is marked.
+  Deleting the payment returns that date to due. Un-paying the bill leaves the payment, which
+  recorded its own row.
+- **Edit in Transactions (#176).** The row a payment recorded, and the row a bill's mark logged a
+  payment with, take the payment along when the row is edited in Transactions: its amount (less the
+  bill's escrow and fees for a bill's payment) and its date, with the month's interest handled as a
+  correction handles it. Refused, and changed on the debt instead: a row turned into money in
+  (`400`, `reason: plan-row-direction`), and a move into another month while the payment counts
+  toward a planned extra (`409 transaction-counts-toward-a-planned-extra`). A row a payment only
+  names (#170) keeps its amount, which both clients show locked.
+- **Edit.** An amount or date edit of a payment amends the transaction it recorded, and the bill
+  date that payment answered follows the row. As for a
   paycheck's deposit, it is conservative: nothing is written when amount and date already match; a
   changed amount on a `RECONCILED` row or one with an `external_id` is `409
   debt-payment-transaction-linked` (delete the payment first); a payment whose transaction is now
@@ -2324,6 +2348,17 @@ bounded and these unbounded:
   paying".** None are designed.
 
 ## Known gaps
+
+- **An extra alone counts as the month's payment in the estimate (#176).** The estimate assumes
+  the minimum in every month with no payment, but a month whose only payment is an extra (*Pay
+  extra*, a planned extra) counts as paid, so its minimum is not assumed. Telling an extra from
+  the scheduled payment needs the month-interest rule (ADR-0043) worked through, not a guess.
+- **A loan with no bill has no statement name yet (#176, AG3).** Its payments are matched by hand
+  (*Match to a bill or debt*); a statement name on the debt, with *Count the extra?* for any other
+  amount, is planned.
+- **Card debts kept by hand (#176 phase 2, #172).** *Log a payment*, *Pay extra* and a bill's
+  *Paid from* on a manual debt held at a card take the money out of checking without paying the
+  card; *Move money* into a card settles nothing. `MoneyMovementMatrixIT` states them as they are.
 
 - **Small rough edges from the slice-10 user-guide pass (2026-11-25), none blocking:**
   - **Viewer wording:** a `VIEWER`'s *Order of attack* card still says *"so you can compare before

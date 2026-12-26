@@ -627,8 +627,11 @@ also carries `debtPrompt`, which decides whether the box shows; a server that om
 for an unpaid occurrence.
 
 The same guard is on **Mark paid** and **Paid a different amount** (`existingPayment` on each bill
-in the listed month) and on the weekly check-in's prompt (`debtPrompt.existingPayment`, whose box
-starts unticked as it always has). **The window is the bill date's calendar month**: a payment
+in the listed month) and on the weekly check-in's prompt (`debtPrompt.existingPayment`). **The box
+starts the same everywhere (#176):** ticked whenever the bill pays a debt, unless a payment is
+already logged that month. The check-in's box used to start unticked, so the same bill paid down
+the loan from Bills and not from the check-in. One rule per client decides it
+(`frontend/src/app/core/debt-box.ts`, `mobile/lib/shared/debt_box.dart`). **The window is the bill date's calendar month**: a payment
 logged in another month, even a day either side, is not noticed. That was chosen over a wider
 window, which would take last month's payment for this one.
 
@@ -916,8 +919,19 @@ household has at most 1,000.
 
 Then the row is **linked** as that date's payment through the hand attach (`attachToBill`): linked,
 not recorded (ADR-0045), so no second row is written and no balance moves; the occurrence is `PAID`
-at the row's amount and date with `statusSource AUTO_MATCHED`. A debt payment is never recorded by
-it, as no auto-attach records one.
+at the row's amount and date with `statusSource AUTO_MATCHED`.
+
+**The debt behind the bill moves too (#176, ADR-0084).** This reverses 0.8.0's "a debt payment is
+never recorded by it". When the bill pays a debt Budget Owl can be sure about, the mark also logs
+the payment on that debt, exactly as *Mark paid*'s ticked box does: linked to the occurrence and
+naming the row, writing no transaction. Sure means all of: the debt is an installment debt in the
+plan, in the base currency, kept by hand (not a card in the plan, and not held at a card); the mark
+paid a date that was due (a *Paid, no transaction* date is only filled in, as before); no payment
+answers that date yet; and nothing was logged on that debt, answering no bill, in the date's month
+(`existingPayment`: that may be this very payment). Otherwise only the bill is marked, as before.
+The same rule decides the charge rules' auto-attach and Needs you's *Mark paid*, through one place
+(`AutomaticBillPayment`, `PlanLinkDebts.paidAutomatically`). Undo on Home, or detaching the row,
+takes that payment back with the mark and nothing else (ADR-0045).
 
 **When it runs.** After a bank sync writes rows (`BankRowsWritten`, a new event from
 `BankRowWriter`; rule 27 is amended for this only), and after a row is typed or a file import
@@ -1594,6 +1608,10 @@ as **Retire** with **Restore** beside the retired list; deleting is separate, de
   (non-negotiable #9), so this is a later, opt-in decision.
 
 ## Known gaps
+
+- **A paycheck's deposit is not linked on its own yet (#176, AG1).** A synced or typed deposit is
+  linked to its paycheck by hand (the paycheck's suggestion). Statement names on income, linking
+  automatically when exactly one unreceived paycheck is within three days, are planned.
 
 - Changing a bill's schedule re-projects **past** periods that nobody recorded anything against.
   ADR-0032 explains why that is the right trade; it is still a surprise worth knowing about.

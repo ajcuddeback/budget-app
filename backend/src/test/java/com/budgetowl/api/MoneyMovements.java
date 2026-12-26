@@ -274,17 +274,18 @@ public final class MoneyMovements {
                                                         };
                                                     }))
                             .expect(Consumer.ACCOUNT, moves(delta(CHECKING, "-1800")))
-                            // #176 G1: the bill is paid, and the mortgage does not move.
-                            .expect(Consumer.DEBT, unchanged())
+                            .expect(
+                                    Consumer.DEBT,
+                                    moves(lower(MORTGAGE), delta(MORTGAGE_PAYMENTS, "1")))
                             .expect(
                                     Consumer.BILL,
                                     moves(becomes(MORTGAGE_BILL, "PAID 1800.0000 linked")))
                             .expect(Consumer.BUDGET_LEFT, moves(delta("billsOutstanding", "-1800")))
-                            .expect(Consumer.PLANNER, unchanged())
+                            .expect(Consumer.PLANNER, moves(lower("owed")))
                             .expect(Consumer.DEBT_PLAN_HISTORY, unchanged())
                             .expect(
                                     Consumer.NET_WORTH,
-                                    moves(delta("netWorth", "-1800"), delta("history", "-1800")))
+                                    moves(changes("netWorth"), lower("debts"), changes("history")))
                             .expect(Consumer.REPORTS, moves(delta("uncategorisedOut", "1800")))
                             .expect(
                                     Consumer.CHECK_IN,
@@ -308,17 +309,18 @@ public final class MoneyMovements {
                                                         };
                                                     }))
                             .expect(Consumer.ACCOUNT, moves(delta(CHECKING, "-1800")))
-                            // #176 G1: the bill is paid, and the mortgage does not move.
-                            .expect(Consumer.DEBT, unchanged())
+                            .expect(
+                                    Consumer.DEBT,
+                                    moves(lower(MORTGAGE), delta(MORTGAGE_PAYMENTS, "1")))
                             .expect(
                                     Consumer.BILL,
                                     moves(becomes(MORTGAGE_BILL, "PAID 1800.0000 linked")))
                             .expect(Consumer.BUDGET_LEFT, moves(delta("billsOutstanding", "-1800")))
-                            .expect(Consumer.PLANNER, unchanged())
+                            .expect(Consumer.PLANNER, moves(lower("owed")))
                             .expect(Consumer.DEBT_PLAN_HISTORY, unchanged())
                             .expect(
                                     Consumer.NET_WORTH,
-                                    moves(delta("netWorth", "-1800"), delta("history", "-1800")))
+                                    moves(changes("netWorth"), lower("debts"), changes("history")))
                             .expect(Consumer.REPORTS, moves(delta("uncategorisedOut", "1800")))
                             .expect(
                                     Consumer.CHECK_IN,
@@ -402,19 +404,20 @@ public final class MoneyMovements {
                                                         };
                                                     }))
                             .expect(Consumer.ACCOUNT, moves(delta(CHECKING, "-1750")))
-                            // #176 G1: paid by a person's one tap, and the mortgage does not move.
-                            .expect(Consumer.DEBT, unchanged())
+                            .expect(
+                                    Consumer.DEBT,
+                                    moves(lower(MORTGAGE), delta(MORTGAGE_PAYMENTS, "1")))
                             .expect(
                                     Consumer.BILL,
                                     moves(becomes(MORTGAGE_BILL, "PAID 1750.0000 linked")))
                             .expect(
                                     Consumer.BUDGET_LEFT,
                                     moves(changes("billsOutstanding"), delta("left", "50")))
-                            .expect(Consumer.PLANNER, unchanged())
+                            .expect(Consumer.PLANNER, moves(lower("owed")))
                             .expect(Consumer.DEBT_PLAN_HISTORY, unchanged())
                             .expect(
                                     Consumer.NET_WORTH,
-                                    moves(delta("netWorth", "-1750"), delta("history", "-1750")))
+                                    moves(changes("netWorth"), lower("debts"), changes("history")))
                             .expect(Consumer.REPORTS, moves(delta("uncategorisedOut", "1750")))
                             .expect(
                                     Consumer.CHECK_IN,
@@ -489,7 +492,10 @@ public final class MoneyMovements {
                     paysTheMortgageBill(
                                     row("the row a bill's Mark paid recorded, edited in Transactions")
                                             .gap("G5")
-                                            .covers("TransactionService#update")
+                                            .covers(
+                                                    "TransactionService#update",
+                                                    "DebtPaymentService#on",
+                                                    "BillService#on")
                                             .prepare(
                                                     world -> {
                                                         markPaidFromChecking(world, "1800.00");
@@ -503,15 +509,14 @@ public final class MoneyMovements {
                                                                 editAmount(undo, row, "-1800.00");
                                                     }))
                             .expect(Consumer.ACCOUNT, moves(delta(CHECKING, "-50")))
-                            // #176 G5: the account moves, and the bill and the debt do not.
-                            .expect(Consumer.DEBT, unchanged())
-                            .expect(Consumer.BILL, unchanged())
-                            .expect(Consumer.BUDGET_LEFT, unchanged())
-                            .expect(Consumer.PLANNER, unchanged())
-                            .expect(Consumer.DEBT_PLAN_HISTORY, unchanged())
+                            .expect(Consumer.DEBT, moves(delta(MORTGAGE, "-50")))
                             .expect(
-                                    Consumer.NET_WORTH,
-                                    moves(delta("netWorth", "-50"), delta("history", "-50")))
+                                    Consumer.BILL,
+                                    moves(becomes(MORTGAGE_BILL, "PAID 1850.0000 recorded")))
+                            .expect(Consumer.BUDGET_LEFT, moves(delta("left", "-50")))
+                            .expect(Consumer.PLANNER, moves(delta("owed", "-50")))
+                            .expect(Consumer.DEBT_PLAN_HISTORY, unchanged())
+                            .expect(Consumer.NET_WORTH, moves(delta("debts", "-50")))
                             .expect(Consumer.REPORTS, moves(delta("uncategorisedOut", "50")))
                             .expect(Consumer.CHECK_IN, unchanged())
                             .expect(Consumer.NEEDS_YOU, unchanged())
@@ -593,9 +598,10 @@ public final class MoneyMovements {
                             .expect(
                                     Consumer.DEBT,
                                     moves(lower(MORTGAGE), delta(MORTGAGE_PAYMENTS, "1")))
-                            // #176 G8: the mortgage is paid, and its bill stays due.
-                            .expect(Consumer.BILL, unchanged())
-                            .expect(Consumer.BUDGET_LEFT, unchanged())
+                            .expect(
+                                    Consumer.BILL,
+                                    moves(becomes(MORTGAGE_BILL, "PAID 1800.0000 linked")))
+                            .expect(Consumer.BUDGET_LEFT, moves(delta("billsOutstanding", "-1800")))
                             .expect(Consumer.PLANNER, moves(lower("owed")))
                             .expect(Consumer.DEBT_PLAN_HISTORY, unchanged())
                             .expect(
@@ -624,8 +630,10 @@ public final class MoneyMovements {
                                                     }))
                             .expect(Consumer.ACCOUNT, moves(delta(CHECKING, "-100")))
                             .expect(Consumer.DEBT, moves(delta(MORTGAGE, "-100")))
-                            .expect(Consumer.BILL, unchanged())
-                            .expect(Consumer.BUDGET_LEFT, unchanged())
+                            .expect(
+                                    Consumer.BILL,
+                                    moves(becomes(MORTGAGE_BILL, "PAID 1900.0000 linked")))
+                            .expect(Consumer.BUDGET_LEFT, moves(delta("left", "-100")))
                             .expect(Consumer.PLANNER, moves(delta("owed", "-100")))
                             .expect(Consumer.DEBT_PLAN_HISTORY, unchanged())
                             .expect(Consumer.NET_WORTH, moves(delta("debts", "-100")))
@@ -633,12 +641,13 @@ public final class MoneyMovements {
                             .expect(Consumer.CHECK_IN, unchanged())
                             .expect(Consumer.NEEDS_YOU, unchanged())
                             .build(),
-                    row("the mortgage held at checking")
+                    row("the mortgage held at checking, refused: only a card holds a debt")
                             .gap("G6")
                             .perform(
                                     world -> {
-                                        holdTheMortgageAt(world, world.id("Checking").toString());
-                                        return undo -> holdTheMortgageAt(undo, null);
+                                        refuseToHoldTheMortgageAt(
+                                                world, world.id("Checking").toString());
+                                        return undo -> {};
                                     })
                             .expect(Consumer.ACCOUNT, unchanged())
                             .expect(Consumer.DEBT, unchanged())
@@ -650,13 +659,7 @@ public final class MoneyMovements {
                             .expect(Consumer.BUDGET_LEFT, unchanged())
                             .expect(Consumer.PLANNER, unchanged())
                             .expect(Consumer.DEBT_PLAN_HISTORY, unchanged())
-                            // #176 G6: the whole mortgage drops out of net worth.
-                            .expect(
-                                    Consumer.NET_WORTH,
-                                    moves(
-                                            delta("netWorth", "200000"),
-                                            delta("debts", "-200000"),
-                                            delta("history", "200000")))
+                            .expect(Consumer.NET_WORTH, unchanged())
                             .expect(Consumer.REPORTS, unchanged())
                             .expect(Consumer.CHECK_IN, unchanged())
                             .expect(Consumer.NEEDS_YOU, unchanged())
@@ -1273,7 +1276,8 @@ public final class MoneyMovements {
                                 "{\"amount\":\"%s\",\"version\":%d}".formatted(amount, version)));
     }
 
-    private static void holdTheMortgageAt(World world, String accountId) {
+    /** Only a card holds a debt (#176): the form offers cards, and the server says so too. */
+    private static void refuseToHoldTheMortgageAt(World world, String accountId) {
         Long version =
                 world.jdbc()
                         .queryForObject(
@@ -1284,12 +1288,9 @@ public final class MoneyMovements {
                 world.owner()
                         .patch(
                                 "/api/debts/" + world.id("Mortgage"),
-                                "{\"accountId\":%s,\"version\":%d}"
-                                        .formatted(
-                                                accountId == null
-                                                        ? "null"
-                                                        : "\"" + accountId + "\"",
-                                                version)));
+                                "{\"accountId\":\"%s\",\"version\":%d}"
+                                        .formatted(accountId, version)),
+                400);
     }
 
     private static UUID transfer(World world, String to, String amount, String extra) {

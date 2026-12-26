@@ -528,6 +528,12 @@ export interface PaymentPreview {
   monthInterest?: 'CARRIED' | 'ALREADY_CARRIED' | 'NONE';
   /** `YYYY-MM`: the month that decision was taken for. */
   interestMonth?: string;
+  /**
+   * `YYYY-MM-DD` dates of the debt's bill still due in the payment's month (#176): one is
+   * answered by a payment that moves money; with more, the sheet asks which. Absent from an
+   * older server, and empty for a debt with no bill.
+   */
+  billDatesDue?: string[];
 }
 
 /**
@@ -813,6 +819,8 @@ export interface LogPaymentRequest {
   plannedExtraPart?: string;
   /** Bank rows were offered and a new one is recorded instead (rule 28a). */
   bankRowsDeclined?: boolean;
+  /** `YYYY-MM-DD`: which of the bill's dates this answers, when the month has two (#176). */
+  billDueDate?: string;
 }
 
 /** A correction to a payment. `transactionId` and `note` are three-way. */

@@ -456,6 +456,9 @@ export function buildLogPayment(form: PaymentFormValue): LogPaymentRequest {
   if (note !== '') {
     request.note = note;
   }
+  if (form.billDueDate) {
+    request.billDueDate = form.billDueDate;
+  }
   // Only when the household linked it, and a part never without its id (that is a 400). A link
   // with no part is what is left of the planned extra, capped at the payment, by the server.
   const link = form.plannedExtraId ?? '';
@@ -506,6 +509,8 @@ export interface PaymentFormValue {
   plannedExtraPart?: string;
   /** Bank rows were offered and a new one is recorded instead (rule 28a). */
   bankRowsDeclined?: boolean;
+  /** `YYYY-MM-DD`: the bill date this pays, when its month has more than one (#176). */
+  billDueDate?: string;
 }
 
 /** What the confirm-or-correct sheet holds. */

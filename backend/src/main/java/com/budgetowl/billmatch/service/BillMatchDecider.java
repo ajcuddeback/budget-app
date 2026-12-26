@@ -17,6 +17,7 @@ import com.budgetowl.common.HouseholdDay;
 import com.budgetowl.common.Money;
 import com.budgetowl.household.domain.Household;
 import com.budgetowl.payee.persistence.PayeeRepository;
+import com.budgetowl.planlink.service.AutomaticBillPayment;
 import com.budgetowl.planlink.service.OpenBillOccurrences;
 import com.budgetowl.planlink.service.OpenBillOccurrences.Open;
 import com.budgetowl.planlink.service.PlanLinkGate;
@@ -45,8 +46,9 @@ import org.springframework.stereotype.Component;
  * undoes only that row's work.
  *
  * <p><b>Locks, in the one order:</b> the row ({@link TransactionLocks#lockInOrder}), then the bill
- * (in {@link BillService#autoAttach}). The decision is re-read under the row's lock, so two syncs,
- * or a sync and a charge rule's auto-attach, decide a row once.
+ * (in {@link AutomaticBillPayment#mark}, after the debt the bill pays, when it pays one). The
+ * decision is re-read under the row's lock, so two syncs, or a sync and a charge rule's
+ * auto-attach, decide a row once.
  */
 @Component
 public class BillMatchDecider {
@@ -67,7 +69,7 @@ public class BillMatchDecider {
     private final BillRepository bills;
     private final PlanLinkGate gate;
     private final OpenBillOccurrences openBills;
-    private final BillService billService;
+    private final AutomaticBillPayment automatic;
     private final TransactionSplits splits;
     private final Clock clock;
 
@@ -79,7 +81,7 @@ public class BillMatchDecider {
             BillRepository bills,
             PlanLinkGate gate,
             OpenBillOccurrences openBills,
-            BillService billService,
+            AutomaticBillPayment automatic,
             TransactionSplits splits,
             Clock clock) {
         this.names = names;
@@ -89,7 +91,7 @@ public class BillMatchDecider {
         this.bills = bills;
         this.gate = gate;
         this.openBills = openBills;
-        this.billService = billService;
+        this.automatic = automatic;
         this.splits = splits;
         this.clock = clock;
     }
@@ -184,8 +186,9 @@ public class BillMatchDecider {
         // What it did is read under the bill's lock: a person marking the bill paid between the
         // read above and this is what the undo must put back, not what was read before.
         Optional<BillService.AutoAttached> attached =
-                billService.autoAttached(
+                automatic.mark(
                         actorId,
+                        household,
                         billId,
                         mark.date().dueDate(),
                         Money.of(charge, household.baseCurrency()),

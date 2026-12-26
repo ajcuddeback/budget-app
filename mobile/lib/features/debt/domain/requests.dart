@@ -286,7 +286,11 @@ final class PaymentForm {
     this.bankMatchToken,
     this.bankRowsDeclined = false,
     this.transactionId,
+    this.billDueDate,
   });
+
+  /// Which of the bill's dates this pays, when its month has more than one (#176).
+  final CalendarDate? billDueDate;
 
   /// A row already in the ledger that is this payment's money (#170, "Match to a bill or debt"):
   /// the payment links it and records nothing, so no account moves.
@@ -332,6 +336,7 @@ Map<String, Object?> logPaymentBody(PaymentForm form) => {
   else if (form.paidFromAccountId != null && form.recordTransaction)
     'recordTransaction': true,
   if (form.note.trim().isNotEmpty) 'note': form.note.trim(),
+  if (form.billDueDate case final day?) 'billDueDate': day.iso,
   // Only when the household linked it, and a part never without its id (that is a 400).
   if (form.plannedExtraId != null && form.plannedExtraId!.isNotEmpty) ...{
     'plannedExtraId': form.plannedExtraId,

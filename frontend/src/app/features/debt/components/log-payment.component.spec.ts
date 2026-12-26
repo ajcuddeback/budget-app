@@ -283,3 +283,60 @@ describe('LogPaymentComponent, taking the payment out of an account (#88)', () =
     expect(take(root)).toBeNull();
   });
 });
+
+describe("LogPaymentComponent, answering the debt's bill (#176)", () => {
+  const CHECKING_ACCOUNT = {
+    id: 'acc-1',
+    name: 'Checking',
+    currency: 'USD',
+    archived: false,
+  } as unknown as Account;
+
+  async function withPreview(dates: string[]) {
+    const rendered = await render({ accounts: [CHECKING_ACCOUNT] });
+    rendered.fixture.componentRef.setInput('preview', {
+      currency: 'USD',
+      interest: '10.0000',
+      principal: '90.0000',
+      balanceBefore: '1000.0000',
+      balanceAfter: '910.0000',
+      billDatesDue: dates,
+    });
+    const select = rendered.root.querySelector<HTMLSelectElement>('#payment-account')!;
+    select.value = 'acc-1';
+    select.dispatchEvent(new Event('change', { bubbles: true }));
+    type(rendered.root, '#payment-amount', '100');
+    rendered.settle();
+    return rendered;
+  }
+
+  it('says the one bill date it marks paid, and sends no date', async () => {
+    const { root, submitted } = await withPreview(['2026-12-01']);
+
+    expect(root.textContent).toContain('This also marks its bill paid for');
+    expect(root.querySelector('#payment-bill-date')).toBeNull();
+    submit(root);
+    expect('billDueDate' in buildLogPayment(submitted[0])).toBe(false);
+  });
+
+  it('asks which bill date when two are due, and sends the one chosen', async () => {
+    const { root, submitted, settle } = await withPreview(['2026-12-04', '2026-12-18']);
+    const which = root.querySelector<HTMLSelectElement>('#payment-bill-date')!;
+    expect(root.textContent).toContain('Which bill date did this pay?');
+
+    which.value = '2026-12-18';
+    which.dispatchEvent(new Event('change', { bubbles: true }));
+    settle();
+    submit(root);
+
+    expect(buildLogPayment(submitted[0]).billDueDate).toBe('2026-12-18');
+  });
+
+  it('says nothing about the bill when no money moves', async () => {
+    const { root, settle } = await withPreview(['2026-12-01']);
+    root.querySelector<HTMLInputElement>('#payment-take-from')!.click();
+    settle();
+
+    expect(root.textContent).not.toContain('This also marks its bill paid');
+  });
+});

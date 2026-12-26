@@ -46,6 +46,10 @@ a goal, you still make that payment or move that money at your bank.
    select **Use a transaction already recorded** and pick the payment. If you have no accounts, it
    says **Add an account to record this payment.** Like your other answers, it's kept as you go and takes effect when you finish the check-in.
 
+   If the bill pays a loan, **Also record it against** the loan starts ticked, as it does on
+   **Budget**, so the loan's balance goes down when you finish. It starts unticked if you already
+   logged a payment on that loan this month.
+
    ![Step 1, What's new: the Council tax bill under Not marked paid, after Mark paid was selected, with a Paid from list showing Choose an account, a dimmed Record it button and a Use a transaction already recorded button.](../images/do-your-weekly-check-in--overdue-mark-paid.png)
 
    **For your information** lists the paychecks due this week. Each one you haven't marked received

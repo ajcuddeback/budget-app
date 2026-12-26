@@ -241,7 +241,8 @@ public class DebtController {
             @PathVariable UUID id,
             @Valid @RequestBody PreviewPaymentRequest body) {
         return PaymentPreviewResponse.of(
-                payments.preview(caller.userId(), id, body.amount(), body.paidDate()));
+                payments.preview(caller.userId(), id, body.amount(), body.paidDate()),
+                payments.billDatesDue(caller.userId(), id, body.paidDate()));
     }
 
     /**
@@ -274,7 +275,8 @@ public class DebtController {
                                         body.plannedExtraId(),
                                         body.plannedExtraPart(),
                                         body.recordTransaction(),
-                                        body.bankMatchToken())));
+                                        body.bankMatchToken(),
+                                        body.billDueDate())));
         return ResponseEntity.created(URI.create("/api/debts/" + id + "/payments/" + logged.id()))
                 .body(logged);
     }

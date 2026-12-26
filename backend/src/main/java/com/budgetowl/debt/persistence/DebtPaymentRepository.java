@@ -268,6 +268,20 @@ public interface DebtPaymentRepository extends Repository<DebtPayment, UUID> {
             """)
     List<PaymentFact> paymentFacts(@Param("householdId") UUID householdId);
 
+    /**
+     * Every month each debt has a payment in, for every debt at once (#176): the months whose
+     * minimum the balance estimate does not assume.
+     */
+    @Query(
+            """
+            select new com.budgetowl.debt.persistence.PaidMonth(
+                       p.debtId, extract(year from p.paidDate), extract(month from p.paidDate))
+            from DebtPayment p
+            where p.householdId = :householdId
+            group by p.debtId, extract(year from p.paidDate), extract(month from p.paidDate)
+            """)
+    List<PaidMonth> paidMonths(@Param("householdId") UUID householdId);
+
     /** When each debt was last paid, and how many times, for every debt at once. */
     @Query(
             """

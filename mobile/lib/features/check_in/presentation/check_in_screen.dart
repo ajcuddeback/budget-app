@@ -29,6 +29,7 @@ import 'package:budget_owl/features/check_in/presentation/check_in_text.dart';
 import 'package:budget_owl/features/check_in/presentation/paid_sheet.dart';
 import 'package:budget_owl/features/goals/data/goals_repository.dart';
 import 'package:budget_owl/features/goals/domain/goal.dart';
+import 'package:budget_owl/shared/debt_box.dart';
 import 'package:budget_owl/shared/widgets/plan_widgets.dart' show openSheet;
 import 'package:budget_owl/shared/widgets/screen.dart';
 import 'package:budget_owl/shared/widgets/status.dart';
@@ -177,7 +178,11 @@ class _CheckInScreenState extends ConsumerState<CheckInScreen> implements CheckI
   }
 
   @override
-  bool prompted(Item item) => _prompts[item.itemKey] ?? item.answer?.recordDebtPayment ?? false;
+  bool prompted(Item item) =>
+      _prompts[item.itemKey] ??
+      item.answer?.recordDebtPayment ??
+      // Ticked for a debt's bill unless a payment is already logged that month, as Bills (#176).
+      debtBoxTicked(offered: item.debtPromptName != null, loggedThisMonth: item.debtLogged);
 
   @override
   void answer(Item item, Body body) {

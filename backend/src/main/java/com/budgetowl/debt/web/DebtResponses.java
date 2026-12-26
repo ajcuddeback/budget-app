@@ -508,9 +508,15 @@ public final class DebtResponses {
             BigDecimal balanceBefore,
             BigDecimal balanceAfter,
             String monthInterest,
-            String interestMonth) {
+            String interestMonth,
+            List<LocalDate> billDatesDue) {
 
-        static PaymentPreviewResponse of(PaymentPreview preview) {
+        /**
+         * @param billDatesDue the debt's bill dates still due in the payment's month (#176): one is
+         *     answered by the payment when it records its row; with more than one, the client asks
+         *     which and sends {@code billDueDate}. Empty for a debt with no bill
+         */
+        static PaymentPreviewResponse of(PaymentPreview preview, List<LocalDate> billDatesDue) {
             return new PaymentPreviewResponse(
                     preview.interest().currency().getCurrencyCode(),
                     plainAmount(preview.interest()),
@@ -518,7 +524,8 @@ public final class DebtResponses {
                     plainAmount(preview.balanceBefore()),
                     plainAmount(preview.balanceAfter()),
                     preview.monthInterest().name(),
-                    month(preview.interestMonth()));
+                    month(preview.interestMonth()),
+                    List.copyOf(billDatesDue));
         }
 
         /** Redacted: four amounts, two of them what this household owes. */

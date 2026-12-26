@@ -181,7 +181,10 @@ window's last day is overdue, derived exactly as Bills & Income derives it. The 
 **Mark paid** (actual amount defaults to expected, as on Bills & Income), **Skip this month**,
 and **Leave it**. When the bill is a debt's bill row, *Mark paid* carries the debt plan's
 one-time prompt (*"Also record this against Car loan?"*, `debt-plan.md` decision 3). The prompt
-is part of the answer and is never assumed.
+is part of the answer. **It starts ticked (#176)**, as Bills ticks it, unless a payment is already
+logged on that debt in the bill's month (`debtPrompt.existingPayment`); it used to start unticked,
+so the same bill paid down the loan from Bills and not from here. The server is unchanged: the
+client sends what the box says.
 
 **How a bill was paid (#115).** On the web, an overdue bill's *Mark paid* opens a panel under the
 row: **Paid from** an account (sends `paidFromAccountId`) or **Use a transaction already recorded**

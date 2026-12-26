@@ -94,6 +94,14 @@ class _LogPaymentSheetState extends ConsumerState<LogPaymentSheet> {
   int _request = 0;
   String _asked = '';
   PaymentPreview? _preview;
+
+  /// Which of the bill's dates this pays, when its month has two (#176); null for none of them.
+  CalendarDate? _billDate;
+
+  /// The bill dates this payment answers: only one that moves money does (#176).
+  List<CalendarDate> get _billDates => (_bank.tokens.isNotEmpty || (_paidFrom != null && _takeOut))
+      ? _preview?.billDatesDue ?? const []
+      : const [];
   bool _previewUnavailable = false;
   AppError? _error;
   bool _busy = false;
@@ -260,6 +268,7 @@ class _LogPaymentSheetState extends ConsumerState<LogPaymentSheet> {
               plannedExtraPart: link ? _part.text : '',
               bankMatchToken: _bank.tokens.firstOrNull,
               bankRowsDeclined: _bank.declined,
+              billDueDate: _billDates.length > 1 ? _billDate : null,
             ),
           );
       // The split the server recorded, under the rate in force on the day — reported, not predicted.
@@ -449,6 +458,23 @@ class _LogPaymentSheetState extends ConsumerState<LogPaymentSheet> {
             controlAffinity: ListTileControlAffinity.leading,
             title: Text(l.debt_payment_takeFrom(account.name)),
             onChanged: _busy ? null : (on) => setState(() => _takeOut = on ?? false),
+          ),
+        if (_billDates case [final only])
+          Text(
+            l.debt_payment_billAnswered(context.date(only)),
+            style: Theme.of(context).textTheme.bodySmall,
+          )
+        else if (_billDates.length > 1)
+          DropdownButtonFormField<CalendarDate?>(
+            initialValue: _billDates.contains(_billDate) ? _billDate : null,
+            isExpanded: true,
+            decoration: InputDecoration(labelText: l.debt_payment_billDate),
+            items: [
+              DropdownMenuItem<CalendarDate?>(child: Text(l.debt_payment_billDateNone)),
+              for (final day in _billDates)
+                DropdownMenuItem<CalendarDate?>(value: day, child: Text(context.date(day))),
+            ],
+            onChanged: _busy ? null : (day) => setState(() => _billDate = day),
           ),
         fieldGap,
         TextFormField(

@@ -150,6 +150,20 @@ public class IncomeReceipt implements HouseholdOwned {
         this.receivedBeforeFill = null;
     }
 
+    /**
+     * Follows its deposit after the row was edited in Transactions (#176): the received amount is
+     * the row's. A fill stays a fill, so unlinking still puts back what it had.
+     */
+    public void followDeposit(Money amount, Currency baseCurrency) {
+        if (transactionId == null) {
+            throw new IllegalStateException("only a receipt with a deposit follows it");
+        }
+        if (!amount.currency().equals(baseCurrency) || !amount.isPositive()) {
+            throw new IllegalArgumentException("a deposit is money in, in the base currency");
+        }
+        this.receivedAmount = amount.amount();
+    }
+
     /** Whether a deposit filled this receipt, which had none (#116), so unlinking puts it back. */
     public boolean isFill() {
         return receivedBeforeFill != null && transactionId != null;

@@ -48,6 +48,16 @@ derived from it, envelopes draw down against it, bills match to it, and reportin
    appearing in the list it was recorded against is the bug that would cause.
 7. **The account cannot be changed by an edit.** It changes two balances and, when currencies
    differ, the meaning of the amount. `TransactionChanges` cannot express it.
+7a. **What a row paid follows its edit (#176, ADR-0084).** An edit of the amount or date is
+   published to whatever the row pays (`LedgerRowChange.Amended`), as an envelope entry and an
+   investment move already followed it: the bill date it pays takes its amount (and its date, when
+   the date was the row's), the debt payment it recorded or was logged with takes its amount and
+   date, a paycheck's deposit is what was received, and a goal withdrawal's deposit is the
+   withdrawal. So the account and the plan never disagree. Refused, saying where to change it
+   instead: a row that would change direction (`400 validation-failed`, `reason:
+   plan-row-direction`), a debt payment's row moved out of the month its planned extra is for (`409
+   transaction-counts-toward-a-planned-extra`), and, as before, a row a debt payment only names
+   (`409 transaction-pays-a-debt`), whose amount both clients show locked.
 8. **Deleting is a real delete**, not a tombstone. A household that typed the wrong figure needs it
    gone, and every later sum would otherwise have to remember to exclude it. "Append-mostly" in
    `docs/domain/model.md` is about corrections keeping a trail, which `updated_at` and `version`

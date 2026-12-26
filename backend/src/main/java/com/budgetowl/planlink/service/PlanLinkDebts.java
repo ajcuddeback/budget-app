@@ -1,9 +1,12 @@
 package com.budgetowl.planlink.service;
 
+import com.budgetowl.account.domain.Account;
+import com.budgetowl.account.persistence.AccountRepository;
 import com.budgetowl.bill.domain.BillOccurrence;
 import com.budgetowl.bill.persistence.BillOccurrenceRepository;
 import com.budgetowl.common.Money;
 import com.budgetowl.debt.domain.Debt;
+import com.budgetowl.debt.domain.DebtKind;
 import com.budgetowl.debt.persistence.DebtPaymentRepository;
 import com.budgetowl.debt.persistence.DebtRepository;
 import com.budgetowl.planlink.service.PlanLinkViews.ExistingPayment;
@@ -28,14 +31,48 @@ class PlanLinkDebts {
 
     private final BillOccurrenceRepository occurrences;
     private final DebtPaymentRepository payments;
+    private final AccountRepository accounts;
 
     PlanLinkDebts(
             DebtRepository debts,
             BillOccurrenceRepository occurrences,
-            DebtPaymentRepository payments) {
+            DebtPaymentRepository payments,
+            AccountRepository accounts) {
         this.debts = debts;
         this.occurrences = occurrences;
         this.payments = payments;
+        this.accounts = accounts;
+    }
+
+    /**
+     * The debt a payment of this bill pays down on its own, when Budget Owl can be sure (#176,
+     * AG2): <b>the one rule every place a bill is marked paid asks</b>, so the statement-name
+     * matcher, a charge rule, Needs you's <i>Mark paid</i> and the clients' default for the debt
+     * box cannot drift apart again.
+     *
+     * <p>Sure means: the bill pays a debt in the plan in the base currency ({@link #payingDebtOf});
+     * it is an installment debt kept by hand, so neither a card in the plan (paid by card payments)
+     * nor a manual debt held at a card (#176 phase 2); and nothing has been logged on it, answering
+     * no bill, in the month of {@code dueDate}, which may be this very payment logged on the debt's
+     * own page. Otherwise empty, and a person decides.
+     */
+    Optional<Debt> paidAutomatically(
+            UUID householdId, UUID billId, LocalDate dueDate, Currency base) {
+        return payingDebtOf(householdId, billId, base)
+                .filter(debt -> debt.kind() == DebtKind.INSTALLMENT)
+                .filter(debt -> !debt.isBalanceFromAccount())
+                .filter(debt -> !heldAtACard(householdId, debt))
+                .filter(
+                        debt ->
+                                loggedOutsideBills(householdId, debt.id(), dueDate, base)
+                                        .isEmpty());
+    }
+
+    private boolean heldAtACard(UUID householdId, Debt debt) {
+        return debt.accountId()
+                .flatMap(held -> accounts.findByIdAndHouseholdId(held, householdId))
+                .filter(Account::isCard)
+                .isPresent();
     }
 
     Optional<Debt> payingDebtOf(UUID householdId, UUID billId, Currency base) {

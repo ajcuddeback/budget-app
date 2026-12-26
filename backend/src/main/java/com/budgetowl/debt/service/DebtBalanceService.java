@@ -14,6 +14,7 @@ import com.budgetowl.debt.persistence.DebtAnchorRepository;
 import com.budgetowl.debt.persistence.DebtPaymentRepository;
 import com.budgetowl.debt.persistence.DebtRepository;
 import com.budgetowl.debt.persistence.MonthInterestRow;
+import com.budgetowl.debt.persistence.PaidMonth;
 import com.budgetowl.debt.persistence.PaymentActivity;
 import com.budgetowl.debt.persistence.PaymentFact;
 import com.budgetowl.debt.persistence.PrincipalSinceAnchor;
@@ -28,9 +29,11 @@ import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Currency;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.function.Function;
 import org.springframework.stereotype.Service;
@@ -259,6 +262,7 @@ public class DebtBalanceService {
         for (PaymentActivity row : payments.activity(householdId)) {
             activity.put(row.debtId(), row);
         }
+        Map<UUID, Set<YearMonth>> paidMonths = paidMonths(householdId);
 
         LocalDate today = today();
         YearMonth thisMonth = YearMonth.from(today);
@@ -283,6 +287,7 @@ public class DebtBalanceService {
                                     billTerms,
                                     principalPaid.get(debt.id()),
                                     activity.get(debt.id()),
+                                    paidMonths.getOrDefault(debt.id(), Set.of()),
                                     linkedBills.get(debt.billId().orElse(null)),
                                     thisMonthsRows,
                                     today,
@@ -348,6 +353,7 @@ public class DebtBalanceService {
                 billTerms,
                 principalPaid,
                 activity,
+                paidMonths(householdId).getOrDefault(debt.id(), Set.of()),
                 bill,
                 thisMonthsRows,
                 today,
@@ -452,12 +458,17 @@ public class DebtBalanceService {
         }
         PaymentActivity activity =
                 paymentCount == 0 ? null : new PaymentActivity(debt.id(), lastPaid, paymentCount);
+        Set<YearMonth> paidMonths = new HashSet<>();
+        for (int i = 0; i < cursor.paid; i++) {
+            paidMonths.add(YearMonth.from(all.get(i).paidDate()));
+        }
         return factsFor(
                         debt,
                         timeline.debtTerms().rowsOf(debt.id()),
                         timeline.billTerms(),
                         principalPaid,
                         activity,
+                        paidMonths,
                         debt.billId().map(timeline::billOf).orElse(null),
                         thisMonthsRows,
                         day,
@@ -608,6 +619,7 @@ public class DebtBalanceService {
             BillTermsTimeline billTerms,
             BigDecimal principalPaid,
             PaymentActivity activity,
+            Set<YearMonth> paidMonths,
             Bill linkedBill,
             List<MonthInterestRow> thisMonthsRows,
             LocalDate today,
@@ -647,7 +659,8 @@ public class DebtBalanceService {
                         first,
                         rates);
         Rate rate = monthly.rateIn(thisMonth);
-        Estimate estimate = estimate(debt, settled, anchored, anchorDate, monthly, lastPaid, today);
+        Estimate estimate =
+                estimate(debt, settled, anchored, anchorDate, monthly, lastPaid, paidMonths, today);
 
         return new DebtFacts(
                 debt,
@@ -795,9 +808,18 @@ public class DebtBalanceService {
     /**
      * Rolls the balance forward over the months nobody logged a payment in.
      *
-     * <p>Whole months only, counted from the later of the anchor and the last payment, and never
-     * past today. A month with a payment in it is a month that needs no assumption, which is what
-     * counting from the last payment achieves without a second query.
+     * <p>Whole months only, never past today, and <b>month by month</b> (#176): each month since
+     * the anchor that has no logged payment assumes its minimum, whether it falls before the last
+     * payment or after it. Counting only from the last payment, as this did before, assumed none in
+     * a gap the last payment closed, so logging one extra payment months after the anchor made the
+     * balance jump up by every minimum it stopped assuming.
+     *
+     * <p>A month counts as come once a whole month has passed since the anchor (before the last
+     * payment) or since the last payment (after it), as before. Staleness is judged on the months
+     * since the later of the anchor and the last payment, as before: a household that logs a
+     * payment every month is never told its figure is stale.
+     *
+     * @param paidMonths the months with a payment in them, up to today
      */
     private Estimate estimate(
             Debt debt,
@@ -806,41 +828,65 @@ public class DebtBalanceService {
             LocalDate anchorDate,
             MonthlyTerms monthly,
             LocalDate lastPaid,
+            Set<YearMonth> paidMonths,
             LocalDate today) {
         LocalDate from = lastPaid == null || lastPaid.isBefore(anchorDate) ? anchorDate : lastPaid;
-        long months = ChronoUnit.MONTHS.between(from, today);
-        if (months <= 0 || !anchored.isPositive() || settled) {
-            return new Estimate(anchored, debt.balanceSource(), from, 0, false, null);
-        }
-        if (months > MAXIMUM_ESTIMATED_MONTHS) {
+        long since = ChronoUnit.MONTHS.between(from, today);
+        if (since > MAXIMUM_ESTIMATED_MONTHS && anchored.isPositive() && !settled) {
             // Reported as stale rather than estimated: the figure is the last one somebody
             // confirmed, and the screen asks for a statement instead of extrapolating a year of
             // guesses into a second one.
             return new Estimate(
-                    anchored, debt.balanceSource(), from, Math.toIntExact(months), true, null);
+                    anchored, debt.balanceSource(), from, Math.toIntExact(since), true, null);
         }
-        // Bounded just above, so it fits an int; the loop counter and its limit are then the same
-        // width (CodeQL java/comparison-with-wider-type flagged an int counter against a long).
-        int monthCount = Math.toIntExact(months);
+        List<Assumed> assumed = new ArrayList<>();
+        YearMonth anchorMonth = YearMonth.from(anchorDate);
+        // The gap the last payment closed: a month in it with no payment had none logged.
+        for (int month = 1;
+                from.equals(lastPaid) && !anchorDate.plusMonths(month).isAfter(lastPaid);
+                month++) {
+            YearMonth inMonth = anchorMonth.plusMonths(month);
+            if (!paidMonths.contains(inMonth)) {
+                assumed.add(new Assumed(inMonth, anchorDate.plusMonths(month)));
+            }
+        }
+        YearMonth fromMonth = YearMonth.from(from);
+        for (int month = 1; month <= since; month++) {
+            assumed.add(new Assumed(fromMonth.plusMonths(month), from.plusMonths(month)));
+        }
+        if (assumed.isEmpty() || !anchored.isPositive() || settled) {
+            return new Estimate(anchored, debt.balanceSource(), from, 0, false, null);
+        }
         Money balance = anchored;
         LocalDate clearedOn = null;
-        YearMonth fromMonth = YearMonth.from(from);
-        for (int month = 1; month <= monthCount; month++) {
+        for (Assumed month : assumed) {
             // Each assumed month reads the terms in force in it (ADR-0056): a rate that changed
             // last spring is not charged this winter.
-            YearMonth inMonth = fromMonth.plusMonths(month);
             balance =
-                    balance.plus(solver.interestFor(balance, monthly.aprIn(inMonth)))
-                            .minus(monthly.minimumIn(inMonth));
+                    balance.plus(solver.interestFor(balance, monthly.aprIn(month.month())))
+                            .minus(monthly.minimumIn(month.month()));
             if (!balance.isPositive()) {
                 // The assumed minimums have cleared it. Estimating past zero would invent an
                 // overpayment nobody made.
                 balance = Money.zero(debt.currency());
-                clearedOn = from.plusMonths(month);
+                clearedOn = month.due();
                 break;
             }
         }
-        return new Estimate(balance, BalanceSource.ESTIMATED, today, monthCount, false, clearedOn);
+        return new Estimate(
+                balance, BalanceSource.ESTIMATED, today, assumed.size(), false, clearedOn);
+    }
+
+    /** A month whose minimum is assumed, and the day it fell due. */
+    private record Assumed(YearMonth month, LocalDate due) {}
+
+    /** Every month each debt has a payment in, grouped in one query. */
+    private Map<UUID, Set<YearMonth>> paidMonths(UUID householdId) {
+        Map<UUID, Set<YearMonth>> found = new HashMap<>();
+        for (PaidMonth row : payments.paidMonths(householdId)) {
+            found.computeIfAbsent(row.debtId(), id -> new HashSet<>()).add(row.yearMonth());
+        }
+        return found;
     }
 
     /**

@@ -56,14 +56,20 @@ Budget Owl marks a bill paid only when all of these are true:
 When that happens, it's counted in one line on **Home**, with anything your bank matched on its
 own: *"Budget Owl matched 2 things from your bank"*.
 
+If the bill pays a loan, such as your mortgage or car loan, the loan's balance goes down by that
+payment too, just as if you had marked the bill paid with **Also record it against** ticked. It
+doesn't, if you already logged a payment on that loan the same month: then nothing is counted
+twice, and you can add it yourself.
+
 ![Home, with one line under the check-in: Budget Owl matched 2 things from your bank, and Review.](../images/match-bills-to-your-bank-statement--home-line.png)
 
 1. Select **Review**. **Needs you** opens, with what was matched under **Matched from your bank**.
 
    ![Matched from your bank on Needs you: Rent, $1,450.00 from Everyday Checking on Aug 3, and Cleaner, $40.00 on Aug 18, each with Undo.](../images/match-bills-to-your-bank-statement--review.png)
 
-2. If one is wrong, select **Undo** beside it. The bill goes back to unpaid, the transaction stays
-   where it is, and that payment is never matched again.
+2. If one is wrong, select **Undo** beside it. The bill goes back to unpaid, any loan payment it
+   logged is taken back, the transaction stays where it is, and that payment is never matched
+   again.
 
 3. To clear the line from Home, select **Hide** on it.
 

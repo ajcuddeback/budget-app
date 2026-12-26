@@ -181,6 +181,17 @@ public class PlanLinkService implements OwnedChargeDeletion {
     }
 
     /**
+     * Whether marking this bill date paid also pays down the debt behind it without asking (#176):
+     * {@link PlanLinkDebts#paidAutomatically}, the rule the automatic marks use, so a person's one
+     * tap in Needs you records what the matcher would have.
+     */
+    @Transactional(readOnly = true)
+    public boolean paysDebtAutomatically(
+            UUID householdId, UUID billId, LocalDate dueDate, Currency base) {
+        return debts.paidAutomatically(householdId, billId, dueDate, base).isPresent();
+    }
+
+    /**
      * {@link #attachToBill(UUID, UUID, UUID, LocalDate, boolean, boolean)}, with the recorded debt
      * payment counting {@code extra} toward a planned extra (#170). The planned extra is checked
      * where every payment's link is, under the debt's lock and then its own: the same month as the

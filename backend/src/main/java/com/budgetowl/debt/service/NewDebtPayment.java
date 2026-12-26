@@ -29,6 +29,9 @@ import java.util.UUID;
  *     false} is the behaviour of every client before it: the payment alone. {@code true} needs a
  *     {@code paidFromAccountId} and is refused with a {@code transactionId} or a {@code
  *     billOccurrenceId}, which already say what recorded the movement
+ * @param billDueDate optional (#176): the date of the debt's bill this payment answers, when its
+ *     month has more than one still due. With none, the one date due is answered, and with two none
+ *     is, as before
  */
 public record NewDebtPayment(
         LocalDate paidDate,
@@ -40,7 +43,34 @@ public record NewDebtPayment(
         UUID plannedExtraId,
         String plannedExtraPart,
         Boolean recordTransaction,
-        String bankMatchToken) {
+        String bankMatchToken,
+        LocalDate billDueDate) {
+
+    /** A payment that names no bill date: every caller before #176. */
+    public NewDebtPayment(
+            LocalDate paidDate,
+            String amount,
+            UUID transactionId,
+            UUID billOccurrenceId,
+            UUID paidFromAccountId,
+            String note,
+            UUID plannedExtraId,
+            String plannedExtraPart,
+            Boolean recordTransaction,
+            String bankMatchToken) {
+        this(
+                paidDate,
+                amount,
+                transactionId,
+                billOccurrenceId,
+                paidFromAccountId,
+                note,
+                plannedExtraId,
+                plannedExtraPart,
+                recordTransaction,
+                bankMatchToken,
+                null);
+    }
 
     /** A payment that uses no bank row. */
     public NewDebtPayment(

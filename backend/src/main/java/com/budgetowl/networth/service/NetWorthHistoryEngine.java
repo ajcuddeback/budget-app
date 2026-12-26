@@ -193,7 +193,9 @@ public class NetWorthHistoryEngine {
                     readsFromCard
                             ? accountSeries.get(linked.id()).firstKnown()
                             : timeline.firstKnownDay(debt);
-            boolean carriedByAnOpenAccount = linked != null && !linked.isArchived();
+            // A card carries what is owed on it; a debt "held at" checking is still owed (#176).
+            boolean carriedByAnOpenAccount =
+                    linked != null && !linked.isArchived() && linked.isCard();
             LocalDate settledOn =
                     debt.paidOffAt()
                             .map(instant -> LocalDate.ofInstant(instant, zone))

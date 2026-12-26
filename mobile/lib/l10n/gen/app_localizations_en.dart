@@ -7184,7 +7184,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get debt_field_account => 'Held at';
 
   @override
-  String get debt_field_accountHint => 'Optional. A debt tracked by hand is fine.';
+  String get debt_field_accountHint =>
+      'Only for a debt on a credit card. Leave a loan or mortgage empty.';
 
   @override
   String get debt_field_apr => 'Annual rate';
@@ -7742,6 +7743,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get debt_payment_amountHint => 'Digits and a dot, like 445.00.';
+
+  @override
+  String debt_payment_billAnswered(String date) {
+    return 'This also marks its bill paid for $date.';
+  }
+
+  @override
+  String get debt_payment_billDate => 'Which bill date did this pay?';
+
+  @override
+  String get debt_payment_billDateNone => 'None of them';
 
   @override
   String debt_payment_carriesMonthInterest(String month, String interest) {
@@ -9306,6 +9318,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Another answer this week already uses that transaction.';
 
   @override
+  String get error_transaction_counts_toward_a_planned_extra =>
+      'This counts toward a planned extra, so it stays in its month. Change its date on the debt.';
+
+  @override
   String get error_transaction_pays_a_debt =>
       'This paid toward a debt. Remove that payment first to change the amount or month.';
 
@@ -9418,12 +9434,20 @@ class AppLocalizationsEn extends AppLocalizations {
       'Add the deposit or link a transaction, not both.';
 
   @override
+  String get error_validation_failed_only_a_card_holds_a_debt =>
+      'Only a credit card can hold a debt. Leave a loan or mortgage empty.';
+
+  @override
   String get error_validation_failed_paid_from_the_card =>
       'A bill can\'t be paid from the card it pays. Choose another account.';
 
   @override
   String get error_validation_failed_pay_the_card =>
       'This bill pays a credit card. Use Pay a card on the Transactions page.';
+
+  @override
+  String get error_validation_failed_plan_row_direction =>
+      'This pays a bill, a debt or a paycheck, so it stays money out or in. Undo it there first.';
 
   @override
   String get error_validation_failed_same_account => 'A card can\'t be paid from itself.';
@@ -14211,6 +14235,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String transactions_amountHint(String currency) {
     return 'In $currency, the currency of the account you chose.';
+  }
+
+  @override
+  String transactions_amountLockedByDebt(String debt) {
+    return 'A payment on $debt counts this. Change the amount on $debt.';
   }
 
   @override

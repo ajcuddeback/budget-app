@@ -502,6 +502,9 @@ public final class DebtRequests {
      *     in {@code paidFromAccountId}, in the same save. Absent or {@code false} records the
      *     payment alone, as every client before it does. The web and the phone send {@code true}
      *     whenever the person names an account
+     * @param billDueDate optional (#176): which of the debt's bill dates this payment answers, when
+     *     the preview's {@code billDatesDue} offers more than one. Absent: the one date due in the
+     *     payment's month is answered, and none when there are two
      */
     public record LogPaymentRequest(
             @NotNull LocalDate paidDate,
@@ -514,7 +517,8 @@ public final class DebtRequests {
             @Pattern(regexp = AMOUNT, message = AMOUNT_MESSAGE) String plannedExtraPart,
             Boolean recordTransaction,
             @Size(max = 200) String bankMatchToken,
-            Boolean bankRowsDeclined) {
+            Boolean bankRowsDeclined,
+            LocalDate billDueDate) {
 
         /** Redacted — the amount is a payment somebody made. */
         @Override

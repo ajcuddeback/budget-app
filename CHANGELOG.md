@@ -11,6 +11,15 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 
 ## [Unreleased]
 
+### Fixed
+
+- **A loan bill marked paid for you now pays down the loan**, unless you already logged that payment this month. (#176)
+- **Logging a loan payment from an account also marks its bill paid**, so paying the bill again can't take the money out twice. When the bill is due twice that month, it asks which. (#176)
+- **Fixing a payment's amount in Transactions now fixes the bill, loan, paycheck or goal it paid**, so they always agree with your account. (#176)
+- **A loan set to "Held at" a checking or savings account counts in your net worth again**, and only a credit card can hold a debt from now on. (#176)
+- **The weekly check-in ticks "Also record it against" your loan for you**, as Bills does. (#176)
+- **A loan's estimated balance no longer jumps up** when you log a payment after a few months without one. (#176)
+
 ## [0.8.0] - 2026-12-25
 
 ### What's new

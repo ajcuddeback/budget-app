@@ -24,10 +24,16 @@ and every plan item can show what fulfilled it.
    an envelope entry, a goal contribution and a debt payment each carry an optional link.
 3. **One step, from either side.** Recording the plan item can record its transaction ("Paid
    from SoFi Checking"), and recording a transaction can fill a plan item ("Put in envelope").
-4. **Nothing files itself.** A person chooses every link. The app may suggest; it never decides
-   (envelopes.md).
+4. **Nothing files itself unless it is certain.** A person chooses every link the app could get
+   wrong. Where the evidence is certain (a statement name in range, a charge rule), Budget Owl
+   files it, says so on Home with an Undo, and asks one plain question in Needs you otherwise
+   (ADR-0083, ADR-0084).
 5. **"Not from an account" stays valid everywhere.** Cash, gifts, and households that don't track
    accounts keep today's behaviour: the plan item is recorded with no transaction.
+6. **Money that moves, everything follows (#176, ADR-0084).** Whatever a movement pays — a bill, a
+   debt, a paycheck, a goal — moves with it, whichever side it was recorded or edited from, and
+   undo takes back exactly what was recorded. `MoneyMovementMatrixIT` states, for every way money
+   moves, what each of the fourteen places that show money must see.
 
 ## What each action records
 
@@ -39,7 +45,9 @@ and every plan item can show what fulfilled it.
 | **Mark paid** on a bill, **Paid from** an account     | occurrence paid + spending transaction, linked                                                                    | that account down                            |
 | **Received** on a paycheck, **Into** its account      | paycheck receipt + income transaction, linked; or link the deposit already there                                  | that account up                              |
 | **Pay from** on card items, or "pay the statement"    | one transfer from the chosen account into the card; the items are marked paid by it                               | checking down, card up                       |
-| Log a **debt payment** (or **Pay extra**), **Paid from** an account, *Record the payment* on | debt payment + one money-out transaction from that account (payee the debt, category the paying bill's), linked | that account down |
+| Log a **debt payment** (or **Pay extra**), **Paid from** an account, *Record the payment* on | debt payment + one money-out transaction from that account (payee the debt, category the paying bill's), linked; the debt's bill date that month is marked paid by it (#176; with two dates due, the sheet asks which) | that account down |
+| A bill **marked paid by Budget Owl** (statement name, charge rule) or Needs you's **Mark paid** | the bill date linked to the row; and the debt payment, when the bill pays a debt Budget Owl can be sure about (#176, bills-and-income.md) | none (already recorded); the debt down |
+| **Edit** the amount or date of a row a plan item recorded or is paid by | the row; the bill date, debt payment, paycheck or withdrawal follows it (#176, transactions.md rule 7a) | as the edit |
 | The check-in's **surplus to a debt**, from an account | the `CHECK_IN` debt payment + the same money-out transaction, written when the check-in completes                  | that account down                            |
 | **Take money out** of a goal, **Into** an account     | withdrawal + a transfer out of the goal's "kept in" account, or a money-in transaction when it is kept in none; nothing more when it is that account | as recorded |
 | The check-in's **surplus to a goal**, **From** an account | the `CHECK_IN` contribution + the same transfer a set-aside records, written when the check-in completes | as the transfer |

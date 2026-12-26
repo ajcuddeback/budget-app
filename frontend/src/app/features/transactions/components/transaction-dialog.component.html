@@ -71,7 +71,8 @@
           inputmode="decimal"
           formControlName="amount"
           autocomplete="off"
-          aria-describedby="transaction-amount-currency transaction-amount-error"
+          [readonly]="amountLockedBy() !== null"
+          aria-describedby="transaction-amount-currency transaction-amount-locked transaction-amount-error"
           [attr.aria-invalid]="
             form.controls.amount.invalid && form.controls.amount.touched ? 'true' : null
           "
@@ -79,6 +80,11 @@
         @if (currency()) {
           <p class="field-hint" id="transaction-amount-currency">
             {{ 'transactions.amountHint' | t: { currency: currency() } }}
+          </p>
+        }
+        @if (amountLockedBy(); as debt) {
+          <p class="field-hint" id="transaction-amount-locked">
+            {{ 'transactions.amountLockedByDebt' | t: { debt } }}
           </p>
         }
         <app-field-error [control]="form.controls.amount" errorId="transaction-amount-error" />

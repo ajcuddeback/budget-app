@@ -82,6 +82,12 @@ that out, the payment is only written down against the debt and no account chang
    to record the payment against the debt alone. The account is then only remembered, so that a
    real charge can be matched to this payment later.
 
+   If the debt has a bill, a payment taken out of an account also marks that bill paid for the
+   month, so you don't pay it twice from **Bills**. The window says which date: *This also marks
+   its bill paid for Aug 5, 2026.* When the bill is due more than once that month, such as a
+   weekly bill, choose the date this payment was for in **Which bill date did this pay?**, or leave
+   it on **None of them**.
+
 8. Add a **Note** if you want one.
 
    ![The Note box circled, with the split line underneath it and Record it and Cancel at the foot of the window.](../images/log-a-debt-payment--note.png)
@@ -93,7 +99,7 @@ that out, the payment is only written down against the debt and no account chang
    The banner gives you the same split you saw in step 4, and the balance now. The payment appears
    at the top of **Payment history**, on the **Payments** tab, and the balance on the page has
    already changed to match. If you took the payment out of an account, that account's balance
-   has gone down too.
+   has gone down too. If you remove the payment later, its bill goes back to unpaid.
 
 ## What you'll see
 

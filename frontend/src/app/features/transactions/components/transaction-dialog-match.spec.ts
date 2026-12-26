@@ -120,4 +120,27 @@ describe('TransactionDialogComponent, Match to a bill or debt (#170)', () => {
   it('is not offered on money in', async () => {
     expect(offered(await render({ ...ROW, amount: '500.0000' }))).toBe(false);
   });
+
+  it('locks the amount of a row a debt payment only names, and says where to change it (#176)', async () => {
+    const fixture = await render({
+      ...ROW,
+      debtPayment: { debtId: 'd1', name: 'Car loan', paymentId: 'p9', recordedTransaction: false },
+    });
+    const root = fixture.nativeElement as HTMLElement;
+
+    expect(root.querySelector<HTMLInputElement>('#transaction-amount')!.readOnly).toBe(true);
+    expect(root.textContent).toContain('A payment on Car loan counts this.');
+  });
+
+  it('leaves the amount of a row a debt payment recorded editable: the payment follows it', async () => {
+    const fixture = await render({
+      ...ROW,
+      debtPayment: { debtId: 'd1', name: 'Car loan', paymentId: 'p9', recordedTransaction: true },
+    });
+
+    const amount = (fixture.nativeElement as HTMLElement).querySelector<HTMLInputElement>(
+      '#transaction-amount',
+    )!;
+    expect(amount.readOnly).toBe(false);
+  });
 });

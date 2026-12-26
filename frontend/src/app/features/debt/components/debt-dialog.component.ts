@@ -107,9 +107,17 @@ export class DebtDialogComponent {
   /** Whether the rate was already worked out by the solver, which changes what releasing means. */
   protected readonly rateAlreadySolved = computed(() => this.debt()?.aprSource === 'SOLVED');
 
-  protected readonly openAccounts = computed(() =>
-    this.accounts().filter((account) => !account.archived),
-  );
+  /**
+   * Only a card holds a debt (#176): net worth counts a card's balance in place of the debt held at
+   * it, so a loan "held at" checking would drop out of net worth. A debt held elsewhere before keeps
+   * its account listed, so editing it changes nothing it does not mean to.
+   */
+  protected readonly openAccounts = computed(() => {
+    const held = this.debt()?.accountId ?? null;
+    return this.accounts().filter(
+      (account) => !account.archived && (isCard(account) || account.id === held),
+    );
+  });
 
   readonly form = this.fb.group({
     name: ['', [Validators.required, Validators.maxLength(NAME_MAX_LENGTH)]],
