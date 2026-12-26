@@ -435,13 +435,15 @@ void main() {
       expect(find.text('That is more than is left of the planned extra.'), findsOneWidget);
     });
 
-    testWidgets('is hidden from a VIEWER and from a card read from its ledger', (tester) async {
+    testWidgets('is hidden from a VIEWER', (tester) async {
       final viewer = await payments(tester, state: 'viewer', who: 'viewer');
       expect(find.text('Pay extra', skipOffstage: false), findsNothing);
       expect(viewer.writes, isEmpty);
     });
 
-    testWidgets("is not on a debt read from its card's ledger", (tester) async {
+    testWidgets("on a debt read from its card's ledger is Pay extra, never Log a payment (#172)", (
+      tester,
+    ) async {
       final p = await Plans.open(
         tester,
         file: 'debt',
@@ -463,7 +465,8 @@ void main() {
       );
       await tapVisible(tester, below(tester, find.text('Open'), 'RUNG 1'));
 
-      expect(find.text('Pay extra'), findsNothing);
+      // Pay extra opens Pay a card for the card (#172); a card is never logged as a debt payment.
+      expect(find.text('Pay extra'), findsOneWidget);
       expect(find.text('Log a payment'), findsNothing);
       expect(p.writes, isEmpty);
     });

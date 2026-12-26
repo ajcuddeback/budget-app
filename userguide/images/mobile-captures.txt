@@ -89,3 +89,4 @@ match-bills-to-your-bank-statement phone-home home-bill-marks The app's Home: th
 match-bills-to-your-bank-statement phone-needs-you check-in-bill-question A bill question in the app's check-in: Metro Power, $142.10 on Aug 3, 2026, usually $60.00 to $80.00, with Mark paid and Not this bill.
 how-card-payments-and-transfers-are-matched phone bank-pairs-needs-you Banks in the app, with Matched from your bank and Undo above Needs you.
 how-card-payments-and-transfers-are-matched phone-home bank-pairs-home Home in the app, with the line Budget Owl matched 1 thing from your bank.
+pay-a-card phone-planned-extra pay-a-card-planned-extra The Pay a card screen in the app for the Travel Card, with Counts toward August 2026's planned extra ticked, a note that $200.00 of the $200.00 planned is unpaid, and How much of this payment counts toward it set to 200.
