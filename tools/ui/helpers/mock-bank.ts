@@ -117,6 +117,7 @@ export const BANK_PAIRS = {
 export type BankCall = { method: string; path: string; body?: unknown };
 
 const AT = '2026-08-20T06:00:00Z';
+const NEXT_CHECK = '2026-08-20T12:00:00Z';
 
 const link = (id: string, accountId: string, bankAccountName: string, balance: string) => ({
   id,
@@ -304,6 +305,8 @@ export async function mockBank(page: Page, options: BankOptions = {}): Promise<B
     mine: true,
     lastSyncAt: links.length ? AT : null,
     lastSuccessAt: links.length ? AT : null,
+    // Six hours after the last try (#174, rule 33b); none with nothing linked.
+    nextCheckAt: links.length ? NEXT_CHECK : null,
     messages: [] as string[],
     openQuestions: questions.length,
     links,
@@ -384,6 +387,7 @@ export async function mockBank(page: Page, options: BankOptions = {}): Promise<B
           difference: differs ? '30.0000' : '0.0000',
           openQuestions: checking ? questions.length : 0,
           lastSyncedAt: AT,
+          checkFailing: false,
         },
       };
     });

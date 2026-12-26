@@ -78,6 +78,8 @@ export interface Asset {
   unpricedPositions?: number | null;
   /** An investment a bank connection values; `null` for anything else. */
   bankLinked?: boolean | null;
+  /** For a bank-valued investment, when its bank was last reached (#174); absent otherwise. */
+  bankCheck?: BankCheck | null;
   /**
    * The automatic estimate adding entries to it: `HOUSE_PRICE_INDEX` for a home that follows the
    * index (#150), `DEPRECIATION` for a car on its curve (#151). Absent from a server a release behind.
@@ -103,6 +105,12 @@ export interface HomeIndex {
 }
 
 /** `GET /api/house-price-index`: whether it is on, and the areas a home may follow. */
+/** When Budget Owl last reached the bank behind a figure, and whether it is failing to now. */
+export interface BankCheck {
+  checkedAt: string | null;
+  failing: boolean;
+}
+
 export interface HousePriceIndex {
   enabled: boolean;
   source: string;

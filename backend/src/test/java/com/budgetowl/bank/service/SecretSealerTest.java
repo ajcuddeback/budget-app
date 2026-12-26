@@ -43,6 +43,29 @@ class SecretSealerTest {
     }
 
     @Test
+    void canOpenSaysWhetherItOpensAndNothingMore() {
+        SealedSecret sealed = sealer.seal(SECRET, CONTEXT);
+        byte[] ciphertext = sealed.ciphertext();
+        ciphertext[0] ^= 1;
+
+        assertThat(sealer.canOpen(sealed, CONTEXT)).isTrue();
+        assertThat(SecretSealer.fromBase64(KEY_B, "").canOpen(sealed, CONTEXT)).isFalse();
+        assertThat(
+                        sealer.canOpen(
+                                new SealedSecret(ciphertext, sealed.nonce(), sealed.keyId()),
+                                CONTEXT))
+                .isFalse();
+        assertThat(
+                        sealer.canOpen(
+                                sealed,
+                                new SecretContext(
+                                        ProviderId.SIMPLEFIN,
+                                        UUID.randomUUID(),
+                                        CONTEXT.householdId())))
+                .isFalse();
+    }
+
+    @Test
     void drawsAFreshNonceEveryTime() {
         SealedSecret first = sealer.seal(SECRET, CONTEXT);
         SealedSecret second = sealer.seal(SECRET, CONTEXT);

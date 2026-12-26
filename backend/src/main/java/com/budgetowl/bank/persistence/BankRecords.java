@@ -3,6 +3,7 @@ package com.budgetowl.bank.persistence;
 import java.sql.Timestamp;
 import java.time.Instant;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
@@ -248,7 +249,25 @@ public class BankRecords {
 
     // ------------------------------------------------------------------------ the instance
 
-    /** This database's marker, made on first use (and again after a restore, which loses it). */
+    /**
+     * This database's restore marker as it is stored, or none. Only reads, so a check of a
+     * connection's state may call it inside a read-only transaction (#174); a check never makes
+     * one. None means no connection has been made, reconnected or resumed since this database was
+     * created or restored (a backup leaves the marker out), and every connection then reads as
+     * suspended by a restore (rule 4b).
+     */
+    public Optional<UUID> storedRestoreMarker() {
+        return jdbc
+                .queryForList("SELECT marker FROM instance_restore_marker WHERE id = 1", UUID.class)
+                .stream()
+                .findFirst();
+    }
+
+    /**
+     * This database's restore marker, made if there is none: by connect, reconnect or resume, which
+     * stamp it on the connection; never by a check. A restore loses it (a backup leaves it out), so
+     * a restored database makes a new one and every older connection stops matching.
+     */
     public UUID restoreMarker() {
         jdbc.update(
                 "INSERT INTO instance_restore_marker (id, marker) VALUES (1, ?)"

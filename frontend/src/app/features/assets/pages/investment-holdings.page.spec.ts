@@ -218,15 +218,51 @@ describe('InvestmentHoldingsPage', () => {
     expect(investments.holdings).toHaveBeenCalledWith('ast-0005', '1m');
   });
 
-  it('says a bank sets the value of a linked investment, and that no money moved', async () => {
+  it('says a bank sets the value of a linked investment, and the day of its figure', async () => {
     const fixture = await render({
       asset: { ...BROKERAGE, valuation: 'MANUAL', valueSource: 'BANK', valueAsOf: '2026-08-19' },
       holdings: { ...HOLDINGS, bankLinked: true },
     });
 
-    expect(text(fixture)).toContain('From your bank on Aug 19, 2026');
-    expect(text(fixture)).toContain('no money moved');
+    expect(text(fixture)).toContain("Your bank's latest figure is from Aug 19, 2026");
+    expect(text(fixture)).not.toContain('no money moved');
     expect(root(fixture).querySelector('[data-testid="bank-note"]')).not.toBeNull();
+  });
+
+  it('says when the bank was last reached apart from the day of its figure (#174)', async () => {
+    const fixture = await render({
+      asset: {
+        ...BROKERAGE,
+        valuation: 'MANUAL',
+        valueSource: 'BANK',
+        valueAsOf: '2026-08-19',
+        bankCheck: { checkedAt: '2026-08-20T15:12:00Z', failing: false },
+      },
+      holdings: { ...HOLDINGS, bankLinked: true },
+    });
+
+    const lines = [...root(fixture).querySelectorAll('[data-testid="invest-source"]')].map((line) =>
+      line.textContent?.trim(),
+    );
+    expect(lines).toHaveLength(2);
+    expect(lines[0]).toBe("Your bank's latest figure is from Aug 19, 2026");
+    expect(lines[1]).toMatch(/^Checked with your bank on Aug 20, 2026 at /);
+  });
+
+  it('says plainly when the bank behind the value cannot be reached (#174)', async () => {
+    const fixture = await render({
+      asset: {
+        ...BROKERAGE,
+        valuation: 'MANUAL',
+        valueSource: 'BANK',
+        valueAsOf: '2026-08-19',
+        bankCheck: { checkedAt: '2026-08-19T15:12:00Z', failing: true },
+      },
+      holdings: { ...HOLDINGS, bankLinked: true },
+    });
+
+    expect(text(fixture)).toContain("Couldn't reach your bank since Aug 19, 2026");
+    expect(text(fixture)).not.toContain('Checked with your bank');
   });
 
   it('asks for another range and reads every figure again', async () => {

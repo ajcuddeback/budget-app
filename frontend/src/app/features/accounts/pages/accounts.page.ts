@@ -130,6 +130,8 @@ export class AccountsPage {
   protected readonly active = computed(() => this.accounts().filter((a) => !a.archived));
   protected readonly archived = computed(() => this.accounts().filter((a) => a.archived));
   protected readonly activeGroups = computed(() => groupByCurrency(this.active()));
+  /** Any account is linked to a bank, so the others say they are kept by hand (#174). */
+  protected readonly bankInUse = computed(() => this.accounts().some((account) => !!account.bank));
   protected readonly archivedGroups = computed(() => groupByCurrency(this.archived()));
 
   /**

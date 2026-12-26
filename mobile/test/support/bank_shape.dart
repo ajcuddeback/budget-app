@@ -45,6 +45,8 @@ Map<String, Object?> connection({
   String? syncNowAllowedAt,
   List<Map<String, Object?>>? investments,
   Map<String, Object?>? lastFailure,
+  // Six hours after the last try (#174); null sends none, as a server a release behind does.
+  String? nextCheckAt = '2026-08-20T16:00:00Z',
 }) => {
   'id': connectionId,
   'status': status,
@@ -59,6 +61,7 @@ Map<String, Object?> connection({
   'syncNowBlockedReason': syncNowBlockedReason,
   'investments': ?investments,
   'lastFailure': ?lastFailure,
+  'nextCheckAt': ?nextCheckAt,
 };
 
 const brokerageKey = 'cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc';
@@ -208,6 +211,9 @@ Object? withBankOnChecking(
   Object? body, {
   String difference = '46.6000',
   int open = 0,
+  String asOfDate = '2026-08-20',
+  String lastSyncedAt = '2026-08-20T10:00:00Z',
+  bool checkFailing = false,
 }) {
   if (path != '/api/accounts' || body is! Map) return null;
   final page = body as JsonMap;
@@ -221,11 +227,12 @@ Object? withBankOnChecking(
             'bank': {
               'balance': '3650.0000',
               'asOf': '2026-08-20T09:00:00Z',
-              'asOfDate': '2026-08-20',
+              'asOfDate': asOfDate,
               'ledgerBalance': '3603.4000',
               'difference': difference,
               'openQuestions': open,
-              'lastSyncedAt': '2026-08-20T10:00:00Z',
+              'lastSyncedAt': lastSyncedAt,
+              'checkFailing': checkFailing,
             },
           }
         else

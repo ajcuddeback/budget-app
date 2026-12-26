@@ -1471,6 +1471,11 @@ identically**.
   (#165, [bank-connections.md](bank-connections.md) rule 32b, ADR-0078). Each sync anchors the
   bank's figure for its day through the same step as Confirm balance (a correction row when it
   disagrees). Shown as *"Updated from your bank on {date}"*.
+- **Kept by hand (#174).** Any other debt not held at a card says, under *Balance now* on both
+  clients: *"Kept by you, not your bank. Log each payment, or mark its bill paid."* with **Log a
+  payment** beside it for a writer, or, for an estimate, *"An estimate, kept by you. Confirm it from
+  a statement to keep it current."* above the Confirm button it already has. A label only: nothing
+  about how a balance is kept changes ([ux-clarity.md](../guides/ux-clarity.md) rule 6).
 
 Estimation rules: never estimate past today; never estimate a month in which a payment is logged;
 estimate whole months only, from the anchor date; and apply the same interest formula as everything

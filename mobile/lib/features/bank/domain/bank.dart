@@ -76,6 +76,7 @@ final class BankConnection {
     this.investments = const [],
     this.lastFailure,
     this.loans = const [],
+    this.nextCheckAt,
   });
 
   factory BankConnection.fromJson(JsonMap json) => BankConnection(
@@ -94,6 +95,8 @@ final class BankConnection {
     openQuestions: json.integer('openQuestions'),
     syncNowAllowedAt: _instant(json, 'syncNowAllowedAt'),
     syncNowBlockedReason: json.stringOrNull('syncNowBlockedReason'),
+    // A server a release behind sends none (#174).
+    nextCheckAt: _instant(json, 'nextCheckAt'),
     // A server a release behind sends none (#99).
     investments: json['investments'] == null
         ? const []
@@ -135,6 +138,9 @@ final class BankConnection {
   /// `connections-not-configured`, or null.
   final String? syncNowBlockedReason;
   final DateTime? syncNowAllowedAt;
+
+  /// When the schedule next tries it (#174); null when it will not, or from an older server.
+  final DateTime? nextCheckAt;
 }
 
 /// `bank_loan_links` (#165): a loan at the bank kept as a debt. [bankBalance] is what is owed.

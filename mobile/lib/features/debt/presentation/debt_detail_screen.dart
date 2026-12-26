@@ -504,7 +504,16 @@ class _DetailBody extends ConsumerWidget {
                 ),
                 // Kept by a loan at the bank (#165, bank-connections.md rule 32b): one line.
                 if (debt.balanceSource == 'LINKED_STATEMENT')
-                  CardNote(context.said(balanceLineOf(debt, f))),
+                  CardNote(context.said(balanceLineOf(debt, f)))
+                else if (!debt.balanceFromAccount) ...[
+                  // Kept by hand: say so, and what keeps it current (#174).
+                  CardNote(debt.estimated ? l.debt_byHand_estimate : l.debt_byHand),
+                  if (!debt.estimated && canWrite)
+                    Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: TextButton(onPressed: onLog, child: Text(l.debt_detail_logPayment)),
+                    ),
+                ],
                 const SizedBox(height: SpaceTokens.s2),
                 switch (progressOf(debt, f)) {
                   final Said progress => Sentence(context.said(progress)),

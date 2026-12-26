@@ -142,6 +142,16 @@
                   'debt.balanceSource.LINKED_STATEMENT' | t: { date: (one.balanceAsOf | dateOnly) }
                 }}
               </p>
+            } @else if (!fromCard()) {
+              <!-- Kept by hand: say so, and what keeps it current (#174). -->
+              <p class="card-note by-hand" data-testid="debt-by-hand">
+                {{ (estimated() ? 'debt.byHand.estimate' : 'debt.byHand') | t }}
+                @if (!estimated() && canWrite()) {
+                  <button type="button" class="btn btn-secondary btn-small" (click)="openLog()">
+                    {{ 'debt.detail.logPayment' | t }}
+                  </button>
+                }
+              </p>
             }
             @if (progress(); as said) {
               <p class="progress">{{ said.key | t: said.params }}</p>

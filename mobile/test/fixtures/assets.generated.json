@@ -4309,6 +4309,7 @@
         "positionCount" : null,
         "unpricedPositions" : null,
         "bankLinked" : null,
+        "bankCheck" : null,
         "estimate" : null,
         "homeIndex" : null,
         "vehicle" : null
@@ -4348,6 +4349,7 @@
         "positionCount" : null,
         "unpricedPositions" : null,
         "bankLinked" : null,
+        "bankCheck" : null,
         "estimate" : null,
         "homeIndex" : null,
         "vehicle" : null
@@ -4383,6 +4385,7 @@
         "positionCount" : null,
         "unpricedPositions" : null,
         "bankLinked" : null,
+        "bankCheck" : null,
         "estimate" : null,
         "homeIndex" : null,
         "vehicle" : {
@@ -9161,6 +9164,7 @@
         "positionCount" : null,
         "unpricedPositions" : null,
         "bankLinked" : null,
+        "bankCheck" : null,
         "estimate" : null,
         "homeIndex" : null,
         "vehicle" : {
@@ -12907,6 +12911,7 @@
         "positionCount" : null,
         "unpricedPositions" : null,
         "bankLinked" : null,
+        "bankCheck" : null,
         "estimate" : null,
         "homeIndex" : null,
         "vehicle" : null
@@ -12946,6 +12951,7 @@
         "positionCount" : null,
         "unpricedPositions" : null,
         "bankLinked" : null,
+        "bankCheck" : null,
         "estimate" : null,
         "homeIndex" : null,
         "vehicle" : null
@@ -12981,6 +12987,7 @@
         "positionCount" : null,
         "unpricedPositions" : null,
         "bankLinked" : null,
+        "bankCheck" : null,
         "estimate" : null,
         "homeIndex" : null,
         "vehicle" : {
@@ -13357,6 +13364,7 @@
       "positionCount" : null,
       "unpricedPositions" : null,
       "bankLinked" : null,
+      "bankCheck" : null,
       "estimate" : null,
       "homeIndex" : null,
       "vehicle" : null
@@ -17084,6 +17092,7 @@
         "positionCount" : null,
         "unpricedPositions" : null,
         "bankLinked" : null,
+        "bankCheck" : null,
         "estimate" : null,
         "homeIndex" : null,
         "vehicle" : null
@@ -17119,6 +17128,7 @@
         "positionCount" : null,
         "unpricedPositions" : null,
         "bankLinked" : null,
+        "bankCheck" : null,
         "estimate" : null,
         "homeIndex" : null,
         "vehicle" : null
@@ -17158,6 +17168,7 @@
         "positionCount" : null,
         "unpricedPositions" : null,
         "bankLinked" : null,
+        "bankCheck" : null,
         "estimate" : null,
         "homeIndex" : null,
         "vehicle" : null
@@ -17193,6 +17204,7 @@
         "positionCount" : null,
         "unpricedPositions" : null,
         "bankLinked" : null,
+        "bankCheck" : null,
         "estimate" : null,
         "homeIndex" : null,
         "vehicle" : {
@@ -21224,6 +21236,7 @@
         "positionCount" : null,
         "unpricedPositions" : null,
         "bankLinked" : null,
+        "bankCheck" : null,
         "estimate" : null,
         "homeIndex" : null,
         "vehicle" : null
@@ -21259,6 +21272,7 @@
         "positionCount" : null,
         "unpricedPositions" : null,
         "bankLinked" : null,
+        "bankCheck" : null,
         "estimate" : null,
         "homeIndex" : null,
         "vehicle" : null
@@ -21298,6 +21312,7 @@
         "positionCount" : null,
         "unpricedPositions" : null,
         "bankLinked" : null,
+        "bankCheck" : null,
         "estimate" : null,
         "homeIndex" : null,
         "vehicle" : null
@@ -21333,6 +21348,7 @@
         "positionCount" : null,
         "unpricedPositions" : null,
         "bankLinked" : null,
+        "bankCheck" : null,
         "estimate" : null,
         "homeIndex" : null,
         "vehicle" : {
@@ -21703,6 +21719,7 @@
       "positionCount" : null,
       "unpricedPositions" : null,
       "bankLinked" : null,
+      "bankCheck" : null,
       "estimate" : null,
       "homeIndex" : null,
       "vehicle" : null
@@ -25430,6 +25447,7 @@
         "positionCount" : null,
         "unpricedPositions" : null,
         "bankLinked" : null,
+        "bankCheck" : null,
         "estimate" : null,
         "homeIndex" : null,
         "vehicle" : null
@@ -25465,6 +25483,7 @@
         "positionCount" : null,
         "unpricedPositions" : null,
         "bankLinked" : null,
+        "bankCheck" : null,
         "estimate" : null,
         "homeIndex" : null,
         "vehicle" : null
@@ -25504,6 +25523,7 @@
         "positionCount" : null,
         "unpricedPositions" : null,
         "bankLinked" : null,
+        "bankCheck" : null,
         "estimate" : null,
         "homeIndex" : null,
         "vehicle" : null
@@ -25539,6 +25559,7 @@
         "positionCount" : null,
         "unpricedPositions" : null,
         "bankLinked" : null,
+        "bankCheck" : null,
         "estimate" : null,
         "homeIndex" : null,
         "vehicle" : {
@@ -29601,6 +29622,7 @@
         "positionCount" : null,
         "unpricedPositions" : null,
         "bankLinked" : null,
+        "bankCheck" : null,
         "estimate" : null,
         "homeIndex" : null,
         "vehicle" : null
@@ -29640,6 +29662,7 @@
         "positionCount" : null,
         "unpricedPositions" : null,
         "bankLinked" : null,
+        "bankCheck" : null,
         "estimate" : null,
         "homeIndex" : null,
         "vehicle" : null
@@ -29675,6 +29698,7 @@
         "positionCount" : null,
         "unpricedPositions" : null,
         "bankLinked" : null,
+        "bankCheck" : null,
         "estimate" : null,
         "homeIndex" : null,
         "vehicle" : {

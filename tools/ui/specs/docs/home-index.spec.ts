@@ -39,21 +39,24 @@ test('@doc a home following house prices', async ({ page, doc }) => {
   await mockApi(page, { session: 'owner', withHome: true, homeIndex: 'on' });
 
   await page.goto('/assets?tab=property');
-  const edit = page.getByRole('button', { name: /Edit\s+Maple Street house/ });
-  await expect(edit).toBeVisible();
+  const prompt = page.getByRole('button', {
+    name: /Follow house prices in your area\s+Maple Street house/,
+  });
+  await expect(prompt).toBeVisible();
   await doc.capture(
     'before',
-    'The Property tab with the Maple Street house at $372,000.00, updated June 2025, and its Edit button.',
-    { highlight: edit, step: 1 },
+    'The Property tab with the Maple Street house at $372,000.00, updated June 2025, and the line Follow house prices in your area under it.',
+    { highlight: prompt, step: 1 },
   );
 
-  await edit.click();
+  await prompt.click();
   const dialog = page.getByRole('dialog', { name: 'Edit asset' });
-  await dialog.getByLabel('Follow house prices in your area').check();
+  await expect(dialog.getByLabel('Follow house prices in your area')).toBeChecked();
+  await expect(dialog).toContainText('Your address isn’t needed or sent.');
   await dialog.getByLabel('Place').selectOption({ label: 'Ohio' });
   await doc.capture(
     'form',
-    'Edit asset with Follow house prices in your area ticked, Area set to State and Place set to Ohio, below the value $372,000 and its date.',
+    'Edit asset with Follow house prices in your area ticked, the note that your address isn’t needed or sent, Area set to State and Place set to Ohio.',
     { focus: dialog },
   );
 

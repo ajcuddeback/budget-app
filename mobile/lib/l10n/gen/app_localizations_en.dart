@@ -1569,6 +1569,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get assets_index_legend => 'House price index';
 
   @override
+  String get assets_index_noAddress =>
+      'Uses your state or city’s prices. Your address isn’t needed or sent.';
+
+  @override
   String get assets_index_notYet =>
       'Your server hasn’t downloaded the index yet. Try again in a few minutes.';
 
@@ -1731,11 +1735,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String assets_invest_feedOn(String host) {
     return 'Closing prices come from $host, as your administrator allowed.';
-  }
-
-  @override
-  String assets_invest_fromBank(String date) {
-    return 'From your bank on $date. This is what it’s worth; no money moved.';
   }
 
   @override
@@ -2306,6 +2305,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get assets_vehicle_condition_used => 'Used';
 
   @override
+  String get assets_vehicle_detailsLink => 'Edit car details: VIN, price paid, estimate';
+
+  @override
   String get assets_vehicle_edit => 'Edit details';
 
   @override
@@ -2396,6 +2398,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get assets_vehicle_notEstimated => 'Not estimated. Its value is what you enter.';
 
   @override
+  String get assets_vehicle_prompt => 'Estimate its value from what you paid';
+
+  @override
   String get assets_vehicle_save => 'Save details';
 
   @override
@@ -2469,6 +2474,35 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bank_back => 'Back to bank connections';
+
+  @override
+  String get bank_byHand => 'Not connected to your bank. Add its transactions yourself.';
+
+  @override
+  String bank_check_failing(String date) {
+    return 'Couldn\'t reach your bank since $date. See Bank connections.';
+  }
+
+  @override
+  String get bank_check_failingNever => 'Couldn\'t reach your bank yet. See Bank connections.';
+
+  @override
+  String bank_check_figure(String date) {
+    return 'Your bank\'s latest figure is from $date';
+  }
+
+  @override
+  String get bank_check_never => 'Not checked with your bank yet';
+
+  @override
+  String bank_check_on(String date, String time) {
+    return 'Checked with your bank on $date at $time';
+  }
+
+  @override
+  String bank_check_today(String time) {
+    return 'Checked with your bank today at $time';
+  }
 
   @override
   String get bank_connect => 'Connect';
@@ -2747,11 +2781,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bank_lastFailure_unknown => 'Last attempt failed.';
 
   @override
-  String bank_lastSynced(String whenValue) {
-    return 'Last synced $whenValue';
-  }
-
-  @override
   String get bank_lede => 'Bring in bank transactions automatically. Read-only.';
 
   @override
@@ -2975,6 +3004,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bank_neverSynced => 'Not synced yet';
 
   @override
+  String bank_next_on(String date, String time) {
+    return 'Next check about $date at $time';
+  }
+
+  @override
+  String bank_next_today(String time) {
+    return 'Next check about $time';
+  }
+
+  @override
   String get bank_noLinks => 'No accounts linked yet.';
 
   @override
@@ -3010,15 +3049,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bank_note_correct => 'Use the bank\'s balance';
 
   @override
-  String get bank_note_neverSynced => 'Not synced yet';
-
-  @override
   String get bank_note_questions => 'Bank transactions need an answer';
-
-  @override
-  String bank_note_synced(String whenValue) {
-    return 'Synced $whenValue';
-  }
 
   @override
   String get bank_notice_accept => 'I understand';
@@ -6798,6 +6829,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String debt_bothDatesRollOver(String own, String plan, String from) {
     return 'Gone by $own on its own payment · $plan in your plan (roll-over from $from)';
   }
+
+  @override
+  String get debt_byHand => 'Kept by you, not your bank. Log each payment, or mark its bill paid.';
+
+  @override
+  String get debt_byHand_estimate =>
+      'An estimate, kept by you. Confirm it from a statement to keep it current.';
 
   @override
   String debt_card_debtFree(String month) {
