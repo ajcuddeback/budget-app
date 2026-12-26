@@ -88,6 +88,11 @@ same change. The required set is:
 `CodeQL (actions)`
 
 Adding a job means adding it to the ruleset too, or it runs and nobody is required to care.
+`Backend`, `UI validation` and `Mobile` are aggregates since ADR-0084: their suites run in shard
+jobs (`Backend ITs (1/4)` and so on), which are deliberately **not** in the ruleset, and the
+aggregate fails unless every shard succeeded and every test ran exactly once. Changing the shard
+count needs no ruleset change; `tools/workflow-check.sh` refuses an aggregate that could pass by
+being skipped.
 `Mobile` (the phone app's gate: `tools/verify.sh mobile` on a pinned Flutter release, Android
 debug APK included) was added to `ci.yml` on 2026-11-28 and is **not yet in the ruleset**; the
 repository owner adds it there, then moves it into the list above.

@@ -1762,3 +1762,34 @@ container in `PostgresTestBase`. With Postgres's default `max_connections=100`, 
 new context then (the bank ITs and `ApplicationIT`), not in the tests that caused it. The container
 now starts with `max_connections=400`, room for the 32 contexts the cache holds. A new test that
 needs its own context should also keep its pool small (`spring.datasource.hikari.maximum-pool-size`), as the bank tests do.
+
+## A skipped required check counts as passing
+
+GitHub treats a required status check whose job was **skipped** as satisfied. Splitting a suite
+into shards behind one required name (ADR-0084) invites exactly that: an aggregate with the default
+`if: success()` is skipped when a shard fails, and the pull request shows the required check as
+green. So `Backend`, `UI validation` and `Mobile` run `if: always()` and then fail unless every job
+they need finished as `success` (`node tools/ci/shards.mjs require-success`); `skipped` and
+`cancelled` fail too. `tools/workflow-check.sh` refuses an aggregate that drops either half.
+
+*Added 2026-12-26 — #171.*
+
+## JaCoCo skips, and the build passes, when there is nothing to measure
+
+`jacoco:check` with no `target/classes` or no execution data logs *"Skipping JaCoCo execution due
+to missing classes directory"* (or *"…execution data file"*) and exits 0: the coverage floor reads
+as met because nothing was measured. Data recorded against different class files is the same
+story with a warning: those classes count as uncovered. Neither happened while one `mvn verify`
+produced both; merging shards' data in another job makes both possible. `tools/verify.sh` runs the
+check through `jacoco_gate`, which fails on either message.
+
+*Added 2026-12-26 — #171.*
+
+## `flutter test --total-shards` splits the tests inside every file
+
+package:test shards by test, not by file: each shard loads every test file and runs a slice of
+each one's tests. Every shard therefore compiles and starts all 167 files. CI's mobile shards
+pass each shard its own list of files instead (`tools/ci/shards.mjs pick mobile`), and record what
+ran with `--file-reporter json:` so the Mobile job can prove each file ran exactly once.
+
+*Added 2026-12-26 — #171.*

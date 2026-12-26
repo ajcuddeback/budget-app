@@ -135,6 +135,8 @@ than digging through git history.
 tools/verify.sh              # full local gate: build, lint, test, both stacks
 tools/verify.sh backend      # backend only
 tools/verify.sh frontend     # frontend only
+tools/verify.sh changed      # FAST INNER LOOP, not the gate: only the tests the diff touches, with
+                             # why. CI runs everything; done still means plain tools/verify.sh passes
 tools/dev-up.sh              # start Postgres (docker) for local dev
 tools/ui-check.sh            # drive the running UI, screenshot it, check a11y
 tools/ui-check.sh --selfcheck  # prove the UI harness works with no app present

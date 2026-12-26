@@ -262,14 +262,90 @@ The distinction that matters: a stack that *does not exist yet* is a benign skip
 tooling that *should have been there* is a failure in CI. "A skip is not a pass" was printed
 advice for weeks before it was enforced — the enforcement is the point.
 
-CI additionally asserts Docker is present before running the gate, so a runner without it fails
-with a message naming the reason rather than quietly skipping the tests that matter most.
+CI additionally asserts Docker is present before running the integration tests, so a runner
+without it fails with a message naming the reason rather than quietly skipping the tests that
+matter most.
+
+## How CI splits the slow suites
+
+Three suites are too slow for one runner: the backend integration tests (about an hour in one
+JVM), the Flutter tests (half an hour) and the live UI run (25 minutes). CI runs each as a job of
+checks, four shards on four runners, and one aggregate job that keeps the name branch protection
+requires (ADR-0084):
+
+| Required check | Checks job (once) | Shards | The aggregate proves |
+|---|---|---|---|
+| `Backend` | `Backend checks`: format, compile, unit + architecture tests, SpotBugs, PMD | `Backend ITs (i/4)`, each with its own Testcontainers PostgreSQL | every IT class ran exactly once; the JaCoCo floor on unit + every shard's data, merged |
+| `UI validation` | `UI harness checks`: self-checks, user-guide check, the non-local refusal, the full test list | `UI tests (i/4)`, Playwright's own `--shard`, each with its own dev server | every Playwright test ran exactly once |
+| `Mobile` (not required yet) | `Mobile checks`: lockfile, format, tokens, strings, analyze, guards, APK | `Mobile tests (i/4)`, a quarter of the test files each | every test file ran exactly once; lib/core ≥ 80% on the merged lcov |
+
+What to know when you touch it:
+
+- **Nothing is skipped, and nothing can quietly stop running.** The aggregate checks what the
+  shards *report they ran*, not what they were asked to run: a class or file no shard ran, one two
+  shards ran, a failure, a shard with no coverage data, each fails it (`tools/ci/shards.mjs
+  check`; its `--selfcheck` proves each refusal, and runs in every `tools/verify.sh`).
+- **A skipped required check passes**, so every aggregate runs `if: always()` and fails unless
+  every job it needs *succeeded* (`tools/ci/shards.mjs require-success`). `tools/workflow-check.sh`
+  refuses an aggregate without either, and a secret in any job but the two that use one.
+- **Assignment needs no list.** `tools/ci/shards.mjs pick` weighs every unit found in the source
+  tree by `tools/ci/timings/<suite>.tsv`, or by the median there if it is new, and deals them
+  heaviest first to the lightest shard. A new IT class or test file lands in a shard by itself.
+  The timings only balance the shards; refresh them from a green run's artifacts when the shards
+  drift apart (the command is in the file's header).
+- **The shard count is the length of the job's `matrix.shard` list**, and nothing else names it.
+  Six backend shards would bring the slowest from about 16 minutes to about 11; `AuthorizationIT`
+  alone is 8.
+- **CI and a laptop run the same commands.** Every backend and mobile step is a part of a
+  `tools/verify.sh` stage: `--part checks`, `--part tests --shard I/N`, then `--merge`. Run without
+  them, a stage runs whole, as it always has: a laptop never shards and checks coverage directly.
+- Flutter's own `--total-shards` splits the tests *inside* each file, so every shard would still
+  compile and load all 167 files. The shards split by file instead (ADR-0084).
 
 ## Running
 
 ```bash
 tools/verify.sh              # everything — this is the gate
+tools/verify.sh changed      # a fast inner loop: only what the diff from origin/main touches
 mvn -f backend test          # backend unit + slice
 mvn -f backend verify        # + integration (needs Docker)
+mvn -f backend verify -DskipUnitTests -Dit.test=DebtIT,GoalIT    # named ITs only
+mvn -f backend verify -Dit.forks=3   # the ITs in 3 JVMs, each with its own PostgreSQL
 npm --prefix frontend test          # vitest
 ```
+
+### `tools/verify.sh changed` is an inner loop, not the gate
+
+It runs the tests the diff from the merge-base with `origin/main` touches (`--base REF` for
+another branch), and prints each one with the reason it was picked (`tools/changed.sh`):
+
+- **Backend:** every unit and architecture test (they take seconds), the ITs named after a changed
+  class or its feature or whose source names the class, and `AuthorizationIT`'s three route checks
+  (`listsEveryControllerEndpoint`, `everyListedEndpointReachesAController`, the 401 sweep over
+  every mapped route), which find an endpoint nobody listed wherever it was added.
+- **Mobile:** the checks but the APK, then the test files that import the changed feature, a
+  feature whose code imports it, or the whole app.
+- **Frontend:** lint, format, typecheck, the unit tests and the build; npm audit when the
+  lockfile changed. Not the live UI run: run `tools/ui-check.sh --serve` before calling a frontend
+  change done (non-negotiable 8).
+- **The whole stage** when a name cannot say which test cares: a migration, `pom.xml`,
+  `application.yml`, `config/`, `auth/`, `common/`, shared test support, `lib/core`, `pubspec`.
+- Always: the repository, docs and user-guide checks every run does, which include the workflow,
+  copy and changelog checks.
+
+It guesses from names, and a guess can miss a test the change breaks. CI runs everything on every
+pull request, and `tools/verify.sh` with no arguments is still what "done" means.
+
+### Several JVMs locally: `-Dit.forks`
+
+Each failsafe fork is its own JVM, so `PostgresTestBase` starts one container per fork, and the
+only file two ITs share (system health's backup record) is kept per fork
+(`${surefire.forkNumber}`). A fork never sees another's rows, and inside one the classes run one
+after another as before; a class that leaned on rows another left behind would already fail in
+CI's shards, which run a different mix in a different order. It costs about 2 GB of memory per
+fork. CI keeps one fork per shard: four
+runners already, and a timing-sensitive test is not worth making flakier on a busy runner.
+
+Testcontainers' container reuse is not used: it saves a container start of a few seconds, and a
+database left from another branch carries that branch's migrations, which Flyway then refuses or,
+worse, accepts.
