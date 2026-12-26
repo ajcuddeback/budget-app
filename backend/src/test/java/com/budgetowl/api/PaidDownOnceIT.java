@@ -1648,4 +1648,70 @@ class PaidDownOnceIT extends ApiTestBase {
         assertThat(paymentsFor(occurrence)).isEqualTo(1);
         assertThat(held(occurrence)).isFalse();
     }
+
+    @Test
+    void the_held_questions_answers_need_their_csrf_token() {
+        Loan loan = dueOnTheNineteenth();
+        UUID occurrence =
+                UUID.fromString(heldWithNothingToClaimIt(loan).get("occurrenceId").asString());
+        ApiClient forged = loan.owner().withoutCsrfToken();
+
+        ApiResponse record = forged.post("/api/bill-matches/held/" + occurrence + "/record", "{}");
+        ApiResponse leave = forged.post("/api/bill-matches/held/" + occurrence + "/leave", "{}");
+
+        assertThat(record.status()).isEqualTo(403);
+        assertThat(record.stringField("code")).isEqualTo("csrf-token-required");
+        assertThat(leave.status()).isEqualTo(403);
+        assertThat(leave.stringField("code")).isEqualTo("csrf-token-required");
+        assertThat(payments(loan)).isZero();
+        assertThat(held(occurrence)).isTrue();
+        assertThat(heldAsks(loan)).as("still asked").hasSize(1);
+    }
+
+    @Test
+    void the_held_questions_record_racing_a_hand_payment_on_its_date_pays_the_debt_down_once()
+            throws Exception {
+        Loan loan = dueOnTheNineteenth();
+        BigDecimal opening = balance(loan);
+        String record =
+                "/api/bill-matches/held/"
+                        + heldWithNothingToClaimIt(loan).get("occurrenceId").asString()
+                        + "/record";
+        ExecutorService pool = Executors.newFixedThreadPool(2);
+        ApiResponse recorded;
+        ApiResponse typed;
+        try (Connection gate = jdbc.getDataSource().getConnection()) {
+            gate.setAutoCommit(false);
+            holdRow(gate, "debts", loan.debt());
+            // Both wait for the debt's lock: Record holding the bank's row, the hand payment not.
+            Future<ApiResponse> recording = pool.submit(() -> home.owner().post(record, "{}"));
+            Future<ApiResponse> byHandToo =
+                    pool.submit(
+                            () ->
+                                    home.member()
+                                            .post(
+                                                    "/api/debts/" + loan.debt() + "/payments",
+                                                    "{\"paidDate\":\"%s\",\"amount\":\"300.00\"}"
+                                                            .formatted(NINETEENTH)));
+            awaitBackendsBlockedBy(gate, 2);
+            gate.commit();
+            recorded = recording.get(30, TimeUnit.SECONDS);
+            typed = byHandToo.get(30, TimeUnit.SECONDS);
+        } finally {
+            pool.shutdownNow();
+        }
+
+        if (recorded.status() == 200) {
+            // Record won: the hand payment is M1's question, not a second pay-down.
+            assertThat(typed.status()).as(typed.body()).isEqualTo(409);
+            assertThat(typed.stringField("code")).isEqualTo("debt-already-paid-this-month");
+        } else {
+            // The hand payment won and claims the date: the held question is no longer asked.
+            assertThat(typed.status()).as(typed.body()).isEqualTo(201);
+            assertThat(recorded.status()).as(recorded.body()).isEqualTo(409);
+        }
+        assertThat(payments(loan)).as("one of them, never both").isEqualTo(1);
+        assertThat(balance(loan)).isLessThan(opening);
+        assertThat(heldAsks(loan)).isEmpty();
+    }
 }
