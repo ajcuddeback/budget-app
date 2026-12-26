@@ -205,12 +205,14 @@ public class CheckInSources {
                 .toList();
     }
 
-    /** A payment already logged on the debt that month, for the prompt to say so (#113). */
+    /**
+     * A payment logged by hand that claims this bill date, for the prompt to say so (#113; keyed on
+     * the date it pays, BillClaims, not its calendar month).
+     */
     @Transactional(readOnly = true)
     public Optional<CheckInViews.LoggedPayment> loggedOnDebt(
-            UUID actorId, DebtView debt, YearMonth month) {
-        return payments.loggedOutsideBills(
-                        actorId, debt.id(), java.util.Currency.getInstance(debt.currency()), month)
+            UUID actorId, DebtView debt, LocalDate dueDate) {
+        return payments.handPaymentFor(actorId, debt.id(), dueDate)
                 .map(logged -> new CheckInViews.LoggedPayment(logged.amount(), logged.date()));
     }
 

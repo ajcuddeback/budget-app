@@ -9,10 +9,10 @@ import com.budgetowl.debt.domain.Debt;
 import com.budgetowl.debt.domain.DebtKind;
 import com.budgetowl.debt.persistence.DebtPaymentRepository;
 import com.budgetowl.debt.persistence.DebtRepository;
+import com.budgetowl.debt.service.BillClaims;
 import com.budgetowl.debt.service.DebtBox;
 import com.budgetowl.planlink.service.PlanLinkViews.ExistingPayment;
 import java.time.LocalDate;
-import java.time.YearMonth;
 import java.util.Currency;
 import java.util.List;
 import java.util.Optional;
@@ -34,13 +34,16 @@ class PlanLinkDebts {
     private final DebtPaymentRepository payments;
     private final AccountRepository accounts;
     private final DebtBox box;
+    private final BillClaims claims;
 
     PlanLinkDebts(
             DebtRepository debts,
             BillOccurrenceRepository occurrences,
             DebtPaymentRepository payments,
             AccountRepository accounts,
-            DebtBox box) {
+            DebtBox box,
+            BillClaims claims) {
+        this.claims = claims;
         this.debts = debts;
         this.occurrences = occurrences;
         this.payments = payments;
@@ -73,27 +76,21 @@ class PlanLinkDebts {
      * <p>Sure means: the bill pays a debt in the plan in the base currency ({@link #payingDebtOf});
      * it is an installment debt kept by hand, so neither a card in the plan (paid by card payments)
      * nor a manual debt held at a card (#176 phase 2); and nothing has been logged on it, answering
-     * no bill, in the month of {@code dueDate} <b>or the month of {@code paidOn}</b>, which may be
+     * no bill and toward no planned extra, claims this bill date ({@link BillClaims}), which may be
      * this very payment logged on the debt's own page. Otherwise empty, and a person decides.
      *
-     * <p>Both months (#176 review, F1): the statement matcher answers a due date up to ten days
-     * after the row, so a payment logged by hand on 29 December may be the one the lender's pull on
-     * 30 December makes for the 1 January date.
-     *
-     * @param paidOn the date the money left: the row's, which may be in another month than the due
-     *     date it answers
+     * <p>Keyed on the occurrence, never a calendar month (the phase-2 review's follow-up 1): the
+     * statement matcher answers a due date up to ten days after the row, so the 31 December payment
+     * logged by hand is the one the lender's pull on 2 January makes for the 1 January date, and a
+     * planned extra paid that month never stands in for the regular payment.
      */
     Optional<Debt> paidAutomatically(
-            UUID householdId, UUID billId, LocalDate dueDate, LocalDate paidOn, Currency base) {
+            UUID householdId, UUID billId, LocalDate dueDate, Currency base) {
         return payingDebtOf(householdId, billId, base)
                 .filter(debt -> debt.kind() == DebtKind.INSTALLMENT)
                 .filter(debt -> !debt.isBalanceFromAccount())
                 .filter(debt -> !heldAtACard(householdId, debt))
-                .filter(
-                        debt ->
-                                loggedOutsideBills(householdId, debt.id(), dueDate, base).isEmpty()
-                                        && loggedOutsideBills(householdId, debt.id(), paidOn, base)
-                                                .isEmpty());
+                .filter(debt -> claims.handPaymentFor(householdId, debt, dueDate).isEmpty());
     }
 
     /** A manually tracked debt held at a card: its payments are the card's (#176, G3). */
@@ -137,11 +134,9 @@ class PlanLinkDebts {
      */
     Optional<ExistingPayment> loggedOutsideBills(
             UUID householdId, UUID debtId, LocalDate dueDate, Currency currency) {
-        YearMonth month = YearMonth.from(dueDate);
-        return payments
-                .findLoggedOutsideBills(householdId, debtId, month.atDay(1), month.atEndOfMonth())
-                .stream()
-                .findFirst()
+        // The payment that claims this bill date (BillClaims), not any in its calendar month.
+        return debts.findByIdAndHouseholdId(debtId, householdId)
+                .flatMap(debt -> claims.handPaymentFor(householdId, debt, dueDate))
                 .map(
                         payment ->
                                 new ExistingPayment(

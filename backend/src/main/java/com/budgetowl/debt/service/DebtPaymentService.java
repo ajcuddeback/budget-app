@@ -110,6 +110,7 @@ public class DebtPaymentService {
     private final BankRows bankRows;
 
     private final CardPaymentExtraRepository cardPayments;
+    private final BillClaims claims;
 
     public DebtPaymentService(
             MembershipService memberships,
@@ -122,8 +123,10 @@ public class DebtPaymentService {
             PayeeService payees,
             BankRows bankRows,
             BillService bills,
-            CardPaymentExtraRepository cardPayments) {
+            CardPaymentExtraRepository cardPayments,
+            BillClaims claims) {
         this.cardPayments = cardPayments;
+        this.claims = claims;
         this.bankRows = bankRows;
         this.memberships = memberships;
         this.debts = debts;
@@ -370,32 +373,49 @@ public class DebtPaymentService {
         if (Boolean.TRUE.equals(requested.confirmSecondPayment()) || requested.paidDate() == null) {
             return;
         }
-        paidByItsBill(householdId, debt, YearMonth.from(requested.paidDate()))
+        paidByItsBill(
+                        householdId,
+                        debt,
+                        requested.paidDate(),
+                        requested.billDueDate(),
+                        requested.plannedExtraId() != null)
                 .ifPresent(
                         found -> {
                             throw new ConflictException(
                                     ErrorCode.DEBT_ALREADY_PAID_THIS_MONTH,
-                                    "the debt's bill already recorded a payment that month",
+                                    "the debt's bill already recorded the payment for that date",
                                     Map.<String, Object>of(
                                             "amount",
                                             found.amount().amount().toPlainString(),
                                             "paidDate",
-                                            found.date().toString()));
+                                            found.date().toString(),
+                                            "dueDate",
+                                            found.dueDate().toString()));
                         });
     }
 
-    /** The newest payment the debt's bill logged in {@code month}, if any (M1). */
+    /**
+     * The payment the debt's bill logged for the date this payment would claim (BillClaims, the
+     * phase-2 review's follow-up 1): keyed on the occurrence, never the calendar month.
+     */
     private Optional<LoggedOutsideBills> paidByItsBill(
-            UUID householdId, Debt debt, YearMonth month) {
-        return payments
-                .findLoggedByItsBill(householdId, debt.id(), month.atDay(1), month.atEndOfMonth())
-                .stream()
-                .findFirst()
-                .map(
-                        payment ->
-                                new LoggedOutsideBills(
-                                        Money.of(payment.amount(), debt.currency()),
-                                        payment.paidDate()));
+            UUID householdId,
+            Debt debt,
+            LocalDate paidDate,
+            LocalDate billDueDate,
+            boolean towardAPlannedExtra) {
+        return claims.claimedDue(householdId, debt, paidDate, billDueDate, towardAPlannedExtra)
+                .flatMap(
+                        due ->
+                                claims.billPaymentFor(householdId, debt, due)
+                                        .map(
+                                                payment ->
+                                                        new LoggedOutsideBills(
+                                                                Money.of(
+                                                                        payment.amount(),
+                                                                        debt.currency()),
+                                                                payment.paidDate(),
+                                                                due)));
     }
 
     /**
@@ -409,7 +429,7 @@ public class DebtPaymentService {
         UUID householdId = memberships.requireMembership(actorId).household().id();
         Debt debt = require(debtId, householdId);
         LocalDate date = paidDate == null ? balances.today() : paidDate;
-        return paidByItsBill(householdId, debt, YearMonth.from(date));
+        return paidByItsBill(householdId, debt, date, null, false);
     }
 
     /**
@@ -424,12 +444,37 @@ public class DebtPaymentService {
         if (billId == null || row == null) {
             return;
         }
+        if (payment.plannedExtraId().isPresent()) {
+            // An extra is on top of the regular payment: it answers no bill date (BillClaims).
+            return;
+        }
         UUID householdId = payment.householdId();
+        YearMonth month = YearMonth.from(payment.paidDate());
+        LocalDate target = chosen;
+        if (target == null) {
+            // The date this payment claims, which may be in the next month (BillClaims): the 31
+            // December payment pays the 1 January date. With none near, the payment's month as
+            // before (#176, G8).
+            Optional<LocalDate> claimed =
+                    claims.claimedDue(householdId, debt, payment.paidDate(), null, false);
+            if (claimed.isPresent()) {
+                month = YearMonth.from(claimed.get());
+                if (!bills.datesStillDue(
+                                actorId,
+                                billId,
+                                month,
+                                occurrence -> payments.existsForOccurrence(householdId, occurrence))
+                        .contains(claimed.get())) {
+                    return;
+                }
+                target = claimed.get();
+            }
+        }
         bills.markPaidByItsDebtsPayment(
                         actorId,
                         billId,
-                        YearMonth.from(payment.paidDate()),
-                        chosen,
+                        month,
+                        target,
                         Money.of(payment.amount(), debt.currency()),
                         payment.paidDate(),
                         row,
@@ -627,6 +672,15 @@ public class DebtPaymentService {
         }
         requireNotFromACardPayment(payment);
         requireOnlyANoteOnABankCorrection(payment, changes);
+        if (changes.transactionId() instanceof Change.SetTo<UUID>
+                && heldAtACard(household.id(), debt)) {
+            // A row named as a card-held debt's payment would pay the debt down and leave the
+            // card's items and bill unpaid (#176 review, F3, through the correction).
+            throw new InvalidRequestException(
+                    ErrorCode.VALIDATION_FAILED,
+                    "this debt is paid by paying the card",
+                    Map.of("field", "transactionId", "reason", "pay-the-card"));
+        }
         Currency currency = debt.currency();
 
         requireCurrentVersion(payment.version(), changes.version());
@@ -1223,23 +1277,35 @@ public class DebtPaymentService {
         return removed;
     }
 
-    /** The newest payment logged on this debt in {@code month} that answers no bill (#113). */
+    /**
+     * A payment logged by hand, answering no bill and toward no planned extra, that pays this
+     * debt's bill date ({@link BillClaims#handPaymentFor}): it may be the payment a bill is about
+     * to record, so the client asks unticked. Any member.
+     */
     @Transactional(readOnly = true)
-    public Optional<LoggedOutsideBills> loggedOutsideBills(
-            UUID actorId, UUID debtId, Currency currency, YearMonth month) {
+    public Optional<LoggedOutsideBills> handPaymentFor(
+            UUID actorId, UUID debtId, LocalDate dueDate) {
         UUID householdId = memberships.requireMembership(actorId).household().id();
-        return payments
-                .findLoggedOutsideBills(householdId, debtId, month.atDay(1), month.atEndOfMonth())
-                .stream()
-                .findFirst()
+        Debt debt = debts.findByIdAndHouseholdId(debtId, householdId).orElse(null);
+        if (debt == null) {
+            return Optional.empty();
+        }
+        return claims.handPaymentFor(householdId, debt, dueDate)
                 .map(
                         payment ->
                                 new LoggedOutsideBills(
-                                        Money.of(payment.amount(), currency), payment.paidDate()));
+                                        Money.of(payment.amount(), debt.currency()),
+                                        payment.paidDate(),
+                                        dueDate));
     }
 
-    /** What {@link #loggedOutsideBills} answers with. Redacted: an amount is somebody's money. */
-    public record LoggedOutsideBills(Money amount, LocalDate date) {
+    /** What {@link #handPaymentFor} answers with. Redacted: an amount is somebody's money. */
+    public record LoggedOutsideBills(Money amount, LocalDate date, LocalDate dueDate) {
+
+        /** One that names no bill date. */
+        public LoggedOutsideBills(Money amount, LocalDate date) {
+            this(amount, date, null);
+        }
 
         @Override
         public String toString() {

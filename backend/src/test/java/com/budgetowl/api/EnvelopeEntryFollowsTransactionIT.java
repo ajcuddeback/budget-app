@@ -20,7 +20,9 @@ import org.springframework.transaction.support.TransactionTemplate;
  * counted, and the refusal case reads the transaction too: a refused save writes nothing.
  */
 @DisplayNameGeneration(DisplayNameGenerator.ReplaceUnderscores.class)
-@CoversMoneyWrites("EnvelopeService#updateEntry")
+@CoversMoneyWrites(
+        value = {"EnvelopeService#updateEntry"},
+        writers = {com.budgetowl.envelope.service.EnvelopeService.class})
 class EnvelopeEntryFollowsTransactionIT extends ApiTestBase {
 
     private static final String THEIR_HOUSEHOLD = "Hopper";

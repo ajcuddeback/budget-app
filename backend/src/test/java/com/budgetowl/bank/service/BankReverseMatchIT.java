@@ -18,7 +18,9 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
 /** The bank's row arrived first, and the same money was then recorded another way (rule 22a). */
-@CoversMoneyWrites("BankMatchService#answer")
+@CoversMoneyWrites(
+        value = {"BankMatchService#answer"},
+        writers = {com.budgetowl.bank.service.BankMatchService.class})
 class BankReverseMatchIT extends BankTestBase {
 
     private static final JsonMapper JSON = JsonMapper.builder().build();

@@ -21,14 +21,19 @@ import tools.jackson.databind.json.JsonMapper;
  * "Paid from" records its payment. The weekly check-in's "Mark received" is this same {@code PUT}.
  */
 @DisplayNameGeneration(DisplayNameGenerator.ReplaceUnderscores.class)
-@CoversMoneyWrites({
-    "IncomeService#attachDeposit",
-    "IncomeService#receive(UUID, UUID, LocalDate, String, UUID, Boolean)",
-    "IncomeService#receive(UUID, UUID, LocalDate, String, UUID, Boolean, boolean)",
-    "IncomeService#receive(UUID, UUID, LocalDate, String, UUID, Boolean, boolean, String)",
-    "IncomeService#releaseDeposit",
-    "PlanLinkService#attachToIncome"
-})
+@CoversMoneyWrites(
+        value = {
+            "IncomeService#attachDeposit",
+            "IncomeService#receive(UUID, UUID, LocalDate, String, UUID, Boolean)",
+            "IncomeService#receive(UUID, UUID, LocalDate, String, UUID, Boolean, boolean)",
+            "IncomeService#receive(UUID, UUID, LocalDate, String, UUID, Boolean, boolean, String)",
+            "IncomeService#releaseDeposit",
+            "PlanLinkService#attachToIncome"
+        },
+        writers = {
+            com.budgetowl.income.service.IncomeService.class,
+            com.budgetowl.planlink.service.PlanLinkService.class
+        })
 class IncomeDepositIT extends ImportApiTestBase {
 
     private static final JsonMapper JSON = JsonMapper.builder().build();

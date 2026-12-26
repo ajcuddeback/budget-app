@@ -57,7 +57,8 @@ class LedgerEditLockOrderTest {
                     mock(PayeeService.class),
                     mock(BankRows.class),
                     mock(BillService.class),
-                    mock(CardPaymentExtraRepository.class));
+                    mock(CardPaymentExtraRepository.class),
+                    mock(BillClaims.class));
 
     @Test
     void the_card_is_held_before_the_debts_the_row_dates() {

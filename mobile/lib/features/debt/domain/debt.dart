@@ -866,6 +866,11 @@ final class PaymentPreview {
       final JsonMap paid => PaidByItsBill(
         amount: paid.amount('amount'),
         paidDate: CalendarDate.parse(paid.string('paidDate')),
+        // Absent from a server a release behind.
+        dueDate: switch (paid.stringOrNull('dueDate')) {
+          final String due => CalendarDate.parse(due),
+          null => null,
+        },
       ),
       null => null,
     },
@@ -899,10 +904,13 @@ final class PaymentPreview {
 
 /// A payment a debt's bill already recorded in a month (#176).
 final class PaidByItsBill {
-  const PaidByItsBill({required this.amount, required this.paidDate});
+  const PaidByItsBill({required this.amount, required this.paidDate, this.dueDate});
 
   final String amount;
   final CalendarDate paidDate;
+
+  /// The bill date it paid (#176): the sheet names it. Null from an older server.
+  final CalendarDate? dueDate;
 }
 
 /// One debt's place in the ladder, and what the plan allocates it.

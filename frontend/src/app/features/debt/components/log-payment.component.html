@@ -220,15 +220,28 @@
       />
     </div>
 
-    <!-- The debt's bill already paid it down this month (#176): said plainly, beside Record so
+    <!-- The debt's bill already paid the date this payment pays (#176): said plainly, beside Record so
          the person sees it as they press it, and a second payment needs them to say it is one. -->
     @if (paidByItsBill(); as paid) {
       <div class="field" role="status">
         <p class="card-note" id="payment-paid-by-bill">
-          {{
-            'debt.payment.paidByItsBill'
-              | t: { amount: paid.amount | money: debt().currency, date: paid.paidDate | dateOnly }
-          }}
+          @if (paid.dueDate) {
+            {{
+              'debt.payment.paidByItsBillFor'
+                | t
+                  : {
+                      amount: paid.amount | money: debt().currency,
+                      date: paid.paidDate | dateOnly,
+                      due: paid.dueDate | dateOnly,
+                    }
+            }}
+          } @else {
+            {{
+              'debt.payment.paidByItsBill'
+                | t
+                  : { amount: paid.amount | money: debt().currency, date: paid.paidDate | dateOnly }
+            }}
+          }
         </p>
         <label class="checkbox" for="payment-another">
           <input

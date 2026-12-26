@@ -35,7 +35,9 @@ import tools.jackson.databind.json.JsonMapper;
  * item twice.
  */
 @DisplayNameGeneration(DisplayNameGenerator.ReplaceUnderscores.class)
-@CoversMoneyWrites("ImportWriter#write")
+@CoversMoneyWrites(
+        value = {"ImportWriter#write"},
+        writers = {com.budgetowl.imports.service.ImportWriter.class})
 class ImportSameOneAndCardIT extends ImportApiTestBase {
 
     private static final JsonMapper JSON = JsonMapper.builder().build();

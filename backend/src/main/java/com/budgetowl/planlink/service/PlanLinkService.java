@@ -188,7 +188,7 @@ public class PlanLinkService implements OwnedChargeDeletion {
     @Transactional(readOnly = true)
     public boolean paysDebtAutomatically(
             UUID householdId, UUID billId, LocalDate dueDate, Currency base) {
-        return debts.paidAutomatically(householdId, billId, dueDate, dueDate, base).isPresent();
+        return debts.paidAutomatically(householdId, billId, dueDate, base).isPresent();
     }
 
     /**
@@ -285,11 +285,7 @@ public class PlanLinkService implements OwnedChargeDeletion {
         if (recording == Recording.WHEN_CERTAIN) {
             debt =
                     debts.paidAutomatically(
-                                    household.id(),
-                                    billId,
-                                    dueDate,
-                                    transaction.date(),
-                                    household.baseCurrency())
+                                    household.id(), billId, dueDate, household.baseCurrency())
                             .orElse(null);
         }
         Money charge = Money.of(transaction.amount().negate(), household.baseCurrency());
@@ -308,11 +304,7 @@ public class PlanLinkService implements OwnedChargeDeletion {
             UUID locked = debt.id();
             debt =
                     debts.paidAutomatically(
-                                    household.id(),
-                                    billId,
-                                    dueDate,
-                                    transaction.date(),
-                                    household.baseCurrency())
+                                    household.id(), billId, dueDate, household.baseCurrency())
                             .filter(again -> again.id().equals(locked))
                             .orElse(null);
         }

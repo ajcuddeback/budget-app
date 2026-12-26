@@ -20,4 +20,10 @@ public @interface CoversMoneyWrites {
 
     /** Guard names, as in {@link MoneyMovements#COVERED_BY_THEIR_OWN_IT}'s keys. */
     String[] value();
+
+    /**
+     * The classes of those writers, as class literals: the IT references each writer it claims, so
+     * a renamed or moved writer breaks this IT's compile (#176 review, follow-up 5f).
+     */
+    Class<?>[] writers();
 }

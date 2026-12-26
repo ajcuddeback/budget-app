@@ -4,8 +4,11 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.budgetowl.api.CoversMoneyWrites;
 import com.budgetowl.api.MoneyMovements;
+import com.budgetowl.asset.persistence.InvestmentEntryRepository;
+import com.budgetowl.asset.persistence.MetalEntryRepository;
 import com.budgetowl.bill.domain.BillOccurrence;
 import com.budgetowl.bill.persistence.BillOccurrenceRepository;
+import com.budgetowl.card.persistence.CardCashBackRepository;
 import com.budgetowl.card.persistence.CardItemPaymentRepository;
 import com.budgetowl.card.persistence.CardPaymentGroupRepository;
 import com.budgetowl.card.persistence.CardSettlementAllocationRepository;
@@ -23,6 +26,7 @@ import com.budgetowl.goal.persistence.GoalContributionRepository;
 import com.budgetowl.imports.persistence.ImportLedgerRepository;
 import com.budgetowl.income.domain.IncomeReceipt;
 import com.budgetowl.income.persistence.IncomeReceiptRepository;
+import com.budgetowl.investmove.persistence.InvestmentMoveRepository;
 import com.budgetowl.transaction.domain.Transaction;
 import com.budgetowl.transaction.persistence.TransactionRepository;
 import com.budgetowl.transfer.service.TransferService;
@@ -103,7 +107,12 @@ class MoneyMovementCoverageTest {
                     CardPaymentGroupRepository.class.getName(),
                     CardSettlementAllocationRepository.class.getName(),
                     CardPaymentExtraRepository.class.getName(),
-                    DebtPlannedExtraRepository.class.getName());
+                    DebtPlannedExtraRepository.class.getName(),
+                    // Investments, metals and cash back (#176 phase-2 review, follow-up 5d).
+                    InvestmentEntryRepository.class.getName(),
+                    InvestmentMoveRepository.class.getName(),
+                    MetalEntryRepository.class.getName(),
+                    CardCashBackRepository.class.getName());
 
     /** Writes through {@code JdbcTemplate}, by {@code Class#method}. */
     private static final Set<String> JDBC_SINKS =
@@ -144,6 +153,8 @@ class MoneyMovementCoverageTest {
                         .withImportOption(ImportOption.Predefined.DO_NOT_INCLUDE_TESTS)
                         .importPackages(root);
         Set<String> found = new TreeSet<>();
+        List<JavaMethod> roots = new ArrayList<>();
+        List<JavaMethod> loose = new ArrayList<>();
         for (JavaClass owner : classes) {
             boolean service = owner.getPackageName().endsWith(".service");
             for (JavaMethod method : owner.getMethods()) {
@@ -152,19 +163,88 @@ class MoneyMovementCoverageTest {
                 }
                 // A programmatic transaction (TransactionTemplate) or a scheduled job is a path of
                 // its own wherever it lives (#176 review, F2): BankSyncService#sync, BillAutoMark's
-                // per-row work and BankPairService's pairing open theirs by hand.
+                // per-row work and BankPairService's pairing open theirs by hand. A job is
+                // registered on a ThreadPoolTaskScheduler, so the method that schedules it is the
+                // path (follow-up 5e).
                 boolean path =
                         (service && (isEntryTransaction(owner, method) || isListener(method)))
                                 || isScheduled(method)
+                                || schedulesAJob(method)
                                 || (!method.getModifiers().contains(JavaModifier.PRIVATE)
                                         && opensATransaction(method, new java.util.HashSet<>()));
-                if (path && reaches(method, new java.util.HashSet<>(), 0)) {
-                    found.add(nameOf(owner, method));
+                if (path) {
+                    if (reaches(method, new java.util.HashSet<>(), 0)) {
+                        found.add(nameOf(owner, method));
+                        roots.add(method);
+                    }
+                } else if (service
+                        && method.getModifiers().contains(JavaModifier.PUBLIC)
+                        && !isJoiningTransaction(owner, method)
+                        && reaches(method, new java.util.HashSet<>(), 0)) {
+                    loose.add(method);
                 }
+            }
+        }
+        // A public service method that reaches a sink with no entry around it is a path too
+        // (follow-up 5c): a repository save, or a transaction manager used by hand, from a caller
+        // with no transaction. One that only an entry, or another such method, calls is that
+        // caller's.
+        Set<JavaCodeUnit> called = new java.util.HashSet<>();
+        for (JavaMethod start : roots) {
+            markCalled(start, called, 0);
+        }
+        for (JavaMethod start : loose) {
+            markCalled(start, called, 0);
+        }
+        for (JavaMethod method : loose) {
+            if (!called.contains(method)) {
+                found.add(nameOf(method.getOwner(), method));
             }
         }
         return found;
     }
+
+    /** Every unit called from {@code unit}, across classes, but not {@code unit} itself. */
+    private static void markCalled(JavaCodeUnit unit, Set<JavaCodeUnit> called, int depth) {
+        if (depth > MAXIMUM_DEPTH) {
+            return;
+        }
+        for (JavaCodeUnitAccess<?> call : callsFrom(unit)) {
+            if (!call.getTargetOwner().getPackageName().startsWith("com.budgetowl")) {
+                continue;
+            }
+            for (JavaCodeUnit target : resolve(call)) {
+                if (called.add(target)) {
+                    markCalled(target, called, depth + 1);
+                }
+            }
+        }
+    }
+
+    /** {@code MANDATORY}: its caller's transaction is the path, never its own. */
+    private static boolean isJoiningTransaction(JavaClass owner, JavaMethod method) {
+        if (method.isAnnotatedWith(Transactional.class)) {
+            return method.getAnnotationOfType(Transactional.class).propagation()
+                    == Propagation.MANDATORY;
+        }
+        return owner.isAnnotatedWith(Transactional.class)
+                && owner.getAnnotationOfType(Transactional.class).propagation()
+                        == Propagation.MANDATORY;
+    }
+
+    /** It registers a job with Spring's task scheduler: what the job runs is its path. */
+    private static boolean schedulesAJob(JavaMethod method) {
+        return callsFrom(method).stream()
+                .anyMatch(
+                        call ->
+                                SCHEDULERS.contains(call.getTargetOwner().getName())
+                                        && call.getName().startsWith("schedule"));
+    }
+
+    private static final Set<String> SCHEDULERS =
+            Set.of(
+                    "org.springframework.scheduling.TaskScheduler",
+                    "org.springframework.scheduling.concurrent.ThreadPoolTaskScheduler");
 
     /** Spring's {@code @Scheduled}: no caller, so a path of its own. */
     private static boolean isScheduled(JavaMethod method) {
@@ -347,6 +427,68 @@ class MoneyMovementCoverageTest {
                 .isEmpty();
     }
 
+    /**
+     * Every {@code JdbcTemplate} write (follow-up 5a), by the method it is written in: one of the
+     * money sinks the guard follows ({@link #JDBC_SINKS}), or a write that moves no money, with why
+     * ({@link MoneyMovements#JDBC_NOT_MONEY}). A new one fails the build until someone says which.
+     */
+    @Test
+    void every_jdbc_write_is_a_money_sink_or_says_why_it_is_not() {
+        JavaClasses classes =
+                new ClassFileImporter()
+                        .withImportOption(ImportOption.Predefined.DO_NOT_INCLUDE_TESTS)
+                        .importPackages("com.budgetowl");
+        Set<String> writes = new TreeSet<>();
+        for (JavaClass owner : classes) {
+            for (JavaMethod method : owner.getMethods()) {
+                boolean jdbc =
+                        method.getMethodCallsFromSelf().stream()
+                                .anyMatch(
+                                        call ->
+                                                JDBC_TEMPLATES.contains(
+                                                                call.getTargetOwner().getName())
+                                                        && JDBC_WRITES.contains(call.getName()));
+                if (jdbc) {
+                    writes.add(
+                            MoneyMovements.nameOf(
+                                    owner.getSimpleName(), enclosingName(method.getName())));
+                }
+            }
+        }
+        Set<String> unnamed = new TreeSet<>(writes);
+        unnamed.removeAll(JDBC_SINKS);
+        unnamed.removeAll(MoneyMovements.JDBC_NOT_MONEY.keySet());
+        Set<String> stale = new TreeSet<>(MoneyMovements.JDBC_NOT_MONEY.keySet());
+        stale.removeAll(writes);
+
+        assertThat(unnamed)
+                .as(
+                        "a JdbcTemplate write the guard does not follow: add it to JDBC_SINKS when"
+                                + " it moves money, else to MoneyMovements.JDBC_NOT_MONEY with why")
+                .isEmpty();
+        assertThat(stale).as("named in JDBC_NOT_MONEY, but no longer a JDBC write").isEmpty();
+    }
+
+    /** {@code lambda$move$3} is written in {@code move}. */
+    private static String enclosingName(String name) {
+        if (name.startsWith("lambda$")) {
+            String rest = name.substring("lambda$".length());
+            int end = rest.indexOf('$');
+            return end < 0 ? rest : rest.substring(0, end);
+        }
+        return name;
+    }
+
+    private static final Set<String> JDBC_TEMPLATES =
+            Set.of(
+                    "org.springframework.jdbc.core.JdbcTemplate",
+                    "org.springframework.jdbc.core.JdbcOperations",
+                    "org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate",
+                    "org.springframework.jdbc.core.namedparam.NamedParameterJdbcOperations",
+                    "org.springframework.jdbc.core.simple.JdbcClient");
+
+    private static final Set<String> JDBC_WRITES = Set.of("update", "batchUpdate");
+
     @Test
     void every_it_named_for_a_write_exists_and_claims_it() throws ClassNotFoundException {
         JavaClasses tests =
@@ -376,6 +518,21 @@ class MoneyMovementCoverageTest {
                 if (claims == null || !List.of(claims.value()).contains(entry.getKey())) {
                     problems.add(
                             name + " does not claim " + entry.getKey() + " (@CoversMoneyWrites)");
+                    continue;
+                }
+                // A claim must reference the writer's class itself, so a rename or a move breaks
+                // the IT's compile rather than leaving a name that protects nothing (5f).
+                String writer = entry.getKey().substring(0, entry.getKey().indexOf('#'));
+                if (java.util.Arrays.stream(claims.writers())
+                        .noneMatch(
+                                one ->
+                                        one.getSimpleName().equals(writer)
+                                                || java.util.Arrays.stream(one.getDeclaredClasses())
+                                                        .anyMatch(
+                                                                nested ->
+                                                                        nested.getSimpleName()
+                                                                                .equals(writer)))) {
+                    problems.add(name + " claims " + entry.getKey() + " without naming " + writer);
                 }
             }
             if (!any) {

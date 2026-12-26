@@ -540,7 +540,8 @@ export interface PaymentPreview {
    * only when the person says this is another payment. Absent or `null` when there is none, and
    * from an older server.
    */
-  paidByItsBill?: { amount: string; paidDate: string } | null;
+  /** `dueDate`: the bill date it paid; absent from a server a release behind. */
+  paidByItsBill?: { amount: string; paidDate: string; dueDate?: string | null } | null;
 }
 
 /**

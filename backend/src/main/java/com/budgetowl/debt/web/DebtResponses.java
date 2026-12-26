@@ -517,9 +517,9 @@ public final class DebtResponses {
          * @param billDatesDue the debt's bill dates still due in the payment's month (#176): one is
          *     answered by the payment when it records its row; with more than one, the client asks
          *     which and sends {@code billDueDate}. Empty for a debt with no bill
-         * @param paidByItsBill what the debt's bill already recorded in the payment's month, or
-         *     null (#176 review, M1): the client says so, and sends {@code confirmSecondPayment}
-         *     only when the person says this is another payment
+         * @param paidByItsBill what the debt's bill already recorded for the date this payment
+         *     pays, or null (#176 review, M1): the client says so, and sends {@code
+         *     confirmSecondPayment} only when the person says this is another payment
          */
         static PaymentPreviewResponse of(
                 PaymentPreview preview,
@@ -537,7 +537,9 @@ public final class DebtResponses {
                     paidByItsBill == null
                             ? null
                             : new PaidByItsBill(
-                                    plainAmount(paidByItsBill.amount()), paidByItsBill.date()));
+                                    plainAmount(paidByItsBill.amount()),
+                                    paidByItsBill.date(),
+                                    paidByItsBill.dueDate()));
         }
 
         /** Redacted: four amounts, two of them what this household owes. */
@@ -548,9 +550,13 @@ public final class DebtResponses {
     }
 
     /**
-     * A payment the debt's bill already recorded in a month (#176 review, M1). Strings on the wire.
+     * A payment the debt's bill already recorded for the bill date this payment would pay (#176
+     * review, M1, keyed on that date by the phase-2 review's follow-up 1). Strings on the wire.
+     *
+     * @param dueDate the bill date it paid, which the clients name ("for the 1 January payment");
+     *     absent from a server a release behind
      */
-    public record PaidByItsBill(BigDecimal amount, LocalDate paidDate) {
+    public record PaidByItsBill(BigDecimal amount, LocalDate paidDate, LocalDate dueDate) {
 
         /** Redacted: an amount somebody paid. */
         @Override

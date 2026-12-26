@@ -15,7 +15,9 @@ import org.junit.jupiter.api.Test;
  * G1 and AG2), and never when a person may already have logged that payment.
  */
 @DisplayNameGeneration(DisplayNameGenerator.ReplaceUnderscores.class)
-@CoversMoneyWrites("PlanLinkService#detach")
+@CoversMoneyWrites(
+        value = {"PlanLinkService#detach"},
+        writers = {com.budgetowl.planlink.service.PlanLinkService.class})
 class AutomaticBillPaymentIT extends ApiTestBase {
 
     private static final LocalDate TODAY = LocalDate.now(ZoneOffset.UTC);

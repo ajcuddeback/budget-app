@@ -1403,9 +1403,7 @@ public class CheckInPictures {
                                 : item.row() != null ? item.row().date() : today;
             }
             return new DebtPrompt(
-                    debt.id(),
-                    debt.name(),
-                    sources.loggedOnDebt(actorId, debt, YearMonth.from(date)).orElse(null));
+                    debt.id(), debt.name(), sources.loggedOnDebt(actorId, debt, date).orElse(null));
         }
 
         private AnswerView answerView(CheckInAnswer answer, Map<UUID, String> names) {

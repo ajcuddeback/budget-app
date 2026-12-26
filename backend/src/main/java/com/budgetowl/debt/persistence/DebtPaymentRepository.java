@@ -467,20 +467,24 @@ public interface DebtPaymentRepository extends Repository<DebtPayment, UUID> {
             @Param("from") LocalDate from,
             @Param("to") LocalDate to);
 
-    /** {@link #findLoggedOutsideBills} for every debt of the household at once. */
+    /**
+     * The payments this debt's bill logged for one occurrence (BillClaims#billPaymentFor): not one
+     * a person logged that marked the bill (V93), nor a card payment's.
+     */
     @Query(
             """
             select p from DebtPayment p
             where p.householdId = :householdId
-              and p.billOccurrenceId is null
-              and p.provenance = com.budgetowl.debt.domain.PaymentProvenance.USER_LOGGED
-              and p.paidDate between :from and :to
+              and p.debtId = :debtId
+              and p.billOccurrenceId = :occurrenceId
+              and p.markedItsBill = false
+              and p.cardPaymentTransferGroupId is null
             order by p.paidDate desc, p.id asc
             """)
-    List<DebtPayment> findAllLoggedOutsideBills(
+    List<DebtPayment> findLoggedByItsBillFor(
             @Param("householdId") UUID householdId,
-            @Param("from") LocalDate from,
-            @Param("to") LocalDate to);
+            @Param("debtId") UUID debtId,
+            @Param("occurrenceId") UUID occurrenceId);
 
     /** The debts of {@link #findLoggedForOccurrence}, bare, to lock before the rows are read. */
     @Query(

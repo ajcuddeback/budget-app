@@ -84,8 +84,7 @@ public class AutomaticBillPayment {
             LocalDate paidOn,
             UUID transactionId) {
         Debt debt =
-                debts.paidAutomatically(
-                                household.id(), billId, dueDate, paidOn, household.baseCurrency())
+                debts.paidAutomatically(household.id(), billId, dueDate, household.baseCurrency())
                         .orElse(null);
         if (debt != null) {
             debtPayments.lockInOrder(actorId, List.of(debt.id()));
@@ -94,11 +93,7 @@ public class AutomaticBillPayment {
             UUID locked = debt.id();
             debt =
                     debts.paidAutomatically(
-                                    household.id(),
-                                    billId,
-                                    dueDate,
-                                    paidOn,
-                                    household.baseCurrency())
+                                    household.id(), billId, dueDate, household.baseCurrency())
                             .filter(again -> again.id().equals(locked))
                             .orElse(null);
         }

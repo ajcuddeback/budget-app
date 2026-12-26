@@ -24,7 +24,9 @@ import tools.jackson.databind.json.JsonMapper;
  * </ul>
  */
 @DisplayNameGeneration(DisplayNameGenerator.ReplaceUnderscores.class)
-@CoversMoneyWrites("CardHeldDebtPayments#log")
+@CoversMoneyWrites(
+        value = {"CardHeldDebtPayments#log"},
+        writers = {com.budgetowl.card.service.CardHeldDebtPayments.class})
 class CardPathsSettleIT extends ApiTestBase {
 
     private static final JsonMapper JSON = JsonMapper.builder().build();
@@ -217,6 +219,41 @@ class CardPathsSettleIT extends ApiTestBase {
         assertThat(named.status()).as(named.body()).isEqualTo(400);
         assertThat(named.body()).contains("\"reason\":\"pay-the-card\"");
         assertThat(debtPayments(amex)).as("the debt is not paid down alone").isZero();
+        assertThat(new BigDecimal(card(amex).get("unpaidTotal").asString()))
+                .isEqualByComparingTo("300");
+        assertThat(accountBalance(amex.owner(), amex.checking())).isEqualByComparingTo("700");
+        assertThat(accountBalance(amex.owner(), amex.card())).isEqualByComparingTo("-300");
+    }
+
+    @Test
+    void naming_a_row_on_a_card_held_debts_payment_by_correcting_it_points_to_pay_a_card() {
+        Amex amex = amex();
+        ApiResponse alone =
+                amex.owner()
+                        .post(
+                                "/api/debts/" + amex.debt() + "/payments",
+                                "{\"paidDate\":\"%s\",\"amount\":\"300.00\"}".formatted(DUE));
+        assertThat(alone.status()).as(alone.body()).isEqualTo(201);
+        String payment = alone.stringField("id");
+        long version = JSON.readTree(alone.body()).get("version").asLong();
+        UUID row =
+                createTransaction(amex.owner(), amex.checking(), DUE.toString(), "-300.00", null);
+
+        ApiResponse named =
+                amex.owner()
+                        .patch(
+                                "/api/debts/" + amex.debt() + "/payments/" + payment,
+                                "{\"version\":%d,\"transactionId\":\"%s\"}"
+                                        .formatted(version, row));
+
+        assertThat(named.status()).as(named.body()).isEqualTo(400);
+        assertThat(named.body()).contains("\"reason\":\"pay-the-card\"");
+        assertThat(
+                        jdbc.queryForObject(
+                                "SELECT count(*) FROM debt_payments WHERE transaction_id = ?",
+                                Long.class,
+                                row))
+                .isZero();
         assertThat(new BigDecimal(card(amex).get("unpaidTotal").asString()))
                 .isEqualByComparingTo("300");
         assertThat(accountBalance(amex.owner(), amex.checking())).isEqualByComparingTo("700");

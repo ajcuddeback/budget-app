@@ -23,12 +23,14 @@ import tools.jackson.databind.json.JsonMapper;
  * Card payments and transfers matched between bank-linked accounts after a sync (ADR-0082,
  * bank-connections.md rule 28c): over real HTTP, with the fake bank.
  */
-@CoversMoneyWrites({
-    "BankPairService#afterSync",
-    "BankPairService#answer",
-    "BankPairService#pairAutomatically",
-    "BankPairService#undo"
-})
+@CoversMoneyWrites(
+        value = {
+            "BankPairService#afterSync",
+            "BankPairService#answer",
+            "BankPairService#pairAutomatically",
+            "BankPairService#undo"
+        },
+        writers = {com.budgetowl.bankpair.service.BankPairService.class})
 class BankPairIT extends BankTestBase {
 
     private static final JsonMapper JSON = JsonMapper.builder().build();

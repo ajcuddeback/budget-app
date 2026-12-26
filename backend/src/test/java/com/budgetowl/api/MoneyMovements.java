@@ -220,11 +220,135 @@ public final class MoneyMovements {
                 "PlannedExtraService#create",
                 "a planned extra is a planning figure: no money moves until a payment counts"
                         + " toward it (PlannedExtrasIT)");
+        reasons.put(
+                "BalanceCorrectionService#preview",
+                "a read-only preview: the correction's shared work writes only when recording");
+        reasons.put(
+                "DebtAnchorLog#onPostInsert",
+                "logs the anchor a debt write set, inside that write's flush; the write's path is"
+                        + " named");
+        reasons.put("DebtAnchorLog#onPostUpdate", "as onPostInsert, for an anchor changed");
         reasons.put("PlannedExtraService#update", "the planning figure's amount or month");
         reasons.put(
                 "PlannedExtraService#delete",
                 "the planning figure goes; payments that counted toward it keep their money");
         return Collections.unmodifiableMap(reasons);
+    }
+
+    /**
+     * {@code JdbcTemplate} writes that move no money, by the method they are written in, each with
+     * why (#176 review, follow-up 5a). One that moves money is a sink of the guard instead.
+     */
+    public static final Map<String, String> JDBC_NOT_MONEY = jdbcNotMoney();
+
+    private static Map<String, String> jdbcNotMoney() {
+        Map<String, String> reasons = new LinkedHashMap<>();
+        every(
+                reasons,
+                "BankFeedStore",
+                "the bank's feed as it arrived, before any row is in the ledger (BankFeedStore#move"
+                        + " is the sink)",
+                "answered",
+                "dismissRejected",
+                "reject",
+                "remember",
+                "rememberOpenedFromBank",
+                "replaceAccounts");
+        every(
+                reasons,
+                "BankRecords",
+                "a sync's runs, events, call counts and sealed keys: bookkeeping, no money",
+                "acknowledge",
+                "countCall",
+                "endRun",
+                "event",
+                "forgetCallsBefore",
+                "reseal",
+                "restoreMarker",
+                "startRun",
+                "uncountCall");
+        every(
+                reasons,
+                "DebtPlanPointRepository",
+                "the debt plan history's cache, rebuilt from the debts (ADR-0086's sound cache)",
+                "deleteAll",
+                "deleteBefore",
+                "deleteFrom",
+                "insertAll",
+                "saveStart");
+        every(
+                reasons,
+                "NetWorthPointRepository",
+                "the net-worth history's cache, rebuilt from the accounts",
+                "deleteAll",
+                "deleteBefore",
+                "deleteFrom",
+                "insertAll",
+                "saveStart");
+        every(
+                reasons,
+                "NetWorthDirtyRepository",
+                "marks which history days to rebuild",
+                "clear",
+                "mark",
+                "markAll",
+                "markHoldersOf",
+                "markHoldersOfSymbol");
+        every(
+                reasons,
+                "HousePriceIndexStore",
+                "a public house-price index and when it was fetched",
+                "due",
+                "insert",
+                "loaded",
+                "place",
+                "replace",
+                "tried");
+        every(
+                reasons,
+                "IdempotencyKeyRepository",
+                "the replay record of a retried request, not the request's own write",
+                "complete",
+                "deleteBatchOlderThan",
+                "deleteIfOlderThan",
+                "insert");
+        every(
+                reasons,
+                "NotificationRecords",
+                "reminders sent to a phone",
+                "claimNew",
+                "claimRetry",
+                "markFailed",
+                "markGivenUp",
+                "markSent",
+                "purgeBefore");
+        every(reasons, "ImportPayees", "a payee's name for imported rows", "getOrCreate");
+        every(
+                reasons,
+                "RecurringLedger",
+                "a dismissed recurring-spending suggestion",
+                "dismiss",
+                "undismiss");
+        every(
+                reasons,
+                "RuleLedger",
+                "a categorising rule's run and its undo marker; categories only",
+                "markUndone",
+                "recordRun");
+        every(
+                reasons,
+                "SecurityPriceCandidates",
+                "which public price symbols to follow",
+                "forget",
+                "keep");
+        return Collections.unmodifiableMap(reasons);
+    }
+
+    private static void every(
+            Map<String, String> reasons, String owner, String why, String... methods) {
+        for (String method : methods) {
+            reasons.put(nameOf(owner, method), why);
+        }
     }
 
     /** Every name the table accounts for: the rows' and the writes that move no money. */
@@ -1341,6 +1465,20 @@ public final class MoneyMovements {
         its.put("CardHeldDebtPayments#log", "CardPathsSettleIT (G3)");
         // Imports.
         its.put("ImportWriter#write", "ImportIT, ImportSameOneAndCardIT");
+        its.put("ImportService#commit", "ImportIT: the commit that writes the import's rows");
+        // The schedule a sync runs on (#176 review, follow-up 5e).
+        its.put(
+                "BankSchedule#afterSingletonsInstantiated",
+                "BankSyncIT: the scheduled sync is BankSyncService's sync");
+        // Investments and metals (follow-up 5d).
+        its.put("InvestmentBankService#recordFromSync", "BankInvestmentIT");
+        its.put("InvestmentMoveService#file", "InvestmentMoveIT");
+        its.put("InvestmentMoveService#on(Amended)", "InvestmentMoveIT: the move follows its row");
+        its.put("InvestmentMoveService#on(Deleting)", "InvestmentMoveIT: the move goes with it");
+        its.put("InvestmentService#addEntry", "InvestmentIT");
+        its.put("InvestmentService#addPosition", "InvestmentIT");
+        its.put("InvestmentService#deleteEntry", "InvestmentIT");
+        its.put("MetalEntryService#priceOpening", "MetalEntryIT");
         its.put("ImportHistoryService#undo", "ImportIT");
         // Needs you's bill questions.
         its.put("BillMatchInbox#markPaid(UUID, UUID, UUID, LocalDate)", "BillStatementNameIT");

@@ -19,7 +19,9 @@ import tools.jackson.databind.json.JsonMapper;
  * card payment, for a card the household keeps by hand. Asked in Needs you, never decided; Yes is
  * Pay a card with the bank's row, and its undo leaves the row; No stops asking.
  */
-@CoversMoneyWrites("CardPaymentQuestions#pay")
+@CoversMoneyWrites(
+        value = "CardPaymentQuestions#pay",
+        writers = com.budgetowl.bankpair.service.CardPaymentQuestions.class)
 class CardPaymentQuestionIT extends BankTestBase {
 
     private static final JsonMapper JSON = JsonMapper.builder().build();

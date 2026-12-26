@@ -42,7 +42,9 @@ import tools.jackson.databind.json.JsonMapper;
  * decoder is a recording stand-in: nothing here reaches the internet.
  */
 @DisplayNameGeneration(DisplayNameGenerator.ReplaceUnderscores.class)
-@CoversMoneyWrites({"AssetService#create", "AssetService#update"})
+@CoversMoneyWrites(
+        value = {"AssetService#create", "AssetService#update"},
+        writers = {com.budgetowl.asset.service.AssetService.class})
 class VehicleIT extends ApiTestBase {
 
     private static final JsonMapper JSON = JsonMapper.builder().build();

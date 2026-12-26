@@ -629,7 +629,8 @@ detached again. Paying it meanwhile, by attach or check-in, keeps that payment a
 person may add it on the debt's page and link the bank charge later. Both candidate reads carry
 `existingPayment: {amount, date}` with the debt question: the latest payment on that debt in the
 occurrence's month that a person logged and that answers no bill (a check-in's surplus is extra
-money, so it is not one). Clients then show "{amount} is already logged for this debt on {date}."
+money, so it is not one). Since #176's phase-2 review it is the payment that **claims** that bill
+date (`BillClaims`), not any in its calendar month. Clients then show "{amount} is already logged for this debt on {date}."
 with the box unticked. Nothing is refused; ticking it records the payment. The bill's own picker
 also carries `debtPrompt`, which decides whether the box shows; a server that omits it is asked only
 for an unpaid occurrence.
@@ -637,11 +638,12 @@ for an unpaid occurrence.
 The same guard is on **Mark paid** and **Paid a different amount** (`existingPayment` on each bill
 in the listed month) and on the weekly check-in's prompt (`debtPrompt.existingPayment`). **The box
 starts the same everywhere (#176):** ticked whenever the bill pays a debt, unless a payment is
-already logged that month. The check-in's box used to start unticked, so the same bill paid down
+already logged for that bill date. The check-in's box used to start unticked, so the same bill paid down
 the loan from Bills and not from the check-in. One rule per client decides it
-(`frontend/src/app/core/debt-box.ts`, `mobile/lib/shared/debt_box.dart`). **The window is the bill date's calendar month**: a payment
-logged in another month, even a day either side, is not noticed. That was chosen over a wider
-window, which would take last month's payment for this one.
+(`frontend/src/app/core/debt-box.ts`, `mobile/lib/shared/debt_box.dart`). **The window is the bill date the payment claims**
+(`BillClaims`, #176 phase-2 review): the bill's date nearest the payment from five days before to
+ten days after. It replaced the calendar month, which missed a payment on 31 December for the 1
+January bill; a payment more than ten days early, or more than five days late, is not noticed.
 
 **API payments with a `billOccurrenceId`.** Decided: they are the occurrence's and are removed on
 un-pay like any it logged.
@@ -935,10 +937,9 @@ the payment on that debt, exactly as *Mark paid*'s ticked box does: linked to th
 naming the row, writing no transaction. Sure means all of: the debt is an installment debt in the
 plan, in the base currency, kept by hand (not a card in the plan, and not held at a card); the mark
 paid a date that was due (a *Paid, no transaction* date is only filled in, as before); no payment
-answers that date yet; and nothing was logged on that debt, answering no bill, in the date's month
-or the row's month (`existingPayment`: that may be this very payment; both months because a row
-may answer a date across a month's edge, #176 review F1). Otherwise only the bill is marked, as
-before.
+answers that date yet; and no payment logged by hand claims that date (`BillClaims`, debt-plan.md:
+the date nearest the payment from five days before to ten after, never a calendar month, #176
+review F1; a planned extra claims none). Otherwise only the bill is marked, as before.
 The same rule decides the charge rules' auto-attach and Needs you's *Mark paid*, through one place
 (`AutomaticBillPayment`, `PlanLinkDebts.paidAutomatically`). Undo on Home, or detaching the row,
 takes that payment back with the mark and nothing else (ADR-0045). So does deleting the row in

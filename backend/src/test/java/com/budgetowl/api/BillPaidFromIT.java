@@ -14,10 +14,12 @@ import tools.jackson.databind.json.JsonMapper;
 
 /** A bill says which account it is paid from (bills-and-income.md). */
 @DisplayNameGeneration(DisplayNameGenerator.ReplaceUnderscores.class)
-@CoversMoneyWrites({
-    "PlanLinkService#markBillPaidWithTransaction(UUID, UUID, LocalDate, UUID)",
-    "PlanLinkService#recordOccurrence"
-})
+@CoversMoneyWrites(
+        value = {
+            "PlanLinkService#markBillPaidWithTransaction(UUID, UUID, LocalDate, UUID)",
+            "PlanLinkService#recordOccurrence"
+        },
+        writers = {com.budgetowl.planlink.service.PlanLinkService.class})
 class BillPaidFromIT extends ApiTestBase {
 
     private static final JsonMapper JSON = JsonMapper.builder().build();

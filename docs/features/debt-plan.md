@@ -2200,12 +2200,22 @@ item links to it. Bills, envelopes and paychecks did this first; manual debt pay
   is not asked: an extra is meant to be on top, and a row is evidence the money moved. An older
   client gets the `409`, which is the safe answer. The check is made under the debt's lock, so a
   mark landing at the same moment is seen; the automatic mark likewise decides again under the lock.
-  **Across a month's edge (#176 review, F1):** the statement matcher answers a due date up to ten
-  days after the row, so the lender's pull on 29 December pays the 1 January date and is dated 29
-  December. A bill's payment counts for a month when it is dated in it **or the date it answers
-  is**, so January's hand payment is asked about; and the automatic mark looks for a hand payment
-  in the due date's month **and** the row's, so a payment logged on 29 December stops the 30
-  December pull from paying the loan down a second time (the bill is still marked).
+  **Keyed on the bill date, never the month (#176 review, F1 and its follow-up).** The statement
+  matcher answers a due date from ten days before the row to five after, so the lender's pull on 2
+  January pays the 1 January date. One rule (`BillClaims`) says which date a payment pays: a
+  payment the bill logged names its occurrence; a payment logged by hand **claims** the
+  `billDueDate` sent with it, or else the bill's date nearest it from five days before to ten
+  days after (the matcher's window mirrored), preferring one nothing has paid yet; a payment
+  counted toward a planned extra claims none, so an extra never stands in for the regular payment.
+  Then both checks are exact: the automatic mark pays the loan down only when no payment claims
+  that date, and a hand payment is asked about only when the date it claims already has a payment
+  its bill logged. The `409`'s `params` and the preview's `paidByItsBill` carry that date as
+  `dueDate`, and both clients say *"… for the {date} payment"*. The same rule says *"{amount} is
+  already logged"* on Mark paid, Use a transaction and the check-in, and which date a payment
+  that moves money answers (G8; with none near, its month's as before). Derived on every read,
+  never stored, so an existing install's payments claim at once. **A payment made more than ten
+  days before its due date claims nothing** (the window): it is not said beside that bill, and
+  the box starts ticked there.
 - **Edit in Transactions (#176).** The row a payment recorded, and the row a bill's mark logged a
   payment with, take the payment along when the row is edited in Transactions: its amount (less the
   bill's escrow and fees for a bill's payment) and its date, with the month's interest handled as a

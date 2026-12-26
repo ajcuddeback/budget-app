@@ -2163,6 +2163,7 @@ String? lookupMessage(
     'debt.payment.noAccount' => l.debt_payment_noAccount,
     'debt.payment.note' => l.debt_payment_note,
     'debt.payment.paidByItsBill' => l.debt_payment_paidByItsBill(a('amount'), a('date')),
+    'debt.payment.paidByItsBillFor' => l.debt_payment_paidByItsBillFor(a('amount'), a('due'), a('date')),
     'debt.payment.paidDate' => l.debt_payment_paidDate,
     'debt.payment.paidFrom' => l.debt_payment_paidFrom,
     'debt.payment.paidFromHint' => l.debt_payment_paidFromHint,

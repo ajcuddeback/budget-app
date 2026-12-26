@@ -19,11 +19,11 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 
 ### Fixed
 
-- **A loan bill marked paid for you now pays down the loan**, unless you already logged that payment this month. (#176)
+- **A loan bill marked paid for you now pays down the loan**, unless you already logged that payment yourself, even on the last day of the month before. (#176)
 - **Logging a loan payment from an account also marks its bill paid**, so paying the bill again can't take the money out twice. When the bill is due twice that month, it asks which. (#176)
 - **Fixing a payment's amount in Transactions now fixes the bill, loan, paycheck or goal it paid**, so they always agree with your account. (#176)
 - **A loan set to "Held at" a checking or savings account counts in your net worth again.** The form now offers your cards only. (#176)
-- **Logging a loan payment by hand in a month its bill already paid it asks first**, so the same payment is never counted twice. (#176)
+- **Logging a loan payment by hand when its bill already paid that due date asks first**, so the same payment is never counted twice. (#176)
 - **Moving money into a credit card now pays it**, like Pay a card: its purchases, the debt you track for it and its bill. (#176)
 - **Paying a card's debt from Log a payment or Pay extra now pays the card itself**, so the card's balance and your net worth stay right. (#176)
 - **A card's bill is no longer marked paid by its bank statement name**, so the card payment pairs up and its purchases are paid. (#176)

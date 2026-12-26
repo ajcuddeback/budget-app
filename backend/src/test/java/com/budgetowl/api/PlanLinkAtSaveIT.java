@@ -28,7 +28,9 @@ import tools.jackson.databind.json.JsonMapper;
  * transaction (CLAUDE.md rule 13).
  */
 @DisplayNameGeneration(DisplayNameGenerator.ReplaceUnderscores.class)
-@CoversMoneyWrites({"PlanLinkedTransactions#create", "PlanLinkedTransactions#update"})
+@CoversMoneyWrites(
+        value = {"PlanLinkedTransactions#create", "PlanLinkedTransactions#update"},
+        writers = {com.budgetowl.planlink.service.PlanLinkedTransactions.class})
 class PlanLinkAtSaveIT extends ImportApiTestBase {
 
     private static final JsonMapper JSON = JsonMapper.builder().build();

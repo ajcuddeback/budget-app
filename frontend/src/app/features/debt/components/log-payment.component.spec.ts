@@ -373,6 +373,23 @@ describe('LogPaymentComponent, when its bill already paid the debt this month (#
     expect(buildLogPayment(submitted[0]).confirmSecondPayment).toBe(true);
   });
 
+  it('names the bill date the recorded payment paid, when the server says it', async () => {
+    const rendered = await render();
+    rendered.fixture.componentRef.setInput('preview', {
+      currency: 'USD',
+      interest: '10.0000',
+      principal: '90.0000',
+      balanceBefore: '1000.0000',
+      balanceAfter: '910.0000',
+      paidByItsBill: { amount: '300.0000', paidDate: '2026-12-29', dueDate: '2027-01-01' },
+    });
+    rendered.settle();
+
+    const note = rendered.root.querySelector('#payment-paid-by-bill')!.textContent ?? '';
+    expect(note).toContain('for the Jan 1, 2027 payment');
+    expect(note).toContain('on Dec 29, 2026');
+  });
+
   it('sends no confirmation when nothing was recorded that month', async () => {
     const { root, submitted } = await render();
 

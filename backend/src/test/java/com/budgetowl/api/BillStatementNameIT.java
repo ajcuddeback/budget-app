@@ -22,13 +22,19 @@ import tools.jackson.databind.json.JsonMapper;
  * rules carried over, and who may do what.
  */
 @DisplayNameGeneration(DisplayNameGenerator.ReplaceUnderscores.class)
-@CoversMoneyWrites({
-    "BillMatchInbox#markPaid(UUID, UUID, UUID, LocalDate)",
-    "BillMatchInbox#markPaid(UUID, UUID, UUID, LocalDate, Boolean)",
-    "BillMatchInbox#undo",
-    "PlanLinkService#attachToBillPayingWhenCertain",
-    "StatementNameService#add"
-})
+@CoversMoneyWrites(
+        value = {
+            "BillMatchInbox#markPaid(UUID, UUID, UUID, LocalDate)",
+            "BillMatchInbox#markPaid(UUID, UUID, UUID, LocalDate, Boolean)",
+            "BillMatchInbox#undo",
+            "PlanLinkService#attachToBillPayingWhenCertain",
+            "StatementNameService#add"
+        },
+        writers = {
+            com.budgetowl.billmatch.service.BillMatchInbox.class,
+            com.budgetowl.billmatch.service.StatementNameService.class,
+            com.budgetowl.planlink.service.PlanLinkService.class
+        })
 class BillStatementNameIT extends ApiTestBase {
 
     private static final JsonMapper JSON = JsonMapper.builder().build();

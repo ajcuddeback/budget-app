@@ -501,14 +501,20 @@ class _LogPaymentSheetState extends ConsumerState<LogPaymentSheet> {
         ),
         fieldGap,
         BankRowPicker(rows: _bank, enabled: !_busy),
-        // The debt's bill already paid it down this month (#176): said plainly, and a second
+        // The debt's bill already paid the date this payment pays (#176): said plainly, and a second
         // payment needs the person to say it is one.
         if (_paidByItsBill case final paid?) ...[
           CardNote(
-            l.debt_payment_paidByItsBill(
-              context.money(Money.fromWire(paid.amount, debt.currency)),
-              context.date(paid.paidDate),
-            ),
+            paid.dueDate == null
+                ? l.debt_payment_paidByItsBill(
+                    context.money(Money.fromWire(paid.amount, debt.currency)),
+                    context.date(paid.paidDate),
+                  )
+                : l.debt_payment_paidByItsBillFor(
+                    context.money(Money.fromWire(paid.amount, debt.currency)),
+                    context.date(paid.dueDate!),
+                    context.date(paid.paidDate),
+                  ),
           ),
           CheckboxListTile(
             value: _another,

@@ -25,7 +25,12 @@ import tools.jackson.databind.JsonNode;
  * a check-in"; threat model, attack 5).
  */
 @DisplayNameGeneration(DisplayNameGenerator.ReplaceUnderscores.class)
-@CoversMoneyWrites({"CheckInCompletion#complete", "CheckInService#complete"})
+@CoversMoneyWrites(
+        value = {"CheckInCompletion#complete", "CheckInService#complete"},
+        writers = {
+            com.budgetowl.checkin.service.CheckInCompletion.class,
+            com.budgetowl.checkin.service.CheckInService.class
+        })
 class CheckInCompletionIT extends CheckInTestBase {
 
     @Test
@@ -350,7 +355,8 @@ class CheckInCompletionIT extends CheckInTestBase {
         ok(
                 owner.post(
                         "/api/debts/" + storeDebt + "/payments",
-                        "{\"paidDate\":\"2026-08-03\",\"amount\":\"25.00\"}"),
+                        // A week before the 19th: the payment for that date (BillClaims, #176).
+                        "{\"paidDate\":\"2026-08-12\",\"amount\":\"25.00\"}"),
                 201);
         ok(owner.put(W34, null), 201);
 
@@ -359,7 +365,7 @@ class CheckInCompletionIT extends CheckInTestBase {
         assertThat(prompt.at("/debtPrompt/existingPayment/amount/amount").asString())
                 .isEqualTo("25.0000");
         assertThat(prompt.at("/debtPrompt/existingPayment/date").asString())
-                .isEqualTo("2026-08-03");
+                .isEqualTo("2026-08-12");
     }
 
     private static JsonNode billCandidate(JsonNode candidates, UUID bill) {

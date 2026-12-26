@@ -205,7 +205,11 @@ void main() {
               'principal': '435.0000',
               'balanceBefore': '5000.0000',
               'balanceAfter': '4565.0000',
-              'paidByItsBill': {'amount': '445.0000', 'paidDate': '2026-08-07'},
+              'paidByItsBill': {
+                'amount': '445.0000',
+                'paidDate': '2026-08-07',
+                'dueDate': '2026-08-07',
+              },
             },
           );
         }
@@ -235,6 +239,7 @@ void main() {
       await p.tap('Log a payment');
       await settlePreview(tester);
       expect(find.textContaining('Budget Owl already recorded'), findsOneWidget);
+      expect(find.textContaining('for the Aug 7, 2026 payment'), findsOneWidget);
       await p.tap('Record it');
       expect(sent, isEmpty, reason: 'not until the person says it is another payment');
       expect(find.text('Tick this to record a second payment this month.'), findsOneWidget);

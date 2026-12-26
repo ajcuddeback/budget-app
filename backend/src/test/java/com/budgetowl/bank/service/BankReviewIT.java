@@ -21,7 +21,9 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
 /** The findings of the Phase B security review, each held by a test. */
-@CoversMoneyWrites("BankMatchService#answer")
+@CoversMoneyWrites(
+        value = {"BankMatchService#answer"},
+        writers = {com.budgetowl.bank.service.BankMatchService.class})
 class BankReviewIT extends BankTestBase {
 
     private static final JsonMapper JSON = JsonMapper.builder().build();

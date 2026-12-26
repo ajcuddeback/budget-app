@@ -12137,6 +12137,21 @@
       }
     }
   },
+  "debt_payment_paidByItsBillFor": "Budget Owl already recorded {amount} for the {due} payment, on {date}, when its bill was paid. Record this only if you made another payment.",
+  "@debt_payment_paidByItsBillFor": {
+    "description": "Web en.json \"debt.payment.paidByItsBillFor\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "due": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "debt_payment_paidDate": "Date paid",
   "@debt_payment_paidDate": {
     "description": "Web en.json \"debt.payment.paidDate\"."
@@ -13715,7 +13730,7 @@
   "@error_current_password_incorrect": {
     "description": "Web en.json \"error.current-password-incorrect\"."
   },
-  "error_debt_already_paid_this_month": "This debt's bill already recorded a payment this month. Record it again only if you made another payment.",
+  "error_debt_already_paid_this_month": "This debt's bill already recorded the payment for that date. Record it again only if you made another payment.",
   "@error_debt_already_paid_this_month": {
     "description": "Web en.json \"error.debt-already-paid-this-month\"."
   },
