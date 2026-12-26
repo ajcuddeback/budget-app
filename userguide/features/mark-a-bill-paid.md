@@ -142,7 +142,9 @@ so its balance and history move too.** It is ticked for you.
   still leaves your account.
 
 The box is greyed out until you choose an account in **Paid from**, and a bill that doesn't pay a
-debt doesn't show it. You'll see the same box under **Correct this**, whether you choose
+debt doesn't show it. A bill that pays a credit card, or a debt held at a card, doesn't show it
+either: pay those with [Pay a card](pay-a-card.md) on **Transactions**, which pays the card and its
+debt and marks this bill paid in one step. You'll see the same box under **Correct this**, whether you choose
 **Paid a different amount**, **Paid from another account** or **Use a transaction already recorded**.
 
 **Marking it unpaid takes the debt payment back.** If you use **Mark as due**, **Skip** or **Forget**

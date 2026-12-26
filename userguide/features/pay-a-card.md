@@ -173,6 +173,22 @@ connections**.
 
 Undoing the payment itself also stops it counting.
 
+## A payment from your bank to a card it doesn't sync
+
+Some cards don't work with a bank connection, so you keep them by hand. When your checking account
+is synced and a payment to such a card comes in from your bank, Budget Owl can't see the card's
+side of it. So it asks under **Needs you**:
+
+![Needs you asking Was this a payment to Travel Card?, about TRAVEL CARD ONLINE PMT, $150.00 from Everyday Checking on Aug 14, 2026, with Yes, it paid Travel Card and No.](../images/pay-a-card--was-this-a-payment.png)
+
+- **Yes, it paid Travel Card** records it as **Pay a card** would, using the bank's row as the
+  money that left. Checking doesn't change again; the card's purchases are paid oldest first, and
+  its debt and bill follow, as in [What else happens](#what-else-happens). No message appears: the
+  question leaves the list.
+- **No** leaves the row as it was, and you aren't asked about it again.
+
+To take back a **Yes**, [undo the payment](#undo-a-payment) on the card's page.
+
 ## What the card's page shows
 
 Select **Accounts**, then the card's name. Under what the card owes you can see:
