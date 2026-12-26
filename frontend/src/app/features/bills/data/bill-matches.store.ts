@@ -21,6 +21,8 @@ import {
 export interface BillMatchNotice {
   text: string;
   undo: (() => Observable<unknown>) | null;
+  /** What Undo says once done; "Undone." when not given. */
+  undone?: string;
 }
 
 /**
@@ -137,20 +139,39 @@ export class BillMatchesStore {
 
   /** Takes back what the last answer recorded, and only that. */
   undoAnswer(): Promise<void> {
-    const undo = this.notice()?.undo;
+    const notice = this.notice();
+    const undo = notice?.undo;
     if (!undo) {
       return Promise.resolve();
     }
     return this.write('undo-answer', undo, () => ({
-      text: this.i18n.t('billMatch.answer.undone'),
+      text: notice?.undone ?? this.i18n.t('billMatch.answer.undone'),
       undo: null,
     }));
   }
 
   /** "Yes, record it" (true) or "No, leave the debt as is" (false). */
   answerHeld(ask: HeldAsk, record: boolean): Promise<void> {
-    return this.write(ask.occurrenceId, () =>
-      record ? this.service.recordHeld(ask) : this.service.leaveHeld(ask),
+    if (!record) {
+      // Nothing was recorded, so there is nothing to undo.
+      return this.write(
+        ask.occurrenceId,
+        () => this.service.leaveHeld(ask),
+        () => ({ text: this.i18n.t('billMatch.held.left'), undo: null }),
+      );
+    }
+    return this.write(
+      ask.occurrenceId,
+      () => this.service.recordHeld(ask),
+      (paymentId) => ({
+        text: this.i18n.t('billMatch.held.recorded', { debt: ask.debtName }),
+        undo:
+          typeof paymentId === 'string'
+            ? () => this.service.deleteHeldPayment(ask, paymentId)
+            : null,
+        // The server spends the date's hold, so it is not asked about again.
+        undone: this.i18n.t('billMatch.held.undone'),
+      }),
     );
   }
 

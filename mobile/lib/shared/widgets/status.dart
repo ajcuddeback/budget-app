@@ -81,7 +81,8 @@ class NoticeBanner extends StatelessWidget {
           ),
         ),
         child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          // With a button beside it, the text lines up with the button's middle.
+          crossAxisAlignment: action == null ? CrossAxisAlignment.start : CrossAxisAlignment.center,
           children: [
             if (icon != null) ...[
               Icon(icon, size: 20, color: c.text),

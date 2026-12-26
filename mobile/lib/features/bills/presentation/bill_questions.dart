@@ -47,6 +47,9 @@ class _BillQuestionsSectionState extends ConsumerState<BillQuestionsSection> {
   /// Takes back what that Yes recorded, and only that; null when there is nothing to take back.
   Future<void> Function()? _undo;
 
+  /// What Undo says once done; "Undone." when null.
+  String? _undone;
+
   /// The question whose bills are showing (several bills share the name).
   String? _open;
 
@@ -94,6 +97,7 @@ class _BillQuestionsSectionState extends ConsumerState<BillQuestionsSection> {
       _error = null;
       _done = null;
       _undo = null;
+      _undone = null;
     });
     try {
       final writer = ref.read(statementNamesWriterProvider);
@@ -113,12 +117,33 @@ class _BillQuestionsSectionState extends ConsumerState<BillQuestionsSection> {
   }
 
   Future<void> _answerHeld(HeldAsk ask, {required bool record}) async {
+    final l = context.l10n;
     setState(() {
       _busy = ask.occurrenceId;
       _error = null;
+      _done = null;
+      _undo = null;
+      _undone = null;
     });
     try {
-      await ref.read(statementNamesWriterProvider).answerHeld(ask, record: record);
+      final writer = ref.read(statementNamesWriterProvider);
+      final payment = await writer.answerHeld(ask, record: record);
+      final debtId = ask.debtId;
+      if (mounted) {
+        setState(() {
+          if (!record) {
+            // Nothing was recorded, so there is nothing to undo.
+            _done = l.billMatch_held_left;
+            return;
+          }
+          _done = l.billMatch_held_recorded(ask.debtName);
+          _undo = payment == null || debtId == null
+              ? null
+              : () => writer.deleteHeldPayment(debtId, payment);
+          // The server spends the date's hold, so it is not asked about again.
+          _undone = l.billMatch_held_undone;
+        });
+      }
     } on AppError catch (error) {
       if (mounted) setState(() => _error = writeFailureText(context, ref, error));
     } finally {
@@ -134,6 +159,7 @@ class _BillQuestionsSectionState extends ConsumerState<BillQuestionsSection> {
       _error = null;
       _done = null;
       _undo = null;
+      _undone = null;
     });
     try {
       final writer = ref.read(statementNamesWriterProvider);
@@ -169,8 +195,9 @@ class _BillQuestionsSectionState extends ConsumerState<BillQuestionsSection> {
       await undo();
       if (mounted) {
         setState(() {
-          _done = l.billMatch_answer_undone;
+          _done = _undone ?? l.billMatch_answer_undone;
           _undo = null;
+          _undone = null;
         });
       }
     } on AppError catch (error) {

@@ -87,6 +87,21 @@ final List<Scenario> scenarios = [
   // #176: Yes to "Was your payment on the 3rd the 19th's?" says which date, with Undo.
   Scenario('check-in-claim-answered', bothThemes, (t, v) => _answered(t, v, claim: true)),
 
+  // #176: Yes to "Your bank paid … Record it on {debt}?" says where it recorded it, with Undo.
+  Scenario('check-in-held-recorded', bothThemes, (tester, v) async {
+    final shape = MatchShape(inbox(marked: false, asked: false, held: true));
+    final server = FixtureServer.load('check-in', state: 'prepaid')..intercept = shape.call;
+    final phone = TestPhone(server: server)
+      ..signedIn('owner')
+      ..now = DateTime.utc(2026, 8, 21, 12);
+    await pumpPhone(tester, v, phone);
+    await openTab(tester, 'More');
+    await tapVisible(tester, find.text('Check-in'));
+    await tapVisible(tester, find.text('Yes, record it'));
+    await revealIn(tester, find.text('Recorded on Home loan.'));
+    return phone;
+  }),
+
   // #176 G11: Yes to "Was this a payment to {card}?" says what it recorded, with Undo.
   Scenario('check-in-card-payment-answered', bothThemes, (t, v) => _answered(t, v, claim: false)),
 

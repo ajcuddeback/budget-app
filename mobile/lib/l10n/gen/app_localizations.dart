@@ -6008,17 +6008,35 @@ abstract class AppLocalizations {
   /// **'No, leave the debt as is'**
   String get billMatch_held_leave;
 
+  /// Web en.json "billMatch.held.left".
+  ///
+  /// In en, this message translates to:
+  /// **'Left as it is.'**
+  String get billMatch_held_left;
+
   /// Web en.json "billMatch.held.record".
   ///
   /// In en, this message translates to:
   /// **'Yes, record it'**
   String get billMatch_held_record;
 
+  /// Web en.json "billMatch.held.recorded".
+  ///
+  /// In en, this message translates to:
+  /// **'Recorded on {debt}.'**
+  String billMatch_held_recorded(String debt);
+
   /// Web en.json "billMatch.held.title".
   ///
   /// In en, this message translates to:
   /// **'Your bank paid {bill} {amount} on {date}. Record it on {debt}?'**
   String billMatch_held_title(String bill, String amount, String date, String debt);
+
+  /// Web en.json "billMatch.held.undone".
+  ///
+  /// In en, this message translates to:
+  /// **'Undone. Budget Owl won\'t ask about this payment again.'**
+  String get billMatch_held_undone;
 
   /// Web en.json "billMatch.kind.CONTAINS".
   ///

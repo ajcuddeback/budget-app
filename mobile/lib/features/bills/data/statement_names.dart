@@ -334,6 +334,7 @@ final class HeldAsk {
     required this.debtName,
     required this.rowAmount,
     required this.rowDate,
+    this.debtId,
   });
 
   factory HeldAsk.fromJson(JsonMap json) {
@@ -343,6 +344,7 @@ final class HeldAsk {
       billName: json.string('billName'),
       dueDate: CalendarDate.parse(json.string('dueDate')),
       debtName: json.string('debtName'),
+      debtId: json.stringOrNull('debtId'),
       rowAmount: Money.fromWire(json.string('rowAmount'), currency),
       rowDate: CalendarDate.parse(json.string('rowDate')),
     );
@@ -352,6 +354,9 @@ final class HeldAsk {
   final String billName;
   final CalendarDate dueDate;
   final String debtName;
+
+  /// The debt the payment goes on, for Undo's route; the server has always sent it.
+  final String? debtId;
   final Money rowAmount;
   final CalendarDate rowDate;
 }
@@ -560,18 +565,32 @@ final class StatementNamesWriter {
 
   /// "Yes, record it" ([record] true) or "No, leave the debt as is". Yes logs a debt payment, so
   /// it is keyed and a retry records it once (ADR-0063); its undo is that payment's delete.
-  Future<void> answerHeld(HeldAsk ask, {required bool record}) => record
-      ? _write(
-          'POST',
-          '/api/bill-matches/held/${Uri.encodeComponent(ask.occurrenceId)}/record',
-          <String, Object?>{},
-          true,
-        )
-      : _write(
-          'POST',
-          '/api/bill-matches/held/${Uri.encodeComponent(ask.occurrenceId)}/leave',
-          <String, Object?>{},
-        );
+  ///
+  /// Returns the payment Yes logged, for its Undo ([deleteHeldPayment]); null for No, or when the
+  /// answer names none.
+  Future<String?> answerHeld(HeldAsk ask, {required bool record}) async {
+    if (!record) {
+      await _write(
+        'POST',
+        '/api/bill-matches/held/${Uri.encodeComponent(ask.occurrenceId)}/leave',
+        <String, Object?>{},
+      );
+      return null;
+    }
+    final logged = await _write(
+      'POST',
+      '/api/bill-matches/held/${Uri.encodeComponent(ask.occurrenceId)}/record',
+      <String, Object?>{},
+      true,
+    );
+    return logged?.stringOrNull('paymentId');
+  }
+
+  /// Undo of "Yes, record it": the payment it logged is deleted. The date is not asked again.
+  Future<void> deleteHeldPayment(String debtId, String paymentId) => _write(
+    'DELETE',
+    '/api/debts/${Uri.encodeComponent(debtId)}/payments/${Uri.encodeComponent(paymentId)}',
+  );
 
   Future<void> notThisBill(String id) =>
       _write('POST', '/api/bill-matches/${Uri.encodeComponent(id)}/not-this-bill');

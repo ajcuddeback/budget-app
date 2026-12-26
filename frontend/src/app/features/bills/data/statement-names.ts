@@ -297,11 +297,21 @@ export class StatementNamesService {
   }
 
   /** Yes, record it: the bank's payment is logged on the debt. Its undo is that payment's delete. */
-  recordHeld(ask: HeldAsk): Observable<void> {
-    // Logs a debt payment: keyed, so a retry records it once (ADR-0063).
+  recordHeld(ask: HeldAsk): Observable<string | null> {
+    // Logs a debt payment: keyed, so a retry records it once (ADR-0063). Answers the payment, whose
+    // delete is the undo.
     return this.writes
-      .post<unknown>(`/api/bill-matches/held/${encodeURIComponent(ask.occurrenceId)}/record`, {})
-      .pipe(map(() => undefined));
+      .post<{
+        paymentId?: string;
+      } | null>(`/api/bill-matches/held/${encodeURIComponent(ask.occurrenceId)}/record`, {})
+      .pipe(map((logged) => logged?.paymentId ?? null));
+  }
+
+  /** Undo of Yes, record it: the payment it logged is deleted. The date is not asked again. */
+  deleteHeldPayment(ask: HeldAsk, paymentId: string): Observable<void> {
+    return this.http.delete<void>(
+      `/api/debts/${encodeURIComponent(ask.debtId)}/payments/${encodeURIComponent(paymentId)}`,
+    );
   }
 
   /** No, leave the debt as is: nothing is recorded, and the date is not asked about again. */
