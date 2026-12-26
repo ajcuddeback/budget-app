@@ -318,8 +318,8 @@ Every string the mockups used that a section changed, so nobody copies it back f
 
 ## Owner decisions (2026-12-26)
 
-1. **The synced-row lock.** Open: the owner asked why rows are locked. Until answered, build the
-   Edit panel to the spec (UI lock, quiet *Change it anyway*); the server is not changed.
+1. **The synced-row lock:** locked in the UI with a quiet *Change it anyway* override, as specified.
+   The server is not changed, so an older phone keeps working.
 2. **The five borrowed recommendations:** all kept.
 3. **Spending by category on Home:** kept on Home, and on Budget.
 4. **Role labels:** keep *Owner*, *Member*, *Viewer*. The wire values and the two user guides do not
