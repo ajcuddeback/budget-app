@@ -464,6 +464,10 @@ export class LogPaymentComponent {
     if (possible !== null && this.isThatPayment() === true) {
       value.billDueDate = possible;
     }
+    if (possible !== null && this.isThatPayment() === false) {
+      // "No, it's extra": the server keeps it as extra, never asked about later (#176).
+      value.extraPayment = true;
+    }
     if (alreadyPaid) {
       value.confirmSecondPayment = true;
     }

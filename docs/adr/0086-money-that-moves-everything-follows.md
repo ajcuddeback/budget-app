@@ -67,6 +67,20 @@ they hang off one flush hook that no path can forget.
    Every automatic decision to pay a debt down is taken again under the debt's lock. A payment a
    person logged that marked its bill (`debt_payments.marked_its_bill`, V93) is theirs: un-paying the
    bill leaves it, and deleting it returns the bill to due.
+8. **Which bill date a payment pays is one rule, in the matcher's own window** (the review of
+   84ae9df9). `BillClaims` resolves it for every caller with `StatementMatch`'s constants (a due
+   date up to ten days before the payment, five after), never a mirror or a copy of them. An
+   automatic mark that holds a pay-down back for a hand payment says so on the date (V95): Needs
+   you asks about it however old it is, and deleting or un-claiming that hand payment records the
+   bank's payment when nothing else may be it. A payment the person calls extra (V96) claims no
+   date.
+9. **A held date with no payment on it is always recorded or asked about, never silent** (the
+   review of 993b8a2f). Needs you's *Mark paid* holds a date back as an automatic mark does. The
+   hold is spent when a payment answering the date is logged, or the person says to leave the debt
+   as is, so a payment deleted once never comes back. Deleting, un-claiming or editing a hand
+   payment records the bank's payment only for the dates that payment claimed or may have claimed;
+   every other held date that nothing claims asks *"Your bank paid {bill} {amount} on {date}.
+   Record it on {debt}?"*, which is the backstop for every edge the paths leave.
 
 Automatic only when certain; otherwise one plain question in the one *Needs you*. Every automatic
 step is undoable, and undo removes only what it recorded (ADR-0045).
@@ -79,6 +93,7 @@ step is undoable, and undo removes only what it recorded (ADR-0045).
 | Refuse every edit of a recorded row | Safe, but the owner fixes a typo in Transactions; following is what a person expects |
 | Always log the debt payment on an automatic mark | Pays twice when the person already logged it on the debt's page that month |
 | Migrate debts held at checking to no account | Rewrites what a person entered; counting them again is the fix and needs no write |
+| Store each payment's resolved bill date, with a unique index of one claim per debt and date | Considered in the review of 84ae9df9 and not taken for 0.8.1: an existing install's payments would need their dates backfilled by the bills' recurrence rules (Java, not SQL), every path that moves a payment's date would have to re-resolve it, and a refused insert would roll back a whole bank import instead of asking. The one resolver and the held-date flag close the findings; revisit if a further double pay-down is found |
 
 ## Consequences
 

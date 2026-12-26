@@ -126,6 +126,23 @@ for (const theme of ['light', 'dark'] as const) {
       ui.noErrors();
     });
 
+    test('needs you asks to record a held bank payment', async ({ page, ui }) => {
+      await open(page, '/bank-connections/questions', { billMatches: 'demo', heldAsks: 'demo' });
+      const held = page
+        .getByRole('listitem')
+        .filter({ hasText: 'Your bank paid Car payment $342.00 on Aug 5, 2026.' });
+      await expect(held).toContainText('Record it on Car loan?');
+      await expect(held.getByRole('button', { name: 'No, leave the debt as is' })).toBeVisible();
+      await held.scrollIntoViewIfNeeded();
+      await ui.shot(`money-follows-needs-you-held-${theme}`);
+      expect(await ui.a11y(`needs you, held bank payment, ${theme}`)).toBe(0);
+      await ui.noOverflow();
+
+      await held.getByRole('button', { name: 'Yes, record it' }).click();
+      await expect(held).toHaveCount(0);
+      ui.noErrors();
+    });
+
     test('the check-in shows the same questions', async ({ page, ui }) => {
       await open(page, '/check-in', { moneyFollows: 'demo', billMatches: 'demo' });
       const claim = page.getByRole('listitem').filter({ hasText: 'payment for Car loan?' });

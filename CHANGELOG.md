@@ -22,6 +22,7 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 ### Fixed
 
 - **A loan bill marked paid for you now pays down the loan**, unless you already logged that payment yourself, even on the last day of the month before. (#176)
+- **A loan payment from your bank is never lost or counted again.** If you delete or move the payment you logged by hand, Budget Owl records the bank's payment on the loan, or asks you, and a payment you deleted stays deleted. (#176)
 - **Logging a loan payment from an account also marks its bill paid**, so paying the bill again can't take the money out twice. When the bill is due twice that month, it asks which. (#176)
 - **Fixing a payment's amount in Transactions now fixes the bill, loan, paycheck or goal it paid**, so they always agree with your account. (#176)
 - **A loan set to "Held at" a checking or savings account counts in your net worth again.** The form now offers your cards only. (#176)
@@ -34,6 +35,9 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 - **The weekly check-in ticks "Also record it against" your loan for you**, as Bills does. (#176)
 - **A loan's estimated balance no longer jumps up** when you log a payment after a few months without one. (#176)
 - **Marking a card's bill paid no longer offers to record it against the card's debt.** Pay a card does that, so the box only shows where it works. (#176)
+- **A loan payment you log a few days late counts as that due date's payment**, the same as your bank's payment that day, so the loan is paid down once. (#176)
+- **Answering "No, it's extra" when logging a loan payment now keeps it as extra**, so your bank's next payment still pays the loan down and you aren't asked about it. (#176)
+- **Deleting a loan payment you logged by hand no longer loses your bank's payment for that due date.** Budget Owl records the bank's payment instead, or asks. (#176)
 
 ### Upgrading
 

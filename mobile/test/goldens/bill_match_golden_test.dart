@@ -21,10 +21,18 @@ Future<TestPhone> _checkIn(
   String state = 'not-started',
   bool countExtra = false,
   bool card = false,
+  bool held = false,
 }) {
   final server = FixtureServer.load('check-in', state: state)
-    ..intercept = MatchShape(inbox(countExtra: countExtra, asked: !card, marked: !card, card: card))
-        .call;
+    ..intercept = MatchShape(
+      inbox(
+        countExtra: countExtra,
+        asked: !card && !held,
+        marked: !card && !held,
+        card: card,
+        held: held,
+      ),
+    ).call;
   final phone = TestPhone(server: server)
     ..signedIn('owner')
     ..now = DateTime.utc(2026, 8, 21, 12);
@@ -101,6 +109,15 @@ final List<Scenario> scenarios = [
     await tapVisible(tester, find.text('Check-in'));
     await revealIn(tester, find.text('Not this bill'));
     await revealIn(tester, find.text(r'Metro Power: $142.10 on Aug 3, 2026'));
+    return phone;
+  }),
+
+  // #176: a held bank payment nothing claims any more: Record it, or leave the debt as is.
+  Scenario('check-in-held-bank-payment', [light, dark, large], (tester, v) async {
+    final phone = await _checkIn(tester, v, state: 'prepaid', held: true);
+    await openTab(tester, 'More');
+    await tapVisible(tester, find.text('Check-in'));
+    await revealIn(tester, find.text('No, leave the debt as is'));
     return phone;
   }),
 

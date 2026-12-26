@@ -323,6 +323,39 @@ final class ClaimAsk {
   final CalendarDate rowDate;
 }
 
+/// "Your bank paid {bill} {amount} on {date}. Record it on {debt}?" (#176, the review of 993b8a2f):
+/// the bank's row paid the bill while a payment logged by hand held the debt's pay-down back, and
+/// nothing claims the date now. Yes records the bank's payment on the debt; No leaves it.
+final class HeldAsk {
+  const HeldAsk({
+    required this.occurrenceId,
+    required this.billName,
+    required this.dueDate,
+    required this.debtName,
+    required this.rowAmount,
+    required this.rowDate,
+  });
+
+  factory HeldAsk.fromJson(JsonMap json) {
+    final currency = json.string('currency');
+    return HeldAsk(
+      occurrenceId: json.string('occurrenceId'),
+      billName: json.string('billName'),
+      dueDate: CalendarDate.parse(json.string('dueDate')),
+      debtName: json.string('debtName'),
+      rowAmount: Money.fromWire(json.string('rowAmount'), currency),
+      rowDate: CalendarDate.parse(json.string('rowDate')),
+    );
+  }
+
+  final String occurrenceId;
+  final String billName;
+  final CalendarDate dueDate;
+  final String debtName;
+  final Money rowAmount;
+  final CalendarDate rowDate;
+}
+
 final class BillMatchInbox {
   const BillMatchInbox({
     required this.marked,
@@ -331,6 +364,7 @@ final class BillMatchInbox {
     this.cardExtras = const [],
     this.cardPaymentAsks = const [],
     this.claimAsks = const [],
+    this.heldAsks = const [],
   });
 
   factory BillMatchInbox.fromJson(JsonMap json) {
@@ -346,6 +380,8 @@ final class BillMatchInbox {
         for (final c in json.objectsOrEmpty('cardPaymentAsks')) CardPaymentAsk.fromJson(c),
       ],
       claimAsks: [for (final c in json.objectsOrEmpty('claimAsks')) ClaimAsk.fromJson(c)],
+      // Absent from a server a release behind (#176, the review of 993b8a2f).
+      heldAsks: [for (final h in json.objectsOrEmpty('heldAsks')) HeldAsk.fromJson(h)],
     );
   }
 
@@ -364,8 +400,12 @@ final class BillMatchInbox {
   /// "Was your payment on the 3rd the 19th's?" (#176), in the same Needs you.
   final List<ClaimAsk> claimAsks;
 
+  /// "Your bank paid … Record it on {debt}?" (#176), in the same Needs you.
+  final List<HeldAsk> heldAsks;
+
   /// Every question waiting: the bills' and the card payments'.
-  int get waiting => asksTotal + cardExtras.length + cardPaymentAsks.length + claimAsks.length;
+  int get waiting =>
+      asksTotal + cardExtras.length + cardPaymentAsks.length + claimAsks.length + heldAsks.length;
 }
 
 /// `GET /api/bill-matches`. A server a release behind answers 404, which reads as nothing.
@@ -425,10 +465,17 @@ final class StatementNamesWriter {
     return api;
   }
 
-  Future<JsonMap?> _write(String method, String path, [Object? body]) async {
+  /// [idempotent] for a write that records money (ADR-0063): a retry after a dropped connection
+  /// sends the same key, so the server records it once.
+  Future<JsonMap?> _write(
+    String method,
+    String path, [
+    Object? body,
+    bool idempotent = false,
+  ]) async {
     if (!_ref.read(reachabilityProvider).canWrite) throw const AppError.offline();
     try {
-      return await _api.write(method, path, body: body);
+      return await _api.write(method, path, body: body, idempotent: idempotent);
     } finally {
       if (_ref.mounted) _ref.read(dataRevisionProvider.notifier).bump();
     }
@@ -477,6 +524,7 @@ final class StatementNamesWriter {
       'POST',
       '/api/card-payments/from-row/${Uri.encodeComponent(ask.transactionId)}',
       {'cardId': cardId},
+      true,
     );
     return paid?.objectsOrEmpty('payments').firstOrNull?.stringOrNull('transferGroupId');
   }
@@ -506,6 +554,22 @@ final class StatementNamesWriter {
       : _write(
           'POST',
           '/api/bill-matches/claims/${Uri.encodeComponent(ask.occurrenceId)}/no',
+          <String, Object?>{},
+          true,
+        );
+
+  /// "Yes, record it" ([record] true) or "No, leave the debt as is". Yes logs a debt payment, so
+  /// it is keyed and a retry records it once (ADR-0063); its undo is that payment's delete.
+  Future<void> answerHeld(HeldAsk ask, {required bool record}) => record
+      ? _write(
+          'POST',
+          '/api/bill-matches/held/${Uri.encodeComponent(ask.occurrenceId)}/record',
+          <String, Object?>{},
+          true,
+        )
+      : _write(
+          'POST',
+          '/api/bill-matches/held/${Uri.encodeComponent(ask.occurrenceId)}/leave',
           <String, Object?>{},
         );
 

@@ -297,6 +297,9 @@ class _LogPaymentSheetState extends ConsumerState<LogPaymentSheet> {
                   ? _billDate
                   : null,
               confirmSecondPayment: alreadyPaid,
+              // "No, it's extra": kept as extra, never asked about later (#176).
+              extraPayment:
+                  _possibleDue != null && _askedAbout == _possibleDue && _isThatPayment == false,
             ),
           );
       // The split the server recorded, under the rate in force on the day — reported, not predicted.

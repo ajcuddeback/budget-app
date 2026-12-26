@@ -839,6 +839,11 @@ export interface LogPaymentRequest {
    * month (#176). Without it such a payment is `409 debt-already-paid-this-month`.
    */
   confirmSecondPayment?: boolean;
+  /**
+   * "No, it's extra" to *"Is this the {date} payment?"* (#176): on top of the regular payment, it
+   * pays no bill date and is never asked about. Absent: matched to a date as before.
+   */
+  extraPayment?: boolean;
 }
 
 /** A correction to a payment. `transactionId` and `note` are three-way. */

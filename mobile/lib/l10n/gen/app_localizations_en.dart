@@ -3546,6 +3546,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get billMatch_field_text => 'Name on the statement';
 
   @override
+  String billMatch_held_detail(String debt) {
+    return 'Recording it pays $debt down. Your accounts don\'t change.';
+  }
+
+  @override
+  String get billMatch_held_leave => 'No, leave the debt as is';
+
+  @override
+  String get billMatch_held_record => 'Yes, record it';
+
+  @override
+  String billMatch_held_title(String bill, String amount, String date, String debt) {
+    return 'Your bank paid $bill $amount on $date. Record it on $debt?';
+  }
+
+  @override
   String get billMatch_kind_CONTAINS => 'Contains this';
 
   @override

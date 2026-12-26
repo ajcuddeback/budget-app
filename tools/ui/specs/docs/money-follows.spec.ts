@@ -166,3 +166,18 @@ test('@doc Mark paid on a bill a card pays points at Pay a card (#176)', async (
     { focus: dialog },
   );
 });
+
+test('@doc needs you asks to record a held bank payment (#176)', async ({ page, doc }) => {
+  doc.guide('keep-a-loan-your-bank-cant-sync');
+  await open(page, '/bank-connections/questions', { billMatches: 'demo', heldAsks: 'demo' });
+  const held = page.getByRole('listitem').filter({
+    hasText: 'Your bank paid Car payment $342.00 on Aug 5, 2026. Record it on Car loan?',
+  });
+  await expect(held).toBeVisible();
+  await held.scrollIntoViewIfNeeded();
+  await doc.capture(
+    'needs-you-held',
+    "Needs you asking Your bank paid Car payment $342.00 on Aug 5, 2026. Record it on Car loan?, saying Recording it pays Car loan down. Your accounts don't change., with Yes, record it and No, leave the debt as is.",
+    { focus: held },
+  );
+});

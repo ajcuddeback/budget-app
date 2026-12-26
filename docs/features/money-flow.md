@@ -61,6 +61,7 @@ and every plan item can show what fulfilled it.
 | **Pay a card**, *Counts toward {Month}'s planned extra* on | the card payment's transfer as always, and the planned extra counts the part (#172); a planning figure | as the transfer |
 | *Needs you*: **Count the extra?** about a card payment, or **Stop counting this** | nothing written but the count, or its removal (#172) | none |
 | *Needs you*: **Was this a payment to {card}?** answered Yes | Pay a card's transfer, with the bank's row as the money that left (#176, G11) | none for the bank account (already recorded); the card up |
+| *Needs you*: **Your bank paid {bill} … Record it on {debt}?** answered Yes | a debt payment at the row's amount, dated on the row, naming the row and the bill date; *No, leave the debt as is* records nothing (#176) | none (already recorded); the debt down |
 | **Log interest** / the **annual fee** on a card       | spending transaction on the card, category "Interest & fees"                                                      | card down                                    |
 | **Import a statement**                                | transactions; each one that matches something already recorded is merged, not added (below)                       | as imported                                  |
 
@@ -77,6 +78,15 @@ again after it, and a payment an automatic mark logged in between is `409 stale-
 person tries again and no debt changes without its lock (#176 review, F4). Should two paths still
 meet in opposite orders, PostgreSQL's deadlock detection ends one of them, which is answered `409
 record-busy` and writes nothing: the backstop, not the plan.
+
+**Held bank payments (#176, the review of 993b8a2f).** **Deleting, un-claiming or correcting a
+payment logged by hand** takes the rows of the held bill dates it claims or may claim, then the
+debt (the automatic mark's order), so the bank's payment can be recorded under the same locks; it
+reads those rows again under the debt's lock, and one a mark held back in between is `409
+record-busy` (N4). It never takes first a held row that also dates a payment of the same debt (the
+hand payment re-pointed at the bank's row): a ledger edit of that row takes the debt before the row,
+as in F4 above, so locking the row first would invert that order (N5). Such a date is left to
+Needs you's *"Record it on {debt}?"*, which takes the row, then the debt, as Yes and No do.
 
 The **Paid with / Paid from / From / Into** field remembers the last account used per kind of
 action, so the common case stays one tap. Leaving it empty records the plan item alone. The memory
@@ -641,6 +651,9 @@ and `CardPaymentEffects`. Undo takes back exactly that.
     answer's `payments[0].transferGroupId`; with none named, no Undo is offered).
   - **No** is `POST .../not-a-card-payment`: remembered in `bank_row_answers` (`NONE`), so the row
     is never asked about or paired again. Nothing moves.
+  - **Yes racing No** (the review of 84ae9df9, L3): No takes the row's lock and asks again under
+    it; Yes takes Pay a card's own locks first (accounts in id order, then the row) and asks again,
+    so whichever commits second is `409`. Both clients send Yes with an `Idempotency-Key`.
   - Listed in `GET /api/bill-matches` as `cardPaymentAsks[]` (`{transactionId, date, amount,
     currency, payeeName, accountName, cards: [{cardId, cardName}]}`), absent from a server a release
     behind; both clients count it with the other questions. Tests: `CardPaymentQuestionIT` (Yes with

@@ -1,6 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable, map } from 'rxjs';
+import { IdempotentWrites } from '../../../core/idempotent-writes';
 
 /**
  * A bill's statement names and what they marked or ask (#163, ADR-0083,
@@ -142,6 +143,23 @@ export interface ClaimAsk {
   currency: string;
 }
 
+/**
+ * "Your bank paid {billName} {rowAmount} on {rowDate}. Record it on {debtName}?" (#176, the review
+ * of 993b8a2f): the bank's row paid the bill while a payment logged by hand held the debt's pay-down
+ * back, and nothing claims the date now. Absent from a server a release behind.
+ */
+export interface HeldAsk {
+  occurrenceId: string;
+  billId: string;
+  billName: string;
+  dueDate: string;
+  debtId: string;
+  debtName: string;
+  rowAmount: string;
+  rowDate: string;
+  currency: string;
+}
+
 export interface BillMatchInbox {
   marked: BillMark[];
   asks: BillAsk[];
@@ -153,6 +171,8 @@ export interface BillMatchInbox {
   cardPaymentAsks?: CardPaymentAsk[];
   /** Absent from a server a release behind (#176). */
   claimAsks?: ClaimAsk[];
+  /** Absent from a server a release behind (#176, the review of 993b8a2f). */
+  heldAsks?: HeldAsk[];
 }
 
 export type Decided = 'NONE' | 'MARKED' | 'ASKED';
@@ -160,6 +180,7 @@ export type Decided = 'NONE' | 'MARKED' | 'ASKED';
 @Injectable({ providedIn: 'root' })
 export class StatementNamesService {
   private readonly http = inject(HttpClient);
+  private readonly writes = inject(IdempotentWrites);
 
   list(billId: string): Observable<{ names: StatementName[] }> {
     return this.http.get<{ names: StatementName[] }>(
@@ -236,7 +257,8 @@ export class StatementNamesService {
    * card payment's transfer, for its Undo (`DELETE /api/transfers/{id}`, which leaves the row).
    */
   payCardFromRow(ask: CardPaymentAsk, cardId: string): Observable<string | null> {
-    return this.http
+    // Money moves: a retry after a lost response must not pay the card twice (ADR-0063).
+    return this.writes
       .post<{
         payments?: { transferGroupId?: string }[];
       } | null>(`/api/card-payments/from-row/${encodeURIComponent(ask.transactionId)}`, { cardId })
@@ -268,9 +290,26 @@ export class StatementNamesService {
 
   /** No: the bank's row is another payment, logged on the debt now. */
   claimNo(ask: ClaimAsk): Observable<void> {
-    return this.http
+    // Logs a debt payment: keyed, so a retry records it once (ADR-0063).
+    return this.writes
       .post<unknown>(`/api/bill-matches/claims/${encodeURIComponent(ask.occurrenceId)}/no`, {})
       .pipe(map(() => undefined));
+  }
+
+  /** Yes, record it: the bank's payment is logged on the debt. Its undo is that payment's delete. */
+  recordHeld(ask: HeldAsk): Observable<void> {
+    // Logs a debt payment: keyed, so a retry records it once (ADR-0063).
+    return this.writes
+      .post<unknown>(`/api/bill-matches/held/${encodeURIComponent(ask.occurrenceId)}/record`, {})
+      .pipe(map(() => undefined));
+  }
+
+  /** No, leave the debt as is: nothing is recorded, and the date is not asked about again. */
+  leaveHeld(ask: HeldAsk): Observable<void> {
+    return this.http.post<void>(
+      `/api/bill-matches/held/${encodeURIComponent(ask.occurrenceId)}/leave`,
+      {},
+    );
   }
 
   notThisBill(id: string): Observable<void> {

@@ -35,6 +35,9 @@ import java.util.UUID;
  * @param confirmSecondPayment optional (#176 review, M1): {@code true} when the person said this is
  *     another payment, although the debt's bill already recorded one that month. Without it such a
  *     payment is refused, {@code 409 debt-already-paid-this-month}
+ * @param extraPayment optional (#176): {@code true} when the person said "No, it's extra" to "Is
+ *     this the {date} payment?": the payment is on top of the regular one, claims no bill date and
+ *     is never asked about. Absent, an older client's payment is matched to a date as before
  */
 public record NewDebtPayment(
         LocalDate paidDate,
@@ -48,7 +51,38 @@ public record NewDebtPayment(
         Boolean recordTransaction,
         String bankMatchToken,
         LocalDate billDueDate,
-        Boolean confirmSecondPayment) {
+        Boolean confirmSecondPayment,
+        Boolean extraPayment) {
+
+    /** A payment the person did not call extra: every caller before it. */
+    public NewDebtPayment(
+            LocalDate paidDate,
+            String amount,
+            UUID transactionId,
+            UUID billOccurrenceId,
+            UUID paidFromAccountId,
+            String note,
+            UUID plannedExtraId,
+            String plannedExtraPart,
+            Boolean recordTransaction,
+            String bankMatchToken,
+            LocalDate billDueDate,
+            Boolean confirmSecondPayment) {
+        this(
+                paidDate,
+                amount,
+                transactionId,
+                billOccurrenceId,
+                paidFromAccountId,
+                note,
+                plannedExtraId,
+                plannedExtraPart,
+                recordTransaction,
+                bankMatchToken,
+                billDueDate,
+                confirmSecondPayment,
+                null);
+    }
 
     /** A payment the person did not have to confirm: every caller before #176's review. */
     public NewDebtPayment(

@@ -1088,7 +1088,8 @@
       billMatches.asks().length > 0 ||
       billMatches.cardAsks().length > 0 ||
       billMatches.cardPaymentAsks().length > 0 ||
-      billMatches.claimAsks().length > 0
+      billMatches.claimAsks().length > 0 ||
+      billMatches.heldAsks().length > 0
     ) {
       <app-bill-question-list
         [asks]="billMatches.asks()"
@@ -1096,6 +1097,8 @@
         [cardPaymentAsks]="billMatches.cardPaymentAsks()"
         [claimAsks]="billMatches.claimAsks()"
         (claimAnswered)="billMatches.answerClaim($event.ask, $event.same)"
+        [heldAsks]="billMatches.heldAsks()"
+        (heldAnswered)="billMatches.answerHeld($event.ask, $event.record)"
         [currency]="billMatches.currency()"
         [canAnswer]="canWrite()"
         [busyId]="billMatches.busyId()"

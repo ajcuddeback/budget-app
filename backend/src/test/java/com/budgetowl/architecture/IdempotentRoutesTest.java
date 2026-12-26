@@ -44,6 +44,7 @@ class IdempotentRoutesTest {
                     "POST /api/card-payments",
                     "POST /api/card-payments/from-row/{transactionId}",
                     "POST /api/bill-matches/claims/{occurrenceId}/no",
+                    "POST /api/bill-matches/held/{occurrenceId}/record",
                     "POST /api/accounts/{id}/card-charges",
                     "POST /api/accounts/{id}/cash-back",
                     "POST /api/assets",
@@ -173,6 +174,9 @@ class IdempotentRoutesTest {
                     "POST /api/card-payments/from-row/{transactionId}/not-a-card-payment",
                     // "Yes, that was it" (#176): a claim on a payment; a repeat is the same answer.
                     "POST /api/bill-matches/claims/{occurrenceId}/yes",
+                    // "No, leave the debt as is" (the review of 993b8a2f): spends a hold, records
+                    // nothing; a repeat is the same answer.
+                    "POST /api/bill-matches/held/{occurrenceId}/leave",
                     // Hiding a suggested pair (ADR-0082), and merging one tag into another.
                     "POST /api/bank-pairs/dismiss",
                     "POST /api/tags/{id}/merge",

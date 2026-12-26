@@ -227,7 +227,6 @@ public final class MoneyMovements {
         reasons.put(
                 "DebtPaymentService#claimBillDate",
                 "the claim itself: a date on a payment, no amount or account");
-        reasons.put("DebtPaymentService#unclaimBillDate", "takes the claim back; no money moves");
         reasons.put(
                 "BalanceCorrectionService#preview",
                 "a read-only preview: the correction's shared work writes only when recording");
@@ -540,6 +539,59 @@ public final class MoneyMovements {
                                     Consumer.CHECK_IN,
                                     moves(becomes("row.MORTGAGE PMT", "CATEGORIZE")))
                             .expect(Consumer.NEEDS_YOU, moves(delta("marked", "1")))
+                            .build(),
+                    // The review of 993b8a2f: a held date no hand payment claims any more is asked
+                    // about ("Record it on Mortgage?"), and Yes records the bank's payment.
+                    paysTheMortgageBill(
+                                    row("a held bank payment nothing claims: Record it, Yes")
+                                            .covers("PossibleClaimQuestions#record")
+                                            .prepare(
+                                                    world -> {
+                                                        heldWithNothingToClaimIt(world);
+                                                        return undo -> {};
+                                                    })
+                                            .perform(
+                                                    world -> {
+                                                        UUID occurrence =
+                                                                world.jdbc()
+                                                                        .queryForObject(
+                                                                                "SELECT id FROM bill_occurrences WHERE debt_payment_held",
+                                                                                UUID.class);
+                                                        String logged =
+                                                                world.ok(
+                                                                                world.owner()
+                                                                                        .post(
+                                                                                                "/api/bill-matches/held/"
+                                                                                                        + occurrence
+                                                                                                        + "/record",
+                                                                                                "{}"))
+                                                                        .stringField("paymentId");
+                                                        return undo ->
+                                                                undo.ok(
+                                                                        undo.owner()
+                                                                                .delete(
+                                                                                        "/api/debts/"
+                                                                                                + undo
+                                                                                                        .id(
+                                                                                                                "Mortgage")
+                                                                                                + "/payments/"
+                                                                                                + logged),
+                                                                        204);
+                                                    }))
+                            .expect(Consumer.ACCOUNT, unchanged())
+                            .expect(
+                                    Consumer.DEBT,
+                                    moves(lower(MORTGAGE), delta(MORTGAGE_PAYMENTS, "1")))
+                            .expect(Consumer.BILL, unchanged())
+                            .expect(Consumer.BUDGET_LEFT, unchanged())
+                            .expect(Consumer.PLANNER, moves(lower("owed")))
+                            .expect(Consumer.DEBT_PLAN_HISTORY, unchanged())
+                            .expect(
+                                    Consumer.NET_WORTH,
+                                    moves(changes("netWorth"), lower("debts"), changes("history")))
+                            .expect(Consumer.REPORTS, unchanged())
+                            .expect(Consumer.CHECK_IN, unchanged())
+                            .expect(Consumer.NEEDS_YOU, unchanged())
                             .build(),
                     paysTheMortgageBill(
                                     row("a typed row fills a bill already ticked paid by hand")
@@ -1577,6 +1629,13 @@ public final class MoneyMovements {
                 "PaidDownOnceIT, BillStatementNameIT");
         its.put("PlanLinkService#attachToIncome", "PlanLinkIT, IncomeDepositIT");
         its.put("PlanLinkService#detach", "PlanLinkIT, AutomaticBillPaymentIT");
+        // #176, the review of 84ae9df9 (M2): taking back a claim the bank's row was held back for
+        // records that row's payment on the debt when nothing else may be it, as deleting the hand
+        // payment does; PaidDownOnceIT asserts the debt and checking balances of both.
+        its.put("DebtPaymentService#unclaimBillDate", "PaidDownOnceIT");
+        // The review of 993b8a2f: "No, leave the debt as is" spends the hold and records nothing;
+        // PaidDownOnceIT asserts the debt is unchanged and the date is not asked again.
+        its.put("PossibleClaimQuestions#leave", "PaidDownOnceIT");
         its.put("PlanLinkService#forgetOccurrence", "BillPaidDebtPaymentIT");
         its.put("PlanLinkService#markBillPaidFromBankRow", "BankRowIT");
         its.put(
@@ -1726,6 +1785,26 @@ public final class MoneyMovements {
     }
 
     /** Eleven days before the due date: outside its window, so only possibly its payment. */
+    /**
+     * The mortgage's bank row held back for an early hand payment that is gone with the date not
+     * recorded: what a build before the review of 993b8a2f left (N1), and what a held row that also
+     * dates a payment of the debt leaves (N5). Needs you asks "Record it on Mortgage?".
+     */
+    private static void heldWithNothingToClaimIt(World world) {
+        UUID early =
+                created(
+                        world,
+                        world.owner()
+                                .post(
+                                        "/api/debts/" + world.id("Mortgage") + "/payments",
+                                        "{\"paidDate\":\"%s\",\"amount\":\"1800.00\"}"
+                                                .formatted(
+                                                        LocalDate.parse(world.due())
+                                                                .minusDays(11))));
+        world.synced("Checking", "-1800.00", "MORTGAGE PMT");
+        world.jdbc().update("DELETE FROM debt_payments WHERE id = ?", early);
+    }
+
     private static void logEarlyMortgagePayment(World world) {
         created(
                 world,

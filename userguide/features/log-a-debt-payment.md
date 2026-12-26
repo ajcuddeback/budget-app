@@ -72,8 +72,13 @@ that out, the payment is only written down against the debt and no account chang
 
    - **Yes** — this is that date's payment. When your bank's payment for that bill comes in, the
      debt isn't paid down a second time, and you aren't asked about it.
-   - **No, it's extra** — this is money on top. If you leave both unselected, it's treated the same
-     way, and Needs you may ask you about it when the bank's payment for that date comes in.
+   - **No, it's extra** — this is money on top of the regular payment. When your bank's payment for
+     that date comes in, it pays the debt down as well, and you aren't asked about it.
+   - If you leave both unselected, Needs you may ask about it when the bank's payment for that date
+     comes in: *"Was your payment on … the … payment?"*
+
+   A payment made more than about two months before a due date is never taken for that date's
+   payment. It counts as money on top.
 
 6. Choose the account the money left, in **Paid from**.
 

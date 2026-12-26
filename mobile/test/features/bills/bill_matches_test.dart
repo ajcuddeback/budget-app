@@ -253,6 +253,60 @@ void main() {
     expect(find.widgetWithText(TextButton, 'Undo'), findsNothing);
   });
 
+  testWidgets('a held bank payment is asked about, and Yes records it (#176)', (tester) async {
+    final shape = MatchShape(inbox(marked: false, asked: false, held: true));
+    final server = FixtureServer.load('check-in', state: 'prepaid')..intercept = shape.call;
+    final phone = TestPhone(server: server)..signedIn('owner');
+    await pumpApp(tester, phone);
+    await openTab(tester, 'More');
+    await tapVisible(tester, find.text('Check-in'));
+    await revealIn(
+      tester,
+      find.text(r'Your bank paid Mortgage $1,800.00 on Aug 19, 2026. Record it on Home loan?'),
+    );
+    expect(
+      find.text("Recording it pays Home loan down. Your accounts don't change."),
+      findsOneWidget,
+    );
+    expect(find.text('No, leave the debt as is'), findsOneWidget);
+    await tapVisible(tester, find.text('Yes, record it'));
+    expect(shape.writes.single.$1, 'POST /api/bill-matches/held/occ-2/record');
+  });
+
+  testWidgets('No leaves the debt as it is (#176)', (tester) async {
+    final shape = MatchShape(inbox(marked: false, asked: false, held: true));
+    final server = FixtureServer.load('check-in', state: 'prepaid')..intercept = shape.call;
+    final phone = TestPhone(server: server)..signedIn('owner');
+    await pumpApp(tester, phone);
+    await openTab(tester, 'More');
+    await tapVisible(tester, find.text('Check-in'));
+    await revealIn(tester, find.text('No, leave the debt as is'));
+    await tapVisible(tester, find.text('No, leave the debt as is'));
+    expect(shape.writes.single.$1, 'POST /api/bill-matches/held/occ-2/leave');
+  });
+
+  testWidgets('a viewer reads the held question and cannot answer it (#176)', (tester) async {
+    final shape = MatchShape(inbox(marked: false, asked: false, held: true));
+    final server = FixtureServer.load('check-in', state: 'viewer-draft')..intercept = shape.call;
+    final phone = TestPhone(server: server)..signedIn('viewer');
+    await pumpApp(tester, phone);
+    await openTab(tester, 'More');
+    await tapVisible(tester, find.text('Check-in'));
+    await revealIn(
+      tester,
+      find.text(r'Your bank paid Mortgage $1,800.00 on Aug 19, 2026. Record it on Home loan?'),
+    );
+    expect(find.text('Yes, record it'), findsNothing);
+    expect(shape.writes, isEmpty);
+  });
+
+  test('an inbox counts the held questions, and an older one has none (#176)', () {
+    expect(BillMatchInbox.fromJson(inbox()).heldAsks, isEmpty);
+    final read = BillMatchInbox.fromJson(inbox(held: true));
+    expect(read.heldAsks.single.debtName, 'Home loan');
+    expect(read.waiting, 2);
+  });
+
   test('an inbox counts the card payment questions, and an older one has none (#176)', () {
     expect(BillMatchInbox.fromJson(inbox()).cardPaymentAsks, isEmpty);
     final read = BillMatchInbox.fromJson(inbox(cardPayment: true));

@@ -144,6 +144,13 @@ public class DebtLinks {
         transactions.findByIdAndHouseholdIdForUpdate(transactionId, householdId);
     }
 
+    /** Locks these rows of the household's, in the one order rows are locked in; the ones held. */
+    public java.util.Set<UUID> lockTransactionsInOrder(
+            java.util.Collection<UUID> transactionIds, UUID householdId) {
+        return com.budgetowl.transaction.service.TransactionLocks.lockInOrder(
+                transactions, householdId, transactionIds);
+    }
+
     /** The names of these accounts, for the ones that are this household's. */
     public Map<UUID, String> accountNames(UUID householdId, java.util.Collection<UUID> accountIds) {
         Map<UUID, String> names = new java.util.HashMap<>();
