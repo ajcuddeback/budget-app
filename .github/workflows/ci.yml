@@ -32,13 +32,85 @@ env:
   # Angular 22 requires >= 22.22.3. Pinning the minor avoids a runner picking up 22.22.2 and
   # failing with a message about Node rather than about the code.
   NODE_VERSION: '24'
+  # The Flutter release mobile/ is developed and verified on, for the jobs that install it
+  # (tools/ci/install-flutter.sh). Pinned three ways: the version names it, the archive's SHA-256
+  # proves the bytes (from the release index at
+  # storage.googleapis.com/flutter_infra_release/releases/releases_linux.json), and the framework
+  # revision is checked after install. Bump all three together.
+  FLUTTER_VERSION: '3.50.1'
+  FLUTTER_SHA256: '4ad17fc8462fbcef2ba19ff4a78c0a16b7147fde1add8578e267ea62cdb92678'
+  FLUTTER_REVISION: 'ae9b586f34a8443573f82ef57c3bf914a908cbf7'
+  # The flutter and dart tools report usage to Google by default. A CI run must not phone home on
+  # anyone's behalf (ADR-0016). Workflow-wide, so it covers the install check as well as verify.sh.
+  FLUTTER_SUPPRESS_ANALYTICS: 'true'
+  DART_SUPPRESS_ANALYTICS: 'true'
 
 jobs:
-  backend:
-    name: Backend
+  # The backend runs as one job of checks, four integration-test shards and the `Backend` job that
+  # puts them together (docs/guides/testing-style.md, ADR-0084). Each shard is its own runner with
+  # its own Testcontainers PostgreSQL. Every step is a tools/verify.sh stage part, so CI and a
+  # laptop run the same commands; a laptop simply runs the stage whole.
+  backend-checks:
+    name: Backend checks
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     permissions:
       contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up JDK
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          java-version: ${{ env.JAVA_VERSION }}
+          distribution: temurin
+          cache: maven
+
+      # Central rate-limits shared runners (429). Ask Google's Central mirror first; Gradle falls
+      # back to Central, and checksums are still enforced. See tools/ci/use-central-mirror.sh.
+      - name: Use the Maven Central mirror
+        run: tools/ci/use-central-mirror.sh
+
+      - name: Format, compile, unit + architecture tests, SpotBugs, PMD
+        # OWASP dependency-check is the Dependency vulnerabilities job, which holds the NVD key.
+        run: tools/verify.sh backend --part checks
+
+      # The unit tests' coverage data and the classes it was recorded against, for the merge.
+      - name: Upload unit test reports and coverage data
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: backend-unit
+          path: |
+            backend/target/surefire-reports/
+            backend/target/jacoco.exec
+          retention-days: 7
+          if-no-files-found: ignore
+          overwrite: true
+      - name: Upload compiled classes
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: backend-classes
+          path: backend/target/classes/
+          retention-days: 1
+          if-no-files-found: error
+          overwrite: true
+
+  backend-it:
+    name: Backend ITs (${{ matrix.shard }}/${{ strategy.job-total }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        # The shard count is the length of this list and is named nowhere else. tools/ci/shards.mjs
+        # assigns every IT class to one shard from tools/ci/timings/backend-it.tsv, a new class
+        # included, and the Backend job fails unless every class ran exactly once.
+        shard: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -67,30 +139,80 @@ jobs:
             exit 1
           fi
 
-      - name: Format
-        run: mvn -B -f backend spotless:check
+      - name: Integration tests, this shard
+        env:
+          SHARD: ${{ matrix.shard }}/${{ strategy.job-total }}
+        run: tools/verify.sh backend --part tests --shard "$SHARD"
 
-      - name: Compile, unit + architecture + integration tests
-        run: mvn -B -f backend verify
-
-      - name: Coverage threshold
-        run: mvn -B -f backend jacoco:check
-
-      - name: Static analysis (SpotBugs)
-        run: mvn -B -f backend com.github.spotbugs:spotbugs-maven-plugin:4.10.4.1:check
-
-      - name: Static analysis (PMD)
-        run: mvn -B -f backend org.apache.maven.plugins:maven-pmd-plugin:check
-
-      - name: Upload test and coverage reports
+      - name: Upload integration test reports and coverage data
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: backend-reports
+          name: backend-it-${{ matrix.shard }}
           path: |
-            backend/target/surefire-reports/
             backend/target/failsafe-reports/
+            backend/target/jacoco-it.exec
+          retention-days: 7
+          if-no-files-found: ignore
+          overwrite: true
+
+  backend:
+    # The required check. It runs whatever happened to the jobs it needs, and fails unless every
+    # one succeeded: a skipped required check counts as passing, so this job must never be
+    # skipped, and a skipped or cancelled shard must fail it (tools/workflow-check.sh rule 9).
+    name: Backend
+    needs: [backend-checks, backend-it]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Every backend job succeeded
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: node tools/ci/shards.mjs require-success
+
+      - name: Set up JDK
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          java-version: ${{ env.JAVA_VERSION }}
+          distribution: temurin
+          cache: maven
+
+      # Central rate-limits shared runners (429). Ask Google's Central mirror first; Gradle falls
+      # back to Central, and checksums are still enforced. See tools/ci/use-central-mirror.sh.
+      - name: Use the Maven Central mirror
+        run: tools/ci/use-central-mirror.sh
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: backend-classes
+          path: backend/target/classes
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: backend-unit
+          path: backend/target/shards/unit
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: backend-it-*
+          path: backend/target/shards
+
+      - name: Every IT class ran exactly once; coverage threshold on the merged data
+        run: tools/verify.sh backend --merge
+
+      - name: Upload the merged coverage report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: backend-coverage
+          path: |
             backend/target/site/jacoco/
+            backend/target/jacoco.exec
           retention-days: 7
           if-no-files-found: ignore
 
@@ -225,9 +347,12 @@ jobs:
           fi
           mvn -B -f backend dependency-check:check
 
-  ui:
-    name: UI validation
-    # Pinned, unlike every other job here, because this one runs a browser that is itself pinned.
+  # UI validation runs as one job of harness checks, four shards of the live UI run (Playwright's
+  # own --shard; each shard starts its own dev server) and the `UI validation` job that checks
+  # every test ran exactly once.
+  ui-checks:
+    name: UI harness checks
+    # Pinned, unlike most jobs here, because this one runs a browser that is itself pinned.
     # `ubuntu-latest` moved to Ubuntu 26.04 on 2026-10-19 (GitHub warned in an annotation months
     # before), and Playwright 1.56.1 refuses to install Chromium there:
     #
@@ -237,8 +362,9 @@ jobs:
     # tools/ui/package.json pins Playwright to an exact version on purpose — the user guide's
     # screenshots are committed artefacts, so the renderer moving underneath us would rewrite
     # them. A pinned browser needs a pinned OS; letting one of the pair drift is what broke this.
-    # Lift the pin and this comment together when Playwright is upgraded past 26.04 support.
+    # Lift the pin, here and on the UI tests, together when Playwright is upgraded past 26.04.
     runs-on: ubuntu-24.04
+    timeout-minutes: 20
     permissions:
       contents: read
     steps:
@@ -248,6 +374,8 @@ jobs:
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
         with:
           node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: tools/ui/package-lock.json
 
       - name: Install UI harness
         working-directory: tools/ui
@@ -255,14 +383,8 @@ jobs:
           npm ci --no-audit --no-fund
           npx playwright install --with-deps chromium
 
-      - name: Install the app
-        run: npm --prefix frontend ci --no-audit --no-fund
-
       - name: Prove the harness works with no app present
         run: tools/ui-check.sh --selfcheck
-
-      - name: Drive the real UI, screenshot it, check accessibility
-        run: tools/ui-check.sh --serve
 
       - name: Prove the user-guide capture pipeline works
         run: tools/userguide-capture.sh --selfcheck
@@ -277,35 +399,128 @@ jobs:
             exit 1
           fi
 
+      - name: List the tests the shards must add up to
+        # The same selection the run makes, unsharded and not run (tools/ui-check.sh --list).
+        run: |
+          mkdir -p "$RUNNER_TEMP/ui-list"
+          tools/ui-check.sh --list > "$RUNNER_TEMP/ui-list/list.json"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ui-list
+          path: ${{ runner.temp }}/ui-list/list.json
+          retention-days: 1
+          if-no-files-found: error
+          overwrite: true
+
+      - name: Upload the self-check screenshots
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ui-harness-artifacts
+          path: tools/ui/artifacts/
+          retention-days: 7
+          if-no-files-found: ignore
+          overwrite: true
+
+  ui-tests:
+    name: UI tests (${{ matrix.shard }}/${{ strategy.job-total }})
+    # Pinned with the harness checks above, for the same reason.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        # The shard count is the length of this list and is named nowhere else.
+        shard: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: |
+            tools/ui/package-lock.json
+            frontend/package-lock.json
+
+      - name: Install UI harness
+        working-directory: tools/ui
+        run: |
+          npm ci --no-audit --no-fund
+          npx playwright install --with-deps chromium
+
+      - name: Install the app
+        run: npm --prefix frontend ci --no-audit --no-fund
+
+      - name: Drive the real UI, screenshot it, check accessibility (this shard)
+        env:
+          SHARD: ${{ matrix.shard }}/${{ strategy.job-total }}
+        run: tools/ui-check.sh --serve --shard "$SHARD"
+
       - name: Upload screenshots and report
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: ui-artifacts
+          name: ui-artifacts-${{ matrix.shard }}
           path: tools/ui/artifacts/
           retention-days: 7
+          if-no-files-found: ignore
+          overwrite: true
+      - name: Upload the results the UI validation job checks
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ui-results-${{ matrix.shard }}
+          path: tools/ui/artifacts/results.json
+          retention-days: 1
+          if-no-files-found: ignore
+          overwrite: true
 
-  mobile:
-    name: Mobile
+  ui:
+    # The required check: see the Backend job.
+    name: UI validation
+    needs: [ui-checks, ui-tests]
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Every UI job succeeded
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: node tools/ci/shards.mjs require-success
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: ui-list
+          path: ui-shards
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: ui-results-*
+          path: ui-shards
+
+      - name: Every UI test ran exactly once
+        run: node tools/ci/shards.mjs check ui ui-shards/ui-results-*
+
+  mobile-checks:
+    name: Mobile checks
     # Pinned for the same reason as UI validation: the toolchain includes the image. The Android
     # debug build needs the Android SDK that this image ships at $ANDROID_HOME, and verify.sh
     # treats a missing SDK as a failure in CI, not a skip.
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 30
     permissions:
       contents: read
     env:
-      # The release mobile/ is developed and verified on. Pinned three ways: the version names it,
-      # the archive's SHA-256 proves the bytes (from the release index at
-      # storage.googleapis.com/flutter_infra_release/releases/releases_linux.json), and the
-      # framework revision is checked after install. Bump all three together.
-      FLUTTER_VERSION: '3.50.1'
-      FLUTTER_SHA256: '4ad17fc8462fbcef2ba19ff4a78c0a16b7147fde1add8578e267ea62cdb92678'
-      FLUTTER_REVISION: 'ae9b586f34a8443573f82ef57c3bf914a908cbf7'
-      # The flutter and dart tools report usage to Google by default. A CI run must not phone home
-      # on anyone's behalf (ADR-0016). Job-wide, so it covers the install check as well as verify.sh.
-      FLUTTER_SUPPRESS_ANALYTICS: 'true'
-      DART_SUPPRESS_ANALYTICS: 'true'
       # Maven Central answers runners with 429 Too Many Requests at busy times. Gradle retries a
       # failed download, but by default only three times 125 ms apart; back off for longer.
       GRADLE_OPTS: >-
@@ -335,37 +550,98 @@ jobs:
       - name: Use the Maven Central mirror
         run: tools/ci/use-central-mirror.sh
 
+      # pub checks every package against the sha256 in pubspec.lock (--enforce-lockfile), so a
+      # cached package that differs is refused, not used.
+      - name: Cache Dart packages
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.pub-cache
+          key: pub-${{ runner.os }}-${{ hashFiles('mobile/pubspec.lock') }}
+
       - name: Install Flutter
-        # Flutter's own release archive, checked against a pinned hash, rather than a third-party
-        # setup action: one less party's code running in CI.
-        run: |
-          archive="flutter_linux_${FLUTTER_VERSION}-stable.tar.xz"
-          curl -fsSL --retry 3 -o "$RUNNER_TEMP/$archive" \
-            "https://storage.googleapis.com/flutter_infra_release/releases/stable/linux/$archive"
-          echo "$FLUTTER_SHA256  $RUNNER_TEMP/$archive" | sha256sum --check --strict -
-          # --no-same-owner: run as root, tar would keep the archive's owner, and git (which
-          # flutter runs on its own checkout) then refuses the tree as "dubious ownership".
-          tar --no-same-owner -xJf "$RUNNER_TEMP/$archive" -C "$RUNNER_TEMP"
-          rm "$RUNNER_TEMP/$archive"
-          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+        run: tools/ci/install-flutter.sh
 
-      - name: Flutter is the pinned release
-        run: |
-          read -r version revision < <(flutter --version --machine \
-            | python3 -I -c 'import json,sys; d=json.load(sys.stdin); print(d["frameworkVersion"], d["frameworkRevision"])')
-          if [ "$version" != "$FLUTTER_VERSION" ] || [ "$revision" != "$FLUTTER_REVISION" ]; then
-            echo "::error::Expected Flutter $FLUTTER_VERSION at $FLUTTER_REVISION, got $version at $revision" >&2
-            exit 1
-          fi
-          echo "Flutter $version at $revision"
+      - name: Mobile gate, all but the tests
+        # The mobile stage of the local gate without `flutter test`: dependencies from the
+        # lockfile only, dart format, design tokens and strings current, flutter analyze, the
+        # architecture and platform guards, and the Android debug APK. Like every verify.sh stage
+        # it also runs the repository hygiene, user guide and docs checks.
+        run: tools/verify.sh mobile --part checks
 
-      - name: Mobile gate
-        # The mobile stage of the local gate, unchanged, so CI and a laptop cannot disagree about
-        # what it checks: dependencies from the lockfile only, dart format, design tokens and
-        # strings current, flutter analyze, the architecture and platform guards, the tests with
-        # coverage, lib/core line coverage >= 80%, and the Android debug APK. The stage also runs
-        # the repository hygiene, user guide and docs checks that every verify.sh stage runs.
-        run: tools/verify.sh mobile
+  mobile-tests:
+    name: Mobile tests (${{ matrix.shard }}/${{ strategy.job-total }})
+    # Pinned with the checks above, so every test shard runs on the image the gate was proved on.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        # The shard count is the length of this list and is named nowhere else. tools/ci/shards.mjs
+        # assigns every test file to one shard from tools/ci/timings/mobile.tsv, a new file
+        # included, and the Mobile job fails unless every file ran exactly once.
+        shard: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # pub checks every package against the sha256 in pubspec.lock (--enforce-lockfile), so a
+      # cached package that differs is refused, not used.
+      - name: Cache Dart packages
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.pub-cache
+          key: pub-${{ runner.os }}-${{ hashFiles('mobile/pubspec.lock') }}
+
+      - name: Install Flutter
+        run: tools/ci/install-flutter.sh
+
+      - name: Tests with coverage, this shard
+        env:
+          SHARD: ${{ matrix.shard }}/${{ strategy.job-total }}
+        run: tools/verify.sh mobile --part tests --shard "$SHARD"
+
+      - name: Upload coverage and the record of what ran
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: mobile-tests-${{ matrix.shard }}
+          path: |
+            mobile/coverage/lcov.info
+            mobile/coverage/tests.json
+          retention-days: 1
+          if-no-files-found: ignore
+          overwrite: true
+
+  mobile:
+    # Not a required check today, but built like one (see the Backend job), so making it required
+    # needs no change here.
+    name: Mobile
+    needs: [mobile-checks, mobile-tests]
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Every mobile job succeeded
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: node tools/ci/shards.mjs require-success
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: mobile-tests-*
+          path: mobile/coverage/shards
+
+      - name: Every test file ran exactly once; lib/core coverage on the merged data
+        run: tools/verify.sh mobile --merge
 
   mutation:
     name: Mutation testing

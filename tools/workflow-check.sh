@@ -30,6 +30,13 @@
 #      repository script in a step that holds GH_TOKEN, has exactly one job, runs only for the owner's
 #      own push to main that changes VERSION, and refuses to tag unless android-release requires
 #      a reviewer (the gate on the signing key, ADR-0054).
+#   9. In ci.yml: a job keeps each name branch protection requires (Backend, Frontend, Packaging,
+#      Dependency vulnerabilities, UI validation, Mutation testing, Secret scan, CodeQL). A job that
+#      `needs:` others, which is how a sharded suite reports under its required name, runs
+#      `if: always()` and fails unless every needed job succeeded (`node tools/ci/shards.mjs
+#      require-success` with `NEEDS: ${{ toJSON(needs) }}`, unconditional, never allowed to fail):
+#      GitHub counts a skipped required check as passing. And only the jobs that use a secret
+#      today, dependencies and secret-scan, read one; no shard does.
 #
 # A YAML-aware linter would be stricter; these are text rules on purpose, so the gate needs
 # nothing that is not already installed. They rely on the two-space indentation both files use.
@@ -77,6 +84,47 @@ check() { # check <dir>; prints one line per problem, exits 1 if any
     /persist-credentials:[[:space:]]*false/ { pc = 1 }
     END { endstep(); exit found }' "${files[@]}"); then
     while IFS= read -r line; do say "$line"; done <<< "$report"
+  fi
+
+  # 9. ci.yml: the required names, aggregates that fail closed, secrets only where they are used.
+  local ci="$dir/ci.yml" required
+  if [ ! -f "$ci" ]; then
+    say "ci.yml is missing"
+  else
+    for required in Backend Frontend Packaging 'Dependency vulnerabilities' 'UI validation' \
+                    'Mutation testing' 'Secret scan' CodeQL; do
+      grep -qxF "    name: $required" "$ci" \
+        || say "ci.yml: no job named \"$required\"; branch protection requires it by that name"
+    done
+    # shellcheck disable=SC2016 # literal workflow text
+    report=$(awk '
+      function endstep() { if (s_gate) { gate = 1; if (s_if) gate_if = 1 } s_gate = 0; s_if = 0 }
+      function endjob() {
+        endstep()
+        if (job != "" && needs) {
+          if (!always) print "ci.yml: job " job " needs other jobs but has no job-level `if: always()`, so it can be skipped, and a skipped required check passes"
+          if (!gate || !ctx) print "ci.yml: job " job " needs other jobs but does not check they all succeeded (node tools/ci/shards.mjs require-success, NEEDS: ${{ toJSON(needs) }})"
+          if (gate_if) print "ci.yml: job " job " runs its success check only on a condition"
+          if (coe) print "ci.yml: job " job " needs other jobs and lets a step fail (continue-on-error)"
+        }
+        if (job != "" && secret && job != "dependencies" && job != "secret-scan") print "ci.yml: job " job " reads a secret; only dependencies and secret-scan may"
+        needs = 0; always = 0; gate = 0; gate_if = 0; ctx = 0; coe = 0; secret = 0
+      }
+      /^[[:space:]]*#/ { next }
+      /^[^[:space:]]/ { endjob(); top = $1; job = "" }
+      top == "jobs:" && /^  [A-Za-z0-9_-]+:[[:space:]]*$/ { endjob(); job = $1; sub(/:$/, "", job) }
+      job != "" && /^      - / { endstep() }
+      job != "" && /^    needs:/ { needs = 1 }
+      job != "" && /^    if:[[:space:]]*always[(][)][[:space:]]*$/ { always = 1 }
+      job != "" && /^        run:[[:space:]]*node tools\/ci\/shards[.]mjs require-success[[:space:]]*$/ { s_gate = 1 }
+      job != "" && /^        if:/ { s_if = 1 }
+      job != "" && /^          NEEDS:[[:space:]]*[$][{][{][[:space:]]*toJSON[(]needs[)][[:space:]]*[}][}][[:space:]]*$/ { ctx = 1 }
+      job != "" && /continue-on-error:/ { coe = 1 }
+      job != "" && /secrets[.]/ { secret = 1 }
+      END { endjob() }' "$ci")
+    if [ -n "$report" ]; then
+      while IFS= read -r line; do say "$line"; done <<< "$report"
+    fi
   fi
 
   local rel="$dir/$RELEASE_WORKFLOW"
@@ -274,6 +322,12 @@ selfcheck() {
     "tagger without the reviewer check|$TAG_WORKFLOW|required reviewer|{ sub(/required_reviewers/, \"anything\"); print }"
     "dispatch without the Release author check|$RELEASE_WORKFLOW|no check for a dispatch: rel_author|{ sub(/rel_author/, \"rel_who\"); print }"
     "dispatch without the re-runner check|$RELEASE_WORKFLOW|no check for a dispatch: TRIGGERING_ACTOR|{ sub(/TRIGGERING_ACTOR/, \"TRIG_ACTOR\"); print }"
+    "a required job renamed|ci.yml|no job named \"UI validation\"|{ sub(/^    name: UI validation\$/, \"    name: UI\"); print }"
+    "an aggregate that can be skipped|ci.yml|no job-level \`if: always()\`|{ if (!d && /^    if: always[(][)]/) { d = 1; next } print }"
+    "an aggregate that never checks its shards|ci.yml|does not check they all succeeded|{ if (!d && /require-success/) { sub(/require-success/, \"list backend-it\"); d = 1 } print }"
+    "an aggregate whose check may fail|ci.yml|lets a step fail|{ print } !d && /require-success/ { print \"        continue-on-error: true\"; d = 1 }"
+    "an aggregate whose check is conditional|ci.yml|only on a condition|{ print } !d && /require-success/ { print \"        if: github.event_name == 'push'\"; d = 1 }"
+    "a secret in a shard|ci.yml|reads a secret; only dependencies|{ print } !d && /^          SHARD: / { print \"          NVD_API_KEY: \${{ secrets.NVD_API_KEY }}\"; d = 1 }"
   )
   local entry name file expect prog
   for entry in "${cases[@]}"; do

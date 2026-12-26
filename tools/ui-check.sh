@@ -6,6 +6,8 @@
 #   tools/ui-check.sh --selfcheck         # prove the harness works, no app needed
 #   tools/ui-check.sh --serve             # start the Angular dev server first, stop it after
 #   tools/ui-check.sh --grep login        # only specs matching a pattern
+#   tools/ui-check.sh --serve --shard 2/4 # only Playwright's shard 2 of 4 (CI's UI shards)
+#   tools/ui-check.sh --list              # the run's tests as JSON, unsharded, without running them
 #
 set -uo pipefail
 cd "$(dirname "$0")/.."
@@ -13,7 +15,7 @@ ROOT="$PWD"
 UI="$ROOT/tools/ui"
 
 URL="${UI_BASE_URL:-http://localhost:4200}"
-SELFCHECK=0; SERVE=0; GREP=""; HEADED=""
+SELFCHECK=0; SERVE=0; GREP=""; HEADED=""; SHARD=""; LIST=0
 while [ $# -gt 0 ]; do
   case "$1" in
     --url) URL="$2"; shift 2 ;;
@@ -21,7 +23,12 @@ while [ $# -gt 0 ]; do
     --serve) SERVE=1; shift ;;
     --grep) GREP="$2"; shift 2 ;;
     --headed) HEADED="--headed"; shift ;;
-    -h|--help) sed -n '2,10p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    --shard)
+      [[ "${2:-}" =~ ^([1-9][0-9]*)/([1-9][0-9]*)$ ]] && [ "${BASH_REMATCH[1]}" -le "${BASH_REMATCH[2]}" ] \
+        || { echo "--shard needs I/N with 1 <= I <= N, got '${2:-}'" >&2; exit 2; }
+      SHARD="$2"; shift 2 ;;
+    --list) LIST=1; shift ;;
+    -h|--help) sed -n '2,12p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     *) echo "unknown option: $1" >&2; exit 2 ;;
   esac
 done
@@ -34,6 +41,20 @@ fi
 
 export UI_OUT_DIR="${UI_OUT_DIR:-$ROOT/tools/ui/artifacts}"
 export UI_BASE_URL="$URL"
+
+# What a run selects. One definition, used by the run below and by --list, so the list CI checks
+# the shards against is the suite a run would execute (tools/ci/shards.mjs check ui).
+# An array, not a string: unquoted word-splitting turned `--grep "an expired session"` into
+# `--grep an` plus two stray arguments, which Playwright ignored — so a scoped run silently ran
+# the whole suite and looked like it had simply passed a lot of tests.
+SELECT=(--grep-invert "@doc|harness (captures|detects)")
+[ -n "$GREP" ] && SELECT+=(--grep "$GREP")
+
+# ---------------------------------------------------------------------- list
+if [ "$LIST" -eq 1 ]; then
+  (cd "$UI" && npx playwright test --list --reporter=json "${SELECT[@]}")
+  exit $?
+fi
 
 # ---------------------------------------------------------------- self-check
 if [ "$SELFCHECK" -eq 1 ]; then
@@ -100,11 +121,8 @@ echo " up."
 rm -rf "$UI_OUT_DIR"; mkdir -p "$UI_OUT_DIR"
 
 # ---------------------------------------------------------------------- run
-# An array, not a string: unquoted word-splitting turned `--grep "an expired session"` into
-# `--grep an` plus two stray arguments, which Playwright ignored — so a scoped run silently ran
-# the whole suite and looked like it had simply passed a lot of tests.
-GREP_ARG=(); [ -n "$GREP" ] && GREP_ARG=(--grep "$GREP")
-(cd "$UI" && npx playwright test --grep-invert "@doc|harness (captures|detects)" "${GREP_ARG[@]}" $HEADED)
+SHARD_ARG=(); [ -n "$SHARD" ] && SHARD_ARG=("--shard=$SHARD")
+(cd "$UI" && npx playwright test "${SELECT[@]}" "${SHARD_ARG[@]}" $HEADED)
 status=$?
 
 (cd "$UI" && npx tsx helpers/summarize.ts) || true
