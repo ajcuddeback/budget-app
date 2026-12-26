@@ -7,6 +7,7 @@ Map<String, Object?> inbox({
   bool asked = true,
   bool countExtra = false,
   bool card = false,
+  bool cardPayment = false,
 }) => {
   'marked': [
     if (marked)
@@ -73,6 +74,21 @@ Map<String, Object?> inbox({
           'debtId': 'deb-0001',
           'debtName': 'Travel Card',
         },
+      },
+    ],
+  // #176 G11: a synced card payment for a card kept by hand.
+  if (cardPayment)
+    'cardPaymentAsks': [
+      {
+        'transactionId': 't-cap1',
+        'date': '2026-08-12',
+        'amount': '900.0000',
+        'currency': 'USD',
+        'payeeName': 'CAPITAL ONE ONLINE PMT',
+        'accountName': 'Everyday Checking',
+        'cards': [
+          {'cardId': 'acc-cap1', 'cardName': 'Capital One'},
+        ],
       },
     ],
 };

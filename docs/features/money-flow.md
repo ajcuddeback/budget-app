@@ -60,6 +60,7 @@ and every plan item can show what fulfilled it.
 | *Needs you*: **Count the extra?** answered            | the bill date paid by the row + a debt payment linked to it at its whole amount; Yes also counts the extra toward the planned extra (#170) | none (already recorded); the debt down |
 | **Pay a card**, *Counts toward {Month}'s planned extra* on | the card payment's transfer as always, and the planned extra counts the part (#172); a planning figure | as the transfer |
 | *Needs you*: **Count the extra?** about a card payment, or **Stop counting this** | nothing written but the count, or its removal (#172) | none |
+| *Needs you*: **Was this a payment to {card}?** answered Yes | Pay a card's transfer, with the bank's row as the money that left (#176, G11) | none for the bank account (already recorded); the card up |
 | **Log interest** / the **annual fee** on a card       | spending transaction on the card, category "Interest & fees"                                                      | card down                                    |
 | **Import a statement**                                | transactions; each one that matches something already recorded is merged, not added (below)                       | as imported                                  |
 
@@ -612,6 +613,34 @@ and `CardPaymentEffects`. Undo takes back exactly that.
   pairing first, then the bill matcher** (`BankRowsWritten.pairingFollows`,
   `BankSyncService`, `BillAutoMark.afterPairing`). A "New one" answer has no pairing to wait for and
   is decided at once, as before.
+- **"Was this a payment to {card}?" (G11, AG4).** A card the household keeps by hand has no
+  card-side row for the bank's payment to pair with, so the checking row "CAPITAL ONE ONLINE PMT"
+  used to sit as spending: What's left fell by it a second time, Reports counted it twice, and the
+  card's purchases stayed unpaid. Now Needs you asks about it (`CardPaymentQuestions`). **Always
+  asked, never decided**: there is nothing to make it certain. Asked when the row is a bank's
+  (synced), leaves a non-card account, reads as a card payment (ADR-0082's own word test), nothing
+  owns it or has been said about it (rule 30's *unattached*, no bill question about it), and the
+  household has an open card in its currency that no bank keeps. While a bank-kept card in that
+  currency could still send its own side, it waits out the pairing window (5 days). This month and
+  last, at most 20.
+  - **Yes** (*"Yes, it paid Capital One"*; with several such cards, *"Yes, choose the card"* lists
+    them) is `POST /api/card-payments/from-row/{transactionId}` `{cardId}`: Pay a card, with the row
+    as the money that left (rule 30's token, issued for the row). No new money path: the transfer
+    pays the card's purchases oldest first, the debt kept for it and its bill, under Pay a card's
+    locks (the card, then the debts, the planned extras and the bill). Checking does not move again;
+    the card does. `201` with Pay a card's answer; `409 conflict` when the row is no longer asked
+    about (a repeat, or something took it) or the card is not one offered; another household's row or
+    card `404`; `VIEWER` `403`. `@Idempotent`. **Undo** is the card payment's own (`DELETE
+    /api/transfers/{id}`, on the card's page), which leaves the bank's row in checking, as spending
+    again, and asks again.
+  - **No** is `POST .../not-a-card-payment`: remembered in `bank_row_answers` (`NONE`), so the row
+    is never asked about or paired again. Nothing moves.
+  - Listed in `GET /api/bill-matches` as `cardPaymentAsks[]` (`{transactionId, date, amount,
+    currency, payeeName, accountName, cards: [{cardId, cardName}]}`), absent from a server a release
+    behind; both clients count it with the other questions. Tests: `CardPaymentQuestionIT` (Yes with
+    every balance, the repeat, undo leaving the row; No; what is not asked; `404`/`409`/`400`/`403`),
+    the matrix row *"Was this a payment to Visa? answered Yes"*, `AuthorizationIT`; web
+    `card-payment-question.spec.ts`; phone `bill_matches_test.dart`.
 - **Paid each month (G10).** Under the debt chart a card in the plan counts what transfers into
   it, by month, the plan's own rule for "paid this month"; its "of which planned extra" counts the
   parts recorded in `card_payment_extras` (#172).

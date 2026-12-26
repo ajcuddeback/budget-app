@@ -1,6 +1,7 @@
 package com.budgetowl.billmatch.web;
 
 import com.budgetowl.auth.service.TransportAuthentication;
+import com.budgetowl.bankpair.service.CardPaymentQuestions;
 import com.budgetowl.billmatch.domain.AskReason;
 import com.budgetowl.billmatch.service.BillMatchDecider;
 import com.budgetowl.billmatch.service.BillMatchInbox;
@@ -37,9 +38,14 @@ public class BillMatchController {
     private final StatementNameService names;
     private final BillMatchInbox inbox;
     private final CardPaymentExtras cardExtras;
+    private final CardPaymentQuestions cardQuestions;
 
     public BillMatchController(
-            StatementNameService names, BillMatchInbox inbox, CardPaymentExtras cardExtras) {
+            StatementNameService names,
+            BillMatchInbox inbox,
+            CardPaymentExtras cardExtras,
+            CardPaymentQuestions cardQuestions) {
+        this.cardQuestions = cardQuestions;
         this.names = names;
         this.inbox = inbox;
         this.cardExtras = cardExtras;
@@ -261,7 +267,47 @@ public class BillMatchController {
             List<AskResponse> asks,
             int asksTotal,
             String currency,
-            List<CardExtraResponse> cardExtras) {}
+            List<CardExtraResponse> cardExtras,
+            List<CardPaymentAskResponse> cardPaymentAsks) {}
+
+    /**
+     * "Was this a payment to {card}?" (#176, G11): a bank row that reads as a card payment and no
+     * card's row pairs with, and the cards kept by hand it may have paid. Answered at {@code POST
+     * /api/card-payments/from-row/{transactionId}} (Yes, with the card) or {@code
+     * .../not-a-card-payment} (No). Absent from a server a release behind.
+     *
+     * @param amount what left the account, a plain money string
+     */
+    public record CardPaymentAskResponse(
+            UUID transactionId,
+            LocalDate date,
+            BigDecimal amount,
+            String currency,
+            String payeeName,
+            String accountName,
+            List<CardChoiceResponse> cards) {
+
+        static CardPaymentAskResponse of(CardPaymentQuestions.Question question) {
+            return new CardPaymentAskResponse(
+                    question.transactionId(),
+                    question.date(),
+                    question.amount(),
+                    question.currency(),
+                    question.payeeName(),
+                    question.accountName(),
+                    question.cards().stream()
+                            .map(card -> new CardChoiceResponse(card.cardId(), card.cardName()))
+                            .toList());
+        }
+
+        @Override
+        public String toString() {
+            return "CardPaymentAskResponse[" + transactionId + "]";
+        }
+    }
+
+    /** A card the row may have paid. */
+    public record CardChoiceResponse(UUID cardId, String cardName) {}
 
     @GetMapping("/api/bills/{billId}/statement-names")
     NamesResponse list(TransportAuthentication caller, @PathVariable UUID billId) {
@@ -363,7 +409,10 @@ public class BillMatchController {
                         .toList(),
                 found.asksTotal(),
                 found.currency(),
-                cardExtras.asks(caller.userId()).stream().map(CardExtraResponse::of).toList());
+                cardExtras.asks(caller.userId()).stream().map(CardExtraResponse::of).toList(),
+                cardQuestions.questions(caller.userId()).stream()
+                        .map(CardPaymentAskResponse::of)
+                        .toList());
     }
 
     @PostMapping("/api/bill-matches/{id}/undo")

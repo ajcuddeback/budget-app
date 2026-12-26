@@ -1,6 +1,7 @@
 package com.budgetowl.card.web;
 
 import com.budgetowl.auth.service.TransportAuthentication;
+import com.budgetowl.bankpair.service.CardPaymentQuestions;
 import com.budgetowl.card.service.CardPaymentExtras;
 import com.budgetowl.card.service.CardPaymentService;
 import com.budgetowl.card.service.LumpSumView;
@@ -40,10 +41,40 @@ public class CardPaymentController {
 
     private final CardPaymentService payments;
     private final CardPaymentExtras extras;
+    private final CardPaymentQuestions questions;
 
-    public CardPaymentController(CardPaymentService payments, CardPaymentExtras extras) {
+    public CardPaymentController(
+            CardPaymentService payments, CardPaymentExtras extras, CardPaymentQuestions questions) {
         this.payments = payments;
         this.extras = extras;
+        this.questions = questions;
+    }
+
+    /** Yes to "Was this a payment to {card}?": the card it paid. */
+    public record FromRowRequest(@NotNull UUID cardId) {}
+
+    /**
+     * Yes to Needs you's "Was this a payment to {card}?" (#176, G11): the bank's row is recorded as
+     * Pay a card records a payment, with the row as the money that left (rule 30). Undo is {@code
+     * DELETE /api/transfers/{id}}, which leaves the row. {@code OWNER} or {@code MEMBER}; {@code
+     * 409 conflict} when the row is no longer asked about or the card is not one it offers.
+     */
+    @PostMapping("/from-row/{transactionId}")
+    @Idempotent
+    ResponseEntity<LumpSumResponse> payFromRow(
+            TransportAuthentication caller,
+            @PathVariable UUID transactionId,
+            @Valid @RequestBody FromRowRequest body) {
+        LumpSumView paid = questions.pay(caller.userId(), transactionId, body.cardId());
+        URI location = URI.create("/api/transfers/" + paid.payments().getFirst().transferGroupId());
+        return ResponseEntity.created(location).body(LumpSumResponse.of(paid));
+    }
+
+    /** No to "Was this a payment to {card}?": never asked about, or paired, again. */
+    @PostMapping("/from-row/{transactionId}/not-a-card-payment")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void notACardPayment(TransportAuthentication caller, @PathVariable UUID transactionId) {
+        questions.notACardPayment(caller.userId(), transactionId);
     }
 
     /**

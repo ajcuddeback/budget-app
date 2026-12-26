@@ -3471,6 +3471,33 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String billMatch_cardPayment_detail(String payee, String amount, String account, String date) {
+    return '$payee: $amount from $account on $date.';
+  }
+
+  @override
+  String get billMatch_cardPayment_no => 'No';
+
+  @override
+  String get billMatch_cardPayment_titleMany => 'Was this a card payment?';
+
+  @override
+  String billMatch_cardPayment_titleOne(String card) {
+    return 'Was this a payment to $card?';
+  }
+
+  @override
+  String get billMatch_cardPayment_which => 'Which card it paid';
+
+  @override
+  String get billMatch_cardPayment_yesMany => 'Yes, choose the card';
+
+  @override
+  String billMatch_cardPayment_yesOne(String card) {
+    return 'Yes, it paid $card';
+  }
+
+  @override
   String get billMatch_field_hint =>
       'When a bank row has this name and the amount fits, the bill is marked paid.';
 

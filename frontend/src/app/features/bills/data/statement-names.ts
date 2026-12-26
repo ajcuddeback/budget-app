@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Observable, map } from 'rxjs';
 
 /**
  * A bill's statement names and what they marked or ask (#163, ADR-0083,
@@ -105,6 +105,23 @@ export interface CardExtraAsk {
   countExtra: AskCountExtra;
 }
 
+/**
+ * "Was this a payment to {card}?" (#176, G11): a bank row that reads as a card payment, for a card
+ * kept by hand, which no card's own row pairs with. Yes records it through Pay a card with that row
+ * as the money that left; No stops asking. Absent from a server a release behind.
+ */
+export interface CardPaymentAsk {
+  transactionId: string;
+  date: string;
+  /** What left the account. */
+  amount: string;
+  currency: string;
+  payeeName: string;
+  accountName: string;
+  /** The cards kept by hand it may have paid, by name. */
+  cards: { cardId: string; cardName: string }[];
+}
+
 export interface BillMatchInbox {
   marked: BillMark[];
   asks: BillAsk[];
@@ -112,6 +129,8 @@ export interface BillMatchInbox {
   currency: string;
   /** Absent from a server a release behind (#172). */
   cardExtras?: CardExtraAsk[];
+  /** Absent from a server a release behind (#176). */
+  cardPaymentAsks?: CardPaymentAsk[];
 }
 
 export type Decided = 'NONE' | 'MARKED' | 'ASKED';
@@ -187,6 +206,23 @@ export class StatementNamesService {
         plannedExtraId: ask.countExtra.plannedExtraId,
         amount: ask.countExtra.amount,
       },
+    );
+  }
+
+  /** Yes: the row is recorded as Pay a card records a payment to this card (#176, G11). */
+  payCardFromRow(ask: CardPaymentAsk, cardId: string): Observable<void> {
+    return this.http
+      .post<unknown>(`/api/card-payments/from-row/${encodeURIComponent(ask.transactionId)}`, {
+        cardId,
+      })
+      .pipe(map(() => undefined));
+  }
+
+  /** No: the row is not a card payment, and is not asked about again. */
+  notACardPayment(ask: CardPaymentAsk): Observable<void> {
+    return this.http.post<void>(
+      `/api/card-payments/from-row/${encodeURIComponent(ask.transactionId)}/not-a-card-payment`,
+      {},
     );
   }
 

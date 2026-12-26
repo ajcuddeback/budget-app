@@ -15,6 +15,8 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 
 - **Count a card payment toward your planned extra.** Pay a card has a switch for it, and Budget Owl asks about a card payment it sees from your bank. (#172)
 
+- **Budget Owl asks "Was this a payment to your card?"** when your bank shows a card payment for a card you track by hand. Say yes and the card is paid, without counting the money as spending. (#176)
+
 ### Fixed
 
 - **A loan bill marked paid for you now pays down the loan**, unless you already logged that payment this month. (#176)

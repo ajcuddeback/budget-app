@@ -157,6 +157,45 @@ void main() {
     expect(withCard.waiting, 2);
   });
 
+  testWidgets('a payment to a card kept by hand is asked about, and Yes pays it (#176)', (
+    tester,
+  ) async {
+    final shape = MatchShape(inbox(marked: false, asked: false, cardPayment: true));
+    final server = FixtureServer.load('check-in', state: 'prepaid')..intercept = shape.call;
+    final phone = TestPhone(server: server)..signedIn('owner');
+    await pumpApp(tester, phone);
+    await openTab(tester, 'More');
+    await tapVisible(tester, find.text('Check-in'));
+    await revealIn(tester, find.text('Was this a payment to Capital One?'));
+    expect(
+      find.text(r'CAPITAL ONE ONLINE PMT: $900.00 from Everyday Checking on Aug 12, 2026.'),
+      findsOneWidget,
+    );
+    expect(find.text('No'), findsOneWidget);
+    await tapVisible(tester, find.text('Yes, it paid Capital One'));
+    expect(shape.writes.single.$1, 'POST /api/card-payments/from-row/t-cap1');
+    expect(shape.writes.single.$2, {'cardId': 'acc-cap1'});
+  });
+
+  testWidgets('No says the row is not a card payment (#176)', (tester) async {
+    final shape = MatchShape(inbox(marked: false, asked: false, cardPayment: true));
+    final server = FixtureServer.load('check-in', state: 'prepaid')..intercept = shape.call;
+    final phone = TestPhone(server: server)..signedIn('owner');
+    await pumpApp(tester, phone);
+    await openTab(tester, 'More');
+    await tapVisible(tester, find.text('Check-in'));
+    await revealIn(tester, find.text('Was this a payment to Capital One?'));
+    await tapVisible(tester, find.text('No'));
+    expect(shape.writes.single.$1, 'POST /api/card-payments/from-row/t-cap1/not-a-card-payment');
+  });
+
+  test('an inbox counts the card payment questions, and an older one has none (#176)', () {
+    expect(BillMatchInbox.fromJson(inbox()).cardPaymentAsks, isEmpty);
+    final read = BillMatchInbox.fromJson(inbox(cardPayment: true));
+    expect(read.cardPaymentAsks.single.cards.single.name, 'Capital One');
+    expect(read.waiting, 2);
+  });
+
   testWidgets('No marks it paid without the extra (#170)', (tester) async {
     final shape = MatchShape(inbox(marked: false, countExtra: true));
     final server = FixtureServer.load('check-in', state: 'prepaid')..intercept = shape.call;

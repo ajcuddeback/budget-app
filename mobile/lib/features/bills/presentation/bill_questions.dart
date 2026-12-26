@@ -23,6 +23,10 @@ import 'package:material_ui/material_ui.dart';
 /// A card payment that landed any other way than Pay a card, on a card whose debt has a planned
 /// extra open that month, asks the same question in the same list (#172): *Yes, count it* and *No*.
 /// A planning figure; nothing moves either way.
+///
+/// A bank row that reads as a card payment for a card kept by hand asks "Was this a payment to
+/// {card}?" (#176, G11): Yes records it as Pay a card would, with the bank's row as the money that
+/// left; with several such cards, Yes shows them to choose from. No stops asking.
 class BillQuestionsSection extends ConsumerStatefulWidget {
   const BillQuestionsSection({this.gutter = true, super.key});
 
@@ -76,12 +80,36 @@ class _BillQuestionsSectionState extends ConsumerState<BillQuestionsSection> {
     }
   }
 
+  /// [cardId] is Yes, to that card; null is No.
+  Future<void> _answerCardPayment(CardPaymentAsk ask, String? cardId) async {
+    setState(() {
+      _busy = ask.transactionId;
+      _error = null;
+    });
+    try {
+      final writer = ref.read(statementNamesWriterProvider);
+      if (cardId == null) {
+        await writer.notACardPayment(ask);
+      } else {
+        await writer.payCardFromRow(ask, cardId);
+      }
+    } on AppError catch (error) {
+      if (mounted) setState(() => _error = writeFailureText(context, ref, error));
+    } finally {
+      if (mounted) setState(() => _busy = null);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final writer = ref.watch(signedInProvider)?.membership?.role.canWrite ?? false;
     final online = canWriteNow(ref);
     final inbox = ref.watch(billMatchesProvider).data;
-    if (inbox == null || (inbox.asks.isEmpty && inbox.cardExtras.isEmpty && _error == null)) {
+    if (inbox == null ||
+        (inbox.asks.isEmpty &&
+            inbox.cardExtras.isEmpty &&
+            inbox.cardPaymentAsks.isEmpty &&
+            _error == null)) {
       return const SizedBox.shrink();
     }
     Widget gutter(Widget child) => widget.gutter ? Gutter(child: child) : child;
@@ -94,7 +122,67 @@ class _BillQuestionsSectionState extends ConsumerState<BillQuestionsSection> {
           gutter(_item(context, ask, canAnswer: writer, online: online)),
         for (final ask in inbox.cardExtras)
           gutter(_cardItem(context, ask, canAnswer: writer, online: online)),
+        for (final ask in inbox.cardPaymentAsks)
+          gutter(_cardPaymentItem(context, ask, canAnswer: writer, online: online)),
       ],
+    );
+  }
+
+  /// "Was this a payment to Capital One?" (#176, G11).
+  Widget _cardPaymentItem(
+    BuildContext context,
+    CardPaymentAsk ask, {
+    required bool canAnswer,
+    required bool online,
+  }) {
+    final l = context.l10n;
+    final enabled = online && _busy == null;
+    final one = ask.cards.length == 1 ? ask.cards.single : null;
+    return InboxItem(
+      key: ValueKey(ask.transactionId),
+      title: one == null
+          ? l.billMatch_cardPayment_titleMany
+          : l.billMatch_cardPayment_titleOne(one.name),
+      detail: l.billMatch_cardPayment_detail(
+        ask.payeeName,
+        context.money(ask.amount),
+        ask.accountName,
+        context.date(ask.date),
+      ),
+      actions: canAnswer
+          ? [
+              InboxAction(
+                one == null
+                    ? l.billMatch_cardPayment_yesMany
+                    : l.billMatch_cardPayment_yesOne(one.name),
+                !enabled
+                    ? null
+                    : one != null
+                    ? () => _answerCardPayment(ask, one.id)
+                    : () => setState(
+                        () => _open = _open == ask.transactionId ? null : ask.transactionId,
+                      ),
+                primary: true,
+              ),
+              InboxAction(
+                l.billMatch_cardPayment_no,
+                enabled ? () => _answerCardPayment(ask, null) : null,
+              ),
+            ]
+          : const [],
+      child: canAnswer && _open == ask.transactionId
+          ? Wrap(
+              spacing: SpaceTokens.s2,
+              runSpacing: SpaceTokens.s2,
+              children: [
+                for (final card in ask.cards)
+                  OutlinedButton(
+                    onPressed: enabled ? () => _answerCardPayment(ask, card.id) : null,
+                    child: Text(card.name),
+                  ),
+              ],
+            )
+          : null,
     );
   }
 

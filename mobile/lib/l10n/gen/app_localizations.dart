@@ -5882,6 +5882,48 @@ abstract class AppLocalizations {
   /// **'{bill} has 2 unpaid dates near then.'**
   String billMatch_ask_twoDates(String bill);
 
+  /// Web en.json "billMatch.cardPayment.detail".
+  ///
+  /// In en, this message translates to:
+  /// **'{payee}: {amount} from {account} on {date}.'**
+  String billMatch_cardPayment_detail(String payee, String amount, String account, String date);
+
+  /// Web en.json "billMatch.cardPayment.no".
+  ///
+  /// In en, this message translates to:
+  /// **'No'**
+  String get billMatch_cardPayment_no;
+
+  /// Web en.json "billMatch.cardPayment.titleMany".
+  ///
+  /// In en, this message translates to:
+  /// **'Was this a card payment?'**
+  String get billMatch_cardPayment_titleMany;
+
+  /// Web en.json "billMatch.cardPayment.titleOne".
+  ///
+  /// In en, this message translates to:
+  /// **'Was this a payment to {card}?'**
+  String billMatch_cardPayment_titleOne(String card);
+
+  /// Web en.json "billMatch.cardPayment.which".
+  ///
+  /// In en, this message translates to:
+  /// **'Which card it paid'**
+  String get billMatch_cardPayment_which;
+
+  /// Web en.json "billMatch.cardPayment.yesMany".
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, choose the card'**
+  String get billMatch_cardPayment_yesMany;
+
+  /// Web en.json "billMatch.cardPayment.yesOne".
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, it paid {card}'**
+  String billMatch_cardPayment_yesOne(String card);
+
   /// Web en.json "billMatch.field.hint".
   ///
   /// In en, this message translates to:

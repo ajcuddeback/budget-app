@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, inject, input, output, signal } fro
 import { I18nService } from '../../../core/i18n/i18n.service';
 import { TranslatePipe } from '../../../core/i18n/t.pipe';
 import { InboxAction, InboxItemComponent } from '../../../shared/components/inbox-item.component';
-import { AskChoice, BillAsk, CardExtraAsk } from '../data/statement-names';
+import { AskChoice, BillAsk, CardExtraAsk, CardPaymentAsk } from '../data/statement-names';
 
 export interface BillAnswer {
   ask: BillAsk;
@@ -21,6 +21,12 @@ export interface CardExtraAnswer {
   count: boolean;
 }
 
+/** The answer to "Was this a payment to {card}?" (#176): the card it paid, or null for No. */
+export interface CardPaymentAnswer {
+  ask: CardPaymentAsk;
+  cardId: string | null;
+}
+
 /**
  * The bill questions in the one Needs you list (#163, ADR-0083): a row whose statement name
  * matched, but whose amount, date or bill was not certain. Each is one shared inbox item
@@ -35,6 +41,10 @@ export interface CardExtraAnswer {
  * A card payment that landed any other way than Pay a card, on a card whose debt has a planned extra
  * open that month, asks the same question in the same list (#172): *Yes, count it* and *No*. A
  * planning figure; nothing moves either way.
+ *
+ * A bank row that reads as a card payment for a card kept by hand asks "Was this a payment to
+ * {card}?" (#176, G11): Yes records it as Pay a card would, with the bank's row as the money that
+ * left; with several such cards, Yes shows them to choose from. No stops asking.
  */
 @Component({
   selector: 'app-bill-question-list',
@@ -92,6 +102,32 @@ export interface CardExtraAnswer {
           (acted)="cardAnswered.emit({ ask, count: $event === 'count' })"
         ></li>
       }
+      @for (ask of cardPaymentAsks(); track ask.transactionId) {
+        <li
+          app-inbox-item
+          [title]="cardPaymentTitle(ask)"
+          [detail]="cardPaymentDetail(ask)"
+          [actions]="cardPaymentActions(ask)"
+          [canAnswer]="canAnswer()"
+          [busy]="busyId() !== null"
+          (acted)="onCardPayment(ask, $event)"
+        >
+          @if (open() === ask.transactionId && canAnswer()) {
+            <div class="cluster" role="group" [attr.aria-label]="'billMatch.cardPayment.which' | t">
+              @for (card of ask.cards; track card.cardId) {
+                <button
+                  type="button"
+                  class="btn btn-secondary btn-small"
+                  [disabled]="busyId() !== null"
+                  (click)="cardPaymentAnswered.emit({ ask, cardId: card.cardId })"
+                >
+                  {{ card.cardName }}
+                </button>
+              }
+            </div>
+          }
+        </li>
+      }
     </ul>
   `,
   styles: `
@@ -113,12 +149,15 @@ export class BillQuestionListComponent {
   readonly asks = input.required<readonly BillAsk[]>();
   /** Card payments asked about (#172); none from a server a release behind. */
   readonly cardAsks = input<readonly CardExtraAsk[]>([]);
+  /** "Was this a payment to {card}?" (#176); none from a server a release behind. */
+  readonly cardPaymentAsks = input<readonly CardPaymentAsk[]>([]);
   readonly currency = input.required<string>();
   readonly canAnswer = input(false);
   readonly busyId = input<string | null>(null);
 
   readonly answered = output<BillAnswer>();
   readonly cardAnswered = output<CardExtraAnswer>();
+  readonly cardPaymentAnswered = output<CardPaymentAnswer>();
 
   /** The question whose bills are showing (several bills share the name). */
   protected readonly open = signal<string | null>(null);
@@ -145,6 +184,49 @@ export class BillQuestionListComponent {
       account: ask.fromAccountName,
       date: this.i18n.formatDate(ask.date),
     });
+  }
+
+  /** One card: "Was this a payment to Amex?". Several: "Was this a card payment?". */
+  protected cardPaymentTitle(ask: CardPaymentAsk): string {
+    return ask.cards.length === 1
+      ? this.i18n.t('billMatch.cardPayment.titleOne', { card: ask.cards[0].cardName })
+      : this.i18n.t('billMatch.cardPayment.titleMany');
+  }
+
+  protected cardPaymentDetail(ask: CardPaymentAsk): string {
+    return this.i18n.t('billMatch.cardPayment.detail', {
+      payee: ask.payeeName,
+      amount: this.i18n.formatMoney(ask.amount, ask.currency),
+      account: ask.accountName,
+      date: this.i18n.formatDate(ask.date),
+    });
+  }
+
+  /** Yes (it paid the card; which one, when there are several) and No. */
+  protected cardPaymentActions(ask: CardPaymentAsk): readonly InboxAction[] {
+    return [
+      {
+        id: 'yes',
+        label:
+          ask.cards.length === 1
+            ? this.i18n.t('billMatch.cardPayment.yesOne', { card: ask.cards[0].cardName })
+            : this.i18n.t('billMatch.cardPayment.yesMany'),
+        primary: true,
+      },
+      { id: 'no', label: this.i18n.t('billMatch.cardPayment.no') },
+    ];
+  }
+
+  protected onCardPayment(ask: CardPaymentAsk, action: string): void {
+    if (action === 'no') {
+      this.cardPaymentAnswered.emit({ ask, cardId: null });
+      return;
+    }
+    if (ask.cards.length === 1) {
+      this.cardPaymentAnswered.emit({ ask, cardId: ask.cards[0].cardId });
+      return;
+    }
+    this.open.set(this.open() === ask.transactionId ? null : ask.transactionId);
   }
 
   /** Mark paid (when there is a bill with a date to link) and Not this bill: two at most. */

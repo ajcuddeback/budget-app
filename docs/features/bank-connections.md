@@ -336,6 +336,10 @@ It uses your own SimpleFIN account, can only read, and your instance talks to Si
       check-in) and out of matching. It settles nothing (the owner's decision): the card's charges
       stay unpaid, no debt payment, no balance moves (*"Marked as paid from outside. Card charges
       stay unpaid."*). **No** stops asking.
+    - **None, leaving a bank account, reading as a card payment, with a card kept by hand** (#176,
+      G11): the other way round. *Needs you* asks *"Was this a payment to {card}?"*; **Yes** records
+      it as Pay a card, with this row as the money that left, so the card is paid and the row is no
+      longer spending; **No** stops asking. Never decided alone. money-flow.md has the rules.
     - **Quiet:** automatic pairs are counted on Home in one line, *"Budget Owl matched 3 things from
       your bank · Review"*, with **Hide** for a member. Review is *Needs you*, which lists them
       under *Matched from your bank*, each *"Paired the $500.00 card payment from Checking (Nov 3 to

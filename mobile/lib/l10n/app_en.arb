@@ -5165,6 +5165,58 @@
       }
     }
   },
+  "billMatch_cardPayment_detail": "{payee}: {amount} from {account} on {date}.",
+  "@billMatch_cardPayment_detail": {
+    "description": "Web en.json \"billMatch.cardPayment.detail\".",
+    "placeholders": {
+      "payee": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "account": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "billMatch_cardPayment_no": "No",
+  "@billMatch_cardPayment_no": {
+    "description": "Web en.json \"billMatch.cardPayment.no\"."
+  },
+  "billMatch_cardPayment_titleMany": "Was this a card payment?",
+  "@billMatch_cardPayment_titleMany": {
+    "description": "Web en.json \"billMatch.cardPayment.titleMany\"."
+  },
+  "billMatch_cardPayment_titleOne": "Was this a payment to {card}?",
+  "@billMatch_cardPayment_titleOne": {
+    "description": "Web en.json \"billMatch.cardPayment.titleOne\".",
+    "placeholders": {
+      "card": {
+        "type": "String"
+      }
+    }
+  },
+  "billMatch_cardPayment_which": "Which card it paid",
+  "@billMatch_cardPayment_which": {
+    "description": "Web en.json \"billMatch.cardPayment.which\"."
+  },
+  "billMatch_cardPayment_yesMany": "Yes, choose the card",
+  "@billMatch_cardPayment_yesMany": {
+    "description": "Web en.json \"billMatch.cardPayment.yesMany\"."
+  },
+  "billMatch_cardPayment_yesOne": "Yes, it paid {card}",
+  "@billMatch_cardPayment_yesOne": {
+    "description": "Web en.json \"billMatch.cardPayment.yesOne\".",
+    "placeholders": {
+      "card": {
+        "type": "String"
+      }
+    }
+  },
   "billMatch_field_hint": "When a bank row has this name and the amount fits, the bill is marked paid.",
   "@billMatch_field_hint": {
     "description": "Web en.json \"billMatch.field.hint\"."

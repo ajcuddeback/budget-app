@@ -108,7 +108,9 @@ import { BillMatchesStore } from '../../bills/data/bill-matches.store';
               [canAnswer]="canWrite()"
               [busyId]="bills.busyId()"
               (answered)="answerBill($event)"
+              [cardPaymentAsks]="bills.cardPaymentAsks()"
               (cardAnswered)="bills.countCardExtra($event.ask, $event.count)"
+              (cardPaymentAnswered)="bills.answerCardPayment($event.ask, $event.cardId)"
             />
           </section>
           @if (store.hidden() > 0) {

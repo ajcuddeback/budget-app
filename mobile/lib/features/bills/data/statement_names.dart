@@ -236,12 +236,53 @@ final class CardExtraAsk {
   final String offeredWire;
 }
 
+/// "Was this a payment to {card}?" (#176, G11): a bank row that reads as a card payment, for a card
+/// kept by hand, which no card's own row pairs with. Yes records it through Pay a card with that
+/// row as the money that left; No stops asking.
+final class CardPaymentAsk {
+  const CardPaymentAsk({
+    required this.transactionId,
+    required this.date,
+    required this.amount,
+    required this.payeeName,
+    required this.accountName,
+    required this.cards,
+  });
+
+  factory CardPaymentAsk.fromJson(JsonMap json) {
+    final currency = json.string('currency');
+    return CardPaymentAsk(
+      transactionId: json.string('transactionId'),
+      date: CalendarDate.parse(json.string('date')),
+      amount: Money.fromWire(json.string('amount'), currency),
+      payeeName: json.string('payeeName'),
+      accountName: json.string('accountName'),
+      cards: [
+        for (final card in json.objects('cards'))
+          (id: card.string('cardId'), name: card.string('cardName')),
+      ],
+    );
+  }
+
+  final String transactionId;
+  final CalendarDate date;
+
+  /// What left the account.
+  final Money amount;
+  final String payeeName;
+  final String accountName;
+
+  /// The cards kept by hand it may have paid.
+  final List<({String id, String name})> cards;
+}
+
 final class BillMatchInbox {
   const BillMatchInbox({
     required this.marked,
     required this.asks,
     required this.asksTotal,
     this.cardExtras = const [],
+    this.cardPaymentAsks = const [],
   });
 
   factory BillMatchInbox.fromJson(JsonMap json) {
@@ -252,6 +293,10 @@ final class BillMatchInbox {
       asksTotal: json.integer('asksTotal'),
       // Absent from a server a release behind (#172).
       cardExtras: [for (final c in json.objectsOrEmpty('cardExtras')) CardExtraAsk.fromJson(c)],
+      // Absent from a server a release behind (#176).
+      cardPaymentAsks: [
+        for (final c in json.objectsOrEmpty('cardPaymentAsks')) CardPaymentAsk.fromJson(c),
+      ],
     );
   }
 
@@ -264,8 +309,11 @@ final class BillMatchInbox {
   /// The card payments asked about (#172), in the same Needs you.
   final List<CardExtraAsk> cardExtras;
 
+  /// "Was this a payment to {card}?" (#176), in the same Needs you.
+  final List<CardPaymentAsk> cardPaymentAsks;
+
   /// Every question waiting: the bills' and the card payments'.
-  int get waiting => asksTotal + cardExtras.length;
+  int get waiting => asksTotal + cardExtras.length + cardPaymentAsks.length;
 }
 
 /// `GET /api/bill-matches`. A server a release behind answers 404, which reads as nothing.
@@ -367,6 +415,21 @@ final class StatementNamesWriter {
     'POST',
     '/api/card-payments/${Uri.encodeComponent(ask.transferGroupId)}/count-extra',
     {'count': count, 'plannedExtraId': ask.countExtra.plannedExtraId, 'amount': ask.offeredWire},
+  );
+
+  /// Yes to "Was this a payment to {card}?": the row is recorded as Pay a card records a payment
+  /// to [cardId], with the row as the money that left (#176, G11). Undo is the card payment's own.
+  Future<void> payCardFromRow(CardPaymentAsk ask, String cardId) => _write(
+    'POST',
+    '/api/card-payments/from-row/${Uri.encodeComponent(ask.transactionId)}',
+    {'cardId': cardId},
+  );
+
+  /// No: the row is not a card payment, and is not asked about again.
+  Future<void> notACardPayment(CardPaymentAsk ask) => _write(
+    'POST',
+    '/api/card-payments/from-row/${Uri.encodeComponent(ask.transactionId)}/not-a-card-payment',
+    <String, Object?>{},
   );
 
   Future<void> notThisBill(String id) =>

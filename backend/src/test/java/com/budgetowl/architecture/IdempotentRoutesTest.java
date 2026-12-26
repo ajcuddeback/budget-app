@@ -42,6 +42,7 @@ class IdempotentRoutesTest {
                     "POST /api/debts/{id}/payments",
                     "POST /api/accounts/{id}/card-payments",
                     "POST /api/card-payments",
+                    "POST /api/card-payments/from-row/{transactionId}",
                     "POST /api/accounts/{id}/card-charges",
                     "POST /api/accounts/{id}/cash-back",
                     "POST /api/assets",
@@ -166,6 +167,9 @@ class IdempotentRoutesTest {
                     // 0.8.1 (#172): counting a card payment toward a planned extra is a planning
                     // figure that moves no money, and a repeat of the answer is a 409.
                     "POST /api/card-payments/{transferGroupId}/count-extra",
+                    // 0.8.1 (#176, G11): No to "Was this a payment to {card}?" remembers the row,
+                    // and a repeat is a 409; it moves no money.
+                    "POST /api/card-payments/from-row/{transactionId}/not-a-card-payment",
                     // Hiding a suggested pair (ADR-0082), and merging one tag into another.
                     "POST /api/bank-pairs/dismiss",
                     "POST /api/tags/{id}/merge",

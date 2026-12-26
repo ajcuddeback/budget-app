@@ -1029,6 +1029,38 @@ public final class MoneyMovements {
                                                     }))
                             .expect(Consumer.PLANNED_EXTRA, unchanged())
                             .build(),
+                    // #176 G11: a synced card payment for a card kept by hand, answered Yes in
+                    // Needs you, is Pay a card with the bank's row as the money that left.
+                    cardRow(
+                                    row("Was this a payment to Visa? answered Yes")
+                                            .gap("G11")
+                                            .covers("CardPaymentQuestions#pay")
+                                            .perform(
+                                                    world -> {
+                                                        UUID row =
+                                                                world.synced(
+                                                                        "Checking",
+                                                                        "-300.00",
+                                                                        "VISA ONLINE PMT");
+                                                        world.ok(
+                                                                world.owner()
+                                                                        .post(
+                                                                                "/api/card-payments/from-row/"
+                                                                                        + row,
+                                                                                "{\"cardId\":\"%s\"}"
+                                                                                        .formatted(
+                                                                                                world
+                                                                                                        .id(
+                                                                                                                "Visa"))),
+                                                                201);
+                                                        UUID group = cardPaymentGroup(world);
+                                                        return undo -> {
+                                                            deleteTransfer(undo, group);
+                                                            deleteRow(undo, row);
+                                                        };
+                                                    }))
+                            .expect(Consumer.PLANNED_EXTRA, unchanged())
+                            .build(),
                     // #172: card payments and planned extras.
                     cardRow(
                                     row("Pay from: one card purchase paid from checking")
