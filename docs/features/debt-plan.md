@@ -2255,7 +2255,11 @@ item links to it. Bills, envelopes and paychecks did this first; manual debt pay
     no longer claims or may claim it. Any other held date is never recorded here: Needs you asks
     about it (below), so a payment deleted once never comes back (N1). Under the held rows' locks,
     then the debt's, the automatic mark's order; a held row that a mark committed between the read
-    and the debt's lock is `409 record-busy`, and the client tries again (N4). A held row that also
+    and the debt's lock is `409 record-busy`, and the client tries again (N4). That check reads the
+    held dates as values (`findDebtPaymentHeldRows`), never as occurrence entities: one this
+    transaction already read would come back as it was then and hide the mark (the security
+    review of de30c0e5). The payment itself, read before the debt's lock to learn which rows to
+    lock, is read again under it, so a delete racing an edit deletes what the edit left. A held row that also
     dates a payment of this debt is never locked first (N5) and is left to Needs you.
   - **The hold is spent** when any payment answering the date is logged (the automatic mark, Mark
     paid that pays, No, deleting the hand payment, Record it) or the person answers *No, leave the

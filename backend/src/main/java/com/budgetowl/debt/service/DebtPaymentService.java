@@ -4,6 +4,7 @@ import com.budgetowl.account.domain.Account;
 import com.budgetowl.bankmatch.service.BankRows;
 import com.budgetowl.bill.domain.BillOccurrence;
 import com.budgetowl.bill.domain.OccurrenceStatus;
+import com.budgetowl.bill.persistence.HeldBillDate;
 import com.budgetowl.bill.service.BillService;
 import com.budgetowl.common.AmountText;
 import com.budgetowl.common.Change;
@@ -1515,10 +1516,11 @@ public class DebtPaymentService {
         if (dates.isEmpty()) {
             return List.of();
         }
-        return claims.heldDates(householdId, debt).stream()
+        // Values, not entities: read again under the debt's lock (requireHeldRowsLocked), an entity
+        // this transaction already holds would hide a mark committed in between (N4).
+        return claims.heldRowsNow(householdId, debt).stream()
                 .filter(held -> dates.contains(held.dueDate()))
-                .map(BillOccurrence::transactionId)
-                .flatMap(Optional::stream)
+                .map(HeldBillDate::transactionId)
                 .filter(
                         row ->
                                 payments.findDatedBy(householdId, row).stream()

@@ -1582,4 +1582,70 @@ class PaidDownOnceIT extends ApiTestBase {
                 LocalDate.class,
                 paymentId);
     }
+
+    @Test
+    void n4_a_mark_committed_while_a_delete_waits_for_the_debt_is_a_409_and_the_retry_records_it()
+            throws Exception {
+        Loan loan = dueOnTheNineteenth();
+        ApiResponse hand = byHand(loan, NINETEENTH, "");
+        assertThat(hand.status()).isEqualTo(201);
+        UUID household =
+                jdbc.queryForObject(
+                        "SELECT household_id FROM debts WHERE id = ?", UUID.class, loan.debt());
+        // The 19th has a row of its own, still due, so the delete reads it (as an entity) while
+        // working out which held rows to lock, before the debt's lock.
+        UUID occurrence = UUID.randomUUID();
+        jdbc.update(
+                """
+                INSERT INTO bill_occurrences (id, household_id, bill_id, period, due_date,
+                                              expected_amount, status)
+                VALUES (?, ?, ?, ?, ?, 300.0000, 'DUE')
+                """,
+                occurrence,
+                household,
+                loan.bill(),
+                NINETEENTH.withDayOfMonth(1),
+                NINETEENTH);
+        UUID row =
+                createTransaction(
+                        loan.owner(), loan.checking(), NINETEENTH.toString(), "-300.00", null);
+        ExecutorService pool = Executors.newSingleThreadExecutor();
+        ApiResponse deleted;
+        try (Connection gate = jdbc.getDataSource().getConnection()) {
+            gate.setAutoCommit(false);
+            holdRow(gate, "debts", loan.debt());
+            Future<ApiResponse> deleting =
+                    pool.submit(() -> deletePayment(loan, hand.stringField("id")));
+            awaitABackendBlockedBy(gate);
+            // Meanwhile an automatic mark pays the 19th with the row, holding the pay-down back for
+            // the hand payment, and commits: what the delete must now see under the debt's lock.
+            try (PreparedStatement marked =
+                    gate.prepareStatement(
+                            """
+                            UPDATE bill_occurrences
+                               SET status = 'PAID', status_source = 'AUTO_MATCHED',
+                                   actual_amount = 300.0000, paid_date = ?, transaction_id = ?,
+                                   debt_payment_held = true
+                             WHERE id = ?
+                            """)) {
+                marked.setObject(1, NINETEENTH);
+                marked.setObject(2, row);
+                marked.setObject(3, occurrence);
+                marked.executeUpdate();
+            }
+            gate.commit();
+            deleted = deleting.get(30, TimeUnit.SECONDS);
+        } finally {
+            pool.shutdownNow();
+        }
+
+        assertThat(deleted.status()).as(deleted.body()).isEqualTo(409);
+        assertThat(deleted.stringField("code")).isEqualTo("record-busy");
+        assertThat(payments(loan)).as("the hand payment stays").isEqualTo(1);
+
+        // Tried again, the row is locked first, and the bank's payment is recorded (M2).
+        assertThat(deletePayment(loan, hand.stringField("id")).status()).isEqualTo(204);
+        assertThat(paymentsFor(occurrence)).isEqualTo(1);
+        assertThat(held(occurrence)).isFalse();
+    }
 }
