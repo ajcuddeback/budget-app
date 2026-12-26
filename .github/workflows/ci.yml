@@ -40,10 +40,13 @@ env:
   FLUTTER_VERSION: '3.50.1'
   FLUTTER_SHA256: '4ad17fc8462fbcef2ba19ff4a78c0a16b7147fde1add8578e267ea62cdb92678'
   FLUTTER_REVISION: 'ae9b586f34a8443573f82ef57c3bf914a908cbf7'
-  # The flutter and dart tools report usage to Google by default. A CI run must not phone home on
-  # anyone's behalf (ADR-0016). Workflow-wide, so it covers the install check as well as verify.sh.
+  # The flutter and dart tools report usage to Google by default, and the Angular CLI does once
+  # anyone accepts its prompt. A CI run must not phone home on anyone's behalf (ADR-0016).
+  # Workflow-wide, so it covers every job that runs them (the Mobile, Frontend and UI jobs), the
+  # install check as well as verify.sh. frontend/angular.json also sets `analytics: false`.
   FLUTTER_SUPPRESS_ANALYTICS: 'true'
   DART_SUPPRESS_ANALYTICS: 'true'
+  NG_CLI_ANALYTICS: 'false'
 
 jobs:
   # The backend runs as one job of checks, four integration-test shards and the `Backend` job that

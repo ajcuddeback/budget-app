@@ -1793,3 +1793,9 @@ pass each shard its own list of files instead (`tools/ci/shards.mjs pick mobile`
 ran with `--file-reporter json:` so the Mobile job can prove each file ran exactly once.
 
 *Added 2026-12-26 — #171.*
+
+## The Angular CLI reports usage to Google once anyone accepts its prompt
+
+`ng` asks on a terminal whether to share usage data and, on a yes, records an id and sends to
+`www.google-analytics.com` from then on; `frontend/angular.json` now says `"analytics": false` and
+verify.sh, `tools/dev-server.sh` and CI set `NG_CLI_ANALYTICS=false` (ADR-0016). *Added 2026-12-26.*

@@ -38,7 +38,8 @@ dev_server_start() {
   fi
   id_file=$(mktemp)
   : >"$id_file"
-  setsid sh -c 'echo "$$" >"$1" && cd "$2" && shift 2 && exec "$@"' \
+  # NG_CLI_ANALYTICS: the Angular CLI never reports usage from a run of ours (ADR-0016).
+  NG_CLI_ANALYTICS=false setsid sh -c 'echo "$$" >"$1" && cd "$2" && shift 2 && exec "$@"' \
     sh "$id_file" "$dir" "$@" >"$log" 2>&1 &
   for _ in $(seq 1 50); do
     [ -s "$id_file" ] && break

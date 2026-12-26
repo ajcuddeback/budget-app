@@ -324,6 +324,10 @@ if [ -n "$BACKEND" ]; then
 fi
 
 # --------------------------------------------------------------- frontend
+# The Angular CLI reports usage to Google once someone says yes to its prompt. A gate run must not
+# phone home on anyone's behalf (ADR-0016); angular.json says no as well, for a bare `ng serve`.
+if [ -n "$FRONTEND" ] || [ "$HARNESS" -eq 1 ]; then export NG_CLI_ANALYTICS=false; fi
+
 if [ -n "$FRONTEND" ]; then
   section "Frontend (Angular)"
   if [ ! -f frontend/package.json ]; then
