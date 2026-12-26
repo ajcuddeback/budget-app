@@ -28,6 +28,7 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 - **Logging a loan payment by hand when its bill already paid that due date asks first**, so the same payment is never counted twice. (#176)
 - **Moving money into a credit card now pays it**, like Pay a card: its purchases, the debt you track for it and its bill. (#176)
 - **Paying a card's debt from Log a payment or Pay extra now pays the card itself**, so the card's balance and your net worth stay right. (#176)
+- **Mark paid on a bill that pays a credit card now points you to Pay a card.** Saying yes in Needs you says what it did, with Undo. (#176)
 - **A card's bill is no longer marked paid by its bank statement name**, so the card payment pairs up and its purchases are paid. (#176)
 - **Paid each month under the debt chart now includes your cards in the plan.** (#176)
 - **The weekly check-in ticks "Also record it against" your loan for you**, as Bills does. (#176)

@@ -104,8 +104,11 @@ again, and asks:
 
 ![Needs you asking Was your $342.00 payment on Jul 28, 2026 the Aug 5, 2026 payment for Car loan?, about Car payment, $342.00 from your bank on Aug 5, 2026, with Yes, that was it and No, this is another one.](../images/keep-a-loan-your-bank-cant-sync--needs-you-early.png)
 
-- **Yes, that was it** — they're the same payment. Nothing more is recorded.
+- **Yes, that was it** — they're the same payment. Nothing more is recorded. You see
+  **Counted as the Aug 5, 2026 payment.** at the top, with **Undo** if you tapped it by mistake.
 - **No, this is another one** — the bank's payment is logged on the loan too.
+
+![Counted as the Aug 5, 2026 payment., with an Undo button, at the top of Needs you.](../images/keep-a-loan-your-bank-cant-sync--needs-you-counted.png)
 
 ## On your phone
 

@@ -231,13 +231,16 @@ export class StatementNamesService {
     );
   }
 
-  /** Yes: the row is recorded as Pay a card records a payment to this card (#176, G11). */
-  payCardFromRow(ask: CardPaymentAsk, cardId: string): Observable<void> {
+  /**
+   * Yes: the row is recorded as Pay a card records a payment to this card (#176, G11). Answers the
+   * card payment's transfer, for its Undo (`DELETE /api/transfers/{id}`, which leaves the row).
+   */
+  payCardFromRow(ask: CardPaymentAsk, cardId: string): Observable<string | null> {
     return this.http
-      .post<unknown>(`/api/card-payments/from-row/${encodeURIComponent(ask.transactionId)}`, {
-        cardId,
-      })
-      .pipe(map(() => undefined));
+      .post<{
+        payments?: { transferGroupId?: string }[];
+      } | null>(`/api/card-payments/from-row/${encodeURIComponent(ask.transactionId)}`, { cardId })
+      .pipe(map((paid) => paid?.payments?.[0]?.transferGroupId ?? null));
   }
 
   /** No: the row is not a card payment, and is not asked about again. */
@@ -253,6 +256,13 @@ export class StatementNamesService {
     return this.http.post<void>(
       `/api/bill-matches/claims/${encodeURIComponent(ask.occurrenceId)}/yes`,
       { paymentId: ask.paymentId },
+    );
+  }
+
+  /** Undo of Yes: the payment no longer says which bill date it pays. Nothing moves. */
+  unclaim(ask: ClaimAsk): Observable<void> {
+    return this.http.delete<void>(
+      `/api/debts/${encodeURIComponent(ask.debtId)}/payments/${encodeURIComponent(ask.paymentId)}/claim`,
     );
   }
 

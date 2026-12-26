@@ -41,6 +41,12 @@ class _BillQuestionsSectionState extends ConsumerState<BillQuestionsSection> {
   String? _busy;
   String? _error;
 
+  /// What the last Yes did, said as the bank's *Same one* says "Matched to your entry." (#176).
+  String? _done;
+
+  /// Takes back what that Yes recorded, and only that; null when there is nothing to take back.
+  Future<void> Function()? _undo;
+
   /// The question whose bills are showing (several bills share the name).
   String? _open;
 
@@ -81,12 +87,24 @@ class _BillQuestionsSectionState extends ConsumerState<BillQuestionsSection> {
   }
 
   Future<void> _answerClaim(ClaimAsk ask, {required bool same}) async {
+    final l = context.l10n;
+    final due = context.date(ask.dueDate);
     setState(() {
       _busy = ask.occurrenceId;
       _error = null;
+      _done = null;
+      _undo = null;
     });
     try {
-      await ref.read(statementNamesWriterProvider).answerClaim(ask, same: same);
+      final writer = ref.read(statementNamesWriterProvider);
+      await writer.answerClaim(ask, same: same);
+      final debtId = ask.debtId;
+      if (same && mounted) {
+        setState(() {
+          _done = l.billMatch_claim_done(due);
+          _undo = debtId == null ? null : () => writer.unclaim(debtId, ask.paymentId);
+        });
+      }
     } on AppError catch (error) {
       if (mounted) setState(() => _error = writeFailureText(context, ref, error));
     } finally {
@@ -96,16 +114,50 @@ class _BillQuestionsSectionState extends ConsumerState<BillQuestionsSection> {
 
   /// [cardId] is Yes, to that card; null is No.
   Future<void> _answerCardPayment(CardPaymentAsk ask, String? cardId) async {
+    final l = context.l10n;
     setState(() {
       _busy = ask.transactionId;
       _error = null;
+      _done = null;
+      _undo = null;
     });
     try {
       final writer = ref.read(statementNamesWriterProvider);
       if (cardId == null) {
         await writer.notACardPayment(ask);
       } else {
-        await writer.payCardFromRow(ask, cardId);
+        final transfer = await writer.payCardFromRow(ask, cardId);
+        final card = ask.cards.where((one) => one.id == cardId).firstOrNull?.name ?? '';
+        if (mounted) {
+          setState(() {
+            _done = l.billMatch_cardPayment_done(card);
+            _undo = transfer == null ? null : () => writer.undoCardPayment(transfer);
+          });
+        }
+      }
+    } on AppError catch (error) {
+      if (mounted) setState(() => _error = writeFailureText(context, ref, error));
+    } finally {
+      if (mounted) setState(() => _busy = null);
+    }
+  }
+
+  /// Undo of the last Yes: then "Undone.", and the question is asked again if the server says so.
+  Future<void> _undoAnswer() async {
+    final undo = _undo;
+    if (undo == null) return;
+    final l = context.l10n;
+    setState(() {
+      _busy = 'undo';
+      _error = null;
+    });
+    try {
+      await undo();
+      if (mounted) {
+        setState(() {
+          _done = l.billMatch_answer_undone;
+          _undo = null;
+        });
       }
     } on AppError catch (error) {
       if (mounted) setState(() => _error = writeFailureText(context, ref, error));
@@ -124,14 +176,29 @@ class _BillQuestionsSectionState extends ConsumerState<BillQuestionsSection> {
             inbox.cardExtras.isEmpty &&
             inbox.cardPaymentAsks.isEmpty &&
             inbox.claimAsks.isEmpty &&
-            _error == null)) {
+            _error == null &&
+            _done == null)) {
       return const SizedBox.shrink();
     }
+    final l = context.l10n;
     Widget gutter(Widget child) => widget.gutter ? Gutter(child: child) : child;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: SpaceTokens.s2,
       children: [
+        if (_done case final done?)
+          gutter(
+            NoticeBanner(
+              text: done,
+              success: true,
+              action: _undo == null || !writer
+                  ? null
+                  : TextButton(
+                      onPressed: online && _busy == null ? _undoAnswer : null,
+                      child: Text(l.billMatch_review_undo),
+                    ),
+            ),
+          ),
         if (_error != null) gutter(NoticeBanner(text: _error!, icon: Icons.error_outline)),
         for (final ask in inbox.asks)
           gutter(_item(context, ask, canAnswer: writer, online: online)),

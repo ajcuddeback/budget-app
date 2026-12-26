@@ -142,10 +142,17 @@ so its balance and history move too.** It is ticked for you.
   still leaves your account.
 
 The box is greyed out until you choose an account in **Paid from**, and a bill that doesn't pay a
-debt doesn't show it. A bill that pays a credit card, or a debt held at a card, doesn't show it
-either: pay those with [Pay a card](pay-a-card.md) on **Transactions**, which pays the card and its
-debt and marks this bill paid in one step. You'll see the same box under **Correct this**, whether you choose
+debt doesn't show it. You'll see the same box under **Correct this**, whether you choose
 **Paid a different amount**, **Paid from another account** or **Use a transaction already recorded**.
+
+**A bill that pays a credit card.** When the bill's debt is held at a card, **Mark paid** doesn't
+offer **Paid from**. It says which card the bill pays, with a **Pay a card** button:
+
+![The Mark Travel Card payment paid window: $200.00, due Aug 18, 2026, then This bill pays Travel Card. Use Pay a card, so its purchases are settled., and the buttons Pay a card, Use a transaction already recorded and Cancel.](../images/mark-a-bill-paid--pays-a-card.png)
+
+Select **Pay a card** to open [Pay a card](pay-a-card.md) for that card. It pays the card, its
+purchases and its debt, and marks this bill paid in one step. If you've already recorded the
+payment, select **Use a transaction already recorded** instead.
 
 **Marking it unpaid takes the debt payment back.** If you use **Mark as due**, **Skip** or **Forget**
 on that row, the debt payment recorded for that bill date is removed too, including one from a

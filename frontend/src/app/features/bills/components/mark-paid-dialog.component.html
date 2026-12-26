@@ -6,6 +6,11 @@
     <p>
       @if (usingRecorded()) {
         {{ 'bills.useTransactionLede' | t: { name: name() } }}
+      } @else if (paysCard()) {
+        {{
+          'bills.markPaidLedeCard'
+            | t: { amount: (amount() | money: currency()), date: (dueDate() | dateOnly) }
+        }}
       } @else {
         {{
           'bills.markPaidLede'
@@ -14,7 +19,9 @@
       }
     </p>
 
-    <app-error-alert [error]="error()" />
+    @if (error(); as failure) {
+      <app-error-alert [error]="failure" />
+    }
 
     @if (recorded(); as offer) {
       <!-- The same shape as the bank's row below: one already in the ledger, or a new one. -->
@@ -50,7 +57,10 @@
     }
 
     @if (!usingRecorded()) {
-      @if (hasAccounts()) {
+      @if (paysCard(); as card) {
+        <!-- The server records no payment from an account for this bill (pay-the-card): say why. -->
+        <p>{{ 'bills.markPaid.paysCard' | t: { card: card.name } }}</p>
+      } @else if (hasAccounts()) {
         <div class="field">
           <label for="mark-paid-account">{{ 'bills.paidFrom' | t }}</label>
           <select
@@ -104,7 +114,7 @@
       </div>
     }
 
-    @if (!usingRecorded()) {
+    @if (!usingRecorded() && canRecord()) {
       <app-bank-row-offer
         [legs]="bankLegs()"
         [error]="error()"
@@ -115,9 +125,18 @@
     }
 
     <div class="cluster dialog-actions">
-      @if (usingRecorded() || hasAccounts()) {
+      @if (usingRecorded() || canRecord()) {
         <button type="submit" class="btn btn-primary" [disabled]="held()">
           {{ submitKey() | t }}
+        </button>
+      } @else if (paysCard(); as card) {
+        <button
+          type="button"
+          class="btn btn-primary"
+          [disabled]="busy()"
+          (click)="payCardRequested.emit(card)"
+        >
+          {{ 'cardPay.action' | t }}
         </button>
       }
       <button

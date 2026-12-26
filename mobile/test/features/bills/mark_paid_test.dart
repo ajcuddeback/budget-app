@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../goldens/plans_golden_helpers.dart' show below;
 import '../../support/bank_row_shape.dart';
+import '../../support/card_bill_shape.dart';
 import '../../support/fixture_server.dart';
 import '../../support/harness.dart';
 import '../../support/plan_link_shape.dart';
@@ -57,6 +58,28 @@ void main() {
   };
 
   group('Mark paid', () {
+    // #176, G3: the server refuses to record this bill's payment from an account (pay-the-card).
+    testWidgets('on a bill a card pays, names the card and offers Pay a card, recording nothing', (
+      tester,
+    ) async {
+      final s = shape();
+      await bills(tester, s, prepare: cardHeldBill);
+
+      await markPaid(tester, 'Electricity');
+      expect(find.text(l.bills_markPaid_paysCard('Travel Card')), findsOneWidget);
+      expect(find.text(l.bills_paidFrom), findsNothing);
+      expect(find.widgetWithText(FilledButton, l.bills_recordIt), findsNothing);
+      expect(find.widgetWithText(FilledButton, l.cardPay_action), findsOneWidget);
+      // Linking a transaction already recorded still marks it paid without recording money.
+      expect(find.widgetWithText(OutlinedButton, l.bills_useTransaction), findsOneWidget);
+      expect(s.puts, isEmpty);
+
+      // Pay a card opens on that card.
+      await tapVisible(tester, find.widgetWithText(FilledButton, l.cardPay_action));
+      expect(find.text(l.cardPay_title), findsWidgets);
+      expect(find.textContaining('Travel Card'), findsWidgets);
+    });
+
     testWidgets('with no account to record from, asks how: Paid from… records it', (tester) async {
       final s = shape();
       await bills(tester, s);

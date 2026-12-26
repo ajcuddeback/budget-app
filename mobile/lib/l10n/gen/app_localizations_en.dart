@@ -3407,6 +3407,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get billMatch_add => 'Add another name';
 
   @override
+  String get billMatch_answer_undone => 'Undone.';
+
+  @override
   String billMatch_ask_cardExtra(String card, String amount, String account, String date) {
     return '$card: $amount from $account on $date.';
   }
@@ -3476,6 +3479,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String billMatch_cardPayment_done(String card) {
+    return 'Recorded as a payment to $card.';
+  }
+
+  @override
   String get billMatch_cardPayment_no => 'No';
 
   @override
@@ -3503,6 +3511,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String billMatch_claim_detail(String bill, String amount, String date) {
     return '$bill: $amount from your bank on $date.';
+  }
+
+  @override
+  String billMatch_claim_done(String date) {
+    return 'Counted as the $date payment.';
   }
 
   @override
@@ -4275,6 +4288,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bills_markPaid => 'Mark paid';
 
   @override
+  String bills_markPaid_paysCard(String card) {
+    return 'This bill pays $card. Use Pay a card, so its purchases are settled.';
+  }
+
+  @override
   String bills_markPaid_recordDebt(String debt) {
     return 'Also record this against $debt';
   }
@@ -4287,6 +4305,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String bills_markPaidLede(String amount, String date) {
     return '$amount, due $date. Pick where it came from.';
+  }
+
+  @override
+  String bills_markPaidLedeCard(String amount, String date) {
+    return '$amount, due $date.';
   }
 
   @override

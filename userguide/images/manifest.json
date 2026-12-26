@@ -2573,7 +2573,16 @@
     "guide": "keep-a-loan-your-bank-cant-sync",
     "caption": "The Log a payment to Car loan window: Paid from set to Everyday Checking, Take it out of Everyday Checking ticked, and under it the line This also marks its bill paid for Aug 5, 2026.",
     "capturedAt": "2026-12-26",
-    "commit": "84ae9df9",
+    "commit": "2149f9a9",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "keep-a-loan-your-bank-cant-sync--needs-you-counted",
+    "file": "userguide/images/keep-a-loan-your-bank-cant-sync--needs-you-counted.png",
+    "guide": "keep-a-loan-your-bank-cant-sync",
+    "caption": "Counted as the Aug 5, 2026 payment., with an Undo button, at the top of Needs you.",
+    "capturedAt": "2026-12-26",
+    "commit": "2149f9a9",
     "viewport": "1280x720"
   },
   {
@@ -2582,7 +2591,7 @@
     "guide": "keep-a-loan-your-bank-cant-sync",
     "caption": "Needs you asking Was your $342.00 payment on Jul 28, 2026 the Aug 5, 2026 payment for Car loan?, about Car payment, $342.00 from your bank on Aug 5, 2026, with Yes, that was it and No, this is another one.",
     "capturedAt": "2026-12-26",
-    "commit": "84ae9df9",
+    "commit": "2149f9a9",
     "viewport": "1280x720"
   },
   {
@@ -2956,7 +2965,7 @@
     "guide": "log-a-debt-payment",
     "caption": "Above Record it in the Log a payment to Car loan window: Budget Owl already recorded $342.00 for the Aug 5, 2026 payment, on Aug 5, 2026, when its bill was paid. Record this only if you made another payment. Under it, an unticked box, This is another payment.",
     "capturedAt": "2026-12-26",
-    "commit": "84ae9df9",
+    "commit": "2149f9a9",
     "viewport": "1280x720"
   },
   {
@@ -2992,7 +3001,7 @@
     "guide": "log-a-debt-payment",
     "caption": "Date paid set to 08/20/2026 in the Log a payment to Car loan window, and under it: Is this the Sep 5, 2026 payment?, with the buttons Yes and No, it's extra.",
     "capturedAt": "2026-12-26",
-    "commit": "84ae9df9",
+    "commit": "2149f9a9",
     "viewport": "1280x720"
   },
   {
@@ -3461,6 +3470,15 @@
     "caption": "The Car payment bill with Pay at ally.com under its name.",
     "capturedAt": "2026-12-26",
     "commit": "84ae9df9",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "mark-a-bill-paid--pays-a-card",
+    "file": "userguide/images/mark-a-bill-paid--pays-a-card.png",
+    "guide": "mark-a-bill-paid",
+    "caption": "The Mark Travel Card payment paid window: $200.00, due Aug 18, 2026, then This bill pays Travel Card. Use Pay a card, so its purchases are settled., and the buttons Pay a card, Use a transaction already recorded and Cancel.",
+    "capturedAt": "2026-12-26",
+    "commit": "2149f9a9",
     "viewport": "1280x720"
   },
   {
@@ -4085,12 +4103,21 @@
     "viewport": "1280x720"
   },
   {
+    "name": "pay-a-card--was-a-payment-recorded",
+    "file": "userguide/images/pay-a-card--was-a-payment-recorded.png",
+    "guide": "pay-a-card",
+    "caption": "Recorded as a payment to Travel Card., with an Undo button, at the top of Needs you.",
+    "capturedAt": "2026-12-26",
+    "commit": "2149f9a9",
+    "viewport": "1280x720"
+  },
+  {
     "name": "pay-a-card--was-this-a-payment",
     "file": "userguide/images/pay-a-card--was-this-a-payment.png",
     "guide": "pay-a-card",
     "caption": "Needs you asking Was this a payment to Travel Card?, about TRAVEL CARD ONLINE PMT, $150.00 from Everyday Checking on Aug 14, 2026, with Yes, it paid Travel Card and No.",
     "capturedAt": "2026-12-26",
-    "commit": "84ae9df9",
+    "commit": "2149f9a9",
     "viewport": "1280x720"
   },
   {

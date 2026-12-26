@@ -5804,6 +5804,12 @@ abstract class AppLocalizations {
   /// **'Add another name'**
   String get billMatch_add;
 
+  /// Web en.json "billMatch.answer.undone".
+  ///
+  /// In en, this message translates to:
+  /// **'Undone.'**
+  String get billMatch_answer_undone;
+
   /// Web en.json "billMatch.ask.cardExtra".
   ///
   /// In en, this message translates to:
@@ -5888,6 +5894,12 @@ abstract class AppLocalizations {
   /// **'{payee}: {amount} from {account} on {date}.'**
   String billMatch_cardPayment_detail(String payee, String amount, String account, String date);
 
+  /// Web en.json "billMatch.cardPayment.done".
+  ///
+  /// In en, this message translates to:
+  /// **'Recorded as a payment to {card}.'**
+  String billMatch_cardPayment_done(String card);
+
   /// Web en.json "billMatch.cardPayment.no".
   ///
   /// In en, this message translates to:
@@ -5935,6 +5947,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{bill}: {amount} from your bank on {date}.'**
   String billMatch_claim_detail(String bill, String amount, String date);
+
+  /// Web en.json "billMatch.claim.done".
+  ///
+  /// In en, this message translates to:
+  /// **'Counted as the {date} payment.'**
+  String billMatch_claim_done(String date);
 
   /// Web en.json "billMatch.claim.same".
   ///
@@ -7244,6 +7262,12 @@ abstract class AppLocalizations {
   /// **'Mark paid'**
   String get bills_markPaid;
 
+  /// Web en.json "bills.markPaid.paysCard".
+  ///
+  /// In en, this message translates to:
+  /// **'This bill pays {card}. Use Pay a card, so its purchases are settled.'**
+  String bills_markPaid_paysCard(String card);
+
   /// Web en.json "bills.markPaid.recordDebt".
   ///
   /// In en, this message translates to:
@@ -7261,6 +7285,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{amount}, due {date}. Pick where it came from.'**
   String bills_markPaidLede(String amount, String date);
+
+  /// Web en.json "bills.markPaidLedeCard".
+  ///
+  /// In en, this message translates to:
+  /// **'{amount}, due {date}.'**
+  String bills_markPaidLedeCard(String amount, String date);
 
   /// Web en.json "bills.markPaidTitle".
   ///

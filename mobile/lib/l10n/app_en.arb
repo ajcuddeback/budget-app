@@ -5011,6 +5011,10 @@
   "@billMatch_add": {
     "description": "Web en.json \"billMatch.add\"."
   },
+  "billMatch_answer_undone": "Undone.",
+  "@billMatch_answer_undone": {
+    "description": "Web en.json \"billMatch.answer.undone\"."
+  },
   "billMatch_ask_cardExtra": "{card}: {amount} from {account} on {date}.",
   "@billMatch_ask_cardExtra": {
     "description": "Web en.json \"billMatch.ask.cardExtra\".",
@@ -5183,6 +5187,15 @@
       }
     }
   },
+  "billMatch_cardPayment_done": "Recorded as a payment to {card}.",
+  "@billMatch_cardPayment_done": {
+    "description": "Web en.json \"billMatch.cardPayment.done\".",
+    "placeholders": {
+      "card": {
+        "type": "String"
+      }
+    }
+  },
   "billMatch_cardPayment_no": "No",
   "@billMatch_cardPayment_no": {
     "description": "Web en.json \"billMatch.cardPayment.no\"."
@@ -5231,6 +5244,15 @@
       "amount": {
         "type": "String"
       },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "billMatch_claim_done": "Counted as the {date} payment.",
+  "@billMatch_claim_done": {
+    "description": "Web en.json \"billMatch.claim.done\".",
+    "placeholders": {
       "date": {
         "type": "String"
       }
@@ -6399,6 +6421,15 @@
   "@bills_markPaid": {
     "description": "Web en.json \"bills.markPaid\"."
   },
+  "bills_markPaid_paysCard": "This bill pays {card}. Use Pay a card, so its purchases are settled.",
+  "@bills_markPaid_paysCard": {
+    "description": "Web en.json \"bills.markPaid.paysCard\".",
+    "placeholders": {
+      "card": {
+        "type": "String"
+      }
+    }
+  },
   "bills_markPaid_recordDebt": "Also record this against {debt}",
   "@bills_markPaid_recordDebt": {
     "description": "Web en.json \"bills.markPaid.recordDebt\".",
@@ -6420,6 +6451,18 @@
   "bills_markPaidLede": "{amount}, due {date}. Pick where it came from.",
   "@bills_markPaidLede": {
     "description": "Web en.json \"bills.markPaidLede\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "bills_markPaidLedeCard": "{amount}, due {date}.",
+  "@bills_markPaidLedeCard": {
+    "description": "Web en.json \"bills.markPaidLedeCard\".",
     "placeholders": {
       "amount": {
         "type": "String"

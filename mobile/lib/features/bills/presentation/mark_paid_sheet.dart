@@ -7,6 +7,7 @@ import 'package:budget_owl/core/l10n/l10n.dart';
 import 'package:budget_owl/core/session/last_account.dart';
 import 'package:budget_owl/features/accounts/data/accounts.dart';
 import 'package:budget_owl/features/accounts/presentation/account_choice.dart';
+import 'package:budget_owl/features/accounts/presentation/pay_a_card_sheet.dart';
 import 'package:budget_owl/features/bank/presentation/bank_row_offer.dart';
 import 'package:budget_owl/features/bills/data/bills_repository.dart';
 import 'package:budget_owl/features/bills/domain/bill.dart';
@@ -14,6 +15,8 @@ import 'package:budget_owl/features/bills/presentation/record_debt_tile.dart';
 import 'package:budget_owl/features/bills/presentation/recorded_offer.dart';
 import 'package:budget_owl/features/bills/presentation/sheet_write.dart';
 import 'package:budget_owl/features/bills/presentation/use_transaction_sheet.dart';
+import 'package:budget_owl/features/debt/data/debt_repository.dart';
+import 'package:budget_owl/features/debt/domain/debt.dart';
 import 'package:budget_owl/features/transactions/data/plan_link_repository.dart';
 import 'package:budget_owl/features/transactions/domain/plan_link.dart';
 import 'package:budget_owl/shared/debt_box.dart';
@@ -23,6 +26,19 @@ import 'package:budget_owl/shared/widgets/status.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+
+/// The card a bill's debt is paid through, or null: a debt held at a card (its `accountId` is a
+/// `CREDIT_CARD` account), or a card the plan reads from its account (`balanceFromAccount`). The
+/// server refuses to record such a bill's payment from an account (`pay-the-card`, #176 G3): Pay a
+/// card pays the card and marks the bill. Read from the debts and accounts the phone has; one it
+/// cannot see is null, and the sheet offers Paid from as before. The web's `debtPaysCard`.
+({String id, String name})? billPaysCard(Bill bill, List<Debt> debts, List<Account> accounts) {
+  final debt = debts.where((one) => one.id == bill.debtId).firstOrNull;
+  final held = accounts.where((one) => one.id == debt?.accountId).firstOrNull;
+  if (debt == null || held == null) return null;
+  if (held.type != 'CREDIT_CARD' && !debt.balanceFromAccount) return null;
+  return (id: held.id, name: held.name);
+}
 
 /// *Mark paid* on Budget, when one tap cannot say how (#115).
 ///
@@ -38,6 +54,10 @@ import 'package:material_ui/material_ui.dart';
 /// one `suggestedBy`, it is offered at the top, chosen, so one tap links it rather than recording it
 /// twice; *Record a new one* is the Paid from form. Until the candidates are in, nothing records.
 /// A row the bank's offer already shows is left to that offer.
+///
+/// **A bill a card pays** ([billPaysCard], #176 G3) records nothing from an account, which the
+/// server refuses: the sheet names the card instead, with **Pay a card** for it. Linking a
+/// transaction already recorded still works.
 class MarkPaidSheet extends ConsumerStatefulWidget {
   const MarkPaidSheet({
     required this.bill,
@@ -172,6 +192,12 @@ class _MarkPaidSheetState extends ConsumerState<MarkPaidSheet> with SheetWrite {
     });
   }
 
+  /// Pay a card for the card the bill pays; it marks the bill too. Pops with what it said.
+  Future<void> _payCard(String cardId) async {
+    final notice = await showPayACardSheet(context, cardId: cardId);
+    if (notice != null && mounted) Navigator.of(context).pop(notice);
+  }
+
   Future<void> _useTransaction() async {
     final notice = await openSheet(
       context,
@@ -195,7 +221,18 @@ class _MarkPaidSheetState extends ConsumerState<MarkPaidSheet> with SheetWrite {
       ref.watch(accountsProvider).data ?? const <Account>[],
       widget.bill.currency,
     );
-    final from = payable.where((a) => a.id == _paidFromNow(payable)).firstOrNull;
+    // Only where the server says the debt box does not apply (`debtPrompt` false): a card-held
+    // debt is one of those, and no other bill needs the debts read.
+    final card = widget.bill.debtId == null || RecordDebtTile.offeredFor(widget.bill)
+        ? null
+        : billPaysCard(
+            widget.bill,
+            ref.watch(debtsProvider).data?.debts ?? const <Debt>[],
+            ref.watch(accountsProvider).data ?? const <Account>[],
+          );
+    final from = card != null
+        ? null
+        : payable.where((a) => a.id == _paidFromNow(payable)).firstOrNull;
     _bank.ask(
       bankLegs([
         bankLeg(
@@ -243,6 +280,15 @@ class _MarkPaidSheetState extends ConsumerState<MarkPaidSheet> with SheetWrite {
           FilledButton(
             onPressed: busy || !online ? null : () => _link(offer),
             child: Text(busy ? l.common_saving : l.bills_markPaid),
+          ),
+        ] else if (card != null) ...[
+          // The server records no payment from an account for this bill (pay-the-card): say why.
+          Sentence(l.bills_markPaid_paysCard(card.name)),
+          fieldGap,
+          FilledButton(
+            style: button,
+            onPressed: busy || !online ? null : () => _payCard(card.id),
+            child: Text(l.cardPay_action),
           ),
         ] else if (payable.isEmpty) ...[
           Sentence(l.bills_addAccountToRecord),

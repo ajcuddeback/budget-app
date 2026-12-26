@@ -541,11 +541,12 @@ class _LogPaymentSheetState extends ConsumerState<LogPaymentSheet> {
         ),
         fieldGap,
         BankRowPicker(rows: _bank, enabled: !_busy),
-        // The debt's bill already paid the date this payment pays (#176): said plainly, and a second
-        // payment needs the person to say it is one.
+        // The debt's bill already paid the date this payment pays (#176): said plainly, in the
+        // design system's alert (the double-count guard, not a muted hint), and a second payment
+        // needs the person to say it is one.
         if (_paidByItsBill case final paid?) ...[
-          CardNote(
-            paid.dueDate == null
+          NoticeBanner(
+            text: paid.dueDate == null
                 ? l.debt_payment_paidByItsBill(
                     context.money(Money.fromWire(paid.amount, debt.currency)),
                     context.date(paid.paidDate),
@@ -556,6 +557,7 @@ class _LogPaymentSheetState extends ConsumerState<LogPaymentSheet> {
                     context.date(paid.paidDate),
                   ),
           ),
+          const SizedBox(height: SpaceTokens.s2),
           CheckboxListTile(
             value: _another,
             contentPadding: EdgeInsetsDirectional.zero,

@@ -2196,7 +2196,10 @@ item links to it. Bills, envelopes and paychecks did this first; manual debt pay
   that payment's `amount` and `paidDate` in `params`, unless the request says `confirmSecondPayment:
   true`. The preview's `paidByItsBill` carries the same payment, so both clients say "Budget Owl
   already recorded {amount} for this debt on {date}, when its bill was paid" and ask the person to
-  tick *This is another payment* first. A payment counted toward a planned extra, or naming a row,
+  tick *This is another payment* first. The sentence is the design system's alert (`.alert` on the
+  web, `NoticeBanner` on the phone), not a muted hint: it is the double-count guard. With
+  `possibleDueDate`, *"Is this the {date} payment?"* sits on its own line with **Yes** and **No,
+  it's extra** together under it, at any width. A payment counted toward a planned extra, or naming a row,
   is not asked: an extra is meant to be on top, and a row is evidence the money moved. An older
   client gets the `409`, which is the safe answer. The check is made under the debt's lock, so a
   mark landing at the same moment is seen; the automatic mark likewise decides again under the lock.
@@ -2227,7 +2230,9 @@ item links to it. Bills, envelopes and paychecks did this first; manual debt pay
     once. **No, this is another one** (`.../no`, `@Idempotent`) logs the bank's payment now, dated on
     the row, through the automatic mark's own path. A repeat of either is the same answer; a
     `VIEWER` is `403`. Undo removes only what the answer recorded: `DELETE
-    /api/debts/{id}/payments/{paymentId}/claim` for Yes, the payment's own delete for No.
+    /api/debts/{id}/payments/{paymentId}/claim` for Yes, the payment's own delete for No. Both
+    clients say what Yes did, as *Same one* does: *"Counted as the Dec 19, 2026 payment."*, with
+    **Undo** beside it (the claim's delete), then *"Undone."*. No says nothing more.
   - **Mark paid / Use a transaction** on that date show the payment as already logged, with the
     box unticked.
   - **M1:** a hand payment that may be a date its bill already paid gets the same `409` naming it.
