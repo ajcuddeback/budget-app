@@ -2,6 +2,7 @@ import 'package:budget_owl/core/dates/calendar_date.dart';
 import 'package:budget_owl/core/json/json.dart';
 import 'package:budget_owl/core/money/money.dart';
 import 'package:budget_owl/features/accounts/data/credit_usage.dart';
+import 'package:budget_owl/features/bank/domain/bank_check.dart';
 import 'package:budget_owl/features/debt/domain/planned_extra.dart';
 import 'package:budget_owl/shared/figures.dart';
 
@@ -143,6 +144,7 @@ final class Debt {
     this.creditLimit,
     this.creditLimitFromCard = false,
     this.creditUsage,
+    this.bankCheck,
     this.payUrl,
     this.payAtUrl,
     this.payAtHost,
@@ -202,6 +204,11 @@ final class Debt {
     creditLimit: json.amountOrNull('creditLimit'),
     creditLimitFromCard: json.booleanOr('creditLimitFromCard', fallback: false),
     creditUsage: CreditUsage.fromJsonOrNull(json, 'creditUsage'),
+    // Absent from a server older than #174, and null for a debt no bank keeps.
+    bankCheck: switch (json.objectOrNull('bankCheck')) {
+      final JsonMap check => BankCheck.fromJson(check),
+      null => null,
+    },
     // Absent from a server older than pay addresses: read as none.
     payUrl: json.stringOrNull('payUrl'),
     payAtUrl: json.stringOrNull('payAtUrl'),
@@ -330,6 +337,10 @@ final class Debt {
 
   /// The balance against the limit in force, with the household's level; null without one.
   final CreditUsage? creditUsage;
+
+  /// For a loan the bank keeps (#165), when Budget Owl last reached the bank and whether it is
+  /// failing to now (#174, bank-connections.md rule 33b); null for any other debt.
+  final BankCheck? bankCheck;
 
   /// "Where to pay", as stored; and the address to show (the debt's own, else its bill's) with its
   /// host, the visible text.

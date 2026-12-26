@@ -531,9 +531,11 @@ on `POST /api/transfers`.
     missing or cannot open the secret), never only the stored status, which can lag until the next
     sync. It is worked out once per connection per request (it unseals the secret), however many
     accounts or investments the connection keeps; investments read it through
-    `InvestmentBankFeed`, as accounts do through `AccountBankFeed`. It applies to an account's bank line (and so a card's
-    page) and to a bank-valued investment. A linked loan's debt keeps its *Updated from your bank on
-    {date}* line for now. The Banks page shows the last check the same way and, on its own line,
+    `InvestmentBankFeed`, as accounts do through `AccountBankFeed`, and a loan's debt through
+    `DebtBankFeed` (0.8.1). It applies to an account's bank line (and so a card's page), to a
+    bank-valued investment and to a linked loan's debt, under *Balance now*, where the bank's date is
+    the debt's `balanceAsOf`. From an older server a loan's debt says *Updated from your bank on
+    {date}* as before. The Banks page shows the last check the same way and, on its own line,
     *"Next check about 9:15 PM"* (`nextCheckAt`): six hours after the connection's last try, or when
     SimpleFIN's own wait ends, never before now; the schedule looks every 10 minutes, hence
     *about*. No line when the schedule will not try: no links, a stopped connection, no key, or the
@@ -759,6 +761,7 @@ AccountResponse.bank (only when linked) = {balance, asOf, asOfDate, ledgerBalanc
   difference (bank minus ours), openQuestions, lastSyncedAt,
   checkFailing}                                             // #174, rule 33b
 AssetResponse.bankCheck (a bank-valued investment; null otherwise) = {checkedAt, failing}  // #174
+DebtResponse.bankCheck (a loan a bank keeps; null otherwise) = {checkedAt, failing}  // #174, 0.8.1
 GET /api/accounts/{id}/bank-gap -> {currency, bankBalance, asOf, asOfDate, ledgerBalance,
   difference, openQuestions,
   notAtBank: Group,             // on or before asOfDate: ours only

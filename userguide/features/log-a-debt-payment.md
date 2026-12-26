@@ -11,7 +11,7 @@ that out, the payment is only written down against the debt and no account chang
 A debt your bank doesn't keep for you says so under its balance: _"Kept by you, not your bank.
 Log each payment, or mark its bill paid."_, with **Log a payment** beside it. Logging each payment,
 or marking its [bill paid](mark-a-bill-paid.md), is what keeps its balance right. A debt your bank
-keeps says _"Updated from your bank on"_ a date instead; see
+keeps says when Budget Owl last checked with your bank instead; see
 [Track a loan from your bank](track-a-loan-from-your-bank.md).
 
 ## Before you start

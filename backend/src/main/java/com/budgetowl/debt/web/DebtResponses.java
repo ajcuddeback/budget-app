@@ -1,6 +1,7 @@
 package com.budgetowl.debt.web;
 
 import com.budgetowl.card.web.CardUsageResponses.CreditUsageResponse;
+import com.budgetowl.common.BankCheck;
 import com.budgetowl.common.Money;
 import com.budgetowl.common.PayUrls;
 import com.budgetowl.debt.service.DebtDetailView;
@@ -54,6 +55,9 @@ public final class DebtResponses {
      * @param creditLimit a revolving debt's own limit (#64), or null; ignored while {@code
      *     creditLimitFromCard}, when the limit is the card's
      * @param creditUsage the balance against the limit in force, or null (installment, no limit)
+     * @param bankCheck for a loan the bank keeps, when Budget Owl last reached the bank and whether
+     *     it is failing to now (#174, bank-connections.md rule 33b); null for any other debt, and
+     *     absent from a server a release behind
      */
     public record DebtResponse(
             UUID id,
@@ -111,7 +115,8 @@ public final class DebtResponses {
             String nextTermsChange,
             BigDecimal creditLimit,
             boolean creditLimitFromCard,
-            CreditUsageResponse creditUsage) {
+            CreditUsageResponse creditUsage,
+            BankCheckResponse bankCheck) {
 
         static DebtResponse of(DebtView debt) {
             return new DebtResponse(
@@ -170,13 +175,27 @@ public final class DebtResponses {
                     month(debt.nextTermsChange()),
                     plainAmount(debt.creditLimit()),
                     debt.creditLimitFromCard(),
-                    CreditUsageResponse.of(debt.creditUsage()));
+                    CreditUsageResponse.of(debt.creditUsage()),
+                    BankCheckResponse.of(debt.bankCheck()));
         }
 
         /** Redacted: a generated one is the name, the servicer, the balance and the rate. */
         @Override
         public String toString() {
             return "DebtResponse[id=" + id + "]";
+        }
+    }
+
+    /**
+     * When Budget Owl last reached the bank behind a loan it keeps, apart from the bank's own date
+     * for the figure, which is {@code balanceAsOf} (#174). The same shape as an investment's.
+     *
+     * @param checkedAt the connection's last successful sync; null before the first
+     */
+    public record BankCheckResponse(Instant checkedAt, boolean failing) {
+
+        static BankCheckResponse of(BankCheck check) {
+            return check == null ? null : new BankCheckResponse(check.checkedAt(), check.failing());
         }
     }
 

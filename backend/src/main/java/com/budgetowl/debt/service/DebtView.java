@@ -1,6 +1,7 @@
 package com.budgetowl.debt.service;
 
 import com.budgetowl.card.domain.CreditUsage;
+import com.budgetowl.common.BankCheck;
 import com.budgetowl.common.Money;
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -40,6 +41,8 @@ import java.util.UUID;
  *     is the card's, entered on the card
  * @param creditUsage the balance against the limit in force (the card's or the debt's own), with
  *     the household's level; null for an installment debt or with no limit
+ * @param bankCheck for a loan the bank keeps (#165), when its connection last reached the bank and
+ *     whether it is failing to now (#174, bank-connections.md rule 33b); null for any other debt
  */
 public record DebtView(
         UUID id,
@@ -96,6 +99,7 @@ public record DebtView(
         Money creditLimit,
         boolean creditLimitFromCard,
         CreditUsage creditUsage,
+        BankCheck bankCheck,
         long version) {
 
     /**

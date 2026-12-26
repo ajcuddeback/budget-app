@@ -326,5 +326,25 @@ void main() {
       expect(said.key, 'debt.balanceSource.LINKED_STATEMENT');
       expect(said.params.keys, ['date']);
     });
+
+    test(
+      'reads when its bank was last reached, and none from a server a release behind (#174)',
+      () {
+        final json = Map<String, Object?>.of(recorded.answer('plans', '/api/debts/deb-0001'));
+        final recordedDebt = json['debt']! as Map<String, Object?>;
+        json['debt'] = {
+          ...recordedDebt,
+          'balanceSource': 'LINKED_STATEMENT',
+          'bankCheck': {'checkedAt': '2026-08-02T15:12:00Z', 'failing': true},
+        };
+        final check = DebtDetail.fromJson(json).debt.bankCheck!;
+
+        expect(check.checkedAt, DateTime.utc(2026, 8, 2, 15, 12));
+        expect(check.failing, isTrue);
+
+        json['debt'] = {...recordedDebt}..remove('bankCheck');
+        expect(DebtDetail.fromJson(json).debt.bankCheck, isNull);
+      },
+    );
   });
 }

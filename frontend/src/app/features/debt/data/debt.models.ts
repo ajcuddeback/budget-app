@@ -1,4 +1,5 @@
 import { CreditUsage } from '../../../shared/credit-usage';
+import { CheckState } from '../../bank/data/bank-check';
 import { PlannedExtra } from './planned-extra.models';
 import { MessageKey } from '../../../core/i18n/messages';
 
@@ -224,6 +225,11 @@ export interface Debt {
   creditLimitFromCard?: boolean;
   /** The balance against the limit in force, with the household's level; `null` without one. */
   creditUsage?: CreditUsage | null;
+  /**
+   * For a loan the bank keeps (#165), when Budget Owl last reached the bank and whether it is
+   * failing to now (#174); `null` for any other debt, and absent from a server a release behind.
+   */
+  bankCheck?: CheckState | null;
   billId: string | null;
   /** "Where to pay", as stored; absent from an older server. */
   payUrl?: string | null;

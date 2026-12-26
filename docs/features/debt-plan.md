@@ -1609,7 +1609,10 @@ identically**.
 - `LINKED_STATEMENT` — from the bank: a loan tracked as this debt through a bank connection
   (#165, [bank-connections.md](bank-connections.md) rule 32b, ADR-0078). Each sync anchors the
   bank's figure for its day through the same step as Confirm balance (a correction row when it
-  disagrees). Shown as *"Updated from your bank on {date}"*.
+  disagrees). Under *Balance now* it says, a line each, the day of the bank's figure and when Budget
+  Owl last reached the bank, or that it cannot (`bankCheck`, #174,
+  [bank-connections.md](bank-connections.md) rule 33b). From an older server, which sends no
+  `bankCheck`, and on the Terms tab: *"Updated from your bank on {date}"*.
 - **Kept by hand (#174).** Any other debt not held at a card says, under *Balance now* on both
   clients: *"Kept by you, not your bank. Log each payment, or mark its bill paid."* with **Log a
   payment** beside it for a writer, or, for an estimate, *"An estimate, kept by you. Confirm it from

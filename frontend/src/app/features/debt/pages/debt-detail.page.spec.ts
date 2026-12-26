@@ -1025,6 +1025,37 @@ describe('DebtDetailPage', () => {
     expect(text(fixture)).toContain('Updated from your bank on');
   });
 
+  it("says a bank-kept loan's figure day and the last check apart, a line each (#174)", async () => {
+    const linked: Debt = {
+      ...VISA,
+      balanceSource: 'LINKED_STATEMENT',
+      balanceAsOf: '2026-08-20',
+      // A day that is neither the figure's nor today, so the check names its date.
+      bankCheck: { checkedAt: '2026-08-22T15:12:00Z', failing: false },
+    };
+    const fixture = await render({ detail: detailOf(linked) });
+    const lines = Array.from(
+      (fixture.nativeElement as HTMLElement).querySelectorAll('[data-testid="debt-bank-check"]'),
+    ).map((line) => line.textContent?.trim());
+
+    expect(lines).toHaveLength(2);
+    expect(lines[0]).toContain("Your bank's latest figure is from");
+    expect(lines[1]).toContain('Checked with your bank on');
+    expect(text(fixture)).not.toContain('Updated from your bank on');
+  });
+
+  it("says plainly when a bank-kept loan's bank can't be reached (#174)", async () => {
+    const linked: Debt = {
+      ...VISA,
+      balanceSource: 'LINKED_STATEMENT',
+      bankCheck: { checkedAt: '2026-08-22T15:12:00Z', failing: true },
+    };
+    const fixture = await render({ detail: detailOf(linked) });
+
+    expect(text(fixture)).toContain("Couldn't reach your bank since");
+    expect(text(fixture)).not.toContain('Checked with your bank');
+  });
+
   it('offers to confirm an estimate, saying what it assumed', async () => {
     const estimated: Debt = {
       ...VISA,

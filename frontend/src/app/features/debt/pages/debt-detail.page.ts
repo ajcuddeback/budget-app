@@ -37,6 +37,7 @@ import { Account } from '../../accounts/data/account.models';
 import { AccountsService } from '../../accounts/data/accounts.service';
 import { Asset } from '../../assets/data/asset.models';
 import { debtEquitySaid } from '../../assets/data/asset-text';
+import { bankLines } from '../../bank/data/bank-check';
 import { AssetsService } from '../../assets/data/assets.service';
 import { Bill } from '../../bills/data/bills.models';
 import { BillsService } from '../../bills/data/bills.service';
@@ -902,6 +903,27 @@ export class DebtDetailPage {
         solved: cells.filter((cell) => cell.source === 'SOLVED').length,
       },
     };
+  });
+
+  /**
+   * A loan the bank keeps, under Balance now: the day of the bank's figure and, apart, when Budget
+   * Owl last reached the bank, a line each (#174, bank-connections.md rule 33b). Empty for any
+   * other debt, and from a server a release behind, which then says "Updated from your bank".
+   */
+  protected readonly bankCheckLines = computed<readonly Said[]>(() => {
+    const debt = this.debt();
+    if (debt?.balanceSource !== 'LINKED_STATEMENT' || !debt.bankCheck) {
+      return [];
+    }
+    return bankLines(
+      debt.balanceAsOf,
+      debt.bankCheck,
+      {
+        date: (iso) => this.i18n.formatDate(iso),
+        time: (iso) => this.i18n.formatTime(iso),
+      },
+      new Date(),
+    );
   });
 
   /** Where the balance came from, named. **No two sources read the same.** */

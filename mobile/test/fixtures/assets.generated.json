@@ -4512,7 +4512,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       }, {
         "id" : "deb-0003",
         "name" : "Student loan",
@@ -4576,7 +4577,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       }, {
         "id" : "deb-0001",
         "name" : "Visa",
@@ -4633,7 +4635,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       } ],
       "strategy" : "AVALANCHE",
       "currency" : "USD",
@@ -6248,7 +6251,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       }, {
         "id" : "deb-0003",
         "name" : "Student loan",
@@ -6312,7 +6316,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       }, {
         "id" : "deb-0001",
         "name" : "Visa",
@@ -6369,7 +6374,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       } ],
       "strategy" : "AVALANCHE",
       "currency" : "USD",
@@ -8523,7 +8529,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       },
       "pace" : [ {
         "month" : "2026-09",
@@ -13140,7 +13147,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       }, {
         "id" : "deb-0003",
         "name" : "Student loan",
@@ -13204,7 +13212,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       }, {
         "id" : "deb-0001",
         "name" : "Visa",
@@ -13261,7 +13270,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       } ],
       "strategy" : "AVALANCHE",
       "currency" : "USD",
@@ -17375,7 +17385,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       }, {
         "id" : "deb-0003",
         "name" : "Student loan",
@@ -17439,7 +17450,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       }, {
         "id" : "deb-0001",
         "name" : "Visa",
@@ -17496,7 +17508,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       } ],
       "strategy" : "AVALANCHE",
       "currency" : "USD",
@@ -21537,7 +21550,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       }, {
         "id" : "deb-0003",
         "name" : "Student loan",
@@ -21601,7 +21615,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       }, {
         "id" : "deb-0001",
         "name" : "Visa",
@@ -21658,7 +21673,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       } ],
       "strategy" : "AVALANCHE",
       "currency" : "USD",
@@ -25766,7 +25782,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       }, {
         "id" : "deb-0003",
         "name" : "Student loan",
@@ -25830,7 +25847,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       }, {
         "id" : "deb-0001",
         "name" : "Visa",
@@ -25887,7 +25905,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       } ],
       "strategy" : "AVALANCHE",
       "currency" : "USD",
@@ -29923,7 +29942,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       }, {
         "id" : "deb-0003",
         "name" : "Student loan",
@@ -29987,7 +30007,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       }, {
         "id" : "deb-0001",
         "name" : "Visa",
@@ -30044,7 +30065,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       } ],
       "strategy" : "AVALANCHE",
       "currency" : "USD",

@@ -15,6 +15,7 @@ import 'package:budget_owl/features/accounts/data/accounts.dart';
 import 'package:budget_owl/features/accounts/presentation/card_screen.dart' show openCard;
 import 'package:budget_owl/features/accounts/presentation/pay_a_card_sheet.dart';
 import 'package:budget_owl/features/assets/presentation/secured_equity_line.dart';
+import 'package:budget_owl/features/bank/presentation/bank_check_text.dart';
 import 'package:budget_owl/features/bills/data/bills_repository.dart';
 import 'package:budget_owl/features/bills/domain/bill.dart';
 import 'package:budget_owl/features/debt/data/debt_repository.dart';
@@ -510,8 +511,17 @@ class _DetailBody extends ConsumerWidget {
                     fontStyle: debt.estimated ? FontStyle.italic : null,
                   ),
                 ),
-                // Kept by a loan at the bank (#165, bank-connections.md rule 32b): one line.
-                if (debt.balanceSource == 'LINKED_STATEMENT')
+                // Kept by a loan at the bank (#165, bank-connections.md rule 32b): the bank's day
+                // and the last check, a line each (#174, rule 33b); one line from an older server.
+                if (debt.balanceSource == 'LINKED_STATEMENT' && debt.bankCheck != null)
+                  for (final line in bankLines(
+                    context,
+                    figureDay: debt.balanceAsOf,
+                    check: debt.bankCheck,
+                    now: ref.watch(clockProvider)(),
+                  ))
+                    CardNote(line)
+                else if (debt.balanceSource == 'LINKED_STATEMENT')
                   CardNote(context.said(balanceLineOf(debt, f)))
                 else if (!debt.balanceFromAccount) ...[
                   // Kept by hand: say so, and what keeps it current (#174).

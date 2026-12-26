@@ -313,19 +313,22 @@ async function loanListed(page: Page, ui: Ui, tag: string) {
   await expect(page.getByText('Auto Loan (5512)')).toBeVisible();
   await check(ui, `bank-loan-listed-${tag}`);
 
-  // The debt it keeps says where its balance came from, in one line.
+  // The debt it keeps says the day of the bank's figure and, apart, the last check (#174).
   await page.route('**/api/debts/deb-0002', (route) => route.fulfill({ json: keptByTheBank() }));
   await page.goto('/debt-plan/deb-0002');
-  await expect(page.getByText('Updated from your bank on Aug 20, 2026')).toBeVisible();
+  await expect(page.getByText("Your bank's latest figure is from Aug 19, 2026")).toBeVisible();
+  await expect(page.getByText('Checked with your bank today at')).toBeVisible();
   await check(ui, `bank-loan-debt-${tag}`);
 }
 
-/** The demo's Car loan as the server answers once a bank loan keeps it (rule 32b). */
+/** The demo's Car loan as the server answers once a bank loan keeps it (rule 32b, #174). */
 function keptByTheBank(): unknown {
   const detail = structuredClone(DEBT_API['GET /api/debts/deb-0002']) as {
     debt: Record<string, unknown>;
   };
   detail.debt['balanceSource'] = 'LINKED_STATEMENT';
+  detail.debt['balanceAsOf'] = '2026-08-19';
+  detail.debt['bankCheck'] = { checkedAt: '2026-08-20T09:15:00Z', failing: false };
   return detail;
 }
 

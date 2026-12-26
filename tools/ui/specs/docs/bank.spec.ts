@@ -175,11 +175,13 @@ test('@doc bank loan linked', async ({ page, doc }) => {
       debt: Record<string, unknown>;
     };
     detail.debt['balanceSource'] = 'LINKED_STATEMENT';
+    // Checked this morning; the bank's figure is from today too, so one line says both (#174).
+    detail.debt['bankCheck'] = { checkedAt: '2026-08-20T09:15:00Z', failing: false };
     return route.fulfill({ json: detail });
   });
   await page.goto('/debt-plan/deb-0002');
-  await expect(page.getByText('Updated from your bank on Aug 20, 2026')).toBeVisible();
-  await doc.capture('debt', 'Car loan saying Updated from your bank on Aug 20, 2026.', {
+  await expect(page.getByText('Checked with your bank today at')).toBeVisible();
+  await doc.capture('debt', 'Car loan saying Checked with your bank today at 9:15 AM.', {
     focus: page.locator('section[aria-labelledby="balance-heading"]'),
   });
 });

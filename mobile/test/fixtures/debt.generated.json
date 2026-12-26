@@ -5877,7 +5877,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       }, {
         "id" : "deb-0003",
         "name" : "Student loan",
@@ -5941,7 +5942,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       }, {
         "id" : "deb-0001",
         "name" : "Visa",
@@ -5998,7 +6000,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       } ],
       "strategy" : "AVALANCHE",
       "currency" : "USD",
@@ -8132,7 +8135,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -9077,7 +9081,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       },
       "pace" : [ {
         "month" : "2026-09",
@@ -9789,7 +9794,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -10846,7 +10852,8 @@
       "monthInterest" : "ALREADY_CARRIED",
       "interestMonth" : "2026-08",
       "billDatesDue" : [ ],
-      "paidByItsBill" : null
+      "paidByItsBill" : null,
+      "possibleDueDate" : null
     }
   }, {
     "state" : "plans",
@@ -10867,7 +10874,8 @@
       "monthInterest" : "ALREADY_CARRIED",
       "interestMonth" : "2026-08",
       "billDatesDue" : [ ],
-      "paidByItsBill" : null
+      "paidByItsBill" : null,
+      "possibleDueDate" : null
     }
   }, {
     "state" : "plans",
@@ -10888,7 +10896,8 @@
       "monthInterest" : "CARRIED",
       "interestMonth" : "2026-08",
       "billDatesDue" : [ ],
-      "paidByItsBill" : null
+      "paidByItsBill" : null,
+      "possibleDueDate" : "2026-09-05"
     }
   }, {
     "state" : "plans",
@@ -10909,7 +10918,8 @@
       "monthInterest" : "CARRIED",
       "interestMonth" : "2026-02",
       "billDatesDue" : [ ],
-      "paidByItsBill" : null
+      "paidByItsBill" : null,
+      "possibleDueDate" : null
     }
   }, {
     "state" : "viewer",
@@ -16122,7 +16132,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       }, {
         "id" : "deb-0003",
         "name" : "Student loan",
@@ -16186,7 +16197,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       }, {
         "id" : "deb-0001",
         "name" : "Visa",
@@ -16243,7 +16255,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       } ],
       "strategy" : "AVALANCHE",
       "currency" : "USD",
@@ -18377,7 +18390,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -19322,7 +19336,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       },
       "pace" : [ {
         "month" : "2026-09",
@@ -20034,7 +20049,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -26123,7 +26139,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       }, {
         "id" : "deb-0003",
         "name" : "Student loan",
@@ -26187,7 +26204,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       }, {
         "id" : "deb-0001",
         "name" : "Visa",
@@ -26244,7 +26262,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       } ],
       "strategy" : "AVALANCHE",
       "currency" : "USD",
@@ -28366,7 +28385,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -29249,7 +29269,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       },
       "pace" : [ {
         "month" : "2026-09",
@@ -29955,7 +29976,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -30879,7 +30901,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -36680,7 +36703,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       }, {
         "id" : "deb-0003",
         "name" : "Student loan",
@@ -36744,7 +36768,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       }, {
         "id" : "deb-0001",
         "name" : "Visa",
@@ -36801,7 +36826,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       } ],
       "strategy" : "AVALANCHE",
       "currency" : "USD",
@@ -38923,7 +38949,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -39806,7 +39833,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       },
       "pace" : [ {
         "month" : "2026-09",
@@ -40512,7 +40540,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -41442,7 +41471,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -47215,7 +47245,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       }, {
         "id" : "deb-0004",
         "name" : "Store card",
@@ -47272,7 +47303,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       }, {
         "id" : "deb-0003",
         "name" : "Student loan",
@@ -47336,7 +47368,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       }, {
         "id" : "deb-0001",
         "name" : "Visa",
@@ -47400,7 +47433,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       } ],
       "strategy" : "AVALANCHE",
       "currency" : "USD",
@@ -49572,7 +49606,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -50563,7 +50598,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       },
       "pace" : [ {
         "month" : "2026-09",
@@ -51275,7 +51311,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -52203,7 +52240,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -53194,7 +53232,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       },
       "pace" : [ {
         "month" : "2026-09",
@@ -53906,7 +53945,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -54827,7 +54867,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -55421,7 +55462,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -61185,7 +61227,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       }, {
         "id" : "deb-0004",
         "name" : "Store card",
@@ -61242,7 +61285,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       }, {
         "id" : "deb-0003",
         "name" : "Student loan",
@@ -61306,7 +61350,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       }, {
         "id" : "deb-0001",
         "name" : "Visa",
@@ -61370,7 +61415,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       } ],
       "strategy" : "AVALANCHE",
       "currency" : "USD",
@@ -63542,7 +63588,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -64533,7 +64580,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       },
       "pace" : [ {
         "month" : "2026-09",
@@ -65245,7 +65293,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -66166,7 +66215,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -66776,7 +66826,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -71150,7 +71201,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       }, {
         "id" : "deb-0005",
         "name" : "Old overdraft",
@@ -71207,7 +71259,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       }, {
         "id" : "deb-0004",
         "name" : "Store card",
@@ -71271,7 +71324,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       }, {
         "id" : "deb-0003",
         "name" : "Student loan",
@@ -71335,7 +71389,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       }, {
         "id" : "deb-0001",
         "name" : "Visa",
@@ -71399,7 +71454,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       } ],
       "strategy" : "AVALANCHE",
       "currency" : "USD",
@@ -73125,7 +73181,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -74122,7 +74179,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       },
       "pace" : [ {
         "month" : "2026-09",
@@ -74834,7 +74892,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -75762,7 +75821,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -76499,7 +76559,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -77496,7 +77557,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       },
       "pace" : [ {
         "month" : "2026-09",
@@ -78208,7 +78270,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -79136,7 +79199,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -79866,7 +79930,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -79995,7 +80060,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -84369,7 +84435,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       }, {
         "id" : "deb-0005",
         "name" : "Old overdraft",
@@ -84426,7 +84493,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       }, {
         "id" : "deb-0004",
         "name" : "Store card",
@@ -84490,7 +84558,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       }, {
         "id" : "deb-0003",
         "name" : "Student loan",
@@ -84554,7 +84623,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       }, {
         "id" : "deb-0001",
         "name" : "Visa",
@@ -84618,7 +84688,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       } ],
       "strategy" : "AVALANCHE",
       "currency" : "USD",
@@ -86344,7 +86415,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -87341,7 +87413,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       },
       "pace" : [ {
         "month" : "2026-09",
@@ -88053,7 +88126,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -88981,7 +89055,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -89711,7 +89786,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -95197,7 +95273,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       }, {
         "id" : "deb-0005",
         "name" : "Old overdraft",
@@ -95254,7 +95331,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       }, {
         "id" : "deb-0004",
         "name" : "Store card",
@@ -95318,7 +95396,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       }, {
         "id" : "deb-0003",
         "name" : "Student loan",
@@ -95382,7 +95461,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       }, {
         "id" : "deb-0001",
         "name" : "Visa",
@@ -95446,7 +95526,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       } ],
       "strategy" : "SNOWBALL",
       "currency" : "USD",
@@ -97190,7 +97271,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -98187,7 +98269,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       },
       "pace" : [ {
         "month" : "2026-09",
@@ -98947,7 +99030,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -99875,7 +99959,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -100605,7 +100690,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -106019,7 +106105,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       }, {
         "id" : "deb-0005",
         "name" : "Old overdraft",
@@ -106076,7 +106163,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       }, {
         "id" : "deb-0004",
         "name" : "Store card",
@@ -106140,7 +106228,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       }, {
         "id" : "deb-0003",
         "name" : "Student loan",
@@ -106204,7 +106293,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       }, {
         "id" : "deb-0001",
         "name" : "Visa",
@@ -106268,7 +106358,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       } ],
       "strategy" : "AVALANCHE",
       "currency" : "USD",
@@ -107994,7 +108085,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -108991,7 +109083,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       },
       "pace" : [ {
         "month" : "2026-09",
@@ -109703,7 +109796,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -110631,7 +110725,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -111361,7 +111456,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -116776,7 +116872,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       }, {
         "id" : "deb-0005",
         "name" : "Old overdraft",
@@ -116833,7 +116930,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       }, {
         "id" : "deb-0004",
         "name" : "Store card",
@@ -116897,7 +116995,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       }, {
         "id" : "deb-0003",
         "name" : "Student loan",
@@ -116961,7 +117060,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       }, {
         "id" : "deb-0001",
         "name" : "Visa",
@@ -117025,7 +117125,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       } ],
       "strategy" : "CUSTOM",
       "currency" : "USD",
@@ -118751,7 +118852,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -119748,7 +119850,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       },
       "pace" : [ {
         "month" : "2026-09",
@@ -120460,7 +120563,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -121388,7 +121492,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -122118,7 +122223,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -127542,7 +127648,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       }, {
         "id" : "deb-0005",
         "name" : "Old overdraft",
@@ -127606,7 +127713,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       }, {
         "id" : "deb-0004",
         "name" : "Store card",
@@ -127663,7 +127771,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       }, {
         "id" : "deb-0003",
         "name" : "Student loan",
@@ -127727,7 +127836,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       }, {
         "id" : "deb-0001",
         "name" : "Visa",
@@ -127791,7 +127901,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       } ],
       "strategy" : "CUSTOM",
       "currency" : "USD",
@@ -129517,7 +129628,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -130520,7 +130632,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       },
       "pace" : [ {
         "month" : "2026-09",
@@ -131232,7 +131345,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -132153,7 +132267,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -132761,7 +132876,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       },
       "pace" : [ ],
       "atMinimum" : [ ],
@@ -137269,7 +137385,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       }, {
         "id" : "deb-0005",
         "name" : "Old overdraft",
@@ -137333,7 +137450,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       }, {
         "id" : "deb-0004",
         "name" : "Store card",
@@ -137390,7 +137508,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       }, {
         "id" : "deb-0003",
         "name" : "Student loan",
@@ -137454,7 +137573,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       }, {
         "id" : "deb-0001",
         "name" : "Visa",
@@ -137518,7 +137638,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       } ],
       "strategy" : "CUSTOM",
       "currency" : "USD",
@@ -138977,7 +139098,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -139896,7 +140018,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       },
       "pace" : [ {
         "month" : "2026-09",
@@ -140524,7 +140647,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -141337,7 +141461,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -141909,7 +142034,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -148688,7 +148814,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       }, {
         "id" : "deb-0005",
         "name" : "Old overdraft",
@@ -148752,7 +148879,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       }, {
         "id" : "deb-0004",
         "name" : "Store card",
@@ -148809,7 +148937,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       }, {
         "id" : "deb-0003",
         "name" : "Student loan",
@@ -148873,7 +149002,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       }, {
         "id" : "deb-0001",
         "name" : "Visa",
@@ -148937,7 +149067,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       } ],
       "strategy" : "CUSTOM",
       "currency" : "USD",
@@ -150911,7 +151042,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -152033,7 +152165,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       },
       "pace" : [ {
         "month" : "2026-09",
@@ -152805,7 +152938,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -153828,7 +153962,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -154733,7 +154868,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       },
       "pace" : [ ],
       "atMinimum" : [ ],
@@ -160225,7 +160361,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       }, {
         "id" : "deb-0005",
         "name" : "Old overdraft",
@@ -160282,7 +160419,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       }, {
         "id" : "deb-0004",
         "name" : "Store card",
@@ -160339,7 +160477,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       }, {
         "id" : "deb-0003",
         "name" : "Student loan",
@@ -160403,7 +160542,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       }, {
         "id" : "deb-0001",
         "name" : "Visa",
@@ -160467,7 +160607,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       } ],
       "strategy" : "CUSTOM",
       "currency" : "USD",
@@ -162337,7 +162478,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -163429,7 +163571,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       },
       "pace" : [ {
         "month" : "2026-09",
@@ -164201,7 +164344,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -165194,7 +165338,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       },
       "pace" : [ ],
       "atMinimum" : [ ],
@@ -165334,7 +165479,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -170961,7 +171107,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       }, {
         "id" : "deb-0005",
         "name" : "Old overdraft",
@@ -171018,7 +171165,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       }, {
         "id" : "deb-0004",
         "name" : "Store card",
@@ -171075,7 +171223,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       }, {
         "id" : "deb-0003",
         "name" : "Student loan",
@@ -171139,7 +171288,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       }, {
         "id" : "deb-0001",
         "name" : "Visa",
@@ -171203,7 +171353,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       } ],
       "strategy" : "CUSTOM",
       "currency" : "USD",
@@ -172971,7 +173122,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -174004,7 +174156,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       },
       "pace" : [ {
         "month" : "2026-09",
@@ -174740,7 +174893,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -175691,7 +175845,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       },
       "pace" : [ ],
       "atMinimum" : [ ],
@@ -175831,7 +175986,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -182393,7 +182549,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       }, {
         "id" : "deb-0009",
         "name" : "Mortgage",
@@ -182477,7 +182634,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       }, {
         "id" : "deb-0005",
         "name" : "Old overdraft",
@@ -182534,7 +182692,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       }, {
         "id" : "deb-0004",
         "name" : "Store card",
@@ -182591,7 +182750,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       }, {
         "id" : "deb-0003",
         "name" : "Student loan",
@@ -182655,7 +182815,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       }, {
         "id" : "deb-0001",
         "name" : "Visa",
@@ -182719,7 +182880,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       } ],
       "strategy" : "CUSTOM",
       "currency" : "USD",
@@ -184927,7 +185089,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       },
       "pace" : [ {
         "month" : "2026-09",
@@ -186035,7 +186198,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       },
       "pace" : [ {
         "month" : "2026-09",
@@ -192233,7 +192397,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       }, {
         "id" : "deb-0009",
         "name" : "Mortgage",
@@ -192317,7 +192482,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       }, {
         "id" : "deb-0005",
         "name" : "Old overdraft",
@@ -192374,7 +192540,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       }, {
         "id" : "deb-0004",
         "name" : "Store card",
@@ -192431,7 +192598,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       }, {
         "id" : "deb-0003",
         "name" : "Student loan",
@@ -192495,7 +192663,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       }, {
         "id" : "deb-0001",
         "name" : "Visa",
@@ -192559,7 +192728,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       } ],
       "strategy" : "CUSTOM",
       "currency" : "USD",
@@ -194707,7 +194877,8 @@
         "nextTermsChange" : null,
         "creditLimit" : null,
         "creditLimitFromCard" : false,
-        "creditUsage" : null
+        "creditUsage" : null,
+        "bankCheck" : null
       },
       "pace" : [ {
         "month" : "2026-09",

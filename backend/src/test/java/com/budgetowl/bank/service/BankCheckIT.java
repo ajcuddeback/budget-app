@@ -112,6 +112,36 @@ class BankCheckIT extends BankTestBase {
     }
 
     @Test
+    void aLoanTheBankKeepsSaysItsLastCheckAndOnlyIt() {
+        Household home = seedHousehold();
+        bank("b1", "Personal Loan").balance = "-4800.00";
+        UUID connection = connect(home.owner());
+        listBankAccounts(home.owner(), connection);
+        ok(save(home.owner(), connection, trackAsNewLoan("b1")));
+        UUID loan = jdbc.queryForObject("SELECT debt_id FROM bank_loan_links", UUID.class);
+        UUID typed = createDebt(home.owner(), "Car loan");
+
+        JsonNode check = debtCheck(home, loan);
+        assertThat(check.get("checkedAt").asString()).isNotEmpty();
+        assertThat(check.get("failing").asBoolean()).isFalse();
+        assertThat(absent(debtCheck(home, typed))).as("a debt kept by hand").isTrue();
+        // The list says the same as the debt's own page.
+        JsonNode listed = JSON.readTree(ok(home.viewer().get("/api/debts")).body()).get("debts");
+        for (JsonNode debt : listed) {
+            boolean kept = debt.get("id").asString().equals(loan.toString());
+            assertThat(absent(debt.path("bankCheck")))
+                    .as(debt.get("name").asString())
+                    .isEqualTo(!kept);
+        }
+
+        lastTryFailed(connection);
+
+        assertThat(debtCheck(home, loan).get("failing").asBoolean()).isTrue();
+        assertThat(debtCheck(home, loan).get("checkedAt").asString())
+                .isEqualTo(check.get("checkedAt").asString());
+    }
+
+    @Test
     void theNextCheckIsSixHoursAfterTheLastTryAndNoneOnceTheSwitchIsOff() {
         Household home = seedHousehold();
         UUID account = createAccount(home.owner(), "Checking", null);
@@ -169,8 +199,39 @@ class BankCheckIT extends BankTestBase {
         assertThat(accountBank(home, account).get("checkFailing").asBoolean()).isTrue();
     }
 
-    /** A brokerage tracked as a new investment, and a checking account, on one connection. */
-    private record Linked(UUID connection, UUID account, UUID asset) {}
+    /** A debt's page: the debt sits under {@code debt}, beside its chart's lines. */
+    private JsonNode debtCheck(Household home, UUID debt) {
+        return JSON.readTree(ok(home.viewer().get("/api/debts/" + debt)).body())
+                .path("debt")
+                .path("bankCheck");
+    }
+
+    /** The bank account [key] tracked as a new loan, as Link accounts offers (rule 32b). */
+    private static String trackAsNewLoan(String key) {
+        return "{\"accountKey\":\""
+                + key(key)
+                + "\",\"action\":\"LOAN\",\"name\":\"Personal loan\","
+                + "\"debtType\":\"PERSONAL_LOAN\",\"apr\":\"11.9\",\"minimumPayment\":\"310\"}";
+    }
+
+    private UUID createDebt(ApiClient by, String name) {
+        return UUID.fromString(
+                ok(by.post(
+                                "/api/debts",
+                                """
+                                {"name":"%s","kind":"INSTALLMENT","type":"CAR_LOAN","currency":"GBP",
+                                 "balance":"5000.00","balanceDate":"2026-01-01","apr":"6.5",
+                                 "minimumPayment":"150"}
+                                """
+                                        .formatted(name)))
+                        .stringField("id"));
+    }
+
+    /**
+     * A brokerage tracked as a new investment, a loan tracked as a new debt, and a checking
+     * account, on one connection.
+     */
+    private record Linked(UUID connection, UUID account, UUID asset, UUID loan) {}
 
     private Linked linkBoth(Household home, ApiClient by) {
         UUID account = createAccount(home.owner(), "Checking", null);
@@ -178,6 +239,7 @@ class BankCheckIT extends BankTestBase {
         Bank brokerage = bank("b2", "Brokerage 1234");
         brokerage.currency = "USD";
         brokerage.balance = "12000.50";
+        bank("b3", "Personal Loan").balance = "-4800.00";
         UUID connection = connect(by);
         listBankAccounts(by, connection);
         ok(
@@ -188,12 +250,14 @@ class BankCheckIT extends BankTestBase {
                         "{\"accountKey\":\""
                                 + key("b2")
                                 + "\",\"action\":\"INVEST\","
-                                + "\"name\":\"Brokerage\"}"));
+                                + "\"name\":\"Brokerage\"}",
+                        trackAsNewLoan("b3")));
         UUID asset = jdbc.queryForObject("SELECT asset_id FROM bank_investment_links", UUID.class);
-        return new Linked(connection, account, asset);
+        UUID loan = jdbc.queryForObject("SELECT debt_id FROM bank_loan_links", UUID.class);
+        return new Linked(connection, account, asset, loan);
     }
 
-    /** What every screen would say: the account, the investment and the Banks page. */
+    /** What every screen would say: the account, the investment, the loan and the Banks page. */
     private void allSay(Household home, Linked linked, boolean failing, String status) {
         assertThat(accountBank(home, linked.account()).get("checkFailing").asBoolean())
                 .as("account")
@@ -204,6 +268,9 @@ class BankCheckIT extends BankTestBase {
                                 .get("failing")
                                 .asBoolean())
                 .as("investment")
+                .isEqualTo(failing);
+        assertThat(debtCheck(home, linked.loan()).get("failing").asBoolean())
+                .as("loan")
                 .isEqualTo(failing);
         assertThat(connection(home).get("status").asString()).as("Banks").isEqualTo(status);
     }
@@ -261,7 +328,7 @@ class BankCheckIT extends BankTestBase {
     }
 
     @Test
-    void aPhoneReadsTheInvestmentsCheckWithItsBearerToken() {
+    void aPhoneReadsTheInvestmentsAndTheLoansCheckWithItsBearerToken() {
         Household home = seedHousehold();
         Linked linked = linkBoth(home, home.owner());
         ApiClient phone = mobile(OWNER_EMAIL, OWNER_SECRET, "Phone");
@@ -272,6 +339,12 @@ class BankCheckIT extends BankTestBase {
 
         assertThat(check.get("checkedAt").asString()).isNotEmpty();
         assertThat(check.get("failing").asBoolean()).isFalse();
+        JsonNode loan =
+                JSON.readTree(ok(phone.get("/api/debts/" + linked.loan())).body())
+                        .path("debt")
+                        .get("bankCheck");
+        assertThat(loan.get("checkedAt").asString()).isNotEmpty();
+        assertThat(loan.get("failing").asBoolean()).isFalse();
     }
 
     private void promote(Household home, String role) {

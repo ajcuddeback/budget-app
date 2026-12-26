@@ -1,3 +1,4 @@
+import 'package:budget_owl/core/json/json.dart';
 import 'package:budget_owl/core/routing/router.dart';
 import 'package:budget_owl/features/debt/data/debt_repository.dart';
 import 'package:budget_owl/features/debt/domain/debt.dart';
@@ -79,6 +80,48 @@ void main() {
         find.text('Kept by you, not your bank. Log each payment, or mark its bill paid.'),
       );
       expect(find.widgetWithText(TextButton, 'Log a payment', skipOffstage: false), findsNothing);
+    });
+
+    Future<void> bankKept(WidgetTester tester, {required bool failing}) => Plans.open(
+      tester,
+      file: 'debt',
+      prepare: (s) => s.transform = (path, body) {
+        if (path != '/api/debts/deb-0001' || body is! Map) return null;
+        final debt = (body as JsonMap)['debt']! as JsonMap;
+        return {
+          ...body,
+          'debt': {
+            ...debt,
+            'balanceSource': 'LINKED_STATEMENT',
+            'balanceStale': false,
+            'balanceAsOf': '2026-07-31',
+            'bankCheck': {'checkedAt': '2026-08-02T15:12:00Z', 'failing': failing},
+          },
+        };
+      },
+      on: (p) async {
+        await p.tap('More');
+        await p.tap('Debt plan');
+        await tapVisible(tester, below(tester, find.text('Open'), 'RUNG 1'));
+      },
+    );
+
+    testWidgets("a loan the bank keeps says its figure's day and the last check apart (#174)", (
+      tester,
+    ) async {
+      await bankKept(tester, failing: false);
+
+      await revealIn(tester, find.textContaining("Your bank's latest figure is from"));
+      expect(find.textContaining('Checked with your bank', skipOffstage: false), findsOneWidget);
+      expect(find.textContaining('Updated from your bank', skipOffstage: false), findsNothing);
+      expect(find.textContaining('Kept by you', skipOffstage: false), findsNothing);
+    });
+
+    testWidgets("a loan whose bank can't be reached says so plainly (#174)", (tester) async {
+      await bankKept(tester, failing: true);
+
+      await revealIn(tester, find.textContaining("Couldn't reach your bank since"));
+      expect(find.textContaining('Checked with your bank', skipOffstage: false), findsNothing);
     });
 
     testWidgets('an estimate says it is one and what keeps it current (#174)', (tester) async {
