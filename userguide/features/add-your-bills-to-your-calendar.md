@@ -31,6 +31,8 @@ Read this before you make a link:
 
    ![The Calendar link card in Preferences: who can read a link, the Include amounts tick box, and the Make a calendar link button.](../images/add-your-bills-to-your-calendar--none.png)
 
+   ![The Calendar link part of Preferences on the phone, before a link is made: who can read a link, the Include amounts in event titles tick box, and the Make a calendar link button.](../images/add-your-bills-to-your-calendar--phone-none.png)
+
 2. If you want amounts in the event titles, tick **Include amounts in event titles**.
 
    Left unticked, titles say only what is due, like _"Rent due"_. Ticked, they read like
