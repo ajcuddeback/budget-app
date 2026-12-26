@@ -25,6 +25,7 @@ import com.budgetowl.asset.service.AssetViews.Page;
 import com.budgetowl.asset.service.AssetViews.ValueView;
 import com.budgetowl.asset.service.AssetViews.VehicleView;
 import com.budgetowl.common.AmountText;
+import com.budgetowl.common.BankCheck;
 import com.budgetowl.common.CalendarRange;
 import com.budgetowl.common.Change;
 import com.budgetowl.common.ConflictException;
@@ -56,7 +57,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
-import java.util.Set;
 import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -807,7 +807,7 @@ public class AssetService {
         }
         Map<UUID, UUID> soldAccounts = soldAccounts(householdId, found);
         Map<UUID, Integer> positionCounts = new HashMap<>();
-        Set<UUID> bankLinked = Set.of();
+        Map<UUID, BankCheck> bankChecks = Map.of();
         List<UUID> investments =
                 found.stream()
                         .filter(asset -> asset.kind() == AssetKind.INVESTMENT)
@@ -817,7 +817,7 @@ public class AssetService {
             investmentPositions
                     .findAllForAssets(householdId, investments)
                     .forEach(position -> positionCounts.merge(position.assetId(), 1, Integer::sum));
-            bankLinked = investmentLinks.linked(householdId);
+            bankChecks = investmentLinks.checks(householdId, clock.instant());
         }
         Map<HousePriceArea, Map<String, String>> placeNames = homeIndex.placeNames(found);
         LocalDate today = LocalDate.now(clock);
@@ -831,7 +831,7 @@ public class AssetService {
                             secured,
                             soldAccounts,
                             positionCounts,
-                            bankLinked.contains(asset.id()),
+                            bankChecks.get(asset.id()),
                             homeIndexView(asset, value, placeNames),
                             today));
         }
@@ -854,7 +854,7 @@ public class AssetService {
             Map<UUID, DebtFacts> secured,
             Map<UUID, UUID> soldAccounts,
             Map<UUID, Integer> positionCounts,
-            boolean bankLinked,
+            BankCheck bankCheck,
             HomeIndexView homeIndexView,
             LocalDate today) {
         boolean investment = asset.kind() == AssetKind.INVESTMENT;
@@ -900,7 +900,8 @@ public class AssetService {
                 valued.valueSource(),
                 investment ? positionCounts.getOrDefault(asset.id(), 0) : null,
                 investment && asset.isValuedFromHoldings() ? valued.unpriced() : null,
-                bankLinked,
+                bankCheck != null,
+                bankCheck,
                 asset.estimate().orElse(null),
                 homeIndexView,
                 asset.kind() == AssetKind.VEHICLE ? vehicle(asset, valued, today) : null);

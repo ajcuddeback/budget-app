@@ -76,7 +76,8 @@ public final class BankResponses {
             String syncNowBlockedReason,
             List<InvestmentLinkResponse> investments,
             LastFailureResponse lastFailure,
-            List<LoanLinkResponse> loans) {
+            List<LoanLinkResponse> loans,
+            Instant nextCheckAt) {
 
         static ConnectionResponse of(BankViews.Connection view) {
             return new ConnectionResponse(
@@ -96,7 +97,8 @@ public final class BankResponses {
                             ? null
                             : new LastFailureResponse(
                                     view.lastFailure().reason(), view.lastFailure().httpStatus()),
-                    view.loans().stream().map(LoanLinkResponse::of).toList());
+                    view.loans().stream().map(LoanLinkResponse::of).toList(),
+                    view.nextCheckAt());
         }
 
         @Override

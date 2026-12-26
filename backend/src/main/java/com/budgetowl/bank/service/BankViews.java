@@ -42,7 +42,42 @@ public final class BankViews {
             String syncNowBlockedReason,
             List<InvestmentLink> investments,
             LastFailure lastFailure,
-            List<LoanLink> loans) {
+            List<LoanLink> loans,
+            Instant nextCheckAt) {
+
+        /** Before #174: no next check. */
+        public Connection(
+                UUID id,
+                ConnectionStatus status,
+                SuspendReason suspendReason,
+                boolean mine,
+                Instant lastSyncAt,
+                Instant lastSuccessAt,
+                List<String> messages,
+                List<Link> links,
+                int openQuestions,
+                Instant syncNowAllowedAt,
+                String syncNowBlockedReason,
+                List<InvestmentLink> investments,
+                LastFailure lastFailure,
+                List<LoanLink> loans) {
+            this(
+                    id,
+                    status,
+                    suspendReason,
+                    mine,
+                    lastSyncAt,
+                    lastSuccessAt,
+                    messages,
+                    links,
+                    openQuestions,
+                    syncNowAllowedAt,
+                    syncNowBlockedReason,
+                    investments,
+                    lastFailure,
+                    loans,
+                    null);
+        }
 
         /** Before #165: no loans. */
         public Connection(

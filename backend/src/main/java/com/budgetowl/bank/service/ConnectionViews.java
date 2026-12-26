@@ -147,6 +147,7 @@ public class ConnectionViews {
                             link.holdingsRead(),
                             link.holdingsSkipped()));
         }
+        List<BankViews.LoanLink> loans = loans(householdId, connection);
         Optional<SuspendReason> suspended = guard.reasonToSuspend(connection);
         ConnectionStatus status =
                 suspended.isPresent() ? ConnectionStatus.SUSPENDED : readable(connection);
@@ -165,7 +166,36 @@ public class ConnectionViews {
                 syncNow.blockedReason(),
                 investments,
                 lastFailure(connection),
-                loans(householdId, connection));
+                loans,
+                nextCheck(
+                        connection,
+                        status,
+                        !own.isEmpty() || !investments.isEmpty() || !loans.isEmpty()));
+    }
+
+    /**
+     * When the schedule will next try this connection (rule 13, #174): six hours after its last
+     * try, or once SimpleFIN's own wait is over, and never before now. The schedule looks every 10
+     * minutes, so it runs within that of this time. Null when it will not run at all: no links, a
+     * stopped connection, no key or the administrator's switch off.
+     */
+    private Instant nextCheck(BankConnection connection, ConnectionStatus status, boolean linked) {
+        if (!linked
+                || !sealer.isConfigured()
+                || !settings.findBankConnectionsEnabled().orElse(false)
+                || status == ConnectionStatus.SUSPENDED
+                || status == ConnectionStatus.KEY_UNAVAILABLE
+                || status == ConnectionStatus.NEEDS_RECONNECT) {
+            return null;
+        }
+        Instant now = clock.instant();
+        Instant last = connection.lastSyncAt();
+        Instant due = last == null ? now : last.plus(BankSyncJob.INTERVAL);
+        Instant waiting = connection.rateLimitedUntil();
+        if (waiting != null && waiting.isAfter(due)) {
+            due = waiting;
+        }
+        return due.isBefore(now) ? now : due;
     }
 
     /** The bank loans this connection keeps as debts (#165, rule 32b). */

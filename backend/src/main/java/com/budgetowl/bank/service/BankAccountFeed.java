@@ -89,7 +89,8 @@ public class BankAccountFeed implements AccountBankFeed {
                             ours,
                             difference,
                             open,
-                            connection.lastSuccessAt()));
+                            connection.lastSuccessAt(),
+                            connection.check(clock.instant()).failing()));
         }
         return found;
     }

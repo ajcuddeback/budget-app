@@ -186,7 +186,8 @@ public class AccountController {
                 amount(bank.ledgerBalance()),
                 amount(bank.difference()),
                 bank.openQuestions(),
-                bank.lastSyncedAt());
+                bank.lastSyncedAt(),
+                bank.checkFailing());
     }
 
     private static BigDecimal amount(Money money) {
