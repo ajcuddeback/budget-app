@@ -31,7 +31,8 @@ is an aggregate that proves the shards add up to the whole suite.
   but the slow suite once (format, compile, unit and architecture tests, static analysis; for
   mobile, analyze and the APK). Each shard runs its share of the slow suite on its own runner: a
   backend shard is its own JVM with its own Testcontainers PostgreSQL. N is the length of the
-  job's `matrix.shard` list, 4 today.
+  job's `matrix.shard` list: 6 for the backend and 4 for UI and mobile, from the first sharded run's
+  timings (backend shards then took 10 to 19 minutes on the old weights).
 - **The aggregate checks evidence, not intentions.** It reads what each shard reports it ran
   (failsafe's reports, Flutter's JSON reporter, Playwright's JSON report) and fails on a test no
   shard ran, one two shards ran, a failure, a unit that skipped every test (unless a committed,
@@ -68,8 +69,8 @@ was always what the singleton meant. CI runs one JVM per shard; `-Dit.forks=N` r
 
 ## Consequences
 
-**Good:** the slowest job falls from about 65 minutes to about 20, the backend shards being the
-long pole. Every test still runs on every PR, and a sharding mistake fails the required check
+**Good:** the first sharded run took 20 minutes against 65 on 0.8.0; rebalanced on its own timings,
+the slowest job should be about 11. Every test still runs on every PR, and a sharding mistake fails the required check
 rather than losing tests. The completeness check is new protection: before, nothing proved that
 every IT class had run at all.
 

@@ -6,7 +6,7 @@
 #   tools/ui-check.sh --selfcheck         # prove the harness works, no app needed
 #   tools/ui-check.sh --serve             # start the Angular dev server first, stop it after
 #   tools/ui-check.sh --grep login        # only specs matching a pattern
-#   tools/ui-check.sh --serve --shard 2/4 # only Playwright's shard 2 of 4 (CI's UI shards)
+#   tools/ui-check.sh --serve --shard 2/4 # only shard 2 of 4's spec files (CI's UI shards)
 #   tools/ui-check.sh --list              # the run's tests as JSON, unsharded, without running them
 #
 set -uo pipefail
@@ -121,8 +121,22 @@ echo " up."
 rm -rf "$UI_OUT_DIR"; mkdir -p "$UI_OUT_DIR"
 
 # ---------------------------------------------------------------------- run
-SHARD_ARG=(); [ -n "$SHARD" ] && SHARD_ARG=("--shard=$SHARD")
-(cd "$UI" && npx playwright test "${SELECT[@]}" "${SHARD_ARG[@]}" $HEADED)
+# A shard runs whole spec files, balanced by their time in CI (tools/ci/shards.mjs pick ui), not
+# Playwright's --shard, which splits by count and left one shard taking twice another's time.
+# Playwright reads each file argument as a regular expression on the path: escaped and anchored, so
+# a file matches only itself. CI's UI validation job checks the shards ran every test exactly once.
+FILES=()
+if [ -n "$SHARD" ]; then
+  if ! picked=$(node "$ROOT/tools/ci/shards.mjs" pick ui "${SHARD%/*}" "${SHARD#*/}"); then
+    echo "Could not pick shard $SHARD's spec files." >&2; exit 1
+  fi
+  while IFS= read -r spec; do
+    # shellcheck disable=SC2016 # the \& and $ are sed's, not the shell's
+    FILES+=("specs/$(printf '%s' "$spec" | sed 's/[.[\*^$()+?{|]/\\&/g')\$")
+  done <<< "$picked"
+  echo "Shard $SHARD: ${#FILES[@]} spec files."
+fi
+(cd "$UI" && npx playwright test "${SELECT[@]}" ${FILES[@]+"${FILES[@]}"} $HEADED)
 status=$?
 
 (cd "$UI" && npx tsx helpers/summarize.ts) || true

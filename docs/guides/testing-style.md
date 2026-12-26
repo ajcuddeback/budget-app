@@ -270,13 +270,13 @@ matter most.
 
 Three suites are too slow for one runner: the backend integration tests (about an hour in one
 JVM), the Flutter tests (half an hour) and the live UI run (25 minutes). CI runs each as a job of
-checks, four shards on four runners, and one aggregate job that keeps the name branch protection
-requires (ADR-0084):
+checks, four or six shards on as many runners, and one aggregate job that keeps the name branch
+protection requires (ADR-0084):
 
 | Required check | Checks job (once) | Shards | The aggregate proves |
 |---|---|---|---|
-| `Backend` | `Backend checks`: format, compile, unit + architecture tests, SpotBugs, PMD | `Backend ITs (i/4)`, each with its own Testcontainers PostgreSQL | every IT class ran exactly once; the JaCoCo floor on unit + every shard's data, merged |
-| `UI validation` | `UI harness checks`: self-checks, user-guide check, the non-local refusal, the full test list | `UI tests (i/4)`, Playwright's own `--shard`, each with its own dev server | every Playwright test ran exactly once |
+| `Backend` | `Backend checks`: format, compile, unit + architecture tests, SpotBugs, PMD | `Backend ITs (i/6)`, each with its own Testcontainers PostgreSQL | every IT class ran exactly once; the JaCoCo floor on unit + every shard's data, merged |
+| `UI validation` | `UI harness checks`: self-checks, user-guide check, the non-local refusal, the full test list | `UI tests (i/4)`, whole spec files balanced by time, each with its own dev server | every Playwright test ran exactly once |
 | `Mobile` (not required yet) | `Mobile checks`: lockfile, format, tokens, strings, analyze, guards, APK | `Mobile tests (i/4)`, a quarter of the test files each | every test file ran exactly once; lib/core ≥ 80% on the merged lcov |
 
 What to know when you touch it:
@@ -302,8 +302,10 @@ What to know when you touch it:
   The timings only balance the shards; refresh them from a green run's artifacts when the shards
   drift apart (the command is in the file's header).
 - **The shard count is the length of the job's `matrix.shard` list**, and nothing else names it.
-  Six backend shards would bring the slowest from about 16 minutes to about 11; `AuthorizationIT`
-  alone is 8.
+  Six backend shards keep each near 9 minutes of tests (about 10 with set-up): `AuthorizationIT`
+  alone is 8.5, so a seventh would wait on it and buy nothing. Its time is 560 cases of about 0.7 s,
+  mostly the database reset before each one; making the 401 sweep share one reset is the next
+  saving, and a change to test support worth its own review.
 - **CI and a laptop run the same commands.** Every backend and mobile step is a part of a
   `tools/verify.sh` stage: `--part checks`, `--part tests --shard I/N`, then `--merge`. Run without
   them, a stage runs whole, as it always has: a laptop never shards and checks coverage directly.
@@ -353,7 +355,7 @@ only file two ITs share (system health's backup record) is kept per fork
 (`${surefire.forkNumber}`). A fork never sees another's rows, and inside one the classes run one
 after another as before; a class that leaned on rows another left behind would already fail in
 CI's shards, which run a different mix in a different order. It costs about 2 GB of memory per
-fork. CI keeps one fork per shard: four
+fork. CI keeps one fork per shard: six
 runners already, and a timing-sensitive test is not worth making flakier on a busy runner.
 
 Testcontainers' container reuse is not used: it saves a container start of a few seconds, and a

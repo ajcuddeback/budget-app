@@ -11,8 +11,8 @@
 //   node tools/ci/shards.mjs require-success               every job in $NEEDS succeeded
 //   node tools/ci/shards.mjs --selfcheck                   prove each of the above refuses
 //
-// Suites: `backend-it` (a unit is an integration test class), `mobile` (a unit is a Flutter test
-// file) and `ui` (Playwright shards itself with --shard; only `check` applies).
+// Suites: `backend-it` (a unit is an integration test class), `mobile` (a Flutter test file) and
+// `ui` (a Playwright spec file of the live run; the check counts its tests one by one).
 //
 // Assignment is deterministic and needs no list kept by hand. Every unit found in the source tree
 // is weighted by its time in tools/ci/timings/<suite>.tsv, or by the median there if it is new,
@@ -112,10 +112,26 @@ function mobileUnits() {
     .sort();
 }
 
+/**
+ * The spec files of the live UI run, relative to tools/ui/specs as Playwright names them. Not
+ * specs/docs/, which holds the user-guide captures (`@doc`), a different run. A spec the run's
+ * filters leave empty only costs its shard nothing; the check compares against Playwright's own
+ * unsharded list, so a test this misses fails the UI validation job.
+ */
+function uiUnits() {
+  const base = path.join(ROOT, 'tools', 'ui', 'specs');
+  return walk(base)
+    .filter((f) => f.endsWith('.spec.ts'))
+    .map((f) => path.relative(base, f).split(path.sep).join('/'))
+    .filter((f) => !f.startsWith('docs/'))
+    .sort();
+}
+
 function units(suite) {
   if (suite === 'backend-it') return backendItUnits();
   if (suite === 'mobile') return mobileUnits();
-  throw new Error(`no unit list for suite "${suite}" (Playwright shards the ui suite itself)`);
+  if (suite === 'ui') return uiUnits();
+  throw new Error(`no unit list for suite "${suite}"`);
 }
 
 // ------------------------------------------------------------------------------------- assignment
@@ -388,6 +404,19 @@ function timingsFrom(suite, shardDirs) {
         last.set(unit, e.time);
       }
       for (const [unit, start] of first) seconds.set(unit, (last.get(unit) - start) / 1000);
+    } else if (suite === 'ui') {
+      // Every attempt's duration, retries included, summed per spec file.
+      const report = JSON.parse(fs.readFileSync(path.join(dir, 'results.json'), 'utf8'));
+      const visit = (node) => {
+        for (const spec of node.specs ?? []) {
+          for (const test of spec.tests ?? []) {
+            const ms = (test.results ?? []).reduce((sum, r) => sum + (r.duration ?? 0), 0);
+            seconds.set(spec.file, (seconds.get(spec.file) ?? 0) + ms / 1000);
+          }
+        }
+        for (const child of node.suites ?? []) visit(child);
+      };
+      for (const node of report.suites ?? []) visit(node);
     } else {
       throw new Error(`no timings for suite "${suite}"`);
     }
@@ -473,13 +502,13 @@ function selfcheck() {
   try {
     // 1. Assignment: every unit in exactly one shard, for every shard count, including a unit the
     // timings have never seen.
-    for (const suite of ['backend-it', 'mobile']) {
+    for (const suite of ['backend-it', 'mobile', 'ui']) {
       const real = units(suite);
       if (real.length === 0) {
         bad(`${suite}: found no units in the source tree`);
         continue;
       }
-      const brandNew = suite === 'backend-it' ? 'com.budgetowl.zz.BrandNewIT' : 'test/zz/brand_new_test.dart';
+      const brandNew = { 'backend-it': 'com.budgetowl.zz.BrandNewIT', mobile: 'test/zz/brand_new_test.dart', ui: 'app/zz-brand-new.spec.ts' }[suite];
       const all = [...real, brandNew];
       const timings = readTimings(suite);
       for (let total = 1; total <= 8; total++) {
