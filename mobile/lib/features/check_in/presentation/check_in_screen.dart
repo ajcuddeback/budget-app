@@ -501,7 +501,7 @@ class _CheckInScreenState extends ConsumerState<CheckInScreen> implements CheckI
     final asked =
         (ref.watch(bankQuestionsProvider).data?.content.isNotEmpty ?? false) ||
         (ref.watch(bankPairsProvider).data?.needsYou ?? 0) > 0 ||
-        (ref.watch(billMatchesProvider).data?.asks.isNotEmpty ?? false);
+        (ref.watch(billMatchesProvider).data?.waiting ?? 0) > 0;
     _bankQuestions = _bankQuestions || asked;
     final week = snapshot.data;
     _oneTime = week == null ? const {} : _oneTimeIds(week);
@@ -637,7 +637,7 @@ class _CheckInScreenState extends ConsumerState<CheckInScreen> implements CheckI
               billChoices: week.stepNamed(StepName.bills)?.billChoices ?? const [],
               oneTime: _oneTime,
               bankQuestions: _bankQuestions,
-              billQuestions: ref.watch(billMatchesProvider).data?.asksTotal ?? 0,
+              billQuestions: ref.watch(billMatchesProvider).data?.waiting ?? 0,
               actions: this,
             ),
             _footer(context, words, steps, screen),

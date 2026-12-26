@@ -163,6 +163,9 @@ class IdempotentRoutesTest {
                     "POST /api/bill-matches/{id}/not-this-bill",
                     "POST /api/bill-matches/{id}/undo",
                     "POST /api/bill-matches/reviewed",
+                    // 0.8.1 (#172): counting a card payment toward a planned extra is a planning
+                    // figure that moves no money, and a repeat of the answer is a 409.
+                    "POST /api/card-payments/{transferGroupId}/count-extra",
                     // Hiding a suggested pair (ADR-0082), and merging one tag into another.
                     "POST /api/bank-pairs/dismiss",
                     "POST /api/tags/{id}/merge",

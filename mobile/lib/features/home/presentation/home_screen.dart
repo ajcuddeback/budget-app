@@ -151,7 +151,7 @@ class HomeScreen extends ConsumerWidget {
           _CheckInCard(
             snapshot: checkIn,
             canWrite: canWrite,
-            billAsks: ref.watch(billMatchesProvider).data?.asksTotal ?? 0,
+            billAsks: ref.watch(billMatchesProvider).data?.waiting ?? 0,
           ),
           // One quiet line for what was matched on its own: the bank's transfers and card payments
           // (bank-connections.md rule 28c) and bills marked paid (#163). Only when there is some.

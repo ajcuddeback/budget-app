@@ -1,7 +1,7 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { Observable, firstValueFrom } from 'rxjs';
 import { ApiError, asApiError, isOldServer } from '../../../core/api-error';
-import { BillAsk, BillMark, StatementNamesService } from './statement-names';
+import { BillAsk, BillMark, CardExtraAsk, StatementNamesService } from './statement-names';
 
 /**
  * What statement names marked and ask (#163): Home's one "marked N bills paid" line, and the bill
@@ -14,6 +14,9 @@ export class BillMatchesStore {
 
   readonly loaded = signal(false);
   readonly asks = signal<readonly BillAsk[]>([]);
+  /** Card payments asked about (#172), in the same Needs you. */
+  readonly cardAsks = signal<readonly CardExtraAsk[]>([]);
+  /** Every question waiting: the bills' and the card payments'. */
   readonly asksTotal = signal(0);
   readonly marked = signal<readonly BillMark[]>([]);
   readonly currency = signal('');
@@ -28,7 +31,8 @@ export class BillMatchesStore {
     try {
       const inbox = await firstValueFrom(this.service.inbox());
       this.asks.set(inbox.asks);
-      this.asksTotal.set(inbox.asksTotal);
+      this.cardAsks.set(inbox.cardExtras ?? []);
+      this.asksTotal.set(inbox.asksTotal + (inbox.cardExtras?.length ?? 0));
       this.marked.set(inbox.marked);
       this.currency.set(inbox.currency);
     } catch (thrown) {
@@ -37,6 +41,7 @@ export class BillMatchesStore {
         this.loadError.set(error);
       }
       this.asks.set([]);
+      this.cardAsks.set([]);
       this.asksTotal.set(0);
       this.marked.set([]);
     } finally {
@@ -46,6 +51,11 @@ export class BillMatchesStore {
 
   markPaid(ask: BillAsk, billId: string, dueDate: string, countExtra?: boolean): Promise<void> {
     return this.write(ask.id, () => this.service.markPaid(ask.id, billId, dueDate, countExtra));
+  }
+
+  /** "Count the extra?" about a card payment: Yes or No. Nothing moves either way. */
+  countCardExtra(ask: CardExtraAsk, count: boolean): Promise<void> {
+    return this.write(ask.transferGroupId, () => this.service.countCardExtra(ask, count));
   }
 
   notThisBill(ask: BillAsk): Promise<void> {

@@ -7,6 +7,7 @@ import com.budgetowl.billmatch.service.BillMatchInbox;
 import com.budgetowl.billmatch.service.StatementNameService;
 import com.budgetowl.billmatch.service.StatementNameService.NameInput;
 import com.budgetowl.billmatch.service.StatementNameService.NameView;
+import com.budgetowl.card.service.CardPaymentExtras;
 import com.budgetowl.checkin.domain.RuleMatchKind;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
@@ -35,10 +36,13 @@ public class BillMatchController {
 
     private final StatementNameService names;
     private final BillMatchInbox inbox;
+    private final CardPaymentExtras cardExtras;
 
-    public BillMatchController(StatementNameService names, BillMatchInbox inbox) {
+    public BillMatchController(
+            StatementNameService names, BillMatchInbox inbox, CardPaymentExtras cardExtras) {
         this.names = names;
         this.inbox = inbox;
+        this.cardExtras = cardExtras;
     }
 
     /**
@@ -206,8 +210,58 @@ public class BillMatchController {
         }
     }
 
+    /**
+     * A card payment Needs you asks about (#172): "Count the extra $X toward {Month}'s planned
+     * extra?". Answered at {@code POST /api/card-payments/{transferGroupId}/count-extra}.
+     *
+     * @param amount what arrived on the card, a plain money string
+     */
+    public record CardExtraResponse(
+            UUID transferGroupId,
+            UUID transactionId,
+            UUID cardId,
+            String cardName,
+            String fromAccountName,
+            LocalDate date,
+            BigDecimal amount,
+            String currency,
+            CountExtraResponse countExtra) {
+
+        static CardExtraResponse of(CardPaymentExtras.Ask ask) {
+            CardPaymentExtras.CountExtra offer = ask.countExtra();
+            return new CardExtraResponse(
+                    ask.transferGroupId(),
+                    ask.transactionId(),
+                    ask.cardId(),
+                    ask.cardName(),
+                    ask.fromAccountName(),
+                    ask.date(),
+                    ask.amount(),
+                    ask.currency(),
+                    new CountExtraResponse(
+                            offer.plannedExtraId(),
+                            offer.month().toString(),
+                            offer.amount(),
+                            offer.debtId(),
+                            offer.debtName()));
+        }
+
+        @Override
+        public String toString() {
+            return "CardExtraResponse[" + transferGroupId + "]";
+        }
+    }
+
+    /**
+     * Everything the bills matched and ask. {@code cardExtras} (#172) is the card payments asked
+     * about, in the same Needs you; a client that does not know it shows what it did before.
+     */
     public record InboxResponse(
-            List<MarkResponse> marked, List<AskResponse> asks, int asksTotal, String currency) {}
+            List<MarkResponse> marked,
+            List<AskResponse> asks,
+            int asksTotal,
+            String currency,
+            List<CardExtraResponse> cardExtras) {}
 
     @GetMapping("/api/bills/{billId}/statement-names")
     NamesResponse list(TransportAuthentication caller, @PathVariable UUID billId) {
@@ -308,7 +362,8 @@ public class BillMatchController {
                                                 CountExtraResponse.of(ask.countExtra())))
                         .toList(),
                 found.asksTotal(),
-                found.currency());
+                found.currency(),
+                cardExtras.asks(caller.userId()).stream().map(CardExtraResponse::of).toList());
     }
 
     @PostMapping("/api/bill-matches/{id}/undo")

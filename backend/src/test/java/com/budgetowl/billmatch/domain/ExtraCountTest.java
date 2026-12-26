@@ -134,4 +134,73 @@ class ExtraCountTest {
         assertThat(own("12.34").toString()).doesNotContain("12.34");
         assertThat(new ExtraCount.Offer(LOAN, money("12.34")).toString()).doesNotContain("12.34");
     }
+
+    // ------------------------------------------------------------------- a card payment (#172)
+
+    @Test
+    void a_card_payment_counts_what_it_paid_beyond_the_regular_payment() {
+        assertThat(
+                        ExtraCount.cardExtra(
+                                money("1400.00"), money("50.00"), money("0"), money("1400.00")))
+                .hasValueSatisfying(x -> assertThat(x).isEqualByComparingTo("1350.00"));
+    }
+
+    @Test
+    void the_whole_card_payment_counts_once_an_earlier_one_met_the_regular_payment() {
+        assertThat(
+                        ExtraCount.cardExtra(
+                                money("300.00"), money("50.00"), money("50.00"), money("1400.00")))
+                .hasValueSatisfying(x -> assertThat(x).isEqualByComparingTo("300.00"));
+        assertThat(
+                        ExtraCount.cardExtra(
+                                money("300.00"), money("50.00"), money("20.00"), money("1400.00")))
+                .as("what is still due of the regular payment comes off first")
+                .hasValueSatisfying(x -> assertThat(x).isEqualByComparingTo("270.00"));
+    }
+
+    @Test
+    void a_card_payment_is_capped_at_what_is_left_of_the_planned_extra() {
+        assertThat(
+                        ExtraCount.cardExtra(
+                                money("1400.00"), money("50.00"), money("0"), money("500.00")))
+                .hasValueSatisfying(x -> assertThat(x).isEqualByComparingTo("500.00"));
+    }
+
+    @Test
+    void a_card_payment_of_no_more_than_the_regular_payment_counts_nothing() {
+        assertThat(
+                        ExtraCount.cardExtra(
+                                money("50.00"), money("50.00"), money("0"), money("500.00")))
+                .isEmpty();
+        assertThat(
+                        ExtraCount.cardExtra(
+                                money("40.00"), money("50.00"), money("0"), money("500.00")))
+                .isEmpty();
+        assertThat(ExtraCount.cardExtra(money("400.00"), money("50.00"), money("0"), money("0")))
+                .as("nothing left of the planned extra")
+                .isEmpty();
+    }
+
+    @Test
+    void the_card_offer_names_the_planned_extra_it_picks() {
+        Planned theirs = new Planned(UUID.randomUUID(), OTHER, null, money("900.00"));
+        Planned mine = own("600.00");
+
+        assertThat(
+                        ExtraCount.cardOffer(
+                                money("1000.00"),
+                                money("50.00"),
+                                money("0"),
+                                List.of(theirs, mine),
+                                LOAN))
+                .hasValueSatisfying(
+                        offer -> {
+                            assertThat(offer.plannedExtraId()).isEqualTo(mine.id());
+                            assertThat(offer.amount()).isEqualByComparingTo("600.00");
+                        });
+        assertThat(
+                        ExtraCount.cardOffer(
+                                money("1000.00"), money("50.00"), money("0"), List.of(), LOAN))
+                .isEmpty();
+    }
 }

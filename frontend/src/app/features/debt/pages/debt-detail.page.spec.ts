@@ -2043,13 +2043,22 @@ describe('DebtDetailPage', () => {
       );
     });
 
-    it('offers Pay extra to nobody who cannot pay, a viewer or a debt read from a card', async () => {
+    it('offers Pay extra to nobody who cannot pay', async () => {
       const viewer = await render({ role: 'VIEWER', query: { payExtra: '1' } });
       expect((viewer.nativeElement as HTMLElement).querySelector('dialog')).toBeNull();
+      expect(() => buttonNamed(viewer.nativeElement as HTMLElement, 'Pay extra')).toThrow();
+    });
 
+    it('opens Pay a card for a debt read from a card, its planned extra counted (#172)', async () => {
       const fromCard = { ...VISA, balanceFromAccount: true, accountId: 'acct-1' };
       const card = await render({ detail: detailOf(fromCard) });
-      expect(() => buttonNamed(card.nativeElement as HTMLElement, 'Pay extra')).toThrow();
+      const root = card.nativeElement as HTMLElement;
+
+      buttonNamed(root, 'Pay extra').click();
+      await settle(card);
+
+      expect(root.querySelector('dialog h2')?.textContent).toContain('Pay a card');
+      expect(root.querySelector('app-log-payment')).toBeNull();
     });
 
     it('adds a column for planned extras to the schedule, only when a month carries one', async () => {

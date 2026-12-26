@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, inject, input, output, signal } fro
 import { I18nService } from '../../../core/i18n/i18n.service';
 import { TranslatePipe } from '../../../core/i18n/t.pipe';
 import { InboxAction, InboxItemComponent } from '../../../shared/components/inbox-item.component';
-import { AskChoice, BillAsk } from '../data/statement-names';
+import { AskChoice, BillAsk, CardExtraAsk } from '../data/statement-names';
 
 export interface BillAnswer {
   ask: BillAsk;
@@ -15,6 +15,12 @@ export interface BillAnswer {
   countExtra?: boolean;
 }
 
+/** The answer to a card payment's "Count the extra?" (#172). */
+export interface CardExtraAnswer {
+  ask: CardExtraAsk;
+  count: boolean;
+}
+
 /**
  * The bill questions in the one Needs you list (#163, ADR-0083): a row whose statement name
  * matched, but whose amount, date or bill was not certain. Each is one shared inbox item
@@ -25,6 +31,10 @@ export interface BillAnswer {
  * A debt's bill paid above its range, in a month with a planned extra left, asks instead "Count the
  * extra $X toward December's planned extra?" (#170): Yes and No, with Not this bill one tap further
  * in, so the item still has two answers.
+ *
+ * A card payment that landed any other way than Pay a card, on a card whose debt has a planned extra
+ * open that month, asks the same question in the same list (#172): *Yes, count it* and *No*. A
+ * planning figure; nothing moves either way.
  */
 @Component({
   selector: 'app-bill-question-list',
@@ -71,6 +81,17 @@ export interface BillAnswer {
           }
         </li>
       }
+      @for (ask of cardAsks(); track ask.transferGroupId) {
+        <li
+          app-inbox-item
+          [title]="cardTitle(ask)"
+          [detail]="cardDetail(ask)"
+          [actions]="cardActions()"
+          [canAnswer]="canAnswer()"
+          [busy]="busyId() !== null"
+          (acted)="cardAnswered.emit({ ask, count: $event === 'count' })"
+        ></li>
+      }
     </ul>
   `,
   styles: `
@@ -90,14 +111,41 @@ export class BillQuestionListComponent {
   private readonly i18n = inject(I18nService);
 
   readonly asks = input.required<readonly BillAsk[]>();
+  /** Card payments asked about (#172); none from a server a release behind. */
+  readonly cardAsks = input<readonly CardExtraAsk[]>([]);
   readonly currency = input.required<string>();
   readonly canAnswer = input(false);
   readonly busyId = input<string | null>(null);
 
   readonly answered = output<BillAnswer>();
+  readonly cardAnswered = output<CardExtraAnswer>();
 
   /** The question whose bills are showing (several bills share the name). */
   protected readonly open = signal<string | null>(null);
+
+  /** Yes counts the extra toward the planned extra; No stops asking. */
+  protected cardActions(): readonly InboxAction[] {
+    return [
+      { id: 'count', label: this.i18n.t('billMatch.action.countExtra'), primary: true },
+      { id: 'no', label: this.i18n.t('billMatch.action.dontCountCard') },
+    ];
+  }
+
+  protected cardTitle(ask: CardExtraAsk): string {
+    return this.i18n.t('billMatch.ask.countExtra', {
+      amount: this.i18n.formatMoney(ask.countExtra.amount, ask.currency),
+      month: this.i18n.formatMonth(ask.countExtra.month),
+    });
+  }
+
+  protected cardDetail(ask: CardExtraAsk): string {
+    return this.i18n.t('billMatch.ask.cardExtra', {
+      card: ask.cardName,
+      amount: this.i18n.formatMoney(ask.amount, ask.currency),
+      account: ask.fromAccountName,
+      date: this.i18n.formatDate(ask.date),
+    });
+  }
 
   /** Mark paid (when there is a bill with a date to link) and Not this bill: two at most. */
   protected actionsFor(ask: BillAsk): readonly InboxAction[] {

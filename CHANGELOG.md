@@ -11,6 +11,8 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 
 ## [Unreleased]
 
+- **Count a card payment toward your planned extra.** Pay a card has a switch for it, and Budget Owl asks about a card payment it sees from your bank. (#172)
+
 ## [0.8.0] - 2026-12-25
 
 ### What's new

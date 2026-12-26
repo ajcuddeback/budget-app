@@ -5774,6 +5774,12 @@ abstract class AppLocalizations {
   /// **'No, just mark paid'**
   String get billMatch_action_dontCount;
 
+  /// Web en.json "billMatch.action.dontCountCard".
+  ///
+  /// In en, this message translates to:
+  /// **'No'**
+  String get billMatch_action_dontCountCard;
+
   /// Web en.json "billMatch.action.markBill".
   ///
   /// In en, this message translates to:
@@ -5797,6 +5803,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Add another name'**
   String get billMatch_add;
+
+  /// Web en.json "billMatch.ask.cardExtra".
+  ///
+  /// In en, this message translates to:
+  /// **'{card}: {amount} from {account} on {date}.'**
+  String billMatch_ask_cardExtra(String card, String amount, String account, String date);
 
   /// Web en.json "billMatch.ask.countExtra".
   ///
@@ -8564,6 +8576,18 @@ abstract class AppLocalizations {
   /// **'Choose an account'**
   String get card_chooseAccount;
 
+  /// Web en.json "card.countsExtra".
+  ///
+  /// In en, this message translates to:
+  /// **'{partValue} counts toward {month}\'s planned extra'**
+  String card_countsExtra(String partValue, String month);
+
+  /// Web en.json "card.countsExtraHint".
+  ///
+  /// In en, this message translates to:
+  /// **'A planning figure: no money moves.'**
+  String get card_countsExtraHint;
+
   /// Web en.json "card.dayOfMonth".
   ///
   /// In en, this message translates to:
@@ -8888,6 +8912,24 @@ abstract class AppLocalizations {
   /// **'Statement on day {day}'**
   String card_statementOn(String day);
 
+  /// Web en.json "card.stopCounting".
+  ///
+  /// In en, this message translates to:
+  /// **'Stop counting this'**
+  String get card_stopCounting;
+
+  /// Web en.json "card.stopCountingFor".
+  ///
+  /// In en, this message translates to:
+  /// **'Stop counting the {date} payment toward the planned extra'**
+  String card_stopCountingFor(String date);
+
+  /// Web en.json "card.stoppedCounting".
+  ///
+  /// In en, this message translates to:
+  /// **'It no longer counts toward the planned extra. Nothing moved.'**
+  String get card_stoppedCounting;
+
   /// Web en.json "card.undo".
   ///
   /// In en, this message translates to:
@@ -9001,6 +9043,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Counted in your debt plan.'**
   String get cardPay_counted;
+
+  /// Web en.json "cardPay.countedExtra".
+  ///
+  /// In en, this message translates to:
+  /// **'{partValue} counts toward {month}\'s planned extra.'**
+  String cardPay_countedExtra(String partValue, String month);
 
   /// Web en.json "cardPay.debtNotUpdated.conflict".
   ///

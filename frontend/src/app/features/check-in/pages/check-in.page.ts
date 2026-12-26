@@ -24,6 +24,7 @@ import { Answered, BankQuestionListComponent } from '../../bank/components/quest
 import { BankQuestionsStore } from '../../bank/data/bank-questions.store';
 import {
   BillAnswer,
+  CardExtraAnswer,
   BillQuestionListComponent,
 } from '../../bills/components/bill-question-list.component';
 import { BillMatchesStore } from '../../bills/data/bill-matches.store';
@@ -462,6 +463,12 @@ export class CheckInPage {
     } else {
       await this.billMatches.notThisBill(answered.ask);
     }
+    await this.reread();
+  }
+
+  /** "Count the extra?" about a card payment (#172): at once, outside the draft. */
+  protected async answerCardExtra(answered: CardExtraAnswer): Promise<void> {
+    await this.billMatches.countCardExtra(answered.ask, answered.count);
     await this.reread();
   }
 

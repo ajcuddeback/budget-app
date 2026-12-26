@@ -36,6 +36,16 @@ export class CardsService {
    * **Pay a card** (#66): one account's money into one to five cards, all or nothing. Nothing is
    * ticked: each card's amount pays its unpaid items oldest first.
    */
+  /**
+   * Stop counting this (#172): the card payment no longer counts toward a planned extra. A planning
+   * figure; no money moves.
+   */
+  stopCountingExtra(transferGroupId: string): Observable<void> {
+    return this.http.delete<void>(
+      `/api/card-payments/${encodeURIComponent(transferGroupId)}/count-extra`,
+    );
+  }
+
   payCards(request: CardPaymentsRequest): Observable<CardPaymentsResponse> {
     return this.writes.post<CardPaymentsResponse>('/api/card-payments', request);
   }

@@ -14,6 +14,7 @@ import com.budgetowl.debt.domain.Debt;
 import com.budgetowl.debt.domain.DebtPayment;
 import com.budgetowl.debt.domain.DebtPlannedExtra;
 import com.budgetowl.debt.domain.PaymentProvenance;
+import com.budgetowl.debt.persistence.CardPaymentExtraRepository;
 import com.budgetowl.debt.persistence.DebtPaymentRepository;
 import com.budgetowl.debt.persistence.DebtRepository;
 import com.budgetowl.debt.persistence.MonthInterestRow;
@@ -102,6 +103,8 @@ public class DebtPaymentService {
 
     private final BankRows bankRows;
 
+    private final CardPaymentExtraRepository cardPayments;
+
     public DebtPaymentService(
             MembershipService memberships,
             DebtRepository debts,
@@ -111,7 +114,9 @@ public class DebtPaymentService {
             DebtLocks locks,
             TransactionService transactions,
             PayeeService payees,
-            BankRows bankRows) {
+            BankRows bankRows,
+            CardPaymentExtraRepository cardPayments) {
+        this.cardPayments = cardPayments;
         this.bankRows = bankRows;
         this.memberships = memberships;
         this.debts = debts;
@@ -1533,48 +1538,20 @@ public class DebtPaymentService {
             LocalDate paidDate,
             String part,
             Money others) {
-        Currency currency = debt.currency();
-        if (!extra.month().equals(YearMonth.from(paidDate))) {
-            throw refused("month-differs");
-        }
-        if (extra.debtId().isPresent()) {
-            if (!extra.debtId().get().equals(debt.id())) {
-                throw refused("other-debt");
-            }
-        } else if (!currency.equals(household.baseCurrency())) {
-            throw refused("currency-differs");
-        }
-        Money left = Money.of(extra.amount(), currency).minus(others);
-        if (part == null) {
-            Money capped = left.compareTo(amount) < 0 ? left : amount;
-            if (!capped.isPositive()) {
-                throw refused("exceeds-planned-extra");
-            }
-            return capped;
-        }
-        Money wanted =
-                AmountText.parse(part, currency, AmountText.Sign.POSITIVE, "plannedExtraPart");
-        if (wanted.compareTo(amount) > 0) {
-            throw refused("part-exceeds-payment");
-        }
-        if (wanted.compareTo(left) > 0) {
-            throw refused("exceeds-planned-extra");
-        }
-        return wanted;
+        return PlannedExtraLinkRules.requireLinkable(
+                household, debt, extra, amount, paidDate, part, others);
     }
 
-    /** What the other payments linked to a planned extra carry; call with the row locked. */
+    /**
+     * What the other payments linked to a planned extra carry, the card payments counted toward it
+     * included (#172); call with the row locked.
+     */
     private BigDecimal othersLinkedTo(UUID plannedExtraId, UUID householdId, UUID exceptPaymentId) {
         BigDecimal paid =
                 payments.plannedExtraPaidExcept(householdId, plannedExtraId, exceptPaymentId);
-        return paid == null ? BigDecimal.ZERO : paid;
-    }
-
-    private static InvalidRequestException refused(String reason) {
-        return new InvalidRequestException(
-                ErrorCode.PLANNED_EXTRA_LINK_INVALID,
-                "this payment cannot fulfil that planned extra",
-                Map.of("field", "plannedExtraId", "reason", reason));
+        BigDecimal cards =
+                cardPayments.plannedExtraPaidExcept(householdId, plannedExtraId, new UUID(0L, 0L));
+        return (paid == null ? BigDecimal.ZERO : paid).add(cards == null ? BigDecimal.ZERO : cards);
     }
 
     /** See {@code BillService.mentions} — matched on our own constraint name, not on text. */

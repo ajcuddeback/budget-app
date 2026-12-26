@@ -119,7 +119,9 @@ export class CheckInPromptComponent {
 
   private async loadBillAsks(): Promise<void> {
     try {
-      this.billAsks.set((await firstValueFrom(this.statementNames.inbox())).asksTotal);
+      const inbox = await firstValueFrom(this.statementNames.inbox());
+      // The card payments asked about (#172) wait in the same Needs you.
+      this.billAsks.set(inbox.asksTotal + (inbox.cardExtras?.length ?? 0));
     } catch {
       this.billAsks.set(0);
     }

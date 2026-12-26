@@ -100,6 +100,7 @@
         <p>{{ said.key | t: said.params }}</p>
       </div>
     }
+    <app-card-payment-notice [lines]="cardNotice()" />
 
     <div class="tablist" role="tablist" [attr.aria-label]="'debt.detail.tabs.label' | t">
       @for (item of tabs(); track item.id) {
@@ -693,6 +694,16 @@
     [previewUnavailable]="previewUnavailable()"
     (previewAsked)="askPreview($event)"
     (submitted)="submitPayment($event)"
+    (closed)="closeDialogs()"
+  />
+}
+
+@if (payingCard(); as card) {
+  <!-- Pay extra on a card's debt is Pay a card, its planned extra counted (#172). -->
+  <app-pay-a-card-sheet
+    [cardId]="card"
+    [countExtra]="true"
+    (paid)="cardPaid($event)"
     (closed)="closeDialogs()"
   />
 }

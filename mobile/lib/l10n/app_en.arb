@@ -4986,6 +4986,10 @@
   "@billMatch_action_dontCount": {
     "description": "Web en.json \"billMatch.action.dontCount\"."
   },
+  "billMatch_action_dontCountCard": "No",
+  "@billMatch_action_dontCountCard": {
+    "description": "Web en.json \"billMatch.action.dontCountCard\"."
+  },
   "billMatch_action_markBill": "Mark {bill} paid",
   "@billMatch_action_markBill": {
     "description": "Web en.json \"billMatch.action.markBill\".",
@@ -5006,6 +5010,24 @@
   "billMatch_add": "Add another name",
   "@billMatch_add": {
     "description": "Web en.json \"billMatch.add\"."
+  },
+  "billMatch_ask_cardExtra": "{card}: {amount} from {account} on {date}.",
+  "@billMatch_ask_cardExtra": {
+    "description": "Web en.json \"billMatch.ask.cardExtra\".",
+    "placeholders": {
+      "card": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "account": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
   },
   "billMatch_ask_countExtra": "Count the extra {amount} toward {month}'s planned extra?",
   "@billMatch_ask_countExtra": {
@@ -7525,6 +7547,22 @@
   "@card_chooseAccount": {
     "description": "Web en.json \"card.chooseAccount\"."
   },
+  "card_countsExtra": "{partValue} counts toward {month}'s planned extra",
+  "@card_countsExtra": {
+    "description": "Web en.json \"card.countsExtra\".",
+    "placeholders": {
+      "partValue": {
+        "type": "String"
+      },
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "card_countsExtraHint": "A planning figure: no money moves.",
+  "@card_countsExtraHint": {
+    "description": "Web en.json \"card.countsExtraHint\"."
+  },
   "card_dayOfMonth": "Day {day} of the month",
   "@card_dayOfMonth": {
     "description": "Web en.json \"card.dayOfMonth\".",
@@ -7837,6 +7875,23 @@
       }
     }
   },
+  "card_stopCounting": "Stop counting this",
+  "@card_stopCounting": {
+    "description": "Web en.json \"card.stopCounting\"."
+  },
+  "card_stopCountingFor": "Stop counting the {date} payment toward the planned extra",
+  "@card_stopCountingFor": {
+    "description": "Web en.json \"card.stopCountingFor\".",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "card_stoppedCounting": "It no longer counts toward the planned extra. Nothing moved.",
+  "@card_stoppedCounting": {
+    "description": "Web en.json \"card.stoppedCounting\"."
+  },
   "card_undo": "Undo",
   "@card_undo": {
     "description": "Web en.json \"card.undo\"."
@@ -7945,6 +8000,18 @@
   "cardPay_counted": "Counted in your debt plan.",
   "@cardPay_counted": {
     "description": "Web en.json \"cardPay.counted\"."
+  },
+  "cardPay_countedExtra": "{partValue} counts toward {month}'s planned extra.",
+  "@cardPay_countedExtra": {
+    "description": "Web en.json \"cardPay.countedExtra\".",
+    "placeholders": {
+      "partValue": {
+        "type": "String"
+      },
+      "month": {
+        "type": "String"
+      }
+    }
   },
   "cardPay_debtNotUpdated_conflict": "Your debt plan wasn't updated: that debt has as many payments as it can hold.",
   "@cardPay_debtNotUpdated_conflict": {
