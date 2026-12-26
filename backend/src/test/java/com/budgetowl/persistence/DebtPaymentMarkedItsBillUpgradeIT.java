@@ -2,7 +2,10 @@ package com.budgetowl.persistence;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.budgetowl.bill.domain.OccurrenceStatus;
+import com.budgetowl.bill.service.StatusRecord;
 import com.budgetowl.debt.service.DebtPaymentService;
+import com.budgetowl.planlink.service.PlanLinkService;
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.time.Clock;
@@ -13,7 +16,10 @@ import java.util.UUID;
 import javax.sql.DataSource;
 import org.junit.jupiter.api.DisplayNameGeneration;
 import org.junit.jupiter.api.DisplayNameGenerator;
+import org.junit.jupiter.api.MethodOrderer;
+import org.junit.jupiter.api.Order;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.TestMethodOrder;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.TestConfiguration;
@@ -31,11 +37,15 @@ import org.testcontainers.containers.PostgreSQLContainer;
  *
  * <p>The database is migrated to {@code V92} and given the demo household's car loan as {@code
  * tools/ui/fixtures/demo-data.ts} has it (10,650.00 from 1 March 2026, 6.4%, 342.00 a month) and
- * its two payments logged by hand (5 April and 5 June). {@code V93} is applied by the application's
- * own start-up, on 20 August 2026.
+ * its two payments logged by hand (5 April and 5 June). It also holds the shape 0.8.0 wrote when
+ * its bill was marked paid with "Also record this against Car loan" on a charge already in checking
+ * (#176 review): the August payment answers the 5 August bill date and names the charge as {@code
+ * plan_link_transaction_id}, with no transaction of its own. {@code V93} is applied by the
+ * application's own start-up, on 20 August 2026.
  */
 @SpringBootTest
 @DisplayNameGeneration(DisplayNameGenerator.ReplaceUnderscores.class)
+@TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 class DebtPaymentMarkedItsBillUpgradeIT {
 
     private static final PostgreSQLContainer<?> POSTGRES = UpgradeDatabase.container();
@@ -43,6 +53,10 @@ class DebtPaymentMarkedItsBillUpgradeIT {
     private static final UUID OWNER = UUID.fromString("00000000-0000-0000-0000-0000000000a1");
     private static final UUID DEMO = UUID.fromString("00000000-0000-0000-0000-0000000000b1");
     private static final UUID CAR = UUID.fromString("00000000-0000-0000-0000-0000000000d2");
+    private static final UUID CHECKING = UUID.fromString("00000000-0000-0000-0000-0000000000c1");
+    private static final UUID CAR_BILL = UUID.fromString("00000000-0000-0000-0000-0000000000e1");
+    private static final UUID CHARGE = UUID.fromString("00000000-0000-0000-0000-0000000000f1");
+    private static final UUID AUGUST = UUID.fromString("00000000-0000-0000-0000-0000000000f2");
 
     static {
         POSTGRES.start();
@@ -76,6 +90,64 @@ class DebtPaymentMarkedItsBillUpgradeIT {
                         paid[2],
                         paid[3]);
             }
+            UpgradeDatabase.update(
+                    owner,
+                    "INSERT INTO accounts (id, household_id, name, type, currency,"
+                            + " opening_balance) VALUES (?, ?, 'Everyday Checking', 'CHECKING',"
+                            + " 'USD', 1641.75)",
+                    CHECKING,
+                    DEMO);
+            UpgradeDatabase.update(
+                    owner,
+                    "INSERT INTO bills (id, household_id, name, expected_amount, schedule,"
+                            + " day_of_month, paid_from_account_id) VALUES"
+                            + " (?, ?, 'Car loan', 342.0000, 'MONTHLY', 5, ?)",
+                    CAR_BILL,
+                    DEMO,
+                    CHECKING);
+            UpgradeDatabase.update(
+                    owner,
+                    "INSERT INTO bill_terms (id, household_id, bill_id, expected_amount,"
+                            + " amount_varies) VALUES (gen_random_uuid(), ?, ?, 342.0000, false)",
+                    DEMO,
+                    CAR_BILL);
+            UpgradeDatabase.update(
+                    owner,
+                    "INSERT INTO debt_terms (id, household_id, debt_id, apr, minimum_payment)"
+                            + " VALUES (gen_random_uuid(), ?, ?, 6.400, 342.0000)",
+                    DEMO,
+                    CAR);
+            UpgradeDatabase.update(
+                    owner, "UPDATE debts SET bill_id = ? WHERE id = ?", CAR_BILL, CAR);
+            UpgradeDatabase.update(
+                    owner,
+                    "INSERT INTO transactions (id, household_id, account_id, date, amount)"
+                            + " VALUES (?, ?, ?, DATE '2026-08-05', -342.0000)",
+                    CHARGE,
+                    DEMO,
+                    CHECKING);
+            UpgradeDatabase.update(
+                    owner,
+                    "INSERT INTO bill_occurrences (id, household_id, bill_id, period, due_date,"
+                            + " expected_amount, status, actual_amount, paid_date, transaction_id,"
+                            + " status_source) VALUES (?, ?, ?, DATE '2026-08-01',"
+                            + " DATE '2026-08-05', 342.0000, 'PAID', 342.0000, DATE '2026-08-05',"
+                            + " ?, 'MANUAL')",
+                    AUGUST,
+                    DEMO,
+                    CAR_BILL,
+                    CHARGE);
+            UpgradeDatabase.update(
+                    owner,
+                    "INSERT INTO debt_payments (id, household_id, debt_id, paid_date, amount,"
+                            + " interest, principal, balance_after, provenance,"
+                            + " bill_occurrence_id, plan_link_transaction_id) VALUES"
+                            + " (gen_random_uuid(), ?, ?, DATE '2026-08-05', 342.0000, 0, 342.0000,"
+                            + " 9736.0800, 'USER_LOGGED', ?, ?)",
+                    DEMO,
+                    CAR,
+                    AUGUST,
+                    CHARGE);
             owner.commit();
         } catch (SQLException e) {
             throw new IllegalStateException("could not seed the V92 database", e);
@@ -95,6 +167,7 @@ class DebtPaymentMarkedItsBillUpgradeIT {
 
     @Autowired private DataSource dataSource;
     @Autowired private DebtPaymentService payments;
+    @Autowired private PlanLinkService planLinks;
 
     @DynamicPropertySource
     static void datasourceProperties(DynamicPropertyRegistry registry) {
@@ -106,6 +179,7 @@ class DebtPaymentMarkedItsBillUpgradeIT {
     }
 
     @Test
+    @Order(1)
     void every_payment_reads_unmarked_and_nothing_moves() {
         JdbcTemplate jdbc = new JdbcTemplate(dataSource);
 
@@ -120,9 +194,48 @@ class DebtPaymentMarkedItsBillUpgradeIT {
                                 "SELECT count(*) FROM debt_payments WHERE marked_its_bill",
                                 Long.class))
                 .isZero();
-        assertThat(payments.list(OWNER, CAR, 0, 10).totalElements()).isEqualTo(2);
+        assertThat(payments.list(OWNER, CAR, 0, 10).totalElements()).isEqualTo(3);
         assertThat(payments.paidByItsBill(OWNER, CAR, LocalDate.of(2026, 6, 5)))
                 .as("a payment logged by hand is not one its bill recorded: nothing is asked")
                 .isEmpty();
+    }
+
+    @Test
+    @Order(2)
+    void a_payment_0_8_0_logged_with_its_bill_still_goes_when_the_bill_is_un_paid() {
+        JdbcTemplate jdbc = new JdbcTemplate(dataSource);
+        assertThat(
+                        jdbc.queryForObject(
+                                "SELECT marked_its_bill FROM debt_payments"
+                                        + " WHERE bill_occurrence_id = ?",
+                                Boolean.class,
+                                AUGUST))
+                .as("logged by the bill, not a payment the person logged that marked it")
+                .isFalse();
+        assertThat(payments.paidByItsBill(OWNER, CAR, LocalDate.of(2026, 8, 20)))
+                .as("its bill paid August down: a hand payment that month is asked about")
+                .isPresent();
+
+        planLinks.recordOccurrence(
+                OWNER,
+                CAR_BILL,
+                LocalDate.of(2026, 8, 5),
+                new StatusRecord(OccurrenceStatus.DUE, null, null, null, null, false),
+                false);
+
+        assertThat(
+                        jdbc.queryForObject(
+                                "SELECT count(*) FROM debt_payments WHERE debt_id = ?",
+                                Long.class,
+                                CAR))
+                .as("un-paying took back the payment the bill logged, and only that one")
+                .isEqualTo(2);
+        assertThat(
+                        jdbc.queryForObject(
+                                "SELECT count(*) FROM transactions WHERE id = ?",
+                                Long.class,
+                                CHARGE))
+                .as("the charge was only linked: it stays in checking")
+                .isEqualTo(1);
     }
 }
