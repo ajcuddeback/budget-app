@@ -118,7 +118,7 @@ import { OverBy, OverByLine } from '../data/advice.models';
     /* The flag is the one thing here that asks for attention: the danger text colour, as the
        short headline uses, and bold so it does not rely on colour alone. */
     .over-by-flag {
-      color: var(--color-accent-text);
+      color: var(--negative);
       font-weight: 600;
     }
   `,

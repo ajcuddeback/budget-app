@@ -112,7 +112,7 @@ class SplitEditor extends StatelessWidget {
                     ? l.transactions_splitUnknown
                     : '${l.transactions_splitLeft} ${leftText(context, left, currency!)}',
                 style: text.titleSmall?.copyWith(
-                  color: addsUp ? context.palette.incoming : c.accentText,
+                  color: addsUp ? context.palette.incoming : c.negative,
                   fontFeatures: const [FontFeature.tabularFigures()],
                 ),
               ),

@@ -24,7 +24,7 @@
 }
 
 .flag {
-  color: var(--color-accent-text);
+  color: var(--warning);
   font-weight: 600;
 }
 

@@ -18,7 +18,7 @@
 
 /* Below zero is said by the sign; the colour agrees with it, as Bills' "short" does. */
 .headline.is-negative .headline-amount {
-  color: var(--color-accent-text);
+  color: var(--negative);
 }
 
 .figures {

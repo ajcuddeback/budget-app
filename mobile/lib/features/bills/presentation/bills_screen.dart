@@ -1115,7 +1115,7 @@ class _BillsCard extends StatelessWidget {
             figure: AmountText(
               money(page.overdue),
               style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                color: (signOf(page.overdue) ?? 0) > 0 ? context.colors.accentText : null,
+                color: (signOf(page.overdue) ?? 0) > 0 ? context.colors.negative : null,
               ),
             ),
           ),
@@ -1182,7 +1182,7 @@ class _BillsCard extends StatelessWidget {
                         child: Text(l.common_edit),
                       ),
                       OutlinedButton(
-                        style: OutlinedButton.styleFrom(foregroundColor: context.colors.accentText),
+                        style: OutlinedButton.styleFrom(foregroundColor: context.colors.negative),
                         onPressed: busy == bill.id ? null : () => onDelete(bill),
                         child: Text(l.common_delete),
                       ),
@@ -1208,7 +1208,7 @@ class _BillsCard extends StatelessWidget {
                         child: Text(l.bills_restore),
                       ),
                       OutlinedButton(
-                        style: OutlinedButton.styleFrom(foregroundColor: context.colors.accentText),
+                        style: OutlinedButton.styleFrom(foregroundColor: context.colors.negative),
                         onPressed: busy == bill.id ? null : () => onDelete(bill),
                         child: Text(l.common_delete),
                       ),
@@ -1497,7 +1497,7 @@ class _OccurrenceRow extends StatelessWidget {
         color: c.surface,
         borderRadius: BorderRadius.circular(RadiusTokens.sm),
         border: BorderDirectional(
-          start: BorderSide(color: o.overdue ? c.accentText : c.divider, width: 4),
+          start: BorderSide(color: o.overdue ? c.negative : c.divider, width: 4),
         ),
       ),
       child: Column(
@@ -1531,7 +1531,7 @@ class _OccurrenceRow extends StatelessWidget {
             runSpacing: SpaceTokens.s1,
             children: [
               Tag(context.message(o.status.messageKey)),
-              if (o.overdue) Tag(l.bills_overdue, strong: true),
+              if (o.overdue) Tag(l.bills_overdue, negative: true),
               if (o.surprising) Tag(l.bills_surprising, strong: true),
               // A start date never removes a record; it says so instead.
               if (o.beforeStart && bill.startDate != null)
@@ -1931,8 +1931,8 @@ class _ActionsSheet<T> extends ConsumerWidget {
             for (final (value, icon, label, danger) in actions)
               ListTile(
                 enabled: online,
-                leading: Icon(icon, color: danger ? c.accentText : null),
-                title: Text(label, style: danger ? TextStyle(color: c.accentText) : null),
+                leading: Icon(icon, color: danger ? c.negative : null),
+                title: Text(label, style: danger ? TextStyle(color: c.negative) : null),
                 onTap: () => Navigator.of(context).pop(value),
               ),
             if (!online) const Gutter(child: OfflineNote()),

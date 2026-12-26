@@ -362,8 +362,8 @@ class _MemberRow extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     final joined = DateFormat.yMMMd(context.localeName).format(member.joinedAt.toLocal());
     final destructive = OutlinedButton.styleFrom(
-      foregroundColor: c.accentText,
-      side: BorderSide(color: c.accentText),
+      foregroundColor: c.negative,
+      side: BorderSide(color: c.negative),
     );
     return Padding(
       padding: const EdgeInsetsDirectional.symmetric(vertical: SpaceTokens.s2),

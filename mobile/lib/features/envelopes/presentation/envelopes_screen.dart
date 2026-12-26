@@ -642,7 +642,7 @@ class _EnvelopeCard extends ConsumerWidget {
           remaining,
           textDirection: context.amountDirection,
           style: text.titleLarge?.copyWith(
-            color: e.overspent ? c.accentText : null,
+            color: e.overspent ? c.negative : null,
             fontFeatures: const [FontFeature.tabularFigures()],
           ),
         ),
@@ -691,7 +691,7 @@ class _EnvelopeCard extends ConsumerWidget {
                   child: LinearProgressIndicator(
                     value: e.spentPercent / 100,
                     minHeight: SpaceTokens.s2,
-                    color: e.overspent ? c.accentText : c.primary,
+                    color: e.overspent ? c.negative : c.primary,
                     backgroundColor: c.goalTrack,
                   ),
                 ),

@@ -1513,7 +1513,8 @@ container's pre-baked full Chromium (`helpers/browser.ts` picks it through
 light-theme ramp step that is near-black brown on the dark theme's tint.
 
 **What to do.** A colour that must change with the theme is a role token in `tokens.css`, set in
-all three theme blocks, never a ramp step in a component rule (`--color-accent-text-hover` now).
+all three theme blocks, never a ramp step in a component rule (`--color-accent-text-hover` then;
+from 0.9.0 `tools/token-roles-check.sh` fails the gate on a component that reads a ramp).
 To see what CI sees, run the suite against the shell:
 `UI_CHROMIUM_PATH=$PLAYWRIGHT_BROWSERS_PATH/chromium_headless_shell-*/chrome-headless-shell-linux64/chrome-headless-shell CI=1 tools/ui-check.sh …`
 (expand the glob first). That reproduced this failure exactly.
@@ -1762,3 +1763,14 @@ container in `PostgresTestBase`. With Postgres's default `max_connections=100`, 
 new context then (the bank ITs and `ApplicationIT`), not in the tests that caused it. The container
 now starts with `max_connections=400`, room for the 32 contexts the cache holds. A new test that
 needs its own context should also keep its pool small (`spring.datasource.hikari.maximum-pool-size`), as the bank tests do.
+
+## On the phone, a `wght` font variation beats `fontWeight`
+
+(2026-12-26, phase 0 of the warm redesign.) On this Flutter engine a `FontWeight` sets a variable
+font's `wght` axis by itself, and an explicit `FontVariation('wght', …)` in the same style wins over
+it. The 0.8.0 `typeface()` set both, so every `style.copyWith(fontWeight: FontWeight.w600)` on a
+theme style drew at the base weight, and nobody saw it: the bolds were simply missing. Measured with
+`TextPainter` widths: Nunito at `FontWeight(750)` plus a 450 variation lays out exactly as 450.
+`typeface()` now sets the weight with `FontWeight(weight)` only and keeps variations for the axes a
+weight cannot reach (Fraunces' `SOFT`, `WONK`, `opsz`). Also: the Nunito file's default instance is
+ExtraLight (200), so a style with no weight at all is 400 only because `FontWeight` defaults to it.

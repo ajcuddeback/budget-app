@@ -291,8 +291,8 @@ class _InviteSheetState extends ConsumerState<InviteSheet> {
           if (!_revoked)
             OutlinedButton(
               style: OutlinedButton.styleFrom(
-                foregroundColor: c.accentText,
-                side: BorderSide(color: c.accentText),
+                foregroundColor: c.negative,
+                side: BorderSide(color: c.negative),
               ),
               onPressed: _busy || !online ? null : _revoke,
               child: Text(l.invite_revoke),

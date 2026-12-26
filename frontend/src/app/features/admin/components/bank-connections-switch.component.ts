@@ -69,7 +69,7 @@ import { connectionsKeyWarningKey } from '../data/health.models';
       padding-inline-start: var(--space-4);
     }
     .key-warning {
-      color: var(--color-accent-text);
+      color: var(--warning);
     }
   `,
 })

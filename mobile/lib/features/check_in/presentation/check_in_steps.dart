@@ -709,7 +709,7 @@ class ItemCard extends StatelessWidget {
           ? null
           : RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(RadiusTokens.md),
-              side: BorderSide(color: context.colors.accentText, width: 2),
+              side: BorderSide(color: context.colors.warning, width: 2),
             ),
       child: Padding(
         padding: const EdgeInsetsDirectional.all(SpaceTokens.s4),
@@ -919,13 +919,12 @@ class StaleMark extends StatelessWidget {
     child: Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Icon(Icons.error_outline, size: 18, color: context.colors.accentText),
+        Icon(Icons.error_outline, size: 18, color: context.colors.negative),
         const SizedBox(width: SpaceTokens.s1),
         Expanded(
           child: Text(
             text,
-            style: Theme.of(context).textTheme.bodyMedium
-                ?.copyWith(color: context.colors.accentText),
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: context.colors.negative),
           ),
         ),
       ],

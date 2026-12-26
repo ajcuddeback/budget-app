@@ -511,7 +511,7 @@ maths. Both viewports, light and dark.
     Below it, What's left and Committed as **Real**, **Scenario** and **Difference** columns for
     the one month, with the four committed parts. A non-zero difference is shown with a sign and
     words (*"+$120.00 more left"*), never by colour alone. A negative What's left uses
-    `--color-accent-text`, as on Budget. Under it the month's bills, income and envelopes, one row
+    `--negative` (`--color-accent-text` before 0.9.0), as on Budget. Under it the month's bills, income and envelopes, one row
     per item with its real and scenario amount and a chip *Added*, *Changed*, *Removed* or *Needs a
     look*. The `note` is one line under the figures.
   - Each change has **Apply to my budget...**, which opens the confirmation in [Apply one change
@@ -818,7 +818,7 @@ secondary pages are reached the same way). Strings are `planner.*` in `en.json`.
 - **Figures.** Real, Scenario and Difference for Income, Committed (with its four parts) and What's
   left. The difference is the server's and is said as *"+$525.00 more left"* or *"-$50.00 less"*, with
   a tinted ground and an edge bar as well, so colour is never the only signal. A negative What's left
-  uses `--color-accent-text`. The browser adds and subtracts no money.
+  uses `--negative` (`--color-accent-text` before 0.9.0). The browser adds and subtracts no money.
 - **Lines.** Bills, income, the month's envelopes and the debt plan's extra, each with its real and
   scenario amount and a word: *Added*, *Changed*, *Removed*, *Needs a look* (the `STALE` mark). A line
   whose change no longer applies as written (*TARGET_CHANGED* or *TARGET_GONE*) says *Needs a look*,

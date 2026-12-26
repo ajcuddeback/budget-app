@@ -73,8 +73,9 @@
 }
 
 .needs-category {
-  /* Marked up as well as coloured, so it survives a greyscale print and a colour-blind reader. */
-  color: var(--color-accent-2-text);
+  /* Marked up as well as coloured, so it survives a greyscale print and a colour-blind reader.
+     A question waiting for you, so the Needs-you ink, never the olive that means "done". */
+  color: var(--accent-ink);
   font-weight: 600;
 }
 

@@ -109,14 +109,35 @@ class CardNote extends StatelessWidget {
 /// A small marked label: *Overdue*, *Solved*, *In use*. [strong] uses the accent, for a state that
 /// asks for attention; otherwise it is neutral.
 class Tag extends StatelessWidget {
-  const Tag(this.text, {this.strong = false, super.key});
+  const Tag(this.text, {this.strong = false, this.negative = false, super.key});
 
   final String text;
   final bool strong;
 
+  /// Overdue and other negatives: drawn in the negative role, never the brand, which means
+  /// "done" (the web's `.tag-negative`).
+  final bool negative;
+
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
+    if (negative) {
+      return Container(
+        padding: const EdgeInsetsDirectional.symmetric(
+          horizontal: SpaceTokens.s2,
+          vertical: SpaceTokens.s1 / 2,
+        ),
+        decoration: BoxDecoration(
+          color: c.negativeSoft,
+          borderRadius: BorderRadius.circular(RadiusTokens.sm),
+          border: Border.all(color: c.negative),
+        ),
+        child: Text(
+          text,
+          style: Theme.of(context).textTheme.labelSmall?.copyWith(color: c.negative),
+        ),
+      );
+    }
     final edge = strong ? c.accentText : c.fieldBorder;
     return Container(
       padding: const EdgeInsetsDirectional.symmetric(
@@ -124,7 +145,7 @@ class Tag extends StatelessWidget {
         vertical: SpaceTokens.s1 / 2,
       ),
       decoration: BoxDecoration(
-        color: strong ? Color.alphaBlend(c.accent.withAlpha(36), c.card) : c.surface,
+        color: strong ? Color.alphaBlend(c.brand.withAlpha(36), c.card) : c.surface,
         borderRadius: BorderRadius.circular(RadiusTokens.sm),
         border: Border.all(color: edge),
       ),
@@ -164,7 +185,7 @@ class AmountText extends StatelessWidget {
       context.money(money),
       textDirection: context.amountDirection,
       style: base?.copyWith(
-        color: negativeIsBad && money.isNegative ? context.colors.accentText : null,
+        color: negativeIsBad && money.isNegative ? context.colors.negative : null,
         decoration: struck ? TextDecoration.lineThrough : null,
         fontFeatures: const [FontFeature.tabularFigures()],
       ),

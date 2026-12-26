@@ -62,7 +62,7 @@ class GoalProgress extends StatelessWidget {
                 context.money(Money.fromWire(target, currency)),
               ),
               style: text.bodyMedium?.copyWith(
-                color: negative ? c.accentText : null,
+                color: negative ? c.negative : null,
                 fontFeatures: const [FontFeature.tabularFigures()],
               ),
             ),

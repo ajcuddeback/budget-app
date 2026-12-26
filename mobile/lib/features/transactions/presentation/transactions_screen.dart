@@ -669,8 +669,8 @@ class _RowActionsSheet extends StatelessWidget {
     final transferId = row.actionableTransferId;
     Widget action(_RowAction value, IconData icon, String label, {bool danger = false}) => ListTile(
       enabled: online,
-      leading: Icon(icon, color: danger ? context.colors.accentText : null),
-      title: Text(label, style: danger ? TextStyle(color: context.colors.accentText) : null),
+      leading: Icon(icon, color: danger ? context.colors.negative : null),
+      title: Text(label, style: danger ? TextStyle(color: context.colors.negative) : null),
       onTap: () => Navigator.of(context).pop(value),
     );
 

@@ -255,7 +255,9 @@ icon. A transfer row always shows `repeat`; a balance correction `pencil`; an ac
 ### Mapping today's names onto the roles
 
 Phase 0 swaps **values** first: the compatibility block at the end of `warm.css` points every
-current name at a role, so all 0.8.0 components repaint without a template change. Each later
+current name at a role, so all 0.8.0 components repaint without a template change.
+`tools/token-roles-check.sh` (run by `tools/verify.sh`) fails when a component reads a ramp
+directly, or when the app's sheet stops carrying a declaration of `warm.css`. Each later
 phase moves its own components onto the role names and deletes the aliases it no longer reads.
 
 | Current name | New role | Notes |
@@ -317,10 +319,11 @@ there to label them. These rules apply to every string on the web and the phone 
 
 These are recorded rather than fixed, because the frontend does not exist yet (slice 1).
 
-**Direction A closes three of them when phase 0 lands** (`docs/plans/redesign-a.md`):
+**Direction A closed three of them in phase 0** (`docs/plans/redesign-a.md`):
 `tokens/warm.css` has a type scale (the first bullet), a dark block (the second) and a track token,
-`--bar-track` (the third). Until phase 0 merges, the app still reads the Organic values and the
-bullets below stay true. The font bullet stays true after it: Fraunces and Nunito are shipped as
+`--bar-track` (the third), and the app's sheet now carries all three. The three bullets are kept as
+the history of why; the hard-coded `font-size` declarations in components move onto the scale as
+each screen is rebuilt. The font bullet stays true: Fraunces and Nunito are shipped as
 latin and latin-ext only. Nunito also publishes Cyrillic and Vietnamese subsets and Fraunces a
 Vietnamese one; adding them is a file and a `@font-face` each, when a translation needs them.
 
@@ -420,7 +423,9 @@ fonts/
 About 298 KB in all, unmodified Fontsource 6.0.0 builds. Fraunces is most of it (224 KB) because
 it carries all four axes; pinning `WONK` to 0 and `opsz` to auto with `fontTools.varLib.instancer`
 would roughly halve it, and is a phase 0 option, not a requirement: the files are cached after the
-first load. Caprasimo and Figtree stay until phase 0 removes them, so 0.8.x keeps rendering.
+first load. Phase 0 copied the four files and `fonts-warm.css` (as `fonts.css`) into
+`frontend/src/assets/fonts/` and bundled them in the phone, and removed Caprasimo and Figtree from
+both clients. Their files stay here, with `fonts.css`, until phase 8, for `tools/promo/`.
 The phone bundles the same files as TrueType through `tools/mobile-tokens.sh` (Flutter cannot
 read WOFF2) and reaches the `SOFT` axis with `FontVariation('SOFT', 100)`.
 

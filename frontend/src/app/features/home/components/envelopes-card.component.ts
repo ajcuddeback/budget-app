@@ -63,7 +63,7 @@ const MOST = 3;
 
     /* The colour a negative "left" uses on Bills & Income: the olive accent reads as success. */
     .is-over {
-      color: var(--color-accent-text);
+      color: var(--negative);
     }
 
     .more {

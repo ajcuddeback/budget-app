@@ -390,13 +390,13 @@ class _ConflictPanel extends StatelessWidget {
       child: Container(
         padding: const EdgeInsetsDirectional.all(SpaceTokens.s4),
         decoration: BoxDecoration(
-          color: Color.alphaBlend(c.accent.withAlpha(36), c.bg),
+          color: c.negativeSoft,
           borderRadius: BorderRadius.circular(RadiusTokens.md),
           border: BorderDirectional(
-            start: BorderSide(color: c.accent, width: 6),
-            top: BorderSide(color: c.accent),
-            end: BorderSide(color: c.accent),
-            bottom: BorderSide(color: c.accent),
+            start: BorderSide(color: c.negative, width: 6),
+            top: BorderSide(color: c.negative),
+            end: BorderSide(color: c.negative),
+            bottom: BorderSide(color: c.negative),
           ),
         ),
         child: Column(
@@ -422,8 +422,8 @@ class _ConflictPanel extends StatelessWidget {
                 OutlinedButton(onPressed: onUseTheirs, child: Text(l.accounts_conflictUseLatest)),
                 OutlinedButton(
                   style: OutlinedButton.styleFrom(
-                    foregroundColor: c.accentText,
-                    side: BorderSide(color: c.accentText),
+                    foregroundColor: c.negative,
+                    side: BorderSide(color: c.negative),
                   ),
                   onPressed: busy ? null : onKeepMine,
                   child: Text(l.accounts_conflictOverwrite),

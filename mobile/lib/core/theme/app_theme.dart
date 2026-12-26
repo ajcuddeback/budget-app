@@ -2,11 +2,12 @@ import 'package:budget_owl/core/theme/tokens.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The two families, each split into its `latin` and `latin-ext` subset as the web serves them
-/// (design/fonts/fonts.css). Flutter chooses a face by family, not by unicode range, so the
-/// `-ext` subset is a fallback family. Anything neither covers falls through to the platform's
-/// own font — a Greek or Russian reader gets readable text in another face, as on the web.
+/// (frontend/src/assets/fonts/fonts.css). Flutter chooses a face by family, not by unicode range,
+/// so the `-ext` subset is a fallback family. Anything neither covers falls through to the
+/// platform's own font — a Greek or Russian reader gets readable text in another face, as on the
+/// web. Fraunces (display) is for headings from the heading size up; Nunito (body) for the rest.
 const String bodyFamily = FontTokens.body;
-const String headingFamily = FontTokens.heading;
+const String headingFamily = FontTokens.display;
 const List<String> bodyFallback = ['$bodyFamily Ext'];
 const List<String> headingFallback = ['$headingFamily Ext', bodyFamily];
 
@@ -24,14 +25,24 @@ final class Palette extends ThemeExtension<Palette> {
     required this.onAvatarIncoming,
   });
 
+  /// Every entry from a role, so the two themes cannot disagree about what a colour means.
+  factory Palette.of(ColorTokens c) => Palette(
+    tokens: c,
+    incoming: c.brand,
+    needsCategory: c.accentInk,
+    avatar: c.accentSoft,
+    onAvatar: c.accentInk,
+    avatarIncoming: c.positiveSoft,
+    onAvatarIncoming: c.positive,
+  );
+
   final ColorTokens tokens;
 
-  /// Money in. Text, so it steps to a deep ramp stop on a light ground and a light one on a dark
-  /// ground — the web's rule for accent text (tokens.css), applied to the second accent. The
-  /// mobile artboards draw incoming amounts in the second accent's 700.
+  /// Money in: the brand, as the web's `.incoming` is. A role, so it steps for the dark ground.
   final Color incoming;
 
-  /// "Needs a category" — marked up as well as coloured (transactions.md).
+  /// "Needs a category" — marked up as well as coloured (transactions.md). The Needs-you ink, as
+  /// on the web: a question waiting for you, never the olive that means "done".
   final Color needsCategory;
 
   /// A row's initial, on its circle.
@@ -40,25 +51,9 @@ final class Palette extends ThemeExtension<Palette> {
   final Color avatarIncoming;
   final Color onAvatarIncoming;
 
-  static const Palette light = Palette(
-    tokens: lightColors,
-    incoming: RampTokens.accent2700,
-    needsCategory: RampTokens.accent700,
-    avatar: RampTokens.accent200,
-    onAvatar: RampTokens.accent700,
-    avatarIncoming: RampTokens.accent2200,
-    onAvatarIncoming: RampTokens.accent2800,
-  );
+  static final Palette light = Palette.of(lightColors);
 
-  static const Palette dark = Palette(
-    tokens: darkColors,
-    incoming: RampTokens.accent2300,
-    needsCategory: RampTokens.accent300,
-    avatar: RampTokens.accent800,
-    onAvatar: RampTokens.accent200,
-    avatarIncoming: RampTokens.accent2800,
-    onAvatarIncoming: RampTokens.accent2200,
-  );
+  static final Palette dark = Palette.of(darkColors);
 
   @override
   Palette copyWith() => this;
@@ -73,12 +68,16 @@ extension PaletteRead on BuildContext {
   ColorTokens get colors => palette.tokens;
 }
 
-/// A text style in one of the two families at a weight. The fonts are variable, so the weight is
-/// set on the `wght` axis as well as by [FontWeight] — otherwise the engine may synthesise bold
-/// from the 400 instance instead of drawing the real one.
+/// A text style in one of the two families at a weight.
+///
+/// The weight is a [FontWeight] alone, which sets the variable fonts' `wght` axis. It is never
+/// also a `wght` [FontVariation]: an explicit variation wins over the weight, so a widget's
+/// `copyWith(fontWeight: …)` would silently draw at the base weight (measured on this engine,
+/// 2026-12-26). A heading also takes the display face's soft cut (`SOFT` 100, `WONK` 0, the web's
+/// --display-axes) and an optical size equal to its size, as the web's `font-optical-sizing: auto`.
 TextStyle typeface({
   required double size,
-  int weight = 400,
+  int weight = WeightTokens.regular,
   bool heading = false,
   double? height,
   double? letterSpacing,
@@ -87,61 +86,146 @@ TextStyle typeface({
   fontFamily: heading ? headingFamily : bodyFamily,
   fontFamilyFallback: heading ? headingFallback : bodyFallback,
   fontSize: size,
-  fontWeight: FontWeight.values[(weight ~/ 100) - 1],
-  fontVariations: [FontVariation('wght', _weightAxis[weight] ?? 400)],
+  fontWeight: FontWeight(weight),
+  fontVariations: heading
+      ? [
+          const FontVariation('SOFT', FontTokens.displaySoft),
+          const FontVariation('WONK', FontTokens.displayWonk),
+          FontVariation('opsz', size),
+        ]
+      : null,
   height: height,
   letterSpacing: letterSpacing,
   color: color,
 );
 
-/// The variable fonts' `wght` axis value for each weight the app uses. A table rather than a
-/// conversion, so `lib/` holds no `toDouble()` for the money guard to have to excuse.
-const Map<int, double> _weightAxis = {400: 400, 500: 500, 600: 600, 700: 700};
+/// A heading: the display face at the display weight.
+TextStyle _heading(double size, {double height = LeadingTokens.tight}) =>
+    typeface(size: size, weight: WeightTokens.display, heading: true, height: height);
+
+/// Page transitions that honour the platform's reduce-motion switch: with
+/// `MediaQuery.disableAnimations` set, a route appears at once instead of sliding (the web zeroes
+/// every duration under prefers-reduced-motion, design/README.md, Motion).
+final class _CalmPageTransitionsBuilder extends PageTransitionsBuilder {
+  const _CalmPageTransitionsBuilder(this.animated);
+
+  final PageTransitionsBuilder animated;
+
+  @override
+  DelegatedTransitionBuilder? get delegatedTransition => animated.delegatedTransition;
+
+  @override
+  Duration get transitionDuration => animated.transitionDuration;
+
+  @override
+  Duration get reverseTransitionDuration => animated.reverseTransitionDuration;
+
+  @override
+  Widget buildTransitions<T>(
+    PageRoute<T> route,
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+    Widget child,
+  ) => MediaQuery.maybeDisableAnimationsOf(context) ?? false
+      ? child
+      : animated.buildTransitions(route, context, animation, secondaryAnimation, child);
+}
+
+/// Each platform's own transition, Flutter's defaults, behind the reduce-motion switch.
+final PageTransitionsTheme pageTransitions = PageTransitionsTheme(
+  builders: {
+    for (final entry in const PageTransitionsTheme().builders.entries)
+      entry.key: _CalmPageTransitionsBuilder(entry.value),
+  },
+);
 
 ThemeData buildTheme(Brightness brightness) {
   final palette = brightness == Brightness.dark ? Palette.dark : Palette.light;
   final c = palette.tokens;
+  // Every colour from a role (design/README.md, "Direction A tokens"). The page is --bg and a card
+  // is --surface; wells and inputs at rest are --surface-sunk; an error is --negative, never the
+  // brand, which means "done".
   final scheme = ColorScheme(
     brightness: brightness,
-    primary: c.primary,
-    onPrimary: c.onPrimary,
-    secondary: c.accent2,
-    onSecondary: c.text,
-    error: c.accentText,
-    onError: c.onPrimary,
+    primary: c.brand,
+    onPrimary: c.onBrand,
+    primaryContainer: c.brandSoft,
+    onPrimaryContainer: c.brandStrong,
+    secondary: c.jarFill,
+    onSecondary: c.ink,
+    secondaryContainer: c.brandSoft,
+    onSecondaryContainer: c.ink,
+    tertiary: c.accentInk,
+    onTertiary: c.surface,
+    tertiaryContainer: c.accentSoft,
+    onTertiaryContainer: c.accentInk,
+    error: c.negative,
+    onError: c.surface,
+    errorContainer: c.negativeSoft,
+    onErrorContainer: c.negative,
     surface: c.bg,
-    onSurface: c.text,
-    surfaceContainerLowest: c.card,
-    surfaceContainerLow: c.card,
+    onSurface: c.ink,
+    surfaceContainerLowest: c.surfaceRaised,
+    surfaceContainerLow: c.surface,
     surfaceContainer: c.surface,
-    surfaceContainerHigh: c.surface,
-    surfaceContainerHighest: c.surface,
-    onSurfaceVariant: c.muted,
-    outline: c.fieldBorder,
-    outlineVariant: c.divider,
+    surfaceContainerHigh: c.surfaceSunk,
+    surfaceContainerHighest: c.surfaceSunk,
+    onSurfaceVariant: c.ink2,
+    outline: c.lineStrong,
+    outlineVariant: c.line,
+    inverseSurface: c.ink,
+    onInverseSurface: c.bg,
+    inversePrimary: c.brandSoft,
+    scrim: c.scrim,
+    shadow: c.ink,
   );
 
+  // The type scale, at phone sizes. Headings (from --text-heading up) are Fraunces, soft cut, at the
+  // display weight; everything else is Nunito. Fraunces never sets a column of money.
   final text = TextTheme(
-    displaySmall: typeface(size: TypeScaleTokens.display, heading: true, height: 1.1),
-    headlineSmall: typeface(size: TypeScaleTokens.display, heading: true, height: 1.1),
-    titleLarge: typeface(size: TypeScaleTokens.title, heading: true, height: 1.2),
-    titleMedium: typeface(size: TypeScaleTokens.body, weight: 600, height: 1.3),
-    titleSmall: typeface(size: TypeScaleTokens.label, weight: 600, height: 1.3),
-    bodyLarge: typeface(size: TypeScaleTokens.body, height: 1.4),
-    bodyMedium: typeface(size: TypeScaleTokens.body, height: 1.4),
-    bodySmall: typeface(size: TypeScaleTokens.small, height: 1.35),
-    labelLarge: typeface(size: TypeScaleTokens.label, weight: 600),
-    labelMedium: typeface(size: TypeScaleTokens.small, weight: 600),
-    labelSmall: typeface(
-      size: TypeScaleTokens.overline,
-      weight: 600,
-      letterSpacing: TypeScaleTokens.overline * 0.08,
+    displayLarge: typeface(
+      size: TypeScaleTokens.hero,
+      weight: WeightTokens.hero,
+      heading: true,
+      height: LeadingTokens.tight,
     ),
-  ).apply(bodyColor: c.text, displayColor: c.text);
+    displayMedium: typeface(
+      size: TypeScaleTokens.heroSentence,
+      weight: WeightTokens.hero,
+      heading: true,
+      height: LeadingTokens.tight,
+    ),
+    displaySmall: _heading(TypeScaleTokens.display),
+    headlineLarge: _heading(TypeScaleTokens.display),
+    headlineMedium: _heading(TypeScaleTokens.title),
+    headlineSmall: _heading(TypeScaleTokens.display),
+    titleLarge: _heading(TypeScaleTokens.heading, height: LeadingTokens.snug),
+    titleMedium: typeface(
+      size: TypeScaleTokens.body,
+      weight: WeightTokens.medium,
+      height: LeadingTokens.snug,
+    ),
+    titleSmall: typeface(
+      size: TypeScaleTokens.small,
+      weight: WeightTokens.medium,
+      height: LeadingTokens.snug,
+    ),
+    bodyLarge: typeface(size: TypeScaleTokens.body, height: LeadingTokens.body),
+    bodyMedium: typeface(size: TypeScaleTokens.body, height: LeadingTokens.body),
+    bodySmall: typeface(size: TypeScaleTokens.small, height: LeadingTokens.body),
+    labelLarge: typeface(size: TypeScaleTokens.body, weight: WeightTokens.bold),
+    labelMedium: typeface(size: TypeScaleTokens.small, weight: WeightTokens.medium),
+    labelSmall: typeface(
+      size: TypeScaleTokens.micro,
+      weight: WeightTokens.medium,
+      letterSpacing: TypeScaleTokens.micro * 0.08,
+    ),
+  ).apply(bodyColor: c.ink, displayColor: c.ink);
 
   const pill = StadiumBorder();
   final rounded = RoundedRectangleBorder(borderRadius: BorderRadius.circular(RadiusTokens.md));
-  const minimumTap = Size(48, 48);
+  const minimumTap = Size(SizeTokens.touchLg, SizeTokens.touchLg);
 
   return ThemeData(
     useMaterial3: true,
@@ -155,6 +239,7 @@ ThemeData buildTheme(Brightness brightness) {
     dividerColor: c.divider,
     extensions: [palette],
     materialTapTargetSize: MaterialTapTargetSize.padded,
+    pageTransitionsTheme: pageTransitions,
     appBarTheme: AppBarTheme(
       backgroundColor: c.bg,
       foregroundColor: c.text,
@@ -164,8 +249,8 @@ ThemeData buildTheme(Brightness brightness) {
       titleTextStyle: text.titleLarge,
     ),
     cardTheme: CardThemeData(
-      color: c.card,
-      surfaceTintColor: c.card,
+      color: c.surface,
+      surfaceTintColor: c.surface,
       elevation: 0,
       margin: EdgeInsets.zero,
       shape: rounded,
@@ -174,8 +259,8 @@ ThemeData buildTheme(Brightness brightness) {
       style: FilledButton.styleFrom(
         backgroundColor: c.primary,
         foregroundColor: c.onPrimary,
-        disabledBackgroundColor: c.divider,
-        disabledForegroundColor: c.muted,
+        disabledBackgroundColor: c.line,
+        disabledForegroundColor: c.ink2,
         minimumSize: minimumTap,
         shape: pill,
         textStyle: text.labelLarge,
@@ -200,7 +285,7 @@ ThemeData buildTheme(Brightness brightness) {
     ),
     textButtonTheme: TextButtonThemeData(
       style: TextButton.styleFrom(
-        foregroundColor: c.accentText,
+        foregroundColor: c.brand,
         minimumSize: minimumTap,
         textStyle: text.labelLarge,
       ),
@@ -215,11 +300,11 @@ ThemeData buildTheme(Brightness brightness) {
       filled: true,
       fillColor: c.card,
       labelStyle: text.bodyMedium?.copyWith(color: c.muted),
-      floatingLabelStyle: text.bodySmall?.copyWith(color: c.accentText),
+      floatingLabelStyle: text.bodySmall?.copyWith(color: c.brand),
       helperStyle: text.bodySmall?.copyWith(color: c.muted),
       helperMaxLines: 4,
       errorMaxLines: 4,
-      errorStyle: text.bodySmall?.copyWith(color: c.accentText),
+      errorStyle: text.bodySmall?.copyWith(color: c.negative),
       contentPadding: const EdgeInsetsDirectional.symmetric(
         horizontal: SpaceTokens.s4,
         vertical: SpaceTokens.s3,
@@ -234,11 +319,15 @@ ThemeData buildTheme(Brightness brightness) {
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(RadiusTokens.sm),
-        borderSide: BorderSide(color: c.accentText, width: 2),
+        borderSide: BorderSide(color: c.focus, width: 2),
       ),
       errorBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(RadiusTokens.sm),
-        borderSide: BorderSide(color: c.accentText, width: 2),
+        borderSide: BorderSide(color: c.negative, width: 2),
+      ),
+      focusedErrorBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(RadiusTokens.sm),
+        borderSide: BorderSide(color: c.negative, width: 2),
       ),
     ),
     chipTheme: ChipThemeData(
@@ -254,10 +343,10 @@ ThemeData buildTheme(Brightness brightness) {
     navigationBarTheme: NavigationBarThemeData(
       backgroundColor: c.surface,
       surfaceTintColor: c.surface,
-      indicatorColor: c.card,
+      indicatorColor: c.brandSoft,
       elevation: 0,
       labelTextStyle: WidgetStatePropertyAll(
-        typeface(size: TypeScaleTokens.nav, weight: 600, color: c.text),
+        typeface(size: TypeScaleTokens.micro, weight: WeightTokens.medium, color: c.ink),
       ),
       iconTheme: WidgetStateProperty.resolveWith(
         (states) => IconThemeData(color: states.contains(WidgetState.selected) ? c.text : c.muted),
@@ -303,6 +392,6 @@ ThemeData buildTheme(Brightness brightness) {
         side: WidgetStatePropertyAll(BorderSide(color: c.fieldBorder)),
       ),
     ),
-    progressIndicatorTheme: ProgressIndicatorThemeData(color: c.accentText),
+    progressIndicatorTheme: ProgressIndicatorThemeData(color: c.brand),
   );
 }

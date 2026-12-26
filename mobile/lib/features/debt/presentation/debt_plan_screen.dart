@@ -1251,7 +1251,7 @@ class _RungCard extends StatelessWidget {
             context.said(row.balanceNote),
             style: muted?.copyWith(
               fontStyle: debt.estimated ? FontStyle.italic : null,
-              color: debt.estimated ? c.accentText : null,
+              color: debt.estimated ? c.warning : null,
             ),
           ),
           const SizedBox(height: SpaceTokens.s1),

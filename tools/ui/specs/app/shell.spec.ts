@@ -7,6 +7,10 @@ import { mockApi } from '../../helpers/mock-api.js';
  * what a signed-out visitor to an already-set-up instance sees.
  */
 test.describe('app shell', () => {
+  // These tests set the theme themselves and assert the light ground, so they pin a light OS
+  // preference even when the suite runs with UI_COLOR_SCHEME=dark.
+  test.use({ colorScheme: 'light' });
+
   test.beforeEach(async ({ page }) => {
     await mockApi(page, { session: 'anonymous' });
   });
@@ -32,15 +36,16 @@ test.describe('app shell', () => {
     // just unstyled and with the browser default background, and every other assertion here
     // would still pass.
     const ground = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-    // --color-bg, the warm cream. This spec runs with a light OS preference, so ThemeService
-    // picks light.
-    expect(ground).toBe('rgb(245, 234, 216)');
+    // --bg, direction A's cream (#faf5ec). This spec runs with a light OS preference, so
+    // ThemeService picks light.
+    expect(ground).toBe('rgb(250, 245, 236)');
 
     const heading = await page.evaluate(() => {
       const h1 = document.querySelector('h1');
       return h1 ? getComputedStyle(h1).fontFamily : '';
     });
-    expect(heading).toContain('Caprasimo');
+    // Fraunces, the soft cut: headings only (design/README.md, Type).
+    expect(heading).toContain('Fraunces');
   });
 
   test('switches to dark and stays legible', async ({ page, ui }) => {
@@ -50,7 +55,7 @@ test.describe('app shell', () => {
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
 
     const ground = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-    expect(ground).toBe('rgb(26, 22, 19)'); // #1a1613 — warm near-black, never grey
+    expect(ground).toBe('rgb(25, 21, 18)'); // #191512 — warm near-black, never grey
 
     await ui.shot('shell-dark');
 

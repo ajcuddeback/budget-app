@@ -70,15 +70,15 @@ flutter:
   # Bundled from design/fonts by tools/mobile-tokens.sh, never fetched (non-negotiable 9). Each
   # web subset is its own family; lib/core/theme/app_theme.dart lists the -ext one as a fallback.
   fonts:
-    - family: Figtree
+    - family: Nunito
       fonts:
-        - asset: assets/fonts/Figtree-Latin.ttf
-    - family: Figtree Ext
+        - asset: assets/fonts/Nunito-Latin.ttf
+    - family: Nunito Ext
       fonts:
-        - asset: assets/fonts/Figtree-LatinExt.ttf
-    - family: Caprasimo
+        - asset: assets/fonts/Nunito-LatinExt.ttf
+    - family: Fraunces
       fonts:
-        - asset: assets/fonts/Caprasimo-Latin.ttf
-    - family: Caprasimo Ext
+        - asset: assets/fonts/Fraunces-Latin.ttf
+    - family: Fraunces Ext
       fonts:
-        - asset: assets/fonts/Caprasimo-LatinExt.ttf
+        - asset: assets/fonts/Fraunces-LatinExt.ttf

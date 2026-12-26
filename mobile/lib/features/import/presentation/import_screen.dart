@@ -686,8 +686,8 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
             if (batch.removable > 0)
               OutlinedButton(
                 style: OutlinedButton.styleFrom(
-                  foregroundColor: context.colors.accentText,
-                  side: BorderSide(color: context.colors.accentText),
+                  foregroundColor: context.colors.negative,
+                  side: BorderSide(color: context.colors.negative),
                 ),
                 onPressed: _busy == null && _online ? () => _undo(batch) : null,
                 child: Text(l.import_undo),

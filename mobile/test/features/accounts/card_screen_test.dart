@@ -92,7 +92,14 @@ void main() {
     await tapVisible(tester, find.widgetWithText(FilledButton, 'Log it'));
 
     expect(server.state, 'card-interest');
-    expect(find.text(r'Interest of $4.85 logged.', skipOffstage: false), findsOneWidget);
+    // The notice sits at the top of the card's list, which builds lazily: Log interest is far
+    // enough down (0.9.0's taller type) that the top has scrolled out of what is built.
+    await tester.scrollUntilVisible(
+      find.text(r'Interest of $4.85 logged.'),
+      -200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text(r'Interest of $4.85 logged.'), findsOneWidget);
   });
 
   testWidgets('add to debt plan opens on the card’s APR, then says the card is in the plan', (

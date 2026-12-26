@@ -140,7 +140,7 @@ caller's membership, and are what the linked pages already call. **No server cha
 - **Tokens only:** cards are the existing `.card` class (`--color-surface`, `--radius-lg`,
   `--shadow-sm`, `--space-6` padding) on `--color-bg`, gaps `--space-4`; headings `--font-heading`; secondary text
   `--color-muted`; dividers `--color-divider`; a negative `left` and "Over by" in
-  `--color-accent-text` (the Bills precedent: olive reads as success); goal bars `--color-goal-track`
+  `--negative` from 0.9.0, `--color-accent-text` before (the Bills precedent: olive reads as success); goal bars `--color-goal-track`
   and `--color-accent-2`. The headline reuses Bills' What's left style rather than a new font-size
   (no type scale exists, `design/README.md`). Dark mode follows from the tokens' dark block; check
   both themes at both viewports with `tools/ui-check.sh`.

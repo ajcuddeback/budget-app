@@ -127,7 +127,7 @@
    but the colour must not contradict them either. The green accent reads as a success, which is
    the opposite of what being over means, so this uses the same token .btn-danger does. */
 .envelope-remaining.overspent .remaining-amount {
-  color: var(--color-accent-text);
+  color: var(--negative);
 }
 
 .meter {
@@ -145,7 +145,7 @@
 }
 
 .meter.overspent .meter-fill {
-  background: var(--color-accent-text);
+  background: var(--negative);
 }
 
 .envelope-running {

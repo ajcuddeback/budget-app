@@ -5,7 +5,7 @@
 - **Fonts, icons, owl:** `design/fonts/fonts-warm.css`, `design/icons/`, `design/owl/`.
 - **What each screen looks like, in words:** the *Redesign (A), 0.9.0* section of each feature doc
   (table below). **The intended result, as pictures:** `redesign-a/` next to this file.
-- **Status:** spec written 2026-12-26. Nothing built.
+- **Status:** spec written 2026-12-26. Phase 0 built 2026-12-26 (branch `claude/redesign-a-phase0`).
 
 This plan is for the agents building it. It says what ships in which order, what each phase touches
 on the web and the phone, how it is tested, and how each phase ships safely on its own.

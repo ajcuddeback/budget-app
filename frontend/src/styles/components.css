@@ -1,12 +1,12 @@
 /* Shared UI primitives — buttons, fields, cards, alerts, tables, dialogs.
  *
- * Modelled on the component layer of the Organic design system (design/canvas/_ds/…/styles.css)
- * and built only from tokens. Two deliberate departures, both for contrast:
- *   - the primary button fills with --color-primary, not --color-accent (see tokens.css);
- *   - input borders are drawn at ~3:1 against the ground (WCAG 1.4.11), where the design system's
- *     --color-divider hairline is not.
+ * Built only from tokens (styles/tokens.css, derived from design/tokens/warm.css). From phase 0
+ * of the warm redesign (docs/plans/redesign-a.md) buttons are pills set in Nunito, cards carry
+ * --shadow-2 and the --ring-card hairline, and anything that means "negative" (a destructive
+ * button, a field error, an invalid input, an error alert) reads --negative, never the brand.
+ * Input borders are --line-strong, 3:1 or better against the ground (WCAG 1.4.11).
  * Everything uses logical properties so a right-to-left locale mirrors without a second sheet
- * (ADR-0023). Font sizes are rem: the token sheet carries families, not a size scale.
+ * (ADR-0023).
  */
 
 /* ---- layout helpers ---------------------------------------------------------------------- */
@@ -47,7 +47,7 @@
 }
 
 .page-title {
-  font-size: 2rem;
+  font-size: var(--text-display);
   margin-block-end: var(--space-2);
 }
 
@@ -80,14 +80,15 @@
 /* ---- cards ------------------------------------------------------------------------------- */
 
 .card {
-  background: var(--color-surface);
+  background: var(--surface);
   border-radius: var(--radius-lg);
   padding: var(--space-6);
-  box-shadow: var(--shadow-sm);
+  box-shadow: var(--ring-card), var(--shadow-2);
 }
 
 .card-title {
-  font-size: 1.5rem;
+  font-size: var(--text-heading);
+  line-height: var(--leading-snug);
   margin-block-end: var(--space-3);
 }
 
@@ -108,18 +109,23 @@
   align-items: center;
   justify-content: center;
   gap: var(--space-2);
-  min-block-size: 2.75rem; /* a 44px touch target */
+  min-block-size: var(--touch);
   padding: var(--space-2) var(--space-6);
-  font-family: var(--font-heading);
-  font-weight: var(--font-heading-weight);
-  font-size: 1rem;
-  line-height: 1.2;
+  /* Nunito, not the display face: Fraunces is only used from --text-heading up. */
+  font-family: var(--font-body);
+  font-weight: var(--weight-bold);
+  font-size: var(--text-body);
+  line-height: var(--leading-snug);
   color: var(--color-text);
   text-decoration: none;
   background: transparent;
   border: 1px solid transparent;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   cursor: pointer;
+  transition:
+    background-color var(--dur-base) var(--ease-out),
+    color var(--dur-base) var(--ease-out),
+    border-color var(--dur-base) var(--ease-out);
 }
 
 .btn:disabled,
@@ -167,29 +173,25 @@
 }
 
 /* A destructive action is outlined, not filled: it should be reachable but never the loudest
-   thing on the screen, and the palette has no red to lean on. */
+   thing on the screen. It reads --negative, never the brand: olive means "done".
+   Hovered, it takes the negative's own soft ground (5.4:1 light, 6.9:1 dark), not a tint mixed
+   from the text colour. A mixed tint once took a destructive button to 4.48:1, which axe caught
+   on a phone-width run where the tap left the button hovered. */
 .btn-danger {
-  color: var(--color-accent-text);
-  border-color: var(--color-accent-text);
+  color: var(--negative);
+  border-color: var(--negative);
 }
 
 .btn-danger:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--color-accent) 14%, transparent);
-  /* The text darkens with the background. Without this the hover tint takes the contrast to
-     4.48:1 — a hair under the 4.5:1 AA needs — which axe caught on a phone-width run where the
-     tap left the button hovered. The same tint is used by every destructive button in the app,
-     so this was wrong everywhere and visible nowhere.
-     A role token, not a ramp step: accent-800 was the light theme's answer, and on the dark
-     theme's tint it measured 1.2:1. CI caught that one, on the same phone-width tap, because its
-     headless shell keeps the hover where the full Chromium used locally did not. */
-  color: var(--color-accent-text-hover);
-  border-color: var(--color-accent-text-hover);
+  background: var(--negative-soft);
+  color: var(--negative);
+  border-color: var(--negative);
 }
 
 .btn-small {
   min-block-size: 2.25rem;
   padding: var(--space-1) var(--space-4);
-  font-size: 0.875rem;
+  font-size: var(--text-small);
 }
 
 a.link {
@@ -199,11 +201,8 @@ a.link {
 
 /* ---- fields ------------------------------------------------------------------------------ */
 
-:root {
-  /* Control borders must reach 3:1 against the ground; --color-divider is a decorative hairline
-     and does not. Derived from the text colour so it holds in both themes. */
-  --field-border: color-mix(in srgb, var(--color-text) 58%, var(--color-bg));
-}
+/* Control borders must reach 3:1 against the ground; --line is a decorative hairline and does
+   not. --field-border is --line-strong (styles/tokens.css, compatibility block). */
 
 .field {
   display: flex;
@@ -227,7 +226,7 @@ a.link {
   margin: 0;
   font-size: 0.875rem;
   font-weight: 600;
-  color: var(--color-accent-text);
+  color: var(--negative);
 }
 
 .input {
@@ -236,10 +235,10 @@ a.link {
   padding: var(--space-2) var(--space-4);
   font: inherit;
   color: var(--color-text);
-  caret-color: var(--color-accent);
+  caret-color: var(--brand);
   background: var(--color-bg);
   border: 1px solid var(--field-border);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
 }
 
 .input:hover:not(:disabled) {
@@ -247,12 +246,12 @@ a.link {
 }
 
 .input:focus-visible {
-  border-color: var(--color-accent);
+  border-color: var(--focus);
 }
 
 .input[aria-invalid='true'] {
   border-width: 2px;
-  border-color: var(--color-accent-text);
+  border-color: var(--negative);
 }
 
 .input:disabled,
@@ -332,7 +331,7 @@ select.input {
   padding-block: var(--space-1);
   padding-inline: var(--space-3);
   border: 1px solid var(--field-border);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   cursor: pointer;
 }
 
@@ -349,13 +348,20 @@ select.input {
 
 /* ---- alerts ------------------------------------------------------------------------------ */
 
+/* A note is --info; an error (role="alert") is --negative; a confirmation is --positive. Each
+   says what it is in words too: the colour is never the only cue. */
 .alert {
   padding: var(--space-3) var(--space-4);
   border-radius: var(--radius-md);
-  border: 1px solid var(--color-accent);
+  border: 1px solid var(--info);
   border-inline-start-width: 6px;
-  background: color-mix(in srgb, var(--color-accent) 14%, var(--color-bg));
+  background: var(--info-soft);
   color: var(--color-text);
+}
+
+.alert[role='alert'] {
+  border-color: var(--negative);
+  background: var(--negative-soft);
 }
 
 .alert-title {
@@ -368,8 +374,8 @@ select.input {
 }
 
 .alert-success {
-  border-color: var(--color-accent-2);
-  background: color-mix(in srgb, var(--color-accent-2) 18%, var(--color-bg));
+  border-color: var(--positive);
+  background: var(--positive-soft);
 }
 
 /* The join-time disclosure (ADR-0026). It is body text in the flow, not small print: full size,
@@ -413,6 +419,12 @@ select.input {
 .tag-neutral {
   border-color: var(--field-border);
   color: var(--color-muted);
+}
+
+/* Overdue, and anything else that is a negative: never the olive that means "done". */
+.tag-negative {
+  border-color: var(--negative);
+  color: var(--negative);
 }
 
 /* ---- list rows --------------------------------------------------------------------------- */
@@ -482,15 +494,15 @@ dialog.dialog {
   border-radius: var(--radius-lg);
   background: var(--color-surface);
   color: var(--color-text);
-  box-shadow: var(--shadow-lg);
+  box-shadow: var(--ring-card), var(--shadow-3);
 }
 
 dialog.dialog::backdrop {
-  background: color-mix(in srgb, var(--color-neutral-900) 55%, transparent);
+  background: var(--scrim);
 }
 
 .dialog-title {
-  font-size: 1.5rem;
+  font-size: var(--text-title);
   margin-block-end: var(--space-3);
 }
 
@@ -561,7 +573,7 @@ dialog.dialog::backdrop {
   padding: var(--space-2) var(--space-4);
   background: var(--color-primary);
   color: var(--color-on-primary);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   transform: translateY(-300%);
 }
 

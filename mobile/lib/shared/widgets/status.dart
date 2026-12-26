@@ -57,7 +57,9 @@ class NoticeBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    final edge = success ? c.accent2 : c.accent;
+    // The web's .alert: a notice is info, a confirmation positive, each on its own soft ground.
+    final edge = success ? c.positive : c.info;
+    final ground = success ? c.positiveSoft : c.infoSoft;
     return Semantics(
       liveRegion: true,
       container: true,
@@ -68,7 +70,7 @@ class NoticeBanner extends StatelessWidget {
           vertical: SpaceTokens.s3,
         ),
         decoration: BoxDecoration(
-          color: Color.alphaBlend(edge.withAlpha(36), c.bg),
+          color: ground,
           borderRadius: BorderRadius.circular(RadiusTokens.md),
           border: BorderDirectional(
             start: BorderSide(color: edge, width: 6),
@@ -222,7 +224,7 @@ class TrustedThroughNote extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(lead, style: missing ? strong?.copyWith(color: c.accentText) : quiet),
+        Text(lead, style: missing ? strong?.copyWith(color: c.warning) : quiet),
         const SizedBox(height: SpaceTokens.s1),
         Text.rich(
           TextSpan(
@@ -292,8 +294,8 @@ Future<bool> confirmAction(
         if (destructive)
           OutlinedButton(
             style: OutlinedButton.styleFrom(
-              foregroundColor: dialogContext.colors.accentText,
-              side: BorderSide(color: dialogContext.colors.accentText),
+              foregroundColor: dialogContext.colors.negative,
+              side: BorderSide(color: dialogContext.colors.negative),
             ),
             onPressed: () => Navigator.of(dialogContext).pop(true),
             child: Text(action),

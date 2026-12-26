@@ -1487,8 +1487,8 @@ picker (previous / next) that every block follows at once:
    is correct, and is the thing people misread. It comes from
    `GET /api/periods/{period}/summary` rather than from adding the other blocks up, so the
    headline cannot disagree with them. **It is rendered negative when it is negative** — never
-   clamped — and a negative figure is coloured with `--color-accent-text`, because the olive
-   accent reads as success.
+   clamped — and a negative figure is coloured with `--negative` (`--color-accent-text` before
+   0.9.0), because the olive brand reads as success.
 2. **Income** — sources and the month's total. A source shows what arrives each time (a range for
    hourly pay), the month's figure, and **one row per paycheck**: a fortnightly wage lands two or
    three times, and that is the month the household has rather than a figure averaged flat. Each

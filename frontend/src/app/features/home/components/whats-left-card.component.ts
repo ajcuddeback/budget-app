@@ -68,7 +68,7 @@ import { PeriodSummary, isNegative } from '../../bills/data/bills.models';
 
     /* The olive accent reads as success, so being short uses the token .btn-danger does. */
     .headline.is-short .headline-amount {
-      color: var(--color-accent-text);
+      color: var(--negative);
     }
 
     @media (max-width: 40rem) {

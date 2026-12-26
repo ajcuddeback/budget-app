@@ -149,8 +149,8 @@
   cursor: not-allowed;
 }
 
-/* Delete is set apart by a rule and drawn in the accent, as .btn-danger is everywhere else: the
-   palette has no red, and the word says what it does. */
+/* Delete is set apart by a rule and drawn in --negative, as .btn-danger is everywhere else, and
+   the word says what it does. */
 .row-menu-danger {
   margin-block-start: var(--space-1);
   padding-block-start: var(--space-1);
@@ -158,11 +158,11 @@
 }
 
 .row-menu-item.is-danger {
-  color: var(--color-accent-text);
+  color: var(--negative);
   font-weight: 600;
 }
 
 .row-menu-item.is-danger:hover:not(:disabled) {
-  color: var(--color-accent-text-hover);
-  background: color-mix(in srgb, var(--color-accent) 14%, transparent);
+  color: var(--negative);
+  background: var(--negative-soft);
 }

@@ -205,7 +205,7 @@ class _GoalRow extends StatelessWidget {
               alignment: AlignmentDirectional.centerStart,
               child: TextButton(
                 onPressed: () => context.go('/more/goals/${Uri.encodeComponent(goal.id)}'),
-                // The web's "Open →" — but the bundled Figtree has no U+2192 (it drew as a box),
+                // The web's "Open →" — but the bundled Nunito has no U+2192 (it drew as a box),
                 // so the phone says "Open ›", and names the goal to a screen reader.
                 child: Semantics(
                   label: l.goals_openNamed(goal.name),

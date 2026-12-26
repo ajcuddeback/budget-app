@@ -271,11 +271,11 @@ Future<T?> showRowActions<T>(
               enabled: online,
               leading: Icon(
                 action.icon,
-                color: action.danger ? sheetContext.colors.accentText : null,
+                color: action.danger ? sheetContext.colors.negative : null,
               ),
               title: Text(
                 action.label,
-                style: action.danger ? TextStyle(color: sheetContext.colors.accentText) : null,
+                style: action.danger ? TextStyle(color: sheetContext.colors.negative) : null,
               ),
               onTap: () => Navigator.of(sheetContext).pop(action.value),
             ),

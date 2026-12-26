@@ -29,7 +29,7 @@ String rowCategory(BuildContext context, Transaction t, {bool waiting = false}) 
   if (name == null && waiting) return l.bank_pairs_waiting;
   if (name == null) return l.transactions_needsCategory;
   final parent = t.categoryParentName;
-  // "›", not the web's "→": the bundled Figtree has no U+2192, and "›" mirrors in RTL.
+  // "›", not the web's "→": the bundled Nunito has no U+2192, and "›" mirrors in RTL.
   return parent == null ? name : l.transactions_categoryTrail(parent, name);
 }
 
@@ -131,7 +131,7 @@ class LedgerRow extends StatelessWidget {
                   : (t.payeeName?.characters.first.toUpperCase() ?? '·'),
               style: typeface(
                 size: 14,
-                heading: true,
+                weight: WeightTokens.bold,
                 color: incoming ? palette.onAvatarIncoming : palette.onAvatar,
               ),
             ),

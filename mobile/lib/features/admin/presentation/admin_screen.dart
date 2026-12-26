@@ -918,7 +918,7 @@ class _AdminScreenState extends ConsumerState<AdminScreen> {
               child: Sentence(
                 warning,
                 style: Theme.of(context).textTheme.bodySmall
-                    ?.copyWith(color: context.colors.accentText),
+                    ?.copyWith(color: context.colors.warning),
               ),
             ),
         if (error != null)

@@ -207,7 +207,7 @@ class _Disclosure extends StatelessWidget {
     return Container(
       padding: const EdgeInsetsDirectional.all(SpaceTokens.s4),
       decoration: BoxDecoration(
-        color: Color.alphaBlend(c.accent.withAlpha(36), c.bg),
+        color: Color.alphaBlend(c.brand.withAlpha(36), c.bg),
         borderRadius: BorderRadius.circular(RadiusTokens.md),
         border: Border.all(color: c.accentText, width: 2),
       ),

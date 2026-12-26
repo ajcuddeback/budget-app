@@ -498,7 +498,7 @@ class _DetailBody extends ConsumerWidget {
                 Text(
                   context.message(balanceLabelKey(debt)),
                   style: text.bodyMedium?.copyWith(
-                    color: debt.estimated ? c.accentText : c.muted,
+                    color: debt.estimated ? c.warning : c.muted,
                     fontStyle: debt.estimated ? FontStyle.italic : null,
                   ),
                 ),

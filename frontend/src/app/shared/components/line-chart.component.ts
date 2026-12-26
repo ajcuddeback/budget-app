@@ -56,7 +56,7 @@ export interface ChartSeries {
    * greyscale (WCAG 1.4.1). Absent, the debt plan's colours apply.
    *
    * The colour itself is the page's: `--chart-tone-accent` and `--chart-tone-accent-2`, falling
-   * back to the accent roles, so a page can step a tone for contrast or for dark mode without this
+   * back to the chart roles (`--chart-2`, `--chart-1`), so a page can step a tone for contrast or for dark mode without this
    * component knowing why.
    */
   readonly tone?: 'accent' | 'accent-2';
@@ -478,11 +478,11 @@ const COINCIDENT_TOLERANCE = 0.005;
     /* A peer's colour. After .is-compared, at the same specificity, so it replaces the colour and
        keeps the dash and the weight. */
     .chart-line.tone-accent {
-      stroke: var(--chart-tone-accent, var(--color-accent));
+      stroke: var(--chart-tone-accent, var(--chart-2));
     }
 
     .chart-line.tone-accent-2 {
-      stroke: var(--chart-tone-accent-2, var(--color-accent-2));
+      stroke: var(--chart-tone-accent-2, var(--chart-1));
     }
 
     .chart-mark {
@@ -581,11 +581,11 @@ const COINCIDENT_TOLERANCE = 0.005;
     }
 
     .chart-swatch.tone-accent {
-      border-color: var(--chart-tone-accent, var(--color-accent));
+      border-color: var(--chart-tone-accent, var(--chart-2));
     }
 
     .chart-swatch.tone-accent-2 {
-      border-color: var(--chart-tone-accent-2, var(--color-accent-2));
+      border-color: var(--chart-tone-accent-2, var(--chart-1));
     }
 
     /* Prose where the picture would have been, not an empty box with an axis around it. */

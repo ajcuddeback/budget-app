@@ -299,7 +299,7 @@
 }
 
 .is-estimated {
-  color: var(--color-accent-text);
+  color: var(--warning);
 }
 
 .ladder {

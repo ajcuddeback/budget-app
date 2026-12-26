@@ -8,37 +8,16 @@
 /* ---- the page's own colour roles ---------------------------------------------------------- */
 
 /*
- * Roles, not new colours: every value is a ramp step from the token sheet.
- *
- * The chart strokes. The canvas draws income in accent-2-500 and spending in the accent. On the
- * light card surface those measure about 2.1:1 and 2.7:1, under the 3:1 WCAG 1.4.11 asks of a
- * graphic, so light mode steps each to its 600 tint (about 3.1:1 and 3.4:1). Dark mode takes the
- * 400 tints, as every accent does there. docs/features/reporting.md records the step.
- *
- * "Down" is accent-2-700 on a light ground, as the canvas has it, and a light step on a dark one,
- * for the reason --color-accent-text exists.
+ * Roles, never ramp steps (tools/token-roles-check.sh). Income is --chart-1 (olive) and spending
+ * --chart-2 (apricot), each 3:1 or better on --surface in both themes (WCAG 1.4.11); the roles
+ * step up for the dark ground themselves, so this sheet needs no dark block. "Down" and "kept" are
+ * --positive. Insights is rebuilt in phase 6 of docs/plans/redesign-a.md.
  */
 :host {
-  --chart-tone-accent-2: var(--color-accent-2-600);
-  --chart-tone-accent: var(--color-accent-600);
-  --insights-down: var(--color-accent-2-700);
-  --insights-kept: var(--color-accent-2-700);
-}
-
-:host-context([data-theme='dark']) {
-  --chart-tone-accent-2: var(--color-accent-2-400);
-  --chart-tone-accent: var(--color-accent-400);
-  --insights-down: var(--color-accent-2-300);
-  --insights-kept: var(--color-accent-2-300);
-}
-
-@media (prefers-color-scheme: dark) {
-  :host-context(html:not([data-theme='light'])) {
-    --chart-tone-accent-2: var(--color-accent-2-400);
-    --chart-tone-accent: var(--color-accent-400);
-    --insights-down: var(--color-accent-2-300);
-    --insights-kept: var(--color-accent-2-300);
-  }
+  --chart-tone-accent-2: var(--chart-1);
+  --chart-tone-accent: var(--chart-2);
+  --insights-down: var(--positive);
+  --insights-kept: var(--positive);
 }
 
 /* ---- layout ------------------------------------------------------------------------------- */
@@ -211,28 +190,28 @@
 }
 
 .tone-s1 {
-  background: var(--color-accent);
+  background: var(--chart-1);
 }
 
 .tone-s2 {
-  background: var(--color-accent-500);
+  background: var(--chart-2);
 }
 
 .tone-s3 {
-  background: var(--color-accent-2-500);
+  background: var(--chart-3);
 }
 
 .tone-s4 {
-  background: var(--color-accent-2-400);
+  background: var(--jar-fill);
 }
 
 .tone-s5 {
-  background: var(--color-neutral-500);
+  background: var(--line-strong);
 }
 
 .tone-s6,
 .tone-rest {
-  background: var(--color-neutral-300);
+  background: var(--ink-3);
 }
 
 .categories,
@@ -285,7 +264,7 @@
 /* The canvas's colours for a rise and a fall, beside the word that says which, so neither relies
    on colour. */
 .change.is-up {
-  color: var(--color-accent-text);
+  color: var(--accent-ink);
   font-weight: 600;
 }
 

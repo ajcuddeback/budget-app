@@ -465,7 +465,7 @@ drives the real API as the phone does and writes
 | Public writes | — | **Setup and accepting an invitation send the double-submit CSRF pair**, read from the `XSRF-TOKEN` cookie of a fresh `GET /api/setup/status` (`csrfForPublicWrite`) | Those two routes are public but CSRF-protected for the web. The phone has no cookie jar; it sends the pair it was just given and keeps nothing |
 | Session-ended notice | *"Your session ended. Sign in again."* | The web's `login.notice.expired`: *"Your session ended. Sign in again to continue."* | A mobile key may not fork a web text (the generator refuses) |
 | Signed out | — | A signed-out phone lands on **Connect** (its server shown, sign-in one tap away); only an ended session lands on **Sign in** with the notice | Setup and Join are reached from Connect too |
-| Type scale | Tokens from `design/` | **Constants in the token generator** (`TypeScaleTokens`) | The web's token sheet has no type-scale variables; the sizes are written once, in the generator, not in widgets |
+| Type scale | Tokens from `design/` | **Generated** (`TypeScaleTokens`, `WeightTokens`, `LeadingTokens`), at the phone's breakpoint | From 0.9.0 the sheet carries a scale (`--text-*`, direction A); before, the sizes were constants in the generator |
 | Fixture order | — | Same-date ledger rows keep the committed file's order; a regeneration that differs only by such a flip writes nothing | The API orders same-date rows by random id, so goldens drawn from the file would churn on every regeneration |
 | Revoking another device | "the screens that depend on it refresh" | Re-reads **only the devices list** | No household data changed |
 | Category path separator | The web's `transactions.categoryPath`, *"{parent} → {name}"* | Mobile strings **`transactions.categoryTrail`** and **`transfers.accountsTrail`** with **"›"** | The bundled Figtree has no U+2192, so the arrow drew as a box. "›" is in the font and mirrors in RTL |
@@ -1105,8 +1105,9 @@ and error for each.
   `router.dart` is unchanged.
 - **Answers, start and discard re-read the check-in only.** Completion bumps `dataRevision` (it
   changes the budget); a draft answer changes nothing elsewhere until then, as on the web.
-- **Two strings are phone-only** because Figtree has no glyph for the web's "→" and "≈":
-  `checkIn.next.perDayPhone` and `checkIn.choice.goalMovesPhone`. Also phone-only:
+- **Two strings are phone-only** because the bundled body face (Nunito; Figtree before 0.9.0) has
+  no glyph for the web's "→" and "≈": `checkIn.next.perDayPhone` and
+  `checkIn.choice.goalMovesPhone`. Also phone-only:
   `checkIn.backToCurrent`, `insights.monthRange`, `insights.shareFailed` (an export that could not
   be shared is the phone's failure, not the server's), `import.chooseFile`,
   `import.readFailedPhone` and `import.kilobytes`.

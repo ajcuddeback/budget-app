@@ -586,14 +586,15 @@ final class InsightWords {
   }
 }
 
-/// The proportion bar's segment tokens, in the web's order; the seventh is every row after.
+/// The proportion bar's segment roles, in the web's order (.tone-s1 to .tone-s6); the sixth is
+/// every row after. Roles, so each steps for the dark ground by itself.
 Color segmentTone(BuildContext context, int index) => switch (index) {
-  0 => context.colors.accent,
-  1 => RampTokens.accent500,
-  2 => RampTokens.accent2500,
-  3 => RampTokens.accent2400,
-  4 => RampTokens.neutral500,
-  _ => RampTokens.neutral300,
+  0 => context.colors.chart1,
+  1 => context.colors.chart2,
+  2 => context.colors.chart3,
+  3 => context.colors.jarFill,
+  4 => context.colors.lineStrong,
+  _ => context.colors.ink3,
 };
 
 /// The share of a row as a whole number of ten-thousandths, for a flex factor: decided in
@@ -771,7 +772,6 @@ class _Legend extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final dark = Theme.of(context).brightness == Brightness.dark;
     Widget key(String label, Color colour, {required bool dashed}) => Row(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -789,17 +789,8 @@ class _Legend extends StatelessWidget {
     return Wrap(
       spacing: SpaceTokens.s4,
       children: [
-        key(
-          l.insights_legend_income,
-          dark ? RampTokens.accent2400 : RampTokens.accent2600,
-          dashed: false,
-        ),
-        if (!coincident)
-          key(
-            l.insights_legend_spending,
-            dark ? RampTokens.accent400 : RampTokens.accent600,
-            dashed: true,
-          ),
+        key(l.insights_legend_income, context.colors.chart1, dashed: false),
+        if (!coincident) key(l.insights_legend_spending, context.colors.chart2, dashed: true),
       ],
     );
   }

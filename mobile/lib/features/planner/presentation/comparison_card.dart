@@ -189,8 +189,8 @@ class FigureBlock extends StatelessWidget {
     final direction = directionOf(difference);
     final said = differenceSaid(l, difference, currency, context.localeName, isLeft: isLeft);
     final edge = switch (direction) {
-      Direction.more => moreIsGood ? colors.accent2 : colors.accent,
-      Direction.less => moreIsGood ? colors.accent : colors.accent2,
+      Direction.more => moreIsGood ? colors.positive : colors.warning,
+      Direction.less => moreIsGood ? colors.warning : colors.positive,
       Direction.same => colors.divider,
     };
     Widget amount(String wire, {bool strong = false}) => AmountText(

@@ -72,9 +72,9 @@ class Tag extends StatelessWidget {
         vertical: SpaceTokens.s1 / 2,
       ),
       decoration: BoxDecoration(
-        color: strong ? Color.alphaBlend(c.accent.withAlpha(36), c.card) : c.surface,
+        color: strong ? Color.alphaBlend(c.brand.withAlpha(36), c.card) : c.surface,
         borderRadius: BorderRadius.circular(RadiusTokens.sm),
-        border: Border.all(color: strong ? c.accent : c.divider),
+        border: Border.all(color: strong ? c.brand : c.divider),
       ),
       child: Text(text, style: Theme.of(context).textTheme.labelMedium?.copyWith(color: c.text)),
     );

@@ -56,7 +56,7 @@ interface Row {
             </div>
             <div class="cluster figure">
               @if (row.overdue) {
-                <span class="tag">{{ 'bills.overdue' | t }}</span>
+                <span class="tag tag-negative">{{ 'bills.overdue' | t }}</span>
               }
               <span class="amount">{{ row.amount | money: row.currency }}</span>
             </div>

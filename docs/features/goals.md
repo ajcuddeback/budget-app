@@ -554,8 +554,8 @@ goes through the i18n formatters.
   computed in exact `bigint` minor units. The bar is `aria-hidden`, and the *saved of target* text
   is its accessible equivalent. It is deliberately not a `<meter>`, whose `value` would need the
   amount itself as a JS number. Over 100% fills the bar and the text says the real figure. A
-  negative `saved` shows an empty bar and the negative figure, coloured with `--color-accent-text`
-  as a negative `left` is.
+  negative `saved` shows an empty bar and the negative figure, coloured with `--negative`
+  (`--color-accent-text` before 0.9.0) as a negative `left` is.
 - **Cards, dialogs and the empty state** follow the patterns Bills & Income and `/debt-plan` already
   use: the card surface, the native `<dialog>` with trapped and restored focus and `aria-labelledby`,
   and amounts as `type="text"` with `inputmode="decimal"`, never `type="number"`.

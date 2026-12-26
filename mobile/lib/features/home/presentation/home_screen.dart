@@ -536,7 +536,7 @@ class _SpendingRow extends StatelessWidget {
                           top: 0,
                           bottom: 0,
                           width: width,
-                          child: ColoredBox(key: const Key('spending-bar'), color: c.accent),
+                          child: ColoredBox(key: const Key('spending-bar'), color: c.brand),
                         ),
                       ],
                     );
@@ -635,7 +635,7 @@ class _DueRow extends StatelessWidget {
       ],
       end: [
         AmountText(row.bill.money(o.expectedAmount)),
-        if (o.overdue) Tag(l.bills_overdueLabel, strong: true),
+        if (o.overdue) Tag(l.bills_overdueLabel, negative: true),
       ],
     );
   }
@@ -704,7 +704,7 @@ class _EnvelopesCard extends ConsumerWidget {
                             ),
                       textDirection: context.amountDirection,
                       style: text.bodyMedium?.copyWith(
-                        color: e.overspent ? context.colors.accentText : null,
+                        color: e.overspent ? context.colors.negative : null,
                         fontFeatures: const [FontFeature.tabularFigures()],
                       ),
                     ),

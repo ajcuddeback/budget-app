@@ -294,7 +294,7 @@ class _GoalDetailScreenState extends ConsumerState<GoalDetailScreen> {
                         ? Tag(l.goals_archivedTag)
                         : g.reached
                         ? Tag(l.goals_reachedTag, strong: true)
-                        : Tag(l.goals_overdueTag, strong: true),
+                        : Tag(l.goals_overdueTag, negative: true),
                   ),
                 ),
               if (canWrite)
@@ -460,7 +460,7 @@ class _GoalDetailScreenState extends ConsumerState<GoalDetailScreen> {
                             if (canWrite)
                               IconButton(
                                 tooltip: '${l.goals_detail_remove} ${context.date(row.date)}',
-                                icon: Icon(Icons.delete_outline, color: c.accentText),
+                                icon: Icon(Icons.delete_outline, color: c.negative),
                                 onPressed: _busy ? null : () => _remove(g, row),
                               ),
                           ],
@@ -510,8 +510,8 @@ class _GoalDetailScreenState extends ConsumerState<GoalDetailScreen> {
                         ),
                       OutlinedButton(
                         style: OutlinedButton.styleFrom(
-                          foregroundColor: c.accentText,
-                          side: BorderSide(color: c.accentText),
+                          foregroundColor: c.negative,
+                          side: BorderSide(color: c.negative),
                         ),
                         onPressed: _busy ? null : () => _delete(g),
                         child: Text(l.goals_delete_action),

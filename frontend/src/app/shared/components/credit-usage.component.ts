@@ -81,7 +81,7 @@ import { CreditUsage, overLimit, percentRatio, usageLevel } from '../credit-usag
     }
 
     .usage-available.is-over {
-      color: var(--color-accent-text);
+      color: var(--negative);
       font-weight: 600;
     }
 
@@ -104,11 +104,11 @@ import { CreditUsage, overLimit, percentRatio, usageLevel } from '../credit-usag
     }
 
     .usage-bar[data-level='WARNING'] .usage-bar-fill {
-      background: var(--color-accent);
+      background: var(--warning);
     }
 
     .usage-bar[data-level='HIGH'] .usage-bar-fill {
-      background: var(--color-accent-text);
+      background: var(--negative);
     }
 
     .usage-note {

@@ -360,7 +360,7 @@ class _BankScreenState extends ConsumerState<BankScreen> {
               padding: const EdgeInsetsDirectional.only(top: SpaceTokens.s2),
               child: Sentence(
                 context.message('bank.flag.$flag'),
-                style: text.bodySmall?.copyWith(color: context.colors.accentText),
+                style: text.bodySmall?.copyWith(color: context.colors.warning),
               ),
             ),
           if (link.unreadableRows > 0) ...[
@@ -399,7 +399,7 @@ class _BankScreenState extends ConsumerState<BankScreen> {
               padding: const EdgeInsetsDirectional.only(top: SpaceTokens.s2),
               child: Sentence(
                 context.message('bank.investment.flag.$flag'),
-                style: text.bodySmall?.copyWith(color: context.colors.accentText),
+                style: text.bodySmall?.copyWith(color: context.colors.warning),
               ),
             ),
           if (link.holdingsSkipped > 0)
@@ -435,7 +435,7 @@ class _BankScreenState extends ConsumerState<BankScreen> {
               padding: const EdgeInsetsDirectional.only(top: SpaceTokens.s2),
               child: Sentence(
                 context.message('bank.loan.flag.$flag'),
-                style: text.bodySmall?.copyWith(color: context.colors.accentText),
+                style: text.bodySmall?.copyWith(color: context.colors.warning),
               ),
             ),
         ],
@@ -470,7 +470,7 @@ class _BankScreenState extends ConsumerState<BankScreen> {
                 ),
               if (owner)
                 OutlinedButton(
-                  style: OutlinedButton.styleFrom(foregroundColor: context.colors.accentText),
+                  style: OutlinedButton.styleFrom(foregroundColor: context.colors.negative),
                   onPressed: enabled ? () => _disconnect(c) : null,
                   child: Text(l.bank_disconnect),
                 ),

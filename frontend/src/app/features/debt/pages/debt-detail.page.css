@@ -88,7 +88,7 @@
 /* An estimate is marked by the word beneath it as well as by the colour — colour alone says
    nothing to a screen reader, and this figure is the one the app invented. */
 .headline.is-estimated .headline-amount {
-  color: var(--color-accent-text);
+  color: var(--warning);
 }
 
 .progress {

@@ -830,7 +830,7 @@
                     <span class="occurrence-status">
                       <span class="tag tag-neutral">{{ statusKey(occurrence.status) | t }}</span>
                       @if (occurrence.overdue) {
-                        <span class="tag">{{ 'bills.overdue' | t }}</span>
+                        <span class="tag tag-negative">{{ 'bills.overdue' | t }}</span>
                       }
                       @if (occurrence.surprising) {
                         <span class="tag">{{ 'bills.surprising' | t }}</span>

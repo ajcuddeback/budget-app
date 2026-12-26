@@ -461,7 +461,7 @@ class _SplitEditorState extends State<_SplitEditor> {
                   : l.import_card_remaining(context.money(summary.remaining)),
               style: text.bodyMedium?.copyWith(
                 fontWeight: FontWeight.w600,
-                color: summary.exact ? null : context.colors.accentText,
+                color: summary.exact ? null : context.colors.warning,
               ),
             ),
           ),

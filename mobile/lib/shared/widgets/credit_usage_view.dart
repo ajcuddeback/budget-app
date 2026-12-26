@@ -49,8 +49,8 @@ class CreditUsageView extends StatelessWidget {
         amountFraction(usage.owed.amount.toString(), usage.creditLimit.amount.toString()) ?? 0;
     final filled = fraction <= 0 ? 0.0 : (fraction > 1 ? 1.0 : fraction);
     final fill = switch (usage.level) {
-      UsageLevel.warning => c.accent,
-      UsageLevel.high => c.accentText,
+      UsageLevel.warning => c.warning,
+      UsageLevel.high => c.negative,
       _ => c.accent2,
     };
     final available = usage.overLimit
@@ -77,7 +77,7 @@ class CreditUsageView extends StatelessWidget {
               available,
               textDirection: context.amountDirection,
               style: (compact ? text.bodySmall : text.bodyMedium)?.copyWith(
-                color: usage.overLimit ? c.accentText : (compact ? c.muted : null),
+                color: usage.overLimit ? c.negative : (compact ? c.muted : null),
                 fontWeight: usage.overLimit ? FontWeight.w600 : null,
                 fontFeatures: const [FontFeature.tabularFigures()],
               ),
@@ -128,12 +128,12 @@ class CreditUsageView extends StatelessWidget {
     if (usage.level == UsageLevel.note) {
       return Text(said, style: text.bodySmall?.copyWith(color: c.muted));
     }
-    // A warning is the web's alert: a bordered block tinted with the accent.
+    // A warning is a bordered block on the warning's own soft ground.
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: Color.alphaBlend(c.accent.withValues(alpha: 0.14), c.bg),
+        color: c.warningSoft,
         borderRadius: BorderRadius.circular(RadiusTokens.md),
-        border: Border.all(color: c.accent),
+        border: Border.all(color: c.warning),
       ),
       child: Padding(
         padding: const EdgeInsetsDirectional.symmetric(

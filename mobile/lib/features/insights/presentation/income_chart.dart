@@ -35,7 +35,7 @@ bool coincident(List<MonthFigures> months) =>
 
 /// Income and spending by month, as two peer lines: **income heavier and solid, spending lighter
 /// and dashed**, so they are told apart by weight and dash and never by colour alone (WCAG 1.4.1).
-/// Light mode strokes are the 600 steps and dark the 400 tints, as the web measured them.
+/// The strokes are the web's chart roles, --chart-1 and --chart-2, 3:1 or better on both grounds.
 class IncomeChart extends StatelessWidget {
   const IncomeChart({required this.months, required this.label, super.key});
 
@@ -46,7 +46,6 @@ class IncomeChart extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final dark = Theme.of(context).brightness == Brightness.dark;
     final top = chartTop(months);
     final one = coincident(months);
     return Semantics(
@@ -60,8 +59,8 @@ class IncomeChart extends StatelessWidget {
             painter: _ChartPainter(
               income: [for (final m in months) heightRatio(m.income, top)],
               spending: one ? const [] : [for (final m in months) heightRatio(m.spending, top)],
-              incomeColour: dark ? RampTokens.accent2400 : RampTokens.accent2600,
-              spendingColour: dark ? RampTokens.accent400 : RampTokens.accent600,
+              incomeColour: context.colors.chart1,
+              spendingColour: context.colors.chart2,
               baseline: context.colors.divider,
             ),
           ),

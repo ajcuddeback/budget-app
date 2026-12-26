@@ -57,7 +57,7 @@ td.num:not(.diff) {
 
 /* A negative What's left is shown negative, in the accent text colour, as on Budget. */
 .negative {
-  color: var(--color-accent-text);
+  color: var(--negative);
 }
 
 /* A difference is highlighted by a tinted ground and a bar on its edge as well as by its words and
@@ -68,14 +68,14 @@ td.num:not(.diff) {
 }
 
 .diff.tone-good {
-  background: color-mix(in srgb, var(--color-accent-2) 16%, transparent);
-  border-inline-end: 3px solid var(--color-accent-2);
+  background: var(--positive-soft);
+  border-inline-end: 3px solid var(--positive);
   font-weight: 600;
 }
 
 .diff.tone-worse {
-  background: color-mix(in srgb, var(--color-accent) 14%, transparent);
-  border-inline-end: 3px solid var(--color-accent);
+  background: var(--warning-soft);
+  border-inline-end: 3px solid var(--warning);
   font-weight: 600;
 }
 

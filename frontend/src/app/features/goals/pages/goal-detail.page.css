@@ -68,7 +68,7 @@
 /* A withdrawal is said in words as well as with the colour: colour alone tells a screen reader
    nothing. The colour is the one a negative "left" uses. */
 .amount.is-negative {
-  color: var(--color-accent-text);
+  color: var(--negative);
 }
 
 .note {

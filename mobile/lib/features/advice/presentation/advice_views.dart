@@ -97,7 +97,7 @@ class _Bullet extends StatelessWidget {
             Sentence(
               under,
               style: flag
-                  ? theme.bodyMedium?.copyWith(color: c.accentText, fontWeight: FontWeight.w600)
+                  ? theme.bodyMedium?.copyWith(color: c.negative, fontWeight: FontWeight.w600)
                   : theme.bodySmall?.copyWith(color: c.muted),
             ),
         ],

@@ -65,8 +65,8 @@
 
 /* A run worth a look, drawn as the destructive button is: the palette has no red to lean on. */
 .tag-bad {
-  border-color: var(--color-accent-text);
-  color: var(--color-accent-text);
+  border-color: var(--negative);
+  color: var(--negative);
 }
 
 /* A figure or a result belongs beside its label at every width. The shared .row wraps its
@@ -95,5 +95,5 @@
 
 /* A key the stored connections need, or a key file left unused (ADR-0077). */
 .key-warning {
-  color: var(--color-accent-text);
+  color: var(--warning);
 }
