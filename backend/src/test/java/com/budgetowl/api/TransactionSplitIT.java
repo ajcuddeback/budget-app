@@ -824,6 +824,7 @@ class TransactionSplitIT extends ApiTestBase {
 
     @Test
     void no_line_amount_or_tag_name_reaches_a_log_even_at_debug() {
+        captured.list = new java.util.concurrent.CopyOnWriteArrayList<>();
         captured.start();
         root.setLevel(Level.DEBUG);
         root.addAppender(captured);

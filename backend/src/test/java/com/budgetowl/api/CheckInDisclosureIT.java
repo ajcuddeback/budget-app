@@ -172,6 +172,7 @@ class CheckInDisclosureIT extends CheckInTestBase {
     }
 
     private void capture(Level level) {
+        captured.list = new java.util.concurrent.CopyOnWriteArrayList<>();
         captured.start();
         root.setLevel(level);
         ours.setLevel(level);

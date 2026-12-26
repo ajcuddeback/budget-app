@@ -1,4 +1,4 @@
-# Integration test classes and Playwright tests that may run with every test skipped, one per line,
+# Integration test classes, phone test files and Playwright tests that may run with every test skipped, one per line,
 # exactly as tools/ci/shards.mjs check names them. Each one needs a reason in the line above it.
 # A unit that skips everything ran nothing, so the aggregate jobs fail on it unless it is here.
 # Empty on purpose (#171): nothing in the suite skips everything today.

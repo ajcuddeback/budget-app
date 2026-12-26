@@ -123,8 +123,9 @@ rm -rf "$UI_OUT_DIR"; mkdir -p "$UI_OUT_DIR"
 # ---------------------------------------------------------------------- run
 # A shard runs whole spec files, balanced by their time in CI (tools/ci/shards.mjs pick ui), not
 # Playwright's --shard, which splits by count and left one shard taking twice another's time.
-# Playwright reads each file argument as a regular expression on the path: escaped and anchored, so
-# a file matches only itself. CI's UI validation job checks the shards ran every test exactly once.
+# Playwright reads each file argument as a regular expression on the absolute path: escaped, and
+# anchored on /tools/ui/specs/ and the end, so a file matches only itself (and shards.mjs refuses two
+# specs that differ only in case, as Playwright matches without case). CI's UI validation job checks the shards ran every test exactly once.
 FILES=()
 if [ -n "$SHARD" ]; then
   if ! picked=$(node "$ROOT/tools/ci/shards.mjs" pick ui "${SHARD%/*}" "${SHARD#*/}"); then
@@ -132,7 +133,7 @@ if [ -n "$SHARD" ]; then
   fi
   while IFS= read -r spec; do
     # shellcheck disable=SC2016 # the \& and $ are sed's, not the shell's
-    FILES+=("specs/$(printf '%s' "$spec" | sed 's/[.[\*^$()+?{|]/\\&/g')\$")
+    FILES+=("/tools/ui/specs/$(printf '%s' "$spec" | sed 's/[.[\*^$()+?{|]/\\&/g')\$")
   done <<< "$picked"
   echo "Shard $SHARD: ${#FILES[@]} spec files."
 fi

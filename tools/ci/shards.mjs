@@ -120,11 +120,20 @@ function mobileUnits() {
  */
 function uiUnits() {
   const base = path.join(ROOT, 'tools', 'ui', 'specs');
-  return walk(base)
+  const specs = walk(base)
     .filter((f) => f.endsWith('.spec.ts'))
     .map((f) => path.relative(base, f).split(path.sep).join('/'))
     .filter((f) => !f.startsWith('docs/'))
     .sort();
+  // Playwright matches each file argument case-insensitively, so two specs differing only in case
+  // would both run in one shard and break the exactly-once check. Refuse them here instead.
+  const seen = new Map();
+  for (const f of specs) {
+    const key = f.toLowerCase();
+    if (seen.has(key)) throw new Error(`spec files differ only in case: ${seen.get(key)} and ${f}`);
+    seen.set(key, f);
+  }
+  return specs;
 }
 
 function units(suite) {
@@ -233,14 +242,16 @@ function mobileEvidence(dir) {
       const at = event.suite.path.indexOf('/mobile/test/');
       const unit = at >= 0 ? event.suite.path.slice(at + '/mobile/'.length) : event.suite.path;
       suites.set(event.suite.id, unit);
-      ran.set(unit, ran.get(unit) ?? { tests: 0, failed: 0 });
+      ran.set(unit, ran.get(unit) ?? { tests: 0, failed: 0, skipped: 0 });
     } else if (event.type === 'testStart') {
       testSuite.set(event.test.id, event.test.suiteID);
     } else if (event.type === 'testDone' && !event.hidden) {
       const entry = ran.get(suites.get(testSuite.get(event.testID)));
       if (entry) {
         entry.tests += 1;
-        if (event.result !== 'success') entry.failed += 1;
+        // Flutter reports a `skip:` test as a success with skipped: true.
+        if (event.skipped === true) entry.skipped += 1;
+        else if (event.result !== 'success') entry.failed += 1;
       }
     } else if (event.type === 'done') {
       done = event.success === true;
@@ -586,13 +597,13 @@ function selfcheck() {
       else bad(`backend guard did not refuse ${name} (wanted "${expect}", got: ${problems.join('; ') || 'nothing'})`);
     }
 
-    const mobileShard = (name, files, { success = true, lcov = true } = {}) => {
+    const mobileShard = (name, files, { success = true, lcov = true, skipped = false } = {}) => {
       const dir = path.join(tmp, 'm', name);
       fs.mkdirSync(dir, { recursive: true });
       const lines = files.flatMap((f, i) => [
         JSON.stringify({ suite: { id: i, platform: 'vm', path: `/w/budget-app/mobile/${f}` }, type: 'suite' }),
         JSON.stringify({ test: { id: 100 + i, suiteID: i, name: 't' }, type: 'testStart', time: 1 }),
-        JSON.stringify({ testID: 100 + i, result: success ? 'success' : 'failure', hidden: false, type: 'testDone', time: 2 }),
+        JSON.stringify({ testID: 100 + i, result: success ? 'success' : 'failure', skipped, hidden: false, type: 'testDone', time: 2 }),
       ]);
       lines.push(JSON.stringify({ success, type: 'done', time: 3 }));
       fs.writeFileSync(path.join(dir, 'tests.json'), lines.join('\n') + '\n');
@@ -606,6 +617,7 @@ function selfcheck() {
       ['a file two shards ran', () => [mobileShard('s1', dart), mobileShard('s2', ['test/b_test.dart'])], 'ran in 2 shards'],
       ['a failed run', () => [mobileShard('s1', dart, { success: false })], 'successful finish'],
       ['a shard without lcov', () => [mobileShard('s1', dart, { lcov: false })], 'no lcov.info'],
+      ['a file that skipped every test', () => [mobileShard('s1', dart, { skipped: true })], 'skipped every test'],
     ];
     for (const [name, make, expect] of mobileCases) {
       fs.rmSync(path.join(tmp, 'm'), { recursive: true, force: true });
