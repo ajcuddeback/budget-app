@@ -32,13 +32,19 @@ import com.budgetowl.transaction.service.TransactionService;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.YearMonth;
+import java.util.AbstractSet;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.Currency;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -50,6 +56,8 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 /**
  * The payments recorded against a debt — the audit trail its balance is derived from.
@@ -712,7 +720,7 @@ public class DebtPaymentService {
                         .filter(found -> !found.recordedTransaction())
                         .flatMap(DebtPayment::transactionId)
                         .orElse(null);
-        java.util.Set<UUID> toLock = new java.util.HashSet<>();
+        Set<UUID> toLock = new HashSet<>();
         if (namedBefore != null) {
             toLock.add(namedBefore);
         }
@@ -733,11 +741,11 @@ public class DebtPaymentService {
                                                                                 household.id(),
                                                                                 read,
                                                                                 found)))));
-        java.util.Set<UUID> lockedRows = links.lockTransactionsInOrder(toLock, household.id());
+        Set<UUID> lockedRows = links.lockTransactionsInOrder(toLock, household.id());
         Debt debt = lock(debtId, household.id());
         DebtPayment payment = requirePayment(household.id(), debt.id(), paymentId);
         // The held dates it claims or may claim before the edit, read again under the debt's lock.
-        java.util.Set<LocalDate> heldBefore = datesHeldFor(household.id(), debt, payment);
+        Set<LocalDate> heldBefore = datesHeldFor(household.id(), debt, payment);
         requireHeldRowsLocked(household.id(), debt, heldBefore, lockedRows);
         if (!payment.recordedTransaction()
                 && !Objects.equals(payment.transactionId().orElse(null), namedBefore)) {
@@ -898,7 +906,7 @@ public class DebtPaymentService {
         if (!heldBefore.isEmpty()) {
             // A date, amount or planned-extra edit that leaves a held date it claimed, or may have,
             // releases it, as deleting the payment would (the review of 993b8a2f, N2).
-            java.util.Set<LocalDate> released = new java.util.HashSet<>(heldBefore);
+            Set<LocalDate> released = new HashSet<>(heldBefore);
             released.removeAll(datesHeldFor(household.id(), debt, saved));
             recordHeldBankPayments(actorId, household, debt, released, lockedRows);
         }
@@ -950,7 +958,7 @@ public class DebtPaymentService {
      * @throws ConflictException {@code stale-version}
      */
     private void requireDebtsUnchanged(UUID householdId, UUID transactionId) {
-        java.util.Set<UUID> held = HeldForRow.held(transactionId);
+        Set<UUID> held = HeldForRow.held(transactionId);
         boolean changed =
                 payments.findDatedBy(householdId, transactionId).stream()
                         .map(DebtPayment::debtId)
@@ -975,51 +983,41 @@ public class DebtPaymentService {
 
         @SuppressWarnings("unchecked")
         static void remember(UUID transactionId, List<UUID> debtIds) {
-            if (!org.springframework.transaction.support.TransactionSynchronizationManager
-                    .isSynchronizationActive()) {
+            if (!TransactionSynchronizationManager.isSynchronizationActive()) {
                 return;
             }
-            java.util.Map<UUID, java.util.Set<UUID>> map =
-                    (java.util.Map<UUID, java.util.Set<UUID>>)
-                            org.springframework.transaction.support
-                                    .TransactionSynchronizationManager.getResource(KEY);
+            Map<UUID, Set<UUID>> map =
+                    (Map<UUID, Set<UUID>>) TransactionSynchronizationManager.getResource(KEY);
             if (map == null) {
-                java.util.Map<UUID, java.util.Set<UUID>> fresh = new java.util.HashMap<>();
+                Map<UUID, Set<UUID>> fresh = new HashMap<>();
                 map = fresh;
-                org.springframework.transaction.support.TransactionSynchronizationManager
-                        .bindResource(KEY, fresh);
-                org.springframework.transaction.support.TransactionSynchronizationManager
-                        .registerSynchronization(
-                                new org.springframework.transaction.support
-                                        .TransactionSynchronization() {
-                                    @Override
-                                    public void afterCompletion(int status) {
-                                        org.springframework.transaction.support
-                                                .TransactionSynchronizationManager
-                                                .unbindResourceIfPossible(KEY);
-                                    }
-                                });
+                TransactionSynchronizationManager.bindResource(KEY, fresh);
+                TransactionSynchronizationManager.registerSynchronization(
+                        new TransactionSynchronization() {
+                            @Override
+                            public void afterCompletion(int status) {
+                                TransactionSynchronizationManager.unbindResourceIfPossible(KEY);
+                            }
+                        });
             }
-            map.computeIfAbsent(transactionId, id -> new java.util.HashSet<>()).addAll(debtIds);
+            map.computeIfAbsent(transactionId, id -> new HashSet<>()).addAll(debtIds);
         }
 
         /** What was locked for the row; everything when nothing was remembered (no edit). */
         @SuppressWarnings("unchecked")
-        static java.util.Set<UUID> held(UUID transactionId) {
-            Object map =
-                    org.springframework.transaction.support.TransactionSynchronizationManager
-                            .getResource(KEY);
-            if (!(map instanceof java.util.Map<?, ?> found) || !found.containsKey(transactionId)) {
+        static Set<UUID> held(UUID transactionId) {
+            Object map = TransactionSynchronizationManager.getResource(KEY);
+            if (!(map instanceof Map<?, ?> found) || !found.containsKey(transactionId)) {
                 return Everything.SET;
             }
-            return ((java.util.Map<UUID, java.util.Set<UUID>>) map).get(transactionId);
+            return ((Map<UUID, Set<UUID>>) map).get(transactionId);
         }
     }
 
     /** A set that holds every debt: the check is for edits that took their locks first. */
-    private static final class Everything extends java.util.AbstractSet<UUID> {
+    private static final class Everything extends AbstractSet<UUID> {
 
-        static final java.util.Set<UUID> SET = new Everything();
+        static final Set<UUID> SET = new Everything();
 
         @Override
         public boolean contains(Object o) {
@@ -1027,8 +1025,8 @@ public class DebtPaymentService {
         }
 
         @Override
-        public java.util.Iterator<UUID> iterator() {
-            return java.util.Collections.emptyIterator();
+        public Iterator<UUID> iterator() {
+            return Collections.emptyIterator();
         }
 
         @Override
@@ -1233,13 +1231,13 @@ public class DebtPaymentService {
     public void delete(UUID actorId, UUID debtId, UUID paymentId) {
         HouseholdMember membership = memberships.requireWriteAccess(actorId);
         UUID householdId = membership.household().id();
-        java.util.Set<UUID> heldRows = lockHeldRowsFor(householdId, debtId, paymentId);
+        Set<UUID> heldRows = lockHeldRowsFor(householdId, debtId, paymentId);
         Debt debt = lock(debtId, householdId);
         DebtPayment payment = requirePayment(householdId, debt.id(), paymentId);
         requireNotFromACardPayment(payment);
         // The dates this payment claims or may claim, worked out before it is gone (N1): only
         // those can be the bank's to record now. Any other held date is Needs you's to ask.
-        java.util.Set<LocalDate> heldFor = datesHeldFor(householdId, debt, payment);
+        Set<LocalDate> heldFor = datesHeldFor(householdId, debt, payment);
         requireHeldRowsLocked(householdId, debt, heldFor, heldRows);
         boolean owns = ownsTransaction(householdId, payment);
         UUID recorded = payment.transactionId().orElse(null);
@@ -1324,7 +1322,7 @@ public class DebtPaymentService {
             UUID actorId, UUID occurrenceId, UUID charge, Collection<UUID> alsoLock) {
         UUID householdId = memberships.requireWriteAccess(actorId).household().id();
         List<DebtPayment> logged = payments.findLoggedByLinking(householdId, occurrenceId, charge);
-        java.util.Set<UUID> toLock = new java.util.HashSet<>(alsoLock);
+        Set<UUID> toLock = new HashSet<>(alsoLock);
         logged.forEach(payment -> toLock.add(payment.debtId()));
         if (!toLock.isEmpty()) {
             locks.lockInOrder(householdId, toLock);
@@ -1352,7 +1350,7 @@ public class DebtPaymentService {
     public int deleteLoggedForOccurrence(
             UUID actorId, UUID occurrenceId, Collection<UUID> alsoLock) {
         UUID householdId = memberships.requireWriteAccess(actorId).household().id();
-        java.util.Set<UUID> toLock = new java.util.HashSet<>(alsoLock);
+        Set<UUID> toLock = new HashSet<>(alsoLock);
         toLock.addAll(payments.findDebtIdsForOccurrence(householdId, occurrenceId));
         if (!toLock.isEmpty()) {
             locks.lockInOrder(householdId, toLock);
@@ -1410,13 +1408,13 @@ public class DebtPaymentService {
     public void unclaimBillDate(UUID actorId, UUID debtId, UUID paymentId) {
         HouseholdMember membership = memberships.requireWriteAccess(actorId);
         UUID householdId = membership.household().id();
-        java.util.Set<UUID> heldRows = lockHeldRowsFor(householdId, debtId, paymentId);
+        Set<UUID> heldRows = lockHeldRowsFor(householdId, debtId, paymentId);
         Debt debt = lock(debtId, householdId);
         DebtPayment payment = requirePayment(householdId, debt.id(), paymentId);
         if (payment.claimedDueDate().isEmpty()) {
             throw new ConflictException(ErrorCode.CONFLICT, "this payment claims no bill date");
         }
-        java.util.Set<LocalDate> heldFor = datesHeldFor(householdId, debt, payment);
+        Set<LocalDate> heldFor = datesHeldFor(householdId, debt, payment);
         requireHeldRowsLocked(householdId, debt, heldFor, heldRows);
         payment.claims(null);
         save(payment);
@@ -1433,12 +1431,12 @@ public class DebtPaymentService {
      *
      * @return the rows locked; empty when the payment claims and may claim no held date
      */
-    private java.util.Set<UUID> lockHeldRowsFor(UUID householdId, UUID debtId, UUID paymentId) {
+    private Set<UUID> lockHeldRowsFor(UUID householdId, UUID debtId, UUID paymentId) {
         Debt debt = debts.findByIdAndHouseholdId(debtId, householdId).orElse(null);
         DebtPayment payment =
                 debt == null ? null : payments.findOne(householdId, debtId, paymentId).orElse(null);
         if (payment == null) {
-            return java.util.Set.of();
+            return Set.of();
         }
         return links.lockTransactionsInOrder(
                 heldRows(householdId, debt, datesHeldFor(householdId, debt, payment)), householdId);
@@ -1450,12 +1448,11 @@ public class DebtPaymentService {
      * 993b8a2f, N1). A payment the bill logged, toward a planned extra, called extra, or on a debt
      * with no bill claims none.
      */
-    private java.util.Set<LocalDate> datesHeldFor(
-            UUID householdId, Debt debt, DebtPayment payment) {
+    private Set<LocalDate> datesHeldFor(UUID householdId, Debt debt, DebtPayment payment) {
         if (payment.billOccurrenceId().isPresent() || debt.billId().isEmpty()) {
-            return java.util.Set.of();
+            return Set.of();
         }
-        java.util.Set<LocalDate> dates = new java.util.HashSet<>();
+        Set<LocalDate> dates = new HashSet<>();
         claims.claimedDue(householdId, debt, payment).ifPresent(dates::add);
         claims.possibleDue(householdId, debt, payment).ifPresent(dates::add);
         return dates;
@@ -1467,7 +1464,7 @@ public class DebtPaymentService {
      * the debt before the row (cards, debts, the row), so locking it here first would invert that
      * order (the review of 993b8a2f, N5). Such a date is left to Needs you.
      */
-    private List<UUID> heldRows(UUID householdId, Debt debt, java.util.Set<LocalDate> dates) {
+    private List<UUID> heldRows(UUID householdId, Debt debt, Set<LocalDate> dates) {
         if (dates.isEmpty()) {
             return List.of();
         }
@@ -1489,10 +1486,7 @@ public class DebtPaymentService {
      * left with nothing recorded and nothing asked (the review of 993b8a2f, N4).
      */
     private void requireHeldRowsLocked(
-            UUID householdId,
-            Debt debt,
-            java.util.Set<LocalDate> dates,
-            java.util.Set<UUID> locked) {
+            UUID householdId, Debt debt, Set<LocalDate> dates, Set<UUID> locked) {
         for (UUID row : heldRows(householdId, debt, dates)) {
             if (!locked.contains(row)) {
                 throw new ConflictException(
@@ -1516,8 +1510,8 @@ public class DebtPaymentService {
             UUID actorId,
             Household household,
             Debt debt,
-            java.util.Set<LocalDate> dates,
-            java.util.Set<UUID> lockedRows) {
+            Set<LocalDate> dates,
+            Set<UUID> lockedRows) {
         UUID householdId = household.id();
         if (dates.isEmpty()
                 || !claims.paysDownByItself(householdId, debt, household.baseCurrency())) {
@@ -1615,7 +1609,7 @@ public class DebtPaymentService {
     @Transactional(propagation = Propagation.MANDATORY)
     public void lockForOccurrence(UUID actorId, UUID occurrenceId, Collection<UUID> alsoLock) {
         UUID householdId = memberships.requireWriteAccess(actorId).household().id();
-        java.util.Set<UUID> toLock = new java.util.HashSet<>(alsoLock);
+        Set<UUID> toLock = new HashSet<>(alsoLock);
         toLock.addAll(payments.findDebtIdsForOccurrence(householdId, occurrenceId));
         if (!toLock.isEmpty()) {
             locks.lockInOrder(householdId, toLock);

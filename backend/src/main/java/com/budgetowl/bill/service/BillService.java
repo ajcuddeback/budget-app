@@ -534,7 +534,7 @@ public class BillService {
     private boolean heldAtACard(UUID householdId, Debt debt) {
         return debt.accountId()
                 .flatMap(held -> accounts.findByIdAndHouseholdId(held, householdId))
-                .filter(com.budgetowl.account.domain.Account::isCard)
+                .filter(Account::isCard)
                 .isPresent();
     }
 

@@ -349,7 +349,7 @@ public class CardPaymentExtras {
             if (debt == null) {
                 continue;
             }
-            CountExtra offer = offer(householdId, leg, debt, reads);
+            CountExtra offer = offer(leg, debt, reads);
             if (offer == null) {
                 continue;
             }
@@ -397,8 +397,7 @@ public class CardPaymentExtras {
                 || held.logged() != null && held.logged().plannedExtraId().isPresent()) {
             throw stale();
         }
-        CountExtra offer =
-                offer(householdId, held.leg(), held.debt(), new Reads(actorId, householdId));
+        CountExtra offer = offer(held.leg(), held.debt(), new Reads(actorId, householdId));
         if (offer == null
                 || !offer.plannedExtraId().equals(plannedExtraId)
                 || offer.amount().compareTo(amount) != 0) {
@@ -569,7 +568,7 @@ public class CardPaymentExtras {
      * for this debt (its own, or Let the plan decide sending it here), and something paid beyond
      * the month's regular payment.
      */
-    private CountExtra offer(UUID householdId, CardPaymentLeg leg, Debt debt, Reads reads) {
+    private CountExtra offer(CardPaymentLeg leg, Debt debt, Reads reads) {
         if (!debt.currency().getCurrencyCode().equals(leg.currency())) {
             return null;
         }

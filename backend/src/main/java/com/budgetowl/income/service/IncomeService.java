@@ -802,7 +802,7 @@ public class IncomeService {
             throw LedgerRowChange.directionKept();
         }
         // A paycheck is in the household's currency, so the deposit it was received as is too.
-        java.util.Currency currency =
+        Currency currency =
                 accounts.findByIdAndHouseholdId(row.accountId(), amended.householdId())
                         .orElseThrow(() -> new NotFoundException("no such account"))
                         .currency();
