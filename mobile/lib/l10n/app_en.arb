@@ -5318,9 +5318,22 @@
   "@billMatch_held_leave": {
     "description": "Web en.json \"billMatch.held.leave\"."
   },
+  "billMatch_held_left": "Left as it is.",
+  "@billMatch_held_left": {
+    "description": "Web en.json \"billMatch.held.left\"."
+  },
   "billMatch_held_record": "Yes, record it",
   "@billMatch_held_record": {
     "description": "Web en.json \"billMatch.held.record\"."
+  },
+  "billMatch_held_recorded": "Recorded on {debt}.",
+  "@billMatch_held_recorded": {
+    "description": "Web en.json \"billMatch.held.recorded\".",
+    "placeholders": {
+      "debt": {
+        "type": "String"
+      }
+    }
   },
   "billMatch_held_title": "Your bank paid {bill} {amount} on {date}. Record it on {debt}?",
   "@billMatch_held_title": {
@@ -5339,6 +5352,10 @@
         "type": "String"
       }
     }
+  },
+  "billMatch_held_undone": "Undone. Budget Owl won't ask about this payment again.",
+  "@billMatch_held_undone": {
+    "description": "Web en.json \"billMatch.held.undone\"."
   },
   "billMatch_kind_CONTAINS": "Contains this",
   "@billMatch_kind_CONTAINS": {

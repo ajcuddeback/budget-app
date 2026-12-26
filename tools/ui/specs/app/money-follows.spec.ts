@@ -138,8 +138,33 @@ for (const theme of ['light', 'dark'] as const) {
       expect(await ui.a11y(`needs you, held bank payment, ${theme}`)).toBe(0);
       await ui.noOverflow();
 
+      // Yes says where it recorded it, with Undo, which deletes that payment and says the date
+      // is not asked about again.
       await held.getByRole('button', { name: 'Yes, record it' }).click();
       await expect(held).toHaveCount(0);
+      const said = page.getByRole('status').filter({ hasText: 'Recorded on Car loan.' });
+      await expect(said).toBeVisible();
+      await ui.shot(`money-follows-needs-you-held-recorded-${theme}`);
+      expect(await ui.a11y(`needs you, held payment recorded, ${theme}`)).toBe(0);
+      await said.getByRole('button', { name: 'Undo' }).click();
+      await expect(
+        page
+          .getByRole('status')
+          .filter({ hasText: "Undone. Budget Owl won't ask about this payment again." }),
+      ).toBeVisible();
+      await expect(held).toHaveCount(0);
+      ui.noErrors();
+    });
+
+    test('No to the held question says it was left, with no Undo', async ({ page, ui }) => {
+      await open(page, '/bank-connections/questions', { billMatches: 'demo', heldAsks: 'demo' });
+      const held = page
+        .getByRole('listitem')
+        .filter({ hasText: 'Your bank paid Car payment $342.00 on Aug 5, 2026.' });
+      await held.getByRole('button', { name: 'No, leave the debt as is' }).click();
+      const said = page.getByRole('status').filter({ hasText: 'Left as it is.' });
+      await expect(said).toBeVisible();
+      await expect(said.getByRole('button', { name: 'Undo' })).toHaveCount(0);
       ui.noErrors();
     });
 

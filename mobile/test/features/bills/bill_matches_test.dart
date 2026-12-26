@@ -273,6 +273,35 @@ void main() {
     expect(shape.writes.single.$1, 'POST /api/bill-matches/held/occ-2/record');
   });
 
+  testWidgets('Yes to the held question says where, and Undo deletes that payment (#176)', (
+    tester,
+  ) async {
+    final shape = MatchShape(inbox(marked: false, asked: false, held: true));
+    final server = FixtureServer.load('check-in', state: 'prepaid')..intercept = shape.call;
+    final phone = TestPhone(server: server)..signedIn('owner');
+    await pumpApp(tester, phone);
+    await openTab(tester, 'More');
+    await tapVisible(tester, find.text('Check-in'));
+    await tapVisible(tester, find.text('Yes, record it'));
+    await revealIn(tester, find.text('Recorded on Home loan.'));
+    await tapVisible(tester, find.widgetWithText(TextButton, 'Undo'));
+    expect(shape.writes.last.$1, 'DELETE /api/debts/deb-0002/payments/pay-held');
+    await revealIn(tester, find.text("Undone. Budget Owl won't ask about this payment again."));
+    expect(find.widgetWithText(TextButton, 'Undo'), findsNothing);
+  });
+
+  testWidgets('No to the held question says it was left, with no Undo (#176)', (tester) async {
+    final shape = MatchShape(inbox(marked: false, asked: false, held: true));
+    final server = FixtureServer.load('check-in', state: 'prepaid')..intercept = shape.call;
+    final phone = TestPhone(server: server)..signedIn('owner');
+    await pumpApp(tester, phone);
+    await openTab(tester, 'More');
+    await tapVisible(tester, find.text('Check-in'));
+    await tapVisible(tester, find.text('No, leave the debt as is'));
+    await revealIn(tester, find.text('Left as it is.'));
+    expect(find.widgetWithText(TextButton, 'Undo'), findsNothing);
+  });
+
   testWidgets('No leaves the debt as it is (#176)', (tester) async {
     final shape = MatchShape(inbox(marked: false, asked: false, held: true));
     final server = FixtureServer.load('check-in', state: 'prepaid')..intercept = shape.call;

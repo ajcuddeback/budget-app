@@ -2140,6 +2140,14 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
       }
       return route.fulfill({ status: 204 });
     }
+    // Undo of "Yes, record it" (#176): the payment it logged goes, and the date is not asked again.
+    if (
+      method === 'DELETE' &&
+      options.heldAsks === 'demo' &&
+      url.pathname === `/api/debts/${HELD_ASK.debtId}/payments/pay-car-0805`
+    ) {
+      return route.fulfill({ status: 204 });
+    }
     // A card payment toward a planned extra (#172): Needs you's answer and Stop counting this.
     const countExtra = /^\/api\/card-payments\/([^/]+)\/count-extra$/.exec(url.pathname);
     if (countExtra && cardExtras) {

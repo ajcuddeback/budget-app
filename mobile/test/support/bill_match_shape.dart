@@ -155,11 +155,17 @@ final class MatchShape {
           },
         );
       }
+      // Yes, record it answers the payment it logged, whose delete is its Undo (#176).
+      if (uri.path == '/api/bill-matches/held/occ-2/record') {
+        return (status: 200, body: {'paymentId': 'pay-held'});
+      }
       return (status: 204, body: null);
     }
-    // Undo of a Yes (#176): the card payment's transfer, or the payment's claim.
+    // Undo of a Yes (#176): the card payment's transfer, the payment's claim, or the held payment.
     if (method == 'DELETE' &&
-        (uri.path.startsWith('/api/transfers/') || uri.path.endsWith('/claim'))) {
+        (uri.path.startsWith('/api/transfers/') ||
+            uri.path.endsWith('/claim') ||
+            uri.path == '/api/debts/deb-0002/payments/pay-held')) {
       writes.add(('DELETE ${uri.path}', sent));
       return (status: 204, body: null);
     }

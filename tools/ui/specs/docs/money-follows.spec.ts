@@ -180,4 +180,14 @@ test('@doc needs you asks to record a held bank payment (#176)', async ({ page, 
     "Needs you asking Your bank paid Car payment $342.00 on Aug 5, 2026. Record it on Car loan?, saying Recording it pays Car loan down. Your accounts don't change., with Yes, record it and No, leave the debt as is.",
     { focus: held },
   );
+
+  // Yes says where it recorded it, with Undo.
+  await held.getByRole('button', { name: 'Yes, record it' }).click();
+  const recorded = page.getByRole('status').filter({ hasText: 'Recorded on Car loan.' });
+  await expect(recorded).toBeVisible();
+  await doc.capture(
+    'needs-you-held-recorded',
+    'Recorded on Car loan., with an Undo button, at the top of Needs you.',
+    { focus: recorded },
+  );
 });

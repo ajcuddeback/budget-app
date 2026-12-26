@@ -123,10 +123,16 @@ by itself whether the bank's payment for that bill belongs on the loan:
 ![Needs you asking Your bank paid Car payment $342.00 on Aug 5, 2026. Record it on Car loan?, saying Recording it pays Car loan down. Your accounts don't change., with Yes, record it and No, leave the debt as is.](../images/keep-a-loan-your-bank-cant-sync--needs-you-held.png)
 
 - **Yes, record it** — the bank's payment is logged on the loan, and the loan is paid down. Your
-  accounts don't change, because the bank's row already took the money out.
-- **No, leave the debt as is** — nothing is recorded, and you aren't asked about it again.
+  accounts don't change, because the bank's row already took the money out. You see
+  **Recorded on Car loan.** at the top, with **Undo**.
+- **No, leave the debt as is** — nothing is recorded, and you aren't asked about it again. You see
+  **Left as it is.**
 
-To take back **Yes, record it**, delete that payment on the loan's page. You aren't asked again.
+![Recorded on Car loan., with an Undo button, at the top of Needs you.](../images/keep-a-loan-your-bank-cant-sync--needs-you-held-recorded.png)
+
+To take back **Yes, record it**, select **Undo** in that message, or delete that payment on the
+loan's page later. Either way you aren't asked again: after **Undo** you see **Undone. Budget Owl
+won't ask about this payment again.**
 
 **It doesn't ask:**
 
