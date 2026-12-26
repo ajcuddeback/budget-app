@@ -1848,15 +1848,6 @@
     "viewport": "1280x900"
   },
   {
-    "name": "estimate-your-cars-value--card-empty",
-    "file": "userguide/images/estimate-your-cars-value--card-empty.png",
-    "guide": "estimate-your-cars-value",
-    "caption": "About this car on the Subaru Outback’s Value history page: no details yet, not estimated, and an Edit details button.",
-    "capturedAt": "2026-12-25",
-    "commit": "e0872b62",
-    "viewport": "1280x900"
-  },
-  {
     "name": "estimate-your-cars-value--estimate",
     "file": "userguide/images/estimate-your-cars-value--estimate.png",
     "guide": "estimate-your-cars-value",

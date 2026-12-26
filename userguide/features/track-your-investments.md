@@ -113,10 +113,17 @@ holding to open it. **Add a holding** is at the bottom.
 ## If your bank values it
 
 If you track a brokerage from your bank, the bank's balance is the investment's value, recorded
-on every sync. The page says _"From your bank on"_ the date, and _"Your bank sets this value on
-every sync."_ See [Link your bank accounts](link-your-bank-accounts.md#an-investment).
+on every sync. Under the value, one line each:
 
-![The value of an investment the bank sets: from your bank on a date, with a note that the bank sets this value on every sync.](../images/track-your-investments--bank.png)
+- _"Your bank's latest figure is from"_ a date: the day your brokerage last valued the account.
+  Markets close at weekends and on holidays, so this can be a day or two back.
+- _"Checked with your bank today at"_ a time: when Budget Owl last heard from your bank. If it
+  can't reach your bank, this line says _"Couldn't reach your bank since"_ a date instead.
+
+When both are the same day, you see only the second. See
+[Link your bank accounts](link-your-bank-accounts.md#an-investment).
+
+![The value of an investment the bank sets: the day of the bank’s latest figure, when Budget Owl last checked with the bank, and a note that the bank sets this value on every sync.](../images/track-your-investments--bank.png)
 
 If the bank also sends what the account holds, those holdings appear here marked **From your
 bank**, and change when the bank says they did. You can still add your own.

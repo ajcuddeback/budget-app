@@ -10,7 +10,8 @@ Get the latest transactions from your bank, and see whether Budget Owl and your 
 ## How often it syncs
 
 Budget Owl syncs on its own every 6 hours, and once right after links are saved. You don't need to
-do anything.
+do anything. **Banks** shows when it last checked, like _"Checked with your bank today at 6:00
+AM"_, and when it will check next, like _"Next check about 12:00 PM"_. Times are your own.
 
 You can also sync by hand, about once every 15 minutes and 4 times in 24 hours for each
 connection. Budget Owl limits how often it asks SimpleFIN, so SimpleFIN never switches your access
@@ -30,7 +31,7 @@ asked Budget Owl to slow down."** instead.
    While it runs, the button reads **Syncing…**. When it finishes you see **Synced.** If something
    went wrong, the connection shows what.
 
-   ![A connection marked Connected, showing when it last synced, two linked accounts with their bank balances, and Sync now ringed.](../images/sync-your-bank-and-check-balances--card.png)
+   ![A connection marked Connected, showing when Budget Owl last checked with the bank and when it checks next, two linked accounts with their bank balances, and Sync now ringed.](../images/sync-your-bank-and-check-balances--card.png)
 
 ## When Sync now is greyed out
 
@@ -65,8 +66,14 @@ you don't count it twice. See
 
 1. Go to **Accounts**.
 
-   Each linked account shows when it last synced. When the bank's balance and Budget Owl's agree,
-   that's all. When they differ, a line says **Bank says** and **Budget Owl says**, side by side.
+   Each linked account says _"Checked with your bank today at"_ a time. If the bank's balance is
+   from an earlier day, a line above says _"Your bank's latest figure is from"_ that day. When the
+   bank's balance and Budget Owl's agree, that's all. When they differ, a line says **Bank says**
+   and **Budget Owl says**, side by side.
+
+   An account that isn't linked says _"Not connected to your bank. Add its transactions
+   yourself."_ Record what happens in it by hand, or with a
+   [statement file](import-a-bank-statement.md).
 
    ![Accounts showing Everyday Checking with the line Bank says $2,510.15 · Budget Owl says $2,480.15 ringed.](../images/sync-your-bank-and-check-balances--difference.png)
 
@@ -170,6 +177,15 @@ are no buttons to sync or change anything. On **Accounts** you can open
 ![Bank connections as a Viewer sees it: the accounts and balances, with no buttons.](../images/sync-your-bank-and-check-balances--viewer.png)
 
 ## Things that can go wrong
+
+**"Couldn't reach your bank since" a date.**
+Budget Owl hasn't heard from your bank since then. Go to **Banks**: the connection says what went
+wrong, such as needing to reconnect, and you can try **Sync now**. Figures from the bank stay as
+they were until it's reached again.
+
+**No "Next check about" line on Banks.**
+The connection won't sync on its own right now: it has no linked accounts, it's paused, it needs
+reconnecting, or bank connections are switched off. The connection says which.
 
 **"1 bank row couldn't be read. Type it by hand."**
 The bank sent something Budget Owl couldn't understand. Find the transaction on your bank's

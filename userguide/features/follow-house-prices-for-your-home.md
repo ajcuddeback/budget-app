@@ -27,22 +27,23 @@ estimate. It's labelled as one everywhere it shows.
 
 1. Select **More** in the menu across the top, then **Assets**, and select the **Property** tab.
 
-   Your home is listed with its value and when it was last updated.
+   Your home is listed with its value and when it was last updated. Under it is **Follow house
+   prices in your area**.
 
-   ![The Property tab with the Maple Street house at $372,000.00, updated June 2025, and its Edit button.](../images/follow-house-prices-for-your-home--before.png)
+   ![The Property tab with the Maple Street house at $372,000.00, updated June 2025, and the line Follow house prices in your area under it.](../images/follow-house-prices-for-your-home--before.png)
 
-2. Select **Edit** under your home.
+2. Select **Follow house prices in your area**.
 
-   The **Edit asset** form opens.
+   The **Edit asset** form opens with **Follow house prices in your area** already ticked, and
+   **Area** and **Place** under it. You don't need your address: Budget Owl uses prices for your
+   state or city, and your address is never asked for or sent.
 
 3. Check **Value** and **Value as of**.
 
    This is where the estimate starts. Type what you paid and the day you bought it, or the value
    from a recent appraisal and its date.
 
-4. Tick **Follow house prices in your area**.
-
-   You'll see **Area** and **Place**.
+4. Check the box is still ticked. Typing a new value clears it, so tick it again if you did.
 
 5. Under **Area**, choose **State** or **Metro area**.
 
@@ -51,7 +52,7 @@ estimate. It's labelled as one everywhere it shows.
 
 6. Under **Place**, choose your state or metro area.
 
-   ![Edit asset with Follow house prices in your area ticked, Area set to State and Place set to Ohio, below the value $372,000 and its date.](../images/follow-house-prices-for-your-home--form.png)
+   ![Edit asset with Follow house prices in your area ticked, the note that your address isn’t needed or sent, Area set to State and Place set to Ohio.](../images/follow-house-prices-for-your-home--form.png)
 
 7. Select **Save**.
 
@@ -82,8 +83,8 @@ To stop without typing a value, untick the box and select **Save**.
 
 ## On your phone
 
-In **More**, open **Assets**, choose **Property**, and select **Edit** under your home. The form
-has the same **Follow house prices in your area** box, with **Area** and **Place** under it.
+In **More**, open **Assets** and choose **Property**. Tap **Follow house prices in your area**
+under your home: the form opens with the box ticked, and **Area** and **Place** under it.
 
 ![Edit asset in the mobile app: the value $372,000 on Jun 1, 2025, Follow house prices in your area ticked, State and Ohio chosen.](../images/follow-house-prices-for-your-home--phone-form.png)
 
@@ -91,10 +92,10 @@ has the same **Follow house prices in your area** box, with **Area** and **Place
 
 ## Things that can go wrong
 
-**There's no Follow house prices box.**
-Whoever runs your server hasn't turned on the house price index yet, or your server hasn't been
-updated. Ask them. The box is only offered for a home, and only when you edit one, not when you
-add it.
+**There's no Follow house prices in your area line or box.**
+Whoever runs your server hasn't turned on the house price index yet, or your server hasn't
+downloaded it, or hasn't been updated. Ask them. It's only offered for a home you've already added,
+and only to owners and members.
 
 **It says "Your server hasn't downloaded the index yet."**
 The house price index was only just turned on. Try again in a few minutes.

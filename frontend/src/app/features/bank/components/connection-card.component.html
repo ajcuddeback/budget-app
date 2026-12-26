@@ -21,16 +21,18 @@
       </p>
     }
 
-    <p class="small muted">
-      @if (checked(); as said) {
-        {{ said.key | t: said.params }}
-      } @else {
-        {{ 'bank.neverSynced' | t }}
+    <div class="stack-tight">
+      <p class="small muted">
+        @if (checked(); as said) {
+          {{ said.key | t: said.params }}
+        } @else {
+          {{ 'bank.neverSynced' | t }}
+        }
+      </p>
+      @if (nextCheck(); as said) {
+        <p class="small muted" data-testid="bank-next-check">{{ said.key | t: said.params }}</p>
       }
-    </p>
-    @if (nextCheck(); as said) {
-      <p class="small muted" data-testid="bank-next-check">{{ said.key | t: said.params }}</p>
-    }
+    </div>
 
     @if (connection().messages.length > 0) {
       <div>

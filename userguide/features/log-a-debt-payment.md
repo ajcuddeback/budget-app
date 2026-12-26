@@ -8,6 +8,12 @@ for every payment, so the balance has a history rather than being a figure someb
 Owl can take the payment out of that account for you, so you don't enter it twice. If you leave
 that out, the payment is only written down against the debt and no account changes.
 
+A debt your bank doesn't keep for you says so under its balance: _"Kept by you, not your bank.
+Log each payment, or mark its bill paid."_, with **Log a payment** beside it. Logging each payment,
+or marking its [bill paid](mark-a-bill-paid.md), is what keeps its balance right. A debt your bank
+keeps says _"Updated from your bank on"_ a date instead; see
+[Track a loan from your bank](track-a-loan-from-your-bank.md).
+
 ## Before you start
 
 - You need a debt. If you haven't added one, start with [Add a debt](add-a-debt.md).
