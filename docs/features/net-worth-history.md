@@ -278,3 +278,28 @@ Nothing is lost that was ever stored.
 - Per-item history (the owner chose by type).
 - A stacked chart of the breakdown (the data is there for later).
 - #73's monthly debt actuals, which will reuse the dirty-mark and rebuild job.
+
+## Redesign (A), 0.9.0
+
+Issue #180, ADR-0085. Phase 6 of `../plans/redesign-a.md` (0.9.x), the third tab of the **Accounts**
+place. Mockup: `../plans/redesign-a/net-worth-desktop-light.png`. Tokens from
+`design/tokens/warm.css`. **No rule above changes**: the line is rebuilt by the server, one currency,
+nothing converted.
+
+- **Header**: `h1` *"Net worth"*, *"What you have, minus what you owe."*, and the range as a segmented
+  control, **3 months** / **Year** / **All** (`range=3m|1y|all`).
+- **The hero card**: *"Today, in dollars"* (the base currency's name), `netWorth` from
+  `GET /api/net-worth` (`--font-display`, `--text-hero`), then *"On September 1 it was $6,444.82."*
+  (`startsOn` and the first point's `netWorth` from `GET /api/net-worth/history`). The mockup's
+  *"Up $2,140.30 since September"* is a subtraction; it needs `change` on the history response (an
+  API gap) and shows only once that exists. Under it, the line: `points[].netWorth` in `--chart-1`,
+  2 px, a soft `--brand-softer` area beneath, axis `--text-micro`, `aria-hidden` with **Show as a
+  table**.
+- **Three part cards** in a row (stacked on a phone), each opening its page: *In your accounts*
+  `accounts` · *"3 accounts in dollars"*; *Things you own* `assets` · *"1 vehicle, 2 metals and 1
+  other"* (from `assetsByKind`' kinds and counts); *What you owe* `−debts` · *"3 debts"*.
+- **Not in this total**: for each `notInTotal` row, an `--info-soft` note, *"Berlin Savings isn't in
+  this total."* and *"It's €1,200.00 in euros. Budget Owl never mixes currencies."*
+- **States**: no history yet, *"The line starts tomorrow."*; error per card. `VIEWER` reads all of it.
+- **Phone and tests**: `net_worth_screen.dart` matches. Tests: the start line reads the first point;
+  `notInTotal` notes; nothing summed. User guide: *see-your-net-worth*.

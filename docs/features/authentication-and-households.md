@@ -772,3 +772,81 @@ Beyond the mandatory set in `../guides/testing-style.md`:
 - A bulk `@Modifying` update is not silently undone by an entity loaded before it.
 - Registration is closed after the first user: `POST /api/setup/first-user` fails on a
   non-empty instance.
+
+## Redesign (A), 0.9.0: Settings, Household, Sign in and first run
+
+Issue #180, ADR-0085. Phase 7 of `../plans/redesign-a.md` (0.9.x), except the first-run welcome on
+Home, which ships with Home (`dashboard.md`, *Redesign (A)*). Mockups:
+`../plans/redesign-a/settings-*.png`, `household-*.png`, `signin-*.png`, `onboarding-*.png`. Tokens from
+`design/tokens/warm.css`. These screens are tidy and plain: no owl except on Sign in and first run.
+**No rule above changes.**
+
+### Settings → Preferences
+
+`h1` *"Settings"*, the tabs (*Preferences · Household · Banks · Admin*), *"Just for you, Alex. Others
+in your household choose their own."* Rows in cards, each a label, one hint line and a control:
+
+- **Look and language**: *Theme* · *"Dark is easier at night."* · **Light / Dark / Match device**
+  (stored on the device, as today); *Language* · *"Dates and numbers follow it."* · the locale
+  (`PATCH /api/households/current/members/me`); *Show amounts in* · *"Your household uses US
+  dollars."* · the display currency (same call).
+- **Privacy and sign-in**: *Password* · **Change** (`POST /api/auth/password`; the web form is new,
+  the endpoint is not); *Signed-in devices* · *"This laptop and 2 phones"* (from `GET
+  /api/auth/devices`, `kind` and `current`) · **Review**; *Sign out* · *"On this device only."* ·
+  **Sign out**.
+- **Reminders and calendars**: rows opening Notifications and Calendar feed (their own pages).
+- **About**: *"Budget Owl 0.9.0"* (`GET /api/meta`) · **What's new**; *"Your data"* · *"Stored on your
+  server only."*
+- Cut from the mockup, because nothing is built behind them: *Week starts on* (the check-in uses ISO
+  weeks), *Hide amounts on open*, *"Changed 3 months ago"* and *"Updated 2 days ago"*. Each would be a
+  feature of its own.
+
+### Settings → Household
+
+*"Rivera Household · US dollars"* (`name`, `baseCurrency`) and **Invite someone** (`OWNER`).
+
+- **People** (`GET /api/households/current/members`): a row per member: a monogram avatar (the
+  hashing rule, keyed on `displayName`), *"Alex Rivera (you)"*, *"alex@example.test · joined June 1"*
+  (`email`, `joinedAt`), *"Sees euros, in German"* when `displayCurrency` or `locale` differ from the
+  household's, and a role chip. An `OWNER` changes another member's role from the chip's menu (`PATCH
+  …/members/{id}`), with the existing confirm.
+- **Who can do what**, three rows, one fact each: *Owner* · *"Everything, plus people."*; *Can edit* ·
+  *"Add, change and pay."*; *Can view* · *"Sees it all, changes nothing."* On screen the roles read
+  **Owner**, **Can edit** and **Can view** (`OWNER`, `MEMBER`, `VIEWER`); the wire values do not change.
+  This renames two labels the user guide uses, so *invite-someone* and *manage-members* are recaptured.
+- **Household**: *Name* · **Rename** and *Main currency* · *"Totals use it."* (`PUT
+  /api/households/current`, `OWNER`).
+- Open invitations, devices of members and leaving stay as today, restyled.
+
+### Sign in
+
+A centred `--surface` card, `--radius-xl`, `--shadow-2`, on `--bg`, at most 26 rem wide; the logo
+mark above it. `h1` *"Welcome back"*, *"Sign in to Budget Owl on budget.home.lan"* (the browser's host;
+on the phone the server's address). **Email**, **Password** (`--touch-lg` fields, `--line-strong`
+edges), **Sign in** (primary, full width). With OIDC on, a divider and **Sign in with your home login**
+(the existing wording if it differs). Footer, `--text-small` `--ink-3`, lock icon: *"Your data stays
+on this server."* (the mockup's *"not with us"* implied a company holding it). Errors keep the
+existing words, in `--negative` under the form, announced.
+
+### First run (create the first account)
+
+`/setup`, while `GET /api/setup/status` says `setupComplete: false`. One centred card, three steps,
+*"Step 2 of 3"* above the heading; **Back** and **Continue**. Nothing is sent until the last step, so
+a reload starts over and **no endpoint changes**: the last step sends the existing
+`POST /api/setup/first-user` with all five fields.
+
+1. *"Let's get you set up"* · your name, email and password, with the existing password rule's words.
+2. *"Name your household"* · *"The people you budget with. You can invite them next."* · **Household
+   name**, **Main currency** with *"Totals use this. Accounts can still be in other currencies."*
+3. *"Ready when you are"* · the household name and currency as a summary, *"You'll be its owner and
+   this server's admin."*, and **Create my household**.
+
+Then Home's first-run welcome. `owl-happy.svg` sits above step 1 only.
+
+### Phone and tests
+
+The phone's Preferences, Household and sign-in screens take the same rows and copy; the phone has
+no `/setup` (first run is done on the web), unchanged. Tests: role labels map to wire values;
+the setup steps send one request with all fields; Sign in shows OIDC only when enabled; no cut row is
+drawn. User guide: *your-display-settings*, *invite-someone*, *manage-members*, *sign-in*,
+*create-your-account*, *your-devices*.

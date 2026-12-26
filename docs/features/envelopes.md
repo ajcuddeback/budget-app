@@ -242,3 +242,133 @@ spending in both and understate what is left in each, and both figures would sti
   rather than consuming the whole income. Revisit deliberately, with an ADR, if ever.
 - **Auto-suggesting envelope amounts** from history. Wanted eventually; needs reporting first.
 - **Shared vs personal envelopes** within a household. Everything is household-wide for now.
+
+## Redesign (A), 0.9.0
+
+Issue #180, ADR-0085. Phase 4 of `../plans/redesign-a.md`. Mockups: `../plans/redesign-a/budget-*.png`.
+Tokens from `design/tokens/warm.css`. Envelopes become the first tab of the new **Budget** place,
+*This month* (Budget = *This month · Bills & income · Insights*, phase 1). **No rule above
+changes**: remaining is still computed by the server, an envelope is still a month's copy, and
+`VIEWER`s still read only.
+
+### Layout
+
+- **Desktop:** header; the place's tabs; the **Still free** card (full width); **Envelopes** (a
+  three-column grid of envelope cards); then two cards side by side, **Spending by category** and
+  **Bills this month**.
+- **Phone:** one column in the same order; envelope cards one per row with the jar on the left;
+  the **+** button opens *Add spending* with the envelope chips.
+
+### Header
+
+`h1` *"Budget"* and *"Your plan for the month, and how it's going."* The **month switcher**
+(`--surface` pill, `chev-l` / `chev-r` buttons, the month in `--font-display`; `aria-label`s
+*"Previous month"* / *"Next month"*) and **New envelope** (primary; not for a `VIEWER`).
+
+### Still free
+
+One card, from `GET /api/periods/{M}/summary` only.
+
+- Label *"Still free this month"*, then `left` as the hero figure (`--font-display`,
+  `--text-hero`; a lone figure, so the display face is allowed): `--brand` when above zero; below zero the
+  label reads *"Over plan this month"* and the figure is `−left` in `--negative` with the alert icon.
+- Beside it (under it on a phone), one fact a line: *"Of $3,640.00 coming in, $3,614.10 is already
+  planned."* (`income`, `committed`) and *"11 days to go."*
+- **The bar**: one segment per non-zero term of `breakdown`, in its order, each as a share of
+  `income` (or of `committed` when `left` is below zero): Bills (`--chart-1`), Envelopes
+  (`--jar-fill-top`), Debt payments (`--chart-3`), Goals (`--chart-2`), then *Spent past the plan*
+  and *Not in your plan* when non-zero, with Bills & income's existing labels, then *Still free*
+  as an outlined segment. Segments meet with a 2 px `--surface` gap; ends are `--radius-pill`. The
+  bar is `aria-hidden`; the **legend** under it carries everything: a swatch, the label and the
+  term's `amount` for each. Nothing is summed on the client.
+- **How is this worked out?** (`<app-help-toggle>`) opens the existing What's left breakdown.
+
+### Envelopes
+
+Header *"Envelopes"*, then *"$313.50 left of $700.00"* (`totalRemaining`, `totalAllocated` from
+`GET /api/envelopes?period={M}`) and *"For spending that changes week to week."* (`--ink-2`).
+
+**The owl's one fix.** When any envelope's `remaining` is below zero, one note above the grid for
+the envelope furthest over (largest `−remaining`; ties by name): `owl-calm.svg` (`--owl-sm`) on
+`--accent-soft`, *"Eating Out went $11.20 over."*, and *"Raising the plan moves no money. Still free
+stays the same."* (ADR-0064 already counts the larger of plan and spending, so raising the plan to
+what was spent leaves `left` unchanged; the note says so, CLAUDE.md #13.) Buttons: **Raise to
+$41.20** (the envelope's `spent`; `PATCH /api/envelopes/{id}` with `amount` and `applyTo:
+THIS_MONTH`) and **Leave it** (hides the note for this envelope and month on this device). After a
+raise, *"Eating Out's plan is now $41.20."* with **Undo** (the same `PATCH` with the old amount). A
+`VIEWER` sees the note's two lines and no buttons. The mockup offered *"Raise to $45"*, a rounded
+figure no field carries, and said *"No harm done"*; both are cut.
+
+**An envelope card** (`--surface`, `--radius-lg`, `--shadow-2`, padding `--space-5`; the whole card
+opens the envelope's log):
+
+- the **jar** (`--jar-lg-w` × `--jar-lg-h`) on the left;
+- the category icon on its monogram pair and the `name` (`--font-display`, `--text-heading`);
+- the figure: *"$116.70 left"* (`remaining`, `--font-display`, `--text-title`, with *"left"* in
+  `--text-small`) or *"Over by $11.20"* in `--negative` with the alert icon;
+- *"Spent $283.30 of $400.00"* (`spent`, `amount`), or *"Nothing spent yet"* when `spent` is zero;
+- chips: *Every month* (`repeat` icon) when `repeats`; and *"3 entries"* from `entryCount` as plain
+  meta when it is above zero.
+
+An over-budget card adds a `--negative-soft` ring. After the cards, an **Add an envelope** card
+(dashed `--line-strong` edge, a `plus` in a `--brand-soft` circle, *"Groceries, fuel, a night
+out…"*), not for a `VIEWER`. Under the grid: *"A jar shows what's left: full means untouched, empty
+means spent."* (`--text-small`, `--ink-3`).
+
+### The jar
+
+One component on each client (`app-jar`; Flutter `Jar`, a `CustomPainter`), used here and on Home.
+
+- **Fill** is `amountFraction(remaining, amount)` clamped to 0..1: the liquid's height. Full means
+  untouched, empty means spent. Liquid `--jar-fill` with a `--jar-fill-top` band; glass
+  `--jar-track`; corners `--radius-md`.
+- **Low** (under a fifth left): the liquid is `--jar-low`. A second cue only; the figure says it.
+- **Over** (`remaining` below zero): no liquid; a `--jar-edge` outline in `--jar-over` on
+  `--negative-soft`, the `alert` icon in the middle.
+- **No amount** (`amount` zero, `amountFraction` null): an empty glass with a dashed edge and the
+  card says *"No amount set"*.
+- **Motion:** the liquid rises from empty to its level once, over `--dur-slow` with
+  `--ease-gentle`, the first time the card is drawn; never again on refresh. None at all under
+  reduced motion.
+- `aria-hidden`: the text beside it carries the meaning.
+
+### Spending by category and Bills this month
+
+- **Spending by category** is Home's card (`dashboard.md`, #142), same endpoint and rules, with
+  **Insights** as its link.
+- **Bills this month** reads `GET /api/bills?period={M}`: *"$608.00 still to pay of $2,301.10"*
+  (`outstanding`, `total`) and a bar of the paid share (`1 − amountFraction(outstanding, total)`,
+  `aria-hidden`); then up to three unpaid occurrences, overdue first, each as on Bills & income
+  (icon, name, *Overdue* chip, *"Due Aug 10"*, amount). **All bills** opens the Bills & income tab.
+
+### States
+
+- **A month with no envelopes:** the grid becomes one card. *"September is a fresh page"* (`h2`),
+  *"Envelopes hold money for spending that changes week to week."* When `couldRepeat` is not empty:
+  *"August had 4."*, a chip per envelope with its amount, **Repeat August's 4 envelopes**, and
+  **Start from scratch** (New envelope). The repeat button calls `POST /api/envelopes/{id}/repeat`
+  for each, one after another; on a failure it stops and says which were repeated. No new endpoint.
+  With nothing to repeat, only **Add an envelope**. A `VIEWER` sees the sentence only.
+- **Loading:** the Still free card and three envelope cards as `--surface-sunk` shapes.
+- **Error:** each card on its own, *"Couldn't load this"* and **Try again**.
+- **VIEWER:** everything readable; no New envelope, Raise, Leave it, Add an envelope or +.
+
+### Accessibility
+
+The Still free figure is in the card's `h2` text (*"Still free this month: $25.90"*). The bar and jars
+are `aria-hidden`. Each envelope card is a link named *"Eating Out, over by $11.20, spent $41.20 of
+$30.00"*. The month switcher's buttons have names; the month is an `aria-live="polite"` label.
+
+### Phone
+
+`envelopes_screen.dart` becomes the Budget tab's first page (phase 1 moves the tab). The jar is a
+`CustomPainter` reading `tokens.dart`; `MediaQuery.disableAnimations` skips the rise. Same copy keys.
+
+### Tests
+
+Jar states (full, half, low, empty, over, no amount) as web unit tests and Flutter goldens; the fix
+note picks the furthest-over envelope, sends `spent` and `THIS_MONTH`, and offers Undo; a `VIEWER`
+sees no buttons; the repeat-all button stops on a failure. Goldens: Budget and its empty month,
+light and dark, both widths. `tools/ui/specs/app/envelopes.spec.ts` and `money-flow.spec.ts` move
+to the Budget tab. User guide: *set-up-an-envelope*, *log-spend-in-an-envelope*,
+*change-what-you-set-aside*, *see-whats-left-this-month* are recaptured.

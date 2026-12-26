@@ -1201,3 +1201,39 @@ write. The arithmetic is the part that will be wrong silently.
 - **`tools/ui-check.sh`**: both routes, both viewports, light and dark, with axe, and the
   screenshots read rather than trusted (non-negotiable #8). The bar's dark-mode track is the thing
   most likely to be wrong.
+
+## Redesign (A), 0.9.0
+
+Issue #180, ADR-0085. Phase 5 of `../plans/redesign-a.md` (0.9.x), the first tab of the **Plans**
+place. Mockup: `../plans/redesign-a/goals-desktop-light.png`. Tokens from `design/tokens/warm.css`.
+**No rule above changes**: the client still never subtracts two amounts.
+
+**Layout.** `h1` *"Goals"*, *"Things you're saving up for, together."*, **New goal**. Desktop: a
+two-column grid of goal cards; phone: one column. Under the grid, one `--info-soft` note:
+*"Setting money aside moves it."* and *"It records a transfer into the goal's account. Undo removes
+only that."* (CLAUDE.md #13).
+
+**A goal card** (`GET /api/goals`), `--radius-lg`, `--shadow-2`:
+
+- the goal's icon on its monogram pair, `name` (`h2`), and one meta line: *"Target October 2026 ·
+  kept in Everyday Checking"* (`targetMonth`, the account's name for `accountId`), or *"No date"*,
+  or *"Not kept in an account"*;
+- a status chip by date comparison only (the rule above allows it): *On track* (`--positive-soft`)
+  when `projection.projectedMonth` is on or before `targetMonth`; *Behind by 4 months*
+  (`--warning-soft`) when after; *Overdue* (`--negative-soft`) when `overdue`; *Reached* when
+  `reached`;
+- `saved` (`--font-display`, `--text-title`) *"of $3,500.00"* (`targetAmount`), and a bar of
+  `amountFraction(saved, targetAmount)`, `aria-hidden`;
+- one or two lines, one fact each, from the server's figures: *"$174.00 a month gets you there."*
+  (`projection.requiredMonthly`) and *"You're setting aside $175.00."* (`monthlyContribution`); with
+  no target month, *"At $135.00 a month, about June 2028."* (`monthlyContribution`,
+  `projection.projectedMonth`); with no target amount, *"$300.00 set aside"* and *"An earmark only.
+  No money moves until you spend it."*; reached, *"You made it."* (the mockup's *"two months early"*
+  needs a reached date no field carries, so it is cut);
+- **Set money aside** (primary) and **Take some out**; a reached goal offers **Mark as done**
+  (archive). None for a `VIEWER`.
+
+**States.** Empty: owl (`owl-happy.svg`, `--owl-lg`), *"Nothing saved up for yet"*, *"A trip, a
+laptop, a rainy-day fund."*, **New goal**. Archived goals behind *Show 2 finished goals*. Loading and
+error per card. **Phone and tests**: `goals_screen.dart` matches; tests for each status chip from
+dates, the line variants, `VIEWER`. User guide: *save-towards-a-goal*.

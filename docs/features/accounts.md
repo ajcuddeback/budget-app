@@ -622,3 +622,96 @@ card's *owed* can exceed its *unpaid items*.
 balance. The risk is a correction used to hide a hole, and the answer is that the row is visible,
 labelled and logged (`balance correction recorded`, ids only). Amounts and notes never reach a
 log; request and response records redact `toString`.
+
+## Redesign (A), 0.9.0
+
+Issue #180, ADR-0085. Phase 5 of `../plans/redesign-a.md` (0.9.x). Mockups:
+`../plans/redesign-a/accounts-*.png`. Tokens from `design/tokens/warm.css`. Accounts becomes the
+first tab of the **Accounts** place (*Accounts · Things you own · Net worth*, phase 1). **No rule
+above changes**: balances are never summed across currencies, archived accounts stay out of the list
+until asked for, and the balance gap reads the existing endpoint.
+
+### Layout
+
+- **Desktop:** header and tabs; then two columns, about 2 : 1. Left: three group cards, **Linked to
+  your bank**, **Kept by hand**, **What you owe**, then *Show 1 archived account*. Right: the
+  **currency card** and one owl note.
+- **Phone:** one column: the currency card first, then the three groups. The owl note is left out.
+
+Header: `h1` *"Accounts"*, *"Where your money sits, and how each one stays up to date."*, **Add an
+account** (primary; not for a `VIEWER`).
+
+### Linked to your bank
+
+Accounts from `GET /api/accounts` that carry `bank`. Card header: the `link` icon on `--bank-soft`,
+*"Linked to your bank"* (`h2`), *"Updated about every 6 hours. Last check today at 6:00 AM."*
+(rule 13 of `bank-connections.md`; the newest `bank.lastSyncedAt`), and **Check now** (`POST
+/api/bank-connections/{id}/sync` for each connection; held with its reason as on Banks).
+
+A row: the type's icon (`bank` checking, `piggy` savings, `card` card, `wallet` cash, `chart`
+investment), the name and `•lastFour`, *"Current account · SimpleFIN"* (the type's label and the
+link's `bankName` from `GET /api/bank-connections`), the `balance` at the right and under it the
+chip **6:00 AM** (`--bank-soft`, link icon, `bank.lastSyncedAt`). Then one line about the gap:
+
+- `bank.difference` zero: *"Matches your bank"* with a check (`--positive`).
+- otherwise a `--surface-sunk` box (the existing balance-note component, a disclosure): *"Your bank
+  says $2,510.15, which is $30.00 more."* (`bank.balance`, `bank.difference`). Opened, it reads `GET
+  /api/accounts/{id}/bank-gap` as today and lists its groups, one fact a line: *"2 charges you have
+  aren't at the bank yet."* (`notAtBank.count`), each entry *"Lantern Cafe · Aug 19 · −$18.50"*, and
+  *"That's the whole difference."* only when `unexplained` is empty. **Use the bank's balance** stays.
+
+Under the rows, *"Next check around 12:00 PM."* once connections send `nextSyncAt` (API gap).
+
+### Kept by hand
+
+Accounts with no `bank`, except those a debt row below already stands for. Header: `pencil` on
+`--by-hand-soft`, *"Kept by hand"*, *"These don't link to a bank. Add spending as you go, or import a
+statement."* A row: icon, name and `•lastFour`, one meta fact — a card: *"Credit card · you owe
+$318.44"* (`−balance`); another currency: *"Savings · in euros, kept apart from dollar totals"*; else
+the type's label — the `balance` (a foreign one with its code), and the chip **By hand** with
+*"Aug 9"* once accounts send `lastActivityOn` (API gap). Actions as small outlined pills: **Pay this
+card** (cards, the existing Pay a card), **Import a statement** (checking and cards), **Update the
+balance** (*Correct balance*; savings and cash). A `VIEWER` sees no actions.
+
+### What you owe
+
+`GET /api/debts`, open debts whose balance does not follow one of these accounts (a card debt that
+tracks its account is shown once, with the account). Header: `trend-down`, *"What you owe"*,
+*"Loans and cards you owe on, from your lender's statement."*, and **Debt plan** (link). A row: the
+debt's type icon, `name`, *"Ally · 6.4% · $342.00 a month"* (`servicer`, `apr`, `payment` or
+*"$185.00 minimum"* from `minimumPayment`), the `balance`, and a source chip: **Bank** when a
+`GET /api/bank-connections` loan link names this debt (ADR-0078), else **By hand · Aug 20**
+(`balanceAsOf`). An `ESTIMATED` balance adds the chip **Estimate** (`--warning-soft`), never dropped
+(the safety-disclosure rule). Tap opens the debt's page.
+
+### The currency card
+
+*"In dollars"* (`h2`, the household's base currency name) and `accounts` from `GET /api/net-worth`
+as the figure (`--font-display`, `--text-title`), then *"Across 3 accounts."* (the open base-currency
+accounts counted) and, when any account is in another currency, *"Berlin Savings is in euros, so
+it's kept apart."* (one name, or *"2 accounts in other currencies are kept apart."*). Then *"Net
+worth, with what you own and owe"* and `netWorth`, opening Net worth. Hidden on error or an older
+server. One currency card per currency would be a client sum, so other currencies are only named.
+
+**The owl note** (desktop only): *"Linked or by hand?"*, *"Linked accounts fill in for you."* and
+*"By hand works for anything, like a mortgage your bank can't share."*
+
+### Sparklines (recommendation 5, owner can veto)
+
+A 56 × 20 px line of the last 90 days' closing balance at the right of each linked and kept-by-hand
+row, before the figure: `--chart-1` stroke, no fill, no axis, `aria-hidden`. It needs
+`GET /api/accounts/balance-history?range=3m` (an API gap). Until then nothing is drawn.
+
+### States
+
+**Empty:** *"No accounts yet"*, *"Add one by hand, or link your bank to fill it in."*, **Add an account**
+and **Link a bank** (where in use). **Loading:** three group shapes. **Error:** per card.
+**VIEWER:** reads everything; no Add, Check now, or row actions.
+
+### Phone and tests
+
+`accounts_screen.dart` takes the same groups and copy. Tests: grouping (bank, by hand, owed; a card
+debt not listed twice); the gap line's three cases; the currency card names other currencies and
+never sums them; `ESTIMATED` keeps its chip; a `VIEWER` sees no actions. Goldens light and dark,
+both widths. User guide: *add-an-account*, *sync-your-bank-and-check-balances*,
+*correct-an-account-balance*, *track-a-loan-from-your-bank* are recaptured.

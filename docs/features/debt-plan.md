@@ -2944,3 +2944,68 @@ this is about it.
 - **`tools/ui-check.sh`** — both screens, both viewports, light and dark, with axe, read as
   screenshots and not merely as a green run (non-negotiable #8). The chart needs an accessible
   text equivalent: a line a screen reader can use carrying the same two dates and two totals.
+
+## Redesign (A), 0.9.0
+
+Issue #180, ADR-0085. Phase 5 of `../plans/redesign-a.md` (0.9.x), as the second tab of the
+**Plans** place (*Goals · Debt plan · What if…*). Mockups: `../plans/redesign-a/debt-*.png`. Tokens
+from `design/tokens/warm.css`. **No rule above changes**; every figure is the plan's own.
+
+### Layout
+
+Desktop: header (**Pay a card**, **Add a debt**), the **plan card** full width, then the **chart**,
+**Your debts, in order**, **Planned extras** and **Interest**. Phone: the same, one column.
+
+### The plan card
+
+From `GET /api/debt-plan`, the plan currency's group, the selected strategy:
+
+- *"On this plan"* (`--text-small`), then *"Debt-free by April 2029."* (`debtFreeMonth`,
+  `--font-display`, `--text-display`). Below minimums (no `debtFreeMonth`): *"Below the minimums.
+  This plan doesn't clear your debts."* in `--negative`, with **Change the plan**.
+- *"$26,480.00 to go across 3 debts."* (`owed`, `debtCount`) and *"That's 18 months sooner than
+  minimums only."* (`interestSaved.monthsSooner`; left out at zero or null).
+- Four figures: *Each month* `monthlyAmount`, *Minimums* `minimums`, *Your extra* `extraAmount`,
+  *Interest saved* `interestSaved.saved` with the **Estimate** chip (`--warning-soft`) and **How is
+  this worked out?** (the safety-disclosure rule: the page never reads as the lender's figure).
+- `mixedCurrency`: *"and debts in 1 other currency"* under the figures, as today.
+
+### Balance to zero
+
+The existing line chart, restyled: the plan's `series` in `--chart-1` (2 px), minimums only in
+`--chart-3` dashed, each debt cleared as a small `--surface` circle with a `--chart-1` ring. Range
+**1 year** / **All** (`seriesMonthStride` as today). Legend as text: *Your plan · Minimums only · A
+debt cleared*. Axis labels `--text-micro` `--ink-3`; grid `--chart-grid`. The chart is `aria-hidden`
+with the existing table behind **Show as a table**.
+
+### Your debts, in order
+
+Strategy as a segmented control: **Highest rate first** (`AVALANCHE`), **Smallest first**
+(`SNOWBALL`), **My order** (`CUSTOM`), a `PUT /api/debt-plan` as today (not for a `VIEWER`). Under it
+the existing comparison line. A row per `rungs` entry: the rung number in a `--brand-soft` circle,
+`name`, the source chip (*By hand · {balanceAsOf}* or *Bank*; *Estimate* when `ESTIMATED`), one meta
+line *"22.9% · $185.00 + $260.00 extra a month"* (`apr`, `minimum`, `extra`), a second *"42% paid ·
+gone January 2028"* (`progressPercent` from `GET /api/debts`, the rung's `payoffMonth`), the
+`balance`, a thin bar of `progressPercent` (`aria-hidden`), and **Pay extra**. A rung that inherits a
+roll-over adds *"$787.00 once Visa is gone"* (`rollOver.amount`, `afterName`).
+
+### Planned extras
+
+`plannedExtras` (`GET /api/debt-plan/planned-extras`): each *"$1,400.00 to Visa"*, *"Planned for
+August · waiting for the payment"* (`month`, not `paid`), and the note *"When a $1,400.00 payment
+reaches Visa, Budget Owl asks if it's this one."* (#170), with **I've paid it** (logs the payment
+against it) and **Change**. The plan's monthly extra as its own row, *"$260.00 every month"* ·
+*"Goes to the debt at the top of the order."* · **Change**. **Plan one** adds a row. The mockup's
+owl note *"A payment every month since January"* is cut: no field carries a payment streak.
+
+### Interest
+
+*Minimums only* `baselineInterest`, *Your plan* `planInterest`, *You save* `saved`, each with
+**Estimate**, and **How is this worked out?**
+
+### States, phone, tests
+
+No debts: *"No debts. Nothing to plan."* and **Add a debt**. `VIEWER`: no strategy control, Pay,
+Add, Change or Plan one. `debt_plan_screen.dart` matches. Tests: the sentence's three cases, Estimate
+chips never missing, roll-over line, `VIEWER`. Goldens light and dark. User guide:
+*choose-how-to-clear-your-debts*, *plan-an-extra-payment*, *log-a-debt-payment*, *pay-a-card*.

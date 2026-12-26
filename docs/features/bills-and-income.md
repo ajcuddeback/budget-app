@@ -1747,3 +1747,73 @@ older server every new field is simply absent and the request is as it was.
 - **Tests.** `bills/components/one-time.spec.ts` (form switching, date required, hourly hidden,
   request, sentence, planner payload, the three messages); UI check `tools/ui/specs/app/one-time.spec.ts`
   with the mock's `oneTime` option, both viewports and themes.
+
+## Redesign (A), 0.9.0
+
+Issue #180, ADR-0085. Phase 5 of `../plans/redesign-a.md` (0.9.x); the page moves into the Budget
+place in phase 1 as its second tab, *Bills & income*, unchanged until then. Mockup:
+`../plans/redesign-a/bills-desktop-light.png`. Tokens from `design/tokens/warm.css`. **No rule above
+changes.** What's left moves to Budget's *Still free* card (`envelopes.md`, *Redesign (A)*), so this
+tab is the list of what is due and what is coming in.
+
+### Layout
+
+Desktop: the month switcher and **Add a bill** in the place header; three figure tiles in a row;
+then two columns, about 3 : 2: **Still to pay** and **Paid** on the left, **Coming in** on the right.
+Phone: one column, tiles stacked in pairs.
+
+### Figure tiles
+
+From `GET /api/bills?period={M}` and `GET /api/income?period={M}` only.
+
+| Tile | Figure | Under it |
+| --- | --- | --- |
+| *Coming in* | income `total` | *"1 of 3 paychecks received"* (counted from `paychecks[].received`) |
+| *Bills this month* | bills `total` | *"5 of 9 paid"* (occurrences counted by `status`) |
+| *Still to pay* | `outstanding` | *"$186.00 overdue"* (`overdue`), left out at zero, in `--negative` with the alert icon |
+
+The mockup's *"$220.00 received so far"* and *"$1,693.10 paid"* are cut: each is a sum or a
+difference no field carries (`receivedTotal` and `paidTotal` are API gaps if the owner wants them).
+
+### Still to pay
+
+`h2` *"Still to pay"* and *"4 bills"*. A row per `DUE` occurrence, overdue first, then by date:
+a date block (day over month, *"10 / AUG"*, `--surface-sunk`, `--radius-md`), the bill's `name`,
+one meta fact (*"10 days late"* when `overdue`, from the date; else *"Every Friday · tomorrow"* from
+`schedule`; a debt's bill *"Pays the Car loan · from Everyday Checking"* from `debtName` and
+`paidFromAccountName`), the `expectedAmount`, and **Mark paid** (the existing sheet; not for a
+`VIEWER`). An overdue row has the *Overdue* chip. A bill question from *Needs you* about one of these
+bills sits under the list as the shared inbox card (`bank-connections.md`, *Redesign (A)*, kind 1).
+
+### Paid
+
+`h3` *"Paid"*, collapsed to the latest three with **Show all**. A row per `PAID` occurrence: the date
+block, `name`, *"Matched from your bank · Aug 3 · Everyday Checking"* when `statusSource` is
+`AUTO_MATCHED`, else *"You recorded this · Aug 7"*, the `actualAmount`, and a check chip
+(`--positive-soft`). Tap opens the occurrence (Undo paid, unchanged).
+
+### Not due this month
+
+Bills with no occurrence in `{M}`: *"Every year on April 30"* from `schedule`; a one-time bill not
+yet dated, *"No set date. Record it when it happens."* with **Record a payment**.
+
+### Coming in
+
+`h2` *"Coming in"* and **Add**. A row per paycheck of `GET /api/income?period={M}`: the source `name`,
+*"Received Aug 7"* (`received`, `receivedAmount` as the figure) or *"Expected tomorrow · Everyday
+Checking"* (`plannedAmount`, `accountName`) with **Received** (the existing Mark received sheet). The
+mockup's *"When the deposit arrives from your bank, it's ticked for you."* is cut: deposits are not
+matched by name.
+
+### Looks like a bill
+
+The existing suggestions (#98) show here as the shared inbox card (*Needs you*, kind 6) under Coming
+in, at most three, with **See all** opening *Needs you*.
+
+### States, phone, tests
+
+Empty month: *"Nothing planned for {Month} yet."*, **Add a bill** and **Add a paycheck**. Loading:
+tile and row shapes. Error: per section. `VIEWER`: no Add, Mark paid, Received or answers.
+`bills_screen.dart` takes the same sections and copy. Tests: tile figures equal the endpoints;
+the counts; ordering; `AUTO_MATCHED` wording; a `VIEWER` sees no buttons. Goldens light and dark.
+User guide: *add-a-bill*, *mark-a-bill-paid*, *add-your-income* are recaptured.

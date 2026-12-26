@@ -1094,3 +1094,110 @@ The security tests are in the table under *Security considerations*. Also:
 - Migrations are tested on the demo fixtures; V84's backfill with and without a connection
   (`BankConnectionsSwitchUpgradeIT`). The key file's rules are `ConnectionsKeyFileTest`; the
   volume, its modes and a restart keeping the key are `tools/deploy-check.sh`.
+
+## Redesign (A), 0.9.0: Needs you and Banks
+
+Issue #180, ADR-0085. *Needs you* ships with Home in phase 2 of `../plans/redesign-a.md`; Banks in
+phase 6 (0.9.x). Mockups: `../plans/redesign-a/needs-you-*.png`, `banks-*.png`. Tokens from
+`design/tokens/warm.css`. **No rule above changes**: every question keeps its answers, its endpoint,
+its stale-match refusal and its Undo. What is new is one page that lists every kind of question,
+the same cards on Home (ADR-0085), and a note on each answer saying what it moves.
+
+### Needs you
+
+**Route** `/needs-you` (new), with `/bank-connections/questions` kept as an alias. Desktop: one
+column of cards up to 48 rem wide. Phone: the app bar's inbox icon opens it; it is also in More.
+It is listed **whether or not bank connections are in use**, because bill suggestions and
+uncategorised rows need no bank.
+
+`h1` *"Needs you"*, then *"Only what Budget Owl couldn't be sure about. One tap each."* Then
+*"4 questions"* (`h2`) and the cards, in this order (the same order Home cuts to three):
+
+| # | Kind | Reads | Title · detail | Answers (primary first) | What the tap moves (the note) |
+| --- | --- | --- | --- | --- | --- |
+| 1 | A bill named by the statement (#163) | `GET /api/bill-matches` `asks` | *Is this your Phone bill?* · *$184.60 on Aug 19 · usually $98–$142* (`amount`, `date`, the choice's `low`–`high`) | **Yes, mark it paid** (`POST …/{id}/mark-paid`; two or more choices: **Choose the bill**) · **Not this bill** (`…/not-this-bill`) | *Marks Phone paid with this charge. No new money is recorded.* |
+| 2 | *Same one?* (rules 23, 28a) | `GET /api/bank-matches` | *Same one, or a new one?* · two compact boxes, *From your bank* and *You typed*, each payee · date · amount; the changed-amount line (rule 22a) when present | **Same one** · **New one** · *Skip for good* as a text button, which asks first (`POST /api/bank-matches/{id}/answer`) | *'Same one' keeps your row and adds the bank's details. Nothing is counted twice.* |
+| 3 | *Which account paid this?* (rule 28c) | `GET /api/bank-pairs` `questions` | the question · *$500.00 on Nov 5 in Visa* | **Choose the account** (opens the candidates) · **None of these** (`POST …/rows/{id}/answer`) | *Pairing makes it one transfer. No money is added.* |
+| 4 | *Paid from an account Budget Owl doesn't track?* (rule 28c) | `GET /api/bank-pairs` `waiting` past `askFrom` | the question · *$1,400.00 payment to Visa on Aug 2* | **Yes, mark it** · **No** | *Card charges stay unpaid.* (the existing words) |
+| 5 | **Kept by hand** (recommendation 1, owner can veto) | `GET /api/bills?period={M}` and `GET /api/accounts` | chip *Kept by hand · Student loan*; *Record this month's $118.00 payment?* · *Your bank can't see this loan. Due Aug 25.* | **It's paid** (`PUT /api/bills/{id}/occurrences/{dueDate}`, paid from the bill's account) · **Not yet** | *'It's paid' takes $118.00 from Everyday Checking.* |
+| 6 | *Looks like a bill* (#98) | `GET /api/bill-suggestions` | *Streambox looks like a monthly bill* · *$15.99 · next about Sep 15 · seen 3 times* (`payeeName`, `cadence`, `amount`, `nextDate`, `occurrences`) | **Add as a bill** (the bill form, filled in) · **It's a bill I have** (`POST …/links`) · *Not a bill* as a text button (`POST …/dismissals`, with Undo) | *Adding it plans $15.99 a month. No money moves.* |
+| 7 | Needs a category | `GET /api/transactions?uncategorised=true&size=3` | *3 charges need a category* · the three payees | **Sort them** (opens Transactions on that filter) | — |
+
+- **Kind 5, kept by hand**, is a bill occurrence that is due (overdue, or due in the next 7 days),
+  not paid, whose `paidFromAccountId` names an account with no `bank` link (or names none). The bank
+  will never bring its row, so statement matching cannot settle it. A bill that pays a debt says
+  *"Your bank can't see this loan."*; any other, *"Your bank can't see {account}."* **It's paid**
+  records the payment and its transaction as *Mark paid* does (ADR-0045); with no paid-from account
+  it opens the *Mark paid* sheet instead, and the note reads *"You'll choose the account it came
+  from."* **Not yet** hides it on this device until the next day. No endpoint is added: the bills and
+  accounts reads already exist.
+- **The note** is one line under the answers (`--text-small`, `--ink-3`), tied to the primary button
+  with `aria-describedby`. It names the account and the amount the server sent; it never estimates.
+  A note longer than 90 characters is a bug.
+- **Count the extra?** (#170) keeps its own line and answers inside card 1, unchanged.
+- A failed read hides only that kind. A `404 request-rejected` (an older server) hides it silently.
+
+**Done for you.** `h2` *"Done for you"*, *"Matched from your bank. Undo if anything's wrong."* Then
+each unreviewed mark (`bill-matches` `marked`) and automatic pair (`bank-pairs` `paired`): *"Rent
+marked paid"* · *"$1,450.00 · Aug 3 · Everyday Checking"*, or *"Paired the $500.00 card payment"* ·
+*"Checking → Visa · Nov 3 to Nov 5"*, each with **Undo**. **Hide all** for a member (the existing
+dismiss and reviewed calls). Rows use `--positive-soft` check icons.
+
+**Everything else is handled** (recommendation 3). The page ends, and an empty page consists of, a
+`--surface-sunk` box: a check icon, *"Everything else is handled."*, *"Banks checked today at 6:00
+AM."* (the newest `lastSyncAt` of `GET /api/bank-connections`) and, once the server sends it,
+*"Next check around 12:00 PM."* (`nextSyncAt`, an API gap). Without bank connections the bank lines
+are left out.
+
+**The count.** The sidebar, the app bar's inbox and More show the number of open questions: kinds 1
+to 6 counted one per card, plus one for kind 7 when it has rows. Until the server sends one count
+(`GET /api/needs-you/summary`, an API gap), the client adds up the counts of the reads above, at
+sign-in, when the page opens and after each answer. A count of questions, not money.
+
+**States.** Loading: three card shapes. **VIEWER**: every card and figure, no answers (kind 7's
+*Sort them* stays, as it only opens a page), no Undo, no Hide all.
+
+### Banks (Settings → Banks)
+
+Settings becomes a place with tabs, *Preferences · Household · Banks · Admin* (phase 1). Banks is
+shown where bank connections are in use, as today's More entry is.
+
+- `h1` *"Settings"*, the tabs, then *"Bank links are optional. Everything works by hand too."* and
+  **Link another bank** (the existing setup-token flow).
+- **A connection card** per `GET /api/bank-connections` row: *"SimpleFIN Bridge"* (`h2`), *"Your own
+  SimpleFIN account · read-only"*, and a status chip from `status`: *Working* (`--positive-soft`),
+  *Paused* (`--warning-soft`, with `suspendReason`'s existing words), *Can't reach the bank*
+  (`--negative-soft`, with `lastFailure`). Then a fact grid, one fact a cell:
+  *Last checked* · *"Today, 6:00 AM"* (`lastSyncAt`); *Next check* · *"Around 12:00 PM"* once
+  `nextSyncAt` exists, else *"About every 6 hours"* (rule 13); *Your bank's own data* · *"As of Aug 20"*
+  (the newest link `balanceAsOf`) and *"Banks often lag a day."* Buttons: **Check now** (`POST
+  /{id}/sync`; disabled with `syncNowBlockedReason`'s words and `syncNowAllowedAt`) and
+  **Disconnect** (outlined `--negative`, confirms first).
+- **Accounts from this bank** (`links`, `investments`, `loans`): the account's icon, its name, and
+  *"Linked · new transactions come in"* (a link), *"Linked · value only"* (an investment) or *"Linked
+  · balance only"* (a loan), each with a *Linked* chip (`--bank-soft`). A `flag` shows its existing
+  words as a `--warning-soft` chip. **Link more accounts** runs the existing link flow; the page does
+  not call `provider-accounts` on its own, because that call spends the request budget (rule 15).
+- **Kept by hand**: `h2`, *"Not every bank can link. Add spending or import a statement for these."*
+  Each `GET /api/accounts` row with no `bank`: its name, *"Last updated Aug 9"* once accounts send
+  `lastActivityOn` (API gap), and **Import** (checking and cards) or **Update the balance** (savings,
+  cash: *Correct balance*).
+- **Off, not accepted, older server:** the existing messages, restyled as an `--info-soft` note.
+- **VIEWER:** reads the page; no Link, Check now, Disconnect, Import or Update.
+- The mockup's *"connected June 2"*, *"3 new transactions"* and an unlinked *"REWARDS CARD ••0912"*
+  row are cut: no field carries the first two, and the third needs the budgeted provider call.
+
+### Phone
+
+*Needs you* is `bank` feature's questions screen, renamed and widened to every kind, reached from
+the app bar. Banks is the existing Bank connections screen under Settings. The inbox card is one
+widget shared with Home. Same copy keys (`needsYou.*`).
+
+### Tests
+
+One test per card kind: its endpoint, its answers' bodies, its note's words; the order; a failing
+kind hides alone; kind 5 picks only due, unpaid, unlinked bills and records the transaction (assert
+the account balance, CLAUDE.md #13); the count; a `VIEWER` sees no answers. Banks: the status chip
+per `status`, Check now held with its reason, no `provider-accounts` call on load. Goldens: Needs you
+with every kind and empty; Banks. User guide: *answer-bank-questions*, *sync-your-bank-and-check-balances*,
+*turn-regular-charges-into-bills*, *match-bills-to-your-bank-statement* are recaptured.

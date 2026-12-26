@@ -1026,3 +1026,38 @@ A scenario `ADD` change on a bill or income source carries a full `schedule`, so
 `ONE_TIME` (its date in `anchorDate`): the way to try a bonus or a one-off bill in one month. It
 projects in that month only and applies as a real one-time item. No new change type. See
 `bills-and-income.md`, "One-time income and bills (#104)".
+
+## Redesign (A), 0.9.0
+
+Issue #180, ADR-0085. Phase 5 of `../plans/redesign-a.md` (0.9.x), the third tab of the **Plans**
+place, labelled *What if…*. Mockup: `../plans/redesign-a/planner-desktop-light.png`. Tokens from
+`design/tokens/warm.css`. **No rule above changes**: a scenario is an overlay (ADR-0061) and
+nothing touches the real plan until **Apply to my budget…**.
+
+**Layout.** `h1` *"What if…"*, *"Try changes to your plan without touching your real budget."*,
+**New scenario**. Desktop: a scenario list (left, about a third) and the open scenario (right).
+Phone: the list, then the scenario as its own page.
+
+**The list** (`GET /api/scenarios`): each row `name`, *"Alex · 2 changes"* (the member named by
+`createdBy` from `GET /api/households/current/members`, `changeCount`), and a *1 needs a look* chip
+(`--warning-soft`) when `needsLookCount` is above zero. Under the list, an `--info-soft` note:
+*"Scenarios never change your real budget."*
+
+**The open scenario** (`GET /api/scenarios/{id}`):
+
+- **Changes**: a row per change: the item's name, a chip *Changed* / *Added* / *Removed*, one line
+  *"$1,450.00 → $1,250.00 from October"* or *"$600.00 once, in September"* from the change's fields,
+  and **Apply to my budget…** (the existing confirm). **Add a change** under them.
+- **A month side by side** (`GET /api/scenarios/{id}/comparison?month=`): the month picker, then
+  *Real budget* `real.left` *"still free"*, *This scenario* `scenario.left`, and *Difference* from
+  the month's `difference` in `GET /api/scenarios/{id}/months`, *"+$200.00"*. The client subtracts
+  nothing.
+- **The next 12 months** (`GET /api/scenarios/{id}/months`): two lines, *Real budget* (`--chart-3`,
+  dashed) and *This scenario* (`--chart-1`), still free per month; legend as text; `aria-hidden`
+  with **Show as a table**. The mockup's sentence *"September dips for the move, then every month is
+  $200 better"* is cut: it is prose no field produces.
+
+**States.** No scenarios: *"Nothing to compare yet"*, *"Try a cheaper flat, a new job or an extra
+debt payment."*, **New scenario**. `VIEWER`: reads; no New, Add, Apply. **Phone**:
+`features/planner` takes the same list and scenario page, same copy. Tests: the difference read from the
+server, `needsLookCount` chip, `VIEWER`. User guide: *try-changes-in-the-planner*.

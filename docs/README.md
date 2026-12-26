@@ -16,6 +16,7 @@ that an agent can find the answer without reading code.
 | `adr/` | Numbered, dated, immutable records of decisions and their reasons | Append-only | `/adr` |
 | `memory/` | Conventions, glossary, gotchas, running decision log | Continuously | `/remember` |
 | `guides/` | Style guides. How we write code here | Changes rarely | by hand |
+| `plans/` | Build plans for work that spans many features and releases, with their reference images | Until the work ships | by hand |
 
 ## The rule that makes this work
 
@@ -51,3 +52,4 @@ next session. Ten seconds in `memory/gotchas.md` saves that forever.
   [UI validation](guides/ui-validation.md) · [User docs](guides/user-docs.md) ·
   [Releasing](guides/releasing.md) · [Android release signing](guides/android-release-signing.md)
 - [Roadmap](roadmap.md)
+- [Plan: the warm redesign (direction A)](plans/redesign-a.md) — 0.9.0 and 0.9.x, issue #180

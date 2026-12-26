@@ -2311,3 +2311,50 @@ None.
   followed. Nothing reaches the internet.
 - `MetalPricePropertiesTest`: `http://`, user info, query and a missing host refused at start-up.
 - Migration against the demo data: an existing install has live prices off and no assets.
+
+## Redesign (A), 0.9.0
+
+Issue #180, ADR-0085. Phase 6 of `../plans/redesign-a.md` (0.9.x), the second tab of the **Accounts**
+place, labelled *Things you own*. Mockups: `../plans/redesign-a/assets-*.png`. Tokens from
+`design/tokens/warm.css`. **No rule above changes**, and two parts of the mockup are corrected to
+match ADR-0072 and ADR-0073 (below).
+
+**Header.** `h1` *"Things you own"*, *"Worth $26,783.41 today. It counts toward your net worth."*
+(`assets` from `GET /api/net-worth`), **Add something**.
+
+**Groups**, from `GET /api/assets?status=` by `kind`, each a card titled by the group:
+*Home and vehicles*, *Precious metals*, *Investments*, *Everything else*. Desktop: two columns of
+asset cards inside each group; phone: one.
+
+**An asset card**: the kind's icon (`house`, `car`, `coins`, `chart`, `gem`), `name` (`h3`), one meta
+line (*"Vehicle · tied to the Car loan"* from `debtName`; *"79.88 g of gold"* from `quantity`, `unit`,
+`metal`), a source line, the `value`, and its actions.
+
+- **Source line**, always in words: *"Your value · Aug 15"* (typed; `valueAsOf`), *"Estimate ·
+  Aug 15"* with the **Estimate** chip (a vehicle's curve, a house index), *"Live price · 9:00 AM"*
+  (`price.takenAt`), *"From your bank · Aug 20"* (a bank-valued investment).
+- **A home or vehicle with a debt**: two more lines, *"Car loan still owed −$10,650.00"*
+  (`debtBalance`) and *"Yours outright $5,850.00"* (`equity`), or `equityReason`'s words.
+- **Actions**: **Update the value**; a vehicle, **Estimate the value**; a home, **Follow house
+  prices**; anything, **I sold it**. None for a `VIEWER`.
+- The mockup's metal line *"Up $164.20 this month"* needs a change figure no field carries for
+  metals (an API gap); until then it is not shown.
+
+**Corrections to the mockup.**
+
+- **A home** follows the public house price index for a chosen state or metro area (ADR-0072). The
+  card *Add your home* asks for a value and offers **Follow house prices for your area**, with the
+  disclosure *"Downloads a public price index. Sends nothing about your home."* The mockup's *Estimate
+  with RentCast* and *"Sends only: your home's address"* are cut: a property-value service is an
+  out-of-scope follow-up (ADR-0072, Alternatives).
+- **A vehicle** is estimated on the server from a published curve; nothing is sent (ADR-0073). The
+  sheet *"Estimate the Subaru's value"* asks for what the curve needs (price paid, date bought, bought
+  new). **Fill in from the VIN** appears only when the Admin switch is on, with *"Sends only the VIN,
+  to the US government's free decoder."* The mockup's *"Sends the VIN, mileage and ZIP"* is wrong
+  and cut; mileage and ZIP are not asked for.
+
+**States, phone, tests.** Empty: `owl-calm.svg`, *"Nothing here yet"*, *"A home, a car, gold or
+anything you'd sell."*, **Add something**. Loading and error per group. `assets_screen.dart` and its
+tabs match. Tests: every source line has words; Estimate chips; the two disclosures' exact words;
+`VIEWER`. User guide: *track-what-you-own*, *estimate-your-cars-value*,
+*follow-house-prices-for-your-home*, *see-your-metals-over-time*.

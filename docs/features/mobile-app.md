@@ -1264,3 +1264,104 @@ the debug APK whenever an Android SDK is present. **Not verified:** no device or
 the share sheet (the cloud machine has no KVM), and the Swift has not been compiled (no Xcode). By
 hand on a phone: share a CSV from a bank app cold and warm, a `file://` share from a test app, a 6 MB
 file, and on iOS each UTI.
+
+## Redesign (A), 0.9.0: the navigation shell and More (web and phone)
+
+Issue #180, ADR-0085 decision 3. Phase 1 of `../plans/redesign-a.md`. Mockups: the
+sidebar and bars on `../plans/redesign-a/home-*.png`, More on `more-phone-*.png`. Tokens from `design/tokens/warm.css`. This
+section covers **both clients**, because the shell is one model with two layouts. Every existing
+route keeps working; a renamed place redirects.
+
+### Places, tabs and routes
+
+| Place | Tabs (route) | Old route kept as |
+| --- | --- | --- |
+| **Home** | — (`/home`) | |
+| **Transactions** | — (`/transactions`); Import from its header (`/import`) | |
+| **Budget** | *This month* (`/budget`), *Bills & income* (`/bills`), *Insights* (`/insights`) | `/envelopes` → `/budget` (was: `/budget` → `/bills`) |
+| **Accounts** | *Accounts* (`/accounts`), *Things you own* (`/assets`), *Net worth* (`/net-worth`) | |
+| **Plans** | *Goals* (`/goals`), *Debt plan* (`/debt-plan`), *What if…* (`/planner`) | `/plans` → `/goals` |
+| *Every week* | **Check-in** (`/check-in`), **Needs you** (`/needs-you`) | `/bank-connections/questions` |
+| **Settings** | *Preferences* (`/preferences`), *Household* (`/household`), *Banks* (`/bank-connections`, where bank connections are in use), *Admin* (`/admin`, instance admins) | `/settings` → `/preferences` |
+
+Reached from a page rather than the shell: *Devices*, *Notifications*, *Calendar feed* and *What's
+new* (rows on Preferences); *Categories* and *Rules for new rows* (rows on Household); *System
+health* (Admin). Phone routes keep their `/more/…` paths and gain the same tabs.
+
+The tab strip sits under the page's `h1`: a `--surface-sunk` track, `--radius-pill`, each tab a link
+with `aria-current="page"` (separate routes, so not an ARIA tab widget), the current one on
+`--surface` with `--shadow-1` and `--weight-bold`. On a phone it scrolls sideways under the app bar.
+
+### Desktop (from 64 rem): the sidebar
+
+`--sidebar-w`, on `--bg` (no card), padding `--space-5`, full height, its own scroll.
+
+1. The logo mark (`design/logo/budget-owl-mark.svg`, 40 px, `--radius-sm`) and *"Budget Owl"*
+   (`--font-display`, `--text-heading`).
+2. The **jump bar** button (recommendation 4, owner can veto): *"Search or jump to…"* with `⌘K` (or
+   `Ctrl K`) at its end. Below.
+3. **Home** (`home`), **Transactions** (`receipt`), **Budget** (`jar`), **Accounts** (`bank`),
+   **Plans** (`flag`). Rows `--touch-lg` tall, `--radius-lg`, icon and label; the current place on
+   `--surface` with `--shadow-1`, `--brand` text and `--weight-bold`; hover `--surface-sunk`.
+4. *"Every week"* (`--text-small`, `--ink-3`), then **Check-in** with a badge (`--brand-soft`): the
+   due weekday, *"Sun"*, from `GET /api/check-ins/current`, hidden once the week is `COMPLETED`; and
+   **Needs you** with its count (`--accent-soft`, `--accent-ink`; `bank-connections.md`, *The count*),
+   hidden at zero.
+5. At the foot: the look switch, *"Dark look"* / *"Light look"* (`moon` / `sun`), which sets an
+   explicit theme (Preferences keeps *Match device*); **Settings** (`settings`); and the member: a
+   monogram avatar, `displayName` and the household's `name`, opening a menu with **Preferences**,
+   **Devices** and **Sign out**.
+
+### Phone, and the web below 64 rem
+
+- **App bar**: the logo mark and the place's name (`--font-display`, `--text-heading`); at the right
+  the **inbox** (`inbox` icon, the *Needs you* count as a badge, `aria-label` *"Needs you, 4"*) and the
+  member's avatar (Settings). On the web the jump bar has no phone form.
+- **Bottom bar**: a floating `--surface` pill, `--bottom-bar-h` tall, `--shadow-3`, inset `--space-3`
+  plus the safe area: **Home · Transactions · Budget · Accounts · More**, icon over label, labels
+  always shown; the current one has a `--brand-soft` pill behind its icon and a `--brand`,
+  `--weight-bold` label. Each item is at least 48 dp wide.
+- **The + button**: 56 dp, `--brand` with `--on-brand` `plus`, `--shadow-3`, bottom right above the
+  bar, on Home, Transactions and Budget. Opens *Add spending* (`transactions.md`, *Redesign (A)*).
+  Not drawn for a `VIEWER`. `aria-label` *"Add spending"*.
+
+### More
+
+`h1` *"More"*, then four grouped cards (`--radius-lg`), each row an icon, a label, one meta fact and a
+chevron, `--touch-lg` tall:
+
+- **Every week**: *Weekly check-in* · *"Due Sunday · 4 waiting"* (`/api/check-ins/current`); *Needs
+  you* · *"4 questions"* with the count badge.
+- **Plans**: *Goals*, *Debt plan*, *What if… planner*.
+- **Your money**: *Net worth*, *Things you own*, *Insights* (each also a tab of its place; listed here
+  so a phone reaches them in one tap).
+- **Settings**: *Preferences*; *Household* · *"3 people"*; *Banks* · *"Checked 6:00 AM"* (where bank
+  connections are in use, the existing listing rule); *Admin* · *"This server"* (instance admins).
+
+Then *About*: the app's version and, for an administrator, the server's (unchanged). The 0.8.0
+entries not listed here are reached as the table above says. The web has no More page: the sidebar
+holds the same places.
+
+### The jump bar (recommendation 4, owner can veto)
+
+Desktop web only. `⌘K` / `Ctrl K` / `/` (outside a text field) or the sidebar button opens a dialog
+(`--surface-raised`, `--radius-xl`, `--shadow-3`, 36 rem wide, `--scrim` behind) with one input and
+three result groups, filtered as you type:
+
+- **Jump to**: every place, tab and Settings page the member may open (a static list, role-aware).
+- **Do**: *Add spending*, *Move money*, *Pay a card*, *New envelope*, *Add a bill*, *Start check-in*
+  (hidden for a `VIEWER`).
+- **Payees**: `GET /api/transactions/payee-suggestions?q=` (names only, at most ten); Enter opens
+  Transactions searching that payee.
+
+An ARIA combobox with a listbox; ↑ ↓ move, Enter opens, Esc closes and returns focus. No endpoint is
+added. The phone gets none: everything it reaches is one tap away in the shell, and Transactions'
+search covers payees, so no feature exists only on the web.
+
+### Tests
+
+Web: `shell.spec.ts` covers every place and tab, the redirects, the badges, the look switch, the
+member menu, the + button's pages and its absence for a `VIEWER`, the jump bar's keyboard path.
+Phone: `destinations.dart` gains the tab model; widget tests for the bottom bar, the inbox badge and
+More's groups; goldens of the shell on Home, light and dark, and More. User guide:
+*use-budget-owl-on-your-phone* and every guide whose first step names a menu are recaptured.

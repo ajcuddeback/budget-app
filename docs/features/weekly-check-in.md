@@ -1519,3 +1519,50 @@ fixed, and three Lows: one fixed, two recorded below.
 - **Other per-read work is bounded but not minimal** (audit, low 2, the remainder). `attachableFor`
   scans the window's rows for each charge, and with no debt plan the allocation step projects up
   to 50 debts. Both are capped (200 items per step, 50 debts); neither grows without bound.
+
+## Redesign (A), 0.9.0
+
+Issue #180, ADR-0085. Phase 6 of `../plans/redesign-a.md` (0.9.x). In the sidebar under *Every week*
+(badge *Sun*, or the waiting count), and first in the phone's More. Mockups:
+`../plans/redesign-a/check-in-*.png`. Tokens from `design/tokens/warm.css`. **No rule above
+changes**: the same four steps, the same draft, every figure from the server's response.
+
+**Header.** Eyebrow *"Sunday check-in · week 34 · Aug 17–23"* (`week`, `weekStart`, `weekEnd`);
+`h1` *"Four small steps, then you're done"* (the canvas's *"Four minutes…"* promised a time no figure
+supports); *"Saved as you go. Stop any time."* Then a **stepper**: one pill per shown step, *done*
+ones with a check on `--positive-soft`, the current one `--brand` with `--on-brand` text, and
+*"Step 2 of 4 · Categorize · 1 done"* under it. Desktop keeps one page with all sections; the phone
+keeps one step per screen with the stepper in place of the progress bar.
+
+**1 · What's new.** Status chip (*"Both handled"*). Each **Needs you** question as the shared inbox
+card (payee, *"$184.60 · usually $98–$142"* from `amount` and `usual`, the choices as buttons; after
+an answer, *"you said: prepaid"*). Under *For your information*, an `--info-soft` row per income
+line, *"Weekend work arrives Friday"*, *"Just so you know. Nothing to answer."*
+
+**2 · Categorize.** *"3 charges need a category"* and *"Pick one. Budget Owl can remember the shop."*
+A row per item: the payee avatar, payee, date, amount, then up to two category chips (the rule's
+pre-answer and the item's suggestions, as the step already offers) and **Other…**; a placed row shows
+its chip filled with a check. *Remember these shops next time* is one switch for the step (the
+existing *Always file … here*, applied to each answered row). Then two lines, one fact each: *"You
+spent $487.00 this week."* (`weekSpending`) and *"$63.00 under your weekly figure."* (`surplus`;
+*"over"* in `--negative` when below zero).
+
+**3 · Bills.** The mapping question as the shared inbox card (*Yes, add it* / *Different bill* /
+*Not a bill*), the bill rows (date block, name, *Paid* chip or *In 3 days*, amount), and *"$608.00 of
+$2,301.10 still to pay this month."* (`stillToPay`, `bills`).
+
+**4 · Next week.** `h2` *"You came in $63.00 under"* (`surplus`). *"Where should it go?"*, the
+`choices` as full-width selectable rows with no default, each with the line saying what moves (the
+existing effect lines, recommendation 2's pattern): *"Records a $63.00 payment from Everyday
+Checking."*, *"Moves $63.00 into Emergency Fund for Japan."*, *"No money moves."* Then a `--surface`
+card: *"Next week you can spend"*, `nextWeekTarget` (`--font-display`, `--text-hero`), *"About $68 a
+day"* (`basePerDay`), *"2 bills due next week: Cleaner and Council tax."* (`dueNextWeek`), and the
+streak, *"5 weeks in a row."* (`streak.weeks`) with `owl-happy.svg` (`--owl-sm`), the screen's one
+owl moment. The figure sits in an `aria-live="polite"` region, as today. **Finish check-in** (primary)
+and *"2 of 3 answered"*.
+
+**States.** Nothing to do this week: `owl-sleepy.svg`, *"Nothing new this week."*, **Finish
+check-in**. Completed: the summary card and *"Done for week 34."* `VIEWER`: reads every step; no
+answers, no Finish. **Phone and tests**: the check-in screens take the stepper and cards; tests that
+no figure is computed on the client (unchanged), the headings are messages with parameters, the
+stepper's states, `VIEWER`. Goldens light and dark. User guide: *do-your-weekly-check-in*.

@@ -1,0 +1,389 @@
+/* Budget Owl — design tokens for direction A, "Warm & friendly" (issue #180, ADR-0085).
+ *
+ * THE SOURCE OF TRUTH for colour, type, space, radii, elevation and motion from 0.9.0. It
+ * supersedes design/canvas/_ds/organic-…/styles.css (design/README.md). The app's own sheet,
+ * frontend/src/styles/tokens.css, is DERIVED from this file in phase 0 of
+ * docs/plans/redesign-a.md, and the phone's tokens.dart is generated from the app's sheet by
+ * tools/mobile-tokens.sh. Change a value here, then re-derive; never hand-edit a derived copy.
+ *
+ * Components read ROLES (--surface, --ink, --brand, --negative …), never ramps and never hex.
+ * Ramps exist only to feed roles. Light is :root; dark follows the app's three-state rule: an
+ * explicit data-theme wins in both directions, otherwise the operating system decides.
+ *
+ * Every text pair below is WCAG 2.2 AA or better, and every graphic edge is 3:1 or better
+ * (1.4.11). The ratios are in design/README.md, "Direction A tokens".
+ *
+ * Fonts: design/fonts/fonts-warm.css, self-hosted. Never a CDN (non-negotiable 9).
+ */
+
+:root {
+  /* ── Ramps (source values; components never read these) ─────────────────────────────── */
+  --olive-50: #f5f7ee;
+  --olive-100: #e7edd8;
+  --olive-200: #d3ddbc;
+  --olive-300: #b9c79c;
+  --olive-400: #aebf92;
+  --olive-500: #7e8f5b;
+  --olive-600: #687748;
+  --olive-700: #56633f;
+  --olive-800: #46522f;
+  --olive-900: #2e3620;
+
+  --apricot-100: #fde8d7;
+  --apricot-300: #f9c29c;
+  --apricot-400: #f6a06b;
+  --apricot-600: #c77436;
+  --apricot-800: #8e4318;
+
+  --cream-50: #fffcf7;
+  --cream-100: #faf5ec;
+  --cream-200: #f3ebdd;
+  --cream-300: #e9dfcd;
+  --cream-400: #d9ccb5;
+  --stone-500: #8f8370;
+  --stone-600: #6e6453;
+  --stone-700: #5f5649;
+  --stone-900: #2b2722;
+
+  --cocoa-950: #191512;
+  --cocoa-900: #231d18;
+  --cocoa-850: #2c251f;
+  --cocoa-800: #362e26;
+  --cocoa-700: #4a4037;
+
+  /* ── Grounds ─────────────────────────────────────────────────────────────────────────── */
+  --bg: var(--cream-100); /* the page */
+  --surface: var(--cream-50); /* cards, sheets, the sidebar's active row */
+  --surface-sunk: var(--cream-200); /* wells, inputs at rest, a Needs-you card inside a card */
+  --surface-raised: #ffffff; /* a card on a card: popovers, the jump bar */
+  --scrim: rgb(43 39 34 / 0.38); /* behind a sheet or panel */
+
+  /* ── Lines ───────────────────────────────────────────────────────────────────────────── */
+  --line: var(--cream-300); /* decorative dividers only: never the only edge of a control */
+  --line-strong: var(--stone-500); /* input and control edges: 3.6:1 on --surface */
+
+  /* ── Ink (text) ──────────────────────────────────────────────────────────────────────── */
+  --ink: var(--stone-900); /* body text: 14.5:1 on --surface */
+  --ink-2: var(--stone-700); /* secondary text: 7.0:1 */
+  --ink-3: var(--stone-600); /* hints, times: 5.7:1 on --surface, 4.9:1 on --surface-sunk */
+
+  /* ── Brand: olive. Links, primary buttons, the active nav row ────────────────────────── */
+  --brand: var(--olive-700); /* 6.3:1 on --surface */
+  --brand-strong: var(--olive-800); /* hover and pressed */
+  --brand-soft: var(--olive-100); /* tinted fills: the matched line, an on-track chip */
+  --brand-softer: var(--olive-50);
+  --on-brand: var(--cream-50); /* text on a brand fill: 6.3:1 */
+
+  /* ── Accent: apricot, the owl's beak. DECORATION ONLY, never text, never the only cue ── */
+  --accent: var(--apricot-400);
+  --accent-soft: var(--apricot-100); /* the Needs-you count badge, the owl note's ground */
+  --accent-ink: var(--apricot-800); /* text on --accent-soft: 6.0:1 */
+
+  /* ── Meaning. Each is always paired with an icon and words (no meaning by colour alone) ─ */
+  --positive: var(--olive-800); /* Paid, Reached, Matches your bank: 7.0:1 on --positive-soft */
+  --positive-soft: var(--olive-100);
+  --negative: #a23b1f; /* Over by, Overdue, an error: 6.4:1 on --surface, 5.4:1 on its soft */
+  --negative-soft: #fbe3d6;
+  --warning: #7a5200; /* Estimate, Pending, Waiting for the payment: 6.8:1 on --surface */
+  --warning-soft: #fbefcc;
+  --info: #34508a; /* a neutral notice, "Just so you know": 7.7:1 on --surface */
+  --info-soft: #e3e9f6;
+
+  /* ── Where a figure comes from ───────────────────────────────────────────────────────── */
+  --bank: #2f5466; /* "From your bank", "Bank · 6:00 AM": 6.7:1 on --bank-soft */
+  --bank-soft: #dfebf1;
+  --by-hand: #5c4a2e; /* "By hand", "Kept by hand": 6.9:1 on --by-hand-soft */
+  --by-hand-soft: #f1e6d2;
+
+  /* ── Jars, bars and charts (graphics: 3:1 against --surface) ─────────────────────────── */
+  --jar-fill: var(--olive-500); /* what is left: 3.4:1 */
+  --jar-fill-top: var(--olive-300); /* the liquid's lighter top band, decorative */
+  --jar-low: var(--apricot-600); /* under a fifth left: 3.4:1; the figure still says it */
+  --jar-track: var(--cream-200); /* the empty glass */
+  --jar-over: var(--negative); /* the over-budget jar's outline */
+  --bar-track: var(--cream-200); /* any progress bar's track */
+  --chart-1: var(--olive-700); /* 6.3:1 */
+  --chart-2: var(--apricot-600); /* 3.4:1 */
+  --chart-3: #6f8fa3; /* 3.4:1 */
+  --chart-grid: var(--cream-300); /* decorative */
+
+  /* ── Focus: distinct from every fill, 3:1+ on every ground in both themes ────────────── */
+  --focus: #3b5bdb; /* 5.5:1 on --surface */
+  --focus-ring: 0 0 0 3px var(--surface), 0 0 0 5px var(--focus);
+
+  /* ── Type ────────────────────────────────────────────────────────────────────────────── */
+  --font-display: 'Fraunces', 'Noto Serif', Georgia, serif;
+  --font-body: 'Nunito', 'Noto Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --display-axes: 'SOFT' 100, 'WONK' 0; /* font-variation-settings for --font-display */
+  --numeric: tabular-nums; /* font-variant-numeric wherever money or a count is set */
+
+  /* rem, so 200 % text scales everything. px in the comments at a 16 px root. */
+  --text-hero: 2.75rem; /* 44: a lone hero figure (Budget's Still free) */
+  --text-hero-sentence: 2.25rem; /* 36: the reassuring sentence on Home; 28 on a phone */
+  --text-display: 2rem; /* 32: page titles */
+  --text-title: 1.5rem; /* 24: a card's figure, a detail panel's amount */
+  --text-heading: 1.1875rem; /* 19: card titles */
+  --text-body-lg: 1.0625rem; /* 17: lead lines, account and payee names */
+  --text-body: 0.9375rem; /* 15: default */
+  --text-small: 0.8125rem; /* 13: meta lines, chips */
+  --text-micro: 0.75rem; /* 12: chart axes only, never a sentence */
+
+  --leading-tight: 1.15; /* display and figures */
+  --leading-snug: 1.3; /* headings, row titles */
+  --leading-body: 1.5; /* sentences */
+
+  --weight-regular: 450;
+  --weight-medium: 600;
+  --weight-bold: 750;
+  --weight-display: 600; /* Fraunces headings and figures */
+  --weight-hero: 560; /* Fraunces at hero size reads heavier, so it steps down */
+
+  /* ── Space (4 px base) ───────────────────────────────────────────────────────────────── */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-14: 56px;
+
+  /* ── Radii ───────────────────────────────────────────────────────────────────────────── */
+  --radius-xs: 6px; /* the avatar's source badge */
+  --radius-sm: 10px; /* inputs, an avatar */
+  --radius-md: 16px; /* a card inside a card, a jar's glass */
+  --radius-lg: 24px; /* cards */
+  --radius-xl: 32px; /* the hero card, sheets, the side panel */
+  --radius-pill: 999px; /* buttons, chips, tabs, the phone's bottom bar */
+
+  /* ── Elevation: warm, two-layer, never grey ──────────────────────────────────────────── */
+  --shadow-1: 0 1px 2px rgb(74 56 32 / 0.06), 0 1px 1px rgb(74 56 32 / 0.04); /* rows, chips */
+  --shadow-2: 0 2px 4px rgb(74 56 32 / 0.05), 0 8px 24px -6px rgb(74 56 32 / 0.12); /* cards */
+  --shadow-3: 0 4px 8px rgb(74 56 32 / 0.06), 0 24px 48px -12px rgb(74 56 32 / 0.22); /* sheets */
+  --ring-card: inset 0 0 0 1px rgb(74 56 32 / 0.06); /* the hairline every card carries */
+
+  /* ── Motion ──────────────────────────────────────────────────────────────────────────── */
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1); /* hover, toggles */
+  --ease-gentle: cubic-bezier(0.34, 1.3, 0.64, 1); /* a small soft overshoot: sheets, jars */
+  --dur-fast: 120ms; /* press */
+  --dur-base: 200ms; /* hover, toggles, tabs */
+  --dur-slow: 420ms; /* a sheet rising, a jar or bar filling */
+
+  /* ── Sizes ───────────────────────────────────────────────────────────────────────────── */
+  --touch: 44px; /* the smallest target */
+  --touch-lg: 48px; /* inputs, the phone's rows */
+  --bottom-bar-h: 56px; /* the phone's bottom bar */
+  --sidebar-w: 248px;
+  --panel-w: 26rem; /* the desktop detail panel */
+  --content-max: 1120px;
+
+  --avatar-sm: 2rem; /* 32: lists inside a card (Coming up, Accounts on Home) */
+  --avatar-md: 2.75rem; /* 44: a transaction row */
+  --avatar-lg: 4.5rem; /* 72: the detail panel's header */
+  --avatar-badge: 1.125rem; /* 18: the bank-link or pencil badge on an avatar's corner */
+
+  --chip-h: 1.75rem; /* 28: a chip's visible height; a tappable chip pads its hit area to --touch */
+  --chip-pad-x: var(--space-3);
+  --chip-icon: 0.875rem; /* 14 */
+
+  --jar-sm-w: 3.5rem; /* 56 × 84: Home's envelope strip */
+  --jar-sm-h: 5.25rem;
+  --jar-lg-w: 5rem; /* 80 × 120: a Budget envelope card */
+  --jar-lg-h: 7.5rem;
+  --jar-edge: 2px; /* the over-budget outline and the empty jar's dashed edge */
+
+  --bar-h: var(--space-2); /* a progress bar */
+  --owl-sm: 2.5rem; /* the owl in a note */
+  --owl-lg: 7.5rem; /* the owl on the Home hero and an empty state */
+}
+
+/* Breakpoints are constants, not tokens: custom properties cannot be used in a media query.
+ *   phone     < 48rem   one column, app bar on top, bottom bar, sheets rise from the bottom
+ *   tablet    48–64rem  two columns, app bar and bottom bar kept
+ *   desktop   ≥ 64rem   sidebar, two columns, the detail panel sits on the right
+ */
+@media (max-width: 47.99rem) {
+  :root {
+    --text-hero-sentence: 1.75rem; /* 28 */
+    --text-display: 1.75rem; /* 28 */
+    --text-hero: 2.25rem; /* 36 */
+  }
+}
+
+:root[data-theme='dark'] {
+  --bg: var(--cocoa-950);
+  --surface: var(--cocoa-900);
+  --surface-sunk: var(--cocoa-850);
+  --surface-raised: var(--cocoa-800);
+  --scrim: rgb(0 0 0 / 0.55);
+  --line: #3a322a;
+  --line-strong: #7d705e; /* 3.5:1 on --surface */
+  --ink: #f4ecdf; /* 14.2:1 */
+  --ink-2: #c9bca8; /* 8.9:1 */
+  --ink-3: #a89b87; /* 6.1:1 */
+  --brand: var(--olive-400); /* 8.5:1 */
+  --brand-strong: #c3d1ab;
+  --brand-soft: #333b27;
+  --brand-softer: #2a2e22;
+  --on-brand: #1b1f14; /* 8.5:1 on --brand */
+  --accent: var(--apricot-400);
+  --accent-soft: #3e2a1e;
+  --accent-ink: #f7b58a; /* 7.7:1 */
+  --positive: #c3d1ab; /* 7.3:1 on --positive-soft */
+  --positive-soft: #333b27;
+  --negative: #f4a38c; /* 8.3:1 on --surface, 6.9:1 on its soft */
+  --negative-soft: #43241c;
+  --warning: #ecc66e; /* 10.2:1 */
+  --warning-soft: #3a2f14;
+  --info: #b8c6ef; /* 9.8:1 */
+  --info-soft: #262d42;
+  --bank: #a9cde0; /* 8.3:1 on --bank-soft */
+  --bank-soft: #1f2e36;
+  --by-hand: #e3cfa8; /* 8.4:1 on --by-hand-soft */
+  --by-hand-soft: #3a3024;
+  --jar-fill: #8fa073; /* 5.9:1 */
+  --jar-fill-top: #5f6d47;
+  --jar-low: var(--apricot-400); /* 8.1:1 */
+  --jar-track: var(--cocoa-800);
+  --bar-track: var(--cocoa-800);
+  --chart-1: var(--olive-400);
+  --chart-2: var(--apricot-400);
+  --chart-3: #8fb3c8; /* 7.5:1 */
+  --chart-grid: #3a322a;
+  --focus: #9db4ff; /* 8.3:1 */
+  --shadow-1: 0 1px 2px rgb(0 0 0 / 0.4);
+  --shadow-2: 0 2px 6px rgb(0 0 0 / 0.35), 0 10px 24px -8px rgb(0 0 0 / 0.5);
+  --shadow-3: 0 6px 12px rgb(0 0 0 / 0.4), 0 28px 56px -16px rgb(0 0 0 / 0.7);
+  --ring-card: inset 0 0 0 1px rgb(255 240 220 / 0.06);
+}
+
+/* The same dark block for "follow the device". Keep the two in step: tools/mobile-tokens.sh and
+ * the app's sheet read the [data-theme='dark'] block; this one only serves the browser. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --bg: var(--cocoa-950);
+    --surface: var(--cocoa-900);
+    --surface-sunk: var(--cocoa-850);
+    --surface-raised: var(--cocoa-800);
+    --scrim: rgb(0 0 0 / 0.55);
+    --line: #3a322a;
+    --line-strong: #7d705e;
+    --ink: #f4ecdf;
+    --ink-2: #c9bca8;
+    --ink-3: #a89b87;
+    --brand: var(--olive-400);
+    --brand-strong: #c3d1ab;
+    --brand-soft: #333b27;
+    --brand-softer: #2a2e22;
+    --on-brand: #1b1f14;
+    --accent: var(--apricot-400);
+    --accent-soft: #3e2a1e;
+    --accent-ink: #f7b58a;
+    --positive: #c3d1ab;
+    --positive-soft: #333b27;
+    --negative: #f4a38c;
+    --negative-soft: #43241c;
+    --warning: #ecc66e;
+    --warning-soft: #3a2f14;
+    --info: #b8c6ef;
+    --info-soft: #262d42;
+    --bank: #a9cde0;
+    --bank-soft: #1f2e36;
+    --by-hand: #e3cfa8;
+    --by-hand-soft: #3a3024;
+    --jar-fill: #8fa073;
+    --jar-fill-top: #5f6d47;
+    --jar-low: var(--apricot-400);
+    --jar-track: var(--cocoa-800);
+    --bar-track: var(--cocoa-800);
+    --chart-1: var(--olive-400);
+    --chart-2: var(--apricot-400);
+    --chart-3: #8fb3c8;
+    --chart-grid: #3a322a;
+    --focus: #9db4ff;
+    --shadow-1: 0 1px 2px rgb(0 0 0 / 0.4);
+    --shadow-2: 0 2px 6px rgb(0 0 0 / 0.35), 0 10px 24px -8px rgb(0 0 0 / 0.5);
+    --shadow-3: 0 6px 12px rgb(0 0 0 / 0.4), 0 28px 56px -16px rgb(0 0 0 / 0.7);
+    --ring-card: inset 0 0 0 1px rgb(255 240 220 / 0.06);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-fast: 0ms;
+    --dur-base: 0ms;
+    --dur-slow: 0ms;
+  }
+}
+
+/* ── Payee monograms: generated on the device, never fetched ──────────────────────────────
+ * A row with no category icon shows the payee's initials on one of eight pairs, picked by the
+ * hashing rule in design/README.md ("Monograms"), so a payee gets the same colour on the web and
+ * the phone. No logo service is ever called: it would tell a third party where you shop.
+ * Light ratios 5.9–6.8:1, dark 7.3–8.5:1.
+ */
+:root {
+  --mono-1-bg: #e3ebcf; --mono-1-ink: #46522f; /* olive   6.8 */
+  --mono-2-bg: #fbe0cc; --mono-2-ink: #8a3f14; /* apricot 5.9 */
+  --mono-3-bg: #d9e9f2; --mono-3-ink: #2c5266; /* sky     6.7 */
+  --mono-4-bg: #f1ddea; --mono-4-ink: #6a3a5e; /* plum    6.8 */
+  --mono-5-bg: #efe2c8; --mono-5-ink: #5c4a2e; /* sand    6.6 */
+  --mono-6-bg: #d3ece5; --mono-6-ink: #22594f; /* teal    6.5 */
+  --mono-7-bg: #f8dce1; --mono-7-ink: #8a3346; /* rose    6.2 */
+  --mono-8-bg: #e2e0f3; --mono-8-ink: #4f4a7a; /* iris    6.2 */
+}
+:root[data-theme='dark'] {
+  --mono-1-bg: #3a4529; --mono-1-ink: #d3e0b8; /* 7.3 */
+  --mono-2-bg: #4a2e1e; --mono-2-ink: #f7c3a0; /* 7.8 */
+  --mono-3-bg: #20343f; --mono-3-ink: #b5d6e8; /* 8.5 */
+  --mono-4-bg: #43293c; --mono-4-ink: #e7c4dd; /* 8.2 */
+  --mono-5-bg: #40352a; --mono-5-ink: #ead7b2; /* 8.4 */
+  --mono-6-bg: #1e3b35; --mono-6-ink: #aee0d2; /* 8.3 */
+  --mono-7-bg: #482630; --mono-7-ink: #f3bcc7; /* 8.0 */
+  --mono-8-bg: #2f2c4b; --mono-8-ink: #ccc8f0; /* 8.3 */
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --mono-1-bg: #3a4529; --mono-1-ink: #d3e0b8;
+    --mono-2-bg: #4a2e1e; --mono-2-ink: #f7c3a0;
+    --mono-3-bg: #20343f; --mono-3-ink: #b5d6e8;
+    --mono-4-bg: #43293c; --mono-4-ink: #e7c4dd;
+    --mono-5-bg: #40352a; --mono-5-ink: #ead7b2;
+    --mono-6-bg: #1e3b35; --mono-6-ink: #aee0d2;
+    --mono-7-bg: #482630; --mono-7-ink: #f3bcc7;
+    --mono-8-bg: #2f2c4b; --mono-8-ink: #ccc8f0;
+  }
+}
+
+/* ── Phase 0 compatibility: today's token names, pointed at the new roles ─────────────────
+ * Paste this block into frontend/src/styles/tokens.css in phase 0 so every existing component
+ * repaints with no template change. Each later phase moves its components onto the role names
+ * and deletes the aliases it no longer needs; phase 5 deletes the block. The full table, with
+ * the one name that is NOT a pure swap (--color-accent-text), is in design/README.md.
+ */
+:root {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-card: var(--surface);
+  --color-text: var(--ink);
+  --color-muted: var(--ink-2);
+  --color-divider: var(--line);
+  --field-border: var(--line-strong);
+  --color-accent: var(--brand);
+  --color-accent-2: var(--jar-fill);
+  --color-accent-text: var(--brand); /* NOT a pure swap: see design/README.md */
+  --color-accent-text-hover: var(--brand-strong);
+  --color-accent-2-text: var(--positive);
+  --color-primary: var(--brand);
+  --color-primary-hover: var(--brand-strong);
+  --color-primary-active: var(--brand-strong);
+  --color-on-primary: var(--on-brand);
+  --color-goal-track: var(--bar-track);
+  --font-heading: var(--font-display);
+  --font-heading-weight: var(--weight-display);
+  --shadow-sm: var(--shadow-1);
+  --shadow-md: var(--shadow-2);
+  --shadow-lg: var(--shadow-3);
+  /* --space-1…8 and --radius-sm/md/lg keep their names; their values change (4 px base). */
+}

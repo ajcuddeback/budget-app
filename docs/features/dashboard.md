@@ -198,3 +198,182 @@ caller's membership, and are what the linked pages already call. **No server cha
 - `/` and the phone's sign-in land on Home; More lists Check-in first; `/transactions` deep links work.
 - Screenshots at 390 and desktop, light and dark, read (CLAUDE.md #8); user guide page from the
   running UI (CLAUDE.md #12).
+
+## Redesign (A), 0.9.0
+
+Issue #180, ADR-0085. Phase 2 of `../plans/redesign-a.md`. Mockups: `../plans/redesign-a/home-*.png`.
+Tokens are `design/tokens/warm.css`; names below are its roles. This section **amends the Rules
+above**: Home now answers *Needs you* in place (ADR-0085), and Coming up lists paychecks. Every
+other rule stands: each card reads one existing endpoint and restates its figures, nothing is
+summed across cards or currencies, and cards load and fail on their own.
+
+### Layout
+
+- **Desktop (from 64 rem):** the sidebar (phase 1), then a column of at most `--content-max`.
+  Full width, in this order: the **hero**, the **check-in line**, the **matched line**, and, when
+  What's left is below zero, the existing **Over by** and **Tips** cards. Then two columns, about
+  3 : 2. Left: **Needs you**, **Coming up**, **Envelopes**, **Spending by category**. Right:
+  **Goals and debt**, **Accounts**.
+- **Tablet (48–64 rem):** the same, under the app bar, with the bottom bar.
+- **Phone:** one column in the same source order. The owl on the hero is hidden; the **+**
+  button floats above the bottom bar (phase 1) and opens *Add spending*.
+- **Source order is reading order** (unchanged rule). The mockup put the check-in card in the right
+  column on desktop and second on the phone; a full-width line under the hero gives both without
+  moving anything with CSS.
+
+### The hero
+
+A `--surface` card, `--radius-xl`, `--shadow-2` and `--ring-card`, padded `--space-8` (phone
+`--space-5`), the owl (`design/owl/owl-calm.svg`, `--owl-lg`, `aria-hidden`) at its lower right.
+
+1. **Greeting** (`--text-small`, `--ink-2`): *"Good morning, Alex · Thursday, August 20"*. The first
+   word of `displayName` from `GET /api/auth/me`; morning before 12:00, afternoon before 18:00,
+   evening after, by the device clock; the date through the i18n formatter.
+2. **The sentence** is the page's `h1` (`--font-display`, `--text-hero-sentence`, `--weight-hero`,
+   `--leading-tight`). It restates **What's left**, the product's one "you can spend" figure
+   (ADR-0040, ADR-0049, ADR-0064): `left` from `GET /api/periods/{M}/summary`, in its `currency`.
+   It never shows another figure and never computes one.
+
+   | When | Sentence | Amount style |
+   | --- | --- | --- |
+   | `left` > 0 | *You're covered for {Month}, with {left} still free.* | `--brand` |
+   | `left` = 0 and `committed` > 0 | *Everything coming in for {Month} is planned.* | — |
+   | `left` < 0 | *{Month} is over plan by {−left}.* | `--negative`, with the alert icon |
+   | every term zero | *Nothing planned for {Month} yet.* | — |
+   | the read failed | *Couldn't load {Month}.* with **Try again** | — |
+
+   The longest case, *"You're covered for September, with $12,345.67 still free."*, is 57
+   characters. The amount keeps its own element so a screen reader reads it as one number.
+3. **Two short lines** (`--text-body-lg`, `--ink-2`), one fact each: *"Bills, envelopes, debt
+   payments and goals are already counted."* and *"11 days to go."* (*"Last day of August."* on
+   the last day). The first is left out when every term is zero.
+4. **Three figures** (label `--text-small` `--ink-3`; figure `--font-body`, `--weight-bold`,
+   `--text-title`, `--numeric`): **Coming in** `income`; **Planned out** `committed` (left out when
+   an older server sends none, as today); **Bills still to pay** `billsOutstanding` *of* `bills`,
+   left out when `bills` is zero. Phone: two then one, wrapping.
+
+Tap targets: none on the sentence. **How is this worked out?** (`<app-help-toggle>`, key
+`home.hero.help`) sits under the figures and holds what used to be the What's left card's
+arithmetic line.
+
+### Full-width lines
+
+- **Check-in line** (`GET /api/check-ins/current`, unchanged rules and empty state): a
+  `--brand-softer` strip, `--radius-lg`, the `check-cal` icon, *"Weekly check-in · due Sunday"*
+  and, on a second line, *"4 small questions are waiting."* from the step counts, then **Start** /
+  **Continue** (**Open** for a `VIEWER`). The mockup's *"about 4 minutes"* is cut: no figure on
+  the server says how long a check-in takes.
+- **Matched line** (`GET /api/bank-pairs` and `GET /api/bill-matches`, unchanged rules, #162/#163):
+  the owl (`owl-wink.svg`, `--owl-sm`), *"Budget Owl matched 2 things from your bank"*, and under it
+  the names, *"Rent and Cleaner are marked paid."* (at most two names, then *"and 3 more"*), then
+  **Review** (opens *Needs you*). **Hide** for a member, as today.
+
+### Needs you (top three)
+
+The *Needs you* page's list, cut to three (`bank-connections.md`, *Redesign (A)*, has the sources,
+the order and every card's copy). Header *"Needs you"* with the count badge (`--accent-soft`,
+`--accent-ink`) and **See all**; under it *"Only things Budget Owl couldn't be sure about."*
+
+Each card is the shared inbox item: `--surface-sunk`, `--radius-md`, an avatar or icon, the question
+as its title, one detail line, the amount at the right, at most two answers (primary: a `--brand`
+pill; secondary: an outlined pill on `--line-strong`), and, under the answers, **one line saying
+what the tap moves** (recommendation 2 in the plan): *"'Yes, mark it paid' takes $184.60 from
+Everyday Checking."* An answer calls the same endpoint as on *Needs you* (ADR-0085), then the card
+folds away (`--dur-base`, `--ease-out`) and a polite live region says what happened with **Undo**
+where the endpoint has one. After an answer that moves money, the hero and Coming up re-read.
+
+**Footer: "Everything else is handled."** (recommendation 3). Under the cards, or alone when there
+are none: a check icon and *"Everything else is handled."*, then *"Banks checked 6:00 AM"* from the
+newest `lastSyncAt` of `GET /api/bank-connections`, and *"Next check around 12:00 PM"* once the
+server sends `nextSyncAt` (API gap). Left out entirely where bank connections are not in use.
+
+`VIEWER`: the cards, figures and footer, no answer buttons; *Sort them* stays (it only opens a page).
+
+### Coming up
+
+`GET /api/bills?period={M}` (and `{M+1}` across month end), unchanged, **plus paychecks** from
+`GET /api/income?period={M}` (and `{M+1}`): `paychecks` not yet `received`, dated today..today+13.
+Overdue bills first, then by date, at most five rows in all. Each row: a `--avatar-sm` icon (the
+bill's category icon; `briefcase` for pay), the name, a meta line (*"Was due Aug 10"*, *"Tomorrow"*,
+*"In 8 days · into Everyday Checking"* from the source's `accountName`), and the amount:
+`expectedAmount` as *−$186.00* in `--ink`, `plannedAmount` as *+$3,200.00* in `--weight-bold`. An
+overdue bill adds the chip *Overdue* (`--negative-soft`, `--negative`, alert icon). Header
+*"Coming up"*, right-aligned *"Next 2 weeks"*. Empty: *"Nothing due in the next two weeks."*
+
+### Envelopes
+
+`GET /api/envelopes?period={M}`, the existing pick (least left as a share first; at most **four**,
+which fit one row on desktop and two by two on a phone). Each is a small jar (`--jar-sm-w` ×
+`--jar-sm-h`; the jar's rules are in `envelopes.md`, *Redesign (A)*), the name, and *"$116.70 left"*
+or *"Over by $11.20"* in `--negative`. Header **All {n}** opens Budget. Empty: *"No envelopes for
+{Month}."*
+
+### Spending by category
+
+Kept from #142, unchanged in what it reads and shows; restyled as a card with `--bar-track`
+tracks, `--jar-fill` bars and the category icon per row. The mockup moved it to Budget only; Home
+keeps it because the owner asked for it there (owner can move it).
+
+### Goals and debt
+
+One card. Up to three goals from `GET /api/goals` (unchanged pick): icon, name, *"$890.00 of
+$3,500.00 · by Nov 2027"* (`saved`, `targetAmount`, `targetMonth`), and a bar from
+`amountFraction(saved, targetAmount)`, `aria-hidden`. A reached goal shows the chip *Reached*
+(`--positive-soft`, check). The mockup's *"25%"* is cut: no field carries it. Then one debt row
+from `GET /api/debt-plan` (unchanged): *"Debt-free April 2029"* (the selected strategy's
+`debtFreeMonth`) and *"$26,480.00 owed across 3 debts"* (`owed`, `debtCount`), opening the Debt plan.
+
+### Accounts
+
+`GET /api/accounts`, unchanged pick (up to six, no total). Each row: the account type's icon, the
+name, and one source chip: **Bank · 6:00 AM** (`--bank-soft`, link icon, from `bank.lastSyncedAt`)
+or **By hand** (`--by-hand-soft`, pencil icon), with the date once accounts carry `lastActivityOn`
+(API gap). The balance at the right, a foreign currency with its code after it (*€1,200.00 EUR*).
+Under the rows, *"Net worth"* and `netWorth` from `GET /api/net-worth`, opening Net worth (hidden
+when `assetCount` is 0 or on error, as the old card was). Small sparklines per account are
+recommendation 5 in the plan and wait on an API gap.
+
+### States
+
+- **Loading:** each card draws its own shape in `--surface-sunk` blocks; the hero keeps the
+  greeting and shows a block where the sentence goes. Nothing pulses under reduced motion.
+- **Error:** per card, *"Couldn't load this"* and **Try again** (unchanged).
+- **First run** (`GET /api/accounts` is empty): the welcome replaces the cards. *"Welcome, Alex"*
+  (`h1`), *"Let's set up your household."*, *"Three steps. Stop any time and pick up later."* Then
+  three numbered cards, each ticked when its read is non-empty:
+  1. *"Add where your money lives"* · *"A checking account, a card, savings."* · **Add an account
+     by hand** and, where bank connections are in use, **Link a bank** · note *"Some accounts, like
+     many mortgages, can't link. They work by hand."* (accounts)
+  2. *"Tell it what comes in and goes out"* · *"Your paycheck and regular bills."* · **Add a
+     paycheck**, **Add a bill** (income, bills)
+  3. *"Fill your first envelope"* · *"Money for things that change week to week."* · **Add an
+     envelope** (envelopes for `{M}`)
+
+  Footer: lock icon, *"Your numbers stay on your server."*, *"Nothing is sent anywhere unless you
+  switch it on."* Once step 1 is done the normal Home shows, with a slim line under the hero,
+  *"Set-up: 1 of 3 done"* · **Continue**, until all three are. The mockup's *"about ten minutes"*
+  is cut. A `VIEWER` sees *"Your household is still being set up."* and no buttons.
+- **Nothing planned this month** (accounts exist, every term zero): the hero's empty sentence, and
+  **Add a paycheck** under it for a member (a link to Bills & income).
+- **VIEWER:** every card and figure; no answer buttons; check-in reads **Open**; no Hide.
+
+### Accessibility
+
+The hero sentence is the `h1`; each card is a `section` named by its `h2`. The owl, jars, bars,
+avatars and badges are `aria-hidden`; their meaning is always in text beside them. Answers are
+`button`s at least `--touch` tall; the card's note is tied to its primary button with
+`aria-describedby`. At 200 % text the three hero figures wrap to one per line and nothing clips.
+
+### Phone
+
+Same cards, same order, same copy, from `tokens.dart`. The hero's figures wrap two and one. Pull to
+refresh re-reads every card. The app bar's inbox icon shows the *Needs you* count and opens it.
+
+### Tests
+
+Web spec and Flutter widget test per card (figures to the cent, empty, failure isolated); each
+answer calls its endpoint with the page's body (one test per kind, shared with *Needs you*); a
+`VIEWER` sees cards with no buttons; the hero's five sentence cases; the first-run steps tick from
+their reads. Goldens: Home light and dark at 390 and desktop; first run. `tools/ui/specs/app/home.spec.ts`
+gains the hero, an answer with Undo, first run and a `VIEWER`. User guide: *see-how-your-month-is-going*
+and *see-whats-left-this-month* are recaptured.

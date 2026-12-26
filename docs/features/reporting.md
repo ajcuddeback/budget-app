@@ -1068,3 +1068,32 @@ Recorded so the gap is visible rather than smoothed over.
 - **The canvas's figures are invented** (`design/README.md`). Fixtures come from
   `tools/ui/fixtures/demo-data.ts` and are computed, not copied. Do not expect $906 to be the mean
   of the plotted points.
+
+## Redesign (A), 0.9.0
+
+Issue #180, ADR-0085. Phase 6 of `../plans/redesign-a.md` (0.9.x), the third tab of the **Budget**
+place. Mockup: `../plans/redesign-a/insights-desktop-light.png`. Tokens from `design/tokens/warm.css`.
+**No rule above changes**: per currency, nothing converted, and a change is shown only for
+completed months.
+
+- **Header**: `h1` *"Insights"*, *"How your money moved over time."*, range **6 months** / **12
+  months** (`GET /api/reports/income-and-spending?from=&to=`).
+- **Tiles**, one figure each: *Kept a month, on average* `averageKept` · *"Over 11 full months"*
+  (`completeMonths`); *August so far* `spending` of `GET /api/reports/spending-by-category` for the
+  month · *"July: $1,943.10 in all"* (`comparedSpending`). The mockup's *Average spent a month* and
+  *Average coming in* need `averageSpending` and `averageIncome` (API gaps) and are added when they
+  exist; the client does not average.
+- **Coming in and going out**: a bar pair per `months[]` (`income` in `--chart-1`, `spending` in
+  `--chart-2`), the month not `complete` drawn with a hatched fill and the legend line *"August isn't
+  finished yet."*; `aria-hidden` with **Show as a table**.
+- **Where August went**: a row per top-level category, the category icon, name, *"83%"* (`share`, the
+  server's), the `spending`, and a bar; uncategorised as *"$92.15 needs a category"* linking to
+  Transactions.
+- **Compared with the month before**: shown for the latest **completed** month only (a month in
+  progress set against a whole one says nothing, `dashboard.md`): *"Compared with June"* for July,
+  each category *"$34.60 less than June"* / *"$12.40 more"* from `change` and `comparedSpending`,
+  *"Same as June"* when `change` is zero. The mockup compared August-so-far with
+  July; that is corrected.
+- **States, phone, tests**: no data, *"Nothing to show yet. Insights fill in after a month."*;
+  `insights_screen.dart` matches; tests that the comparison never uses an incomplete month. User
+  guide: *see-where-your-money-went*.
