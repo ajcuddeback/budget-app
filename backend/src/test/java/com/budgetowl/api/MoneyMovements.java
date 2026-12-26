@@ -7,6 +7,7 @@ import static com.budgetowl.api.MoneyExpectation.lower;
 import static com.budgetowl.api.MoneyExpectation.moves;
 import static com.budgetowl.api.MoneyExpectation.unchanged;
 
+import java.time.LocalDate;
 import java.util.Collections;
 import java.util.EnumMap;
 import java.util.LinkedHashMap;
@@ -220,6 +221,13 @@ public final class MoneyMovements {
                 "PlannedExtraService#create",
                 "a planned extra is a planning figure: no money moves until a payment counts"
                         + " toward it (PlannedExtrasIT)");
+        reasons.put(
+                "PossibleClaimQuestions#yes",
+                "says which bill date a payment logged by hand pays; no money moves (#176)");
+        reasons.put(
+                "DebtPaymentService#claimBillDate",
+                "the claim itself: a date on a payment, no amount or account");
+        reasons.put("DebtPaymentService#unclaimBillDate", "takes the claim back; no money moves");
         reasons.put(
                 "BalanceCorrectionService#preview",
                 "a read-only preview: the correction's shared work writes only when recording");
@@ -459,6 +467,74 @@ public final class MoneyMovements {
                             .expect(
                                     Consumer.NET_WORTH,
                                     moves(changes("netWorth"), lower("debts"), changes("history")))
+                            .expect(Consumer.REPORTS, moves(delta("uncategorisedOut", "1800")))
+                            .expect(
+                                    Consumer.CHECK_IN,
+                                    moves(becomes("row.MORTGAGE PMT", "CATEGORIZE")))
+                            .expect(Consumer.NEEDS_YOU, moves(delta("marked", "1")))
+                            .build(),
+                    // #176 review: a payment logged by hand early may be the date's own; the
+                    // bank's row asks, and No logs the bank's payment too.
+                    paysTheMortgageBill(
+                                    row("an early hand payment, then the bank's row: answered No")
+                                            .covers("PossibleClaimQuestions#no")
+                                            .prepare(
+                                                    world -> {
+                                                        logEarlyMortgagePayment(world);
+                                                        return undo -> {};
+                                                    })
+                                            .perform(
+                                                    world -> {
+                                                        UUID row =
+                                                                world.synced(
+                                                                        "Checking",
+                                                                        "-1800.00",
+                                                                        "MORTGAGE PMT");
+                                                        UUID occurrence =
+                                                                world.jdbc()
+                                                                        .queryForObject(
+                                                                                "SELECT id FROM bill_occurrences WHERE transaction_id = ?",
+                                                                                UUID.class,
+                                                                                row);
+                                                        String logged =
+                                                                world.ok(
+                                                                                world.owner()
+                                                                                        .post(
+                                                                                                "/api/bill-matches/claims/"
+                                                                                                        + occurrence
+                                                                                                        + "/no",
+                                                                                                "{}"))
+                                                                        .stringField("paymentId");
+                                                        return undo -> {
+                                                            undo.ok(
+                                                                    undo.owner()
+                                                                            .delete(
+                                                                                    "/api/debts/"
+                                                                                            + undo
+                                                                                                    .id(
+                                                                                                            "Mortgage")
+                                                                                            + "/payments/"
+                                                                                            + logged),
+                                                                    204);
+                                                            undoTheMark(undo, row);
+                                                            deleteRow(undo, row);
+                                                        };
+                                                    }))
+                            .expect(Consumer.ACCOUNT, moves(delta(CHECKING, "-1800")))
+                            .expect(
+                                    Consumer.DEBT,
+                                    moves(lower(MORTGAGE), delta(MORTGAGE_PAYMENTS, "1")))
+                            .expect(
+                                    Consumer.BILL,
+                                    moves(becomes(MORTGAGE_BILL, "PAID 1800.0000 linked")))
+                            .expect(Consumer.BUDGET_LEFT, moves(delta("billsOutstanding", "-1800")))
+                            .expect(
+                                    Consumer.PLANNER,
+                                    moves(lower("owed"), changes("debtFreeMonth")))
+                            .expect(Consumer.DEBT_PLAN_HISTORY, unchanged())
+                            // The early payment booked the month's interest, so the bank's payment
+                            // is all principal: net worth holds while the debts fall.
+                            .expect(Consumer.NET_WORTH, moves(lower("debts")))
                             .expect(Consumer.REPORTS, moves(delta("uncategorisedOut", "1800")))
                             .expect(
                                     Consumer.CHECK_IN,
@@ -1647,6 +1723,17 @@ public final class MoneyMovements {
 
     private static void receive(World world, String body) {
         world.ok(world.owner().put(paycheck(world), body));
+    }
+
+    /** Eleven days before the due date: outside its window, so only possibly its payment. */
+    private static void logEarlyMortgagePayment(World world) {
+        created(
+                world,
+                world.owner()
+                        .post(
+                                "/api/debts/" + world.id("Mortgage") + "/payments",
+                                "{\"paidDate\":\"%s\",\"amount\":\"1800.00\"}"
+                                        .formatted(LocalDate.parse(world.due()).minusDays(11))));
     }
 
     private static UUID logMortgagePayment(World world) {

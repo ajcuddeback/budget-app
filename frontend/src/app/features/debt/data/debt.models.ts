@@ -535,6 +535,11 @@ export interface PaymentPreview {
    */
   billDatesDue?: string[];
   /**
+   * The next bill date this payment may pay when it is near none (#176): the sheet asks "Is this
+   * the {date} payment?", and Yes sends it as `billDueDate`. Absent from an older server.
+   */
+  possibleDueDate?: string | null;
+  /**
    * What the debt's bill already recorded in the payment's month (#176): a statement name, a
    * charge rule or a Mark paid paid it down. The sheet says so, and sends `confirmSecondPayment`
    * only when the person says this is another payment. Absent or `null` when there is none, and

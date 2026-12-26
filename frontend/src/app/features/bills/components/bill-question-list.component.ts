@@ -2,7 +2,13 @@ import { ChangeDetectionStrategy, Component, inject, input, output, signal } fro
 import { I18nService } from '../../../core/i18n/i18n.service';
 import { TranslatePipe } from '../../../core/i18n/t.pipe';
 import { InboxAction, InboxItemComponent } from '../../../shared/components/inbox-item.component';
-import { AskChoice, BillAsk, CardExtraAsk, CardPaymentAsk } from '../data/statement-names';
+import {
+  AskChoice,
+  BillAsk,
+  CardExtraAsk,
+  CardPaymentAsk,
+  ClaimAsk,
+} from '../data/statement-names';
 
 export interface BillAnswer {
   ask: BillAsk;
@@ -19,6 +25,12 @@ export interface BillAnswer {
 export interface CardExtraAnswer {
   ask: CardExtraAsk;
   count: boolean;
+}
+
+/** The answer to "Was your payment on the 3rd the 19th's?" (#176). */
+export interface ClaimAnswer {
+  ask: ClaimAsk;
+  same: boolean;
 }
 
 /** The answer to "Was this a payment to {card}?" (#176): the card it paid, or null for No. */
@@ -102,6 +114,17 @@ export interface CardPaymentAnswer {
           (acted)="cardAnswered.emit({ ask, count: $event === 'count' })"
         ></li>
       }
+      @for (ask of claimAsks(); track ask.occurrenceId) {
+        <li
+          app-inbox-item
+          [title]="claimTitle(ask)"
+          [detail]="claimDetail(ask)"
+          [actions]="claimActions()"
+          [canAnswer]="canAnswer()"
+          [busy]="busyId() !== null"
+          (acted)="claimAnswered.emit({ ask, same: $event === 'same' })"
+        ></li>
+      }
       @for (ask of cardPaymentAsks(); track ask.transactionId) {
         <li
           app-inbox-item
@@ -151,6 +174,8 @@ export class BillQuestionListComponent {
   readonly cardAsks = input<readonly CardExtraAsk[]>([]);
   /** "Was this a payment to {card}?" (#176); none from a server a release behind. */
   readonly cardPaymentAsks = input<readonly CardPaymentAsk[]>([]);
+  /** "Was your payment on the 3rd the 19th's?" (#176); none from a server a release behind. */
+  readonly claimAsks = input<readonly ClaimAsk[]>([]);
   readonly currency = input.required<string>();
   readonly canAnswer = input(false);
   readonly busyId = input<string | null>(null);
@@ -158,6 +183,7 @@ export class BillQuestionListComponent {
   readonly answered = output<BillAnswer>();
   readonly cardAnswered = output<CardExtraAnswer>();
   readonly cardPaymentAnswered = output<CardPaymentAnswer>();
+  readonly claimAnswered = output<ClaimAnswer>();
 
   /** The question whose bills are showing (several bills share the name). */
   protected readonly open = signal<string | null>(null);
@@ -184,6 +210,31 @@ export class BillQuestionListComponent {
       account: ask.fromAccountName,
       date: this.i18n.formatDate(ask.date),
     });
+  }
+
+  protected claimTitle(ask: ClaimAsk): string {
+    return this.i18n.t('billMatch.claim.title', {
+      amount: this.i18n.formatMoney(ask.paymentAmount, ask.currency),
+      date: this.i18n.formatDate(ask.paymentDate),
+      due: this.i18n.formatDate(ask.dueDate),
+      debt: ask.debtName,
+    });
+  }
+
+  protected claimDetail(ask: ClaimAsk): string {
+    return this.i18n.t('billMatch.claim.detail', {
+      bill: ask.billName,
+      amount: this.i18n.formatMoney(ask.rowAmount, ask.currency),
+      date: this.i18n.formatDate(ask.rowDate),
+    });
+  }
+
+  /** Yes: it was this date's, nothing new is logged. No: the bank's payment is logged too. */
+  protected claimActions(): readonly InboxAction[] {
+    return [
+      { id: 'same', label: this.i18n.t('billMatch.claim.same'), primary: true },
+      { id: 'another', label: this.i18n.t('billMatch.claim.another') },
+    ];
   }
 
   /** One card: "Was this a payment to Amex?". Several: "Was this a card payment?". */

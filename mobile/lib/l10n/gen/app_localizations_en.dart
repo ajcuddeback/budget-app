@@ -3498,6 +3498,22 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get billMatch_claim_another => 'No, this is another one';
+
+  @override
+  String billMatch_claim_detail(String bill, String amount, String date) {
+    return '$bill: $amount from your bank on $date.';
+  }
+
+  @override
+  String get billMatch_claim_same => 'Yes, that was it';
+
+  @override
+  String billMatch_claim_title(String amount, String date, String due, String debt) {
+    return 'Was your $amount payment on $date the $due payment for $debt?';
+  }
+
+  @override
   String get billMatch_field_hint =>
       'When a bank row has this name and the amount fits, the bill is marked paid.';
 
@@ -7842,6 +7858,17 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get debt_payment_extraPartHint =>
       'Prefilled with what\'s left of the planned extra. Lower it if only part is planned money.';
+
+  @override
+  String debt_payment_isThatPayment(String date) {
+    return 'Is this the $date payment?';
+  }
+
+  @override
+  String get debt_payment_isThatPaymentNo => 'No, it\'s extra';
+
+  @override
+  String get debt_payment_isThatPaymentYes => 'Yes';
 
   @override
   String get debt_payment_lede =>

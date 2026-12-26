@@ -276,6 +276,48 @@ final class CardPaymentAsk {
   final List<({String id, String name})> cards;
 }
 
+/// "Was your {amount} payment on {date} the {due} payment for {debt}?" (#176): the bank's row marked
+/// the date paid, and a payment logged by hand early may be that one, so nothing was paid down
+/// twice. Yes says it was; No logs the bank's payment on the debt too.
+final class ClaimAsk {
+  const ClaimAsk({
+    required this.occurrenceId,
+    required this.billName,
+    required this.dueDate,
+    required this.debtName,
+    required this.paymentId,
+    required this.paymentAmount,
+    required this.paymentDate,
+    required this.rowAmount,
+    required this.rowDate,
+  });
+
+  factory ClaimAsk.fromJson(JsonMap json) {
+    final currency = json.string('currency');
+    return ClaimAsk(
+      occurrenceId: json.string('occurrenceId'),
+      billName: json.string('billName'),
+      dueDate: CalendarDate.parse(json.string('dueDate')),
+      debtName: json.string('debtName'),
+      paymentId: json.string('paymentId'),
+      paymentAmount: Money.fromWire(json.string('paymentAmount'), currency),
+      paymentDate: CalendarDate.parse(json.string('paymentDate')),
+      rowAmount: Money.fromWire(json.string('rowAmount'), currency),
+      rowDate: CalendarDate.parse(json.string('rowDate')),
+    );
+  }
+
+  final String occurrenceId;
+  final String billName;
+  final CalendarDate dueDate;
+  final String debtName;
+  final String paymentId;
+  final Money paymentAmount;
+  final CalendarDate paymentDate;
+  final Money rowAmount;
+  final CalendarDate rowDate;
+}
+
 final class BillMatchInbox {
   const BillMatchInbox({
     required this.marked,
@@ -283,6 +325,7 @@ final class BillMatchInbox {
     required this.asksTotal,
     this.cardExtras = const [],
     this.cardPaymentAsks = const [],
+    this.claimAsks = const [],
   });
 
   factory BillMatchInbox.fromJson(JsonMap json) {
@@ -297,6 +340,7 @@ final class BillMatchInbox {
       cardPaymentAsks: [
         for (final c in json.objectsOrEmpty('cardPaymentAsks')) CardPaymentAsk.fromJson(c),
       ],
+      claimAsks: [for (final c in json.objectsOrEmpty('claimAsks')) ClaimAsk.fromJson(c)],
     );
   }
 
@@ -312,8 +356,11 @@ final class BillMatchInbox {
   /// "Was this a payment to {card}?" (#176), in the same Needs you.
   final List<CardPaymentAsk> cardPaymentAsks;
 
+  /// "Was your payment on the 3rd the 19th's?" (#176), in the same Needs you.
+  final List<ClaimAsk> claimAsks;
+
   /// Every question waiting: the bills' and the card payments'.
-  int get waiting => asksTotal + cardExtras.length + cardPaymentAsks.length;
+  int get waiting => asksTotal + cardExtras.length + cardPaymentAsks.length + claimAsks.length;
 }
 
 /// `GET /api/bill-matches`. A server a release behind answers 404, which reads as nothing.
@@ -431,6 +478,17 @@ final class StatementNamesWriter {
     '/api/card-payments/from-row/${Uri.encodeComponent(ask.transactionId)}/not-a-card-payment',
     <String, Object?>{},
   );
+
+  /// "Yes, that was it" ([same] true) or "No, this is another one".
+  Future<void> answerClaim(ClaimAsk ask, {required bool same}) => same
+      ? _write('POST', '/api/bill-matches/claims/${Uri.encodeComponent(ask.occurrenceId)}/yes', {
+          'paymentId': ask.paymentId,
+        })
+      : _write(
+          'POST',
+          '/api/bill-matches/claims/${Uri.encodeComponent(ask.occurrenceId)}/no',
+          <String, Object?>{},
+        );
 
   Future<void> notThisBill(String id) =>
       _write('POST', '/api/bill-matches/${Uri.encodeComponent(id)}/not-this-bill');

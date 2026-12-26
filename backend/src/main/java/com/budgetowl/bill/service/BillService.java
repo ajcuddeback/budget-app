@@ -1587,7 +1587,7 @@ public class BillService {
             return null;
         }
         for (LocalDate date : bill.datesIn(period)) {
-            DebtPayment payment = claims.handPaymentFor(householdId, debt, date).orElse(null);
+            DebtPayment payment = claims.loggedFor(householdId, debt, date).orElse(null);
             if (payment != null) {
                 return new BillView.LoggedPayment(
                         Money.of(payment.amount(), debt.currency()), payment.paidDate());

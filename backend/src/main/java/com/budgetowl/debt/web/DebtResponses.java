@@ -511,7 +511,8 @@ public final class DebtResponses {
             String monthInterest,
             String interestMonth,
             List<LocalDate> billDatesDue,
-            PaidByItsBill paidByItsBill) {
+            PaidByItsBill paidByItsBill,
+            LocalDate possibleDueDate) {
 
         /**
          * @param billDatesDue the debt's bill dates still due in the payment's month (#176): one is
@@ -520,11 +521,15 @@ public final class DebtResponses {
          * @param paidByItsBill what the debt's bill already recorded for the date this payment
          *     pays, or null (#176 review, M1): the client says so, and sends {@code
          *     confirmSecondPayment} only when the person says this is another payment
+         * @param possibleDueDate the next bill date this payment may pay when it is near none
+         *     (#176): the client asks "Is this the {date} payment?", and Yes sends it as {@code
+         *     billDueDate}. Null otherwise, and from an older server
          */
         static PaymentPreviewResponse of(
                 PaymentPreview preview,
                 List<LocalDate> billDatesDue,
-                DebtPaymentService.LoggedOutsideBills paidByItsBill) {
+                DebtPaymentService.LoggedOutsideBills paidByItsBill,
+                LocalDate possibleDueDate) {
             return new PaymentPreviewResponse(
                     preview.interest().currency().getCurrencyCode(),
                     plainAmount(preview.interest()),
@@ -539,7 +544,8 @@ public final class DebtResponses {
                             : new PaidByItsBill(
                                     plainAmount(paidByItsBill.amount()),
                                     paidByItsBill.date(),
-                                    paidByItsBill.dueDate()));
+                                    paidByItsBill.dueDate()),
+                    possibleDueDate);
         }
 
         /** Redacted: four amounts, two of them what this household owes. */

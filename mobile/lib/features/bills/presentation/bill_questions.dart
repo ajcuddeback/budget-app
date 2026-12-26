@@ -80,6 +80,20 @@ class _BillQuestionsSectionState extends ConsumerState<BillQuestionsSection> {
     }
   }
 
+  Future<void> _answerClaim(ClaimAsk ask, {required bool same}) async {
+    setState(() {
+      _busy = ask.occurrenceId;
+      _error = null;
+    });
+    try {
+      await ref.read(statementNamesWriterProvider).answerClaim(ask, same: same);
+    } on AppError catch (error) {
+      if (mounted) setState(() => _error = writeFailureText(context, ref, error));
+    } finally {
+      if (mounted) setState(() => _busy = null);
+    }
+  }
+
   /// [cardId] is Yes, to that card; null is No.
   Future<void> _answerCardPayment(CardPaymentAsk ask, String? cardId) async {
     setState(() {
@@ -109,6 +123,7 @@ class _BillQuestionsSectionState extends ConsumerState<BillQuestionsSection> {
         (inbox.asks.isEmpty &&
             inbox.cardExtras.isEmpty &&
             inbox.cardPaymentAsks.isEmpty &&
+            inbox.claimAsks.isEmpty &&
             _error == null)) {
       return const SizedBox.shrink();
     }
@@ -122,9 +137,49 @@ class _BillQuestionsSectionState extends ConsumerState<BillQuestionsSection> {
           gutter(_item(context, ask, canAnswer: writer, online: online)),
         for (final ask in inbox.cardExtras)
           gutter(_cardItem(context, ask, canAnswer: writer, online: online)),
+        for (final ask in inbox.claimAsks)
+          gutter(_claimItem(context, ask, canAnswer: writer, online: online)),
         for (final ask in inbox.cardPaymentAsks)
           gutter(_cardPaymentItem(context, ask, canAnswer: writer, online: online)),
       ],
+    );
+  }
+
+  /// "Was your $1,800.00 payment on Dec 3 the Dec 19 payment for Mortgage?" (#176).
+  Widget _claimItem(
+    BuildContext context,
+    ClaimAsk ask, {
+    required bool canAnswer,
+    required bool online,
+  }) {
+    final l = context.l10n;
+    final enabled = online && _busy == null;
+    return InboxItem(
+      key: ValueKey(ask.occurrenceId),
+      title: l.billMatch_claim_title(
+        context.money(ask.paymentAmount),
+        context.date(ask.paymentDate),
+        context.date(ask.dueDate),
+        ask.debtName,
+      ),
+      detail: l.billMatch_claim_detail(
+        ask.billName,
+        context.money(ask.rowAmount),
+        context.date(ask.rowDate),
+      ),
+      actions: canAnswer
+          ? [
+              InboxAction(
+                l.billMatch_claim_same,
+                enabled ? () => _answerClaim(ask, same: true) : null,
+                primary: true,
+              ),
+              InboxAction(
+                l.billMatch_claim_another,
+                enabled ? () => _answerClaim(ask, same: false) : null,
+              ),
+            ]
+          : const [],
     );
   }
 

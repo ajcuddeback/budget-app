@@ -110,6 +110,13 @@ public class DebtPayment implements HouseholdOwned {
     private boolean markedItsBill;
 
     /**
+     * The bill date a payment logged by hand pays, when the person said so (V94, #176): on Log a
+     * payment, or "Yes, that was it" in Needs you. Null: the date is derived ({@code BillClaims}).
+     */
+    @Column(name = "claimed_due_date")
+    private LocalDate claimedDueDate;
+
+    /**
      * Which account the household says the money came from.
      *
      * <p><b>Not the account the debt is held at</b> ({@code Debt.accountId}): a card at Chase is
@@ -364,6 +371,15 @@ public class DebtPayment implements HouseholdOwned {
     public void markedItsBill(UUID occurrenceId) {
         this.billOccurrenceId = Objects.requireNonNull(occurrenceId, "occurrenceId");
         this.markedItsBill = true;
+    }
+
+    /** The person says this payment pays that bill date; null takes it back (V94). */
+    public void claims(LocalDate dueDate) {
+        this.claimedDueDate = dueDate;
+    }
+
+    public Optional<LocalDate> claimedDueDate() {
+        return Optional.ofNullable(claimedDueDate);
     }
 
     /** Whether this payment marked its bill's date paid when it was logged (V93). */

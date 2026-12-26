@@ -390,6 +390,50 @@ describe('LogPaymentComponent, when its bill already paid the debt this month (#
     expect(note).toContain('on Dec 29, 2026');
   });
 
+  it("asks whether an early payment is the next date's, and Yes sends that date", async () => {
+    const rendered = await render();
+    rendered.fixture.componentRef.setInput('preview', {
+      currency: 'USD',
+      interest: '10.0000',
+      principal: '90.0000',
+      balanceBefore: '1000.0000',
+      balanceAfter: '910.0000',
+      possibleDueDate: '2026-12-19',
+    });
+    rendered.settle();
+
+    expect(rendered.root.textContent).toContain('Is this the Dec 19, 2026 payment?');
+    const yes = Array.from(rendered.root.querySelectorAll('button')).find(
+      (one) => one.textContent?.trim() === 'Yes',
+    ) as HTMLButtonElement;
+    yes.click();
+    rendered.settle();
+    submit(rendered.root);
+
+    expect(buildLogPayment(rendered.submitted[0]).billDueDate).toBe('2026-12-19');
+  });
+
+  it("sends no date when the person says it's extra", async () => {
+    const rendered = await render();
+    rendered.fixture.componentRef.setInput('preview', {
+      currency: 'USD',
+      interest: '10.0000',
+      principal: '90.0000',
+      balanceBefore: '1000.0000',
+      balanceAfter: '910.0000',
+      possibleDueDate: '2026-12-19',
+    });
+    rendered.settle();
+    const no = Array.from(rendered.root.querySelectorAll('button')).find(
+      (one) => one.textContent?.trim() === "No, it's extra",
+    ) as HTMLButtonElement;
+    no.click();
+    rendered.settle();
+    submit(rendered.root);
+
+    expect('billDueDate' in buildLogPayment(rendered.submitted[0])).toBe(false);
+  });
+
   it('sends no confirmation when nothing was recorded that month', async () => {
     const { root, submitted } = await render();
 

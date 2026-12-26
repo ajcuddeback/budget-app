@@ -212,8 +212,8 @@ class DebtPaymentMarkedItsBillUpgradeIT {
                                 AUGUST))
                 .as("logged by the bill, not a payment the person logged that marked it")
                 .isFalse();
-        assertThat(payments.paidByItsBill(OWNER, CAR, LocalDate.of(2026, 8, 20)))
-                .as("its bill paid August down: a hand payment that month is asked about")
+        assertThat(payments.paidByItsBill(OWNER, CAR, LocalDate.of(2026, 8, 6)))
+                .as("its bill paid the 5 August date: a hand payment for that date is asked about")
                 .isPresent();
 
         planLinks.recordOccurrence(

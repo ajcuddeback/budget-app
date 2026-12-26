@@ -2213,9 +2213,31 @@ item links to it. Bills, envelopes and paychecks did this first; manual debt pay
   `dueDate`, and both clients say *"… for the {date} payment"*. The same rule says *"{amount} is
   already logged"* on Mark paid, Use a transaction and the check-in, and which date a payment
   that moves money answers (G8; with none near, its month's as before). Derived on every read,
-  never stored, so an existing install's payments claim at once. **A payment made more than ten
-  days before its due date claims nothing** (the window): it is not said beside that bill, and
-  the box starts ticked there.
+  never stored, so an existing install's payments claim at once.
+
+  **An early payment is asked about, never paid down twice (the possible-claim tier).** A hand
+  payment that claims nothing, counts toward no planned extra, and is dated after the bill's
+  previous date and before this date's window (paid on the 3rd, due on the 19th) *may* be this
+  date's payment. Then:
+  - an **automatic mark** (statement name, charge rule) on that date marks the bill paid with the
+    row as usual but logs no debt payment, and Needs you asks *"Was your $1,800.00 payment on Dec 3
+    the Dec 19 payment for Mortgage?"* (`GET /api/bill-matches` `claimAsks[]`). **Yes, that was it**
+    (`POST /api/bill-matches/claims/{occurrenceId}/yes` `{paymentId}`) records the claim on the
+    payment (`debt_payments.claimed_due_date`, V94); nothing is logged and the loan is paid down
+    once. **No, this is another one** (`.../no`, `@Idempotent`) logs the bank's payment now, dated on
+    the row, through the automatic mark's own path. A repeat of either is the same answer; a
+    `VIEWER` is `403`. Undo removes only what the answer recorded: `DELETE
+    /api/debts/{id}/payments/{paymentId}/claim` for Yes, the payment's own delete for No.
+  - **Mark paid / Use a transaction** on that date show the payment as already logged, with the
+    box unticked.
+  - **M1:** a hand payment that may be a date its bill already paid gets the same `409` naming it.
+  - **Log a payment** asks, when the date is near none of the bill's dates, *"Is this the Dec 19
+    payment? Yes / No, it's extra"* (the preview's `possibleDueDate`). Yes sends `billDueDate`,
+    which the payment keeps (`claimed_due_date`), so the claim is the person's and certain. An
+    older client sends nothing and falls into this tier: the safe side.
+  A `billDueDate` that is not one of the bill's dates near the payment is `400`, `reason:
+  not-a-bill-date`. Lock orders: Yes takes the debt; No takes the row, then the debt, as the
+  automatic mark does.
 - **Edit in Transactions (#176).** The row a payment recorded, and the row a bill's mark logged a
   payment with, take the payment along when the row is edited in Transactions: its amount (less the
   bill's escrow and fees for a bill's payment) and its date, with the month's interest handled as a

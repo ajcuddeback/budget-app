@@ -247,7 +247,8 @@ public class DebtController {
         return PaymentPreviewResponse.of(
                 payments.preview(caller.userId(), id, body.amount(), body.paidDate()),
                 payments.billDatesDue(caller.userId(), id, body.paidDate()),
-                payments.paidByItsBill(caller.userId(), id, body.paidDate()).orElse(null));
+                payments.paidByItsBill(caller.userId(), id, body.paidDate()).orElse(null),
+                payments.possibleDueDate(caller.userId(), id, body.paidDate()).orElse(null));
     }
 
     /**
@@ -291,6 +292,17 @@ public class DebtController {
      * Corrects a payment. The interest that was true on the day is kept — see {@code
      * PaymentChanges}.
      */
+    /**
+     * Takes back "Yes, that was it" (#176): the payment no longer says which bill date it pays, and
+     * the date is derived again. Nothing moves. {@code 409 conflict} when it says none.
+     */
+    @DeleteMapping("/{id}/payments/{paymentId}/claim")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void unclaim(
+            TransportAuthentication caller, @PathVariable UUID id, @PathVariable UUID paymentId) {
+        payments.unclaimBillDate(caller.userId(), id, paymentId);
+    }
+
     @PatchMapping("/{id}/payments/{paymentId}")
     PaymentResponse correctPayment(
             TransportAuthentication caller,

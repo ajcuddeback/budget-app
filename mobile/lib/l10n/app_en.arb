@@ -5217,6 +5217,47 @@
       }
     }
   },
+  "billMatch_claim_another": "No, this is another one",
+  "@billMatch_claim_another": {
+    "description": "Web en.json \"billMatch.claim.another\"."
+  },
+  "billMatch_claim_detail": "{bill}: {amount} from your bank on {date}.",
+  "@billMatch_claim_detail": {
+    "description": "Web en.json \"billMatch.claim.detail\".",
+    "placeholders": {
+      "bill": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "billMatch_claim_same": "Yes, that was it",
+  "@billMatch_claim_same": {
+    "description": "Web en.json \"billMatch.claim.same\"."
+  },
+  "billMatch_claim_title": "Was your {amount} payment on {date} the {due} payment for {debt}?",
+  "@billMatch_claim_title": {
+    "description": "Web en.json \"billMatch.claim.title\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      },
+      "due": {
+        "type": "String"
+      },
+      "debt": {
+        "type": "String"
+      }
+    }
+  },
   "billMatch_field_hint": "When a bank row has this name and the amount fits, the bill is marked paid.",
   "@billMatch_field_hint": {
     "description": "Web en.json \"billMatch.field.hint\"."
@@ -12103,6 +12144,23 @@
   "debt_payment_extraPartHint": "Prefilled with what's left of the planned extra. Lower it if only part is planned money.",
   "@debt_payment_extraPartHint": {
     "description": "Web en.json \"debt.payment.extraPartHint\"."
+  },
+  "debt_payment_isThatPayment": "Is this the {date} payment?",
+  "@debt_payment_isThatPayment": {
+    "description": "Web en.json \"debt.payment.isThatPayment\".",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "debt_payment_isThatPaymentNo": "No, it's extra",
+  "@debt_payment_isThatPaymentNo": {
+    "description": "Web en.json \"debt.payment.isThatPaymentNo\"."
+  },
+  "debt_payment_isThatPaymentYes": "Yes",
+  "@debt_payment_isThatPaymentYes": {
+    "description": "Web en.json \"debt.payment.isThatPaymentYes\"."
   },
   "debt_payment_lede": "Prefilled with what your plan puts here. Change it if you paid something else.",
   "@debt_payment_lede": {

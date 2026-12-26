@@ -309,6 +309,13 @@ class AuthorizationIT extends ApiTestBase {
                         "{\"count\":true,\"plannedExtraId\":\"%s\",\"amount\":\"10.00\"}"
                                 .formatted(any)),
                 new Endpoint("DELETE", "/api/card-payments/" + any + "/count-extra", null),
+                // "Was your payment on the 3rd the 19th's?" (#176): Yes, No, and Yes's undo.
+                new Endpoint(
+                        "POST",
+                        "/api/bill-matches/claims/" + any + "/yes",
+                        "{\"paymentId\":\"%s\"}".formatted(any)),
+                new Endpoint("POST", "/api/bill-matches/claims/" + any + "/no", "{}"),
+                new Endpoint("DELETE", "/api/debts/" + any + "/payments/" + any + "/claim", null),
                 // "Was this a payment to {card}?" (#176, G11): Yes through Pay a card, and No.
                 new Endpoint(
                         "POST",

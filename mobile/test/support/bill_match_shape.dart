@@ -8,6 +8,7 @@ Map<String, Object?> inbox({
   bool countExtra = false,
   bool card = false,
   bool cardPayment = false,
+  bool claim = false,
 }) => {
   'marked': [
     if (marked)
@@ -74,6 +75,24 @@ Map<String, Object?> inbox({
           'debtId': 'deb-0001',
           'debtName': 'Travel Card',
         },
+      },
+    ],
+  // #176: an early hand payment the bank's row may have been.
+  if (claim)
+    'claimAsks': [
+      {
+        'occurrenceId': 'occ-1',
+        'billId': 'bil-0002',
+        'billName': 'Mortgage',
+        'dueDate': '2026-08-19',
+        'debtId': 'deb-0002',
+        'debtName': 'Mortgage',
+        'paymentId': 'pay-1',
+        'paymentAmount': '1800.0000',
+        'paymentDate': '2026-08-03',
+        'rowAmount': '1800.0000',
+        'rowDate': '2026-08-19',
+        'currency': 'USD',
       },
     ],
   // #176 G11: a synced card payment for a card kept by hand.

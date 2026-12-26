@@ -6,6 +6,7 @@ import {
   effect,
   inject,
   input,
+  linkedSignal,
   output,
   signal,
 } from '@angular/core';
@@ -226,6 +227,23 @@ export class LogPaymentComponent {
     return this.preview()?.paidByItsBill ?? null;
   });
 
+  /**
+   * "Is this the {date} payment?" (#176): asked of a payment typed by hand on a debt with a bill,
+   * dated near none of its dates, so the claim is the person's and never a guess. Not asked of a
+   * planned extra, which never pays a bill date.
+   */
+  protected readonly possibleDue = computed(() => {
+    const linkedToExtra = this.linked() && this.extra() !== null;
+    return linkedToExtra || this.linkedTransactionId() !== ''
+      ? null
+      : (this.preview()?.possibleDueDate ?? null);
+  });
+  /** Yes, No (it's extra), or not answered; asked again when the date it asks about changes. */
+  protected readonly isThatPayment = linkedSignal<string | null, boolean | null>({
+    source: () => this.possibleDue(),
+    computation: () => null,
+  });
+
   /** The person pressed Record without saying this is another payment. */
   protected readonly anotherPaymentMissing = signal(false);
 
@@ -441,6 +459,10 @@ export class LogPaymentComponent {
         : rest;
     if (this.billDates().length > 1 && billDueDate !== '') {
       value.billDueDate = billDueDate;
+    }
+    const possible = this.possibleDue();
+    if (possible !== null && this.isThatPayment() === true) {
+      value.billDueDate = possible;
     }
     if (alreadyPaid) {
       value.confirmSecondPayment = true;

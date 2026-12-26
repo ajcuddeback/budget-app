@@ -109,6 +109,12 @@ class _LogPaymentSheetState extends ConsumerState<LogPaymentSheet> {
   PaidByItsBill? get _paidByItsBill =>
       (_linked && _extra != null) || _bank.tokens.isNotEmpty ? null : _preview?.paidByItsBill;
 
+  /// "Is this the {date} payment?" (#176): asked of a payment typed by hand near none of its bill's
+  /// dates, never of a planned extra. Yes, No (it's extra), or unanswered, for the date asked.
+  CalendarDate? get _possibleDue => _linked && _extra != null ? null : _preview?.possibleDueDate;
+  bool? _isThatPayment;
+  CalendarDate? _askedAbout;
+
   /// "This is another payment", which a second payment in that month needs.
   bool _another = false;
 
@@ -284,7 +290,12 @@ class _LogPaymentSheetState extends ConsumerState<LogPaymentSheet> {
               plannedExtraPart: link ? _part.text : '',
               bankMatchToken: _bank.tokens.firstOrNull,
               bankRowsDeclined: _bank.declined,
-              billDueDate: _billDates.length > 1 ? _billDate : null,
+              billDueDate:
+                  _possibleDue != null && _askedAbout == _possibleDue && _isThatPayment == true
+                  ? _possibleDue
+                  : _billDates.length > 1
+                  ? _billDate
+                  : null,
               confirmSecondPayment: alreadyPaid,
             ),
           );
@@ -415,6 +426,35 @@ class _LogPaymentSheetState extends ConsumerState<LogPaymentSheet> {
             child: Text(context.date(_paidDate)),
           ),
         ),
+        if (_possibleDue case final due?) ...[
+          const SizedBox(height: SpaceTokens.s2),
+          Text(l.debt_payment_isThatPayment(context.date(due))),
+          Wrap(
+            spacing: SpaceTokens.s2,
+            children: [
+              ChoiceChip(
+                label: Text(l.debt_payment_isThatPaymentYes),
+                selected: _askedAbout == due && _isThatPayment == true,
+                onSelected: _busy
+                    ? null
+                    : (_) => setState(() {
+                        _askedAbout = due;
+                        _isThatPayment = true;
+                      }),
+              ),
+              ChoiceChip(
+                label: Text(l.debt_payment_isThatPaymentNo),
+                selected: _askedAbout == due && _isThatPayment == false,
+                onSelected: _busy
+                    ? null
+                    : (_) => setState(() {
+                        _askedAbout = due;
+                        _isThatPayment = false;
+                      }),
+              ),
+            ],
+          ),
+        ],
         // The planned extra for this payment's month, if the debt has one unpaid (#68). Optional:
         // the link is what stops a planned extra and the payment that fulfils it both counting.
         if (planned != null) ...[

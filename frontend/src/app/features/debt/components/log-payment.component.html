@@ -104,6 +104,33 @@
         "
       />
       <app-field-error [control]="form.controls.paidDate" errorId="payment-date-error" />
+      @if (possibleDue(); as due) {
+        <div class="cluster possible-due" role="group" aria-labelledby="payment-possible-due">
+          <span id="payment-possible-due" class="field-hint">
+            {{ 'debt.payment.isThatPayment' | t: { date: due | dateOnly } }}
+          </span>
+          <button
+            type="button"
+            class="btn btn-small"
+            [class.btn-primary]="isThatPayment() === true"
+            [class.btn-secondary]="isThatPayment() !== true"
+            [attr.aria-pressed]="isThatPayment() === true"
+            (click)="isThatPayment.set(true)"
+          >
+            {{ 'debt.payment.isThatPaymentYes' | t }}
+          </button>
+          <button
+            type="button"
+            class="btn btn-small"
+            [class.btn-primary]="isThatPayment() === false"
+            [class.btn-secondary]="isThatPayment() !== false"
+            [attr.aria-pressed]="isThatPayment() === false"
+            (click)="isThatPayment.set(false)"
+          >
+            {{ 'debt.payment.isThatPaymentNo' | t }}
+          </button>
+        </div>
+      }
     </div>
 
     <!-- The planned extra for this payment's month, if the debt has one unpaid (#68). Optional:

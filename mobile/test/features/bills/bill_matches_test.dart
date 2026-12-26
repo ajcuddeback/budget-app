@@ -189,6 +189,25 @@ void main() {
     expect(shape.writes.single.$1, 'POST /api/card-payments/from-row/t-cap1/not-a-card-payment');
   });
 
+  testWidgets('an early payment is asked about, and Yes names it (#176)', (tester) async {
+    final shape = MatchShape(inbox(marked: false, asked: false, claim: true));
+    final server = FixtureServer.load('check-in', state: 'prepaid')..intercept = shape.call;
+    final phone = TestPhone(server: server)..signedIn('owner');
+    await pumpApp(tester, phone);
+    await openTab(tester, 'More');
+    await tapVisible(tester, find.text('Check-in'));
+    await revealIn(
+      tester,
+      find.text(
+        r'Was your $1,800.00 payment on Aug 3, 2026 the Aug 19, 2026 payment for Mortgage?',
+      ),
+    );
+    expect(find.text('No, this is another one'), findsOneWidget);
+    await tapVisible(tester, find.text('Yes, that was it'));
+    expect(shape.writes.single.$1, 'POST /api/bill-matches/claims/occ-1/yes');
+    expect(shape.writes.single.$2, {'paymentId': 'pay-1'});
+  });
+
   test('an inbox counts the card payment questions, and an older one has none (#176)', () {
     expect(BillMatchInbox.fromJson(inbox()).cardPaymentAsks, isEmpty);
     final read = BillMatchInbox.fromJson(inbox(cardPayment: true));

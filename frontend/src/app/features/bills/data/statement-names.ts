@@ -122,6 +122,26 @@ export interface CardPaymentAsk {
   cards: { cardId: string; cardName: string }[];
 }
 
+/**
+ * "Was your {paymentAmount} payment on {paymentDate} the {dueDate} payment for {debtName}?"
+ * (#176): the bank's row marked the date paid, and a payment logged by hand early may be that one,
+ * so nothing was paid down twice. Absent from a server a release behind.
+ */
+export interface ClaimAsk {
+  occurrenceId: string;
+  billId: string;
+  billName: string;
+  dueDate: string;
+  debtId: string;
+  debtName: string;
+  paymentId: string;
+  paymentAmount: string;
+  paymentDate: string;
+  rowAmount: string;
+  rowDate: string;
+  currency: string;
+}
+
 export interface BillMatchInbox {
   marked: BillMark[];
   asks: BillAsk[];
@@ -131,6 +151,8 @@ export interface BillMatchInbox {
   cardExtras?: CardExtraAsk[];
   /** Absent from a server a release behind (#176). */
   cardPaymentAsks?: CardPaymentAsk[];
+  /** Absent from a server a release behind (#176). */
+  claimAsks?: ClaimAsk[];
 }
 
 export type Decided = 'NONE' | 'MARKED' | 'ASKED';
@@ -224,6 +246,21 @@ export class StatementNamesService {
       `/api/card-payments/from-row/${encodeURIComponent(ask.transactionId)}/not-a-card-payment`,
       {},
     );
+  }
+
+  /** Yes: the hand payment was this date's. Nothing new is logged. */
+  claimYes(ask: ClaimAsk): Observable<void> {
+    return this.http.post<void>(
+      `/api/bill-matches/claims/${encodeURIComponent(ask.occurrenceId)}/yes`,
+      { paymentId: ask.paymentId },
+    );
+  }
+
+  /** No: the bank's row is another payment, logged on the debt now. */
+  claimNo(ask: ClaimAsk): Observable<void> {
+    return this.http
+      .post<unknown>(`/api/bill-matches/claims/${encodeURIComponent(ask.occurrenceId)}/no`, {})
+      .pipe(map(() => undefined));
   }
 
   notThisBill(id: string): Observable<void> {

@@ -90,7 +90,12 @@ class PlanLinkDebts {
                 .filter(debt -> debt.kind() == DebtKind.INSTALLMENT)
                 .filter(debt -> !debt.isBalanceFromAccount())
                 .filter(debt -> !heldAtACard(householdId, debt))
-                .filter(debt -> claims.handPaymentFor(householdId, debt, dueDate).isEmpty());
+                .filter(debt -> claims.handPaymentFor(householdId, debt, dueDate).isEmpty())
+                // A payment that may be this date's is asked about, never paid down twice.
+                .filter(
+                        debt ->
+                                claims.possibleHandPaymentFor(householdId, debt, dueDate)
+                                        .isEmpty());
     }
 
     /** A manually tracked debt held at a card: its payments are the card's (#176, G3). */
@@ -136,7 +141,7 @@ class PlanLinkDebts {
             UUID householdId, UUID debtId, LocalDate dueDate, Currency currency) {
         // The payment that claims this bill date (BillClaims), not any in its calendar month.
         return debts.findByIdAndHouseholdId(debtId, householdId)
-                .flatMap(debt -> claims.handPaymentFor(householdId, debt, dueDate))
+                .flatMap(debt -> claims.loggedFor(householdId, debt, dueDate))
                 .map(
                         payment ->
                                 new ExistingPayment(

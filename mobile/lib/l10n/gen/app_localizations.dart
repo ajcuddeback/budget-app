@@ -5924,6 +5924,30 @@ abstract class AppLocalizations {
   /// **'Yes, it paid {card}'**
   String billMatch_cardPayment_yesOne(String card);
 
+  /// Web en.json "billMatch.claim.another".
+  ///
+  /// In en, this message translates to:
+  /// **'No, this is another one'**
+  String get billMatch_claim_another;
+
+  /// Web en.json "billMatch.claim.detail".
+  ///
+  /// In en, this message translates to:
+  /// **'{bill}: {amount} from your bank on {date}.'**
+  String billMatch_claim_detail(String bill, String amount, String date);
+
+  /// Web en.json "billMatch.claim.same".
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, that was it'**
+  String get billMatch_claim_same;
+
+  /// Web en.json "billMatch.claim.title".
+  ///
+  /// In en, this message translates to:
+  /// **'Was your {amount} payment on {date} the {due} payment for {debt}?'**
+  String billMatch_claim_title(String amount, String date, String due, String debt);
+
   /// Web en.json "billMatch.field.hint".
   ///
   /// In en, this message translates to:
@@ -12973,6 +12997,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Prefilled with what\'s left of the planned extra. Lower it if only part is planned money.'**
   String get debt_payment_extraPartHint;
+
+  /// Web en.json "debt.payment.isThatPayment".
+  ///
+  /// In en, this message translates to:
+  /// **'Is this the {date} payment?'**
+  String debt_payment_isThatPayment(String date);
+
+  /// Web en.json "debt.payment.isThatPaymentNo".
+  ///
+  /// In en, this message translates to:
+  /// **'No, it\'s extra'**
+  String get debt_payment_isThatPaymentNo;
+
+  /// Web en.json "debt.payment.isThatPaymentYes".
+  ///
+  /// In en, this message translates to:
+  /// **'Yes'**
+  String get debt_payment_isThatPaymentYes;
 
   /// Web en.json "debt.payment.lede".
   ///

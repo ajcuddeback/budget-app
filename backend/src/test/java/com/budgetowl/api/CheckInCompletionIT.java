@@ -355,8 +355,7 @@ class CheckInCompletionIT extends CheckInTestBase {
         ok(
                 owner.post(
                         "/api/debts/" + storeDebt + "/payments",
-                        // A week before the 19th: the payment for that date (BillClaims, #176).
-                        "{\"paidDate\":\"2026-08-12\",\"amount\":\"25.00\"}"),
+                        "{\"paidDate\":\"2026-08-03\",\"amount\":\"25.00\"}"),
                 201);
         ok(owner.put(W34, null), 201);
 
@@ -365,7 +364,7 @@ class CheckInCompletionIT extends CheckInTestBase {
         assertThat(prompt.at("/debtPrompt/existingPayment/amount/amount").asString())
                 .isEqualTo("25.0000");
         assertThat(prompt.at("/debtPrompt/existingPayment/date").asString())
-                .isEqualTo("2026-08-12");
+                .isEqualTo("2026-08-03");
     }
 
     private static JsonNode billCandidate(JsonNode candidates, UUID bill) {

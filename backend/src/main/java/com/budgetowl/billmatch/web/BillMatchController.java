@@ -10,6 +10,7 @@ import com.budgetowl.billmatch.service.StatementNameService.NameInput;
 import com.budgetowl.billmatch.service.StatementNameService.NameView;
 import com.budgetowl.card.service.CardPaymentExtras;
 import com.budgetowl.checkin.domain.RuleMatchKind;
+import com.budgetowl.planlink.service.PossibleClaimQuestions;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
@@ -39,13 +40,16 @@ public class BillMatchController {
     private final BillMatchInbox inbox;
     private final CardPaymentExtras cardExtras;
     private final CardPaymentQuestions cardQuestions;
+    private final PossibleClaimQuestions claimQuestions;
 
     public BillMatchController(
             StatementNameService names,
             BillMatchInbox inbox,
             CardPaymentExtras cardExtras,
-            CardPaymentQuestions cardQuestions) {
+            CardPaymentQuestions cardQuestions,
+            PossibleClaimQuestions claimQuestions) {
         this.cardQuestions = cardQuestions;
+        this.claimQuestions = claimQuestions;
         this.names = names;
         this.inbox = inbox;
         this.cardExtras = cardExtras;
@@ -268,7 +272,74 @@ public class BillMatchController {
             int asksTotal,
             String currency,
             List<CardExtraResponse> cardExtras,
-            List<CardPaymentAskResponse> cardPaymentAsks) {}
+            List<CardPaymentAskResponse> cardPaymentAsks,
+            List<ClaimAskResponse> claimAsks) {}
+
+    /**
+     * "Was your {paymentAmount} payment on {paymentDate} the {dueDate} payment for {debtName}?"
+     * (#176): the bank's row marked {@code dueDate} paid, and a payment logged by hand early may be
+     * that one, so no debt payment was logged. Answered at {@code POST
+     * /api/bill-matches/claims/{occurrenceId}/yes} {@code {paymentId}} or {@code .../no}. Absent
+     * from a server a release behind.
+     */
+    public record ClaimAskResponse(
+            UUID occurrenceId,
+            UUID billId,
+            String billName,
+            LocalDate dueDate,
+            UUID debtId,
+            String debtName,
+            UUID paymentId,
+            BigDecimal paymentAmount,
+            LocalDate paymentDate,
+            BigDecimal rowAmount,
+            LocalDate rowDate,
+            String currency) {
+
+        static ClaimAskResponse of(PossibleClaimQuestions.Question question) {
+            return new ClaimAskResponse(
+                    question.occurrenceId(),
+                    question.billId(),
+                    question.billName(),
+                    question.dueDate(),
+                    question.debtId(),
+                    question.debtName(),
+                    question.paymentId(),
+                    question.paymentAmount().amount(),
+                    question.paymentDate(),
+                    question.rowAmount().amount(),
+                    question.rowDate(),
+                    question.paymentAmount().currency().getCurrencyCode());
+        }
+
+        @Override
+        public String toString() {
+            return "ClaimAskResponse[" + occurrenceId + "]";
+        }
+    }
+
+    /** Yes: which hand payment it was. */
+    public record ClaimYesRequest(@jakarta.validation.constraints.NotNull UUID paymentId) {}
+
+    /** No: the payment logged now, for its Undo ({@code DELETE /api/debts/{id}/payments/{pid}}). */
+    public record ClaimNoResponse(UUID paymentId) {}
+
+    @PostMapping("/api/bill-matches/claims/{occurrenceId}/yes")
+    @org.springframework.web.bind.annotation.ResponseStatus(
+            org.springframework.http.HttpStatus.NO_CONTENT)
+    void claimYes(
+            TransportAuthentication caller,
+            @PathVariable UUID occurrenceId,
+            @jakarta.validation.Valid @RequestBody ClaimYesRequest body) {
+        claimQuestions.yes(caller.userId(), occurrenceId, body.paymentId());
+    }
+
+    @PostMapping("/api/bill-matches/claims/{occurrenceId}/no")
+    @com.budgetowl.idempotency.web.Idempotent
+    ClaimNoResponse claimNo(TransportAuthentication caller, @PathVariable UUID occurrenceId) {
+        UUID logged = claimQuestions.no(caller.userId(), occurrenceId);
+        return new ClaimNoResponse(logged);
+    }
 
     /**
      * "Was this a payment to {card}?" (#176, G11): a bank row that reads as a card payment and no
@@ -412,6 +483,9 @@ public class BillMatchController {
                 cardExtras.asks(caller.userId()).stream().map(CardExtraResponse::of).toList(),
                 cardQuestions.questions(caller.userId()).stream()
                         .map(CardPaymentAskResponse::of)
+                        .toList(),
+                claimQuestions.questions(caller.userId()).stream()
+                        .map(ClaimAskResponse::of)
                         .toList());
     }
 
