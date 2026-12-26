@@ -2244,8 +2244,12 @@ item links to it. Bills, envelopes and paychecks did this first; manual debt pay
     once. **No, this is another one** (`.../no`, `@Idempotent`) logs the bank's payment now, dated on
     the row, through the automatic mark's own path. A repeat of either is the same answer; a
     `VIEWER` is `403`. Undo removes only what the answer recorded: `DELETE
-    /api/debts/{id}/payments/{paymentId}/claim` for Yes, the payment's own delete for No. Another
-    household's bill date or payment, alone or mixed with one's own, is `404` on all three.
+    /api/debts/{id}/payments/{paymentId}/claim` for Yes, the payment's own delete for No. **Undoing
+    Yes asks again**: the date is derived once more, and while the hand payment may still be it,
+    Needs you asks the same question. **Undoing No does not**: No spent the date's hold, so
+    deleting the bank's payment it logged leaves the hand payment as the date's only payment, the
+    bill paid by the bank's row, and nothing asked. Another household's bill date or payment, alone
+    or mixed with one's own, is `404` on all three.
   - **Deleting the hand payment, taking back its claim, or editing it off the date (M2, N1, N2).**
     For each held date **the payment claimed or may have claimed** (worked out before it is
     deleted or edited) that has no payment: when no other hand payment claims it or may, the bank's
