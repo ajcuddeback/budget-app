@@ -7903,13 +7903,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String debt_payment_paidByItsBill(String amount, String date) {
-    return 'Budget Owl already recorded $amount for this debt on $date, when its bill was paid. Record this only if you made another payment.';
+    return 'This debt\'s bill already recorded $amount when it was paid on $date.';
   }
 
   @override
   String debt_payment_paidByItsBillFor(String amount, String due, String date) {
-    return 'Budget Owl already recorded $amount for the $due payment, on $date, when its bill was paid. Record this only if you made another payment.';
+    return 'This debt\'s bill already recorded $amount for the $due payment, paid on $date.';
   }
+
+  @override
+  String get debt_payment_paidByItsBillOnlyIf =>
+      'Tick “This is another payment” only if you really made a second payment.';
 
   @override
   String get debt_payment_paidDate => 'Date paid';
@@ -8947,7 +8951,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get error_debt_already_paid_this_month =>
-      'This debt\'s bill already recorded the payment for that date. Record it again only if you made another payment.';
+      'This debt\'s bill already recorded the payment for that date.';
 
   @override
   String get error_debt_balance_from_account =>

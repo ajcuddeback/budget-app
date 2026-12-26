@@ -248,7 +248,8 @@
     </div>
 
     <!-- The debt's bill already paid the date this payment pays (#176): said plainly, beside Record so
-         the person sees it as they press it, and a second payment needs them to say it is one. -->
+         the person sees it as they press it, and a second payment needs them to say it is one. One
+         fact per line: what is recorded, then when to tick the box. -->
     @if (paidByItsBill(); as paid) {
       <div class="field" role="status">
         <p class="card-note" id="payment-paid-by-bill">
@@ -270,12 +271,15 @@
             }}
           }
         </p>
+        <p class="card-note" id="payment-paid-by-bill-only-if">
+          {{ 'debt.payment.paidByItsBillOnlyIf' | t }}
+        </p>
         <label class="checkbox" for="payment-another">
           <input
             id="payment-another"
             type="checkbox"
             formControlName="anotherPayment"
-            aria-describedby="payment-paid-by-bill"
+            aria-describedby="payment-paid-by-bill payment-paid-by-bill-only-if"
           />
           <span>{{ 'debt.payment.anotherPayment' | t }}</span>
         </label>

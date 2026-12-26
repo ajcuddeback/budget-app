@@ -12218,7 +12218,7 @@
   "@debt_payment_note": {
     "description": "Web en.json \"debt.payment.note\"."
   },
-  "debt_payment_paidByItsBill": "Budget Owl already recorded {amount} for this debt on {date}, when its bill was paid. Record this only if you made another payment.",
+  "debt_payment_paidByItsBill": "This debt's bill already recorded {amount} when it was paid on {date}.",
   "@debt_payment_paidByItsBill": {
     "description": "Web en.json \"debt.payment.paidByItsBill\".",
     "placeholders": {
@@ -12230,7 +12230,7 @@
       }
     }
   },
-  "debt_payment_paidByItsBillFor": "Budget Owl already recorded {amount} for the {due} payment, on {date}, when its bill was paid. Record this only if you made another payment.",
+  "debt_payment_paidByItsBillFor": "This debt's bill already recorded {amount} for the {due} payment, paid on {date}.",
   "@debt_payment_paidByItsBillFor": {
     "description": "Web en.json \"debt.payment.paidByItsBillFor\".",
     "placeholders": {
@@ -12244,6 +12244,10 @@
         "type": "String"
       }
     }
+  },
+  "debt_payment_paidByItsBillOnlyIf": "Tick “This is another payment” only if you really made a second payment.",
+  "@debt_payment_paidByItsBillOnlyIf": {
+    "description": "Web en.json \"debt.payment.paidByItsBillOnlyIf\"."
   },
   "debt_payment_paidDate": "Date paid",
   "@debt_payment_paidDate": {
@@ -13823,7 +13827,7 @@
   "@error_current_password_incorrect": {
     "description": "Web en.json \"error.current-password-incorrect\"."
   },
-  "error_debt_already_paid_this_month": "This debt's bill already recorded the payment for that date. Record it again only if you made another payment.",
+  "error_debt_already_paid_this_month": "This debt's bill already recorded the payment for that date.",
   "@error_debt_already_paid_this_month": {
     "description": "Web en.json \"error.debt-already-paid-this-month\"."
   },

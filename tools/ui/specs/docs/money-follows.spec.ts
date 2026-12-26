@@ -47,14 +47,14 @@ test('@doc the bank already recorded this payment (#176)', async ({ page, doc })
   const dialog = await logAPayment(page);
   await dialog.getByLabel('Date paid').fill('2026-08-06');
   const warning = dialog.locator('.field[role="status"]').filter({
-    hasText: 'Budget Owl already recorded',
+    hasText: "This debt's bill already recorded",
   });
   await expect(warning).toBeVisible();
   await warning.scrollIntoViewIfNeeded();
   // Cropped to the warning: the split above it is the generated one for a month nothing paid yet.
   await doc.capture(
     'already-recorded',
-    'Above Record it in the Log a payment to Car loan window: Budget Owl already recorded $342.00 for the Aug 5, 2026 payment, on Aug 5, 2026, when its bill was paid. Record this only if you made another payment. Under it, an unticked box, This is another payment.',
+    "Above Record it in the Log a payment to Car loan window: This debt's bill already recorded $342.00 for the Aug 5, 2026 payment, paid on Aug 5, 2026. On the next line: Tick “This is another payment” only if you really made a second payment. Under it, an unticked box, This is another payment.",
     { focus: warning },
   );
 });

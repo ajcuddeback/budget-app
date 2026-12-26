@@ -46,7 +46,7 @@ for (const theme of ['light', 'dark'] as const) {
       await open(page, '/debt-plan/deb-0002', { moneyFollows: 'demo' });
       const dialog = await logAPayment(page);
       await dialog.getByLabel('Date paid').fill('2026-08-06');
-      await expect(dialog.getByText('Budget Owl already recorded $342.00')).toBeVisible();
+      await expect(dialog.getByText("This debt's bill already recorded $342.00")).toBeVisible();
       await dialog.getByRole('button', { name: 'Record it' }).click();
       const missing = dialog.getByText('Tick this to record a second payment this month.');
       await expect(missing).toBeVisible();

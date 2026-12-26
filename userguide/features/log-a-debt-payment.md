@@ -226,11 +226,11 @@ Check that **Take it out of** was ticked. It only appears once you've chosen an 
 **Paid from**; with **Not tracked here**, nothing is taken out. A payment recorded without it stays
 that way. To put it in your account, [record a transaction](record-a-transaction.md).
 
-**"It says Budget Owl already recorded $342.00 for this debt."**
+**"It says this debt's bill already recorded $342.00."**
 The bill was already marked paid for that date, by your bank, on **Budget** or in the check-in,
 and that paid the debt down. The message sits above **Record it**:
 
-![Budget Owl already recorded $342.00 for the Aug 5, 2026 payment, on Aug 5, 2026, when its bill was paid. Record this only if you made another payment. Under it, an unticked box, This is another payment.](../images/log-a-debt-payment--already-recorded.png)
+![This debt's bill already recorded $342.00 for the Aug 5, 2026 payment, paid on Aug 5, 2026. On the next line: Tick “This is another payment” only if you really made a second payment. Under it, an unticked box, This is another payment.](../images/log-a-debt-payment--already-recorded.png)
 
 If it's the same payment, select **Cancel**: there's nothing more to record. If you really made
 another payment, tick **This is another payment**, then select **Record it**. Without the tick,
@@ -240,10 +240,6 @@ nothing is recorded and the window says **Tick this to record a second payment t
 That's right. When a debt is held at a credit card and you take the payment out of an account, the
 money went into the card. Budget Owl records it as [Pay a card](pay-a-card.md) does: the card's
 purchases are paid oldest first, the debt goes down and its bill is marked paid.
-
-**"It won't let me delete a payment I took out of an account."**
-If your bank has matched or reconciled that payment's transaction, Budget Owl won't delete the
-payment from here. Delete the transaction from **Transactions** first, then delete the payment.
 
 **"The balance went down by less than I paid."**
 The rest went on interest. The **Interest** and **Principal** columns in the history show the split
@@ -256,8 +252,8 @@ you make that month comes off the balance in full, so by the end of the month th
 by everything you paid in it.
 
 **"My second payment this month shows no interest."**
-That's right. Interest is charged once a month, on the first payment dated in that month. If you
-delete that first payment, the next payment you record for that month carries the interest
+That's right. Interest is charged once a month, on the first payment dated in that month. If that
+first payment is ever taken back, the next payment you record for that month carries the interest
 instead.
 
 **"I can't see the split."**

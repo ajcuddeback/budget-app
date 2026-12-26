@@ -238,7 +238,11 @@ void main() {
 
       await p.tap('Log a payment');
       await settlePreview(tester);
-      expect(find.textContaining('Budget Owl already recorded'), findsOneWidget);
+      expect(find.textContaining("This debt's bill already recorded"), findsOneWidget);
+      expect(
+        find.text('Tick “This is another payment” only if you really made a second payment.'),
+        findsOneWidget,
+      );
       expect(find.textContaining('for the Aug 7, 2026 payment'), findsOneWidget);
       await p.tap('Record it');
       expect(sent, isEmpty, reason: 'not until the person says it is another payment');

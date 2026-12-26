@@ -545,7 +545,8 @@ class _LogPaymentSheetState extends ConsumerState<LogPaymentSheet> {
         fieldGap,
         BankRowPicker(rows: _bank, enabled: !_busy),
         // The debt's bill already paid the date this payment pays (#176): said plainly, and a second
-        // payment needs the person to say it is one.
+        // payment needs the person to say it is one. One fact per line: what is recorded, then when
+        // to tick the box.
         if (_paidByItsBill case final paid?) ...[
           CardNote(
             paid.dueDate == null
@@ -559,6 +560,7 @@ class _LogPaymentSheetState extends ConsumerState<LogPaymentSheet> {
                     context.date(paid.paidDate),
                   ),
           ),
+          CardNote(l.debt_payment_paidByItsBillOnlyIf),
           CheckboxListTile(
             value: _another,
             contentPadding: EdgeInsetsDirectional.zero,

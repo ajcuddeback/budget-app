@@ -13067,14 +13067,20 @@ abstract class AppLocalizations {
   /// Web en.json "debt.payment.paidByItsBill".
   ///
   /// In en, this message translates to:
-  /// **'Budget Owl already recorded {amount} for this debt on {date}, when its bill was paid. Record this only if you made another payment.'**
+  /// **'This debt\'s bill already recorded {amount} when it was paid on {date}.'**
   String debt_payment_paidByItsBill(String amount, String date);
 
   /// Web en.json "debt.payment.paidByItsBillFor".
   ///
   /// In en, this message translates to:
-  /// **'Budget Owl already recorded {amount} for the {due} payment, on {date}, when its bill was paid. Record this only if you made another payment.'**
+  /// **'This debt\'s bill already recorded {amount} for the {due} payment, paid on {date}.'**
   String debt_payment_paidByItsBillFor(String amount, String due, String date);
+
+  /// Web en.json "debt.payment.paidByItsBillOnlyIf".
+  ///
+  /// In en, this message translates to:
+  /// **'Tick “This is another payment” only if you really made a second payment.'**
+  String get debt_payment_paidByItsBillOnlyIf;
 
   /// Web en.json "debt.payment.paidDate".
   ///
@@ -14771,7 +14777,7 @@ abstract class AppLocalizations {
   /// Web en.json "error.debt-already-paid-this-month".
   ///
   /// In en, this message translates to:
-  /// **'This debt\'s bill already recorded the payment for that date. Record it again only if you made another payment.'**
+  /// **'This debt\'s bill already recorded the payment for that date.'**
   String get error_debt_already_paid_this_month;
 
   /// Web en.json "error.debt-balance-from-account".

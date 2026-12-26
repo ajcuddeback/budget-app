@@ -359,7 +359,12 @@ describe('LogPaymentComponent, when its bill already paid the debt this month (#
   it('says so plainly, and records nothing until the person says it is another payment', async () => {
     const { root, submitted, settle } = await withBillPaid();
 
-    expect(root.textContent).toContain('Budget Owl already recorded');
+    expect(root.querySelector('#payment-paid-by-bill')!.textContent).toContain(
+      "This debt's bill already recorded",
+    );
+    expect(root.querySelector('#payment-paid-by-bill-only-if')!.textContent).toContain(
+      'Tick “This is another payment” only if you really made a second payment.',
+    );
     submit(root);
     settle();
     expect(submitted).toHaveLength(0);
