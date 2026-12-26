@@ -140,6 +140,107 @@ class BillMatchCrossHouseholdIT extends ApiTestBase {
         assertThat(count("households")).isEqualTo(2);
     }
 
+    /**
+     * Their mortgage: a held bill date ("was your payment on the 3rd the 19th's?") and its payment.
+     */
+    private record TheirQuestion(UUID debt, UUID occurrence, UUID payment) {}
+
+    private TheirQuestion seedTheirQuestion() {
+        Theirs theirs = seedTheirs();
+        UUID household =
+                jdbc.queryForObject(
+                        "SELECT id FROM households WHERE name = ?", UUID.class, THEIR_HOUSEHOLD);
+        TheirQuestion question =
+                new TheirQuestion(UUID.randomUUID(), UUID.randomUUID(), UUID.randomUUID());
+        new TransactionTemplate(transactionManager)
+                .executeWithoutResult(
+                        status -> {
+                            jdbc.update(
+                                    "INSERT INTO debts (id, household_id, name, kind, type,"
+                                            + " currency, apr, minimum_payment, anchor_balance,"
+                                            + " anchor_date, balance_source, bill_id) VALUES (?, ?,"
+                                            + " 'Mortgage', 'INSTALLMENT', 'MORTGAGE', 'GBP', 6.000,"
+                                            + " 65.0000, 10000.0000, DATE '2026-08-01',"
+                                            + " 'CONFIRMED', ?)",
+                                    question.debt(),
+                                    household,
+                                    theirs.bill());
+                            jdbc.update(
+                                    "INSERT INTO bill_occurrences (id, household_id, bill_id,"
+                                            + " period, due_date, expected_amount, status,"
+                                            + " actual_amount, paid_date, transaction_id,"
+                                            + " status_source, debt_payment_held) VALUES (?, ?, ?,"
+                                            + " DATE '2026-10-01', DATE '2026-10-01', 65.0000,"
+                                            + " 'PAID', 65.0000, DATE '2026-10-02', ?,"
+                                            + " 'AUTO_MATCHED', true)",
+                                    question.occurrence(),
+                                    household,
+                                    theirs.bill(),
+                                    jdbc.queryForObject(
+                                            "SELECT transaction_id FROM bill_match_outcomes"
+                                                    + " WHERE id = ?",
+                                            UUID.class,
+                                            theirs.marked()));
+                            jdbc.update(
+                                    "INSERT INTO debt_payments (id, household_id, debt_id,"
+                                            + " paid_date, amount, interest, principal,"
+                                            + " balance_after, provenance) VALUES (?, ?, ?,"
+                                            + " DATE '2026-09-10', 65, 0, 65, 9935,"
+                                            + " 'USER_LOGGED')",
+                                    question.payment(),
+                                    household,
+                                    question.debt());
+                        });
+        return question;
+    }
+
+    @Test
+    void their_bill_date_and_payment_are_not_found_on_yes_no_and_undo_alone_or_mixed() {
+        Household home = seedHousehold();
+        TheirQuestion theirs = seedTheirQuestion();
+        ApiClient owner = home.owner();
+        UUID ourDebt = createDebt(owner, "Car loan", "5000.00", "6", "100.00", null);
+        ApiResponse logged =
+                owner.post(
+                        "/api/debts/" + ourDebt + "/payments",
+                        "{\"paidDate\":\"2026-09-10\",\"amount\":\"100.00\"}");
+        assertThat(logged.status()).as(logged.body()).isEqualTo(201);
+        UUID ourPayment = UUID.fromString(logged.stringField("id"));
+
+        for (UUID payment : new UUID[] {theirs.payment(), ourPayment}) {
+            notFound(
+                    owner.post(
+                            "/api/bill-matches/claims/" + theirs.occurrence() + "/yes",
+                            "{\"paymentId\":\"%s\"}".formatted(payment)));
+        }
+        notFound(owner.post("/api/bill-matches/claims/" + theirs.occurrence() + "/no", "{}"));
+        notFound(
+                owner.delete("/api/debts/" + ourDebt + "/payments/" + theirs.payment() + "/claim"));
+        notFound(
+                owner.delete(
+                        "/api/debts/"
+                                + theirs.debt()
+                                + "/payments/"
+                                + theirs.payment()
+                                + "/claim"));
+        notFound(
+                owner.delete("/api/debts/" + theirs.debt() + "/payments/" + ourPayment + "/claim"));
+
+        assertThat(
+                        jdbc.queryForObject(
+                                "SELECT count(*) FROM debt_payments WHERE debt_id = ?",
+                                Long.class,
+                                theirs.debt()))
+                .as("nothing of theirs was logged")
+                .isEqualTo(1);
+        assertThat(
+                        jdbc.queryForObject(
+                                "SELECT claimed_due_date IS NULL FROM debt_payments WHERE id = ?",
+                                Boolean.class,
+                                theirs.payment()))
+                .isTrue();
+    }
+
     private UUID householdIdOf() {
         return jdbc.queryForObject(
                 "SELECT id FROM households WHERE name <> ?", UUID.class, THEIR_HOUSEHOLD);

@@ -283,18 +283,17 @@ public class DebtController {
                                         body.recordTransaction(),
                                         body.bankMatchToken(),
                                         body.billDueDate(),
-                                        body.confirmSecondPayment())));
+                                        body.confirmSecondPayment(),
+                                        body.extraPayment())));
         return ResponseEntity.created(URI.create("/api/debts/" + id + "/payments/" + logged.id()))
                 .body(logged);
     }
 
     /**
-     * Corrects a payment. The interest that was true on the day is kept — see {@code
-     * PaymentChanges}.
-     */
-    /**
      * Takes back "Yes, that was it" (#176): the payment no longer says which bill date it pays, and
-     * the date is derived again. Nothing moves. {@code 409 conflict} when it says none.
+     * the date is derived again. Nothing moves, unless the bank's row on that date was held back
+     * for this payment and nothing else may be it: then the bank's payment is recorded on the debt,
+     * as its automatic mark would have. {@code 409 conflict} when it says none.
      */
     @DeleteMapping("/{id}/payments/{paymentId}/claim")
     @ResponseStatus(HttpStatus.NO_CONTENT)
@@ -303,6 +302,10 @@ public class DebtController {
         payments.unclaimBillDate(caller.userId(), id, paymentId);
     }
 
+    /**
+     * Corrects a payment. The interest that was true on the day is kept — see {@code
+     * PaymentChanges}.
+     */
     @PatchMapping("/{id}/payments/{paymentId}")
     PaymentResponse correctPayment(
             TransportAuthentication caller,
@@ -327,7 +330,9 @@ public class DebtController {
 
     /**
      * Removes a payment. The balance moves back; a transaction the payment recorded goes with it,
-     * and one it was merely linked to is left alone.
+     * and one it was merely linked to is left alone. A payment logged by hand that the bank's row
+     * on its bill date was held back for leaves that row recorded on the debt when nothing else may
+     * be it, or asked about in Needs you (#176).
      */
     @DeleteMapping("/{id}/payments/{paymentId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)

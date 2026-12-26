@@ -117,6 +117,13 @@ public class DebtPayment implements HouseholdOwned {
     private LocalDate claimedDueDate;
 
     /**
+     * The person said this payment logged by hand is extra, on top of the regular one (V96, #176):
+     * it claims no bill date and may claim none ({@code BillClaims}).
+     */
+    @Column(name = "extra_payment", nullable = false)
+    private boolean extraPayment;
+
+    /**
      * Which account the household says the money came from.
      *
      * <p><b>Not the account the debt is held at</b> ({@code Debt.accountId}): a card at Chase is
@@ -380,6 +387,16 @@ public class DebtPayment implements HouseholdOwned {
 
     public Optional<LocalDate> claimedDueDate() {
         return Optional.ofNullable(claimedDueDate);
+    }
+
+    /** The person says this payment is extra: it pays no bill date (V96). */
+    public void markExtra() {
+        this.extraPayment = true;
+    }
+
+    /** Whether the person said this payment is extra (V96). */
+    public boolean isExtraPayment() {
+        return extraPayment;
     }
 
     /** Whether this payment marked its bill's date paid when it was logged (V93). */

@@ -83,27 +83,41 @@ public class AutomaticBillPayment {
             Money charge,
             LocalDate paidOn,
             UUID transactionId) {
-        Debt debt =
-                debts.paidAutomatically(household.id(), billId, dueDate, household.baseCurrency())
-                        .orElse(null);
-        if (debt != null) {
-            debtPayments.lockInOrder(actorId, List.of(debt.id()));
+        Debt payable =
+                debts.paidByItsBill(household.id(), billId, household.baseCurrency()).orElse(null);
+        if (payable != null) {
+            debtPayments.lockInOrder(actorId, List.of(payable.id()));
             // Decided again under the debt's lock (#176 review, M2): a person logging the month's
             // payment on the debt at this moment has committed, and is seen here, or waits.
-            UUID locked = debt.id();
-            debt =
-                    debts.paidAutomatically(
-                                    household.id(), billId, dueDate, household.baseCurrency())
+            UUID locked = payable.id();
+            payable =
+                    debts.paidByItsBill(household.id(), billId, household.baseCurrency())
                             .filter(again -> again.id().equals(locked))
                             .orElse(null);
         }
+        // A payment logged by hand claims this date, or may: the pay-down is held back for it, and
+        // the date says so (V95), so Needs you asks however long ago it was and deleting that
+        // payment records this one (the review of 84ae9df9, M2 and M3).
+        boolean held =
+                payable != null && debts.heldForAHandPayment(household.id(), payable, dueDate);
+        Debt debt = held ? null : payable;
         Optional<BillService.AutoAttached> attached =
                 bills.autoAttached(actorId, billId, dueDate, charge, paidOn, transactionId);
-        if (debt == null || attached.isEmpty() || attached.get().filled()) {
+        if (payable == null || attached.isEmpty() || attached.get().filled()) {
             return attached;
         }
         UUID occurrenceId = bills.recordedOccurrenceId(actorId, billId, dueDate);
         if (debtPayments.hasPaymentForOccurrence(actorId, occurrenceId)) {
+            return attached;
+        }
+        if (held) {
+            bills.holdDebtPayment(actorId, occurrenceId);
+            log.info(
+                    "debt payment held for a payment logged by hand householdId={} billId={}"
+                            + " debtId={}",
+                    household.id(),
+                    billId,
+                    payable.id());
             return attached;
         }
         LocalDate paid =

@@ -12,7 +12,6 @@ import com.budgetowl.common.HouseholdDay;
 import com.budgetowl.common.Money;
 import com.budgetowl.common.NotFoundException;
 import com.budgetowl.debt.domain.Debt;
-import com.budgetowl.debt.domain.DebtKind;
 import com.budgetowl.debt.domain.DebtPayment;
 import com.budgetowl.debt.persistence.DebtPaymentRepository;
 import com.budgetowl.debt.service.BillClaims;
@@ -26,7 +25,6 @@ import com.budgetowl.transaction.service.TransactionLocks;
 import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.LocalDate;
-import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -50,12 +48,15 @@ import org.springframework.transaction.annotation.Transactional;
  *       through the automatic mark's own path ({@code logForPlanLink}). Undo deletes that payment.
  * </ul>
  *
- * <p>Worked out on every read: an occurrence marked paid automatically this month or last, with a
- * row, whose debt is kept by hand and paid by its bill, with no payment answering it and none
- * claiming it, and a hand payment that may. A repeat of either answer is the same answer.
+ * <p>Worked out on every read: an occurrence an automatic mark paid with a row while holding the
+ * debt's pay-down back (V95), however long ago (the review of 84ae9df9, M3), whose debt is kept by
+ * hand and paid by its bill, with no payment answering it and none claiming it, and a hand payment
+ * that may. A repeat of either answer is the same answer. Deleting that hand payment, or taking
+ * back its claim, records the bank's payment when nothing else may be it, and asks again otherwise
+ * ({@code DebtPaymentService}, M2).
  *
- * <p><b>Locks:</b> No takes the row, then the debt (the automatic mark's order), then logs under
- * them; Yes takes the debt. Every id is resolved through the caller's household.
+ * <p><b>Locks:</b> No and Yes both take the row, then the debt (the automatic mark's order), and
+ * ask again under them before writing (L1). Every id is resolved through the caller's household.
  */
 @Service
 public class PossibleClaimQuestions {
@@ -118,13 +119,11 @@ public class PossibleClaimQuestions {
     @Transactional(readOnly = true)
     public List<Question> questions(UUID actorId) {
         Household household = memberships.requireMembership(actorId).household();
-        YearMonth now = YearMonth.from(LocalDate.now(clock));
         List<Question> found = new ArrayList<>();
-        for (YearMonth month : List.of(now, now.minusMonths(1))) {
-            for (BillOccurrence occurrence :
-                    occurrences.findForPeriod(household.id(), month.atDay(1))) {
-                question(household, occurrence).ifPresent(found::add);
-            }
+        // Every date an automatic mark held the pay-down back on, however long ago (the review of
+        // 84ae9df9, M3): a question that expired would leave the bank's payment off the debt.
+        for (BillOccurrence occurrence : occurrences.findDebtPaymentHeld(household.id(), null)) {
+            question(household, occurrence).ifPresent(found::add);
         }
         found.sort(
                 java.util.Comparator.comparing(Question::dueDate)
@@ -153,6 +152,17 @@ public class PossibleClaimQuestions {
             // The same answer again.
             return;
         }
+        // The row, then the debt: No's order, the automatic mark's (the review of 84ae9df9, L1).
+        // Asked again under both, so a No that logged the bank's payment first is seen, and this
+        // Yes is a 409 instead of a claim on top of it.
+        occurrence
+                .transactionId()
+                .ifPresent(
+                        row ->
+                                TransactionLocks.lockInOrder(
+                                        transactions, household.id(), List.of(row)));
+        debtPayments.lockInOrder(actorId, List.of(debt.id()));
+        occurrence = requireOccurrence(household.id(), occurrenceId);
         Question asked = requireAsked(household, occurrence);
         if (!asked.paymentId().equals(paymentId)) {
             throw new ConflictException(ErrorCode.CONFLICT, "that payment is not the one asked");
@@ -229,7 +239,8 @@ public class PossibleClaimQuestions {
     /** The question about this occurrence, when there is one. */
     private Optional<Question> question(Household household, BillOccurrence occurrence) {
         UUID householdId = household.id();
-        if (occurrence.status() != OccurrenceStatus.PAID
+        if (!occurrence.debtPaymentHeld()
+                || occurrence.status() != OccurrenceStatus.PAID
                 || occurrence.statusSource() != StatusSource.AUTO_MATCHED
                 || occurrence.transactionId().isEmpty()
                 || occurrence.actualAmount().isEmpty()
@@ -237,10 +248,7 @@ public class PossibleClaimQuestions {
             return Optional.empty();
         }
         Debt debt =
-                debts.payingDebtOf(householdId, occurrence.billId(), household.baseCurrency())
-                        .filter(found -> found.kind() == DebtKind.INSTALLMENT)
-                        .filter(found -> !found.isBalanceFromAccount())
-                        .filter(found -> !debts.heldAtACard(householdId, found))
+                debts.paidByItsBill(householdId, occurrence.billId(), household.baseCurrency())
                         .orElse(null);
         if (debt == null
                 || claims.handPaymentFor(householdId, debt, occurrence.dueDate()).isPresent()) {

@@ -158,6 +158,13 @@ public class CardPaymentQuestions {
         Transaction row = requireRow(householdId, transactionId);
         accounts.findByIdAndHouseholdId(cardId, householdId)
                 .orElseThrow(() -> new NotFoundException("no such account"));
+        // Pay a card's own order, accounts in id order and then the row, taken here first so the
+        // question is asked again under them: a No that answered meanwhile is seen (the review of
+        // 84ae9df9, L3). Taking them again inside Pay a card is a no-op.
+        for (UUID account : new java.util.TreeSet<>(List.of(row.accountId(), cardId))) {
+            accounts.findByIdAndHouseholdIdForUpdate(account, householdId);
+        }
+        transactions.findByIdAndHouseholdIdForUpdate(transactionId, householdId);
         Question asked = requireAsked(householdId, transactionId);
         if (asked.cards().stream().noneMatch(card -> card.cardId().equals(cardId))) {
             throw new ConflictException(ErrorCode.CONFLICT, "this card is not one offered");
@@ -201,6 +208,9 @@ public class CardPaymentQuestions {
     public void notACardPayment(UUID actorId, UUID transactionId) {
         UUID householdId = memberships.requireWriteAccess(actorId).household().id();
         requireRow(householdId, transactionId);
+        // Under the row's lock, which Yes (Pay a card) takes before it records the payment: a Yes
+        // that committed first is seen and this is a 409, never a NONE on a paid row (L3).
+        transactions.findByIdAndHouseholdIdForUpdate(transactionId, householdId);
         requireAsked(householdId, transactionId);
         answers.saveAndFlush(BankRowAnswer.of(householdId, transactionId, BankRowAnswer.Kind.NONE));
         log.info(

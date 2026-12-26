@@ -1,12 +1,9 @@
 package com.budgetowl.planlink.service;
 
-import com.budgetowl.account.domain.Account;
-import com.budgetowl.account.persistence.AccountRepository;
 import com.budgetowl.bill.domain.BillOccurrence;
 import com.budgetowl.bill.persistence.BillOccurrenceRepository;
 import com.budgetowl.common.Money;
 import com.budgetowl.debt.domain.Debt;
-import com.budgetowl.debt.domain.DebtKind;
 import com.budgetowl.debt.persistence.DebtPaymentRepository;
 import com.budgetowl.debt.persistence.DebtRepository;
 import com.budgetowl.debt.service.BillClaims;
@@ -32,7 +29,6 @@ class PlanLinkDebts {
 
     private final BillOccurrenceRepository occurrences;
     private final DebtPaymentRepository payments;
-    private final AccountRepository accounts;
     private final DebtBox box;
     private final BillClaims claims;
 
@@ -40,14 +36,12 @@ class PlanLinkDebts {
             DebtRepository debts,
             BillOccurrenceRepository occurrences,
             DebtPaymentRepository payments,
-            AccountRepository accounts,
             DebtBox box,
             BillClaims claims) {
         this.claims = claims;
         this.debts = debts;
         this.occurrences = occurrences;
         this.payments = payments;
-        this.accounts = accounts;
         this.box = box;
     }
 
@@ -86,24 +80,28 @@ class PlanLinkDebts {
      */
     Optional<Debt> paidAutomatically(
             UUID householdId, UUID billId, LocalDate dueDate, Currency base) {
+        return paidByItsBill(householdId, billId, base)
+                // A payment that claims this date, or may, holds it back: asked, never paid twice.
+                .filter(debt -> !claims.heldForAHandPayment(householdId, debt, dueDate));
+    }
+
+    /**
+     * The debt a payment of this bill would pay down by itself, before asking whether a payment
+     * logged by hand already did ({@link BillClaims#paysDownByItself}).
+     */
+    Optional<Debt> paidByItsBill(UUID householdId, UUID billId, Currency base) {
         return payingDebtOf(householdId, billId, base)
-                .filter(debt -> debt.kind() == DebtKind.INSTALLMENT)
-                .filter(debt -> !debt.isBalanceFromAccount())
-                .filter(debt -> !heldAtACard(householdId, debt))
-                .filter(debt -> claims.handPaymentFor(householdId, debt, dueDate).isEmpty())
-                // A payment that may be this date's is asked about, never paid down twice.
-                .filter(
-                        debt ->
-                                claims.possibleHandPaymentFor(householdId, debt, dueDate)
-                                        .isEmpty());
+                .filter(debt -> claims.paysDownByItself(householdId, debt, base));
+    }
+
+    /** {@link BillClaims#heldForAHandPayment}. */
+    boolean heldForAHandPayment(UUID householdId, Debt debt, LocalDate dueDate) {
+        return claims.heldForAHandPayment(householdId, debt, dueDate);
     }
 
     /** A manually tracked debt held at a card: its payments are the card's (#176, G3). */
     boolean heldAtACard(UUID householdId, Debt debt) {
-        return debt.accountId()
-                .flatMap(held -> accounts.findByIdAndHouseholdId(held, householdId))
-                .filter(Account::isCard)
-                .isPresent();
+        return claims.heldAtACard(householdId, debt);
     }
 
     Optional<Debt> payingDebtOf(UUID householdId, UUID billId, Currency base) {

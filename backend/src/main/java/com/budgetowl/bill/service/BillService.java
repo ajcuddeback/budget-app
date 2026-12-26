@@ -538,6 +538,23 @@ public class BillService {
                 .isPresent();
     }
 
+    /**
+     * Says that the automatic mark that just marked this date paid held the debt's pay-down back
+     * for a payment logged by hand (V95, #176): Needs you asks about it however long ago it was,
+     * and deleting that payment records the bank's. Within the mark's transaction; no money moves.
+     */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void holdDebtPayment(UUID actorId, UUID occurrenceId) {
+        UUID householdId = memberships.requireWriteAccess(actorId).household().id();
+        occurrences
+                .findByIdAndHouseholdId(occurrenceId, householdId)
+                .ifPresent(
+                        occurrence -> {
+                            occurrence.debtPaymentHeld(true);
+                            occurrences.saveAndFlush(occurrence);
+                        });
+    }
+
     /** The row id of the occurrence recorded at this date, for a debt payment that names it. */
     @Transactional(readOnly = true)
     public UUID recordedOccurrenceId(UUID actorId, UUID billId, LocalDate dueDate) {

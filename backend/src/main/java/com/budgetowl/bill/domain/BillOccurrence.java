@@ -94,6 +94,14 @@ public class BillOccurrence implements HouseholdOwned {
     @Column(name = "card_payment_transfer_group_id")
     private UUID cardPaymentTransferGroupId;
 
+    /**
+     * An automatic mark held the debt's pay-down back for a payment logged by hand that claims this
+     * date or may (V95, #176). Needs you asks about it while no payment answers it; deleting that
+     * hand payment records the bank's. Cleared with the paid fields.
+     */
+    @Column(name = "debt_payment_held", nullable = false)
+    private boolean debtPaymentHeld;
+
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
@@ -182,6 +190,23 @@ public class BillOccurrence implements HouseholdOwned {
     }
 
     /** The card payment that auto-matched it paid, while the status is still that match. */
+    /** Whether an automatic mark held the debt's pay-down back for a hand payment (V95). */
+    public boolean debtPaymentHeld() {
+        return debtPaymentHeld;
+    }
+
+    /**
+     * Says whether the automatic mark that just marked this date held the debt's pay-down back for
+     * a payment logged by hand (V95). Only a date an automatic mark paid with a row can be held.
+     */
+    public void debtPaymentHeld(boolean held) {
+        this.debtPaymentHeld =
+                held
+                        && status == OccurrenceStatus.PAID
+                        && statusSource == StatusSource.AUTO_MATCHED
+                        && transactionId != null;
+    }
+
     public Optional<UUID> cardPaymentTransferGroupId() {
         return Optional.ofNullable(cardPaymentTransferGroupId);
     }
@@ -243,6 +268,8 @@ public class BillOccurrence implements HouseholdOwned {
         this.statusSource = Objects.requireNonNull(source, "statusSource");
         // Any other way of marking it paid is not the card payment's.
         this.cardPaymentTransferGroupId = null;
+        // Nor an earlier automatic mark's hold: a new mark says again (V95).
+        this.debtPaymentHeld = false;
     }
 
     /**
@@ -371,5 +398,6 @@ public class BillOccurrence implements HouseholdOwned {
         this.recordedTransaction = false;
         this.statusSource = StatusSource.MANUAL;
         this.cardPaymentTransferGroupId = null;
+        this.debtPaymentHeld = false;
     }
 }

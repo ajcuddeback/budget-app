@@ -1,10 +1,14 @@
 package com.budgetowl.debt.service;
 
+import com.budgetowl.account.domain.Account;
+import com.budgetowl.account.persistence.AccountRepository;
 import com.budgetowl.bill.domain.Bill;
 import com.budgetowl.bill.domain.BillOccurrence;
 import com.budgetowl.bill.persistence.BillOccurrenceRepository;
 import com.budgetowl.bill.persistence.BillRepository;
+import com.budgetowl.billmatch.domain.StatementMatch;
 import com.budgetowl.debt.domain.Debt;
+import com.budgetowl.debt.domain.DebtKind;
 import com.budgetowl.debt.domain.DebtPayment;
 import com.budgetowl.debt.persistence.DebtPaymentRepository;
 import java.time.LocalDate;
@@ -12,6 +16,7 @@ import java.time.YearMonth;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.Currency;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -29,12 +34,19 @@ import org.springframework.stereotype.Component;
  *   <li>A payment the bill logged (statement name, charge rule, Needs you, Bills, the check-in)
  *       names its occurrence ({@code bill_occurrence_id}).
  *   <li>A payment logged by hand on a debt that has a bill <b>claims</b> one: the {@code
- *       billDueDate} sent with it, or else the bill's date nearest the payment within the same
- *       window mirrored (the due date from {@value #BEFORE} days before the payment to {@value
- *       #AFTER} days after), preferring one nothing has paid yet. Derived on every read, never
- *       stored, so an existing install's payments claim at once and nothing is backfilled.
+ *       billDueDate} sent with it, or else the bill's date nearest the payment within <b>the
+ *       matcher's own window</b> (the due date from {@value #BEFORE} days before the payment to
+ *       {@value #AFTER} days after: paid up to ten days late or five early, exactly what {@link
+ *       StatementMatch#inWindow} accepts of a bank row), preferring one nothing has paid yet. The
+ *       same window, not a mirror of it (the review of 84ae9df9, H1): a hand payment and a bank row
+ *       on the same day must pay the same date, or one of them pays the loan down a second time.
+ *       Derived on every read, never stored, so an existing install's payments claim at once and
+ *       nothing is backfilled.
  *   <li>A payment counted toward a planned extra never claims a date: an extra is on top of the
- *       regular payment (follow-up 4).
+ *       regular payment (follow-up 4). Nor does one the person called extra ("No, it's extra",
+ *       {@code extra_payment}, V96), and neither may claim one.
+ *   <li>A payment dated more than about two months ({@value #POSSIBLE_DAYS} days) before a date
+ *       claims nothing and may claim nothing: it is a prepayment, on top.
  * </ul>
  *
  * <p>Household-scoped reads; no transaction of its own (it runs in its caller's).
@@ -42,11 +54,17 @@ import org.springframework.stereotype.Component;
 @Component
 public class BillClaims {
 
-    /** How many days before a payment the date it pays may fall: paid up to five days early. */
-    public static final int BEFORE = 5;
+    /**
+     * How many days before a payment the date it pays may fall: paid up to ten days late. The
+     * matcher's {@link StatementMatch#LATE_DAYS}, never a copy of it.
+     */
+    public static final int BEFORE = StatementMatch.LATE_DAYS;
 
-    /** How many days after a payment the date it pays may fall: paid up to ten days late. */
-    public static final int AFTER = 10;
+    /**
+     * How many days after a payment the date it pays may fall: paid up to five days early. The
+     * matcher's {@link StatementMatch#EARLY_DAYS}, never a copy of it.
+     */
+    public static final int AFTER = StatementMatch.EARLY_DAYS;
 
     /** How far ahead a payment that claims nothing may still be the next date's: two months. */
     static final int POSSIBLE_DAYS = 62;
@@ -54,14 +72,59 @@ public class BillClaims {
     private final BillRepository bills;
     private final BillOccurrenceRepository occurrences;
     private final DebtPaymentRepository payments;
+    private final AccountRepository accounts;
 
     public BillClaims(
             BillRepository bills,
             BillOccurrenceRepository occurrences,
-            DebtPaymentRepository payments) {
+            DebtPaymentRepository payments,
+            AccountRepository accounts) {
         this.bills = bills;
         this.occurrences = occurrences;
         this.payments = payments;
+        this.accounts = accounts;
+    }
+
+    /**
+     * Whether a payment of its bill pays this debt down by itself, before asking whether a payment
+     * logged by hand already did (#176, AG2; {@code PlanLinkDebts.paidAutomatically} adds that): a
+     * debt in the plan in the base currency, an installment debt kept by hand, so neither a card in
+     * the plan (paid by card payments) nor a manual debt held at a card.
+     */
+    public boolean paysDownByItself(UUID householdId, Debt debt, Currency base) {
+        return !debt.isPaidOff()
+                && !debt.isArchived()
+                && debt.currency().equals(base)
+                && debt.kind() == DebtKind.INSTALLMENT
+                && !debt.isBalanceFromAccount()
+                && !heldAtACard(householdId, debt);
+    }
+
+    /** A manually tracked debt held at a card: its payments are the card's (#176, G3). */
+    public boolean heldAtACard(UUID householdId, Debt debt) {
+        return debt.accountId()
+                .flatMap(held -> accounts.findByIdAndHouseholdId(held, householdId))
+                .filter(Account::isCard)
+                .isPresent();
+    }
+
+    /**
+     * Whether a payment logged by hand claims this bill date, or may (the possible tier): an
+     * automatic mark on it then holds the pay-down back, and logs nothing (follow-ups 1 and 3).
+     */
+    public boolean heldForAHandPayment(UUID householdId, Debt debt, LocalDate dueDate) {
+        return handPaymentFor(householdId, debt, dueDate).isPresent()
+                || possibleHandPaymentFor(householdId, debt, dueDate).isPresent();
+    }
+
+    /**
+     * The debt's bill dates an automatic mark held the pay-down back on (V95) that still have no
+     * payment: what Needs you asks about and deleting the hand payment records. Newest first.
+     */
+    public List<BillOccurrence> heldDates(UUID householdId, Debt debt) {
+        return debt.billId()
+                .map(billId -> occurrences.findDebtPaymentHeld(householdId, billId))
+                .orElse(List.of());
     }
 
     /**
@@ -111,7 +174,7 @@ public class BillClaims {
                     .flatMap(id -> occurrences.findByIdAndHouseholdId(id, householdId))
                     .map(BillOccurrence::dueDate);
         }
-        if (payment.plannedExtraId().isPresent()) {
+        if (payment.plannedExtraId().isPresent() || payment.isExtraPayment()) {
             return Optional.empty();
         }
         return claimedDue(
@@ -150,26 +213,35 @@ public class BillClaims {
 
     /** {@link #possibleDue} of a payment already saved. */
     public Optional<LocalDate> possibleDue(UUID householdId, Debt debt, DebtPayment payment) {
-        if (payment.billOccurrenceId().isPresent() || payment.claimedDueDate().isPresent()) {
+        if (payment.billOccurrenceId().isPresent()
+                || payment.claimedDueDate().isPresent()
+                || payment.isExtraPayment()) {
             return Optional.empty();
         }
         return possibleDue(
                 householdId, debt, payment.paidDate(), null, payment.plannedExtraId().isPresent());
     }
 
-    /** Whether {@code date} is one of the bill's dates a payment on {@code paidDate} may pay. */
+    /**
+     * Whether {@code date} is one of the bill's dates a payment on {@code paidDate} may pay: one in
+     * the payment's own month, which is what the preview offers ({@code billDatesDue}; a weekly
+     * bill's first Monday included, the review of 84ae9df9, M1), or one from the claim window's
+     * start to two months after the payment (the possible tier, and the next month's date a payment
+     * late in the month claims).
+     */
     public boolean isBillDate(UUID householdId, Debt debt, LocalDate paidDate, LocalDate date) {
-        if (debt.billId().isEmpty() || paidDate == null) {
+        if (debt.billId().isEmpty() || paidDate == null || date == null) {
             return false;
         }
         return bills.findByIdAndHouseholdId(debt.billId().get(), householdId)
                 .map(
                         bill ->
-                                datesBetween(
-                                                bill,
-                                                paidDate.minusDays(BEFORE),
-                                                paidDate.plusDays(POSSIBLE_DAYS))
-                                        .contains(date))
+                                bill.datesIn(YearMonth.from(paidDate)).contains(date)
+                                        || datesBetween(
+                                                        bill,
+                                                        paidDate.minusDays(BEFORE),
+                                                        paidDate.plusDays(POSSIBLE_DAYS))
+                                                .contains(date))
                 .orElse(false);
     }
 
@@ -214,9 +286,12 @@ public class BillClaims {
                 payments.findLoggedOutsideBills(
                         householdId,
                         debt.id(),
-                        // Wide enough for a date the person chose (V94); the claim decides.
+                        // Wide enough for a date the person chose (V94), up to the end of its
+                        // month (isBillDate); the claim decides.
                         dueDate.minusDays(POSSIBLE_DAYS),
-                        dueDate.plusDays(BEFORE))) {
+                        latestOf(
+                                dueDate.plusDays(BEFORE),
+                                YearMonth.from(dueDate).atEndOfMonth()))) {
             if (claimedDue(householdId, debt, payment).filter(dueDate::equals).isPresent()) {
                 return Optional.of(payment);
             }
@@ -247,6 +322,10 @@ public class BillClaims {
                 .findOne(householdId, billId, date)
                 .map(row -> payments.existsForOccurrence(householdId, row.id()))
                 .orElse(false);
+    }
+
+    private static LocalDate latestOf(LocalDate one, LocalDate other) {
+        return one.isAfter(other) ? one : other;
     }
 
     /** The bill's dates from {@code from} to {@code to}, both included, in order. */

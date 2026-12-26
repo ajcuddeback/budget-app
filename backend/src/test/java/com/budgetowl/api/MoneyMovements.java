@@ -227,7 +227,6 @@ public final class MoneyMovements {
         reasons.put(
                 "DebtPaymentService#claimBillDate",
                 "the claim itself: a date on a payment, no amount or account");
-        reasons.put("DebtPaymentService#unclaimBillDate", "takes the claim back; no money moves");
         reasons.put(
                 "BalanceCorrectionService#preview",
                 "a read-only preview: the correction's shared work writes only when recording");
@@ -1577,6 +1576,10 @@ public final class MoneyMovements {
                 "PaidDownOnceIT, BillStatementNameIT");
         its.put("PlanLinkService#attachToIncome", "PlanLinkIT, IncomeDepositIT");
         its.put("PlanLinkService#detach", "PlanLinkIT, AutomaticBillPaymentIT");
+        // #176, the review of 84ae9df9 (M2): taking back a claim the bank's row was held back for
+        // records that row's payment on the debt when nothing else may be it, as deleting the hand
+        // payment does; PaidDownOnceIT asserts the debt and checking balances of both.
+        its.put("DebtPaymentService#unclaimBillDate", "PaidDownOnceIT");
         its.put("PlanLinkService#forgetOccurrence", "BillPaidDebtPaymentIT");
         its.put("PlanLinkService#markBillPaidFromBankRow", "BankRowIT");
         its.put(

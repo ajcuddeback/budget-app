@@ -27,6 +27,7 @@ import tools.jackson.databind.json.JsonMapper;
 @CoversMoneyWrites(
         value = {
             "DebtPaymentService#on(Deleting)",
+            "DebtPaymentService#unclaimBillDate",
             "PlanLinkService#attachToBillPayingWhenCertain"
         },
         writers = {
@@ -854,5 +855,402 @@ class PaidDownOnceIT extends ApiTestBase {
         assertThat(balance(loan))
                 .as("the minimums up to 9999 are not assumed")
                 .isGreaterThan(new BigDecimal("8000"));
+    }
+
+    // ------------------------------------------------------- the review of 84ae9df9
+
+    /** Last month's 19th: a payment eight days after it is never in the future. */
+    private static final LocalDate LAST_19TH = NINETEENTH.minusMonths(1);
+
+    private static ApiResponse pull(Loan loan, LocalDate on) {
+        return loan.owner()
+                .post(
+                        "/api/transactions",
+                        "{\"accountId\":\"%s\",\"date\":\"%s\",\"amount\":\"-300.00\",\"payeeName\":\"ALLY AUTO PMT\"}"
+                                .formatted(loan.checking(), on));
+    }
+
+    @Test
+    void h1_a_hand_payment_eight_days_late_then_the_bank_row_that_day_pays_down_once() {
+        Loan loan = dueOnTheNineteenth();
+        BigDecimal opening = accountBalance(loan.owner(), loan.checking());
+        LocalDate late = LAST_19TH.plusDays(8);
+        ApiResponse preview =
+                loan.owner()
+                        .post(
+                                "/api/debts/" + loan.debt() + "/payments/preview",
+                                "{\"amount\":\"300.00\",\"paidDate\":\"%s\"}".formatted(late));
+        assertThat(JSON.readTree(preview.body()).get("possibleDueDate").isNull())
+                .as("a late payment claims its own date; next month's is not asked about")
+                .isTrue();
+        assertThat(byHand(loan, late, "").status()).isEqualTo(201);
+        BigDecimal paidDown = balance(loan);
+
+        assertThat(pull(loan, late).status()).isEqualTo(201);
+
+        assertThat(statusOn(loan, LAST_19TH))
+                .as("the row marks the date it pays")
+                .isEqualTo("PAID");
+        assertThat(payments(loan)).as("the hand payment was that date's").isEqualTo(1);
+        assertThat(balance(loan)).isEqualByComparingTo(paidDown);
+        assertThat(claimAsks(loan)).as("nothing to ask: the date is claimed").isEmpty();
+        assertThat(accountBalance(loan.owner(), loan.checking()))
+                .isEqualByComparingTo(opening.subtract(new BigDecimal("300")));
+    }
+
+    @Test
+    void h1_the_bank_row_ten_days_late_first_then_a_hand_payment_that_day_is_a_409() {
+        Loan loan = dueOnTheNineteenth();
+        LocalDate late = LAST_19TH.plusDays(10);
+        assertThat(pull(loan, late).status()).isEqualTo(201);
+        assertThat(payments(loan)).as("the bank's row paid the loan down").isEqualTo(1);
+        BigDecimal paidDown = balance(loan);
+
+        ApiResponse again = byHand(loan, late, "");
+        assertThat(again.status()).as(again.body()).isEqualTo(409);
+        assertThat(again.body()).contains("\"dueDate\":\"" + LAST_19TH + "\"");
+        assertThat(payments(loan)).isEqualTo(1);
+        assertThat(balance(loan)).isEqualByComparingTo(paidDown);
+
+        ApiResponse confirmed = byHand(loan, late, ",\"confirmSecondPayment\":true");
+        assertThat(confirmed.status())
+                .as("another payment, once the person says so")
+                .isEqualTo(201);
+        assertThat(payments(loan)).isEqualTo(2);
+    }
+
+    @Test
+    void h1_a_hand_payment_six_days_late_after_the_bank_row_that_day_is_a_409() {
+        Loan loan = dueOnTheNineteenth();
+        LocalDate late = LAST_19TH.plusDays(6);
+        assertThat(pull(loan, late).status()).isEqualTo(201);
+        assertThat(payments(loan)).isEqualTo(1);
+        ApiResponse again = byHand(loan, late, "");
+        assertThat(again.status()).as(again.body()).isEqualTo(409);
+        assertThat(payments(loan)).isEqualTo(1);
+    }
+
+    @Test
+    void h1_a_hand_payment_ten_days_late_then_the_bank_row_that_day_pays_down_once() {
+        Loan loan = dueOnTheNineteenth();
+        LocalDate late = LAST_19TH.plusDays(10);
+        assertThat(byHand(loan, late, "").status()).isEqualTo(201);
+        BigDecimal paidDown = balance(loan);
+        assertThat(pull(loan, late).status()).isEqualTo(201);
+        assertThat(statusOn(loan, LAST_19TH)).isEqualTo("PAID");
+        assertThat(payments(loan)).isEqualTo(1);
+        assertThat(balance(loan)).isEqualByComparingTo(paidDown);
+        assertThat(claimAsks(loan)).isEmpty();
+    }
+
+    @Test
+    void h2_a_planned_extra_that_takes_the_money_out_marks_no_bill_and_the_pull_pays_down_too() {
+        // A planned extra is for this month or a later one; the pull on the 2nd is in the past
+        // whenever the existing planned-extra test's is.
+        LocalDate first = FIRST;
+        Loan loan = dueOnTheFirst(first);
+        BigDecimal opening = accountBalance(loan.owner(), loan.checking());
+        ApiResponse planned =
+                loan.owner()
+                        .post(
+                                "/api/debt-plan/planned-extras",
+                                "{\"debtId\":\"%s\",\"month\":\"%s\",\"amount\":\"300.00\"}"
+                                        .formatted(loan.debt(), first.toString().substring(0, 7)));
+        assertThat(planned.status()).as(planned.body()).isEqualTo(201);
+        ApiResponse extra =
+                byHand(
+                        loan,
+                        first,
+                        (",\"plannedExtraId\":\"%s\",\"recordTransaction\":true,"
+                                        + "\"paidFromAccountId\":\"%s\"")
+                                .formatted(planned.stringField("id"), loan.checking()));
+        assertThat(extra.status()).as(extra.body()).isEqualTo(201);
+        assertThat(statusOn(loan, first)).as("an extra marks no bill date").isEqualTo("DUE");
+        BigDecimal afterTheExtra = balance(loan);
+
+        pulled(loan, first.plusDays(1));
+
+        assertThat(statusOn(loan, first)).isEqualTo("PAID");
+        assertThat(payments(loan)).as("the regular payment, on top of the extra").isEqualTo(2);
+        assertThat(balance(loan)).isLessThan(afterTheExtra);
+        assertThat(accountBalance(loan.owner(), loan.checking()))
+                .as("the extra took 300 out, the pull another 300: each once")
+                .isEqualByComparingTo(opening.subtract(new BigDecimal("600")));
+    }
+
+    @Test
+    void m1_a_weekly_bills_first_date_in_the_payments_month_is_accepted() {
+        ApiClient owner = seedHousehold().owner();
+        LocalDate lastMonth = TODAY.minusMonths(1);
+        LocalDate firstMonday =
+                lastMonth
+                        .withDayOfMonth(1)
+                        .with(
+                                java.time.temporal.TemporalAdjusters.nextOrSame(
+                                        java.time.DayOfWeek.MONDAY));
+        LocalDate paid = lastMonth.withDayOfMonth(26);
+        UUID bill =
+                UUID.fromString(
+                        owner.post(
+                                        "/api/bills",
+                                        """
+                                        {"name":"Truck loan","expectedAmount":"75.00",
+                                         "startDate":"%s",
+                                         "schedule":{"kind":"WEEKLY","dayOfWeek":"MONDAY"}}
+                                        """
+                                                .formatted(
+                                                        lastMonth.withDayOfMonth(1).minusMonths(1)))
+                                .stringField("id"));
+        UUID debt =
+                UUID.fromString(
+                        owner.post(
+                                        "/api/debts",
+                                        """
+                                        {"name":"Truck loan","kind":"INSTALLMENT","type":"CAR_LOAN",
+                                         "balance":"5000.00","balanceDate":"%s","apr":"6",
+                                         "minimumPayment":"75.00","billId":"%s"}
+                                        """
+                                                .formatted(
+                                                        lastMonth.withDayOfMonth(1).minusMonths(1),
+                                                        bill))
+                                .stringField("id"));
+        JsonNode preview =
+                JSON.readTree(
+                        owner.post(
+                                        "/api/debts/" + debt + "/payments/preview",
+                                        "{\"amount\":\"75.00\",\"paidDate\":\"%s\"}"
+                                                .formatted(paid))
+                                .body());
+        assertThat(preview.get("billDatesDue").toString())
+                .as("the preview offers the month's first Monday")
+                .contains(firstMonday.toString());
+
+        ApiResponse logged =
+                owner.post(
+                        "/api/debts/" + debt + "/payments",
+                        "{\"paidDate\":\"%s\",\"amount\":\"75.00\",\"billDueDate\":\"%s\"}"
+                                .formatted(paid, firstMonday));
+        assertThat(logged.status()).as(logged.body()).isEqualTo(201);
+        assertThat(
+                        jdbc.queryForObject(
+                                "SELECT claimed_due_date FROM debt_payments WHERE id = ?",
+                                LocalDate.class,
+                                UUID.fromString(logged.stringField("id"))))
+                .isEqualTo(firstMonday);
+    }
+
+    /** Paid by hand on the 3rd; the bank's row on the 19th is held back and asked about. */
+    private JsonNode heldOnTheNineteenth(Loan loan, LocalDate due) {
+        assertThat(byHand(loan, due.withDayOfMonth(3), "").status()).isEqualTo(201);
+        assertThat(pull(loan, due).status()).isEqualTo(201);
+        assertThat(payments(loan)).isEqualTo(1);
+        JsonNode asks = claimAsks(loan);
+        assertThat(asks).hasSize(1);
+        return asks.get(0);
+    }
+
+    @Test
+    void m2_yes_then_deleting_the_hand_payment_records_the_banks_payment_on_the_debt() {
+        Loan loan = dueOnTheNineteenth();
+        BigDecimal opening = balance(loan);
+        BigDecimal checking = accountBalance(loan.owner(), loan.checking());
+        JsonNode ask = heldOnTheNineteenth(loan, NINETEENTH);
+        String yes = "/api/bill-matches/claims/" + ask.get("occurrenceId").asString() + "/yes";
+        assertThat(
+                        loan.owner()
+                                .post(
+                                        yes,
+                                        "{\"paymentId\":\"%s\"}"
+                                                .formatted(ask.get("paymentId").asString()))
+                                .status())
+                .isEqualTo(204);
+
+        ApiResponse deleted =
+                loan.owner()
+                        .delete(
+                                "/api/debts/"
+                                        + loan.debt()
+                                        + "/payments/"
+                                        + ask.get("paymentId").asString());
+        assertThat(deleted.status()).as(deleted.body()).isEqualTo(204);
+
+        assertThat(statusOn(loan, NINETEENTH)).isEqualTo("PAID");
+        assertThat(payments(loan)).as("the bank's row is the payment now").isEqualTo(1);
+        assertThat(
+                        jdbc.queryForObject(
+                                "SELECT count(*) FROM debt_payments WHERE debt_id = ? AND"
+                                        + " bill_occurrence_id = ?",
+                                Long.class,
+                                loan.debt(),
+                                UUID.fromString(ask.get("occurrenceId").asString())))
+                .isEqualTo(1);
+        assertThat(balance(loan)).as("paid down once, by the bank's row").isLessThan(opening);
+        assertThat(claimAsks(loan)).isEmpty();
+        assertThat(accountBalance(loan.owner(), loan.checking()))
+                .as("only the bank's row took money out")
+                .isEqualByComparingTo(checking.subtract(new BigDecimal("300")));
+    }
+
+    @Test
+    void m2_deleting_the_hand_payment_before_answering_records_the_banks_payment() {
+        Loan loan = dueOnTheNineteenth();
+        BigDecimal opening = balance(loan);
+        JsonNode ask = heldOnTheNineteenth(loan, NINETEENTH);
+        ApiResponse deleted =
+                loan.owner()
+                        .delete(
+                                "/api/debts/"
+                                        + loan.debt()
+                                        + "/payments/"
+                                        + ask.get("paymentId").asString());
+        assertThat(deleted.status()).as(deleted.body()).isEqualTo(204);
+        assertThat(payments(loan)).isEqualTo(1);
+        assertThat(balance(loan)).isLessThan(opening);
+        assertThat(claimAsks(loan)).isEmpty();
+
+        // Undo of that is the payment's own delete; the bank's row still paid the bill.
+        UUID recorded =
+                jdbc.queryForObject(
+                        "SELECT id FROM debt_payments WHERE debt_id = ?", UUID.class, loan.debt());
+        assertThat(
+                        loan.owner()
+                                .delete("/api/debts/" + loan.debt() + "/payments/" + recorded)
+                                .status())
+                .isEqualTo(204);
+        assertThat(payments(loan)).isZero();
+        assertThat(balance(loan)).isEqualByComparingTo(opening);
+        assertThat(statusOn(loan, NINETEENTH)).isEqualTo("PAID");
+    }
+
+    @Test
+    void m3_a_question_months_old_is_still_asked() {
+        LocalDate due = NINETEENTH.minusMonths(3);
+        home = seedHousehold();
+        UUID checking = createAccount(home.owner(), "Checking", null);
+        UUID bill =
+                UUID.fromString(
+                        home.owner()
+                                .post(
+                                        "/api/bills",
+                                        """
+                                        {"name":"Mortgage","expectedAmount":"300.00",
+                                         "startDate":"%s",
+                                         "schedule":{"kind":"MONTHLY","dayOfMonth":19}}
+                                        """
+                                                .formatted(due.minusMonths(2)))
+                                .stringField("id"));
+        UUID debt =
+                UUID.fromString(
+                        home.owner()
+                                .post(
+                                        "/api/debts",
+                                        """
+                                        {"name":"Mortgage","kind":"INSTALLMENT","type":"MORTGAGE",
+                                         "balance":"10000.00","balanceDate":"%s","apr":"6",
+                                         "minimumPayment":"300.00","billId":"%s"}
+                                        """
+                                                .formatted(due.minusMonths(2), bill))
+                                .stringField("id"));
+        assertThat(
+                        home.owner()
+                                .put(
+                                        "/api/bills/" + bill + "/statement-names",
+                                        "{\"names\":[{\"matchText\":\"ALLY AUTO\"}]}")
+                                .status())
+                .isEqualTo(200);
+        Loan loan = new Loan(home.owner(), checking, bill, debt);
+        JsonNode ask = heldOnTheNineteenth(loan, due);
+        assertThat(ask.get("dueDate").asString()).isEqualTo(due.toString());
+    }
+
+    @Test
+    void l1_a_yes_that_waits_behind_a_no_is_a_409_and_claims_nothing() throws Exception {
+        Loan loan = dueOnTheNineteenth();
+        JsonNode ask = heldOnTheNineteenth(loan, NINETEENTH);
+        UUID occurrence = UUID.fromString(ask.get("occurrenceId").asString());
+        UUID household =
+                jdbc.queryForObject(
+                        "SELECT household_id FROM debts WHERE id = ?", UUID.class, loan.debt());
+        ExecutorService pool = Executors.newSingleThreadExecutor();
+        ApiResponse answered;
+        try (Connection gate = jdbc.getDataSource().getConnection()) {
+            gate.setAutoCommit(false);
+            holdRow(gate, "debts", loan.debt());
+            Future<ApiResponse> yes =
+                    pool.submit(
+                            () ->
+                                    loan.owner()
+                                            .post(
+                                                    "/api/bill-matches/claims/"
+                                                            + occurrence
+                                                            + "/yes",
+                                                    "{\"paymentId\":\"%s\"}"
+                                                            .formatted(
+                                                                    ask.get("paymentId")
+                                                                            .asString())));
+            awaitABackendBlockedBy(gate);
+            // Meanwhile No logs the bank's payment for that date and commits.
+            try (PreparedStatement logged =
+                    gate.prepareStatement(
+                            """
+                            INSERT INTO debt_payments (id, household_id, debt_id, paid_date, amount,
+                                                       interest, principal, balance_after,
+                                                       provenance, bill_occurrence_id)
+                            VALUES (?, ?, ?, ?, 300, 0, 300, 9400, 'USER_LOGGED', ?)
+                            """)) {
+                logged.setObject(1, UUID.randomUUID());
+                logged.setObject(2, household);
+                logged.setObject(3, loan.debt());
+                logged.setObject(4, NINETEENTH);
+                logged.setObject(5, occurrence);
+                logged.executeUpdate();
+            }
+            gate.commit();
+            answered = yes.get(30, TimeUnit.SECONDS);
+        } finally {
+            pool.shutdownNow();
+        }
+        assertThat(answered.status()).as(answered.body()).isEqualTo(409);
+        assertThat(
+                        jdbc.queryForObject(
+                                "SELECT count(*) FROM debt_payments WHERE debt_id = ? AND"
+                                        + " claimed_due_date IS NOT NULL",
+                                Long.class,
+                                loan.debt()))
+                .as("the hand payment claims nothing on top of No's payment")
+                .isZero();
+    }
+
+    @Test
+    void no_its_extra_on_the_log_form_lets_the_bank_row_pay_the_next_date_down_and_asks_nothing() {
+        Loan loan = dueOnTheNineteenth();
+        BigDecimal opening = balance(loan);
+        BigDecimal checking = accountBalance(loan.owner(), loan.checking());
+        LocalDate third = NINETEENTH.withDayOfMonth(3);
+        assertThat(
+                        byHand(
+                                        loan,
+                                        third,
+                                        ",\"extraPayment\":true,\"billDueDate\":\"%s\""
+                                                .formatted(NINETEENTH))
+                                .status())
+                .as("an extra pays no bill date")
+                .isEqualTo(400);
+        ApiResponse extra = byHand(loan, third, ",\"extraPayment\":true");
+        assertThat(extra.status()).as(extra.body()).isEqualTo(201);
+        BigDecimal afterTheExtra = balance(loan);
+        assertThat(afterTheExtra).isLessThan(opening);
+
+        assertThat(pull(loan, NINETEENTH).status()).isEqualTo(201);
+
+        assertThat(statusOn(loan, NINETEENTH)).isEqualTo("PAID");
+        assertThat(payments(loan))
+                .as("the extra, and the regular payment the bank made")
+                .isEqualTo(2);
+        assertThat(balance(loan)).isLessThan(afterTheExtra);
+        assertThat(claimAsks(loan)).as("the person already said it was extra").isEmpty();
+        assertThat(accountBalance(loan.owner(), loan.checking()))
+                .as("the extra moved no money of checking's; the bank's row did")
+                .isEqualByComparingTo(checking.subtract(new BigDecimal("300")));
     }
 }
