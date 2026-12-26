@@ -420,10 +420,17 @@ final class StatementNamesWriter {
     return api;
   }
 
-  Future<JsonMap?> _write(String method, String path, [Object? body]) async {
+  /// [idempotent] for a write that records money (ADR-0063): a retry after a dropped connection
+  /// sends the same key, so the server records it once.
+  Future<JsonMap?> _write(
+    String method,
+    String path, [
+    Object? body,
+    bool idempotent = false,
+  ]) async {
     if (!_ref.read(reachabilityProvider).canWrite) throw const AppError.offline();
     try {
-      return await _api.write(method, path, body: body);
+      return await _api.write(method, path, body: body, idempotent: idempotent);
     } finally {
       if (_ref.mounted) _ref.read(dataRevisionProvider.notifier).bump();
     }
@@ -470,6 +477,7 @@ final class StatementNamesWriter {
     'POST',
     '/api/card-payments/from-row/${Uri.encodeComponent(ask.transactionId)}',
     {'cardId': cardId},
+    true,
   );
 
   /// No: the row is not a card payment, and is not asked about again.
@@ -488,6 +496,7 @@ final class StatementNamesWriter {
           'POST',
           '/api/bill-matches/claims/${Uri.encodeComponent(ask.occurrenceId)}/no',
           <String, Object?>{},
+          true,
         );
 
   Future<void> notThisBill(String id) =>

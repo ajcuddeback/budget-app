@@ -462,6 +462,9 @@ export function buildLogPayment(form: PaymentFormValue): LogPaymentRequest {
   if (form.confirmSecondPayment === true) {
     request.confirmSecondPayment = true;
   }
+  if (form.extraPayment === true) {
+    request.extraPayment = true;
+  }
   // Only when the household linked it, and a part never without its id (that is a 400). A link
   // with no part is what is left of the planned extra, capped at the payment, by the server.
   const link = form.plannedExtraId ?? '';
@@ -516,6 +519,8 @@ export interface PaymentFormValue {
   billDueDate?: string;
   /** The person said this is another payment in a month its bill already paid (#176). */
   confirmSecondPayment?: boolean;
+  /** "No, it's extra": the payment pays no bill date and is never asked about (#176). */
+  extraPayment?: boolean;
 }
 
 /** What the confirm-or-correct sheet holds. */

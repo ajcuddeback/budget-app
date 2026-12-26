@@ -1,6 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable, map } from 'rxjs';
+import { IdempotentWrites } from '../../../core/idempotent-writes';
 
 /**
  * A bill's statement names and what they marked or ask (#163, ADR-0083,
@@ -160,6 +161,7 @@ export type Decided = 'NONE' | 'MARKED' | 'ASKED';
 @Injectable({ providedIn: 'root' })
 export class StatementNamesService {
   private readonly http = inject(HttpClient);
+  private readonly writes = inject(IdempotentWrites);
 
   list(billId: string): Observable<{ names: StatementName[] }> {
     return this.http.get<{ names: StatementName[] }>(
@@ -233,7 +235,8 @@ export class StatementNamesService {
 
   /** Yes: the row is recorded as Pay a card records a payment to this card (#176, G11). */
   payCardFromRow(ask: CardPaymentAsk, cardId: string): Observable<void> {
-    return this.http
+    // Money moves: a retry after a lost response must not pay the card twice (ADR-0063).
+    return this.writes
       .post<unknown>(`/api/card-payments/from-row/${encodeURIComponent(ask.transactionId)}`, {
         cardId,
       })
@@ -258,7 +261,8 @@ export class StatementNamesService {
 
   /** No: the bank's row is another payment, logged on the debt now. */
   claimNo(ask: ClaimAsk): Observable<void> {
-    return this.http
+    // Logs a debt payment: keyed, so a retry records it once (ADR-0063).
+    return this.writes
       .post<unknown>(`/api/bill-matches/claims/${encodeURIComponent(ask.occurrenceId)}/no`, {})
       .pipe(map(() => undefined));
   }

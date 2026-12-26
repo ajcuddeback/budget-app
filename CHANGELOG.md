@@ -33,6 +33,9 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 - **The weekly check-in ticks "Also record it against" your loan for you**, as Bills does. (#176)
 - **A loan's estimated balance no longer jumps up** when you log a payment after a few months without one. (#176)
 - **Marking a card's bill paid no longer offers to record it against the card's debt.** Pay a card does that, so the box only shows where it works. (#176)
+- **A loan payment you log a few days late counts as that due date's payment**, the same as your bank's payment that day, so the loan is paid down once. (#176)
+- **Answering "No, it's extra" when logging a loan payment now keeps it as extra**, so your bank's next payment still pays the loan down and you aren't asked about it. (#176)
+- **Deleting a loan payment you logged by hand no longer loses your bank's payment for that due date.** Budget Owl records the bank's payment instead, or asks. (#176)
 
 ### Upgrading
 

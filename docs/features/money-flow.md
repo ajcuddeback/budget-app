@@ -639,6 +639,9 @@ and `CardPaymentEffects`. Undo takes back exactly that.
     again, and asks again.
   - **No** is `POST .../not-a-card-payment`: remembered in `bank_row_answers` (`NONE`), so the row
     is never asked about or paired again. Nothing moves.
+  - **Yes racing No** (the review of 84ae9df9, L3): No takes the row's lock and asks again under
+    it; Yes takes Pay a card's own locks first (accounts in id order, then the row) and asks again,
+    so whichever commits second is `409`. Both clients send Yes with an `Idempotency-Key`.
   - Listed in `GET /api/bill-matches` as `cardPaymentAsks[]` (`{transactionId, date, amount,
     currency, payeeName, accountName, cards: [{cardId, cardName}]}`), absent from a server a release
     behind; both clients count it with the other questions. Tests: `CardPaymentQuestionIT` (Yes with

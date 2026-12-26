@@ -432,6 +432,23 @@ describe('LogPaymentComponent, when its bill already paid the debt this month (#
     submit(rendered.root);
 
     expect('billDueDate' in buildLogPayment(rendered.submitted[0])).toBe(false);
+    expect(buildLogPayment(rendered.submitted[0]).extraPayment).toBe(true);
+  });
+
+  it('sends nothing about extra when the question is not answered', async () => {
+    const rendered = await render();
+    rendered.fixture.componentRef.setInput('preview', {
+      currency: 'USD',
+      interest: '10.0000',
+      principal: '90.0000',
+      balanceBefore: '1000.0000',
+      balanceAfter: '910.0000',
+      possibleDueDate: '2026-12-19',
+    });
+    rendered.settle();
+    submit(rendered.root);
+
+    expect('extraPayment' in buildLogPayment(rendered.submitted[0])).toBe(false);
   });
 
   it('sends no confirmation when nothing was recorded that month', async () => {

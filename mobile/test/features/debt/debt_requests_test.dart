@@ -228,6 +228,20 @@ void main() {
       expect(body.keys, isNot(contains('interest')));
     });
 
+    test("No, it's extra sends extraPayment; an unanswered question sends nothing (#176)", () {
+      final day = CalendarDate.parse('2026-08-03');
+      expect(
+        logPaymentBody(
+          PaymentForm(paidDate: day, amount: '300', extraPayment: true),
+        )['extraPayment'],
+        isTrue,
+      );
+      expect(
+        logPaymentBody(PaymentForm(paidDate: day, amount: '300')).keys,
+        isNot(contains('extraPayment')),
+      );
+    });
+
     test('a preview puts the amount and the date in a body, not a URL', () {
       // The date the sheet will record: which month's interest the payment carries depends on it.
       expect(
