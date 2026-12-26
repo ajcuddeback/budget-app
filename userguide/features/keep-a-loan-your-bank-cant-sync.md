@@ -120,7 +120,7 @@ You can avoid this question. When you log a payment early, the window asks
 **It also asks** when you delete or change a payment you logged by hand, and Budget Owl can't tell
 by itself whether the bank's payment for that bill belongs on the loan:
 
-> **Your bank paid Car payment $342.00 on Aug 5, 2026. Record it on Car loan?**
+![Needs you asking Your bank paid Car payment $342.00 on Aug 5, 2026. Record it on Car loan?, saying Recording it pays Car loan down. Your accounts don't change., with Yes, record it and No, leave the debt as is.](../images/keep-a-loan-your-bank-cant-sync--needs-you-held.png)
 
 - **Yes, record it** — the bank's payment is logged on the loan, and the loan is paid down. Your
   accounts don't change, because the bank's row already took the money out.

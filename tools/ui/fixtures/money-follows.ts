@@ -50,6 +50,22 @@ export const CLAIM_ASK = {
   currency: 'USD',
 } as const;
 
+/**
+ * "Your bank paid Car payment $342.00 on Aug 5, 2026. Record it on Car loan?": the bank's row was
+ * held back for a hand payment that no longer claims the date (the review of 993b8a2f).
+ */
+export const HELD_ASK = {
+  occurrenceId: 'occ-bil-0008-2026-08-05',
+  billId: CAR_PAYMENT_BILL,
+  billName: 'Car payment',
+  dueDate: '2026-08-05',
+  debtId: CAR_LOAN,
+  debtName: 'Car loan',
+  rowAmount: '342.0000',
+  rowDate: '2026-08-05',
+  currency: 'USD',
+} as const;
+
 /** "Was this a payment to Travel Card?" about a row from Everyday Checking. */
 export const CARD_PAYMENT_ASK = {
   transactionId: 'txn-9120',
