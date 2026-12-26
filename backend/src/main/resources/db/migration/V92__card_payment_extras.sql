@@ -72,7 +72,7 @@ COMMENT ON TABLE card_payment_extras IS
     'or answered No. The card leg''s delete removes it; so does splitting the transfer.';
 
 -- A transfer split back into two ordinary rows is no longer a card payment: what it counted goes.
--- The service has usually removed it first; this is the backstop, and finds nothing then.
+-- This trigger is the one place that does it, whichever path splits the transfer.
 CREATE FUNCTION card_payment_extras_follow_split() RETURNS trigger
     LANGUAGE plpgsql AS $$
 BEGIN
@@ -91,16 +91,13 @@ CREATE TRIGGER trg_transactions_card_payment_extras_split
 
 -- A card leg whose amount falls below what it counts, or whose date leaves the planned extra's
 -- month, no longer fits the count. Every service path refuses those edits first
--- (card-payment-has-effects); a path that skips the service stops counting instead of leaving a
--- part the payment cannot carry.
+-- (card-payment-has-effects); a path that skips the service removes the row, so nothing counts
+-- and the payment can be asked about again. Nobody said "No", so no "No" is recorded.
 CREATE FUNCTION card_payment_extras_follow_leg() RETURNS trigger
     LANGUAGE plpgsql AS $$
 BEGIN
-    UPDATE card_payment_extras e
-       SET planned_extra_id = NULL,
-           part = NULL,
-           updated_at = now()
-      FROM debt_planned_extras p
+    DELETE FROM card_payment_extras e
+     USING debt_planned_extras p
      WHERE e.household_id = NEW.household_id
        AND e.transaction_id = NEW.id
        AND p.id = e.planned_extra_id

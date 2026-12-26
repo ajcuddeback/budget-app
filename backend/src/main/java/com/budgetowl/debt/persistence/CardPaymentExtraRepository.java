@@ -8,7 +8,6 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.Repository;
 import org.springframework.data.repository.query.Param;
@@ -105,10 +104,18 @@ public interface CardPaymentExtraRepository extends Repository<CardPaymentExtra,
             @Param("to") LocalDate to);
 
     /**
-     * Card payments between two dates nothing has been said about yet: money arriving on an open
-     * card from an account that is not a card, in the card's currency. Newest first. The question
-     * "Count the extra?" is asked about these, when the card's debt has a planned extra open that
-     * month.
+     * Card payments in one month nothing has been said about yet, that could be asked about: money
+     * arriving on an open card from an account that is not a card, in the card's currency, <b>on a
+     * card whose debt has a planned extra with something left that month</b> (its own, or a
+     * Let-the-plan-decide row, whose target the caller checks). Newest first.
+     *
+     * <p>The planned extra test is in the query, not after it, so a household with many card
+     * payments and no planned extra never fills the page with payments that cannot be asked about.
+     * The card's debt is its ledger debt (open, read from this account), or the tracked debt the
+     * payment's own debt payment was logged on. What is left is the row's amount less the debt
+     * payments' and the card payments' parts, the two sums {@code PlannedExtraLedger} adds.
+     *
+     * @param month the first of the month; {@code from} and {@code to} are its first and last day
      */
     @Query(
             """
@@ -135,10 +142,34 @@ public interface CardPaymentExtraRepository extends Repository<CardPaymentExtra,
               and not exists (
                   select 1 from CardPaymentExtra e
                   where e.householdId = :householdId and e.transactionId = t.id)
+              and exists (
+                  select 1 from DebtPlannedExtra p
+                  where p.householdId = :householdId
+                    and p.month = :month
+                    and (p.debtId is null
+                         or p.debtId in (
+                             select d.id from Debt d
+                             where d.householdId = :householdId
+                               and d.accountId = a.id
+                               and d.balanceFromAccount = true
+                               and d.archived = false)
+                         or p.debtId in (
+                             select dp.debtId from DebtPayment dp
+                             where dp.householdId = :householdId
+                               and dp.cardPaymentTransferGroupId = t.transferGroupId
+                               and dp.plannedExtraId is null))
+                    and p.amount
+                        > coalesce((select sum(lp.plannedExtraPart) from DebtPayment lp
+                                    where lp.householdId = :householdId
+                                      and lp.plannedExtraId = p.id), 0)
+                          + coalesce((select sum(le.part) from CardPaymentExtra le
+                                      where le.householdId = :householdId
+                                        and le.plannedExtraId = p.id), 0))
             order by t.date desc, t.id asc
             """)
-    List<CardPaymentLeg> unansweredBetween(
+    List<CardPaymentLeg> askableIn(
             @Param("householdId") UUID householdId,
+            @Param("month") LocalDate month,
             @Param("from") LocalDate from,
             @Param("to") LocalDate to,
             Pageable page);
@@ -166,16 +197,4 @@ public interface CardPaymentExtraRepository extends Repository<CardPaymentExtra,
             """)
     Optional<CardPaymentLeg> findLeg(
             @Param("householdId") UUID householdId, @Param("transferGroupId") UUID transferGroupId);
-
-    /** Removes what these legs said, before their transfer is undone or split. */
-    @Modifying(flushAutomatically = true)
-    @Query(
-            """
-            delete from CardPaymentExtra e
-            where e.householdId = :householdId
-              and e.transactionId in :transactionIds
-            """)
-    int deleteByTransactions(
-            @Param("householdId") UUID householdId,
-            @Param("transactionIds") Collection<UUID> transactionIds);
 }

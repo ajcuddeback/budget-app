@@ -1479,9 +1479,9 @@ the screen says so.
   extra and no part is a **"No"**, and the payment is never asked about again. Composite foreign
   keys on `(id, household_id)`; deleting the leg (undoing the card payment), the debt or the planned
   extra deletes the row, and a trigger deletes it when the transfer is split back into two rows. A
-  second trigger turns a count into "No" if the leg's amount falls below the part or its date leaves
-  the planned extra's month by a path that skips the service (every service path refuses those
-  edits, below).
+  second trigger deletes a count if the leg's amount falls below the part or its date leaves the
+  planned extra's month by a path that skips the service (every service path refuses those edits,
+  below), so nothing counts and the payment can be asked about again: nobody said No.
 - **A tracked debt linked to a card:** the count is set on the debt payment `CardPaymentEffects`
   logged for the card payment (`plannedExtraId`, `plannedExtraPart`, V50's columns). A row in the
   new table for such a payment is only ever a "No".
@@ -1531,6 +1531,12 @@ either.
   minimum in force that month), so the whole payment when earlier payments into the card that month
   (less what of them already counts) met it; capped at what is left of the planned extra. Nothing
   beyond the regular payment, nothing asked.
+- Only card payments that could be asked about are read: the query keeps those on a card whose
+  debt (its ledger debt, or the tracked debt the payment was logged on) has a planned extra with
+  something left in the payment's month, or where a *Let the plan decide* row has something left
+  (its target is checked after), one month at a time and at most 50 each, so many payments on
+  cards with no planned extra never crowd out a real question. The card's month of payments, the
+  bills and the terms are read once per request however many questions share them.
 - Worked out on every read (`GET /api/bill-matches` gains `cardExtras[]`: `{transferGroupId,
   transactionId, cardId, cardName, fromAccountName, date, amount, currency, countExtra}`, with
   #170's `countExtra` shape), and again when it is answered, under the card's, the debt's and (for
@@ -1553,7 +1559,11 @@ is `409 card-payment-has-effects`, as for a payment that logged a debt payment o
 **Security.** Every query names the caller's verified household; a `VIEWER` reads the question and
 the counts and gets `403` on both new routes; another household's card payment or planned extra is
 `404`. Locks in the one order: the card, then the debt (with the other cards' debts, in id order),
-then the planned extra (in id order), then the bill. Both routes are in the `AuthorizationIT` sweep;
+then the planned extra (in id order), then the bill. #170's bill attach (*Count the extra* on a
+bill's question) now takes the planned extra right after the debt and before the bill
+(`DebtPaymentService.lockPlannedExtraBeforeBills`), so the two paths take the same order and can
+only wait for each other. Pay a card refuses a card whose debt is in another currency
+(`currency-differs`). Both routes are in the `AuthorizationIT` sweep;
 the answer is a planning figure and not retry-safe on purpose (`IdempotentRoutesTest`: a repeat is
 `409`). Logs carry ids, never amounts or names.
 
@@ -1567,8 +1577,14 @@ cards as before (no toggle, and Needs you may then ask about its payment); it ig
 same progress; the part capped and refused; an old client's body; *left off* not asked; `400`s;
 another household's planned extra `404`; another debt's refused; a paired payment asked and Yes;
 Stop counting with balances unchanged; No remembered; the whole payment once the minimum was met;
-a changed or gone offer `409`; nobody's payment `404`; undo and split removing the count; the
-amount held; the tracked debt by Pay a card and by Yes; VIEWER `403`), `CardExtraBankIT` (the
+a changed or gone offer `409`; a transfer id that names no card payment at all `404`; another
+household's counted and unanswered card payments `404` on both routes with no row changed, never
+listed, never shown; both routes refusing a session request without its CSRF token; undo and split
+removing the count; the amount held; the leg's amount or month changed by raw SQL deleting the
+count so it is asked again; a real question behind more than fifty payments that could never be
+asked; the tracked debt by Pay a card and by Yes; VIEWER `403`; and, with the card's row held so
+the requests queue, Yes against Yes on one planned extra, Yes against undo, and Pay a card's
+count against Yes, each never counting more than the planned extra), `CardExtraBankIT` (the
 bank's own pair, Yes, then Stop counting), `CardPaymentExtrasUpgradeIT` (V92 on the demo Travel
 Card), `ExtraCountTest`; web `pay-a-card-extra.component.spec.ts`, `card-extra-question.spec.ts`,
 `card.page.spec.ts`, the debt pages' specs; phone `pay_a_card_extra_test.dart`,

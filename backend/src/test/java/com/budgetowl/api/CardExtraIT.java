@@ -3,10 +3,18 @@ package com.budgetowl.api;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.math.BigDecimal;
+import java.sql.Connection;
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.time.ZoneOffset;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayNameGeneration;
 import org.junit.jupiter.api.DisplayNameGenerator;
@@ -511,6 +519,367 @@ class CardExtraIT extends ApiTestBase {
         assertThat(accountBalance(owner, card)).isEqualByComparingTo("-450.00");
     }
 
+    // --------------------------------------------------------------------- another household
+
+    @Test
+    void another_households_card_payments_are_404_and_never_listed_or_shown() {
+        Card visa = cardInThePlan("1400.00");
+        ApiClient us = visa.home().owner();
+        UUID ours = handPair(us, visa, "100.00");
+        Theirs theirs = seedTheirCardPayments();
+        List<Map<String, Object>> before =
+                jdbc.queryForList(
+                        "SELECT transaction_id, planned_extra_id, part, updated_at"
+                                + " FROM card_payment_extras ORDER BY transaction_id");
+        String body =
+                "{\"count\":true,\"plannedExtraId\":\"%s\",\"amount\":\"100.00\"}"
+                        .formatted(theirs.extra());
+
+        ApiResponse yesOnTheirUnanswered =
+                us.post("/api/card-payments/" + theirs.unanswered() + "/count-extra", body);
+        ApiResponse yesOnTheirCounted =
+                us.post("/api/card-payments/" + theirs.counted() + "/count-extra", body);
+        ApiResponse stopOnTheirCounted =
+                us.delete("/api/card-payments/" + theirs.counted() + "/count-extra");
+        ApiResponse stopOnTheirUnanswered =
+                us.delete("/api/card-payments/" + theirs.unanswered() + "/count-extra");
+
+        assertThat(yesOnTheirUnanswered.status()).isEqualTo(404);
+        assertThat(yesOnTheirCounted.status()).isEqualTo(404);
+        assertThat(stopOnTheirCounted.status()).isEqualTo(404);
+        assertThat(stopOnTheirUnanswered.status()).isEqualTo(404);
+        assertThat(
+                        jdbc.queryForList(
+                                "SELECT transaction_id, planned_extra_id, part, updated_at"
+                                        + " FROM card_payment_extras ORDER BY transaction_id"))
+                .as("not a row of theirs changed")
+                .isEqualTo(before);
+        JsonNode asks = bankQuestions(us);
+        assertThat(asks).as("only our own payment is asked about").hasSize(1);
+        assertThat(asks.get(0).get("transferGroupId").asString()).isEqualTo(ours.toString());
+        for (JsonNode payment : card(us, visa.card()).get("payments")) {
+            assertThat(payment.get("plannedExtra").isNull())
+                    .as("their count never shows on our card's page")
+                    .isTrue();
+        }
+        assertThat(us.get("/api/accounts/" + theirs.card() + "/card").status()).isEqualTo(404);
+    }
+
+    @Test
+    void a_session_answer_needs_its_csrf_token() {
+        Card visa = cardInThePlan("1400.00");
+        UUID transfer = handPair(visa.home().owner(), visa, "1400.00");
+        JsonNode ask = bankQuestions(visa.home().owner()).get(0);
+
+        ApiResponse response =
+                visa.home()
+                        .owner()
+                        .withoutCsrfToken()
+                        .post("/api/card-payments/" + transfer + "/count-extra", answer(true, ask));
+
+        assertThat(response.status()).isEqualTo(403);
+        assertThat(response.stringField("code")).isEqualTo("csrf-token-required");
+        assertThat(count("card_payment_extras")).isZero();
+    }
+
+    @Test
+    void a_session_stop_counting_needs_its_csrf_token() {
+        Card visa = cardInThePlan("1400.00");
+        ApiClient owner = visa.home().owner();
+        ApiResponse paid =
+                payACard(
+                        owner,
+                        visa,
+                        "1400.00",
+                        ",\"plannedExtraId\":\"%s\"".formatted(visa.extra()));
+        String transfer = json(paid).get("payments").get(0).get("transferGroupId").asString();
+
+        ApiResponse response =
+                owner.withoutCsrfToken().delete("/api/card-payments/" + transfer + "/count-extra");
+
+        assertThat(response.status()).isEqualTo(403);
+        assertThat(response.stringField("code")).isEqualTo("csrf-token-required");
+        assertThat(row(owner, visa.extra()).get("paid").asString()).isEqualTo("1400.0000");
+    }
+
+    // -------------------------------------------------------------------- the leg's backstop
+
+    @Test
+    void a_leg_whose_amount_falls_below_its_part_by_any_path_stops_counting_and_is_asked_again() {
+        Card visa = cardInThePlan("1400.00");
+        ApiClient owner = visa.home().owner();
+        UUID transfer = handPair(owner, visa, "1400.00");
+        assertThat(
+                        owner.post(
+                                        "/api/card-payments/" + transfer + "/count-extra",
+                                        answer(true, bankQuestions(owner).get(0)))
+                                .status())
+                .isEqualTo(204);
+
+        jdbc.update(
+                "UPDATE transactions SET amount = CASE WHEN amount > 0 THEN 500 ELSE -500 END"
+                        + " WHERE transfer_group_id = ?",
+                transfer);
+
+        assertThat(count("card_payment_extras"))
+                .as("the count is gone, not turned into a No")
+                .isZero();
+        assertThat(row(owner, visa.extra()).get("paid").asString()).isEqualTo("0.0000");
+        assertThat(bankQuestions(owner)).as("nobody said No, so it is asked again").hasSize(1);
+    }
+
+    @Test
+    void a_leg_moved_out_of_the_planned_extras_month_by_any_path_stops_counting() {
+        Card visa = cardInThePlan("1400.00");
+        ApiClient owner = visa.home().owner();
+        ApiResponse paid =
+                payACard(
+                        owner,
+                        visa,
+                        "1400.00",
+                        ",\"plannedExtraId\":\"%s\"".formatted(visa.extra()));
+        String transfer = json(paid).get("payments").get(0).get("transferGroupId").asString();
+
+        jdbc.update(
+                "UPDATE transactions SET date = ? WHERE transfer_group_id = ?::uuid",
+                TODAY.minusMonths(1),
+                transfer);
+
+        assertThat(count("card_payment_extras")).isZero();
+        assertThat(row(owner, visa.extra()).get("paid").asString()).isEqualTo("0.0000");
+    }
+
+    // ---------------------------------------------------------------- many payments, one ask
+
+    @Test
+    void a_real_question_shows_behind_more_than_fifty_payments_that_could_never_be_asked() {
+        Card visa = cardInThePlan("1400.00");
+        ApiClient owner = visa.home().owner();
+        UUID other = account(owner, "Store card", "CREDIT_CARD", "-9000.00");
+        LocalDate older = TODAY.getDayOfMonth() > 1 ? TODAY.minusDays(1) : TODAY;
+        UUID real = handPair(owner, visa, "1400.00", older);
+        UUID household =
+                jdbc.queryForObject(
+                        "SELECT household_id FROM accounts WHERE id = ?", UUID.class, other);
+        new TransactionTemplate(transactionManager)
+                .executeWithoutResult(
+                        status -> {
+                            for (int i = 0; i < 55; i++) {
+                                insertPair(household, visa.checking(), other, "10.0000", TODAY);
+                            }
+                        });
+
+        JsonNode asks = bankQuestions(owner);
+
+        assertThat(asks).hasSize(1);
+        assertThat(asks.get(0).get("transferGroupId").asString()).isEqualTo(real.toString());
+    }
+
+    // -------------------------------------------------------------------------- concurrency
+
+    @Test
+    void two_yeses_toward_one_planned_extra_never_count_more_than_it() throws Exception {
+        Card visa = cardInThePlan("1400.00");
+        ApiClient owner = visa.home().owner();
+        handPair(owner, visa, "1400.00");
+        handPair(owner, visa, "1400.00");
+        JsonNode asks = bankQuestions(owner);
+        assertThat(asks).hasSize(2);
+
+        List<ApiResponse> answers =
+                behindTheCard(
+                        visa,
+                        () -> yes(owner, asks.get(0)),
+                        () -> yes(visa.home().member(), asks.get(1)));
+
+        assertThat(answers).extracting(ApiResponse::status).containsExactlyInAnyOrder(204, 409);
+        assertThat(new BigDecimal(row(owner, visa.extra()).get("paid").asString()))
+                .isLessThanOrEqualTo(new BigDecimal("1400"));
+        assertThat(count("card_payment_extras WHERE planned_extra_id IS NOT NULL")).isEqualTo(1L);
+    }
+
+    @Test
+    void a_yes_racing_an_undo_leaves_nothing_counted_and_the_money_back() throws Exception {
+        Card visa = cardInThePlan("1400.00");
+        ApiClient owner = visa.home().owner();
+        UUID transfer = handPair(owner, visa, "1400.00");
+        JsonNode ask = bankQuestions(owner).get(0);
+
+        List<ApiResponse> answers =
+                behindTheCard(
+                        visa,
+                        () -> yes(owner, ask),
+                        () -> visa.home().member().delete("/api/transfers/" + transfer));
+
+        assertThat(answers.get(1).status()).as(answers.get(1).body()).isEqualTo(204);
+        assertThat(answers.get(0).status()).isIn(204, 404);
+        assertThat(count("card_payment_extras")).isZero();
+        assertThat(row(owner, visa.extra()).get("paid").asString()).isEqualTo("0.0000");
+        assertThat(accountBalance(owner, visa.card())).isEqualByComparingTo("-2000.00");
+        assertThat(accountBalance(owner, visa.checking())).isEqualByComparingTo("5000.00");
+    }
+
+    @Test
+    void pay_a_card_counting_racing_a_yes_never_counts_more_than_the_planned_extra()
+            throws Exception {
+        Card visa = cardInThePlan("1400.00");
+        ApiClient owner = visa.home().owner();
+        handPair(owner, visa, "1400.00");
+        JsonNode ask = bankQuestions(owner).get(0);
+
+        List<ApiResponse> answers =
+                behindTheCard(
+                        visa,
+                        () ->
+                                payACard(
+                                        owner,
+                                        visa,
+                                        "1400.00",
+                                        ",\"plannedExtraId\":\"%s\",\"plannedExtraPart\":\"1400.00\""
+                                                .formatted(visa.extra())),
+                        () -> yes(visa.home().member(), ask));
+
+        List<Integer> statuses = answers.stream().map(ApiResponse::status).toList();
+        assertThat(statuses).isIn(List.of(201, 409), List.of(422, 204));
+        assertThat(new BigDecimal(row(owner, visa.extra()).get("paid").asString()))
+                .isLessThanOrEqualTo(new BigDecimal("1400"));
+    }
+
+    /**
+     * Holds the card's row while both requests start, and lets go once both wait on it, so they run
+     * one after the other in whatever order the database grants: the answers in the order given.
+     */
+    private List<ApiResponse> behindTheCard(
+            Card card,
+            java.util.concurrent.Callable<ApiResponse> first,
+            java.util.concurrent.Callable<ApiResponse> second)
+            throws Exception {
+        List<ApiResponse> answers = new ArrayList<>();
+        ExecutorService pool = Executors.newFixedThreadPool(2);
+        try (Connection gate = jdbc.getDataSource().getConnection()) {
+            gate.setAutoCommit(false);
+            holdRow(gate, "accounts", card.card());
+            Future<ApiResponse> one = pool.submit(first);
+            Future<ApiResponse> two = pool.submit(second);
+            awaitBackendsBlockedBy(gate, 2);
+            gate.rollback();
+            answers.add(one.get(60, TimeUnit.SECONDS));
+            answers.add(two.get(60, TimeUnit.SECONDS));
+        } finally {
+            pool.shutdownNow();
+        }
+        return answers;
+    }
+
+    private static ApiResponse yes(ApiClient client, JsonNode ask) {
+        return client.post(
+                "/api/card-payments/" + ask.get("transferGroupId").asString() + "/count-extra",
+                answer(true, ask));
+    }
+
+    /** Two legs of one transfer, written as a pairing would leave them: no settlement. */
+    private UUID insertPair(UUID household, UUID from, UUID to, String amount, LocalDate on) {
+        UUID group = UUID.randomUUID();
+        jdbc.update(
+                "INSERT INTO transactions (id, household_id, account_id, date, amount,"
+                        + " transfer_group_id) VALUES (?, ?, ?, ?, -?::numeric, ?)",
+                UUID.randomUUID(),
+                household,
+                from,
+                on,
+                amount,
+                group);
+        jdbc.update(
+                "INSERT INTO transactions (id, household_id, account_id, date, amount,"
+                        + " transfer_group_id) VALUES (?, ?, ?, ?, ?::numeric, ?)",
+                UUID.randomUUID(),
+                household,
+                to,
+                on,
+                amount,
+                group);
+        return group;
+    }
+
+    /**
+     * A second household's card in its plan, a planned extra on it this month, one card payment
+     * counted toward it and one nobody answered, seeded with plain SQL.
+     */
+    private record Theirs(UUID card, UUID extra, UUID counted, UUID unanswered) {}
+
+    private Theirs seedTheirCardPayments() {
+        jdbc.execute("DROP INDEX IF EXISTS uq_households_singleton");
+        UUID household = UUID.randomUUID();
+        UUID owner = UUID.randomUUID();
+        UUID checking = UUID.randomUUID();
+        UUID card = UUID.randomUUID();
+        UUID debt = UUID.randomUUID();
+        UUID extra = UUID.randomUUID();
+        UUID[] groups = new UUID[2];
+        new TransactionTemplate(transactionManager)
+                .executeWithoutResult(
+                        status -> {
+                            jdbc.update(
+                                    "INSERT INTO users (id, email, display_name)"
+                                            + " VALUES (?, ?, 'Grace')",
+                                    owner,
+                                    "grace-elsewhere@example.com");
+                            jdbc.update(
+                                    "INSERT INTO households (id, name, base_currency)"
+                                            + " VALUES (?, 'Hopper', 'GBP')",
+                                    household);
+                            jdbc.update(
+                                    "INSERT INTO household_members (id, household_id, user_id,"
+                                            + " role) VALUES (?, ?, ?, 'OWNER')",
+                                    UUID.randomUUID(),
+                                    household,
+                                    owner);
+                            jdbc.update(
+                                    "INSERT INTO accounts (id, household_id, name, type, currency,"
+                                            + " opening_balance) VALUES (?, ?, 'Theirs', 'CHECKING',"
+                                            + " 'GBP', 5000.0000)",
+                                    checking,
+                                    household);
+                            jdbc.update(
+                                    "INSERT INTO accounts (id, household_id, name, type, currency,"
+                                            + " opening_balance) VALUES (?, ?, 'Their card',"
+                                            + " 'CREDIT_CARD', 'GBP', -2000.0000)",
+                                    card,
+                                    household);
+                            jdbc.update(
+                                    "INSERT INTO debts (id, household_id, name, kind, type,"
+                                            + " currency, apr, minimum_payment, anchor_balance,"
+                                            + " anchor_date, balance_source, account_id,"
+                                            + " balance_from_account) VALUES (?, ?, 'Their card',"
+                                            + " 'CREDIT_CARD', 'CREDIT_CARD', 'GBP', 20.000,"
+                                            + " 50.0000, 2000.0000, ?, 'CONFIRMED', ?, true)",
+                                    debt,
+                                    household,
+                                    TODAY,
+                                    card);
+                            jdbc.update(
+                                    "INSERT INTO debt_planned_extras (id, household_id, debt_id,"
+                                            + " month, amount) VALUES (?, ?, ?, ?, 1400.0000)",
+                                    extra,
+                                    household,
+                                    debt,
+                                    YearMonth.from(TODAY).atDay(1));
+                            groups[0] = insertPair(household, checking, card, "400.0000", TODAY);
+                            groups[1] = insertPair(household, checking, card, "600.0000", TODAY);
+                            jdbc.update(
+                                    "INSERT INTO card_payment_extras (id, household_id,"
+                                            + " transaction_id, debt_id, planned_extra_id, part)"
+                                            + " SELECT gen_random_uuid(), ?, t.id, ?, ?, 350.0000"
+                                            + " FROM transactions t WHERE t.transfer_group_id = ?"
+                                            + " AND t.amount > 0",
+                                    household,
+                                    debt,
+                                    extra,
+                                    groups[0]);
+                        });
+        return new Theirs(card, extra, groups[0], groups[1]);
+    }
+
     // ------------------------------------------------------------------------------ helpers
 
     private UUID account(ApiClient client, String name, String type, String opening) {
@@ -557,8 +926,12 @@ class CardExtraIT extends ApiTestBase {
 
     /** Two typed rows, paired by hand into a card payment: one that Pay a card did not make. */
     private UUID handPair(ApiClient client, Card card, String amount) {
-        UUID out = createTransaction(client, card.checking(), TODAY.toString(), "-" + amount, null);
-        UUID in = createTransaction(client, card.card(), TODAY.toString(), amount, null);
+        return handPair(client, card, amount, TODAY);
+    }
+
+    private UUID handPair(ApiClient client, Card card, String amount, LocalDate on) {
+        UUID out = createTransaction(client, card.checking(), on.toString(), "-" + amount, null);
+        UUID in = createTransaction(client, card.card(), on.toString(), amount, null);
         ApiResponse paired =
                 client.post(
                         "/api/transactions/" + out + "/pair",

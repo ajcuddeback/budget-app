@@ -57,7 +57,8 @@ import org.springframework.transaction.annotation.Transactional;
  * An item id from a request is a lookup key: another household's is a {@code 404}.
  *
  * <p><b>Locks, in the one order:</b> the row, then the item, then (in the attach or detach) the
- * debt and the bill. The item is read once unlocked only to learn which row to lock first.
+ * debt, the planned extra a Yes counts toward, and the bill. The item is read once unlocked only to
+ * learn which row to lock first.
  */
 @Service
 public class BillMatchInbox {

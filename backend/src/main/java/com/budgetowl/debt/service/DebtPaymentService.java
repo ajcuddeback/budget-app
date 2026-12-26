@@ -411,6 +411,21 @@ public class DebtPaymentService {
     }
 
     /**
+     * Locks a planned extra a payment is about to count toward, <b>after</b> the debts and
+     * <b>before</b> any bill: the one order is accounts (or cards), debts, planned extras, bills
+     * (#172). A writer that also locks a bill (the bill attach of #170) takes it here first, so a
+     * card payment counting toward the same planned extra can only wait for it, never deadlock.
+     * Locking it again later in the same transaction is a no-op.
+     *
+     * @throws NotFoundException if it is not this household's
+     */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void lockPlannedExtraBeforeBills(UUID actorId, UUID plannedExtraId) {
+        locks.lockPlannedExtra(
+                plannedExtraId, memberships.requireWriteAccess(actorId).household().id());
+    }
+
+    /**
      * Locks the account a check-in's surplus will be recorded from, <b>before</b> any debt is
      * locked: the order is accounts, then debts, then bills (CardPaymentEffects).
      *

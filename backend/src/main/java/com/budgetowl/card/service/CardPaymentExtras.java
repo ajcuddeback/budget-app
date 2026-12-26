@@ -268,6 +268,10 @@ public class CardPaymentExtras {
                 // The card counts toward no debt, so no debt's planned extra can be this one.
                 throw PlannedExtraLinkRules.refused("other-debt");
             }
+            if (!debt.currency().equals(paid.amount().currency())) {
+                // A card and its debt in two currencies: no rate is invented (ADR-0022).
+                throw PlannedExtraLinkRules.refused("currency-differs");
+            }
             if (!debt.isBalanceFromAccount() && each.loggedPaymentId() == null) {
                 // The tracked debt refused the payment (the response says why), so nothing was
                 // paid toward it and nothing can count.
@@ -310,9 +314,25 @@ public class CardPaymentExtras {
         Household household = memberships.requireMembership(actorId).household();
         UUID householdId = household.id();
         LocalDate today = LocalDate.now(clock);
-        LocalDate from = YearMonth.from(today).minusMonths(1).atDay(1);
-        List<CardPaymentLeg> legs =
-                rows.unansweredBetween(householdId, from, today, PageRequest.of(0, MAXIMUM_LISTED));
+        YearMonth current = YearMonth.from(today);
+        YearMonth last = current.minusMonths(1);
+        // Only payments that could be asked about: the query keeps those on a card whose debt has
+        // a planned extra with something left in the payment's month, one month at a time.
+        List<CardPaymentLeg> legs = new ArrayList<>();
+        legs.addAll(
+                rows.askableIn(
+                        householdId,
+                        current.atDay(1),
+                        current.atDay(1),
+                        today,
+                        PageRequest.of(0, MAXIMUM_LISTED)));
+        legs.addAll(
+                rows.askableIn(
+                        householdId,
+                        last.atDay(1),
+                        last.atDay(1),
+                        last.atEndOfMonth(),
+                        PageRequest.of(0, MAXIMUM_LISTED)));
         if (legs.isEmpty()) {
             return List.of();
         }
@@ -332,6 +352,9 @@ public class CardPaymentExtras {
             CountExtra offer = offer(householdId, leg, debt, reads);
             if (offer == null) {
                 continue;
+            }
+            if (asks.size() == MAXIMUM_LISTED) {
+                break;
             }
             asks.add(
                     new Ask(
@@ -557,8 +580,8 @@ public class CardPaymentExtras {
         }
         return ExtraCount.cardOffer(
                         leg.amount(),
-                        regularPayment(householdId, debt, leg.date()),
-                        earlierRegular(householdId, leg),
+                        reads.regular(debt, leg.date()),
+                        reads.earlierRegular(leg),
                         open,
                         debt.id())
                 .map(
@@ -574,60 +597,66 @@ public class CardPaymentExtras {
 
     /**
      * The month's regular payment on the payment's day: the card's bill's expected amount then,
-     * when the debt has an active bill, else the debt's minimum in force that month (ADR-0056).
+     * when the debt has an active bill, else the debt's minimum in force that month (ADR-0056). The
+     * bill and both timelines are read once per request ({@link Reads}).
      */
-    private BigDecimal regularPayment(UUID householdId, Debt debt, LocalDate date) {
-        if (debt.billId().isPresent()) {
-            UUID billId = debt.billId().get();
-            Optional<Bill> bill =
-                    bills.findByIdAndHouseholdId(billId, householdId).filter(Bill::isActive);
-            if (bill.isPresent()) {
-                return billTerms
-                        .timeline(householdId, List.of(billId))
-                        .inForce(billId, date)
-                        .expectedAmount();
-            }
+    private static BigDecimal regularPayment(
+            Debt debt,
+            LocalDate date,
+            Optional<Bill> activeBill,
+            com.budgetowl.bill.service.BillTermsTimeline billTimeline,
+            com.budgetowl.debt.service.DebtTermsTimeline debtTimeline) {
+        if (activeBill.isPresent()) {
+            return billTimeline.inForce(activeBill.get().id(), date).expectedAmount();
         }
-        return debtTerms
-                .timeline(householdId, List.of(debt.id()))
-                .inMonth(debt, YearMonth.from(date))
-                .minimumPayment()
-                .amount();
+        return debtTimeline.inMonth(debt, YearMonth.from(date)).minimumPayment().amount();
     }
 
     /**
      * What payments into the card earlier that month paid toward the regular payment: their
-     * amounts, less what of them already counts toward a planned extra.
+     * amounts, less what of them already counts toward a planned extra. {@code incoming} is the
+     * month's payments into the card, oldest first; {@code counted} what each counts, by leg.
      */
-    private BigDecimal earlierRegular(UUID householdId, CardPaymentLeg leg) {
-        YearMonth month = YearMonth.from(leg.date());
-        List<Transaction> before = new ArrayList<>();
-        for (Transaction each :
-                cardItems.incomingBetween(
-                        householdId, leg.cardId(), month.atDay(1), month.atEndOfMonth())) {
+    private static BigDecimal earlierRegular(
+            CardPaymentLeg leg, List<Transaction> incoming, Map<UUID, BigDecimal> counted) {
+        BigDecimal paid = BigDecimal.ZERO;
+        for (Transaction each : incoming) {
             if (each.id().equals(leg.transactionId())) {
                 break;
             }
-            before.add(each);
-        }
-        if (before.isEmpty()) {
-            return BigDecimal.ZERO;
-        }
-        BigDecimal paid = BigDecimal.ZERO;
-        Set<UUID> legIds = new HashSet<>();
-        Set<UUID> transfers = new HashSet<>();
-        for (Transaction each : before) {
-            paid = paid.add(each.amount());
-            legIds.add(each.id());
-            each.transferGroupId().ifPresent(transfers::add);
-        }
-        for (CardPaymentExtra row : rows.findByTransactions(householdId, legIds)) {
-            paid = paid.subtract(row.part().orElse(BigDecimal.ZERO));
-        }
-        for (DebtPayment payment : debtPayments.findLoggedByCardPayments(householdId, transfers)) {
-            paid = paid.subtract(payment.plannedExtraPart().orElse(BigDecimal.ZERO));
+            paid =
+                    paid.add(each.amount())
+                            .subtract(counted.getOrDefault(each.id(), BigDecimal.ZERO));
         }
         return paid.max(BigDecimal.ZERO);
+    }
+
+    /**
+     * What each of these card legs counts toward a planned extra, by leg: both stores read once.
+     */
+    private Map<UUID, BigDecimal> countedByLeg(UUID householdId, List<Transaction> legs) {
+        Map<UUID, BigDecimal> counted = new HashMap<>();
+        if (legs.isEmpty()) {
+            return counted;
+        }
+        Set<UUID> legIds = new HashSet<>();
+        Map<UUID, UUID> legByTransfer = new HashMap<>();
+        for (Transaction each : legs) {
+            legIds.add(each.id());
+            each.transferGroupId().ifPresent(transfer -> legByTransfer.put(transfer, each.id()));
+        }
+        for (CardPaymentExtra row : rows.findByTransactions(householdId, legIds)) {
+            row.part().ifPresent(part -> counted.merge(row.transactionId(), part, BigDecimal::add));
+        }
+        if (!legByTransfer.isEmpty()) {
+            for (DebtPayment payment :
+                    debtPayments.findLoggedByCardPayments(householdId, legByTransfer.keySet())) {
+                UUID leg = legByTransfer.get(payment.cardPaymentTransferGroupId().orElseThrow());
+                payment.plannedExtraPart()
+                        .ifPresent(part -> counted.merge(leg, part, BigDecimal::add));
+            }
+        }
+        return counted;
     }
 
     /** What every other payment counted toward the planned extra carries; call with it locked. */
@@ -690,6 +719,50 @@ public class CardPaymentExtras {
         private final UUID householdId;
         private final Map<UUID, Optional<Debt>> ledgerDebts = new HashMap<>();
         private final Map<YearMonth, List<ExtraCount.Planned>> months = new HashMap<>();
+        private final Map<UUID, Optional<Bill>> activeBills = new HashMap<>();
+        private final Map<String, List<Transaction>> incoming = new HashMap<>();
+        private final Map<String, Map<UUID, BigDecimal>> countedIn = new HashMap<>();
+        private com.budgetowl.bill.service.BillTermsTimeline billTimeline;
+        private com.budgetowl.debt.service.DebtTermsTimeline debtTimeline;
+
+        /** The month's regular payment for {@code debt} on {@code date}, every read shared. */
+        BigDecimal regular(Debt debt, LocalDate date) {
+            Optional<Bill> bill =
+                    activeBills.computeIfAbsent(
+                            debt.id(),
+                            ignored ->
+                                    debt.billId()
+                                            .flatMap(
+                                                    id ->
+                                                            bills.findByIdAndHouseholdId(
+                                                                    id, householdId))
+                                            .filter(Bill::isActive));
+            if (bill.isPresent() && billTimeline == null) {
+                billTimeline = billTerms.timeline(householdId);
+            }
+            if (bill.isEmpty() && debtTimeline == null) {
+                debtTimeline = debtTerms.timeline(householdId);
+            }
+            return regularPayment(debt, date, bill, billTimeline, debtTimeline);
+        }
+
+        /** What earlier payments into the card that month paid toward the regular payment. */
+        BigDecimal earlierRegular(CardPaymentLeg leg) {
+            YearMonth month = YearMonth.from(leg.date());
+            String key = leg.cardId() + "/" + month;
+            List<Transaction> paidIn =
+                    incoming.computeIfAbsent(
+                            key,
+                            ignored ->
+                                    cardItems.incomingBetween(
+                                            householdId,
+                                            leg.cardId(),
+                                            month.atDay(1),
+                                            month.atEndOfMonth()));
+            Map<UUID, BigDecimal> counted =
+                    countedIn.computeIfAbsent(key, ignored -> countedByLeg(householdId, paidIn));
+            return CardPaymentExtras.earlierRegular(leg, paidIn, counted);
+        }
 
         Reads(UUID actorId, UUID householdId) {
             this.actorId = actorId;
