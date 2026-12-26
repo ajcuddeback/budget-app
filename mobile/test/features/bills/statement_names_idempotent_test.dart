@@ -58,7 +58,7 @@ void main() {
       adapter.requests.singleWhere((r) => r.path == path).headers[idempotencyKeyHeader] as String?;
 
   final asks = BillMatchInbox.fromJson(
-    inbox(marked: false, asked: false, claim: true, cardPayment: true),
+    inbox(marked: false, asked: false, claim: true, cardPayment: true, held: true),
   );
 
   test('Yes to "Was this a payment to {card}?" sends a key', () async {
@@ -82,5 +82,18 @@ void main() {
       matches(RegExp(r'^[A-Za-z0-9_-]{8,128}$')),
     );
     expect(keyOf('/api/bill-matches/claims/${ask.occurrenceId}/yes'), isNull);
+  });
+
+  test('Yes, record it sends a key; No, leave the debt as is sends none', () async {
+    final container = await phone();
+    final ask = asks.heldAsks.single;
+    final writer = container.read(statementNamesWriterProvider);
+    await writer.answerHeld(ask, record: true);
+    await writer.answerHeld(ask, record: false);
+    expect(
+      keyOf('/api/bill-matches/held/${ask.occurrenceId}/record'),
+      matches(RegExp(r'^[A-Za-z0-9_-]{8,128}$')),
+    );
+    expect(keyOf('/api/bill-matches/held/${ask.occurrenceId}/leave'), isNull);
   });
 }

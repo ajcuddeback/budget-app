@@ -111,6 +111,8 @@ import { BillMatchesStore } from '../../bills/data/bill-matches.store';
               [cardPaymentAsks]="bills.cardPaymentAsks()"
               [claimAsks]="bills.claimAsks()"
               (claimAnswered)="bills.answerClaim($event.ask, $event.same)"
+              [heldAsks]="bills.heldAsks()"
+              (heldAnswered)="bills.answerHeld($event.ask, $event.record)"
               (cardAnswered)="bills.countCardExtra($event.ask, $event.count)"
               (cardPaymentAnswered)="bills.answerCardPayment($event.ask, $event.cardId)"
             />

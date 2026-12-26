@@ -7,6 +7,7 @@ import {
   CardExtraAsk,
   CardPaymentAsk,
   ClaimAsk,
+  HeldAsk,
   StatementNamesService,
 } from './statement-names';
 
@@ -27,6 +28,8 @@ export class BillMatchesStore {
   readonly cardPaymentAsks = signal<readonly CardPaymentAsk[]>([]);
   /** "Was your payment on the 3rd the 19th's?" (#176), in the same Needs you. */
   readonly claimAsks = signal<readonly ClaimAsk[]>([]);
+  /** "Your bank paid … Record it on {debt}?" (#176), in the same Needs you. */
+  readonly heldAsks = signal<readonly HeldAsk[]>([]);
   /** Every question waiting: the bills' and the card payments'. */
   readonly asksTotal = signal(0);
   readonly marked = signal<readonly BillMark[]>([]);
@@ -45,11 +48,13 @@ export class BillMatchesStore {
       this.cardAsks.set(inbox.cardExtras ?? []);
       this.cardPaymentAsks.set(inbox.cardPaymentAsks ?? []);
       this.claimAsks.set(inbox.claimAsks ?? []);
+      this.heldAsks.set(inbox.heldAsks ?? []);
       this.asksTotal.set(
         inbox.asksTotal +
           (inbox.cardExtras?.length ?? 0) +
           (inbox.cardPaymentAsks?.length ?? 0) +
-          (inbox.claimAsks?.length ?? 0),
+          (inbox.claimAsks?.length ?? 0) +
+          (inbox.heldAsks?.length ?? 0),
       );
       this.marked.set(inbox.marked);
       this.currency.set(inbox.currency);
@@ -62,6 +67,7 @@ export class BillMatchesStore {
       this.cardAsks.set([]);
       this.cardPaymentAsks.set([]);
       this.claimAsks.set([]);
+      this.heldAsks.set([]);
       this.asksTotal.set(0);
       this.marked.set([]);
     } finally {
@@ -94,6 +100,13 @@ export class BillMatchesStore {
   answerClaim(ask: ClaimAsk, same: boolean): Promise<void> {
     return this.write(ask.occurrenceId, () =>
       same ? this.service.claimYes(ask) : this.service.claimNo(ask),
+    );
+  }
+
+  /** "Yes, record it" (true) or "No, leave the debt as is" (false). */
+  answerHeld(ask: HeldAsk, record: boolean): Promise<void> {
+    return this.write(ask.occurrenceId, () =>
+      record ? this.service.recordHeld(ask) : this.service.leaveHeld(ask),
     );
   }
 

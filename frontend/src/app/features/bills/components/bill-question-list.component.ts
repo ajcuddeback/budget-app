@@ -8,6 +8,7 @@ import {
   CardExtraAsk,
   CardPaymentAsk,
   ClaimAsk,
+  HeldAsk,
 } from '../data/statement-names';
 
 export interface BillAnswer {
@@ -31,6 +32,12 @@ export interface CardExtraAnswer {
 export interface ClaimAnswer {
   ask: ClaimAsk;
   same: boolean;
+}
+
+/** The answer to "Your bank paid … Record it on {debt}?" (#176): Yes records it, No leaves it. */
+export interface HeldAnswer {
+  ask: HeldAsk;
+  record: boolean;
 }
 
 /** The answer to "Was this a payment to {card}?" (#176): the card it paid, or null for No. */
@@ -125,6 +132,17 @@ export interface CardPaymentAnswer {
           (acted)="claimAnswered.emit({ ask, same: $event === 'same' })"
         ></li>
       }
+      @for (ask of heldAsks(); track ask.occurrenceId) {
+        <li
+          app-inbox-item
+          [title]="heldTitle(ask)"
+          [detail]="heldDetail(ask)"
+          [actions]="heldActions()"
+          [canAnswer]="canAnswer()"
+          [busy]="busyId() !== null"
+          (acted)="heldAnswered.emit({ ask, record: $event === 'record' })"
+        ></li>
+      }
       @for (ask of cardPaymentAsks(); track ask.transactionId) {
         <li
           app-inbox-item
@@ -176,6 +194,8 @@ export class BillQuestionListComponent {
   readonly cardPaymentAsks = input<readonly CardPaymentAsk[]>([]);
   /** "Was your payment on the 3rd the 19th's?" (#176); none from a server a release behind. */
   readonly claimAsks = input<readonly ClaimAsk[]>([]);
+  /** "Your bank paid … Record it on {debt}?" (#176); none from a server a release behind. */
+  readonly heldAsks = input<readonly HeldAsk[]>([]);
   readonly currency = input.required<string>();
   readonly canAnswer = input(false);
   readonly busyId = input<string | null>(null);
@@ -184,6 +204,7 @@ export class BillQuestionListComponent {
   readonly cardAnswered = output<CardExtraAnswer>();
   readonly cardPaymentAnswered = output<CardPaymentAnswer>();
   readonly claimAnswered = output<ClaimAnswer>();
+  readonly heldAnswered = output<HeldAnswer>();
 
   /** The question whose bills are showing (several bills share the name). */
   protected readonly open = signal<string | null>(null);
@@ -234,6 +255,27 @@ export class BillQuestionListComponent {
     return [
       { id: 'same', label: this.i18n.t('billMatch.claim.same'), primary: true },
       { id: 'another', label: this.i18n.t('billMatch.claim.another') },
+    ];
+  }
+
+  protected heldTitle(ask: HeldAsk): string {
+    return this.i18n.t('billMatch.held.title', {
+      bill: ask.billName,
+      amount: this.i18n.formatMoney(ask.rowAmount, ask.currency),
+      date: this.i18n.formatDate(ask.rowDate),
+      debt: ask.debtName,
+    });
+  }
+
+  protected heldDetail(ask: HeldAsk): string {
+    return this.i18n.t('billMatch.held.detail', { debt: ask.debtName });
+  }
+
+  /** Yes: the bank's payment is recorded on the debt. No: nothing is, and it is not asked again. */
+  protected heldActions(): readonly InboxAction[] {
+    return [
+      { id: 'record', label: this.i18n.t('billMatch.held.record'), primary: true },
+      { id: 'leave', label: this.i18n.t('billMatch.held.leave') },
     ];
   }
 

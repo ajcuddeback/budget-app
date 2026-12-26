@@ -26,10 +26,11 @@ public interface BillOccurrenceRepository extends Repository<BillOccurrence, UUI
     void delete(BillOccurrence occurrence);
 
     /**
-     * The dates an automatic mark paid with a row while holding the debt's pay-down back for a
-     * payment logged by hand (V95, #176), with no debt payment answering them: what Needs you asks
-     * about, with no period (the review of 84ae9df9, M3), and what deleting that hand payment
-     * records. {@code billId} null for every bill. Newest first.
+     * The dates an automatic mark, or Needs you's Mark paid (the review of 993b8a2f, N3), paid with
+     * a row while holding the debt's pay-down back for a payment logged by hand (V95, #176), with
+     * no debt payment answering them: what Needs you asks about, with no period (the review of
+     * 84ae9df9, M3), and what deleting that hand payment records. {@code billId} null for every
+     * bill. Newest first.
      */
     @Query(
             """
@@ -38,7 +39,8 @@ public interface BillOccurrenceRepository extends Repository<BillOccurrence, UUI
               and (:billId is null or o.billId = :billId)
               and o.debtPaymentHeld = true
               and o.status = com.budgetowl.bill.domain.OccurrenceStatus.PAID
-              and o.statusSource = com.budgetowl.bill.domain.StatusSource.AUTO_MATCHED
+              and o.statusSource in (com.budgetowl.bill.domain.StatusSource.AUTO_MATCHED,
+                                     com.budgetowl.bill.domain.StatusSource.MANUAL)
               and o.transactionId is not null
               and not exists (
                   select 1 from DebtPayment p

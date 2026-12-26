@@ -2232,9 +2232,11 @@ item links to it. Bills, envelopes and paychecks did this first; manual debt pay
   payment that claims nothing, counts toward no planned extra, and is dated after the bill's
   previous date and before this date's window (paid on the 3rd, due on the 19th) *may* be this
   date's payment. Then:
-  - an **automatic mark** (statement name, charge rule) on that date marks the bill paid with the
-    row as usual but logs no debt payment, says so on the date (`bill_occurrences.debt_payment_held`,
-    V95; also when a hand payment claims the date outright), and Needs you asks, **however long ago
+  - an **automatic mark** (statement name, charge rule), or Needs you's **Mark paid** on a row it
+    asked about (an escrow change takes a mortgage out of range; the review of 993b8a2f, N3), on
+    that date marks the bill paid with the row as usual but logs no debt payment, says so on the date
+    (`bill_occurrences.debt_payment_held`, V95; also when a hand payment claims the date outright),
+    and Needs you asks, **however long ago
     the date was** (M3: a question never expires, so the bank's payment is never lost), *"Was your $1,800.00 payment on Dec 3
     the Dec 19 payment for Mortgage?"* (`GET /api/bill-matches` `claimAsks[]`). **Yes, that was it**
     (`POST /api/bill-matches/claims/{occurrenceId}/yes` `{paymentId}`) records the claim on the
@@ -2244,11 +2246,32 @@ item links to it. Bills, envelopes and paychecks did this first; manual debt pay
     `VIEWER` is `403`. Undo removes only what the answer recorded: `DELETE
     /api/debts/{id}/payments/{paymentId}/claim` for Yes, the payment's own delete for No. Another
     household's bill date or payment, alone or mixed with one's own, is `404` on all three.
-  - **Deleting the hand payment, or taking back its claim (M2).** For each held date with no
-    payment: when no other hand payment claims it or may, the bank's payment is recorded on the debt
-    now, as the automatic mark would have (the row's amount, dated on the row, naming the row; undo
-    is that payment's own delete). Otherwise Needs you keeps asking. Under the held rows' locks,
-    then the debt's, the automatic mark's order. A date's hold is cleared with its paid fields.
+  - **Deleting the hand payment, taking back its claim, or editing it off the date (M2, N1, N2).**
+    For each held date **the payment claimed or may have claimed** (worked out before it is
+    deleted or edited) that has no payment: when no other hand payment claims it or may, the bank's
+    payment is recorded on the debt now, as the automatic mark would have (the row's amount, dated
+    on the row, naming the row; undo is that payment's own delete). Otherwise Needs you keeps
+    asking. An edit releases a date when its paid date or its planned-extra link changes so that it
+    no longer claims or may claim it. Any other held date is never recorded here: Needs you asks
+    about it (below), so a payment deleted once never comes back (N1). Under the held rows' locks,
+    then the debt's, the automatic mark's order; a held row that a mark committed between the read
+    and the debt's lock is `409 record-busy`, and the client tries again (N4). A held row that also
+    dates a payment of this debt is never locked first (N5) and is left to Needs you.
+  - **The hold is spent** when any payment answering the date is logged (the automatic mark, Mark
+    paid that pays, No, deleting the hand payment, Record it) or the person answers *No, leave the
+    debt as is*; it is also cleared with the date's paid fields. Deleting such a payment later is
+    its own undo: the bill stays paid by the bank's row and nothing records it again.
+  - **The invariant (ADR-0086): a held date with no payment on it is always recorded or asked
+    about, never silent.** A held date that no hand payment claims or may claim asks *"Your bank
+    paid Mortgage $1,800.00 on Dec 19. Record it on Mortgage?"* (`GET /api/bill-matches`
+    `heldAsks[]`, absent from a server a release behind). **Yes, record it** (`POST
+    /api/bill-matches/held/{occurrenceId}/record`, `@Idempotent`, returns `{paymentId}`) logs the
+    bank's payment exactly as No does, dated on the row, from no account, and spends the hold; its
+    undo is that payment's delete. **No, leave the debt as is** (`.../leave`, `204`) records nothing
+    and spends the hold. A repeat of either is the same answer (Leave after Record is `409`); a
+    `VIEWER` is `403`; another household's date is `404`. It is the backstop for every edge the
+    paths above leave: data an older build left, a row that dates a payment of the debt, a date
+    the deleted payment did not claim.
   - **Mark paid / Use a transaction** on that date show the payment as already logged, with the
     box unticked.
   - **M1:** a hand payment that may be a date its bill already paid gets the same `409` naming it.
@@ -2261,9 +2284,10 @@ item links to it. Bills, envelopes and paychecks did this first; manual debt pay
     extra-pays-no-bill-date`. Not answering, or an older client, sends nothing and falls into this
     tier: the safe side.
   A `billDueDate` that is not one of the bill's dates near the payment is `400`, `reason:
-  not-a-bill-date`. Lock orders: Yes and No both take the row, then the debt, as the automatic
-  mark does, and ask again under them, so Yes racing No answers one and refuses the other `409`
-  (L1). Both clients send an `Idempotency-Key` on No (ADR-0063).
+  not-a-bill-date`. Lock orders: Yes, No, Record it and Leave all take the row, then the debt, as
+  the automatic mark does, and ask again under them, so Yes racing No answers one and refuses the
+  other `409` (L1). Both clients send an `Idempotency-Key` on No and on Record it (ADR-0063). A
+  claim on a payment called extra is refused (`claimBillDate`, a guard).
 - **Edit in Transactions (#176).** The row a payment recorded, and the row a bill's mark logged a
   payment with, take the payment along when the row is edited in Transactions: its amount (less the
   bill's escrow and fees for a bill's payment) and its date, with the month's interest handled as a

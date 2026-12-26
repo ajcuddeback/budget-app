@@ -282,11 +282,30 @@ public class PlanLinkService implements OwnedChargeDeletion {
                         Map.of("field", "recordDebtPayment", "reason", "pay-the-card"));
             }
         }
+        // Needs you's Mark paid: the debt a payment of this bill pays down by itself, decided under
+        // its lock (#176 review, M2). When a payment logged by hand claims the date, or may, the
+        // pay-down is held back and the date says so (V95), exactly as an automatic mark holds it,
+        // so deleting that payment records the bank's and Needs you asks meanwhile (the review of
+        // 993b8a2f, N3: an escrow change takes a mortgage out of range, and this is its path).
+        Debt heldFor = null;
         if (recording == Recording.WHEN_CERTAIN) {
-            debt =
-                    debts.paidAutomatically(
-                                    household.id(), billId, dueDate, household.baseCurrency())
+            Debt payable =
+                    debts.paidByItsBill(household.id(), billId, household.baseCurrency())
                             .orElse(null);
+            if (payable != null) {
+                // The row (held above), then the debt, then the bill.
+                debtPayments.lockInOrder(actorId, List.of(payable.id()));
+                UUID locked = payable.id();
+                payable =
+                        debts.paidByItsBill(household.id(), billId, household.baseCurrency())
+                                .filter(again -> again.id().equals(locked))
+                                .orElse(null);
+            }
+            if (payable != null && debts.heldForAHandPayment(household.id(), payable, dueDate)) {
+                heldFor = payable;
+            } else {
+                debt = payable;
+            }
         }
         Money charge = Money.of(transaction.amount().negate(), household.baseCurrency());
         if (debt != null) {
@@ -298,15 +317,6 @@ public class PlanLinkService implements OwnedChargeDeletion {
             if (extra != null) {
                 debtPayments.lockPlannedExtraBeforeBills(actorId, extra.plannedExtraId());
             }
-        }
-        if (debt != null && recording == Recording.WHEN_CERTAIN) {
-            // Decided again now the debt is held: what was certain a moment ago may not be.
-            UUID locked = debt.id();
-            debt =
-                    debts.paidAutomatically(
-                                    household.id(), billId, dueDate, household.baseCurrency())
-                            .filter(again -> again.id().equals(locked))
-                            .orElse(null);
         }
 
         BillService.LinkedOccurrence linked =
@@ -345,6 +355,15 @@ public class PlanLinkService implements OwnedChargeDeletion {
                                     household.baseCurrency(),
                                     transaction.id())
                             != null;
+        }
+        if (heldFor != null && !debtPayments.hasPaymentForOccurrence(actorId, occurrenceId)) {
+            bills.holdDebtPayment(actorId, occurrenceId);
+            log.info(
+                    "debt payment held for a payment logged by hand on Mark paid householdId={}"
+                            + " billId={} debtId={}",
+                    household.id(),
+                    billId,
+                    heldFor.id());
         }
         if (rememberRule) {
             chargeRules.remember(

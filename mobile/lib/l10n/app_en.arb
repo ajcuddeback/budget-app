@@ -5283,6 +5283,41 @@
   "@billMatch_field_text": {
     "description": "Web en.json \"billMatch.field.text\"."
   },
+  "billMatch_held_detail": "Recording it pays {debt} down. Your accounts don't change.",
+  "@billMatch_held_detail": {
+    "description": "Web en.json \"billMatch.held.detail\".",
+    "placeholders": {
+      "debt": {
+        "type": "String"
+      }
+    }
+  },
+  "billMatch_held_leave": "No, leave the debt as is",
+  "@billMatch_held_leave": {
+    "description": "Web en.json \"billMatch.held.leave\"."
+  },
+  "billMatch_held_record": "Yes, record it",
+  "@billMatch_held_record": {
+    "description": "Web en.json \"billMatch.held.record\"."
+  },
+  "billMatch_held_title": "Your bank paid {bill} {amount} on {date}. Record it on {debt}?",
+  "@billMatch_held_title": {
+    "description": "Web en.json \"billMatch.held.title\".",
+    "placeholders": {
+      "bill": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      },
+      "debt": {
+        "type": "String"
+      }
+    }
+  },
   "billMatch_kind_CONTAINS": "Contains this",
   "@billMatch_kind_CONTAINS": {
     "description": "Web en.json \"billMatch.kind.CONTAINS\"."

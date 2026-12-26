@@ -189,24 +189,27 @@ public class BillOccurrence implements HouseholdOwned {
         return statusSource;
     }
 
-    /** The card payment that auto-matched it paid, while the status is still that match. */
     /** Whether an automatic mark held the debt's pay-down back for a hand payment (V95). */
     public boolean debtPaymentHeld() {
         return debtPaymentHeld;
     }
 
     /**
-     * Says whether the automatic mark that just marked this date held the debt's pay-down back for
-     * a payment logged by hand (V95). Only a date an automatic mark paid with a row can be held.
+     * Says whether the mark that just marked this date held the debt's pay-down back for a payment
+     * logged by hand (V95): an automatic mark, or Needs you's <i>Mark paid</i> (a {@code MANUAL}
+     * mark, the review of 993b8a2f, N3). Only a date paid with a row can be held. Cleared when a
+     * payment answering the date is logged, or the person answers that nothing is (N1).
      */
     public void debtPaymentHeld(boolean held) {
         this.debtPaymentHeld =
                 held
                         && status == OccurrenceStatus.PAID
-                        && statusSource == StatusSource.AUTO_MATCHED
+                        && (statusSource == StatusSource.AUTO_MATCHED
+                                || statusSource == StatusSource.MANUAL)
                         && transactionId != null;
     }
 
+    /** The card payment that auto-matched it paid, while the status is still that match. */
     public Optional<UUID> cardPaymentTransferGroupId() {
         return Optional.ofNullable(cardPaymentTransferGroupId);
     }
