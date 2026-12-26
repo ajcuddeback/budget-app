@@ -63,6 +63,16 @@ and every plan item can show what fulfilled it.
 | **Log interest** / the **annual fee** on a card       | spending transaction on the card, category "Interest & fees"                                                      | card down                                    |
 | **Import a statement**                                | transactions; each one that matches something already recorded is merged, not added (below)                       | as imported                                  |
 
+**Lock orders (#176).** Each path takes its rows in one order, so two at once queue instead of
+deadlocking: a **ledger edit or delete** of a row a payment follows takes the card the row is on,
+then the debts, then the row, then the bill; **Move money into a card** the card, the debts, the
+planned extras, the bills; **Log a payment** the account, the debt, the bill; an **automatic mark**
+(statement name, charge rule, Needs you's *Mark paid*) the row, then the debt, then the bill,
+because which debt it pays is known only once the row is held. That last is the one inversion,
+and it is not waited out: a ledger edit reads the debts its row dates before the row's lock and
+again after it, and a payment an automatic mark logged in between is `409 stale-version`, so the
+person tries again and no debt changes without its lock (#176 review, F4).
+
 The **Paid with / Paid from / From / Into** field remembers the last account used per kind of
 action, so the common case stays one tap. Leaving it empty records the plan item alone. The memory
 is **per person, on the device** (the web keeps it in the browser, the phone in a file of its own,

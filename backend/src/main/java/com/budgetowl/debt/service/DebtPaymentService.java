@@ -779,6 +779,15 @@ public class DebtPaymentService {
      * A row a payment recorded, edited in Transactions (#176, G5): its debt is locked before the
      * row is, the order a correction of the payment takes them in (debts, then the row it amends),
      * and after the card the row is on, when it is on one (cards, then debts).
+     *
+     * <p><b>Lock order and its one inversion (#176 review, F4).</b> A ledger edit or delete takes
+     * the card, then the debts, then the row, then the bill. An automatic mark (the statement name,
+     * a charge rule, Needs you's Mark paid) takes the row, then the debt, then the bill, because
+     * which debt it pays is known only once the row is held. The two cannot both be made to wait in
+     * one order, so the edit does not try: the debts its row dates are read here, before the row's
+     * lock, and read again once the row is held ({@link #requireDebtsUnchanged}). A payment an
+     * automatic mark logged in between is a {@code 409 stale-version}, and the person tries again,
+     * never a debt changed without its lock.
      */
     @EventListener
     @Transactional(propagation = Propagation.MANDATORY)
@@ -790,10 +799,105 @@ public class DebtPaymentService {
                         .map(DebtPayment::debtId)
                         .distinct()
                         .toList();
+        HeldForRow.remember(touching.transactionId(), debtIds);
         if (!debtIds.isEmpty()) {
             // The card the row is on first, then the debts (#176 review, L1).
             links.holdCardOf(touching.transactionId(), touching.householdId());
             locks.lockInOrder(touching.householdId(), debtIds);
+        }
+    }
+
+    /**
+     * Once the row is held: every debt it dates a payment of was locked by {@link
+     * #on(LedgerRowChange.Touching)}, or the edit is refused (F4).
+     *
+     * @throws ConflictException {@code stale-version}
+     */
+    private void requireDebtsUnchanged(UUID householdId, UUID transactionId) {
+        java.util.Set<UUID> held = HeldForRow.held(transactionId);
+        boolean changed =
+                payments.findDatedBy(householdId, transactionId).stream()
+                        .map(DebtPayment::debtId)
+                        .anyMatch(debtId -> !held.contains(debtId));
+        if (changed) {
+            throw new ConflictException(
+                    ErrorCode.STALE_VERSION,
+                    "a payment was logged with this row a moment ago; try again");
+        }
+    }
+
+    /**
+     * The debts a ledger edit locked for one row, kept for the rest of its database transaction so
+     * the re-read after the row's lock can compare (F4). Thread- and transaction-bound; unbound
+     * when the transaction completes.
+     */
+    private static final class HeldForRow {
+
+        private static final String KEY = HeldForRow.class.getName();
+
+        private HeldForRow() {}
+
+        @SuppressWarnings("unchecked")
+        static void remember(UUID transactionId, List<UUID> debtIds) {
+            if (!org.springframework.transaction.support.TransactionSynchronizationManager
+                    .isSynchronizationActive()) {
+                return;
+            }
+            java.util.Map<UUID, java.util.Set<UUID>> map =
+                    (java.util.Map<UUID, java.util.Set<UUID>>)
+                            org.springframework.transaction.support
+                                    .TransactionSynchronizationManager.getResource(KEY);
+            if (map == null) {
+                java.util.Map<UUID, java.util.Set<UUID>> fresh = new java.util.HashMap<>();
+                map = fresh;
+                org.springframework.transaction.support.TransactionSynchronizationManager
+                        .bindResource(KEY, fresh);
+                org.springframework.transaction.support.TransactionSynchronizationManager
+                        .registerSynchronization(
+                                new org.springframework.transaction.support
+                                        .TransactionSynchronization() {
+                                    @Override
+                                    public void afterCompletion(int status) {
+                                        org.springframework.transaction.support
+                                                .TransactionSynchronizationManager
+                                                .unbindResourceIfPossible(KEY);
+                                    }
+                                });
+            }
+            map.computeIfAbsent(transactionId, id -> new java.util.HashSet<>()).addAll(debtIds);
+        }
+
+        /** What was locked for the row; everything when nothing was remembered (no edit). */
+        @SuppressWarnings("unchecked")
+        static java.util.Set<UUID> held(UUID transactionId) {
+            Object map =
+                    org.springframework.transaction.support.TransactionSynchronizationManager
+                            .getResource(KEY);
+            if (!(map instanceof java.util.Map<?, ?> found) || !found.containsKey(transactionId)) {
+                return Everything.SET;
+            }
+            return ((java.util.Map<UUID, java.util.Set<UUID>>) map).get(transactionId);
+        }
+    }
+
+    /** A set that holds every debt: the check is for edits that took their locks first. */
+    private static final class Everything extends java.util.AbstractSet<UUID> {
+
+        static final java.util.Set<UUID> SET = new Everything();
+
+        @Override
+        public boolean contains(Object o) {
+            return true;
+        }
+
+        @Override
+        public java.util.Iterator<UUID> iterator() {
+            return java.util.Collections.emptyIterator();
+        }
+
+        @Override
+        public int size() {
+            return 0;
         }
     }
 
@@ -814,6 +918,7 @@ public class DebtPaymentService {
     @Transactional(propagation = Propagation.MANDATORY)
     public void on(LedgerRowChange.Amended amended) {
         Transaction row = amended.row();
+        requireDebtsUnchanged(amended.householdId(), row.id());
         boolean amountMoved = row.amount().compareTo(amended.previousAmount()) != 0;
         boolean dateMoved = !row.date().equals(amended.previousDate());
         if (!amountMoved && !dateMoved) {
@@ -903,6 +1008,7 @@ public class DebtPaymentService {
     @Transactional(propagation = Propagation.MANDATORY)
     public void on(LedgerRowChange.Deleting deleting) {
         UUID householdId = deleting.householdId();
+        requireDebtsUnchanged(householdId, deleting.transactionId());
         for (DebtPayment payment : payments.findDatedBy(householdId, deleting.transactionId())) {
             boolean loggedByTheMark =
                     payment.transactionId().isEmpty()
