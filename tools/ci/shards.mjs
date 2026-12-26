@@ -367,8 +367,12 @@ function expectedFor(suite, shardDirs) {
 
 // ------------------------------------------------------------------------------------- timings
 
-function timingsFrom(suite, shardDirs) {
-  const seconds = new Map();
+/**
+ * Each unit's seconds, from one run's shard folders: summed within the run, since a unit split
+ * across shards (Playwright's --shard did that) took the sum of its parts.
+ */
+function runTimings(suite, shardDirs) {
+  const here = new Map();
   for (const dir of shardDirs) {
     if (suite === 'backend-it') {
       const reports = path.join(dir, 'failsafe-reports');
@@ -376,7 +380,7 @@ function timingsFrom(suite, shardDirs) {
         const outer = file.slice('TEST-'.length, -'.xml'.length).split('$')[0];
         const head = fs.readFileSync(path.join(reports, file), 'utf8').match(/<testsuite\b[^>]*>/);
         const time = Number(head?.[0].match(/\btime="([\d.]+)"/)?.[1] ?? 0);
-        seconds.set(outer, (seconds.get(outer) ?? 0) + time);
+        here.set(outer, (here.get(outer) ?? 0) + time);
       }
     } else if (suite === 'mobile') {
       // A file's span, from its first event to its last: files run concurrently, so this is
@@ -403,7 +407,7 @@ function timingsFrom(suite, shardDirs) {
         if (!first.has(unit)) first.set(unit, e.time);
         last.set(unit, e.time);
       }
-      for (const [unit, start] of first) seconds.set(unit, (last.get(unit) - start) / 1000);
+      for (const [unit, start] of first) here.set(unit, (last.get(unit) - start) / 1000);
     } else if (suite === 'ui') {
       // Every attempt's duration, retries included, summed per spec file.
       const report = JSON.parse(fs.readFileSync(path.join(dir, 'results.json'), 'utf8'));
@@ -411,7 +415,7 @@ function timingsFrom(suite, shardDirs) {
         for (const spec of node.specs ?? []) {
           for (const test of spec.tests ?? []) {
             const ms = (test.results ?? []).reduce((sum, r) => sum + (r.duration ?? 0), 0);
-            seconds.set(spec.file, (seconds.get(spec.file) ?? 0) + ms / 1000);
+            here.set(spec.file, (here.get(spec.file) ?? 0) + ms / 1000);
           }
         }
         for (const child of node.suites ?? []) visit(child);
@@ -420,6 +424,23 @@ function timingsFrom(suite, shardDirs) {
     } else {
       throw new Error(`no timings for suite "${suite}"`);
     }
+  }
+  return here;
+}
+
+/**
+ * Several runs, their shard folders separated by `--`: each unit keeps its fastest run. Runners
+ * differ by half again in speed, and the slow one is the runner's cost, not the test's.
+ */
+function timingsFrom(suite, args) {
+  const runs = [[]];
+  for (const arg of args) {
+    if (arg === '--') runs.push([]);
+    else runs.at(-1).push(arg);
+  }
+  const seconds = new Map();
+  for (const run of runs.filter((r) => r.length > 0)) {
+    for (const [unit, s] of runTimings(suite, run)) seconds.set(unit, Math.min(seconds.get(unit) ?? Infinity, s));
   }
   return [...seconds]
     .sort(([a], [b]) => (a < b ? -1 : 1))
@@ -723,9 +744,10 @@ function main(argv) {
     }
     case 'timings': {
       const [suite, ...dirs] = args;
-      console.log(`# Seconds each unit of the ${suite} suite took in CI. Only balances the shards: a unit`);
-      console.log('# missing here still runs, weighted as the median. Refresh from a green run\'s shard');
-      console.log(`# artifacts: node tools/ci/shards.mjs timings ${suite} <shard folders> > tools/ci/timings/${suite}.tsv`);
+      console.log(`# Seconds each unit of the ${suite} suite took in CI, the fastest of the runs given. Only`);
+      console.log('# balances the shards: a unit missing here still runs, weighted as the median. Refresh from');
+      console.log('# green runs\' shard artifacts, each unit keeping its fastest run (runs apart by --):');
+      console.log(`#   node tools/ci/shards.mjs timings ${suite} <run A shards> -- <run B shards> > tools/ci/timings/${suite}.tsv`);
       console.log(timingsFrom(suite, dirs));
       return 0;
     }

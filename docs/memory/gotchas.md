@@ -1799,3 +1799,12 @@ ran with `--file-reporter json:` so the Mobile job can prove each file ran exact
 `ng` asks on a terminal whether to share usage data and, on a yes, records an id and sends to
 `www.google-analytics.com` from then on; `frontend/angular.json` now says `"analytics": false` and
 verify.sh, `tools/dev-server.sh` and CI set `NG_CLI_ANALYTICS=false` (ADR-0016). *Added 2026-12-26.*
+
+## Two GitHub runners can differ by half again in speed
+
+In the second sharded run, one backend shard ran every class about 1.7 times slower than the same
+classes ran elsewhere, and `Backend checks` spent four minutes in `actions/checkout`. Neither was
+the code. Weighting cannot fix a slow runner, so `tools/ci/shards.mjs timings` keeps each unit's
+fastest run, and more, smaller shards limit what one slow runner costs. Downloading a run's
+artifacts from a cloud session goes through `productionresultssa<N>.blob.core.windows.net`, and `N`
+changes from run to run, so the environment may need another host allowed. *Added 2026-12-26.*
