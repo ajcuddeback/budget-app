@@ -13,6 +13,7 @@ import 'package:budget_owl/core/theme/app_theme.dart';
 import 'package:budget_owl/core/theme/tokens.dart';
 import 'package:budget_owl/features/accounts/data/accounts.dart';
 import 'package:budget_owl/features/accounts/presentation/card_screen.dart' show openCard;
+import 'package:budget_owl/features/accounts/presentation/pay_a_card_sheet.dart';
 import 'package:budget_owl/features/assets/presentation/secured_equity_line.dart';
 import 'package:budget_owl/features/bills/data/bills_repository.dart';
 import 'package:budget_owl/features/bills/domain/bill.dart';
@@ -109,9 +110,16 @@ class _DebtDetailScreenState extends ConsumerState<DebtDetailScreen> {
     _said(await openSheet(context, LogPaymentSheet(debt: debt, accounts: _accounts)));
   }
 
-  /// *Pay extra on {name}*: the same sheet, framed as money on top of the plan (#68).
+  /// *Pay extra on {name}*: the same sheet, framed as money on top of the plan (#68). For a card
+  /// the plan reads from its account it is *Pay a card* for that card, its planned extra counted
+  /// (#172): the card's money is a transfer into it, never a debt payment.
   Future<void> _payExtra(Debt debt) async {
     if (_offline()) return;
+    final card = debt.balanceFromAccount ? debt.accountId : null;
+    if (card != null) {
+      _said(await showPayACardSheet(context, cardId: card, countExtra: true));
+      return;
+    }
     _said(
       await openSheet(context, LogPaymentSheet(debt: debt, accounts: _accounts, payExtra: true)),
     );
@@ -441,9 +449,9 @@ class _DetailBody extends ConsumerWidget {
               children: [
                 if (!debt.balanceFromAccount)
                   FilledButton(onPressed: onLog, child: Text(l.debt_detail_logPayment)),
-                // Money on top of the plan: not for a card read from its ledger, and not for a debt
-                // that is paid off and takes no more (the server refuses either).
-                if (!debt.balanceFromAccount && !debt.paidOff)
+                // Money on top of the plan: not for a debt that is paid off and takes no more. A
+                // card read from its ledger is paid with Pay a card, which this opens (#172).
+                if (!debt.paidOff)
                   Semantics(
                     button: true,
                     label: l.debt_payExtra_named(debt.name),

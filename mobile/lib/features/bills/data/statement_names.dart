@@ -195,8 +195,54 @@ final class BillMark {
   final String accountName;
 }
 
+/// A card payment Needs you asks about (#172): "Count the extra {amount} toward {month}'s planned
+/// extra?". It landed some other way than Pay a card (the bank's pairing, an answered pair, an
+/// import, Pay from), and the card's debt has a planned extra open that month.
+final class CardExtraAsk {
+  const CardExtraAsk({
+    required this.transferGroupId,
+    required this.cardName,
+    required this.fromAccountName,
+    required this.date,
+    required this.amount,
+    required this.countExtra,
+    required this.offeredWire,
+  });
+
+  factory CardExtraAsk.fromJson(JsonMap json) {
+    final currency = json.string('currency');
+    final offer = json.object('countExtra');
+    return CardExtraAsk(
+      transferGroupId: json.string('transferGroupId'),
+      cardName: json.string('cardName'),
+      fromAccountName: json.string('fromAccountName'),
+      date: CalendarDate.parse(json.string('date')),
+      amount: Money.fromWire(json.string('amount'), currency),
+      countExtra: AskCountExtra.fromJson(offer, currency),
+      offeredWire: offer.string('amount'),
+    );
+  }
+
+  final String transferGroupId;
+  final String cardName;
+  final String fromAccountName;
+  final CalendarDate date;
+
+  /// What arrived on the card.
+  final Money amount;
+  final AskCountExtra countExtra;
+
+  /// The offered amount as the server wrote it, sent back unchanged with the answer.
+  final String offeredWire;
+}
+
 final class BillMatchInbox {
-  const BillMatchInbox({required this.marked, required this.asks, required this.asksTotal});
+  const BillMatchInbox({
+    required this.marked,
+    required this.asks,
+    required this.asksTotal,
+    this.cardExtras = const [],
+  });
 
   factory BillMatchInbox.fromJson(JsonMap json) {
     final currency = json.string('currency');
@@ -204,6 +250,8 @@ final class BillMatchInbox {
       marked: [for (final m in json.objects('marked')) BillMark.fromJson(m, currency)],
       asks: [for (final a in json.objects('asks')) BillAsk.fromJson(a, currency)],
       asksTotal: json.integer('asksTotal'),
+      // Absent from a server a release behind (#172).
+      cardExtras: [for (final c in json.objectsOrEmpty('cardExtras')) CardExtraAsk.fromJson(c)],
     );
   }
 
@@ -212,6 +260,12 @@ final class BillMatchInbox {
   final List<BillMark> marked;
   final List<BillAsk> asks;
   final int asksTotal;
+
+  /// The card payments asked about (#172), in the same Needs you.
+  final List<CardExtraAsk> cardExtras;
+
+  /// Every question waiting: the bills' and the card payments'.
+  int get waiting => asksTotal + cardExtras.length;
 }
 
 /// `GET /api/bill-matches`. A server a release behind answers 404, which reads as nothing.
@@ -305,6 +359,14 @@ final class StatementNamesWriter {
     'POST',
     '/api/bill-matches/${Uri.encodeComponent(id)}/mark-paid',
     {'billId': choice.billId, 'dueDate': choice.dueDate!.iso, 'countExtra': ?countExtra},
+  );
+
+  /// Answers a card payment's question (#172): Yes counts the extra toward the planned extra, No
+  /// stops asking. Sends what the question offered; a `409` means it has changed since.
+  Future<void> countCardExtra(CardExtraAsk ask, {required bool count}) => _write(
+    'POST',
+    '/api/card-payments/${Uri.encodeComponent(ask.transferGroupId)}/count-extra',
+    {'count': count, 'plannedExtraId': ask.countExtra.plannedExtraId, 'amount': ask.offeredWire},
   );
 
   Future<void> notThisBill(String id) =>

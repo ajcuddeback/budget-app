@@ -3390,6 +3390,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get billMatch_action_dontCount => 'No, just mark paid';
 
   @override
+  String get billMatch_action_dontCountCard => 'No';
+
+  @override
   String billMatch_action_markBill(String bill) {
     return 'Mark $bill paid';
   }
@@ -3402,6 +3405,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get billMatch_add => 'Add another name';
+
+  @override
+  String billMatch_ask_cardExtra(String card, String amount, String account, String date) {
+    return '$card: $amount from $account on $date.';
+  }
 
   @override
   String billMatch_ask_countExtra(String amount, String month) {
@@ -5051,6 +5059,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get card_chooseAccount => 'Choose an account';
 
   @override
+  String card_countsExtra(String partValue, String month) {
+    return '$partValue counts toward $month\'s planned extra';
+  }
+
+  @override
+  String get card_countsExtraHint => 'A planning figure: no money moves.';
+
+  @override
   String card_dayOfMonth(String day) {
     return 'Day $day of the month';
   }
@@ -5256,6 +5272,17 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get card_stopCounting => 'Stop counting this';
+
+  @override
+  String card_stopCountingFor(String date) {
+    return 'Stop counting the $date payment toward the planned extra';
+  }
+
+  @override
+  String get card_stoppedCounting => 'It no longer counts toward the planned extra. Nothing moved.';
+
+  @override
   String get card_undo => 'Undo';
 
   @override
@@ -5323,6 +5350,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cardPay_counted => 'Counted in your debt plan.';
+
+  @override
+  String cardPay_countedExtra(String partValue, String month) {
+    return '$partValue counts toward $month\'s planned extra.';
+  }
 
   @override
   String get cardPay_debtNotUpdated_conflict =>

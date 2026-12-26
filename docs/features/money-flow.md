@@ -58,6 +58,8 @@ and every plan item can show what fulfilled it.
 | **Moved to / Came from an investment** on a row       | investment move linked to the row (#161); the row needs no category and is in no total                            | none (already recorded)                      |
 | **Match to a bill or debt** on a row, a debt chosen   | debt payment linked to the row (#170), at its amount and date; nothing written; *Remove* keeps the row            | none (already recorded); the debt down       |
 | *Needs you*: **Count the extra?** answered            | the bill date paid by the row + a debt payment linked to it at its whole amount; Yes also counts the extra toward the planned extra (#170) | none (already recorded); the debt down |
+| **Pay a card**, *Counts toward {Month}'s planned extra* on | the card payment's transfer as always, and the planned extra counts the part (#172); a planning figure | as the transfer |
+| *Needs you*: **Count the extra?** about a card payment, or **Stop counting this** | nothing written but the count, or its removal (#172) | none |
 | **Log interest** / the **annual fee** on a card       | spending transaction on the card, category "Interest & fees"                                                      | card down                                    |
 | **Import a statement**                                | transactions; each one that matches something already recorded is merged, not added (below)                       | as imported                                  |
 
@@ -567,6 +569,27 @@ no rate is invented, as for **Pay from**); `409 account-archived`.
 
 Nothing changes until someone pays a card. Older phones keep using **Pay from**, which now also
 updates the plan and the bill; the response only gains fields. Server first.
+
+### A card payment toward a planned extra (#172, 0.8.1)
+
+A payment onto a card can count toward the month's planned extra on the card's debt
+([debt-plan.md](debt-plan.md), *A card payment toward a planned extra*, which is the contract). It
+stays a transfer (ADR-0058); the count is a planning figure and moves nothing.
+
+- **Pay a card** shows *Counts toward {Month}'s planned extra* on a card's row when its debt (the
+  card page's new `paysDebtId`: the ledger debt, else the tracked debt a payment is logged on) has a
+  planned extra open in the payment's month. Off by default; on when opened from *Pay extra* on the
+  card's debt. Each card of `POST /api/card-payments` takes optional `plannedExtraId`,
+  `plannedExtraPart` and `countExtra` (`false`: offered and left off); each payment of the answer
+  gains `plannedExtra`. The planned extras are locked after the debts and before the bills.
+- **Any other card payment** (a pairing by hand or by the bank, an answered pair, an import's pair,
+  Pay from) is asked about in Needs you when there is something beyond the month's regular payment:
+  `GET /api/bill-matches` gains `cardExtras[]`; `POST /api/card-payments/{transferGroupId}/count-extra`
+  answers it.
+- **The card's page** says what a payment counts (each payment gains `plannedExtra`) and offers
+  **Stop counting this** (`DELETE /api/card-payments/{transferGroupId}/count-extra`) beside Undo.
+  Undoing or splitting the payment removes the count. A counted payment's amount and date are held:
+  `409 card-payment-has-effects`.
 
 #### As built (backend, #66)
 

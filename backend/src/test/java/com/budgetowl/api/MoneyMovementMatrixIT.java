@@ -381,6 +381,13 @@ class MoneyMovementMatrixIT extends ApiTestBase {
                                     "{\"month\":\"%s\",\"amount\":\"500.00\",\"debtId\":\"%s\"}"
                                             .formatted(MONTH, id("Mortgage")))));
             ids.put(
+                    "Visa extra",
+                    created(
+                            o.post(
+                                    "/api/debt-plan/planned-extras",
+                                    "{\"month\":\"%s\",\"amount\":\"200.00\",\"debtId\":\"%s\"}"
+                                            .formatted(MONTH, id("Visa debt")))));
+            ids.put(
                     "Robo",
                     created(
                             o.post(

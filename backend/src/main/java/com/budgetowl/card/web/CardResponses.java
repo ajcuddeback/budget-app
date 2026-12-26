@@ -1,6 +1,7 @@
 package com.budgetowl.card.web;
 
 import com.budgetowl.bill.service.BillService;
+import com.budgetowl.card.service.CardPaymentExtras;
 import com.budgetowl.card.service.CardPaymentResult;
 import com.budgetowl.card.service.CardPaymentView;
 import com.budgetowl.card.service.CardReminder;
@@ -42,7 +43,8 @@ public final class CardResponses {
             BigDecimal paidLastMonth,
             BigDecimal minimumPayment,
             LocalDate nextDueDate,
-            CreditUsageResponse usage) {
+            CreditUsageResponse usage,
+            UUID paysDebtId) {
 
         static CardResponse of(CardView card) {
             return new CardResponse(
@@ -67,7 +69,8 @@ public final class CardResponses {
                     card.paidLastMonth().amount(),
                     amount(card.minimumPayment()),
                     card.nextDueDate(),
-                    CreditUsageResponse.of(card.usage()));
+                    CreditUsageResponse.of(card.usage()),
+                    card.paysDebtId());
         }
 
         @Override
@@ -115,7 +118,8 @@ public final class CardResponses {
             UUID fromAccountId,
             String fromAccountName,
             long itemsPaid,
-            UUID groupId) {
+            UUID groupId,
+            PlannedExtraCountResponse plannedExtra) {
 
         static CardPaymentResponse of(CardPaymentView payment) {
             return new CardPaymentResponse(
@@ -127,12 +131,37 @@ public final class CardResponses {
                     payment.fromAccountId(),
                     payment.fromAccountName(),
                     payment.itemsPaid(),
-                    payment.groupId());
+                    payment.groupId(),
+                    PlannedExtraCountResponse.of(payment.counted()));
         }
 
         @Override
         public String toString() {
             return "CardPaymentResponse[transferGroupId=" + transferGroupId + "]";
+        }
+    }
+
+    /**
+     * What a card payment counts toward a planned extra (#172), or null: a planning figure, which
+     * moves no money.
+     *
+     * @param month {@code YYYY-MM}
+     * @param part a plain money string
+     */
+    public record PlannedExtraCountResponse(UUID plannedExtraId, String month, BigDecimal part) {
+
+        static PlannedExtraCountResponse of(CardPaymentExtras.Counted counted) {
+            return counted == null
+                    ? null
+                    : new PlannedExtraCountResponse(
+                            counted.plannedExtraId(),
+                            counted.month().toString(),
+                            counted.part().amount());
+        }
+
+        @Override
+        public String toString() {
+            return "PlannedExtraCountResponse[" + plannedExtraId + "]";
         }
     }
 
@@ -221,7 +250,8 @@ public final class CardResponses {
             BigDecimal amount,
             UUID debtPaymentId,
             String debtNotUpdated,
-            BillPaidResponse billPaid) {
+            BillPaidResponse billPaid,
+            PlannedExtraCountResponse plannedExtra) {
 
         static LumpSumPaymentResponse of(LumpSumView.Paid paid) {
             return new LumpSumPaymentResponse(
@@ -230,7 +260,8 @@ public final class CardResponses {
                     paid.amount().amount(),
                     paid.debtPaymentId(),
                     paid.debtNotUpdated(),
-                    BillPaidResponse.of(paid.billPaid()));
+                    BillPaidResponse.of(paid.billPaid()),
+                    PlannedExtraCountResponse.of(paid.counted()));
         }
 
         @Override

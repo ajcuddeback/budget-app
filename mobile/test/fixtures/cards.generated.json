@@ -966,7 +966,8 @@
         "utilization" : "0.0637",
         "level" : "NONE",
         "levelPercent" : null
-      }
+      },
+      "paysDebtId" : null
     }
   }, {
     "state" : "card",
@@ -2006,7 +2007,8 @@
         "utilization" : "0.0637",
         "level" : "NONE",
         "levelPercent" : null
-      }
+      },
+      "paysDebtId" : null
     }
   }, {
     "state" : "card-viewer",
@@ -3143,7 +3145,8 @@
         "utilization" : "0.0637",
         "level" : "HIGH",
         "levelPercent" : 5
-      }
+      },
+      "paysDebtId" : null
     }
   }, {
     "state" : "card-thresholds",
@@ -4278,7 +4281,8 @@
         "fromAccountId" : "acc-everyday-checking",
         "fromAccountName" : "Everyday Checking",
         "itemsPaid" : 2,
-        "groupId" : null
+        "groupId" : null,
+        "plannedExtra" : null
       } ],
       "debtId" : null,
       "paidThisMonth" : "80.0000",
@@ -4293,7 +4297,8 @@
         "utilization" : "0.0477",
         "level" : "NONE",
         "levelPercent" : null
-      }
+      },
+      "paysDebtId" : null
     }
   }, {
     "state" : "card-paid",
@@ -5495,7 +5500,8 @@
         "fromAccountId" : "acc-everyday-checking",
         "fromAccountName" : "Everyday Checking",
         "itemsPaid" : 2,
-        "groupId" : null
+        "groupId" : null,
+        "plannedExtra" : null
       } ],
       "debtId" : null,
       "paidThisMonth" : "80.0000",
@@ -5510,7 +5516,8 @@
         "utilization" : "0.0487",
         "level" : "NONE",
         "levelPercent" : null
-      }
+      },
+      "paysDebtId" : null
     }
   }, {
     "state" : "card-interest",
@@ -7305,7 +7312,8 @@
         "fromAccountId" : "acc-everyday-checking",
         "fromAccountName" : "Everyday Checking",
         "itemsPaid" : 2,
-        "groupId" : null
+        "groupId" : null,
+        "plannedExtra" : null
       } ],
       "debtId" : "deb-travel-card",
       "paidThisMonth" : "80.0000",
@@ -7320,7 +7328,8 @@
         "utilization" : "0.0487",
         "level" : "NONE",
         "levelPercent" : null
-      }
+      },
+      "paysDebtId" : "deb-travel-card"
     }
   }, {
     "state" : "card-in-plan",
@@ -8831,7 +8840,8 @@
         "utilization" : "0.0647",
         "level" : "NONE",
         "levelPercent" : null
-      }
+      },
+      "paysDebtId" : "deb-travel-card"
     }
   }, {
     "state" : "card-undone",

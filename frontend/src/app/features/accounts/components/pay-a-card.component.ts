@@ -18,9 +18,11 @@ import {
   Validators,
 } from '@angular/forms';
 import { ApiError } from '../../../core/api-error';
-import { MoneyPipe } from '../../../core/i18n/format.pipes';
+import { MoneyPipe, PeriodPipe } from '../../../core/i18n/format.pipes';
 import { TranslatePipe } from '../../../core/i18n/t.pipe';
-import { compareAmounts } from '../../../core/money';
+import { compareAmounts, trimAmount } from '../../../core/money';
+import { defaultExtraPart, openExtrasFor } from '../../debt/data/planned-extra';
+import { PlannedExtra } from '../../debt/data/planned-extra.models';
 import { ErrorAlertComponent } from '../../../shared/components/error-alert.component';
 import { FieldErrorComponent } from '../../../shared/components/field-error.component';
 import { ModalDirective } from '../../../shared/components/modal.directive';
@@ -32,6 +34,7 @@ import {
 import { Account } from '../data/account.models';
 import {
   AmountChoice,
+  CardAmount,
   CardPaymentsRequest,
   MAX_CARDS,
   amountFor,
@@ -46,12 +49,16 @@ type RowGroup = FormGroup<{
   accountId: FormControl<string>;
   choice: FormControl<AmountChoice>;
   amount: FormControl<string>;
+  /** Counts toward the month's planned extra (#172). */
+  linked: FormControl<boolean>;
+  plannedExtraPart: FormControl<string>;
 }>;
 
 interface RowValue {
   accountId: string;
   choice: AmountChoice;
   amount: string;
+  linked: boolean;
 }
 
 /** What the template needs to draw one card's row, worked out once. */
@@ -65,6 +72,9 @@ interface RowView {
   /** The cards this row may name: its own, and those no other row has, in the same currency. */
   readonly options: readonly Account[];
   readonly canBalance: boolean;
+  /** The planned extra this card's debt has open in the payment's month (#172), or `null`. */
+  readonly extra: PlannedExtra | null;
+  readonly linked: boolean;
 }
 
 /**
@@ -79,6 +89,12 @@ interface RowView {
  *
  * One lump sum is one currency (no rate is invented), so once the first card is chosen the other
  * rows and **Paid from** offer only that currency.
+ *
+ * When a card's debt has a planned extra with something left in the payment's month (its own, or
+ * *Let the plan decide* sending it there), its row offers *Counts toward {Month}'s planned extra*
+ * (#172), as Log payment does: off for a plain payment, on when the sheet opened from *Pay extra*,
+ * the part pre-filled with what is left and capped at the payment. A row that offered it and was
+ * left off says so (`countExtra: false`), so Needs you does not ask about it later.
  */
 @Component({
   selector: 'app-pay-a-card',
@@ -86,6 +102,7 @@ interface RowView {
     ReactiveFormsModule,
     TranslatePipe,
     MoneyPipe,
+    PeriodPipe,
     ModalDirective,
     FieldErrorComponent,
     ErrorAlertComponent,
@@ -111,11 +128,19 @@ export class PayACardComponent {
   readonly today = input.required<string>();
   readonly busy = input(false);
   readonly error = input<ApiError | null>(null);
+  /** The debt a payment into each card pays down, by account id, from its page (#172). */
+  readonly paysDebts = input<Readonly<Record<string, string | null>>>({});
+  /** The household's planned extras, by `YYYY-MM`, as the host has read them. */
+  readonly plannedExtras = input<Readonly<Record<string, readonly PlannedExtra[]>>>({});
+  /** Opened from *Pay extra*: the initial card's planned extra starts counted. */
+  readonly countExtra = input(false);
 
   readonly submitted = output<CardPaymentsRequest>();
   readonly closed = output<void>();
   /** A card is shown and its minimum is not known yet: the host fetches its page. */
   readonly minimumNeeded = output<string>();
+  /** The payment's month has no planned extras read yet: the host reads them. */
+  readonly extrasNeeded = output<string>();
 
   protected readonly maxCards = MAX_CARDS;
 
@@ -160,10 +185,15 @@ export class PayACardComponent {
 
   protected readonly sources = computed(() => paidFromChoices(this.accounts(), this.currency()));
 
+  /** The payment's month, `YYYY-MM`, or `''` without a date. */
+  private readonly month = computed(() => this.day().slice(0, 7));
+
   protected readonly views = computed<readonly RowView[]>(() => {
     const values = this.values();
     const byId = this.byId();
     const taken = new Set(values.map((value) => value.accountId));
+    const month = this.month();
+    const extras = this.plannedExtras()[month] ?? [];
     return values.map((value, index): RowView => {
       const card = byId.get(value.accountId) ?? null;
       const owed = card ? owedOn(card) : '0';
@@ -182,9 +212,14 @@ export class PayACardComponent {
         amount: value.amount,
         options,
         canBalance: (compareAmounts(owed, '0') ?? 0) > 0,
+        extra: this.extraFor(value.accountId, extras, month),
+        linked: value.linked,
       };
     });
   });
+
+  /** What each row's planned extra was last time, so a new one starts the toggle afresh. */
+  private readonly offered = new Map<string, string | null>();
 
   /** Cards another row could still take: same currency, not already a row. */
   protected readonly addable = computed(() => {
@@ -217,6 +252,22 @@ export class PayACardComponent {
       }
     });
 
+    // The payment's month, once known, has its planned extras read (#172).
+    effect(() => {
+      const month = this.month();
+      if (month !== '' && !Object.hasOwn(this.plannedExtras(), month)) {
+        untracked(() => this.extrasNeeded.emit(month));
+      }
+    });
+
+    // A planned extra appearing for a row (the sheet opening, the card or the date changing): from
+    // Pay extra the initial card's starts counted, every other one is offered unticked. One that
+    // goes away takes the toggle with it.
+    effect(() => {
+      const views = this.views();
+      untracked(() => this.offerExtras(views));
+    });
+
     // A card whose minimum is not known yet is asked about once, as it appears.
     effect(() => {
       const known = this.minimums();
@@ -236,6 +287,7 @@ export class PayACardComponent {
     today: string,
   ): void {
     this.rows.clear({ emitEvent: false });
+    this.offered.clear();
     const first = cards.find((card) => card.id === initial) ?? cards[0];
     if (first) {
       this.rows.push(this.newRow(first), { emitEvent: false });
@@ -259,18 +311,89 @@ export class PayACardComponent {
         amountFor(choice, owedOn(card), null) ?? '',
         [Validators.required, positiveAmount, aboveZero],
       ],
+      linked: [false],
+      plannedExtraPart: ['', [positiveAmount, aboveZero]],
     });
   }
 
   private mirror(): void {
     this.source.set(this.form.controls.fromAccountId.value);
     this.day.set(this.form.controls.date.value);
+    this.followParts();
     this.values.set(
       this.rows.controls.map((row) => {
         const value = row.getRawValue();
-        return { accountId: value.accountId, choice: value.choice, amount: value.amount };
+        return {
+          accountId: value.accountId,
+          choice: value.choice,
+          amount: value.amount,
+          linked: value.linked,
+        };
       }),
     );
+  }
+
+  /** The planned extra a payment into this card could count toward in `month`, or `null`. */
+  private extraFor(
+    cardId: string,
+    extras: readonly PlannedExtra[],
+    month: string,
+  ): PlannedExtra | null {
+    const debtId = this.paysDebts()[cardId];
+    return debtId ? (openExtrasFor(extras, debtId, month)[0] ?? null) : null;
+  }
+
+  private offerExtras(views: readonly RowView[]): void {
+    let changed = false;
+    for (const view of views) {
+      const cardId = view.card?.id ?? '';
+      const id = view.extra?.id ?? null;
+      if (this.offered.has(cardId) && this.offered.get(cardId) === id) {
+        continue;
+      }
+      this.offered.set(cardId, id);
+      const row = this.rows.at(view.index);
+      const on = id !== null && this.countExtra() && cardId === this.initialCardId();
+      row.controls.linked.setValue(on, { emitEvent: false });
+      row.controls.plannedExtraPart.reset('', { emitEvent: false });
+      if (on && view.extra && !row.controls.amount.dirty) {
+        // Pay extra starts from what is left of the planned extra, never the card's balance.
+        row.controls.choice.setValue('other', { emitEvent: false });
+        row.controls.amount.setValue(trimAmount(view.extra.remaining), { emitEvent: false });
+      }
+      changed = true;
+    }
+    if (changed) {
+      this.mirror();
+    }
+  }
+
+  /** Each counted row's part follows its amount, capped at it, until somebody edits it. */
+  private followParts(): void {
+    const extras = this.plannedExtras()[this.form.controls.date.value.slice(0, 7)] ?? [];
+    for (const row of this.rows.controls) {
+      const part = row.controls.plannedExtraPart;
+      const extra = this.extraFor(
+        row.controls.accountId.value,
+        extras,
+        this.form.controls.date.value.slice(0, 7),
+      );
+      if (extra === null || part.dirty) {
+        continue;
+      }
+      part.setValue(defaultExtraPart(extra.remaining, row.controls.amount.value), {
+        emitEvent: false,
+      });
+    }
+  }
+
+  protected partControl(index: number): FormControl<string> {
+    return this.rows.at(index).controls.plannedExtraPart;
+  }
+
+  protected partInvalid(index: number): boolean {
+    const control = this.partControl(index);
+    return control.invalid && control.touched;
   }
 
   protected amountControl(index: number): FormControl<string> {
@@ -343,12 +466,29 @@ export class PayACardComponent {
     }
     const value = this.form.getRawValue();
     const bankMatchTokens = this.bankTokens();
+    const views = this.views();
     this.submitted.emit({
       ...(bankMatchTokens.length > 0 ? { bankMatchTokens: [...bankMatchTokens] } : {}),
       ...(this.bankDeclined() ? { bankRowsDeclined: true } : {}),
       fromAccountId: value.fromAccountId,
       date: value.date,
-      cards: value.rows.map((row) => ({ accountId: row.accountId, amount: row.amount.trim() })),
+      cards: value.rows.map((row, index): CardAmount => {
+        const card: CardAmount = { accountId: row.accountId, amount: row.amount.trim() };
+        const extra = views[index]?.extra ?? null;
+        if (extra === null) {
+          return card;
+        }
+        if (!row.linked) {
+          // Offered and left off: an answer, so Needs you does not ask about it (#172).
+          return { ...card, countExtra: false };
+        }
+        const part = row.plannedExtraPart.trim();
+        return {
+          ...card,
+          plannedExtraId: extra.id,
+          ...(part === '' ? {} : { plannedExtraPart: part }),
+        };
+      }),
     });
   }
 }

@@ -9,7 +9,8 @@ import java.util.UUID;
 
 /**
  * "Count the extra $X toward {Month}'s planned extra?" (#170): a debt's bill paid by more than it
- * was due, in a month the household planned to pay that debt extra.
+ * was due, in a month the household planned to pay that debt extra. And the same question for a
+ * card payment (#172), where the regular payment is the card's bill, else its minimum.
  *
  * <p>Plain Java with no database and no clock. The question is asked instead of the bill's usual
  * "out of range" one only when every condition holds: the row is above the top of the bill's range,
@@ -94,6 +95,50 @@ public final class ExtraCount {
             return Optional.empty();
         }
         return Optional.of(beyond.min(remaining));
+    }
+
+    /**
+     * How much of a <b>card payment</b> of {@code size} counts as extra (#172): what it paid beyond
+     * what is still due of the month's regular payment, capped at what is left of the planned
+     * extra. When earlier payments that month already met the regular payment, the whole payment is
+     * extra. Empty when nothing would count.
+     *
+     * @param size the payment, positive
+     * @param regular the month's regular payment: the card's bill expected that day, else the
+     *     debt's minimum; never negative
+     * @param earlierRegular what earlier payments into the card that month paid toward it: their
+     *     amounts less whatever of them already counts toward a planned extra
+     * @param remaining what is left of the planned extra
+     */
+    public static Optional<BigDecimal> cardExtra(
+            BigDecimal size, BigDecimal regular, BigDecimal earlierRegular, BigDecimal remaining) {
+        Objects.requireNonNull(size, "size");
+        Objects.requireNonNull(regular, "regular");
+        Objects.requireNonNull(earlierRegular, "earlierRegular");
+        Objects.requireNonNull(remaining, "remaining");
+        if (size.signum() <= 0 || remaining.signum() <= 0) {
+            return Optional.empty();
+        }
+        BigDecimal stillDue = regular.subtract(earlierRegular).max(BigDecimal.ZERO);
+        BigDecimal beyond = size.subtract(stillDue);
+        if (beyond.signum() <= 0) {
+            return Optional.empty();
+        }
+        return Optional.of(beyond.min(remaining));
+    }
+
+    /** Both steps for a card payment: the offer, or empty when there is nothing to ask. */
+    public static Optional<Offer> cardOffer(
+            BigDecimal size,
+            BigDecimal regular,
+            BigDecimal earlierRegular,
+            List<Planned> month,
+            UUID debtId) {
+        return pick(month, debtId)
+                .flatMap(
+                        planned ->
+                                cardExtra(size, regular, earlierRegular, planned.remaining())
+                                        .map(amount -> new Offer(planned.id(), amount)));
     }
 
     /** Both steps: the offer for this payment, or empty when the question is the usual one. */

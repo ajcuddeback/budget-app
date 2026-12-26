@@ -106,6 +106,73 @@ take, such as a date before its first known balance. Log the payment on the debt
 bill paid for that month, as long as it isn't already paid or skipped. The message says, for
 example, **Travel Card payment bill marked paid.** A bill you marked by hand is never changed.
 
+## Count it toward a planned extra
+
+If you planned extra money for the card this month (see [Plan an extra
+payment](plan-an-extra-payment.md)), Budget Owl can count this payment toward it. Nothing extra
+moves: the card and your account change only by the payment itself. Counting it only stops the plan
+from counting the same money twice.
+
+1. In the **Pay a card** window, look under the amount for a box called **Counts toward August
+   2026's planned extra**.
+
+   It is there only when the card's debt has a planned extra for that month that isn't fully paid.
+   It starts unticked. The note under it says how much is still unpaid.
+
+2. Tick it if this payment is the planned money.
+
+   A box appears: **How much of this payment counts toward it**. It is filled with what is left of
+   the planned extra, or the whole payment if that is smaller. Change it if only part of the payment
+   was the extra.
+
+   ![The Pay a card window for the Travel Card with Counts toward August 2026's planned extra ticked, a note that $300.00 of the $500.00 planned is unpaid, and How much of this payment counts toward it set to 300.](../images/pay-a-card--planned-extra.png)
+
+3. Select **Record payment**.
+
+   The message says, for example, **$300.00 counts toward August 2026's planned extra.**
+
+If you leave the box unticked, Budget Owl doesn't ask about this payment again.
+
+**Pay extra** on a card's debt opens this same window, with the box already ticked and the amount
+set to what is left of the planned extra. Find it on the debt's row in **Debt plan**, or on the
+debt's page.
+
+On the phone, the box is in the same place, under the amount.
+
+![The Pay a card screen in the app for the Travel Card, with Counts toward August 2026's planned extra ticked, a note that $200.00 of the $200.00 planned is unpaid, and How much of this payment counts toward it set to 200.](../images/pay-a-card--phone-planned-extra.png)
+
+### A card payment from your bank
+
+A payment you didn't make with **Pay a card**, such as one your bank sent and Budget Owl matched,
+or one you made with **Pay from** on the card's page, is asked about under **Needs you** when the
+card has a planned extra that month: *"Count the extra $165.00 toward August 2026's planned
+extra?"*
+
+The amount is what the payment paid beyond the card's usual monthly payment (its bill, or else its
+minimum). If an earlier payment that month already covered that, the whole payment counts.
+
+![Needs you asking Count the extra $165.00 toward August 2026's planned extra? about a $200.00 Travel Card payment from Everyday Checking on Aug 18, 2026, with Yes, count it and No.](../images/pay-a-card--needs-you-extra.png)
+
+- **Yes, count it** counts it toward the planned extra.
+- **No** leaves the planned extra as it was, and the question doesn't come back.
+
+You'll find **Needs you** in your [weekly check-in](do-your-weekly-check-in.md) and on **Bank
+connections**.
+
+### Stop counting a payment
+
+1. Select **Accounts**, then the card's name.
+
+2. Under **Recent payments**, a payment that counts says so, such as **$165.00 counts toward August
+   2026's planned extra**. Select **Stop counting this** on it.
+
+   ![The Travel Card's Recent payments: the $200.00 payment says $165.00 counts toward August 2026's planned extra and A planning figure: no money moves, with Stop counting this and Undo.](../images/pay-a-card--stop-counting.png)
+
+   You see **It no longer counts toward the planned extra. Nothing moved.** The payment stays, and
+   so do your balances.
+
+Undoing the payment itself also stops it counting.
+
 ## What the card's page shows
 
 Select **Accounts**, then the card's name. Under what the card owes you can see:
@@ -174,7 +241,8 @@ If the payment was part of a lump sum, only that card's payment is undone. The o
 ## Why you can't change a payment's amount or date
 
 A debt payment that came from a card payment has no **Edit** and no **Delete**, because changing it
-alone would leave the card and the debt telling different stories. To change an amount or a date, undo
+alone would leave the card and the debt telling different stories. The same goes for a card payment
+that counts toward a planned extra. To change an amount or a date, undo
 the card payment as above, then pay again with the right figures.
 
 ## If you are a viewer

@@ -87,11 +87,31 @@ export interface BillMark {
   accountName: string;
 }
 
+/**
+ * A card payment Needs you asks about (#172): "Count the extra {amount} toward {month}'s planned
+ * extra?". It landed some other way than Pay a card (the bank's pairing, an answered pair, an
+ * import, Pay from), and the card's debt has a planned extra open that month.
+ */
+export interface CardExtraAsk {
+  transferGroupId: string;
+  transactionId: string;
+  cardId: string;
+  cardName: string;
+  fromAccountName: string;
+  date: string;
+  /** What arrived on the card. */
+  amount: string;
+  currency: string;
+  countExtra: AskCountExtra;
+}
+
 export interface BillMatchInbox {
   marked: BillMark[];
   asks: BillAsk[];
   asksTotal: number;
   currency: string;
+  /** Absent from a server a release behind (#172). */
+  cardExtras?: CardExtraAsk[];
 }
 
 export type Decided = 'NONE' | 'MARKED' | 'ASKED';
@@ -152,6 +172,22 @@ export class StatementNamesService {
       dueDate,
       ...(countExtra === undefined ? {} : { countExtra }),
     });
+  }
+
+  /**
+   * Answers a card payment's question (#172): Yes counts the extra toward the planned extra, No
+   * stops asking. The planned extra and amount are what the question offered; a `409` means it has
+   * changed since.
+   */
+  countCardExtra(ask: CardExtraAsk, count: boolean): Observable<void> {
+    return this.http.post<void>(
+      `/api/card-payments/${encodeURIComponent(ask.transferGroupId)}/count-extra`,
+      {
+        count,
+        plannedExtraId: ask.countExtra.plannedExtraId,
+        amount: ask.countExtra.amount,
+      },
+    );
   }
 
   notThisBill(id: string): Observable<void> {

@@ -301,6 +301,14 @@ class AuthorizationIT extends ApiTestBase {
                          "cards":[{"accountId":"%s","amount":"10.00"}]}
                         """
                                 .formatted(any, any)),
+                // A card payment toward the month's planned extra (#172): Needs you's answer, and
+                // Stop counting this.
+                new Endpoint(
+                        "POST",
+                        "/api/card-payments/" + any + "/count-extra",
+                        "{\"count\":true,\"plannedExtraId\":\"%s\",\"amount\":\"10.00\"}"
+                                .formatted(any)),
+                new Endpoint("DELETE", "/api/card-payments/" + any + "/count-extra", null),
                 new Endpoint(
                         "POST",
                         "/api/accounts/" + any + "/card-charges",

@@ -1070,13 +1070,15 @@
     @if (billMatches.answerError(); as failure) {
       <app-error-alert [error]="failure" />
     }
-    @if (billMatches.asks().length > 0) {
+    @if (billMatches.asks().length > 0 || billMatches.cardAsks().length > 0) {
       <app-bill-question-list
         [asks]="billMatches.asks()"
+        [cardAsks]="billMatches.cardAsks()"
         [currency]="billMatches.currency()"
         [canAnswer]="canWrite()"
         [busyId]="billMatches.busyId()"
         (answered)="answerBill($event)"
+        (cardAnswered)="answerCardExtra($event)"
       />
     }
   </div>

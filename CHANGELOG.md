@@ -11,6 +11,10 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 
 ## [Unreleased]
 
+### What's new
+
+- **Count a card payment toward your planned extra.** Pay a card has a switch for it, and Budget Owl asks about a card payment it sees from your bank. (#172)
+
 ### Fixed
 
 - **A loan bill marked paid for you now pays down the loan**, unless you already logged that payment this month. (#176)

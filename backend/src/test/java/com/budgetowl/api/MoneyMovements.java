@@ -218,7 +218,7 @@ public final class MoneyMovements {
     /** Every name the table accounts for: the rows' and the writes that move no money. */
     public static Set<String> named() {
         Set<String> names = new TreeSet<>(NOT_MONEY.keySet());
-        names.addAll(CHECK_IN_COMPLETION.keySet());
+        names.addAll(COVERED_BY_THEIR_OWN_IT.keySet());
         for (MoneyAction action : ACTIONS) {
             names.addAll(action.covers());
         }
@@ -968,6 +968,7 @@ public final class MoneyMovements {
                                                         UUID group = payTheCard(world);
                                                         return undo -> deleteTransfer(undo, group);
                                                     }))
+                            .expect(Consumer.PLANNED_EXTRA, unchanged())
                             .build(),
                     // #172: card payments and planned extras.
                     cardRow(
@@ -978,6 +979,17 @@ public final class MoneyMovements {
                                                         UUID group = payTheGrocerItem(world);
                                                         return undo -> deleteTransfer(undo, group);
                                                     }))
+                            .expect(Consumer.PLANNED_EXTRA, unchanged())
+                            .build(),
+                    // #172: a card payment counts toward the card's planned extra.
+                    cardRow(
+                                    row("Pay a card, counted toward the card's planned extra")
+                                            .perform(
+                                                    world -> {
+                                                        UUID group = payTheCardCounted(world);
+                                                        return undo -> deleteTransfer(undo, group);
+                                                    }))
+                            .expect(Consumer.PLANNED_EXTRA, moves(delta("Visa.remaining", "-200")))
                             .build(),
                     // #176 phase 2 (G2): Move money into a card settles nothing.
                     cardRow(
@@ -991,6 +1003,7 @@ public final class MoneyMovements {
                                                                         "");
                                                         return undo -> deleteTransfer(undo, group);
                                                     }))
+                            .expect(Consumer.PLANNED_EXTRA, unchanged())
                             .build(),
                     row("interest charged on the card")
                             .covers("CardService#charge")
@@ -1151,8 +1164,12 @@ public final class MoneyMovements {
      * A write the weekly check-in makes when it is completed: a multi-step wizard, so its consumers
      * are stated by the check-in's own ITs, named here (#176 follow-up: a matrix row).
      */
-    public static final Map<String, String> CHECK_IN_COMPLETION =
+    public static final Map<String, String> COVERED_BY_THEIR_OWN_IT =
             Map.of(
+                    "CardPaymentExtras#answer",
+                    "CardExtraBankIT: the answer to a synced card payment's question (#172)",
+                    "CardPaymentExtras#stopCounting",
+                    "CardExtraIT: stop counting a payment the bank question counted (#172)",
                     "BillService#recordFromCheckIn",
                     "CheckInMarkPaidIT",
                     "DebtPaymentService#logFromCheckIn",
@@ -1178,11 +1195,13 @@ public final class MoneyMovements {
                 .expect(Consumer.NEEDS_YOU, unchanged());
     }
 
-    /** 300 out of checking and into the card in the plan: the card's purchase is paid. */
+    /**
+     * 300 out of checking and into the card in the plan: the card's purchase is paid. Whether it
+     * counts toward the card's planned extra (#172) each row states.
+     */
     private static Row cardRow(Row row) {
         return row.expect(Consumer.ACCOUNT, moves(delta(CHECKING, "-300"), delta(VISA, "300")))
                 .expect(Consumer.DEBT, moves(delta(VISA, "-300"), delta("Visa.paymentCount", "1")))
-                .expect(Consumer.PLANNED_EXTRA, unchanged())
                 .expect(Consumer.BILL, unchanged())
                 .expect(Consumer.PAYCHECK, unchanged())
                 .expect(Consumer.GOAL, unchanged())
@@ -1366,6 +1385,22 @@ public final class MoneyMovements {
                                                 world.id("Checking"),
                                                 world.today(),
                                                 world.id("Visa"))),
+                200,
+                201);
+        return cardPaymentGroup(world);
+    }
+
+    private static UUID payTheCardCounted(World world) {
+        world.ok(
+                world.owner()
+                        .post(
+                                "/api/card-payments",
+                                "{\"fromAccountId\":\"%s\",\"date\":\"%s\",\"cards\":[{\"accountId\":\"%s\",\"amount\":\"300.00\",\"plannedExtraId\":\"%s\"}]}"
+                                        .formatted(
+                                                world.id("Checking"),
+                                                world.today(),
+                                                world.id("Visa"),
+                                                world.id("Visa extra"))),
                 200,
                 201);
         return cardPaymentGroup(world);

@@ -261,8 +261,12 @@ public class TransferService {
         holdLegs(household.id(), legs);
         requireCurrentVersion(pairVersion(legs), changes.version());
         if ((changes.amount() != null || changes.amountReceived() != null || changes.date() != null)
-                && cardPayments.hasEffects(household.id(), transferGroupId)) {
-            // The debt payment and the bill's paid status carry this payment's amount and date.
+                && cardPayments.hasEffects(
+                        household.id(),
+                        transferGroupId,
+                        legs.stream().map(Transaction::id).toList())) {
+            // The debt payment, the bill's paid status and a count toward a planned extra (#172)
+            // carry this payment's amount and date.
             throw new ConflictException(
                     ErrorCode.CARD_PAYMENT_HAS_EFFECTS,
                     "this card payment logged a debt payment or marked a bill paid; undo it and"

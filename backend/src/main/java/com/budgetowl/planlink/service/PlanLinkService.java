@@ -236,9 +236,14 @@ public class PlanLinkService implements OwnedChargeDeletion {
         }
         Money charge = Money.of(transaction.amount().negate(), household.baseCurrency());
         if (debt != null) {
-            // Accounts, then debts, then bills (debt-plan.md): the debt is held before the bill
-            // is. The transaction's own row lock, taken above, is first everywhere it is taken.
+            // Accounts, then debts, then planned extras, then bills (debt-plan.md): the debt is
+            // held before the bill is, and so is the planned extra the payment counts toward
+            // (#172), as Pay a card takes them. The transaction's own row lock, taken above, is
+            // first everywhere it is taken.
             debtPayments.lockInOrder(actorId, List.of(debt.id()));
+            if (extra != null) {
+                debtPayments.lockPlannedExtraBeforeBills(actorId, extra.plannedExtraId());
+            }
         }
 
         BillService.LinkedOccurrence linked =

@@ -107,6 +107,56 @@ void main() {
     });
   });
 
+  testWidgets('a card payment is asked about in the same Needs you, Yes or No (#172)', (
+    tester,
+  ) async {
+    final shape = MatchShape(inbox(marked: false, asked: false, card: true));
+    final server = FixtureServer.load('check-in', state: 'prepaid')..intercept = shape.call;
+    final phone = TestPhone(server: server)..signedIn('owner');
+    await pumpApp(tester, phone);
+    await openTab(tester, 'More');
+    await tapVisible(tester, find.text('Check-in'));
+    await revealIn(
+      tester,
+      find.text(r"Count the extra $1,350.00 toward August 2026's planned extra?"),
+    );
+    expect(
+      find.text(r'Travel Card: $1,400.00 from Everyday Checking on Aug 12, 2026.'),
+      findsOneWidget,
+    );
+    expect(find.text('No'), findsOneWidget);
+    await tapVisible(tester, find.text('Yes, count it'));
+    expect(shape.writes.single.$1, 'POST /api/card-payments/tg-visa/count-extra');
+    expect(shape.writes.single.$2, {
+      'count': true,
+      'plannedExtraId': 'pex-7',
+      'amount': '1350.0000',
+    });
+  });
+
+  testWidgets('a viewer reads the card question and has no answers (#172)', (tester) async {
+    final shape = MatchShape(inbox(marked: false, asked: false, card: true));
+    final server = FixtureServer.load('check-in', state: 'viewer-draft')..intercept = shape.call;
+    final phone = TestPhone(server: server)..signedIn('viewer');
+    await pumpApp(tester, phone);
+    await openTab(tester, 'More');
+    await tapVisible(tester, find.text('Check-in'));
+    await revealIn(
+      tester,
+      find.text(r"Count the extra $1,350.00 toward August 2026's planned extra?"),
+    );
+    expect(find.text('Yes, count it'), findsNothing);
+  });
+
+  test('an inbox from a server a release behind has no card questions (#172)', () {
+    final read = BillMatchInbox.fromJson(inbox());
+    expect(read.cardExtras, isEmpty);
+    expect(read.waiting, 1);
+    final withCard = BillMatchInbox.fromJson(inbox(card: true));
+    expect(withCard.cardExtras.single.transferGroupId, 'tg-visa');
+    expect(withCard.waiting, 2);
+  });
+
   testWidgets('No marks it paid without the extra (#170)', (tester) async {
     final shape = MatchShape(inbox(marked: false, countExtra: true));
     final server = FixtureServer.load('check-in', state: 'prepaid')..intercept = shape.call;

@@ -1,3 +1,4 @@
+import type { PlannedExtraCount } from './card-payment.models';
 import { addAmounts, compareAmounts } from '../../../core/money';
 import { CreditUsage } from '../../../shared/credit-usage';
 
@@ -33,6 +34,11 @@ export interface CardPayment {
    * a server a release behind, which has no lump sums.
    */
   groupId?: string | null;
+  /**
+   * What this payment counts toward the month's planned extra (#172), or `null`. Absent from a
+   * server a release behind.
+   */
+  plannedExtra?: PlannedExtraCount | null;
 }
 
 /** A card's page (docs/features/money-flow.md, "Card items"). Amounts in `currency`. */
@@ -72,6 +78,12 @@ export interface Card {
    * #31), or `null` without a limit. Absent from a server a release behind: nothing new is drawn.
    */
   usage?: CreditUsage | null;
+  /**
+   * The debt a payment into this card pays down (#172): its ledger debt, else the tracked debt a
+   * payment is logged on; `null` for none. Pay a card offers that debt's planned extra. Absent from
+   * a server a release behind.
+   */
+  paysDebtId?: string | null;
 }
 
 export interface PayCardRequest {

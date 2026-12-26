@@ -60,6 +60,7 @@ final class CardPayment {
     required this.fromAccountName,
     required this.itemsPaid,
     this.groupId,
+    this.plannedExtra,
   });
 
   factory CardPayment.fromJson(JsonMap json) {
@@ -71,6 +72,7 @@ final class CardPayment {
       fromAccountName: json.stringOrNull('fromAccountName'),
       itemsPaid: json.integer('itemsPaid'),
       groupId: json.stringOrNull('groupId'),
+      plannedExtra: PlannedExtraCount.fromJsonOrNull(json, 'plannedExtra'),
     );
   }
 
@@ -83,6 +85,10 @@ final class CardPayment {
   /// The lump sum this payment was part of (#66), or null for a payment of one card. Absent from
   /// a server a release behind, which has no lump sums.
   final String? groupId;
+
+  /// What this payment counts toward the month's planned extra (#172), or null. Absent from a
+  /// server a release behind.
+  final PlannedExtraCount? plannedExtra;
 }
 
 /// A card's page (money-flow.md, "Card items"). Every figure is the server's.
@@ -109,6 +115,7 @@ final class CardPage {
     this.minimumPayment,
     this.nextDueDate,
     this.usage,
+    this.paysDebtId,
   });
 
   factory CardPage.fromJson(JsonMap json) {
@@ -136,6 +143,7 @@ final class CardPage {
       minimumPayment: _moneyOrNull(json, 'minimumPayment', currency),
       nextDueDate: _dateOrNull(json, 'nextDueDate'),
       usage: CreditUsage.fromJsonOrNull(json, 'usage'),
+      paysDebtId: json.stringOrNull('paysDebtId'),
     );
   }
 
@@ -171,6 +179,11 @@ final class CardPage {
   /// How much of the limit is used, with the available credit and the household's level (#64,
   /// #31), or null without a limit — and from a server a release behind, which sends none.
   final CreditUsage? usage;
+
+  /// The debt a payment into this card pays down (#172): its ledger debt, else the tracked debt a
+  /// payment is logged on; null for none, and from a server a release behind. Pay a card offers that
+  /// debt's planned extra.
+  final String? paysDebtId;
 }
 
 Money? _moneyOrNull(JsonMap json, String key, String currency) {
@@ -313,6 +326,14 @@ final class CardsWriter {
       throw const AppError.unexpected();
     }
   }
+
+  /// **Stop counting this** (#172): the card payment no longer counts toward a planned extra. A
+  /// planning figure; no money moves.
+  Future<void> stopCountingExtra(String transferGroupId) => _send(
+    'DELETE',
+    '/api/card-payments/${Uri.encodeComponent(transferGroupId)}/count-extra',
+    null,
+  );
 
   /// **Log interest** (`INTEREST`) or **Log annual fee** (`ANNUAL_FEE`).
   Future<void> charge(

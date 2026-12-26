@@ -126,7 +126,7 @@ interface DebtRowView {
   readonly balanceNote: Said;
   readonly balanceEstimated: boolean;
   readonly debt: Debt;
-  /** *Pay extra* is offered: not for a debt whose balance is its card's ledger (ADR-0035). */
+  /** *Pay extra* is offered; for a card it opens Pay a card on the debt page (#172). */
   readonly canPayExtra: boolean;
   /** When the plan's money starts rolling onto it, or that it takes none. */
   readonly rollOver?: Said | null;
@@ -1654,7 +1654,8 @@ export class DebtPlanPage {
       balanceNote: this.balanceNoteOf(debt),
       balanceEstimated: debt.balanceSource === 'ESTIMATED' || debt.balanceStale,
       debt,
-      canPayExtra: !debt.balanceFromAccount,
+      // A card's Pay extra opens Pay a card on the debt page (#172).
+      canPayExtra: true,
     };
   }
 

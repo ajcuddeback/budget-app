@@ -10,6 +10,7 @@ import 'package:budget_owl/core/session/session.dart';
 import 'package:budget_owl/core/theme/app_theme.dart';
 import 'package:budget_owl/core/theme/tokens.dart';
 import 'package:budget_owl/features/accounts/data/accounts.dart';
+import 'package:budget_owl/features/accounts/presentation/pay_a_card_sheet.dart';
 import 'package:budget_owl/features/bills/data/bills_repository.dart';
 import 'package:budget_owl/features/bills/domain/bill.dart';
 import 'package:budget_owl/features/debt/data/debt_repository.dart';
@@ -173,7 +174,8 @@ class _DebtPlanScreenState extends ConsumerState<DebtPlanScreen> {
   }
 
   /// *Pay extra on {name}* from the plan: the debt page's own form, opened here rather than a screen
-  /// away (#68). The server refuses a `VIEWER` and a card's ledger; the row offers neither.
+  /// away (#68). For a card the plan reads from its account it is *Pay a card* for that card, its
+  /// planned extra counted (#172). The server refuses a `VIEWER`; the row offers it nothing.
   Future<void> _payExtra(Debt debt) async {
     if (_offline()) return;
     final accounts = ref.read(accountsProvider).data ?? const <Account>[];
@@ -181,10 +183,10 @@ class _DebtPlanScreenState extends ConsumerState<DebtPlanScreen> {
       _notice = null;
       _actionError = null;
     });
-    final said = await openSheet(
-      context,
-      LogPaymentSheet(debt: debt, accounts: accounts, payExtra: true),
-    );
+    final card = debt.balanceFromAccount ? debt.accountId : null;
+    final said = card != null
+        ? await showPayACardSheet(context, cardId: card, countExtra: true)
+        : await openSheet(context, LogPaymentSheet(debt: debt, accounts: accounts, payExtra: true));
     if (said != null && mounted) setState(() => _notice = said);
   }
 
@@ -1280,9 +1282,9 @@ class _RungCard extends StatelessWidget {
                   child: Text(l.debt_open),
                 ),
               ),
-              // Money on top of the plan, titled for the debt. Not for a card read from its ledger.
-              // A button, not a text link, so it is not missed among the row's links.
-              if (canWrite && !debt.balanceFromAccount)
+              // Money on top of the plan, titled for the debt; for a card read from its ledger it
+              // opens Pay a card (#172). A button, not a text link, so it is not missed.
+              if (canWrite)
                 OutlinedButton(
                   onPressed: onPayExtra,
                   child: Semantics(
