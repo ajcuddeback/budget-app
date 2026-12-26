@@ -34,12 +34,17 @@ is an aggregate that proves the shards add up to the whole suite.
   job's `matrix.shard` list, 4 today.
 - **The aggregate checks evidence, not intentions.** It reads what each shard reports it ran
   (failsafe's reports, Flutter's JSON reporter, Playwright's JSON report) and fails on a test no
-  shard ran, one two shards ran, a failure, or a shard with no coverage data. Then it applies the
+  shard ran, one two shards ran, a failure, a unit that skipped every test (unless a committed,
+  reviewed list names it), or a shard with no coverage data. For the backend it also compares the
+  source-tree list with the concrete `*IT` classes javac compiled, read from their access flags, so
+  a wrong guess in either fails rather than drops a class. Then it applies the
   coverage floor to the merged data: JaCoCo over the unit tests and every shard, lcov over every
   Flutter shard. The thresholds are unchanged.
 - **The aggregate cannot pass by being skipped.** It runs `if: always()` and fails unless every
   job it needs finished as `success`. `tools/workflow-check.sh` refuses an aggregate without
-  either, a required name that disappears, and a secret in any job but the two that use one.
+  either or without an unconditional completeness check, a sharded job no aggregate needs, a
+  required name that disappears, a secret in any job but the two that use one, and a pub or npm
+  cache restored from `restore-keys`.
 - **Assignment is deterministic and needs no list.** Every unit found in the source tree is
   weighted by its committed time in CI, or the median if it is new, and dealt heaviest first to
   the lightest shard. The timings only balance the shards; they never decide whether a test runs.

@@ -3,7 +3,9 @@
 //
 //   node tools/ci/shards.mjs list <suite>                  every test unit, one per line
 //   node tools/ci/shards.mjs pick <suite> <index> <total>  the units of shard <index> (1-based)
-//   node tools/ci/shards.mjs check <suite> <shard-dir>...  the completeness guard (below)
+//   node tools/ci/shards.mjs check <suite> <shard-dir>...  the completeness guard (below);
+//        backend-it also needs --compiled <file>, the list compiled-its wrote in Backend checks
+//   node tools/ci/shards.mjs compiled-its <test-classes> <out>  the concrete *IT classes javac made
 //   node tools/ci/shards.mjs timings <suite> <shard-dir>... a fresh timings file, from what ran
 //   node tools/ci/shards.mjs merge-lcov <out> <lcov>...    one lcov file from several
 //   node tools/ci/shards.mjs require-success               every job in $NEEDS succeeded
@@ -22,7 +24,10 @@
 // The guard is the point. A shard that ran nothing, a class two shards both ran, a class no shard
 // ran, a failure, a shard with no coverage data: each fails the aggregate job, which is the job
 // branch protection requires, so a sharding mistake cannot turn into a test that silently stopped
-// running. It checks what the shards report they RAN, never what they were asked to run.
+// running. It checks what the shards report they RAN, never what they were asked to run. For the
+// backend it also checks the source-tree list against the compiled classes, a second way of
+// finding the ITs that shares nothing with the first, and it refuses a class or test that ran with
+// every test skipped unless tools/ci/all-skipped.txt names it.
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -43,17 +48,59 @@ function walk(dir) {
   return out;
 }
 
-/** Failsafe's `**\/*IT.java`, less abstract classes, which it skips and so never report. */
-function backendItUnits() {
-  const base = path.join(ROOT, 'backend', 'src', 'test', 'java');
+/**
+ * Failsafe's `**\/*IT.java`, less abstract classes, which it skips and so never report. Read from
+ * the source, so a guess: the Backend job checks it against the compiled classes (compiledIts).
+ */
+function backendItUnits(base = path.join(ROOT, 'backend', 'src', 'test', 'java')) {
+  const modifier = '(?:public|protected|private|static|final|sealed|non-sealed|strictfp)\\s+';
   return walk(base)
     .filter((f) => f.endsWith('IT.java'))
     .filter((f) => {
       const name = path.basename(f, '.java');
-      return !new RegExp(`\\babstract\\s+class\\s+${name}\\b`).test(fs.readFileSync(f, 'utf8'));
+      // A declaration at the start of a line, so a Javadoc's "abstract class FooIT" is not one.
+      const declared = new RegExp(`^[ \\t]*(?:${modifier})*abstract\\s+(?:${modifier})*class\\s+${name}\\b`, 'm');
+      return !declared.test(fs.readFileSync(f, 'utf8'));
     })
     .map((f) => path.relative(base, f).slice(0, -'.java'.length).split(path.sep).join('.'))
     .sort();
+}
+
+/** A class file's access_flags, the u2 after the constant pool (JVMS 4.1). */
+function accessFlags(bytes) {
+  if (bytes.length < 10 || bytes.readUInt32BE(0) !== 0xcafebabe) throw new Error('not a class file');
+  const count = bytes.readUInt16BE(8);
+  let at = 10;
+  for (let i = 1; i < count; i++) {
+    const tag = bytes[at];
+    if (tag === 1) at += 3 + bytes.readUInt16BE(at + 1); // Utf8
+    else if ([3, 4, 9, 10, 11, 12, 17, 18].includes(tag)) at += 5;
+    else if (tag === 5 || tag === 6) { at += 9; i++; } // Long and Double take two slots
+    else if ([7, 8, 16, 19, 20].includes(tag)) at += 3;
+    else if (tag === 15) at += 4; // MethodHandle
+    else throw new Error(`unknown constant pool tag ${tag}`);
+  }
+  return bytes.readUInt16BE(at);
+}
+
+const ACC_INTERFACE = 0x0200;
+const ACC_ABSTRACT = 0x0400;
+
+/** The top-level *IT classes javac compiled that failsafe can run: neither abstract nor an interface. */
+function compiledIts(testClasses) {
+  return walk(testClasses)
+    .filter((f) => f.endsWith('IT.class') && !path.basename(f).includes('$'))
+    .filter((f) => (accessFlags(fs.readFileSync(f)) & (ACC_ABSTRACT | ACC_INTERFACE)) === 0)
+    .map((f) => path.relative(testClasses, f).slice(0, -'.class'.length).split(path.sep).join('.'))
+    .sort();
+}
+
+/** Units that may run with every test skipped: committed, reviewed, and empty to begin with. */
+function allowedAllSkipped() {
+  const file = path.join(ROOT, 'tools', 'ci', 'all-skipped.txt');
+  return new Set(
+    fs.readFileSync(file, 'utf8').split('\n').map((l) => l.trim()).filter((l) => l && !l.startsWith('#')),
+  );
 }
 
 /** What `flutter test` runs with no arguments: every *_test.dart under mobile/test. */
@@ -126,7 +173,7 @@ function shardArgs(index, total) {
 
 // ---------------------------------------------------------------------------------- shard evidence
 
-/** The failsafe reports a backend shard produced: outer class -> { tests, failed }. */
+/** The failsafe reports a backend shard produced: outer class -> { tests, failed, skipped }. */
 function backendEvidence(dir) {
   const reports = path.join(dir, 'failsafe-reports');
   const ran = new Map();
@@ -141,10 +188,11 @@ function backendEvidence(dir) {
     const outer = name.split('$')[0];
     const head = fs.readFileSync(path.join(reports, file), 'utf8').match(/<testsuite\b[^>]*>/);
     const attr = (key) => Number(head?.[0].match(new RegExp(`\\b${key}="(\\d+)"`))?.[1] ?? NaN);
-    const entry = ran.get(outer) ?? { tests: 0, failed: 0 };
+    const entry = ran.get(outer) ?? { tests: 0, failed: 0, skipped: 0 };
     entry.tests += attr('tests');
     entry.failed += attr('failures') + attr('errors');
-    if (!head || Number.isNaN(entry.tests) || Number.isNaN(entry.failed)) entry.unreadable = file;
+    entry.skipped += attr('skipped');
+    if (!head || [entry.tests, entry.failed, entry.skipped].some(Number.isNaN)) entry.unreadable = file;
     ran.set(outer, entry);
   }
   return ran;
@@ -205,8 +253,12 @@ function playwrightTests(file) {
 
 // ---------------------------------------------------------------------------------- the guard
 
-/** Problems, as lines (none: every expected unit ran exactly once and passed), and a summary. */
-function checkShards(suite, expected, shardDirs) {
+/**
+ * Problems, as lines (none: every expected unit ran exactly once and passed), and a summary.
+ * `compiled` (backend-it): the ITs found in the compiled classes, which must match `expected`.
+ * `allowSkipped`: units that may run with every test skipped.
+ */
+function checkShards(suite, expected, shardDirs, { compiled = null, allowSkipped = new Set() } = {}) {
   const problems = [];
   if (shardDirs.length === 0) return { problems: ['no shard folders given'], summary: '' };
   const ranIn = new Map(); // unit -> [shard names]
@@ -235,9 +287,10 @@ function checkShards(suite, expected, shardDirs) {
       const results = path.join(dir, 'results.json');
       if (fs.existsSync(results)) {
         for (const t of playwrightTests(results)) {
-          const entry = ran.get(t.id) ?? { tests: 0, failed: 0 };
+          const entry = ran.get(t.id) ?? { tests: 0, failed: 0, skipped: 0 };
           entry.tests += 1;
           if (t.status === 'unexpected') entry.failed += 1;
+          if (t.status === 'skipped') entry.skipped += 1;
           ran.set(t.id, entry);
         }
       }
@@ -250,6 +303,25 @@ function checkShards(suite, expected, shardDirs) {
       tests += entry.tests;
       if (entry.unreadable) problems.push(`${shard}: cannot read the counts in ${entry.unreadable}`);
       if (entry.failed > 0) problems.push(`${shard}: ${unit} recorded ${entry.failed} failure(s)`);
+      // A unit whose every test was skipped ran nothing, however green it looks.
+      if (entry.skipped !== undefined && entry.skipped >= entry.tests && !allowSkipped.has(unit)) {
+        problems.push(`${shard}: ${unit} skipped every test (tools/ci/all-skipped.txt lists the reviewed exceptions)`);
+      }
+    }
+  }
+
+  if (compiled !== null) {
+    // Two independent lists of the integration tests: the source walk that assigned the shards,
+    // and javac's output. A class one finds and the other does not is a class sharding can lose.
+    const source = new Set(expected);
+    const built = new Set(compiled);
+    if (built.size === 0) problems.push('the compiled list of IT classes is empty');
+    for (const c of [...built].sort()) {
+      if (!source.has(c)) problems.push(`compiled as a concrete IT, but the source walk missed it: ${c}`);
+      if (!ranIn.has(c)) problems.push(`compiled as a concrete IT, but ran in no shard: ${c}`);
+    }
+    for (const c of [...source].sort()) {
+      if (!built.has(c)) problems.push(`in the source walk, but not compiled as a concrete IT: ${c}`);
     }
   }
 
@@ -428,12 +500,15 @@ function selfcheck() {
 
     // 2. The guard passes a complete set and refuses each way of losing a test.
     const fake = ['com.x.AlphaIT', 'com.x.BetaIT', 'com.x.GammaIT'];
-    const report = (name, failures = 0) =>
-      `<?xml version="1.0"?>\n<testsuite name="${name}" time="1.5" tests="3" errors="0" skipped="0" failures="${failures}">\n</testsuite>\n`;
-    const backendShard = (name, classes, { exec = true, failures = 0 } = {}) => {
+    const report = (name, failures = 0, skipped = 0) =>
+      `<?xml version="1.0"?>\n<testsuite name="${name}" time="1.5" tests="3" errors="0" skipped="${skipped}" failures="${failures}">\n</testsuite>\n`;
+    const backendShard = (name, classes, { exec = true, failures = 0, skippedIn = [] } = {}) => {
       const dir = path.join(tmp, 'b', name);
       fs.mkdirSync(path.join(dir, 'failsafe-reports'), { recursive: true });
-      for (const c of classes) fs.writeFileSync(path.join(dir, 'failsafe-reports', `TEST-${c}.xml`), report(c, failures));
+      for (const c of classes) {
+        const xml = report(c, failures, skippedIn.includes(c) ? 3 : 0);
+        fs.writeFileSync(path.join(dir, 'failsafe-reports', `TEST-${c}.xml`), xml);
+      }
       if (exec) fs.writeFileSync(path.join(dir, 'jacoco-it.exec'), 'x');
       return dir;
     };
@@ -446,10 +521,16 @@ function selfcheck() {
       ['a shard without coverage data', () => [backendShard('s1', fake, { exec: false })], 'no JaCoCo execution data'],
       ['a shard that ran nothing', () => [backendShard('s1', fake), backendShard('s2', [])], 'reports no tests at all'],
       ['a missing shard folder', () => [backendShard('s1', fake), path.join(tmp, 'b', 'never-downloaded')], 'not a folder'],
+      ['a class that skipped every test', () => [backendShard('s1', fake, { skippedIn: ['com.x.BetaIT'] })], 'com.x.BetaIT skipped every test'],
+      ['an allowed class that skipped every test', () => [backendShard('s1', fake, { skippedIn: ['com.x.BetaIT'] })], null, { allowSkipped: new Set(['com.x.BetaIT']) }],
+      ['every compiled class, each once', () => [backendShard('s1', fake)], null, { compiled: fake }],
+      ['a compiled class the source walk missed', () => [backendShard('s1', fake)], 'source walk missed it: com.x.FooIT', { compiled: [...fake, 'com.x.FooIT'] }],
+      ['a source class javac did not make concrete', () => [backendShard('s1', fake)], 'not compiled as a concrete IT: com.x.GammaIT', { compiled: ['com.x.AlphaIT', 'com.x.BetaIT'] }],
+      ['an empty compiled list', () => [backendShard('s1', fake)], 'compiled list of IT classes is empty', { compiled: [] }],
     ];
-    for (const [name, make, expect] of cases) {
+    for (const [name, make, expect, options] of cases) {
       fs.rmSync(path.join(tmp, 'b'), { recursive: true, force: true });
-      const { problems } = checkShards('backend-it', fake, make());
+      const { problems } = checkShards('backend-it', fake, make(), options);
       if (expect === null) problems.length === 0 ? ok(`backend guard passes: ${name}`) : bad(`backend guard refused ${name}: ${problems.join('; ')}`);
       else if (problems.some((p) => p.includes(expect))) ok(`backend guard refuses ${name}`);
       else bad(`backend guard did not refuse ${name} (wanted "${expect}", got: ${problems.join('; ') || 'nothing'})`);
@@ -498,6 +579,7 @@ function selfcheck() {
       ['a test no shard ran', () => [uiShard('s1', [['one', 'expected']])], 'ran in no shard'],
       ['a test two shards ran', () => [uiShard('s1', [['one', 'expected'], ['two', 'expected']]), uiShard('s2', [['two', 'expected']])], 'ran in 2 shards'],
       ['a failed test', () => [uiShard('s1', [['one', 'expected'], ['two', 'unexpected']])], 'recorded'],
+      ['a skipped test', () => [uiShard('s1', [['one', 'expected'], ['two', 'skipped']])], 'skipped every test'],
     ];
     const uiExpected = playwrightTests((() => {
       const f = path.join(tmp, 'list.json');
@@ -511,6 +593,34 @@ function selfcheck() {
       else if (problems.some((p) => p.includes(expect))) ok(`ui guard refuses ${name}`);
       else bad(`ui guard did not refuse ${name} (wanted "${expect}", got: ${problems.join('; ') || 'nothing'})`);
     }
+
+    // The two ways of finding ITs: a concrete class whose Javadoc says "abstract class FooIT" is
+    // still found by the source walk, and the compiled list reads the class file's own flags.
+    const src = path.join(tmp, 'src', 'com', 'x');
+    fs.mkdirSync(src, { recursive: true });
+    fs.writeFileSync(path.join(src, 'FooIT.java'), 'package com.x;\n\n/** Not an abstract class FooIT: a real one. */\nclass FooIT {}\n');
+    fs.writeFileSync(path.join(src, 'BaseIT.java'), 'package com.x;\n\npublic abstract class BaseIT {}\n');
+    const walked = backendItUnits(path.join(tmp, 'src'));
+    JSON.stringify(walked) === '["com.x.FooIT"]'
+      ? ok('the source walk keeps a concrete IT whose Javadoc says "abstract class", and drops an abstract one')
+      : bad(`the source walk found ${JSON.stringify(walked)}`);
+    const u2 = (n) => Buffer.from([n >> 8, n & 255]);
+    const utf8 = (text) => Buffer.concat([Buffer.from([1]), u2(Buffer.byteLength(text)), Buffer.from(text)]);
+    const classFile = (internal, flags) => Buffer.concat([
+      Buffer.from([0xca, 0xfe, 0xba, 0xbe]), u2(0), u2(65), u2(5),
+      utf8(internal), Buffer.from([7]), u2(1), utf8('java/lang/Object'), Buffer.from([7]), u2(3),
+      u2(flags), u2(2), u2(4), u2(0), u2(0), u2(0), u2(0),
+    ]);
+    const classes = path.join(tmp, 'classes', 'com', 'x');
+    fs.mkdirSync(classes, { recursive: true });
+    fs.writeFileSync(path.join(classes, 'FooIT.class'), classFile('com/x/FooIT', 0x0020));
+    fs.writeFileSync(path.join(classes, 'BaseIT.class'), classFile('com/x/BaseIT', 0x0421));
+    fs.writeFileSync(path.join(classes, 'ShapeIT.class'), classFile('com/x/ShapeIT', 0x0601));
+    fs.writeFileSync(path.join(classes, 'FooIT$NestedIT.class'), classFile('com/x/FooIT$NestedIT', 0x0020));
+    const built = compiledIts(path.join(tmp, 'classes'));
+    JSON.stringify(built) === '["com.x.FooIT"]'
+      ? ok('the compiled list keeps a concrete top-level IT and drops abstract, interface and nested ones')
+      : bad(`the compiled list found ${JSON.stringify(built)}`);
 
     // 3. The lcov merge sums hits per line and recounts, and refuses what it cannot merge.
     const merged = mergeLcov(['SF:lib/a.dart\nDA:1,0\nDA:2,3\nLF:2\nLH:1\nend_of_record\n', 'SF:lib/a.dart\nDA:1,2\nDA:3,0\nLF:2\nLH:1\nend_of_record\nSF:lib/b.dart\nDA:1,0\nLF:1\nLH:0\nend_of_record\n']);
@@ -560,11 +670,27 @@ function main(argv) {
       return 0;
     }
     case 'check': {
-      const [suite, ...dirs] = args;
-      const { problems, summary } = checkShards(suite, expectedFor(suite, dirs), dirs);
+      const [suite, ...rest] = args;
+      let compiled = null;
+      if (rest[0] === '--compiled') {
+        compiled = fs.readFileSync(rest[1], 'utf8').split('\n').map((l) => l.trim()).filter(Boolean);
+        rest.splice(0, 2);
+      }
+      if (suite === 'backend-it' && compiled === null) throw new Error('check backend-it needs --compiled <file> (compiled-its)');
+      const dirs = rest;
+      const { problems, summary } = checkShards(suite, expectedFor(suite, dirs), dirs, { compiled, allowSkipped: allowedAllSkipped() });
       for (const p of problems) console.error(`  ${p}`);
       if (problems.length === 0) console.log(summary);
       return problems.length ? 1 : 0;
+    }
+    case 'compiled-its': {
+      const [testClasses, out] = args;
+      if (!testClasses || !out) throw new Error('compiled-its <test-classes> <out>');
+      const found = compiledIts(testClasses);
+      if (found.length === 0) throw new Error(`no concrete *IT classes under ${testClasses}`);
+      fs.writeFileSync(out, found.join('\n') + '\n');
+      console.log(`${found.length} concrete IT classes listed in ${out}`);
+      return 0;
     }
     case 'timings': {
       const [suite, ...dirs] = args;

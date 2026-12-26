@@ -285,6 +285,14 @@ What to know when you touch it:
   shards *report they ran*, not what they were asked to run: a class or file no shard ran, one two
   shards ran, a failure, a shard with no coverage data, each fails it (`tools/ci/shards.mjs
   check`; its `--selfcheck` proves each refusal, and runs in every `tools/verify.sh`).
+- **The backend's list of ITs is checked against javac's.** The shards are assigned from a walk of
+  the source tree; `Backend checks` also lists the compiled top-level `*IT` classes that are
+  neither abstract nor interfaces, from the class files' own flags (`compiled-its`), and the
+  Backend job fails on any difference between the two, or a compiled class no shard ran. Flutter
+  finds its tests by file name alone (`*_test.dart` under `test/`), which is exactly the walk, so
+  there is no second list to compare.
+- **A class or test that skipped every test fails the aggregate**, unless
+  `tools/ci/all-skipped.txt` names it, with a reason. It is empty: nothing skips everything today.
 - **A skipped required check passes**, so every aggregate runs `if: always()` and fails unless
   every job it needs *succeeded* (`tools/ci/shards.mjs require-success`). `tools/workflow-check.sh`
   refuses an aggregate without either, and a secret in any job but the two that use one.
@@ -329,7 +337,9 @@ another branch), and prints each one with the reason it was picked (`tools/chang
   lockfile changed. Not the live UI run: run `tools/ui-check.sh --serve` before calling a frontend
   change done (non-negotiable 8).
 - **The whole stage** when a name cannot say which test cares: a migration, `pom.xml`,
-  `application.yml`, `config/`, `auth/`, `common/`, shared test support, `lib/core`, `pubspec`.
+  `application.yml`, `config/`, `common/`, shared test support, `lib/core`, `pubspec`; and
+  whatever decides who may do what, which every endpoint relies on: `household/service/`,
+  `AdministratorAccess`, and any `security/` or `auth*/` folder, main or test.
 - Always: the repository, docs and user-guide checks every run does, which include the workflow,
   copy and changelog checks.
 

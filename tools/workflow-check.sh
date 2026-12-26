@@ -36,7 +36,10 @@
 #      `if: always()` and fails unless every needed job succeeded (`node tools/ci/shards.mjs
 #      require-success` with `NEEDS: ${{ toJSON(needs) }}`, unconditional, never allowed to fail):
 #      GitHub counts a skipped required check as passing. And only the jobs that use a secret
-#      today, dependencies and secret-scan, read one; no shard does.
+#      today, dependencies and secret-scan, read one; no shard does. Every sharded job (a matrix
+#      with `shard:`) is in some aggregate's `needs: [...]`, and each aggregate runs its
+#      completeness check (`tools/verify.sh <stage> --merge`, `node tools/ci/shards.mjs check`)
+#      unconditionally. No pub or npm cache restores from `restore-keys`: only the exact lockfile.
 #
 # A YAML-aware linter would be stricter; these are text rules on purpose, so the gate needs
 # nothing that is not already installed. They rely on the two-space indentation both files use.
@@ -98,30 +101,51 @@ check() { # check <dir>; prints one line per problem, exits 1 if any
     done
     # shellcheck disable=SC2016 # literal workflow text
     report=$(awk '
-      function endstep() { if (s_gate) { gate = 1; if (s_if) gate_if = 1 } s_gate = 0; s_if = 0 }
+      function endstep() {
+        if (s_gate) { gate = 1; if (s_if) gate_if = 1 }
+        if (s_full) { full = 1; if (s_if) full_if = 1 }
+        if (s_dep && s_rk) print "ci.yml: job " job " restores a dependency cache from restore-keys, a cache made from other lockfiles"
+        s_gate = 0; s_full = 0; s_if = 0; s_dep = 0; s_rk = 0
+      }
       function endjob() {
         endstep()
         if (job != "" && needs) {
           if (!always) print "ci.yml: job " job " needs other jobs but has no job-level `if: always()`, so it can be skipped, and a skipped required check passes"
           if (!gate || !ctx) print "ci.yml: job " job " needs other jobs but does not check they all succeeded (node tools/ci/shards.mjs require-success, NEEDS: ${{ toJSON(needs) }})"
           if (gate_if) print "ci.yml: job " job " runs its success check only on a condition"
+          if (!full) print "ci.yml: job " job " needs other jobs but never checks every test ran (tools/verify.sh <stage> --merge, or node tools/ci/shards.mjs check)"
+          if (full_if) print "ci.yml: job " job " runs its completeness check only on a condition"
           if (coe) print "ci.yml: job " job " needs other jobs and lets a step fail (continue-on-error)"
+          if (gate) for (n in job_needs) aggregated[n] = 1
         }
         if (job != "" && secret && job != "dependencies" && job != "secret-scan") print "ci.yml: job " job " reads a secret; only dependencies and secret-scan may"
-        needs = 0; always = 0; gate = 0; gate_if = 0; ctx = 0; coe = 0; secret = 0
+        needs = 0; always = 0; gate = 0; gate_if = 0; full = 0; full_if = 0; ctx = 0; coe = 0; secret = 0
+        split("", job_needs)
       }
       /^[[:space:]]*#/ { next }
       /^[^[:space:]]/ { endjob(); top = $1; job = "" }
       top == "jobs:" && /^  [A-Za-z0-9_-]+:[[:space:]]*$/ { endjob(); job = $1; sub(/:$/, "", job) }
       job != "" && /^      - / { endstep() }
-      job != "" && /^    needs:/ { needs = 1 }
+      job != "" && /^    needs:/ {
+        needs = 1
+        if ($0 !~ /[[][^]]*[]]/) { print "ci.yml: job " job " must write needs: as [a, b], so this check can read it"; next }
+        list = $0; sub(/^[^[]*[[]/, "", list); sub(/[]].*$/, "", list); gsub(/[[:space:]]/, "", list)
+        n = split(list, names, ","); for (i = 1; i <= n; i++) if (names[i] != "") job_needs[names[i]] = 1
+      }
+      job != "" && /^        shard:/ { sharded[job] = 1 }
       job != "" && /^    if:[[:space:]]*always[(][)][[:space:]]*$/ { always = 1 }
       job != "" && /^        run:[[:space:]]*node tools\/ci\/shards[.]mjs require-success[[:space:]]*$/ { s_gate = 1 }
+      job != "" && /^        run:[[:space:]]*(tools\/verify[.]sh [a-z]+ --merge|node tools\/ci\/shards[.]mjs check [a-z-]+ .+)[[:space:]]*$/ { s_full = 1 }
       job != "" && /^        if:/ { s_if = 1 }
+      job != "" && /^          path:.*([.]pub-cache|[.]npm)/ { s_dep = 1 }
+      job != "" && /^          restore-keys:/ { s_rk = 1 }
       job != "" && /^          NEEDS:[[:space:]]*[$][{][{][[:space:]]*toJSON[(]needs[)][[:space:]]*[}][}][[:space:]]*$/ { ctx = 1 }
       job != "" && /continue-on-error:/ { coe = 1 }
       job != "" && /secrets[.]/ { secret = 1 }
-      END { endjob() }' "$ci")
+      END {
+        endjob()
+        for (j in sharded) if (!(j in aggregated)) print "ci.yml: sharded job " j " is in no aggregate job'"'"'s needs, so nothing checks it ran or passed"
+      }' "$ci")
     if [ -n "$report" ]; then
       while IFS= read -r line; do say "$line"; done <<< "$report"
     fi
@@ -328,6 +352,10 @@ selfcheck() {
     "an aggregate whose check may fail|ci.yml|lets a step fail|{ print } !d && /require-success/ { print \"        continue-on-error: true\"; d = 1 }"
     "an aggregate whose check is conditional|ci.yml|only on a condition|{ print } !d && /require-success/ { print \"        if: github.event_name == 'push'\"; d = 1 }"
     "a secret in a shard|ci.yml|reads a secret; only dependencies|{ print } !d && /^          SHARD: / { print \"          NVD_API_KEY: \${{ secrets.NVD_API_KEY }}\"; d = 1 }"
+    "a sharded job no aggregate needs|ci.yml|sharded job backend-it is in no aggregate|{ sub(/^    needs: [[]backend-checks, backend-it[]]/, \"    needs: [backend-checks]\"); print }"
+    "an aggregate that never checks completeness|ci.yml|never checks every test ran|{ sub(/^        run: tools\/verify.sh backend --merge/, \"        run: true\"); print }"
+    "an aggregate whose completeness check is conditional|ci.yml|completeness check only on a condition|{ print } /^        run: node tools\/ci\/shards.mjs check ui/ { print \"        if: github.event_name == 'push'\" }"
+    "a pub cache from restore-keys|ci.yml|restores a dependency cache from restore-keys|{ print } !d && /^          key: pub-/ { print \"          restore-keys: pub-\"; d = 1 }"
   )
   local entry name file expect prog
   for entry in "${cases[@]}"; do

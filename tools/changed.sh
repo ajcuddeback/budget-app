@@ -83,9 +83,15 @@ classify() { # <path>
     # ------------------------------------------------------------------ backend
     backend/Dockerfile|backend/Dockerfile.dockerignore)
       say packaging full "$p builds the API image" ;;
-    backend/src/main/java/com/budgetowl/config/*|backend/src/main/java/com/budgetowl/auth/*|\
-    backend/src/main/java/com/budgetowl/common/*|backend/src/main/java/com/budgetowl/BudgetOwlApplication.java)
-      say backend full "$p is configuration, security or shared code every endpoint uses" ;;
+    backend/src/main/java/com/budgetowl/config/*|backend/src/main/java/com/budgetowl/common/*|\
+    backend/src/main/java/com/budgetowl/BudgetOwlApplication.java)
+      say backend full "$p is configuration or shared code every endpoint uses" ;;
+    # Who may do what: membership and roles (household/service), the instance administrator, and
+    # anything named security or auth, main or test. Every endpoint's authorization leans on these.
+    backend/src/main/java/com/budgetowl/household/service/*|\
+    backend/src/main/java/com/budgetowl/admin/service/AdministratorAccess.java|\
+    backend/*/security/*|backend/*/auth*/*)
+      say backend full "$p decides who may do what, which every endpoint relies on" ;;
     backend/src/main/java/*.java)
       say backend its "$p changed"
       backend_its_for "$p" ;;
@@ -178,6 +184,12 @@ selfcheck() {
   expect "a migration runs the whole backend" "backend/src/main/resources/db/migration/V99__x.sql" '^backend	full'
   expect "the pom runs the whole backend" "backend/pom.xml" '^backend	full'
   expect "security config runs the whole backend" "backend/src/main/java/com/budgetowl/config/SecurityConfig.java" '^backend	full'
+  expect "a household service runs the whole backend" "backend/src/main/java/com/budgetowl/household/service/HouseholdService.java" '^backend	full'
+  expect "the administrator check runs the whole backend" "backend/src/main/java/com/budgetowl/admin/service/AdministratorAccess.java" '^backend	full'
+  expect "a security folder runs the whole backend" "backend/src/main/java/com/budgetowl/bank/security/Anything.java" '^backend	full'
+  expect "an auth folder runs the whole backend" "backend/src/main/java/com/budgetowl/auth/service/Login.java" '^backend	full'
+  expect "an auth test folder runs the whole backend" "backend/src/test/java/com/budgetowl/auth/persistence/UserAccountRepositoryIT.java" '^backend	full'
+  expect "another admin service is mapped, not whole" "backend/src/main/java/com/budgetowl/admin/service/BackupRecordReader.java" '^backend	its' '^backend	full'
   expect "shared test support runs the whole backend" "backend/src/test/java/com/budgetowl/api/ApiTestBase.java" '^backend	full'
   expect "a debt service runs the debt ITs" "backend/src/main/java/com/budgetowl/debt/service/DebtService.java" \
     '^it	com\.budgetowl\.api\.DebtIT	' '^backend	full'

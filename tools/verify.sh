@@ -270,7 +270,8 @@ if [ -n "$BACKEND" ]; then
   elif [ "$MERGE" -eq 1 ]; then
     # CI's Backend job, given the unit job's output and every IT shard's in backend/target/shards/.
     run "every integration test class ran exactly once (tools/ci/shards.mjs check)" \
-      node tools/ci/shards.mjs check backend-it backend/target/shards/backend-it-*
+      node tools/ci/shards.mjs check backend-it --compiled backend/target/shards/unit/it-classes.txt \
+        backend/target/shards/backend-it-*
     run "coverage threshold over the unit tests and every shard (JaCoCo)" \
       jacoco_gate jacoco:merge@merge-shards jacoco:report jacoco:check
   else
@@ -278,6 +279,10 @@ if [ -n "$BACKEND" ]; then
 
     if [ "$PART" = checks ]; then
       run "compile + unit + architecture tests" mvn -q -f backend test
+      # For the Backend job: the ITs as javac built them, a list independent of the source walk
+      # that assigns the shards (tools/ci/shards.mjs check --compiled).
+      run "list the compiled integration test classes (tools/ci/shards.mjs compiled-its)" \
+        node tools/ci/shards.mjs compiled-its backend/target/test-classes backend/target/it-classes.txt
     elif ! docker info >/dev/null 2>&1; then
       # Without Docker the integration tests cannot run at all, and a coverage number taken
       # without them is meaningless rather than merely lower.
