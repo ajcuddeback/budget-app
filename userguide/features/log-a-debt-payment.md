@@ -71,6 +71,21 @@ keeps says _"Updated from your bank on"_ a date instead; see
 
 5. Change **Date paid** if it wasn't today.
 
+   If the debt has a bill and this date isn't near any of its due dates, such as a payment made
+   early, the window asks which payment it is, under **Date paid**:
+
+   ![Date paid set to 08/20/2026 in the Log a payment to Car loan window, and under it: Is this the Sep 5, 2026 payment?, with the buttons Yes and No, it's extra.](../images/log-a-debt-payment--is-this-the-payment.png)
+
+   - **Yes** — this is that date's payment. When your bank's payment for that bill comes in, the
+     debt isn't paid down a second time, and you aren't asked about it.
+   - **No, it's extra** — this is money on top of the regular payment. When your bank's payment for
+     that date comes in, it pays the debt down as well, and you aren't asked about it.
+   - If you leave both unselected, Needs you may ask about it when the bank's payment for that date
+     comes in: *"Was your payment on … the … payment?"*
+
+   A payment made more than about two months before a due date is never taken for that date's
+   payment. It counts as money on top.
+
 6. Choose the account the money left, in **Paid from**.
 
    ![The Paid from box circled, set to Not tracked here, with the note that nothing is recorded against that account.](../images/log-a-debt-payment--paid-from.png)
@@ -88,6 +103,12 @@ keeps says _"Updated from your bank on"_ a date instead; see
    to record the payment against the debt alone. The account is then only remembered, so that a
    real charge can be matched to this payment later.
 
+   If the debt has a bill, a payment taken out of an account also marks that bill paid for the
+   month, so you don't pay it twice from **Bills**. The window says which date: *This also marks
+   its bill paid for Aug 5, 2026.* When the bill is due more than once that month, such as a
+   weekly bill, choose the date this payment was for in **Which bill date did this pay?**, or leave
+   it on **None of them**.
+
 8. Add a **Note** if you want one.
 
    ![The Note box circled, with the split line underneath it and Record it and Cancel at the foot of the window.](../images/log-a-debt-payment--note.png)
@@ -99,7 +120,7 @@ keeps says _"Updated from your bank on"_ a date instead; see
    The banner gives you the same split you saw in step 4, and the balance now. The payment appears
    at the top of **Payment history**, on the **Payments** tab, and the balance on the page has
    already changed to match. If you took the payment out of an account, that account's balance
-   has gone down too.
+   has gone down too. If you remove the payment later, its bill goes back to unpaid.
 
 ## What you'll see
 
@@ -211,6 +232,21 @@ Check that **Take it out of** was ticked. It only appears once you've chosen an 
 **Paid from**; with **Not tracked here**, nothing is taken out. A payment recorded without it stays
 that way. To put it in your account, [record a transaction](record-a-transaction.md).
 
+**"It says Budget Owl already recorded $342.00 for this debt."**
+The bill was already marked paid for that date, by your bank, on **Budget** or in the check-in,
+and that paid the debt down. The message sits above **Record it**:
+
+![Budget Owl already recorded $342.00 for the Aug 5, 2026 payment, on Aug 5, 2026, when its bill was paid. Record this only if you made another payment. Under it, an unticked box, This is another payment.](../images/log-a-debt-payment--already-recorded.png)
+
+If it's the same payment, select **Cancel**: there's nothing more to record. If you really made
+another payment, tick **This is another payment**, then select **Record it**. Without the tick,
+nothing is recorded and the window says **Tick this to record a second payment this month.**
+
+**"I logged a payment on my card's debt and the card was paid too."**
+That's right. When a debt is held at a credit card and you take the payment out of an account, the
+money went into the card. Budget Owl records it as [Pay a card](pay-a-card.md) does: the card's
+purchases are paid oldest first, the debt goes down and its bill is marked paid.
+
 **"It won't let me delete a payment I took out of an account."**
 If your bank has matched or reconciled that payment's transaction, Budget Owl won't delete the
 payment from here. Delete the transaction from **Transactions** first, then delete the payment.
@@ -252,6 +288,8 @@ Your role is **Viewer**. You can read every payment, and an owner or member reco
 
 - [Record a payment your bank has already brought in](use-the-banks-row.md), if your bank is
   connected
+- [Keep a loan your bank can't sync](keep-a-loan-your-bank-cant-sync.md) — a mortgage or loan kept
+  by hand, end to end
 - [Confirm what you owe](confirm-what-you-owe.md)
 - [Add an old statement](add-an-old-statement.md) — push your history further back
 - [Pay a card](pay-a-card.md) — a card payment logs the debt payment for you

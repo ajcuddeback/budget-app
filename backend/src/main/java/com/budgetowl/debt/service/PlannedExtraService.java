@@ -11,6 +11,7 @@ import com.budgetowl.common.NotFoundException;
 import com.budgetowl.common.web.PageResponse;
 import com.budgetowl.debt.domain.Debt;
 import com.budgetowl.debt.domain.DebtPlannedExtra;
+import com.budgetowl.debt.persistence.CardPaymentExtraRepository;
 import com.budgetowl.debt.persistence.DebtPaymentRepository;
 import com.budgetowl.debt.persistence.DebtPlannedExtraRepository;
 import com.budgetowl.debt.persistence.DebtRepository;
@@ -71,6 +72,7 @@ public class PlannedExtraService {
     private final PlannedExtraLedger ledger;
     private final PayoffPlanService plans;
     private final DebtLocks locks;
+    private final CardPaymentExtraRepository cardPayments;
 
     public PlannedExtraService(
             MembershipService memberships,
@@ -80,7 +82,9 @@ public class PlannedExtraService {
             DebtBalanceService balances,
             PlannedExtraLedger ledger,
             PayoffPlanService plans,
-            DebtLocks locks) {
+            DebtLocks locks,
+            CardPaymentExtraRepository cardPayments) {
+        this.cardPayments = cardPayments;
         this.memberships = memberships;
         this.extras = extras;
         this.payments = payments;
@@ -210,7 +214,10 @@ public class PlannedExtraService {
             month = requireNotPast(changes.month());
             moves = !month.equals(row.month());
         }
-        long linked = payments.countLinkedToPlannedExtra(household.id(), row.id());
+        // Debt payments and card payments (#172) alike: either holds the row to its month and debt.
+        long linked =
+                payments.countLinkedToPlannedExtra(household.id(), row.id())
+                        + cardPayments.countLinkedToPlannedExtra(household.id(), row.id());
         if ((moves || retargets) && linked > 0) {
             throw hasPayments("has-payments");
         }
@@ -407,7 +414,8 @@ public class PlannedExtraService {
 
     private BigDecimal paidAgainst(UUID householdId, UUID id) {
         BigDecimal paid = payments.plannedExtraPaidExcept(householdId, id, new UUID(0L, 0L));
-        return paid == null ? BigDecimal.ZERO : paid;
+        BigDecimal cards = cardPayments.plannedExtraPaidExcept(householdId, id, new UUID(0L, 0L));
+        return (paid == null ? BigDecimal.ZERO : paid).add(cards == null ? BigDecimal.ZERO : cards);
     }
 
     private YearMonth currentMonth() {

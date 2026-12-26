@@ -47,7 +47,12 @@ public class BankMatchTokens {
     /** What a token says. */
     record Offer(UUID transactionId, long version) {}
 
-    String issue(UUID householdId, UUID transactionId, long version) {
+    /**
+     * A token for one row of {@code householdId} at {@code version}. The caller has read the row
+     * through the household (Needs you's "Was this a payment to {card}?", #176 G11, hands it to Pay
+     * a card); the token is only ever accepted back for that household, row and version.
+     */
+    public String issue(UUID householdId, UUID transactionId, long version) {
         ByteBuffer payload = ByteBuffer.allocate(PAYLOAD_BYTES);
         payload.putLong(householdId.getMostSignificantBits())
                 .putLong(householdId.getLeastSignificantBits())

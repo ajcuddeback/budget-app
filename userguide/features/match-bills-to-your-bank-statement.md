@@ -56,14 +56,21 @@ Budget Owl marks a bill paid only when all of these are true:
 When that happens, it's counted in one line on **Home**, with anything your bank matched on its
 own: *"Budget Owl matched 2 things from your bank"*.
 
+If the bill pays a loan, such as your mortgage or car loan, the loan's balance goes down by that
+payment too, just as if you had marked the bill paid with **Also record this against** ticked. If
+you already logged a payment on the loan for that bill date, the loan isn't paid down a second
+time. A loan your bank can't sync works this way too: see
+[Keep a loan your bank can't sync](keep-a-loan-your-bank-cant-sync.md).
+
 ![Home, with one line under the check-in: Budget Owl matched 2 things from your bank, and Review.](../images/match-bills-to-your-bank-statement--home-line.png)
 
 1. Select **Review**. **Needs you** opens, with what was matched under **Matched from your bank**.
 
    ![Matched from your bank on Needs you: Rent, $1,450.00 from Everyday Checking on Aug 3, and Cleaner, $40.00 on Aug 18, each with Undo.](../images/match-bills-to-your-bank-statement--review.png)
 
-2. If one is wrong, select **Undo** beside it. The bill goes back to unpaid, the transaction stays
-   where it is, and that payment is never matched again.
+2. If one is wrong, select **Undo** beside it. The bill goes back to unpaid, any loan payment it
+   logged is taken back, the transaction stays where it is, and that payment is never matched
+   again.
 
 3. To clear the line from Home, select **Hide** on it.
 
@@ -90,6 +97,15 @@ If a bill really costs more now, change its amount, or its **give or take**, in 
 If the bill pays a debt and that month has a planned extra, a payment above the usual amount is
 asked differently: *"Count the extra $108.00 toward August 2026's planned extra?"* See
 [Plan an extra payment](plan-an-extra-payment.md).
+
+If you logged a payment on the loan more than a few days before the due date, Budget Owl can't
+be sure it's the same payment as the bank's. It marks the bill paid, doesn't pay the loan down
+again, and asks:
+
+![Needs you asking Was your $342.00 payment on Jul 28, 2026 the Aug 5, 2026 payment for Car loan?, about Car payment, $342.00 from your bank on Aug 5, 2026, with Yes, that was it and No, this is another one.](../images/keep-a-loan-your-bank-cant-sync--needs-you-early.png)
+
+- **Yes, that was it** — they're the same payment. Nothing more is recorded.
+- **No, this is another one** — the bank's payment is logged on the loan too.
 
 ## On your phone
 

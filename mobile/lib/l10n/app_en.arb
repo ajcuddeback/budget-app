@@ -5039,6 +5039,10 @@
   "@billMatch_action_dontCount": {
     "description": "Web en.json \"billMatch.action.dontCount\"."
   },
+  "billMatch_action_dontCountCard": "No",
+  "@billMatch_action_dontCountCard": {
+    "description": "Web en.json \"billMatch.action.dontCountCard\"."
+  },
   "billMatch_action_markBill": "Mark {bill} paid",
   "@billMatch_action_markBill": {
     "description": "Web en.json \"billMatch.action.markBill\".",
@@ -5059,6 +5063,24 @@
   "billMatch_add": "Add another name",
   "@billMatch_add": {
     "description": "Web en.json \"billMatch.add\"."
+  },
+  "billMatch_ask_cardExtra": "{card}: {amount} from {account} on {date}.",
+  "@billMatch_ask_cardExtra": {
+    "description": "Web en.json \"billMatch.ask.cardExtra\".",
+    "placeholders": {
+      "card": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "account": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
   },
   "billMatch_ask_countExtra": "Count the extra {amount} toward {month}'s planned extra?",
   "@billMatch_ask_countExtra": {
@@ -5192,6 +5214,99 @@
     "description": "Web en.json \"billMatch.ask.twoDates\".",
     "placeholders": {
       "bill": {
+        "type": "String"
+      }
+    }
+  },
+  "billMatch_cardPayment_detail": "{payee}: {amount} from {account} on {date}.",
+  "@billMatch_cardPayment_detail": {
+    "description": "Web en.json \"billMatch.cardPayment.detail\".",
+    "placeholders": {
+      "payee": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "account": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "billMatch_cardPayment_no": "No",
+  "@billMatch_cardPayment_no": {
+    "description": "Web en.json \"billMatch.cardPayment.no\"."
+  },
+  "billMatch_cardPayment_titleMany": "Was this a card payment?",
+  "@billMatch_cardPayment_titleMany": {
+    "description": "Web en.json \"billMatch.cardPayment.titleMany\"."
+  },
+  "billMatch_cardPayment_titleOne": "Was this a payment to {card}?",
+  "@billMatch_cardPayment_titleOne": {
+    "description": "Web en.json \"billMatch.cardPayment.titleOne\".",
+    "placeholders": {
+      "card": {
+        "type": "String"
+      }
+    }
+  },
+  "billMatch_cardPayment_which": "Which card it paid",
+  "@billMatch_cardPayment_which": {
+    "description": "Web en.json \"billMatch.cardPayment.which\"."
+  },
+  "billMatch_cardPayment_yesMany": "Yes, choose the card",
+  "@billMatch_cardPayment_yesMany": {
+    "description": "Web en.json \"billMatch.cardPayment.yesMany\"."
+  },
+  "billMatch_cardPayment_yesOne": "Yes, it paid {card}",
+  "@billMatch_cardPayment_yesOne": {
+    "description": "Web en.json \"billMatch.cardPayment.yesOne\".",
+    "placeholders": {
+      "card": {
+        "type": "String"
+      }
+    }
+  },
+  "billMatch_claim_another": "No, this is another one",
+  "@billMatch_claim_another": {
+    "description": "Web en.json \"billMatch.claim.another\"."
+  },
+  "billMatch_claim_detail": "{bill}: {amount} from your bank on {date}.",
+  "@billMatch_claim_detail": {
+    "description": "Web en.json \"billMatch.claim.detail\".",
+    "placeholders": {
+      "bill": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "billMatch_claim_same": "Yes, that was it",
+  "@billMatch_claim_same": {
+    "description": "Web en.json \"billMatch.claim.same\"."
+  },
+  "billMatch_claim_title": "Was your {amount} payment on {date} the {due} payment for {debt}?",
+  "@billMatch_claim_title": {
+    "description": "Web en.json \"billMatch.claim.title\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      },
+      "due": {
+        "type": "String"
+      },
+      "debt": {
         "type": "String"
       }
     }
@@ -7578,6 +7693,22 @@
   "@card_chooseAccount": {
     "description": "Web en.json \"card.chooseAccount\"."
   },
+  "card_countsExtra": "{partValue} counts toward {month}'s planned extra",
+  "@card_countsExtra": {
+    "description": "Web en.json \"card.countsExtra\".",
+    "placeholders": {
+      "partValue": {
+        "type": "String"
+      },
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "card_countsExtraHint": "A planning figure: no money moves.",
+  "@card_countsExtraHint": {
+    "description": "Web en.json \"card.countsExtraHint\"."
+  },
   "card_dayOfMonth": "Day {day} of the month",
   "@card_dayOfMonth": {
     "description": "Web en.json \"card.dayOfMonth\".",
@@ -7890,6 +8021,23 @@
       }
     }
   },
+  "card_stopCounting": "Stop counting this",
+  "@card_stopCounting": {
+    "description": "Web en.json \"card.stopCounting\"."
+  },
+  "card_stopCountingFor": "Stop counting the {date} payment toward the planned extra",
+  "@card_stopCountingFor": {
+    "description": "Web en.json \"card.stopCountingFor\".",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "card_stoppedCounting": "It no longer counts toward the planned extra. Nothing moved.",
+  "@card_stoppedCounting": {
+    "description": "Web en.json \"card.stoppedCounting\"."
+  },
   "card_undo": "Undo",
   "@card_undo": {
     "description": "Web en.json \"card.undo\"."
@@ -7998,6 +8146,18 @@
   "cardPay_counted": "Counted in your debt plan.",
   "@cardPay_counted": {
     "description": "Web en.json \"cardPay.counted\"."
+  },
+  "cardPay_countedExtra": "{partValue} counts toward {month}'s planned extra.",
+  "@cardPay_countedExtra": {
+    "description": "Web en.json \"cardPay.countedExtra\".",
+    "placeholders": {
+      "partValue": {
+        "type": "String"
+      },
+      "month": {
+        "type": "String"
+      }
+    }
   },
   "cardPay_debtNotUpdated_conflict": "Your debt plan wasn't updated: that debt has as many payments as it can hold.",
   "@cardPay_debtNotUpdated_conflict": {
@@ -11075,7 +11235,7 @@
   "@debt_field_account": {
     "description": "Web en.json \"debt.field.account\"."
   },
-  "debt_field_accountHint": "Optional. A debt tracked by hand is fine.",
+  "debt_field_accountHint": "Only for a debt on a credit card. Leave a loan or mortgage empty.",
   "@debt_field_accountHint": {
     "description": "Web en.json \"debt.field.accountHint\"."
   },
@@ -11980,6 +12140,31 @@
   "@debt_payment_amountHint": {
     "description": "Web en.json \"debt.payment.amountHint\"."
   },
+  "debt_payment_anotherPayment": "This is another payment",
+  "@debt_payment_anotherPayment": {
+    "description": "Web en.json \"debt.payment.anotherPayment\"."
+  },
+  "debt_payment_anotherPaymentRequired": "Tick this to record a second payment this month.",
+  "@debt_payment_anotherPaymentRequired": {
+    "description": "Web en.json \"debt.payment.anotherPaymentRequired\"."
+  },
+  "debt_payment_billAnswered": "This also marks its bill paid for {date}.",
+  "@debt_payment_billAnswered": {
+    "description": "Web en.json \"debt.payment.billAnswered\".",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "debt_payment_billDate": "Which bill date did this pay?",
+  "@debt_payment_billDate": {
+    "description": "Web en.json \"debt.payment.billDate\"."
+  },
+  "debt_payment_billDateNone": "None of them",
+  "@debt_payment_billDateNone": {
+    "description": "Web en.json \"debt.payment.billDateNone\"."
+  },
   "debt_payment_carriesMonthInterest": "Includes {month}'s interest of {interest}, charged on the month's first payment.",
   "@debt_payment_carriesMonthInterest": {
     "description": "Web en.json \"debt.payment.carriesMonthInterest\".",
@@ -12021,6 +12206,23 @@
   "@debt_payment_extraPartHint": {
     "description": "Web en.json \"debt.payment.extraPartHint\"."
   },
+  "debt_payment_isThatPayment": "Is this the {date} payment?",
+  "@debt_payment_isThatPayment": {
+    "description": "Web en.json \"debt.payment.isThatPayment\".",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "debt_payment_isThatPaymentNo": "No, it's extra",
+  "@debt_payment_isThatPaymentNo": {
+    "description": "Web en.json \"debt.payment.isThatPaymentNo\"."
+  },
+  "debt_payment_isThatPaymentYes": "Yes",
+  "@debt_payment_isThatPaymentYes": {
+    "description": "Web en.json \"debt.payment.isThatPaymentYes\"."
+  },
   "debt_payment_lede": "Prefilled with what your plan puts here. Change it if you paid something else.",
   "@debt_payment_lede": {
     "description": "Web en.json \"debt.payment.lede\"."
@@ -12041,6 +12243,33 @@
   "debt_payment_note": "Note",
   "@debt_payment_note": {
     "description": "Web en.json \"debt.payment.note\"."
+  },
+  "debt_payment_paidByItsBill": "Budget Owl already recorded {amount} for this debt on {date}, when its bill was paid. Record this only if you made another payment.",
+  "@debt_payment_paidByItsBill": {
+    "description": "Web en.json \"debt.payment.paidByItsBill\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "debt_payment_paidByItsBillFor": "Budget Owl already recorded {amount} for the {due} payment, on {date}, when its bill was paid. Record this only if you made another payment.",
+  "@debt_payment_paidByItsBillFor": {
+    "description": "Web en.json \"debt.payment.paidByItsBillFor\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "due": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
   },
   "debt_payment_paidDate": "Date paid",
   "@debt_payment_paidDate": {
@@ -13620,6 +13849,10 @@
   "@error_current_password_incorrect": {
     "description": "Web en.json \"error.current-password-incorrect\"."
   },
+  "error_debt_already_paid_this_month": "This debt's bill already recorded the payment for that date. Record it again only if you made another payment.",
+  "@error_debt_already_paid_this_month": {
+    "description": "Web en.json \"error.debt-already-paid-this-month\"."
+  },
   "error_debt_balance_from_account": "A card's balance comes from its transactions. Pay or log interest on the card's page.",
   "@error_debt_balance_from_account": {
     "description": "Web en.json \"error.debt-balance-from-account\"."
@@ -14188,6 +14421,10 @@
   "@error_transaction_already_planned_check_in": {
     "description": "Web en.json \"error.transaction-already-planned.check-in\"."
   },
+  "error_transaction_counts_toward_a_planned_extra": "This counts toward a planned extra, so it stays in its month. Change its date on the debt.",
+  "@error_transaction_counts_toward_a_planned_extra": {
+    "description": "Web en.json \"error.transaction-counts-toward-a-planned-extra\"."
+  },
   "error_transaction_pays_a_debt": "This paid toward a debt. Remove that payment first to change the amount or month.",
   "@error_transaction_pays_a_debt": {
     "description": "Web en.json \"error.transaction-pays-a-debt\"."
@@ -14304,6 +14541,10 @@
   "@error_validation_failed_one_or_the_other": {
     "description": "Web en.json \"error.validation-failed.one-or-the-other\"."
   },
+  "error_validation_failed_only_a_card_holds_a_debt": "Only a credit card can hold a debt. Leave a loan or mortgage empty.",
+  "@error_validation_failed_only_a_card_holds_a_debt": {
+    "description": "Web en.json \"error.validation-failed.only-a-card-holds-a-debt\"."
+  },
   "error_validation_failed_paid_from_the_card": "A bill can't be paid from the card it pays. Choose another account.",
   "@error_validation_failed_paid_from_the_card": {
     "description": "Web en.json \"error.validation-failed.paid-from-the-card\"."
@@ -14311,6 +14552,10 @@
   "error_validation_failed_pay_the_card": "This bill pays a credit card. Use Pay a card on the Transactions page.",
   "@error_validation_failed_pay_the_card": {
     "description": "Web en.json \"error.validation-failed.pay-the-card\"."
+  },
+  "error_validation_failed_plan_row_direction": "This pays a bill, a debt or a paycheck, so it stays money out or in. Undo it there first.",
+  "@error_validation_failed_plan_row_direction": {
+    "description": "Web en.json \"error.validation-failed.plan-row-direction\"."
   },
   "error_validation_failed_same_account": "A card can't be paid from itself.",
   "@error_validation_failed_same_account": {
@@ -21691,6 +21936,15 @@
     "description": "Web en.json \"transactions.amountHint\".",
     "placeholders": {
       "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "transactions_amountLockedByDebt": "A payment on {debt} counts this. Change the amount on {debt}.",
+  "@transactions_amountLockedByDebt": {
+    "description": "Web en.json \"transactions.amountLockedByDebt\".",
+    "placeholders": {
+      "debt": {
         "type": "String"
       }
     }

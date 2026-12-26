@@ -16,6 +16,7 @@ import 'package:budget_owl/features/bills/presentation/sheet_write.dart';
 import 'package:budget_owl/features/bills/presentation/use_transaction_sheet.dart';
 import 'package:budget_owl/features/transactions/data/plan_link_repository.dart';
 import 'package:budget_owl/features/transactions/domain/plan_link.dart';
+import 'package:budget_owl/shared/debt_box.dart';
 import 'package:budget_owl/shared/figures.dart';
 import 'package:budget_owl/shared/widgets/plan_widgets.dart';
 import 'package:budget_owl/shared/widgets/status.dart';
@@ -68,7 +69,10 @@ class _MarkPaidSheetState extends ConsumerState<MarkPaidSheet> with SheetWrite {
   bool? _debtChoice;
   bool get _recordDebt =>
       _debtChoice ??
-      (_linking ? _found?.existingPayment == null : widget.bill.existingPayment == null);
+      debtBoxTicked(
+        offered: true,
+        loggedThisMonth: _linking ? _found?.existingPayment : widget.bill.existingPayment,
+      );
   late final BankRows _bank = BankRows.of(ref, () => mounted ? setState(() {}) : null);
 
   late RecordedCandidates? _found = widget.candidates;

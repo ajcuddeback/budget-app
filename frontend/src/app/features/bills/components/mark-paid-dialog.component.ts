@@ -1,3 +1,4 @@
+import { debtBoxTicked } from '../../../core/debt-box';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -162,7 +163,7 @@ export class MarkPaidDialogComponent {
     effect(() => {
       const logged = this.debtLogged();
       untracked(() => {
-        this.form.controls.recordDebt.reset(!logged, { emitEvent: false });
+        this.form.controls.recordDebt.reset(debtBoxTicked(true, logged), { emitEvent: false });
         this.syncDebtBox();
       });
     });

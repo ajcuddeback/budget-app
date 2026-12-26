@@ -1,0 +1,99 @@
+# ADR-0086: Money that moves, everything follows
+
+- **Status:** Accepted
+- **Date:** 2026-12-26
+- **Deciders:** Repository owner (issue #176), implemented for 0.8.1
+- **Amends:** [ADR-0083](0083-a-bill-is-matched-by-its-statement-name-the-amount-only-decides-auto-vs-flag.md)
+  and [bills-and-income.md](../features/bills-and-income.md), where a bill marked paid by its
+  statement name "never records a debt payment"; [ADR-0045](0045-every-real-movement-is-a-transaction-and-plan-items-link-to-it.md)
+  is unchanged and is what this enforces
+
+## Context
+
+An audit of every way money moves against everything that should notice it (#176) found twelve
+gaps of one shape: money moved and something did not follow. A bill marked paid by its statement
+name left the mortgage where it was; a row a bill recorded, edited in Transactions, moved the
+account and not the bill or the debt; *Log a payment* left the bill due, so paying it from Bills
+took the money out twice; a loan "held at" checking vanished from net worth; the check-in's debt
+box started unticked where Bills ticks it.
+
+The cause was structural. Each consequence was wired into each entry point by hand, ownership was
+followed from the plan item to the row but not back, the same choice had different defaults on
+different screens, and nothing listed what a new path had to do. The two caches were sound because
+they hang off one flush hook that no path can forget.
+
+## Decision
+
+1. **Every consumer of a money movement is stated, and tested.** `MoneyMovementMatrixIT` runs every
+   way money moves on one rich household and states, for each of fourteen consumers (accounts,
+   debts, planned extras, bills, paychecks, goals, envelopes, Budget left, the Planner, the debt
+   plan history, net worth, Reports, the check-in, Needs you), what it must show, `unchanged()`
+   included, then that undo puts every one back, the very payments and bill dates included.
+   `MoneyMovementCoverageTest` fails the build when a `@Transactional` entry or an automation that
+   reaches a money write, following calls across classes, is not named: by a row, by the IT that
+   states its consumers, or in the short, reasoned list of writes that move no money. The writes are
+   the ledger, transfers, debt payments and debts with their anchors, bill occurrences, paychecks
+   received, goal contributions, envelope entries, the import ledger's bulk writes, the feed move,
+   the card's payments, allocations and planned-extra counts, planned extras, and the money
+   entities a flush writes (debts, goal contributions and envelope entries among them). A path is
+   any writing `@Transactional` entry, any listener, **any method that opens a transaction by hand
+   (`TransactionTemplate`) and any scheduled job**, and what a lambda in it calls is followed (the
+   security review of phase 2, F2). An IT named for a write must exist and claim it
+   (`@CoversMoneyWrites`), so the list cannot name a test that does not cover it.
+2. **A bill marked paid automatically pays down the debt behind it when that is certain.** One rule
+   decides it (`PlanLinkDebts.paidAutomatically`): an installment debt in the plan, in the base
+   currency, kept by hand (not a card), a date that was due, no payment answering it, and nothing
+   logged on that debt that month. The statement-name matcher, the charge rules and Needs you's
+   *Mark paid* go through one place (`AutomaticBillPayment`). Otherwise only the bill is marked, as
+   before, and the person decides.
+3. **Ownership follows in both directions.** An edit of a row in Transactions is published to
+   whatever it pays (`LedgerRowChange.Amended`), as envelope entries and investment moves already
+   were: the bill date, the debt payment, the paycheck and a goal withdrawal follow the row. What
+   cannot follow is refused with a plain reason and where to change it.
+4. **A payment logged on a debt answers its bill.** When it moves money, the bill's date in its
+   month is marked paid by the payment's row; with two dates due, the person is asked which.
+5. **One default per choice, per client.** Whether the debt box starts ticked is one function on
+   each client, used by every place a bill can be marked paid.
+6. **A debt held anywhere but a card is still owed.** Net worth counts a card's balance in place
+   of a debt held at it, and counts every other debt whatever it is held at (a read-time rule, no
+   migration). The current clients offer cards only. The API accepts any of the household's
+   accounts, because the API only grows and an older phone lists them all (security review of
+   phase 1, L4). A debt that reads its balance from its account is carried by that account whatever
+   its type says now (L5).
+7. **A debt is paid down once for one payment** (security review of phase 1, M1 to M3). Logging a
+   payment by hand in a month the debt's bill already paid it down is refused with `409
+   debt-already-paid-this-month` until the person says it is another payment
+   (`confirmSecondPayment`), and both clients say so first, from the preview's `paidByItsBill`.
+   Every automatic decision to pay a debt down is taken again under the debt's lock. A payment a
+   person logged that marked its bill (`debt_payments.marked_its_bill`, V93) is theirs: un-paying the
+   bill leaves it, and deleting it returns the bill to due.
+8. **Which bill date a payment pays is one rule, in the matcher's own window** (the review of
+   84ae9df9). `BillClaims` resolves it for every caller with `StatementMatch`'s constants (a due
+   date up to ten days before the payment, five after), never a mirror or a copy of them. An
+   automatic mark that holds a pay-down back for a hand payment says so on the date (V95): Needs
+   you asks about it however old it is, and deleting or un-claiming that hand payment records the
+   bank's payment when nothing else may be it. A payment the person calls extra (V96) claims no
+   date.
+
+Automatic only when certain; otherwise one plain question in the one *Needs you*. Every automatic
+step is undoable, and undo removes only what it recorded (ADR-0045).
+
+## Alternatives considered
+
+| Option | Why not |
+|---|---|
+| Patch each gap where it was found | The next path forgets the list again; the matrix and the guard are what stop the class |
+| Refuse every edit of a recorded row | Safe, but the owner fixes a typo in Transactions; following is what a person expects |
+| Always log the debt payment on an automatic mark | Pays twice when the person already logged it on the debt's page that month |
+| Migrate debts held at checking to no account | Rewrites what a person entered; counting them again is the fix and needs no write |
+| Store each payment's resolved bill date, with a unique index of one claim per debt and date | Considered in the review of 84ae9df9 and not taken for 0.8.1: an existing install's payments would need their dates backfilled by the bills' recurrence rules (Java, not SQL), every path that moves a payment's date would have to re-resolve it, and a refused insert would roll back a whole bank import instead of asking. The one resolver and the held-date flag close the findings; revisit if a further double pay-down is found |
+
+## Consequences
+
+**Good:** the owner's by-hand mortgage works from Bills, the debt page, Transactions and the
+check-in alike, and an automatic mark moves the debt it pays. A new money path cannot ship without
+its consumers written down.
+
+**Bad / costs:** the matrix builds a household per row (about three minutes for the table). A month
+whose only payment is an extra still counts as paid in the estimate. Card paths (#176 phase 2,
+#172) are stated as they behave today and still have gaps.

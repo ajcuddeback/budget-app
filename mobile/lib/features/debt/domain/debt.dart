@@ -848,6 +848,9 @@ final class PaymentPreview {
     required this.balanceAfter,
     this.monthInterest,
     this.interestMonth,
+    this.billDatesDue = const [],
+    this.paidByItsBill,
+    this.possibleDueDate,
   });
 
   factory PaymentPreview.fromJson(JsonMap json) => PaymentPreview(
@@ -857,7 +860,40 @@ final class PaymentPreview {
     balanceAfter: json.amount('balanceAfter'),
     monthInterest: json.stringOrNull('monthInterest'),
     interestMonth: json.monthOrNull('interestMonth'),
+    billDatesDue: json['billDatesDue'] == null
+        ? const []
+        : [for (final day in json.strings('billDatesDue')) CalendarDate.parse(day)],
+    // Absent from a server a release behind (#176).
+    possibleDueDate: switch (json.stringOrNull('possibleDueDate')) {
+      final String due => CalendarDate.parse(due),
+      null => null,
+    },
+    paidByItsBill: switch (json.objectOrNull('paidByItsBill')) {
+      final JsonMap paid => PaidByItsBill(
+        amount: paid.amount('amount'),
+        paidDate: CalendarDate.parse(paid.string('paidDate')),
+        // Absent from a server a release behind.
+        dueDate: switch (paid.stringOrNull('dueDate')) {
+          final String due => CalendarDate.parse(due),
+          null => null,
+        },
+      ),
+      null => null,
+    },
   );
+
+  /// What the debt's bill already recorded in the payment's month (#176): the sheet says so, and
+  /// sends `confirmSecondPayment` only when the person says this is another payment. Null when
+  /// there is none, and from an older server.
+  final PaidByItsBill? paidByItsBill;
+
+  /// The debt's bill dates still due in the payment's month (#176): one is answered by a payment
+  /// that moves money; with more, the sheet asks which. Empty from an older server.
+  final List<CalendarDate> billDatesDue;
+
+  /// The next bill date this payment may pay when it is near none (#176): the sheet asks "Is this
+  /// the {date} payment?", and Yes sends it as `billDueDate`. Null otherwise.
+  final CalendarDate? possibleDueDate;
 
   final String currency;
   final String interest;
@@ -874,6 +910,17 @@ final class PaymentPreview {
   final String? interestMonth;
 
   Money money(String wire) => Money.fromWire(wire, currency);
+}
+
+/// A payment a debt's bill already recorded in a month (#176).
+final class PaidByItsBill {
+  const PaidByItsBill({required this.amount, required this.paidDate, this.dueDate});
+
+  final String amount;
+  final CalendarDate paidDate;
+
+  /// The bill date it paid (#176): the sheet names it. Null from an older server.
+  final CalendarDate? dueDate;
 }
 
 /// One debt's place in the ladder, and what the plan allocates it.

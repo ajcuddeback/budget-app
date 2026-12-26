@@ -709,7 +709,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       } ],
       "total" : "15.9900",
       "outstanding" : "15.9900",
@@ -786,7 +787,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       } ],
       "total" : "15.9900",
       "outstanding" : "15.9900",
@@ -966,7 +968,8 @@
         "utilization" : "0.0637",
         "level" : "NONE",
         "levelPercent" : null
-      }
+      },
+      "paysDebtId" : null
     }
   }, {
     "state" : "card",
@@ -1031,7 +1034,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       } ],
       "total" : "15.9900",
       "outstanding" : "15.9900",
@@ -1749,7 +1753,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       } ],
       "total" : "15.9900",
       "outstanding" : "15.9900",
@@ -1826,7 +1831,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       } ],
       "total" : "15.9900",
       "outstanding" : "15.9900",
@@ -2006,7 +2012,8 @@
         "utilization" : "0.0637",
         "level" : "NONE",
         "levelPercent" : null
-      }
+      },
+      "paysDebtId" : null
     }
   }, {
     "state" : "card-viewer",
@@ -2071,7 +2078,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       } ],
       "total" : "15.9900",
       "outstanding" : "15.9900",
@@ -2886,7 +2894,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       } ],
       "total" : "15.9900",
       "outstanding" : "15.9900",
@@ -2963,7 +2972,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       } ],
       "total" : "15.9900",
       "outstanding" : "15.9900",
@@ -3143,7 +3153,8 @@
         "utilization" : "0.0637",
         "level" : "HIGH",
         "levelPercent" : 5
-      }
+      },
+      "paysDebtId" : null
     }
   }, {
     "state" : "card-thresholds",
@@ -3208,7 +3219,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       } ],
       "total" : "15.9900",
       "outstanding" : "15.9900",
@@ -4034,7 +4046,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       } ],
       "total" : "15.9900",
       "outstanding" : "15.9900",
@@ -4111,7 +4124,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       } ],
       "total" : "15.9900",
       "outstanding" : "15.9900",
@@ -4278,7 +4292,8 @@
         "fromAccountId" : "acc-everyday-checking",
         "fromAccountName" : "Everyday Checking",
         "itemsPaid" : 2,
-        "groupId" : null
+        "groupId" : null,
+        "plannedExtra" : null
       } ],
       "debtId" : null,
       "paidThisMonth" : "80.0000",
@@ -4293,7 +4308,8 @@
         "utilization" : "0.0477",
         "level" : "NONE",
         "levelPercent" : null
-      }
+      },
+      "paysDebtId" : null
     }
   }, {
     "state" : "card-paid",
@@ -4358,7 +4374,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       } ],
       "total" : "15.9900",
       "outstanding" : "15.9900",
@@ -5243,7 +5260,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       } ],
       "total" : "15.9900",
       "outstanding" : "15.9900",
@@ -5320,7 +5338,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       } ],
       "total" : "15.9900",
       "outstanding" : "15.9900",
@@ -5495,7 +5514,8 @@
         "fromAccountId" : "acc-everyday-checking",
         "fromAccountName" : "Everyday Checking",
         "itemsPaid" : 2,
-        "groupId" : null
+        "groupId" : null,
+        "plannedExtra" : null
       } ],
       "debtId" : null,
       "paidThisMonth" : "80.0000",
@@ -5510,7 +5530,8 @@
         "utilization" : "0.0487",
         "level" : "NONE",
         "levelPercent" : null
-      }
+      },
+      "paysDebtId" : null
     }
   }, {
     "state" : "card-interest",
@@ -5575,7 +5596,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       } ],
       "total" : "15.9900",
       "outstanding" : "15.9900",
@@ -6705,7 +6727,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       } ],
       "total" : "15.9900",
       "outstanding" : "15.9900",
@@ -6782,7 +6805,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       } ],
       "total" : "15.9900",
       "outstanding" : "15.9900",
@@ -7305,7 +7329,8 @@
         "fromAccountId" : "acc-everyday-checking",
         "fromAccountName" : "Everyday Checking",
         "itemsPaid" : 2,
-        "groupId" : null
+        "groupId" : null,
+        "plannedExtra" : null
       } ],
       "debtId" : "deb-travel-card",
       "paidThisMonth" : "80.0000",
@@ -7320,7 +7345,8 @@
         "utilization" : "0.0487",
         "level" : "NONE",
         "levelPercent" : null
-      }
+      },
+      "paysDebtId" : "deb-travel-card"
     }
   }, {
     "state" : "card-in-plan",
@@ -7385,7 +7411,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       } ],
       "total" : "15.9900",
       "outstanding" : "15.9900",
@@ -8170,7 +8197,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       } ],
       "total" : "15.9900",
       "outstanding" : "15.9900",
@@ -8247,7 +8275,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       } ],
       "total" : "15.9900",
       "outstanding" : "15.9900",
@@ -8831,7 +8860,8 @@
         "utilization" : "0.0647",
         "level" : "NONE",
         "levelPercent" : null
-      }
+      },
+      "paysDebtId" : "deb-travel-card"
     }
   }, {
     "state" : "card-undone",
@@ -8896,7 +8926,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       } ],
       "total" : "15.9900",
       "outstanding" : "15.9900",

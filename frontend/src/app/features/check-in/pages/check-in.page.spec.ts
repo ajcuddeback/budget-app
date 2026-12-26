@@ -778,6 +778,33 @@ describe('CheckInPage', () => {
 
     const sent = (): unknown[] => service.answer.mock.calls.map((call) => [call[1], call[2]]);
 
+    it('leaves the debt box unticked when a payment is already logged that month (#176)', async () => {
+      const logged: Week = {
+        ...FULL,
+        steps: FULL.steps.map((step) => ({
+          ...step,
+          items: step.items.map((item) =>
+            item.debtPrompt
+              ? {
+                  ...item,
+                  debtPrompt: {
+                    ...item.debtPrompt,
+                    existingPayment: { amount: usd('25.0000'), date: '2026-08-10' },
+                  },
+                }
+              : item,
+          ),
+        })),
+      };
+      const fixture = await render({ week: logged, accounts: [CHECKING] });
+
+      const prompt = root(fixture).querySelector<HTMLInputElement>(
+        `#item-bill-b-store-2026-08-19 input[type="checkbox"]`,
+      );
+
+      expect(prompt?.checked).toBe(false);
+    });
+
     it('sends each answer in exactly the shape its kind takes', async () => {
       const fixture = await render({ week: FULL, accounts: [CHECKING] });
       service.answer.mockReturnValue(of(FULL));
@@ -785,11 +812,11 @@ describe('CheckInPage', () => {
 
       buttonNamed(page, 'Yes, prepaid').click();
       await settle(fixture);
+      // The debt box starts ticked for a debt's bill, as Bills ticks it (#176): nothing to click.
       const prompt = page.querySelector<HTMLInputElement>(
         `#item-bill-b-store-2026-08-19 input[type="checkbox"]`,
       );
-      prompt?.click();
-      await settle(fixture);
+      expect(prompt?.checked).toBe(true);
       buttonNamed(page, 'Mark paid').click();
       await settle(fixture);
       // Money moved, so it says how: from an account, never a bare tick.
@@ -881,7 +908,7 @@ describe('CheckInPage', () => {
 
         expect(service.answer).toHaveBeenCalledWith('2026-W34', 'bill.b-store.2026-08-19', {
           choice: 'MARK_PAID',
-          recordDebtPayment: false,
+          recordDebtPayment: true,
           transactionId: 'tx9',
           requireTransaction: true,
         });

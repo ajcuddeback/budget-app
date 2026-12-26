@@ -51,6 +51,13 @@ If you correct the balance yourself, the next sync replaces it with the bank's f
 Go to **Banks**, select **Link accounts**, and set **Use it as** to **Don't sync** for the loan. The debt stays,
 with every balance recorded so far, and you keep its balance up to date yourself from then on.
 
+## Accounts your bank can't sync
+
+Not every loan shows up in SimpleFIN. Many mortgages don't. If yours isn't offered here, keep it
+by hand: the debt, its bill and its payments still work fully, and each payment moves your
+checking account, the loan and the bill together. See
+[Keep a loan your bank can't sync](keep-a-loan-your-bank-cant-sync.md).
+
 ## Things that can go wrong
 
 **"The bank didn't send this loan's balance last time."**

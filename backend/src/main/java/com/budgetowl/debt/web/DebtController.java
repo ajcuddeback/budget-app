@@ -1,6 +1,7 @@
 package com.budgetowl.debt.web;
 
 import com.budgetowl.auth.service.TransportAuthentication;
+import com.budgetowl.card.service.CardHeldDebtPayments;
 import com.budgetowl.common.DeclinedBankRows;
 import com.budgetowl.debt.service.BalanceConfirmation;
 import com.budgetowl.debt.service.DebtChanges;
@@ -65,8 +66,11 @@ public class DebtController {
 
     private final DebtService debts;
     private final DebtPaymentService payments;
+    private final CardHeldDebtPayments heldAtACard;
 
-    public DebtController(DebtService debts, DebtPaymentService payments) {
+    public DebtController(
+            DebtService debts, DebtPaymentService payments, CardHeldDebtPayments heldAtACard) {
+        this.heldAtACard = heldAtACard;
         this.debts = debts;
         this.payments = payments;
     }
@@ -241,7 +245,10 @@ public class DebtController {
             @PathVariable UUID id,
             @Valid @RequestBody PreviewPaymentRequest body) {
         return PaymentPreviewResponse.of(
-                payments.preview(caller.userId(), id, body.amount(), body.paidDate()));
+                payments.preview(caller.userId(), id, body.amount(), body.paidDate()),
+                payments.billDatesDue(caller.userId(), id, body.paidDate()),
+                payments.paidByItsBill(caller.userId(), id, body.paidDate()).orElse(null),
+                payments.possibleDueDate(caller.userId(), id, body.paidDate()).orElse(null));
     }
 
     /**
@@ -261,7 +268,7 @@ public class DebtController {
         DeclinedBankRows.declare(body.bankRowsDeclined());
         PaymentResponse logged =
                 PaymentResponse.of(
-                        payments.log(
+                        heldAtACard.log(
                                 caller.userId(),
                                 id,
                                 new NewDebtPayment(
@@ -274,9 +281,25 @@ public class DebtController {
                                         body.plannedExtraId(),
                                         body.plannedExtraPart(),
                                         body.recordTransaction(),
-                                        body.bankMatchToken())));
+                                        body.bankMatchToken(),
+                                        body.billDueDate(),
+                                        body.confirmSecondPayment(),
+                                        body.extraPayment())));
         return ResponseEntity.created(URI.create("/api/debts/" + id + "/payments/" + logged.id()))
                 .body(logged);
+    }
+
+    /**
+     * Takes back "Yes, that was it" (#176): the payment no longer says which bill date it pays, and
+     * the date is derived again. Nothing moves, unless the bank's row on that date was held back
+     * for this payment and nothing else may be it: then the bank's payment is recorded on the debt,
+     * as its automatic mark would have. {@code 409 conflict} when it says none.
+     */
+    @DeleteMapping("/{id}/payments/{paymentId}/claim")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void unclaim(
+            TransportAuthentication caller, @PathVariable UUID id, @PathVariable UUID paymentId) {
+        payments.unclaimBillDate(caller.userId(), id, paymentId);
     }
 
     /**
@@ -307,7 +330,9 @@ public class DebtController {
 
     /**
      * Removes a payment. The balance moves back; a transaction the payment recorded goes with it,
-     * and one it was merely linked to is left alone.
+     * and one it was merely linked to is left alone. A payment logged by hand that the bank's row
+     * on its bill date was held back for leaves that row recorded on the debt when nothing else may
+     * be it, or asked about in Needs you (#176).
      */
     @DeleteMapping("/{id}/payments/{paymentId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)

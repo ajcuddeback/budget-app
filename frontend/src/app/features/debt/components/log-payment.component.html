@@ -104,6 +104,33 @@
         "
       />
       <app-field-error [control]="form.controls.paidDate" errorId="payment-date-error" />
+      @if (possibleDue(); as due) {
+        <div class="cluster possible-due" role="group" aria-labelledby="payment-possible-due">
+          <span id="payment-possible-due" class="field-hint">
+            {{ 'debt.payment.isThatPayment' | t: { date: due | dateOnly } }}
+          </span>
+          <button
+            type="button"
+            class="btn btn-small"
+            [class.btn-primary]="isThatPayment() === true"
+            [class.btn-secondary]="isThatPayment() !== true"
+            [attr.aria-pressed]="isThatPayment() === true"
+            (click)="isThatPayment.set(true)"
+          >
+            {{ 'debt.payment.isThatPaymentYes' | t }}
+          </button>
+          <button
+            type="button"
+            class="btn btn-small"
+            [class.btn-primary]="isThatPayment() === false"
+            [class.btn-secondary]="isThatPayment() !== false"
+            [attr.aria-pressed]="isThatPayment() === false"
+            (click)="isThatPayment.set(false)"
+          >
+            {{ 'debt.payment.isThatPaymentNo' | t }}
+          </button>
+        </div>
+      }
     </div>
 
     <!-- The planned extra for this payment's month, if the debt has one unpaid (#68). Optional:
@@ -190,6 +217,24 @@
       </div>
     }
 
+    <!-- A payment that moves money also answers the debt's bill that month (#176): said when there
+         is one date to answer, asked when there are two. -->
+    @if (billDates().length === 1) {
+      <p class="field-hint">
+        {{ 'debt.payment.billAnswered' | t: { date: billDates()[0] | dateOnly } }}
+      </p>
+    } @else if (billDates().length > 1) {
+      <div class="field">
+        <label for="payment-bill-date">{{ 'debt.payment.billDate' | t }}</label>
+        <select id="payment-bill-date" class="input" formControlName="billDueDate">
+          <option value="">{{ 'debt.payment.billDateNone' | t }}</option>
+          @for (date of billDates(); track date) {
+            <option [value]="date">{{ date | dateOnly }}</option>
+          }
+        </select>
+      </div>
+    }
+
     <div class="field">
       <label for="payment-note">{{ 'debt.payment.note' | t }}</label>
       <input
@@ -201,6 +246,44 @@
         formControlName="note"
       />
     </div>
+
+    <!-- The debt's bill already paid the date this payment pays (#176): said plainly, beside Record so
+         the person sees it as they press it, and a second payment needs them to say it is one. -->
+    @if (paidByItsBill(); as paid) {
+      <div class="field" role="status">
+        <p class="card-note" id="payment-paid-by-bill">
+          @if (paid.dueDate) {
+            {{
+              'debt.payment.paidByItsBillFor'
+                | t
+                  : {
+                      amount: paid.amount | money: debt().currency,
+                      date: paid.paidDate | dateOnly,
+                      due: paid.dueDate | dateOnly,
+                    }
+            }}
+          } @else {
+            {{
+              'debt.payment.paidByItsBill'
+                | t
+                  : { amount: paid.amount | money: debt().currency, date: paid.paidDate | dateOnly }
+            }}
+          }
+        </p>
+        <label class="checkbox" for="payment-another">
+          <input
+            id="payment-another"
+            type="checkbox"
+            formControlName="anotherPayment"
+            aria-describedby="payment-paid-by-bill"
+          />
+          <span>{{ 'debt.payment.anotherPayment' | t }}</span>
+        </label>
+        @if (anotherPaymentMissing() && !form.controls.anotherPayment.value) {
+          <p class="field-error" role="alert">{{ 'debt.payment.anotherPaymentRequired' | t }}</p>
+        }
+      </div>
+    }
 
     <div class="cluster dialog-actions">
       <button type="submit" class="btn btn-primary" [disabled]="busy() || bankLooking()">

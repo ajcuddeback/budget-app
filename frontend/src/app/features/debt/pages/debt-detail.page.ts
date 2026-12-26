@@ -1,3 +1,5 @@
+import { PayACardSheetComponent } from '../../accounts/pages/pay-a-card-sheet.component';
+import { CardPaymentNoticeComponent } from '../../accounts/components/card-payment-notice.component';
 import { CreditUsageComponent } from '../../../shared/components/credit-usage.component';
 import {
   ChangeDetectionStrategy,
@@ -185,6 +187,8 @@ interface PaymentRow {
     HelpToggleComponent,
     TermsHistoryComponent,
     CreditUsageComponent,
+    PayACardSheetComponent,
+    CardPaymentNoticeComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './debt-detail.page.html',
@@ -335,10 +339,16 @@ export class DebtDetailPage {
   /** A paid-off debt's terms are left as they are: the server refuses with `debt-paid-off`. */
   protected readonly paidOff = computed(() => this.debt()?.paidOffAt != null);
 
-  /** A paid-off debt takes no more money: there is nothing to pay extra on. */
-  protected readonly canPayExtra = computed(
-    () => this.canWrite() && !this.fromCard() && !this.paidOff(),
-  );
+  /**
+   * A paid-off debt takes no more money: there is nothing to pay extra on. A card the plan reads
+   * from its account is paid with Pay a card, which Pay extra opens for it (#172).
+   */
+  protected readonly canPayExtra = computed(() => this.canWrite() && !this.paidOff());
+
+  /** The card Pay a card is open for, from Pay extra on a card's debt (#172); else `null`. */
+  protected readonly payingCard = signal<string | null>(null);
+  /** What the last card payment did, as Pay a card says it. */
+  protected readonly cardNotice = signal<readonly string[]>([]);
 
   protected readonly canRemoveTerms = computed(() => this.canWrite() && !this.paidOff());
 
@@ -1295,11 +1305,27 @@ export class DebtDetailPage {
     this.logging.set(true);
   }
 
-  /** *Pay extra on {name}*: the same sheet, framed as money on top of the plan. */
+  /**
+   * *Pay extra on {name}*: the same sheet, framed as money on top of the plan. For a card the plan
+   * reads from its account it is *Pay a card* for that card, with the month's planned extra counted
+   * (#172): the card's money is a transfer into it, never a debt payment.
+   */
   protected openPayExtra(): void {
     this.resetDialogs();
+    const card = this.fromCard();
+    if (card !== null) {
+      this.payingCard.set(card);
+      return;
+    }
     this.payingExtra.set(true);
     this.logging.set(true);
+  }
+
+  /** Pay a card saved: say what it did, and read the debt again (its balance is the card's). */
+  protected async cardPaid(lines: readonly string[]): Promise<void> {
+    this.payingCard.set(null);
+    this.cardNotice.set(lines);
+    await this.reload();
   }
 
   protected openAddExtra(): void {
@@ -1587,6 +1613,8 @@ export class DebtDetailPage {
   }
 
   private resetDialogs(): void {
+    this.payingCard.set(null);
+    this.cardNotice.set([]);
     this.editing.set(false);
     this.logging.set(false);
     this.payingExtra.set(false);

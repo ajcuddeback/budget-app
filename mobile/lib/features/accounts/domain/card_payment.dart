@@ -28,7 +28,12 @@ final class BillPaid {
 /// What else a card payment did, beyond the transfer. Every field is optional because a server a
 /// release behind sends none of them, and absent reads as "nothing else happened".
 final class CardPaymentEffects {
-  const CardPaymentEffects({this.debtPaymentId, this.debtNotUpdated, this.billPaid});
+  const CardPaymentEffects({
+    this.debtPaymentId,
+    this.debtNotUpdated,
+    this.billPaid,
+    this.plannedExtra,
+  });
 
   factory CardPaymentEffects.fromJson(JsonMap json) {
     final bill = json.objectOrNull('billPaid');
@@ -36,6 +41,7 @@ final class CardPaymentEffects {
       debtPaymentId: json.stringOrNull('debtPaymentId'),
       debtNotUpdated: json.stringOrNull('debtNotUpdated'),
       billPaid: bill == null ? null : BillPaid.fromJson(bill),
+      plannedExtra: PlannedExtraCount.fromJsonOrNull(json, 'plannedExtra'),
     );
   }
 
@@ -46,14 +52,52 @@ final class CardPaymentEffects {
   /// sentence. The card payment stands either way.
   final String? debtNotUpdated;
   final BillPaid? billPaid;
+
+  /// What the payment counts toward the month's planned extra (#172), or null. A planning figure:
+  /// the transfer is what moved the money. Absent from a server a release behind.
+  final PlannedExtraCount? plannedExtra;
+}
+
+/// What a card payment counts toward a planned extra (#172). [month] is `YYYY-MM`; [part] a wire
+/// amount string.
+final class PlannedExtraCount {
+  const PlannedExtraCount({required this.plannedExtraId, required this.month, required this.part});
+
+  /// Null when the field is absent or null.
+  static PlannedExtraCount? fromJsonOrNull(JsonMap json, String key) {
+    final counted = json.objectOrNull(key);
+    if (counted == null) return null;
+    return PlannedExtraCount(
+      plannedExtraId: counted.string('plannedExtraId'),
+      month: counted.string('month'),
+      part: _wire(counted.string('part'), 'part'),
+    );
+  }
+
+  final String plannedExtraId;
+  final String month;
+  final String part;
 }
 
 /// One card's share of a lump sum. [amount] is unsigned and a string (ADR-0006).
+///
+/// The planned extra fields are sent only when the sheet offered one (#172): [plannedExtraId] (and
+/// [plannedExtraPart], blank for what is left) when it counts, [countExtra] `false` when it was
+/// offered and left off, so Needs you does not ask about the payment later.
 final class CardAmount {
-  const CardAmount({required this.accountId, required this.amount});
+  const CardAmount({
+    required this.accountId,
+    required this.amount,
+    this.plannedExtraId,
+    this.plannedExtraPart = '',
+    this.countExtra,
+  });
 
   final String accountId;
   final String amount;
+  final String? plannedExtraId;
+  final String plannedExtraPart;
+  final bool? countExtra;
 }
 
 /// The body of `POST /api/card-payments`: one account's money into one to five cards on one date.
@@ -70,7 +114,15 @@ Map<String, Object?> cardPaymentsBody({
   'fromAccountId': fromAccountId,
   'date': date,
   'cards': [
-    for (final card in cards) {'accountId': card.accountId, 'amount': card.amount},
+    for (final card in cards)
+      {
+        'accountId': card.accountId,
+        'amount': card.amount,
+        if (card.plannedExtraId != null) 'plannedExtraId': card.plannedExtraId,
+        if (card.plannedExtraId != null && card.plannedExtraPart.trim().isNotEmpty)
+          'plannedExtraPart': card.plannedExtraPart.trim(),
+        if (card.plannedExtraId == null && card.countExtra == false) 'countExtra': false,
+      },
   ],
 };
 
@@ -188,12 +240,18 @@ Decimal? lumpTotal(List<String> typed) {
   return total;
 }
 
-/// The sentences for what else a payment did: the plan, why not, and the bill.
+/// The sentences for what else a payment did: the plan, why not, the bill, and what it counts
+/// toward a planned extra (#172, said only when [counted] can word it).
 ///
 /// A reason this phone has not heard of is a newer server, and gets the general sentence.
-List<String> effectLines(CardPaymentEffects effects, AppLocalizations l) {
+List<String> effectLines(
+  CardPaymentEffects effects,
+  AppLocalizations l, {
+  String Function(PlannedExtraCount counted)? counted,
+}) {
   final reason = effects.debtNotUpdated;
   final bill = effects.billPaid;
+  final extra = effects.plannedExtra;
   return [
     if (effects.debtPaymentId != null)
       l.cardPay_counted
@@ -205,6 +263,7 @@ List<String> effectLines(CardPaymentEffects effects, AppLocalizations l) {
         _ => l.cardPay_debtNotUpdated_unknown,
       },
     if (bill != null) l.cardPay_billPaid(bill.name),
+    if (extra != null && counted != null) counted(extra),
   ];
 }
 
@@ -217,21 +276,24 @@ List<String> lumpSumNotice(
   required String fallbackCurrency,
   required AppLocalizations l,
   required String Function(Money) money,
+  String Function(String month)? month,
 }) {
   final currency = response.currency ?? fallbackCurrency;
   Money figure(String wire) => Money.fromWire(wire, currency);
+  String counted(PlannedExtraCount extra) =>
+      l.cardPay_countedExtra(money(figure(extra.part)), month?.call(extra.month) ?? extra.month);
   final payments = response.payments;
   if (payments.length == 1) {
     final only = payments.single;
     return [
       l.cardPay_paidOne(nameOf(only.accountId), money(figure(only.amount))),
-      ...effectLines(only.effects, l),
+      ...effectLines(only.effects, l, counted: counted),
     ];
   }
   return [
     l.cardPay_paidMany('${payments.length}', money(figure(response.total))),
     for (final payment in payments)
-      for (final line in effectLines(payment.effects, l))
+      for (final line in effectLines(payment.effects, l, counted: counted))
         l.cardPay_forCard(nameOf(payment.accountId), line),
   ];
 }

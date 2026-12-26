@@ -351,7 +351,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       } ],
       "total" : "1450.0000",
       "outstanding" : "1450.0000",
@@ -422,7 +423,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       } ],
       "total" : "1450.0000",
       "outstanding" : "1450.0000",
@@ -853,7 +855,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       } ],
       "total" : "1450.0000",
       "outstanding" : "1450.0000",
@@ -924,7 +927,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       } ],
       "total" : "1450.0000",
       "outstanding" : "1450.0000",
@@ -1394,7 +1398,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       } ],
       "total" : "1450.0000",
       "outstanding" : "1450.0000",
@@ -1465,7 +1470,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       } ],
       "total" : "1450.0000",
       "outstanding" : "1450.0000",
@@ -2592,7 +2598,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       } ],
       "total" : "1450.0000",
       "outstanding" : "1450.0000",
@@ -2663,7 +2670,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       } ],
       "total" : "1450.0000",
       "outstanding" : "1450.0000",
@@ -3763,7 +3771,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       } ],
       "total" : "1450.0000",
       "outstanding" : "1450.0000",
@@ -3834,7 +3843,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       } ],
       "total" : "1450.0000",
       "outstanding" : "1450.0000",
@@ -5221,7 +5231,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       } ],
       "total" : "1450.0000",
       "outstanding" : "1450.0000",
@@ -5292,7 +5303,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       } ],
       "total" : "1450.0000",
       "outstanding" : "1450.0000",
@@ -6352,7 +6364,8 @@
       "nextTermsChange" : null,
       "version" : 0,
       "endDate" : null,
-      "ended" : false
+      "ended" : false,
+      "debtPrompt" : false
     }
   }, {
     "state" : "bill-and-extra-added",
@@ -6803,7 +6816,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       } ],
       "total" : "1450.0000",
       "outstanding" : "1450.0000",
@@ -6874,7 +6888,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       } ],
       "total" : "1450.0000",
       "outstanding" : "1450.0000",
@@ -8351,7 +8366,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       } ],
       "total" : "1450.0000",
       "outstanding" : "1450.0000",
@@ -8422,7 +8438,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       } ],
       "total" : "1450.0000",
       "outstanding" : "1450.0000",
@@ -9666,7 +9683,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       } ],
       "total" : "1450.0000",
       "outstanding" : "1450.0000",
@@ -9737,7 +9755,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       } ],
       "total" : "1450.0000",
       "outstanding" : "1450.0000",
@@ -11415,7 +11434,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       } ],
       "total" : "1450.0000",
       "outstanding" : "1450.0000",
@@ -11486,7 +11506,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       } ],
       "total" : "1450.0000",
       "outstanding" : "1450.0000",

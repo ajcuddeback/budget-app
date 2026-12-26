@@ -163,6 +163,124 @@ void main() {
       expect(find.textContaining('Payment recorded'), findsOneWidget);
     });
 
+    testWidgets('a payment taken out of an account asks which bill date it paid when two are due '
+        '(#176)', (tester) async {
+      final p = await detail(tester);
+      final sent = <Map<String, Object?>>[];
+      p.server.intercept = (method, uri, body) {
+        if (method == 'POST' && uri.path == '/api/debts/deb-0001/payments/preview') {
+          return (
+            status: 200,
+            body: {
+              'currency': 'USD',
+              'interest': '10.0000',
+              'principal': '435.0000',
+              'balanceBefore': '5000.0000',
+              'balanceAfter': '4565.0000',
+              'billDatesDue': ['2026-08-07', '2026-08-21'],
+            },
+          );
+        }
+        if (method == 'POST' && uri.path == '/api/debts/deb-0001/payments') {
+          final b = body! as Map<String, Object?>;
+          sent.add(b);
+          return (
+            status: 201,
+            body: {
+              'id': 'pay-new',
+              'debtId': 'deb-0001',
+              'paidDate': b['paidDate'],
+              'currency': 'USD',
+              'amount': '445.0000',
+              'interest': '10.0000',
+              'principal': '435.0000',
+              'balanceAfter': '4565.0000',
+              'provenance': 'USER_LOGGED',
+              'recordedTransaction': true,
+              'version': 0,
+            },
+          );
+        }
+        return null;
+      };
+
+      await p.tap('Log a payment');
+      await settlePreview(tester);
+      expect(
+        find.text('Which bill date did this pay?'),
+        findsNothing,
+        reason: 'no money moves yet',
+      );
+      await tapVisible(tester, find.text('Not tracked here'));
+      await tapVisible(tester, find.textContaining('Everyday Checking').last);
+      await settlePreview(tester);
+      await tapVisible(tester, find.text('None of them'));
+      await tapVisible(tester, find.text('Aug 21, 2026').last);
+      await p.tap('Record it');
+
+      expect(sent.single['billDueDate'], '2026-08-21');
+      expect(sent.single['recordTransaction'], isTrue);
+    });
+
+    testWidgets('a payment in a month its bill already paid says so and needs the person to say '
+        'it is another (#176)', (tester) async {
+      final p = await detail(tester);
+      final sent = <Map<String, Object?>>[];
+      p.server.intercept = (method, uri, body) {
+        if (method == 'POST' && uri.path == '/api/debts/deb-0001/payments/preview') {
+          return (
+            status: 200,
+            body: {
+              'currency': 'USD',
+              'interest': '10.0000',
+              'principal': '435.0000',
+              'balanceBefore': '5000.0000',
+              'balanceAfter': '4565.0000',
+              'paidByItsBill': {
+                'amount': '445.0000',
+                'paidDate': '2026-08-07',
+                'dueDate': '2026-08-07',
+              },
+            },
+          );
+        }
+        if (method == 'POST' && uri.path == '/api/debts/deb-0001/payments') {
+          final b = body! as Map<String, Object?>;
+          sent.add(b);
+          return (
+            status: 201,
+            body: {
+              'id': 'pay-new',
+              'debtId': 'deb-0001',
+              'paidDate': b['paidDate'],
+              'currency': 'USD',
+              'amount': '445.0000',
+              'interest': '10.0000',
+              'principal': '435.0000',
+              'balanceAfter': '4565.0000',
+              'provenance': 'USER_LOGGED',
+              'recordedTransaction': false,
+              'version': 0,
+            },
+          );
+        }
+        return null;
+      };
+
+      await p.tap('Log a payment');
+      await settlePreview(tester);
+      expect(find.textContaining('Budget Owl already recorded'), findsOneWidget);
+      expect(find.textContaining('for the Aug 7, 2026 payment'), findsOneWidget);
+      await p.tap('Record it');
+      expect(sent, isEmpty, reason: 'not until the person says it is another payment');
+      expect(find.text('Tick this to record a second payment this month.'), findsOneWidget);
+
+      await tapVisible(tester, find.text('This is another payment'));
+      await p.tap('Record it');
+
+      expect(sent.single['confirmSecondPayment'], isTrue);
+    });
+
     group('taking the payment out of an account (#88)', () {
       /// Answers the payment by hand — the recording predates `recordTransaction` — and keeps
       /// what was sent.

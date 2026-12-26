@@ -1301,7 +1301,7 @@
     [accounts]="payableAccounts()"
     [defaultAccountId]="paidFromDefault(target.bill)"
     [today]="today()"
-    [debtName]="target.bill.debtName ?? null"
+    [debtName]="debtBoxDebt(target.bill)"
     [existingPayment]="target.bill.existingPayment ?? null"
     [recorded]="target.recorded"
     [busy]="dialogBusy()"

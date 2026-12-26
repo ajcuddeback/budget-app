@@ -93,6 +93,12 @@ mobile app says the same:
 
 ![Bank connections in the app saying they are off until you turn them on in Admin, with the connection still listed and Disconnect.](../images/connect-your-bank--phone-off.png)
 
+## Accounts your bank can't sync
+
+Not every account works with SimpleFIN. A mortgage, a loan or a card that isn't offered still
+works fully by hand, next to the accounts that do sync. See
+[Keep a loan your bank can't sync](keep-a-loan-your-bank-cant-sync.md).
+
 ## Things that can go wrong
 
 **"That setup token was not accepted. Make a new one at SimpleFIN."**

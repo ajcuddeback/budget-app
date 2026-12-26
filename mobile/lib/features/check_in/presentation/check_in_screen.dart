@@ -29,6 +29,7 @@ import 'package:budget_owl/features/check_in/presentation/check_in_text.dart';
 import 'package:budget_owl/features/check_in/presentation/paid_sheet.dart';
 import 'package:budget_owl/features/goals/data/goals_repository.dart';
 import 'package:budget_owl/features/goals/domain/goal.dart';
+import 'package:budget_owl/shared/debt_box.dart';
 import 'package:budget_owl/shared/widgets/plan_widgets.dart' show openSheet;
 import 'package:budget_owl/shared/widgets/screen.dart';
 import 'package:budget_owl/shared/widgets/status.dart';
@@ -177,7 +178,11 @@ class _CheckInScreenState extends ConsumerState<CheckInScreen> implements CheckI
   }
 
   @override
-  bool prompted(Item item) => _prompts[item.itemKey] ?? item.answer?.recordDebtPayment ?? false;
+  bool prompted(Item item) =>
+      _prompts[item.itemKey] ??
+      item.answer?.recordDebtPayment ??
+      // Ticked for a debt's bill unless a payment is already logged that month, as Bills (#176).
+      debtBoxTicked(offered: item.debtPromptName != null, loggedThisMonth: item.debtLogged);
 
   @override
   void answer(Item item, Body body) {
@@ -501,7 +506,7 @@ class _CheckInScreenState extends ConsumerState<CheckInScreen> implements CheckI
     final asked =
         (ref.watch(bankQuestionsProvider).data?.content.isNotEmpty ?? false) ||
         (ref.watch(bankPairsProvider).data?.needsYou ?? 0) > 0 ||
-        (ref.watch(billMatchesProvider).data?.asks.isNotEmpty ?? false);
+        (ref.watch(billMatchesProvider).data?.waiting ?? 0) > 0;
     _bankQuestions = _bankQuestions || asked;
     final week = snapshot.data;
     _oneTime = week == null ? const {} : _oneTimeIds(week);
@@ -637,7 +642,7 @@ class _CheckInScreenState extends ConsumerState<CheckInScreen> implements CheckI
               billChoices: week.stepNamed(StepName.bills)?.billChoices ?? const [],
               oneTime: _oneTime,
               bankQuestions: _bankQuestions,
-              billQuestions: ref.watch(billMatchesProvider).data?.asksTotal ?? 0,
+              billQuestions: ref.watch(billMatchesProvider).data?.waiting ?? 0,
               actions: this,
             ),
             _footer(context, words, steps, screen),

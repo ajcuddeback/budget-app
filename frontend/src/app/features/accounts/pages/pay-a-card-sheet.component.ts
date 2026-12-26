@@ -22,6 +22,8 @@ import {
 } from '../data/card-payment.models';
 import { localToday } from '../data/card.models';
 import { CardsService } from '../data/cards.service';
+import { PlannedExtra } from '../../debt/data/planned-extra.models';
+import { PlannedExtrasService } from '../../debt/data/planned-extras.service';
 
 /**
  * **Pay a card**, wired up: the one place that reads the accounts and each card's minimum and posts
@@ -42,12 +44,16 @@ import { CardsService } from '../data/cards.service';
         [cards]="cards()"
         [accounts]="accounts()"
         [minimums]="minimums()"
+        [paysDebts]="paysDebts()"
+        [plannedExtras]="plannedExtras()"
+        [countExtra]="countExtra()"
         [initialCardId]="cardId()"
         [defaultAccountId]="defaultSource()"
         [today]="today"
         [busy]="busy()"
         [error]="error()"
         (minimumNeeded)="loadMinimum($event)"
+        (extrasNeeded)="loadExtras($event)"
         (submitted)="submit($event)"
         (closed)="closed.emit()"
       />
@@ -57,11 +63,14 @@ import { CardsService } from '../data/cards.service';
 export class PayACardSheetComponent {
   private readonly accountsService = inject(AccountsService);
   private readonly cardsService = inject(CardsService);
+  private readonly plannedExtrasService = inject(PlannedExtrasService);
   private readonly lastAccount = inject(LastAccountService);
   private readonly i18n = inject(I18nService);
 
   /** The card to open on, or `''` for the one that owes most. */
   readonly cardId = input('');
+  /** Opened from *Pay extra* (#172): that card's planned extra starts counted. */
+  readonly countExtra = input(false);
 
   /** The sentences to tell the person, once the payment is recorded. */
   readonly paid = output<readonly string[]>();
@@ -70,6 +79,10 @@ export class PayACardSheetComponent {
   protected readonly accounts = signal<readonly Account[]>([]);
   protected readonly ready = signal(false);
   protected readonly minimums = signal<Readonly<Record<string, string | null>>>({});
+  /** The debt each card's payment pays down, from the same page as its minimum (#172). */
+  protected readonly paysDebts = signal<Readonly<Record<string, string | null>>>({});
+  /** The planned extras of each month the sheet has shown, `YYYY-MM` → rows. */
+  protected readonly plannedExtras = signal<Readonly<Record<string, readonly PlannedExtra[]>>>({});
   protected readonly busy = signal(false);
   protected readonly error = signal<ApiError | null>(null);
   protected readonly today = localToday();
@@ -83,6 +96,7 @@ export class PayACardSheetComponent {
   );
 
   private readonly asked = new Set<string>();
+  private readonly monthsAsked = new Set<string>();
 
   constructor() {
     void this.open();
@@ -104,12 +118,34 @@ export class PayACardSheetComponent {
     }
     this.asked.add(accountId);
     let minimum: string | null = null;
+    let paysDebtId: string | null = null;
     try {
-      minimum = (await firstValueFrom(this.cardsService.get(accountId))).minimumPayment ?? null;
+      const card = await firstValueFrom(this.cardsService.get(accountId));
+      minimum = card.minimumPayment ?? null;
+      paysDebtId = card.paysDebtId ?? null;
     } catch {
       minimum = null;
     }
+    this.paysDebts.update((known) => ({ ...known, [accountId]: paysDebtId }));
     this.minimums.update((known) => ({ ...known, [accountId]: minimum }));
+  }
+
+  /**
+   * A month's planned extras, for *Counts toward {Month}'s planned extra* (#172). A failure, or a
+   * server a release behind, is "none": the sheet pays the card as before.
+   */
+  protected async loadExtras(month: string): Promise<void> {
+    if (this.monthsAsked.has(month)) {
+      return;
+    }
+    this.monthsAsked.add(month);
+    let rows: readonly PlannedExtra[] = [];
+    try {
+      rows = (await firstValueFrom(this.plannedExtrasService.list({ month }))).content;
+    } catch {
+      rows = [];
+    }
+    this.plannedExtras.update((known) => ({ ...known, [month]: rows }));
   }
 
   protected async submit(request: CardPaymentsRequest): Promise<void> {
@@ -125,6 +161,7 @@ export class PayACardSheetComponent {
       const tools: NoticeTools = {
         t: (key, params) => this.i18n.t(key, params),
         money: (amount, code) => this.i18n.formatMoney(amount, code),
+        month: (month) => this.i18n.formatMonth(month),
       };
       this.paid.emit(lumpSumNotice(response, (id) => names.get(id) ?? '', currency, tools));
     } catch (thrown) {

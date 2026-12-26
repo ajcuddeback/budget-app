@@ -1,6 +1,5 @@
 package com.budgetowl.planlink.service;
 
-import com.budgetowl.bill.service.BillService;
 import com.budgetowl.checkin.domain.ChargeRule;
 import com.budgetowl.checkin.persistence.ChargeRuleRepository;
 import com.budgetowl.checkin.service.ChargeDetection;
@@ -57,7 +56,8 @@ import org.springframework.transaction.support.TransactionTemplate;
  * status and source stay the person's own.
  *
  * <p>The occurrence is marked {@code PAID} with {@code statusSource AUTO_MATCHED}, the actual
- * amount the charge's size and the paid date its date, through {@link BillService#autoAttach}.
+ * amount the charge's size and the paid date its date, through {@link AutomaticBillPayment#mark},
+ * which also logs the debt payment when the bill pays a debt it can be sure about (#176).
  */
 @Service
 public class PlanLinkAutoAttach {
@@ -71,7 +71,7 @@ public class PlanLinkAutoAttach {
     private final ChargeRuleRepository chargeRules;
     private final PlanLinkGate gate;
     private final OpenBillOccurrences openBills;
-    private final BillService bills;
+    private final AutomaticBillPayment automatic;
     private final PlatformTransactionManager transactionManager;
 
     public PlanLinkAutoAttach(
@@ -80,14 +80,14 @@ public class PlanLinkAutoAttach {
             ChargeRuleRepository chargeRules,
             PlanLinkGate gate,
             OpenBillOccurrences openBills,
-            BillService bills,
+            AutomaticBillPayment automatic,
             PlatformTransactionManager transactionManager) {
         this.memberships = memberships;
         this.transactions = transactions;
         this.chargeRules = chargeRules;
         this.gate = gate;
         this.openBills = openBills;
-        this.bills = bills;
+        this.automatic = automatic;
         this.transactionManager = transactionManager;
     }
 
@@ -175,7 +175,10 @@ public class PlanLinkAutoAttach {
             return;
         }
         UUID billId = billOf.get(new Pair(transaction.payeeId().get(), transaction.accountId()));
-        if (billId == null || gate.refusal(household, transaction).isPresent()) {
+        if (billId == null
+                || gate.refusal(household, transaction).isPresent()
+                // A card's bill is marked by the card payment (#176, G4).
+                || automatic.paysACard(household.id(), billId)) {
             return;
         }
         List<Open> open = openBills.around(actorId, householdId, transaction.date(), 0);
@@ -191,13 +194,16 @@ public class PlanLinkAutoAttach {
                         charge, target.expected().amount(), target.tolerance())) {
             return;
         }
-        if (bills.autoAttach(
-                actorId,
-                billId,
-                target.dueDate(),
-                Money.of(charge, household.baseCurrency()),
-                transaction.date(),
-                transaction.id())) {
+        if (automatic
+                .mark(
+                        actorId,
+                        household,
+                        billId,
+                        target.dueDate(),
+                        Money.of(charge, household.baseCurrency()),
+                        transaction.date(),
+                        transaction.id())
+                .isPresent()) {
             log.info(
                     "transaction auto-attached by a charge rule householdId={} transactionId={}"
                             + " billId={}",

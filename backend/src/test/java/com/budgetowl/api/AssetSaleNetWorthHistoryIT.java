@@ -19,6 +19,9 @@ import org.springframework.beans.factory.annotation.Autowired;
  * line back.
  */
 @DisplayNameGeneration(DisplayNameGenerator.ReplaceUnderscores.class)
+@CoversMoneyWrites(
+        value = {"AssetSaleService#sell"},
+        writers = {com.budgetowl.asset.service.AssetSaleService.class})
 class AssetSaleNetWorthHistoryIT extends ApiTestBase {
 
     private static final LocalDate TODAY = LocalDate.now(ZoneOffset.UTC);

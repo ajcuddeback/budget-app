@@ -325,6 +325,9 @@ public class DebtService {
                         ? null
                         : links.requireAccount(requested.accountId(), household.id());
         if (account != null) {
+            // Any account is accepted (#176 review, L4): an older phone lists every account, and
+            // the API only grows. Net worth counts a debt held anywhere but a card (NetWorthRules);
+            // the current clients offer cards only.
             requireCardNotInThePlan(household.id(), account);
         }
         Currency currency = currencyFor(requested.currency(), account, household);

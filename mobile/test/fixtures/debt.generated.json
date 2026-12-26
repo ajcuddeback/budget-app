@@ -1699,7 +1699,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0005",
         "name" : "Gym",
@@ -1835,7 +1836,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0006",
         "name" : "Car payment",
@@ -1891,7 +1893,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : true
       }, {
         "id" : "bil-0002",
         "name" : "Phone",
@@ -1947,7 +1950,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0003",
         "name" : "Electricity",
@@ -2003,7 +2007,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0004",
         "name" : "Internet",
@@ -2065,7 +2070,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0007",
         "name" : "Car insurance",
@@ -2101,7 +2107,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0009",
         "name" : "Streaming",
@@ -2137,7 +2144,8 @@
         "nextTermsChange" : null,
         "version" : 1,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0008",
         "name" : "Window cleaner",
@@ -2173,7 +2181,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       } ],
       "total" : "2072.3000",
       "outstanding" : "216.0000",
@@ -2244,7 +2253,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0006",
         "name" : "Car payment",
@@ -2300,7 +2310,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : true
       }, {
         "id" : "bil-0005",
         "name" : "Gym",
@@ -2416,7 +2427,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0002",
         "name" : "Phone",
@@ -2472,7 +2484,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0003",
         "name" : "Electricity",
@@ -2528,7 +2541,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0004",
         "name" : "Internet",
@@ -2590,7 +2604,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0007",
         "name" : "Car insurance",
@@ -2626,7 +2641,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0009",
         "name" : "Streaming",
@@ -2662,7 +2678,8 @@
         "nextTermsChange" : null,
         "version" : 1,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0008",
         "name" : "Window cleaner",
@@ -2698,7 +2715,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       } ],
       "total" : "2065.0000",
       "outstanding" : "2065.0000",
@@ -6051,7 +6069,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0005",
         "name" : "Gym",
@@ -6187,7 +6206,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0006",
         "name" : "Car payment",
@@ -6243,7 +6263,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : true
       }, {
         "id" : "bil-0002",
         "name" : "Phone",
@@ -6299,7 +6320,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0003",
         "name" : "Electricity",
@@ -6355,7 +6377,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0004",
         "name" : "Internet",
@@ -6417,7 +6440,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0007",
         "name" : "Car insurance",
@@ -6453,7 +6477,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0008",
         "name" : "Window cleaner",
@@ -6489,7 +6514,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       } ],
       "total" : "2072.3000",
       "outstanding" : "216.0000",
@@ -10818,7 +10844,9 @@
       "balanceBefore" : "6180.0000",
       "balanceAfter" : "5735.0000",
       "monthInterest" : "ALREADY_CARRIED",
-      "interestMonth" : "2026-08"
+      "interestMonth" : "2026-08",
+      "billDatesDue" : [ ],
+      "paidByItsBill" : null
     }
   }, {
     "state" : "plans",
@@ -10837,7 +10865,9 @@
       "balanceBefore" : "6180.0000",
       "balanceAfter" : "5685.0000",
       "monthInterest" : "ALREADY_CARRIED",
-      "interestMonth" : "2026-08"
+      "interestMonth" : "2026-08",
+      "billDatesDue" : [ ],
+      "paidByItsBill" : null
     }
   }, {
     "state" : "plans",
@@ -10856,7 +10886,9 @@
       "balanceBefore" : "10650.0000",
       "balanceAfter" : "10364.8000",
       "monthInterest" : "CARRIED",
-      "interestMonth" : "2026-08"
+      "interestMonth" : "2026-08",
+      "billDatesDue" : [ ],
+      "paidByItsBill" : null
     }
   }, {
     "state" : "plans",
@@ -10875,7 +10907,9 @@
       "balanceBefore" : "6180.0000",
       "balanceAfter" : "5852.9400",
       "monthInterest" : "CARRIED",
-      "interestMonth" : "2026-02"
+      "interestMonth" : "2026-02",
+      "billDatesDue" : [ ],
+      "paidByItsBill" : null
     }
   }, {
     "state" : "viewer",
@@ -11910,7 +11944,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0005",
         "name" : "Gym",
@@ -12046,7 +12081,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0006",
         "name" : "Car payment",
@@ -12102,7 +12138,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : true
       }, {
         "id" : "bil-0002",
         "name" : "Phone",
@@ -12158,7 +12195,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0003",
         "name" : "Electricity",
@@ -12214,7 +12252,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0004",
         "name" : "Internet",
@@ -12276,7 +12315,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0007",
         "name" : "Car insurance",
@@ -12312,7 +12352,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0009",
         "name" : "Streaming",
@@ -12348,7 +12389,8 @@
         "nextTermsChange" : null,
         "version" : 1,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0008",
         "name" : "Window cleaner",
@@ -12384,7 +12426,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       } ],
       "total" : "2072.3000",
       "outstanding" : "216.0000",
@@ -12455,7 +12498,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0006",
         "name" : "Car payment",
@@ -12511,7 +12555,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : true
       }, {
         "id" : "bil-0005",
         "name" : "Gym",
@@ -12627,7 +12672,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0002",
         "name" : "Phone",
@@ -12683,7 +12729,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0003",
         "name" : "Electricity",
@@ -12739,7 +12786,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0004",
         "name" : "Internet",
@@ -12801,7 +12849,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0007",
         "name" : "Car insurance",
@@ -12837,7 +12886,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0009",
         "name" : "Streaming",
@@ -12873,7 +12923,8 @@
         "nextTermsChange" : null,
         "version" : 1,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0008",
         "name" : "Window cleaner",
@@ -12909,7 +12960,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       } ],
       "total" : "2065.0000",
       "outstanding" : "2065.0000",
@@ -16262,7 +16314,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0005",
         "name" : "Gym",
@@ -16398,7 +16451,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0006",
         "name" : "Car payment",
@@ -16454,7 +16508,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : true
       }, {
         "id" : "bil-0002",
         "name" : "Phone",
@@ -16510,7 +16565,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0003",
         "name" : "Electricity",
@@ -16566,7 +16622,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0004",
         "name" : "Internet",
@@ -16628,7 +16685,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0007",
         "name" : "Car insurance",
@@ -16664,7 +16722,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0008",
         "name" : "Window cleaner",
@@ -16700,7 +16759,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       } ],
       "total" : "2072.3000",
       "outstanding" : "216.0000",
@@ -21915,7 +21975,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0005",
         "name" : "Gym",
@@ -22051,7 +22112,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0006",
         "name" : "Car payment",
@@ -22107,7 +22169,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : true
       }, {
         "id" : "bil-0002",
         "name" : "Phone",
@@ -22163,7 +22226,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0003",
         "name" : "Electricity",
@@ -22219,7 +22283,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0004",
         "name" : "Internet",
@@ -22281,7 +22346,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0007",
         "name" : "Car insurance",
@@ -22317,7 +22383,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0009",
         "name" : "Streaming",
@@ -22353,7 +22420,8 @@
         "nextTermsChange" : null,
         "version" : 1,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0008",
         "name" : "Window cleaner",
@@ -22389,7 +22457,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       } ],
       "total" : "2072.3000",
       "outstanding" : "216.0000",
@@ -22460,7 +22529,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0006",
         "name" : "Car payment",
@@ -22516,7 +22586,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : true
       }, {
         "id" : "bil-0005",
         "name" : "Gym",
@@ -22632,7 +22703,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0002",
         "name" : "Phone",
@@ -22688,7 +22760,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0003",
         "name" : "Electricity",
@@ -22744,7 +22817,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0004",
         "name" : "Internet",
@@ -22806,7 +22880,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0007",
         "name" : "Car insurance",
@@ -22842,7 +22917,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0009",
         "name" : "Streaming",
@@ -22878,7 +22954,8 @@
         "nextTermsChange" : null,
         "version" : 1,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0008",
         "name" : "Window cleaner",
@@ -22914,7 +22991,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       } ],
       "total" : "2065.0000",
       "outstanding" : "2065.0000",
@@ -26237,7 +26315,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0005",
         "name" : "Gym",
@@ -26373,7 +26452,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0006",
         "name" : "Car payment",
@@ -26429,7 +26509,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : true
       }, {
         "id" : "bil-0002",
         "name" : "Phone",
@@ -26485,7 +26566,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0003",
         "name" : "Electricity",
@@ -26541,7 +26623,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0004",
         "name" : "Internet",
@@ -26603,7 +26686,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0007",
         "name" : "Car insurance",
@@ -26639,7 +26723,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0008",
         "name" : "Window cleaner",
@@ -26675,7 +26760,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       } ],
       "total" : "2072.3000",
       "outstanding" : "216.0000",
@@ -32446,7 +32532,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0005",
         "name" : "Gym",
@@ -32582,7 +32669,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0006",
         "name" : "Car payment",
@@ -32638,7 +32726,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : true
       }, {
         "id" : "bil-0002",
         "name" : "Phone",
@@ -32694,7 +32783,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0003",
         "name" : "Electricity",
@@ -32750,7 +32840,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0004",
         "name" : "Internet",
@@ -32812,7 +32903,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0007",
         "name" : "Car insurance",
@@ -32848,7 +32940,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0009",
         "name" : "Streaming",
@@ -32884,7 +32977,8 @@
         "nextTermsChange" : null,
         "version" : 1,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0008",
         "name" : "Window cleaner",
@@ -32920,7 +33014,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       } ],
       "total" : "2072.3000",
       "outstanding" : "216.0000",
@@ -32991,7 +33086,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0006",
         "name" : "Car payment",
@@ -33047,7 +33143,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : true
       }, {
         "id" : "bil-0005",
         "name" : "Gym",
@@ -33163,7 +33260,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0002",
         "name" : "Phone",
@@ -33219,7 +33317,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0003",
         "name" : "Electricity",
@@ -33275,7 +33374,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0004",
         "name" : "Internet",
@@ -33337,7 +33437,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0007",
         "name" : "Car insurance",
@@ -33373,7 +33474,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0009",
         "name" : "Streaming",
@@ -33409,7 +33511,8 @@
         "nextTermsChange" : null,
         "version" : 1,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0008",
         "name" : "Window cleaner",
@@ -33445,7 +33548,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       } ],
       "total" : "2065.0000",
       "outstanding" : "2065.0000",
@@ -36768,7 +36872,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0005",
         "name" : "Gym",
@@ -36904,7 +37009,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0006",
         "name" : "Car payment",
@@ -36960,7 +37066,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : true
       }, {
         "id" : "bil-0002",
         "name" : "Phone",
@@ -37016,7 +37123,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0003",
         "name" : "Electricity",
@@ -37072,7 +37180,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0004",
         "name" : "Internet",
@@ -37134,7 +37243,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0007",
         "name" : "Car insurance",
@@ -37170,7 +37280,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0008",
         "name" : "Window cleaner",
@@ -37206,7 +37317,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       } ],
       "total" : "2072.3000",
       "outstanding" : "216.0000",
@@ -42869,7 +42981,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0005",
         "name" : "Gym",
@@ -43005,7 +43118,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0006",
         "name" : "Car payment",
@@ -43061,7 +43175,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : true
       }, {
         "id" : "bil-0002",
         "name" : "Phone",
@@ -43117,7 +43232,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0003",
         "name" : "Electricity",
@@ -43173,7 +43289,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0004",
         "name" : "Internet",
@@ -43235,7 +43352,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0007",
         "name" : "Car insurance",
@@ -43271,7 +43389,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0009",
         "name" : "Streaming",
@@ -43307,7 +43426,8 @@
         "nextTermsChange" : null,
         "version" : 1,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0008",
         "name" : "Window cleaner",
@@ -43343,7 +43463,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       } ],
       "total" : "2072.3000",
       "outstanding" : "216.0000",
@@ -43414,7 +43535,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0006",
         "name" : "Car payment",
@@ -43470,7 +43592,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : true
       }, {
         "id" : "bil-0005",
         "name" : "Gym",
@@ -43586,7 +43709,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0002",
         "name" : "Phone",
@@ -43642,7 +43766,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0003",
         "name" : "Electricity",
@@ -43698,7 +43823,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0004",
         "name" : "Internet",
@@ -43760,7 +43886,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0007",
         "name" : "Car insurance",
@@ -43796,7 +43923,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0009",
         "name" : "Streaming",
@@ -43832,7 +43960,8 @@
         "nextTermsChange" : null,
         "version" : 1,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0008",
         "name" : "Window cleaner",
@@ -43868,7 +43997,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       } ],
       "total" : "2065.0000",
       "outstanding" : "2065.0000",
@@ -47341,7 +47471,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0005",
         "name" : "Gym",
@@ -47477,7 +47608,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0006",
         "name" : "Car payment",
@@ -47533,7 +47665,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : true
       }, {
         "id" : "bil-0002",
         "name" : "Phone",
@@ -47589,7 +47722,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0003",
         "name" : "Electricity",
@@ -47645,7 +47779,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0004",
         "name" : "Internet",
@@ -47707,7 +47842,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0007",
         "name" : "Car insurance",
@@ -47743,7 +47879,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0008",
         "name" : "Window cleaner",
@@ -47779,7 +47916,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       } ],
       "total" : "2072.3000",
       "outstanding" : "216.0000",
@@ -56813,7 +56951,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0005",
         "name" : "Gym",
@@ -56949,7 +57088,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0006",
         "name" : "Car payment",
@@ -57005,7 +57145,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : true
       }, {
         "id" : "bil-0002",
         "name" : "Phone",
@@ -57061,7 +57202,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0003",
         "name" : "Electricity",
@@ -57117,7 +57259,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0004",
         "name" : "Internet",
@@ -57179,7 +57322,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0007",
         "name" : "Car insurance",
@@ -57215,7 +57359,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0009",
         "name" : "Streaming",
@@ -57251,7 +57396,8 @@
         "nextTermsChange" : null,
         "version" : 1,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0008",
         "name" : "Window cleaner",
@@ -57287,7 +57433,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       } ],
       "total" : "2072.3000",
       "outstanding" : "216.0000",
@@ -57358,7 +57505,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0006",
         "name" : "Car payment",
@@ -57414,7 +57562,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : true
       }, {
         "id" : "bil-0005",
         "name" : "Gym",
@@ -57530,7 +57679,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0002",
         "name" : "Phone",
@@ -57586,7 +57736,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0003",
         "name" : "Electricity",
@@ -57642,7 +57793,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0004",
         "name" : "Internet",
@@ -57704,7 +57856,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0007",
         "name" : "Car insurance",
@@ -57740,7 +57893,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0009",
         "name" : "Streaming",
@@ -57776,7 +57930,8 @@
         "nextTermsChange" : null,
         "version" : 1,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0008",
         "name" : "Window cleaner",
@@ -57812,7 +57967,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       } ],
       "total" : "2065.0000",
       "outstanding" : "2065.0000",
@@ -61285,7 +61441,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0005",
         "name" : "Gym",
@@ -61421,7 +61578,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0006",
         "name" : "Car payment",
@@ -61477,7 +61635,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : true
       }, {
         "id" : "bil-0002",
         "name" : "Phone",
@@ -61533,7 +61692,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0003",
         "name" : "Electricity",
@@ -61589,7 +61749,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0004",
         "name" : "Internet",
@@ -61651,7 +61812,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0007",
         "name" : "Car insurance",
@@ -61687,7 +61849,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0008",
         "name" : "Window cleaner",
@@ -61723,7 +61886,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       } ],
       "total" : "2072.3000",
       "outstanding" : "216.0000",
@@ -67692,7 +67856,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0005",
         "name" : "Gym",
@@ -67828,7 +67993,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0006",
         "name" : "Car payment",
@@ -67884,7 +68050,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : true
       }, {
         "id" : "bil-0002",
         "name" : "Phone",
@@ -67940,7 +68107,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0003",
         "name" : "Electricity",
@@ -67996,7 +68164,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0004",
         "name" : "Internet",
@@ -68058,7 +68227,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0007",
         "name" : "Car insurance",
@@ -68094,7 +68264,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0009",
         "name" : "Streaming",
@@ -68130,7 +68301,8 @@
         "nextTermsChange" : null,
         "version" : 1,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0008",
         "name" : "Window cleaner",
@@ -68166,7 +68338,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       } ],
       "total" : "2072.3000",
       "outstanding" : "216.0000",
@@ -68237,7 +68410,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0006",
         "name" : "Car payment",
@@ -68293,7 +68467,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : true
       }, {
         "id" : "bil-0005",
         "name" : "Gym",
@@ -68409,7 +68584,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0002",
         "name" : "Phone",
@@ -68465,7 +68641,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0003",
         "name" : "Electricity",
@@ -68521,7 +68698,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0004",
         "name" : "Internet",
@@ -68583,7 +68761,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0007",
         "name" : "Car insurance",
@@ -68619,7 +68798,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0009",
         "name" : "Streaming",
@@ -68655,7 +68835,8 @@
         "nextTermsChange" : null,
         "version" : 1,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0008",
         "name" : "Window cleaner",
@@ -68691,7 +68872,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       } ],
       "total" : "2065.0000",
       "outstanding" : "2065.0000",
@@ -71288,7 +71470,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0005",
         "name" : "Gym",
@@ -71424,7 +71607,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0006",
         "name" : "Car payment",
@@ -71480,7 +71664,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : true
       }, {
         "id" : "bil-0002",
         "name" : "Phone",
@@ -71536,7 +71721,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0003",
         "name" : "Electricity",
@@ -71592,7 +71778,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0004",
         "name" : "Internet",
@@ -71654,7 +71841,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0007",
         "name" : "Car insurance",
@@ -71690,7 +71878,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0008",
         "name" : "Window cleaner",
@@ -71726,7 +71915,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       } ],
       "total" : "2072.3000",
       "outstanding" : "216.0000",
@@ -80885,7 +81075,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0005",
         "name" : "Gym",
@@ -81021,7 +81212,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0006",
         "name" : "Car payment",
@@ -81077,7 +81269,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : true
       }, {
         "id" : "bil-0002",
         "name" : "Phone",
@@ -81133,7 +81326,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0003",
         "name" : "Electricity",
@@ -81189,7 +81383,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0004",
         "name" : "Internet",
@@ -81251,7 +81446,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0007",
         "name" : "Car insurance",
@@ -81287,7 +81483,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0009",
         "name" : "Streaming",
@@ -81323,7 +81520,8 @@
         "nextTermsChange" : null,
         "version" : 1,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0008",
         "name" : "Window cleaner",
@@ -81359,7 +81557,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       } ],
       "total" : "2072.3000",
       "outstanding" : "216.0000",
@@ -81430,7 +81629,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0006",
         "name" : "Car payment",
@@ -81486,7 +81686,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : true
       }, {
         "id" : "bil-0005",
         "name" : "Gym",
@@ -81602,7 +81803,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0002",
         "name" : "Phone",
@@ -81658,7 +81860,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0003",
         "name" : "Electricity",
@@ -81714,7 +81917,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0004",
         "name" : "Internet",
@@ -81776,7 +81980,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0007",
         "name" : "Car insurance",
@@ -81812,7 +82017,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0009",
         "name" : "Streaming",
@@ -81848,7 +82054,8 @@
         "nextTermsChange" : null,
         "version" : 1,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0008",
         "name" : "Window cleaner",
@@ -81884,7 +82091,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       } ],
       "total" : "2065.0000",
       "outstanding" : "2065.0000",
@@ -84481,7 +84689,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0005",
         "name" : "Gym",
@@ -84617,7 +84826,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0006",
         "name" : "Car payment",
@@ -84673,7 +84883,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : true
       }, {
         "id" : "bil-0002",
         "name" : "Phone",
@@ -84729,7 +84940,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0003",
         "name" : "Electricity",
@@ -84785,7 +84997,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0004",
         "name" : "Internet",
@@ -84847,7 +85060,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0007",
         "name" : "Car insurance",
@@ -84883,7 +85097,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0008",
         "name" : "Window cleaner",
@@ -84919,7 +85134,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       } ],
       "total" : "2072.3000",
       "outstanding" : "216.0000",
@@ -91639,7 +91855,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0005",
         "name" : "Gym",
@@ -91775,7 +91992,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0006",
         "name" : "Car payment",
@@ -91831,7 +92049,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : true
       }, {
         "id" : "bil-0002",
         "name" : "Phone",
@@ -91887,7 +92106,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0003",
         "name" : "Electricity",
@@ -91943,7 +92163,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0004",
         "name" : "Internet",
@@ -92005,7 +92226,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0007",
         "name" : "Car insurance",
@@ -92041,7 +92263,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0009",
         "name" : "Streaming",
@@ -92077,7 +92300,8 @@
         "nextTermsChange" : null,
         "version" : 1,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0008",
         "name" : "Window cleaner",
@@ -92113,7 +92337,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       } ],
       "total" : "2072.3000",
       "outstanding" : "216.0000",
@@ -92184,7 +92409,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0006",
         "name" : "Car payment",
@@ -92240,7 +92466,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : true
       }, {
         "id" : "bil-0005",
         "name" : "Gym",
@@ -92356,7 +92583,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0002",
         "name" : "Phone",
@@ -92412,7 +92640,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0003",
         "name" : "Electricity",
@@ -92468,7 +92697,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0004",
         "name" : "Internet",
@@ -92530,7 +92760,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0007",
         "name" : "Car insurance",
@@ -92566,7 +92797,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0009",
         "name" : "Streaming",
@@ -92602,7 +92834,8 @@
         "nextTermsChange" : null,
         "version" : 1,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0008",
         "name" : "Window cleaner",
@@ -92638,7 +92871,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       } ],
       "total" : "2065.0000",
       "outstanding" : "2065.0000",
@@ -95283,7 +95517,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0005",
         "name" : "Gym",
@@ -95419,7 +95654,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0006",
         "name" : "Car payment",
@@ -95475,7 +95711,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : true
       }, {
         "id" : "bil-0002",
         "name" : "Phone",
@@ -95531,7 +95768,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0003",
         "name" : "Electricity",
@@ -95587,7 +95825,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0004",
         "name" : "Internet",
@@ -95649,7 +95888,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0007",
         "name" : "Car insurance",
@@ -95685,7 +95925,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0008",
         "name" : "Window cleaner",
@@ -95721,7 +95962,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       } ],
       "total" : "2072.3000",
       "outstanding" : "216.0000",
@@ -102483,7 +102725,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0005",
         "name" : "Gym",
@@ -102619,7 +102862,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0006",
         "name" : "Car payment",
@@ -102675,7 +102919,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : true
       }, {
         "id" : "bil-0002",
         "name" : "Phone",
@@ -102731,7 +102976,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0003",
         "name" : "Electricity",
@@ -102787,7 +103033,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0004",
         "name" : "Internet",
@@ -102849,7 +103096,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0007",
         "name" : "Car insurance",
@@ -102885,7 +103133,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0009",
         "name" : "Streaming",
@@ -102921,7 +103170,8 @@
         "nextTermsChange" : null,
         "version" : 1,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0008",
         "name" : "Window cleaner",
@@ -102957,7 +103207,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       } ],
       "total" : "2072.3000",
       "outstanding" : "216.0000",
@@ -103028,7 +103279,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0006",
         "name" : "Car payment",
@@ -103084,7 +103336,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : true
       }, {
         "id" : "bil-0005",
         "name" : "Gym",
@@ -103200,7 +103453,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0002",
         "name" : "Phone",
@@ -103256,7 +103510,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0003",
         "name" : "Electricity",
@@ -103312,7 +103567,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0004",
         "name" : "Internet",
@@ -103374,7 +103630,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0007",
         "name" : "Car insurance",
@@ -103410,7 +103667,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0009",
         "name" : "Streaming",
@@ -103446,7 +103704,8 @@
         "nextTermsChange" : null,
         "version" : 1,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0008",
         "name" : "Window cleaner",
@@ -103482,7 +103741,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       } ],
       "total" : "2065.0000",
       "outstanding" : "2065.0000",
@@ -106079,7 +106339,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0005",
         "name" : "Gym",
@@ -106215,7 +106476,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0006",
         "name" : "Car payment",
@@ -106271,7 +106533,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : true
       }, {
         "id" : "bil-0002",
         "name" : "Phone",
@@ -106327,7 +106590,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0003",
         "name" : "Electricity",
@@ -106383,7 +106647,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0004",
         "name" : "Internet",
@@ -106445,7 +106710,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0007",
         "name" : "Car insurance",
@@ -106481,7 +106747,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0008",
         "name" : "Window cleaner",
@@ -106517,7 +106784,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       } ],
       "total" : "2072.3000",
       "outstanding" : "216.0000",
@@ -113214,7 +113482,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0005",
         "name" : "Gym",
@@ -113350,7 +113619,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0006",
         "name" : "Car payment",
@@ -113406,7 +113676,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : true
       }, {
         "id" : "bil-0002",
         "name" : "Phone",
@@ -113462,7 +113733,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0003",
         "name" : "Electricity",
@@ -113518,7 +113790,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0004",
         "name" : "Internet",
@@ -113580,7 +113853,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0007",
         "name" : "Car insurance",
@@ -113616,7 +113890,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0009",
         "name" : "Streaming",
@@ -113652,7 +113927,8 @@
         "nextTermsChange" : null,
         "version" : 1,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0008",
         "name" : "Window cleaner",
@@ -113688,7 +113964,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       } ],
       "total" : "2072.3000",
       "outstanding" : "216.0000",
@@ -113759,7 +114036,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0006",
         "name" : "Car payment",
@@ -113815,7 +114093,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : true
       }, {
         "id" : "bil-0005",
         "name" : "Gym",
@@ -113931,7 +114210,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0002",
         "name" : "Phone",
@@ -113987,7 +114267,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0003",
         "name" : "Electricity",
@@ -114043,7 +114324,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0004",
         "name" : "Internet",
@@ -114105,7 +114387,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0007",
         "name" : "Car insurance",
@@ -114141,7 +114424,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0009",
         "name" : "Streaming",
@@ -114177,7 +114461,8 @@
         "nextTermsChange" : null,
         "version" : 1,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0008",
         "name" : "Window cleaner",
@@ -114213,7 +114498,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       } ],
       "total" : "2065.0000",
       "outstanding" : "2065.0000",
@@ -116810,7 +117096,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0005",
         "name" : "Gym",
@@ -116946,7 +117233,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0006",
         "name" : "Car payment",
@@ -117002,7 +117290,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : true
       }, {
         "id" : "bil-0002",
         "name" : "Phone",
@@ -117058,7 +117347,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0003",
         "name" : "Electricity",
@@ -117114,7 +117404,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0004",
         "name" : "Internet",
@@ -117176,7 +117467,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0007",
         "name" : "Car insurance",
@@ -117212,7 +117504,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0008",
         "name" : "Window cleaner",
@@ -117248,7 +117541,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       } ],
       "total" : "2072.3000",
       "outstanding" : "216.0000",
@@ -123948,7 +124242,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0005",
         "name" : "Gym",
@@ -124084,7 +124379,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0006",
         "name" : "Car payment",
@@ -124140,7 +124436,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : true
       }, {
         "id" : "bil-0002",
         "name" : "Phone",
@@ -124196,7 +124493,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0003",
         "name" : "Electricity",
@@ -124252,7 +124550,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0004",
         "name" : "Internet",
@@ -124314,7 +124613,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0007",
         "name" : "Car insurance",
@@ -124350,7 +124650,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0009",
         "name" : "Streaming",
@@ -124386,7 +124687,8 @@
         "nextTermsChange" : null,
         "version" : 1,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0008",
         "name" : "Window cleaner",
@@ -124422,7 +124724,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       } ],
       "total" : "2072.3000",
       "outstanding" : "216.0000",
@@ -124493,7 +124796,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0006",
         "name" : "Car payment",
@@ -124549,7 +124853,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : true
       }, {
         "id" : "bil-0005",
         "name" : "Gym",
@@ -124665,7 +124970,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0002",
         "name" : "Phone",
@@ -124721,7 +125027,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0003",
         "name" : "Electricity",
@@ -124777,7 +125084,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0004",
         "name" : "Internet",
@@ -124839,7 +125147,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0007",
         "name" : "Car insurance",
@@ -124875,7 +125184,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0009",
         "name" : "Streaming",
@@ -124911,7 +125221,8 @@
         "nextTermsChange" : null,
         "version" : 1,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0008",
         "name" : "Window cleaner",
@@ -124947,7 +125258,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       } ],
       "total" : "2065.0000",
       "outstanding" : "2065.0000",
@@ -127550,7 +127862,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0005",
         "name" : "Gym",
@@ -127686,7 +127999,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0006",
         "name" : "Car payment",
@@ -127742,7 +128056,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : true
       }, {
         "id" : "bil-0002",
         "name" : "Phone",
@@ -127798,7 +128113,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0003",
         "name" : "Electricity",
@@ -127854,7 +128170,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0004",
         "name" : "Internet",
@@ -127916,7 +128233,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0007",
         "name" : "Car insurance",
@@ -127952,7 +128270,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0008",
         "name" : "Window cleaner",
@@ -127988,7 +128307,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       } ],
       "total" : "2072.3000",
       "outstanding" : "216.0000",
@@ -134249,7 +134569,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0005",
         "name" : "Gym",
@@ -134385,7 +134706,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0006",
         "name" : "Car payment",
@@ -134441,7 +134763,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : true
       }, {
         "id" : "bil-0002",
         "name" : "Phone",
@@ -134497,7 +134820,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0003",
         "name" : "Electricity",
@@ -134553,7 +134877,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0004",
         "name" : "Internet",
@@ -134615,7 +134940,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0007",
         "name" : "Car insurance",
@@ -134651,7 +134977,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0009",
         "name" : "Streaming",
@@ -134687,7 +135014,8 @@
         "nextTermsChange" : null,
         "version" : 1,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0008",
         "name" : "Window cleaner",
@@ -134723,7 +135051,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       } ],
       "total" : "2072.3000",
       "outstanding" : "216.0000",
@@ -134794,7 +135123,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0006",
         "name" : "Car payment",
@@ -134850,7 +135180,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : true
       }, {
         "id" : "bil-0005",
         "name" : "Gym",
@@ -134966,7 +135297,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0002",
         "name" : "Phone",
@@ -135022,7 +135354,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0003",
         "name" : "Electricity",
@@ -135078,7 +135411,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0004",
         "name" : "Internet",
@@ -135140,7 +135474,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0007",
         "name" : "Car insurance",
@@ -135176,7 +135511,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0009",
         "name" : "Streaming",
@@ -135212,7 +135548,8 @@
         "nextTermsChange" : null,
         "version" : 1,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0008",
         "name" : "Window cleaner",
@@ -135248,7 +135585,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       } ],
       "total" : "2065.0000",
       "outstanding" : "2065.0000",
@@ -137251,7 +137589,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0005",
         "name" : "Gym",
@@ -137387,7 +137726,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0006",
         "name" : "Car payment",
@@ -137443,7 +137783,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : true
       }, {
         "id" : "bil-0002",
         "name" : "Phone",
@@ -137499,7 +137840,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0003",
         "name" : "Electricity",
@@ -137555,7 +137897,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0004",
         "name" : "Internet",
@@ -137617,7 +137960,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0007",
         "name" : "Car insurance",
@@ -137653,7 +137997,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0008",
         "name" : "Window cleaner",
@@ -137689,7 +138034,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       } ],
       "total" : "2072.3000",
       "outstanding" : "216.0000",
@@ -144795,7 +145141,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0005",
         "name" : "Gym",
@@ -144931,7 +145278,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0006",
         "name" : "Car payment",
@@ -144987,7 +145335,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : true
       }, {
         "id" : "bil-0002",
         "name" : "Phone",
@@ -145043,7 +145392,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0003",
         "name" : "Electricity",
@@ -145099,7 +145449,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0004",
         "name" : "Internet",
@@ -145161,7 +145512,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0007",
         "name" : "Car insurance",
@@ -145197,7 +145549,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0009",
         "name" : "Streaming",
@@ -145233,7 +145586,8 @@
         "nextTermsChange" : null,
         "version" : 1,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0008",
         "name" : "Window cleaner",
@@ -145269,7 +145623,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       } ],
       "total" : "2072.3000",
       "outstanding" : "216.0000",
@@ -145340,7 +145695,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0006",
         "name" : "Car payment",
@@ -145396,7 +145752,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : true
       }, {
         "id" : "bil-0005",
         "name" : "Gym",
@@ -145512,7 +145869,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0002",
         "name" : "Phone",
@@ -145568,7 +145926,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0003",
         "name" : "Electricity",
@@ -145624,7 +145983,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0004",
         "name" : "Internet",
@@ -145686,7 +146046,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0007",
         "name" : "Car insurance",
@@ -145722,7 +146083,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0009",
         "name" : "Streaming",
@@ -145758,7 +146120,8 @@
         "nextTermsChange" : null,
         "version" : 1,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0008",
         "name" : "Window cleaner",
@@ -145794,7 +146157,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       } ],
       "total" : "2065.0000",
       "outstanding" : "2065.0000",
@@ -148644,7 +149008,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0005",
         "name" : "Gym",
@@ -148780,7 +149145,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0006",
         "name" : "Car payment",
@@ -148836,7 +149202,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : true
       }, {
         "id" : "bil-0002",
         "name" : "Phone",
@@ -148892,7 +149259,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0003",
         "name" : "Electricity",
@@ -148948,7 +149316,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0004",
         "name" : "Internet",
@@ -149010,7 +149379,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0007",
         "name" : "Car insurance",
@@ -149046,7 +149416,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0008",
         "name" : "Window cleaner",
@@ -149082,7 +149453,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       } ],
       "total" : "2072.3000",
       "outstanding" : "216.0000",
@@ -156190,7 +156562,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0005",
         "name" : "Gym",
@@ -156326,7 +156699,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0006",
         "name" : "Car payment",
@@ -156382,7 +156756,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : true
       }, {
         "id" : "bil-0002",
         "name" : "Phone",
@@ -156438,7 +156813,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0003",
         "name" : "Electricity",
@@ -156494,7 +156870,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0004",
         "name" : "Internet",
@@ -156556,7 +156933,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0007",
         "name" : "Car insurance",
@@ -156592,7 +156970,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0009",
         "name" : "Streaming",
@@ -156628,7 +157007,8 @@
         "nextTermsChange" : null,
         "version" : 1,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0008",
         "name" : "Window cleaner",
@@ -156664,7 +157044,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       } ],
       "total" : "2072.3000",
       "outstanding" : "216.0000",
@@ -156735,7 +157116,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0006",
         "name" : "Car payment",
@@ -156791,7 +157173,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : true
       }, {
         "id" : "bil-0005",
         "name" : "Gym",
@@ -156907,7 +157290,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0002",
         "name" : "Phone",
@@ -156963,7 +157347,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0003",
         "name" : "Electricity",
@@ -157019,7 +157404,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0004",
         "name" : "Internet",
@@ -157081,7 +157467,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0007",
         "name" : "Car insurance",
@@ -157117,7 +157504,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0009",
         "name" : "Streaming",
@@ -157153,7 +157541,8 @@
         "nextTermsChange" : null,
         "version" : 1,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0008",
         "name" : "Window cleaner",
@@ -157189,7 +157578,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       } ],
       "total" : "2065.0000",
       "outstanding" : "2065.0000",
@@ -160148,7 +160538,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0005",
         "name" : "Gym",
@@ -160284,7 +160675,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0006",
         "name" : "Car payment",
@@ -160340,7 +160732,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : true
       }, {
         "id" : "bil-0002",
         "name" : "Phone",
@@ -160396,7 +160789,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0003",
         "name" : "Electricity",
@@ -160452,7 +160846,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0004",
         "name" : "Internet",
@@ -160514,7 +160909,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0007",
         "name" : "Car insurance",
@@ -160550,7 +160946,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0008",
         "name" : "Window cleaner",
@@ -160586,7 +160983,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       } ],
       "total" : "2072.3000",
       "outstanding" : "216.0000",
@@ -167149,7 +167547,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0005",
         "name" : "Gym",
@@ -167285,7 +167684,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0006",
         "name" : "Car payment",
@@ -167341,7 +167741,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : true
       }, {
         "id" : "bil-0002",
         "name" : "Phone",
@@ -167397,7 +167798,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0003",
         "name" : "Electricity",
@@ -167453,7 +167855,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0004",
         "name" : "Internet",
@@ -167515,7 +167918,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0007",
         "name" : "Car insurance",
@@ -167551,7 +167955,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0009",
         "name" : "Streaming",
@@ -167587,7 +167992,8 @@
         "nextTermsChange" : null,
         "version" : 1,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0008",
         "name" : "Window cleaner",
@@ -167623,7 +168029,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       } ],
       "total" : "2072.3000",
       "outstanding" : "216.0000",
@@ -167694,7 +168101,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0006",
         "name" : "Car payment",
@@ -167750,7 +168158,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : true
       }, {
         "id" : "bil-0005",
         "name" : "Gym",
@@ -167866,7 +168275,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0002",
         "name" : "Phone",
@@ -167922,7 +168332,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0003",
         "name" : "Electricity",
@@ -167978,7 +168389,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0004",
         "name" : "Internet",
@@ -168040,7 +168452,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0007",
         "name" : "Car insurance",
@@ -168076,7 +168489,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0009",
         "name" : "Streaming",
@@ -168112,7 +168526,8 @@
         "nextTermsChange" : null,
         "version" : 1,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0008",
         "name" : "Window cleaner",
@@ -168148,7 +168563,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       } ],
       "total" : "2065.0000",
       "outstanding" : "2065.0000",
@@ -170858,7 +171274,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0005",
         "name" : "Gym",
@@ -170994,7 +171411,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0006",
         "name" : "Car payment",
@@ -171050,7 +171468,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : true
       }, {
         "id" : "bil-0002",
         "name" : "Phone",
@@ -171106,7 +171525,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0003",
         "name" : "Electricity",
@@ -171162,7 +171582,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0004",
         "name" : "Internet",
@@ -171224,7 +171645,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0007",
         "name" : "Car insurance",
@@ -171260,7 +171682,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0008",
         "name" : "Window cleaner",
@@ -171296,7 +171719,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       } ],
       "total" : "2072.3000",
       "outstanding" : "216.0000",
@@ -177715,7 +178139,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : true
       }, {
         "id" : "bil-0001",
         "name" : "Rent",
@@ -177771,7 +178196,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0005",
         "name" : "Gym",
@@ -177907,7 +178333,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0006",
         "name" : "Car payment",
@@ -177963,7 +178390,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : true
       }, {
         "id" : "bil-0002",
         "name" : "Phone",
@@ -178019,7 +178447,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0003",
         "name" : "Electricity",
@@ -178075,7 +178504,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0004",
         "name" : "Internet",
@@ -178137,7 +178567,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0007",
         "name" : "Car insurance",
@@ -178173,7 +178604,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0009",
         "name" : "Streaming",
@@ -178209,7 +178641,8 @@
         "nextTermsChange" : null,
         "version" : 1,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0008",
         "name" : "Window cleaner",
@@ -178245,7 +178678,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       } ],
       "total" : "4172.3000",
       "outstanding" : "2316.0000",
@@ -178316,7 +178750,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : true
       }, {
         "id" : "bil-0001",
         "name" : "Rent",
@@ -178372,7 +178807,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0006",
         "name" : "Car payment",
@@ -178428,7 +178864,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : true
       }, {
         "id" : "bil-0005",
         "name" : "Gym",
@@ -178544,7 +178981,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0002",
         "name" : "Phone",
@@ -178600,7 +179038,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0003",
         "name" : "Electricity",
@@ -178656,7 +179095,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0004",
         "name" : "Internet",
@@ -178718,7 +179158,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0007",
         "name" : "Car insurance",
@@ -178754,7 +179195,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0009",
         "name" : "Streaming",
@@ -178790,7 +179232,8 @@
         "nextTermsChange" : null,
         "version" : 1,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0008",
         "name" : "Window cleaner",
@@ -178826,7 +179269,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       } ],
       "total" : "4165.0000",
       "outstanding" : "4165.0000",
@@ -182346,7 +182790,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : true
       }, {
         "id" : "bil-0001",
         "name" : "Rent",
@@ -182402,7 +182847,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0005",
         "name" : "Gym",
@@ -182538,7 +182984,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0006",
         "name" : "Car payment",
@@ -182594,7 +183041,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : true
       }, {
         "id" : "bil-0002",
         "name" : "Phone",
@@ -182650,7 +183098,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0003",
         "name" : "Electricity",
@@ -182706,7 +183155,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0004",
         "name" : "Internet",
@@ -182768,7 +183218,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0007",
         "name" : "Car insurance",
@@ -182804,7 +183255,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0008",
         "name" : "Window cleaner",
@@ -182840,7 +183292,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       } ],
       "total" : "4172.3000",
       "outstanding" : "2316.0000",
@@ -187646,7 +188099,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : true
       }, {
         "id" : "bil-0001",
         "name" : "Rent",
@@ -187702,7 +188156,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0005",
         "name" : "Gym",
@@ -187838,7 +188293,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0006",
         "name" : "Car payment",
@@ -187894,7 +188350,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : true
       }, {
         "id" : "bil-0002",
         "name" : "Phone",
@@ -187950,7 +188407,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0003",
         "name" : "Electricity",
@@ -188006,7 +188464,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0004",
         "name" : "Internet",
@@ -188068,7 +188527,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0007",
         "name" : "Car insurance",
@@ -188104,7 +188564,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0009",
         "name" : "Streaming",
@@ -188140,7 +188601,8 @@
         "nextTermsChange" : null,
         "version" : 1,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0008",
         "name" : "Window cleaner",
@@ -188176,7 +188638,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       } ],
       "total" : "4172.3000",
       "outstanding" : "2316.0000",
@@ -188247,7 +188710,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : true
       }, {
         "id" : "bil-0001",
         "name" : "Rent",
@@ -188303,7 +188767,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0006",
         "name" : "Car payment",
@@ -188359,7 +188824,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : true
       }, {
         "id" : "bil-0005",
         "name" : "Gym",
@@ -188475,7 +188941,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0002",
         "name" : "Phone",
@@ -188531,7 +188998,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0003",
         "name" : "Electricity",
@@ -188587,7 +189055,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0004",
         "name" : "Internet",
@@ -188649,7 +189118,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0007",
         "name" : "Car insurance",
@@ -188685,7 +189155,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0009",
         "name" : "Streaming",
@@ -188721,7 +189192,8 @@
         "nextTermsChange" : null,
         "version" : 1,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0008",
         "name" : "Window cleaner",
@@ -188757,7 +189229,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       } ],
       "total" : "4165.0000",
       "outstanding" : "4165.0000",
@@ -192157,7 +192630,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : true
       }, {
         "id" : "bil-0001",
         "name" : "Rent",
@@ -192213,7 +192687,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0005",
         "name" : "Gym",
@@ -192349,7 +192824,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0006",
         "name" : "Car payment",
@@ -192405,7 +192881,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : true
       }, {
         "id" : "bil-0002",
         "name" : "Phone",
@@ -192461,7 +192938,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0003",
         "name" : "Electricity",
@@ -192517,7 +192995,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0004",
         "name" : "Internet",
@@ -192579,7 +193058,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0007",
         "name" : "Car insurance",
@@ -192615,7 +193095,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bil-0008",
         "name" : "Window cleaner",
@@ -192651,7 +193132,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       } ],
       "total" : "4172.3000",
       "outstanding" : "2316.0000",

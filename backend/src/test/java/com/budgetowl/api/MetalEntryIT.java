@@ -25,6 +25,13 @@ import tools.jackson.databind.json.JsonMapper;
  * quantity kept in step so an older client still works.
  */
 @DisplayNameGeneration(DisplayNameGenerator.ReplaceUnderscores.class)
+@CoversMoneyWrites(
+        value = {
+            "MetalEntryService#add",
+            "MetalEntryService#delete",
+            "MetalEntryService#priceOpening"
+        },
+        writers = {com.budgetowl.asset.service.MetalEntryService.class})
 class MetalEntryIT extends ApiTestBase {
 
     private static final ObjectMapper JSON = JsonMapper.builder().build();

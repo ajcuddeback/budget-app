@@ -1,7 +1,14 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { Observable, firstValueFrom } from 'rxjs';
 import { ApiError, asApiError, isOldServer } from '../../../core/api-error';
-import { BillAsk, BillMark, StatementNamesService } from './statement-names';
+import {
+  BillAsk,
+  BillMark,
+  CardExtraAsk,
+  CardPaymentAsk,
+  ClaimAsk,
+  StatementNamesService,
+} from './statement-names';
 
 /**
  * What statement names marked and ask (#163): Home's one "marked N bills paid" line, and the bill
@@ -14,6 +21,13 @@ export class BillMatchesStore {
 
   readonly loaded = signal(false);
   readonly asks = signal<readonly BillAsk[]>([]);
+  /** Card payments asked about (#172), in the same Needs you. */
+  readonly cardAsks = signal<readonly CardExtraAsk[]>([]);
+  /** "Was this a payment to {card}?" (#176, G11), in the same Needs you. */
+  readonly cardPaymentAsks = signal<readonly CardPaymentAsk[]>([]);
+  /** "Was your payment on the 3rd the 19th's?" (#176), in the same Needs you. */
+  readonly claimAsks = signal<readonly ClaimAsk[]>([]);
+  /** Every question waiting: the bills' and the card payments'. */
   readonly asksTotal = signal(0);
   readonly marked = signal<readonly BillMark[]>([]);
   readonly currency = signal('');
@@ -28,7 +42,15 @@ export class BillMatchesStore {
     try {
       const inbox = await firstValueFrom(this.service.inbox());
       this.asks.set(inbox.asks);
-      this.asksTotal.set(inbox.asksTotal);
+      this.cardAsks.set(inbox.cardExtras ?? []);
+      this.cardPaymentAsks.set(inbox.cardPaymentAsks ?? []);
+      this.claimAsks.set(inbox.claimAsks ?? []);
+      this.asksTotal.set(
+        inbox.asksTotal +
+          (inbox.cardExtras?.length ?? 0) +
+          (inbox.cardPaymentAsks?.length ?? 0) +
+          (inbox.claimAsks?.length ?? 0),
+      );
       this.marked.set(inbox.marked);
       this.currency.set(inbox.currency);
     } catch (thrown) {
@@ -37,6 +59,9 @@ export class BillMatchesStore {
         this.loadError.set(error);
       }
       this.asks.set([]);
+      this.cardAsks.set([]);
+      this.cardPaymentAsks.set([]);
+      this.claimAsks.set([]);
       this.asksTotal.set(0);
       this.marked.set([]);
     } finally {
@@ -46,6 +71,30 @@ export class BillMatchesStore {
 
   markPaid(ask: BillAsk, billId: string, dueDate: string, countExtra?: boolean): Promise<void> {
     return this.write(ask.id, () => this.service.markPaid(ask.id, billId, dueDate, countExtra));
+  }
+
+  /** "Count the extra?" about a card payment: Yes or No. Nothing moves either way. */
+  countCardExtra(ask: CardExtraAsk, count: boolean): Promise<void> {
+    return this.write(ask.transferGroupId, () => this.service.countCardExtra(ask, count));
+  }
+
+  /**
+   * "Was this a payment to {card}?": a card is Yes, recorded through Pay a card with the bank's row;
+   * null is No. Undo is the card payment's own, on the card's page.
+   */
+  answerCardPayment(ask: CardPaymentAsk, cardId: string | null): Promise<void> {
+    return this.write(ask.transactionId, () =>
+      cardId === null
+        ? this.service.notACardPayment(ask)
+        : this.service.payCardFromRow(ask, cardId),
+    );
+  }
+
+  /** "Yes, that was it" (true) or "No, this is another one" (false). */
+  answerClaim(ask: ClaimAsk, same: boolean): Promise<void> {
+    return this.write(ask.occurrenceId, () =>
+      same ? this.service.claimYes(ask) : this.service.claimNo(ask),
+    );
   }
 
   notThisBill(ask: BillAsk): Promise<void> {

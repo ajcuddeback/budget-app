@@ -1,13 +1,16 @@
 package com.budgetowl.billmatch.web;
 
 import com.budgetowl.auth.service.TransportAuthentication;
+import com.budgetowl.bankpair.service.CardPaymentQuestions;
 import com.budgetowl.billmatch.domain.AskReason;
 import com.budgetowl.billmatch.service.BillMatchDecider;
 import com.budgetowl.billmatch.service.BillMatchInbox;
 import com.budgetowl.billmatch.service.StatementNameService;
 import com.budgetowl.billmatch.service.StatementNameService.NameInput;
 import com.budgetowl.billmatch.service.StatementNameService.NameView;
+import com.budgetowl.card.service.CardPaymentExtras;
 import com.budgetowl.checkin.domain.RuleMatchKind;
+import com.budgetowl.planlink.service.PossibleClaimQuestions;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
@@ -35,10 +38,21 @@ public class BillMatchController {
 
     private final StatementNameService names;
     private final BillMatchInbox inbox;
+    private final CardPaymentExtras cardExtras;
+    private final CardPaymentQuestions cardQuestions;
+    private final PossibleClaimQuestions claimQuestions;
 
-    public BillMatchController(StatementNameService names, BillMatchInbox inbox) {
+    public BillMatchController(
+            StatementNameService names,
+            BillMatchInbox inbox,
+            CardPaymentExtras cardExtras,
+            CardPaymentQuestions cardQuestions,
+            PossibleClaimQuestions claimQuestions) {
+        this.cardQuestions = cardQuestions;
+        this.claimQuestions = claimQuestions;
         this.names = names;
         this.inbox = inbox;
+        this.cardExtras = cardExtras;
     }
 
     /**
@@ -206,8 +220,165 @@ public class BillMatchController {
         }
     }
 
+    /**
+     * A card payment Needs you asks about (#172): "Count the extra $X toward {Month}'s planned
+     * extra?". Answered at {@code POST /api/card-payments/{transferGroupId}/count-extra}.
+     *
+     * @param amount what arrived on the card, a plain money string
+     */
+    public record CardExtraResponse(
+            UUID transferGroupId,
+            UUID transactionId,
+            UUID cardId,
+            String cardName,
+            String fromAccountName,
+            LocalDate date,
+            BigDecimal amount,
+            String currency,
+            CountExtraResponse countExtra) {
+
+        static CardExtraResponse of(CardPaymentExtras.Ask ask) {
+            CardPaymentExtras.CountExtra offer = ask.countExtra();
+            return new CardExtraResponse(
+                    ask.transferGroupId(),
+                    ask.transactionId(),
+                    ask.cardId(),
+                    ask.cardName(),
+                    ask.fromAccountName(),
+                    ask.date(),
+                    ask.amount(),
+                    ask.currency(),
+                    new CountExtraResponse(
+                            offer.plannedExtraId(),
+                            offer.month().toString(),
+                            offer.amount(),
+                            offer.debtId(),
+                            offer.debtName()));
+        }
+
+        @Override
+        public String toString() {
+            return "CardExtraResponse[" + transferGroupId + "]";
+        }
+    }
+
+    /**
+     * Everything the bills matched and ask. {@code cardExtras} (#172) is the card payments asked
+     * about, in the same Needs you; a client that does not know it shows what it did before.
+     */
     public record InboxResponse(
-            List<MarkResponse> marked, List<AskResponse> asks, int asksTotal, String currency) {}
+            List<MarkResponse> marked,
+            List<AskResponse> asks,
+            int asksTotal,
+            String currency,
+            List<CardExtraResponse> cardExtras,
+            List<CardPaymentAskResponse> cardPaymentAsks,
+            List<ClaimAskResponse> claimAsks) {}
+
+    /**
+     * "Was your {paymentAmount} payment on {paymentDate} the {dueDate} payment for {debtName}?"
+     * (#176): the bank's row marked {@code dueDate} paid, and a payment logged by hand early may be
+     * that one, so no debt payment was logged. Answered at {@code POST
+     * /api/bill-matches/claims/{occurrenceId}/yes} {@code {paymentId}} or {@code .../no}. Absent
+     * from a server a release behind.
+     */
+    public record ClaimAskResponse(
+            UUID occurrenceId,
+            UUID billId,
+            String billName,
+            LocalDate dueDate,
+            UUID debtId,
+            String debtName,
+            UUID paymentId,
+            BigDecimal paymentAmount,
+            LocalDate paymentDate,
+            BigDecimal rowAmount,
+            LocalDate rowDate,
+            String currency) {
+
+        static ClaimAskResponse of(PossibleClaimQuestions.Question question) {
+            return new ClaimAskResponse(
+                    question.occurrenceId(),
+                    question.billId(),
+                    question.billName(),
+                    question.dueDate(),
+                    question.debtId(),
+                    question.debtName(),
+                    question.paymentId(),
+                    question.paymentAmount().amount(),
+                    question.paymentDate(),
+                    question.rowAmount().amount(),
+                    question.rowDate(),
+                    question.paymentAmount().currency().getCurrencyCode());
+        }
+
+        @Override
+        public String toString() {
+            return "ClaimAskResponse[" + occurrenceId + "]";
+        }
+    }
+
+    /** Yes: which hand payment it was. */
+    public record ClaimYesRequest(@jakarta.validation.constraints.NotNull UUID paymentId) {}
+
+    /** No: the payment logged now, for its Undo ({@code DELETE /api/debts/{id}/payments/{pid}}). */
+    public record ClaimNoResponse(UUID paymentId) {}
+
+    @PostMapping("/api/bill-matches/claims/{occurrenceId}/yes")
+    @org.springframework.web.bind.annotation.ResponseStatus(
+            org.springframework.http.HttpStatus.NO_CONTENT)
+    void claimYes(
+            TransportAuthentication caller,
+            @PathVariable UUID occurrenceId,
+            @jakarta.validation.Valid @RequestBody ClaimYesRequest body) {
+        claimQuestions.yes(caller.userId(), occurrenceId, body.paymentId());
+    }
+
+    @PostMapping("/api/bill-matches/claims/{occurrenceId}/no")
+    @com.budgetowl.idempotency.web.Idempotent
+    ClaimNoResponse claimNo(TransportAuthentication caller, @PathVariable UUID occurrenceId) {
+        UUID logged = claimQuestions.no(caller.userId(), occurrenceId);
+        return new ClaimNoResponse(logged);
+    }
+
+    /**
+     * "Was this a payment to {card}?" (#176, G11): a bank row that reads as a card payment and no
+     * card's row pairs with, and the cards kept by hand it may have paid. Answered at {@code POST
+     * /api/card-payments/from-row/{transactionId}} (Yes, with the card) or {@code
+     * .../not-a-card-payment} (No). Absent from a server a release behind.
+     *
+     * @param amount what left the account, a plain money string
+     */
+    public record CardPaymentAskResponse(
+            UUID transactionId,
+            LocalDate date,
+            BigDecimal amount,
+            String currency,
+            String payeeName,
+            String accountName,
+            List<CardChoiceResponse> cards) {
+
+        static CardPaymentAskResponse of(CardPaymentQuestions.Question question) {
+            return new CardPaymentAskResponse(
+                    question.transactionId(),
+                    question.date(),
+                    question.amount(),
+                    question.currency(),
+                    question.payeeName(),
+                    question.accountName(),
+                    question.cards().stream()
+                            .map(card -> new CardChoiceResponse(card.cardId(), card.cardName()))
+                            .toList());
+        }
+
+        @Override
+        public String toString() {
+            return "CardPaymentAskResponse[" + transactionId + "]";
+        }
+    }
+
+    /** A card the row may have paid. */
+    public record CardChoiceResponse(UUID cardId, String cardName) {}
 
     @GetMapping("/api/bills/{billId}/statement-names")
     NamesResponse list(TransportAuthentication caller, @PathVariable UUID billId) {
@@ -308,7 +479,14 @@ public class BillMatchController {
                                                 CountExtraResponse.of(ask.countExtra())))
                         .toList(),
                 found.asksTotal(),
-                found.currency());
+                found.currency(),
+                cardExtras.asks(caller.userId()).stream().map(CardExtraResponse::of).toList(),
+                cardQuestions.questions(caller.userId()).stream()
+                        .map(CardPaymentAskResponse::of)
+                        .toList(),
+                claimQuestions.questions(caller.userId()).stream()
+                        .map(ClaimAskResponse::of)
+                        .toList());
     }
 
     @PostMapping("/api/bill-matches/{id}/undo")

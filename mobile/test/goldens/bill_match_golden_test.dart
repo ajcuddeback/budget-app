@@ -19,9 +19,11 @@ Future<TestPhone> _checkIn(
   Variant v, {
   String state = 'not-started',
   bool countExtra = false,
+  bool card = false,
 }) {
   final server = FixtureServer.load('check-in', state: state)
-    ..intercept = MatchShape(inbox(countExtra: countExtra)).call;
+    ..intercept = MatchShape(inbox(countExtra: countExtra, asked: !card, marked: !card, card: card))
+        .call;
   final phone = TestPhone(server: server)
     ..signedIn('owner')
     ..now = DateTime.utc(2026, 8, 21, 12);
@@ -61,6 +63,18 @@ final List<Scenario> scenarios = [
     await tapVisible(tester, find.text('Check-in'));
     await revealIn(tester, find.text('Not this bill'));
     await revealIn(tester, find.text(r'Metro Power: $142.10 on Aug 3, 2026'));
+    return phone;
+  }),
+
+  // #172: a card payment the bank paired, on a card with a planned extra open: Yes or No.
+  Scenario('check-in-card-extra', [light, dark, large], (tester, v) async {
+    final phone = await _checkIn(tester, v, state: 'prepaid', card: true);
+    await openTab(tester, 'More');
+    await tapVisible(tester, find.text('Check-in'));
+    await revealIn(
+      tester,
+      find.text(r"Count the extra $1,350.00 toward August 2026's planned extra?"),
+    );
     return phone;
   }),
 

@@ -58,6 +58,7 @@ public class CheckInSources {
     private final BillTermsHistoryService billTerms;
     private final CardService cards;
     private final UnplannedSpendingService unplanned;
+    private final com.budgetowl.debt.service.DebtBox debtBox;
 
     public CheckInSources(
             BillService bills,
@@ -70,7 +71,8 @@ public class CheckInSources {
             HouseholdService households,
             BillTermsHistoryService billTerms,
             CardService cards,
-            UnplannedSpendingService unplanned) {
+            UnplannedSpendingService unplanned,
+            com.budgetowl.debt.service.DebtBox debtBox) {
         this.bills = bills;
         this.income = income;
         this.summaries = summaries;
@@ -82,6 +84,17 @@ public class CheckInSources {
         this.billTerms = billTerms;
         this.cards = cards;
         this.unplanned = unplanned;
+        this.debtBox = debtBox;
+    }
+
+    /**
+     * Whether the check-in offers "Also record this against {debt}" for a bill that pays this debt
+     * ({@code DebtBox}, #176 L6): never a debt held at a card, which Pay a card pays. {@code
+     * householdId} is the caller's verified membership's.
+     */
+    @Transactional(readOnly = true)
+    public boolean debtBoxApplies(UUID householdId, DebtView debt, java.util.Currency base) {
+        return debtBox.applies(householdId, debt, base);
     }
 
     /**
@@ -192,12 +205,14 @@ public class CheckInSources {
                 .toList();
     }
 
-    /** A payment already logged on the debt that month, for the prompt to say so (#113). */
+    /**
+     * A payment logged by hand that claims this bill date, for the prompt to say so (#113; keyed on
+     * the date it pays, BillClaims, not its calendar month).
+     */
     @Transactional(readOnly = true)
     public Optional<CheckInViews.LoggedPayment> loggedOnDebt(
-            UUID actorId, DebtView debt, YearMonth month) {
-        return payments.loggedOutsideBills(
-                        actorId, debt.id(), java.util.Currency.getInstance(debt.currency()), month)
+            UUID actorId, DebtView debt, LocalDate dueDate) {
+        return payments.handPaymentFor(actorId, debt.id(), dueDate)
                 .map(logged -> new CheckInViews.LoggedPayment(logged.amount(), logged.date()));
     }
 

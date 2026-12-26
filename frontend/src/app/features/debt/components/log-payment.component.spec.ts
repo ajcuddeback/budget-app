@@ -283,3 +283,179 @@ describe('LogPaymentComponent, taking the payment out of an account (#88)', () =
     expect(take(root)).toBeNull();
   });
 });
+
+describe("LogPaymentComponent, answering the debt's bill (#176)", () => {
+  const CHECKING_ACCOUNT = {
+    id: 'acc-1',
+    name: 'Checking',
+    currency: 'USD',
+    archived: false,
+  } as unknown as Account;
+
+  async function withPreview(dates: string[]) {
+    const rendered = await render({ accounts: [CHECKING_ACCOUNT] });
+    rendered.fixture.componentRef.setInput('preview', {
+      currency: 'USD',
+      interest: '10.0000',
+      principal: '90.0000',
+      balanceBefore: '1000.0000',
+      balanceAfter: '910.0000',
+      billDatesDue: dates,
+    });
+    const select = rendered.root.querySelector<HTMLSelectElement>('#payment-account')!;
+    select.value = 'acc-1';
+    select.dispatchEvent(new Event('change', { bubbles: true }));
+    type(rendered.root, '#payment-amount', '100');
+    rendered.settle();
+    return rendered;
+  }
+
+  it('says the one bill date it marks paid, and sends no date', async () => {
+    const { root, submitted } = await withPreview(['2026-12-01']);
+
+    expect(root.textContent).toContain('This also marks its bill paid for');
+    expect(root.querySelector('#payment-bill-date')).toBeNull();
+    submit(root);
+    expect('billDueDate' in buildLogPayment(submitted[0])).toBe(false);
+  });
+
+  it('asks which bill date when two are due, and sends the one chosen', async () => {
+    const { root, submitted, settle } = await withPreview(['2026-12-04', '2026-12-18']);
+    const which = root.querySelector<HTMLSelectElement>('#payment-bill-date')!;
+    expect(root.textContent).toContain('Which bill date did this pay?');
+
+    which.value = '2026-12-18';
+    which.dispatchEvent(new Event('change', { bubbles: true }));
+    settle();
+    submit(root);
+
+    expect(buildLogPayment(submitted[0]).billDueDate).toBe('2026-12-18');
+  });
+
+  it('says nothing about the bill when no money moves', async () => {
+    const { root, settle } = await withPreview(['2026-12-01']);
+    root.querySelector<HTMLInputElement>('#payment-take-from')!.click();
+    settle();
+
+    expect(root.textContent).not.toContain('This also marks its bill paid');
+  });
+});
+
+describe('LogPaymentComponent, when its bill already paid the debt this month (#176)', () => {
+  async function withBillPaid() {
+    const rendered = await render();
+    rendered.fixture.componentRef.setInput('preview', {
+      currency: 'USD',
+      interest: '10.0000',
+      principal: '90.0000',
+      balanceBefore: '1000.0000',
+      balanceAfter: '910.0000',
+      paidByItsBill: { amount: '300.0000', paidDate: '2026-12-01' },
+    });
+    rendered.settle();
+    return rendered;
+  }
+
+  it('says so plainly, and records nothing until the person says it is another payment', async () => {
+    const { root, submitted, settle } = await withBillPaid();
+
+    expect(root.textContent).toContain('Budget Owl already recorded');
+    submit(root);
+    settle();
+    expect(submitted).toHaveLength(0);
+    expect(root.textContent).toContain('Tick this to record a second payment this month.');
+
+    root.querySelector<HTMLInputElement>('#payment-another')!.click();
+    settle();
+    submit(root);
+
+    expect(submitted).toHaveLength(1);
+    expect(buildLogPayment(submitted[0]).confirmSecondPayment).toBe(true);
+  });
+
+  it('names the bill date the recorded payment paid, when the server says it', async () => {
+    const rendered = await render();
+    rendered.fixture.componentRef.setInput('preview', {
+      currency: 'USD',
+      interest: '10.0000',
+      principal: '90.0000',
+      balanceBefore: '1000.0000',
+      balanceAfter: '910.0000',
+      paidByItsBill: { amount: '300.0000', paidDate: '2026-12-29', dueDate: '2027-01-01' },
+    });
+    rendered.settle();
+
+    const note = rendered.root.querySelector('#payment-paid-by-bill')!.textContent ?? '';
+    expect(note).toContain('for the Jan 1, 2027 payment');
+    expect(note).toContain('on Dec 29, 2026');
+  });
+
+  it("asks whether an early payment is the next date's, and Yes sends that date", async () => {
+    const rendered = await render();
+    rendered.fixture.componentRef.setInput('preview', {
+      currency: 'USD',
+      interest: '10.0000',
+      principal: '90.0000',
+      balanceBefore: '1000.0000',
+      balanceAfter: '910.0000',
+      possibleDueDate: '2026-12-19',
+    });
+    rendered.settle();
+
+    expect(rendered.root.textContent).toContain('Is this the Dec 19, 2026 payment?');
+    const yes = Array.from(rendered.root.querySelectorAll('button')).find(
+      (one) => one.textContent?.trim() === 'Yes',
+    ) as HTMLButtonElement;
+    yes.click();
+    rendered.settle();
+    submit(rendered.root);
+
+    expect(buildLogPayment(rendered.submitted[0]).billDueDate).toBe('2026-12-19');
+  });
+
+  it("sends no date when the person says it's extra", async () => {
+    const rendered = await render();
+    rendered.fixture.componentRef.setInput('preview', {
+      currency: 'USD',
+      interest: '10.0000',
+      principal: '90.0000',
+      balanceBefore: '1000.0000',
+      balanceAfter: '910.0000',
+      possibleDueDate: '2026-12-19',
+    });
+    rendered.settle();
+    const no = Array.from(rendered.root.querySelectorAll('button')).find(
+      (one) => one.textContent?.trim() === "No, it's extra",
+    ) as HTMLButtonElement;
+    no.click();
+    rendered.settle();
+    submit(rendered.root);
+
+    expect('billDueDate' in buildLogPayment(rendered.submitted[0])).toBe(false);
+    expect(buildLogPayment(rendered.submitted[0]).extraPayment).toBe(true);
+  });
+
+  it('sends nothing about extra when the question is not answered', async () => {
+    const rendered = await render();
+    rendered.fixture.componentRef.setInput('preview', {
+      currency: 'USD',
+      interest: '10.0000',
+      principal: '90.0000',
+      balanceBefore: '1000.0000',
+      balanceAfter: '910.0000',
+      possibleDueDate: '2026-12-19',
+    });
+    rendered.settle();
+    submit(rendered.root);
+
+    expect('extraPayment' in buildLogPayment(rendered.submitted[0])).toBe(false);
+  });
+
+  it('sends no confirmation when nothing was recorded that month', async () => {
+    const { root, submitted } = await render();
+
+    expect(root.querySelector('#payment-another')).toBeNull();
+    submit(root);
+    expect('confirmSecondPayment' in buildLogPayment(submitted[0])).toBe(false);
+  });
+});

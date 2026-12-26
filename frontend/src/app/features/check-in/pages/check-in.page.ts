@@ -1,3 +1,4 @@
+import { debtBoxTicked } from '../../../core/debt-box';
 import { NgTemplateOutlet } from '@angular/common';
 import {
   ChangeDetectionStrategy,
@@ -24,6 +25,7 @@ import { Answered, BankQuestionListComponent } from '../../bank/components/quest
 import { BankQuestionsStore } from '../../bank/data/bank-questions.store';
 import {
   BillAnswer,
+  CardExtraAnswer,
   BillQuestionListComponent,
 } from '../../bills/components/bill-question-list.component';
 import { BillMatchesStore } from '../../bills/data/bill-matches.store';
@@ -462,6 +464,12 @@ export class CheckInPage {
     } else {
       await this.billMatches.notThisBill(answered.ask);
     }
+    await this.reread();
+  }
+
+  /** "Count the extra?" about a card payment (#172): at once, outside the draft. */
+  protected async answerCardExtra(answered: CardExtraAnswer): Promise<void> {
+    await this.billMatches.countCardExtra(answered.ask, answered.count);
     await this.reread();
   }
 
@@ -920,9 +928,16 @@ export class CheckInPage {
     return null;
   }
 
-  /** The debt-plan prompt: never assumed, and part of the answer it is ticked with. */
+  /**
+   * The debt-plan prompt, part of the answer it is ticked with: ticked for a debt's bill unless a
+   * payment is already logged that month, as Bills ticks it (#176).
+   */
   protected prompted(item: Item): boolean {
-    return this.prompts()[item.itemKey] ?? item.answer?.recordDebtPayment ?? false;
+    return (
+      this.prompts()[item.itemKey] ??
+      item.answer?.recordDebtPayment ??
+      debtBoxTicked(item.debtPrompt !== null, item.debtPrompt?.existingPayment)
+    );
   }
 
   protected togglePrompt(item: Item, checked: boolean): void {

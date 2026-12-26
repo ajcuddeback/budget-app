@@ -94,7 +94,32 @@ class _LogPaymentSheetState extends ConsumerState<LogPaymentSheet> {
   int _request = 0;
   String _asked = '';
   PaymentPreview? _preview;
+
+  /// Which of the bill's dates this pays, when its month has two (#176); null for none of them.
+  CalendarDate? _billDate;
+
+  /// The bill dates this payment answers: only one that moves money does (#176).
+  List<CalendarDate> get _billDates => (_bank.tokens.isNotEmpty || (_paidFrom != null && _takeOut))
+      ? _preview?.billDatesDue ?? const []
+      : const [];
   bool _previewUnavailable = false;
+
+  /// What the debt's bill already recorded that month, when this payment is typed by hand (#176):
+  /// not counted toward the planned extra and not the bank's row.
+  PaidByItsBill? get _paidByItsBill =>
+      (_linked && _extra != null) || _bank.tokens.isNotEmpty ? null : _preview?.paidByItsBill;
+
+  /// "Is this the {date} payment?" (#176): asked of a payment typed by hand near none of its bill's
+  /// dates, never of a planned extra. Yes, No (it's extra), or unanswered, for the date asked.
+  CalendarDate? get _possibleDue => _linked && _extra != null ? null : _preview?.possibleDueDate;
+  bool? _isThatPayment;
+  CalendarDate? _askedAbout;
+
+  /// "This is another payment", which a second payment in that month needs.
+  bool _another = false;
+
+  /// Record was pressed without it.
+  bool _anotherMissing = false;
   AppError? _error;
   bool _busy = false;
   late final BankRows _bank = BankRows.of(ref, () => mounted ? setState(() {}) : null);
@@ -238,6 +263,11 @@ class _LogPaymentSheetState extends ConsumerState<LogPaymentSheet> {
 
   Future<void> _save() async {
     if (_busy || _bank.looking || !(_form.currentState?.validate() ?? false)) return;
+    final alreadyPaid = _paidByItsBill != null;
+    if (alreadyPaid && !_another) {
+      setState(() => _anotherMissing = true);
+      return;
+    }
     final l = context.l10n;
     setState(() {
       _busy = true;
@@ -260,6 +290,16 @@ class _LogPaymentSheetState extends ConsumerState<LogPaymentSheet> {
               plannedExtraPart: link ? _part.text : '',
               bankMatchToken: _bank.tokens.firstOrNull,
               bankRowsDeclined: _bank.declined,
+              billDueDate:
+                  _possibleDue != null && _askedAbout == _possibleDue && _isThatPayment == true
+                  ? _possibleDue
+                  : _billDates.length > 1
+                  ? _billDate
+                  : null,
+              confirmSecondPayment: alreadyPaid,
+              // "No, it's extra": kept as extra, never asked about later (#176).
+              extraPayment:
+                  _possibleDue != null && _askedAbout == _possibleDue && _isThatPayment == false,
             ),
           );
       // The split the server recorded, under the rate in force on the day — reported, not predicted.
@@ -389,6 +429,35 @@ class _LogPaymentSheetState extends ConsumerState<LogPaymentSheet> {
             child: Text(context.date(_paidDate)),
           ),
         ),
+        if (_possibleDue case final due?) ...[
+          const SizedBox(height: SpaceTokens.s2),
+          Text(l.debt_payment_isThatPayment(context.date(due))),
+          Wrap(
+            spacing: SpaceTokens.s2,
+            children: [
+              ChoiceChip(
+                label: Text(l.debt_payment_isThatPaymentYes),
+                selected: _askedAbout == due && _isThatPayment == true,
+                onSelected: _busy
+                    ? null
+                    : (_) => setState(() {
+                        _askedAbout = due;
+                        _isThatPayment = true;
+                      }),
+              ),
+              ChoiceChip(
+                label: Text(l.debt_payment_isThatPaymentNo),
+                selected: _askedAbout == due && _isThatPayment == false,
+                onSelected: _busy
+                    ? null
+                    : (_) => setState(() {
+                        _askedAbout = due;
+                        _isThatPayment = false;
+                      }),
+              ),
+            ],
+          ),
+        ],
         // The planned extra for this payment's month, if the debt has one unpaid (#68). Optional:
         // the link is what stops a planned extra and the payment that fulfils it both counting.
         if (planned != null) ...[
@@ -450,6 +519,23 @@ class _LogPaymentSheetState extends ConsumerState<LogPaymentSheet> {
             title: Text(l.debt_payment_takeFrom(account.name)),
             onChanged: _busy ? null : (on) => setState(() => _takeOut = on ?? false),
           ),
+        if (_billDates case [final only])
+          Text(
+            l.debt_payment_billAnswered(context.date(only)),
+            style: Theme.of(context).textTheme.bodySmall,
+          )
+        else if (_billDates.length > 1)
+          DropdownButtonFormField<CalendarDate?>(
+            initialValue: _billDates.contains(_billDate) ? _billDate : null,
+            isExpanded: true,
+            decoration: InputDecoration(labelText: l.debt_payment_billDate),
+            items: [
+              DropdownMenuItem<CalendarDate?>(child: Text(l.debt_payment_billDateNone)),
+              for (final day in _billDates)
+                DropdownMenuItem<CalendarDate?>(value: day, child: Text(context.date(day))),
+            ],
+            onChanged: _busy ? null : (day) => setState(() => _billDate = day),
+          ),
         fieldGap,
         TextFormField(
           controller: _note,
@@ -458,6 +544,35 @@ class _LogPaymentSheetState extends ConsumerState<LogPaymentSheet> {
         ),
         fieldGap,
         BankRowPicker(rows: _bank, enabled: !_busy),
+        // The debt's bill already paid the date this payment pays (#176): said plainly, and a second
+        // payment needs the person to say it is one.
+        if (_paidByItsBill case final paid?) ...[
+          CardNote(
+            paid.dueDate == null
+                ? l.debt_payment_paidByItsBill(
+                    context.money(Money.fromWire(paid.amount, debt.currency)),
+                    context.date(paid.paidDate),
+                  )
+                : l.debt_payment_paidByItsBillFor(
+                    context.money(Money.fromWire(paid.amount, debt.currency)),
+                    context.date(paid.dueDate!),
+                    context.date(paid.paidDate),
+                  ),
+          ),
+          CheckboxListTile(
+            value: _another,
+            contentPadding: EdgeInsetsDirectional.zero,
+            controlAffinity: ListTileControlAffinity.leading,
+            title: Text(l.debt_payment_anotherPayment),
+            subtitle: _anotherMissing && !_another
+                ? Text(
+                    l.debt_payment_anotherPaymentRequired,
+                    style: TextStyle(color: Theme.of(context).colorScheme.error),
+                  )
+                : null,
+            onChanged: _busy ? null : (on) => setState(() => _another = on ?? false),
+          ),
+        ],
         FilledButton(
           onPressed: _busy || !online || _bank.looking ? null : _save,
           child: Text(_busy ? l.common_saving : l.debt_payment_record),

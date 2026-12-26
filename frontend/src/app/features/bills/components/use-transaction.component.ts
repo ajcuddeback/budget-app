@@ -1,3 +1,4 @@
+import { debtBoxDebt } from '../../../core/debt-box';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -56,7 +57,7 @@ export class UseTransactionComponent {
    */
   protected readonly debtName = computed(() => {
     const ask = this.debtPrompt() ?? !this.occurrence().paidWithoutTransaction;
-    return ask && !this.loading() ? (this.bill().debtName ?? null) : null;
+    return ask && !this.loading() ? debtBoxDebt(this.bill()) : null;
   });
   /** Unticked when a payment already logged may be this one. */
   protected readonly recordDebt = linkedSignal(() => this.existingPayment() === null);

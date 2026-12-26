@@ -103,10 +103,16 @@ import { BillMatchesStore } from '../../bills/data/bill-matches.store';
             />
             <app-bill-question-list
               [asks]="bills.asks()"
+              [cardAsks]="bills.cardAsks()"
               [currency]="bills.currency()"
               [canAnswer]="canWrite()"
               [busyId]="bills.busyId()"
               (answered)="answerBill($event)"
+              [cardPaymentAsks]="bills.cardPaymentAsks()"
+              [claimAsks]="bills.claimAsks()"
+              (claimAnswered)="bills.answerClaim($event.ask, $event.same)"
+              (cardAnswered)="bills.countCardExtra($event.ask, $event.count)"
+              (cardPaymentAnswered)="bills.answerCardPayment($event.ask, $event.cardId)"
             />
           </section>
           @if (store.hidden() > 0) {

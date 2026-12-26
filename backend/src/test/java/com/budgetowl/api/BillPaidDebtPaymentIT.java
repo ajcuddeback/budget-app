@@ -36,6 +36,14 @@ import tools.jackson.databind.json.JsonMapper;
  * rule 13).
  */
 @DisplayNameGeneration(DisplayNameGenerator.ReplaceUnderscores.class)
+@CoversMoneyWrites(
+        value = {
+            "PlanLinkService#attachToBill(UUID, UUID, UUID, LocalDate, boolean, boolean)",
+            "PlanLinkService#forgetOccurrence",
+            "PlanLinkService#markBillPaidWithTransaction(UUID, UUID, LocalDate, UUID, boolean)",
+            "PlanLinkService#recordOccurrence"
+        },
+        writers = {com.budgetowl.planlink.service.PlanLinkService.class})
 class BillPaidDebtPaymentIT extends ImportApiTestBase {
 
     private static final JsonMapper JSON = JsonMapper.builder().build();

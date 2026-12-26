@@ -39,6 +39,7 @@ import com.budgetowl.income.persistence.IncomeReceiptRepository;
 import com.budgetowl.transaction.domain.Transaction;
 import com.budgetowl.transaction.persistence.TransactionAccount;
 import com.budgetowl.transaction.persistence.TransactionRepository;
+import com.budgetowl.transaction.service.LedgerRowChange;
 import com.budgetowl.transaction.service.PlannedDeposit;
 import com.budgetowl.transaction.service.RecordedTransactionGuard;
 import com.budgetowl.transaction.service.SettledTransactionGuard;
@@ -63,9 +64,12 @@ import java.util.UUID;
 import java.util.stream.Collectors;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.context.event.EventListener;
+import org.springframework.core.annotation.Order;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
@@ -993,6 +997,44 @@ public class GoalService {
                 contributionId,
                 actorId);
         return contributionView(goal, saved);
+    }
+
+    /**
+     * A withdrawal's deposit edited in Transactions (#176, G5): the money a withdrawal recorded
+     * arriving in an account is the withdrawal, so its amount and date follow the row, as they
+     * follow a transfer a contribution recorded (TransferService).
+     *
+     * @throws InvalidRequestException {@code validation-failed}, reason {@code plan-row-direction},
+     *     for a deposit that would become money out
+     */
+    @EventListener
+    @Order(40)
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void on(LedgerRowChange.Amended amended) {
+        Transaction row = amended.row();
+        if (row.amount().compareTo(amended.previousAmount()) == 0
+                && row.date().equals(amended.previousDate())) {
+            return;
+        }
+        GoalContribution withdrawal =
+                contributions
+                        .findByTransaction(amended.householdId(), row.id())
+                        .filter(GoalContribution::recordedTransaction)
+                        .filter(found -> found.amount().signum() < 0)
+                        .orElse(null);
+        if (withdrawal == null) {
+            return;
+        }
+        if (row.amount().signum() <= 0) {
+            throw LedgerRowChange.directionKept();
+        }
+        withdrawal.followWithdrawal(row.date(), row.amount().negate());
+        contributions.saveAndFlush(withdrawal);
+        log.info(
+                "goal withdrawal followed its row householdId={} goalId={} contributionId={}",
+                amended.householdId(),
+                withdrawal.goalId(),
+                withdrawal.id());
     }
 
     /**

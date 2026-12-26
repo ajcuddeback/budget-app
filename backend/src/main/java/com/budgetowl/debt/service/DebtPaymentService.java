@@ -2,6 +2,9 @@ package com.budgetowl.debt.service;
 
 import com.budgetowl.account.domain.Account;
 import com.budgetowl.bankmatch.service.BankRows;
+import com.budgetowl.bill.domain.BillOccurrence;
+import com.budgetowl.bill.domain.OccurrenceStatus;
+import com.budgetowl.bill.service.BillService;
 import com.budgetowl.common.AmountText;
 import com.budgetowl.common.Change;
 import com.budgetowl.common.ConflictException;
@@ -14,6 +17,7 @@ import com.budgetowl.debt.domain.Debt;
 import com.budgetowl.debt.domain.DebtPayment;
 import com.budgetowl.debt.domain.DebtPlannedExtra;
 import com.budgetowl.debt.domain.PaymentProvenance;
+import com.budgetowl.debt.persistence.CardPaymentExtraRepository;
 import com.budgetowl.debt.persistence.DebtPaymentRepository;
 import com.budgetowl.debt.persistence.DebtRepository;
 import com.budgetowl.debt.persistence.MonthInterestRow;
@@ -22,6 +26,7 @@ import com.budgetowl.household.domain.HouseholdMember;
 import com.budgetowl.household.service.MembershipService;
 import com.budgetowl.payee.service.PayeeService;
 import com.budgetowl.transaction.domain.Transaction;
+import com.budgetowl.transaction.service.LedgerRowChange;
 import com.budgetowl.transaction.service.PlannedSpending;
 import com.budgetowl.transaction.service.TransactionService;
 import java.math.BigDecimal;
@@ -37,6 +42,8 @@ import java.util.Optional;
 import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.context.event.EventListener;
+import org.springframework.core.annotation.Order;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -97,10 +104,14 @@ public class DebtPaymentService {
     private final DebtBalanceService balances;
     private final DebtLinks links;
     private final DebtLocks locks;
+    private final BillService bills;
     private final TransactionService transactions;
     private final PayeeService payees;
 
     private final BankRows bankRows;
+
+    private final CardPaymentExtraRepository cardPayments;
+    private final BillClaims claims;
 
     public DebtPaymentService(
             MembershipService memberships,
@@ -111,7 +122,12 @@ public class DebtPaymentService {
             DebtLocks locks,
             TransactionService transactions,
             PayeeService payees,
-            BankRows bankRows) {
+            BankRows bankRows,
+            BillService bills,
+            CardPaymentExtraRepository cardPayments,
+            BillClaims claims) {
+        this.cardPayments = cardPayments;
+        this.claims = claims;
         this.bankRows = bankRows;
         this.memberships = memberships;
         this.debts = debts;
@@ -121,6 +137,7 @@ public class DebtPaymentService {
         this.locks = locks;
         this.transactions = transactions;
         this.payees = payees;
+        this.bills = bills;
     }
 
     /**
@@ -150,6 +167,14 @@ public class DebtPaymentService {
                 found.getSize(),
                 found.getTotalElements(),
                 found.getTotalPages());
+    }
+
+    /** One payment of this household's debt, as {@link #list} shows it. Any member. */
+    @Transactional(readOnly = true)
+    public DebtPaymentView get(UUID actorId, UUID debtId, UUID paymentId) {
+        UUID householdId = memberships.requireMembership(actorId).household().id();
+        Debt debt = require(debtId, householdId);
+        return view(requirePayment(householdId, debt.id(), paymentId), debt.currency());
     }
 
     /**
@@ -219,6 +244,18 @@ public class DebtPaymentService {
         Currency currency = debt.currency();
         Money amount =
                 AmountText.parse(requested.amount(), currency, AmountText.Sign.POSITIVE, "amount");
+        boolean saidExtra = Boolean.TRUE.equals(requested.extraPayment());
+        if (saidExtra
+                && (requested.billDueDate() != null || requested.billOccurrenceId() != null)) {
+            throw new InvalidRequestException(
+                    ErrorCode.VALIDATION_FAILED,
+                    "an extra payment pays no bill date",
+                    Map.of("field", "extraPayment", "reason", "extra-pays-no-bill-date"));
+        }
+        if (expected == null && isAHandPayment(requested) && !saidExtra) {
+            // A payment the person called extra is on top, as a planned extra is: never asked.
+            requireNotPaidByItsBill(household.id(), debt, requested);
+        }
         // The row the payment names, typed, imported or synced (#170), checked under its lock and
         // the debt's: money out in the debt's currency that nothing else owns, and at least as much
         // as the payment says went to the loan.
@@ -240,16 +277,9 @@ public class DebtPaymentService {
         if (expected != null && requested.billOccurrenceId() != null) {
             // What the bill carries is the debt's terms in the month the payment is dated in
             // (ADR-0056), and the bill's amount on the day.
-            OwnPayments own = balances.factsFor(debt).monthly().ownIn(YearMonth.from(paidDate));
-            OwnPayments.BillSplit split = own.split();
-            if (split != null) {
-                if (own.billAmountOn() != null) {
-                    split = split.withBillAmount(own.billAmountOn().apply(paidDate));
-                }
-                amount = split.towardTheLoanOf(amount);
-                if (!amount.isPositive()) {
-                    return null;
-                }
+            amount = towardTheLoan(debt, paidDate, amount);
+            if (!amount.isPositive()) {
+                return null;
             }
         }
 
@@ -282,8 +312,36 @@ public class DebtPaymentService {
             payment.paidFrom(
                     links.requireAccount(requested.paidFromAccountId(), household.id()).id());
         }
+        if (requested.billDueDate() != null
+                && requested.plannedExtraId() == null
+                && requested.billOccurrenceId() == null
+                && debt.billId().isPresent()) {
+            // "Is this the 19 August payment? Yes": the person says which bill date it pays, and
+            // the claim is kept (V94), so no later check has to guess (BillClaims).
+            if (!claims.isBillDate(
+                    household.id(), debt, requested.paidDate(), requested.billDueDate())) {
+                throw new InvalidRequestException(
+                        ErrorCode.VALIDATION_FAILED,
+                        "that is not one of the bill's dates near the payment",
+                        Map.of("field", "billDueDate", "reason", "not-a-bill-date"));
+            }
+            payment.claims(requested.billDueDate());
+        }
+        if (saidExtra) {
+            // "No, it's extra": it claims no bill date and may claim none (V96, BillClaims).
+            payment.markExtra();
+        }
         if (record) {
             recordSpending(household, debt, payment);
+        }
+        if (requested.billOccurrenceId() == null
+                && requested.plannedExtraId() == null
+                && !saidExtra
+                && (record || bankRow != null)) {
+            // Never a payment toward a planned extra: an extra is on top of the regular payment, so
+            // it marks no bill date (G8; the review of 84ae9df9, H2). Decided from the request,
+            // because the payment is not counted toward the extra until below.
+            answerItsBill(actorId, debt, payment, requested.billDueDate());
         }
         if (requested.plannedExtraPart() != null && requested.plannedExtraId() == null) {
             throw new InvalidRequestException(
@@ -322,6 +380,173 @@ public class DebtPaymentService {
                 saved.transactionId().isPresent(),
                 saved.recordedTransaction());
         return view(saved, currency);
+    }
+
+    /**
+     * A payment typed on the debt's page with nothing behind it but the person's word: no bill
+     * date, no planned extra (an extra is meant to be on top), no row of the bank's or the
+     * ledger's, which would be evidence the money really moved again.
+     */
+    private static boolean isAHandPayment(NewDebtPayment requested) {
+        return requested.billOccurrenceId() == null
+                && requested.plannedExtraId() == null
+                && requested.transactionId() == null
+                && requested.bankMatchToken() == null;
+    }
+
+    /**
+     * Refuses a payment logged by hand in a month the debt's bill already paid it down in (#176
+     * review, M1), unless the person confirmed it is another payment. Since #176 a synced "MORTGAGE
+     * PMT" pays the mortgage down by itself; a household used to logging it on the debt page as
+     * well would otherwise pay it down twice, and with <i>Take it out of</i> debit the account
+     * twice. Checked under the debt's lock, so a mark landing at the same moment is seen.
+     *
+     * @throws ConflictException {@code debt-already-paid-this-month}, with that payment's {@code
+     *     amount} and {@code paidDate} in {@code params}
+     */
+    private void requireNotPaidByItsBill(UUID householdId, Debt debt, NewDebtPayment requested) {
+        if (Boolean.TRUE.equals(requested.confirmSecondPayment()) || requested.paidDate() == null) {
+            return;
+        }
+        paidByItsBill(
+                        householdId,
+                        debt,
+                        requested.paidDate(),
+                        requested.billDueDate(),
+                        requested.plannedExtraId() != null)
+                .ifPresent(
+                        found -> {
+                            throw new ConflictException(
+                                    ErrorCode.DEBT_ALREADY_PAID_THIS_MONTH,
+                                    "the debt's bill already recorded the payment for that date",
+                                    Map.<String, Object>of(
+                                            "amount",
+                                            found.amount().amount().toPlainString(),
+                                            "paidDate",
+                                            found.date().toString(),
+                                            "dueDate",
+                                            found.dueDate().toString()));
+                        });
+    }
+
+    /**
+     * The payment the debt's bill logged for the date this payment would claim (BillClaims, the
+     * phase-2 review's follow-up 1): keyed on the occurrence, never the calendar month.
+     */
+    private Optional<LoggedOutsideBills> paidByItsBill(
+            UUID householdId,
+            Debt debt,
+            LocalDate paidDate,
+            LocalDate billDueDate,
+            boolean towardAPlannedExtra) {
+        return claims.claimedDue(householdId, debt, paidDate, billDueDate, towardAPlannedExtra)
+                .or(
+                        () ->
+                                claims.possibleDue(
+                                        householdId,
+                                        debt,
+                                        paidDate,
+                                        billDueDate,
+                                        towardAPlannedExtra))
+                .flatMap(
+                        due ->
+                                claims.billPaymentFor(householdId, debt, due)
+                                        .map(
+                                                payment ->
+                                                        new LoggedOutsideBills(
+                                                                Money.of(
+                                                                        payment.amount(),
+                                                                        debt.currency()),
+                                                                payment.paidDate(),
+                                                                due)));
+    }
+
+    /**
+     * What the debt's bill already recorded in the month of {@code paidDate} (today when null), for
+     * the log-a-payment sheet to say plainly before the person logs another (#176 review, M1). Any
+     * member.
+     */
+    @Transactional(readOnly = true)
+    public Optional<LoggedOutsideBills> paidByItsBill(
+            UUID actorId, UUID debtId, LocalDate paidDate) {
+        UUID householdId = memberships.requireMembership(actorId).household().id();
+        Debt debt = require(debtId, householdId);
+        LocalDate date = paidDate == null ? balances.today() : paidDate;
+        return paidByItsBill(householdId, debt, date, null, false);
+    }
+
+    /**
+     * A payment that moved money, logged on a debt with a bill, also answers the bill's date in its
+     * month (#176, G8), so the bill is not left due and paying it again from Bills does not take
+     * the money out twice. The payment names the occurrence (one payment per occurrence) and the
+     * occurrence is linked to the payment's row; deleting the payment returns the bill to due.
+     */
+    private void answerItsBill(UUID actorId, Debt debt, DebtPayment payment, LocalDate chosen) {
+        UUID billId = debt.billId().orElse(null);
+        UUID row = payment.transactionId().orElse(null);
+        if (billId == null || row == null) {
+            return;
+        }
+        if (payment.plannedExtraId().isPresent()) {
+            // An extra is on top of the regular payment: it answers no bill date (BillClaims).
+            return;
+        }
+        UUID householdId = payment.householdId();
+        // The month of the date it pays: the one the person chose, else the payment's.
+        YearMonth month = YearMonth.from(chosen != null ? chosen : payment.paidDate());
+        LocalDate target = chosen;
+        if (target == null) {
+            // The date this payment claims, which may be in the next month (BillClaims): the 31
+            // December payment pays the 1 January date. With none near, the payment's month as
+            // before (#176, G8).
+            Optional<LocalDate> claimed =
+                    claims.claimedDue(householdId, debt, payment.paidDate(), null, false);
+            if (claimed.isPresent()) {
+                month = YearMonth.from(claimed.get());
+                if (!bills.datesStillDue(
+                                actorId,
+                                billId,
+                                month,
+                                occurrence -> payments.existsForOccurrence(householdId, occurrence))
+                        .contains(claimed.get())) {
+                    return;
+                }
+                target = claimed.get();
+            }
+        }
+        bills.markPaidByItsDebtsPayment(
+                        actorId,
+                        billId,
+                        month,
+                        target,
+                        Money.of(payment.amount(), debt.currency()),
+                        payment.paidDate(),
+                        row,
+                        occurrence -> payments.existsForOccurrence(householdId, occurrence))
+                .occurrenceId()
+                .ifPresent(payment::markedItsBill);
+    }
+
+    /**
+     * The debt's bill dates still due in the month of {@code paidDate} (today when null): what a
+     * payment logged then would answer. Empty for a debt with no bill. Any member.
+     */
+    @Transactional(readOnly = true)
+    public List<LocalDate> billDatesDue(UUID actorId, UUID debtId, LocalDate paidDate) {
+        UUID householdId = memberships.requireMembership(actorId).household().id();
+        Debt debt = require(debtId, householdId);
+        LocalDate date = paidDate == null ? balances.today() : paidDate;
+        return debt.billId()
+                .map(
+                        billId ->
+                                bills.datesStillDue(
+                                        actorId,
+                                        billId,
+                                        YearMonth.from(date),
+                                        occurrence ->
+                                                payments.existsForOccurrence(
+                                                        householdId, occurrence)))
+                .orElse(List.of());
     }
 
     /**
@@ -406,6 +631,21 @@ public class DebtPaymentService {
     }
 
     /**
+     * Locks a planned extra a payment is about to count toward, <b>after</b> the debts and
+     * <b>before</b> any bill: the one order is accounts (or cards), debts, planned extras, bills
+     * (#172). A writer that also locks a bill (the bill attach of #170) takes it here first, so a
+     * card payment counting toward the same planned extra can only wait for it, never deadlock.
+     * Locking it again later in the same transaction is a no-op.
+     *
+     * @throws NotFoundException if it is not this household's
+     */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void lockPlannedExtraBeforeBills(UUID actorId, UUID plannedExtraId) {
+        locks.lockPlannedExtra(
+                plannedExtraId, memberships.requireWriteAccess(actorId).household().id());
+    }
+
+    /**
      * Locks the account a check-in's surplus will be recorded from, <b>before</b> any debt is
      * locked: the order is accounts, then debts, then bills (CardPaymentEffects).
      *
@@ -476,9 +716,19 @@ public class DebtPaymentService {
         }
         requireNotFromACardPayment(payment);
         requireOnlyANoteOnABankCorrection(payment, changes);
+        if (changes.transactionId() instanceof Change.SetTo<UUID>
+                && heldAtACard(household.id(), debt)) {
+            // A row named as a card-held debt's payment would pay the debt down and leave the
+            // card's items and bill unpaid (#176 review, F3, through the correction).
+            throw new InvalidRequestException(
+                    ErrorCode.VALIDATION_FAILED,
+                    "this debt is paid by paying the card",
+                    Map.of("field", "transactionId", "reason", "pay-the-card"));
+        }
         Currency currency = debt.currency();
 
         requireCurrentVersion(payment.version(), changes.version());
+        LocalDate beforeCorrection = payment.paidDate();
         // A transaction the payment recorded, or is now one half of a transfer, is not repointed
         // from here: it is the payment's own, and moving it would leave the old account debited.
         requireRecordedLinkUntouched(payment, changes);
@@ -571,6 +821,7 @@ public class DebtPaymentService {
             case Change.Cleared<String> ignored -> payment.annotate(null);
             case Change.SetTo<String> written -> payment.annotate(written.value());
         }
+        LocalDate datedBefore = beforeCorrection;
         if (owns && (changes.amount() != null || changes.paidDate() != null)) {
             // The spending follows the payment's amount and date, unless the bank has had its say.
             transactions.amendRecordedConservatively(
@@ -580,6 +831,15 @@ public class DebtPaymentService {
                     Money.of(payment.amount(), currency).negated(),
                     payees.getOrCreate(household, debt.name()).id(),
                     ErrorCode.DEBT_PAYMENT_TRANSACTION_LINKED);
+            if (payment.billOccurrenceId().isPresent()) {
+                // The bill date it answered with that row says what the row now pays (#176).
+                bills.followRow(
+                        household.id(),
+                        payment.transactionId().orElseThrow(),
+                        Money.of(payment.amount(), currency),
+                        datedBefore,
+                        payment.paidDate());
+            }
         }
 
         if (extra != null) {
@@ -611,6 +871,282 @@ public class DebtPaymentService {
                 paymentId,
                 actorId);
         return view(saved, currency);
+    }
+
+    /**
+     * A row a payment recorded, edited in Transactions (#176, G5): its debt is locked before the
+     * row is, the order a correction of the payment takes them in (debts, then the row it amends),
+     * and after the card the row is on, when it is on one (cards, then debts).
+     *
+     * <p><b>Lock order and its one inversion (#176 review, F4).</b> A ledger edit or delete takes
+     * the card, then the debts, then the row, then the bill. An automatic mark (the statement name,
+     * a charge rule, Needs you's Mark paid) takes the row, then the debt, then the bill, because
+     * which debt it pays is known only once the row is held. The two cannot both be made to wait in
+     * one order, so the edit does not try: the debts its row dates are read here, before the row's
+     * lock, and read again once the row is held ({@link #requireDebtsUnchanged}). A payment an
+     * automatic mark logged in between is a {@code 409 stale-version}, and the person tries again,
+     * never a debt changed without its lock.
+     */
+    @EventListener
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void on(LedgerRowChange.Touching touching) {
+        // Every debt the row dates a payment of: one it recorded, and one a bill's mark logged with
+        // it, which a delete may take back ({@link #on(LedgerRowChange.Deleting)}).
+        List<UUID> debtIds =
+                payments.findDatedBy(touching.householdId(), touching.transactionId()).stream()
+                        .map(DebtPayment::debtId)
+                        .distinct()
+                        .toList();
+        HeldForRow.remember(touching.transactionId(), debtIds);
+        if (!debtIds.isEmpty()) {
+            // The card the row is on first, then the debts (#176 review, L1).
+            links.holdCardOf(touching.transactionId(), touching.householdId());
+            locks.lockInOrder(touching.householdId(), debtIds);
+        }
+    }
+
+    /**
+     * Once the row is held: every debt it dates a payment of was locked by {@link
+     * #on(LedgerRowChange.Touching)}, or the edit is refused (F4).
+     *
+     * @throws ConflictException {@code stale-version}
+     */
+    private void requireDebtsUnchanged(UUID householdId, UUID transactionId) {
+        java.util.Set<UUID> held = HeldForRow.held(transactionId);
+        boolean changed =
+                payments.findDatedBy(householdId, transactionId).stream()
+                        .map(DebtPayment::debtId)
+                        .anyMatch(debtId -> !held.contains(debtId));
+        if (changed) {
+            throw new ConflictException(
+                    ErrorCode.STALE_VERSION,
+                    "a payment was logged with this row a moment ago; try again");
+        }
+    }
+
+    /**
+     * The debts a ledger edit locked for one row, kept for the rest of its database transaction so
+     * the re-read after the row's lock can compare (F4). Thread- and transaction-bound; unbound
+     * when the transaction completes.
+     */
+    private static final class HeldForRow {
+
+        private static final String KEY = HeldForRow.class.getName();
+
+        private HeldForRow() {}
+
+        @SuppressWarnings("unchecked")
+        static void remember(UUID transactionId, List<UUID> debtIds) {
+            if (!org.springframework.transaction.support.TransactionSynchronizationManager
+                    .isSynchronizationActive()) {
+                return;
+            }
+            java.util.Map<UUID, java.util.Set<UUID>> map =
+                    (java.util.Map<UUID, java.util.Set<UUID>>)
+                            org.springframework.transaction.support
+                                    .TransactionSynchronizationManager.getResource(KEY);
+            if (map == null) {
+                java.util.Map<UUID, java.util.Set<UUID>> fresh = new java.util.HashMap<>();
+                map = fresh;
+                org.springframework.transaction.support.TransactionSynchronizationManager
+                        .bindResource(KEY, fresh);
+                org.springframework.transaction.support.TransactionSynchronizationManager
+                        .registerSynchronization(
+                                new org.springframework.transaction.support
+                                        .TransactionSynchronization() {
+                                    @Override
+                                    public void afterCompletion(int status) {
+                                        org.springframework.transaction.support
+                                                .TransactionSynchronizationManager
+                                                .unbindResourceIfPossible(KEY);
+                                    }
+                                });
+            }
+            map.computeIfAbsent(transactionId, id -> new java.util.HashSet<>()).addAll(debtIds);
+        }
+
+        /** What was locked for the row; everything when nothing was remembered (no edit). */
+        @SuppressWarnings("unchecked")
+        static java.util.Set<UUID> held(UUID transactionId) {
+            Object map =
+                    org.springframework.transaction.support.TransactionSynchronizationManager
+                            .getResource(KEY);
+            if (!(map instanceof java.util.Map<?, ?> found) || !found.containsKey(transactionId)) {
+                return Everything.SET;
+            }
+            return ((java.util.Map<UUID, java.util.Set<UUID>>) map).get(transactionId);
+        }
+    }
+
+    /** A set that holds every debt: the check is for edits that took their locks first. */
+    private static final class Everything extends java.util.AbstractSet<UUID> {
+
+        static final java.util.Set<UUID> SET = new Everything();
+
+        @Override
+        public boolean contains(Object o) {
+            return true;
+        }
+
+        @Override
+        public java.util.Iterator<UUID> iterator() {
+            return java.util.Collections.emptyIterator();
+        }
+
+        @Override
+        public int size() {
+            return 0;
+        }
+    }
+
+    /**
+     * The debt payment follows its row when the row is edited in Transactions (#176, G5): the
+     * payment that recorded the row, and the one a bill's mark logged with it, take the row's new
+     * amount and date, so the debt is paid down by what left the account. A payment that only names
+     * a row (#170) is refused before this, by {@code TransactionSplits}.
+     *
+     * <p>Following is refused where it would break the payment: a row that turns into money in, and
+     * a move into another month while the payment counts toward that month's planned extra.
+     *
+     * @throws InvalidRequestException {@code validation-failed}, reason {@code plan-row-direction}
+     * @throws ConflictException {@code transaction-counts-toward-a-planned-extra}
+     */
+    @EventListener
+    @Order(10)
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void on(LedgerRowChange.Amended amended) {
+        Transaction row = amended.row();
+        requireDebtsUnchanged(amended.householdId(), row.id());
+        boolean amountMoved = row.amount().compareTo(amended.previousAmount()) != 0;
+        boolean dateMoved = !row.date().equals(amended.previousDate());
+        if (!amountMoved && !dateMoved) {
+            return;
+        }
+        UUID householdId = amended.householdId();
+        List<DebtPayment> following =
+                payments.findDatedBy(householdId, row.id()).stream()
+                        .filter(
+                                payment ->
+                                        payment.recordedTransaction()
+                                                || row.id()
+                                                        .equals(
+                                                                payment.planLinkTransactionId()
+                                                                        .orElse(null)))
+                        .toList();
+        if (following.isEmpty()) {
+            return;
+        }
+        if (row.amount().signum() >= 0) {
+            throw LedgerRowChange.directionKept();
+        }
+        if (dateMoved) {
+            LedgerRowChange.requireNotInTheFuture(row.date(), balances.now());
+        }
+        boolean leavesItsMonth =
+                !YearMonth.from(row.date()).equals(YearMonth.from(amended.previousDate()));
+        if (leavesItsMonth
+                && following.stream().anyMatch(payment -> payment.plannedExtraId().isPresent())) {
+            throw new ConflictException(
+                    ErrorCode.TRANSACTION_COUNTS_TOWARD_A_PLANNED_EXTRA,
+                    "a planned extra counts this payment; change its date on the debt");
+        }
+        locks.lockInOrder(householdId, following.stream().map(DebtPayment::debtId).toList());
+        for (DebtPayment found : following) {
+            Debt debt = lock(found.debtId(), householdId);
+            Currency currency = debt.currency();
+            if (dateMoved) {
+                YearMonth into = YearMonth.from(row.date());
+                found.on(row.date());
+                if (leavesItsMonth
+                        && found.interest().signum() != 0
+                        && MonthInterest.isBooked(
+                                debt.id(),
+                                into,
+                                rowsIn(householdId, debt.id(), into),
+                                found.id())) {
+                    found.carryNoInterest(currency);
+                }
+            }
+            if (amountMoved) {
+                Money paid = Money.of(row.amount().negate(), currency);
+                Money toward =
+                        found.recordedTransaction()
+                                ? paid
+                                : towardTheLoan(debt, found.paidDate(), paid);
+                if (!toward.isPositive()) {
+                    throw new ConflictException(
+                            ErrorCode.TRANSACTION_PAYS_A_DEBT,
+                            "nothing of this amount would go to the loan; remove the payment");
+                }
+                if (found.plannedExtraPart().isPresent()
+                        && found.plannedExtraPart().get().compareTo(toward.amount()) > 0) {
+                    UUID extra = found.plannedExtraId().orElseThrow();
+                    found.fulfils(extra, toward);
+                }
+                found.correctAmount(toward);
+            }
+            save(found);
+            settleOrReopen(debt);
+            log.info(
+                    "debt payment followed its row householdId={} debtId={} paymentId={}",
+                    householdId,
+                    debt.id(),
+                    found.id());
+        }
+    }
+
+    /**
+     * The row a bill was marked paid by automatically is deleted in Transactions (#176 review, L2):
+     * the bill date returns to due with it ({@code BillOccurrence#transactionRemoved}), so the
+     * payment the mark logged on the debt goes too, and the debt is paid down by nothing that is no
+     * longer there. A date a person marked by hand stays paid, and so does its payment. The debts
+     * were locked when the delete began ({@link #on(LedgerRowChange.Touching)}), before the bill.
+     */
+    @EventListener
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void on(LedgerRowChange.Deleting deleting) {
+        UUID householdId = deleting.householdId();
+        requireDebtsUnchanged(householdId, deleting.transactionId());
+        for (DebtPayment payment : payments.findDatedBy(householdId, deleting.transactionId())) {
+            boolean loggedByTheMark =
+                    payment.transactionId().isEmpty()
+                            && deleting.transactionId()
+                                    .equals(payment.planLinkTransactionId().orElse(null))
+                            && payment.billOccurrenceId()
+                                    .map(id -> links.requireOccurrence(id, householdId))
+                                    .filter(
+                                            occurrence ->
+                                                    occurrence.status() == OccurrenceStatus.DUE)
+                                    .isPresent();
+            if (!loggedByTheMark) {
+                continue;
+            }
+            Debt debt = lock(payment.debtId(), householdId);
+            payments.delete(payment);
+            settleOrReopen(debt);
+            log.info(
+                    "debt payment taken back with its row householdId={} debtId={} paymentId={}",
+                    householdId,
+                    debt.id(),
+                    payment.id());
+        }
+    }
+
+    /**
+     * What of a bill's payment went to the loan (ADR-0047): the amount less the debt's escrow,
+     * insurance and fees in the payment's month, or, while the split needs confirming, no more than
+     * the minimum per payment. The whole amount for a debt whose bill carries nothing else.
+     */
+    private Money towardTheLoan(Debt debt, LocalDate paidDate, Money amount) {
+        OwnPayments own = balances.factsFor(debt).monthly().ownIn(YearMonth.from(paidDate));
+        OwnPayments.BillSplit split = own.split();
+        if (split == null) {
+            return amount;
+        }
+        if (own.billAmountOn() != null) {
+            split = split.withBillAmount(own.billAmountOn().apply(paidDate));
+        }
+        return split.towardTheLoanOf(amount);
     }
 
     /**
@@ -659,13 +1195,23 @@ public class DebtPaymentService {
     public void delete(UUID actorId, UUID debtId, UUID paymentId) {
         HouseholdMember membership = memberships.requireWriteAccess(actorId);
         UUID householdId = membership.household().id();
+        java.util.Set<UUID> heldRows = lockHeldRowsFor(householdId, debtId, paymentId);
         Debt debt = lock(debtId, householdId);
         DebtPayment payment = requirePayment(householdId, debt.id(), paymentId);
         requireNotFromACardPayment(payment);
         boolean owns = ownsTransaction(householdId, payment);
         UUID recorded = payment.transactionId().orElse(null);
+        if (payment.markedItsBill() && recorded != null) {
+            // The bill date this payment marked paid with its row goes back to due (#176, V93),
+            // whether the payment recorded the row or named the bank's: undo takes back what the
+            // payment did, and only that.
+            bills.releaseTransaction(actorId, recorded);
+        }
         payments.delete(payment);
         settleOrReopen(debt);
+        if (heldRows != null) {
+            recordHeldBankPayments(actorId, membership.household(), debt, heldRows);
+        }
         if (owns) {
             // Undoing the payment takes back the spending it wrote, unless the bank has had its
             // say since (reconciled, or taken over by an import's Same one: 409, as an edit is);
@@ -779,23 +1325,183 @@ public class DebtPaymentService {
         return removed;
     }
 
-    /** The newest payment logged on this debt in {@code month} that answers no bill (#113). */
+    /**
+     * "Yes, that was it": this payment, logged by hand, pays that bill date (V94). Nothing is
+     * logged and no money moves. Under the debt's lock; a repeat is the same answer.
+     *
+     * @throws NotFoundException for a debt or payment not this household's
+     * @throws InvalidRequestException {@code validation-failed} naming {@code dueDate} when the
+     *     date is not one of the bill's near the payment
+     */
+    @Transactional
+    public void claimBillDate(UUID actorId, UUID debtId, UUID paymentId, LocalDate dueDate) {
+        UUID householdId = memberships.requireWriteAccess(actorId).household().id();
+        Debt debt = lock(debtId, householdId);
+        DebtPayment payment = requirePayment(householdId, debt.id(), paymentId);
+        if (payment.billOccurrenceId().isPresent()
+                || payment.plannedExtraId().isPresent()
+                || !claims.isBillDate(householdId, debt, payment.paidDate(), dueDate)) {
+            throw new InvalidRequestException(
+                    ErrorCode.VALIDATION_FAILED,
+                    "this payment cannot pay that bill date",
+                    Map.of("field", "dueDate"));
+        }
+        payment.claims(dueDate);
+        save(payment);
+        log.info(
+                "debt payment claims its bill date householdId={} debtId={} paymentId={}"
+                        + " byUserId={}",
+                householdId,
+                debtId,
+                paymentId,
+                actorId);
+    }
+
+    /**
+     * Takes back {@link #claimBillDate}: the date is derived again. Nothing moves, unless the
+     * bank's row for that date was held back for this payment and nothing else may now be it: then
+     * the bank's payment is recorded, as the automatic mark would have (M2). While the payment may
+     * still be that date's, Needs you asks again.
+     */
+    @Transactional
+    public void unclaimBillDate(UUID actorId, UUID debtId, UUID paymentId) {
+        HouseholdMember membership = memberships.requireWriteAccess(actorId);
+        UUID householdId = membership.household().id();
+        java.util.Set<UUID> heldRows = lockHeldRowsFor(householdId, debtId, paymentId);
+        Debt debt = lock(debtId, householdId);
+        DebtPayment payment = requirePayment(householdId, debt.id(), paymentId);
+        if (payment.claimedDueDate().isEmpty()) {
+            throw new ConflictException(ErrorCode.CONFLICT, "this payment claims no bill date");
+        }
+        payment.claims(null);
+        save(payment);
+        if (heldRows != null) {
+            recordHeldBankPayments(actorId, membership.household(), debt, heldRows);
+        }
+    }
+
+    /**
+     * Before the debt's lock, for a payment logged by hand that is about to be deleted or to give
+     * up its claim: locks the rows of the debt's bill dates an automatic mark held the pay-down
+     * back on (V95), in the automatic mark's order (rows, then the debt), so that {@link
+     * #recordHeldBankPayments} can record one under the same locks. A payment the bill logged,
+     * toward a planned extra or of a card payment holds nothing back, and locks nothing.
+     *
+     * @return the rows locked, or null when the payment is not one logged by hand
+     */
+    private java.util.Set<UUID> lockHeldRowsFor(UUID householdId, UUID debtId, UUID paymentId) {
+        Debt debt = debts.findByIdAndHouseholdId(debtId, householdId).orElse(null);
+        DebtPayment payment =
+                debt == null ? null : payments.findOne(householdId, debtId, paymentId).orElse(null);
+        if (payment == null
+                || payment.billOccurrenceId().isPresent()
+                || payment.plannedExtraId().isPresent()
+                || debt.billId().isEmpty()) {
+            return null;
+        }
+        return links.lockTransactionsInOrder(heldRows(householdId, debt), householdId);
+    }
+
+    private List<UUID> heldRows(UUID householdId, Debt debt) {
+        return claims.heldDates(householdId, debt).stream()
+                .map(BillOccurrence::transactionId)
+                .flatMap(Optional::stream)
+                .toList();
+    }
+
+    /**
+     * The review of 84ae9df9, M2: a payment logged by hand that the bank's row on its bill date was
+     * held back for (it claimed the date, or may have) is gone, or claims it no longer. For each
+     * such date with no payment, under the row's lock and the debt's: when nothing logged by hand
+     * claims it or may, and the bill still pays the debt down by itself, the bank's payment is
+     * recorded now, as the automatic mark would have recorded it (its amount, dated on the row,
+     * naming the row), so undo of that is the payment's own delete. Otherwise Needs you keeps
+     * asking. A held date whose row was not locked first (a mark landing meanwhile) is left to
+     * Needs you, never recorded out of lock order.
+     */
+    private void recordHeldBankPayments(
+            UUID actorId, Household household, Debt debt, java.util.Set<UUID> lockedRows) {
+        UUID householdId = household.id();
+        if (!claims.paysDownByItself(householdId, debt, household.baseCurrency())) {
+            return;
+        }
+        LocalDate today = balances.today();
+        for (BillOccurrence held : claims.heldDates(householdId, debt)) {
+            UUID row = held.transactionId().orElse(null);
+            BigDecimal charge = held.actualAmount().orElse(null);
+            if (row == null
+                    || charge == null
+                    || charge.signum() <= 0
+                    || !lockedRows.contains(row)
+                    || claims.heldForAHandPayment(householdId, debt, held.dueDate())) {
+                continue;
+            }
+            LocalDate rowDate = held.paidDate().orElse(held.dueDate());
+            DebtPaymentView recorded =
+                    logForPlanLink(
+                            actorId,
+                            debt.id(),
+                            new NewDebtPayment(
+                                    rowDate.isAfter(today) ? today : rowDate,
+                                    charge.toPlainString(),
+                                    null,
+                                    held.id(),
+                                    null,
+                                    null),
+                            household.baseCurrency(),
+                            row);
+            log.info(
+                    "the bank's payment held for a hand payment is recorded householdId={}"
+                            + " debtId={} occurrenceId={} logged={}",
+                    householdId,
+                    debt.id(),
+                    held.id(),
+                    recorded != null);
+        }
+    }
+
+    /**
+     * The next bill date a payment on {@code paidDate} may pay when it falls outside every date's
+     * window (BillClaims' possible tier): the log form asks "Is this the {date} payment?". Empty
+     * for a debt with no bill, or a date near one. Any member.
+     */
     @Transactional(readOnly = true)
-    public Optional<LoggedOutsideBills> loggedOutsideBills(
-            UUID actorId, UUID debtId, Currency currency, YearMonth month) {
+    public Optional<LocalDate> possibleDueDate(UUID actorId, UUID debtId, LocalDate paidDate) {
         UUID householdId = memberships.requireMembership(actorId).household().id();
-        return payments
-                .findLoggedOutsideBills(householdId, debtId, month.atDay(1), month.atEndOfMonth())
-                .stream()
-                .findFirst()
+        Debt debt = require(debtId, householdId);
+        LocalDate date = paidDate == null ? balances.today() : paidDate;
+        return claims.possibleDue(householdId, debt, date, null, false);
+    }
+
+    /**
+     * A payment logged by hand, answering no bill and toward no planned extra, that pays this
+     * debt's bill date ({@link BillClaims#handPaymentFor}): it may be the payment a bill is about
+     * to record, so the client asks unticked. Any member.
+     */
+    @Transactional(readOnly = true)
+    public Optional<LoggedOutsideBills> handPaymentFor(
+            UUID actorId, UUID debtId, LocalDate dueDate) {
+        UUID householdId = memberships.requireMembership(actorId).household().id();
+        Debt debt = debts.findByIdAndHouseholdId(debtId, householdId).orElse(null);
+        if (debt == null) {
+            return Optional.empty();
+        }
+        return claims.loggedFor(householdId, debt, dueDate)
                 .map(
                         payment ->
                                 new LoggedOutsideBills(
-                                        Money.of(payment.amount(), currency), payment.paidDate()));
+                                        Money.of(payment.amount(), debt.currency()),
+                                        payment.paidDate(),
+                                        dueDate));
     }
 
-    /** What {@link #loggedOutsideBills} answers with. Redacted: an amount is somebody's money. */
-    public record LoggedOutsideBills(Money amount, LocalDate date) {
+    /** What {@link #handPaymentFor} answers with. Redacted: an amount is somebody's money. */
+    public record LoggedOutsideBills(Money amount, LocalDate date, LocalDate dueDate) {
+
+        /** One that names no bill date. */
+        public LoggedOutsideBills(Money amount, LocalDate date) {
+            this(amount, date, null);
+        }
 
         @Override
         public String toString() {
@@ -1162,6 +1868,15 @@ public class DebtPaymentService {
     }
 
     private void recordSpending(Household household, Debt debt, DebtPayment payment) {
+        if (heldAtACard(household.id(), debt)) {
+            // The money went into the card (#176, G3): a money-out row here would leave the card
+            // owing the same and take the payment out of net worth. Log a payment goes through Pay
+            // a card ({@code CardHeldDebtPayments}); every other way here is refused.
+            throw new InvalidRequestException(
+                    ErrorCode.VALIDATION_FAILED,
+                    "this debt is paid by paying the card",
+                    Map.of("field", "paidFromAccountId", "reason", "pay-the-card"));
+        }
         UUID transactionId =
                 transactions
                         .recordSpendingLocked(
@@ -1175,6 +1890,14 @@ public class DebtPaymentService {
                                 "paidFromAccountId")
                         .id();
         payment.recordedWith(transactionId);
+    }
+
+    /** Whether a manually tracked debt is held at a card, whose payments are card payments. */
+    private boolean heldAtACard(UUID householdId, Debt debt) {
+        return !debt.isBalanceFromAccount()
+                && debt.accountId()
+                        .map(held -> links.cardsAmong(householdId, List.of(held)).containsKey(held))
+                        .orElse(false);
     }
 
     /** Whether the payment still owns the transaction it recorded: not half of a transfer. */
@@ -1533,48 +2256,20 @@ public class DebtPaymentService {
             LocalDate paidDate,
             String part,
             Money others) {
-        Currency currency = debt.currency();
-        if (!extra.month().equals(YearMonth.from(paidDate))) {
-            throw refused("month-differs");
-        }
-        if (extra.debtId().isPresent()) {
-            if (!extra.debtId().get().equals(debt.id())) {
-                throw refused("other-debt");
-            }
-        } else if (!currency.equals(household.baseCurrency())) {
-            throw refused("currency-differs");
-        }
-        Money left = Money.of(extra.amount(), currency).minus(others);
-        if (part == null) {
-            Money capped = left.compareTo(amount) < 0 ? left : amount;
-            if (!capped.isPositive()) {
-                throw refused("exceeds-planned-extra");
-            }
-            return capped;
-        }
-        Money wanted =
-                AmountText.parse(part, currency, AmountText.Sign.POSITIVE, "plannedExtraPart");
-        if (wanted.compareTo(amount) > 0) {
-            throw refused("part-exceeds-payment");
-        }
-        if (wanted.compareTo(left) > 0) {
-            throw refused("exceeds-planned-extra");
-        }
-        return wanted;
+        return PlannedExtraLinkRules.requireLinkable(
+                household, debt, extra, amount, paidDate, part, others);
     }
 
-    /** What the other payments linked to a planned extra carry; call with the row locked. */
+    /**
+     * What the other payments linked to a planned extra carry, the card payments counted toward it
+     * included (#172); call with the row locked.
+     */
     private BigDecimal othersLinkedTo(UUID plannedExtraId, UUID householdId, UUID exceptPaymentId) {
         BigDecimal paid =
                 payments.plannedExtraPaidExcept(householdId, plannedExtraId, exceptPaymentId);
-        return paid == null ? BigDecimal.ZERO : paid;
-    }
-
-    private static InvalidRequestException refused(String reason) {
-        return new InvalidRequestException(
-                ErrorCode.PLANNED_EXTRA_LINK_INVALID,
-                "this payment cannot fulfil that planned extra",
-                Map.of("field", "plannedExtraId", "reason", reason));
+        BigDecimal cards =
+                cardPayments.plannedExtraPaidExcept(householdId, plannedExtraId, new UUID(0L, 0L));
+        return (paid == null ? BigDecimal.ZERO : paid).add(cards == null ? BigDecimal.ZERO : cards);
     }
 
     /** See {@code BillService.mentions} — matched on our own constraint name, not on text. */

@@ -15,6 +15,7 @@ import com.budgetowl.debt.service.DebtPaymentService.CardPaymentOutcome;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
@@ -41,10 +42,10 @@ import org.springframework.transaction.annotation.Transactional;
  *       occurrence is not already paid or skipped.
  * </ul>
  *
- * <p><b>Lock order is cards, then debts, then bills.</b> The caller holds every card's row lock
- * before calling; the debts are then locked for all the payments, in card id order, and only then
- * the bills. Two lump sums sharing a card are serialised by the card, so the debts and bills after
- * it can only be waited for, never deadlocked over.
+ * <p><b>Lock order is cards, then debts, then planned extras, then bills.</b> The caller holds
+ * every card's row lock before calling; the debts are then locked for all the payments, in card id
+ * order, and only then the bills. Two lump sums sharing a card are serialised by the card, so the
+ * debts and bills after it can only be waited for, never deadlocked over.
  */
 @Service
 public class CardPaymentEffects {
@@ -56,6 +57,7 @@ public class CardPaymentEffects {
     private final CardItemPaymentRepository cardItems;
     private final DebtPaymentRepository debtPaymentRows;
     private final BillOccurrenceRepository occurrences;
+    private final CardPaymentExtras extras;
 
     public CardPaymentEffects(
             CardDebtLinks links,
@@ -64,7 +66,9 @@ public class CardPaymentEffects {
             CardPaymentGroupRepository groups,
             CardItemPaymentRepository cardItems,
             DebtPaymentRepository debtPaymentRows,
-            BillOccurrenceRepository occurrences) {
+            BillOccurrenceRepository occurrences,
+            CardPaymentExtras extras) {
+        this.extras = extras;
         this.links = links;
         this.debtPayments = debtPayments;
         this.bills = bills;
@@ -96,9 +100,13 @@ public class CardPaymentEffects {
      * @param debtPaymentId the debt payment logged, or null
      * @param debtNotUpdated why a debt refused the payment, or null
      * @param billPaid the bill marked paid, or null
+     * @param counted what it counts toward the month's planned extra (#172), or null
      */
     public record Effects(
-            UUID debtPaymentId, String debtNotUpdated, BillService.AutoPaid billPaid) {
+            UUID debtPaymentId,
+            String debtNotUpdated,
+            BillService.AutoPaid billPaid,
+            CardPaymentExtras.Counted counted) {
 
         @Override
         public String toString() {
@@ -112,21 +120,53 @@ public class CardPaymentEffects {
      */
     @Transactional(propagation = Propagation.MANDATORY)
     public List<Effects> apply(UUID actorId, UUID householdId, List<Paid> payments) {
+        return apply(actorId, householdId, payments, Map.of());
+    }
+
+    /**
+     * The same, and each payment that {@code requested} names counts toward the month's planned
+     * extra, or records the "No" a Pay a card sheet left off (#172). The planned extras are locked
+     * after the debts and before the bills.
+     *
+     * @param requested by transfer; a payment it does not name says nothing, as before
+     */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public List<Effects> apply(
+            UUID actorId,
+            UUID householdId,
+            List<Paid> payments,
+            Map<UUID, CardPaymentExtras.Requested> requested) {
         List<Paid> byCard =
                 payments.stream().sorted(Comparator.comparing(paid -> paid.card().id())).toList();
 
         // Debts, all of them, before any bill: every one locked once, up front, in the one global
-        // order, so two payments sharing debts can only wait for each other.
+        // order, so two payments sharing debts can only wait for each other. A card's ledger debt
+        // is locked too when its payment says anything about a planned extra.
         Map<UUID, Paid> byDebt = new HashMap<>();
+        Map<UUID, Debt> manualDebts = new HashMap<>();
+        Map<UUID, Debt> ledgerDebts = new HashMap<>();
         for (Paid paid : byCard) {
             links.manualDebt(householdId, paid.card().id())
-                    .ifPresent(debt -> byDebt.put(debt.id(), paid));
+                    .ifPresent(
+                            debt -> {
+                                byDebt.put(debt.id(), paid);
+                                manualDebts.put(paid.transferGroupId(), debt);
+                            });
+            if (requested.containsKey(paid.transferGroupId())) {
+                extras.ledgerDebt(householdId, paid.card().id())
+                        .ifPresent(debt -> ledgerDebts.put(paid.transferGroupId(), debt));
+            }
         }
-        List<UUID> debtOrder = DebtLocks.lockOrder(byDebt.keySet());
+        java.util.Set<UUID> toLock = new java.util.HashSet<>(byDebt.keySet());
+        ledgerDebts.values().forEach(debt -> toLock.add(debt.id()));
+        List<UUID> debtOrder = DebtLocks.lockOrder(toLock);
         debtPayments.lockInOrder(actorId, debtOrder);
         Map<UUID, CardPaymentOutcome> debtOutcomes = new HashMap<>();
         for (UUID debtId : debtOrder) {
             Paid paid = byDebt.get(debtId);
+            if (paid == null) {
+                continue;
+            }
             CardPaymentOutcome outcome =
                     debtPayments.logFromCardPayment(
                             actorId,
@@ -138,6 +178,27 @@ public class CardPaymentEffects {
             if (outcome != null) {
                 debtOutcomes.put(paid.transferGroupId(), outcome);
             }
+        }
+
+        // Planned extras after the debts, before the bills.
+        Map<UUID, CardPaymentExtras.Counted> counted = Map.of();
+        if (!requested.isEmpty()) {
+            List<CardPaymentExtras.Pending> pending = new ArrayList<>();
+            for (Paid paid : byCard) {
+                CardPaymentExtras.Requested asked = requested.get(paid.transferGroupId());
+                if (asked == null) {
+                    continue;
+                }
+                CardPaymentOutcome outcome = debtOutcomes.get(paid.transferGroupId());
+                Debt debt = ledgerDebts.get(paid.transferGroupId());
+                if (debt == null) {
+                    debt = manualDebts.get(paid.transferGroupId());
+                }
+                pending.add(
+                        new CardPaymentExtras.Pending(
+                                paid, debt, outcome == null ? null : outcome.paymentId(), asked));
+            }
+            counted = extras.countOnPay(actorId, pending);
         }
 
         Map<UUID, BillService.AutoPaid> billOutcomes = new HashMap<>();
@@ -167,21 +228,25 @@ public class CardPaymentEffects {
                     new Effects(
                             debt == null ? null : debt.paymentId(),
                             debt == null ? null : debt.notUpdated(),
-                            billOutcomes.get(paid.transferGroupId())));
+                            billOutcomes.get(paid.transferGroupId()),
+                            counted.get(paid.transferGroupId())));
         }
         return List.copyOf(result);
     }
 
     /**
      * Whether this card payment did anything a change of its amount or date would leave behind: a
-     * debt payment it logged, or a bill it marked paid.
+     * debt payment it logged, a bill it marked paid, or a count toward a planned extra (#172).
+     *
+     * @param legIds the transfer's rows
      */
     @Transactional(propagation = Propagation.MANDATORY)
-    public boolean hasEffects(UUID householdId, UUID transferGroupId) {
+    public boolean hasEffects(UUID householdId, UUID transferGroupId, Collection<UUID> legIds) {
         return debtPaymentRows
                         .findDebtIdLoggedByCardPayment(householdId, transferGroupId)
                         .isPresent()
-                || occurrences.findByCardPayment(householdId, transferGroupId).isPresent();
+                || occurrences.findByCardPayment(householdId, transferGroupId).isPresent()
+                || extras.counts(householdId, legIds);
     }
 
     /**

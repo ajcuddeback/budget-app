@@ -1,0 +1,104 @@
+import type { Page } from '@playwright/test';
+import { expect, test } from '../../helpers/doc-capture.js';
+import { mockApi, type MockOptions } from '../../helpers/mock-api.js';
+
+/**
+ * Screens for "Money that moves, everything follows" (#176): the log-a-payment sheet marking its
+ * bill, saying the bank already recorded a payment, and asking "Is this the Sep 5, 2026 payment?";
+ * and Needs you's two new questions. With `moneyFollows: 'demo'` (fixtures/money-follows.ts) the
+ * bank has already paid the Car loan's August bill. The frozen day is 20 August 2026.
+ */
+
+const FROZEN = new Date('2026-08-20T12:00:00Z');
+
+async function open(page: Page, path: string, options: MockOptions = {}): Promise<void> {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await mockApi(page, { session: 'owner', ...options });
+  await page.clock.setFixedTime(FROZEN);
+  await page.goto(path);
+}
+
+async function logAPayment(page: Page) {
+  await page.getByRole('button', { name: 'Log a payment' }).first().click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog.locator('.preview')).toContainText('principal');
+  return dialog;
+}
+
+test('@doc a payment from checking marks its bill paid (#176)', async ({ page, doc }) => {
+  doc.guide('keep-a-loan-your-bank-cant-sync');
+  await open(page, '/debt-plan/deb-0002');
+  const dialog = await logAPayment(page);
+  await dialog.getByLabel('Paid from').selectOption({ label: 'Everyday Checking' });
+  await expect(dialog.getByLabel('Take it out of Everyday Checking')).toBeChecked();
+  const marks = dialog.getByText('This also marks its bill paid for Aug 5, 2026.');
+  await expect(marks).toBeVisible();
+  await marks.scrollIntoViewIfNeeded();
+  await doc.capture(
+    'log-from-checking',
+    'The Log a payment to Car loan window: Paid from set to Everyday Checking, Take it out of Everyday Checking ticked, and under it the line This also marks its bill paid for Aug 5, 2026.',
+    { focus: dialog, highlight: marks, step: 5 },
+  );
+});
+
+test('@doc the bank already recorded this payment (#176)', async ({ page, doc }) => {
+  doc.guide('log-a-debt-payment');
+  await open(page, '/debt-plan/deb-0002', { moneyFollows: 'demo' });
+  const dialog = await logAPayment(page);
+  await dialog.getByLabel('Date paid').fill('2026-08-06');
+  const warning = dialog.locator('.field[role="status"]').filter({
+    hasText: 'Budget Owl already recorded',
+  });
+  await expect(warning).toBeVisible();
+  await warning.scrollIntoViewIfNeeded();
+  // Cropped to the warning: the split above it is the generated one for a month nothing paid yet.
+  await doc.capture(
+    'already-recorded',
+    'Above Record it in the Log a payment to Car loan window: Budget Owl already recorded $342.00 for the Aug 5, 2026 payment, on Aug 5, 2026, when its bill was paid. Record this only if you made another payment. Under it, an unticked box, This is another payment.',
+    { focus: warning },
+  );
+});
+
+test('@doc is this the next payment (#176)', async ({ page, doc }) => {
+  doc.guide('log-a-debt-payment');
+  await open(page, '/debt-plan/deb-0002', { moneyFollows: 'demo' });
+  const dialog = await logAPayment(page);
+  const asked = dialog.getByRole('group', { name: 'Is this the Sep 5, 2026 payment?' });
+  await expect(asked).toBeVisible();
+  // Cropped to Date paid and the question, for the same reason as above.
+  const field = dialog.locator('.field').filter({ has: page.getByLabel('Date paid') });
+  await field.scrollIntoViewIfNeeded();
+  await doc.capture(
+    'is-this-the-payment',
+    "Date paid set to 08/20/2026 in the Log a payment to Car loan window, and under it: Is this the Sep 5, 2026 payment?, with the buttons Yes and No, it's extra.",
+    { focus: field },
+  );
+});
+
+test('@doc needs you asks about an early payment and a card payment (#176)', async ({
+  page,
+  doc,
+}) => {
+  doc.guide('keep-a-loan-your-bank-cant-sync');
+  await open(page, '/bank-connections/questions', { moneyFollows: 'demo', billMatches: 'demo' });
+  const claim = page.getByRole('listitem').filter({
+    hasText: 'Was your $342.00 payment on Jul 28, 2026 the Aug 5, 2026 payment for Car loan?',
+  });
+  await expect(claim).toBeVisible();
+  await claim.scrollIntoViewIfNeeded();
+  await doc.capture(
+    'needs-you-early',
+    'Needs you asking Was your $342.00 payment on Jul 28, 2026 the Aug 5, 2026 payment for Car loan?, about Car payment, $342.00 from your bank on Aug 5, 2026, with Yes, that was it and No, this is another one.',
+    { focus: claim },
+  );
+
+  doc.guide('pay-a-card');
+  const card = page.getByRole('listitem').filter({ hasText: 'Was this a payment to Travel Card?' });
+  await expect(card).toBeVisible();
+  await card.scrollIntoViewIfNeeded();
+  await doc.capture(
+    'was-this-a-payment',
+    'Needs you asking Was this a payment to Travel Card?, about TRAVEL CARD ONLINE PMT, $150.00 from Everyday Checking on Aug 14, 2026, with Yes, it paid Travel Card and No.',
+    { focus: card },
+  );
+});

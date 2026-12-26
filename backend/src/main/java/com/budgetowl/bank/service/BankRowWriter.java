@@ -62,6 +62,15 @@ class BankRowWriter {
 
     /** The rows written, in the order given, already flushed. */
     List<Transaction> write(Account account, List<Line> lines) {
+        return write(account, lines, false);
+    }
+
+    /**
+     * The same, for a sync that pairs its rows before the bill matcher decides them (#176, G4).
+     *
+     * @param pairingFollows the caller hands the rows to the bill matcher after pairing
+     */
+    List<Transaction> write(Account account, List<Line> lines, boolean pairingFollows) {
         if (lines.isEmpty()) {
             return List.of();
         }
@@ -126,7 +135,9 @@ class BankRowWriter {
         // moved and leaves them alone.
         events.publishEvent(
                 new BankRowsWritten(
-                        account.householdId(), written.stream().map(Transaction::id).toList()));
+                        account.householdId(),
+                        written.stream().map(Transaction::id).toList(),
+                        pairingFollows));
         return written;
     }
 }

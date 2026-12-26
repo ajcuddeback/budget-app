@@ -25,15 +25,36 @@ export interface CardPaymentEffects {
    */
   debtNotUpdated?: string | null;
   billPaid?: BillPaid | null;
+  /**
+   * What the payment counts toward the month's planned extra (#172), or `null`. A planning figure:
+   * the transfer is what moved the money. Absent from a server a release behind.
+   */
+  plannedExtra?: PlannedExtraCount | null;
+}
+
+/** What a card payment counts toward a planned extra (#172). `month` is `YYYY-MM`. */
+export interface PlannedExtraCount {
+  plannedExtraId: string;
+  month: string;
+  part: string;
 }
 
 /** `POST /api/accounts/{id}/card-payments` (**Pay from**): the payment and what it did besides. */
 export type PaidCard = CardPayment & CardPaymentEffects;
 
-/** One card's share of a lump sum. `amount` is unsigned and a string (ADR-0006). */
+/**
+ * One card's share of a lump sum. `amount` is unsigned and a string (ADR-0006).
+ *
+ * The planned extra fields are optional and sent only when the sheet offered one (#172):
+ * `plannedExtraId` and `plannedExtraPart` when it counts, `countExtra: false` when it was offered
+ * and left off, so Needs you does not ask about it later.
+ */
 export interface CardAmount {
   accountId: string;
   amount: string;
+  plannedExtraId?: string;
+  plannedExtraPart?: string;
+  countExtra?: false;
 }
 
 /** `POST /api/card-payments`: one account's money into one to five cards on one date. */
@@ -66,6 +87,8 @@ export interface CardPaymentsResponse {
 export interface NoticeTools {
   t(key: MessageKey, params?: MessageParams): string;
   money(amount: string, currency: string): string;
+  /** A `YYYY-MM` month as the person reads it; the bare month without it. */
+  month?(month: string): string;
 }
 
 /** The ways the sheet may be told an amount. `other` is typed; the other two are the server's. */
@@ -144,7 +167,11 @@ const DEBT_NOT_UPDATED: Readonly<Record<string, MessageKey>> = {
 };
 
 /** The sentences for what else a payment did: the plan, why not, and the bill. */
-export function effectLines(effects: CardPaymentEffects, tools: NoticeTools): string[] {
+export function effectLines(
+  effects: CardPaymentEffects,
+  tools: NoticeTools,
+  currency = '',
+): string[] {
   const lines: string[] = [];
   if (effects.debtPaymentId) {
     lines.push(tools.t('cardPay.counted'));
@@ -155,6 +182,14 @@ export function effectLines(effects: CardPaymentEffects, tools: NoticeTools): st
   }
   if (effects.billPaid) {
     lines.push(tools.t('cardPay.billPaid', { bill: effects.billPaid.name }));
+  }
+  if (effects.plannedExtra) {
+    lines.push(
+      tools.t('cardPay.countedExtra', {
+        part: tools.money(effects.plannedExtra.part, currency),
+        month: tools.month?.(effects.plannedExtra.month) ?? effects.plannedExtra.month,
+      }),
+    );
   }
   return lines;
 }
@@ -178,7 +213,7 @@ export function lumpSumNotice(
         card: nameOf(only.accountId),
         amount: tools.money(only.amount, currency),
       }),
-      ...effectLines(only, tools),
+      ...effectLines(only, tools, currency),
     ];
   }
   const lines = [
@@ -188,7 +223,7 @@ export function lumpSumNotice(
     }),
   ];
   for (const payment of response.payments) {
-    for (const line of effectLines(payment, tools)) {
+    for (const line of effectLines(payment, tools, currency)) {
       lines.push(tools.t('cardPay.forCard', { card: nameOf(payment.accountId), what: line }));
     }
   }

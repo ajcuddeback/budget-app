@@ -146,8 +146,9 @@ The contribution owns what it recorded (`recordedTransaction`, the V44 column; n
 removing it removes the transfer or the deposit (a deposit that is `RECONCILED` or matched to a
 statement line is the bank's word, so removing the withdrawal is `409 conflict` until it is deleted
 from the ledger), and removing or undoing the transfer removes the
-withdrawal; editing the transfer's amount or date moves the withdrawal (and the contribution can't be
-edited directly, `409`). A transaction it was only linked to (`transactionId`) is never deleted.
+withdrawal; editing the transfer's amount or date moves the withdrawal, and so does editing the
+deposit's amount or date in Transactions (#176; it stays money in), and the contribution can't be
+edited directly, `409`. A transaction it was only linked to (`transactionId`) is never deleted.
 Deleting the deposit from the ledger leaves the withdrawal standing, unlinked.
 
 Refused: `intoAccountId` with a positive amount (`400`, reason `not-a-withdrawal`), together with

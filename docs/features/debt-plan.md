@@ -561,8 +561,11 @@ the plan's history is rebuilt by the same dirty marks and the same nightly safet
 is live: the plan's own total.
 
 **Paid each month.** Under the chart, a compact table of passed months: total paid toward the plan's
-debts that month, from `debt_payments`. The split into minimum and extra waits for #68, whose planned
-extra part is the honest source of "extra"; until then the table shows the total.
+debts that month, from `debt_payments`, and for a card in the plan, which never gets a debt payment,
+the transfers that arrived on its account that month: the plan's own rule for "paid this month"
+(#176, G10). The split into minimum and extra waits for #68, whose planned extra part is the honest
+source of "extra"; until then the table shows the total. *Of which planned extra* adds a card
+payment's counted part from `card_payment_extras` (#172).
 
 **The API** grows: `GET /api/debt-plan/history?range=1y|all` (default `all`): `currency`, `startsOn`,
 `startsWith`, `points[]` of `{ day, balance }` (daily for the last year, month ends before it, plus
@@ -786,6 +789,8 @@ The projection keeps starting from today's balance.
   - It opens the same log-a-payment form, titled *"Pay extra on Visa"*, with the amount empty.
   - It writes the same `DebtPayment`; no new table or column.
   - With a planned extra in the month, the link is pre-filled as above.
+  - On a card the plan reads from its account it opens **Pay a card** for that card instead, with
+    the planned extra counted (#172, *A card payment toward a planned extra*).
 
 **#73's Paid each month**
 
@@ -1027,8 +1032,9 @@ the server upgrades first.
   debt has an unpaid row in the payment's month (own, or *Let the plan decide* targeting it). A plain
   payment leaves it off; Pay extra turns it on. The part is pre-filled with what is left, capped at
   the payment, and follows the amount until edited. `plannedExtraId` and `plannedExtraPart` are sent
-  only when linked. Pay extra on the plan opens the debt page with `?payExtra`. The web has no
-  payment-edit screen; the correction request types carry the link fields for it.
+  only when linked. Pay extra on the plan opens the debt page with `?payExtra`; on a card-ledger
+  debt the debt page then opens Pay a card for that card with the planned extra counted (#172). The
+  web has no payment-edit screen; the correction request types carry the link fields for it.
 - **Change or remove a planned extra (#124, web):** each row gets *Edit* and *Delete* in the two
   places that list a household's rows without a debt-scoped card: the Budget page's rows under Debt
   payments, and the Debt plan page's *Upcoming planned extras*. This is the only way to reach a
@@ -1068,8 +1074,9 @@ against a release behind (404) every part below is simply absent.
   from what is left of the month's open row, else blank, never the regular payment, and offers
   neither one-tap amount. `plannedExtraId` and `plannedExtraPart` are sent only when linked.
 - **Pay extra** is on the debt page and on each plan row (titled *"Pay extra on Visa"*); hidden for
-  a VIEWER and for a card-ledger debt, and on the debt page for a paid-off one. From the plan it
-  opens the sheet in place, where the web navigates to the debt page with `?payExtra`.
+  a VIEWER, and on the debt page for a paid-off one. From the plan it opens the sheet in place,
+  where the web navigates to the debt page with `?payExtra`. For a card-ledger debt it opens Pay a
+  card for that card with its planned extra counted (#172; it was hidden before).
 - **Not built:** the *"paid off with $X to spare"* warning (no API field), and a payment-edit screen
   (the phone has none; the web has none either).
 
@@ -1457,6 +1464,135 @@ extra Yes, No, the cap, no offer, undo, a gone offer; VIEWER `403` and another h
 `BankLoanIT.aPaymentLinkedToARow…`; web `debt-link.spec.ts`; phone `debt_link_test.dart`,
 `bill_matches_test.dart` and the `check-in-count-extra` and `transaction-match-debt` goldens.
 
+### A card payment toward a planned extra (#172, 0.8.1)
+
+The owner's request: money put onto a credit card as the month's planned extra should count toward
+that planned extra, as #170 does for other debts. Before this, a planned extra's progress was only
+the debt payments linked to it, and a card's payments never got there: a card the plan reads from
+its account (`balanceFromAccount`) has no debt payment (its payments are transfers into it), and a
+tracked debt linked to a card had its card payment's debt payment logged unlinked. The balance side
+was already right; only the progress was wrong. **A planning figure:** counting moves no money, and
+the screen says so.
+
+**Where the count lives (V92).**
+
+- **A card read from its account:** a `card_payment_extras` row names the card's leg of the
+  transfer (the money arriving on the card), the card's debt, the planned extra and the part
+  (`NUMERIC(19,4)`, `> 0`). One row per card payment (unique on the leg); a row with no planned
+  extra and no part is a **"No"**, and the payment is never asked about again. Composite foreign
+  keys on `(id, household_id)`; deleting the leg (undoing the card payment), the debt or the planned
+  extra deletes the row, and a trigger deletes it when the transfer is split back into two rows. A
+  second trigger deletes a count if the leg's amount falls below the part or its date leaves the
+  planned extra's month by a path that skips the service (every service path refuses those edits,
+  below), so nothing counts and the payment can be asked about again: nobody said No.
+- **A tracked debt linked to a card:** the count is set on the debt payment `CardPaymentEffects`
+  logged for the card payment (`plannedExtraId`, `plannedExtraPart`, V50's columns). A row in the
+  new table for such a payment is only ever a "No".
+- **One reading.** `PlannedExtraLedger` adds the card rows to the debt payments' parts, both for a
+  row's `paid` and for the current month's `linkedThisMonthByDebt` (the card leg's date is the
+  payment's date), so the plan, the budget, the planned-extra list and views, the link checks and
+  the "has payments" guard all agree. `PlannedExtraLinkRules` is the one set of link rules (month,
+  debt, currency, part ≤ payment, parts ≤ amount), shared by a debt payment's link and a card's.
+- **Not counted:** #73's *Paid each month* (`paidByMonth[].plannedExtra`) reads debt payments only,
+  and a card read from its account has none, so its months show no *of which planned extra*. As
+  before, its total paid is not on that chart either.
+
+**Pay a card** (web and phone). When the card's debt has a planned extra with something left in
+the payment's month (its own, or *Let the plan decide* sending it there, the log form's
+`openExtrasFor`), the card's row shows *Counts toward {Month}'s planned extra*, with the part
+pre-filled from what is left, capped at the payment, following the amount until edited: Log
+payment's toggle, words and rules. It is **off** for a plain payment and **on** when the sheet was
+opened from *Pay extra* (the amount then starts at what is left of the planned extra). The card's
+page carries `paysDebtId` (its ledger debt, else the tracked debt a payment is logged on), which is
+how the sheet knows the debt; it reads the month's planned extras once.
+
+- Each card of `POST /api/card-payments` takes optional `plannedExtraId`, `plannedExtraPart` (a
+  money string; absent is what is left, capped at the payment) and `countExtra`. `countExtra:
+  false` (offered and left off) records a "No", so Needs you does not ask later; `countExtra: true`
+  without an id, a part without an id, or `false` with an id is `400 validation-failed`. Without
+  any of them the server behaves as before.
+- A refusal is `422 planned-extra-link-invalid` with the usual reasons (`month-differs`,
+  `other-debt`, `currency-differs`, `part-exceeds-payment`, `exceeds-planned-extra`), and the whole
+  payment is refused with it: nothing is recorded. Another household's planned extra is `404`.
+- The response's payment gains `plannedExtra` (`{plannedExtraId, month, part}` or null), and the
+  toast says *"$1,400.00 counts toward December 2026's planned extra."*
+- A tracked debt that refused the card payment (`debtNotUpdated`) counts nothing, and the payment
+  still records.
+- **Pay extra** is offered on a card's debt now, on the plan's rows and the debt page (web and
+  phone), and opens Pay a card for that card with the toggle on. It was hidden before, which was
+  where the owner looked for it.
+
+**Needs you** (the one list; the bill questions' item). A card payment that landed any other way
+(the bank's auto-pair, an answered pair, an import's pair, a hand pairing, or Pay from on the
+card's page), this month or last, on a card whose debt has a planned extra open in that month, asks
+**"Count the extra $X toward {Month}'s planned extra?"**, detail *"Visa: $1,400.00 from Checking on
+Dec 3."*, answers **Yes, count it** and **No**. Nothing is asked when Pay a card already said
+either.
+
+- `X` is `ExtraCount.cardExtra`: the payment less what is still due of the month's regular payment
+  (the card's bill's expected amount on that day when the debt has an active bill, else the debt's
+  minimum in force that month), so the whole payment when earlier payments into the card that month
+  (less what of them already counts) met it; capped at what is left of the planned extra. Nothing
+  beyond the regular payment, nothing asked.
+- Only card payments that could be asked about are read: the query keeps those on a card whose
+  debt (its ledger debt, or the tracked debt the payment was logged on) has a planned extra with
+  something left in the payment's month, or where a *Let the plan decide* row has something left
+  (its target is checked after), one month at a time and at most 50 each, so many payments on
+  cards with no planned extra never crowd out a real question. The card's month of payments, the
+  bills and the terms are read once per request however many questions share them.
+- Worked out on every read (`GET /api/bill-matches` gains `cardExtras[]`: `{transferGroupId,
+  transactionId, cardId, cardName, fromAccountName, date, amount, currency, countExtra}`, with
+  #170's `countExtra` shape), and again when it is answered, under the card's, the debt's and (for
+  Yes) the planned extra's locks. `POST /api/card-payments/{transferGroupId}/count-extra` takes
+  `{count, plannedExtraId, amount}` as the question offered them; an answer whose planned extra or
+  amount is not what the question offers now, or a payment already answered, is `409 conflict` and
+  writes nothing.
+- Home's check-in card and the check-in's step count the card questions with the bills'.
+
+**Stop counting this** (undo). On the card's page, a payment that counts says *"$1,400.00 counts
+toward December 2026's planned extra"* and *"A planning figure: no money moves."*, with **Stop
+counting this** beside **Undo** (`DELETE /api/card-payments/{transferGroupId}/count-extra`). It
+removes only the count and records a "No" (so it is not asked again); the payment, both accounts
+and the card's balance stay exactly as they were. Nothing counted is `409 conflict`. Undoing the
+card payment removes the count with it.
+
+**A counted card payment keeps its amount and date:** `PATCH /api/transfers/{id}` changing either
+is `409 card-payment-has-effects`, as for a payment that logged a debt payment or marked a bill.
+
+**Security.** Every query names the caller's verified household; a `VIEWER` reads the question and
+the counts and gets `403` on both new routes; another household's card payment or planned extra is
+`404`. Locks in the one order: the card, then the debt (with the other cards' debts, in id order),
+then the planned extra (in id order), then the bill. #170's bill attach (*Count the extra* on a
+bill's question) now takes the planned extra right after the debt and before the bill
+(`DebtPaymentService.lockPlannedExtraBeforeBills`), so the two paths take the same order and can
+only wait for each other. Pay a card refuses a card whose debt is in another currency
+(`currency-differs`). Both routes are in the `AuthorizationIT` sweep;
+the answer is a planning figure and not retry-safe on purpose (`IdempotentRoutesTest`: a repeat is
+`409`). Logs carry ids, never amounts or names.
+
+**Upgrade.** V92 is additive and empty: no planned extra's progress, balance or plan moves. A card
+payment made this month or last, before the upgrade, on a card whose debt has a planned extra open
+that month, is asked about once in Needs you (`CardPaymentExtrasUpgradeIT`). An older phone pays
+cards as before (no toggle, and Needs you may then ask about its payment); it ignores `cardExtras`,
+`plannedExtra` and `paysDebtId`. Server first.
+
+**Tests.** `CardExtraIT` (Pay a card counting with the balances asserted and the plan reading the
+same progress; the part capped and refused; an old client's body; *left off* not asked; `400`s;
+another household's planned extra `404`; another debt's refused; a paired payment asked and Yes;
+Stop counting with balances unchanged; No remembered; the whole payment once the minimum was met;
+a changed or gone offer `409`; a transfer id that names no card payment at all `404`; another
+household's counted and unanswered card payments `404` on both routes with no row changed, never
+listed, never shown; both routes refusing a session request without its CSRF token; undo and split
+removing the count; the amount held; the leg's amount or month changed by raw SQL deleting the
+count so it is asked again; a real question behind more than fifty payments that could never be
+asked; the tracked debt by Pay a card and by Yes; VIEWER `403`; and, with the card's row held so
+the requests queue, Yes against Yes on one planned extra, Yes against undo, and Pay a card's
+count against Yes, each never counting more than the planned extra), `CardExtraBankIT` (the
+bank's own pair, Yes, then Stop counting), `CardPaymentExtrasUpgradeIT` (V92 on the demo Travel
+Card), `ExtraCountTest`; web `pay-a-card-extra.component.spec.ts`, `card-extra-question.spec.ts`,
+`card.page.spec.ts`, the debt pages' specs; phone `pay_a_card_extra_test.dart`,
+`bill_matches_test.dart`.
+
 ### Balance sources
 
 `CONFIRMED` · `ESTIMATED` · `LINKED_STATEMENT`, and **the UI never renders two of them
@@ -1464,7 +1600,10 @@ identically**.
 
 - `CONFIRMED` — an anchor the household entered or confirmed, with the date it was true.
 - `ESTIMATED` — the anchor rolled forward over months with no logged payment, assuming the minimum
-  was paid. The designs give it its own screen and its own words: *"This one's an estimate. I've
+  was paid. **Month by month (#176):** every month since the anchor with no payment in it assumes
+  its minimum, before the last payment as well as after it. It used to count only from the last
+  payment, so a payment logged after two missed months stopped assuming them and the balance
+  jumped up. A month whose only payment is an extra still counts as paid (known gap below). The designs give it its own screen and its own words: *"This one's an estimate. I've
   assumed three $118 payments since June — if that's right, tap confirm and it becomes the real
   balance."* Confirming it writes a `CONFIRMED` anchor at today's date.
 - `LINKED_STATEMENT` — from the bank: a loan tracked as this debt through a bank connection
@@ -1809,7 +1948,13 @@ does not re-derive them:
 
 **Add a debt / Edit terms** is not drawn as its own artboard. Its fields are the table's columns
 plus onboarding step 2's three: name, type, servicer, balance (and the date it was true), APR,
-minimum, optionally the account it is held at, optionally the bill that pays its minimum. Amounts
+minimum, optionally the card it is held at, optionally the bill that pays its minimum. **Held at
+lists cards only (#176):** net worth counts the card's balance in place of a debt held at it, so a
+loan "held at" checking used to drop out of net worth. The server still accepts any of the
+household's accounts (an older phone lists them all, and the API only grows), and net worth counts
+a debt held anywhere but a card, before 0.8.1 or after (`NetWorthRules`, `NetWorthHistoryEngine`).
+A card in the plan whose account type is later changed is still counted once, through its account.
+Amounts
 are `type="text"` with `inputmode="decimal"`, never `type="number"` (ADR-0006).
 
 ### `/debt-plan/{id}` — the detail
@@ -2038,7 +2183,106 @@ item links to it. Bills, envelopes and paychecks did this first; manual debt pay
   alone. Deleting the transaction
   from the ledger instead leaves the payment standing and unlinked (the database clears
   `recorded_transaction` with the link).
-- **Edit.** An amount or date edit of a payment amends the transaction it recorded. As for a
+- **Answers its bill (#176).** A payment that moves money (*Take it out of*, or the bank's row) on
+  a debt with a bill also answers the bill's date in the payment's month: the occurrence is marked
+  `PAID` with the payment's row, linked, and the payment names the occurrence. Otherwise the bill
+  stayed due and *Paid from* would take the money out a second time. One date due is answered on
+  its own; with two (a weekly or fortnightly bill), the sheet asks *Which bill date did this pay?*
+  from the preview's `billDatesDue` and sends `billDueDate`; with none chosen nothing is marked.
+  Deleting the payment returns that date to due, whether it recorded its row or used the bank's.
+  Un-paying, skipping or detaching the bill leaves the payment: it is the person's, and the bill was
+  its answer (`debt_payments.marked_its_bill`, V93). A date a payment still names is not answered
+  again, so the month's next payment logs without a conflict. A `billDueDate` in the payment's month
+  that is not still due is `400 validation-failed` naming `billDueDate`; one in another month (the
+  bank's row moved the payment) is ignored, and the month's own rule applies.
+- **Already paid by its bill (#176 review).** Since 0.8.1 a synced row pays the debt behind its bill
+  down by itself, so a payment typed by hand in a month the debt's bill already paid it down (by the
+  bank, a charge rule, Needs you, Bills or the check-in) is `409 debt-already-paid-this-month`, with
+  that payment's `amount` and `paidDate` in `params`, unless the request says `confirmSecondPayment:
+  true`. The preview's `paidByItsBill` carries the same payment, so both clients say "Budget Owl
+  already recorded {amount} for this debt on {date}, when its bill was paid" and ask the person to
+  tick *This is another payment* first. A payment counted toward a planned extra, or naming a row,
+  is not asked: an extra is meant to be on top, and a row is evidence the money moved. An older
+  client gets the `409`, which is the safe answer. The check is made under the debt's lock, so a
+  mark landing at the same moment is seen; the automatic mark likewise decides again under the lock.
+  **Keyed on the bill date, never the month (#176 review, F1 and its follow-up).** The statement
+  matcher answers a due date from ten days before the row to five after, so the lender's pull on 2
+  January pays the 1 January date. One rule (`BillClaims`) says which date a payment pays: a
+  payment the bill logged names its occurrence; a payment logged by hand **claims** the
+  `billDueDate` sent with it, or else the bill's date nearest it from ten days before to five
+  days after: **the matcher's own window, not its mirror** (`StatementMatch.LATE_DAYS` and
+  `EARLY_DAYS`, never copies; the review of 84ae9df9, H1), so a hand payment and a bank row on the
+  same day pay the same date, preferring one nothing has paid yet. A payment counted toward a
+  planned extra claims none, nor one the person called extra (*"No, it's extra"*, below), so an
+  extra never stands in for the regular payment. **A payment more than about two months (62
+  days) before a date claims nothing and may claim nothing**: it is an extra, a prepayment on top.
+  A `billDueDate` is accepted when it is one of the bill's dates in the payment's own month (what
+  the preview's `billDatesDue` offers, a weekly bill's first Monday included; M1) or from ten days
+  before the payment to 62 days after.
+  Then both checks are exact: the automatic mark pays the loan down only when no payment claims
+  that date, and a hand payment is asked about only when the date it claims already has a payment
+  its bill logged. The `409`'s `params` and the preview's `paidByItsBill` carry that date as
+  `dueDate`, and both clients say *"… for the {date} payment"*. The same rule says *"{amount} is
+  already logged"* on Mark paid, Use a transaction and the check-in, and which date a payment
+  that moves money answers (G8; with none near, its month's as before). A payment toward a
+  planned extra never marks its bill, even when it takes the money out (H2). Derived on every
+  read, never stored, so an existing install's payments claim at once. *Why not stored:* storing
+  the resolved date with a unique index (one claim per debt and date) was considered in the review
+  of 84ae9df9 and not taken for 0.8.1: every payment an existing install holds would need its date
+  backfilled by the bill's recurrence rules, which live in Java, and every path that moves a
+  payment's date (an edit, the bank's date, a row edited in Transactions) would have to re-resolve
+  it; a refused insert would roll back a whole bank import instead of asking.
+
+  **An early payment is asked about, never paid down twice (the possible-claim tier).** A hand
+  payment that claims nothing, counts toward no planned extra, and is dated after the bill's
+  previous date and before this date's window (paid on the 3rd, due on the 19th) *may* be this
+  date's payment. Then:
+  - an **automatic mark** (statement name, charge rule) on that date marks the bill paid with the
+    row as usual but logs no debt payment, says so on the date (`bill_occurrences.debt_payment_held`,
+    V95; also when a hand payment claims the date outright), and Needs you asks, **however long ago
+    the date was** (M3: a question never expires, so the bank's payment is never lost), *"Was your $1,800.00 payment on Dec 3
+    the Dec 19 payment for Mortgage?"* (`GET /api/bill-matches` `claimAsks[]`). **Yes, that was it**
+    (`POST /api/bill-matches/claims/{occurrenceId}/yes` `{paymentId}`) records the claim on the
+    payment (`debt_payments.claimed_due_date`, V94); nothing is logged and the loan is paid down
+    once. **No, this is another one** (`.../no`, `@Idempotent`) logs the bank's payment now, dated on
+    the row, through the automatic mark's own path. A repeat of either is the same answer; a
+    `VIEWER` is `403`. Undo removes only what the answer recorded: `DELETE
+    /api/debts/{id}/payments/{paymentId}/claim` for Yes, the payment's own delete for No. Another
+    household's bill date or payment, alone or mixed with one's own, is `404` on all three.
+  - **Deleting the hand payment, or taking back its claim (M2).** For each held date with no
+    payment: when no other hand payment claims it or may, the bank's payment is recorded on the debt
+    now, as the automatic mark would have (the row's amount, dated on the row, naming the row; undo
+    is that payment's own delete). Otherwise Needs you keeps asking. Under the held rows' locks,
+    then the debt's, the automatic mark's order. A date's hold is cleared with its paid fields.
+  - **Mark paid / Use a transaction** on that date show the payment as already logged, with the
+    box unticked.
+  - **M1:** a hand payment that may be a date its bill already paid gets the same `409` naming it.
+  - **Log a payment** asks, when the date is near none of the bill's dates, *"Is this the Dec 19
+    payment? Yes / No, it's extra"* (the preview's `possibleDueDate`). Yes sends `billDueDate`,
+    which the payment keeps (`claimed_due_date`), so the claim is the person's and certain. **No
+    sends `extraPayment: true`** (`debt_payments.extra_payment`, V96): the payment claims no date
+    and may claim none, is not asked about by M1, and the bank's row for the next date pays the debt
+    down as well. With a `billDueDate` or `billOccurrenceId` it is `400`, `reason:
+    extra-pays-no-bill-date`. Not answering, or an older client, sends nothing and falls into this
+    tier: the safe side.
+  A `billDueDate` that is not one of the bill's dates near the payment is `400`, `reason:
+  not-a-bill-date`. Lock orders: Yes and No both take the row, then the debt, as the automatic
+  mark does, and ask again under them, so Yes racing No answers one and refuses the other `409`
+  (L1). Both clients send an `Idempotency-Key` on No (ADR-0063).
+- **Edit in Transactions (#176).** The row a payment recorded, and the row a bill's mark logged a
+  payment with, take the payment along when the row is edited in Transactions: its amount (less the
+  bill's escrow and fees for a bill's payment) and its date, with the month's interest handled as a
+  correction handles it. Refused, and changed on the debt instead: a row turned into money in
+  (`400`, `reason: plan-row-direction`), and a move into another month while the payment counts
+  toward a planned extra (`409 transaction-counts-toward-a-planned-extra`), and a move into the
+  future (`400`, `reason: plan-row-future`). A row a payment only names (#170) keeps its amount,
+  which both clients show locked. The balance estimate never assumes minimums past today, even for a
+  payment dated later by an edit before this was refused. **Locks:** the card the row is on (when it
+  is on one), then the debts the row dates a payment of, then the row, then its bill: cards, debts,
+  bills. Deleting the row a bill was marked paid by automatically returns that date to due and takes
+  back the payment the mark logged on the debt; a date marked by hand stays paid, with its payment.
+- **Edit.** An amount or date edit of a payment amends the transaction it recorded, and the bill
+  date that payment answered follows the row. As for a
   paycheck's deposit, it is conservative: nothing is written when amount and date already match; a
   changed amount on a `RECONCILED` row or one with an `external_id` is `409
   debt-payment-transaction-linked` (delete the payment first); a payment whose transaction is now
@@ -2329,6 +2573,17 @@ bounded and these unbounded:
   paying".** None are designed.
 
 ## Known gaps
+
+- **An extra alone counts as the month's payment in the estimate (#176).** The estimate assumes
+  the minimum in every month with no payment, but a month whose only payment is an extra (*Pay
+  extra*, a planned extra) counts as paid, so its minimum is not assumed. Telling an extra from
+  the scheduled payment needs the month-interest rule (ADR-0043) worked through, not a guess.
+- **A loan with no bill has no statement name yet (#176, AG3).** Its payments are matched by hand
+  (*Match to a bill or debt*); a statement name on the debt, with *Count the extra?* for any other
+  amount, is planned.
+- **Card debts kept by hand (#176 phase 2, #172).** *Log a payment*, *Pay extra* and a bill's
+  *Paid from* on a manual debt held at a card take the money out of checking without paying the
+  card; *Move money* into a card settles nothing. `MoneyMovementMatrixIT` states them as they are.
 
 - **Small rough edges from the slice-10 user-guide pass (2026-11-25), none blocking:**
   - **Viewer wording:** a `VIEWER`'s *Order of attack* card still says *"so you can compare before

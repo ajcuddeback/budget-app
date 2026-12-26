@@ -19,6 +19,14 @@ import 'package:material_ui/material_ui.dart';
 /// A debt's bill paid above its range, in a month with a planned extra left, asks instead "Count the
 /// extra $X toward December 2026's planned extra?" (#170): Yes and No, with Not this bill one tap
 /// further in, so the item still has two answers.
+///
+/// A card payment that landed any other way than Pay a card, on a card whose debt has a planned
+/// extra open that month, asks the same question in the same list (#172): *Yes, count it* and *No*.
+/// A planning figure; nothing moves either way.
+///
+/// A bank row that reads as a card payment for a card kept by hand asks "Was this a payment to
+/// {card}?" (#176, G11): Yes records it as Pay a card would, with the bank's row as the money that
+/// left; with several such cards, Yes shows them to choose from. No stops asking.
 class BillQuestionsSection extends ConsumerStatefulWidget {
   const BillQuestionsSection({this.gutter = true, super.key});
 
@@ -58,12 +66,65 @@ class _BillQuestionsSectionState extends ConsumerState<BillQuestionsSection> {
     }
   }
 
+  Future<void> _answerCard(CardExtraAsk ask, {required bool count}) async {
+    setState(() {
+      _busy = ask.transferGroupId;
+      _error = null;
+    });
+    try {
+      await ref.read(statementNamesWriterProvider).countCardExtra(ask, count: count);
+    } on AppError catch (error) {
+      if (mounted) setState(() => _error = writeFailureText(context, ref, error));
+    } finally {
+      if (mounted) setState(() => _busy = null);
+    }
+  }
+
+  Future<void> _answerClaim(ClaimAsk ask, {required bool same}) async {
+    setState(() {
+      _busy = ask.occurrenceId;
+      _error = null;
+    });
+    try {
+      await ref.read(statementNamesWriterProvider).answerClaim(ask, same: same);
+    } on AppError catch (error) {
+      if (mounted) setState(() => _error = writeFailureText(context, ref, error));
+    } finally {
+      if (mounted) setState(() => _busy = null);
+    }
+  }
+
+  /// [cardId] is Yes, to that card; null is No.
+  Future<void> _answerCardPayment(CardPaymentAsk ask, String? cardId) async {
+    setState(() {
+      _busy = ask.transactionId;
+      _error = null;
+    });
+    try {
+      final writer = ref.read(statementNamesWriterProvider);
+      if (cardId == null) {
+        await writer.notACardPayment(ask);
+      } else {
+        await writer.payCardFromRow(ask, cardId);
+      }
+    } on AppError catch (error) {
+      if (mounted) setState(() => _error = writeFailureText(context, ref, error));
+    } finally {
+      if (mounted) setState(() => _busy = null);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final writer = ref.watch(signedInProvider)?.membership?.role.canWrite ?? false;
     final online = canWriteNow(ref);
     final inbox = ref.watch(billMatchesProvider).data;
-    if (inbox == null || (inbox.asks.isEmpty && _error == null)) {
+    if (inbox == null ||
+        (inbox.asks.isEmpty &&
+            inbox.cardExtras.isEmpty &&
+            inbox.cardPaymentAsks.isEmpty &&
+            inbox.claimAsks.isEmpty &&
+            _error == null)) {
       return const SizedBox.shrink();
     }
     Widget gutter(Widget child) => widget.gutter ? Gutter(child: child) : child;
@@ -74,7 +135,146 @@ class _BillQuestionsSectionState extends ConsumerState<BillQuestionsSection> {
         if (_error != null) gutter(NoticeBanner(text: _error!, icon: Icons.error_outline)),
         for (final ask in inbox.asks)
           gutter(_item(context, ask, canAnswer: writer, online: online)),
+        for (final ask in inbox.cardExtras)
+          gutter(_cardItem(context, ask, canAnswer: writer, online: online)),
+        for (final ask in inbox.claimAsks)
+          gutter(_claimItem(context, ask, canAnswer: writer, online: online)),
+        for (final ask in inbox.cardPaymentAsks)
+          gutter(_cardPaymentItem(context, ask, canAnswer: writer, online: online)),
       ],
+    );
+  }
+
+  /// "Was your $1,800.00 payment on Dec 3 the Dec 19 payment for Mortgage?" (#176).
+  Widget _claimItem(
+    BuildContext context,
+    ClaimAsk ask, {
+    required bool canAnswer,
+    required bool online,
+  }) {
+    final l = context.l10n;
+    final enabled = online && _busy == null;
+    return InboxItem(
+      key: ValueKey(ask.occurrenceId),
+      title: l.billMatch_claim_title(
+        context.money(ask.paymentAmount),
+        context.date(ask.paymentDate),
+        context.date(ask.dueDate),
+        ask.debtName,
+      ),
+      detail: l.billMatch_claim_detail(
+        ask.billName,
+        context.money(ask.rowAmount),
+        context.date(ask.rowDate),
+      ),
+      actions: canAnswer
+          ? [
+              InboxAction(
+                l.billMatch_claim_same,
+                enabled ? () => _answerClaim(ask, same: true) : null,
+                primary: true,
+              ),
+              InboxAction(
+                l.billMatch_claim_another,
+                enabled ? () => _answerClaim(ask, same: false) : null,
+              ),
+            ]
+          : const [],
+    );
+  }
+
+  /// "Was this a payment to Capital One?" (#176, G11).
+  Widget _cardPaymentItem(
+    BuildContext context,
+    CardPaymentAsk ask, {
+    required bool canAnswer,
+    required bool online,
+  }) {
+    final l = context.l10n;
+    final enabled = online && _busy == null;
+    final one = ask.cards.length == 1 ? ask.cards.single : null;
+    return InboxItem(
+      key: ValueKey(ask.transactionId),
+      title: one == null
+          ? l.billMatch_cardPayment_titleMany
+          : l.billMatch_cardPayment_titleOne(one.name),
+      detail: l.billMatch_cardPayment_detail(
+        ask.payeeName,
+        context.money(ask.amount),
+        ask.accountName,
+        context.date(ask.date),
+      ),
+      actions: canAnswer
+          ? [
+              InboxAction(
+                one == null
+                    ? l.billMatch_cardPayment_yesMany
+                    : l.billMatch_cardPayment_yesOne(one.name),
+                !enabled
+                    ? null
+                    : one != null
+                    ? () => _answerCardPayment(ask, one.id)
+                    : () => setState(
+                        () => _open = _open == ask.transactionId ? null : ask.transactionId,
+                      ),
+                primary: true,
+              ),
+              InboxAction(
+                l.billMatch_cardPayment_no,
+                enabled ? () => _answerCardPayment(ask, null) : null,
+              ),
+            ]
+          : const [],
+      child: canAnswer && _open == ask.transactionId
+          ? Wrap(
+              spacing: SpaceTokens.s2,
+              runSpacing: SpaceTokens.s2,
+              children: [
+                for (final card in ask.cards)
+                  OutlinedButton(
+                    onPressed: enabled ? () => _answerCardPayment(ask, card.id) : null,
+                    child: Text(card.name),
+                  ),
+              ],
+            )
+          : null,
+    );
+  }
+
+  /// "Count the extra $X toward August 2026's planned extra?" about a card payment (#172).
+  Widget _cardItem(
+    BuildContext context,
+    CardExtraAsk ask, {
+    required bool canAnswer,
+    required bool online,
+  }) {
+    final l = context.l10n;
+    final enabled = online && _busy == null;
+    return InboxItem(
+      key: ValueKey(ask.transferGroupId),
+      title: l.billMatch_ask_countExtra(
+        context.money(ask.countExtra.amount),
+        monthText(ask.countExtra.month, context.localeName),
+      ),
+      detail: l.billMatch_ask_cardExtra(
+        ask.cardName,
+        context.money(ask.amount),
+        ask.fromAccountName,
+        context.date(ask.date),
+      ),
+      actions: canAnswer
+          ? [
+              InboxAction(
+                l.billMatch_action_countExtra,
+                enabled ? () => _answerCard(ask, count: true) : null,
+                primary: true,
+              ),
+              InboxAction(
+                l.billMatch_action_dontCountCard,
+                enabled ? () => _answerCard(ask, count: false) : null,
+              ),
+            ]
+          : const [],
     );
   }
 

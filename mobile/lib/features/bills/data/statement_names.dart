@@ -195,8 +195,138 @@ final class BillMark {
   final String accountName;
 }
 
+/// A card payment Needs you asks about (#172): "Count the extra {amount} toward {month}'s planned
+/// extra?". It landed some other way than Pay a card (the bank's pairing, an answered pair, an
+/// import, Pay from), and the card's debt has a planned extra open that month.
+final class CardExtraAsk {
+  const CardExtraAsk({
+    required this.transferGroupId,
+    required this.cardName,
+    required this.fromAccountName,
+    required this.date,
+    required this.amount,
+    required this.countExtra,
+    required this.offeredWire,
+  });
+
+  factory CardExtraAsk.fromJson(JsonMap json) {
+    final currency = json.string('currency');
+    final offer = json.object('countExtra');
+    return CardExtraAsk(
+      transferGroupId: json.string('transferGroupId'),
+      cardName: json.string('cardName'),
+      fromAccountName: json.string('fromAccountName'),
+      date: CalendarDate.parse(json.string('date')),
+      amount: Money.fromWire(json.string('amount'), currency),
+      countExtra: AskCountExtra.fromJson(offer, currency),
+      offeredWire: offer.string('amount'),
+    );
+  }
+
+  final String transferGroupId;
+  final String cardName;
+  final String fromAccountName;
+  final CalendarDate date;
+
+  /// What arrived on the card.
+  final Money amount;
+  final AskCountExtra countExtra;
+
+  /// The offered amount as the server wrote it, sent back unchanged with the answer.
+  final String offeredWire;
+}
+
+/// "Was this a payment to {card}?" (#176, G11): a bank row that reads as a card payment, for a card
+/// kept by hand, which no card's own row pairs with. Yes records it through Pay a card with that
+/// row as the money that left; No stops asking.
+final class CardPaymentAsk {
+  const CardPaymentAsk({
+    required this.transactionId,
+    required this.date,
+    required this.amount,
+    required this.payeeName,
+    required this.accountName,
+    required this.cards,
+  });
+
+  factory CardPaymentAsk.fromJson(JsonMap json) {
+    final currency = json.string('currency');
+    return CardPaymentAsk(
+      transactionId: json.string('transactionId'),
+      date: CalendarDate.parse(json.string('date')),
+      amount: Money.fromWire(json.string('amount'), currency),
+      payeeName: json.string('payeeName'),
+      accountName: json.string('accountName'),
+      cards: [
+        for (final card in json.objects('cards'))
+          (id: card.string('cardId'), name: card.string('cardName')),
+      ],
+    );
+  }
+
+  final String transactionId;
+  final CalendarDate date;
+
+  /// What left the account.
+  final Money amount;
+  final String payeeName;
+  final String accountName;
+
+  /// The cards kept by hand it may have paid.
+  final List<({String id, String name})> cards;
+}
+
+/// "Was your {amount} payment on {date} the {due} payment for {debt}?" (#176): the bank's row marked
+/// the date paid, and a payment logged by hand early may be that one, so nothing was paid down
+/// twice. Yes says it was; No logs the bank's payment on the debt too.
+final class ClaimAsk {
+  const ClaimAsk({
+    required this.occurrenceId,
+    required this.billName,
+    required this.dueDate,
+    required this.debtName,
+    required this.paymentId,
+    required this.paymentAmount,
+    required this.paymentDate,
+    required this.rowAmount,
+    required this.rowDate,
+  });
+
+  factory ClaimAsk.fromJson(JsonMap json) {
+    final currency = json.string('currency');
+    return ClaimAsk(
+      occurrenceId: json.string('occurrenceId'),
+      billName: json.string('billName'),
+      dueDate: CalendarDate.parse(json.string('dueDate')),
+      debtName: json.string('debtName'),
+      paymentId: json.string('paymentId'),
+      paymentAmount: Money.fromWire(json.string('paymentAmount'), currency),
+      paymentDate: CalendarDate.parse(json.string('paymentDate')),
+      rowAmount: Money.fromWire(json.string('rowAmount'), currency),
+      rowDate: CalendarDate.parse(json.string('rowDate')),
+    );
+  }
+
+  final String occurrenceId;
+  final String billName;
+  final CalendarDate dueDate;
+  final String debtName;
+  final String paymentId;
+  final Money paymentAmount;
+  final CalendarDate paymentDate;
+  final Money rowAmount;
+  final CalendarDate rowDate;
+}
+
 final class BillMatchInbox {
-  const BillMatchInbox({required this.marked, required this.asks, required this.asksTotal});
+  const BillMatchInbox({
+    required this.marked,
+    required this.asks,
+    required this.asksTotal,
+    this.cardExtras = const [],
+    this.cardPaymentAsks = const [],
+    this.claimAsks = const [],
+  });
 
   factory BillMatchInbox.fromJson(JsonMap json) {
     final currency = json.string('currency');
@@ -204,6 +334,13 @@ final class BillMatchInbox {
       marked: [for (final m in json.objects('marked')) BillMark.fromJson(m, currency)],
       asks: [for (final a in json.objects('asks')) BillAsk.fromJson(a, currency)],
       asksTotal: json.integer('asksTotal'),
+      // Absent from a server a release behind (#172).
+      cardExtras: [for (final c in json.objectsOrEmpty('cardExtras')) CardExtraAsk.fromJson(c)],
+      // Absent from a server a release behind (#176).
+      cardPaymentAsks: [
+        for (final c in json.objectsOrEmpty('cardPaymentAsks')) CardPaymentAsk.fromJson(c),
+      ],
+      claimAsks: [for (final c in json.objectsOrEmpty('claimAsks')) ClaimAsk.fromJson(c)],
     );
   }
 
@@ -212,6 +349,18 @@ final class BillMatchInbox {
   final List<BillMark> marked;
   final List<BillAsk> asks;
   final int asksTotal;
+
+  /// The card payments asked about (#172), in the same Needs you.
+  final List<CardExtraAsk> cardExtras;
+
+  /// "Was this a payment to {card}?" (#176), in the same Needs you.
+  final List<CardPaymentAsk> cardPaymentAsks;
+
+  /// "Was your payment on the 3rd the 19th's?" (#176), in the same Needs you.
+  final List<ClaimAsk> claimAsks;
+
+  /// Every question waiting: the bills' and the card payments'.
+  int get waiting => asksTotal + cardExtras.length + cardPaymentAsks.length + claimAsks.length;
 }
 
 /// `GET /api/bill-matches`. A server a release behind answers 404, which reads as nothing.
@@ -271,10 +420,17 @@ final class StatementNamesWriter {
     return api;
   }
 
-  Future<JsonMap?> _write(String method, String path, [Object? body]) async {
+  /// [idempotent] for a write that records money (ADR-0063): a retry after a dropped connection
+  /// sends the same key, so the server records it once.
+  Future<JsonMap?> _write(
+    String method,
+    String path, [
+    Object? body,
+    bool idempotent = false,
+  ]) async {
     if (!_ref.read(reachabilityProvider).canWrite) throw const AppError.offline();
     try {
-      return await _api.write(method, path, body: body);
+      return await _api.write(method, path, body: body, idempotent: idempotent);
     } finally {
       if (_ref.mounted) _ref.read(dataRevisionProvider.notifier).bump();
     }
@@ -306,6 +462,42 @@ final class StatementNamesWriter {
     '/api/bill-matches/${Uri.encodeComponent(id)}/mark-paid',
     {'billId': choice.billId, 'dueDate': choice.dueDate!.iso, 'countExtra': ?countExtra},
   );
+
+  /// Answers a card payment's question (#172): Yes counts the extra toward the planned extra, No
+  /// stops asking. Sends what the question offered; a `409` means it has changed since.
+  Future<void> countCardExtra(CardExtraAsk ask, {required bool count}) => _write(
+    'POST',
+    '/api/card-payments/${Uri.encodeComponent(ask.transferGroupId)}/count-extra',
+    {'count': count, 'plannedExtraId': ask.countExtra.plannedExtraId, 'amount': ask.offeredWire},
+  );
+
+  /// Yes to "Was this a payment to {card}?": the row is recorded as Pay a card records a payment
+  /// to [cardId], with the row as the money that left (#176, G11). Undo is the card payment's own.
+  Future<void> payCardFromRow(CardPaymentAsk ask, String cardId) => _write(
+    'POST',
+    '/api/card-payments/from-row/${Uri.encodeComponent(ask.transactionId)}',
+    {'cardId': cardId},
+    true,
+  );
+
+  /// No: the row is not a card payment, and is not asked about again.
+  Future<void> notACardPayment(CardPaymentAsk ask) => _write(
+    'POST',
+    '/api/card-payments/from-row/${Uri.encodeComponent(ask.transactionId)}/not-a-card-payment',
+    <String, Object?>{},
+  );
+
+  /// "Yes, that was it" ([same] true) or "No, this is another one".
+  Future<void> answerClaim(ClaimAsk ask, {required bool same}) => same
+      ? _write('POST', '/api/bill-matches/claims/${Uri.encodeComponent(ask.occurrenceId)}/yes', {
+          'paymentId': ask.paymentId,
+        })
+      : _write(
+          'POST',
+          '/api/bill-matches/claims/${Uri.encodeComponent(ask.occurrenceId)}/no',
+          <String, Object?>{},
+          true,
+        );
 
   Future<void> notThisBill(String id) =>
       _write('POST', '/api/bill-matches/${Uri.encodeComponent(id)}/not-this-bill');

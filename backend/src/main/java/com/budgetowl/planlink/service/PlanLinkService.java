@@ -181,6 +181,17 @@ public class PlanLinkService implements OwnedChargeDeletion {
     }
 
     /**
+     * Whether marking this bill date paid also pays down the debt behind it without asking (#176):
+     * {@link PlanLinkDebts#paidAutomatically}, the rule the automatic marks use, so a person's one
+     * tap in Needs you records what the matcher would have.
+     */
+    @Transactional(readOnly = true)
+    public boolean paysDebtAutomatically(
+            UUID householdId, UUID billId, LocalDate dueDate, Currency base) {
+        return debts.paidAutomatically(householdId, billId, dueDate, base).isPresent();
+    }
+
+    /**
      * {@link #attachToBill(UUID, UUID, UUID, LocalDate, boolean, boolean)}, with the recorded debt
      * payment counting {@code extra} toward a planned extra (#170). The planned extra is checked
      * where every payment's link is, under the debt's lock and then its own: the same month as the
@@ -197,6 +208,46 @@ public class PlanLinkService implements OwnedChargeDeletion {
             boolean rememberRule,
             boolean recordDebtPayment,
             PlannedExtraPart extra) {
+        return attachBill(
+                actorId,
+                transactionId,
+                billId,
+                dueDate,
+                rememberRule,
+                recordDebtPayment ? Recording.ALWAYS : Recording.NEVER,
+                extra);
+    }
+
+    /**
+     * Needs you's <i>Mark paid</i> on an in-range row (#176): the attach, paying down the debt
+     * behind the bill only when {@link #paysDebtAutomatically} holds, <b>decided under the debt's
+     * lock</b> (#176 review, M2), so a payment a person logs on the debt at the same moment is seen
+     * and the debt is paid down once.
+     */
+    @Transactional
+    public Attached attachToBillPayingWhenCertain(
+            UUID actorId, UUID transactionId, UUID billId, LocalDate dueDate) {
+        return attachBill(
+                actorId, transactionId, billId, dueDate, false, Recording.WHEN_CERTAIN, null);
+    }
+
+    /** Whether an attach records a payment on the debt behind the bill. */
+    private enum Recording {
+        NEVER,
+        ALWAYS,
+        /** Only when {@link PlanLinkDebts#paidAutomatically} holds under the debt's lock. */
+        WHEN_CERTAIN
+    }
+
+    private Attached attachBill(
+            UUID actorId,
+            UUID transactionId,
+            UUID billId,
+            LocalDate dueDate,
+            boolean rememberRule,
+            Recording recording,
+            PlannedExtraPart extra) {
+        boolean recordDebtPayment = recording == Recording.ALWAYS;
         if (extra != null && !recordDebtPayment) {
             throw new IllegalArgumentException("a planned extra part needs a debt payment");
         }
@@ -222,12 +273,40 @@ public class PlanLinkService implements OwnedChargeDeletion {
                                                     ErrorCode.VALIDATION_FAILED,
                                                     "only a debt's bill records a payment",
                                                     Map.of("field", "recordDebtPayment")));
+            if (debts.heldAtACard(household.id(), debt)) {
+                // The row left an account, but the card it paid did not move (#176, G3): Pay a
+                // card is what pays this debt, and marks this bill.
+                throw new InvalidRequestException(
+                        ErrorCode.VALIDATION_FAILED,
+                        "this debt is paid by paying the card",
+                        Map.of("field", "recordDebtPayment", "reason", "pay-the-card"));
+            }
+        }
+        if (recording == Recording.WHEN_CERTAIN) {
+            debt =
+                    debts.paidAutomatically(
+                                    household.id(), billId, dueDate, household.baseCurrency())
+                            .orElse(null);
         }
         Money charge = Money.of(transaction.amount().negate(), household.baseCurrency());
         if (debt != null) {
-            // Accounts, then debts, then bills (debt-plan.md): the debt is held before the bill
-            // is. The transaction's own row lock, taken above, is first everywhere it is taken.
+            // Accounts, then debts, then planned extras, then bills (debt-plan.md): the debt is
+            // held before the bill is, and so is the planned extra the payment counts toward
+            // (#172), as Pay a card takes them. The transaction's own row lock, taken above, is
+            // first everywhere it is taken.
             debtPayments.lockInOrder(actorId, List.of(debt.id()));
+            if (extra != null) {
+                debtPayments.lockPlannedExtraBeforeBills(actorId, extra.plannedExtraId());
+            }
+        }
+        if (debt != null && recording == Recording.WHEN_CERTAIN) {
+            // Decided again now the debt is held: what was certain a moment ago may not be.
+            UUID locked = debt.id();
+            debt =
+                    debts.paidAutomatically(
+                                    household.id(), billId, dueDate, household.baseCurrency())
+                            .filter(again -> again.id().equals(locked))
+                            .orElse(null);
         }
 
         BillService.LinkedOccurrence linked =
