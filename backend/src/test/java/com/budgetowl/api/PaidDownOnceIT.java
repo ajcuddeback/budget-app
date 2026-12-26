@@ -162,6 +162,114 @@ class PaidDownOnceIT extends ApiTestBase {
         assertThat(logByHand(loan, "").status()).isEqualTo(201);
     }
 
+    // ------------------------------------------------------------------------------- F1
+
+    /** The 1st of this month: a mortgage due then, which the lender pulls a few days before. */
+    private static final LocalDate FIRST = TODAY.withDayOfMonth(1);
+
+    /** The same loan, due on the 1st, its bill and debt starting two months back. */
+    private Loan dueOnTheFirst() {
+        ApiClient owner = seedHousehold().owner();
+        UUID checking = createAccount(owner, "Checking", null);
+        UUID bill =
+                UUID.fromString(
+                        owner.post(
+                                        "/api/bills",
+                                        """
+                                        {"name":"Mortgage","expectedAmount":"300.00",
+                                         "startDate":"%s",
+                                         "schedule":{"kind":"MONTHLY","dayOfMonth":1}}
+                                        """
+                                                .formatted(FIRST.minusMonths(2)))
+                                .stringField("id"));
+        UUID debt =
+                UUID.fromString(
+                        owner.post(
+                                        "/api/debts",
+                                        """
+                                        {"name":"Mortgage","kind":"INSTALLMENT","type":"MORTGAGE",
+                                         "balance":"10000.00","balanceDate":"%s","apr":"6",
+                                         "minimumPayment":"300.00","billId":"%s"}
+                                        """
+                                                .formatted(FIRST.minusMonths(2), bill))
+                                .stringField("id"));
+        ApiResponse names =
+                owner.put(
+                        "/api/bills/" + bill + "/statement-names",
+                        "{\"names\":[{\"matchText\":\"ALLY AUTO\"}]}");
+        assertThat(names.status()).as(names.body()).isEqualTo(200);
+        return new Loan(owner, checking, bill, debt);
+    }
+
+    private static void pulled(Loan loan, LocalDate on) {
+        ApiResponse created =
+                loan.owner()
+                        .post(
+                                "/api/transactions",
+                                "{\"accountId\":\"%s\",\"date\":\"%s\",\"amount\":\"-300.00\",\"payeeName\":\"ALLY AUTO PMT\"}"
+                                        .formatted(loan.checking(), on));
+        assertThat(created.status()).as(created.body()).isEqualTo(201);
+    }
+
+    private String statusOn(Loan loan, LocalDate dueDate) {
+        return jdbc
+                .queryForList(
+                        "SELECT status FROM bill_occurrences WHERE bill_id = ? AND due_date = ?",
+                        String.class,
+                        loan.bill(),
+                        dueDate)
+                .stream()
+                .findFirst()
+                .orElse("DUE");
+    }
+
+    @Test
+    void the_lenders_pull_last_month_for_the_1st_still_stops_this_months_hand_payment() {
+        Loan loan = dueOnTheFirst();
+        BigDecimal opening = accountBalance(loan.owner(), loan.checking());
+        pulled(loan, FIRST.minusDays(3));
+        assertThat(statusOn(loan, FIRST)).as("the pull answers the 1st").isEqualTo("PAID");
+        assertThat(payments(loan)).as("and pays the loan down").isEqualTo(1);
+        BigDecimal paidDown = balance(loan);
+
+        ApiResponse again =
+                loan.owner()
+                        .post(
+                                "/api/debts/" + loan.debt() + "/payments",
+                                "{\"paidDate\":\"%s\",\"amount\":\"300.00\",\"paidFromAccountId\":\"%s\",\"recordTransaction\":true}"
+                                        .formatted(FIRST, loan.checking()));
+
+        assertThat(again.status()).as(again.body()).isEqualTo(409);
+        assertThat(again.stringField("code")).isEqualTo("debt-already-paid-this-month");
+        assertThat(payments(loan)).isEqualTo(1);
+        assertThat(balance(loan)).as("paid down once").isEqualByComparingTo(paidDown);
+        assertThat(accountBalance(loan.owner(), loan.checking()))
+                .as("checking debited once, by the lender")
+                .isEqualByComparingTo(opening.subtract(new BigDecimal("300")));
+    }
+
+    @Test
+    void a_hand_payment_last_month_stops_the_lenders_pull_paying_the_1st_down_again() {
+        Loan loan = dueOnTheFirst();
+        BigDecimal opening = accountBalance(loan.owner(), loan.checking());
+        ApiResponse byHand =
+                loan.owner()
+                        .post(
+                                "/api/debts/" + loan.debt() + "/payments",
+                                "{\"paidDate\":\"%s\",\"amount\":\"300.00\"}"
+                                        .formatted(FIRST.minusDays(4)));
+        assertThat(byHand.status()).as(byHand.body()).isEqualTo(201);
+        BigDecimal paidDown = balance(loan);
+
+        pulled(loan, FIRST.minusDays(3));
+
+        assertThat(statusOn(loan, FIRST)).as("the bill is still marked").isEqualTo("PAID");
+        assertThat(payments(loan)).as("but the loan is not paid down twice").isEqualTo(1);
+        assertThat(balance(loan)).isEqualByComparingTo(paidDown);
+        assertThat(accountBalance(loan.owner(), loan.checking()))
+                .isEqualByComparingTo(opening.subtract(new BigDecimal("300")));
+    }
+
     // ------------------------------------------------------------------------------- M2
 
     @Test

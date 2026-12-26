@@ -2200,6 +2200,12 @@ item links to it. Bills, envelopes and paychecks did this first; manual debt pay
   is not asked: an extra is meant to be on top, and a row is evidence the money moved. An older
   client gets the `409`, which is the safe answer. The check is made under the debt's lock, so a
   mark landing at the same moment is seen; the automatic mark likewise decides again under the lock.
+  **Across a month's edge (#176 review, F1):** the statement matcher answers a due date up to ten
+  days after the row, so the lender's pull on 29 December pays the 1 January date and is dated 29
+  December. A bill's payment counts for a month when it is dated in it **or the date it answers
+  is**, so January's hand payment is asked about; and the automatic mark looks for a hand payment
+  in the due date's month **and** the row's, so a payment logged on 29 December stops the 30
+  December pull from paying the loan down a second time (the bill is still marked).
 - **Edit in Transactions (#176).** The row a payment recorded, and the row a bill's mark logged a
   payment with, take the payment along when the row is edited in Transactions: its amount (less the
   bill's escrow and fees for a bill's payment) and its date, with the month's interest handled as a

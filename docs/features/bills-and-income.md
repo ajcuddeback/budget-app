@@ -936,7 +936,9 @@ naming the row, writing no transaction. Sure means all of: the debt is an instal
 plan, in the base currency, kept by hand (not a card in the plan, and not held at a card); the mark
 paid a date that was due (a *Paid, no transaction* date is only filled in, as before); no payment
 answers that date yet; and nothing was logged on that debt, answering no bill, in the date's month
-(`existingPayment`: that may be this very payment). Otherwise only the bill is marked, as before.
+or the row's month (`existingPayment`: that may be this very payment; both months because a row
+may answer a date across a month's edge, #176 review F1). Otherwise only the bill is marked, as
+before.
 The same rule decides the charge rules' auto-attach and Needs you's *Mark paid*, through one place
 (`AutomaticBillPayment`, `PlanLinkDebts.paidAutomatically`). Undo on Home, or detaching the row,
 takes that payment back with the mark and nothing else (ADR-0045). So does deleting the row in

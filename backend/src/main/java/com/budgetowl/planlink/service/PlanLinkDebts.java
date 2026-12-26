@@ -73,19 +73,27 @@ class PlanLinkDebts {
      * <p>Sure means: the bill pays a debt in the plan in the base currency ({@link #payingDebtOf});
      * it is an installment debt kept by hand, so neither a card in the plan (paid by card payments)
      * nor a manual debt held at a card (#176 phase 2); and nothing has been logged on it, answering
-     * no bill, in the month of {@code dueDate}, which may be this very payment logged on the debt's
-     * own page. Otherwise empty, and a person decides.
+     * no bill, in the month of {@code dueDate} <b>or the month of {@code paidOn}</b>, which may be
+     * this very payment logged on the debt's own page. Otherwise empty, and a person decides.
+     *
+     * <p>Both months (#176 review, F1): the statement matcher answers a due date up to ten days
+     * after the row, so a payment logged by hand on 29 December may be the one the lender's pull on
+     * 30 December makes for the 1 January date.
+     *
+     * @param paidOn the date the money left: the row's, which may be in another month than the due
+     *     date it answers
      */
     Optional<Debt> paidAutomatically(
-            UUID householdId, UUID billId, LocalDate dueDate, Currency base) {
+            UUID householdId, UUID billId, LocalDate dueDate, LocalDate paidOn, Currency base) {
         return payingDebtOf(householdId, billId, base)
                 .filter(debt -> debt.kind() == DebtKind.INSTALLMENT)
                 .filter(debt -> !debt.isBalanceFromAccount())
                 .filter(debt -> !heldAtACard(householdId, debt))
                 .filter(
                         debt ->
-                                loggedOutsideBills(householdId, debt.id(), dueDate, base)
-                                        .isEmpty());
+                                loggedOutsideBills(householdId, debt.id(), dueDate, base).isEmpty()
+                                        && loggedOutsideBills(householdId, debt.id(), paidOn, base)
+                                                .isEmpty());
     }
 
     /** A manually tracked debt held at a card: its payments are the card's (#176, G3). */

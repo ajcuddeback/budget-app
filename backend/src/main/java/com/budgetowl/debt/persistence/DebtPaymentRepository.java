@@ -436,10 +436,15 @@ public interface DebtPaymentRepository extends Repository<DebtPayment, UUID> {
             @Param("to") LocalDate to);
 
     /**
-     * Payments on this debt dated in a range that its bill logged when it was marked paid, newest
-     * first (#176 review, M1): by a statement name, a charge rule, Needs you, Bills' Mark paid or a
-     * check-in. Not one a person logged on the debt that only answered the bill (V93): a second
-     * hand payment in a month is often an extra, and the person knows they made it.
+     * Payments on this debt that its bill logged when it was marked paid, newest first (#176
+     * review, M1): by a statement name, a charge rule, Needs you, Bills' Mark paid or a check-in.
+     * Not one a person logged on the debt that only answered the bill (V93): a second hand payment
+     * in a month is often an extra, and the person knows they made it.
+     *
+     * <p>A payment counts for the range when <b>it is dated in it or the bill date it answers
+     * is</b> (#176 review, F1): the statement matcher answers a due date up to ten days after the
+     * row, so the lender's pull on 29 December pays the 1 January date and is dated 29 December,
+     * and January's hand payment must still see it.
      */
     @Query(
             """
@@ -449,7 +454,11 @@ public interface DebtPaymentRepository extends Repository<DebtPayment, UUID> {
               and p.billOccurrenceId is not null
               and p.markedItsBill = false
               and p.cardPaymentTransferGroupId is null
-              and p.paidDate between :from and :to
+              and (p.paidDate between :from and :to
+                   or exists (select 1 from BillOccurrence o
+                              where o.id = p.billOccurrenceId
+                                and o.householdId = p.householdId
+                                and o.dueDate between :from and :to))
             order by p.paidDate desc, p.id asc
             """)
     List<DebtPayment> findLoggedByItsBill(
