@@ -725,8 +725,8 @@
     "file": "userguide/images/answer-bank-questions--after-answered.png",
     "guide": "answer-bank-questions",
     "caption": "Kept yours and removed the bank's copy., with one left.",
-    "capturedAt": "2026-12-25",
-    "commit": "12ffd027",
+    "capturedAt": "2026-12-26",
+    "commit": "99a32150",
     "viewport": "1280x720"
   },
   {
@@ -734,8 +734,8 @@
     "file": "userguide/images/answer-bank-questions--after-gone.png",
     "guide": "answer-bank-questions",
     "caption": "A question whose recorded row has changed, with only Keep both.",
-    "capturedAt": "2026-12-25",
-    "commit": "12ffd027",
+    "capturedAt": "2026-12-26",
+    "commit": "99a32150",
     "viewport": "1280x720"
   },
   {
@@ -743,8 +743,8 @@
     "file": "userguide/images/answer-bank-questions--after-list.png",
     "guide": "answer-bank-questions",
     "caption": "Two questions about rows you recorded after the bank brought them in, with their answers.",
-    "capturedAt": "2026-12-25",
-    "commit": "12ffd027",
+    "capturedAt": "2026-12-26",
+    "commit": "99a32150",
     "viewport": "1280x720"
   },
   {
@@ -752,8 +752,8 @@
     "file": "userguide/images/answer-bank-questions--answered.png",
     "guide": "answer-bank-questions",
     "caption": "Matched to your entry., with one question left.",
-    "capturedAt": "2026-12-25",
-    "commit": "12ffd027",
+    "capturedAt": "2026-12-26",
+    "commit": "99a32150",
     "viewport": "1280x720"
   },
   {
@@ -761,8 +761,8 @@
     "file": "userguide/images/answer-bank-questions--changed.png",
     "guide": "answer-bank-questions",
     "caption": "A question whose bank amount differs, saying Your $36.00 → bank's $42.00.",
-    "capturedAt": "2026-12-25",
-    "commit": "12ffd027",
+    "capturedAt": "2026-12-26",
+    "commit": "99a32150",
     "viewport": "1280x720"
   },
   {
@@ -770,8 +770,8 @@
     "file": "userguide/images/answer-bank-questions--checkin.png",
     "guide": "answer-bank-questions",
     "caption": "The weekly check-in, step 1, with the bank questions under Needs you.",
-    "capturedAt": "2026-12-25",
-    "commit": "12ffd027",
+    "capturedAt": "2026-12-26",
+    "commit": "99a32150",
     "viewport": "1280x720"
   },
   {
@@ -779,8 +779,8 @@
     "file": "userguide/images/answer-bank-questions--link.png",
     "guide": "answer-bank-questions",
     "caption": "A connection saying 2 bank transactions need an answer.",
-    "capturedAt": "2026-12-25",
-    "commit": "5239dc24",
+    "capturedAt": "2026-12-26",
+    "commit": "99a32150",
     "viewport": "1280x720"
   },
   {
@@ -788,8 +788,8 @@
     "file": "userguide/images/answer-bank-questions--list.png",
     "guide": "answer-bank-questions",
     "caption": "Needs you, with each bank row beside the entry already there, and the answers.",
-    "capturedAt": "2026-12-25",
-    "commit": "12ffd027",
+    "capturedAt": "2026-12-26",
+    "commit": "99a32150",
     "viewport": "1280x720"
   },
   {
@@ -827,8 +827,8 @@
     "file": "userguide/images/answer-bank-questions--viewer.png",
     "guide": "answer-bank-questions",
     "caption": "Needs you as a Viewer sees it, with no answer buttons.",
-    "capturedAt": "2026-12-25",
-    "commit": "12ffd027",
+    "capturedAt": "2026-12-26",
+    "commit": "99a32150",
     "viewport": "1280x720"
   },
   {
@@ -1531,8 +1531,8 @@
     "file": "userguide/images/connect-your-bank--continue.png",
     "guide": "connect-your-bank",
     "caption": "I understand ticked, ready for Continue.",
-    "capturedAt": "2026-12-25",
-    "commit": "5239dc24",
+    "capturedAt": "2026-12-26",
+    "commit": "99a32150",
     "viewport": "1280x720"
   },
   {
@@ -1540,8 +1540,8 @@
     "file": "userguide/images/connect-your-bank--notice.png",
     "guide": "connect-your-bank",
     "caption": "Bank connections with the Before you connect notice and Banks in the menu.",
-    "capturedAt": "2026-12-25",
-    "commit": "5239dc24",
+    "capturedAt": "2026-12-26",
+    "commit": "99a32150",
     "viewport": "1280x720"
   },
   {
@@ -1549,8 +1549,8 @@
     "file": "userguide/images/connect-your-bank--off.png",
     "guide": "connect-your-bank",
     "caption": "Bank connections saying they are off until you turn them on in Admin.",
-    "capturedAt": "2026-12-25",
-    "commit": "5239dc24",
+    "capturedAt": "2026-12-26",
+    "commit": "99a32150",
     "viewport": "1280x720"
   },
   {
@@ -1558,8 +1558,8 @@
     "file": "userguide/images/connect-your-bank--off-member.png",
     "guide": "connect-your-bank",
     "caption": "Bank connections saying they are off until whoever runs your server turns them on.",
-    "capturedAt": "2026-12-25",
-    "commit": "5239dc24",
+    "capturedAt": "2026-12-26",
+    "commit": "99a32150",
     "viewport": "1280x720"
   },
   {
@@ -1597,8 +1597,8 @@
     "file": "userguide/images/connect-your-bank--token.png",
     "guide": "connect-your-bank",
     "caption": "The SimpleFIN setup token field, showing dots, and Connect.",
-    "capturedAt": "2026-12-25",
-    "commit": "5239dc24",
+    "capturedAt": "2026-12-26",
+    "commit": "99a32150",
     "viewport": "1280x720"
   },
   {
@@ -1615,8 +1615,8 @@
     "file": "userguide/images/correct-an-account-balance--card.png",
     "guide": "correct-an-account-balance",
     "caption": "The window for the Travel Card: Owed at the bank holding 350.00 with I owe this chosen, and the figures read as owed.",
-    "capturedAt": "2026-12-25",
-    "commit": "12ffd027",
+    "capturedAt": "2026-12-26",
+    "commit": "99a32150",
     "viewport": "1280x720"
   },
   {
@@ -1852,8 +1852,8 @@
     "file": "userguide/images/estimate-your-cars-value--estimate.png",
     "guide": "estimate-your-cars-value",
     "caption": "Estimate its value for me ticked: a note that it is worked out on your server, Yearly drop 15, and Start from What I paid.",
-    "capturedAt": "2026-12-25",
-    "commit": "e0872b62",
+    "capturedAt": "2026-12-26",
+    "commit": "99a32150",
     "viewport": "1280x900"
   },
   {
@@ -1870,8 +1870,8 @@
     "file": "userguide/images/estimate-your-cars-value--lookup.png",
     "guide": "estimate-your-cars-value",
     "caption": "The details form after Look up: the VIN typed in, the note that only the VIN is sent to vpic.nhtsa.dot.gov, and the year, make and model filled in.",
-    "capturedAt": "2026-12-25",
-    "commit": "e0872b62",
+    "capturedAt": "2026-12-26",
+    "commit": "99a32150",
     "viewport": "1280x900"
   },
   {
@@ -1895,12 +1895,21 @@
     "source": "mobile/test/goldens/png/vehicle-sheet-estimate__light.png"
   },
   {
+    "name": "estimate-your-cars-value--prompt",
+    "file": "userguide/images/estimate-your-cars-value--prompt.png",
+    "guide": "estimate-your-cars-value",
+    "caption": "The Subaru Outback on the Vehicles tab, with the line Estimate its value from what you paid under it.",
+    "capturedAt": "2026-12-26",
+    "commit": "99a32150",
+    "viewport": "1280x900"
+  },
+  {
     "name": "estimate-your-cars-value--saved",
     "file": "userguide/images/estimate-your-cars-value--saved.png",
     "guide": "estimate-your-cars-value",
     "caption": "About this car after saving: 2021 SUBARU Outback, bought for $32,000.00, and Estimated: bought for $32,000.00 in March 2023, about 15% a year.",
-    "capturedAt": "2026-12-25",
-    "commit": "e0872b62",
+    "capturedAt": "2026-12-26",
+    "commit": "99a32150",
     "viewport": "1280x900"
   },
   {
@@ -1989,9 +1998,9 @@
     "name": "follow-house-prices-for-your-home--before",
     "file": "userguide/images/follow-house-prices-for-your-home--before.png",
     "guide": "follow-house-prices-for-your-home",
-    "caption": "The Property tab with the Maple Street house at $372,000.00, updated June 2025, and its Edit button.",
-    "capturedAt": "2026-12-25",
-    "commit": "e0872b62",
+    "caption": "The Property tab with the Maple Street house at $372,000.00, updated June 2025, and the line Follow house prices in your area under it.",
+    "capturedAt": "2026-12-26",
+    "commit": "99a32150",
     "viewport": "1280x900"
   },
   {
@@ -1999,17 +2008,17 @@
     "file": "userguide/images/follow-house-prices-for-your-home--following.png",
     "guide": "follow-house-prices-for-your-home",
     "caption": "The Maple Street house now at $388,686.18, estimated from the FHFA house price index for Ohio, through 2026 Q3.",
-    "capturedAt": "2026-12-25",
-    "commit": "e0872b62",
+    "capturedAt": "2026-12-26",
+    "commit": "99a32150",
     "viewport": "1280x900"
   },
   {
     "name": "follow-house-prices-for-your-home--form",
     "file": "userguide/images/follow-house-prices-for-your-home--form.png",
     "guide": "follow-house-prices-for-your-home",
-    "caption": "Edit asset with Follow house prices in your area ticked, Area set to State and Place set to Ohio, below the value $372,000 and its date.",
-    "capturedAt": "2026-12-25",
-    "commit": "e0872b62",
+    "caption": "Edit asset with Follow house prices in your area ticked, the note that your address isn’t needed or sent, Area set to State and Place set to Ohio.",
+    "capturedAt": "2026-12-26",
+    "commit": "99a32150",
     "viewport": "1280x900"
   },
   {
@@ -2100,8 +2109,8 @@
     "file": "userguide/images/how-card-payments-and-transfers-are-matched--choose.png",
     "guide": "how-card-payments-and-transfers-are-matched",
     "caption": "Which account paid this?, with Emergency Fund and Everyday Checking to choose from.",
-    "capturedAt": "2026-12-25",
-    "commit": "874ae7d7",
+    "capturedAt": "2026-12-26",
+    "commit": "99a32150",
     "viewport": "1280x720"
   },
   {
@@ -2109,8 +2118,8 @@
     "file": "userguide/images/how-card-payments-and-transfers-are-matched--home.png",
     "guide": "how-card-payments-and-transfers-are-matched",
     "caption": "Home, with the line Budget Owl matched 1 thing from your bank.",
-    "capturedAt": "2026-12-25",
-    "commit": "874ae7d7",
+    "capturedAt": "2026-12-26",
+    "commit": "99a32150",
     "viewport": "1280x720"
   },
   {
@@ -2118,8 +2127,8 @@
     "file": "userguide/images/how-card-payments-and-transfers-are-matched--outside.png",
     "guide": "how-card-payments-and-transfers-are-matched",
     "caption": "Paid from an account Budget Owl doesn't track?, with Yes, mark it and No.",
-    "capturedAt": "2026-12-25",
-    "commit": "874ae7d7",
+    "capturedAt": "2026-12-26",
+    "commit": "99a32150",
     "viewport": "1280x720"
   },
   {
@@ -2147,8 +2156,8 @@
     "file": "userguide/images/how-card-payments-and-transfers-are-matched--review.png",
     "guide": "how-card-payments-and-transfers-are-matched",
     "caption": "Needs you, listing the $500.00 card payment from Everyday Checking with Undo.",
-    "capturedAt": "2026-12-25",
-    "commit": "874ae7d7",
+    "capturedAt": "2026-12-26",
+    "commit": "99a32150",
     "viewport": "1280x720"
   },
   {
@@ -2156,8 +2165,8 @@
     "file": "userguide/images/how-card-payments-and-transfers-are-matched--waiting.png",
     "guide": "how-card-payments-and-transfers-are-matched",
     "caption": "A Travel Card payment in Transactions, marked Waiting for the payment from your bank.",
-    "capturedAt": "2026-12-25",
-    "commit": "874ae7d7",
+    "capturedAt": "2026-12-26",
+    "commit": "99a32150",
     "viewport": "1280x720"
   },
   {
@@ -2165,8 +2174,8 @@
     "file": "userguide/images/import-a-bank-statement--account.png",
     "guide": "import-a-bank-statement",
     "caption": "The Import a statement screen: Account set to Everyday Checking •4417 and circled, then Statement file inside a dashed box, then Format.",
-    "capturedAt": "2026-12-25",
-    "commit": "e0872b62",
+    "capturedAt": "2026-12-26",
+    "commit": "99a32150",
     "viewport": "1280x720"
   },
   {
@@ -2174,8 +2183,8 @@
     "file": "userguide/images/import-a-bank-statement--confirm.png",
     "guide": "import-a-bank-statement",
     "caption": "The button at the bottom of the preview, circled: Import 6 transactions into Everyday Checking •4417, beside Start over.",
-    "capturedAt": "2026-12-25",
-    "commit": "e0872b62",
+    "capturedAt": "2026-12-26",
+    "commit": "99a32150",
     "viewport": "1280x720"
   },
   {
@@ -2192,8 +2201,8 @@
     "file": "userguide/images/import-a-bank-statement--done.png",
     "guide": "import-a-bank-statement",
     "caption": "Imported 6 transactions into Everyday Checking •4417. They're in Needs a category, ready for you to sort. Below: See them in the ledger, Import another file and Undo this import.",
-    "capturedAt": "2026-12-25",
-    "commit": "e0872b62",
+    "capturedAt": "2026-12-26",
+    "commit": "99a32150",
     "viewport": "1280x720"
   },
   {
@@ -2201,8 +2210,8 @@
     "file": "userguide/images/import-a-bank-statement--file.png",
     "guide": "import-a-bank-statement",
     "caption": "Statement file holding checking-august.qfx, circled. Underneath: OFX, QFX, QIF or CSV, up to 5 MB, and Selected: 1 kB. Format has filled itself in as OFX or QFX.",
-    "capturedAt": "2026-12-25",
-    "commit": "e0872b62",
+    "capturedAt": "2026-12-26",
+    "commit": "99a32150",
     "viewport": "1280x720"
   },
   {
@@ -2210,8 +2219,8 @@
     "file": "userguide/images/import-a-bank-statement--history.png",
     "guide": "import-a-bank-statement",
     "caption": "Recent imports, listing Everyday Checking · OFX or QFX with nothing left to undo, and an earlier Travel Card · QIF import with an Undo button.",
-    "capturedAt": "2026-12-25",
-    "commit": "e0872b62",
+    "capturedAt": "2026-12-26",
+    "commit": "99a32150",
     "viewport": "1280x720"
   },
   {
@@ -2219,8 +2228,8 @@
     "file": "userguide/images/import-a-bank-statement--ledger-button.png",
     "guide": "import-a-bank-statement",
     "caption": "The Transactions screen with the Import a statement button, beside Move money, circled.",
-    "capturedAt": "2026-12-25",
-    "commit": "e0872b62",
+    "capturedAt": "2026-12-26",
+    "commit": "99a32150",
     "viewport": "1280x720"
   },
   {
@@ -2228,8 +2237,8 @@
     "file": "userguide/images/import-a-bank-statement--needs-a-look.png",
     "guide": "import-a-bank-statement",
     "caption": "Needs a look: an unticked box reading \"Include Aug 20, 2026, Greenfield Market, -$92.15\" with \"Looks like the one already in your ledger on Aug 20, 2026\" beneath, Include all and Leave all out buttons, two rows already in your ledger, and Line 10, \"The date can't be read\", saying 20260231.",
-    "capturedAt": "2026-12-25",
-    "commit": "e0872b62",
+    "capturedAt": "2026-12-26",
+    "commit": "99a32150",
     "viewport": "1280x720"
   },
   {
@@ -2266,8 +2275,8 @@
     "file": "userguide/images/import-a-bank-statement--sample.png",
     "guide": "import-a-bank-statement",
     "caption": "The first rows to be added, laid out like the Transactions list: Greenfield Market -$54.30, City Transit -$2.75, Northwind Systems $2,150.00 and more, each marked Needs a category.",
-    "capturedAt": "2026-12-25",
-    "commit": "e0872b62",
+    "capturedAt": "2026-12-26",
+    "commit": "99a32150",
     "viewport": "1280x720"
   },
   {
@@ -2275,8 +2284,8 @@
     "file": "userguide/images/import-a-bank-statement--summary.png",
     "guide": "import-a-bank-statement",
     "caption": "The summary: 6 new, 2 already in your ledger, 1 looks like one you typed, 1 could not be read; statement dates Aug 18 to Aug 31, 2026; money in $2,150.00 and out -$181.05; $2,480.15 in Budget Owl now and $4,449.10 after this import; and \"Your bank says the balance is $4,449.10. After this import, Budget Owl will say $4,449.10. They match.\"",
-    "capturedAt": "2026-12-25",
-    "commit": "e0872b62",
+    "capturedAt": "2026-12-26",
+    "commit": "99a32150",
     "viewport": "1280x720"
   },
   {
@@ -2284,8 +2293,8 @@
     "file": "userguide/images/import-a-bank-statement--undo-confirm.png",
     "guide": "import-a-bank-statement",
     "caption": "The Undo this import? window: it removes the 6 transactions this import added to Everyday Checking, links to a bill, a debt payment or an envelope go with them, and rows paired into a transfer stay. Cancel and Undo this import buttons.",
-    "capturedAt": "2026-12-25",
-    "commit": "e0872b62",
+    "capturedAt": "2026-12-26",
+    "commit": "99a32150",
     "viewport": "1280x720"
   },
   {
@@ -2293,8 +2302,8 @@
     "file": "userguide/images/import-card-payments--attention-section.png",
     "guide": "import-card-payments",
     "caption": "The Needs a look section, with its Same one? group.",
-    "capturedAt": "2026-12-25",
-    "commit": "e0872b62",
+    "capturedAt": "2026-12-26",
+    "commit": "99a32150",
     "viewport": "1280x720"
   },
   {
@@ -2302,8 +2311,8 @@
     "file": "userguide/images/import-card-payments--card-choose.png",
     "guide": "import-card-payments",
     "caption": "A card payment with no card chosen.",
-    "capturedAt": "2026-12-25",
-    "commit": "e0872b62",
+    "capturedAt": "2026-12-26",
+    "commit": "99a32150",
     "viewport": "1280x720"
   },
   {
@@ -2311,8 +2320,8 @@
     "file": "userguide/images/import-card-payments--card-split.png",
     "guide": "import-card-payments",
     "caption": "Split across cards, with an amount short.",
-    "capturedAt": "2026-12-25",
-    "commit": "e0872b62",
+    "capturedAt": "2026-12-26",
+    "commit": "99a32150",
     "viewport": "1280x720"
   },
   {
@@ -2320,8 +2329,8 @@
     "file": "userguide/images/import-card-payments--card-split-done.png",
     "guide": "import-card-payments",
     "caption": "Split across cards, adding up.",
-    "capturedAt": "2026-12-25",
-    "commit": "e0872b62",
+    "capturedAt": "2026-12-26",
+    "commit": "99a32150",
     "viewport": "1280x720"
   },
   {
@@ -2329,8 +2338,8 @@
     "file": "userguide/images/import-card-payments--card-suggested.png",
     "guide": "import-card-payments",
     "caption": "A card payment with the Travel Card chosen already.",
-    "capturedAt": "2026-12-25",
-    "commit": "e0872b62",
+    "capturedAt": "2026-12-26",
+    "commit": "99a32150",
     "viewport": "1280x720"
   },
   {
@@ -2338,8 +2347,8 @@
     "file": "userguide/images/import-card-payments--cards-section.png",
     "guide": "import-card-payments",
     "caption": "The Card payments section, with its note about answering.",
-    "capturedAt": "2026-12-25",
-    "commit": "e0872b62",
+    "capturedAt": "2026-12-26",
+    "commit": "99a32150",
     "viewport": "1280x720"
   },
   {
@@ -2347,8 +2356,8 @@
     "file": "userguide/images/import-card-payments--confirm.png",
     "guide": "import-card-payments",
     "caption": "The import button at the bottom of the preview.",
-    "capturedAt": "2026-12-25",
-    "commit": "e0872b62",
+    "capturedAt": "2026-12-26",
+    "commit": "99a32150",
     "viewport": "1280x720"
   },
   {
@@ -2356,8 +2365,8 @@
     "file": "userguide/images/import-card-payments--no-same-one.png",
     "guide": "import-card-payments",
     "caption": "A likely match with only New one and Skip.",
-    "capturedAt": "2026-12-25",
-    "commit": "e0872b62",
+    "capturedAt": "2026-12-26",
+    "commit": "99a32150",
     "viewport": "1280x720"
   },
   {
@@ -2365,8 +2374,8 @@
     "file": "userguide/images/import-card-payments--pair-bank.png",
     "guide": "import-card-payments",
     "caption": "A card payment that is already on the card.",
-    "capturedAt": "2026-12-25",
-    "commit": "e0872b62",
+    "capturedAt": "2026-12-26",
+    "commit": "99a32150",
     "viewport": "1280x720"
   },
   {
@@ -2374,8 +2383,8 @@
     "file": "userguide/images/import-card-payments--rules.png",
     "guide": "import-card-payments",
     "caption": "The Import rules section of a card.",
-    "capturedAt": "2026-12-25",
-    "commit": "e0872b62",
+    "capturedAt": "2026-12-26",
+    "commit": "99a32150",
     "viewport": "1280x720"
   },
   {
@@ -2383,8 +2392,8 @@
     "file": "userguide/images/import-card-payments--rules-empty.png",
     "guide": "import-card-payments",
     "caption": "No rules left.",
-    "capturedAt": "2026-12-25",
-    "commit": "e0872b62",
+    "capturedAt": "2026-12-26",
+    "commit": "99a32150",
     "viewport": "1280x720"
   },
   {
@@ -2392,8 +2401,8 @@
     "file": "userguide/images/import-card-payments--rules-removed.png",
     "guide": "import-card-payments",
     "caption": "One rule left after removing one.",
-    "capturedAt": "2026-12-25",
-    "commit": "e0872b62",
+    "capturedAt": "2026-12-26",
+    "commit": "99a32150",
     "viewport": "1280x720"
   },
   {
@@ -2401,8 +2410,8 @@
     "file": "userguide/images/import-card-payments--same-one.png",
     "guide": "import-card-payments",
     "caption": "The question for a likely match, with Same one, New one and Skip.",
-    "capturedAt": "2026-12-25",
-    "commit": "e0872b62",
+    "capturedAt": "2026-12-26",
+    "commit": "99a32150",
     "viewport": "1280x720"
   },
   {
@@ -2410,8 +2419,8 @@
     "file": "userguide/images/import-card-payments--same-one-chosen.png",
     "guide": "import-card-payments",
     "caption": "Same one chosen, with the note under it.",
-    "capturedAt": "2026-12-25",
-    "commit": "e0872b62",
+    "capturedAt": "2026-12-26",
+    "commit": "99a32150",
     "viewport": "1280x720"
   },
   {
@@ -2419,8 +2428,8 @@
     "file": "userguide/images/import-card-payments--same-payment.png",
     "guide": "import-card-payments",
     "caption": "The card statement asks Same payment.",
-    "capturedAt": "2026-12-25",
-    "commit": "e0872b62",
+    "capturedAt": "2026-12-26",
+    "commit": "99a32150",
     "viewport": "1280x720"
   },
   {
@@ -2428,8 +2437,8 @@
     "file": "userguide/images/import-card-payments--undo-blocked.png",
     "guide": "import-card-payments",
     "caption": "The message when an import cannot be undone.",
-    "capturedAt": "2026-12-25",
-    "commit": "e0872b62",
+    "capturedAt": "2026-12-26",
+    "commit": "99a32150",
     "viewport": "1280x720"
   },
   {
@@ -2791,8 +2800,8 @@
     "file": "userguide/images/link-your-bank-accounts--create.png",
     "guide": "link-your-bank-accounts",
     "caption": "Holiday Savings with Use it as set to A new account: Name, Type, Last four and Opening balance.",
-    "capturedAt": "2026-12-25",
-    "commit": "12ffd027",
+    "capturedAt": "2026-12-26",
+    "commit": "99a32150",
     "viewport": "1280x720"
   },
   {
@@ -2800,8 +2809,8 @@
     "file": "userguide/images/link-your-bank-accounts--earlier.png",
     "guide": "link-your-bank-accounts",
     "caption": "An earlier Sync from date, with the warning about the opening balance.",
-    "capturedAt": "2026-12-25",
-    "commit": "12ffd027",
+    "capturedAt": "2026-12-26",
+    "commit": "99a32150",
     "viewport": "1280x720"
   },
   {
@@ -2809,8 +2818,8 @@
     "file": "userguide/images/link-your-bank-accounts--empty.png",
     "guide": "link-your-bank-accounts",
     "caption": "Link accounts saying No accounts from SimpleFIN yet, with SimpleFIN's own message under it.",
-    "capturedAt": "2026-12-25",
-    "commit": "5239dc24",
+    "capturedAt": "2026-12-26",
+    "commit": "99a32150",
     "viewport": "1280x720"
   },
   {
@@ -2818,8 +2827,8 @@
     "file": "userguide/images/link-your-bank-accounts--existing.png",
     "guide": "link-your-bank-accounts",
     "caption": "Checking with Use it as set to An existing account, then Account and Sync from.",
-    "capturedAt": "2026-12-25",
-    "commit": "12ffd027",
+    "capturedAt": "2026-12-26",
+    "commit": "99a32150",
     "viewport": "1280x720"
   },
   {
@@ -2827,8 +2836,8 @@
     "file": "userguide/images/link-your-bank-accounts--invest.png",
     "guide": "link-your-bank-accounts",
     "caption": "Brokerage (2231) with Use it as set to An investment, Retirement brokerage chosen, and the note that no transactions sync.",
-    "capturedAt": "2026-12-25",
-    "commit": "12ffd027",
+    "capturedAt": "2026-12-26",
+    "commit": "99a32150",
     "viewport": "1280x900"
   },
   {
@@ -2836,8 +2845,8 @@
     "file": "userguide/images/link-your-bank-accounts--invested.png",
     "guide": "link-your-bank-accounts",
     "caption": "The connection lists Retirement brokerage as tracked: value from the bank, no transactions sync, and a Stop tracking button.",
-    "capturedAt": "2026-12-25",
-    "commit": "3b8c7fb3",
+    "capturedAt": "2026-12-26",
+    "commit": "99a32150",
     "viewport": "1280x900"
   },
   {
@@ -2845,8 +2854,8 @@
     "file": "userguide/images/link-your-bank-accounts--list.png",
     "guide": "link-your-bank-accounts",
     "caption": "Link accounts, listing the bank accounts with Don't sync chosen.",
-    "capturedAt": "2026-12-25",
-    "commit": "12ffd027",
+    "capturedAt": "2026-12-26",
+    "commit": "99a32150",
     "viewport": "1280x720"
   },
   {
@@ -2854,8 +2863,8 @@
     "file": "userguide/images/link-your-bank-accounts--move.png",
     "guide": "link-your-bank-accounts",
     "caption": "A link changed to another account, with Move rows already synced ticked.",
-    "capturedAt": "2026-12-25",
-    "commit": "12ffd027",
+    "capturedAt": "2026-12-26",
+    "commit": "99a32150",
     "viewport": "1280x720"
   },
   {
@@ -2863,8 +2872,8 @@
     "file": "userguide/images/link-your-bank-accounts--nocurrency.png",
     "guide": "link-your-bank-accounts",
     "caption": "A bank account in a currency Budget Owl does not hold, and Save links.",
-    "capturedAt": "2026-12-25",
-    "commit": "12ffd027",
+    "capturedAt": "2026-12-26",
+    "commit": "99a32150",
     "viewport": "1280x720"
   },
   {
@@ -2872,8 +2881,8 @@
     "file": "userguide/images/link-your-bank-accounts--notmoved.png",
     "guide": "link-your-bank-accounts",
     "caption": "Some rows stayed where they were, each with why.",
-    "capturedAt": "2026-12-25",
-    "commit": "12ffd027",
+    "capturedAt": "2026-12-26",
+    "commit": "99a32150",
     "viewport": "1280x720"
   },
   {
@@ -2881,8 +2890,8 @@
     "file": "userguide/images/link-your-bank-accounts--opened.png",
     "guide": "link-your-bank-accounts",
     "caption": "An account opened with the bank balance: no move tick box, and a note that earlier rows are in it.",
-    "capturedAt": "2026-12-25",
-    "commit": "12ffd027",
+    "capturedAt": "2026-12-26",
+    "commit": "99a32150",
     "viewport": "1280x720"
   },
   {
@@ -2910,8 +2919,8 @@
     "file": "userguide/images/link-your-bank-accounts--unlink.png",
     "guide": "link-your-bank-accounts",
     "caption": "A linked account with Use it as set to Don't sync, saying synced transactions stay.",
-    "capturedAt": "2026-12-25",
-    "commit": "12ffd027",
+    "capturedAt": "2026-12-26",
+    "commit": "99a32150",
     "viewport": "1280x720"
   },
   {
@@ -2919,8 +2928,8 @@
     "file": "userguide/images/link-your-bank-accounts--unreadable.png",
     "guide": "link-your-bank-accounts",
     "caption": "Link accounts saying Budget Owl couldn't read SimpleFIN's answer, with a Try again button.",
-    "capturedAt": "2026-12-25",
-    "commit": "5239dc24",
+    "capturedAt": "2026-12-26",
+    "commit": "99a32150",
     "viewport": "1280x720"
   },
   {
@@ -3081,8 +3090,8 @@
     "file": "userguide/images/log-spend-in-an-envelope--delete-refused.png",
     "guide": "log-spend-in-an-envelope",
     "caption": "The message after trying to delete an envelope entry your bank has matched: This entry is matched to your bank, so it can't be removed here.",
-    "capturedAt": "2026-12-25",
-    "commit": "e0872b62",
+    "capturedAt": "2026-12-26",
+    "commit": "99a32150",
     "viewport": "1280x720"
   },
   {
@@ -3297,8 +3306,8 @@
     "file": "userguide/images/mark-a-bill-paid--forget-refused.png",
     "guide": "mark-a-bill-paid",
     "caption": "The message after trying to forget a payment your bank has matched: This payment is matched to your bank, so it can't be undone here.",
-    "capturedAt": "2026-12-25",
-    "commit": "e0872b62",
+    "capturedAt": "2026-12-26",
+    "commit": "99a32150",
     "viewport": "1280x720"
   },
   {
@@ -3698,8 +3707,8 @@
     "file": "userguide/images/move-money-to-and-from-an-investment--category.png",
     "guide": "move-money-to-and-from-an-investment",
     "caption": "The edit window with Retirement brokerage chosen in Category.",
-    "capturedAt": "2026-12-25",
-    "commit": "12ffd027",
+    "capturedAt": "2026-12-26",
+    "commit": "99a32150",
     "viewport": "1280x720"
   },
   {
@@ -3707,8 +3716,8 @@
     "file": "userguide/images/move-money-to-and-from-an-investment--investment.png",
     "guide": "move-money-to-and-from-an-investment",
     "caption": "The Retirement brokerage page: its value, the sentence about money put in and taken out and how much it grew, and the Add or take out money button.",
-    "capturedAt": "2026-12-25",
-    "commit": "b3770ed3",
+    "capturedAt": "2026-12-26",
+    "commit": "99a32150",
     "viewport": "1280x720"
   },
   {
@@ -3716,8 +3725,8 @@
     "file": "userguide/images/move-money-to-and-from-an-investment--moves.png",
     "guide": "move-money-to-and-from-an-investment",
     "caption": "The page after saving: the sentence now says $750.00 put in, and the list of money moved starts with the new $250.00 from Everyday Checking, each with Undo.",
-    "capturedAt": "2026-12-25",
-    "commit": "b3770ed3",
+    "capturedAt": "2026-12-26",
+    "commit": "99a32150",
     "viewport": "1280x720"
   },
   {
@@ -3755,8 +3764,8 @@
     "file": "userguide/images/move-money-to-and-from-an-investment--row.png",
     "guide": "move-money-to-and-from-an-investment",
     "caption": "The ledger with SOFI INVEST, −$500.00 from Everyday Checking, marked Needs a category, and its Add a category button.",
-    "capturedAt": "2026-12-25",
-    "commit": "12ffd027",
+    "capturedAt": "2026-12-26",
+    "commit": "99a32150",
     "viewport": "1280x720"
   },
   {
@@ -3764,8 +3773,8 @@
     "file": "userguide/images/move-money-to-and-from-an-investment--sheet.png",
     "guide": "move-money-to-and-from-an-investment",
     "caption": "The Move money window with Add money chosen, From Everyday Checking, 250.00 typed, and the note Its cash goes up or down by this.",
-    "capturedAt": "2026-12-25",
-    "commit": "12ffd027",
+    "capturedAt": "2026-12-26",
+    "commit": "99a32150",
     "viewport": "1280x720"
   },
   {
@@ -3863,8 +3872,8 @@
     "file": "userguide/images/pause-reconnect-or-disconnect-your-bank--disconnect.png",
     "guide": "pause-reconnect-or-disconnect-your-bank",
     "caption": "The Disconnect this bank? window.",
-    "capturedAt": "2026-12-25",
-    "commit": "5239dc24",
+    "capturedAt": "2026-12-26",
+    "commit": "99a32150",
     "viewport": "1280x720"
   },
   {
@@ -3872,8 +3881,8 @@
     "file": "userguide/images/pause-reconnect-or-disconnect-your-bank--owner-gone.png",
     "guide": "pause-reconnect-or-disconnect-your-bank",
     "caption": "A connection Paused because its owner is no longer an owner.",
-    "capturedAt": "2026-12-25",
-    "commit": "5239dc24",
+    "capturedAt": "2026-12-26",
+    "commit": "99a32150",
     "viewport": "1280x720"
   },
   {
@@ -3881,8 +3890,8 @@
     "file": "userguide/images/pause-reconnect-or-disconnect-your-bank--reconnect.png",
     "guide": "pause-reconnect-or-disconnect-your-bank",
     "caption": "The setup token field open under the connection, with Reconnect and Cancel.",
-    "capturedAt": "2026-12-25",
-    "commit": "5239dc24",
+    "capturedAt": "2026-12-26",
+    "commit": "99a32150",
     "viewport": "1280x720"
   },
   {
@@ -3890,8 +3899,8 @@
     "file": "userguide/images/pause-reconnect-or-disconnect-your-bank--restored.png",
     "guide": "pause-reconnect-or-disconnect-your-bank",
     "caption": "A connection Paused after a restore, with Resume.",
-    "capturedAt": "2026-12-25",
-    "commit": "5239dc24",
+    "capturedAt": "2026-12-26",
+    "commit": "99a32150",
     "viewport": "1280x720"
   },
   {
@@ -3899,8 +3908,8 @@
     "file": "userguide/images/pause-reconnect-or-disconnect-your-bank--resume.png",
     "guide": "pause-reconnect-or-disconnect-your-bank",
     "caption": "The Resume syncing? window.",
-    "capturedAt": "2026-12-25",
-    "commit": "5239dc24",
+    "capturedAt": "2026-12-26",
+    "commit": "99a32150",
     "viewport": "1280x720"
   },
   {
@@ -3908,8 +3917,8 @@
     "file": "userguide/images/pause-reconnect-or-disconnect-your-bank--takeover.png",
     "guide": "pause-reconnect-or-disconnect-your-bank",
     "caption": "The Replace their connection? window.",
-    "capturedAt": "2026-12-25",
-    "commit": "5239dc24",
+    "capturedAt": "2026-12-26",
+    "commit": "99a32150",
     "viewport": "1280x720"
   },
   {
@@ -3917,8 +3926,8 @@
     "file": "userguide/images/pay-a-card--bill-row.png",
     "guide": "pay-a-card",
     "caption": "A bill row tagged Paid by a card payment.",
-    "capturedAt": "2026-12-25",
-    "commit": "e0872b62",
+    "capturedAt": "2026-12-26",
+    "commit": "99a32150",
     "viewport": "1280x720"
   },
   {
@@ -3926,8 +3935,8 @@
     "file": "userguide/images/pay-a-card--button.png",
     "guide": "pay-a-card",
     "caption": "The top of Transactions with Pay a card beside Move money.",
-    "capturedAt": "2026-12-25",
-    "commit": "e0872b62",
+    "capturedAt": "2026-12-26",
+    "commit": "99a32150",
     "viewport": "1280x720"
   },
   {
@@ -3935,8 +3944,8 @@
     "file": "userguide/images/pay-a-card--card-page.png",
     "guide": "pay-a-card",
     "caption": "The Travel Card page: Paid this month, Paid last month, Minimum payment and Next due.",
-    "capturedAt": "2026-12-25",
-    "commit": "e0872b62",
+    "capturedAt": "2026-12-26",
+    "commit": "99a32150",
     "viewport": "1280x720"
   },
   {
@@ -3944,8 +3953,8 @@
     "file": "userguide/images/pay-a-card--check-in.png",
     "guide": "pay-a-card",
     "caption": "The check-in asking Did you pay Travel Card?, with Pay it now and Not yet.",
-    "capturedAt": "2026-12-25",
-    "commit": "e0872b62",
+    "capturedAt": "2026-12-26",
+    "commit": "99a32150",
     "viewport": "1280x720"
   },
   {
@@ -3953,8 +3962,8 @@
     "file": "userguide/images/pay-a-card--debt-payment.png",
     "guide": "pay-a-card",
     "caption": "The Visa's payment history with a payment marked From a card payment.",
-    "capturedAt": "2026-12-25",
-    "commit": "e0872b62",
+    "capturedAt": "2026-12-26",
+    "commit": "99a32150",
     "viewport": "1280x720"
   },
   {
@@ -3962,8 +3971,8 @@
     "file": "userguide/images/pay-a-card--lump-sum.png",
     "guide": "pay-a-card",
     "caption": "The Pay a card window with two cards, Travel Card and Amex Gold, and a total of $568.44.",
-    "capturedAt": "2026-12-25",
-    "commit": "e0872b62",
+    "capturedAt": "2026-12-26",
+    "commit": "99a32150",
     "viewport": "1280x720"
   },
   {
@@ -3971,8 +3980,8 @@
     "file": "userguide/images/pay-a-card--lump-sum-payment.png",
     "guide": "pay-a-card",
     "caption": "The Travel Card payments list with one payment marked Part of a lump sum, and its Undo button.",
-    "capturedAt": "2026-12-25",
-    "commit": "e0872b62",
+    "capturedAt": "2026-12-26",
+    "commit": "99a32150",
     "viewport": "1280x720"
   },
   {
@@ -3980,8 +3989,8 @@
     "file": "userguide/images/pay-a-card--sheet.png",
     "guide": "pay-a-card",
     "caption": "The Pay a card window for the Travel Card: Paid from Everyday Checking, Date, and an amount with Balance, Minimum and Other amount.",
-    "capturedAt": "2026-12-25",
-    "commit": "e0872b62",
+    "capturedAt": "2026-12-26",
+    "commit": "99a32150",
     "viewport": "1280x720"
   },
   {
@@ -3989,8 +3998,8 @@
     "file": "userguide/images/pay-a-card--toast.png",
     "guide": "pay-a-card",
     "caption": "The message after paying two cards, saying what else happened for each.",
-    "capturedAt": "2026-12-25",
-    "commit": "e0872b62",
+    "capturedAt": "2026-12-26",
+    "commit": "99a32150",
     "viewport": "1280x720"
   },
   {
@@ -3998,8 +4007,8 @@
     "file": "userguide/images/pay-a-card--viewer.png",
     "guide": "pay-a-card",
     "caption": "Transactions as a viewer sees it: no Pay a card or Move money button.",
-    "capturedAt": "2026-12-25",
-    "commit": "e0872b62",
+    "capturedAt": "2026-12-26",
+    "commit": "99a32150",
     "viewport": "1280x720"
   },
   {
@@ -4007,8 +4016,8 @@
     "file": "userguide/images/pay-a-credit-card--accounts.png",
     "guide": "pay-a-credit-card",
     "caption": "The Accounts screen, where a card’s name opens its own page.",
-    "capturedAt": "2026-12-25",
-    "commit": "12ffd027",
+    "capturedAt": "2026-12-26",
+    "commit": "99a32150",
     "viewport": "1280x720"
   },
   {
@@ -4016,8 +4025,8 @@
     "file": "userguide/images/pay-a-credit-card--add-to-plan.png",
     "guide": "pay-a-credit-card",
     "caption": "The Add to debt plan window. The APR comes from the card.",
-    "capturedAt": "2026-12-25",
-    "commit": "e0872b62",
+    "capturedAt": "2026-12-26",
+    "commit": "99a32150",
     "viewport": "1280x720"
   },
   {
@@ -4025,8 +4034,8 @@
     "file": "userguide/images/pay-a-credit-card--bills.png",
     "guide": "pay-a-credit-card",
     "caption": "Bills paid with this card: the Phone bill, and what it comes to this month.",
-    "capturedAt": "2026-12-25",
-    "commit": "e0872b62",
+    "capturedAt": "2026-12-26",
+    "commit": "99a32150",
     "viewport": "1280x720"
   },
   {
@@ -4034,8 +4043,8 @@
     "file": "userguide/images/pay-a-credit-card--card.png",
     "guide": "pay-a-credit-card",
     "caption": "The Travel Card’s page: what it owes against its limit, its unpaid items with their ages, and its payments.",
-    "capturedAt": "2026-12-25",
-    "commit": "e0872b62",
+    "capturedAt": "2026-12-26",
+    "commit": "99a32150",
     "viewport": "1280x720"
   },
   {
@@ -4043,8 +4052,8 @@
     "file": "userguide/images/pay-a-credit-card--interest.png",
     "guide": "pay-a-credit-card",
     "caption": "The Log interest window, with the amount from the statement.",
-    "capturedAt": "2026-12-25",
-    "commit": "e0872b62",
+    "capturedAt": "2026-12-26",
+    "commit": "99a32150",
     "viewport": "1280x720"
   },
   {
@@ -4052,8 +4061,8 @@
     "file": "userguide/images/pay-a-credit-card--paid.png",
     "guide": "pay-a-credit-card",
     "caption": "After paying: City Transit is paid, Corner Kitchen still owes what the $80 did not cover, and the payment is listed with Undo.",
-    "capturedAt": "2026-12-25",
-    "commit": "e0872b62",
+    "capturedAt": "2026-12-26",
+    "commit": "99a32150",
     "viewport": "1280x720"
   },
   {
@@ -4061,8 +4070,8 @@
     "file": "userguide/images/pay-a-credit-card--pay.png",
     "guide": "pay-a-credit-card",
     "caption": "The Pay window with $80 entered: the oldest item it covers in full is ticked for you.",
-    "capturedAt": "2026-12-25",
-    "commit": "e0872b62",
+    "capturedAt": "2026-12-26",
+    "commit": "99a32150",
     "viewport": "1280x720"
   },
   {
@@ -4344,8 +4353,8 @@
     "file": "userguide/images/record-cash-back--bank-row.png",
     "guide": "record-cash-back",
     "caption": "The window offering Use the bank's row: $50.00 from the bank on Aug 19, 2026, chosen, or Record a new one.",
-    "capturedAt": "2026-12-25",
-    "commit": "e0872b62",
+    "capturedAt": "2026-12-26",
+    "commit": "99a32150",
     "viewport": "1280x720"
   },
   {
@@ -4562,8 +4571,8 @@
     "file": "userguide/images/see-how-much-of-your-limit-you-use--accounts.png",
     "guide": "see-how-much-of-your-limit-you-use",
     "caption": "Credit cards on the Accounts screen: each card’s usage under its name, and all cards with a limit together.",
-    "capturedAt": "2026-12-25",
-    "commit": "12ffd027",
+    "capturedAt": "2026-12-26",
+    "commit": "99a32150",
     "viewport": "1280x720"
   },
   {
@@ -4571,8 +4580,8 @@
     "file": "userguide/images/see-how-much-of-your-limit-you-use--card.png",
     "guide": "see-how-much-of-your-limit-you-use",
     "caption": "The Travel Card’s figures: 6% used, $4,681.56 available, a short bar, and the notes in force.",
-    "capturedAt": "2026-12-25",
-    "commit": "e0872b62",
+    "capturedAt": "2026-12-26",
+    "commit": "99a32150",
     "viewport": "1280x720"
   },
   {
@@ -4580,8 +4589,8 @@
     "file": "userguide/images/see-how-much-of-your-limit-you-use--high.png",
     "guide": "see-how-much-of-your-limit-you-use",
     "caption": "The Travel Card owing $4,718.44 of its $5,000.00 limit: 94% used, $281.56 available, and the note Over 90% used.",
-    "capturedAt": "2026-12-25",
-    "commit": "e0872b62",
+    "capturedAt": "2026-12-26",
+    "commit": "99a32150",
     "viewport": "1280x720"
   },
   {
@@ -4589,8 +4598,8 @@
     "file": "userguide/images/see-how-much-of-your-limit-you-use--notes.png",
     "guide": "see-how-much-of-your-limit-you-use",
     "caption": "The Usage notes window: the switch, and the three levels at 30, 50 and 90.",
-    "capturedAt": "2026-12-25",
-    "commit": "e0872b62",
+    "capturedAt": "2026-12-26",
+    "commit": "99a32150",
     "viewport": "1280x720"
   },
   {
@@ -4608,8 +4617,8 @@
     "file": "userguide/images/see-how-your-month-is-going--coming-up.png",
     "guide": "see-how-your-month-is-going",
     "caption": "The Coming up card: Council tax, overdue since Aug 10, 2026, then Cleaner tomorrow and in 8 days.",
-    "capturedAt": "2026-12-25",
-    "commit": "e0872b62",
+    "capturedAt": "2026-12-26",
+    "commit": "99a32150",
     "viewport": "1280x720"
   },
   {
@@ -4617,8 +4626,8 @@
     "file": "userguide/images/see-how-your-month-is-going--envelopes.png",
     "guide": "see-how-your-month-is-going",
     "caption": "The Envelopes card: Eating Out over by $11.20, Groceries with $116.70 left of $400.00, Fuel with $58.00 left of $120.00, and a link to all 4 envelopes.",
-    "capturedAt": "2026-12-25",
-    "commit": "e0872b62",
+    "capturedAt": "2026-12-26",
+    "commit": "99a32150",
     "viewport": "1280x720"
   },
   {
@@ -4626,8 +4635,8 @@
     "file": "userguide/images/see-how-your-month-is-going--page.png",
     "guide": "see-how-your-month-is-going",
     "caption": "Home for August 2026: the Weekly check-in card across the top, then Add envelope to this month, then What’s left, Spending by category, Coming up and Envelopes on the left, and Accounts, Goals, Debt and Net worth on the right.",
-    "capturedAt": "2026-12-25",
-    "commit": "e0872b62",
+    "capturedAt": "2026-12-26",
+    "commit": "99a32150",
     "viewport": "1280x720"
   },
   {
@@ -4635,8 +4644,8 @@
     "file": "userguide/images/see-how-your-month-is-going--spending.png",
     "guide": "see-how-your-month-is-going",
     "caption": "The Spending by category card: $1,872.65 spent so far in August 2026 and $1,943.10 in all in July 2026, then bars for Bills $1,548.30, Groceries $191.15, Transport $92.00 and Eating Out $41.20, and a link saying $92.15 needs a category.",
-    "capturedAt": "2026-12-25",
-    "commit": "e0872b62",
+    "capturedAt": "2026-12-26",
+    "commit": "99a32150",
     "viewport": "1280x720"
   },
   {
@@ -4644,8 +4653,8 @@
     "file": "userguide/images/see-how-your-month-is-going--whats-left.png",
     "guide": "see-how-your-month-is-going",
     "caption": "The What’s left card: $25.90 left to spend, and $608.00 of $2,301.10 still to pay.",
-    "capturedAt": "2026-12-25",
-    "commit": "e0872b62",
+    "capturedAt": "2026-12-26",
+    "commit": "99a32150",
     "viewport": "1280x720"
   },
   {
@@ -5289,8 +5298,8 @@
     "file": "userguide/images/sell-an-asset-or-part-of-a-holding--undo-refused.png",
     "guide": "sell-an-asset-or-part-of-a-holding",
     "caption": "The message after trying to undo a sale whose deposit your bank has matched: The deposit is matched to your bank, so it can't be undone here.",
-    "capturedAt": "2026-12-25",
-    "commit": "e0872b62",
+    "capturedAt": "2026-12-26",
+    "commit": "99a32150",
     "viewport": "1280x900"
   },
   {
@@ -5478,8 +5487,8 @@
     "file": "userguide/images/sync-your-bank-and-check-balances--card.png",
     "guide": "sync-your-bank-and-check-balances",
     "caption": "A connection showing Connected, when it last synced, the linked accounts and Sync now.",
-    "capturedAt": "2026-12-25",
-    "commit": "5239dc24",
+    "capturedAt": "2026-12-26",
+    "commit": "99a32150",
     "viewport": "1280x720"
   },
   {
@@ -5487,8 +5496,8 @@
     "file": "userguide/images/sync-your-bank-and-check-balances--correct.png",
     "guide": "sync-your-bank-and-check-balances",
     "caption": "The Correct the balance window, filled in with the bank's balance and date.",
-    "capturedAt": "2026-12-25",
-    "commit": "12ffd027",
+    "capturedAt": "2026-12-26",
+    "commit": "99a32150",
     "viewport": "1280x720"
   },
   {
@@ -5496,8 +5505,8 @@
     "file": "userguide/images/sync-your-bank-and-check-balances--difference.png",
     "guide": "sync-your-bank-and-check-balances",
     "caption": "Accounts, with one line giving the bank's balance and Budget Owl's.",
-    "capturedAt": "2026-12-25",
-    "commit": "12ffd027",
+    "capturedAt": "2026-12-26",
+    "commit": "99a32150",
     "viewport": "1280x720"
   },
   {
@@ -5505,8 +5514,8 @@
     "file": "userguide/images/sync-your-bank-and-check-balances--gap.png",
     "guide": "sync-your-bank-and-check-balances",
     "caption": "The line opened: two entries not at the bank yet, the whole difference, and Use the bank's balance.",
-    "capturedAt": "2026-12-25",
-    "commit": "12ffd027",
+    "capturedAt": "2026-12-26",
+    "commit": "99a32150",
     "viewport": "1280x720"
   },
   {
@@ -5514,8 +5523,8 @@
     "file": "userguide/images/sync-your-bank-and-check-balances--held.png",
     "guide": "sync-your-bank-and-check-balances",
     "caption": "Sync now greyed out, with the limit and the time it can run next.",
-    "capturedAt": "2026-12-25",
-    "commit": "5239dc24",
+    "capturedAt": "2026-12-26",
+    "commit": "99a32150",
     "viewport": "1280x720"
   },
   {
@@ -5523,8 +5532,8 @@
     "file": "userguide/images/sync-your-bank-and-check-balances--last-failure.png",
     "guide": "sync-your-bank-and-check-balances",
     "caption": "A connection saying Last attempt failed: SimpleFIN says your subscription needs attention.",
-    "capturedAt": "2026-12-25",
-    "commit": "5239dc24",
+    "capturedAt": "2026-12-26",
+    "commit": "99a32150",
     "viewport": "1280x720"
   },
   {
@@ -5532,8 +5541,8 @@
     "file": "userguide/images/sync-your-bank-and-check-balances--ledger.png",
     "guide": "sync-your-bank-and-check-balances",
     "caption": "Transactions, with Synced beside the rows that came from the bank.",
-    "capturedAt": "2026-12-25",
-    "commit": "5239dc24",
+    "capturedAt": "2026-12-26",
+    "commit": "99a32150",
     "viewport": "1280x720"
   },
   {
@@ -5561,8 +5570,8 @@
     "file": "userguide/images/sync-your-bank-and-check-balances--problems.png",
     "guide": "sync-your-bank-and-check-balances",
     "caption": "A connection showing Some problems, a message from SimpleFIN and a row that could not be read.",
-    "capturedAt": "2026-12-25",
-    "commit": "5239dc24",
+    "capturedAt": "2026-12-26",
+    "commit": "99a32150",
     "viewport": "1280x720"
   },
   {
@@ -5570,8 +5579,8 @@
     "file": "userguide/images/sync-your-bank-and-check-balances--viewer.png",
     "guide": "sync-your-bank-and-check-balances",
     "caption": "Bank connections as a Viewer sees it, with no buttons.",
-    "capturedAt": "2026-12-25",
-    "commit": "5239dc24",
+    "capturedAt": "2026-12-26",
+    "commit": "99a32150",
     "viewport": "1280x720"
   },
   {
@@ -5651,8 +5660,8 @@
     "file": "userguide/images/track-a-loan-from-your-bank--connection.png",
     "guide": "track-a-loan-from-your-bank",
     "caption": "The connection lists Car loan as a loan from the bank, with what is owed at the bank.",
-    "capturedAt": "2026-12-25",
-    "commit": "5239dc24",
+    "capturedAt": "2026-12-26",
+    "commit": "99a32150",
     "viewport": "1280x720"
   },
   {
@@ -5660,8 +5669,8 @@
     "file": "userguide/images/track-a-loan-from-your-bank--debt.png",
     "guide": "track-a-loan-from-your-bank",
     "caption": "Car loan saying Updated from your bank on Aug 20, 2026.",
-    "capturedAt": "2026-12-25",
-    "commit": "5239dc24",
+    "capturedAt": "2026-12-26",
+    "commit": "99a32150",
     "viewport": "1280x720"
   },
   {
@@ -5669,8 +5678,8 @@
     "file": "userguide/images/track-a-loan-from-your-bank--existing.png",
     "guide": "track-a-loan-from-your-bank",
     "caption": "Auto Loan (5512) with Use it as set to A loan, and Car loan chosen.",
-    "capturedAt": "2026-12-25",
-    "commit": "12ffd027",
+    "capturedAt": "2026-12-26",
+    "commit": "99a32150",
     "viewport": "1280x720"
   },
   {
@@ -5678,8 +5687,8 @@
     "file": "userguide/images/track-a-loan-from-your-bank--new.png",
     "guide": "track-a-loan-from-your-bank",
     "caption": "A loan with A new debt chosen: Debt name, Type set to Personal loan, Interest rate and Monthly payment.",
-    "capturedAt": "2026-12-25",
-    "commit": "12ffd027",
+    "capturedAt": "2026-12-26",
+    "commit": "99a32150",
     "viewport": "1280x720"
   },
   {
@@ -5760,17 +5769,17 @@
     "file": "userguide/images/track-your-investments--add.png",
     "guide": "track-your-investments",
     "caption": "Add a holding, filled in: type Fund, ticker VXUS, a name, 30 shares and the date held since, with Add holding below.",
-    "capturedAt": "2026-12-25",
-    "commit": "3b8c7fb3",
+    "capturedAt": "2026-12-26",
+    "commit": "99a32150",
     "viewport": "1280x900"
   },
   {
     "name": "track-your-investments--bank",
     "file": "userguide/images/track-your-investments--bank.png",
     "guide": "track-your-investments",
-    "caption": "The value of an investment the bank sets: from your bank on a date, with a note that the bank sets this value on every sync.",
-    "capturedAt": "2026-12-25",
-    "commit": "3b8c7fb3",
+    "caption": "The value of an investment the bank sets: the day of the bank’s latest figure, when Budget Owl last checked with the bank, and a note that the bank sets this value on every sync.",
+    "capturedAt": "2026-12-26",
+    "commit": "99a32150",
     "viewport": "1280x900"
   },
   {
@@ -5778,8 +5787,8 @@
     "file": "userguide/images/track-your-investments--by-type.png",
     "guide": "track-your-investments",
     "caption": "By type: Stock 14% $2,694.36, Bond 22% $4,329.00, Fund 58% $11,407.00 and Cash 6% $1,250.00.",
-    "capturedAt": "2026-12-25",
-    "commit": "3b8c7fb3",
+    "capturedAt": "2026-12-26",
+    "commit": "99a32150",
     "viewport": "1280x900"
   },
   {
@@ -5787,8 +5796,8 @@
     "file": "userguide/images/track-your-investments--details.png",
     "guide": "track-your-investments",
     "caption": "VTI opened: Bought 2.5 with its date, and Owned before Mar 2, 2026 with 40 shares, then boxes to add a Bought or Sold entry, set a price and change its type.",
-    "capturedAt": "2026-12-25",
-    "commit": "3b8c7fb3",
+    "capturedAt": "2026-12-26",
+    "commit": "99a32150",
     "viewport": "1280x900"
   },
   {
@@ -5796,8 +5805,8 @@
     "file": "userguide/images/track-your-investments--holdings.png",
     "guide": "track-your-investments",
     "caption": "What it holds: AAPL, BND and VTI, each with its shares, its price, where the price came from and when, its value and its change over a month, then the cash line.",
-    "capturedAt": "2026-12-25",
-    "commit": "3b8c7fb3",
+    "capturedAt": "2026-12-26",
+    "commit": "99a32150",
     "viewport": "1280x900"
   },
   {
@@ -5805,8 +5814,8 @@
     "file": "userguide/images/track-your-investments--new.png",
     "guide": "track-your-investments",
     "caption": "Add an asset with What it is set to Investments, the name Retirement brokerage, and Value it at set to From what it holds.",
-    "capturedAt": "2026-12-25",
-    "commit": "3b8c7fb3",
+    "capturedAt": "2026-12-26",
+    "commit": "99a32150",
     "viewport": "1280x900"
   },
   {
@@ -5834,8 +5843,8 @@
     "file": "userguide/images/track-your-investments--tab.png",
     "guide": "track-your-investments",
     "caption": "The Investments tab on the Assets page: the total, Value over time, and Retirement brokerage with a Holdings link.",
-    "capturedAt": "2026-12-25",
-    "commit": "3b8c7fb3",
+    "capturedAt": "2026-12-26",
+    "commit": "99a32150",
     "viewport": "1280x900"
   },
   {
@@ -5843,8 +5852,8 @@
     "file": "userguide/images/track-your-investments--value.png",
     "guide": "track-your-investments",
     "caption": "The value of Retirement brokerage: $19,680.36, from what it holds, with a note to type a price for each holding or ask your administrator about prices.",
-    "capturedAt": "2026-12-25",
-    "commit": "3b8c7fb3",
+    "capturedAt": "2026-12-26",
+    "commit": "99a32150",
     "viewport": "1280x900"
   },
   {
@@ -6050,8 +6059,8 @@
     "file": "userguide/images/turn-on-bank-connections--no-key.png",
     "guide": "turn-on-bank-connections",
     "caption": "Bank connections in Admin with no button, saying the server couldn’t make its key and that its log says why.",
-    "capturedAt": "2026-12-25",
-    "commit": "5239dc24",
+    "capturedAt": "2026-12-26",
+    "commit": "99a32150",
     "viewport": "1280x900"
   },
   {
@@ -6059,8 +6068,8 @@
     "file": "userguide/images/turn-on-bank-connections--off.png",
     "guide": "turn-on-bank-connections",
     "caption": "The Bank connections part of Admin, switched off, saying who links a bank and what the server then asks SimpleFIN.",
-    "capturedAt": "2026-12-25",
-    "commit": "5239dc24",
+    "capturedAt": "2026-12-26",
+    "commit": "99a32150",
     "viewport": "1280x900"
   },
   {
@@ -6068,8 +6077,8 @@
     "file": "userguide/images/turn-on-bank-connections--on.png",
     "guide": "turn-on-bank-connections",
     "caption": "Bank connections switched on, with the confirmation and a button to turn them off again.",
-    "capturedAt": "2026-12-25",
-    "commit": "5239dc24",
+    "capturedAt": "2026-12-26",
+    "commit": "99a32150",
     "viewport": "1280x900"
   },
   {
@@ -6087,8 +6096,8 @@
     "file": "userguide/images/turn-on-investment-prices--off.png",
     "guide": "turn-on-investment-prices",
     "caption": "The Investment prices part of Admin, switched off, saying exactly what the server would send and to which address.",
-    "capturedAt": "2026-12-25",
-    "commit": "3b8c7fb3",
+    "capturedAt": "2026-12-26",
+    "commit": "99a32150",
     "viewport": "1280x900"
   },
   {
@@ -6096,8 +6105,8 @@
     "file": "userguide/images/turn-on-investment-prices--on.png",
     "guide": "turn-on-investment-prices",
     "caption": "Investment prices switched on, with the confirmation and a button to turn them off again.",
-    "capturedAt": "2026-12-25",
-    "commit": "3b8c7fb3",
+    "capturedAt": "2026-12-26",
+    "commit": "99a32150",
     "viewport": "1280x900"
   },
   {
@@ -6357,8 +6366,8 @@
     "file": "userguide/images/use-the-banks-row--bill.png",
     "guide": "use-the-banks-row",
     "caption": "Marking a bill paid, with the bank's row chosen.",
-    "capturedAt": "2026-12-25",
-    "commit": "5239dc24",
+    "capturedAt": "2026-12-26",
+    "commit": "99a32150",
     "viewport": "1280x720"
   },
   {
@@ -6366,8 +6375,8 @@
     "file": "userguide/images/use-the-banks-row--card.png",
     "guide": "use-the-banks-row",
     "caption": "Paying a card, with the bank row for the account the money left.",
-    "capturedAt": "2026-12-25",
-    "commit": "5239dc24",
+    "capturedAt": "2026-12-26",
+    "commit": "99a32150",
     "viewport": "1280x720"
   },
   {
@@ -6375,8 +6384,8 @@
     "file": "userguide/images/use-the-banks-row--debt.png",
     "guide": "use-the-banks-row",
     "caption": "Logging a debt payment, with the bank row chosen.",
-    "capturedAt": "2026-12-25",
-    "commit": "5239dc24",
+    "capturedAt": "2026-12-26",
+    "commit": "99a32150",
     "viewport": "1280x720"
   },
   {
@@ -6384,8 +6393,8 @@
     "file": "userguide/images/use-the-banks-row--goal.png",
     "guide": "use-the-banks-row",
     "caption": "Setting money aside, with one bank row offered for each account.",
-    "capturedAt": "2026-12-25",
-    "commit": "5239dc24",
+    "capturedAt": "2026-12-26",
+    "commit": "99a32150",
     "viewport": "1280x720"
   },
   {
@@ -6393,8 +6402,8 @@
     "file": "userguide/images/use-the-banks-row--paycheck.png",
     "guide": "use-the-banks-row",
     "caption": "Marking a paycheck received, with the deposit from the bank chosen.",
-    "capturedAt": "2026-12-25",
-    "commit": "5239dc24",
+    "capturedAt": "2026-12-26",
+    "commit": "99a32150",
     "viewport": "1280x720"
   },
   {
@@ -6422,8 +6431,8 @@
     "file": "userguide/images/use-the-banks-row--undo.png",
     "guide": "use-the-banks-row",
     "caption": "Deleting a transfer: the window says rows from the bank stay.",
-    "capturedAt": "2026-12-25",
-    "commit": "5239dc24",
+    "capturedAt": "2026-12-26",
+    "commit": "99a32150",
     "viewport": "1280x720"
   },
   {
@@ -6431,8 +6440,8 @@
     "file": "userguide/images/where-you-went-over-and-tips--card-spending.png",
     "guide": "where-you-went-over-and-tips",
     "caption": "Two tips: pay the Travel Card, and your card spending outside your plan ($62.00) is more than what's left ($25.90).",
-    "capturedAt": "2026-12-25",
-    "commit": "e0872b62",
+    "capturedAt": "2026-12-26",
+    "commit": "99a32150",
     "viewport": "1280x720"
   },
   {

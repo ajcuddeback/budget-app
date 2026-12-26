@@ -35,6 +35,12 @@
 }
 
 /* The stack spaces these; their own margins would double it. */
-.stack > p {
+.stack > p,
+.checks > p {
   margin: 0;
+}
+
+/* When the bank was last checked, and when it is next: two facts, kept together (#174). */
+.checks {
+  gap: var(--space-1);
 }

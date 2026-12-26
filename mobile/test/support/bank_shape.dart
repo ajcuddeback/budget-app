@@ -45,7 +45,8 @@ Map<String, Object?> connection({
   String? syncNowAllowedAt,
   List<Map<String, Object?>>? investments,
   Map<String, Object?>? lastFailure,
-  String? nextCheckAt,
+  // Six hours after the last try (#174); null sends none, as a server a release behind does.
+  String? nextCheckAt = '2026-08-20T16:00:00Z',
 }) => {
   'id': connectionId,
   'status': status,

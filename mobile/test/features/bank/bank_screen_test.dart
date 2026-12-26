@@ -146,7 +146,7 @@ void main() {
   });
 
   testWidgets('says no next check when the server sends none (#174)', (tester) async {
-    await bankPhone(tester, BankShape(connections: [connection()]));
+    await bankPhone(tester, BankShape(connections: [connection(nextCheckAt: null)]));
     await openBank(tester);
     expect(find.textContaining('Next check about'), findsNothing);
   });
