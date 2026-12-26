@@ -522,7 +522,12 @@ on `POST /api/transfers`.
     bank since Dec 23. See Bank connections."* Failing means the connection is stopped
     (`SUSPENDED`, `KEY_UNAVAILABLE`, `NEEDS_RECONNECT`), its last try came after its last success,
     or its last success is over 13 hours old (two scheduled checks missed); `BankCheck` in
-    `common` is the one place that decides. It applies to an account's bank line (and so a card's
+    `common` is the one place that decides. "Stopped" is the connection's **live** state, the one
+    the Banks page shows (`ConnectionState`: its owner lost the role, a restore, a key that is
+    missing or cannot open the secret), never only the stored status, which can lag until the next
+    sync. It is worked out once per connection per request (it unseals the secret), however many
+    accounts or investments the connection keeps; investments read it through
+    `InvestmentBankFeed`, as accounts do through `AccountBankFeed`. It applies to an account's bank line (and so a card's
     page) and to a bank-valued investment. A linked loan's debt keeps its *Updated from your bank on
     {date}* line for now. The Banks page shows the last check the same way and, on its own line,
     *"Next check about 9:15 PM"* (`nextCheckAt`): six hours after the connection's last try, or when

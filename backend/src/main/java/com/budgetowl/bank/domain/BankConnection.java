@@ -1,6 +1,5 @@
 package com.budgetowl.bank.domain;
 
-import com.budgetowl.common.BankCheck;
 import com.budgetowl.common.HouseholdOwned;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -300,11 +299,6 @@ public class BankConnection implements HouseholdOwned {
 
     public Instant lastSuccessAt() {
         return lastSuccessAt;
-    }
-
-    /** When it last reached the bank, and whether it is failing to now (#174). */
-    public BankCheck check(Instant now) {
-        return BankCheck.of(status.name(), lastSyncAt, lastSuccessAt, now);
     }
 
     public Instant rateLimitedUntil() {

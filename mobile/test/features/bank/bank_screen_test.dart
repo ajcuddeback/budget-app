@@ -137,10 +137,7 @@ void main() {
   testWidgets('says when the bank is next checked, and nothing when none is scheduled (#174)', (
     tester,
   ) async {
-    await bankPhone(
-      tester,
-      BankShape(connections: [connection(nextCheckAt: '2026-08-20T16:00:00Z')]),
-    );
+    await bankPhone(tester, BankShape(connections: [connection()]));
     await openBank(tester);
     expect(find.textContaining('Next check about'), findsOneWidget);
   });

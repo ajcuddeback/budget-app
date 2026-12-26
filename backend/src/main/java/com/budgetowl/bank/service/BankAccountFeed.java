@@ -27,6 +27,7 @@ public class BankAccountFeed implements AccountBankFeed {
     private final BankConnectionRepository connections;
     private final PendingMatchRepository matches;
     private final TransactionRepository transactions;
+    private final ConnectionState state;
     private final Clock clock;
 
     public BankAccountFeed(
@@ -34,7 +35,9 @@ public class BankAccountFeed implements AccountBankFeed {
             BankConnectionRepository connections,
             PendingMatchRepository matches,
             TransactionRepository transactions,
+            ConnectionState state,
             Clock clock) {
+        this.state = state;
         this.links = links;
         this.connections = connections;
         this.matches = matches;
@@ -57,6 +60,7 @@ public class BankAccountFeed implements AccountBankFeed {
         Map<UUID, Account> byId = new HashMap<>();
         accounts.forEach(account -> byId.put(account.id(), account));
         Map<UUID, AccountBank> found = new HashMap<>();
+        Map<UUID, Boolean> failingByConnection = new HashMap<>();
         for (BankAccountLink link :
                 links.findAllByHouseholdIdAndAccountIdIn(householdId, byId.keySet())) {
             Account account = byId.get(link.accountId());
@@ -64,6 +68,11 @@ public class BankAccountFeed implements AccountBankFeed {
                     connections
                             .findByIdAndHouseholdId(link.connectionId(), householdId)
                             .orElseThrow();
+            // Live, as the Banks page says it (rule 33b), and once per connection.
+            boolean failing =
+                    failingByConnection.computeIfAbsent(
+                            connection.id(),
+                            id -> state.check(connection, clock.instant()).failing());
             int open = Math.toIntExact(matches.countByHouseholdIdAndLinkId(householdId, link.id()));
             Money balance = link.bankBalance(account.currency()).orElse(null);
             LocalDate asOfDate = null;
@@ -90,7 +99,7 @@ public class BankAccountFeed implements AccountBankFeed {
                             difference,
                             open,
                             connection.lastSuccessAt(),
-                            connection.check(clock.instant()).failing()));
+                            failing));
         }
         return found;
     }

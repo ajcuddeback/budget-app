@@ -994,6 +994,16 @@ describe('DebtDetailPage', () => {
     expect(line?.querySelector('button')?.textContent).toContain('Log a payment');
   });
 
+  it('shows a viewer a debt kept by hand, with no Log a payment beside it (#174)', async () => {
+    const fixture = await render({ role: 'VIEWER' });
+    const line = (fixture.nativeElement as HTMLElement).querySelector(
+      '[data-testid="debt-by-hand"]',
+    );
+
+    expect(line?.textContent).toContain('Kept by you, not your bank.');
+    expect(line?.querySelector('button')).toBeNull();
+  });
+
   it('says an estimate is one and what keeps it current, and a viewer gets no action', async () => {
     const estimated: Debt = { ...VISA, balanceSource: 'ESTIMATED', estimatedMonths: 3 };
     const fixture = await render({ detail: detailOf(estimated), role: 'VIEWER' });

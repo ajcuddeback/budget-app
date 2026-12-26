@@ -101,6 +101,7 @@ public class AssetService {
     private final TransactionService ledger;
     private final InvestmentPositionRepository investmentPositions;
     private final InvestmentLinkLookup investmentLinks;
+    private final InvestmentBankFeed bankFeed;
     private final VehicleEstimates estimates;
     private final HomeIndexService homeIndex;
     private final Clock clock;
@@ -118,6 +119,7 @@ public class AssetService {
             TransactionService ledger,
             InvestmentPositionRepository investmentPositions,
             InvestmentLinkLookup investmentLinks,
+            InvestmentBankFeed bankFeed,
             VehicleEstimates estimates,
             HomeIndexService homeIndex,
             Clock clock,
@@ -133,6 +135,7 @@ public class AssetService {
         this.ledger = ledger;
         this.investmentPositions = investmentPositions;
         this.investmentLinks = investmentLinks;
+        this.bankFeed = bankFeed;
         this.estimates = estimates;
         this.homeIndex = homeIndex;
         this.clock = clock;
@@ -817,7 +820,7 @@ public class AssetService {
             investmentPositions
                     .findAllForAssets(householdId, investments)
                     .forEach(position -> positionCounts.merge(position.assetId(), 1, Integer::sum));
-            bankChecks = investmentLinks.checks(householdId, clock.instant());
+            bankChecks = bankFeed.checks(householdId);
         }
         Map<HousePriceArea, Map<String, String>> placeNames = homeIndex.placeNames(found);
         LocalDate today = LocalDate.now(clock);

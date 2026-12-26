@@ -71,6 +71,16 @@ void main() {
       expect(find.widgetWithText(TextButton, 'Log a payment'), findsOneWidget);
     });
 
+    testWidgets('a viewer sees a debt kept by hand and no Log a payment (#174)', (tester) async {
+      await detail(tester, state: 'viewer', who: 'viewer');
+
+      await revealIn(
+        tester,
+        find.text('Kept by you, not your bank. Log each payment, or mark its bill paid.'),
+      );
+      expect(find.widgetWithText(TextButton, 'Log a payment', skipOffstage: false), findsNothing);
+    });
+
     testWidgets('an estimate says it is one and what keeps it current (#174)', (tester) async {
       await detail(tester, state: 'debt-added');
 

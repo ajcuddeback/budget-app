@@ -2,6 +2,7 @@ package com.budgetowl.bank.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.budgetowl.api.ApiClient;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.UUID;
@@ -164,5 +165,97 @@ class BankCheckIT extends BankTestBase {
 
         assertThat(absent(connection(home).path("nextCheckAt"))).isTrue();
         assertThat(accountBank(home, account).get("checkFailing").asBoolean()).isTrue();
+    }
+
+    /** A brokerage tracked as a new investment, and a checking account, on one connection. */
+    private record Linked(UUID connection, UUID account, UUID asset) {}
+
+    private Linked linkBoth(Household home, ApiClient by) {
+        UUID account = createAccount(home.owner(), "Checking", null);
+        bank("b1", "Everyday");
+        Bank brokerage = bank("b2", "Brokerage 1234");
+        brokerage.currency = "USD";
+        brokerage.balance = "12000.50";
+        UUID connection = connect(by);
+        listBankAccounts(by, connection);
+        ok(
+                save(
+                        by,
+                        connection,
+                        link("b1", account, day(30)),
+                        "{\"accountKey\":\""
+                                + key("b2")
+                                + "\",\"action\":\"INVEST\","
+                                + "\"name\":\"Brokerage\"}"));
+        UUID asset = jdbc.queryForObject("SELECT asset_id FROM bank_investment_links", UUID.class);
+        return new Linked(connection, account, asset);
+    }
+
+    /** What every screen would say: the account, the investment and the Banks page. */
+    private void allSay(Household home, Linked linked, boolean failing, String status) {
+        assertThat(accountBank(home, linked.account()).get("checkFailing").asBoolean())
+                .as("account")
+                .isEqualTo(failing);
+        assertThat(
+                        JSON.readTree(ok(home.viewer().get("/api/assets/" + linked.asset())).body())
+                                .get("bankCheck")
+                                .get("failing")
+                                .asBoolean())
+                .as("investment")
+                .isEqualTo(failing);
+        assertThat(connection(home).get("status").asString()).as("Banks").isEqualTo(status);
+    }
+
+    @Test
+    void anOwnerWhoLostTheRoleFailsEveryFigureAsBanksSaysWhileTheStoredStateIsStillOk() {
+        Household home = seedHousehold();
+        promote(home, "OWNER");
+        ApiClient second = signIn(MEMBER_EMAIL, MEMBER_SECRET);
+        Linked linked = linkBoth(home, second);
+        allSay(home, linked, false, "OK");
+
+        promote(home, "MEMBER");
+        // Nothing has stored the suspension yet: only the live state knows.
+        jdbc.update("UPDATE bank_connections SET status = 'OK', suspend_reason = NULL");
+
+        allSay(home, linked, true, "SUSPENDED");
+    }
+
+    @Test
+    void aMissingKeyFailsEveryFigureAsBanksSaysWhileTheStoredStateIsStillOk() {
+        Household home = seedHousehold();
+        Linked linked = linkBoth(home, home.owner());
+        allSay(home, linked, false, "OK");
+
+        KEYS.current = "enl4d3Z1dHNycXBvbm1sa2ppaGdmZWRjYmE5ODc2NTQ=";
+        try {
+            assertThat(jdbc.queryForObject("SELECT status FROM bank_connections", String.class))
+                    .isEqualTo("OK");
+            allSay(home, linked, true, "KEY_UNAVAILABLE");
+        } finally {
+            KEYS.current = KEY;
+        }
+    }
+
+    @Test
+    void aPhoneReadsTheInvestmentsCheckWithItsBearerToken() {
+        Household home = seedHousehold();
+        Linked linked = linkBoth(home, home.owner());
+        ApiClient phone = mobile(OWNER_EMAIL, OWNER_SECRET, "Phone");
+
+        JsonNode check =
+                JSON.readTree(ok(phone.get("/api/assets/" + linked.asset())).body())
+                        .get("bankCheck");
+
+        assertThat(check.get("checkedAt").asString()).isNotEmpty();
+        assertThat(check.get("failing").asBoolean()).isFalse();
+    }
+
+    private void promote(Household home, String role) {
+        ok(
+                home.owner()
+                        .patch(
+                                "/api/households/current/members/" + membershipIdOf(MEMBER_EMAIL),
+                                "{\"role\":\"" + role + "\"}"));
     }
 }

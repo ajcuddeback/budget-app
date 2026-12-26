@@ -3,6 +3,7 @@ package com.budgetowl.bank.persistence;
 import java.sql.Timestamp;
 import java.time.Instant;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
@@ -249,6 +250,18 @@ public class BankRecords {
     // ------------------------------------------------------------------------ the instance
 
     /** This database's marker, made on first use (and again after a restore, which loses it). */
+    /**
+     * The instance's restore marker as stored, without making one: a read the live state of a
+     * connection can take inside a read-only transaction (#174). None means it was never made, or
+     * the database was restored to before it was.
+     */
+    public Optional<UUID> storedRestoreMarker() {
+        return jdbc
+                .queryForList("SELECT marker FROM instance_restore_marker WHERE id = 1", UUID.class)
+                .stream()
+                .findFirst();
+    }
+
     public UUID restoreMarker() {
         jdbc.update(
                 "INSERT INTO instance_restore_marker (id, marker) VALUES (1, ?)"

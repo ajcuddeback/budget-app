@@ -32,8 +32,23 @@ Future<TestPhone> _sheet(WidgetTester tester, Variant v) async {
   return phone;
 }
 
+/// The Vehicles tab with a car not yet estimated: its row says so, one line that opens the sheet
+/// with the estimate ticked (#173).
+Future<TestPhone> _prompt(WidgetTester tester, Variant v) async {
+  final server = FixtureServer.load('assets', state: 'plans');
+  VehicleFake(estimated: false).installOn(server);
+  final phone = TestPhone(server: server)..signedIn('owner');
+  final pumped = await pumpPhone(tester, v, phone);
+  await tapText(tester, 'More');
+  await tapText(tester, 'Assets');
+  await tapVisible(tester, find.widgetWithText(Tab, 'Vehicles'));
+  await revealIn(tester, find.text('Estimate its value from what you paid'));
+  return pumped;
+}
+
 final List<Scenario> scenarios = [
   const Scenario('vehicle-card', [light, dark, large], _carScreen),
+  const Scenario('vehicle-prompt', [light, dark, large], _prompt),
   const Scenario('vehicle-sheet', bothThemes, _sheet),
   Scenario('vehicle-sheet-estimate', bothThemes, (tester, v) async {
     final phone = await _sheet(tester, v);

@@ -51,7 +51,11 @@ public class ConnectionGuard {
         if (connection.suspendReason().isPresent()) {
             return connection.suspendReason();
         }
-        if (!connection.confirmedMarker().equals(records.restoreMarker())) {
+        // Read, never made here, so the Banks page and every figure from the bank can ask inside a
+        // read-only transaction (#174). No marker at all is a restore, as a new one would be.
+        if (!records.storedRestoreMarker()
+                .map(connection.confirmedMarker()::equals)
+                .orElse(false)) {
             return Optional.of(SuspendReason.RESTORED);
         }
         return Optional.empty();

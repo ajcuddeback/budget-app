@@ -516,6 +516,11 @@ class _AssetRow extends StatelessWidget {
           if (holding != null) CardNote(holding),
           for (final line in sourceLines(context, asset, now)) CardNote(line),
           if (homeIndexText(context, asset) case final index?) CardNote(index),
+          if (equity != null)
+            Padding(
+              padding: const EdgeInsetsDirectional.only(top: SpaceTokens.s2),
+              child: Sentence(equity),
+            ),
           if (prompt case final said?)
             Align(
               alignment: AlignmentDirectional.centerStart,
@@ -527,11 +532,6 @@ class _AssetRow extends StatelessWidget {
                   child: Text(said),
                 ),
               ),
-            ),
-          if (equity != null)
-            Padding(
-              padding: const EdgeInsetsDirectional.only(top: SpaceTokens.s2),
-              child: Sentence(equity),
             ),
           if (otherCurrency) CardNote(l.assets_notInTotal(asset.currency)),
           if (canWrite || asset.metal != null || hasValues || asset.isInvestment)
