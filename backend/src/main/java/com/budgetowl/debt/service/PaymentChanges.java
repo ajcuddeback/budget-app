@@ -23,6 +23,8 @@ import java.util.UUID;
  *     extra this payment now fulfils (ADR-0057)
  * @param plannedExtraPart three-way: unchanged, cleared (which clears the link too), or how much of
  *     the payment counts toward the planned extra
+ * @param confirmSecondPayment the person said this is another payment, after a {@code 409
+ *     debt-already-paid-this-month} for the date it is moved to (M1)
  */
 public record PaymentChanges(
         LocalDate paidDate,
@@ -32,7 +34,8 @@ public record PaymentChanges(
         Change<String> note,
         Change<UUID> plannedExtraId,
         Change<String> plannedExtraPart,
-        long version) {
+        long version,
+        boolean confirmSecondPayment) {
 
     /** Redacted — see {@code NewDebtPayment}. */
     @Override

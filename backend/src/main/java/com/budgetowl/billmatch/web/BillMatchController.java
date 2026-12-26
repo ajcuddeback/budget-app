@@ -375,18 +375,17 @@ public class BillMatchController {
     }
 
     /** Yes: which hand payment it was. */
-    public record ClaimYesRequest(@jakarta.validation.constraints.NotNull UUID paymentId) {}
+    public record ClaimYesRequest(@NotNull UUID paymentId) {}
 
     /** No: the payment logged now, for its Undo ({@code DELETE /api/debts/{id}/payments/{pid}}). */
     public record ClaimNoResponse(UUID paymentId) {}
 
     @PostMapping("/api/bill-matches/claims/{occurrenceId}/yes")
-    @org.springframework.web.bind.annotation.ResponseStatus(
-            org.springframework.http.HttpStatus.NO_CONTENT)
+    @ResponseStatus(HttpStatus.NO_CONTENT)
     void claimYes(
             TransportAuthentication caller,
             @PathVariable UUID occurrenceId,
-            @jakarta.validation.Valid @RequestBody ClaimYesRequest body) {
+            @Valid @RequestBody ClaimYesRequest body) {
         claimQuestions.yes(caller.userId(), occurrenceId, body.paymentId());
     }
 

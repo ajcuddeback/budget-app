@@ -744,7 +744,7 @@ public class GoalService {
      *
      * @throws NotFoundException for a goal or account that is not this household's
      */
-    @Transactional(propagation = org.springframework.transaction.annotation.Propagation.MANDATORY)
+    @Transactional(propagation = Propagation.MANDATORY)
     public void lockAccountsFirst(UUID actorId, UUID goalId, UUID accountId) {
         Household household = memberships.requireWriteAccess(actorId).household();
         Goal goal = require(goalId, household.id());

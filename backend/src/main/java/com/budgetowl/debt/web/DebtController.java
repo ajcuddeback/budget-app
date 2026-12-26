@@ -325,7 +325,8 @@ public class DebtController {
                                 body.noteChange(),
                                 body.plannedExtraIdChange(),
                                 body.plannedExtraPartChange(),
-                                body.version())));
+                                body.version(),
+                                Boolean.TRUE.equals(body.confirmSecondPayment()))));
     }
 
     /**

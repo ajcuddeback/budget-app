@@ -2247,10 +2247,14 @@ item links to it. Bills, envelopes and paychecks did this first; manual debt pay
     once. **No, this is another one** (`.../no`, `@Idempotent`) logs the bank's payment now, dated on
     the row, through the automatic mark's own path. A repeat of either is the same answer; a
     `VIEWER` is `403`. Undo removes only what the answer recorded: `DELETE
-    /api/debts/{id}/payments/{paymentId}/claim` for Yes, the payment's own delete for No. Another
-    household's bill date or payment, alone or mixed with one's own, is `404` on all three. Both
-    clients say what Yes did, as *Same one* does: *"Counted as the Dec 19, 2026 payment."*, with
-    **Undo** beside it (the claim's delete), then *"Undone."*. No says nothing more.
+    /api/debts/{id}/payments/{paymentId}/claim` for Yes, the payment's own delete for No. **Undoing
+    Yes asks again**: the date is derived once more, and while the hand payment may still be it,
+    Needs you asks the same question. **Undoing No does not**: No spent the date's hold, so
+    deleting the bank's payment it logged leaves the hand payment as the date's only payment, the
+    bill paid by the bank's row, and nothing asked. Another household's bill date or payment, alone
+    or mixed with one's own, is `404` on all three. Both clients say what Yes did, as *Same one*
+    does: *"Counted as the Dec 19, 2026 payment."*, with **Undo** beside it (the claim's delete),
+    then *"Undone."*. No says nothing more.
   - **Deleting the hand payment, taking back its claim, or editing it off the date (M2, N1, N2).**
     For each held date **the payment claimed or may have claimed** (worked out before it is
     deleted or edited) that has no payment: when no other hand payment claims it or may, the bank's
@@ -2260,7 +2264,11 @@ item links to it. Bills, envelopes and paychecks did this first; manual debt pay
     no longer claims or may claim it. Any other held date is never recorded here: Needs you asks
     about it (below), so a payment deleted once never comes back (N1). Under the held rows' locks,
     then the debt's, the automatic mark's order; a held row that a mark committed between the read
-    and the debt's lock is `409 record-busy`, and the client tries again (N4). A held row that also
+    and the debt's lock is `409 record-busy`, and the client tries again (N4). That check reads the
+    held dates as values (`findDebtPaymentHeldRows`), never as occurrence entities: one this
+    transaction already read would come back as it was then and hide the mark (the security
+    review of de30c0e5). The payment itself, read before the debt's lock to learn which rows to
+    lock, is read again under it, so a delete racing an edit deletes what the edit left. A held row that also
     dates a payment of this debt is never locked first (N5) and is left to Needs you.
   - **The hold is spent** when any payment answering the date is logged (the automatic mark, Mark
     paid that pays, No, deleting the hand payment, Record it) or the person answers *No, leave the
@@ -2280,6 +2288,10 @@ item links to it. Bills, envelopes and paychecks did this first; manual debt pay
   - **Mark paid / Use a transaction** on that date show the payment as already logged, with the
     box unticked.
   - **M1:** a hand payment that may be a date its bill already paid gets the same `409` naming it.
+    So does a **correction** that moves a hand payment's `paidDate` onto such a date (the security
+    review of de30c0e5): the same claim rules under the same debt lock, and the same
+    `confirmSecondPayment: true` on the `PATCH` once the person says it is another payment.
+    Neither client edits a payment's date today; the API answers for any that does.
   - **Log a payment** asks, when the date is near none of the bill's dates, *"Is this the Dec 19
     payment? Yes / No, it's extra"* (the preview's `possibleDueDate`). Yes sends `billDueDate`,
     which the payment keeps (`claimed_due_date`), so the claim is the person's and certain. **No
@@ -2424,7 +2436,10 @@ sentence is not real and is listed under *ruled out*.
    household and gets* a payment row that discloses that transaction's amount and date.
    **Control:** same resolution path a plain transaction read uses — never taken on trust because
    the debt happens to reference the account. Identical shape for `billId` and
-   `billOccurrenceId`.
+   `billOccurrenceId`. A `billOccurrenceId` of the household's own that is a date of **another
+   debt's** bill is `400 validation-failed`, `field: billOccurrenceId`, `reason:
+   not-this-debts-bill` (the security review of de30c0e5): accepted, it would spend that debt's
+   held date and silence its question while paying this debt down for a bill it does not pay.
 3. *A `VIEWER` sends `PUT /api/debt-plan` and gets* every projection the household acts on
    changed, having been granted read-only access.
    **Control:** `requireWriteAccess` on the service, as everywhere. Setting a strategy is a write

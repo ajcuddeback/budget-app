@@ -18,6 +18,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -157,7 +158,7 @@ public class CardPaymentEffects {
                         .ifPresent(debt -> ledgerDebts.put(paid.transferGroupId(), debt));
             }
         }
-        java.util.Set<UUID> toLock = new java.util.HashSet<>(byDebt.keySet());
+        Set<UUID> toLock = new HashSet<>(byDebt.keySet());
         ledgerDebts.values().forEach(debt -> toLock.add(debt.id()));
         List<UUID> debtOrder = DebtLocks.lockOrder(toLock);
         debtPayments.lockInOrder(actorId, debtOrder);
