@@ -59,6 +59,43 @@ class CheckInSurplusRecordedIT extends CheckInTestBase {
         assertThat((BigDecimal) row.get("amount")).isEqualByComparingTo("-63.00");
     }
 
+    /**
+     * #176, G3: a surplus to a debt kept by hand and held at a card, taken out of an account, would
+     * leave checking and never reach the card. Finish refuses it with the stale reason {@code
+     * pay-the-card} (Pay a card is where that payment is made) and writes nothing.
+     */
+    @Test
+    void a_surplus_to_a_card_held_debt_from_an_account_is_refused_at_finish_with_pay_the_card() {
+        Canvas canvas = canvasWeek();
+        ApiClient owner = canvas.household().owner();
+        UUID chase = canvas.id("chase");
+        ApiResponse made =
+                owner.post(
+                        "/api/accounts",
+                        "{\"name\":\"Store card\",\"type\":\"CREDIT_CARD\",\"currency\":\"GBP\",\"openingBalance\":\"-400.00\"}");
+        assertThat(made.status()).as(made.body()).isEqualTo(201);
+        UUID card = UUID.fromString(made.stringField("id"));
+        jdbc.update("UPDATE debts SET account_id = ? WHERE id = ?", card, canvas.id("visaDebt"));
+        answerTheCanvas(canvas, owner);
+        BigDecimal checking = accountBalance(owner, chase);
+        BigDecimal held = accountBalance(owner, card);
+        answer(
+                owner,
+                "alloc",
+                "{\"choice\":\"DEBT\",\"debtId\":\"%s\",\"amount\":\"63.00\",\"accountId\":\"%s\"}"
+                        .formatted(canvas.id("visaDebt"), chase));
+
+        ApiResponse refused = complete(owner);
+
+        assertThat(refused.status()).as(refused.body()).isEqualTo(409);
+        assertThat(refused.body()).contains("pay-the-card");
+        assertThat(accountBalance(owner, chase))
+                .as("checking did not move")
+                .isEqualByComparingTo(checking);
+        assertThat(accountBalance(owner, card)).isEqualByComparingTo(held);
+        assertThat(count("debt_payments WHERE provenance = 'CHECK_IN'")).isZero();
+    }
+
     @Test
     void a_surplus_to_a_debt_with_no_account_is_exactly_what_it_was() {
         Canvas canvas = canvasWeek();

@@ -437,6 +437,74 @@ class DebtPlanHistoryIT extends ApiTestBase {
                 .isEqualByComparingTo("545.00");
     }
 
+    /**
+     * #176, G10 with #172: a card payment counted toward the card's planned extra is that month's
+     * "of which planned extra", as a debt payment's part is.
+     */
+    @Test
+    void a_card_payment_counted_toward_its_planned_extra_is_of_which_planned_extra() {
+        Seed seed = seedTheDemoHousehold();
+        ApiClient owner = seed.household().owner();
+        snapshot(seed, "2026-05-10T09:00:00Z", "AVALANCHE", "905.00");
+        UUID card =
+                jdbc.queryForObject(
+                        "SELECT id FROM accounts WHERE name = 'Travel Card'", UUID.class);
+        UUID debt =
+                jdbc.queryForObject(
+                        "SELECT id FROM debts WHERE account_id = ? AND balance_from_account",
+                        UUID.class,
+                        card);
+        ApiResponse moved =
+                owner.post(
+                        "/api/transfers",
+                        "{\"fromAccountId\":\"%s\",\"toAccountId\":\"%s\",\"date\":\"2026-07-10\",\"amount\":\"100.00\"}"
+                                .formatted(seed.checking(), card));
+        assertThat(moved.status()).as(moved.body()).isEqualTo(201);
+        job.rebuildStale();
+        BigDecimal before = ofWhichPlannedExtra(owner, "2026-07");
+
+        UUID leg =
+                jdbc.queryForObject(
+                        "SELECT id FROM transactions WHERE transfer_group_id = ? AND account_id = ?",
+                        UUID.class,
+                        UUID.fromString(moved.stringField("id")),
+                        card);
+        UUID extra = UUID.randomUUID();
+        jdbc.update(
+                "INSERT INTO debt_planned_extras (id, household_id, debt_id, month, amount)"
+                        + " VALUES (?, ?, ?, DATE '2026-07-01', 80.0000)",
+                extra,
+                seed.householdId(),
+                debt);
+        jdbc.update(
+                "INSERT INTO card_payment_extras (id, household_id, transaction_id, debt_id,"
+                        + " planned_extra_id, part) VALUES (?, ?, ?, ?, ?, 60.0000)",
+                UUID.randomUUID(),
+                seed.householdId(),
+                leg,
+                debt,
+                extra);
+        job.rebuildStale();
+
+        assertThat(ofWhichPlannedExtra(owner, "2026-07").subtract(before))
+                .as("the 60 of the card payment that counts toward July's planned extra")
+                .isEqualByComparingTo("60.00");
+    }
+
+    private static BigDecimal ofWhichPlannedExtra(ApiClient owner, String month) {
+        for (JsonNode each :
+                JSON.readTree(owner.get("/api/debt-plan/history?range=all").body())
+                        .get("paidByMonth")) {
+            if (month.equals(each.get("month").asString())) {
+                JsonNode part = each.get("plannedExtra");
+                return part == null || part.isNull()
+                        ? BigDecimal.ZERO
+                        : new BigDecimal(part.asString());
+            }
+        }
+        return BigDecimal.ZERO;
+    }
+
     @Test
     void a_statement_correction_and_an_archived_debt_are_not_paid_toward_the_plan() {
         Seed seed = seedTheDemoHousehold();
