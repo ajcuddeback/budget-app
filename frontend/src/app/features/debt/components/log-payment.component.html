@@ -105,30 +105,33 @@
       />
       <app-field-error [control]="form.controls.paidDate" errorId="payment-date-error" />
       @if (possibleDue(); as due) {
-        <div class="cluster possible-due" role="group" aria-labelledby="payment-possible-due">
+        <!-- The question on its own line, the two answers together under it, at any width. -->
+        <div class="stack-tight" role="group" aria-labelledby="payment-possible-due">
           <span id="payment-possible-due" class="field-hint">
             {{ 'debt.payment.isThatPayment' | t: { date: due | dateOnly } }}
           </span>
-          <button
-            type="button"
-            class="btn btn-small"
-            [class.btn-primary]="isThatPayment() === true"
-            [class.btn-secondary]="isThatPayment() !== true"
-            [attr.aria-pressed]="isThatPayment() === true"
-            (click)="isThatPayment.set(true)"
-          >
-            {{ 'debt.payment.isThatPaymentYes' | t }}
-          </button>
-          <button
-            type="button"
-            class="btn btn-small"
-            [class.btn-primary]="isThatPayment() === false"
-            [class.btn-secondary]="isThatPayment() !== false"
-            [attr.aria-pressed]="isThatPayment() === false"
-            (click)="isThatPayment.set(false)"
-          >
-            {{ 'debt.payment.isThatPaymentNo' | t }}
-          </button>
+          <div class="cluster">
+            <button
+              type="button"
+              class="btn btn-small"
+              [class.btn-primary]="isThatPayment() === true"
+              [class.btn-secondary]="isThatPayment() !== true"
+              [attr.aria-pressed]="isThatPayment() === true"
+              (click)="isThatPayment.set(true)"
+            >
+              {{ 'debt.payment.isThatPaymentYes' | t }}
+            </button>
+            <button
+              type="button"
+              class="btn btn-small"
+              [class.btn-primary]="isThatPayment() === false"
+              [class.btn-secondary]="isThatPayment() !== false"
+              [attr.aria-pressed]="isThatPayment() === false"
+              (click)="isThatPayment.set(false)"
+            >
+              {{ 'debt.payment.isThatPaymentNo' | t }}
+            </button>
+          </div>
         </div>
       }
     </div>
@@ -248,10 +251,12 @@
     </div>
 
     <!-- The debt's bill already paid the date this payment pays (#176): said plainly, beside Record so
-         the person sees it as they press it, and a second payment needs them to say it is one. -->
+         the person sees it as they press it, and a second payment needs them to say it is one. One
+         fact per line: what is recorded, then when to tick the box. -->
     @if (paidByItsBill(); as paid) {
       <div class="field" role="status">
-        <p class="card-note" id="payment-paid-by-bill">
+        <!-- The double-count guard: the design system's alert, not a muted hint. -->
+        <p class="alert" id="payment-paid-by-bill">
           @if (paid.dueDate) {
             {{
               'debt.payment.paidByItsBillFor'
@@ -270,12 +275,15 @@
             }}
           }
         </p>
+        <p class="card-note" id="payment-paid-by-bill-only-if">
+          {{ 'debt.payment.paidByItsBillOnlyIf' | t }}
+        </p>
         <label class="checkbox" for="payment-another">
           <input
             id="payment-another"
             type="checkbox"
             formControlName="anotherPayment"
-            aria-describedby="payment-paid-by-bill"
+            aria-describedby="payment-paid-by-bill payment-paid-by-bill-only-if"
           />
           <span>{{ 'debt.payment.anotherPayment' | t }}</span>
         </label>

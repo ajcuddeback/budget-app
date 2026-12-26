@@ -167,3 +167,60 @@ describe('BillMatchesStore, a payment to a card kept by hand (#176)', () => {
     await declining;
   });
 });
+
+describe('BillMatchesStore, what Yes to a card did (#176)', () => {
+  let http: HttpTestingController;
+  let store: BillMatchesStore;
+
+  beforeEach(async () => {
+    TestBed.configureTestingModule({
+      providers: [
+        provideHttpClient(withInterceptors([apiErrorInterceptor])),
+        provideHttpClientTesting(),
+        BillMatchesStore,
+      ],
+    });
+    await TestBed.inject(I18nService).use('en-US');
+    http = TestBed.inject(HttpTestingController);
+    store = TestBed.inject(BillMatchesStore);
+  });
+
+  afterEach(() => http.verify());
+
+  const empty: BillMatchInbox = { marked: [], asks: [], asksTotal: 0, currency: 'USD' };
+
+  it('says which card it paid, and Undo deletes that card payment alone', async () => {
+    const paying = store.answerCardPayment(ONE, 'cap1');
+    http.expectOne('/api/card-payments/from-row/row-1').flush({
+      groupId: null,
+      total: '900.0000',
+      currency: 'USD',
+      payments: [{ accountId: 'cap1', transferGroupId: 'tg-9', amount: '900.0000' }],
+    });
+    await Promise.resolve();
+    await Promise.resolve();
+    http.expectOne('/api/bill-matches').flush(empty);
+    await paying;
+    expect(store.notice()?.text).toBe('Recorded as a payment to Capital One.');
+
+    const undo = store.undoAnswer();
+    const sent = http.expectOne('/api/transfers/tg-9');
+    expect(sent.request.method).toBe('DELETE');
+    sent.flush(null);
+    await Promise.resolve();
+    await Promise.resolve();
+    http.expectOne('/api/bill-matches').flush({ ...empty, cardPaymentAsks: [ONE] });
+    await undo;
+    expect(store.notice()?.text).toBe('Undone.');
+  });
+
+  it('offers no Undo when the answer names no transfer', async () => {
+    const paying = store.answerCardPayment(ONE, 'cap1');
+    http.expectOne('/api/card-payments/from-row/row-1').flush({});
+    await Promise.resolve();
+    await Promise.resolve();
+    http.expectOne('/api/bill-matches').flush(empty);
+    await paying;
+    expect(store.notice()?.undo).toBeNull();
+  });
+});

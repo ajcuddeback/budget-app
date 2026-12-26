@@ -16,7 +16,7 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 ### What's new
 
 - **Card payments count toward your planned extra.** Pay a card has a switch for it, and Budget Owl asks about a card payment it sees from your bank. (#172)
-- **Budget Owl asks when it isn't sure.** Paid a loan early by hand? It asks before counting the bank's payment as a second one, and asks which due date a payment is for. (#176)
+- **Budget Owl asks when it isn't sure.** It asks before counting a bank payment twice and which due date a payment is for, and each answer says what it did, with Undo. (#176)
 - **"Was this a payment to your card?"** For a card you keep by hand, say yes and the card is paid, without counting the money as spending. (#176)
 - **Keep a loan your bank can't sync.** A new help page shows how, from paying it out of checking to never counting it twice. (#176)
 - **Find a home's or car's estimate.** Assets shows a one-line way in on each, a car's details are in Edit too, and a home's form says your address is never needed or sent. (#173)
@@ -29,9 +29,9 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 - **A loan your bank pays is paid down once, never twice.** A bill marked paid pays its loan down, a payment logged a few days late counts for its due date, and "No, it's extra" stays extra. (#176)
 - **A loan payment is never lost or counted again.** Logging one marks its bill paid, or asks if that date is paid already. Deleting or moving it keeps your bank's payment. (#176)
 - **Fixing a payment's amount in Transactions fixes what it paid**, the bill, loan, paycheck or goal, so they always agree with your account. (#176)
-- **Paying a card pays the card.** Money moved into a card, or paid from Log a payment or Pay extra, pays its balance, purchases and bill. A bank statement name no longer marks its bill paid. (#176)
+- **Paying a card pays the card.** Money moved into a card, or paid from Log a payment or Pay extra, pays its balance, purchases and bill. Its bill's Mark paid points you to Pay a card. (#176)
 - **Net worth and the debt chart count everything.** A loan held at a checking or savings account counts in net worth again, and Paid each month includes your cards. (#176)
-- **Loans behave.** An estimate no longer jumps up after months with no payment, the check-in ticks "Also record it against" for you, and a card's bill no longer offers the loan box. (#176)
+- **Bills and loans behave.** A card's bill is no longer marked paid by its statement name or offers the loan box, an estimate no longer jumps up, and the check-in ticks the loan box for you. (#176)
 
 ### Upgrading
 

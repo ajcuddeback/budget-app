@@ -1,6 +1,8 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { Observable, firstValueFrom } from 'rxjs';
 import { ApiError, asApiError, isOldServer } from '../../../core/api-error';
+import { I18nService } from '../../../core/i18n/i18n.service';
+import { TransfersService } from '../../transactions/data/transfers.service';
 import {
   BillAsk,
   BillMark,
@@ -12,6 +14,18 @@ import {
 } from './statement-names';
 
 /**
+ * What an answer did, in words, and how to take it back when it can be (#176): Yes to "Was this a
+ * payment to {card}?" and to "Was your payment on the 3rd the 19th's?". Shown the way the bank's
+ * "Same one" answer is ("Matched to your entry.").
+ */
+export interface BillMatchNotice {
+  text: string;
+  undo: (() => Observable<unknown>) | null;
+  /** What Undo says once done; "Undone." when not given. */
+  undone?: string;
+}
+
+/**
  * What statement names marked and ask (#163): Home's one "marked N bills paid" line, and the bill
  * questions in the one Needs you list. Provided by the page that uses it. Answers write at once; a
  * stale answer reads the list again. A server without the route has nothing to say.
@@ -19,6 +33,8 @@ import {
 @Injectable()
 export class BillMatchesStore {
   private readonly service = inject(StatementNamesService);
+  private readonly transfers = inject(TransfersService);
+  private readonly i18n = inject(I18nService);
 
   readonly loaded = signal(false);
   readonly asks = signal<readonly BillAsk[]>([]);
@@ -37,6 +53,8 @@ export class BillMatchesStore {
   readonly loadError = signal<ApiError | null>(null);
   readonly answerError = signal<ApiError | null>(null);
   readonly busyId = signal<string | null>(null);
+  /** What the last answer did, with its Undo; cleared by the next write. */
+  readonly notice = signal<BillMatchNotice | null>(null);
 
   readonly hasAnything = computed(() => this.asksTotal() > 0 || this.marked().length > 0);
 
@@ -89,24 +107,71 @@ export class BillMatchesStore {
    * null is No. Undo is the card payment's own, on the card's page.
    */
   answerCardPayment(ask: CardPaymentAsk, cardId: string | null): Promise<void> {
-    return this.write(ask.transactionId, () =>
-      cardId === null
-        ? this.service.notACardPayment(ask)
-        : this.service.payCardFromRow(ask, cardId),
+    if (cardId === null) {
+      return this.write(ask.transactionId, () => this.service.notACardPayment(ask));
+    }
+    const card = ask.cards.find((one) => one.cardId === cardId)?.cardName ?? '';
+    return this.write(
+      ask.transactionId,
+      () => this.service.payCardFromRow(ask, cardId),
+      (transferGroupId) => ({
+        text: this.i18n.t('billMatch.cardPayment.done', { card }),
+        undo:
+          typeof transferGroupId === 'string' ? () => this.transfers.remove(transferGroupId) : null,
+      }),
     );
   }
 
   /** "Yes, that was it" (true) or "No, this is another one" (false). */
   answerClaim(ask: ClaimAsk, same: boolean): Promise<void> {
-    return this.write(ask.occurrenceId, () =>
-      same ? this.service.claimYes(ask) : this.service.claimNo(ask),
+    if (!same) {
+      return this.write(ask.occurrenceId, () => this.service.claimNo(ask));
+    }
+    return this.write(
+      ask.occurrenceId,
+      () => this.service.claimYes(ask),
+      () => ({
+        text: this.i18n.t('billMatch.claim.done', { date: this.i18n.formatDate(ask.dueDate) }),
+        undo: () => this.service.unclaim(ask),
+      }),
     );
+  }
+
+  /** Takes back what the last answer recorded, and only that. */
+  undoAnswer(): Promise<void> {
+    const notice = this.notice();
+    const undo = notice?.undo;
+    if (!undo) {
+      return Promise.resolve();
+    }
+    return this.write('undo-answer', undo, () => ({
+      text: notice?.undone ?? this.i18n.t('billMatch.answer.undone'),
+      undo: null,
+    }));
   }
 
   /** "Yes, record it" (true) or "No, leave the debt as is" (false). */
   answerHeld(ask: HeldAsk, record: boolean): Promise<void> {
-    return this.write(ask.occurrenceId, () =>
-      record ? this.service.recordHeld(ask) : this.service.leaveHeld(ask),
+    if (!record) {
+      // Nothing was recorded, so there is nothing to undo.
+      return this.write(
+        ask.occurrenceId,
+        () => this.service.leaveHeld(ask),
+        () => ({ text: this.i18n.t('billMatch.held.left'), undo: null }),
+      );
+    }
+    return this.write(
+      ask.occurrenceId,
+      () => this.service.recordHeld(ask),
+      (paymentId) => ({
+        text: this.i18n.t('billMatch.held.recorded', { debt: ask.debtName }),
+        undo:
+          typeof paymentId === 'string'
+            ? () => this.service.deleteHeldPayment(ask, paymentId)
+            : null,
+        // The server spends the date's hold, so it is not asked about again.
+        undone: this.i18n.t('billMatch.held.undone'),
+      }),
     );
   }
 
@@ -127,14 +192,22 @@ export class BillMatchesStore {
     await this.write('reviewed', () => this.service.reviewed(ids));
   }
 
-  private async write(id: string, call: () => Observable<void>): Promise<void> {
+  private async write<T>(
+    id: string,
+    call: () => Observable<T>,
+    said?: (answer: T | null) => BillMatchNotice,
+  ): Promise<void> {
     if (this.busyId() !== null) {
       return;
     }
     this.busyId.set(id);
     this.answerError.set(null);
+    this.notice.set(null);
     try {
-      await firstValueFrom(call());
+      const answer = await firstValueFrom(call(), { defaultValue: null });
+      if (said) {
+        this.notice.set(said(answer));
+      }
     } catch (thrown) {
       this.answerError.set(asApiError(thrown));
     } finally {

@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../support/bill_match_shape.dart';
+import '../support/card_bill_shape.dart';
 import '../support/debt_link_shape.dart';
 import '../support/fixture_server.dart';
 import '../support/harness.dart';
@@ -62,7 +63,59 @@ Future<void> _inForm(WidgetTester tester, Finder finder) async {
   await settle(tester);
 }
 
+/// The check-in with one #176 question, its Yes tapped: what it did, and Undo.
+Future<TestPhone> _answered(WidgetTester tester, Variant v, {required bool claim}) async {
+  final shape = MatchShape(inbox(marked: false, asked: false, claim: claim, cardPayment: !claim));
+  final server = FixtureServer.load('check-in', state: 'prepaid')..intercept = shape.call;
+  final phone = TestPhone(server: server)
+    ..signedIn('owner')
+    ..now = DateTime.utc(2026, 8, 21, 12);
+  await pumpPhone(tester, v, phone);
+  await openTab(tester, 'More');
+  await tapVisible(tester, find.text('Check-in'));
+  await tapVisible(tester, find.text(claim ? 'Yes, that was it' : 'Yes, it paid Capital One'));
+  await revealIn(
+    tester,
+    find.text(
+      claim ? 'Counted as the Aug 19, 2026 payment.' : 'Recorded as a payment to Capital One.',
+    ),
+  );
+  return phone;
+}
+
 final List<Scenario> scenarios = [
+  // #176: Yes to "Was your payment on the 3rd the 19th's?" says which date, with Undo.
+  Scenario('check-in-claim-answered', bothThemes, (t, v) => _answered(t, v, claim: true)),
+
+  // #176: Yes to "Your bank paid … Record it on {debt}?" says where it recorded it, with Undo.
+  Scenario('check-in-held-recorded', bothThemes, (tester, v) async {
+    final shape = MatchShape(inbox(marked: false, asked: false, held: true));
+    final server = FixtureServer.load('check-in', state: 'prepaid')..intercept = shape.call;
+    final phone = TestPhone(server: server)
+      ..signedIn('owner')
+      ..now = DateTime.utc(2026, 8, 21, 12);
+    await pumpPhone(tester, v, phone);
+    await openTab(tester, 'More');
+    await tapVisible(tester, find.text('Check-in'));
+    await tapVisible(tester, find.text('Yes, record it'));
+    await revealIn(tester, find.text('Recorded on Home loan.'));
+    return phone;
+  }),
+
+  // #176 G11: Yes to "Was this a payment to {card}?" says what it recorded, with Undo.
+  Scenario('check-in-card-payment-answered', bothThemes, (t, v) => _answered(t, v, claim: false)),
+
+  // #176 G3: Mark paid on a bill a card pays names the card, with Pay a card, and records nothing.
+  Scenario('bill-mark-paid-card', bothThemes, (tester, v) async {
+    final server = FixtureServer.load('bills', state: 'plans');
+    cardHeldBill(server);
+    final phone = TestPhone(server: server)..signedIn('owner');
+    await pumpPhone(tester, v, phone);
+    await tapText(tester, 'Budget');
+    await tapVisible(tester, below(tester, find.text('Mark paid'), 'Electricity'));
+    return phone;
+  }),
+
   const Scenario('home-bill-marks', bothThemes, _checkIn),
 
   Scenario('check-in-bill-question', [light, dark, large], (tester, v) async {

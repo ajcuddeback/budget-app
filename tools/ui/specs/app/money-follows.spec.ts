@@ -6,8 +6,9 @@ import { expect, test } from '../../helpers/ui-test.js';
  * The screens "Money that moves, everything follows" (#176) added, in both themes (each project
  * gives both widths): the log-a-payment sheet marking its bill, saying the bank already recorded a
  * payment, asking "Is this the Sep 5, 2026 payment?"; Needs you's early-payment and card-payment
- * questions; and Mark paid on a bill whose debt is held at a card, where no debt box is offered.
- * The story is `fixtures/money-follows.ts`; the frozen day is 20 August 2026.
+ * questions, each Yes saying what it did with an Undo; and Mark paid on a bill whose debt is held at
+ * a card, which points at Pay a card instead of recording from an account. The story is
+ * `fixtures/money-follows.ts`; the frozen day is 20 August 2026.
  */
 
 const FROZEN = new Date('2026-08-20T12:00:00Z');
@@ -46,7 +47,7 @@ for (const theme of ['light', 'dark'] as const) {
       await open(page, '/debt-plan/deb-0002', { moneyFollows: 'demo' });
       const dialog = await logAPayment(page);
       await dialog.getByLabel('Date paid').fill('2026-08-06');
-      await expect(dialog.getByText('Budget Owl already recorded $342.00')).toBeVisible();
+      await expect(dialog.getByText("This debt's bill already recorded $342.00")).toBeVisible();
       await dialog.getByRole('button', { name: 'Record it' }).click();
       const missing = dialog.getByText('Tick this to record a second payment this month.');
       await expect(missing).toBeVisible();
@@ -65,6 +66,10 @@ for (const theme of ['light', 'dark'] as const) {
       const yes = asked.getByRole('button', { name: 'Yes' });
       await yes.click();
       await expect(yes).toHaveAttribute('aria-pressed', 'true');
+      // The two answers sit together on one line, at a phone's width too.
+      const no = asked.getByRole('button', { name: "No, it's extra" });
+      const [yesBox, noBox] = [await yes.boundingBox(), await no.boundingBox()];
+      expect(Math.abs((yesBox?.y ?? 0) - (noBox?.y ?? 100))).toBeLessThan(2);
       await ui.shot(`money-follows-is-this-the-payment-${theme}`);
       expect(await ui.a11y(`log a payment, is this the payment, ${theme}`)).toBe(0);
       await ui.noOverflow();
@@ -87,11 +92,37 @@ for (const theme of ['light', 'dark'] as const) {
       expect(await ui.a11y(`needs you, early and card payments, ${theme}`)).toBe(0);
       await ui.noOverflow();
 
+      // No blank band above the first question: the lede, then the first card.
+      const lede = await page.getByText('Things from your bank that need an answer.').boundingBox();
+      const first = await page.locator('section.card').first().boundingBox();
+      expect((first?.y ?? 999) - ((lede?.y ?? 0) + (lede?.height ?? 0))).toBeLessThan(50);
+
+      // Yes says what it did, as Same one does, and Undo takes back only that.
       await claim.getByRole('button', { name: 'Yes, that was it' }).click();
       await expect(claim).toHaveCount(0);
+      const said = page
+        .getByRole('status')
+        .filter({ hasText: 'Counted as the Aug 5, 2026 payment.' });
+      await expect(said).toBeVisible();
+      await ui.shot(`money-follows-claim-answered-${theme}`);
+      await said.getByRole('button', { name: 'Undo' }).click();
+      await expect(page.getByRole('status').filter({ hasText: 'Undone.' })).toBeVisible();
+      await expect(claim).toBeVisible();
+
       await card.getByRole('button', { name: 'Yes, it paid Travel Card' }).click();
       await expect(card).toHaveCount(0);
+      await expect(
+        page.getByRole('status').filter({ hasText: 'Recorded as a payment to Travel Card.' }),
+      ).toBeVisible();
       await ui.shot(`money-follows-needs-you-answered-${theme}`);
+      expect(await ui.a11y(`needs you, answered, ${theme}`)).toBe(0);
+      await ui.noOverflow();
+      await page
+        .getByRole('status')
+        .filter({ hasText: 'Recorded as a payment to Travel Card.' })
+        .getByRole('button', { name: 'Undo' })
+        .click();
+      await expect(card).toBeVisible();
       ui.noErrors();
     });
 
@@ -107,8 +138,33 @@ for (const theme of ['light', 'dark'] as const) {
       expect(await ui.a11y(`needs you, held bank payment, ${theme}`)).toBe(0);
       await ui.noOverflow();
 
+      // Yes says where it recorded it, with Undo, which deletes that payment and says the date
+      // is not asked about again.
       await held.getByRole('button', { name: 'Yes, record it' }).click();
       await expect(held).toHaveCount(0);
+      const said = page.getByRole('status').filter({ hasText: 'Recorded on Car loan.' });
+      await expect(said).toBeVisible();
+      await ui.shot(`money-follows-needs-you-held-recorded-${theme}`);
+      expect(await ui.a11y(`needs you, held payment recorded, ${theme}`)).toBe(0);
+      await said.getByRole('button', { name: 'Undo' }).click();
+      await expect(
+        page
+          .getByRole('status')
+          .filter({ hasText: "Undone. Budget Owl won't ask about this payment again." }),
+      ).toBeVisible();
+      await expect(held).toHaveCount(0);
+      ui.noErrors();
+    });
+
+    test('No to the held question says it was left, with no Undo', async ({ page, ui }) => {
+      await open(page, '/bank-connections/questions', { billMatches: 'demo', heldAsks: 'demo' });
+      const held = page
+        .getByRole('listitem')
+        .filter({ hasText: 'Your bank paid Car payment $342.00 on Aug 5, 2026.' });
+      await held.getByRole('button', { name: 'No, leave the debt as is' }).click();
+      const said = page.getByRole('status').filter({ hasText: 'Left as it is.' });
+      await expect(said).toBeVisible();
+      await expect(said.getByRole('button', { name: 'Undo' })).toHaveCount(0);
       ui.noErrors();
     });
 
@@ -116,6 +172,10 @@ for (const theme of ['light', 'dark'] as const) {
       await open(page, '/check-in', { moneyFollows: 'demo', billMatches: 'demo' });
       const claim = page.getByRole('listitem').filter({ hasText: 'payment for Car loan?' });
       await expect(claim).toBeVisible();
+      // No blank band between "Needs you" and its first question.
+      const heading = await page.getByRole('heading', { name: 'Needs you' }).first().boundingBox();
+      const first = await page.getByText('Phone: $184.60 on Aug 19, 2026').boundingBox();
+      expect((first?.y ?? 999) - ((heading?.y ?? 0) + (heading?.height ?? 0))).toBeLessThan(50);
       await claim.scrollIntoViewIfNeeded();
       await ui.shot(`money-follows-check-in-${theme}`);
       expect(await ui.a11y(`check-in, early payment question, ${theme}`)).toBe(0);
@@ -123,12 +183,17 @@ for (const theme of ['light', 'dark'] as const) {
       ui.noErrors();
     });
 
-    test('Mark paid on a bill whose debt is held at a card offers no debt box', async ({
+    test('Mark paid on a bill whose debt is held at a card points at Pay a card', async ({
       page,
       ui,
     }) => {
       await open(page, '/bills?period=2026-08', {
         payACard: 'demo',
+        // The Visa, which the Travel Card payment bill pays, is held at the Travel Card.
+        adjustDebts: (debts) => {
+          const visa = debts.find((debt) => debt['id'] === 'deb-0001');
+          if (visa) visa['accountId'] = 'acc-0003';
+        },
         adjustBills: (bills) => {
           const card = bills.find((bill) => bill['id'] === 'bil-9101');
           if (!card) return;
@@ -155,11 +220,28 @@ for (const theme of ['light', 'dark'] as const) {
         .click();
       const dialog = page.getByRole('dialog');
       await expect(dialog).toContainText('Travel Card payment');
-      await dialog.getByLabel('Paid from').selectOption({ label: 'Everyday Checking' });
+      // No account to record from, which the server would refuse: the card, and Pay a card.
+      await expect(
+        dialog.getByText(
+          'This bill pays Travel Card. Use Pay a card, so its purchases are settled.',
+        ),
+      ).toBeVisible();
+      await expect(dialog.getByLabel('Paid from')).toHaveCount(0);
+      await expect(dialog.getByRole('button', { name: 'Record it' })).toHaveCount(0);
       await expect(dialog.getByText('Also record this against')).toHaveCount(0);
+      // Linking a transaction already recorded still marks it paid without recording money.
+      await expect(
+        dialog.getByRole('button', { name: 'Use a transaction already recorded' }),
+      ).toBeEnabled();
       await ui.shot(`money-follows-card-bill-mark-paid-${theme}`);
       expect(await ui.a11y(`mark paid, card-held debt, ${theme}`)).toBe(0);
       await ui.noOverflow();
+
+      await dialog.getByRole('button', { name: 'Pay a card' }).click();
+      const pay = page.getByRole('dialog', { name: 'Pay a card' });
+      await expect(pay).toBeVisible();
+      await expect(pay.getByLabel('Card', { exact: true }).first()).toHaveValue('acc-0003');
+      await ui.shot(`money-follows-card-bill-pay-a-card-${theme}`);
       ui.noErrors();
     });
   });

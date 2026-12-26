@@ -29,7 +29,10 @@ test.describe('a payment its bill already recorded', () => {
     await page.goto('/debt-plan/deb-0001');
     await page.getByRole('button', { name: 'Log a payment' }).first().click();
     const sheet = page.getByRole('dialog');
-    await expect(sheet.getByText('Budget Owl already recorded')).toBeVisible();
+    await expect(sheet.getByText("This debt's bill already recorded")).toBeVisible();
+    await expect(
+      sheet.getByText('Tick “This is another payment” only if you really made a second payment.'),
+    ).toBeVisible();
 
     await sheet.getByRole('button', { name: 'Record it' }).click();
     await expect(sheet.getByText('Tick this to record a second payment this month.')).toBeVisible();

@@ -137,3 +137,59 @@ describe('BillMatchesStore, a held bank payment (#176)', () => {
     expect(store.heldAsks()).toEqual([]);
   });
 });
+
+describe('BillMatchesStore, what an answer to the held question did (#176)', () => {
+  let http: HttpTestingController;
+  let store: BillMatchesStore;
+  const empty = { marked: [], asks: [], asksTotal: 0, currency: 'USD', heldAsks: [] };
+
+  beforeEach(async () => {
+    TestBed.configureTestingModule({
+      providers: [
+        provideHttpClient(withInterceptors([apiErrorInterceptor])),
+        provideHttpClientTesting(),
+        BillMatchesStore,
+      ],
+    });
+    await TestBed.inject(I18nService).use('en-US');
+    http = TestBed.inject(HttpTestingController);
+    store = TestBed.inject(BillMatchesStore);
+  });
+
+  afterEach(() => http.verify());
+
+  async function settle(): Promise<void> {
+    await Promise.resolve();
+    await Promise.resolve();
+  }
+
+  it('Yes says where it recorded it, and Undo deletes that payment and says it is not asked again', async () => {
+    const yes = store.answerHeld(ASK, true);
+    http.expectOne('/api/bill-matches/held/occ-1/record').flush({ paymentId: 'pay-1' });
+    await settle();
+    http.expectOne('/api/bill-matches').flush(empty);
+    await yes;
+    expect(store.notice()?.text).toBe(`Recorded on ${ASK.debtName}.`);
+
+    const undo = store.undoAnswer();
+    const sent = http.expectOne(`/api/debts/${ASK.debtId}/payments/pay-1`);
+    expect(sent.request.method).toBe('DELETE');
+    sent.flush(null);
+    await settle();
+    http.expectOne('/api/bill-matches').flush(empty);
+    await undo;
+    expect(store.notice()).toEqual({
+      text: "Undone. Budget Owl won't ask about this payment again.",
+      undo: null,
+    });
+  });
+
+  it('No says it was left, with no Undo', async () => {
+    const no = store.answerHeld(ASK, false);
+    http.expectOne('/api/bill-matches/held/occ-1/leave').flush(null);
+    await settle();
+    http.expectOne('/api/bill-matches').flush(empty);
+    await no;
+    expect(store.notice()).toEqual({ text: 'Left as it is.', undo: null });
+  });
+});

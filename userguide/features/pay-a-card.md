@@ -183,11 +183,14 @@ side of it. So it asks under **Needs you**:
 
 - **Yes, it paid Travel Card** records it as **Pay a card** would, using the bank's row as the
   money that left. Checking doesn't change again; the card's purchases are paid oldest first, and
-  its debt and bill follow, as in [What else happens](#what-else-happens). No message appears: the
-  question leaves the list.
+  its debt and bill follow, as in [What else happens](#what-else-happens). The question leaves the
+  list, and you see **Recorded as a payment to Travel Card.** at the top.
 - **No** leaves the row as it was, and you aren't asked about it again.
 
-To take back a **Yes**, [undo the payment](#undo-a-payment) on the card's page.
+![Recorded as a payment to Travel Card., with an Undo button, at the top of Needs you.](../images/pay-a-card--was-a-payment-recorded.png)
+
+To take back a **Yes**, select **Undo** in that message, or [undo the payment](#undo-a-payment) on
+the card's page later. The bank's row goes back to being spending, and you're asked again.
 
 ## What the card's page shows
 

@@ -5064,6 +5064,10 @@
   "@billMatch_add": {
     "description": "Web en.json \"billMatch.add\"."
   },
+  "billMatch_answer_undone": "Undone.",
+  "@billMatch_answer_undone": {
+    "description": "Web en.json \"billMatch.answer.undone\"."
+  },
   "billMatch_ask_cardExtra": "{card}: {amount} from {account} on {date}.",
   "@billMatch_ask_cardExtra": {
     "description": "Web en.json \"billMatch.ask.cardExtra\".",
@@ -5236,6 +5240,15 @@
       }
     }
   },
+  "billMatch_cardPayment_done": "Recorded as a payment to {card}.",
+  "@billMatch_cardPayment_done": {
+    "description": "Web en.json \"billMatch.cardPayment.done\".",
+    "placeholders": {
+      "card": {
+        "type": "String"
+      }
+    }
+  },
   "billMatch_cardPayment_no": "No",
   "@billMatch_cardPayment_no": {
     "description": "Web en.json \"billMatch.cardPayment.no\"."
@@ -5284,6 +5297,15 @@
       "amount": {
         "type": "String"
       },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "billMatch_claim_done": "Counted as the {date} payment.",
+  "@billMatch_claim_done": {
+    "description": "Web en.json \"billMatch.claim.done\".",
+    "placeholders": {
       "date": {
         "type": "String"
       }
@@ -5349,9 +5371,22 @@
   "@billMatch_held_leave": {
     "description": "Web en.json \"billMatch.held.leave\"."
   },
+  "billMatch_held_left": "Left as it is.",
+  "@billMatch_held_left": {
+    "description": "Web en.json \"billMatch.held.left\"."
+  },
   "billMatch_held_record": "Yes, record it",
   "@billMatch_held_record": {
     "description": "Web en.json \"billMatch.held.record\"."
+  },
+  "billMatch_held_recorded": "Recorded on {debt}.",
+  "@billMatch_held_recorded": {
+    "description": "Web en.json \"billMatch.held.recorded\".",
+    "placeholders": {
+      "debt": {
+        "type": "String"
+      }
+    }
   },
   "billMatch_held_title": "Your bank paid {bill} {amount} on {date}. Record it on {debt}?",
   "@billMatch_held_title": {
@@ -5370,6 +5405,10 @@
         "type": "String"
       }
     }
+  },
+  "billMatch_held_undone": "Undone. Budget Owl won't ask about this payment again.",
+  "@billMatch_held_undone": {
+    "description": "Web en.json \"billMatch.held.undone\"."
   },
   "billMatch_kind_CONTAINS": "Contains this",
   "@billMatch_kind_CONTAINS": {
@@ -6487,6 +6526,15 @@
   "@bills_markPaid": {
     "description": "Web en.json \"bills.markPaid\"."
   },
+  "bills_markPaid_paysCard": "This bill pays {card}. Use Pay a card, so its purchases are settled.",
+  "@bills_markPaid_paysCard": {
+    "description": "Web en.json \"bills.markPaid.paysCard\".",
+    "placeholders": {
+      "card": {
+        "type": "String"
+      }
+    }
+  },
   "bills_markPaid_recordDebt": "Also record this against {debt}",
   "@bills_markPaid_recordDebt": {
     "description": "Web en.json \"bills.markPaid.recordDebt\".",
@@ -6508,6 +6556,18 @@
   "bills_markPaidLede": "{amount}, due {date}. Pick where it came from.",
   "@bills_markPaidLede": {
     "description": "Web en.json \"bills.markPaidLede\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "bills_markPaidLedeCard": "{amount}, due {date}.",
+  "@bills_markPaidLedeCard": {
+    "description": "Web en.json \"bills.markPaidLedeCard\".",
     "placeholders": {
       "amount": {
         "type": "String"
@@ -12279,7 +12339,7 @@
   "@debt_payment_note": {
     "description": "Web en.json \"debt.payment.note\"."
   },
-  "debt_payment_paidByItsBill": "Budget Owl already recorded {amount} for this debt on {date}, when its bill was paid. Record this only if you made another payment.",
+  "debt_payment_paidByItsBill": "This debt's bill already recorded {amount} when it was paid on {date}.",
   "@debt_payment_paidByItsBill": {
     "description": "Web en.json \"debt.payment.paidByItsBill\".",
     "placeholders": {
@@ -12291,7 +12351,7 @@
       }
     }
   },
-  "debt_payment_paidByItsBillFor": "Budget Owl already recorded {amount} for the {due} payment, on {date}, when its bill was paid. Record this only if you made another payment.",
+  "debt_payment_paidByItsBillFor": "This debt's bill already recorded {amount} for the {due} payment, paid on {date}.",
   "@debt_payment_paidByItsBillFor": {
     "description": "Web en.json \"debt.payment.paidByItsBillFor\".",
     "placeholders": {
@@ -12305,6 +12365,10 @@
         "type": "String"
       }
     }
+  },
+  "debt_payment_paidByItsBillOnlyIf": "Tick “This is another payment” only if you really made a second payment.",
+  "@debt_payment_paidByItsBillOnlyIf": {
+    "description": "Web en.json \"debt.payment.paidByItsBillOnlyIf\"."
   },
   "debt_payment_paidDate": "Date paid",
   "@debt_payment_paidDate": {
@@ -13884,7 +13948,7 @@
   "@error_current_password_incorrect": {
     "description": "Web en.json \"error.current-password-incorrect\"."
   },
-  "error_debt_already_paid_this_month": "This debt's bill already recorded the payment for that date. Record it again only if you made another payment.",
+  "error_debt_already_paid_this_month": "This debt's bill already recorded the payment for that date.",
   "@error_debt_already_paid_this_month": {
     "description": "Web en.json \"error.debt-already-paid-this-month\"."
   },

@@ -1042,7 +1042,10 @@
 
 <ng-template #bankQuestions>
   <div class="stack">
-    <app-error-alert [error]="bank.answerError()" />
+    <!-- Each part only when it has something: an empty one is still a gap in the stack. -->
+    @if (bank.answerError(); as failure) {
+      <app-error-alert [error]="failure" />
+    }
     @if (bank.loadError(); as failure) {
       <app-error-alert [error]="failure" />
       <div>
@@ -1054,19 +1057,30 @@
     @if (bank.notice(); as said) {
       <p class="alert alert-success" role="status">{{ said | t }}</p>
     }
-    <app-bank-pair-inbox
-      [questions]="bank.pairQuestions()"
-      [asks]="bank.asks()"
-      [canAnswer]="canWrite()"
-      [busyId]="bank.busyId()"
-      (answered)="bank.answerPair($event.transactionId, $event.answer, $event.withTransactionId)"
-    />
-    <app-bank-question-list
-      [questions]="bank.questions()"
-      [canAnswer]="canWrite()"
-      [busyId]="bank.busyId()"
-      (answered)="answerBank($event)"
-    />
+    @if (billMatches.notice(); as said) {
+      <app-bill-answer-notice
+        [notice]="said"
+        [busy]="billMatches.busyId() !== null"
+        (undone)="billMatches.undoAnswer()"
+      />
+    }
+    @if (bank.pairQuestions().length > 0 || bank.asks().length > 0) {
+      <app-bank-pair-inbox
+        [questions]="bank.pairQuestions()"
+        [asks]="bank.asks()"
+        [canAnswer]="canWrite()"
+        [busyId]="bank.busyId()"
+        (answered)="bank.answerPair($event.transactionId, $event.answer, $event.withTransactionId)"
+      />
+    }
+    @if (bank.questions().length > 0) {
+      <app-bank-question-list
+        [questions]="bank.questions()"
+        [canAnswer]="canWrite()"
+        [busyId]="bank.busyId()"
+        (answered)="answerBank($event)"
+      />
+    }
     @if (billMatches.answerError(); as failure) {
       <app-error-alert [error]="failure" />
     }

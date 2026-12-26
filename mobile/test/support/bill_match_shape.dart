@@ -141,6 +141,32 @@ final class MatchShape {
         (uri.path.startsWith('/api/bill-matches/') || uri.path.startsWith('/api/card-payments/'))) {
       writes.add(('POST ${uri.path}', sent));
       body = inbox(marked: false, asked: false);
+      // Yes to a card is Pay a card's answer, naming the transfer its Undo deletes (#176).
+      if (uri.path == '/api/card-payments/from-row/t-cap1') {
+        return (
+          status: 201,
+          body: {
+            'groupId': null,
+            'total': '900.0000',
+            'currency': 'USD',
+            'payments': [
+              {'accountId': 'acc-cap1', 'transferGroupId': 'tg-cap1', 'amount': '900.0000'},
+            ],
+          },
+        );
+      }
+      // Yes, record it answers the payment it logged, whose delete is its Undo (#176).
+      if (uri.path == '/api/bill-matches/held/occ-2/record') {
+        return (status: 200, body: {'paymentId': 'pay-held'});
+      }
+      return (status: 204, body: null);
+    }
+    // Undo of a Yes (#176): the card payment's transfer, the payment's claim, or the held payment.
+    if (method == 'DELETE' &&
+        (uri.path.startsWith('/api/transfers/') ||
+            uri.path.endsWith('/claim') ||
+            uri.path == '/api/debts/deb-0002/payments/pay-held')) {
+      writes.add(('DELETE ${uri.path}', sent));
       return (status: 204, body: null);
     }
     return null;

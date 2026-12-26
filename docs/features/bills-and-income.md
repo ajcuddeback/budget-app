@@ -601,6 +601,16 @@ false, everything is as before (an older phone keeps working). With `true`:
   (the server refuses the box there with `pay-the-card`), so neither client offers a box the server
   refuses; the check-in leaves its `debtPrompt` out for them. A server a release behind sends no
   `debtPrompt`; a client then reads `debtName` as before (`core/debt-box.ts`, `RecordDebtTile`).
+  **Mark paid on a bill a card pays (#176, UX):** where `debtPrompt` is false and the bill's debt
+  is held at a card (`Debt.accountId` names a `CREDIT_CARD` account) or read from one
+  (`balanceFromAccount`), the sheet offers no *Paid from*, which the server would refuse with
+  `pay-the-card`. It says *"This bill pays {card}. Use Pay a card, so its purchases are settled."*
+  with **Pay a card** as its main button, which opens Pay a card on that card (it pays the card and
+  marks the bill). *Use a transaction already recorded* stays, so the bill can still be marked paid
+  without recording money. Read from the bill's `debtId`, the debts list and the accounts list
+  (web `debtPaysCard`, phone `billPaysCard`); no new field. A debt or card the client cannot see
+  falls back to *Paid from*, as before. The phone opens the sheet for every bill with a debt, as the
+  web does, rather than recording in one tap.
   The amount to show is the occurrence's `actualAmount` (the sheet's amount). The payment itself is
   in `GET /api/debts/{id}/payments`.
 

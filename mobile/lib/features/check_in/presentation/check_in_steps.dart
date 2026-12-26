@@ -3,8 +3,11 @@ import 'package:budget_owl/core/money/money.dart';
 import 'package:budget_owl/core/theme/app_theme.dart';
 import 'package:budget_owl/core/theme/tokens.dart';
 import 'package:budget_owl/features/accounts/data/accounts.dart';
+import 'package:budget_owl/features/bank/data/bank_pairs_repository.dart';
+import 'package:budget_owl/features/bank/data/bank_repository.dart';
 import 'package:budget_owl/features/bank/presentation/bank_pair_inbox.dart';
 import 'package:budget_owl/features/bank/presentation/bank_questions.dart';
+import 'package:budget_owl/features/bills/data/statement_names.dart';
 import 'package:budget_owl/features/bills/presentation/bill_questions.dart';
 import 'package:budget_owl/features/check_in/domain/check_in.dart';
 import 'package:budget_owl/features/check_in/domain/requests.dart';
@@ -12,6 +15,7 @@ import 'package:budget_owl/features/check_in/presentation/check_in_text.dart';
 import 'package:budget_owl/l10n/gen/app_localizations.dart';
 import 'package:budget_owl/shared/widgets/pay_link.dart';
 import 'package:budget_owl/shared/widgets/plan_widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// What a step may do. Every write goes back to the screen, which holds the one write in flight
@@ -205,12 +209,8 @@ class StepSection extends StatelessWidget {
           ],
         ),
       // The bank's "Same one?" questions, answered at once, outside the draft (rule 25).
-      if (bankQuestions) ...[
-        // The matcher's questions (ADR-0082) and the bill questions (#163), in the same list.
-        const BankQuestionsSection(gutter: false),
-        const BankPairInboxSection(gutter: false),
-        const BillQuestionsSection(gutter: false),
-      ],
+      // The matcher's questions (ADR-0082) and the bill questions (#163), in the same list.
+      if (bankQuestions) const _NeedsYouSections(),
       if (step.items.isNotEmpty) Muted(l.checkIn_whatsNew_quiet),
       if (income.isNotEmpty) GroupTitle(l.checkIn_whatsNew_forYourInfo),
       for (final line in income)
@@ -931,4 +931,29 @@ class StaleMark extends StatelessWidget {
       ],
     ),
   );
+}
+
+/// The bank's "Same one?" questions, the matcher's and the bills' (#163), spaced as one list. Each
+/// section draws nothing when it has nothing to ask, but a step's spacing would still open a gap for
+/// it, so the three share one slot and only those with questions are spaced apart: no blank band
+/// above the first question (#176). All three stay mounted, so a notice outlives its last question.
+class _NeedsYouSections extends ConsumerWidget {
+  const _NeedsYouSections();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final bank = ref.watch(bankQuestionsProvider).data?.content.isNotEmpty ?? false;
+    final pairs = (ref.watch(bankPairsProvider).data?.needsYou ?? 0) > 0;
+    final bills = (ref.watch(billMatchesProvider).data?.waiting ?? 0) > 0;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const BankQuestionsSection(gutter: false),
+        SizedBox(height: bank && pairs ? SpaceTokens.s3 : 0),
+        const BankPairInboxSection(gutter: false),
+        SizedBox(height: (bank || pairs) && bills ? SpaceTokens.s3 : 0),
+        const BillQuestionsSection(gutter: false),
+      ],
+    );
+  }
 }

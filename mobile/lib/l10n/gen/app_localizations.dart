@@ -5852,6 +5852,12 @@ abstract class AppLocalizations {
   /// **'Add another name'**
   String get billMatch_add;
 
+  /// Web en.json "billMatch.answer.undone".
+  ///
+  /// In en, this message translates to:
+  /// **'Undone.'**
+  String get billMatch_answer_undone;
+
   /// Web en.json "billMatch.ask.cardExtra".
   ///
   /// In en, this message translates to:
@@ -5936,6 +5942,12 @@ abstract class AppLocalizations {
   /// **'{payee}: {amount} from {account} on {date}.'**
   String billMatch_cardPayment_detail(String payee, String amount, String account, String date);
 
+  /// Web en.json "billMatch.cardPayment.done".
+  ///
+  /// In en, this message translates to:
+  /// **'Recorded as a payment to {card}.'**
+  String billMatch_cardPayment_done(String card);
+
   /// Web en.json "billMatch.cardPayment.no".
   ///
   /// In en, this message translates to:
@@ -5983,6 +5995,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{bill}: {amount} from your bank on {date}.'**
   String billMatch_claim_detail(String bill, String amount, String date);
+
+  /// Web en.json "billMatch.claim.done".
+  ///
+  /// In en, this message translates to:
+  /// **'Counted as the {date} payment.'**
+  String billMatch_claim_done(String date);
 
   /// Web en.json "billMatch.claim.same".
   ///
@@ -6038,17 +6056,35 @@ abstract class AppLocalizations {
   /// **'No, leave the debt as is'**
   String get billMatch_held_leave;
 
+  /// Web en.json "billMatch.held.left".
+  ///
+  /// In en, this message translates to:
+  /// **'Left as it is.'**
+  String get billMatch_held_left;
+
   /// Web en.json "billMatch.held.record".
   ///
   /// In en, this message translates to:
   /// **'Yes, record it'**
   String get billMatch_held_record;
 
+  /// Web en.json "billMatch.held.recorded".
+  ///
+  /// In en, this message translates to:
+  /// **'Recorded on {debt}.'**
+  String billMatch_held_recorded(String debt);
+
   /// Web en.json "billMatch.held.title".
   ///
   /// In en, this message translates to:
   /// **'Your bank paid {bill} {amount} on {date}. Record it on {debt}?'**
   String billMatch_held_title(String bill, String amount, String date, String debt);
+
+  /// Web en.json "billMatch.held.undone".
+  ///
+  /// In en, this message translates to:
+  /// **'Undone. Budget Owl won\'t ask about this payment again.'**
+  String get billMatch_held_undone;
 
   /// Web en.json "billMatch.kind.CONTAINS".
   ///
@@ -7316,6 +7352,12 @@ abstract class AppLocalizations {
   /// **'Mark paid'**
   String get bills_markPaid;
 
+  /// Web en.json "bills.markPaid.paysCard".
+  ///
+  /// In en, this message translates to:
+  /// **'This bill pays {card}. Use Pay a card, so its purchases are settled.'**
+  String bills_markPaid_paysCard(String card);
+
   /// Web en.json "bills.markPaid.recordDebt".
   ///
   /// In en, this message translates to:
@@ -7333,6 +7375,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{amount}, due {date}. Pick where it came from.'**
   String bills_markPaidLede(String amount, String date);
+
+  /// Web en.json "bills.markPaidLedeCard".
+  ///
+  /// In en, this message translates to:
+  /// **'{amount}, due {date}.'**
+  String bills_markPaidLedeCard(String amount, String date);
 
   /// Web en.json "bills.markPaidTitle".
   ///
@@ -13127,14 +13175,20 @@ abstract class AppLocalizations {
   /// Web en.json "debt.payment.paidByItsBill".
   ///
   /// In en, this message translates to:
-  /// **'Budget Owl already recorded {amount} for this debt on {date}, when its bill was paid. Record this only if you made another payment.'**
+  /// **'This debt\'s bill already recorded {amount} when it was paid on {date}.'**
   String debt_payment_paidByItsBill(String amount, String date);
 
   /// Web en.json "debt.payment.paidByItsBillFor".
   ///
   /// In en, this message translates to:
-  /// **'Budget Owl already recorded {amount} for the {due} payment, on {date}, when its bill was paid. Record this only if you made another payment.'**
+  /// **'This debt\'s bill already recorded {amount} for the {due} payment, paid on {date}.'**
   String debt_payment_paidByItsBillFor(String amount, String due, String date);
+
+  /// Web en.json "debt.payment.paidByItsBillOnlyIf".
+  ///
+  /// In en, this message translates to:
+  /// **'Tick “This is another payment” only if you really made a second payment.'**
+  String get debt_payment_paidByItsBillOnlyIf;
 
   /// Web en.json "debt.payment.paidDate".
   ///
@@ -14831,7 +14885,7 @@ abstract class AppLocalizations {
   /// Web en.json "error.debt-already-paid-this-month".
   ///
   /// In en, this message translates to:
-  /// **'This debt\'s bill already recorded the payment for that date. Record it again only if you made another payment.'**
+  /// **'This debt\'s bill already recorded the payment for that date.'**
   String get error_debt_already_paid_this_month;
 
   /// Web en.json "error.debt-balance-from-account".

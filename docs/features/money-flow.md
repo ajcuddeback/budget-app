@@ -646,7 +646,9 @@ and `CardPaymentEffects`. Undo takes back exactly that.
     about (a repeat, or something took it) or the card is not one offered; another household's row or
     card `404`; `VIEWER` `403`. `@Idempotent`. **Undo** is the card payment's own (`DELETE
     /api/transfers/{id}`, on the card's page), which leaves the bank's row in checking, as spending
-    again, and asks again.
+    again, and asks again. Both clients then say what Yes did, as *Same one* does: *"Recorded as a
+    payment to Capital One."*, with **Undo** beside it, which deletes that transfer (the id is the
+    answer's `payments[0].transferGroupId`; with none named, no Undo is offered).
   - **No** is `POST .../not-a-card-payment`: remembered in `bank_row_answers` (`NONE`), so the row
     is never asked about or paired again. Nothing moves.
   - **Yes racing No** (the review of 84ae9df9, L3): No takes the row's lock and asks again under

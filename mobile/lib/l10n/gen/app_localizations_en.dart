@@ -3438,6 +3438,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get billMatch_add => 'Add another name';
 
   @override
+  String get billMatch_answer_undone => 'Undone.';
+
+  @override
   String billMatch_ask_cardExtra(String card, String amount, String account, String date) {
     return '$card: $amount from $account on $date.';
   }
@@ -3507,6 +3510,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String billMatch_cardPayment_done(String card) {
+    return 'Recorded as a payment to $card.';
+  }
+
+  @override
   String get billMatch_cardPayment_no => 'No';
 
   @override
@@ -3534,6 +3542,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String billMatch_claim_detail(String bill, String amount, String date) {
     return '$bill: $amount from your bank on $date.';
+  }
+
+  @override
+  String billMatch_claim_done(String date) {
+    return 'Counted as the $date payment.';
   }
 
   @override
@@ -3572,12 +3585,23 @@ class AppLocalizationsEn extends AppLocalizations {
   String get billMatch_held_leave => 'No, leave the debt as is';
 
   @override
+  String get billMatch_held_left => 'Left as it is.';
+
+  @override
   String get billMatch_held_record => 'Yes, record it';
+
+  @override
+  String billMatch_held_recorded(String debt) {
+    return 'Recorded on $debt.';
+  }
 
   @override
   String billMatch_held_title(String bill, String amount, String date, String debt) {
     return 'Your bank paid $bill $amount on $date. Record it on $debt?';
   }
+
+  @override
+  String get billMatch_held_undone => 'Undone. Budget Owl won\'t ask about this payment again.';
 
   @override
   String get billMatch_kind_CONTAINS => 'Contains this';
@@ -4322,6 +4346,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bills_markPaid => 'Mark paid';
 
   @override
+  String bills_markPaid_paysCard(String card) {
+    return 'This bill pays $card. Use Pay a card, so its purchases are settled.';
+  }
+
+  @override
   String bills_markPaid_recordDebt(String debt) {
     return 'Also record this against $debt';
   }
@@ -4334,6 +4363,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String bills_markPaidLede(String amount, String date) {
     return '$amount, due $date. Pick where it came from.';
+  }
+
+  @override
+  String bills_markPaidLedeCard(String amount, String date) {
+    return '$amount, due $date.';
   }
 
   @override
@@ -7941,13 +7975,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String debt_payment_paidByItsBill(String amount, String date) {
-    return 'Budget Owl already recorded $amount for this debt on $date, when its bill was paid. Record this only if you made another payment.';
+    return 'This debt\'s bill already recorded $amount when it was paid on $date.';
   }
 
   @override
   String debt_payment_paidByItsBillFor(String amount, String due, String date) {
-    return 'Budget Owl already recorded $amount for the $due payment, on $date, when its bill was paid. Record this only if you made another payment.';
+    return 'This debt\'s bill already recorded $amount for the $due payment, paid on $date.';
   }
+
+  @override
+  String get debt_payment_paidByItsBillOnlyIf =>
+      'Tick “This is another payment” only if you really made a second payment.';
 
   @override
   String get debt_payment_paidDate => 'Date paid';
@@ -8985,7 +9023,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get error_debt_already_paid_this_month =>
-      'This debt\'s bill already recorded the payment for that date. Record it again only if you made another payment.';
+      'This debt\'s bill already recorded the payment for that date.';
 
   @override
   String get error_debt_balance_from_account =>

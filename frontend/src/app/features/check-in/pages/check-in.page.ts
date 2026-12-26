@@ -31,6 +31,7 @@ import {
 import { BillMatchesStore } from '../../bills/data/bill-matches.store';
 import { BankPairInboxComponent } from '../../bank/components/pair-inbox.component';
 import { CardPaymentNoticeComponent } from '../../accounts/components/card-payment-notice.component';
+import { BillAnswerNoticeComponent } from '../../bills/components/answer-notice.component';
 import { PayACardSheetComponent } from '../../accounts/pages/pay-a-card-sheet.component';
 import {
   PaycheckDialogComponent,
@@ -161,6 +162,7 @@ interface BillPick {
     PayLinkComponent,
     PayACardSheetComponent,
     CardPaymentNoticeComponent,
+    BillAnswerNoticeComponent,
     BankPairInboxComponent,
     BankQuestionListComponent,
     BillQuestionListComponent,
@@ -268,6 +270,7 @@ export class CheckInPage {
       this.bank.needsYou() > 0 ||
       this.billMatches.asksTotal() > 0 ||
       this.billMatches.answerError() !== null ||
+      this.billMatches.notice() !== null ||
       this.bank.notice() !== null ||
       this.bank.answerError() !== null ||
       this.bank.loadError() !== null,

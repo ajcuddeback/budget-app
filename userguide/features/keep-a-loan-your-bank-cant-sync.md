@@ -88,7 +88,7 @@ loan** ticked. See [Record a payment your bank has already brought in](use-the-b
 If the bank already paid the loan down for that bill date and you then log the same payment on the
 loan, the **Log a payment** window stops you. Above **Record it** it says what was already recorded:
 
-![Budget Owl already recorded $342.00 for the Aug 5, 2026 payment, on Aug 5, 2026, when its bill was paid. Record this only if you made another payment. Under it, an unticked box, This is another payment.](../images/log-a-debt-payment--already-recorded.png)
+![This debt's bill already recorded $342.00 for the Aug 5, 2026 payment, paid on Aug 5, 2026. On the next line: Tick “This is another payment” only if you really made a second payment. Under it, an unticked box, This is another payment.](../images/log-a-debt-payment--already-recorded.png)
 
 - If it's the same payment, select **Cancel**. Nothing is recorded.
 - If you really paid twice, tick **This is another payment**, then select **Record it**.
@@ -113,20 +113,46 @@ Budget Owl marked the bill paid, but didn't pay the loan down a second time whil
   paid down once.
 - **No, this is another one** — the bank's payment is logged on the loan too.
 
+After **Yes, that was it**, you see **Counted as the Aug 5, 2026 payment.** at the top, with
+**Undo**:
+
+![Counted as the Aug 5, 2026 payment., with an Undo button, at the top of Needs you.](../images/keep-a-loan-your-bank-cant-sync--needs-you-counted.png)
+
+Select **Undo** if you tapped it by mistake. You see **Undone.**, and the question comes back.
+**Undo** is there only until you answer something else or leave the page.
+
+If you find out later that you chose wrongly, there's no **Undo** left, and the loan's
+**Payments** tab has no **Delete**:
+
+- **You chose Yes, but they were two payments.** Log the bank's payment on the loan yourself. Select
+  **Log a payment**, set **Amount paid** and **Date paid** to the bank's, and leave **Paid from** on
+  **Not tracked here**, so checking isn't charged again. If the window says the bill already
+  recorded it, tick **This is another payment**. Then select **Record it**.
+- **You chose No, but it was the same payment.** **No** has no **Undo**, even straight after. Take
+  back the payment the bill recorded, then mark the bill paid again without it. See [Take back a
+  loan payment the bill recorded](#take-back-a-loan-payment-the-bill-recorded).
+
 You can avoid this question. When you log a payment early, the window asks
 **Is this the Sep 5, 2026 payment?** under **Date paid**. Select **Yes**. See
 [Log a payment against a debt](log-a-debt-payment.md).
 
-**It also asks** when you delete or change a payment you logged by hand, and Budget Owl can't tell
+**It also asks** when a payment you logged by hand is taken away or changed, and Budget Owl can't tell
 by itself whether the bank's payment for that bill belongs on the loan:
 
 ![Needs you asking Your bank paid Car payment $342.00 on Aug 5, 2026. Record it on Car loan?, saying Recording it pays Car loan down. Your accounts don't change., with Yes, record it and No, leave the debt as is.](../images/keep-a-loan-your-bank-cant-sync--needs-you-held.png)
 
 - **Yes, record it** — the bank's payment is logged on the loan, and the loan is paid down. Your
-  accounts don't change, because the bank's row already took the money out.
-- **No, leave the debt as is** — nothing is recorded, and you aren't asked about it again.
+  accounts don't change, because the bank's row already took the money out. You see
+  **Recorded on Car loan.** at the top, with **Undo**.
+- **No, leave the debt as is** — nothing is recorded, and you aren't asked about it again. You see
+  **Left as it is.**
 
-To take back **Yes, record it**, delete that payment on the loan's page. You aren't asked again.
+![Recorded on Car loan., with an Undo button, at the top of Needs you.](../images/keep-a-loan-your-bank-cant-sync--needs-you-held-recorded.png)
+
+To take back **Yes, record it**, select **Undo** in that message. You see **Undone. Budget Owl
+won't ask about this payment again.** **Undo** is there only until you answer something else or
+leave the page. After that, the loan's page has no **Delete** for the payment: see [Take back a
+loan payment the bill recorded](#take-back-a-loan-payment-the-bill-recorded).
 
 **It doesn't ask:**
 
@@ -139,6 +165,36 @@ To take back **Yes, record it**, delete that payment on the loan's page. You are
 If the bank's amount is outside the bill's usual range, it asks whether it's that bill. See
 [Match bills to your bank statement](match-bills-to-your-bank-statement.md).
 
+### Take back a loan payment the bill recorded
+
+A payment on the loan's **Payments** tab has no **Delete**. A payment the bill recorded goes when its
+bill date stops being paid, so:
+
+1. Go to **Budget** and find the **Car payment** row for that date.
+
+2. Select **Correct this**, then **Mark as due**.
+
+   The date reads **Due** again, and the loan payment the bill recorded is taken back, so the loan's
+   balance goes back up. A row your bank brought in stays in **Everyday Checking**. A transaction
+   that **Mark paid** recorded is deleted.
+
+   If that transaction is matched to your bank, **Mark as due** is refused and nothing changes.
+   Instead, [confirm what you owe](confirm-what-you-owe.md) from your lender's statement.
+
+3. Select **Mark paid** on the same row.
+
+4. Choose **Everyday Checking** in **Paid from**.
+
+   If your bank brought the payment in, keep its row chosen under **Use the bank's row**.
+
+5. Untick **Also record this against Car loan**.
+
+6. Select **Record it**.
+
+   The bill is paid again, and the loan doesn't move.
+
+See [Mark a bill paid](mark-a-bill-paid.md#when-it-wasnt-that-simple) for more on **Correct this**.
+
 ## A credit card your bank can't sync
 
 A card works the same way, with one difference: you pay a card with [Pay a card](pay-a-card.md),
@@ -150,19 +206,23 @@ If checking is synced and a payment to the card comes in from your bank, Needs y
 ![Needs you asking Was this a payment to Travel Card?, about TRAVEL CARD ONLINE PMT, $150.00 from Everyday Checking on Aug 14, 2026, with Yes, it paid Travel Card and No.](../images/pay-a-card--was-this-a-payment.png)
 
 - **Yes, it paid Travel Card** records it as a card payment. Checking doesn't move again; the card
-  does. No message appears: the question leaves the list. To take it back, open the card from
-  **Accounts** and select **Undo** on that payment.
+  does. The question leaves the list, and you see **Recorded as a payment to Travel Card.** at the
+  top, with **Undo**. **Undo** is there only until you answer something else or leave the page.
+  After that, open the card from **Accounts** and select **Undo** on that payment under **Recent
+  payments**. See [Undo a payment](pay-a-card.md#undo-a-payment).
 - **No** leaves the row as it was, and you aren't asked about it again.
 
 ## Things that can go wrong
 
 **"The loan went down twice for one payment."**
-Open the loan's **Payments** tab and delete the one you typed yourself. Then use one way only for
-each payment, as in [Which way you pay it](#which-way-you-pay-it).
+Payments on the loan's page can't be deleted. Take back the one the bill recorded instead, as in
+[Take back a loan payment the bill recorded](#take-back-a-loan-payment-the-bill-recorded). Then use
+one way only for each payment, as in [Which way you pay it](#which-way-you-pay-it).
 
 **"My checking balance didn't change when I logged the payment."**
-**Take it out of** wasn't ticked, or **Paid from** was **Not tracked here**. Delete the payment and
-log it again with the box ticked.
+**Take it out of** wasn't ticked, or **Paid from** was **Not tracked here**. A payment logged that
+way stays that way, and can't be deleted from the loan. To take the money out of checking,
+[record a transaction](record-a-transaction.md) for it in **Everyday Checking**.
 
 **"I don't see Also record this against on my bill."**
 Check that the debt has this bill in **The bill that pays its minimum**. A bill for a credit card

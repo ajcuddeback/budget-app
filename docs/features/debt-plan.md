@@ -2202,9 +2202,13 @@ item links to it. Bills, envelopes and paychecks did this first; manual debt pay
   down by itself, so a payment typed by hand in a month the debt's bill already paid it down (by the
   bank, a charge rule, Needs you, Bills or the check-in) is `409 debt-already-paid-this-month`, with
   that payment's `amount` and `paidDate` in `params`, unless the request says `confirmSecondPayment:
-  true`. The preview's `paidByItsBill` carries the same payment, so both clients say "Budget Owl
-  already recorded {amount} for this debt on {date}, when its bill was paid" and ask the person to
-  tick *This is another payment* first. A payment counted toward a planned extra, or naming a row,
+  true`. The preview's `paidByItsBill` carries the same payment, so both clients say "This debt's
+  bill already recorded {amount} when it was paid on {date}", then, on its own line, "Tick “This is
+  another payment” only if you really made a second payment" (`debt.payment.paidByItsBillOnlyIf`),
+  and ask the person to tick *This is another payment* first. The first sentence is the design
+  system's alert (`.alert` on the web, `NoticeBanner` on the phone), not a muted hint: it is the
+  double-count guard. With `possibleDueDate`, *"Is this the {date} payment?"* sits on its own line
+  with **Yes** and **No, it's extra** together under it, at any width. A payment counted toward a planned extra, or naming a row,
   is not asked: an extra is meant to be on top, and a row is evidence the money moved. An older
   client gets the `409`, which is the safe answer. The check is made under the debt's lock, so a
   mark landing at the same moment is seen; the automatic mark likewise decides again under the lock.
@@ -2257,7 +2261,13 @@ item links to it. Bills, envelopes and paychecks did this first; manual debt pay
     Needs you asks the same question. **Undoing No does not**: No spent the date's hold, so
     deleting the bank's payment it logged leaves the hand payment as the date's only payment, the
     bill paid by the bank's row, and nothing asked. Another household's bill date or payment, alone
-    or mixed with one's own, is `404` on all three.
+    or mixed with one's own, is `404` on all three. Both clients say what Yes did, as *Same one*
+    does: *"Counted as the Dec 19, 2026 payment."*, with **Undo** beside it (the claim's delete),
+    then *"Undone."*. No says nothing more. The Undo lasts until the next answer or leaving the page.
+    **No client offers No's undo** (the payment's delete): the debt page has no payment Delete, so
+    the user guide (`keep-a-loan-your-bank-cant-sync.md`) takes the bill's payment back through
+    Correct this → Mark as due, then Mark paid with the debt box unticked. The same way takes back
+    the held question's *Yes, record it* once its Undo (below) has gone.
   - **Deleting the hand payment, taking back its claim, or editing it off the date (M2, N1, N2).**
     For each held date **the payment claimed or may have claimed** (worked out before it is
     deleted or edited) that has no payment: when no other hand payment claims it or may, the bank's
@@ -2284,7 +2294,10 @@ item links to it. Bills, envelopes and paychecks did this first; manual debt pay
     /api/bill-matches/held/{occurrenceId}/record`, `@Idempotent`, returns `{paymentId}`) logs the
     bank's payment exactly as No does, dated on the row, from no account, and spends the hold; its
     undo is that payment's delete. **No, leave the debt as is** (`.../leave`, `204`) records nothing
-    and spends the hold. A repeat of either is the same answer (Leave after Record is `409`); a
+    and spends the hold. Both clients then say *"Recorded on {debt}."* with **Undo** (that payment's
+    delete, from the answer's `paymentId`), then *"Undone. Budget Owl won't ask about this payment
+    again."*, since the hold is spent; No says *"Left as it is."*, with no Undo (there is no route
+    for one). A repeat of either is the same answer (Leave after Record is `409`); a
     `VIEWER` is `403`; another household's date is `404`. It is the backstop for every edge the
     paths above leave: data an older build left, a row that dates a payment of the debt, a date
     the deleted payment did not claim.

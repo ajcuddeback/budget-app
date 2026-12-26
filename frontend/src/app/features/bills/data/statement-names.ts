@@ -252,14 +252,17 @@ export class StatementNamesService {
     );
   }
 
-  /** Yes: the row is recorded as Pay a card records a payment to this card (#176, G11). */
-  payCardFromRow(ask: CardPaymentAsk, cardId: string): Observable<void> {
+  /**
+   * Yes: the row is recorded as Pay a card records a payment to this card (#176, G11). Answers the
+   * card payment's transfer, for its Undo (`DELETE /api/transfers/{id}`, which leaves the row).
+   */
+  payCardFromRow(ask: CardPaymentAsk, cardId: string): Observable<string | null> {
     // Money moves: a retry after a lost response must not pay the card twice (ADR-0063).
     return this.writes
-      .post<unknown>(`/api/card-payments/from-row/${encodeURIComponent(ask.transactionId)}`, {
-        cardId,
-      })
-      .pipe(map(() => undefined));
+      .post<{
+        payments?: { transferGroupId?: string }[];
+      } | null>(`/api/card-payments/from-row/${encodeURIComponent(ask.transactionId)}`, { cardId })
+      .pipe(map((paid) => paid?.payments?.[0]?.transferGroupId ?? null));
   }
 
   /** No: the row is not a card payment, and is not asked about again. */
@@ -278,6 +281,13 @@ export class StatementNamesService {
     );
   }
 
+  /** Undo of Yes: the payment no longer says which bill date it pays. Nothing moves. */
+  unclaim(ask: ClaimAsk): Observable<void> {
+    return this.http.delete<void>(
+      `/api/debts/${encodeURIComponent(ask.debtId)}/payments/${encodeURIComponent(ask.paymentId)}/claim`,
+    );
+  }
+
   /** No: the bank's row is another payment, logged on the debt now. */
   claimNo(ask: ClaimAsk): Observable<void> {
     // Logs a debt payment: keyed, so a retry records it once (ADR-0063).
@@ -287,11 +297,21 @@ export class StatementNamesService {
   }
 
   /** Yes, record it: the bank's payment is logged on the debt. Its undo is that payment's delete. */
-  recordHeld(ask: HeldAsk): Observable<void> {
-    // Logs a debt payment: keyed, so a retry records it once (ADR-0063).
+  recordHeld(ask: HeldAsk): Observable<string | null> {
+    // Logs a debt payment: keyed, so a retry records it once (ADR-0063). Answers the payment, whose
+    // delete is the undo.
     return this.writes
-      .post<unknown>(`/api/bill-matches/held/${encodeURIComponent(ask.occurrenceId)}/record`, {})
-      .pipe(map(() => undefined));
+      .post<{
+        paymentId?: string;
+      } | null>(`/api/bill-matches/held/${encodeURIComponent(ask.occurrenceId)}/record`, {})
+      .pipe(map((logged) => logged?.paymentId ?? null));
+  }
+
+  /** Undo of Yes, record it: the payment it logged is deleted. The date is not asked again. */
+  deleteHeldPayment(ask: HeldAsk, paymentId: string): Observable<void> {
+    return this.http.delete<void>(
+      `/api/debts/${encodeURIComponent(ask.debtId)}/payments/${encodeURIComponent(paymentId)}`,
+    );
   }
 
   /** No, leave the debt as is: nothing is recorded, and the date is not asked about again. */
