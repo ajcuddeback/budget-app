@@ -1578,7 +1578,7 @@ as **Retire** with **Restore** beside the retired list; deleting is separate, de
     undone by detaching (ADR-0045).
   - *Tests*: `PlanLinkIT` (`…members_only_and_never_reaches_another_household` for both pickers,
     the `suggestedBy` cases, linking the suggested row leaves the balance unchanged) and the
-    `deposit-candidates` entry in `AuthorizationIT`.
+    `deposit-candidates` entry in `AuthorizationEndpoints`.
 - A `VIEWER` reads everything and marks nothing paid.
 - **No amounts in logs.** A bill's amount is somebody's rent.
 - The `period` in a path is parsed, not interpolated: a malformed one is a `400`, never a query.

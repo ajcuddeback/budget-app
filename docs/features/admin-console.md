@@ -132,7 +132,7 @@ If this slice needs a column it does not have, that is a migration and an append
 | `GET`   | `/api/admin/time-zones` | The zone names `timeZone` accepts, sorted: `{content}`    |
 | `GET`   | `/api/admin/health`   | System health, read-only — [system-health.md](system-health.md) |
 
-All six require the instance administrator. All six are in `AuthorizationIT`'s enumerated list
+All six require the instance administrator. All six are in `AuthorizationEndpoints`' enumerated list
 and in the `VIEWER`/`OWNER` refusal matrix, because an authorization rule that is only in prose is
 not a rule.
 

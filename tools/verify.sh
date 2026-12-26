@@ -1,13 +1,54 @@
 #!/usr/bin/env bash
 # The gate. If this does not pass, the work is not done.
-# Usage: tools/verify.sh [backend|frontend|mobile|all|mutation]
+# Usage: tools/verify.sh [all|backend|frontend|mobile|packaging|mutation|changed] [options]
 #
 #   all (default)  everything fast enough to run on every change
 #   mutation       mutation testing — SLOW, opt-in, not part of `all` (ADR-0024)
+#   changed        a FAST INNER LOOP, NOT the gate: only the tests the diff from origin/main
+#                  (or from --base REF) touches, as tools/changed.sh works them out (it prints
+#                  what and why), plus the cheap guards. It can miss a test a change breaks; CI
+#                  runs everything on every pull request, and `all` is still what "done" means.
+#
+# For CI's sharded jobs, a backend or mobile stage can be split (docs/guides/testing-style.md):
+#   --part checks   the stage without its slow suite: backend format, compile, unit and
+#                   architecture tests, SpotBugs, PMD; mobile everything but `flutter test`
+#   --part tests    the slow suite alone: backend integration tests, mobile `flutter test` with
+#                   coverage. No coverage floor: it applies to the union of the shards
+#   --shard I/N     with --part tests, shard I of N only (tools/ci/shards.mjs)
+#   --merge         over the shards' outputs: the guard that every test ran exactly once, then
+#                   the coverage floor on the merged data
+# Without them a stage runs whole, exactly as before. A laptop never needs them.
 set -uo pipefail
 cd "$(dirname "$0")/.."
 
+usage() { sed -n '2,20p' "$0" | sed 's/^# \{0,1\}//' >&2; exit 2; }
+
 TARGET="${1:-all}"
+[ $# -gt 0 ] && shift
+case "$TARGET" in
+  all|backend|frontend|mobile|packaging|mutation|changed) ;;
+  *) echo "unknown stage: $TARGET" >&2; usage ;;
+esac
+PART=""; SHARD=""; MERGE=0; BASE=""
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --base)  [ $# -ge 2 ] && [ "$TARGET" = changed ] || usage; BASE="$2"; shift 2 ;;
+    --part)  [ $# -ge 2 ] || usage; PART="$2"; shift 2 ;;
+    --shard) [ $# -ge 2 ] || usage; SHARD="$2"; shift 2 ;;
+    --merge) MERGE=1; shift ;;
+    *) echo "unknown option: $1" >&2; usage ;;
+  esac
+done
+case "$PART" in ""|checks|tests) ;; *) echo "--part is checks or tests, not '$PART'" >&2; usage ;; esac
+if [ -n "$PART$SHARD" ] || [ "$MERGE" -eq 1 ]; then
+  [ "$TARGET" = backend ] || [ "$TARGET" = mobile ] || { echo "--part, --shard and --merge split the backend or mobile stage only" >&2; usage; }
+fi
+[ -z "$SHARD" ] || [ "$PART" = tests ] || { echo "--shard needs --part tests" >&2; usage; }
+[ "$MERGE" -eq 0 ] || [ -z "$PART" ] || { echo "--merge runs alone, without --part" >&2; usage; }
+if [ -n "$SHARD" ]; then
+  [[ "$SHARD" =~ ^([1-9][0-9]*)/([1-9][0-9]*)$ ]] && [ "${BASH_REMATCH[1]}" -le "${BASH_REMATCH[2]}" ] \
+    || { echo "--shard needs I/N with 1 <= I <= N, got '$SHARD'" >&2; usage; }
+fi
 # Each run keeps its own step output: two runs on one machine must not show each other's logs.
 OUT=$(mktemp "${TMPDIR:-/tmp}/verify-out.XXXXXX")
 trap 'rm -f "$OUT"' EXIT
@@ -49,6 +90,38 @@ run() { # run <label> <command...>
     sed 's/^/      /' "$OUT" | tail -40
   fi
 }
+
+# Which stages run: "" not at all, "full" whole, "changed" only what the diff touches.
+BACKEND=""; FRONTEND=""; MOBILE=""; PACKAGING=""
+case "$TARGET" in
+  all)       BACKEND=full; FRONTEND=full; MOBILE=full; PACKAGING=full ;;
+  backend)   BACKEND=full ;;
+  frontend)  FRONTEND=full ;;
+  mobile)    MOBILE=full ;;
+  packaging) PACKAGING=full ;;
+esac
+CHANGED_ITS=(); CHANGED_DART=(); AUDIT=0; HARNESS=0
+if [ "$TARGET" = "changed" ]; then
+  section "Selected from the diff against ${BASE:-origin/main} (tools/changed.sh) — a fast inner loop, not the gate"
+  if ! selection=$(tools/changed.sh ${BASE:+--base "$BASE"}); then
+    fail "work out what changed (tools/changed.sh)"; selection=""
+  fi
+  while IFS=$'\t' read -r what value why; do
+    [ -n "$what" ] || continue
+    printf '      %-9s %-58s %s\n' "$what" "$value" "$why"
+    case "$what" in
+      backend)   if [ "$value" = full ]; then BACKEND=full; else BACKEND="${BACKEND:-changed}"; fi ;;
+      it)        CHANGED_ITS+=("$value") ;;
+      mobile)    if [ "$value" = full ]; then MOBILE=full; else MOBILE="${MOBILE:-changed}"; fi ;;
+      dart)      CHANGED_DART+=("$value") ;;
+      frontend)  FRONTEND="${FRONTEND:-changed}" ;;
+      audit)     AUDIT=1 ;;
+      harness)   HARNESS=1 ;;
+      packaging) PACKAGING=full ;;
+    esac
+  done <<< "$selection"
+  [ -n "$selection" ] || printf '      nothing has changed since %s\n' "${BASE:-origin/main}"
+fi
 
 section "Repository hygiene"
 if git ls-files | grep -qE '(^|/)\.env$|\.pem$|\.p12$|\.jks$|\.keystore$|\.(jks|keystore)\.b64$|(^|/)key\.properties$|(^|/)id_rsa'; then
@@ -99,6 +172,13 @@ run "workflow rules refuse each sabotage (tools/workflow-check.sh --selfcheck)" 
 run "copy rule: no on-screen string over 90 characters (tools/copy-check.sh)" tools/copy-check.sh
 run "copy rule refuses a long string (tools/copy-check.sh --selfcheck)" tools/copy-check.sh --selfcheck
 
+# CI splits the slow suites across runners, and its aggregate jobs fail unless the pieces add back
+# up to the whole (tools/ci/shards.mjs). `verify.sh changed` picks tests from paths
+# (tools/changed.sh). Each self-check proves the rule refuses the mistake it exists for.
+run "every test lands in exactly one shard, and the guard refuses a lost one (tools/ci/shards.mjs --selfcheck)" \
+  node tools/ci/shards.mjs --selfcheck
+run "changed paths map to the tests they touch (tools/changed.sh --selfcheck)" tools/changed.sh --selfcheck
+
 # A dev server a UI run starts is stopped with its whole process group, so it frees the port and
 # the caller's lock (tools/dev-server.sh; a leaked one served another worktree's build, 2026-12-24).
 run "a UI run's dev server frees its port when stopped (tools/dev-server.sh --selfcheck)" tools/dev-server.sh --selfcheck
@@ -137,46 +217,118 @@ run "release notes are short and plain (tools/changelog-check.sh)" tools/changel
 run "the release-notes check refuses what it should (tools/changelog-check.sh --selfcheck)" tools/changelog-check.sh --selfcheck
 
 # ---------------------------------------------------------------- backend
-if [ "$TARGET" = "all" ] || [ "$TARGET" = "backend" ]; then
-  section "Backend (Java / Spring Boot)"
+# JaCoCo SKIPS, and the build passes, when the classes or the execution data are missing, so a
+# floor that measured nothing reads as met. Data recorded against other class files (another
+# compiler) counts those classes as uncovered, with only a warning. Both fail here.
+# shellcheck disable=SC2329 # invoked through run
+jacoco_gate() { # <goals...>
+  local log rc
+  log=$(mvn -B -f backend "$@" 2>&1); rc=$?
+  printf '%s\n' "$log"
+  if grep -qE 'Skipping JaCoCo (merge )?execution' <<< "$log"; then
+    echo "JaCoCo skipped: no classes or no execution data, so nothing was measured" >&2; return 1
+  fi
+  if grep -qE 'do(es)? not match with execution data' <<< "$log"; then
+    echo "JaCoCo's data was recorded against other class files; every job must use the same JDK" >&2
+    return 1
+  fi
+  return "$rc"
+}
+
+# The integration tests alone (--part tests), or one shard of them. The unit tests run in the
+# stage's checks instead; each shard's coverage data gets its own name for the merge.
+backend_its() {
+  local args=(-q -f backend verify -DskipUnitTests=true -Djacoco.destFile=target/jacoco-it.exec)
+  local label="integration tests" picked
+  if [ -n "$SHARD" ]; then
+    if ! picked=$(node tools/ci/shards.mjs pick backend-it "${SHARD%/*}" "${SHARD#*/}" 2>&1); then
+      fail "integration tests, shard $SHARD: $picked"; return
+    fi
+    args+=("-Dit.test=$(paste -sd, <<< "$picked")")
+    label="integration tests, shard $SHARD ($(wc -l <<< "$picked") classes)"
+  fi
+  run "$label" mvn "${args[@]}"
+}
+
+# `changed`: every unit and architecture test (they take seconds), the ITs the diff touches, and
+# AuthorizationIT's three route checks, which find an endpoint nobody listed wherever it was added.
+AUTH_ROUTE_CHECKS="com.budgetowl.api.AuthorizationIT#listsEveryControllerEndpoint+everyListedEndpointReachesAController+answers401ToAnUnauthenticatedCallerOnEveryRouteTheApplicationMaps"
+backend_changed() {
+  local its=(${CHANGED_ITS[@]+"${CHANGED_ITS[@]}"})
+  case " ${its[*]} " in
+    *" com.budgetowl.api.AuthorizationIT "*) ;;  # the whole class runs, the route checks with it
+    *) its+=("$AUTH_ROUTE_CHECKS") ;;
+  esac
+  run "compile + unit + architecture tests, ${#CHANGED_ITS[@]} integration test classes, the route checks" \
+    mvn -q -f backend verify -Djacoco.skip=true "-Dit.test=$(IFS=,; echo "${its[*]}")"
+}
+
+if [ -n "$BACKEND" ]; then
+  section "Backend (Java / Spring Boot)${PART:+, $PART}${SHARD:+ $SHARD}"
   if [ ! -f backend/pom.xml ]; then
     skip "backend build" "backend/ does not exist yet"
+  elif [ "$MERGE" -eq 1 ]; then
+    # CI's Backend job, given the unit job's output and every IT shard's in backend/target/shards/.
+    run "every integration test class ran exactly once (tools/ci/shards.mjs check)" \
+      node tools/ci/shards.mjs check backend-it --compiled backend/target/shards/unit/it-classes.txt \
+        backend/target/shards/backend-it-*
+    run "coverage threshold over the unit tests and every shard (JaCoCo)" \
+      jacoco_gate jacoco:merge@merge-shards jacoco:report jacoco:check
   else
-    run "format (spotless:check)" mvn -q -f backend spotless:check
+    [ "$PART" = tests ] || run "format (spotless:check)" mvn -q -f backend spotless:check
 
-    if docker info >/dev/null 2>&1; then
+    if [ "$PART" = checks ]; then
+      run "compile + unit + architecture tests" mvn -q -f backend test
+      # For the Backend job: the ITs as javac built them, a list independent of the source walk
+      # that assigns the shards (tools/ci/shards.mjs check --compiled).
+      run "list the compiled integration test classes (tools/ci/shards.mjs compiled-its)" \
+        node tools/ci/shards.mjs compiled-its backend/target/test-classes backend/target/it-classes.txt
+    elif ! docker info >/dev/null 2>&1; then
+      # Without Docker the integration tests cannot run at all, and a coverage number taken
+      # without them is meaningless rather than merely lower.
+      [ "$PART" = tests ] || run "compile + unit + architecture tests" mvn -q -f backend test
+      missing "integration tests + coverage" "Docker not available for Testcontainers (ADR-0009)"
+    elif [ "$PART" = tests ]; then
+      backend_its
+    elif [ "$BACKEND" = changed ]; then
+      backend_changed
+    else
       # One pass: compile, unit + architecture tests, then integration tests against a real
       # PostgreSQL via Testcontainers (ADR-0009). ArchUnit runs inside the unit phase.
       run "compile + unit + architecture + integration tests" mvn -q -f backend verify
-      run "coverage threshold (JaCoCo)" mvn -q -f backend jacoco:check
-    else
-      # Without Docker the integration tests cannot run at all, and a coverage number taken
-      # without them is meaningless rather than merely lower.
-      run "compile + unit + architecture tests" mvn -q -f backend test
-      missing "integration tests + coverage" "Docker not available for Testcontainers (ADR-0009)"
+      run "coverage threshold (JaCoCo)" jacoco_gate jacoco:check
     fi
 
-    run "static analysis (SpotBugs)" mvn -q -f backend com.github.spotbugs:spotbugs-maven-plugin:4.10.4.1:check
-    run "static analysis (PMD)"      mvn -q -f backend org.apache.maven.plugins:maven-pmd-plugin:check
+    if [ "$PART" != tests ] && [ "$BACKEND" = full ]; then
+      run "static analysis (SpotBugs)" mvn -q -f backend com.github.spotbugs:spotbugs-maven-plugin:4.10.4.1:check
+      run "static analysis (PMD)"      mvn -q -f backend org.apache.maven.plugins:maven-pmd-plugin:check
 
-    # The NVD feed needs an API key to be usable; without one the scan is rate-limited into
-    # uselessness and would report "no vulnerabilities" because it never finished. Silence is
-    # not a pass, so say which happened.
-    if [ -n "${NVD_API_KEY:-}" ]; then
-      run "dependency vulnerabilities (OWASP)" mvn -q -f backend dependency-check:check
-    else
-      # Deliberately not a hard local failure. The key is a repository SECRET (CI reads
-      # secrets.NVD_API_KEY), so it is absent by design on a cloud session and on any machine
-      # whose owner has not set one — making every such run red would train people to ignore a
-      # red gate, which costs more than it buys. CI fails without it; here it is loud.
-      missing "dependency vulnerabilities (OWASP)" \
-        "NVD_API_KEY is not set — export it to run this locally (free key: https://nvd.nist.gov/developers/request-an-api-key). CI reads it from the repository secret"
+      # The NVD feed needs an API key to be usable; without one the scan is rate-limited into
+      # uselessness and would report "no vulnerabilities" because it never finished. Silence is
+      # not a pass, so say which happened.
+      if [ -n "${NVD_API_KEY:-}" ]; then
+        run "dependency vulnerabilities (OWASP)" mvn -q -f backend dependency-check:check
+      elif [ "$PART" = checks ]; then
+        # CI's checks job holds no secret; its Dependency vulnerabilities job runs the scan.
+        skip "dependency vulnerabilities (OWASP)" "CI's Dependency vulnerabilities job runs it, with the key"
+      else
+        # Deliberately not a hard local failure. The key is a repository SECRET (CI reads
+        # secrets.NVD_API_KEY), so it is absent by design on a cloud session and on any machine
+        # whose owner has not set one — making every such run red would train people to ignore a
+        # red gate, which costs more than it buys. CI fails without it; here it is loud.
+        missing "dependency vulnerabilities (OWASP)" \
+          "NVD_API_KEY is not set — export it to run this locally (free key: https://nvd.nist.gov/developers/request-an-api-key). CI reads it from the repository secret"
+      fi
     fi
   fi
 fi
 
 # --------------------------------------------------------------- frontend
-if [ "$TARGET" = "all" ] || [ "$TARGET" = "frontend" ]; then
+# The Angular CLI reports usage to Google once someone says yes to its prompt. A gate run must not
+# phone home on anyone's behalf (ADR-0016); angular.json says no as well, for a bare `ng serve`.
+if [ -n "$FRONTEND" ] || [ "$HARNESS" -eq 1 ]; then export NG_CLI_ANALYTICS=false; fi
+
+if [ -n "$FRONTEND" ]; then
   section "Frontend (Angular)"
   if [ ! -f frontend/package.json ]; then
     skip "frontend build" "frontend/ does not exist yet"
@@ -199,13 +351,15 @@ if [ "$TARGET" = "all" ] || [ "$TARGET" = "frontend" ]; then
     run "typecheck"                       npm --prefix frontend run typecheck
     run "unit tests + coverage threshold" npm --prefix frontend run test:coverage
     run "build"                           npm --prefix frontend run build
-    run "npm audit (high+)"               npm --prefix frontend audit --audit-level=high
+    if [ "$FRONTEND" = full ] || [ "$AUDIT" -eq 1 ]; then
+      run "npm audit (high+)"             npm --prefix frontend audit --audit-level=high
+    fi
     fi
   fi
 fi
 
 # ------------------------------------------------------------- packaging
-if [ "$TARGET" = "all" ] || [ "$TARGET" = "packaging" ]; then
+if [ -n "$PACKAGING" ]; then
   section "Packaging (Docker Compose)"
   if [ ! -f docker-compose.yml ]; then
     skip "compose validation" "docker-compose.yml does not exist yet"
@@ -279,7 +433,7 @@ if [ "$TARGET" = "mutation" ]; then
 fi
 
 # -------------------------------------------------------------------- ui
-if [ "$TARGET" = "all" ] || [ "$TARGET" = "frontend" ]; then
+if [ -n "$FRONTEND" ] || [ "$HARNESS" -eq 1 ]; then
   section "UI validation harness"
   if [ ! -d tools/ui/node_modules ]; then
     skip "UI harness" "dependencies not installed (cd tools/ui && npm ci)"
@@ -294,6 +448,12 @@ if [ "$TARGET" = "all" ] || [ "$TARGET" = "frontend" ]; then
 
   if [ ! -d tools/ui/node_modules ]; then
     : # already reported above
+  elif [ "$FRONTEND" != full ]; then
+    # `changed`: the harness proves itself if it changed. The live run is every page in both
+    # viewports and themes, which is the slow part this mode exists to leave out.
+    [ "$HARNESS" -eq 0 ] || run "harness self-check" tools/ui-check.sh --selfcheck
+    printf '      not run here: the live UI checks (tools/ui-check.sh --serve). CI runs them, and a\n'
+    printf '      frontend change needs them read before it is done (non-negotiable 8)\n'
   elif [ ! -f frontend/package.json ]; then
     # No app yet: at least prove the harness itself still works.
     run "harness self-check (no app yet)" tools/ui-check.sh --selfcheck
@@ -328,10 +488,33 @@ if [ "$TARGET" = "all" ] || [ "$TARGET" = "frontend" ]; then
 fi
 
 # ---------------------------------------------------------------- mobile
-if [ "$TARGET" = "all" ] || [ "$TARGET" = "mobile" ]; then
-  section "Mobile (Flutter)"
+# `flutter test` with coverage, every file or one shard's (--part tests), and a record of which
+# files ran, for the guard that puts the shards back together.
+mobile_tests() {
+  local files=() label="tests + coverage"
+  if [ -n "$SHARD" ]; then
+    mapfile -t files < <(node tools/ci/shards.mjs pick mobile "${SHARD%/*}" "${SHARD#*/}")
+    [ ${#files[@]} -gt 0 ] || { fail "tests, shard $SHARD: nothing picked (tools/ci/shards.mjs)"; return; }
+    label="tests + coverage, shard $SHARD (${#files[@]} files)"
+  fi
+  mkdir -p mobile/coverage && rm -f mobile/coverage/tests.json mobile/coverage/lcov.info
+  # shellcheck disable=SC2016 # expanded by the inner shell
+  run "$label" bash -c 'cd mobile && flutter test --no-pub --coverage --file-reporter json:coverage/tests.json "$@"' \
+    _ ${files[@]+"${files[@]}"}
+}
+
+if [ -n "$MOBILE" ]; then
+  section "Mobile (Flutter)${PART:+, $PART}${SHARD:+ $SHARD}"
   if [ ! -f mobile/pubspec.yaml ]; then
     skip "mobile build" "mobile/ does not exist yet"
+  elif [ "$MERGE" -eq 1 ]; then
+    # CI's Mobile job, given every test shard's output in mobile/coverage/shards/. Needs no Flutter.
+    rm -f mobile/coverage/lcov.info
+    run "every test file ran exactly once (tools/ci/shards.mjs check)" \
+      node tools/ci/shards.mjs check mobile mobile/coverage/shards/mobile-tests-*
+    run "coverage merged from every shard" \
+      node tools/ci/shards.mjs merge-lcov mobile/coverage/lcov.info mobile/coverage/shards/mobile-tests-*/lcov.info
+    run "lib/core line coverage >= 80%" tools/mobile-coverage.sh 80
   elif ! command -v flutter >/dev/null 2>&1; then
     missing "mobile build" "flutter not on PATH"
   else
@@ -341,22 +524,38 @@ if [ "$TARGET" = "all" ] || [ "$TARGET" = "mobile" ]; then
     export FLUTTER_SUPPRESS_ANALYTICS=true DART_SUPPRESS_ANALYTICS=true
     mob() { bash -c "cd mobile && $1"; }
     run "dependencies, from the lockfile only" mob "flutter pub get --enforce-lockfile"
-    # Generated sources are left as their generators write them; everything else is formatted.
-    run "format (dart format)" mob "find lib test tool -name '*.dart' -not -path 'lib/l10n/*' \
-      -not -path 'lib/core/theme/tokens.dart' -print0 \
-      | xargs -0 dart format --output=none --set-exit-if-changed"
-    run "design tokens are current (tools/mobile-tokens.sh)" tools/mobile-tokens.sh --check
-    run "strings are current (tools/mobile-l10n.sh)"        tools/mobile-l10n.sh --check
-    run "analyze"                 mob "flutter analyze --no-pub"
-    # The guards: no double for money, the token only in TokenStore, no redirects, no cleartext,
-    # no trust-anyway, nothing printed, no address shipped, tokens-only styling, the platform
-    # configs. They also run in the suite below; named here so a failure says which rule broke.
-    run "architecture and platform guards" mob "flutter test --no-pub test/architecture"
-    run "tests + coverage"        mob "flutter test --no-pub --coverage"
-    run "lib/core line coverage >= 80%" tools/mobile-coverage.sh 80
+    if [ "$PART" != tests ]; then
+      # Generated sources are left as their generators write them; everything else is formatted.
+      run "format (dart format)" mob "find lib test tool -name '*.dart' -not -path 'lib/l10n/*' \
+        -not -path 'lib/core/theme/tokens.dart' -print0 \
+        | xargs -0 dart format --output=none --set-exit-if-changed"
+      run "design tokens are current (tools/mobile-tokens.sh)" tools/mobile-tokens.sh --check
+      run "strings are current (tools/mobile-l10n.sh)"        tools/mobile-l10n.sh --check
+      run "analyze"                 mob "flutter analyze --no-pub"
+      # The guards: no double for money, the token only in TokenStore, no redirects, no cleartext,
+      # no trust-anyway, nothing printed, no address shipped, tokens-only styling, the platform
+      # configs. They also run in the suite below; named here so a failure says which rule broke.
+      run "architecture and platform guards" mob "flutter test --no-pub test/architecture"
+    fi
+    if [ "$PART" = tests ]; then
+      mobile_tests
+    elif [ "$MOBILE" = changed ]; then
+      if [ ${#CHANGED_DART[@]} -gt 0 ]; then
+        # shellcheck disable=SC2016 # expanded by the inner shell
+        run "the tests the diff touches (${#CHANGED_DART[@]} files)" \
+          bash -c 'cd mobile && flutter test --no-pub "$@"' _ "${CHANGED_DART[@]}"
+      else
+        printf '      no test file is affected beyond the guards\n'
+      fi
+    elif [ -z "$PART" ]; then
+      run "tests + coverage"        mob "flutter test --no-pub --coverage"
+      run "lib/core line coverage >= 80%" tools/mobile-coverage.sh 80
+    fi
     # The real Android build: manifest, network security config and backup rules must compile into
     # an APK, and the native SQLCipher build hook must succeed. Needs the Android SDK.
-    if [ -n "${ANDROID_HOME:-}" ] && [ -d "${ANDROID_HOME}" ]; then
+    if [ "$PART" = tests ] || [ "$MOBILE" != full ]; then
+      :
+    elif [ -n "${ANDROID_HOME:-}" ] && [ -d "${ANDROID_HOME}" ]; then
       run "Android debug build (flutter build apk --debug)" mob "flutter build apk --debug --no-pub"
     else
       missing "Android debug build" "ANDROID_HOME is not set to an Android SDK"
@@ -402,6 +601,13 @@ fi
 if [ "$TARGET" = "all" ]; then
   printf '  \033[33mnot run here:\033[0m mutation testing (tools/verify.sh mutation), CodeQL, Trivy image scan\n'
   printf '  CI runs those. PASSED below means this script, not the pull request.\n'
+elif [ "$TARGET" = "changed" ]; then
+  printf '  \033[33mthis was "changed", a fast inner loop:\033[0m only the tests the diff touches ran. Not run:\n'
+  printf '  the other integration and Flutter tests, coverage floors, SpotBugs, PMD, OWASP, the APK and\n'
+  printf '  the live UI checks. CI runs all of it, and tools/verify.sh with no arguments is the gate.\n'
+elif [ -n "$PART$SHARD" ] || [ "$MERGE" -eq 1 ]; then
+  printf '  \033[33mthis was part of the %s stage\033[0m; the %s job in CI checks that the parts add up.\n' \
+    "$TARGET" "$( [ "$TARGET" = backend ] && echo Backend || echo Mobile )"
 fi
 if [ "$FAILED" -eq 0 ]; then
   printf '  \033[32mPASSED\033[0m\n'; exit 0

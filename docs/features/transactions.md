@@ -216,7 +216,7 @@ name things a person would not want shown (*medical*, *divorce-lawyer*).
    is `404`, the same as a missing one. Tag names typed on a transaction are matched within the
    household only.
 3. *A member renames, merges into, or deletes another household's tag.* `PATCH`, `merge` (both
-   ids) and `DELETE` look up by `(id, household_id)`: `404`. `AuthorizationIT` covers each route.
+   ids) and `DELETE` look up by `(id, household_id)`: `404`. The `Authorization*IT` sweeps cover each route.
 4. *A `VIEWER` splits a row or edits tags.* `requireWriteAccess` before any lookup: `403`.
 5. *A member makes the lines disagree with the amount* (lines that add to more, a later `PATCH` of
    the amount alone, a plan item rewriting the amount, two concurrent edits). The service checks

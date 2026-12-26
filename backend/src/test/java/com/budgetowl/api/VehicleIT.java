@@ -988,6 +988,7 @@ class VehicleIT extends ApiTestBase {
         long version = household.owner().get("/api/admin/settings").numberField("version");
         ListAppender<ILoggingEvent> audit = new ListAppender<>();
         Logger adminLog = (Logger) LoggerFactory.getLogger(AdminService.class);
+        audit.list = new java.util.concurrent.CopyOnWriteArrayList<>();
         audit.start();
         adminLog.addAppender(audit);
         try {

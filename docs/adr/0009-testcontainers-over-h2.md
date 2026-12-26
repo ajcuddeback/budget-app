@@ -1,6 +1,6 @@
 # ADR-0009: Testcontainers over H2
 
-- **Status:** Accepted
+- **Status:** Accepted (amended by [ADR-0084](0084-ci-shards-the-slow-suites-and-the-required-check-proves-they-add-up.md))
 - **Date:** 2026-08-27
 - **Deciders:** Repository owner
 
@@ -19,7 +19,9 @@ confidence, and it does so precisely where financial correctness lives.
 Integration tests run against **real PostgreSQL 16 via Testcontainers**, with Flyway migrations
 applied. H2 is not used.
 
-- One shared container per test run (singleton pattern), not one per class.
+- One shared container per test run (singleton pattern), not one per class. Amended by ADR-0084:
+  one per JVM, which is what the singleton gives. CI runs the suite in several JVMs on separate
+  runners, one container each, and `-Dit.forks` does the same on one machine.
 - Tests roll back or truncate between cases; they never depend on each other's data.
 - Pure unit tests — domain logic, `Money`, mappers, validators — need no database at all and
   should not start a Spring context.

@@ -495,6 +495,7 @@ class CalendarFeedIT extends ApiTestBase {
         createFeed(household.viewer(), false);
         ListAppender<ILoggingEvent> audit = new ListAppender<>();
         Logger service = (Logger) LoggerFactory.getLogger(CalendarFeedService.class);
+        audit.list = new java.util.concurrent.CopyOnWriteArrayList<>();
         audit.start();
         service.addAppender(audit);
         try {
@@ -594,6 +595,7 @@ class CalendarFeedIT extends ApiTestBase {
         ListAppender<ILoggingEvent> captured = new ListAppender<>();
         Logger root = (Logger) LoggerFactory.getLogger(Logger.ROOT_LOGGER_NAME);
         Level before = root.getLevel();
+        captured.list = new java.util.concurrent.CopyOnWriteArrayList<>();
         captured.start();
         root.addAppender(captured);
         root.setLevel(Level.DEBUG);

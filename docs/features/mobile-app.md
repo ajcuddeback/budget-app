@@ -127,7 +127,7 @@ The one new API route. Public, so the app can identify a server before anyone si
 - **Sign out** revokes the token server-side (`POST /api/auth/logout`, which ends the token the
   request carries) and wipes local state whether or not the server answered.
 - `GET /api/meta` joins the short list of public routes in `authentication-and-households.md`;
-  that list and `AuthorizationIT`'s public-route set are updated with it.
+  that list and `AuthorizationEndpoints`' public-route set are updated with it.
 - *Wipe local state* means: the token, the Drift database file and its key, the cached user and
   household, the accounts each person last paid with (`budget_owl.last_account`), what the app or a plugin left in the temporary directory (an exported CSV in
   `budget-owl-export/`, share_plus's copies of our exports, file_selector_android's
@@ -414,7 +414,7 @@ placeholders today. Everything above applies, with the departures below. None wa
 
 **Backend**: `GET /api/meta` (`instance/web/MetaController`, `InstanceMetaService`,
 `MetaRateLimiter`: 60 requests a minute per client address, then `429` with `Retry-After`),
-public in `SecurityConfig`, `AuthorizationIT` and `TransportIT`, and listed in
+public in `SecurityConfig`, `AuthorizationEndpoints` and `TransportIT`, and listed in
 `authentication-and-households.md`. `MetaIT` pins the exact body and headers. `DemoFixtureIT`
 drives the real API as the phone does and writes
 `mobile/test/fixtures/{demo,first-run}.generated.json`.

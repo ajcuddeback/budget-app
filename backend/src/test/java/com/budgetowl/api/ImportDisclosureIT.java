@@ -176,6 +176,7 @@ class ImportDisclosureIT extends ImportApiTestBase {
 
     private void captureLogs(Level level) {
         root.setLevel(level);
+        captured.list = new java.util.concurrent.CopyOnWriteArrayList<>();
         captured.start();
         root.addAppender(captured);
     }
