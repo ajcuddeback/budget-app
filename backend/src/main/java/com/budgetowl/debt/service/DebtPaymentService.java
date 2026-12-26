@@ -313,6 +313,7 @@ public class DebtPaymentService {
         BillOccurrence answered = null;
         if (requested.billOccurrenceId() != null) {
             answered = links.requireOccurrence(requested.billOccurrenceId(), household.id());
+            requireOccurrenceOfItsBill(debt, answered);
             payment.recordedFrom(answered.id());
         }
         if (requested.paidFromAccountId() != null) {
@@ -398,6 +399,22 @@ public class DebtPaymentService {
                 saved.transactionId().isPresent(),
                 saved.recordedTransaction());
         return view(saved, currency);
+    }
+
+    /**
+     * The occurrence a payment answers is a date of this debt's own bill (the security review of
+     * de30c0e5). Another debt's date would spend that debt's hold below and silence its question,
+     * while paying this debt down for a bill it does not pay.
+     *
+     * @throws InvalidRequestException {@code validation-failed} naming {@code billOccurrenceId}
+     */
+    private static void requireOccurrenceOfItsBill(Debt debt, BillOccurrence occurrence) {
+        if (!debt.billId().map(occurrence.billId()::equals).orElse(false)) {
+            throw new InvalidRequestException(
+                    ErrorCode.VALIDATION_FAILED,
+                    "that bill date is not this debt's bill",
+                    Map.of("field", "billOccurrenceId", "reason", "not-this-debts-bill"));
+        }
     }
 
     /**

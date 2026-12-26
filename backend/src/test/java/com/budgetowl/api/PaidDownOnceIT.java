@@ -1509,4 +1509,30 @@ class PaidDownOnceIT extends ApiTestBase {
                 .as("no longer asked")
                 .isEqualTo(409);
     }
+
+    // ------------------------------------------- the security review of de30c0e5's follow-ups
+
+    @Test
+    void a_payment_naming_another_debts_held_date_is_a_400_and_that_debts_question_stays() {
+        Loan mortgage = dueOnTheNineteenth();
+        UUID occurrence =
+                UUID.fromString(heldWithNothingToClaimIt(mortgage).get("occurrenceId").asString());
+        Loan car = loanOnThe19th(home.owner(), mortgage.checking(), "Car loan", "CAPITAL AUTO");
+        BigDecimal carOpening = balance(car);
+
+        ApiResponse crossed =
+                car.owner()
+                        .post(
+                                "/api/debts/" + car.debt() + "/payments",
+                                "{\"paidDate\":\"%s\",\"amount\":\"300.00\",\"billOccurrenceId\":\"%s\"}"
+                                        .formatted(NINETEENTH, occurrence));
+
+        assertThat(crossed.status()).as(crossed.body()).isEqualTo(400);
+        assertThat(crossed.stringField("code")).isEqualTo("validation-failed");
+        assertThat(crossed.stringField("field")).isEqualTo("billOccurrenceId");
+        assertThat(payments(car)).isZero();
+        assertThat(balance(car)).isEqualByComparingTo(carOpening);
+        assertThat(held(occurrence)).as("the mortgage's hold is not spent").isTrue();
+        assertThat(heldAsks(mortgage)).as("and its question is still asked").hasSize(1);
+    }
 }

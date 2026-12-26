@@ -2419,7 +2419,10 @@ sentence is not real and is listed under *ruled out*.
    household and gets* a payment row that discloses that transaction's amount and date.
    **Control:** same resolution path a plain transaction read uses — never taken on trust because
    the debt happens to reference the account. Identical shape for `billId` and
-   `billOccurrenceId`.
+   `billOccurrenceId`. A `billOccurrenceId` of the household's own that is a date of **another
+   debt's** bill is `400 validation-failed`, `field: billOccurrenceId`, `reason:
+   not-this-debts-bill` (the security review of de30c0e5): accepted, it would spend that debt's
+   held date and silence its question while paying this debt down for a bill it does not pay.
 3. *A `VIEWER` sends `PUT /api/debt-plan` and gets* every projection the household acts on
    changed, having been granted read-only access.
    **Control:** `requireWriteAccess` on the service, as everywhere. Setting a strategy is a write
