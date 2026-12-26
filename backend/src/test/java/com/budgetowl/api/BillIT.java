@@ -777,8 +777,8 @@ class BillIT extends ApiTestBase {
     /**
      * Method, path and body for each route, with {@code {id}} to be substituted.
      *
-     * <p>A list rather than a sample, for the reason {@code AuthorizationIT} gives: adding an
-     * endpoint without adding it here is the failure mode this exists to catch.
+     * <p>A list rather than a sample, for the reason {@code AuthorizationEndpoints} gives: adding
+     * an endpoint without adding it here is the failure mode this exists to catch.
      */
     static List<Endpoint> everyRoute() {
         return List.of(

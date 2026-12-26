@@ -222,7 +222,7 @@ counts are JSON numbers: they are storage, not money (ADR-0006 is about amounts)
 
 ## Security considerations
 
-- Admin-only on the existing chain, enforced in the service; in `AuthorizationIT`'s enumerated
+- Admin-only on the existing chain, enforced in the service; in `AuthorizationEndpoints`' enumerated
   list and `AdminIT`'s refusal matrix. `SystemHealthIT` proves the second `OWNER`, the member, the
   viewer and the anonymous caller are refused.
 - Read-only, no parameters, fixed statements, bounded in time. Nothing outside the server is

@@ -709,7 +709,7 @@ class InvestmentMoveIT extends ApiTestBase {
 
     // ---------------------------------------------------------------------- roles and scope
 
-    /** Every money-moved route, for {@link AuthorizationIT}'s sweep. */
+    /** Every money-moved route, for the authorization sweeps ({@link AuthorizationEndpoints}). */
     static List<Endpoint> everyRoute() {
         UUID any = UUID.fromString("00000000-0000-4000-8000-00000000f00d");
         return List.of(

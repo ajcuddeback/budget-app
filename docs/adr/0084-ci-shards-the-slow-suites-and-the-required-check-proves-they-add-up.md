@@ -63,7 +63,7 @@ was always what the singleton meant. CI runs one JVM per shard; `-Dit.forks=N` r
 | Run fewer integration tests per PR, the rest nightly | Drops coverage from the check that gates the merge. The owner ruled it out |
 | Several failsafe forks on one CI runner | Four cores shared by four JVMs and four PostgreSQLs: a fraction of the gain, and timing-sensitive tests (rate limits, concurrency) made flakier. Kept as a local option |
 | Committed per-shard class lists | A new class would have to be added by hand, and one that was not would silently not run, the failure this design exists to prevent |
-| Hash the class name into a shard | Deterministic, but blind to weight: `AuthorizationIT` is 8 of the 61 minutes, and a hash puts heavy classes together |
+| Hash the class name into a shard | Deterministic, but blind to weight: `AuthorizationIT` was 8 of the 61 minutes, and a hash puts heavy classes together |
 | Flutter's `--total-shards` | Splits the tests inside each file, so every shard still compiles and loads all 167 files, about a minute a shard of repeated work. Splitting by file costs a timings file to balance, and gives the guard one fact per file to check |
 | One required check per shard | The ruleset would have to change whenever the count does, and a forgotten name blocks every PR |
 
@@ -77,6 +77,12 @@ every IT class had run at all.
 **Bad / costs:** more runner minutes, roughly 25 a run, for set-up repeated on each runner (Spring
 contexts start once per shard, the toolchains install once per job). The aggregate depends on
 artifacts passed between jobs. Reports are spread over one artifact per shard.
+
+**The authorization tests became four classes over one list.** `AuthorizationIT` was 8.5 of the
+backend's minutes and set the finish time alone. Its sweeps moved into `AuthorizationBrowserSweepIT`,
+`AuthorizationBearerSweepIT` and `AuthorizationRoleSweepIT`, the lists into `AuthorizationEndpoints`,
+and `AuthorizationIT` kept the checks that the lists are complete. The same 757 cases run, and the
+completeness check still fails on an endpoint dropped from the one list.
 
 **Follow-ups:** refresh `tools/ci/timings/` when the shards drift apart. Raise the backend shard
 count to 6 if 20 minutes is still too long. Make `Mobile` a required check; it is already built

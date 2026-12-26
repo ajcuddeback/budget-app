@@ -302,10 +302,17 @@ What to know when you touch it:
   The timings only balance the shards; refresh them from a green run's artifacts when the shards
   drift apart (the command is in the file's header).
 - **The shard count is the length of the job's `matrix.shard` list**, and nothing else names it.
-  Six backend shards keep each near 9 minutes of tests (about 10 with set-up): `AuthorizationIT`
-  alone is 8.5, so a seventh would wait on it and buy nothing. Its time is 560 cases of about 0.7 s,
-  mostly the database reset before each one; making the 401 sweep share one reset is the next
-  saving, and a change to test support worth its own review.
+  Six backend shards keep each near 7 minutes of tests on a typical runner. Runners differ by half
+  again in speed, which no weighting can fix, so the timings keep each unit's fastest run.
+- **The authorization tests are four classes over one list.** `AuthorizationEndpoints` holds every
+  protected and public endpoint and the role lists; `AuthorizationIT` proves those lists name
+  every controller endpoint and that every mapped route answers `401`, and carries the single role
+  cases; `AuthorizationBrowserSweepIT`, `AuthorizationBearerSweepIT` and `AuthorizationRoleSweepIT`
+  sweep the lists. Split for #171, when the one class was 8.5 of the backend's 52 minutes and set
+  the finish time alone; the 757 cases are the same. Add an endpoint to `AuthorizationEndpoints`,
+  or to its feature's `everyRoute()`, and every sweep reads it. Each case still costs about 0.7 s,
+  mostly the database reset before it; letting the 401 sweeps share one reset is the next saving,
+  and a change to test support worth its own review.
 - **CI and a laptop run the same commands.** Every backend and mobile step is a part of a
   `tools/verify.sh` stage: `--part checks`, `--part tests --shard I/N`, then `--merge`. Run without
   them, a stage runs whole, as it always has: a laptop never shards and checks coverage directly.

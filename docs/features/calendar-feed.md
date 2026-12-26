@@ -253,7 +253,7 @@ Angular interpolation).
   link from a browser, and a phone does both with its bearer token; the token is absent from a `DEBUG` log of the fetch; a bill's end
   date stops its events; a `VIEWER` may create a link; another member's link is `404` to `DELETE`
   and absent from the list; creating while off is `409`.
-- `AuthorizationIT`: the three management endpoints refuse an unauthenticated caller with `401`;
+- The `Authorization*IT` sweeps: the three management endpoints refuse an unauthenticated caller with `401`;
   the feed route is listed among the public routes.
 - `CalendarFeedUpgradeIT`: the demo fixture data upgrades across V80 with the switch off, no
   links, and `/cal/...` answering `404`.

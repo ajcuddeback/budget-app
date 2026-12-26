@@ -368,7 +368,7 @@ listed as ruled out — that is what stops this analysis being redone.
 
 | Control | Layer |
 |---|---|
-| Deny by default; six public routes, explicitly listed (`GET /api/meta` since slice 15) | `SecurityConfig`; `AuthorizationIT.publicEndpoints` |
+| Deny by default; six public routes, explicitly listed (`GET /api/meta` since slice 15) | `SecurityConfig`; `AuthorizationEndpoints.publicEndpoints` |
 | Unauthenticated → `401` (not `403`) | `HttpStatusEntryPoint`, already in place from slice 1 |
 | Role checks (`OWNER` / `MEMBER` / `VIEWER`) | service layer, never the controller |
 | Household resolved from verified membership | service layer |
@@ -392,9 +392,10 @@ The backend tests that do it are named alongside each; `*IT` are end-to-end over
 a Testcontainers PostgreSQL, `*Test` are unit tests.
 
 1. `401` unauthenticated on **every** non-public endpoint, enumerated — not a sample.
-   → `AuthorizationIT.answers401ToAnUnauthenticatedBrowser`, and the same list under a bearer token.
+   → `AuthorizationBrowserSweepIT`, and the same list under a bearer token in
+   `AuthorizationBearerSweepIT`; `AuthorizationIT` proves the list names every endpoint.
 2. `VIEWER` gets `403` on every write; `MEMBER` gets `403` on every owner-only endpoint.
-   → `AuthorizationIT.answers403ToAViewerOnEveryWrite`, `...ToAMemberOnEveryOwnerOnlyEndpoint`.
+   → `AuthorizationRoleSweepIT.answers403ToAViewerOnEveryWrite`, `...ToAMemberOnEveryOwnerOnlyEndpoint`.
 3. Nobody can change their own role, including an `OWNER`.
    → `AuthorizationIT.refusesAnOwnerChangingTheirOwnRole`, `...refusesAMemberPromotingThemselves`.
 4. Unknown email and wrong password return the same status, same body, and comparable latency.

@@ -824,8 +824,8 @@ upload**. Path parameters are two UUIDs and one `YearMonth`. Query parameters ar
     account.
   - **A retried request records a contribution twice.** The dialog disables its button while
     saving, and the extra row can be removed. There is no idempotency key anywhere yet.
-  - **Debts are not in `AuthorizationIT.protectedEndpoints()`.** Goals now are, taken from
-    `GoalIT.everyRoute()`. Debts are still covered only by `DebtIT`'s own sweep.
+  - **Goals and debts are both in `AuthorizationEndpoints.protectedEndpoints()`**, taken from
+    `GoalIT.everyRoute()` and `DebtIT.everyRoute()`.
 - **Nothing records who logged a contribution or changed the plan.** This is the same gap bills,
   transfers, occurrences and debt payments have. The column can be added later without losing
   anything that exists.
