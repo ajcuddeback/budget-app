@@ -1377,7 +1377,7 @@ public class DebtPaymentService {
         }
         int removed = 0;
         for (DebtPayment payment : logged) {
-            delete(actorId, payment.debtId(), payment.id());
+            deleteNamingAnOccurrence(actorId, payment);
             removed++;
         }
         return removed;
@@ -1405,10 +1405,27 @@ public class DebtPaymentService {
         }
         int removed = 0;
         for (DebtPayment payment : payments.findLoggedForOccurrence(householdId, occurrenceId)) {
-            delete(actorId, payment.debtId(), payment.id());
+            deleteNamingAnOccurrence(actorId, payment);
             removed++;
         }
         return removed;
+    }
+
+    /**
+     * {@link #delete} for {@link #deleteLoggedByLinking} and {@link #deleteLoggedForOccurrence},
+     * which call it with the debts already locked. That is safe only because these payments name
+     * their occurrence: {@link #datesHeldFor} is empty for such a payment, so {@code delete} locks
+     * no held row ({@link #lockHeldRowsFor}) and records no held bank payment. A payment that named
+     * none would have its held rows locked after its debt, the order inverted against an automatic
+     * mark (rows, then the debt), so it is refused here rather than deleted (the security review of
+     * de30c0e5). Both queries select by occurrence, so this never fires today.
+     */
+    private void deleteNamingAnOccurrence(UUID actorId, DebtPayment payment) {
+        if (payment.billOccurrenceId().isEmpty()) {
+            throw new IllegalStateException(
+                    "only a payment naming its occurrence is deleted with its debt already locked");
+        }
+        delete(actorId, payment.debtId(), payment.id());
     }
 
     /**
@@ -1497,6 +1514,7 @@ public class DebtPaymentService {
      * with no bill claims none.
      */
     private Set<LocalDate> datesHeldFor(UUID householdId, Debt debt, DebtPayment payment) {
+        // Empty for a payment naming its occurrence: deleteNamingAnOccurrence relies on it.
         if (payment.billOccurrenceId().isPresent() || debt.billId().isEmpty()) {
             return Set.of();
         }
