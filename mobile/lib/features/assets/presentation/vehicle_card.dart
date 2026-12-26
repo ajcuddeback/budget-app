@@ -83,9 +83,12 @@ class VehicleCard extends ConsumerWidget {
 ///   nothing is saved until Save.
 /// - **Estimate its value for me** asks for what was paid and when; the curve is the server's.
 class VehicleSheet extends ConsumerStatefulWidget {
-  const VehicleSheet({required this.asset, super.key});
+  const VehicleSheet({required this.asset, this.startEstimating = false, super.key});
 
   final Asset asset;
+
+  /// Opened from the Assets list's "Estimate its value from what you paid": ticked (#173).
+  final bool startEstimating;
 
   @override
   ConsumerState<VehicleSheet> createState() => _VehicleSheetState();
@@ -103,7 +106,7 @@ class _VehicleSheetState extends ConsumerState<VehicleSheet> {
   late final _rate = TextEditingController(text: _start.yearlyRate);
   late String _date = _start.purchaseDate;
   late Condition _condition = _start.condition;
-  late bool _estimate = _start.estimate;
+  late bool _estimate = _start.estimate || widget.startEstimating;
   late String _startFrom = _start.startFrom;
   bool _forgetVin = false;
   bool _busy = false;

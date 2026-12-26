@@ -21,6 +21,7 @@ Read the doc, then read only the code you are about to change.
 | Decide anything product-shaped          | `docs/product/vision.md`                                           |
 | Build or change a feature               | `docs/features/<feature>.md`, then `docs/features/README.md`       |
 | Build a screen, or need a colour/size   | `design/README.md` — tokens, never hard-coded values               |
+| Build a screen, or write its words      | `docs/guides/ux-clarity.md` — clear by default, one fact a line    |
 | Understand the system shape             | `docs/architecture/overview.md`                                    |
 | Touch auth, sessions, cookies, CSRF     | `docs/architecture/security-model.md` (**mandatory**)              |
 | Write Java                              | `docs/guides/java-style.md`                                        |

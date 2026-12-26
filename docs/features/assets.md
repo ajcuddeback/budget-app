@@ -1206,8 +1206,9 @@ both would count the brokerage twice).
   immediately.
 - **This is a valuation, not a correction.** Rule 32 (*nothing is ever corrected automatically*) is about
   the ledger, and is unchanged: an investment link writes no ledger row at all, and the bank's balance
-  for a brokerage is its market value. It is shown as *From your bank on {date}. This is what it's
-  worth; no money moved.* (bank-connections.md rule 32a.)
+  for a brokerage is its market value. It is shown as *Your bank's latest figure is from {date}*
+  and, on a line of its own, when Budget Owl last reached the bank (`bankCheck`, #174;
+  bank-connections.md rules 32a and 33b).
 - **Linking an investment valued from its holdings** switches it to `MANUAL`: its value comes from the
   bank from then on. Positions already there stay and say what it holds. Unlinking keeps every value
   and position; the investment stays `MANUAL`, worth the bank's last value until someone types another.
@@ -1670,7 +1671,11 @@ administrator switches it on.
 2. **Each home opts in on its own** (#63). In a home's edit form, **Follow house prices in your
    area** with an area and a place (`PATCH /api/assets/{id}` with `estimate` `HOUSE_PRICE_INDEX`,
    `indexArea` and `indexPlaceId`). It is offered only for a home, only while the index is on,
-   and only once the index has been downloaded.
+   and only once the index has been downloaded. The form says *"Uses your state or city's prices.
+   Your address isn't needed or sent."* (#173): it asks for an area, never an address.
+2a. **A way in on the list** (#173). While the index is on and downloaded, each unsold home that
+   does not follow it says **Follow house prices in your area** on its row on Assets, to an
+   `OWNER` or `MEMBER` only. It opens the home's edit form with the box ticked.
 3. **Starting needs the index on** (`422 house-price-index-off`), an unsold home with a typed
    value, and a stored series for the area that reaches back to the anchor's quarter
    (`422 house-price-index-no-data`, field `indexPlaceId` for an area with no data, `valueAsOf` for
@@ -2113,6 +2118,13 @@ demo-shaped data with a home already following the house price index (V77 → V7
   value source or start from a newer server is read as none, never refused. Tests:
   `vehicle_test.dart`, `admin_test.dart`; goldens `vehicle-card` (light, dark, text 2×) and
   `vehicle-sheet`, `vehicle-sheet-estimate` (light, dark).
+- **Ways in from Assets (#173).** Each unsold car with no estimate says **Estimate its value from
+  what you paid** on its row, to an `OWNER` or `MEMBER` only. On the web it opens the car's page
+  with the details form open and the box ticked (`/assets/:id/values?details=estimate`); on the
+  phone it opens `VehicleSheet` with the box ticked. **Edit** on a car's row offers **Edit car
+  details: VIN, price paid, estimate** inside the asset form (web: `?details=edit`; phone: closes
+  the form and opens the sheet). No estimate needs an administrator's switch: VIN lookup is the only
+  one, and it only fills in the details.
 - **User guide:** `userguide/features/estimate-your-cars-value.md`.
 
 ### Out of scope

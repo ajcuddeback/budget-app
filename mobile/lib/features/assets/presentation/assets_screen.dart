@@ -26,6 +26,7 @@ import 'package:budget_owl/features/assets/presentation/metal_history_card.dart'
 import 'package:budget_owl/features/assets/presentation/metal_swatch.dart';
 import 'package:budget_owl/features/assets/presentation/sale_sheets.dart';
 import 'package:budget_owl/features/assets/presentation/value_history_card.dart';
+import 'package:budget_owl/features/assets/presentation/vehicle_card.dart';
 import 'package:budget_owl/features/debt/data/debt_repository.dart';
 import 'package:budget_owl/features/transactions/presentation/transactions_screen.dart'
     show canWriteNowFrom;
@@ -54,7 +55,7 @@ class _AssetsScreenState extends ConsumerState<AssetsScreen> {
   String? _notice;
   AppError? _actionError;
 
-  Future<void> _open({required List<Asset> all, Asset? asset}) async {
+  Future<void> _open({required List<Asset> all, Asset? asset, bool startFollowing = false}) async {
     if (!canWriteNowFrom(ref)) {
       setState(() => _actionError = const AppError.offline());
       return;
@@ -76,8 +77,26 @@ class _AssetsScreenState extends ConsumerState<AssetsScreen> {
         livePrices: ref.read(livePricesProvider).data ?? false,
         // What you paid, and From which account, only where the server has them (#103).
         paidFields: ref.read(serverHasSaleProvider),
+        startFollowing: startFollowing,
+        onCarDetails: asset != null && asset.vehicle != null && !asset.sold
+            ? () => unawaited(_carDetails(asset))
+            : null,
       ),
     );
+    if (said != null && mounted) setState(() => _notice = said);
+  }
+
+  /// A car's details sheet (#173): from its row's way in, with the estimate ticked, or from Edit.
+  Future<void> _carDetails(Asset asset, {bool estimate = false}) async {
+    if (!canWriteNowFrom(ref)) {
+      setState(() => _actionError = const AppError.offline());
+      return;
+    }
+    setState(() {
+      _notice = null;
+      _actionError = null;
+    });
+    final said = await openSheet(context, VehicleSheet(asset: asset, startEstimating: estimate));
     if (said != null && mounted) setState(() => _notice = said);
   }
 
@@ -167,6 +186,10 @@ class _AssetsScreenState extends ConsumerState<AssetsScreen> {
       ..watch(accountsProvider);
     final now = ref.watch(clockProvider)();
     final error = _actionError;
+    // A home's row offers house prices once the index is on and downloaded (#173): asked only
+    // where a writer has a home to offer it on.
+    final homes = canWrite && (assets.data?.content.any((a) => a.kind == 'PROPERTY') ?? false);
+    final houseIndex = homes ? ref.watch(housePriceIndexProvider).data : null;
     return Screen(
       title: l.assets_title,
       onRefresh: () => ref.read(assetsProvider.notifier).refresh(),
@@ -320,6 +343,16 @@ class _AssetsScreenState extends ConsumerState<AssetsScreen> {
                                       onEdit: () => _open(asset: asset, all: everything),
                                       onDelete: () => _delete(asset),
                                       onSell: () => _sell(asset),
+                                      prompt: canWrite
+                                          ? estimatePrompt(context, asset, houseIndex)
+                                          : null,
+                                      onPrompt: () => asset.kind == 'VEHICLE'
+                                          ? _carDetails(asset, estimate: true)
+                                          : _open(
+                                              asset: asset,
+                                              all: everything,
+                                              startFollowing: true,
+                                            ),
                                     ),
                               ],
                             ],
@@ -436,6 +469,8 @@ class _AssetRow extends StatelessWidget {
     required this.onEdit,
     required this.onDelete,
     required this.onSell,
+    this.prompt,
+    this.onPrompt,
   });
 
   final Asset asset;
@@ -451,6 +486,10 @@ class _AssetRow extends StatelessWidget {
   final VoidCallback onEdit;
   final VoidCallback onDelete;
   final VoidCallback onSell;
+
+  /// A way in to an estimate that is available and off (#173); null for none.
+  final String? prompt;
+  final VoidCallback? onPrompt;
 
   @override
   Widget build(BuildContext context) {
@@ -475,8 +514,20 @@ class _AssetRow extends StatelessWidget {
                 : AmountText(Money.fromWire(value, asset.currency)),
           ),
           if (holding != null) CardNote(holding),
-          CardNote(valueSource(context, asset, now)),
+          for (final line in sourceLines(context, asset, now)) CardNote(line),
           if (homeIndexText(context, asset) case final index?) CardNote(index),
+          if (prompt case final said?)
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: TextButton(
+                onPressed: onPrompt,
+                child: Semantics(
+                  label: '$said, ${asset.name}',
+                  excludeSemantics: true,
+                  child: Text(said),
+                ),
+              ),
+            ),
           if (equity != null)
             Padding(
               padding: const EdgeInsetsDirectional.only(top: SpaceTokens.s2),

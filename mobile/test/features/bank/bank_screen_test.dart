@@ -128,10 +128,27 @@ void main() {
       find.text('Some accounts or rows could not be synced. The rest came in.'),
       findsOneWidget,
     );
-    expect(find.textContaining('Last synced'), findsOneWidget);
+    expect(find.textContaining('Checked with your bank today at'), findsOneWidget);
     await revealIn(tester, find.text('Sign in at SoFi again.'));
     await revealIn(tester, find.text('SimpleFIN no longer returns this account.'));
     await revealIn(tester, find.text("1 bank row couldn't be read. Type it by hand."));
+  });
+
+  testWidgets('says when the bank is next checked, and nothing when none is scheduled (#174)', (
+    tester,
+  ) async {
+    await bankPhone(
+      tester,
+      BankShape(connections: [connection(nextCheckAt: '2026-08-20T16:00:00Z')]),
+    );
+    await openBank(tester);
+    expect(find.textContaining('Next check about'), findsOneWidget);
+  });
+
+  testWidgets('says no next check when the server sends none (#174)', (tester) async {
+    await bankPhone(tester, BankShape(connections: [connection()]));
+    await openBank(tester);
+    expect(find.textContaining('Next check about'), findsNothing);
   });
 
   testWidgets('a restored connection says so and Resume asks first', (tester) async {

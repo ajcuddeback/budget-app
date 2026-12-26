@@ -1,6 +1,7 @@
 import 'package:budget_owl/core/dates/calendar_date.dart';
 import 'package:budget_owl/core/json/json.dart';
 import 'package:budget_owl/features/assets/domain/vehicle.dart';
+import 'package:budget_owl/features/bank/domain/bank_check.dart';
 import 'package:budget_owl/shared/figures.dart';
 
 /// The shapes `AssetController` sends (assets.md, API). **Every amount is a string** beside its
@@ -95,6 +96,7 @@ final class Asset {
     this.positionCount,
     this.unpricedPositions,
     this.bankLinked = false,
+    this.bankCheck,
     this.estimate,
     this.homeIndex,
     this.vehicle,
@@ -104,6 +106,7 @@ final class Asset {
     final price = json.objectOrNull('price');
     final homeIndex = json.objectOrNull('homeIndex');
     final vehicle = json.objectOrNull('vehicle');
+    final bankCheck = json.objectOrNull('bankCheck');
     return Asset(
       id: json.string('id'),
       name: json.string('name'),
@@ -140,6 +143,8 @@ final class Asset {
           ? null
           : json.integer('unpricedPositions'),
       bankLinked: json.booleanOr('bankLinked', fallback: false),
+      // A server a release behind sends none (#174).
+      bankCheck: bankCheck == null ? null : BankCheck.fromJson(bankCheck),
       // A server a release behind sends none of these (#150, #151); an estimate this build does
       // not know is shown as a typed value.
       estimate: _knownOrNull(json, 'estimate', const ['HOUSE_PRICE_INDEX', 'DEPRECIATION']),
@@ -197,6 +202,9 @@ final class Asset {
 
   /// An investment a bank connection values.
   final bool bankLinked;
+
+  /// For such an investment, when its bank was last reached (#174); null otherwise.
+  final BankCheck? bankCheck;
 
   /// The automatic estimate adding entries to it: `HOUSE_PRICE_INDEX` for a home that follows the
   /// index (#150), `DEPRECIATION` for a car on its curve (#151). Null for none, or from a server a

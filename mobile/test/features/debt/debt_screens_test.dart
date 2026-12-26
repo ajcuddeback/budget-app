@@ -59,6 +59,27 @@ void main() {
       expect(find.text('Debt plan'), findsWidgets);
     });
 
+    testWidgets('a debt no bank keeps says so, with Log a payment beside it (#174)', (
+      tester,
+    ) async {
+      await detail(tester);
+
+      await revealIn(
+        tester,
+        find.text('Kept by you, not your bank. Log each payment, or mark its bill paid.'),
+      );
+      expect(find.widgetWithText(TextButton, 'Log a payment'), findsOneWidget);
+    });
+
+    testWidgets('an estimate says it is one and what keeps it current (#174)', (tester) async {
+      await detail(tester, state: 'debt-added');
+
+      await revealIn(
+        tester,
+        find.text('An estimate, kept by you. Confirm it from a statement to keep it current.'),
+      );
+    });
+
     testWidgets('a debt opens by id, with its payments', (tester) async {
       final p = await detail(tester);
 

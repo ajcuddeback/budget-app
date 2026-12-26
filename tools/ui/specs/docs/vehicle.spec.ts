@@ -16,16 +16,18 @@ test('@doc filling in a car and estimating its value', async ({ page, doc }) => 
   doc.guide('estimate-your-cars-value');
   await mockApi(page, { session: 'owner', adminSettings: { vinLookupEnabled: true } });
 
-  await page.goto('/assets/ast-0001/values');
-  const card = page.getByTestId('vehicle-card');
-  await expect(card).toContainText('No details yet.');
+  await page.goto('/assets?tab=vehicles');
+  const prompt = page.getByRole('link', { name: /Estimate its value from what you paid/ });
+  await expect(prompt).toBeVisible();
   await doc.capture(
-    'card-empty',
-    'About this car on the Subaru Outback’s Value history page: no details yet, not estimated, and an Edit details button.',
-    { focus: card, highlight: card.getByRole('button', { name: 'Edit details' }) },
+    'prompt',
+    'The Subaru Outback on the Vehicles tab, with the line Estimate its value from what you paid under it.',
+    { focus: prompt.locator('xpath=ancestor::section[1]'), highlight: prompt, step: 1 },
   );
 
-  await card.getByRole('button', { name: 'Edit details' }).click();
+  await prompt.click();
+  const card = page.getByTestId('vehicle-card');
+  await expect(card.getByLabel('Estimate its value for me')).toBeChecked();
   await card.getByRole('textbox', { name: 'VIN' }).fill('4S4BTANC5M3000000');
   await card.getByTestId('vin-lookup').click();
   await expect(card.getByLabel('Make')).toHaveValue('SUBARU');
@@ -38,7 +40,6 @@ test('@doc filling in a car and estimating its value', async ({ page, doc }) => 
   await card.getByLabel('Price paid (USD)').fill('32000');
   await card.getByLabel('Date bought').fill('2023-03-15');
   await card.getByLabel('Bought new or used?').selectOption('used');
-  await card.getByLabel('Estimate its value for me').check();
   const settings = card.getByTestId('estimate-settings');
   await expect(settings).toBeVisible();
   await settings.scrollIntoViewIfNeeded();

@@ -485,7 +485,8 @@ on `POST /api/transfers`.
     and does not change. A bank account tracked as an investment writes **no ledger row**: each sync
     records the bank's balance as the investment's value for the balance's day (a `BANK` value entry,
     one per day), because a brokerage's balance is its market value and a price moving moves no money.
-    It is shown as *From your bank on {date}. This is what it's worth; no money moved.* If the account
+    It is shown as *Your bank's latest figure is from {date}*, with when the bank was last reached on
+    a line of its own (rule 33b); the Banks page keeps the note that recording it moves no money. If the account
     carries a `holdings` list (SimpleFIN Bridge; unverified), positions are filled from it as
     [assets.md](assets.md#the-bank-simplefin) says; anything in it that cannot be read is ignored, and
     it never fails a sync. Only this applies automatically, and only to investment links.
@@ -512,6 +513,26 @@ on `POST /api/transfers`.
     they already do. A household's own Confirm balance is replaced by the next sync's figure.
 
 ### When it fails
+
+33b. **Every figure from the bank says when it is from, and when Budget Owl last checked** (#174).
+    Two facts, a line each, on both clients, in the viewer's own time: *"Your bank's latest figure
+    is from Dec 24"* (the bank's own date for the balance or value) and *"Checked with your bank
+    today at 3:12 PM"* (the connection's last successful sync). The first is left out when it is the
+    day of the check. A check that is failing says so in place of the second: *"Couldn't reach your
+    bank since Dec 23. See Bank connections."* Failing means the connection is stopped
+    (`SUSPENDED`, `KEY_UNAVAILABLE`, `NEEDS_RECONNECT`), its last try came after its last success,
+    or its last success is over 13 hours old (two scheduled checks missed); `BankCheck` in
+    `common` is the one place that decides. It applies to an account's bank line (and so a card's
+    page) and to a bank-valued investment. A linked loan's debt keeps its *Updated from your bank on
+    {date}* line for now. The Banks page shows the last check the same way and, on its own line,
+    *"Next check about 9:15 PM"* (`nextCheckAt`): six hours after the connection's last try, or when
+    SimpleFIN's own wait ends, never before now; the schedule looks every 10 minutes, hence
+    *about*. No line when the schedule will not try: no links, a stopped connection, no key, or the
+    switch off. An older server sends none of the new fields and the clients show the bank's date
+    alone.
+33c. **By-hand accounts say so** (#174). Once any account is linked, each active account that is
+    not says *"Not connected to your bank. Add its transactions yourself."* on its row, on both
+    clients. A household with no link sees no such line.
 
 33. A connection shows one state and its last successful sync:
 
@@ -677,6 +698,7 @@ DELETE /api/bank-connections/{id}                     -> 204
 Connection = {id, status, suspendReason: OWNER_LOST_ROLE|RESTORED|null, mine, lastSyncAt,
               lastSuccessAt, messages: [string], openQuestions, links: [Link],
               syncNowAllowedAt, syncNowBlockedReason,
+              nextCheckAt,                                  // #174, rule 33b; null: none scheduled
               investments: [InvestmentLink]}               // #99, rule 32a
 InvestmentLink = {id, assetId, assetName, bankName, bankAccountName, createdAsset,
               flag: MISSING|CURRENCY_MISMATCH|NEGATIVE_BALANCE|null, bankValue, currency, valueAsOf,
@@ -725,7 +747,9 @@ GET /api/admin/bank-connections/events -> page of
   {id, householdId, connectionId, actorUserId, event, occurredAt, written, skipped, held, rejected}
 
 AccountResponse.bank (only when linked) = {balance, asOf, asOfDate, ledgerBalance,
-  difference (bank minus ours), openQuestions, lastSyncedAt}
+  difference (bank minus ours), openQuestions, lastSyncedAt,
+  checkFailing}                                             // #174, rule 33b
+AssetResponse.bankCheck (a bank-valued investment; null otherwise) = {checkedAt, failing}  // #174
 GET /api/accounts/{id}/bank-gap -> {currency, bankBalance, asOf, asOfDate, ledgerBalance,
   difference, openQuestions,
   notAtBank: Group,             // on or before asOfDate: ours only
@@ -772,7 +796,7 @@ Web and phone ship every screen, with existing components and tokens.
 - **Link accounts:** one card per bank account with the three choices and the sync-from date.
 - **"Same one?":** each held row beside the entry it resembles, with the answers. Also in the
   check-in.
-- **Account page:** "Synced" note with last sync time, and the balance-difference prompt (rule 32):
+- **Account page:** the bank's date and the last check (rule 33b), and the balance-difference prompt (rule 32):
   one line, *Bank says … · Budget Owl says …*, that opens the reasons (rule 32b).
 
 ### As built on the web
@@ -841,7 +865,8 @@ Web and phone ship every screen, with existing components and tokens.
   bank connections) lists nothing. Link accounts and the setup token open as full-screen sheets.
 - The last sync, the difference and, under the opened reasons, **Use the bank's balance** (opens
   Correct balance filled with the bank's figure and date) sit under the account's row in Accounts,
-  and on a card's page. When the two agree only *Synced …* shows. Synced ledger rows say *Synced*.
+  and on a card's page. When the two agree only the lines of rule 33b show. Synced ledger rows say
+  *Synced*.
 - "Same one?" is on Bank connections and in the check-in: under *Needs you* in step 1, or its own
   card when the server sends no step 1. **Skip** asks first.
 - The words are the web's `bank.` keys; the phone adds a few of its own.

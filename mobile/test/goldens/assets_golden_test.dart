@@ -168,8 +168,10 @@ final List<Scenario> scenarios = [
     await _openAssets(tester);
     await tapVisible(tester, find.widgetWithText(Tab, 'Property'));
     await tapVisible(tester, find.bySemanticsLabel('Edit Maple Street house'));
-    await scrollTo(tester, 'Follow house prices in your area');
-    await tapVisible(tester, find.text('Follow house prices in your area'));
+    // The row behind says it too (#173): the box is the sheet's.
+    final box = find.widgetWithText(CheckboxListTile, 'Follow house prices in your area');
+    await revealIn(tester, box);
+    await tapVisible(tester, box);
     await scrollTo(tester, 'Place');
     await tapVisible(tester, find.text('Choose one'));
     await tapVisible(tester, find.text('Ohio').last);

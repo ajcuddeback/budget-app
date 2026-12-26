@@ -2690,6 +2690,12 @@ abstract class AppLocalizations {
   /// **'House price index'**
   String get assets_index_legend;
 
+  /// Web en.json "assets.index.noAddress".
+  ///
+  /// In en, this message translates to:
+  /// **'Uses your state or city’s prices. Your address isn’t needed or sent.'**
+  String get assets_index_noAddress;
+
   /// Web en.json "assets.index.notYet".
   ///
   /// In en, this message translates to:
@@ -2941,12 +2947,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Closing prices come from {host}, as your administrator allowed.'**
   String assets_invest_feedOn(String host);
-
-  /// Web en.json "assets.invest.fromBank".
-  ///
-  /// In en, this message translates to:
-  /// **'From your bank on {date}. This is what it’s worth; no money moved.'**
-  String assets_invest_fromBank(String date);
 
   /// Web en.json "assets.invest.fromHoldings".
   ///
@@ -3896,6 +3896,12 @@ abstract class AppLocalizations {
   /// **'Used'**
   String get assets_vehicle_condition_used;
 
+  /// Web en.json "assets.vehicle.detailsLink".
+  ///
+  /// In en, this message translates to:
+  /// **'Edit car details: VIN, price paid, estimate'**
+  String get assets_vehicle_detailsLink;
+
   /// Web en.json "assets.vehicle.edit".
   ///
   /// In en, this message translates to:
@@ -4058,6 +4064,12 @@ abstract class AppLocalizations {
   /// **'Not estimated. Its value is what you enter.'**
   String get assets_vehicle_notEstimated;
 
+  /// Web en.json "assets.vehicle.prompt".
+  ///
+  /// In en, this message translates to:
+  /// **'Estimate its value from what you paid'**
+  String get assets_vehicle_prompt;
+
   /// Web en.json "assets.vehicle.save".
   ///
   /// In en, this message translates to:
@@ -4195,6 +4207,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Back to bank connections'**
   String get bank_back;
+
+  /// Web en.json "bank.byHand".
+  ///
+  /// In en, this message translates to:
+  /// **'Not connected to your bank. Add its transactions yourself.'**
+  String get bank_byHand;
+
+  /// Web en.json "bank.check.failing".
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t reach your bank since {date}. See Bank connections.'**
+  String bank_check_failing(String date);
+
+  /// Web en.json "bank.check.failingNever".
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t reach your bank yet. See Bank connections.'**
+  String get bank_check_failingNever;
+
+  /// Web en.json "bank.check.figure".
+  ///
+  /// In en, this message translates to:
+  /// **'Your bank\'s latest figure is from {date}'**
+  String bank_check_figure(String date);
+
+  /// Web en.json "bank.check.never".
+  ///
+  /// In en, this message translates to:
+  /// **'Not checked with your bank yet'**
+  String get bank_check_never;
+
+  /// Web en.json "bank.check.on".
+  ///
+  /// In en, this message translates to:
+  /// **'Checked with your bank on {date} at {time}'**
+  String bank_check_on(String date, String time);
+
+  /// Web en.json "bank.check.today".
+  ///
+  /// In en, this message translates to:
+  /// **'Checked with your bank today at {time}'**
+  String bank_check_today(String time);
 
   /// Web en.json "bank.connect".
   ///
@@ -4652,12 +4706,6 @@ abstract class AppLocalizations {
   /// **'Last attempt failed.'**
   String get bank_lastFailure_unknown;
 
-  /// Web en.json "bank.lastSynced".
-  ///
-  /// In en, this message translates to:
-  /// **'Last synced {whenValue}'**
-  String bank_lastSynced(String whenValue);
-
   /// Web en.json "bank.lede".
   ///
   /// In en, this message translates to:
@@ -5048,6 +5096,18 @@ abstract class AppLocalizations {
   /// **'Not synced yet'**
   String get bank_neverSynced;
 
+  /// Web en.json "bank.next.on".
+  ///
+  /// In en, this message translates to:
+  /// **'Next check about {date} at {time}'**
+  String bank_next_on(String date, String time);
+
+  /// Web en.json "bank.next.today".
+  ///
+  /// In en, this message translates to:
+  /// **'Next check about {time}'**
+  String bank_next_today(String time);
+
   /// Web en.json "bank.noLinks".
   ///
   /// In en, this message translates to:
@@ -5114,23 +5174,11 @@ abstract class AppLocalizations {
   /// **'Use the bank\'s balance'**
   String get bank_note_correct;
 
-  /// Web en.json "bank.note.neverSynced".
-  ///
-  /// In en, this message translates to:
-  /// **'Not synced yet'**
-  String get bank_note_neverSynced;
-
   /// Web en.json "bank.note.questions".
   ///
   /// In en, this message translates to:
   /// **'Bank transactions need an answer'**
   String get bank_note_questions;
-
-  /// Web en.json "bank.note.synced".
-  ///
-  /// In en, this message translates to:
-  /// **'Synced {whenValue}'**
-  String bank_note_synced(String whenValue);
 
   /// Web en.json "bank.notice.accept".
   ///
@@ -11353,6 +11401,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Gone by {own} on its own payment · {plan} in your plan (roll-over from {from})'**
   String debt_bothDatesRollOver(String own, String plan, String from);
+
+  /// Web en.json "debt.byHand".
+  ///
+  /// In en, this message translates to:
+  /// **'Kept by you, not your bank. Log each payment, or mark its bill paid.'**
+  String get debt_byHand;
+
+  /// Web en.json "debt.byHand.estimate".
+  ///
+  /// In en, this message translates to:
+  /// **'An estimate, kept by you. Confirm it from a statement to keep it current.'**
+  String get debt_byHand_estimate;
 
   /// Web en.json "debt.card.debtFree".
   ///

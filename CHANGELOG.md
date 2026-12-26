@@ -11,6 +11,12 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 
 ## [Unreleased]
 
+- Homes and cars on Assets now show a one-line way in to their value estimate, and a home's form says your address is never needed or sent. (#173)
+- A car's VIN, price paid and estimate can now be reached from Edit on the Assets list too. (#173)
+- A balance or value from your bank now says, on separate lines, which day the bank's figure is from and when Budget Owl last checked with your bank. (#174)
+- If Budget Owl can't reach your bank, every figure from it now says so plainly, and Bank connections shows when the next automatic check is. (#174)
+- Accounts and debts that aren't connected to your bank now say they are kept by you, and what keeps them current. (#174)
+
 ## [0.8.0] - 2026-12-25
 
 ### What's new

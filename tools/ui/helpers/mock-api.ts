@@ -913,7 +913,8 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
       ? DEMO_DEBT_SPLIT_ANSWERED
       : (DEMO_DEBT_DETAIL[id as keyof typeof DEMO_DEBT_DETAIL] ??
         DEMO_DEBT_STATE_DETAIL[id as keyof typeof DEMO_DEBT_STATE_DETAIL])) as
-      { debt: Record<string, unknown> } | undefined;
+      | { debt: Record<string, unknown> }
+      | undefined;
   /** A bill as the list reads it: today's row in force, and the next change already scheduled. */
   const billAsOfToday = <T extends { id: string }>(bill: T): T => {
     const rows = billTerms.get(bill.id);
@@ -4636,6 +4637,8 @@ function investmentAnswer(answer: unknown, bank: boolean): any {
       valueAsOf: '2026-08-19',
       unpricedPositions: null,
       bankLinked: true,
+      // Checked today; the brokerage's latest figure is yesterday's close (#174).
+      bankCheck: { checkedAt: '2026-08-20T10:12:00Z', failing: false },
     };
   }
   if (Array.isArray(copy['positions'])) {

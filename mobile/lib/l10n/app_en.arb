@@ -2310,6 +2310,10 @@
   "@assets_index_legend": {
     "description": "Web en.json \"assets.index.legend\"."
   },
+  "assets_index_noAddress": "Uses your state or city’s prices. Your address isn’t needed or sent.",
+  "@assets_index_noAddress": {
+    "description": "Web en.json \"assets.index.noAddress\"."
+  },
   "assets_index_notYet": "Your server hasn’t downloaded the index yet. Try again in a few minutes.",
   "@assets_index_notYet": {
     "description": "Web en.json \"assets.index.notYet\"."
@@ -2554,15 +2558,6 @@
     "description": "Web en.json \"assets.invest.feedOn\".",
     "placeholders": {
       "host": {
-        "type": "String"
-      }
-    }
-  },
-  "assets_invest_fromBank": "From your bank on {date}. This is what it’s worth; no money moved.",
-  "@assets_invest_fromBank": {
-    "description": "Web en.json \"assets.invest.fromBank\".",
-    "placeholders": {
-      "date": {
         "type": "String"
       }
     }
@@ -3470,6 +3465,10 @@
   "@assets_vehicle_condition_used": {
     "description": "Web en.json \"assets.vehicle.condition.used\"."
   },
+  "assets_vehicle_detailsLink": "Edit car details: VIN, price paid, estimate",
+  "@assets_vehicle_detailsLink": {
+    "description": "Web en.json \"assets.vehicle.detailsLink\"."
+  },
   "assets_vehicle_edit": "Edit details",
   "@assets_vehicle_edit": {
     "description": "Web en.json \"assets.vehicle.edit\"."
@@ -3588,6 +3587,10 @@
   "@assets_vehicle_notEstimated": {
     "description": "Web en.json \"assets.vehicle.notEstimated\"."
   },
+  "assets_vehicle_prompt": "Estimate its value from what you paid",
+  "@assets_vehicle_prompt": {
+    "description": "Web en.json \"assets.vehicle.prompt\"."
+  },
   "assets_vehicle_save": "Save details",
   "@assets_vehicle_save": {
     "description": "Web en.json \"assets.vehicle.save\"."
@@ -3694,6 +3697,57 @@
   "bank_back": "Back to bank connections",
   "@bank_back": {
     "description": "Web en.json \"bank.back\"."
+  },
+  "bank_byHand": "Not connected to your bank. Add its transactions yourself.",
+  "@bank_byHand": {
+    "description": "Web en.json \"bank.byHand\"."
+  },
+  "bank_check_failing": "Couldn't reach your bank since {date}. See Bank connections.",
+  "@bank_check_failing": {
+    "description": "Web en.json \"bank.check.failing\".",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "bank_check_failingNever": "Couldn't reach your bank yet. See Bank connections.",
+  "@bank_check_failingNever": {
+    "description": "Web en.json \"bank.check.failingNever\"."
+  },
+  "bank_check_figure": "Your bank's latest figure is from {date}",
+  "@bank_check_figure": {
+    "description": "Web en.json \"bank.check.figure\".",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "bank_check_never": "Not checked with your bank yet",
+  "@bank_check_never": {
+    "description": "Web en.json \"bank.check.never\"."
+  },
+  "bank_check_on": "Checked with your bank on {date} at {time}",
+  "@bank_check_on": {
+    "description": "Web en.json \"bank.check.on\".",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "bank_check_today": "Checked with your bank today at {time}",
+  "@bank_check_today": {
+    "description": "Web en.json \"bank.check.today\".",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
   },
   "bank_connect": "Connect",
   "@bank_connect": {
@@ -4047,15 +4101,6 @@
   "@bank_lastFailure_unknown": {
     "description": "Web en.json \"bank.lastFailure.unknown\"."
   },
-  "bank_lastSynced": "Last synced {whenValue}",
-  "@bank_lastSynced": {
-    "description": "Web en.json \"bank.lastSynced\".",
-    "placeholders": {
-      "whenValue": {
-        "type": "String"
-      }
-    }
-  },
   "bank_lede": "Bring in bank transactions automatically. Read-only.",
   "@bank_lede": {
     "description": "Web en.json \"bank.lede\"."
@@ -4371,6 +4416,27 @@
   "@bank_neverSynced": {
     "description": "Web en.json \"bank.neverSynced\"."
   },
+  "bank_next_on": "Next check about {date} at {time}",
+  "@bank_next_on": {
+    "description": "Web en.json \"bank.next.on\".",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "bank_next_today": "Next check about {time}",
+  "@bank_next_today": {
+    "description": "Web en.json \"bank.next.today\".",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "bank_noLinks": "No accounts linked yet.",
   "@bank_noLinks": {
     "description": "Web en.json \"bank.noLinks\"."
@@ -4423,22 +4489,9 @@
   "@bank_note_correct": {
     "description": "Web en.json \"bank.note.correct\"."
   },
-  "bank_note_neverSynced": "Not synced yet",
-  "@bank_note_neverSynced": {
-    "description": "Web en.json \"bank.note.neverSynced\"."
-  },
   "bank_note_questions": "Bank transactions need an answer",
   "@bank_note_questions": {
     "description": "Web en.json \"bank.note.questions\"."
-  },
-  "bank_note_synced": "Synced {whenValue}",
-  "@bank_note_synced": {
-    "description": "Web en.json \"bank.note.synced\".",
-    "placeholders": {
-      "whenValue": {
-        "type": "String"
-      }
-    }
   },
   "bank_notice_accept": "I understand",
   "@bank_notice_accept": {
@@ -10342,6 +10395,14 @@
         "type": "String"
       }
     }
+  },
+  "debt_byHand": "Kept by you, not your bank. Log each payment, or mark its bill paid.",
+  "@debt_byHand": {
+    "description": "Web en.json \"debt.byHand\"."
+  },
+  "debt_byHand_estimate": "An estimate, kept by you. Confirm it from a statement to keep it current.",
+  "@debt_byHand_estimate": {
+    "description": "Web en.json \"debt.byHand.estimate\"."
   },
   "debt_card_debtFree": "Debt-free {month}",
   "@debt_card_debtFree": {

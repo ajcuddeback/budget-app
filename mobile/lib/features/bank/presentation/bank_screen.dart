@@ -12,6 +12,7 @@ import 'package:budget_owl/core/theme/tokens.dart';
 import 'package:budget_owl/features/bank/data/bank_pairs_repository.dart';
 import 'package:budget_owl/features/bank/data/bank_repository.dart';
 import 'package:budget_owl/features/bank/domain/bank.dart';
+import 'package:budget_owl/features/bank/presentation/bank_check_text.dart';
 import 'package:budget_owl/features/bank/presentation/bank_pair_inbox.dart';
 import 'package:budget_owl/features/bank/presentation/bank_questions.dart';
 import 'package:budget_owl/features/bank/presentation/link_accounts_screen.dart';
@@ -324,19 +325,15 @@ class _BankScreenState extends ConsumerState<BankScreen> {
     final linkable =
         status.usable && c.status != BankState.suspended && c.status != BankState.keyUnavailable;
     final lastSuccess = c.lastSuccessAt;
+    final now = ref.watch(clockProvider)();
     return PlanCard(
       title: title,
       action: Tag(context.message('bank.state.${c.status.wire}'), strong: c.status != BankState.ok),
       children: [
         if (detail != null) Sentence(detail),
         if (c.lastFailure case final failure?) CardNote(_lastFailure(context, failure)),
-        CardNote(
-          lastSuccess == null
-              ? l.bank_neverSynced
-              : l.bank_lastSynced(
-                  agoText(l, ref.watch(clockProvider)(), lastSuccess, context.localeName),
-                ),
-        ),
+        CardNote(checkedText(context, lastSuccess, now) ?? l.bank_neverSynced),
+        if (nextCheckText(context, c.nextCheckAt, now) case final next?) CardNote(next),
         if (c.messages.isNotEmpty) ...[
           const SizedBox(height: SpaceTokens.s3),
           Text(l.bank_messages, style: text.titleSmall),
