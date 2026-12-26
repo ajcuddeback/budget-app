@@ -27,8 +27,9 @@ import org.springframework.transaction.annotation.Transactional;
  * paid down and a money-out row left checking, while the card owed the same and net worth fell by
  * the payment.
  *
- * <p>Every other payment is {@link DebtPaymentService#log}'s, unchanged: the payment alone, a row
- * already in the ledger, a debt held nowhere or at another account.
+ * <p>Every other payment is {@link DebtPaymentService#log}'s, unchanged: the payment alone, a debt
+ * held nowhere or at another account. A row already in the ledger named as the payment of a debt
+ * held at a card is refused with {@code pay-the-card} (#176 review, F3).
  *
  * <p>A card that is in the plan, or that has an older manually tracked debt Pay a card would log
  * on, is refused with {@code pay-the-card}: Pay a card is where its payment is made.
@@ -74,7 +75,14 @@ public class CardHeldDebtPayments {
                 (Boolean.TRUE.equals(requested.recordTransaction())
                                 && requested.paidFromAccountId() != null)
                         || requested.bankMatchToken() != null;
-        if (card.isEmpty() || !movesMoney || requested.transactionId() != null) {
+        if (card.isPresent() && requested.transactionId() != null) {
+            // A row already in the ledger named as this payment (#170): logged on the debt alone it
+            // would pay the debt down while the card's items and bill stay unpaid, and the row
+            // could never pair with the card's own (#176 review, F3). Pay a card, or Needs you's
+            // "Was this a payment to {card}?", records it as the card payment it is.
+            throw payTheCard();
+        }
+        if (card.isEmpty() || !movesMoney) {
             return payments.log(actorId, debtId, requested);
         }
         boolean thisDebt =

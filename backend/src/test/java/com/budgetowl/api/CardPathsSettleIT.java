@@ -198,6 +198,30 @@ class CardPathsSettleIT extends ApiTestBase {
         assertThat(accountBalance(amex.owner(), amex.checking())).isEqualByComparingTo("700");
     }
 
+    // ------------------------------------------------------------------------------- F3
+
+    @Test
+    void a_row_already_in_the_ledger_named_as_a_card_held_debts_payment_points_to_pay_a_card() {
+        Amex amex = amex();
+        UUID row =
+                createTransaction(amex.owner(), amex.checking(), DUE.toString(), "-300.00", null);
+
+        ApiResponse named =
+                amex.owner()
+                        .post(
+                                "/api/debts/" + amex.debt() + "/payments",
+                                "{\"paidDate\":\"%s\",\"amount\":\"300.00\",\"transactionId\":\"%s\"}"
+                                        .formatted(DUE, row));
+
+        assertThat(named.status()).as(named.body()).isEqualTo(400);
+        assertThat(named.body()).contains("\"reason\":\"pay-the-card\"");
+        assertThat(debtPayments(amex)).as("the debt is not paid down alone").isZero();
+        assertThat(new BigDecimal(card(amex).get("unpaidTotal").asString()))
+                .isEqualByComparingTo("300");
+        assertThat(accountBalance(amex.owner(), amex.checking())).isEqualByComparingTo("700");
+        assertThat(accountBalance(amex.owner(), amex.card())).isEqualByComparingTo("-300");
+    }
+
     // ------------------------------------------------------------------------------- L6
 
     @Test

@@ -590,7 +590,9 @@ and `CardPaymentEffects`. Undo takes back exactly that.
   on an older debt held at the same card, is `400 validation-failed`, `reason: pay-the-card`.
 - **Pointed to Pay a card (G3).** A bill's *Paid from* for a debt held at a card, the check-in's
   *Mark paid* from an account for one, the check-in surplus taken out of an account, and the debt
-  box on a row from another account (`recordDebtPayment`) are refused with `pay-the-card`
+  box on a row from another account (`recordDebtPayment`), and a row already in the ledger named as
+  the debt's payment (`transactionId`, #170's *Match to a debt*; #176 review F3) are refused with
+  `pay-the-card`
   ("This bill pays a credit card. Use Pay a card on the Transactions page."): each would move an
   account and leave the card owing the same. Following through there would change who owns the
   row (the bill, not a card payment), which Pay a card already does in one step.
