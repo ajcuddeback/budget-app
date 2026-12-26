@@ -11,40 +11,31 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 
 ## [Unreleased]
 
+## [0.8.1] - 2026-12-26
+
 ### What's new
 
-- **Count a card payment toward your planned extra.** Pay a card has a switch for it, and Budget Owl asks about a card payment it sees from your bank. (#172)
-- **Paid a loan early by hand? Budget Owl asks before counting the bank's payment as a second one.** Logging a payment also asks which due date it is for, when that is not clear. (#176)
-- **A new help page shows how to keep a mortgage or loan your bank can't sync**, from paying it out of checking to avoiding counting it twice. (#176)
-- **Budget Owl asks "Was this a payment to your card?"** when your bank shows a card payment for a card you track by hand. Say yes and the card is paid, without counting the money as spending. (#176)
-- Homes and cars on Assets now show a one-line way in to their value estimate, and a home's form says your address is never needed or sent. (#173)
-- A car's VIN, price paid and estimate can now be reached from Edit on the Assets list too. (#173)
-- A balance or value from your bank now says, on separate lines, which day the bank's figure is from and when Budget Owl last checked with your bank. (#174)
-- If Budget Owl can't reach your bank, every figure from it now says so plainly, and Bank connections shows when the next automatic check is. (#174)
-- Accounts and debts that aren't connected to your bank now say they are kept by you, and what keeps them current. (#174)
+- **Card payments count toward your planned extra.** Pay a card has a switch for it, and Budget Owl asks about a card payment it sees from your bank. (#172)
+- **Budget Owl asks when it isn't sure.** Paid a loan early by hand? It asks before counting the bank's payment as a second one, and asks which due date a payment is for. (#176)
+- **"Was this a payment to your card?"** For a card you keep by hand, say yes and the card is paid, without counting the money as spending. (#176)
+- **Keep a loan your bank can't sync.** A new help page shows how, from paying it out of checking to never counting it twice. (#176)
+- **Find a home's or car's estimate.** Assets shows a one-line way in on each, a car's details are in Edit too, and a home's form says your address is never needed or sent. (#173)
+- **See when Budget Owl last checked with your bank.** Every figure from your bank, loans included, says which day the bank's figure is from and when it last checked. (#174)
+- **If your bank can't be reached, it says so.** Every figure from it says so plainly, and Bank connections shows when the next automatic check is. (#174)
+- **Kept by you.** Accounts and debts that aren't connected to your bank say so, and what keeps them current. (#174)
 
 ### Fixed
 
-- **A loan bill marked paid for you now pays down the loan**, unless you already logged that payment yourself, even on the last day of the month before. (#176)
-- **A loan payment from your bank is never lost or counted again.** If you delete or move the payment you logged by hand, Budget Owl records the bank's payment on the loan, or asks you, and a payment you deleted stays deleted. (#176)
-- **Logging a loan payment from an account also marks its bill paid**, so paying the bill again can't take the money out twice. When the bill is due twice that month, it asks which. (#176)
-- **Fixing a payment's amount in Transactions now fixes the bill, loan, paycheck or goal it paid**, so they always agree with your account. (#176)
-- **A loan set to "Held at" a checking or savings account counts in your net worth again.** The form now offers your cards only. (#176)
-- **Logging a loan payment by hand when its bill already paid that due date asks first**, so the same payment is never counted twice. (#176)
-- **Moving money into a credit card now pays it**, like Pay a card: its purchases, the debt you track for it and its bill. (#176)
-- **Paying a card's debt from Log a payment or Pay extra now pays the card itself**, so the card's balance and your net worth stay right. (#176)
-- **A card's bill is no longer marked paid by its bank statement name**, so the card payment pairs up and its purchases are paid. (#176)
-- **Paid each month under the debt chart now includes your cards in the plan.** (#176)
-- **The weekly check-in ticks "Also record it against" your loan for you**, as Bills does. (#176)
-- **A loan's estimated balance no longer jumps up** when you log a payment after a few months without one. (#176)
-- **Marking a card's bill paid no longer offers to record it against the card's debt.** Pay a card does that, so the box only shows where it works. (#176)
-- **A loan payment you log a few days late counts as that due date's payment**, the same as your bank's payment that day, so the loan is paid down once. (#176)
-- **Answering "No, it's extra" when logging a loan payment now keeps it as extra**, so your bank's next payment still pays the loan down and you aren't asked about it. (#176)
-- **Deleting a loan payment you logged by hand no longer loses your bank's payment for that due date.** Budget Owl records the bank's payment instead, or asks. (#176)
+- **A loan your bank pays is paid down once, never twice.** A bill marked paid pays its loan down, a payment logged a few days late counts for its due date, and "No, it's extra" stays extra. (#176)
+- **A loan payment is never lost or counted again.** Logging one marks its bill paid, or asks if that date is paid already. Deleting or moving it keeps your bank's payment. (#176)
+- **Fixing a payment's amount in Transactions fixes what it paid**, the bill, loan, paycheck or goal, so they always agree with your account. (#176)
+- **Paying a card pays the card.** Money moved into a card, or paid from Log a payment or Pay extra, pays its balance, purchases and bill. A bank statement name no longer marks its bill paid. (#176)
+- **Net worth and the debt chart count everything.** A loan held at a checking or savings account counts in net worth again, and Paid each month includes your cards. (#176)
+- **Loans behave.** An estimate no longer jumps up after months with no payment, the check-in ticks "Also record it against" for you, and a card's bill no longer offers the loan box. (#176)
 
 ### Upgrading
 
-- **A loan bill your bank marks paid now pays down the loan by itself.** If you used to log that payment on the loan's page as well, stop: Budget Owl will ask before recording a second payment in the same month. (#176)
+- **A loan bill your bank marks paid now pays down the loan by itself.** If you also logged that payment on the loan's page, stop: Budget Owl asks before recording a second one. (#176)
 
 ## [0.8.0] - 2026-12-25
 
