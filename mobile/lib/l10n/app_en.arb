@@ -11986,6 +11986,14 @@
   "@debt_payment_amountHint": {
     "description": "Web en.json \"debt.payment.amountHint\"."
   },
+  "debt_payment_anotherPayment": "This is another payment",
+  "@debt_payment_anotherPayment": {
+    "description": "Web en.json \"debt.payment.anotherPayment\"."
+  },
+  "debt_payment_anotherPaymentRequired": "Tick this to record a second payment this month.",
+  "@debt_payment_anotherPaymentRequired": {
+    "description": "Web en.json \"debt.payment.anotherPaymentRequired\"."
+  },
   "debt_payment_billAnswered": "This also marks its bill paid for {date}.",
   "@debt_payment_billAnswered": {
     "description": "Web en.json \"debt.payment.billAnswered\".",
@@ -12064,6 +12072,18 @@
   "debt_payment_note": "Note",
   "@debt_payment_note": {
     "description": "Web en.json \"debt.payment.note\"."
+  },
+  "debt_payment_paidByItsBill": "Budget Owl already recorded {amount} for this debt on {date}, when its bill was paid. Record this only if you made another payment.",
+  "@debt_payment_paidByItsBill": {
+    "description": "Web en.json \"debt.payment.paidByItsBill\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
   },
   "debt_payment_paidDate": "Date paid",
   "@debt_payment_paidDate": {
@@ -13642,6 +13662,10 @@
   "error_current_password_incorrect": "The current password is not right.",
   "@error_current_password_incorrect": {
     "description": "Web en.json \"error.current-password-incorrect\"."
+  },
+  "error_debt_already_paid_this_month": "This debt's bill already recorded a payment this month. Record it again only if you made another payment.",
+  "@error_debt_already_paid_this_month": {
+    "description": "Web en.json \"error.debt-already-paid-this-month\"."
   },
   "error_debt_balance_from_account": "A card's balance comes from its transactions. Pay or log interest on the card's page.",
   "@error_debt_balance_from_account": {

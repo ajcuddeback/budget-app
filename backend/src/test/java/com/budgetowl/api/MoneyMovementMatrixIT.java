@@ -76,6 +76,7 @@ class MoneyMovementMatrixIT extends ApiTestBase {
         action.prepare().run(world);
         Map<Consumer, Map<String, String>> before = snapshot();
 
+        Map<Consumer, Map<String, String>> identitiesBefore = identities();
         Undo undo = action.perform().run(world);
         Map<Consumer, Map<String, String>> after = snapshot();
 
@@ -100,6 +101,63 @@ class MoneyMovementMatrixIT extends ApiTestBase {
             }
         }
         assertThat(left).as("what undo left behind: " + action).isEmpty();
+        // Finer than the figures (#176 review, L8): undo puts back the very payments and bill
+        // dates there were, not others that happen to add up the same.
+        Map<Consumer, Map<String, String>> identitiesUndone = identities();
+        List<String> replaced = new ArrayList<>();
+        for (Consumer consumer : identitiesBefore.keySet()) {
+            if (!action.undoLeaves().containsKey(consumer)
+                    && !action.undoRebuilds().containsKey(consumer)
+                    && !identitiesBefore.get(consumer).equals(identitiesUndone.get(consumer))) {
+                replaced.add(
+                        consumer
+                                + ": "
+                                + identitiesBefore.get(consumer)
+                                + " -> "
+                                + identitiesUndone.get(consumer));
+            }
+        }
+        assertThat(replaced).as("what undo replaced: " + action).isEmpty();
+    }
+
+    /**
+     * Who is who, for undo only: each debt's payments by id, and each bill date of the month with
+     * its status, paid date and paying row. Not part of the table, whose figures say what moved.
+     */
+    private Map<Consumer, Map<String, String>> identities() {
+        Map<Consumer, Map<String, String>> found = new EnumMap<>(Consumer.class);
+        Map<String, String> payments = new TreeMap<>();
+        for (Map<String, Object> row :
+                jdbc.queryForList(
+                        """
+                        SELECT d.name, string_agg(p.id::text, ',' ORDER BY p.id) AS ids
+                          FROM debt_payments p JOIN debts d ON d.id = p.debt_id
+                         WHERE p.household_id = ?
+                         GROUP BY d.name
+                        """,
+                        world.householdId())) {
+            payments.put((String) row.get("name"), (String) row.get("ids"));
+        }
+        found.put(Consumer.DEBT, payments);
+        Map<String, String> dates = new TreeMap<>();
+        for (Map<String, Object> row :
+                jdbc.queryForList(
+                        """
+                        SELECT b.name, o.due_date, o.status, o.paid_date, o.transaction_id
+                          FROM bill_occurrences o JOIN bills b ON b.id = o.bill_id
+                         WHERE o.household_id = ? AND o.status <> 'DUE'
+                        """,
+                        world.householdId())) {
+            dates.put(
+                    row.get("name") + " " + row.get("due_date"),
+                    row.get("status")
+                            + " "
+                            + row.get("paid_date")
+                            + " "
+                            + row.get("transaction_id"));
+        }
+        found.put(Consumer.BILL, dates);
+        return found;
     }
 
     // ------------------------------------------------------------------------------ consumers
@@ -109,8 +167,13 @@ class MoneyMovementMatrixIT extends ApiTestBase {
         history.runDueWork();
         ApiClient owner = world.owner();
         Map<Consumer, Map<String, String>> seen = new EnumMap<>(Consumer.class);
-        seen.put(
-                Consumer.ACCOUNT, list(get(owner, "/api/accounts"), "/content", "name", "balance"));
+        Map<String, String> accounts =
+                list(get(owner, "/api/accounts"), "/content", "name", "balance");
+        // What the card still owes on its purchases (#176, G2): a card payment pays them.
+        accounts.put(
+                "Visa.unpaidTotal",
+                text(get(owner, "/api/accounts/" + world.id("Visa") + "/card").get("unpaidTotal")));
+        seen.put(Consumer.ACCOUNT, accounts);
         Map<String, String> debts = new TreeMap<>();
         JsonNode debtList = get(owner, "/api/debts");
         debts.putAll(list(debtList, "/debts", "name", "balance"));
@@ -293,6 +356,11 @@ class MoneyMovementMatrixIT extends ApiTestBase {
 
         Rich(Household household) {
             this.household = household;
+        }
+
+        UUID householdId() {
+            return jdbc.queryForObject(
+                    "SELECT household_id FROM accounts WHERE id = ?", UUID.class, id("Checking"));
         }
 
         void build() {

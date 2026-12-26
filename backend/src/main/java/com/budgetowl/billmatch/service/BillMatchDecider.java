@@ -157,6 +157,8 @@ public class BillMatchDecider {
         for (UUID billId : named) {
             bills.findByIdAndHouseholdId(billId, householdId)
                     .filter(Bill::isActive)
+                    // A card's bill is marked by the card payment, never by name (#176, G4).
+                    .filter(bill -> !automatic.paysACard(householdId, bill.id()))
                     .ifPresent(
                             bill ->
                                     matched.add(

@@ -27,10 +27,10 @@ and every plan item can show what fulfilled it.
 4. **Nothing files itself unless it is certain.** A person chooses every link the app could get
    wrong. Where the evidence is certain (a statement name in range, a charge rule), Budget Owl
    files it, says so on Home with an Undo, and asks one plain question in Needs you otherwise
-   (ADR-0083, ADR-0084).
+   (ADR-0083, ADR-0086).
 5. **"Not from an account" stays valid everywhere.** Cash, gifts, and households that don't track
    accounts keep today's behaviour: the plan item is recorded with no transaction.
-6. **Money that moves, everything follows (#176, ADR-0084).** Whatever a movement pays — a bill, a
+6. **Money that moves, everything follows (#176, ADR-0086).** Whatever a movement pays — a bill, a
    debt, a paycheck, a goal — moves with it, whichever side it was recorded or edited from, and
    undo takes back exactly what was recorded. `MoneyMovementMatrixIT` states, for every way money
    moves, what each of the fourteen places that show money must see.
@@ -569,6 +569,40 @@ no rate is invented, as for **Pay from**); `409 account-archived`.
 
 Nothing changes until someone pays a card. Older phones keep using **Pay from**, which now also
 updates the plan and the bill; the response only gains fields. Server first.
+
+### Every way money reaches a card settles it (#176 phase 2, 0.8.1)
+
+One rule, whichever screen moved the money: money arriving on a card from an account that is not
+a card, in the card's currency, pays the card's unpaid items oldest first, logs the payment on the
+manually tracked debt held at the card, and marks the card's bill, through `CardPaymentSettlement`
+and `CardPaymentEffects`. Undo takes back exactly that.
+
+- **Move money (G2).** `POST /api/transfers` into a card goes through `PairingService.moveMoney`:
+  the card's row lock first, then the transfer, then the settlement (cards, debts, planned extras,
+  bills). Pay a card, Pay from and an import settle in their own paths and never come through it,
+  so nothing settles twice. The sheet's *A card payment settles purchases already counted as
+  spending* is now true. Deleting the transfer is its undo.
+- **A payment on a debt held at a card (G3).** *Log a payment* and *Pay extra* with *Take it out
+  of* an account, or with the bank's row, are recorded as Pay a card records them
+  (`CardHeldDebtPayments`): a transfer from that account into the card, which logs this debt's
+  payment, pays the items and marks the bill. A planned extra the sheet counts goes with it. The
+  payment alone (no account) is unchanged. A card that is in the plan, or whose Pay a card would log
+  on an older debt held at the same card, is `400 validation-failed`, `reason: pay-the-card`.
+- **Pointed to Pay a card (G3).** A bill's *Paid from* for a debt held at a card, the check-in's
+  *Mark paid* from an account for one, the check-in surplus taken out of an account, and the debt
+  box on a row from another account (`recordDebtPayment`) are refused with `pay-the-card`
+  ("This bill pays a credit card. Use Pay a card on the Transactions page."): each would move an
+  account and leave the card owing the same. Following through there would change who owns the
+  row (the bill, not a card payment), which Pay a card already does in one step.
+- **The bank side is the card's (G4).** A bill whose debt is a card's (in the plan, or kept by
+  hand and held at a card) is never marked by a statement name or a charge rule: the card payment
+  marks it when the two sides pair. **After a sync the automations run in a declared order:
+  pairing first, then the bill matcher** (`BankRowsWritten.pairingFollows`,
+  `BankSyncService`, `BillAutoMark.afterPairing`). A "New one" answer has no pairing to wait for and
+  is decided at once, as before.
+- **Paid each month (G10).** Under the debt chart a card in the plan counts what transfers into
+  it, by month, the plan's own rule for "paid this month"; its "of which planned extra" counts the
+  parts recorded in `card_payment_extras` (#172).
 
 ### A card payment toward a planned extra (#172, 0.8.1)
 

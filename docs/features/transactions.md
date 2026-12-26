@@ -48,7 +48,7 @@ derived from it, envelopes draw down against it, bills match to it, and reportin
    appearing in the list it was recorded against is the bug that would cause.
 7. **The account cannot be changed by an edit.** It changes two balances and, when currencies
    differ, the meaning of the amount. `TransactionChanges` cannot express it.
-7a. **What a row paid follows its edit (#176, ADR-0084).** An edit of the amount or date is
+7a. **What a row paid follows its edit (#176, ADR-0086).** An edit of the amount or date is
    published to whatever the row pays (`LedgerRowChange.Amended`), as an envelope entry and an
    investment move already followed it: the bill date it pays takes its amount (and its date, when
    the date was the row's), the debt payment it recorded or was logged with takes its amount and

@@ -34,7 +34,8 @@ import org.springframework.transaction.annotation.Transactional;
  * it, and whether they logged the debt payment then is theirs to say.
  *
  * <p><b>Locks:</b> the caller holds the row; the debt is taken here before the bill, the order
- * every attach uses (rows, then debts, then bills).
+ * every attach uses (rows, then debts, then bills). Whether the debt is paid down is decided again
+ * once its lock is held, so a payment a person logs on it at the same moment is never doubled.
  */
 @Component
 public class AutomaticBillPayment {
@@ -52,6 +53,19 @@ public class AutomaticBillPayment {
         this.debts = debts;
         this.debtPayments = debtPayments;
         this.clock = clock;
+    }
+
+    /**
+     * Whether the bill pays a card's debt (#176, G4): the debt of a card in the plan, or a debt
+     * kept by hand held at a card. Such a bill is never marked by a statement name or a charge
+     * rule: the card payment marks it when the bank side pairs with the card's row ({@code
+     * CardPaymentEffects}), and claiming the bank side first would leave the card unpaid.
+     */
+    @Transactional(readOnly = true)
+    public boolean paysACard(UUID householdId, UUID billId) {
+        return debts.linkedTo(householdId, billId)
+                .filter(debt -> debt.isBalanceFromAccount() || debts.heldAtACard(householdId, debt))
+                .isPresent();
     }
 
     /**
@@ -74,6 +88,14 @@ public class AutomaticBillPayment {
                         .orElse(null);
         if (debt != null) {
             debtPayments.lockInOrder(actorId, List.of(debt.id()));
+            // Decided again under the debt's lock (#176 review, M2): a person logging the month's
+            // payment on the debt at this moment has committed, and is seen here, or waits.
+            UUID locked = debt.id();
+            debt =
+                    debts.paidAutomatically(
+                                    household.id(), billId, dueDate, household.baseCurrency())
+                            .filter(again -> again.id().equals(locked))
+                            .orElse(null);
         }
         Optional<BillService.AutoAttached> attached =
                 bills.autoAttached(actorId, billId, dueDate, charge, paidOn, transactionId);

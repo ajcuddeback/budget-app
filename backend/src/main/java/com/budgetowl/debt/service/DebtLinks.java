@@ -121,6 +121,20 @@ public class DebtLinks {
     }
 
     /**
+     * Holds the card a ledger row is on, when it is on one (#176 review, L1): an edit or a delete
+     * of the row takes it before the debts that follow the row, the order Log a payment and every
+     * card path use (cards and accounts, then debts). Unlocked rows, and rows on any other account,
+     * take nothing here.
+     */
+    public void holdCardOf(UUID transactionId, UUID householdId) {
+        transactions
+                .findByIdAndHouseholdId(transactionId, householdId)
+                .flatMap(row -> accounts.findByIdAndHouseholdId(row.accountId(), householdId))
+                .filter(Account::isCard)
+                .ifPresent(card -> lockAccount(card.id(), householdId));
+    }
+
+    /**
      * Takes a transaction's row lock for the rest of the database transaction, when it is this
      * household's; one that is not is answered where it is used. Called before the debt's lock, as
      * attaching a charge to a bill takes the transaction first (the lock order in

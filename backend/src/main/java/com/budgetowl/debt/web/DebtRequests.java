@@ -505,6 +505,10 @@ public final class DebtRequests {
      * @param billDueDate optional (#176): which of the debt's bill dates this payment answers, when
      *     the preview's {@code billDatesDue} offers more than one. Absent: the one date due in the
      *     payment's month is answered, and none when there are two
+     * @param confirmSecondPayment optional (#176 review, M1): {@code true} once the person has said
+     *     this is another payment, after the preview's {@code paidByItsBill} told them the debt's
+     *     bill already recorded one that month. Absent, such a payment is {@code 409
+     *     debt-already-paid-this-month}, which is the safe answer for an older client
      */
     public record LogPaymentRequest(
             @NotNull LocalDate paidDate,
@@ -518,7 +522,8 @@ public final class DebtRequests {
             Boolean recordTransaction,
             @Size(max = 200) String bankMatchToken,
             Boolean bankRowsDeclined,
-            LocalDate billDueDate) {
+            LocalDate billDueDate,
+            Boolean confirmSecondPayment) {
 
         /** Redacted — the amount is a payment somebody made. */
         @Override

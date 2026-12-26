@@ -208,6 +208,46 @@ public class PlanLinkService implements OwnedChargeDeletion {
             boolean rememberRule,
             boolean recordDebtPayment,
             PlannedExtraPart extra) {
+        return attachBill(
+                actorId,
+                transactionId,
+                billId,
+                dueDate,
+                rememberRule,
+                recordDebtPayment ? Recording.ALWAYS : Recording.NEVER,
+                extra);
+    }
+
+    /**
+     * Needs you's <i>Mark paid</i> on an in-range row (#176): the attach, paying down the debt
+     * behind the bill only when {@link #paysDebtAutomatically} holds, <b>decided under the debt's
+     * lock</b> (#176 review, M2), so a payment a person logs on the debt at the same moment is seen
+     * and the debt is paid down once.
+     */
+    @Transactional
+    public Attached attachToBillPayingWhenCertain(
+            UUID actorId, UUID transactionId, UUID billId, LocalDate dueDate) {
+        return attachBill(
+                actorId, transactionId, billId, dueDate, false, Recording.WHEN_CERTAIN, null);
+    }
+
+    /** Whether an attach records a payment on the debt behind the bill. */
+    private enum Recording {
+        NEVER,
+        ALWAYS,
+        /** Only when {@link PlanLinkDebts#paidAutomatically} holds under the debt's lock. */
+        WHEN_CERTAIN
+    }
+
+    private Attached attachBill(
+            UUID actorId,
+            UUID transactionId,
+            UUID billId,
+            LocalDate dueDate,
+            boolean rememberRule,
+            Recording recording,
+            PlannedExtraPart extra) {
+        boolean recordDebtPayment = recording == Recording.ALWAYS;
         if (extra != null && !recordDebtPayment) {
             throw new IllegalArgumentException("a planned extra part needs a debt payment");
         }
@@ -233,6 +273,20 @@ public class PlanLinkService implements OwnedChargeDeletion {
                                                     ErrorCode.VALIDATION_FAILED,
                                                     "only a debt's bill records a payment",
                                                     Map.of("field", "recordDebtPayment")));
+            if (debts.heldAtACard(household.id(), debt)) {
+                // The row left an account, but the card it paid did not move (#176, G3): Pay a
+                // card is what pays this debt, and marks this bill.
+                throw new InvalidRequestException(
+                        ErrorCode.VALIDATION_FAILED,
+                        "this debt is paid by paying the card",
+                        Map.of("field", "recordDebtPayment", "reason", "pay-the-card"));
+            }
+        }
+        if (recording == Recording.WHEN_CERTAIN) {
+            debt =
+                    debts.paidAutomatically(
+                                    household.id(), billId, dueDate, household.baseCurrency())
+                            .orElse(null);
         }
         Money charge = Money.of(transaction.amount().negate(), household.baseCurrency());
         if (debt != null) {
@@ -244,6 +298,15 @@ public class PlanLinkService implements OwnedChargeDeletion {
             if (extra != null) {
                 debtPayments.lockPlannedExtraBeforeBills(actorId, extra.plannedExtraId());
             }
+        }
+        if (debt != null && recording == Recording.WHEN_CERTAIN) {
+            // Decided again now the debt is held: what was certain a moment ago may not be.
+            UUID locked = debt.id();
+            debt =
+                    debts.paidAutomatically(
+                                    household.id(), billId, dueDate, household.baseCurrency())
+                            .filter(again -> again.id().equals(locked))
+                            .orElse(null);
         }
 
         BillService.LinkedOccurrence linked =

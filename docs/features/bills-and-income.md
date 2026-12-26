@@ -921,7 +921,7 @@ Then the row is **linked** as that date's payment through the hand attach (`atta
 not recorded (ADR-0045), so no second row is written and no balance moves; the occurrence is `PAID`
 at the row's amount and date with `statusSource AUTO_MATCHED`.
 
-**The debt behind the bill moves too (#176, ADR-0084).** This reverses 0.8.0's "a debt payment is
+**The debt behind the bill moves too (#176, ADR-0086).** This reverses 0.8.0's "a debt payment is
 never recorded by it". When the bill pays a debt Budget Owl can be sure about, the mark also logs
 the payment on that debt, exactly as *Mark paid*'s ticked box does: linked to the occurrence and
 naming the row, writing no transaction. Sure means all of: the debt is an installment debt in the
@@ -931,7 +931,12 @@ answers that date yet; and nothing was logged on that debt, answering no bill, i
 (`existingPayment`: that may be this very payment). Otherwise only the bill is marked, as before.
 The same rule decides the charge rules' auto-attach and Needs you's *Mark paid*, through one place
 (`AutomaticBillPayment`, `PlanLinkDebts.paidAutomatically`). Undo on Home, or detaching the row,
-takes that payment back with the mark and nothing else (ADR-0045).
+takes that payment back with the mark and nothing else (ADR-0045). So does deleting the row in
+Transactions: the date returns to due and the payment goes with it. **Decided again under the debt's
+lock** (#176 review): the rule is read, the debt is locked (rows, then debts, then bills), and the
+rule is read again, so a payment a person logs on the debt at that moment is seen and the debt is
+paid down once. From then on a payment typed on the debt's page in that month asks first
+(`409 debt-already-paid-this-month`, debt-plan.md).
 
 **When it runs.** After a bank sync writes rows (`BankRowsWritten`, a new event from
 `BankRowWriter`; rule 27 is amended for this only), and after a row is typed or a file import

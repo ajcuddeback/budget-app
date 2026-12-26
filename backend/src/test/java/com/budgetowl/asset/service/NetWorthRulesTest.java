@@ -47,6 +47,28 @@ class NetWorthRulesTest {
         assertThat(counted.netWorth().amount()).isEqualByComparingTo("4700");
     }
 
+    @Test
+    void a_card_in_the_plan_whose_account_type_was_changed_is_still_counted_once() {
+        // The card's account re-typed as checking after the card was added to the plan (#176
+        // review, L5): the debt still reads its balance from that account, which carries it.
+        List<AccountItem> retyped =
+                List.of(new AccountItem(CARD, "Visa", AccountType.CHECKING, money("-300")));
+        DebtItem visa =
+                new DebtItem(
+                        UUID.randomUUID(),
+                        "Visa",
+                        DebtType.CREDIT_CARD,
+                        CARD,
+                        false,
+                        money("300"),
+                        true);
+
+        NetWorthRules.Counted counted = NetWorthRules.count(GBP, List.of(), retyped, List.of(visa));
+
+        assertThat(counted.debts().amount()).isEqualByComparingTo("0");
+        assertThat(counted.netWorth().amount()).isEqualByComparingTo("-300");
+    }
+
     private static DebtItem debt(String name, DebtType type, UUID accountId, String balance) {
         return new DebtItem(UUID.randomUUID(), name, type, accountId, false, money(balance));
     }

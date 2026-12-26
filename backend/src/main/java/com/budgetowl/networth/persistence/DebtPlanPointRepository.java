@@ -167,25 +167,45 @@ public class DebtPlanPointRepository {
      * from {@code from} to {@code to}, oldest first, months with no payment left out. A statement
      * correction is not a payment and is not counted. Joined to the debt by id <em>and</em>
      * household, and both are in the {@code WHERE}.
+     *
+     * <p><b>A card in the plan is paid by what transfers into it</b> (#176, G10): it never gets a
+     * debt payment, so its months add the transfer legs arriving on its account, the plan's own
+     * rule for "paid this month" ({@code TransactionRepository#cardLedgers}).
      */
     public List<MonthPaid> paidByMonth(
             UUID householdId, String currency, LocalDate from, LocalDate to) {
         List<MonthPaid> found = new ArrayList<>();
         jdbc.query(
-                "SELECT date_trunc('month', p.paid_date)::date AS month, sum(p.amount) AS paid"
+                "SELECT month, sum(paid) AS paid FROM ("
+                        + " SELECT date_trunc('month', p.paid_date)::date AS month, p.amount AS paid"
                         + " FROM debt_payments p"
                         + " JOIN debts d ON d.id = p.debt_id AND d.household_id = p.household_id"
                         + " WHERE p.household_id = ? AND d.household_id = ?"
                         + " AND d.archived = false AND d.currency = ?"
                         + " AND p.provenance <> 'STATEMENT_CORRECTION'"
                         + " AND p.paid_date >= ? AND p.paid_date <= ?"
-                        + " GROUP BY 1 ORDER BY 1 ASC",
+                        + " UNION ALL"
+                        + " SELECT date_trunc('month', t.date)::date AS month, t.amount AS paid"
+                        + " FROM transactions t"
+                        + " JOIN debts d ON d.account_id = t.account_id"
+                        + " AND d.household_id = t.household_id"
+                        + " WHERE t.household_id = ? AND d.household_id = ?"
+                        + " AND d.archived = false AND d.currency = ?"
+                        + " AND d.balance_from_account = true"
+                        + " AND t.amount > 0 AND t.transfer_group_id IS NOT NULL"
+                        + " AND t.date >= ? AND t.date <= ?"
+                        + ") paid GROUP BY 1 ORDER BY 1 ASC",
                 (row) -> {
                     found.add(
                             new MonthPaid(
                                     YearMonth.from(row.getObject("month", LocalDate.class)),
                                     row.getBigDecimal("paid")));
                 },
+                householdId,
+                householdId,
+                currency,
+                Date.valueOf(from),
+                Date.valueOf(to),
                 householdId,
                 householdId,
                 currency,
@@ -203,8 +223,9 @@ public class DebtPlanPointRepository {
             UUID householdId, String currency, LocalDate from, LocalDate to) {
         List<MonthPaid> found = new ArrayList<>();
         jdbc.query(
-                "SELECT date_trunc('month', p.paid_date)::date AS month,"
-                        + " sum(p.planned_extra_part) AS paid"
+                "SELECT month, sum(paid) AS paid FROM ("
+                        + " SELECT date_trunc('month', p.paid_date)::date AS month,"
+                        + " p.planned_extra_part AS paid"
                         + " FROM debt_payments p"
                         + " JOIN debts d ON d.id = p.debt_id AND d.household_id = p.household_id"
                         + " WHERE p.household_id = ? AND d.household_id = ?"
@@ -212,13 +233,30 @@ public class DebtPlanPointRepository {
                         + " AND p.provenance <> 'STATEMENT_CORRECTION'"
                         + " AND p.planned_extra_part IS NOT NULL"
                         + " AND p.paid_date >= ? AND p.paid_date <= ?"
-                        + " GROUP BY 1 ORDER BY 1 ASC",
+                        + " UNION ALL"
+                        // A card in the plan's payment counted toward the planned extra (#172):
+                        // the part on its leg, in the leg's month (#176, G10).
+                        + " SELECT date_trunc('month', t.date)::date AS month, x.part AS paid"
+                        + " FROM card_payment_extras x"
+                        + " JOIN transactions t ON t.id = x.transaction_id"
+                        + " AND t.household_id = x.household_id"
+                        + " JOIN debts d ON d.id = x.debt_id AND d.household_id = x.household_id"
+                        + " WHERE x.household_id = ? AND d.household_id = ?"
+                        + " AND d.archived = false AND d.currency = ?"
+                        + " AND d.balance_from_account = true AND x.part IS NOT NULL"
+                        + " AND t.date >= ? AND t.date <= ?"
+                        + ") parts GROUP BY 1 ORDER BY 1 ASC",
                 (row) -> {
                     found.add(
                             new MonthPaid(
                                     YearMonth.from(row.getObject("month", LocalDate.class)),
                                     row.getBigDecimal("paid")));
                 },
+                householdId,
+                householdId,
+                currency,
+                Date.valueOf(from),
+                Date.valueOf(to),
                 householdId,
                 householdId,
                 currency,

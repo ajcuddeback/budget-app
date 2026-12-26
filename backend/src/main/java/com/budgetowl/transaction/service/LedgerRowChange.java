@@ -53,6 +53,23 @@ public sealed interface LedgerRowChange {
     record Deleting(UUID householdId, UUID transactionId) implements LedgerRowChange {}
 
     /**
+     * The refusal a follower gives a row moved into the future (#176 review, M4): a bill paid, or a
+     * debt paid down, on a day that has not come anywhere on Earth is not a payment, and a debt's
+     * estimate would assume every minimum up to it.
+     *
+     * @throws InvalidRequestException {@code validation-failed} naming {@code date}, reason {@code
+     *     plan-row-future}
+     */
+    static void requireNotInTheFuture(LocalDate date, java.time.Instant now) {
+        if (date.isAfter(com.budgetowl.common.HouseholdDay.latestToday(now))) {
+            throw new InvalidRequestException(
+                    ErrorCode.VALIDATION_FAILED,
+                    "this row is a payment in the plan; it cannot be dated in the future",
+                    java.util.Map.of("field", "date", "reason", "plan-row-future"));
+        }
+    }
+
+    /**
      * The one refusal a follower gives a row that would change direction: money out that paid a
      * bill or a debt, or money in that was a paycheck or a withdrawal, stays so.
      */

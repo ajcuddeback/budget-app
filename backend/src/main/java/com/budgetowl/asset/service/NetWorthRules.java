@@ -53,9 +53,29 @@ public final class NetWorthRules {
     /**
      * @param accountId the account the debt is held at or read from, or null
      * @param paidOff the debt is settled, and counts for nothing
+     * @param balanceFromAccount the debt's balance is read from its account (a card in the plan):
+     *     that account carries it whatever its type says now (#176 review, L5)
      */
     public record DebtItem(
-            UUID id, String name, DebtType type, UUID accountId, boolean paidOff, Money balance) {}
+            UUID id,
+            String name,
+            DebtType type,
+            UUID accountId,
+            boolean paidOff,
+            Money balance,
+            boolean balanceFromAccount) {
+
+        /** A debt with a balance of its own, held at {@code accountId} or nothing. */
+        public DebtItem(
+                UUID id,
+                String name,
+                DebtType type,
+                UUID accountId,
+                boolean paidOff,
+                Money balance) {
+            this(id, name, type, accountId, paidOff, balance, false);
+        }
+    }
 
     /** The household's net worth under the rules, in its base currency. */
     public record Counted(
@@ -112,10 +132,14 @@ public final class NetWorthRules {
 
         Money accountTotal = Money.zero(base);
         Map<AccountType, Money> byAccountType = new EnumMap<>(AccountType.class);
-        // Only a card carries a debt (#176): its balance is what the debt held at it owes, so
-        // the debt is counted through it. A debt "held at" checking or savings is still owed.
+        // Only a card carries a debt held at it (#176): its balance is what the debt owes, so the
+        // debt is counted through it. A debt "held at" checking or savings is still owed. A debt
+        // that reads its balance from its account is carried by that account whatever its type
+        // says now, so changing a card's type never counts it twice (#176 review, L5).
         Set<UUID> countedCards = new HashSet<>();
+        Set<UUID> countedAccounts = new HashSet<>();
         for (AccountItem account : accounts) {
+            countedAccounts.add(account.id());
             if (account.type() == AccountType.CREDIT_CARD) {
                 countedCards.add(account.id());
             }
@@ -132,8 +156,12 @@ public final class NetWorthRules {
         Money debtTotal = Money.zero(base);
         Map<DebtType, Money> byDebtType = new EnumMap<>(DebtType.class);
         for (DebtItem debt : debts) {
-            if (debt.paidOff()
-                    || (debt.accountId() != null && countedCards.contains(debt.accountId()))) {
+            boolean carried =
+                    debt.accountId() != null
+                            && (countedCards.contains(debt.accountId())
+                                    || (debt.balanceFromAccount()
+                                            && countedAccounts.contains(debt.accountId())));
+            if (debt.paidOff() || carried) {
                 continue;
             }
             if (!debt.balance().currency().equals(base)) {

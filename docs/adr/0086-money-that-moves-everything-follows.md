@@ -1,4 +1,4 @@
-# ADR-0084: Money that moves, everything follows
+# ADR-0086: Money that moves, everything follows
 
 - **Status:** Accepted
 - **Date:** 2026-12-26
@@ -28,10 +28,13 @@ they hang off one flush hook that no path can forget.
    way money moves on one rich household and states, for each of fourteen consumers (accounts,
    debts, planned extras, bills, paychecks, goals, envelopes, Budget left, the Planner, the debt
    plan history, net worth, Reports, the check-in, Needs you), what it must show, `unchanged()`
-   included, then that undo puts every one back. `MoneyMovementCoverageTest` fails the build when a
-   `@Transactional` path that writes transactions, transfers, debt payments or bill occurrences, or
-   an automation reaching one, is not named by a row (or by the short, reasoned list of writes that
-   move no money).
+   included, then that undo puts every one back, the very payments and bill dates included.
+   `MoneyMovementCoverageTest` fails the build when a `@Transactional` entry or an automation that
+   reaches a money write, following calls across classes, is not named: by a row, by the IT that
+   states its consumers, or in the short, reasoned list of writes that move no money. The writes are
+   the ledger, transfers, debt payments and debts with their anchors, bill occurrences, paychecks
+   received, goal contributions, envelope entries, the import ledger's bulk writes, the feed move,
+   and the money entities a flush writes.
 2. **A bill marked paid automatically pays down the debt behind it when that is certain.** One rule
    decides it (`PlanLinkDebts.paidAutomatically`): an installment debt in the plan, in the base
    currency, kept by hand (not a card), a date that was due, no payment answering it, and nothing
@@ -46,8 +49,19 @@ they hang off one flush hook that no path can forget.
    month is marked paid by the payment's row; with two dates due, the person is asked which.
 5. **One default per choice, per client.** Whether the debt box starts ticked is one function on
    each client, used by every place a bill can be marked paid.
-6. **Only a card holds a debt.** New writes name a card or nothing; a debt held elsewhere before
-   keeps its account and is counted in net worth again (a read-time rule, no migration).
+6. **A debt held anywhere but a card is still owed.** Net worth counts a card's balance in place
+   of a debt held at it, and counts every other debt whatever it is held at (a read-time rule, no
+   migration). The current clients offer cards only. The API accepts any of the household's
+   accounts, because the API only grows and an older phone lists them all (security review of
+   phase 1, L4). A debt that reads its balance from its account is carried by that account whatever
+   its type says now (L5).
+7. **A debt is paid down once for one payment** (security review of phase 1, M1 to M3). Logging a
+   payment by hand in a month the debt's bill already paid it down is refused with `409
+   debt-already-paid-this-month` until the person says it is another payment
+   (`confirmSecondPayment`), and both clients say so first, from the preview's `paidByItsBill`.
+   Every automatic decision to pay a debt down is taken again under the debt's lock. A payment a
+   person logged that marked its bill (`debt_payments.marked_its_bill`, V93) is theirs: un-paying the
+   bill leaves it, and deleting it returns the bill to due.
 
 Automatic only when certain; otherwise one plain question in the one *Needs you*. Every automatic
 step is undoable, and undo removes only what it recorded (ADR-0045).

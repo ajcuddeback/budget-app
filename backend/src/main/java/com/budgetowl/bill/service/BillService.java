@@ -50,6 +50,7 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Predicate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.event.EventListener;
@@ -514,8 +515,10 @@ public class BillService {
 
     private void requireRecordablePayment(UUID householdId, UUID billId) {
         if (debts.findByHouseholdIdAndBillId(householdId, billId)
-                .filter(Debt::isBalanceFromAccount)
+                .filter(debt -> debt.isBalanceFromAccount() || heldAtACard(householdId, debt))
                 .isPresent()) {
+            // A manually tracked debt held at a card is paid by paying the card too (#176, G3):
+            // Pay a card moves the card and marks this bill; a spending row would move neither.
             // The card's ledger is the record of what it owes: Pay a card is how this bill is paid,
             // and a spending row here would count the payment a second time.
             throw new InvalidRequestException(
@@ -523,6 +526,13 @@ public class BillService {
                     "this bill is paid by paying the card",
                     Map.of("field", "paidFromAccountId", "reason", "pay-the-card"));
         }
+    }
+
+    private boolean heldAtACard(UUID householdId, Debt debt) {
+        return debt.accountId()
+                .flatMap(held -> accounts.findByIdAndHouseholdId(held, householdId))
+                .filter(com.budgetowl.account.domain.Account::isCard)
+                .isPresent();
     }
 
     /** The row id of the occurrence recorded at this date, for a debt payment that names it. */
@@ -970,9 +980,17 @@ public class BillService {
      *
      * <p>The caller holds the debt's lock; the bill is locked here (debts, then bills).
      *
-     * @param chosen the date the person said the payment answers, or null
+     * <p>A date a payment already answers is not open (#176 review, L3): after its bill was
+     * un-paid, the person's payment still names it, and answering it twice would break the one
+     * payment per occurrence rule.
+     *
+     * @param chosen the date the person said the payment answers, or null. A date in another month
+     *     than {@code month} (the bank's row moved the payment there after the person chose) is
+     *     ignored, and the month's own rule applies
+     * @param answered whether a payment already answers an occurrence, by its id
      * @return the occurrence's id when one was marked, and the dates still open otherwise
-     * @throws ConflictException {@code conflict} when {@code chosen} is not a date still due
+     * @throws InvalidRequestException {@code validation-failed} naming {@code billDueDate} when
+     *     {@code chosen} is in the month but not a date still due
      */
     @Transactional(propagation = Propagation.MANDATORY)
     public PaidByItsDebt markPaidByItsDebtsPayment(
@@ -982,7 +1000,8 @@ public class BillService {
             LocalDate chosen,
             Money actual,
             LocalDate paidOn,
-            UUID transactionId) {
+            UUID transactionId,
+            Predicate<UUID> answered) {
         Household household = memberships.requireWriteAccess(actorId).household();
         Bill bill = bills.findByIdAndHouseholdIdForUpdate(billId, household.id()).orElse(null);
         if (bill == null
@@ -990,12 +1009,14 @@ public class BillService {
                 || !actual.currency().equals(household.baseCurrency())) {
             return PaidByItsDebt.NOTHING;
         }
-        List<LocalDate> open = stillDueIn(household.id(), bill, month);
+        List<LocalDate> open = stillDueIn(household.id(), bill, month, answered);
         LocalDate date;
-        if (chosen != null) {
+        if (chosen != null && YearMonth.from(chosen).equals(month)) {
             if (!open.contains(chosen)) {
-                throw new ConflictException(
-                        ErrorCode.CONFLICT, "that bill date is not due any more");
+                throw new InvalidRequestException(
+                        ErrorCode.VALIDATION_FAILED,
+                        "that bill date is not due in the payment's month",
+                        Map.of("field", "billDueDate", "reason", "not-due"));
             }
             date = chosen;
         } else if (open.size() == 1) {
@@ -1032,21 +1053,25 @@ public class BillService {
      * its debt that month would answer ({@link #markPaidByItsDebtsPayment}). Any member.
      */
     @Transactional(readOnly = true)
-    public List<LocalDate> datesStillDue(UUID actorId, UUID billId, YearMonth month) {
+    public List<LocalDate> datesStillDue(
+            UUID actorId, UUID billId, YearMonth month, Predicate<UUID> answered) {
         UUID householdId = memberships.requireMembership(actorId).household().id();
         return bills.findByIdAndHouseholdId(billId, householdId)
                 .filter(Bill::isActive)
-                .map(bill -> stillDueIn(householdId, bill, month))
+                .map(bill -> stillDueIn(householdId, bill, month, answered))
                 .orElse(List.of());
     }
 
-    private List<LocalDate> stillDueIn(UUID householdId, Bill bill, YearMonth month) {
+    private List<LocalDate> stillDueIn(
+            UUID householdId, Bill bill, YearMonth month, Predicate<UUID> answered) {
         List<LocalDate> open = new ArrayList<>();
         for (LocalDate date : bill.datesIn(month)) {
             BillOccurrence row = occurrences.findOne(householdId, bill.id(), date).orElse(null);
             if (row == null
                     ? projects(bill, date)
-                    : row.status() == OccurrenceStatus.DUE && row.transactionId().isEmpty()) {
+                    : row.status() == OccurrenceStatus.DUE
+                            && row.transactionId().isEmpty()
+                            && !answered.test(row.id())) {
                 open.add(date);
             }
         }
@@ -1088,6 +1113,9 @@ public class BillService {
         }
         if (row.amount().signum() >= 0) {
             throw LedgerRowChange.directionKept();
+        }
+        if (!row.date().equals(amended.previousDate())) {
+            LedgerRowChange.requireNotInTheFuture(row.date(), clock.instant());
         }
         // A bill is paid in the household's currency, so the row that pays one is in it too.
         Currency currency =

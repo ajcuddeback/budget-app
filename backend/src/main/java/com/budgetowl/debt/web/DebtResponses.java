@@ -5,6 +5,7 @@ import com.budgetowl.common.Money;
 import com.budgetowl.common.PayUrls;
 import com.budgetowl.debt.service.DebtDetailView;
 import com.budgetowl.debt.service.DebtPastBalanceService;
+import com.budgetowl.debt.service.DebtPaymentService;
 import com.budgetowl.debt.service.DebtPaymentView;
 import com.budgetowl.debt.service.DebtView;
 import com.budgetowl.debt.service.DebtsView;
@@ -509,14 +510,21 @@ public final class DebtResponses {
             BigDecimal balanceAfter,
             String monthInterest,
             String interestMonth,
-            List<LocalDate> billDatesDue) {
+            List<LocalDate> billDatesDue,
+            PaidByItsBill paidByItsBill) {
 
         /**
          * @param billDatesDue the debt's bill dates still due in the payment's month (#176): one is
          *     answered by the payment when it records its row; with more than one, the client asks
          *     which and sends {@code billDueDate}. Empty for a debt with no bill
+         * @param paidByItsBill what the debt's bill already recorded in the payment's month, or
+         *     null (#176 review, M1): the client says so, and sends {@code confirmSecondPayment}
+         *     only when the person says this is another payment
          */
-        static PaymentPreviewResponse of(PaymentPreview preview, List<LocalDate> billDatesDue) {
+        static PaymentPreviewResponse of(
+                PaymentPreview preview,
+                List<LocalDate> billDatesDue,
+                DebtPaymentService.LoggedOutsideBills paidByItsBill) {
             return new PaymentPreviewResponse(
                     preview.interest().currency().getCurrencyCode(),
                     plainAmount(preview.interest()),
@@ -525,13 +533,29 @@ public final class DebtResponses {
                     plainAmount(preview.balanceAfter()),
                     preview.monthInterest().name(),
                     month(preview.interestMonth()),
-                    List.copyOf(billDatesDue));
+                    List.copyOf(billDatesDue),
+                    paidByItsBill == null
+                            ? null
+                            : new PaidByItsBill(
+                                    plainAmount(paidByItsBill.amount()), paidByItsBill.date()));
         }
 
         /** Redacted: four amounts, two of them what this household owes. */
         @Override
         public String toString() {
             return "PaymentPreviewResponse[currency=" + currency + "]";
+        }
+    }
+
+    /**
+     * A payment the debt's bill already recorded in a month (#176 review, M1). Strings on the wire.
+     */
+    public record PaidByItsBill(BigDecimal amount, LocalDate paidDate) {
+
+        /** Redacted: an amount somebody paid. */
+        @Override
+        public String toString() {
+            return "PaidByItsBill[paidDate=" + paidDate + "]";
         }
     }
 

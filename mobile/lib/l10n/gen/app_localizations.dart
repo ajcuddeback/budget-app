@@ -12872,6 +12872,18 @@ abstract class AppLocalizations {
   /// **'Digits and a dot, like 445.00.'**
   String get debt_payment_amountHint;
 
+  /// Web en.json "debt.payment.anotherPayment".
+  ///
+  /// In en, this message translates to:
+  /// **'This is another payment'**
+  String get debt_payment_anotherPayment;
+
+  /// Web en.json "debt.payment.anotherPaymentRequired".
+  ///
+  /// In en, this message translates to:
+  /// **'Tick this to record a second payment this month.'**
+  String get debt_payment_anotherPaymentRequired;
+
   /// Web en.json "debt.payment.billAnswered".
   ///
   /// In en, this message translates to:
@@ -12943,6 +12955,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Note'**
   String get debt_payment_note;
+
+  /// Web en.json "debt.payment.paidByItsBill".
+  ///
+  /// In en, this message translates to:
+  /// **'Budget Owl already recorded {amount} for this debt on {date}, when its bill was paid. Record this only if you made another payment.'**
+  String debt_payment_paidByItsBill(String amount, String date);
 
   /// Web en.json "debt.payment.paidDate".
   ///
@@ -14635,6 +14653,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The current password is not right.'**
   String get error_current_password_incorrect;
+
+  /// Web en.json "error.debt-already-paid-this-month".
+  ///
+  /// In en, this message translates to:
+  /// **'This debt\'s bill already recorded a payment this month. Record it again only if you made another payment.'**
+  String get error_debt_already_paid_this_month;
 
   /// Web en.json "error.debt-balance-from-account".
   ///

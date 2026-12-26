@@ -314,6 +314,33 @@ class CardExtraIT extends ApiTestBase {
                 .isEqualTo(409);
     }
 
+    /**
+     * #176 phase 2 follow-up: a payment counted with Pay a card's switch, not through the bank
+     * question, stops counting as well.
+     */
+    @Test
+    void stop_counting_a_payment_pay_a_card_counted_puts_the_progress_back() {
+        Card visa = cardInThePlan("1400.00");
+        ApiClient owner = visa.home().owner();
+        ApiResponse paid =
+                payACard(
+                        owner,
+                        visa,
+                        "1400.00",
+                        ",\"plannedExtraId\":\"%s\",\"plannedExtraPart\":\"1400.00\""
+                                .formatted(visa.extra()));
+        assertThat(paid.status()).as(paid.body()).isEqualTo(201);
+        String transfer = json(paid).get("payments").get(0).get("transferGroupId").asString();
+        BigDecimal cardBefore = accountBalance(owner, visa.card());
+
+        ApiResponse stop = owner.delete("/api/card-payments/" + transfer + "/count-extra");
+
+        assertThat(stop.status()).as(stop.body()).isEqualTo(204);
+        assertThat(row(owner, visa.extra()).get("paid").asString()).isEqualTo("0.0000");
+        assertThat(accountBalance(owner, visa.card())).isEqualByComparingTo(cardBefore);
+        assertThat(bankQuestions(owner)).as("stopped counting is an answer").isEmpty();
+    }
+
     @Test
     void no_is_remembered_and_counts_nothing() {
         Card visa = cardInThePlan("1400.00");

@@ -830,7 +830,10 @@ public class DebtBalanceService {
             LocalDate lastPaid,
             Set<YearMonth> paidMonths,
             LocalDate today) {
-        LocalDate from = lastPaid == null || lastPaid.isBefore(anchorDate) ? anchorDate : lastPaid;
+        // A payment dated after today (an edit of a row, before #176's review refused it) closes no
+        // gap that has not come: the estimate never runs past today (M4).
+        LocalDate lastCome = lastPaid == null || !lastPaid.isAfter(today) ? lastPaid : today;
+        LocalDate from = lastCome == null || lastCome.isBefore(anchorDate) ? anchorDate : lastCome;
         long since = ChronoUnit.MONTHS.between(from, today);
         if (since > MAXIMUM_ESTIMATED_MONTHS && anchored.isPositive() && !settled) {
             // Reported as stale rather than estimated: the figure is the last one somebody
@@ -843,7 +846,7 @@ public class DebtBalanceService {
         YearMonth anchorMonth = YearMonth.from(anchorDate);
         // The gap the last payment closed: a month in it with no payment had none logged.
         for (int month = 1;
-                from.equals(lastPaid) && !anchorDate.plusMonths(month).isAfter(lastPaid);
+                from.equals(lastCome) && !anchorDate.plusMonths(month).isAfter(lastCome);
                 month++) {
             YearMonth inMonth = anchorMonth.plusMonths(month);
             if (!paidMonths.contains(inMonth)) {

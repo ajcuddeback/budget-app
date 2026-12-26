@@ -211,6 +211,17 @@ Check that **Take it out of** was ticked. It only appears once you've chosen an 
 **Paid from**; with **Not tracked here**, nothing is taken out. A payment recorded without it stays
 that way. To put it in your account, [record a transaction](record-a-transaction.md).
 
+**"It says Budget Owl already recorded a payment for this debt."**
+Your bank, or the bill being marked paid, already paid this debt down for that month. Since 0.8.1
+a bill your bank marks paid pays down its loan by itself, so you don't need to log it here as
+well. If you really did make another payment, tick **This is another payment**, then select
+**Record it**.
+
+**"I logged a payment on my card's debt and the card was paid too."**
+That's right. When a debt is held at a credit card and you take the payment out of an account, the
+money went into the card. Budget Owl records it as [Pay a card](pay-a-card.md) does: the card's
+purchases are paid oldest first, the debt goes down and its bill is marked paid.
+
 **"It won't let me delete a payment I took out of an account."**
 If your bank has matched or reconciled that payment's transaction, Budget Owl won't delete the
 payment from here. Delete the transaction from **Transactions** first, then delete the payment.

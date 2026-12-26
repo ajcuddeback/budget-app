@@ -101,6 +101,15 @@ public class DebtPayment implements HouseholdOwned {
     private UUID billOccurrenceId;
 
     /**
+     * True when logging this payment on the debt, with the row that moved the money, also marked
+     * the debt's bill date paid (V93, #176): the occurrence is the payment's answer, not its
+     * author. Undoing the payment returns the date to due; un-paying the bill leaves the payment
+     * alone.
+     */
+    @Column(name = "marked_its_bill", nullable = false)
+    private boolean markedItsBill;
+
+    /**
      * Which account the household says the money came from.
      *
      * <p><b>Not the account the debt is held at</b> ({@code Debt.accountId}): a card at Chase is
@@ -345,6 +354,21 @@ public class DebtPayment implements HouseholdOwned {
     /** Links the payment to the bill occurrence that wrote it, or clears the link. */
     public void recordedFrom(UUID newBillOccurrenceId) {
         this.billOccurrenceId = newBillOccurrenceId;
+        this.markedItsBill = false;
+    }
+
+    /**
+     * Links the payment to the bill occurrence its own row marked paid (#176, G8): the person's
+     * payment, which answers the bill rather than being the bill's.
+     */
+    public void markedItsBill(UUID occurrenceId) {
+        this.billOccurrenceId = Objects.requireNonNull(occurrenceId, "occurrenceId");
+        this.markedItsBill = true;
+    }
+
+    /** Whether this payment marked its bill's date paid when it was logged (V93). */
+    public boolean markedItsBill() {
+        return markedItsBill && billOccurrenceId != null;
     }
 
     /**

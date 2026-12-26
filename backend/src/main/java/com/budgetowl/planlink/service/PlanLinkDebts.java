@@ -68,7 +68,8 @@ class PlanLinkDebts {
                                         .isEmpty());
     }
 
-    private boolean heldAtACard(UUID householdId, Debt debt) {
+    /** A manually tracked debt held at a card: its payments are the card's (#176, G3). */
+    boolean heldAtACard(UUID householdId, Debt debt) {
         return debt.accountId()
                 .flatMap(held -> accounts.findByIdAndHouseholdId(held, householdId))
                 .filter(Account::isCard)
@@ -78,6 +79,11 @@ class PlanLinkDebts {
     Optional<Debt> payingDebtOf(UUID householdId, UUID billId, Currency base) {
         return debts.findByHouseholdIdAndBillId(householdId, billId)
                 .filter(debt -> inPlan(debt, base));
+    }
+
+    /** The debt linked to this bill, whatever state it is in. */
+    Optional<Debt> linkedTo(UUID householdId, UUID billId) {
+        return debts.findByHouseholdIdAndBillId(householdId, billId);
     }
 
     /** The debt linked to this bill, whatever state it is in: what an un-pay locks (#113). */

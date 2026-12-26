@@ -7777,6 +7777,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get debt_payment_amountHint => 'Digits and a dot, like 445.00.';
 
   @override
+  String get debt_payment_anotherPayment => 'This is another payment';
+
+  @override
+  String get debt_payment_anotherPaymentRequired =>
+      'Tick this to record a second payment this month.';
+
+  @override
   String debt_payment_billAnswered(String date) {
     return 'This also marks its bill paid for $date.';
   }
@@ -7823,6 +7830,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get debt_payment_note => 'Note';
+
+  @override
+  String debt_payment_paidByItsBill(String amount, String date) {
+    return 'Budget Owl already recorded $amount for this debt on $date, when its bill was paid. Record this only if you made another payment.';
+  }
 
   @override
   String get debt_payment_paidDate => 'Date paid';
@@ -8857,6 +8869,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get error_current_password_incorrect => 'The current password is not right.';
+
+  @override
+  String get error_debt_already_paid_this_month =>
+      'This debt\'s bill already recorded a payment this month. Record it again only if you made another payment.';
 
   @override
   String get error_debt_balance_from_account =>

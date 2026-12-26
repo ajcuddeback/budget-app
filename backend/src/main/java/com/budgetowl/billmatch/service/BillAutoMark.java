@@ -62,9 +62,29 @@ public class BillAutoMark {
         run(event.householdId(), event.actorId(), event.transactionIds(), event.actorId());
     }
 
-    /** Never throws. */
+    /**
+     * Never throws. A sync's own rows wait for {@link #afterPairing} (#176, G4): the sync pairs
+     * them first, so a card payment's bank side is the card's before any bill can claim it.
+     */
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
     public void onSynced(BankRowsWritten event) {
+        if (event.pairingFollows()) {
+            return;
+        }
+        decideSynced(event.householdId(), event.transactionIds());
+    }
+
+    /**
+     * A sync's rows, once the sync has paired what pairs (#176, G4): the declared order of the
+     * automations after a sync is <b>pairing, then the bill matcher</b>. A row pairing took is a
+     * transfer and the matcher leaves it. Never throws.
+     */
+    public void afterPairing(UUID householdId, List<UUID> transactionIds) {
+        decideSynced(householdId, transactionIds);
+    }
+
+    private void decideSynced(UUID householdId, List<UUID> transactionIds) {
+        BankRowsWritten event = new BankRowsWritten(householdId, transactionIds);
         UUID owner;
         try {
             owner = own.execute(status -> memberships.firstOwner(event.householdId()).orElse(null));

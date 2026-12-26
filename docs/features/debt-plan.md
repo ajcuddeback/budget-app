@@ -561,8 +561,11 @@ the plan's history is rebuilt by the same dirty marks and the same nightly safet
 is live: the plan's own total.
 
 **Paid each month.** Under the chart, a compact table of passed months: total paid toward the plan's
-debts that month, from `debt_payments`. The split into minimum and extra waits for #68, whose planned
-extra part is the honest source of "extra"; until then the table shows the total.
+debts that month, from `debt_payments`, and for a card in the plan, which never gets a debt payment,
+the transfers that arrived on its account that month: the plan's own rule for "paid this month"
+(#176, G10). The split into minimum and extra waits for #68, whose planned extra part is the honest
+source of "extra"; until then the table shows the total. *Of which planned extra* adds a card
+payment's counted part from `card_payment_extras` (#172).
 
 **The API** grows: `GET /api/debt-plan/history?range=1y|all` (default `all`): `currency`, `startsOn`,
 `startsWith`, `points[]` of `{ day, balance }` (daily for the last year, month ends before it, plus
@@ -1940,12 +1943,13 @@ does not re-derive them:
 
 **Add a debt / Edit terms** is not drawn as its own artboard. Its fields are the table's columns
 plus onboarding step 2's three: name, type, servicer, balance (and the date it was true), APR,
-minimum, optionally the card it is held at, optionally the bill that pays its minimum. **Only a
-credit card holds a debt (#176):** net worth counts the card's balance in place of a debt held at
-it, so a loan "held at" checking used to drop out of net worth. The form lists cards only, and a
-new write naming another account is `400 validation-failed`, `reason: only-a-card-holds-a-debt`. A debt held at
-checking or savings before 0.8.1 keeps its account while it is not changed, and counts in net worth
-and its history again (`NetWorthRules`, `NetWorthHistoryEngine`). Amounts
+minimum, optionally the card it is held at, optionally the bill that pays its minimum. **Held at
+lists cards only (#176):** net worth counts the card's balance in place of a debt held at it, so a
+loan "held at" checking used to drop out of net worth. The server still accepts any of the
+household's accounts (an older phone lists them all, and the API only grows), and net worth counts
+a debt held anywhere but a card, before 0.8.1 or after (`NetWorthRules`, `NetWorthHistoryEngine`).
+A card in the plan whose account type is later changed is still counted once, through its account.
+Amounts
 are `type="text"` with `inputmode="decimal"`, never `type="number"` (ADR-0006).
 
 ### `/debt-plan/{id}` — the detail
@@ -2180,15 +2184,34 @@ item links to it. Bills, envelopes and paychecks did this first; manual debt pay
   stayed due and *Paid from* would take the money out a second time. One date due is answered on
   its own; with two (a weekly or fortnightly bill), the sheet asks *Which bill date did this pay?*
   from the preview's `billDatesDue` and sends `billDueDate`; with none chosen nothing is marked.
-  Deleting the payment returns that date to due. Un-paying the bill leaves the payment, which
-  recorded its own row.
+  Deleting the payment returns that date to due, whether it recorded its row or used the bank's.
+  Un-paying, skipping or detaching the bill leaves the payment: it is the person's, and the bill was
+  its answer (`debt_payments.marked_its_bill`, V93). A date a payment still names is not answered
+  again, so the month's next payment logs without a conflict. A `billDueDate` in the payment's month
+  that is not still due is `400 validation-failed` naming `billDueDate`; one in another month (the
+  bank's row moved the payment) is ignored, and the month's own rule applies.
+- **Already paid by its bill (#176 review).** Since 0.8.1 a synced row pays the debt behind its bill
+  down by itself, so a payment typed by hand in a month the debt's bill already paid it down (by the
+  bank, a charge rule, Needs you, Bills or the check-in) is `409 debt-already-paid-this-month`, with
+  that payment's `amount` and `paidDate` in `params`, unless the request says `confirmSecondPayment:
+  true`. The preview's `paidByItsBill` carries the same payment, so both clients say "Budget Owl
+  already recorded {amount} for this debt on {date}, when its bill was paid" and ask the person to
+  tick *This is another payment* first. A payment counted toward a planned extra, or naming a row,
+  is not asked: an extra is meant to be on top, and a row is evidence the money moved. An older
+  client gets the `409`, which is the safe answer. The check is made under the debt's lock, so a
+  mark landing at the same moment is seen; the automatic mark likewise decides again under the lock.
 - **Edit in Transactions (#176).** The row a payment recorded, and the row a bill's mark logged a
   payment with, take the payment along when the row is edited in Transactions: its amount (less the
   bill's escrow and fees for a bill's payment) and its date, with the month's interest handled as a
   correction handles it. Refused, and changed on the debt instead: a row turned into money in
   (`400`, `reason: plan-row-direction`), and a move into another month while the payment counts
-  toward a planned extra (`409 transaction-counts-toward-a-planned-extra`). A row a payment only
-  names (#170) keeps its amount, which both clients show locked.
+  toward a planned extra (`409 transaction-counts-toward-a-planned-extra`), and a move into the
+  future (`400`, `reason: plan-row-future`). A row a payment only names (#170) keeps its amount,
+  which both clients show locked. The balance estimate never assumes minimums past today, even for a
+  payment dated later by an edit before this was refused. **Locks:** the card the row is on (when it
+  is on one), then the debts the row dates a payment of, then the row, then its bill: cards, debts,
+  bills. Deleting the row a bill was marked paid by automatically returns that date to due and takes
+  back the payment the mark logged on the debt; a date marked by hand stays paid, with its payment.
 - **Edit.** An amount or date edit of a payment amends the transaction it recorded, and the bill
   date that payment answered follows the row. As for a
   paycheck's deposit, it is conservative: nothing is written when amount and date already match; a

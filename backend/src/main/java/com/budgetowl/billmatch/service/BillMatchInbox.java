@@ -349,15 +349,9 @@ public class BillMatchInbox {
         if (countExtra == null) {
             // In range: the payment on the debt behind the bill is logged when that is certain,
             // as the matcher logs it for a row it marks itself (#176).
-            Household household = memberships.requireWriteAccess(actorId).household();
-            planLinks.attachToBill(
-                    actorId,
-                    outcome.transactionId(),
-                    billId,
-                    dueDate,
-                    false,
-                    planLinks.paysDebtAutomatically(
-                            householdId, billId, dueDate, household.baseCurrency()));
+            // Decided under the debt's lock, inside the attach (#176 review, M2).
+            planLinks.attachToBillPayingWhenCertain(
+                    actorId, outcome.transactionId(), billId, dueDate);
         } else {
             // Worked out again now, under the row's and the item's locks: what the person was
             // shown may have been paid or deleted since. The planned extra's own lock, taken when

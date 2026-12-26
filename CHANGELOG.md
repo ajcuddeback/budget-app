@@ -20,9 +20,18 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 - **A loan bill marked paid for you now pays down the loan**, unless you already logged that payment this month. (#176)
 - **Logging a loan payment from an account also marks its bill paid**, so paying the bill again can't take the money out twice. When the bill is due twice that month, it asks which. (#176)
 - **Fixing a payment's amount in Transactions now fixes the bill, loan, paycheck or goal it paid**, so they always agree with your account. (#176)
-- **A loan set to "Held at" a checking or savings account counts in your net worth again**, and only a credit card can hold a debt from now on. (#176)
+- **A loan set to "Held at" a checking or savings account counts in your net worth again.** The form now offers your cards only. (#176)
+- **Logging a loan payment by hand in a month its bill already paid it asks first**, so the same payment is never counted twice. (#176)
+- **Moving money into a credit card now pays it**, like Pay a card: its purchases, the debt you track for it and its bill. (#176)
+- **Paying a card's debt from Log a payment or Pay extra now pays the card itself**, so the card's balance and your net worth stay right. (#176)
+- **A card's bill is no longer marked paid by its bank statement name**, so the card payment pairs up and its purchases are paid. (#176)
+- **Paid each month under the debt chart now includes your cards in the plan.** (#176)
 - **The weekly check-in ticks "Also record it against" your loan for you**, as Bills does. (#176)
 - **A loan's estimated balance no longer jumps up** when you log a payment after a few months without one. (#176)
+
+### Upgrading
+
+- **A loan bill your bank marks paid now pays down the loan by itself.** If you used to log that payment on the loan's page as well, stop: Budget Owl will ask before recording a second payment in the same month. (#176)
 
 ## [0.8.0] - 2026-12-25
 

@@ -534,6 +534,13 @@ export interface PaymentPreview {
    * older server, and empty for a debt with no bill.
    */
   billDatesDue?: string[];
+  /**
+   * What the debt's bill already recorded in the payment's month (#176): a statement name, a
+   * charge rule or a Mark paid paid it down. The sheet says so, and sends `confirmSecondPayment`
+   * only when the person says this is another payment. Absent or `null` when there is none, and
+   * from an older server.
+   */
+  paidByItsBill?: { amount: string; paidDate: string } | null;
 }
 
 /**
@@ -821,6 +828,11 @@ export interface LogPaymentRequest {
   bankRowsDeclined?: boolean;
   /** `YYYY-MM-DD`: which of the bill's dates this answers, when the month has two (#176). */
   billDueDate?: string;
+  /**
+   * The person said this is another payment, although the debt's bill already recorded one that
+   * month (#176). Without it such a payment is `409 debt-already-paid-this-month`.
+   */
+  confirmSecondPayment?: boolean;
 }
 
 /** A correction to a payment. `transactionId` and `note` are three-way. */

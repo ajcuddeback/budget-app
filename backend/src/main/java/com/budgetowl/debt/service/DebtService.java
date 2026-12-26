@@ -325,7 +325,9 @@ public class DebtService {
                         ? null
                         : links.requireAccount(requested.accountId(), household.id());
         if (account != null) {
-            requireACard(account);
+            // Any account is accepted (#176 review, L4): an older phone lists every account, and
+            // the API only grows. Net worth counts a debt held anywhere but a card (NetWorthRules);
+            // the current clients offer cards only.
             requireCardNotInThePlan(household.id(), account);
         }
         Currency currency = currencyFor(requested.currency(), account, household);
@@ -612,8 +614,6 @@ public class DebtService {
                             Map.of("field", "accountId"));
                 }
                 if (!account.id().equals(debt.accountId().orElse(null))) {
-                    // A debt held elsewhere before keeps its account while it is not changed.
-                    requireACard(account);
                     requireCardNotInThePlan(household.id(), account);
                 }
                 debt.heldAt(account.id());
@@ -1862,23 +1862,6 @@ public class DebtService {
             throw new ConflictException(
                     ErrorCode.DEBT_PAID_OFF,
                     "this debt is paid off; confirm a balance to reopen it");
-        }
-    }
-
-    /**
-     * Only a card holds a debt (#176): net worth counts a card's balance in place of the debt held
-     * at it, so a loan "held at" checking would drop out of net worth. New writes only; a debt held
-     * at another account before stays as it is, and is counted (NetWorthRules).
-     *
-     * @throws InvalidRequestException {@code validation-failed} naming {@code accountId}, reason
-     *     {@code only-a-card-holds-a-debt}
-     */
-    private static void requireACard(Account account) {
-        if (!account.isCard()) {
-            throw new InvalidRequestException(
-                    ErrorCode.VALIDATION_FAILED,
-                    "only a credit card holds a debt",
-                    Map.of("field", "accountId", "reason", "only-a-card-holds-a-debt"));
         }
     }
 

@@ -1,6 +1,7 @@
 package com.budgetowl.debt.web;
 
 import com.budgetowl.auth.service.TransportAuthentication;
+import com.budgetowl.card.service.CardHeldDebtPayments;
 import com.budgetowl.common.DeclinedBankRows;
 import com.budgetowl.debt.service.BalanceConfirmation;
 import com.budgetowl.debt.service.DebtChanges;
@@ -65,8 +66,11 @@ public class DebtController {
 
     private final DebtService debts;
     private final DebtPaymentService payments;
+    private final CardHeldDebtPayments heldAtACard;
 
-    public DebtController(DebtService debts, DebtPaymentService payments) {
+    public DebtController(
+            DebtService debts, DebtPaymentService payments, CardHeldDebtPayments heldAtACard) {
+        this.heldAtACard = heldAtACard;
         this.debts = debts;
         this.payments = payments;
     }
@@ -242,7 +246,8 @@ public class DebtController {
             @Valid @RequestBody PreviewPaymentRequest body) {
         return PaymentPreviewResponse.of(
                 payments.preview(caller.userId(), id, body.amount(), body.paidDate()),
-                payments.billDatesDue(caller.userId(), id, body.paidDate()));
+                payments.billDatesDue(caller.userId(), id, body.paidDate()),
+                payments.paidByItsBill(caller.userId(), id, body.paidDate()).orElse(null));
     }
 
     /**
@@ -262,7 +267,7 @@ public class DebtController {
         DeclinedBankRows.declare(body.bankRowsDeclined());
         PaymentResponse logged =
                 PaymentResponse.of(
-                        payments.log(
+                        heldAtACard.log(
                                 caller.userId(),
                                 id,
                                 new NewDebtPayment(
@@ -276,7 +281,8 @@ public class DebtController {
                                         body.plannedExtraPart(),
                                         body.recordTransaction(),
                                         body.bankMatchToken(),
-                                        body.billDueDate())));
+                                        body.billDueDate(),
+                                        body.confirmSecondPayment())));
         return ResponseEntity.created(URI.create("/api/debts/" + id + "/payments/" + logged.id()))
                 .body(logged);
     }

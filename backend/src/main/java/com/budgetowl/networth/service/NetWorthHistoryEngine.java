@@ -194,8 +194,11 @@ public class NetWorthHistoryEngine {
                             ? accountSeries.get(linked.id()).firstKnown()
                             : timeline.firstKnownDay(debt);
             // A card carries what is owed on it; a debt "held at" checking is still owed (#176).
+            // One read from its account is carried by it whatever its type says now (L5).
             boolean carriedByAnOpenAccount =
-                    linked != null && !linked.isArchived() && linked.isCard();
+                    linked != null
+                            && !linked.isArchived()
+                            && (linked.isCard() || debt.isBalanceFromAccount());
             LocalDate settledOn =
                     debt.paidOffAt()
                             .map(instant -> LocalDate.ofInstant(instant, zone))
@@ -218,7 +221,8 @@ public class NetWorthHistoryEngine {
                                     && !debt.isArchived()
                                     && debt.currency().equals(base)
                                     && !carriedByAnOpenAccount,
-                            reader));
+                            reader,
+                            debt.isBalanceFromAccount() && linked != null));
             if (!debt.isArchived()) {
                 planDebts.add(
                         new DebtPlanSweep.PlanDebt(

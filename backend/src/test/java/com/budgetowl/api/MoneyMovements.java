@@ -101,6 +101,9 @@ public final class MoneyMovements {
      * @param gap the gap a row's expectation documents and closes, or null
      * @param prepare what the row needs done first, before the "before" picture
      * @param undoLeaves consumers its undo does not put back, each with why
+     * @param undoRebuilds consumers its undo puts back to the same figures with new records (a
+     *     payment rebuilt rather than restored), each with why: the figures are checked, the
+     *     identities are not
      */
     public record MoneyAction(
             String name,
@@ -109,7 +112,8 @@ public final class MoneyMovements {
             Perform prepare,
             Perform perform,
             Map<Consumer, MoneyExpectation> expects,
-            Map<Consumer, String> undoLeaves) {
+            Map<Consumer, String> undoLeaves,
+            Map<Consumer, String> undoRebuilds) {
 
         @Override
         public String toString() {
@@ -127,6 +131,7 @@ public final class MoneyMovements {
         private Perform perform;
         private final Map<Consumer, MoneyExpectation> expects = new EnumMap<>(Consumer.class);
         private final Map<Consumer, String> undoLeaves = new EnumMap<>(Consumer.class);
+        private final Map<Consumer, String> undoRebuilds = new EnumMap<>(Consumer.class);
 
         private Row(String name) {
             this.name = name;
@@ -164,6 +169,11 @@ public final class MoneyMovements {
             return this;
         }
 
+        public Row undoRebuilds(Consumer consumer, String why) {
+            undoRebuilds.put(consumer, why);
+            return this;
+        }
+
         MoneyAction build() {
             Set<Consumer> missing = new TreeSet<>(Set.of(Consumer.values()));
             missing.removeAll(expects.keySet());
@@ -177,7 +187,8 @@ public final class MoneyMovements {
                     prepare,
                     Objects.requireNonNull(perform, "perform"),
                     Collections.unmodifiableMap(new EnumMap<>(expects)),
-                    Collections.unmodifiableMap(new EnumMap<>(undoLeaves)));
+                    Collections.unmodifiableMap(new EnumMap<>(undoLeaves)),
+                    Collections.unmodifiableMap(new EnumMap<>(undoRebuilds)));
         }
     }
 
@@ -205,13 +216,6 @@ public final class MoneyMovements {
         reasons.put("RuleService#undo", "takes back what RuleService#apply categorised");
         reasons.put("TagService#delete", "removes a tag from rows; touches only their version");
         reasons.put("TagService#merge", "re-tags rows; touches only their version");
-        reasons.put(
-                "BankMatchService#answer",
-                "Same one keeps one of two copies of a movement the bank already holds once"
-                        + " (bank-connections.md rule 28); BankMatchIT owns its money checks");
-        reasons.put(
-                "DebtService#confirmBalance",
-                "a statement's balance: re-anchors what a debt owes, moves no account");
         return Collections.unmodifiableMap(reasons);
     }
 
@@ -255,7 +259,7 @@ public final class MoneyMovements {
                                     row("a typed row named like the mortgage bill marks it paid")
                                             .gap("G1")
                                             .covers(
-                                                    "TransactionService#create",
+                                                    "TransactionService#create(UUID, NewTransaction)",
                                                     "BillAutoMark#onCreated",
                                                     "PlanLinkAutoAttach#onCreated",
                                                     "BillService#releaseTransaction",
@@ -330,7 +334,8 @@ public final class MoneyMovements {
                     paysTheMortgageBill(
                                     row("a typed row fills a bill already ticked paid by hand")
                                             .covers(
-                                                    "BillService#record",
+                                                    "BillService#record(UUID, UUID, LocalDate, StatusRecord)",
+                                                    "BillService#record(UUID, UUID, LocalDate, StatusRecord, BeforeTheBill)",
                                                     "BillService#unfillTransaction")
                                             .prepare(
                                                     world -> {
@@ -427,7 +432,8 @@ public final class MoneyMovements {
                     paysTheMortgageBill(
                                     row("Mark paid, Paid from checking, the debt box ticked")
                                             .covers(
-                                                    "BillService#forget",
+                                                    "BillService#forget(UUID, UUID, LocalDate)",
+                                                    "BillService#forget(UUID, UUID, LocalDate, BeforeTheBill)",
                                                     "TransactionService#recordSpending",
                                                     "TransactionService#deleteRecorded",
                                                     "DebtPaymentService#logForPlanLink")
@@ -461,6 +467,11 @@ public final class MoneyMovements {
                             .build(),
                     paysTheMortgageBill(
                                     row("the same bill marked paid again at a corrected amount")
+                                            .undoRebuilds(
+                                                    Consumer.DEBT,
+                                                    "re-stating a paid bill rebuilds the payment"
+                                                            + " it logged (#127): the same figures,"
+                                                            + " a new payment")
                                             .covers(
                                                     "DebtPaymentService#deleteLoggedByLinking",
                                                     "TransactionService#amendRecorded")
@@ -494,7 +505,7 @@ public final class MoneyMovements {
                                             .gap("G5")
                                             .covers(
                                                     "TransactionService#update",
-                                                    "DebtPaymentService#on",
+                                                    "DebtPaymentService#on(Amended)",
                                                     "BillService#on")
                                             .prepare(
                                                     world -> {
@@ -575,7 +586,8 @@ public final class MoneyMovements {
                                     row("Log a payment on the mortgage, taken out of checking")
                                             .gap("G8")
                                             .covers(
-                                                    "DebtPaymentService#log",
+                                                    "DebtPaymentService#log(UUID, UUID, NewDebtPayment)",
+                                                    "DebtPaymentService#log(UUID, UUID, NewDebtPayment, Currency)",
                                                     "DebtPaymentService#delete",
                                                     "TransactionService#recordSpendingLocked",
                                                     "TransactionService#deleteRecordedUnlessSettled")
@@ -612,6 +624,42 @@ public final class MoneyMovements {
                             .expect(Consumer.NEEDS_YOU, unchanged())
                             .build(),
                     paysTheMortgageBill(
+                                    row("a person's own payment survives its bill being un-paid")
+                                            .gap("review M3")
+                                            .perform(
+                                                    world -> {
+                                                        UUID payment = logMortgagePayment(world);
+                                                        // The bill the payment marked, un-paid:
+                                                        // the payment is the person's and stays.
+                                                        unpay(world);
+                                                        return undo ->
+                                                                undo.ok(
+                                                                        undo.owner()
+                                                                                .delete(
+                                                                                        "/api/debts/"
+                                                                                                + undo
+                                                                                                        .id(
+                                                                                                                "Mortgage")
+                                                                                                + "/payments/"
+                                                                                                + payment),
+                                                                        204);
+                                                    }))
+                            .expect(Consumer.ACCOUNT, moves(delta(CHECKING, "-1800")))
+                            .expect(
+                                    Consumer.DEBT,
+                                    moves(lower(MORTGAGE), delta(MORTGAGE_PAYMENTS, "1")))
+                            .expect(Consumer.BILL, unchanged())
+                            .expect(Consumer.BUDGET_LEFT, unchanged())
+                            .expect(Consumer.PLANNER, moves(lower("owed")))
+                            .expect(Consumer.DEBT_PLAN_HISTORY, unchanged())
+                            .expect(
+                                    Consumer.NET_WORTH,
+                                    moves(changes("netWorth"), lower("debts"), changes("history")))
+                            .expect(Consumer.REPORTS, moves(delta("uncategorisedOut", "1800")))
+                            .expect(Consumer.CHECK_IN, moves(changes("row.Mortgage")))
+                            .expect(Consumer.NEEDS_YOU, unchanged())
+                            .build(),
+                    paysTheMortgageBill(
                                     row("a logged mortgage payment's amount corrected")
                                             .covers(
                                                     "DebtPaymentService#correct",
@@ -641,13 +689,13 @@ public final class MoneyMovements {
                             .expect(Consumer.CHECK_IN, unchanged())
                             .expect(Consumer.NEEDS_YOU, unchanged())
                             .build(),
-                    row("the mortgage held at checking, refused: only a card holds a debt")
+                    row("the mortgage held at checking, as an older phone may: still counted")
                             .gap("G6")
                             .perform(
                                     world -> {
-                                        refuseToHoldTheMortgageAt(
-                                                world, world.id("Checking").toString());
-                                        return undo -> {};
+                                        holdTheMortgageAt(
+                                                world, "\"" + world.id("Checking") + "\"");
+                                        return undo -> holdTheMortgageAt(undo, "null");
                                     })
                             .expect(Consumer.ACCOUNT, unchanged())
                             .expect(Consumer.DEBT, unchanged())
@@ -766,7 +814,8 @@ public final class MoneyMovements {
                     movesNoMoneyAnywhereElse(
                                     row("Move money from checking to savings")
                                             .covers(
-                                                    "TransferService#create",
+                                                    "TransferService#create(UUID, NewTransfer)",
+                                                    "TransferService#create(UUID, NewTransfer, ClaimedRows)",
                                                     "TransferService#delete")
                                             .perform(
                                                     world -> {
@@ -991,10 +1040,49 @@ public final class MoneyMovements {
                                                     }))
                             .expect(Consumer.PLANNED_EXTRA, moves(delta("Visa.remaining", "-200")))
                             .build(),
-                    // #176 phase 2 (G2): Move money into a card settles nothing.
+                    // #172 follow-up (#176): Stop counting a payment Pay a card counted.
+                    row("Stop counting a card payment Pay a card counted")
+                            .covers("CardPaymentExtras#stopCounting")
+                            .prepare(
+                                    world -> {
+                                        payTheCardCounted(world);
+                                        return undo -> {};
+                                    })
+                            .perform(
+                                    world -> {
+                                        world.ok(
+                                                world.owner()
+                                                        .delete(
+                                                                "/api/card-payments/"
+                                                                        + cardPaymentGroup(world)
+                                                                        + "/count-extra"),
+                                                204);
+                                        return undo -> {};
+                                    })
+                            .undoLeaves(
+                                    Consumer.PLANNED_EXTRA,
+                                    "stopping is the person's answer; counting it again is a new"
+                                            + " Pay a card, not an undo")
+                            .expect(Consumer.ACCOUNT, unchanged())
+                            .expect(Consumer.DEBT, unchanged())
+                            .expect(Consumer.PLANNED_EXTRA, moves(delta("Visa.remaining", "200")))
+                            .expect(Consumer.BILL, unchanged())
+                            .expect(Consumer.PAYCHECK, unchanged())
+                            .expect(Consumer.GOAL, unchanged())
+                            .expect(Consumer.ENVELOPE, unchanged())
+                            .expect(Consumer.BUDGET_LEFT, unchanged())
+                            .expect(Consumer.PLANNER, unchanged())
+                            .expect(Consumer.DEBT_PLAN_HISTORY, unchanged())
+                            .expect(Consumer.NET_WORTH, unchanged())
+                            .expect(Consumer.REPORTS, unchanged())
+                            .expect(Consumer.CHECK_IN, unchanged())
+                            .expect(Consumer.NEEDS_YOU, unchanged())
+                            .build(),
+                    // G2: Move money into a card settles it as Pay a card does.
                     cardRow(
                                     row("Move money from checking into the card")
                                             .gap("G2")
+                                            .covers("PairingService#moveMoney")
                                             .perform(
                                                     world -> {
                                                         UUID group =
@@ -1023,7 +1111,9 @@ public final class MoneyMovements {
                                                                                                 .due())));
                                         return undo -> deleteRow(undo, row);
                                     })
-                            .expect(Consumer.ACCOUNT, moves(delta(VISA, "-4.85")))
+                            .expect(
+                                    Consumer.ACCOUNT,
+                                    moves(delta(VISA, "-4.85"), delta("Visa.unpaidTotal", "4.85")))
                             .expect(Consumer.DEBT, moves(delta(VISA, "4.85")))
                             .expect(Consumer.PLANNED_EXTRA, unchanged())
                             .expect(Consumer.BILL, unchanged())
@@ -1161,21 +1251,130 @@ public final class MoneyMovements {
                             .build());
 
     /**
-     * A write the weekly check-in makes when it is completed: a multi-step wizard, so its consumers
-     * are stated by the check-in's own ITs, named here (#176 follow-up: a matrix row).
+     * Writers whose consumers their own ITs state, each named with them: the check-in's wizard, the
+     * bank and imports beneath a synced or imported row, and the writers the guard has found since
+     * it follows calls across classes (#176 review, M5). Each is a candidate for a matrix row of
+     * its own; until then the IT named is where what it moves is checked.
      */
-    public static final Map<String, String> COVERED_BY_THEIR_OWN_IT =
-            Map.of(
-                    "CardPaymentExtras#answer",
-                    "CardExtraBankIT: the answer to a synced card payment's question (#172)",
-                    "CardPaymentExtras#stopCounting",
-                    "CardExtraIT: stop counting a payment the bank question counted (#172)",
-                    "BillService#recordFromCheckIn",
-                    "CheckInMarkPaidIT",
-                    "DebtPaymentService#logFromCheckIn",
-                    "CheckInSurplusRecordedIT",
-                    "GoalService#contributeFromCheckIn",
-                    "CheckInSurplusRecordedIT");
+    public static final Map<String, String> COVERED_BY_THEIR_OWN_IT = covered();
+
+    private static Map<String, String> covered() {
+        Map<String, String> its = new LinkedHashMap<>();
+        // The weekly check-in's completion: a multi-step wizard.
+        its.put("BillService#recordFromCheckIn", "CheckInMarkPaidIT");
+        its.put("DebtPaymentService#logFromCheckIn(UUID, UUID, Money)", "CheckInSurplusRecordedIT");
+        its.put(
+                "DebtPaymentService#logFromCheckIn(UUID, UUID, Money, UUID)",
+                "CheckInSurplusRecordedIT");
+        its.put("GoalService#contributeFromCheckIn(UUID, UUID, Money)", "CheckInSurplusRecordedIT");
+        its.put(
+                "GoalService#contributeFromCheckIn(UUID, UUID, Money, UUID)",
+                "CheckInSurplusRecordedIT");
+        its.put("CheckInCompletion#complete", "CheckInCompletionIT");
+        its.put("CheckInService#complete", "CheckInCompletionIT, CheckInMarkPaidIT");
+        // #172: card payments and planned extras.
+        its.put(
+                "CardPaymentExtras#answer",
+                "CardExtraBankIT: the answer to a synced card payment's question (#172)");
+        // The bank: sync, its questions, its loans and pairs. A synced row is a matrix row of its
+        // own ("a synced row named like the mortgage bill"); these are the writers beneath.
+        its.put(
+                "BankMatchService#answer",
+                "BankReviewIT, BankReverseMatchIT: New writes a row, its reverse deletes one, Same"
+                        + " one takes the bank's amount and moves debt-payment dates (rule 28)");
+        its.put("BankSyncWriter#write", "BankSyncIT, BankRowIT");
+        its.put("BankLoanRecorder#record", "BankLoanIT");
+        its.put("BankPairService#undo", "BankPairIT");
+        // #176 phase 2: a card-held debt's payment that moves money is a card payment.
+        its.put("CardHeldDebtPayments#log", "CardPathsSettleIT (G3)");
+        // Imports.
+        its.put("ImportWriter#write", "ImportIT, ImportSameOneAndCardIT");
+        its.put("ImportHistoryService#undo", "ImportIT");
+        // Needs you's bill questions.
+        its.put("BillMatchInbox#markPaid(UUID, UUID, UUID, LocalDate)", "BillStatementNameIT");
+        its.put(
+                "BillMatchInbox#markPaid(UUID, UUID, UUID, LocalDate, Boolean)",
+                "BillStatementNameIT, DebtLinkIT (Count the extra)");
+        its.put("BillMatchInbox#undo", "BillStatementNameIT");
+        its.put("StatementNameService#add", "BillStatementNameIT: a name marks this month's rows");
+        // Plan links (#112, #170).
+        its.put("PlanLinkService#attach", "PlanLinkIT");
+        its.put(
+                "PlanLinkService#attachToBill(UUID, UUID, UUID, LocalDate, boolean, boolean)",
+                "PlanLinkIT, BillPaidDebtPaymentIT");
+        its.put(
+                "PlanLinkService#attachToBill(UUID, UUID, UUID, LocalDate, boolean, boolean,"
+                        + " PlannedExtraPart)",
+                "DebtLinkIT");
+        its.put(
+                "PlanLinkService#attachToBillPayingWhenCertain",
+                "PaidDownOnceIT, BillStatementNameIT");
+        its.put("PlanLinkService#attachToIncome", "PlanLinkIT, IncomeDepositIT");
+        its.put("PlanLinkService#detach", "PlanLinkIT, AutomaticBillPaymentIT");
+        its.put("PlanLinkService#forgetOccurrence", "BillPaidDebtPaymentIT");
+        its.put("PlanLinkService#markBillPaidFromBankRow", "BankRowIT");
+        its.put(
+                "PlanLinkService#markBillPaidWithTransaction(UUID, UUID, LocalDate, UUID)",
+                "BillPaidFromIT");
+        its.put(
+                "PlanLinkService#markBillPaidWithTransaction(UUID, UUID, LocalDate, UUID, boolean)",
+                "BillPaidDebtPaymentIT");
+        its.put("PlanLinkService#recordOccurrence", "BillPaidDebtPaymentIT, BillPaidFromIT");
+        its.put("PlanLinkedTransactions#create", "PlanLinkAtSaveIT");
+        its.put("PlanLinkedTransactions#update", "PlanLinkAtSaveIT");
+        // Debts.
+        its.put("DebtService#create", "DebtIT");
+        its.put("DebtService#update", "DebtIT, DebtHeldAtIT");
+        its.put("DebtService#delete", "DebtIT");
+        its.put("DebtService#archive", "DebtIT");
+        its.put("DebtService#unarchive", "DebtIT");
+        its.put("DebtService#addCard", "CardIT, CardPaymentIT");
+        its.put("DebtService#linkToBill", "BillPaysOffDebtIT");
+        its.put(
+                "DebtService#confirmBalance",
+                "DebtIT, MonthInterestIT: a statement's balance re-anchors the debt, and moves"
+                        + " the Debt, Planner and Net worth figures; no account");
+        its.put("DebtPastBalanceService#add", "DebtPastBalanceIT");
+        its.put("DebtTermsHistoryService#remove", "BillAndDebtTermsIT");
+        its.put("DebtPaymentService#on(Deleting)", "PaidDownOnceIT (review L2)");
+        its.put("BillDebts#create", "BillPaysOffDebtIT");
+        its.put("BillDebts#update", "BillPaysOffDebtIT");
+        its.put("PayoffPlanService#update", "DebtIT: the plan's order, saved on each debt");
+        // Paychecks, goals, envelopes.
+        its.put(
+                "IncomeService#receive(UUID, UUID, LocalDate, String, UUID, Boolean)",
+                "IncomeDepositIT");
+        its.put(
+                "IncomeService#receive(UUID, UUID, LocalDate, String, UUID, Boolean, boolean)",
+                "IncomeDepositIT");
+        its.put(
+                "IncomeService#receive(UUID, UUID, LocalDate, String, UUID, Boolean, boolean,"
+                        + " String)",
+                "IncomeDepositIT, BankRowIT");
+        its.put("IncomeService#attachDeposit", "IncomeDepositIT");
+        its.put("IncomeService#releaseDeposit", "IncomeDepositIT");
+        its.put("IncomeService#undo", "IncomePaycheckIT");
+        its.put("IncomeService#on", "RecordedRowFollowsIT");
+        its.put("GoalService#correct", "GoalIT");
+        its.put("GoalService#removeContribution", "GoalIT, GoalWithdrawalRecordedIT");
+        its.put("GoalService#on", "RecordedRowFollowsIT: a withdrawal's deposit follows its row");
+        its.put("EnvelopeService#logEntry", "EnvelopeIT");
+        its.put("EnvelopeService#recordInto", "EnvelopeIT");
+        its.put("EnvelopeService#updateEntry", "EnvelopeIT, EnvelopeEntryFollowsTransactionIT");
+        its.put("EnvelopeService#deleteEntry", "EnvelopeIT");
+        // Assets and investments.
+        its.put("AssetService#create", "VehicleIT: a vehicle bought with a loan adds the loan");
+        its.put("AssetService#update", "VehicleIT");
+        its.put("AssetSaleService#sell", "AssetSaleIT, AssetSaleNetWorthHistoryIT");
+        its.put("AssetSaleService#undoSale", "AssetSaleIT");
+        its.put("MetalEntryService#add", "MetalEntryIT");
+        its.put("MetalEntryService#delete", "MetalEntryIT");
+        its.put("InvestmentMoveService#undo(UUID, UUID, UUID)", "InvestmentMoveIT");
+        its.put("InvestmentMoveService#unfile", "InvestmentMoveIT");
+        // The planner's scenarios applied to the real plan.
+        its.put("ApplyService#apply", "ApplyBackIT");
+        return Collections.unmodifiableMap(its);
+    }
 
     /**
      * A movement between two of the household's own accounts: nothing else moves, but what the
@@ -1200,7 +1399,12 @@ public final class MoneyMovements {
      * counts toward the card's planned extra (#172) each row states.
      */
     private static Row cardRow(Row row) {
-        return row.expect(Consumer.ACCOUNT, moves(delta(CHECKING, "-300"), delta(VISA, "300")))
+        return row.expect(
+                        Consumer.ACCOUNT,
+                        moves(
+                                delta(CHECKING, "-300"),
+                                delta(VISA, "300"),
+                                delta("Visa.unpaidTotal", "-300")))
                 .expect(Consumer.DEBT, moves(delta(VISA, "-300"), delta("Visa.paymentCount", "1")))
                 .expect(Consumer.BILL, unchanged())
                 .expect(Consumer.PAYCHECK, unchanged())
@@ -1208,6 +1412,8 @@ public final class MoneyMovements {
                 .expect(Consumer.ENVELOPE, unchanged())
                 .expect(Consumer.BUDGET_LEFT, moves(delta("left", "25")))
                 .expect(Consumer.PLANNER, moves(delta("owed", "-300"), changes("debtFreeMonth")))
+                // Paid each month shows passed months only; G10's card months are
+                // CardPathsSettleIT's.
                 .expect(Consumer.DEBT_PLAN_HISTORY, unchanged())
                 .expect(Consumer.NET_WORTH, unchanged())
                 .expect(Consumer.REPORTS, unchanged())
@@ -1295,8 +1501,11 @@ public final class MoneyMovements {
                                 "{\"amount\":\"%s\",\"version\":%d}".formatted(amount, version)));
     }
 
-    /** Only a card holds a debt (#176): the form offers cards, and the server says so too. */
-    private static void refuseToHoldTheMortgageAt(World world, String accountId) {
+    /**
+     * The mortgage held at an account (#176, G6; review L4): the current forms offer cards only, an
+     * older phone any account, and net worth counts the mortgage either way.
+     */
+    private static void holdTheMortgageAt(World world, String accountId) {
         Long version =
                 world.jdbc()
                         .queryForObject(
@@ -1307,9 +1516,8 @@ public final class MoneyMovements {
                 world.owner()
                         .patch(
                                 "/api/debts/" + world.id("Mortgage"),
-                                "{\"accountId\":\"%s\",\"version\":%d}"
-                                        .formatted(accountId, version)),
-                400);
+                                "{\"accountId\":%s,\"version\":%d}".formatted(accountId, version)),
+                200);
     }
 
     private static UUID transfer(World world, String to, String amount, String extra) {

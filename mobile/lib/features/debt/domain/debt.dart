@@ -849,6 +849,7 @@ final class PaymentPreview {
     this.monthInterest,
     this.interestMonth,
     this.billDatesDue = const [],
+    this.paidByItsBill,
   });
 
   factory PaymentPreview.fromJson(JsonMap json) => PaymentPreview(
@@ -861,7 +862,19 @@ final class PaymentPreview {
     billDatesDue: json['billDatesDue'] == null
         ? const []
         : [for (final day in json.strings('billDatesDue')) CalendarDate.parse(day)],
+    paidByItsBill: switch (json.objectOrNull('paidByItsBill')) {
+      final JsonMap paid => PaidByItsBill(
+        amount: paid.amount('amount'),
+        paidDate: CalendarDate.parse(paid.string('paidDate')),
+      ),
+      null => null,
+    },
   );
+
+  /// What the debt's bill already recorded in the payment's month (#176): the sheet says so, and
+  /// sends `confirmSecondPayment` only when the person says this is another payment. Null when
+  /// there is none, and from an older server.
+  final PaidByItsBill? paidByItsBill;
 
   /// The debt's bill dates still due in the payment's month (#176): one is answered by a payment
   /// that moves money; with more, the sheet asks which. Empty from an older server.
@@ -882,6 +895,14 @@ final class PaymentPreview {
   final String? interestMonth;
 
   Money money(String wire) => Money.fromWire(wire, currency);
+}
+
+/// A payment a debt's bill already recorded in a month (#176).
+final class PaidByItsBill {
+  const PaidByItsBill({required this.amount, required this.paidDate});
+
+  final String amount;
+  final CalendarDate paidDate;
 }
 
 /// One debt's place in the ladder, and what the plan allocates it.

@@ -381,6 +381,10 @@ public interface DebtPaymentRepository extends Repository<DebtPayment, UUID> {
      * Every payment this bill occurrence logged: it answers the occurrence and records no
      * transaction of its own, so it is the occurrence's to take back when the bill is un-paid
      * (#113, ADR-0045).
+     *
+     * <p>Never a payment that names a row of its own ({@code transactionId}), nor one that marked
+     * the bill when a person logged it on the debt (V93, #176): those are the person's, and the
+     * bill was their answer, not their author. Un-paying the bill leaves them standing.
      */
     @Query(
             """
@@ -388,6 +392,8 @@ public interface DebtPaymentRepository extends Repository<DebtPayment, UUID> {
             where p.householdId = :householdId
               and p.billOccurrenceId = :occurrenceId
               and p.recordedTransaction = false
+              and p.transactionId is null
+              and p.markedItsBill = false
               and p.cardPaymentTransferGroupId is null
             order by p.id asc
             """)
@@ -424,6 +430,29 @@ public interface DebtPaymentRepository extends Repository<DebtPayment, UUID> {
             order by p.paidDate desc, p.id asc
             """)
     List<DebtPayment> findLoggedOutsideBills(
+            @Param("householdId") UUID householdId,
+            @Param("debtId") UUID debtId,
+            @Param("from") LocalDate from,
+            @Param("to") LocalDate to);
+
+    /**
+     * Payments on this debt dated in a range that its bill logged when it was marked paid, newest
+     * first (#176 review, M1): by a statement name, a charge rule, Needs you, Bills' Mark paid or a
+     * check-in. Not one a person logged on the debt that only answered the bill (V93): a second
+     * hand payment in a month is often an extra, and the person knows they made it.
+     */
+    @Query(
+            """
+            select p from DebtPayment p
+            where p.householdId = :householdId
+              and p.debtId = :debtId
+              and p.billOccurrenceId is not null
+              and p.markedItsBill = false
+              and p.cardPaymentTransferGroupId is null
+              and p.paidDate between :from and :to
+            order by p.paidDate desc, p.id asc
+            """)
+    List<DebtPayment> findLoggedByItsBill(
             @Param("householdId") UUID householdId,
             @Param("debtId") UUID debtId,
             @Param("from") LocalDate from,

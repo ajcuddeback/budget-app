@@ -340,3 +340,44 @@ describe("LogPaymentComponent, answering the debt's bill (#176)", () => {
     expect(root.textContent).not.toContain('This also marks its bill paid');
   });
 });
+
+describe('LogPaymentComponent, when its bill already paid the debt this month (#176)', () => {
+  async function withBillPaid() {
+    const rendered = await render();
+    rendered.fixture.componentRef.setInput('preview', {
+      currency: 'USD',
+      interest: '10.0000',
+      principal: '90.0000',
+      balanceBefore: '1000.0000',
+      balanceAfter: '910.0000',
+      paidByItsBill: { amount: '300.0000', paidDate: '2026-12-01' },
+    });
+    rendered.settle();
+    return rendered;
+  }
+
+  it('says so plainly, and records nothing until the person says it is another payment', async () => {
+    const { root, submitted, settle } = await withBillPaid();
+
+    expect(root.textContent).toContain('Budget Owl already recorded');
+    submit(root);
+    settle();
+    expect(submitted).toHaveLength(0);
+    expect(root.textContent).toContain('Tick this to record a second payment this month.');
+
+    root.querySelector<HTMLInputElement>('#payment-another')!.click();
+    settle();
+    submit(root);
+
+    expect(submitted).toHaveLength(1);
+    expect(buildLogPayment(submitted[0]).confirmSecondPayment).toBe(true);
+  });
+
+  it('sends no confirmation when nothing was recorded that month', async () => {
+    const { root, submitted } = await render();
+
+    expect(root.querySelector('#payment-another')).toBeNull();
+    submit(root);
+    expect('confirmSecondPayment' in buildLogPayment(submitted[0])).toBe(false);
+  });
+});

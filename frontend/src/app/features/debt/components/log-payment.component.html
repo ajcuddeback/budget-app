@@ -220,6 +220,31 @@
       />
     </div>
 
+    <!-- The debt's bill already paid it down this month (#176): said plainly, beside Record so
+         the person sees it as they press it, and a second payment needs them to say it is one. -->
+    @if (paidByItsBill(); as paid) {
+      <div class="field" role="status">
+        <p class="card-note" id="payment-paid-by-bill">
+          {{
+            'debt.payment.paidByItsBill'
+              | t: { amount: paid.amount | money: debt().currency, date: paid.paidDate | dateOnly }
+          }}
+        </p>
+        <label class="checkbox" for="payment-another">
+          <input
+            id="payment-another"
+            type="checkbox"
+            formControlName="anotherPayment"
+            aria-describedby="payment-paid-by-bill"
+          />
+          <span>{{ 'debt.payment.anotherPayment' | t }}</span>
+        </label>
+        @if (anotherPaymentMissing() && !form.controls.anotherPayment.value) {
+          <p class="field-error" role="alert">{{ 'debt.payment.anotherPaymentRequired' | t }}</p>
+        }
+      </div>
+    }
+
     <div class="cluster dialog-actions">
       <button type="submit" class="btn btn-primary" [disabled]="busy() || bankLooking()">
         {{ (busy() ? 'common.saving' : 'debt.payment.record') | t }}

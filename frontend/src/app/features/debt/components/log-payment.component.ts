@@ -161,6 +161,8 @@ export class LogPaymentComponent {
     plannedExtraPart: ['', [positiveAmount, aboveZero]],
     /** Which of the bill's dates this pays, when its month has more than one (#176). */
     billDueDate: [''],
+    /** "This is another payment", when the debt's bill already paid it down that month (#176). */
+    anotherPayment: [false],
   });
 
   /** The month the payment will carry, `YYYY-MM`: which planned extra it could count toward. */
@@ -210,6 +212,22 @@ export class LogPaymentComponent {
       this.bankTokens().length > 0 || (this.offersTakeFrom() && this.takeFromTicked());
     return movesMoney ? (this.preview()?.billDatesDue ?? []) : [];
   });
+
+  /**
+   * What the debt's bill already recorded in the payment's month (#176), when this payment is
+   * typed by hand: not linked to the planned extra, and not the bank's row. Logging it anyway
+   * would pay the debt down twice, so the sheet says so and asks the person to confirm.
+   */
+  protected readonly paidByItsBill = computed(() => {
+    const linkedToExtra = this.linked() && this.extra() !== null;
+    if (linkedToExtra || this.bankTokens().length > 0 || this.linkedTransactionId() !== '') {
+      return null;
+    }
+    return this.preview()?.paidByItsBill ?? null;
+  });
+
+  /** The person pressed Record without saying this is another payment. */
+  protected readonly anotherPaymentMissing = signal(false);
 
   /** The "nothing is recorded" hint would be untrue beside a ticked "Take it out of". */
   protected readonly showsNothingRecorded = computed(
@@ -304,9 +322,11 @@ export class LogPaymentComponent {
           note: '',
           linked: false,
           plannedExtraPart: '',
+          anotherPayment: false,
         },
         { emitEvent: false },
       );
+      this.anotherPaymentMissing.set(false);
       this.offeredId = null;
       this.paidFromId.set('');
       this.takeFromTicked.set(true);
@@ -405,8 +425,14 @@ export class LogPaymentComponent {
       this.form.markAllAsTouched();
       return;
     }
-    const { linked, plannedExtraPart, recordTransaction, billDueDate, ...rest } =
+    const { linked, plannedExtraPart, recordTransaction, billDueDate, anotherPayment, ...rest } =
       this.form.getRawValue();
+    const alreadyPaid = this.paidByItsBill() !== null;
+    if (alreadyPaid && !anotherPayment) {
+      this.anotherPaymentMissing.set(true);
+      return;
+    }
+    this.anotherPaymentMissing.set(false);
     const [bankMatchToken] = this.bankTokens();
     const value: PaymentFormValue = bankMatchToken
       ? { ...rest, bankMatchToken }
@@ -415,6 +441,9 @@ export class LogPaymentComponent {
         : rest;
     if (this.billDates().length > 1 && billDueDate !== '') {
       value.billDueDate = billDueDate;
+    }
+    if (alreadyPaid) {
+      value.confirmSecondPayment = true;
     }
     const offered = this.extra();
     if (this.bankDeclined()) {

@@ -175,7 +175,10 @@ public class PlanLinkAutoAttach {
             return;
         }
         UUID billId = billOf.get(new Pair(transaction.payeeId().get(), transaction.accountId()));
-        if (billId == null || gate.refusal(household, transaction).isPresent()) {
+        if (billId == null
+                || gate.refusal(household, transaction).isPresent()
+                // A card's bill is marked by the card payment (#176, G4).
+                || automatic.paysACard(household.id(), billId)) {
             return;
         }
         List<Open> open = openBills.around(actorId, householdId, transaction.date(), 0);

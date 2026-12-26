@@ -73,6 +73,13 @@ the same as every other thing you record here.
 
    ![The Transactions screen with a Money moved. banner above the list.](../images/move-money-between-accounts--moved.png)
 
+## Moving money into a credit card
+
+Moving money into a credit card is paying it. Budget Owl treats it exactly like
+[Pay a card](pay-a-card.md): the card's oldest unpaid purchases are paid first, a debt you keep by
+hand for the card goes down, and the card's bill is marked paid. Delete the transfer and all of that
+is undone.
+
 ## What you'll see
 
 Your transfer is in the list **twice** — once as **Transfer out**, once as **Transfer in**.

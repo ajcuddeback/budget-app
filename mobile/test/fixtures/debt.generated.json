@@ -10819,7 +10819,8 @@
       "balanceAfter" : "5735.0000",
       "monthInterest" : "ALREADY_CARRIED",
       "interestMonth" : "2026-08",
-      "billDatesDue" : [ ]
+      "billDatesDue" : [ ],
+      "paidByItsBill" : null
     }
   }, {
     "state" : "plans",
@@ -10839,7 +10840,8 @@
       "balanceAfter" : "5685.0000",
       "monthInterest" : "ALREADY_CARRIED",
       "interestMonth" : "2026-08",
-      "billDatesDue" : [ ]
+      "billDatesDue" : [ ],
+      "paidByItsBill" : null
     }
   }, {
     "state" : "plans",
@@ -10859,7 +10861,8 @@
       "balanceAfter" : "10364.8000",
       "monthInterest" : "CARRIED",
       "interestMonth" : "2026-08",
-      "billDatesDue" : [ ]
+      "billDatesDue" : [ ],
+      "paidByItsBill" : null
     }
   }, {
     "state" : "plans",
@@ -10879,7 +10882,8 @@
       "balanceAfter" : "5852.9400",
       "monthInterest" : "CARRIED",
       "interestMonth" : "2026-02",
-      "billDatesDue" : [ ]
+      "billDatesDue" : [ ],
+      "paidByItsBill" : null
     }
   }, {
     "state" : "viewer",

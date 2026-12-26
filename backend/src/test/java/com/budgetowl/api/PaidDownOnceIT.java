@@ -1,0 +1,403 @@
+package com.budgetowl.api;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.math.BigDecimal;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.time.LocalDate;
+import java.time.ZoneOffset;
+import java.util.UUID;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
+import org.junit.jupiter.api.DisplayNameGeneration;
+import org.junit.jupiter.api.DisplayNameGenerator;
+import org.junit.jupiter.api.Test;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
+
+/**
+ * A debt is paid down once for one payment, however the payment reached it (#176 phase 1's security
+ * review): the bank's row marking the bill, a person logging it on the debt's page, or both at the
+ * same moment; and undoing one never takes back the other's.
+ */
+@DisplayNameGeneration(DisplayNameGenerator.ReplaceUnderscores.class)
+class PaidDownOnceIT extends ApiTestBase {
+
+    private static final JsonMapper JSON = JsonMapper.builder().build();
+    private static final LocalDate TODAY = LocalDate.now(ZoneOffset.UTC);
+    private static final LocalDate DUE =
+            TODAY.getDayOfMonth() <= 28 ? TODAY : TODAY.withDayOfMonth(28);
+
+    private record Loan(ApiClient owner, UUID checking, UUID bill, UUID debt) {}
+
+    /** A car loan paid by its bill, the bill named on the bank statement "ALLY AUTO". */
+    private Loan loan(boolean named) {
+        ApiClient owner = seedHousehold().owner();
+        UUID checking = createAccount(owner, "Checking", null);
+        UUID bill =
+                UUID.fromString(
+                        owner.post(
+                                        "/api/bills",
+                                        """
+                                        {"name":"Car loan","expectedAmount":"300.00",
+                                         "schedule":{"kind":"MONTHLY","dayOfMonth":%d}}
+                                        """
+                                                .formatted(DUE.getDayOfMonth()))
+                                .stringField("id"));
+        UUID debt =
+                UUID.fromString(
+                        owner.post(
+                                        "/api/debts",
+                                        """
+                                        {"name":"Car loan","kind":"INSTALLMENT","type":"CAR_LOAN",
+                                         "balance":"10000.00","balanceDate":"%s","apr":"6",
+                                         "minimumPayment":"300.00","billId":"%s"}
+                                        """
+                                                .formatted(DUE.withDayOfMonth(1), bill))
+                                .stringField("id"));
+        if (named) {
+            ApiResponse names =
+                    owner.put(
+                            "/api/bills/" + bill + "/statement-names",
+                            "{\"names\":[{\"matchText\":\"ALLY AUTO\"}]}");
+            assertThat(names.status()).as(names.body()).isEqualTo(200);
+        }
+        return new Loan(owner, checking, bill, debt);
+    }
+
+    private static UUID charge(Loan loan, String payee) {
+        ApiResponse created =
+                loan.owner()
+                        .post(
+                                "/api/transactions",
+                                "{\"accountId\":\"%s\",\"date\":\"%s\",\"amount\":\"-300.00\","
+                                                .formatted(loan.checking(), DUE)
+                                        + "\"payeeName\":\""
+                                        + payee
+                                        + "\"}");
+        assertThat(created.status()).as(created.body()).isEqualTo(201);
+        return UUID.fromString(created.stringField("id"));
+    }
+
+    private static ApiResponse logByHand(Loan loan, String extra) {
+        return loan.owner()
+                .post(
+                        "/api/debts/" + loan.debt() + "/payments",
+                        "{\"paidDate\":\"%s\",\"amount\":\"300.00\"%s}".formatted(DUE, extra));
+    }
+
+    private long payments(Loan loan) {
+        return jdbc.queryForObject(
+                "SELECT count(*) FROM debt_payments WHERE debt_id = ?", Long.class, loan.debt());
+    }
+
+    private String billStatus(Loan loan) {
+        return jdbc
+                .queryForList(
+                        "SELECT status FROM bill_occurrences WHERE bill_id = ? AND due_date = ?",
+                        String.class,
+                        loan.bill(),
+                        DUE)
+                .stream()
+                .findFirst()
+                .orElse("DUE");
+    }
+
+    private static BigDecimal balance(Loan loan) {
+        return new BigDecimal(loan.owner().get("/api/debts/" + loan.debt()).stringField("balance"));
+    }
+
+    // ------------------------------------------------------------------------------- M1
+
+    @Test
+    void a_hand_payment_in_a_month_the_bank_already_paid_says_so_and_needs_confirming() {
+        Loan loan = loan(true);
+        charge(loan, "ALLY AUTO PMT");
+        assertThat(payments(loan)).as("the bank's row paid the loan down").isEqualTo(1);
+
+        ApiResponse preview =
+                loan.owner()
+                        .post(
+                                "/api/debts/" + loan.debt() + "/payments/preview",
+                                "{\"amount\":\"300.00\",\"paidDate\":\"%s\"}".formatted(DUE));
+        assertThat(preview.status()).as(preview.body()).isEqualTo(200);
+        JsonNode paid = JSON.readTree(preview.body()).get("paidByItsBill");
+        assertThat(new BigDecimal(paid.get("amount").asString())).isEqualByComparingTo("300");
+        assertThat(paid.get("paidDate").asString()).isEqualTo(DUE.toString());
+
+        ApiResponse alone = logByHand(loan, "");
+        assertThat(alone.status()).as(alone.body()).isEqualTo(409);
+        assertThat(alone.stringField("code")).isEqualTo("debt-already-paid-this-month");
+        assertThat(alone.body()).contains("\"paidDate\":\"" + DUE + "\"");
+
+        ApiResponse takenOut =
+                logByHand(
+                        loan,
+                        ",\"paidFromAccountId\":\"%s\",\"recordTransaction\":true"
+                                .formatted(loan.checking()));
+        assertThat(takenOut.status()).isEqualTo(409);
+        assertThat(accountBalance(loan.owner(), loan.checking()))
+                .as("checking debited once, by the bank")
+                .isEqualByComparingTo("-200.00");
+        assertThat(payments(loan)).isEqualTo(1);
+
+        ApiResponse confirmed = logByHand(loan, ",\"confirmSecondPayment\":true");
+        assertThat(confirmed.status()).as(confirmed.body()).isEqualTo(201);
+        assertThat(payments(loan)).as("the person said it is another payment").isEqualTo(2);
+    }
+
+    @Test
+    void a_month_with_no_payment_from_its_bill_needs_no_confirming() {
+        Loan loan = loan(true);
+
+        ApiResponse preview =
+                loan.owner()
+                        .post(
+                                "/api/debts/" + loan.debt() + "/payments/preview",
+                                "{\"amount\":\"300.00\",\"paidDate\":\"%s\"}".formatted(DUE));
+        assertThat(JSON.readTree(preview.body()).get("paidByItsBill").isNull()).isTrue();
+        assertThat(logByHand(loan, "").status()).isEqualTo(201);
+    }
+
+    // ------------------------------------------------------------------------------- M2
+
+    @Test
+    void the_bank_marking_the_bill_while_a_person_logs_the_payment_pays_the_loan_down_once()
+            throws Exception {
+        Loan loan = loan(true);
+        UUID household =
+                jdbc.queryForObject(
+                        "SELECT household_id FROM debts WHERE id = ?", UUID.class, loan.debt());
+        ExecutorService pool = Executors.newSingleThreadExecutor();
+        try (Connection gate = jdbc.getDataSource().getConnection()) {
+            gate.setAutoCommit(false);
+            holdRow(gate, "debts", loan.debt());
+            // The mark decides the debt is to be paid down, then waits for the debt's lock.
+            Future<UUID> marking = pool.submit(() -> charge(loan, "ALLY AUTO PMT"));
+            awaitABackendBlockedBy(gate);
+            // Meanwhile the person's payment on the debt commits: the one the mark must now see.
+            try (PreparedStatement logged =
+                    gate.prepareStatement(
+                            """
+                            INSERT INTO debt_payments (id, household_id, debt_id, paid_date, amount,
+                                                       interest, principal, balance_after,
+                                                       provenance)
+                            VALUES (?, ?, ?, ?, 300, 0, 300, 9700, 'USER_LOGGED')
+                            """)) {
+                logged.setObject(1, UUID.randomUUID());
+                logged.setObject(2, household);
+                logged.setObject(3, loan.debt());
+                logged.setObject(4, DUE);
+                logged.executeUpdate();
+            }
+            gate.commit();
+            marking.get(30, TimeUnit.SECONDS);
+        } finally {
+            pool.shutdownNow();
+        }
+
+        assertThat(payments(loan)).as("the person's payment, and no second").isEqualTo(1);
+        assertThat(billStatus(loan)).as("the bill is still marked by the row").isEqualTo("PAID");
+    }
+
+    // ------------------------------------------------------------------------------- M3, L3
+
+    private UUID bankRow(Loan loan) {
+        UUID id = createTransaction(loan.owner(), loan.checking(), DUE.toString(), "-300.00", null);
+        jdbc.update("UPDATE transactions SET external_id = ? WHERE id = ?", "sfin1:" + id, id);
+        return id;
+    }
+
+    private static String token(Loan loan) {
+        ApiResponse asked =
+                loan.owner()
+                        .post(
+                                "/api/bank-candidates",
+                                "{\"legs\":[{\"accountId\":\"%s\",\"amount\":\"-300.00\",\"date\":\"%s\"}]}"
+                                        .formatted(loan.checking(), DUE));
+        assertThat(asked.status()).as(asked.body()).isEqualTo(200);
+        return JSON.readTree(asked.body())
+                .get("legs")
+                .get(0)
+                .get("candidates")
+                .get(0)
+                .get("token")
+                .asString();
+    }
+
+    private static ApiResponse logWithTheBanksRow(Loan loan) {
+        return loan.owner()
+                .post(
+                        "/api/debts/" + loan.debt() + "/payments",
+                        "{\"paidDate\":\"%s\",\"amount\":\"300.00\",\"paidFromAccountId\":\"%s\",\"bankMatchToken\":\"%s\"}"
+                                .formatted(DUE, loan.checking(), token(loan)));
+    }
+
+    private static void unpay(Loan loan) {
+        ApiResponse unpaid =
+                loan.owner()
+                        .put(
+                                "/api/bills/" + loan.bill() + "/occurrences/" + DUE,
+                                "{\"status\":\"DUE\"}");
+        assertThat(unpaid.status()).as(unpaid.body()).isEqualTo(200);
+    }
+
+    @Test
+    void un_paying_the_bill_never_deletes_the_payment_a_person_logged_with_the_banks_row() {
+        Loan loan = loan(false);
+        bankRow(loan);
+        ApiResponse logged = logWithTheBanksRow(loan);
+        assertThat(logged.status()).as(logged.body()).isEqualTo(201);
+        assertThat(billStatus(loan)).as("the payment answered its bill").isEqualTo("PAID");
+
+        unpay(loan);
+
+        assertThat(payments(loan)).as("the person's payment stands").isEqualTo(1);
+        assertThat(billStatus(loan)).isEqualTo("DUE");
+
+        // L3: logging the month's next payment does not trip over the date it still names.
+        ApiResponse next =
+                logByHand(
+                        loan,
+                        ",\"paidFromAccountId\":\"%s\",\"recordTransaction\":true"
+                                .formatted(loan.checking()));
+        assertThat(next.status()).as(next.body()).isEqualTo(201);
+        assertThat(payments(loan)).isEqualTo(2);
+    }
+
+    @Test
+    void deleting_a_payment_logged_with_the_banks_row_returns_its_bill_to_due() {
+        Loan loan = loan(false);
+        UUID row = bankRow(loan);
+        ApiResponse logged = logWithTheBanksRow(loan);
+        assertThat(billStatus(loan)).isEqualTo("PAID");
+
+        ApiResponse deleted =
+                loan.owner()
+                        .delete(
+                                "/api/debts/"
+                                        + loan.debt()
+                                        + "/payments/"
+                                        + logged.stringField("id"));
+
+        assertThat(deleted.status()).isEqualTo(204);
+        assertThat(billStatus(loan)).as("what the payment did, undone").isEqualTo("DUE");
+        assertThat(
+                        jdbc.queryForObject(
+                                "SELECT count(*) FROM transactions WHERE id = ?", Long.class, row))
+                .as("the bank's row stays")
+                .isEqualTo(1);
+    }
+
+    // ------------------------------------------------------------------------------- L2
+
+    @Test
+    void deleting_the_row_that_marked_the_bill_takes_back_the_payment_it_logged() {
+        Loan loan = loan(true);
+        BigDecimal before = balance(loan);
+        UUID row = charge(loan, "ALLY AUTO PMT");
+        assertThat(payments(loan)).isEqualTo(1);
+
+        assertThat(loan.owner().delete("/api/transactions/" + row).status()).isEqualTo(204);
+
+        assertThat(billStatus(loan)).isEqualTo("DUE");
+        assertThat(payments(loan)).as("nothing paid the loan down any more").isZero();
+        assertThat(balance(loan)).isEqualByComparingTo(before);
+    }
+
+    // ------------------------------------------------------------------------------- L7
+
+    @Test
+    void a_bill_date_that_is_not_due_is_a_400_and_one_in_another_month_is_let_go() {
+        Loan loan = loan(false);
+        LocalDate notADueDate = DUE.withDayOfMonth(DUE.getDayOfMonth() == 1 ? 2 : 1);
+
+        ApiResponse refused =
+                logByHand(
+                        loan,
+                        ",\"paidFromAccountId\":\"%s\",\"recordTransaction\":true,\"billDueDate\":\"%s\""
+                                .formatted(loan.checking(), notADueDate));
+        assertThat(refused.status()).as(refused.body()).isEqualTo(400);
+        assertThat(refused.body()).contains("\"field\":\"billDueDate\"");
+
+        LocalDate lastMonth = DUE.minusMonths(1);
+        ApiResponse moved =
+                loan.owner()
+                        .post(
+                                "/api/debts/" + loan.debt() + "/payments",
+                                "{\"paidDate\":\"%s\",\"amount\":\"300.00\",\"paidFromAccountId\":\"%s\",\"recordTransaction\":true,\"billDueDate\":\"%s\"}"
+                                        .formatted(lastMonth, loan.checking(), DUE));
+        assertThat(moved.status())
+                .as("the chosen date is in another month than the payment: ignored")
+                .isEqualTo(201);
+    }
+
+    // ------------------------------------------------------------------------------- M4
+
+    @Test
+    void a_row_a_debt_payment_follows_cannot_be_moved_into_the_future() {
+        Loan loan = loan(false);
+        ApiResponse logged =
+                logByHand(
+                        loan,
+                        ",\"paidFromAccountId\":\"%s\",\"recordTransaction\":true"
+                                .formatted(loan.checking()));
+        UUID row = UUID.fromString(logged.stringField("transactionId"));
+        long version = loan.owner().get("/api/transactions/" + row).numberField("version");
+
+        ApiResponse moved =
+                loan.owner()
+                        .patch(
+                                "/api/transactions/" + row,
+                                "{\"date\":\"%s\",\"version\":%d}"
+                                        .formatted(TODAY.plusYears(1), version));
+
+        assertThat(moved.status()).as(moved.body()).isEqualTo(400);
+        assertThat(moved.body()).contains("\"reason\":\"plan-row-future\"");
+    }
+
+    @Test
+    void a_row_a_bill_follows_cannot_be_moved_into_the_future() {
+        Loan loan = loan(false);
+        ApiResponse paid =
+                loan.owner()
+                        .put(
+                                "/api/bills/" + loan.bill() + "/occurrences/" + DUE,
+                                "{\"status\":\"PAID\",\"actualAmount\":\"300.00\",\"paidFromAccountId\":\"%s\"}"
+                                        .formatted(loan.checking()));
+        assertThat(paid.status()).as(paid.body()).isEqualTo(200);
+        UUID row =
+                jdbc.queryForObject(
+                        "SELECT transaction_id FROM bill_occurrences WHERE bill_id = ?",
+                        UUID.class,
+                        loan.bill());
+        long version = loan.owner().get("/api/transactions/" + row).numberField("version");
+
+        ApiResponse moved =
+                loan.owner()
+                        .patch(
+                                "/api/transactions/" + row,
+                                "{\"date\":\"%s\",\"version\":%d}"
+                                        .formatted(TODAY.plusYears(1), version));
+
+        assertThat(moved.status()).as(moved.body()).isEqualTo(400);
+        assertThat(moved.body()).contains("\"reason\":\"plan-row-future\"");
+    }
+
+    @Test
+    void a_payment_dated_in_the_future_before_the_review_does_not_estimate_the_loan_away() {
+        Loan loan = loan(false);
+        assertThat(logByHand(loan, "").status()).isEqualTo(201);
+        // What an edit could write before the review: a payment dated far ahead.
+        jdbc.update(
+                "UPDATE debt_payments SET paid_date = DATE '9999-01-01' WHERE debt_id = ?",
+                loan.debt());
+
+        assertThat(balance(loan))
+                .as("the minimums up to 9999 are not assumed")
+                .isGreaterThan(new BigDecimal("8000"));
+    }
+}

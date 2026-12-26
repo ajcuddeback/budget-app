@@ -404,6 +404,39 @@ class DebtPlanHistoryIT extends ApiTestBase {
         assertThat(paid.get("2026-07")).isEqualByComparingTo("445.00");
     }
 
+    /**
+     * #176, G10: a card in the plan is paid by what transfers into it and never gets a debt
+     * payment, so its months count the transfers, the plan's own rule for "paid this month".
+     */
+    @Test
+    void a_card_in_the_plan_is_paid_by_what_transfers_into_it() {
+        Seed seed = seedTheDemoHousehold();
+        ApiClient owner = seed.household().owner();
+        snapshot(seed, "2026-05-10T09:00:00Z", "AVALANCHE", "905.00");
+        UUID card =
+                jdbc.queryForObject(
+                        "SELECT id FROM accounts WHERE name = 'Travel Card'", UUID.class);
+        ApiResponse moved =
+                owner.post(
+                        "/api/transfers",
+                        "{\"fromAccountId\":\"%s\",\"toAccountId\":\"%s\",\"date\":\"2026-07-10\",\"amount\":\"100.00\"}"
+                                .formatted(seed.checking(), card));
+        assertThat(moved.status()).as(moved.body()).isEqualTo(201);
+        job.rebuildStale();
+
+        JsonNode months =
+                JSON.readTree(owner.get("/api/debt-plan/history?range=all").body())
+                        .get("paidByMonth");
+
+        Map<String, BigDecimal> paid = new TreeMap<>();
+        for (JsonNode month : months) {
+            paid.put(month.get("month").asString(), new BigDecimal(month.get("paid").asString()));
+        }
+        assertThat(paid.get("2026-07"))
+                .as("the Visa's 445 and the 100 that reached the Travel Card")
+                .isEqualByComparingTo("545.00");
+    }
+
     @Test
     void a_statement_correction_and_an_archived_debt_are_not_paid_toward_the_plan() {
         Seed seed = seedTheDemoHousehold();
