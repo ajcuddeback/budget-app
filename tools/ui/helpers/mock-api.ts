@@ -649,6 +649,11 @@ export type MockOptions = {
    */
   adjustBills?: (bills: Array<Record<string, any>>) => void;
   /**
+   * Adjusts the debts `GET /api/debts` returns, as {@link adjustBills} does the bills: for a shot
+   * that needs a state the demo household is not in (a debt held at a card). Called on a copy.
+   */
+  adjustDebts?: (debts: Array<Record<string, any>>) => void;
+  /**
    * Gives Rent an amount change scheduled for 1 January 2027, and serves the mortgage (`deb-9003`)
    * with its escrow answered and a rise scheduled for January 2027. Off by default, so the lists
    * the user guide is captured from say nothing about a change that is not there.
@@ -945,7 +950,8 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
       ? DEMO_DEBT_SPLIT_ANSWERED
       : (DEMO_DEBT_DETAIL[id as keyof typeof DEMO_DEBT_DETAIL] ??
         DEMO_DEBT_STATE_DETAIL[id as keyof typeof DEMO_DEBT_STATE_DETAIL])) as
-      { debt: Record<string, unknown> } | undefined;
+      | { debt: Record<string, unknown> }
+      | undefined;
   /** A bill as the list reads it: today's row in force, and the next change already scheduled. */
   const billAsOfToday = <T extends { id: string }>(bill: T): T => {
     const rows = billTerms.get(bill.id);
@@ -2092,10 +2098,47 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
           'application/problem+json',
         );
       }
+      const asked = (cardPaymentAsks as (typeof CARD_PAYMENT_ASK)[]).find(
+        (one) => one.transactionId === fromRow[1],
+      );
       cardPaymentAsks = (cardPaymentAsks as (typeof CARD_PAYMENT_ASK)[]).filter(
         (one) => one.transactionId !== fromRow[1],
       );
-      return fromRow[2] ? route.fulfill({ status: 204 }) : json(route, 201, {});
+      if (fromRow[2]) {
+        return route.fulfill({ status: 204 });
+      }
+      // Pay a card's answer, with the transfer its Undo deletes.
+      return json(route, 201, {
+        groupId: null,
+        total: asked?.amount ?? '0.0000',
+        currency: asked?.currency ?? 'USD',
+        payments: [
+          {
+            accountId: String(field('cardId') ?? ''),
+            transferGroupId: `tg-from-row-${fromRow[1]}`,
+            amount: asked?.amount ?? '0.0000',
+            debtPaymentId: null,
+            debtNotUpdated: null,
+            billPaid: null,
+          },
+        ],
+      });
+    }
+    // Its Undo: the card payment's transfer goes, the bank's row stays, so it is asked again.
+    const fromRowUndo = /^\/api\/transfers\/tg-from-row-([^/]+)$/.exec(url.pathname);
+    if (fromRowUndo && method === 'DELETE' && moneyFollows) {
+      if (fromRowUndo[1] === CARD_PAYMENT_ASK.transactionId) {
+        cardPaymentAsks = [...cardPaymentAsks, structuredClone(CARD_PAYMENT_ASK)];
+      }
+      return route.fulfill({ status: 204 });
+    }
+    // Undo of "Yes, that was it" (#176): the payment claims no date, so it is asked about again.
+    const unclaimed = /^\/api\/debts\/([^/]+)\/payments\/([^/]+)\/claim$/.exec(url.pathname);
+    if (unclaimed && method === 'DELETE' && moneyFollows) {
+      if (unclaimed[2] === CLAIM_ASK.paymentId) {
+        claimAsks = [...claimAsks, structuredClone(CLAIM_ASK)];
+      }
+      return route.fulfill({ status: 204 });
     }
     // A card payment toward a planned extra (#172): Needs you's answer and Stop counting this.
     const countExtra = /^\/api\/card-payments\/([^/]+)\/count-extra$/.exec(url.pathname);
@@ -4207,11 +4250,13 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
     // solver arithmetic would be a second implementation, and the guide would document whichever
     // of the two happened to be wrong.
     if (at === 'GET /api/debts') {
-      return json(
-        route,
-        200,
-        customOrder ? generated(`GET /api/debts CUSTOM ${customOrder}`) : DEMO_DEBTS,
-      );
+      const listed = customOrder ? generated(`GET /api/debts CUSTOM ${customOrder}`) : DEMO_DEBTS;
+      if (options.adjustDebts && listed) {
+        const copy = structuredClone(listed) as { debts: Array<Record<string, any>> };
+        options.adjustDebts(copy.debts);
+        return json(route, 200, copy);
+      }
+      return json(route, 200, listed);
     }
     if (at === 'GET /api/debt-plan') {
       return json(

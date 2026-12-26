@@ -141,6 +141,26 @@ final class MatchShape {
         (uri.path.startsWith('/api/bill-matches/') || uri.path.startsWith('/api/card-payments/'))) {
       writes.add(('POST ${uri.path}', sent));
       body = inbox(marked: false, asked: false);
+      // Yes to a card is Pay a card's answer, naming the transfer its Undo deletes (#176).
+      if (uri.path == '/api/card-payments/from-row/t-cap1') {
+        return (
+          status: 201,
+          body: {
+            'groupId': null,
+            'total': '900.0000',
+            'currency': 'USD',
+            'payments': [
+              {'accountId': 'acc-cap1', 'transferGroupId': 'tg-cap1', 'amount': '900.0000'},
+            ],
+          },
+        );
+      }
+      return (status: 204, body: null);
+    }
+    // Undo of a Yes (#176): the card payment's transfer, or the payment's claim.
+    if (method == 'DELETE' &&
+        (uri.path.startsWith('/api/transfers/') || uri.path.endsWith('/claim'))) {
+      writes.add(('DELETE ${uri.path}', sent));
       return (status: 204, body: null);
     }
     return null;

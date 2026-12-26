@@ -2197,7 +2197,10 @@ item links to it. Bills, envelopes and paychecks did this first; manual debt pay
   true`. The preview's `paidByItsBill` carries the same payment, so both clients say "This debt's
   bill already recorded {amount} when it was paid on {date}", then, on its own line, "Tick “This is
   another payment” only if you really made a second payment" (`debt.payment.paidByItsBillOnlyIf`),
-  and ask the person to tick *This is another payment* first. A payment counted toward a planned extra, or naming a row,
+  and ask the person to tick *This is another payment* first. The first sentence is the design
+  system's alert (`.alert` on the web, `NoticeBanner` on the phone), not a muted hint: it is the
+  double-count guard. With `possibleDueDate`, *"Is this the {date} payment?"* sits on its own line
+  with **Yes** and **No, it's extra** together under it, at any width. A payment counted toward a planned extra, or naming a row,
   is not asked: an extra is meant to be on top, and a row is evidence the money moved. An older
   client gets the `409`, which is the safe answer. The check is made under the debt's lock, so a
   mark landing at the same moment is seen; the automatic mark likewise decides again under the lock.
@@ -2250,11 +2253,9 @@ item links to it. Bills, envelopes and paychecks did this first; manual debt pay
     Needs you asks the same question. **Undoing No does not**: No spent the date's hold, so
     deleting the bank's payment it logged leaves the hand payment as the date's only payment, the
     bill paid by the bank's row, and nothing asked. Another household's bill date or payment, alone
-    or mixed with one's own, is `404` on all three. **Neither client offers these undos yet**: Needs
-    you shows no Undo after an answer, and the debt page has no payment Delete or "take back the
-    claim". The user guide (`keep-a-loan-your-bank-cant-sync.md`) therefore sends the person through
-    the bill (Correct this → Mark as due, then Mark paid with the debt box unticked) for No and the
-    held question's Record it, and through Log a payment for Yes.
+    or mixed with one's own, is `404` on all three. Both clients say what Yes did, as *Same one*
+    does: *"Counted as the Dec 19, 2026 payment."*, with **Undo** beside it (the claim's delete),
+    then *"Undone."*. No says nothing more.
   - **Deleting the hand payment, taking back its claim, or editing it off the date (M2, N1, N2).**
     For each held date **the payment claimed or may have claimed** (worked out before it is
     deleted or edited) that has no payment: when no other hand payment claims it or may, the bank's

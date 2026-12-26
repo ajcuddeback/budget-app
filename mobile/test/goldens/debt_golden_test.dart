@@ -42,6 +42,23 @@ Future<TestPhone> mortgagePhone(WidgetTester tester, Variant v, {required String
   return phone;
 }
 
+/// The payment preview for any debt, with the #176 fields given.
+HistoryAnswer? Function(String, Uri, Object?) _preview(Map<String, Object?> extra) =>
+    (method, uri, body) {
+      if (method != 'POST' || !uri.path.endsWith('/payments/preview')) return null;
+      return (
+        status: 200,
+        body: {
+          'currency': 'USD',
+          'interest': '10.0000',
+          'principal': '435.0000',
+          'balanceBefore': '5000.0000',
+          'balanceAfter': '4565.0000',
+          ...extra,
+        },
+      );
+    };
+
 final List<Scenario> scenarios = [
   const Scenario('debt-plan', everyWay, planPhone),
 
@@ -244,6 +261,28 @@ final List<Scenario> scenarios = [
     final phone = await detailPhone(tester, v);
     await tapText(tester, 'Log a payment');
     await settlePreview(tester);
+    return phone;
+  }),
+
+  // #176: the debt's bill already paid this date: the double-count guard, in the alert style.
+  Scenario('log-payment-already-recorded', bothThemes, (tester, v) async {
+    final phone = await detailPhone(tester, v);
+    (phone.server as FixtureServer).intercept = _preview({
+      'paidByItsBill': {'amount': '445.0000', 'paidDate': '2026-08-07', 'dueDate': '2026-08-07'},
+    });
+    await tapText(tester, 'Log a payment');
+    await settlePreview(tester);
+    await revealIn(tester, find.text('This is another payment'));
+    return phone;
+  }),
+
+  // #176: a payment near none of the bill's dates: the question, and its two answers together.
+  Scenario('log-payment-is-this-the-payment', bothThemes, (tester, v) async {
+    final phone = await detailPhone(tester, v);
+    (phone.server as FixtureServer).intercept = _preview({'possibleDueDate': '2026-09-07'});
+    await tapText(tester, 'Log a payment');
+    await settlePreview(tester);
+    await revealIn(tester, find.text("No, it's extra"));
     return phone;
   }),
 

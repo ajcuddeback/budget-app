@@ -1,4 +1,4 @@
-import { debtBoxTicked } from '../../../core/debt-box';
+import { PaysCard, debtBoxTicked } from '../../../core/debt-box';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -50,6 +50,10 @@ import { leg, legsOf } from '../../bank/data/bank-legs';
  * payee's name), that is offered first and chosen, beside *Record a new one*, the way the bank's
  * row is. The page leaves it out when the bank's row is that same transaction.
  *
+ * A bill whose debt is paid through a card (#176, G3) records nothing from an account: the server
+ * refuses it (`pay-the-card`). The sheet says which card instead, with **Pay a card** for it, which
+ * pays the card and marks the bill. Linking a transaction already recorded still works.
+ *
  * Presentational: inputs in, outputs out. Nothing is worked out here; the server records it.
  */
 @Component({
@@ -89,6 +93,8 @@ export class MarkPaidDialogComponent {
   readonly existingPayment = input<ExistingPayment | null>(null);
   /** The transaction already recorded to offer first, if any. */
   readonly recorded = input<RecordedOffer | null>(null);
+  /** The card the bill's debt is paid through: no Paid from, and Pay a card in its place. */
+  readonly paysCard = input<PaysCard | null>(null);
 
   readonly paidFrom = output<{
     accountId: string;
@@ -99,6 +105,8 @@ export class MarkPaidDialogComponent {
   /** The suggested transaction already recorded was kept: link it, record nothing. */
   readonly recordedChosen = output<{ transactionId: string; recordDebtPayment: boolean }>();
   readonly useTransactionRequested = output<void>();
+  /** Pay a card, for the card the bill pays. */
+  readonly payCardRequested = output<PaysCard>();
   readonly closed = output<void>();
 
   readonly form = this.fb.group({
@@ -115,6 +123,8 @@ export class MarkPaidDialogComponent {
     return legsOf(leg(account, 'out', this.amount(), this.today()));
   });
   protected readonly hasAccounts = computed(() => this.accounts().length > 0);
+  /** Recording from an account is offered: there is one, and the bill is not paid by a card. */
+  protected readonly canRecord = computed(() => this.hasAccounts() && this.paysCard() === null);
 
   /** Chosen when offered; "Record a new one" goes back to Paid from. */
   protected readonly keepRecorded = linkedSignal(() => this.recorded() !== null);
@@ -130,7 +140,7 @@ export class MarkPaidDialogComponent {
     if (this.usingRecorded() && recorded) {
       return (recorded.debtPrompt ?? true) ? this.debtName() : null;
     }
-    return this.hasAccounts() ? this.debtName() : null;
+    return this.canRecord() ? this.debtName() : null;
   });
   /** The payment already logged on the debt that may be this one: the box then starts unticked. */
   protected readonly debtLogged = computed(() =>
@@ -197,6 +207,9 @@ export class MarkPaidDialogComponent {
         transactionId: recorded.row.id,
         recordDebtPayment: this.debtAsked() !== null && this.form.controls.recordDebt.value,
       });
+      return;
+    }
+    if (!this.canRecord()) {
       return;
     }
     if (this.form.invalid) {

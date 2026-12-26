@@ -26,3 +26,30 @@ export function debtBoxDebt(bill: {
   const name = bill.debtName ?? null;
   return (bill.debtPrompt ?? name !== null) ? name : null;
 }
+
+/** The card a bill is paid through, for *Pay a card*. */
+export interface PaysCard {
+  id: string;
+  name: string;
+}
+
+/**
+ * The card a bill's debt is paid through, or `null`: a debt held at a card (`Debt.accountId` names
+ * a `CREDIT_CARD` account), or a card the plan reads from its account (`balanceFromAccount`). The
+ * server refuses to record such a bill's payment from an account (`pay-the-card`, #176 G3): *Pay a
+ * card* pays the card and marks the bill. Read from what the page already has (the bill's
+ * `debtId`, the debts list, the accounts list); a debt or card the page cannot see is `null`, and
+ * the sheet then offers *Paid from* as before.
+ */
+export function debtPaysCard(
+  bill: { debtId?: string | null },
+  debts: readonly { id: string; accountId: string | null; balanceFromAccount?: boolean }[],
+  accounts: readonly { id: string; name: string; type: string }[],
+): PaysCard | null {
+  const debt = bill.debtId ? debts.find((one) => one.id === bill.debtId) : undefined;
+  const held = debt?.accountId ? accounts.find((one) => one.id === debt.accountId) : undefined;
+  if (!held || (held.type !== 'CREDIT_CARD' && !debt?.balanceFromAccount)) {
+    return null;
+  }
+  return { id: held.id, name: held.name };
+}

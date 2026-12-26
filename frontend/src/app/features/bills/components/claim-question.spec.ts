@@ -119,3 +119,58 @@ describe('BillMatchesStore, an early payment (#176)', () => {
     expect(store.asksTotal()).toBe(0);
   });
 });
+
+describe('BillMatchesStore, what Yes did (#176)', () => {
+  let http: HttpTestingController;
+  let store: BillMatchesStore;
+  const empty = { marked: [], asks: [], asksTotal: 0, currency: 'USD', claimAsks: [] };
+
+  beforeEach(async () => {
+    TestBed.configureTestingModule({
+      providers: [
+        provideHttpClient(withInterceptors([apiErrorInterceptor])),
+        provideHttpClientTesting(),
+        BillMatchesStore,
+      ],
+    });
+    await TestBed.inject(I18nService).use('en-US');
+    http = TestBed.inject(HttpTestingController);
+    store = TestBed.inject(BillMatchesStore);
+  });
+
+  afterEach(() => http.verify());
+
+  async function settle(): Promise<void> {
+    await Promise.resolve();
+    await Promise.resolve();
+  }
+
+  it('says which date Yes counted it as, and Undo takes back the claim alone', async () => {
+    const yes = store.answerClaim(ASK, true);
+    http.expectOne('/api/bill-matches/claims/occ-1/yes').flush(null);
+    await settle();
+    http.expectOne('/api/bill-matches').flush(empty);
+    await yes;
+    expect(store.notice()?.text).toBe('Counted as the Dec 19, 2026 payment.');
+    expect(store.notice()?.undo).not.toBeNull();
+
+    const undo = store.undoAnswer();
+    const sent = http.expectOne('/api/debts/deb-1/payments/pay-1/claim');
+    expect(sent.request.method).toBe('DELETE');
+    sent.flush(null);
+    await settle();
+    http.expectOne('/api/bill-matches').flush({ ...empty, claimAsks: [ASK] });
+    await undo;
+    expect(store.notice()).toEqual({ text: 'Undone.', undo: null });
+    expect(store.claimAsks()).toEqual([ASK]);
+  });
+
+  it('No says nothing more: the bank payment it logs is on the debt', async () => {
+    const no = store.answerClaim(ASK, false);
+    http.expectOne('/api/bill-matches/claims/occ-1/no').flush({ paymentId: 'pay-2' });
+    await settle();
+    http.expectOne('/api/bill-matches').flush(empty);
+    await no;
+    expect(store.notice()).toBeNull();
+  });
+});

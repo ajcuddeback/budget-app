@@ -92,6 +92,18 @@ test('@doc needs you asks about an early payment and a card payment (#176)', asy
     { focus: claim },
   );
 
+  // Yes says what it did, as Same one does, with Undo.
+  await claim.getByRole('button', { name: 'Yes, that was it' }).click();
+  const counted = page.getByRole('status').filter({
+    hasText: 'Counted as the Aug 5, 2026 payment.',
+  });
+  await expect(counted).toBeVisible();
+  await doc.capture(
+    'needs-you-counted',
+    'Counted as the Aug 5, 2026 payment., with an Undo button, at the top of Needs you.',
+    { focus: counted },
+  );
+
   doc.guide('pay-a-card');
   const card = page.getByRole('listitem').filter({ hasText: 'Was this a payment to Travel Card?' });
   await expect(card).toBeVisible();
@@ -100,6 +112,58 @@ test('@doc needs you asks about an early payment and a card payment (#176)', asy
     'was-this-a-payment',
     'Needs you asking Was this a payment to Travel Card?, about TRAVEL CARD ONLINE PMT, $150.00 from Everyday Checking on Aug 14, 2026, with Yes, it paid Travel Card and No.',
     { focus: card },
+  );
+
+  await card.getByRole('button', { name: 'Yes, it paid Travel Card' }).click();
+  const recorded = page.getByRole('status').filter({
+    hasText: 'Recorded as a payment to Travel Card.',
+  });
+  await expect(recorded).toBeVisible();
+  await doc.capture(
+    'was-a-payment-recorded',
+    'Recorded as a payment to Travel Card., with an Undo button, at the top of Needs you.',
+    { focus: recorded },
+  );
+});
+
+test('@doc Mark paid on a bill a card pays points at Pay a card (#176)', async ({ page, doc }) => {
+  doc.guide('mark-a-bill-paid');
+  await open(page, '/bills?period=2026-08', {
+    payACard: 'demo',
+    // The Visa, which the Travel Card payment bill pays, is held at the Travel Card.
+    adjustDebts: (debts) => {
+      const visa = debts.find((debt) => debt['id'] === 'deb-0001');
+      if (visa) visa['accountId'] = 'acc-0003';
+    },
+    adjustBills: (bills) => {
+      const card = bills.find((bill) => bill['id'] === 'bil-9101');
+      if (!card) return;
+      card['debtPrompt'] = false;
+      card['occurrences'] = (card['occurrences'] as Record<string, unknown>[]).map((one) => ({
+        ...one,
+        status: 'DUE',
+        actualAmount: null,
+        paidDate: null,
+        recorded: false,
+        statusSource: null,
+        paidByCardPayment: null,
+      }));
+    },
+  });
+  await page
+    .getByRole('region', { name: 'Your bills' })
+    .getByRole('listitem')
+    .filter({ hasText: 'Travel Card payment' })
+    .first()
+    .getByRole('button', { name: /Mark paid/ })
+    .first()
+    .click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog.getByRole('button', { name: 'Pay a card' })).toBeVisible();
+  await doc.capture(
+    'pays-a-card',
+    'The Mark Travel Card payment paid window: $200.00, due Aug 18, 2026, then This bill pays Travel Card. Use Pay a card, so its purchases are settled., and the buttons Pay a card, Use a transaction already recorded and Cancel.',
+    { focus: dialog },
   );
 });
 

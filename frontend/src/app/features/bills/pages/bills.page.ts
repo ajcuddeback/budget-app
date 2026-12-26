@@ -1,4 +1,4 @@
-import { debtBoxDebt } from '../../../core/debt-box';
+import { PaysCard, debtBoxDebt, debtPaysCard } from '../../../core/debt-box';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
@@ -56,6 +56,8 @@ import {
   receiveRequest,
 } from '../components/paycheck-dialog.component';
 import { MarkPaidDialogComponent, RecordedOffer } from '../components/mark-paid-dialog.component';
+import { CardPaymentNoticeComponent } from '../../accounts/components/card-payment-notice.component';
+import { PayACardSheetComponent } from '../../accounts/pages/pay-a-card-sheet.component';
 import { UseTransactionComponent } from '../components/use-transaction.component';
 import { RecordPaymentComponent } from '../components/record-payment.component';
 import { RetireIncomeComponent } from '../components/retire-income.component';
@@ -181,6 +183,8 @@ type PendingAction =
     PaycheckDialogComponent,
     RecordPaymentComponent,
     MarkPaidDialogComponent,
+    PayACardSheetComponent,
+    CardPaymentNoticeComponent,
     UseTransactionComponent,
     RetireIncomeComponent,
     PayLinkComponent,
@@ -361,6 +365,16 @@ export class BillsPage {
 
   /** The debt Mark paid's box records against, when the server says it applies (L6). */
   protected readonly debtBoxDebt = debtBoxDebt;
+  /** The card a bill's debt is paid through (#176, G3): Mark paid offers Pay a card for it. */
+  protected paysCard(bill: Bill): PaysCard | null {
+    // Only where the server says the debt box does not apply (`debtPrompt` false), as for a debt
+    // held at a card; a server a release behind says nothing, and Paid from shows as before.
+    return debtBoxDebt(bill) === null ? debtPaysCard(bill, this.debts(), this.accounts()) : null;
+  }
+  /** The card Pay a card is open on, from a bill's Mark paid. */
+  protected readonly payingCard = signal<string | null>(null);
+  /** What the last Pay a card said, shown at the top until the next action. */
+  protected readonly cardNotice = signal<readonly string[]>([]);
 
   protected readonly today = computed(() => {
     const now = new Date();
@@ -1042,6 +1056,26 @@ export class BillsPage {
     } finally {
       this.dialogBusy.set(false);
     }
+  }
+
+  /** Mark paid on a bill a card pays: Pay a card for that card, which also marks the bill. */
+  protected payCardFromMarkPaid(card: PaysCard): void {
+    this.markPaidDialog.set(null);
+    this.resetDialogState();
+    this.notice.set(null);
+    this.cardNotice.set([]);
+    this.payingCard.set(card.id);
+  }
+
+  protected closePayCard(): void {
+    this.payingCard.set(null);
+  }
+
+  protected async cardPaid(lines: readonly string[]): Promise<void> {
+    this.payingCard.set(null);
+    this.cardNotice.set(lines);
+    await this.reload();
+    await this.refreshDebts(true);
   }
 
   protected async useTransactionFromMarkPaid(): Promise<void> {

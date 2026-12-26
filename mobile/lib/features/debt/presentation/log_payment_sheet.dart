@@ -544,12 +544,13 @@ class _LogPaymentSheetState extends ConsumerState<LogPaymentSheet> {
         ),
         fieldGap,
         BankRowPicker(rows: _bank, enabled: !_busy),
-        // The debt's bill already paid the date this payment pays (#176): said plainly, and a second
-        // payment needs the person to say it is one. One fact per line: what is recorded, then when
-        // to tick the box.
+        // The debt's bill already paid the date this payment pays (#176): said plainly, in the
+        // design system's alert (the double-count guard, not a muted hint), and a second payment
+        // needs the person to say it is one. One fact per line: what is recorded, then when to tick
+        // the box.
         if (_paidByItsBill case final paid?) ...[
-          CardNote(
-            paid.dueDate == null
+          NoticeBanner(
+            text: paid.dueDate == null
                 ? l.debt_payment_paidByItsBill(
                     context.money(Money.fromWire(paid.amount, debt.currency)),
                     context.date(paid.paidDate),

@@ -48,11 +48,14 @@ class StaleBanner extends ConsumerWidget {
 
 /// A quiet strip at the top of a screen: a stale label, an offline note, a notice.
 class NoticeBanner extends StatelessWidget {
-  const NoticeBanner({required this.text, this.icon, this.success = false, super.key});
+  const NoticeBanner({required this.text, this.icon, this.success = false, this.action, super.key});
 
   final String text;
   final IconData? icon;
   final bool success;
+
+  /// One button beside the text, such as **Undo** after an answer.
+  final Widget? action;
 
   @override
   Widget build(BuildContext context) {
@@ -85,6 +88,7 @@ class NoticeBanner extends StatelessWidget {
               const SizedBox(width: SpaceTokens.s2),
             ],
             Expanded(child: Text(text, style: Theme.of(context).textTheme.bodyMedium)),
+            if (action case final action?) ...[const SizedBox(width: SpaceTokens.s2), action],
           ],
         ),
       ),
