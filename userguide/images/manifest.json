@@ -1998,9 +1998,9 @@
     "name": "follow-house-prices-for-your-home--before",
     "file": "userguide/images/follow-house-prices-for-your-home--before.png",
     "guide": "follow-house-prices-for-your-home",
-    "caption": "The Property tab with the Maple Street house at $372,000.00, updated June 2025, and its Edit button.",
+    "caption": "The Property tab with the Maple Street house at $372,000.00, updated June 2025, and the line Follow house prices in your area under it.",
     "capturedAt": "2026-12-26",
-    "commit": "84ae9df9",
+    "commit": "34c02c33",
     "viewport": "1280x900"
   },
   {
@@ -2009,7 +2009,7 @@
     "guide": "follow-house-prices-for-your-home",
     "caption": "The Maple Street house now at $388,686.18, estimated from the FHFA house price index for Ohio, through 2026 Q3.",
     "capturedAt": "2026-12-26",
-    "commit": "84ae9df9",
+    "commit": "34c02c33",
     "viewport": "1280x900"
   },
   {
@@ -2018,7 +2018,7 @@
     "guide": "follow-house-prices-for-your-home",
     "caption": "Edit asset with Follow house prices in your area ticked, the note that your address isn’t needed or sent, Area set to State and Place set to Ohio.",
     "capturedAt": "2026-12-26",
-    "commit": "99a32150",
+    "commit": "34c02c33",
     "viewport": "1280x900"
   },
   {
@@ -3918,7 +3918,7 @@
     "guide": "pause-reconnect-or-disconnect-your-bank",
     "caption": "The Disconnect this bank? window.",
     "capturedAt": "2026-12-26",
-    "commit": "84ae9df9",
+    "commit": "34c02c33",
     "viewport": "1280x720"
   },
   {
@@ -3936,7 +3936,7 @@
     "guide": "pause-reconnect-or-disconnect-your-bank",
     "caption": "The setup token field open under the connection, with Reconnect and Cancel.",
     "capturedAt": "2026-12-26",
-    "commit": "99a32150",
+    "commit": "34c02c33",
     "viewport": "1280x720"
   },
   {
@@ -3963,7 +3963,7 @@
     "guide": "pause-reconnect-or-disconnect-your-bank",
     "caption": "The Replace their connection? window.",
     "capturedAt": "2026-12-26",
-    "commit": "99a32150",
+    "commit": "34c02c33",
     "viewport": "1280x720"
   },
   {
@@ -5752,16 +5752,16 @@
     "guide": "track-a-loan-from-your-bank",
     "caption": "The connection lists Car loan as a loan from the bank, with what is owed at the bank.",
     "capturedAt": "2026-12-26",
-    "commit": "99a32150",
+    "commit": "34c02c33",
     "viewport": "1280x720"
   },
   {
     "name": "track-a-loan-from-your-bank--debt",
     "file": "userguide/images/track-a-loan-from-your-bank--debt.png",
     "guide": "track-a-loan-from-your-bank",
-    "caption": "Car loan saying Updated from your bank on Aug 20, 2026.",
+    "caption": "Car loan saying Checked with your bank today at 9:15 AM.",
     "capturedAt": "2026-12-26",
-    "commit": "84ae9df9",
+    "commit": "34c02c33",
     "viewport": "1280x720"
   },
   {
@@ -6476,7 +6476,7 @@
     "guide": "use-the-banks-row",
     "caption": "Logging a debt payment, with the bank row chosen.",
     "capturedAt": "2026-12-26",
-    "commit": "84ae9df9",
+    "commit": "34c02c33",
     "viewport": "1280x720"
   },
   {
