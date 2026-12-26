@@ -11,8 +11,8 @@ import 'package:material_ui/material_ui.dart';
 /// Ticked by default, because paying a debt bill and leaving the debt unmoved is the surprise. It
 /// is disabled, and reads unticked, while nothing says where the money came from ([enabled] false):
 /// the server refuses a debt payment with no transaction behind it (`needs-account`), so the box
-/// does not offer one. Whether the bill really pays a debt is the server's call; this only reads
-/// `debtId`/`debtName`.
+/// does not offer one. Whether the box applies is the server's call (`debtPrompt`, #176 L6: never
+/// for a debt held at a card); a server a release behind says only `debtId`/`debtName`.
 class RecordDebtTile extends StatelessWidget {
   const RecordDebtTile({
     required this.bill,
@@ -32,12 +32,13 @@ class RecordDebtTile extends StatelessWidget {
   final ValueChanged<bool> onChanged;
 
   /// Whether this bill gets the box at all.
-  static bool offeredFor(Bill bill) => bill.debtId != null && bill.debtName != null;
+  static bool offeredFor(Bill bill) =>
+      bill.debtId != null && bill.debtName != null && (bill.debtPrompt ?? true);
 
   @override
   Widget build(BuildContext context) {
     final debt = bill.debtName;
-    if (bill.debtId == null || debt == null) return const SizedBox.shrink();
+    if (!offeredFor(bill) || debt == null) return const SizedBox.shrink();
     final l = context.l10n;
     final tile = CheckboxListTile(
       value: enabled && ticked,

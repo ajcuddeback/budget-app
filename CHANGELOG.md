@@ -28,6 +28,7 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 - **Paid each month under the debt chart now includes your cards in the plan.** (#176)
 - **The weekly check-in ticks "Also record it against" your loan for you**, as Bills does. (#176)
 - **A loan's estimated balance no longer jumps up** when you log a payment after a few months without one. (#176)
+- **Marking a card's bill paid no longer offers to record it against the card's debt.** Pay a card does that, so the box only shows where it works. (#176)
 
 ### Upgrading
 

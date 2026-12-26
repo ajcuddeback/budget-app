@@ -592,9 +592,17 @@ false, everything is as before (an older phone keeps working). With `true`:
   the flag; session cookie and bearer token behave alike (same controller path).
 - **Lock order** is unchanged: accounts, the transaction row, then the debt (taken in
   `BeforeTheBill`, between the transaction and the bill), then the bill.
-- **What a client reads.** `BillResponse.debtId` and `debtName` say the bill pays a debt (show *Also
-  record this against {debtName}*, ticked); the amount to show is the occurrence's `actualAmount`
-  (the sheet's amount). The payment itself is in `GET /api/debts/{id}/payments`.
+- **What a client reads.** `BillResponse.debtId` and `debtName` say the bill pays a debt;
+  **`BillResponse.debtPrompt` says whether to offer *Also record this against {debtName}*** (#176,
+  phase-1 security review L6). It is the server's one rule (`DebtBox`), the same one the candidate
+  reads' `debtPrompt` and the check-in's `debtPrompt` follow: a debt in the plan (not paid off, not
+  archived, in the base currency) that is paid by its own payments. It is **false for a debt the
+  plan reads from a card and for a manually tracked debt held at a card**, which *Pay a card* pays
+  (the server refuses the box there with `pay-the-card`), so neither client offers a box the server
+  refuses; the check-in leaves its `debtPrompt` out for them. A server a release behind sends no
+  `debtPrompt`; a client then reads `debtName` as before (`core/debt-box.ts`, `RecordDebtTile`).
+  The amount to show is the occurrence's `actualAmount` (the sheet's amount). The payment itself is
+  in `GET /api/debts/{id}/payments`.
 
 ### Un-paying takes back what the occurrence logged (#113)
 

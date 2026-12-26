@@ -58,8 +58,13 @@ public record BillView(
         return "BillView[id=" + id + ", occurrences=" + occurrences.size() + "]";
     }
 
-    /** The debt a bill pays off (debts.bill_id), named, with its own pay address. */
-    public record LinkedDebt(UUID debtId, String name, String payUrl, LoggedPayment logged) {
+    /**
+     * The debt a bill pays off (debts.bill_id), named, with its own pay address.
+     *
+     * @param debtPrompt whether "Also record this against {debt}" applies ({@code DebtBox}, L6)
+     */
+    public record LinkedDebt(
+            UUID debtId, String name, String payUrl, LoggedPayment logged, boolean debtPrompt) {
 
         @Override
         public String toString() {

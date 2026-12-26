@@ -331,6 +331,7 @@ final class Bill {
     this.paidFromCard = false,
     this.debtId,
     this.debtName,
+    this.debtPrompt,
     this.existingPayment,
     this.payUrl,
     this.payAtUrl,
@@ -357,6 +358,11 @@ final class Bill {
       paidFromCard: json.booleanOr('paidFromCard', fallback: false),
       debtId: json.stringOrNull('debtId'),
       debtName: json.stringOrNull('debtName'),
+      // Absent from a server a release behind (#176, L6): null, read as "the bill names a debt".
+      debtPrompt: switch (json['debtPrompt']) {
+        final bool prompt => prompt,
+        _ => null,
+      },
       existingPayment: ExistingPayment.fromJson(json, currency),
       payUrl: json.stringOrNull('payUrl'),
       payAtUrl: json.stringOrNull('payAtUrl'),
@@ -426,6 +432,10 @@ final class Bill {
   /// The debt this bill pays off, named. Absent from an older server.
   final String? debtId;
   final String? debtName;
+
+  /// Whether marking it paid offers "Also record this against {debtName}" (#176, L6): the server's
+  /// rule, false for a debt held at a card (Pay a card pays it). Null from an older server.
+  final bool? debtPrompt;
 
   /// Logged on that debt in the listed month already: ask about the debt unticked (#113).
   final ExistingPayment? existingPayment;

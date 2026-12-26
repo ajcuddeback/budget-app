@@ -1387,8 +1387,14 @@ public class CheckInPictures {
                     answer == null ? null : answerView(answer, names));
         }
 
-        /** The bill date's month: the item's own, else the suggested one's, else the charge's. */
+        /**
+         * The bill date's month: the item's own, else the suggested one's, else the charge's. Null
+         * where the box does not apply (L6): a debt held at a card is paid with Pay a card.
+         */
         private DebtPrompt prompt(DebtView debt, Item item) {
+            if (!sources.debtBoxApplies(householdId, debt, base)) {
+                return null;
+            }
             LocalDate date = item.dueDate();
             if (date == null) {
                 date =

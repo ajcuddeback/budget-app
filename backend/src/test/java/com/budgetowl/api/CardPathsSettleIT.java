@@ -197,4 +197,68 @@ class CardPathsSettleIT extends ApiTestBase {
         assertThat(debtPayments(amex)).isZero();
         assertThat(accountBalance(amex.owner(), amex.checking())).isEqualByComparingTo("700");
     }
+
+    // ------------------------------------------------------------------------------- L6
+
+    @Test
+    void
+            the_server_says_the_debt_box_does_not_apply_to_a_card_held_debts_bill_and_does_to_a_loans() {
+        Amex amex = amex();
+        UUID loanBill =
+                created(
+                        amex.owner()
+                                .post(
+                                        "/api/bills",
+                                        """
+                                        {"name":"Car loan","expectedAmount":"250.00",
+                                         "schedule":{"kind":"MONTHLY","dayOfMonth":%d}}
+                                        """
+                                                .formatted(DUE.getDayOfMonth())));
+        created(
+                amex.owner()
+                        .post(
+                                "/api/debts",
+                                """
+                                {"name":"Car loan","kind":"INSTALLMENT","balance":"5000.00",
+                                 "balanceDate":"%s","apr":"6","minimumPayment":"250.00",
+                                 "billId":"%s"}
+                                """
+                                        .formatted(DUE.minusDays(20), loanBill)));
+        String period = DUE.toString().substring(0, 7);
+
+        JsonNode amexBill =
+                JSON.readTree(
+                        amex.owner().get("/api/bills/" + amex.bill() + "?period=" + period).body());
+        JsonNode loan =
+                JSON.readTree(
+                        amex.owner().get("/api/bills/" + loanBill + "?period=" + period).body());
+        assertThat(amexBill.get("debtName").asString())
+                .as("the bill still names its debt")
+                .isEqualTo("Amex");
+        assertThat(amexBill.get("debtPrompt").asBoolean())
+                .as("Pay a card pays a debt held at a card: no box")
+                .isFalse();
+        assertThat(loan.get("debtPrompt").asBoolean()).isTrue();
+
+        UUID row =
+                createTransaction(amex.owner(), amex.checking(), DUE.toString(), "-300.00", null);
+        JsonNode offered =
+                JSON.readTree(
+                        amex.owner().get("/api/transactions/" + row + "/plan-candidates").body());
+        for (JsonNode each : offered.get("bills")) {
+            boolean isAmex = amex.bill().toString().equals(each.get("billId").asString());
+            assertThat(each.get("debtPrompt").asBoolean()).as(each.toString()).isEqualTo(!isAmex);
+        }
+        JsonNode picker =
+                JSON.readTree(
+                        amex.owner()
+                                .get(
+                                        "/api/bills/"
+                                                + amex.bill()
+                                                + "/occurrences/"
+                                                + DUE
+                                                + "/transaction-candidates")
+                                .body());
+        assertThat(picker.get("debtPrompt").asBoolean()).isFalse();
+    }
 }

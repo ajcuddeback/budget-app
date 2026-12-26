@@ -58,6 +58,7 @@ public class CheckInSources {
     private final BillTermsHistoryService billTerms;
     private final CardService cards;
     private final UnplannedSpendingService unplanned;
+    private final com.budgetowl.debt.service.DebtBox debtBox;
 
     public CheckInSources(
             BillService bills,
@@ -70,7 +71,8 @@ public class CheckInSources {
             HouseholdService households,
             BillTermsHistoryService billTerms,
             CardService cards,
-            UnplannedSpendingService unplanned) {
+            UnplannedSpendingService unplanned,
+            com.budgetowl.debt.service.DebtBox debtBox) {
         this.bills = bills;
         this.income = income;
         this.summaries = summaries;
@@ -82,6 +84,17 @@ public class CheckInSources {
         this.billTerms = billTerms;
         this.cards = cards;
         this.unplanned = unplanned;
+        this.debtBox = debtBox;
+    }
+
+    /**
+     * Whether the check-in offers "Also record this against {debt}" for a bill that pays this debt
+     * ({@code DebtBox}, #176 L6): never a debt held at a card, which Pay a card pays. {@code
+     * householdId} is the caller's verified membership's.
+     */
+    @Transactional(readOnly = true)
+    public boolean debtBoxApplies(UUID householdId, DebtView debt, java.util.Currency base) {
+        return debtBox.applies(householdId, debt, base);
     }
 
     /**

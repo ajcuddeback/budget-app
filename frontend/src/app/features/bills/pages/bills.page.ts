@@ -1,3 +1,4 @@
+import { debtBoxDebt } from '../../../core/debt-box';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
@@ -357,6 +358,9 @@ export class BillsPage {
   protected readonly lastPaidFrom = computed(() =>
     this.lastAccount.pick('bill-payment', this.payableAccounts()),
   );
+
+  /** The debt Mark paid's box records against, when the server says it applies (L6). */
+  protected readonly debtBoxDebt = debtBoxDebt;
 
   protected readonly today = computed(() => {
     const now = new Date();

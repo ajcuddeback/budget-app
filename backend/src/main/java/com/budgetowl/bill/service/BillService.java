@@ -26,6 +26,7 @@ import com.budgetowl.debt.domain.Debt;
 import com.budgetowl.debt.domain.DebtPayment;
 import com.budgetowl.debt.persistence.DebtPaymentRepository;
 import com.budgetowl.debt.persistence.DebtRepository;
+import com.budgetowl.debt.service.DebtBox;
 import com.budgetowl.household.domain.Household;
 import com.budgetowl.household.domain.HouseholdMember;
 import com.budgetowl.household.service.MembershipService;
@@ -119,6 +120,7 @@ public class BillService {
     private final AccountRepository accounts;
     private final DebtRepository debts;
     private final DebtPaymentRepository debtPayments;
+    private final DebtBox debtBox;
     private final MembershipService memberships;
     private final TransactionService transactions;
     private final RecordedTransactionGuard recordedElsewhere;
@@ -133,6 +135,7 @@ public class BillService {
             AccountRepository accounts,
             DebtRepository debts,
             DebtPaymentRepository debtPayments,
+            DebtBox debtBox,
             MembershipService memberships,
             TransactionService transactions,
             RecordedTransactionGuard recordedElsewhere,
@@ -145,6 +148,7 @@ public class BillService {
         this.accounts = accounts;
         this.debts = debts;
         this.debtPayments = debtPayments;
+        this.debtBox = debtBox;
         this.memberships = memberships;
         this.transactions = transactions;
         this.recordedElsewhere = recordedElsewhere;
@@ -1539,17 +1543,20 @@ public class BillService {
                                 account.isCard()));
             }
             Map<UUID, DebtPayment> logged = loggedInMonth(household.id(), period);
-            for (Debt debt : debts.findAllForHousehold(household.id(), true)) {
-                debt.billId()
-                        .ifPresent(
-                                id ->
-                                        linkedDebts.put(
-                                                id,
-                                                new BillView.LinkedDebt(
-                                                        debt.id(),
-                                                        debt.name(),
-                                                        debt.payUrl().orElse(null),
-                                                        loggedOn(logged, debt))));
+            List<Debt> linked =
+                    debts.findAllForHousehold(household.id(), true).stream()
+                            .filter(debt -> debt.billId().isPresent())
+                            .toList();
+            DebtBox.Rule box = debtBox.forDebts(household.id(), linked, currency);
+            for (Debt debt : linked) {
+                linkedDebts.put(
+                        debt.billId().orElseThrow(),
+                        new BillView.LinkedDebt(
+                                debt.id(),
+                                debt.name(),
+                                debt.payUrl().orElse(null),
+                                loggedOn(logged, debt),
+                                box.applies(debt)));
             }
         }
         return new BillInputs(

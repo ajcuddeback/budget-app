@@ -12,3 +12,17 @@
 export function debtBoxTicked(offered: boolean, loggedThisMonth: unknown): boolean {
   return offered && (loggedThisMonth === null || loggedThisMonth === undefined);
 }
+
+/**
+ * The debt "Also record it against {debt}" names, when the box applies to this bill: the server's
+ * `debtPrompt` (#176, L6), which is false for a debt held at a card (Pay a card pays it) and for
+ * one paid off, archived or in another currency. A server a release behind leaves it out; the bill
+ * naming a debt is all it says then.
+ */
+export function debtBoxDebt(bill: {
+  debtName?: string | null;
+  debtPrompt?: boolean | null;
+}): string | null {
+  const name = bill.debtName ?? null;
+  return (bill.debtPrompt ?? name !== null) ? name : null;
+}

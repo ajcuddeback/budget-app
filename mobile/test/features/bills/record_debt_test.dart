@@ -1,6 +1,7 @@
 import 'package:budget_owl/core/dates/calendar_date.dart';
 import 'package:budget_owl/features/bills/domain/bill.dart';
 import 'package:budget_owl/features/bills/domain/requests.dart';
+import 'package:budget_owl/features/bills/presentation/record_debt_tile.dart';
 import 'package:budget_owl/l10n/gen/app_localizations_en.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -25,6 +26,20 @@ void main() {
       expect((plain.debtId, plain.debtName), (null, null));
       final explicit = Bill.fromJson(_bill({'debtId': null, 'debtName': null}));
       expect(explicit.debtId, isNull);
+    });
+
+    test('the box is offered where the server says it applies, never for a card (#176, L6)', () {
+      final loan = Bill.fromJson(
+        _bill({'debtId': 'deb-1', 'debtName': 'Car loan', 'debtPrompt': true}),
+      );
+      final card = Bill.fromJson(
+        _bill({'debtId': 'deb-2', 'debtName': 'Amex', 'debtPrompt': false}),
+      );
+      final older = Bill.fromJson(_bill({'debtId': 'deb-1', 'debtName': 'Car loan'}));
+      expect(RecordDebtTile.offeredFor(loan), isTrue);
+      expect(RecordDebtTile.offeredFor(card), isFalse);
+      expect(older.debtPrompt, isNull);
+      expect(RecordDebtTile.offeredFor(older), isTrue, reason: 'a server a release behind');
     });
 
     test('the flag is sent only when true', () {

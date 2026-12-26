@@ -9,6 +9,7 @@ import com.budgetowl.debt.domain.Debt;
 import com.budgetowl.debt.domain.DebtKind;
 import com.budgetowl.debt.persistence.DebtPaymentRepository;
 import com.budgetowl.debt.persistence.DebtRepository;
+import com.budgetowl.debt.service.DebtBox;
 import com.budgetowl.planlink.service.PlanLinkViews.ExistingPayment;
 import java.time.LocalDate;
 import java.time.YearMonth;
@@ -32,16 +33,35 @@ class PlanLinkDebts {
     private final BillOccurrenceRepository occurrences;
     private final DebtPaymentRepository payments;
     private final AccountRepository accounts;
+    private final DebtBox box;
 
     PlanLinkDebts(
             DebtRepository debts,
             BillOccurrenceRepository occurrences,
             DebtPaymentRepository payments,
-            AccountRepository accounts) {
+            AccountRepository accounts,
+            DebtBox box) {
         this.debts = debts;
         this.occurrences = occurrences;
         this.payments = payments;
         this.accounts = accounts;
+        this.box = box;
+    }
+
+    /**
+     * The bill's debt when a client should offer "Also record this against {debt}" ({@link
+     * DebtBox}, L6): what the candidate reads say in {@code debtPrompt}. The attach itself still
+     * accepts {@link #payingDebtOf} and refuses a card's with {@code pay-the-card}.
+     */
+    Optional<Debt> promptedFor(UUID householdId, UUID billId, Currency base) {
+        return debts.findByHouseholdIdAndBillId(householdId, billId)
+                .filter(debt -> box.applies(householdId, debt, base));
+    }
+
+    /** {@link #promptedFor}, by the debt's id. */
+    Optional<Debt> prompted(UUID householdId, UUID debtId, Currency base) {
+        return debts.findByIdAndHouseholdId(debtId, householdId)
+                .filter(debt -> box.applies(householdId, debt, base));
     }
 
     /**
@@ -118,10 +138,6 @@ class PlanLinkDebts {
                         payment ->
                                 new ExistingPayment(
                                         Money.of(payment.amount(), currency), payment.paidDate()));
-    }
-
-    Optional<Debt> inPlan(UUID householdId, UUID debtId, Currency base) {
-        return debts.findByIdAndHouseholdId(debtId, householdId).filter(debt -> inPlan(debt, base));
     }
 
     private static boolean inPlan(Debt debt, Currency base) {

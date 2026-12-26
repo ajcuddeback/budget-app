@@ -149,6 +149,11 @@ export interface Bill {
   /** The debt this bill pays off, named. Absent from an older server. */
   debtId?: string | null;
   debtName?: string | null;
+  /**
+   * Whether marking it paid offers "Also record this against {debtName}" (#176, L6): the server's
+   * rule, false for a debt held at a card. Absent from an older server; read it with `debtBoxDebt`.
+   */
+  debtPrompt?: boolean;
   /** Logged on that debt this month already: ask unticked. Absent from an older server. */
   existingPayment?: { amount: string; date: string } | null;
   /** "Where to pay", as stored. Absent from an older server. */
