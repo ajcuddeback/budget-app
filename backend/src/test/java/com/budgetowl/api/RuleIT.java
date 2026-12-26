@@ -32,7 +32,9 @@ class RuleIT extends ImportApiTestBase {
             05/08/2026,ACME PAYROLL,TX-3,2400.00
             """;
 
-    /** Every rule route, for {@link AuthorizationIT}'s sweep and the viewer test below. */
+    /**
+     * Every rule route, for the authorization sweeps ({@link AuthorizationEndpoints}) and below.
+     */
     static List<Endpoint> everyRoute() {
         UUID any = UUID.fromString("00000000-0000-4000-8000-00000000f00d");
         return List.of(

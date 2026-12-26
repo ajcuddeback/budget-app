@@ -53,6 +53,7 @@ class BalanceCorrectionDisclosureIT extends ApiTestBase {
     }
 
     private String journey(Level level) {
+        captured.list = new java.util.concurrent.CopyOnWriteArrayList<>();
         captured.start();
         root.setLevel(level);
         root.addAppender(captured);

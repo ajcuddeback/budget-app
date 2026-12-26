@@ -258,7 +258,7 @@ Seven days covers the 5 in every time zone; older items have had their reminder.
   on each card's page; this read returns less (no amounts, payees or notes).
 - **Attacks considered:** another household's items: the household comes from the caller's
   membership and the query holds both the transaction and the account to it (no id in the
-  request), so there is none to forge. A stranger: `401` (AuthorizationIT). A `VIEWER` reading it:
+  request), so there is none to forge. A stranger: `401` (the `Authorization*IT` sweeps). A `VIEWER` reading it:
   allowed, as the card pages are; the phone books nothing for them. Size: at most 200 rows from a
   one-week window. The lock screen: the text is fixed and generic. A forged tap: any Android app can
   send the intent the plugin reads a tap from, so its payload is untrusted. It is acted on only if
@@ -277,7 +277,7 @@ Seven days covers the 5 in every time zone; older items have had their reminder.
   work, no exact-alarm permission, receivers not exported (`platform_config_test`).
 - **Tests:** `CardReminderIT` (window, newest first, the three fields, paid and part-paid, undo,
   open cards only, `card_items_since`, empty, every role on the session and the phone, `401`);
-  `AuthorizationIT`; `card_reminders_test.dart` (times across month ends and a leap day, once
+  the `Authorization*IT` sweeps; `card_reminders_test.dart` (times across month ends and a leap day, once
   only, ids, booking, cancelling on payment, sign-out, the switch, a `VIEWER`, permission asked
   once, a refusal, a failed read, a pass that fails during sign-out, the tap, a tap that opened the
   app, a tap behind the lock, a payload that is not an id); `platform_config_test` (permissions, receivers, the iOS
@@ -1004,7 +1004,7 @@ For a checking account between today and a due date:
   household; older ones count as part of the balance no item explains, at 30 days). A dismissal
   works out only the kind its key names: a card tip reads no month summary, the card-spending tip
   reads no card, bill or paycheck.
-- **Tested at the edge.** `AuthorizationIT` sweeps both routes for a `401`; `AdviceIT` has a
+- **Tested at the edge.** The `Authorization*IT` sweeps check both routes for a `401`; `AdviceIT` has a
   viewer's bearer dismissal refused `403`, a browser dismissal without its CSRF token refused `403`,
   and a member's bearer dismissal without one accepted `204`, each asserting what was written.
 - Nothing logs a name or an amount; every view's `toString` is redacted.

@@ -50,6 +50,14 @@
          OWASP dependency-check did NOT flag these — Trivy's database had them first, which is
          the reason both scanners are in the pipeline. -->
     <jackson-bom.version>3.1.7</jackson-bom.version>
+
+    <!-- How the integration tests are split (docs/guides/testing-style.md, ADR-0084). CI runs them
+         in shards on separate runners and the unit tests once, in another job: -DskipUnitTests
+         keeps the unit tests out of a shard without touching -DskipTests, which still skips
+         both. -Dit.forks=N runs N failsafe JVMs on one machine, each with its own PostgreSQL
+         container (PostgresTestBase is per JVM) and its own scratch files below; locally only. -->
+    <skipUnitTests>false</skipUnitTests>
+    <it.forks>1</it.forks>
   </properties>
 
   <dependencyManagement>
@@ -228,6 +236,7 @@
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-surefire-plugin</artifactId>
         <configuration>
+          <skip>${skipUnitTests}</skip>
           <excludes>
             <exclude>**/*IT.java</exclude>
           </excludes>
@@ -261,6 +270,8 @@
           <includes>
             <include>**/*IT.java</include>
           </includes>
+          <forkCount>${it.forks}</forkCount>
+          <reuseForks>true</reuseForks>
           <systemPropertyVariables>
             <budgetowl.metal-prices.scheduler-enabled>false</budgetowl.metal-prices.scheduler-enabled>
             <budgetowl.security-prices.scheduler-enabled>false</budgetowl.security-prices.scheduler-enabled>
@@ -277,8 +288,9 @@
                  that cannot be made (its parent never exists): the key stays unavailable. -->
             <budgetowl.connections.key-dir>${project.build.directory}/no-key-folder/keys</budgetowl.connections.key-dir>
             <budgetowl.notifications.scheduler-enabled>false</budgetowl.notifications.scheduler-enabled>
-            <!-- System health's backup record: a file the tests write and remove themselves. -->
-            <budgetowl.health.backup-status-file>${project.build.directory}/health-status/last-backup</budgetowl.health.backup-status-file>
+            <!-- System health's backup record: a file the tests write and remove themselves. One
+                 folder per fork, so two JVMs (-Dit.forks) never write the same file. -->
+            <budgetowl.health.backup-status-file>${project.build.directory}/health-status-${surefire.forkNumber}/last-backup</budgetowl.health.backup-status-file>
           </systemPropertyVariables>
         </configuration>
         <executions>
@@ -305,6 +317,24 @@
             <id>report</id>
             <phase>verify</phase>
             <goals><goal>report</goal></goals>
+          </execution>
+          <execution>
+            <!-- CI's Backend job: the unit tests' data and every integration shard's, merged into
+                 the file report and check read, so the floor below applies to the union exactly
+                 as it does to one local `mvn verify`. Bound to no phase; invoked by its id:
+                 mvn jacoco:merge@merge-shards jacoco:report jacoco:check -->
+            <id>merge-shards</id>
+            <phase>none</phase>
+            <goals><goal>merge</goal></goals>
+            <configuration>
+              <fileSets>
+                <fileSet>
+                  <directory>${project.build.directory}/shards</directory>
+                  <includes><include>**/*.exec</include></includes>
+                </fileSet>
+              </fileSets>
+              <destFile>${project.build.directory}/jacoco.exec</destFile>
+            </configuration>
           </execution>
         </executions>
         <configuration>

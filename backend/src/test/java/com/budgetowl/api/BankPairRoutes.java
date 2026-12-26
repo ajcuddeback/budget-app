@@ -4,8 +4,9 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * Every route of {@code /api/bank-pairs} (ADR-0082), in one list that {@code AuthorizationIT}'s
- * sweep, {@code BankPairIT} and {@code BankAccessIT} all read, so a route added there joins each.
+ * Every route of {@code /api/bank-pairs} (ADR-0082), in one list that the authorization sweeps
+ * ({@code AuthorizationEndpoints}), {@code BankPairIT} and {@code BankAccessIT} all read, so a
+ * route added there joins each.
  */
 public final class BankPairRoutes {
 

@@ -33,7 +33,7 @@ in `memory/gotchas.md`. Reach for an ADR when the _reasoning_ is what needs pres
 | [0006](0006-money-representation.md)                             | Money as BigDecimal / NUMERIC(19,4)                             | Accepted                   | 2026-08-27 |
 | [0007](0007-flyway-migrations.md)                                | Flyway migrations, never ddl-auto                               | Accepted                   | 2026-08-27 |
 | [0008](0008-user-scoped-data-access.md)                          | Every query scoped to the authenticated user                    | Accepted (amended by 0017) | 2026-08-27 |
-| [0009](0009-testcontainers-over-h2.md)                           | Testcontainers over H2                                          | Accepted                   | 2026-08-27 |
+| [0009](0009-testcontainers-over-h2.md)                           | Testcontainers over H2                                          | Accepted (amended by 0084) | 2026-08-27 |
 | [0010](0010-ai-harness-and-doc-structure.md)                     | AI harness and documentation structure                          | Accepted                   | 2026-08-27 |
 | [0011](0011-playwright-ui-validation-harness.md)                 | Playwright harness for agent-driven UI validation               | Accepted                   | 2026-08-28 |
 | [0012](0012-customer-facing-user-guide.md)                       | Customer-facing user guide captured from the running app        | Accepted (amended by 0013) | 2026-08-28 |
@@ -104,3 +104,4 @@ in `memory/gotchas.md`. Reach for an ADR when the _reasoning_ is what needs pres
 | [0081](0081-a-future-month-leaves-out-the-debts-the-plan-has-cleared.md) | A future month leaves out the debts the payoff plan has cleared by then | Accepted | 2026-12-24 |
 | [0082](0082-synced-transfers-and-card-payments-pair-themselves-when-unambiguous.md) | Synced transfers and card payments pair themselves when the match is unambiguous, and ask otherwise | Accepted | 2026-12-25 |
 | [0083](0083-a-bill-is-matched-by-its-statement-name-the-amount-only-decides-auto-vs-flag.md) | A bill is matched by its statement name; the amount only decides auto or ask | Accepted | 2026-12-25 |
+| [0084](0084-ci-shards-the-slow-suites-and-the-required-check-proves-they-add-up.md) | CI shards the slow suites, and the required check proves the shards add up | Accepted | 2026-12-26 |

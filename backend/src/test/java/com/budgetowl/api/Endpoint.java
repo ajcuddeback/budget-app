@@ -8,8 +8,8 @@ import java.util.UUID;
  * {@code {id}}, and a body.
  *
  * <p>Each feature's IT lists its routes as these ({@code everyRoute()}), and {@code
- * AuthorizationIT} sweeps the union of those lists, so a route added to a feature's list is swept
- * for {@code 401} and the {@code VIEWER} refusal too.
+ * AuthorizationEndpoints} joins those lists into the one the {@code Authorization*IT} sweeps read,
+ * so a route added to a feature's list is swept for {@code 401} and the {@code VIEWER} refusal too.
  */
 record Endpoint(String method, String path, String body) {
 
