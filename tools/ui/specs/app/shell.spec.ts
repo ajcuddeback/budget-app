@@ -11,7 +11,7 @@ import { mockBank } from '../../helpers/mock-bank.js';
 const PLACES: ReadonlyArray<[string, string, RegExp]> = [
   ['Home', '/home', /./],
   ['Transactions', '/transactions', /Transactions/],
-  ['Budget', '/budget', /Envelopes/],
+  ['Budget', '/budget', /^Budget$/],
   ['Accounts', '/accounts', /Accounts/],
   ['Plans', '/goals', /Goals/],
 ];
