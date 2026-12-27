@@ -23,20 +23,18 @@ These steps are for the web app. The app on your phone has the same screens, [be
 
 1. Select **More** in the menu across the top, then **Assets**.
 
-   The **Assets** page opens on the **Metals** tab.
+   **Things you own** opens. Each holding has its own card under **Precious metals**.
 
-2. Select the metal's row to open it.
+2. Select **I sold it** under the holding you sold, or select its name.
 
-   ![The Gold row opened, with the gold sovereigns underneath and a Buy and sell button beside them.](../images/see-your-metals-over-time--unfolded.png)
-
-3. Select **Buy and sell** beside the holding you sold.
+   ![The gold sovereigns' card under Precious metals, with I sold it under it.](../images/see-your-metals-over-time--unfolded.png)
 
    The **Buy and sell** page opens. It shows how much you hold, a **Sell** button, an **Add more**
    button and a **History** of everything you have bought and sold, newest first.
 
    ![The Buy and sell page for the silver bars: 20 troy oz held, Sell and Add more buttons, and a History list with the one purchase.](../images/sell-an-asset-or-part-of-a-holding--holding.png)
 
-4. Select **Sell**.
+3. Select **Sell**.
 
    ![The Sell button at the top of the Buy and sell page.](../images/sell-an-asset-or-part-of-a-holding--sell-button.png)
 
@@ -44,20 +42,20 @@ These steps are for the web app. The app on your phone has the same screens, [be
 
    ![The Sell Silver bars window before anything is typed in: How much to sell, Date sold, What you got, Into set to No account, and the note that no money will move.](../images/sell-an-asset-or-part-of-a-holding--sell-empty.png)
 
-5. Enter how much you sold in **How much to sell**.
+4. Enter how much you sold in **How much to sell**.
 
    Leave it empty to sell all of it. The line under the box says how much that is, like _"Leave
    blank to sell all 20 troy oz."_
 
-6. Check the day in **Date sold**.
+5. Check the day in **Date sold**.
 
    It starts as today. Choose another day if you sold it earlier.
 
-7. Enter what you got in **What you got**.
+6. Enter what you got in **What you got**.
 
    Type digits only, like **150**. The label names the currency.
 
-8. Choose the account the money went into in **Into**.
+7. Choose the account the money went into in **Into**.
 
    The note under the box changes to say what will happen: _"The amount is added to this account's
    balance."_ With **No account** it says _"No money will move. This records the sale only."_
@@ -69,7 +67,7 @@ These steps are for the web app. The app on your phone has the same screens, [be
 
    ![The Sell window filled in: 5 to sell, 150 got, Into Everyday Checking, and the note that the amount is added to that account's balance.](../images/sell-an-asset-or-part-of-a-holding--sell-filled.png)
 
-9. Select **Sell**.
+8. Select **Sell**.
 
    The window closes and a green message says what happened, like _"Sold 5 troy oz for $150.00
    into Everyday Checking."_ **You hold** goes down, and the sale is at the top of the **History**.
@@ -94,11 +92,11 @@ The holding shows **0** and says _"You've sold all of this. Add more to hold it 
 
 ![The Buy and sell page after selling all of it: nothing held, no Sell button, the note that you have sold all of this, and the sale in the History.](../images/sell-an-asset-or-part-of-a-holding--sold-all.png)
 
-On the **Assets** page, the holding moves out of the list and into a **Sold** list at the foot of
-its tab. It stays out of that tab's total. Its history is kept. Select its name to open its
-**Buy and sell** page.
+On **Things you own**, the holding's card goes, and the holding moves into the **Sold** list at
+the foot of the page. It isn't counted in what everything is worth. Its history is kept. Select
+its name to open its **Buy and sell** page.
 
-![The Sold list at the foot of the Metals tab: the platinum coins, whose name opens their Buy and sell page.](../images/sell-an-asset-or-part-of-a-holding--sold-list.png)
+![The Sold list at the foot of Things you own: the platinum coins, whose name opens their Buy and sell page.](../images/sell-an-asset-or-part-of-a-holding--sold-list.png)
 
 ## Sell a home, a car or another asset
 
@@ -106,27 +104,29 @@ A home, a vehicle or another asset is sold whole. There is no amount to enter.
 
 1. Select **More** in the menu across the top, then **Assets**.
 
-2. Select the asset's tab: **Property**, **Vehicles** or **Other**.
+   **Things you own** opens. A home or a vehicle is under **Home and vehicles**; anything else is
+   under **Everything else**.
 
-3. Select **Sell** on its row.
+2. Select **I sold it** under the asset's card.
 
-   ![The Property tab: the Maple Street house with Value history, Sell, Edit and Delete beside it.](../images/sell-an-asset-or-part-of-a-holding--home-sell-button.png)
+   ![The Maple Street house's card under Home and vehicles, with Update the value, Follow house prices, I sold it and Delete under it.](../images/sell-an-asset-or-part-of-a-holding--home-sell-button.png)
 
-   You can also select **Sell** on its [Value history](keep-the-value-of-your-home-or-car-over-time.md)
-   page.
+   The **Sell** window opens, headed with the asset's name. You can also select **Sell** on its
+   [Value history](keep-the-value-of-your-home-or-car-over-time.md) page.
 
-4. Enter what you got in **What you got**, and choose the day in **Date sold**.
+3. Enter what you got in **What you got**, and choose the day in **Date sold**.
 
-5. Choose the account in **Into**, or leave **No account**.
+4. Choose the account in **Into**, or leave **No account**.
 
    ![The Sell Maple Street house window: no weight to enter, What you got 430000, Into Everyday Checking.](../images/sell-an-asset-or-part-of-a-holding--home-sell.png)
 
-6. Select **Sell**.
+5. Select **Sell**.
 
-   The asset leaves the list and appears in the tab's **Sold** list, with the date and what you
-   got. Select its name to open its **Value history**. **Undo sale** is the button beside it.
+   The asset's card goes, and the asset appears in the **Sold** list at the foot of **Things you
+   own**, with the date and what you got. Select its name to open its **Value history**. **Undo
+   sale** is the button beside it.
 
-   ![The Property tab after the sale: the message Sold Maple Street house for $430,000.00 into Everyday Checking, and a Sold list with the house and the flat sold earlier, each with Undo sale.](../images/sell-an-asset-or-part-of-a-holding--home-sold.png)
+   ![Things you own after the sale: the message Sold Maple Street house for $430,000.00 into Everyday Checking, and a Sold list with the house and the flat sold earlier, each with Undo sale.](../images/sell-an-asset-or-part-of-a-holding--home-sold.png)
 
 ## Add more to a holding
 
@@ -199,7 +199,8 @@ date. It has no price, so Budget Owl can't work out a gain or a loss for it.
 
 1. Select **Undo sale** on the sale, in the holding's **History**.
 
-   For a home, car or other asset, select **Undo sale** in the tab's **Sold** list.
+   For a home, car or other asset, select **Undo sale** in the **Sold** list at the foot of
+   **Things you own**.
 
    A window asks **Undo this sale?** and says what will change, like _"5 troy oz is added back,
    and $150.00 comes out of Everyday Checking."_
@@ -239,9 +240,10 @@ zero. Undo the sale first.
 
 ## On your phone
 
-The app has the same pages. In **More**, open **Assets**, then the tab for the kind. Metals have a
-**Buy and sell** button; a home, car or other asset has **Sell** on its row. If you don't see **Sell**,
-your server hasn't been updated yet. Ask whoever runs it.
+The app has the same pages. In **More**, open **Assets**. Under each card is **I sold it**: for a
+metal it opens the **Buy and sell** screen, and for a home, car or other asset it opens the
+**Sell** screen. If you don't see **I sold it** under a home, car or other asset, your server
+hasn't been updated yet. Ask whoever runs it.
 
 ![The Buy and sell screen in the app: how much you hold, Sell and Add more buttons, and the start of the History.](../images/sell-an-asset-or-part-of-a-holding--phone-holding.png)
 
@@ -252,10 +254,10 @@ paid**.
 
 ![The History in the app: a sale into Emergency Fund with a gain, two purchases, and Owned before with Set what you paid.](../images/sell-an-asset-or-part-of-a-holding--phone-history.png)
 
-A sold home, car or other asset is in the **Sold** list on its tab. Tap its name to see its
-**Value history**, or **Undo sale** to take the sale back.
+A sold home, car or other asset is in the **Sold** list at the foot of **Things you own**. Tap its
+name to see its **Value history**, or **Undo sale** to take the sale back.
 
-![The Other tab in the app with only a Sold list: the guitar sold for $4,000.00 into Everyday Checking, with Undo sale.](../images/sell-an-asset-or-part-of-a-holding--phone-sold.png)
+![The Sold list in the app: the guitar sold for $4,000.00 into Everyday Checking, with Undo sale.](../images/sell-an-asset-or-part-of-a-holding--phone-sold.png)
 
 ## Things that can go wrong
 
@@ -274,7 +276,7 @@ another currency, isn't.
 Check the message after the sale. If it says _"No money moved."_, **Into** was set to **No
 account**. Undo the sale and sell it again with the account chosen.
 
-**There's no Sell button.**
+**There's no I sold it or Sell button.**
 Your role is **Viewer**, or the holding is already sold out. A sold home, car or other asset has
 **Undo sale** instead.
 

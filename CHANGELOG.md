@@ -14,6 +14,7 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 ### What's new
 
 - **A fresh, warmer look** on the web and the phone: softer colours, friendlier lettering, and a clear red for anything over budget or overdue. (#180)
+- **Net worth, the things you own, Insights, the weekly check-in and Banks are redone** in the new look, simpler to read, with each check-in answer saying what money it moves. (#180)
 
 ## [0.8.1] - 2026-12-26
 

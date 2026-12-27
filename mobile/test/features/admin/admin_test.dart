@@ -179,7 +179,7 @@ void main() {
       expect(find.text('Off. This server sends no VIN anywhere.'), findsOneWidget);
       expect(
         find.textContaining(
-          'Only when a member taps Look up, your server sends the VIN to vin-lookup.invalid',
+          'Only when a member taps Fill in from the VIN, your server sends the VIN to vin-lookup.invalid',
         ),
         findsOneWidget,
       );

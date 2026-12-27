@@ -129,13 +129,14 @@ account that sees **Admin** in the menu. It's off on every new server.
 
    It says exactly what your server would send, and to whom: only the VIN, to
    **vpic.nhtsa.dot.gov**, the US government's free vehicle decoder, and only when a member taps
-   **Look up**. NHTSA sees your server's internet address, as any website you visit sees yours.
+   **Fill in from the VIN**. NHTSA sees your server's internet address, as any website you visit
+   sees yours.
 
-   ![The VIN lookup part of Admin, switched off, saying it sends only the VIN, and only when a member taps Look up.](../images/estimate-your-cars-value--admin.png)
+   ![The VIN lookup part of Admin, switched off, saying it sends only the VIN, and only when a member taps Fill in from the VIN.](../images/estimate-your-cars-value--admin.png)
 
 3. Select **Turn on VIN lookup**.
 
-   You'll see _"VIN lookup is on. Members see Look up in a car's details."_
+   You'll see _"VIN lookup is on. Members see Fill in from the VIN in a car's details."_
 
 The estimate itself never needs VIN lookup: it works the same with it off.
 

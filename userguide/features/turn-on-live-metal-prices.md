@@ -49,7 +49,8 @@ Read this before you turn it on. The **Live metal prices** section in **Admin** 
 ## What you'll see
 
 Within a few minutes, metal holdings that follow the live price show a value and a line like
-_"Spot $2,341.10/oz, 3 hours ago"_ on the **Assets** page. Prices are in US dollars per troy ounce.
+_"Live price · 9:12 AM"_ on their cards on **Things you own**. Prices are in US dollars per troy
+ounce.
 
 ## Turn it off
 
