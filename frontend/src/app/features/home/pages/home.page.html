@@ -79,6 +79,9 @@
             </span>
             @if (needsYou.count() > 0) {
               <p class="card-note">{{ 'needsYou.home.lede' | t }}</p>
+            }
+            <!-- Kept while an answer says what it did, so the last one answered can be undone. -->
+            @if (needsYou.count() > 0 || needsYou.saying()) {
               <app-needs-you-list [limit]="limit" [canWrite]="canWrite()" />
             }
             @if (needsYou.banksInUse() || needsYou.count() === 0) {
@@ -115,7 +118,7 @@
           [state]="envelopesState()"
           (retry)="envelopes.reload()"
         >
-          @if (envelopes.hasValue()) {
+          @if (envelopes.hasValue() && envelopeCount(envelopes.value()) > 0) {
             <a card-aside class="link" routerLink="/budget">
               {{ 'home.allCount' | t: { count: envelopeCount(envelopes.value()) } }}
             </a>
