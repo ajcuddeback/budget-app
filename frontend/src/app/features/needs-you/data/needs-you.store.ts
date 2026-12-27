@@ -1,5 +1,15 @@
-import { Injectable, computed, effect, inject, signal } from '@angular/core';
-import { Observable, catchError, firstValueFrom, forkJoin, map, of } from 'rxjs';
+import { Injectable, computed, effect, inject, signal, untracked } from '@angular/core';
+import {
+  Observable,
+  catchError,
+  firstValueFrom,
+  forkJoin,
+  map,
+  of,
+  switchMap,
+  tap,
+  throwError,
+} from 'rxjs';
 import { ApiError, asApiError } from '../../../core/api-error';
 import { I18nService } from '../../../core/i18n/i18n.service';
 import { LastAccountService } from '../../../core/last-account.service';
@@ -7,12 +17,18 @@ import { ShellState } from '../../../core/shell/shell-state.service';
 import { currentDate, shiftDate, shiftPeriod } from '../../../core/period';
 import { Account } from '../../accounts/data/account.models';
 import { AccountsService } from '../../accounts/data/accounts.service';
+import { DebtsService } from '../../debt/data/debts.service';
 import { BankConnection } from '../../bank/data/bank.models';
 import { BankService } from '../../bank/data/bank.service';
 import { BankQuestionsStore } from '../../bank/data/bank-questions.store';
 import { buildLinkRecord, buildMarkPaidRecord } from '../../bills/data/bill-patch';
 import { BillMatchesStore } from '../../bills/data/bill-matches.store';
-import { Bill, BillSuggestion, RecordStatusRequest } from '../../bills/data/bills.models';
+import {
+  Bill,
+  BillOccurrence,
+  BillSuggestion,
+  RecordStatusRequest,
+} from '../../bills/data/bills.models';
 import { BillsService } from '../../bills/data/bills.service';
 import { PlanLinkService } from '../../transactions/data/plan-link.service';
 import { RecordedOffer } from '../../bills/components/mark-paid-dialog.component';
@@ -76,6 +92,7 @@ export class NeedsYouStore {
   private readonly i18n = inject(I18nService);
   private readonly billsService = inject(BillsService);
   private readonly accountsService = inject(AccountsService);
+  private readonly debtsService = inject(DebtsService);
   private readonly bankService = inject(BankService);
   private readonly transactions = inject(TransactionsService);
   private readonly planLinks = inject(PlanLinkService);
@@ -97,6 +114,10 @@ export class NeedsYouStore {
   readonly payableAccounts = signal<readonly Account[]>([]);
 
   readonly busy = signal(false);
+  /** Any answer in flight, in this store or the bank's or the bills': one at a time. */
+  readonly anyBusy = computed(
+    () => this.busy() || this.bank.busyId() !== null || this.bills.busyId() !== null,
+  );
   readonly error = signal<ApiError | null>(null);
   readonly notice = signal<Notice | null>(null);
   readonly markPaid = signal<MarkPaidTarget | null>(null);
@@ -156,6 +177,16 @@ export class NeedsYouStore {
   readonly banksInUse = computed(() => this.connections().length > 0);
 
   constructor() {
+    // One answer can settle another kind's question (a bill asked about twice): all read again.
+    let first = true;
+    effect(() => {
+      this.answered();
+      if (first) {
+        first = false;
+        return;
+      }
+      untracked(() => void this.reread());
+    });
     // The shell's badge counts the bank's and the bills' questions from their stores; these too.
     const shell = inject(ShellState);
     effect(() => {
@@ -168,6 +199,7 @@ export class NeedsYouStore {
   }
 
   async load(): Promise<void> {
+    this.notice.set(null);
     await Promise.all([
       this.bank.load(),
       this.bills.load(),
@@ -177,6 +209,16 @@ export class NeedsYouStore {
       this.loadConnections(),
     ]);
     this.loaded.set(true);
+  }
+
+  private async reread(): Promise<void> {
+    await Promise.all([
+      this.bank.load(),
+      this.bills.load(),
+      this.loadKept(),
+      this.loadSuggestions(),
+      this.loadUncategorised(),
+    ]);
   }
 
   /** The bills kept by hand: this month's, and next month's while the week ahead reaches it. */
@@ -189,16 +231,18 @@ export class NeedsYouStore {
       this.billsService.list(period, false),
       reachesNext ? this.billsService.list(next, false) : of(null),
       this.accountsService.list(false),
+      this.debtsService.list().pipe(catchError(() => of(null))),
     ]).pipe(
-      map(([now, later, accounts]) => ({
+      map(([now, later, accounts, debts]) => ({
         bills: [...now.content, ...(later?.content ?? [])],
         currency: now.currency,
         accounts: accounts.content,
+        debts: debts?.debts ?? [],
       })),
       catchError(() => of(null)),
     );
     const found = await firstValueFrom(read);
-    this.allKept.set(found ? keptByHand(found.bills, found.accounts, today) : []);
+    this.allKept.set(found ? keptByHand(found.bills, found.accounts, today, found.debts) : []);
     this.activeBills.set(
       found ? found.bills.filter((bill, at, all) => isFirst(bill, at, all)) : [],
     );
@@ -236,22 +280,23 @@ export class NeedsYouStore {
 
   /**
    * "It's paid": Bills' one-tap Mark paid, from the account the bill names (ADR-0045). A payment
-   * already recorded, or no account to record from, opens the Mark paid dialog instead: money is
-   * never recorded into an account the bill does not name (#115).
+   * already recorded, no account to record from, or a debt's bill (whether it pays the debt is
+   * the person's to say, #127) opens the Mark paid dialog instead: money is never recorded into an
+   * account the bill does not name (#115).
    */
   async keptPaid(item: KeptByHand): Promise<void> {
-    if (this.busy()) {
+    if (this.anyBusy()) {
       return;
     }
     const recorded = await this.recordedOffer(item);
     if (recorded === undefined) {
       return;
     }
-    if (item.account === null || recorded !== null) {
+    if (item.account === null || recorded !== null || item.bill.debtId) {
       this.markPaid.set({ item, recorded });
       return;
     }
-    await this.recordKept(item, buildMarkPaidRecord(new Date(), item.account.id, item.recordsDebt));
+    await this.recordKept(item, buildMarkPaidRecord(new Date(), item.account.id));
   }
 
   /** The Mark paid dialog's "Paid from": the chosen account, remembered for next time. */
@@ -330,19 +375,46 @@ export class NeedsYouStore {
 
   private async recordKept(item: KeptByHand, request: RecordStatusRequest): Promise<boolean> {
     const { bill, occurrence } = item;
+    let wrote: BillOccurrence | null = null;
     const done = await this.write(
-      () => this.billsService.record(bill.id, occurrence.dueDate, request),
+      () =>
+        this.billsService
+          .record(bill.id, occurrence.dueDate, request)
+          .pipe(tap((written) => (wrote = written))),
       {
         text: this.i18n.t('needsYou.kept.done', { bill: bill.name }),
-        // Un-paying takes back what the mark recorded, and only that (ADR-0045).
-        undo: () => this.billsService.forget(bill.id, occurrence.dueDate),
+        undo: () => this.forgetIfUnchanged(bill.id, occurrence.dueDate, wrote),
       },
     );
     if (done) {
       this.markPaid.set(null);
+    } else {
+      await this.loadKept();
     }
-    await this.loadKept();
     return done;
+  }
+
+  /**
+   * Un-paying takes back what the mark recorded, and only that (ADR-0045). Forgetting removes the
+   * occurrence's payment whoever recorded it, so it is read first: if anyone has restated it since,
+   * it is left as it is and the person is told.
+   */
+  private forgetIfUnchanged(
+    billId: string,
+    dueDate: string,
+    wrote: BillOccurrence | null,
+  ): Observable<void> {
+    return this.billsService.get(billId, dueDate.slice(0, 7)).pipe(
+      switchMap((bill) => {
+        const now = bill.occurrences.find((one) => one.dueDate === dueDate);
+        const same =
+          wrote !== null &&
+          now?.status === 'PAID' &&
+          now.transactionId === wrote.transactionId &&
+          now.paidFromAccountId === wrote.paidFromAccountId;
+        return same ? this.billsService.forget(billId, dueDate) : throwError(() => new UndoStale());
+      }),
+    );
   }
 
   // ------------------------------------------------------------------------- looks like a bill
@@ -370,13 +442,14 @@ export class NeedsYouStore {
     if (!undo) {
       return;
     }
-    await this.write(undo, { text: this.i18n.t('needsYou.undone'), undo: null });
-    await Promise.all([this.loadKept(), this.loadSuggestions()]);
+    if (!(await this.write(undo, { text: this.i18n.t('needsYou.undone'), undo: null }))) {
+      await this.loadKept();
+    }
   }
 
-  /** One write at a time; `true` when it landed. */
+  /** One write at a time, across every kind; `true` when it landed. */
   private async write(call: () => Observable<unknown>, said: Notice): Promise<boolean> {
-    if (this.busy()) {
+    if (this.anyBusy()) {
       return false;
     }
     this.busy.set(true);
@@ -388,13 +461,20 @@ export class NeedsYouStore {
       this.wrote.update((count) => count + 1);
       return true;
     } catch (thrown) {
-      this.error.set(asApiError(thrown));
+      if (thrown instanceof UndoStale) {
+        this.notice.set({ text: this.i18n.t('needsYou.undoChanged'), undo: null });
+      } else {
+        this.error.set(asApiError(thrown));
+      }
       return false;
     } finally {
       this.busy.set(false);
     }
   }
 }
+
+/** Undo found the payment restated since the tap, so it was left alone. */
+class UndoStale extends Error {}
 
 function readNotYet(): Record<string, string> {
   try {

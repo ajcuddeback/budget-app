@@ -22,27 +22,27 @@ export interface KeptAnswer {
   template: `
     <ul class="inbox">
       @for (item of items(); track key(item)) {
-      <li
-        app-inbox-item
-        [title]="title(item)"
-        [detail]="detail(item)"
-        [note]="note(item)"
-        [actions]="actions"
-        [canAnswer]="canAnswer()"
-        [busy]="busy()"
-        (acted)="answered.emit({ item, paid: $event === 'paid' })"
-      >
-        <app-avatar
-          inboxLead
-          source="hand"
-          [name]="item.bill.name"
-          [category]="item.bill.categoryName"
-          [parentCategory]="item.bill.categoryParentName"
-        />
-        <app-chip class="kept-chip" tone="by-hand" icon="pencil">
-          {{ 'needsYou.kept.chip' | t: { bill: item.bill.name } }}
-        </app-chip>
-      </li>
+        <li
+          app-inbox-item
+          [title]="title(item)"
+          [detail]="detail(item)"
+          [note]="note(item)"
+          [actions]="actions"
+          [canAnswer]="canAnswer()"
+          [busy]="busy()"
+          (acted)="answered.emit({ item, paid: $event === 'paid' })"
+        >
+          <app-avatar
+            inboxLead
+            source="hand"
+            [name]="item.bill.name"
+            [category]="item.bill.categoryName"
+            [parentCategory]="item.bill.categoryParentName"
+          />
+          <app-chip class="kept-chip" tone="by-hand" icon="pencil">
+            {{ 'needsYou.kept.chip' | t: { bill: item.bill.name } }}
+          </app-chip>
+        </li>
       }
     </ul>
   `,
@@ -98,6 +98,9 @@ export class KeptByHandListComponent {
 
   /** The account and amount the tap records, as the server will; never an estimate. */
   protected note(item: KeptByHand): string {
+    if (item.bill.debtId) {
+      return this.i18n.t('needsYou.note.keptDebt', { debt: item.bill.debtName ?? item.bill.name });
+    }
     if (!item.account) {
       return this.i18n.t('needsYou.note.keptChoose');
     }
@@ -105,8 +108,6 @@ export class KeptByHandListComponent {
       amount: this.i18n.formatMoney(item.occurrence.expectedAmount, item.bill.currency),
       account: item.account.name,
     };
-    return item.recordsDebt && item.bill.debtName
-      ? this.i18n.t('needsYou.note.keptPaidDebt', { ...said, debt: item.bill.debtName })
-      : this.i18n.t('needsYou.note.keptPaid', said);
+    return this.i18n.t('needsYou.note.keptPaid', said);
   }
 }

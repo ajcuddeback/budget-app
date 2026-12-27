@@ -1,4 +1,4 @@
-import { debtBoxDebt, debtBoxTicked } from '../../../core/debt-box';
+import { PaysCard, debtBoxDebt, debtPaysCard } from '../../../core/debt-box';
 import { shiftDate } from '../../../core/period';
 import { Account } from '../../accounts/data/account.models';
 import { Bill, BillOccurrence } from '../../bills/data/bills.models';
@@ -15,8 +15,8 @@ export interface KeptByHand {
   occurrence: BillOccurrence;
   /** The open account in the bill's currency "It's paid" records from; null asks for one. */
   account: Account | null;
-  /** Whether "It's paid" also logs the payment on the bill's debt: Mark paid's box, as it starts. */
-  recordsDebt: boolean;
+  /** A debt paid through a card: the sheet offers *Pay a card* in place of *Paid from*. */
+  paysCard: PaysCard | null;
 }
 
 export function keptKey(item: { bill: Bill; occurrence: BillOccurrence }): string {
@@ -32,6 +32,7 @@ export function keptByHand(
   bills: readonly Bill[],
   accounts: readonly Account[],
   today: string,
+  debts: Parameters<typeof debtPaysCard>[1] = [],
 ): KeptByHand[] {
   const last = shiftDate(today, KEPT_DAYS_AHEAD);
   const items: KeptByHand[] = [];
@@ -54,7 +55,7 @@ export function keptByHand(
           bill,
           occurrence,
           account: named && named.currency === bill.currency ? named : null,
-          recordsDebt: debtBoxTicked(debtBoxDebt(bill) !== null, bill.existingPayment),
+          paysCard: debtBoxDebt(bill) === null ? debtPaysCard(bill, debts, accounts) : null,
         });
       }
     }

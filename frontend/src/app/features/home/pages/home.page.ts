@@ -259,7 +259,7 @@ export class HomePage {
         void this.needsYou.load();
       }
     });
-    // An answer moved money or settled a bill: the hero and Coming up say what is true now.
+    // An answer moved money or settled a bill: Home says what is true now.
     let first = true;
     effect(() => {
       this.needsYou.answered();
@@ -270,6 +270,9 @@ export class HomePage {
       untracked(() => {
         this.summary.reload();
         this.bills.reload();
+        this.accounts.reload();
+        this.envelopes.reload();
+        this.spending.reload();
       });
     });
   }

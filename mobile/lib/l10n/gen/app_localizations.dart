@@ -20857,17 +20857,17 @@ abstract class AppLocalizations {
   /// **'You\'ll choose the account it came from.'**
   String get needsYou_note_keptChoose;
 
+  /// Web en.json "needsYou.note.keptDebt".
+  ///
+  /// In en, this message translates to:
+  /// **'\'It\'s paid\' opens Mark paid, so you can say whether it pays down {debt}.'**
+  String needsYou_note_keptDebt(String debt);
+
   /// Web en.json "needsYou.note.keptPaid".
   ///
   /// In en, this message translates to:
   /// **'\'It\'s paid\' takes {amount} from {account}.'**
   String needsYou_note_keptPaid(String amount, String account);
-
-  /// Web en.json "needsYou.note.keptPaidDebt".
-  ///
-  /// In en, this message translates to:
-  /// **'\'It\'s paid\' takes {amount} from {account} and logs it on {debt}.'**
-  String needsYou_note_keptPaidDebt(String amount, String account, String debt);
 
   /// Web en.json "needsYou.note.notThisBill".
   ///
@@ -20988,6 +20988,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Undo'**
   String get needsYou_undo;
+
+  /// Web en.json "needsYou.undoChanged".
+  ///
+  /// In en, this message translates to:
+  /// **'That payment changed since, so it was left as it is.'**
+  String get needsYou_undoChanged;
 
   /// Web en.json "needsYou.undone".
   ///

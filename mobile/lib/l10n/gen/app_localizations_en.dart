@@ -12715,13 +12715,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get needsYou_note_keptChoose => 'You\'ll choose the account it came from.';
 
   @override
-  String needsYou_note_keptPaid(String amount, String account) {
-    return '\'It\'s paid\' takes $amount from $account.';
+  String needsYou_note_keptDebt(String debt) {
+    return '\'It\'s paid\' opens Mark paid, so you can say whether it pays down $debt.';
   }
 
   @override
-  String needsYou_note_keptPaidDebt(String amount, String account, String debt) {
-    return '\'It\'s paid\' takes $amount from $account and logs it on $debt.';
+  String needsYou_note_keptPaid(String amount, String account) {
+    return '\'It\'s paid\' takes $amount from $account.';
   }
 
   @override
@@ -12796,6 +12796,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get needsYou_undo => 'Undo';
+
+  @override
+  String get needsYou_undoChanged => 'That payment changed since, so it was left as it is.';
 
   @override
   String get needsYou_undone => 'Undone.';

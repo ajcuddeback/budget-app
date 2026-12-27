@@ -54,7 +54,8 @@ Budget Owl marks a bill paid only when all of these are true:
 - the money left the account the bill is paid from, if the bill names one.
 
 When that happens, it's counted in one line on **Home**, with anything your bank matched on its
-own: *"Budget Owl matched 2 things from your bank"*.
+own: *"Budget Owl matched 2 things from your bank"*. Under it, the bills are named, such as
+*"Rent and Cleaner are marked paid."*
 
 If the bill pays a loan, such as your mortgage or car loan, the loan's balance goes down by that
 payment too, just as if you had marked the bill paid with **Also record this against** ticked. If
@@ -64,7 +65,8 @@ time. A loan your bank can't sync works this way too: see
 
 ![Home, with one line under the check-in: Budget Owl matched 2 things from your bank, and Review.](../images/match-bills-to-your-bank-statement--home-line.png)
 
-1. Select **Review**. **Needs you** opens, with what was matched under **Matched from your bank**.
+1. Select **Review**. **Needs you** opens, with what was matched under **Done for you**:
+   *"Matched from your bank. Undo if anything's wrong."*
 
    ![Matched from your bank on Needs you: Rent, $1,450.00 from Everyday Checking on Aug 3, and Cleaner, $40.00 on Aug 18, each with Undo.](../images/match-bills-to-your-bank-statement--review.png)
 
@@ -72,12 +74,13 @@ time. A loan your bank can't sync works this way too: see
    logged is taken back, the transaction stays where it is, and that payment is never matched
    again.
 
-3. To clear the line from Home, select **Hide** on it.
+3. To clear the line from Home, select **Hide** on it. **Hide all** under **Done for you** does
+   the same.
 
 ## When Budget Owl asks you
 
-If the name matches but something isn't certain, the payment waits under **Needs you** in your
-weekly check-in. Home counts it on the check-in card: *"1 waiting on you."*
+If the name matches but something isn't certain, the payment waits on the **Needs you** page.
+You can answer it there, on the **Needs you** card on **Home**, or in your weekly check-in.
 
 ![Under Needs you in the check-in: Phone, $184.60 on Aug 19, 2026. Usually $98.00 to $142.00. Is it this bill? With Mark paid and Not this bill.](../images/match-bills-to-your-bank-statement--needs-you.png)
 
@@ -92,10 +95,14 @@ Answer with one tap:
 - **Mark paid** makes this payment the bill's payment.
 - **Not this bill** stops asking about this payment.
 
+A line under the buttons says what **Mark paid** does, such as *"Marks Phone paid with this
+charge. No new money is recorded."*
+
 If a bill really costs more now, change its amount, or its **give or take**, in the bill itself.
 
 If the bill pays a debt and that month has a planned extra, a payment above the usual amount is
-asked differently: *"Count the extra $108.00 toward August 2026's planned extra?"* See
+asked differently: *"Count the extra $108.00 toward August 2026's planned extra?"* A line under
+it says *"Only the plan changes. No money moves either way."* See
 [Plan an extra payment](plan-an-extra-payment.md).
 
 If you logged a payment on the loan more than a few days before the due date, Budget Owl can't
@@ -108,11 +115,15 @@ again, and asks:
   **Counted as the Aug 5, 2026 payment.** at the top, with **Undo** if you tapped it by mistake.
 - **No, this is another one** — the bank's payment is logged on the loan too.
 
+A line under the buttons says the same: *"'Yes' logs nothing new. 'No' logs the bank's payment on
+Car loan."*
+
 ![Counted as the Aug 5, 2026 payment., with an Undo button, at the top of Needs you.](../images/keep-a-loan-your-bank-cant-sync--needs-you-counted.png)
 
 ## On your phone
 
-It works the same way in the mobile app. On **Budget**, open the bill's actions and select
+It works the same way in the mobile app. **Needs you** opens from the inbox button in the app bar,
+and is also in **More**. On **Budget**, open the bill's actions and select
 **Edit** to find **How it shows on your statement**. On a transaction, **Match to a bill or debt**
 is under **Create a rule**.
 
@@ -133,7 +144,7 @@ Check that the payment is in range, that its date is near the bill's due date, a
 bill has the same name. If it was asked about, it's under **Needs you**.
 
 **The wrong bill was marked paid.**
-Select **Review** on Home and **Undo** it under **Matched from your bank**. Then make the statement name more exact, for example
+Select **Review** on Home and **Undo** it under **Done for you**. Then make the statement name more exact, for example
 with **Is exactly this** or **Only in this account**.
 
 ## Related

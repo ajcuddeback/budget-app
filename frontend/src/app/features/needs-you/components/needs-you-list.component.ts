@@ -14,7 +14,7 @@ import {
   BillQuestionListComponent,
 } from '../../bills/components/bill-question-list.component';
 import { MarkPaidDialogComponent } from '../../bills/components/mark-paid-dialog.component';
-import { NeedsYouStore } from '../data/needs-you.store';
+import { KINDS, Kind, NeedsYouStore } from '../data/needs-you.store';
 import { KeptAnswer, KeptByHandListComponent } from './kept-by-hand-list.component';
 import { SuggestionAnswer, SuggestionListComponent } from './suggestion-list.component';
 
@@ -61,7 +61,7 @@ import { SuggestionAnswer, SuggestionListComponent } from './suggestion-list.com
             <button
               type="button"
               class="btn btn-ghost btn-small"
-              [disabled]="store.busy()"
+              [disabled]="store.anyBusy()"
               (click)="store.undo()"
             >
               {{ 'needsYou.undo' | t }}
@@ -100,21 +100,23 @@ import { SuggestionAnswer, SuggestionListComponent } from './suggestion-list.com
       (answered)="bank.answerPair($event.transactionId, $event.answer, $event.withTransactionId)"
     />
     <app-kept-by-hand-list
+      [class.follows]="follows('kept')"
       [items]="store.kept().slice(0, shown().kept)"
       [canAnswer]="canWrite()"
-      [busy]="store.busy()"
+      [busy]="store.anyBusy()"
       (answered)="answerKept($event)"
     />
     <app-suggestion-list
+      [class.follows]="follows('suggestion')"
       [suggestions]="store.suggestions().slice(0, shown().suggestion)"
       [bills]="store.activeBills()"
       [currency]="store.currency()"
       [canAnswer]="canWrite()"
-      [busy]="store.busy()"
+      [busy]="store.anyBusy()"
       (answered)="answerSuggestion($event)"
     />
     @if (shown().uncategorised > 0) {
-      <ul class="inbox">
+      <ul class="inbox" [class.follows]="follows('uncategorised')">
         <li app-inbox-item [title]="uncategorisedTitle()" [detail]="uncategorisedPayees()">
           <div>
             <a
@@ -141,7 +143,8 @@ import { SuggestionAnswer, SuggestionListComponent } from './suggestion-list.com
         [debtName]="debtBoxDebt(target.item.bill)"
         [existingPayment]="target.item.bill.existingPayment ?? null"
         [recorded]="target.recorded"
-        [busy]="store.busy()"
+        [paysCard]="target.item.paysCard"
+        [busy]="store.anyBusy()"
         [error]="store.error()"
         (paidFrom)="store.keptPaidFrom($event)"
         (recordedChosen)="store.keptRecordedChosen($event)"
@@ -170,6 +173,9 @@ import { SuggestionAnswer, SuggestionListComponent } from './suggestion-list.com
       padding: 0;
       list-style: none;
     }
+    .follows {
+      margin-block-start: var(--space-3);
+    }
   `,
 })
 export class NeedsYouListComponent {
@@ -191,6 +197,12 @@ export class NeedsYouListComponent {
     const limit = this.limit();
     return limit === null ? this.store.shownAll() : this.store.shown(limit);
   });
+
+  /** Whether a kind drawn earlier sits above this one, so the two lists keep the items' gap. */
+  protected follows(kind: Kind): boolean {
+    const shown = this.shown();
+    return KINDS.slice(0, KINDS.indexOf(kind)).some((earlier) => shown[earlier] > 0);
+  }
 
   /** Each store's last refusal; the Mark paid dialog shows its own. */
   protected readonly errors = computed(() =>
@@ -240,7 +252,9 @@ export class NeedsYouListComponent {
     switch (answered.kind) {
       case 'add':
         await this.router.navigate(['/bills'], {
-          queryParams: { suggest: `${answered.suggestion.payeeId}:${answered.suggestion.accountId}` },
+          queryParams: {
+            suggest: `${answered.suggestion.payeeId}:${answered.suggestion.accountId}`,
+          },
         });
         return;
       case 'link':

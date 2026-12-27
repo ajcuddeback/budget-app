@@ -1181,6 +1181,12 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
   const correctedBalance = new Map<string, bigint>();
   /** Over by and tips: the tips this page has dismissed. */
   const dismissedTips = new Set<string>();
+  const moveBalance = (accountId: string, by: bigint) => {
+    const account = DEMO_ACCOUNTS.find((one) => one.id === accountId);
+    if (account) {
+      correctedBalance.set(accountId, (correctedBalance.get(accountId) ?? cents(account.balance)) + by);
+    }
+  };
   const withCorrectedBalance = <T extends { id: string; balance: string }>(row: T): T => {
     const set = correctedBalance.get(row.id);
     return set === undefined ? row : { ...row, balance: fromCents(set) };
@@ -3127,7 +3133,12 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
     if (occurrenceRoute) {
       const [, billId, dueDate] = occurrenceRoute;
       if (method === 'DELETE') {
-        // Forgetting: the row goes back to whatever the schedule projects.
+        // Forgetting: the row goes back to whatever the schedule projects, and the payment it
+        // recorded leaves its account (ADR-0045).
+        const forgotten = recordedOccurrences.get(`${billId}|${dueDate}`);
+        if (forgotten?.recordedTransaction && typeof forgotten.paidFromAccountId === 'string') {
+          moveBalance(forgotten.paidFromAccountId, cents(String(forgotten.actualAmount)));
+        }
         recordedOccurrences.delete(`${billId}|${dueDate}`);
         return route.fulfill({ status: 204 });
       }
@@ -3174,6 +3185,10 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
         version: 0,
       };
       recordedOccurrences.set(`${billId}|${dueDate}`, written);
+      // The recorded payment moves the account it came from (CLAUDE.md #13).
+      if (paidFrom && actualAmount !== null) {
+        moveBalance(paidFrom.id, -cents(actualAmount));
+      }
       return json(route, 200, written);
     }
     // ---- a bill's amount history (#61, ADR-0056) -------------------------------------------
@@ -3262,7 +3277,16 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
           version: found.version + 1,
         });
       }
-      return json(route, 200, billAsOfToday(found));
+      // Read back as the list is: what this run recorded shows in the month asked for.
+      return json(route, 200, {
+        ...billAsOfToday(found),
+        occurrences: occurrencesIn(
+          found,
+          url.searchParams.get('period') ?? '2026-08',
+          recordedOccurrences,
+          options.today,
+        ),
+      });
     }
 
     // Any month, answered with August's figures. The screen opens on the CURRENT month — right

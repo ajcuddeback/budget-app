@@ -19469,6 +19469,15 @@
   "@needsYou_note_keptChoose": {
     "description": "Web en.json \"needsYou.note.keptChoose\"."
   },
+  "needsYou_note_keptDebt": "'It's paid' opens Mark paid, so you can say whether it pays down {debt}.",
+  "@needsYou_note_keptDebt": {
+    "description": "Web en.json \"needsYou.note.keptDebt\".",
+    "placeholders": {
+      "debt": {
+        "type": "String"
+      }
+    }
+  },
   "needsYou_note_keptPaid": "'It's paid' takes {amount} from {account}.",
   "@needsYou_note_keptPaid": {
     "description": "Web en.json \"needsYou.note.keptPaid\".",
@@ -19477,21 +19486,6 @@
         "type": "String"
       },
       "account": {
-        "type": "String"
-      }
-    }
-  },
-  "needsYou_note_keptPaidDebt": "'It's paid' takes {amount} from {account} and logs it on {debt}.",
-  "@needsYou_note_keptPaidDebt": {
-    "description": "Web en.json \"needsYou.note.keptPaidDebt\".",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      },
-      "account": {
-        "type": "String"
-      },
-      "debt": {
         "type": "String"
       }
     }
@@ -19617,6 +19611,10 @@
   "needsYou_undo": "Undo",
   "@needsYou_undo": {
     "description": "Web en.json \"needsYou.undo\"."
+  },
+  "needsYou_undoChanged": "That payment changed since, so it was left as it is.",
+  "@needsYou_undoChanged": {
+    "description": "Web en.json \"needsYou.undoChanged\"."
   },
   "needsYou_undone": "Undone.",
   "@needsYou_undone": {

@@ -4,7 +4,7 @@
   delegated its shape ("I'll leave it to you for the initial version and we can iterate"); this doc
   is the choice.
 - **Owner:** Repository owner
-- **Last updated:** 2026-12-19 (Spending by category card, #142)
+- **Last updated:** 2026-12-27 (Redesign (A) built, phase 2)
 - **Related:** ADR-0040 (one "what you can spend" figure), ADR-0044, ADR-0022 (no cross-currency
   sums), `bills-and-income.md`, `envelopes.md`, `accounts.md`, `goals.md`, `debt-plan.md`,
   `weekly-check-in.md`, `money-flow.md`, `mobile-app.md`
@@ -377,3 +377,20 @@ answer calls its endpoint with the page's body (one test per kind, shared with *
 their reads. Goldens: Home light and dark at 390 and desktop; first run. `tools/ui/specs/app/home.spec.ts`
 gains the hero, an answer with Undo, first run and a `VIEWER`. User guide: *see-how-your-month-is-going*
 and *see-whats-left-this-month* are recaptured.
+
+### As built (phase 2)
+
+- **What moved where.** The *What's left* card is now the hero; its arithmetic sits behind the
+  hero's help toggle (`home.hero.help`). The *Net worth* card and its sparkline became the last line
+  of **Accounts**, shown once the household records an asset; the chart stays on `/net-worth`. The
+  *Goals* and *Debt* cards became one **Goals and debt** card. Home's bank lines became the
+  **matched line** (Review opens `/needs-you`). The envelopes card's *Add to this month* is gone:
+  that is the Budget page's job, and first run's step 3 links to `/budget?add=this-month`.
+- **Needs you on Home** is the same component and store as the page (`features/needs-you/`), cut to
+  three with `limit`, so an answer on Home calls the same endpoint with the same body. After any
+  answer lands, the hero and Coming up read again.
+- **First run** is *every account archived, or none*. The setup line (*"2 of 3 set up"*) shows until
+  the three reads say done.
+- **Next bank check.** The server does not send `nextSyncAt` yet; the footer shows only the last
+  check until it does (the field is read when present).
+

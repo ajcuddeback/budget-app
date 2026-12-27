@@ -113,6 +113,7 @@ export class ShellState {
     this.sameOne.set(0);
     this.pairQuestions.set(0);
     this.billQuestions.set(0);
+    this.otherQuestions.set(0);
     this.checkInDue.set(null);
   }
 }
