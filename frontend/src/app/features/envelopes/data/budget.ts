@@ -17,10 +17,7 @@ export function furthestOver(envelopes: readonly Envelope[]): Envelope | null {
     if (order === null) {
       continue;
     }
-    if (
-      order < 0 ||
-      (order === 0 && worst !== null && envelope.name < worst.name)
-    ) {
+    if (order < 0 || (order === 0 && worst !== null && envelope.name < worst.name)) {
       worst = envelope;
     }
   }

@@ -24,7 +24,7 @@ import { ComingUpCardComponent } from './coming-up-card.component';
 import { DebtCardComponent } from './debt-card.component';
 import { EnvelopesCardComponent } from './envelopes-card.component';
 import { GoalsCardComponent } from './goals-card.component';
-import { SpendingCardComponent } from './spending-card.component';
+import { SpendingCardComponent } from '../../../shared/components/spending-card.component';
 import { WhatsLeftCardComponent } from './whats-left-card.component';
 
 async function render<T>(

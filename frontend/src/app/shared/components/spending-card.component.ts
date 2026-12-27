@@ -1,10 +1,10 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { MoneyPipe } from '../../../core/i18n/format.pipes';
-import { MessageKey, MessageParams } from '../../../core/i18n/messages';
-import { TranslatePipe } from '../../../core/i18n/t.pipe';
-import { amountFraction, sameAmount } from '../../../core/money';
-import { CategorySpending, SpendingByCategory } from '../../insights/data/reports.models';
+import { MoneyPipe } from '../../core/i18n/format.pipes';
+import { MessageKey, MessageParams } from '../../core/i18n/messages';
+import { TranslatePipe } from '../../core/i18n/t.pipe';
+import { amountFraction, sameAmount } from '../../core/money';
+import { CategorySpending, SpendingByCategory } from '../../features/insights/data/reports.models';
 
 /** How many categories Home draws; "All categories" opens the rest in Insights. */
 export const SPENDING_ROWS = 6;

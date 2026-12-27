@@ -24,7 +24,7 @@ import { DebtCardComponent } from '../components/debt-card.component';
 import { EnvelopesCardComponent } from '../components/envelopes-card.component';
 import { GoalsCardComponent } from '../components/goals-card.component';
 import { CardState, HomeCardComponent } from '../components/home-card.component';
-import { SpendingCardComponent } from '../components/spending-card.component';
+import { SpendingCardComponent } from '../../../shared/components/spending-card.component';
 import { NetWorthCardComponent } from '../components/net-worth-card.component';
 import { WhatsLeftCardComponent } from '../components/whats-left-card.component';
 import { WhatsNewNoticeComponent } from '../../whats-new/components/whats-new-notice.component';
