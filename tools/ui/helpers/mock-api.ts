@@ -3189,7 +3189,7 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
       recordedOccurrences.set(`${billId}|${dueDate}`, written);
       // The recorded payment moves the account it came from (CLAUDE.md #13).
       if (paidFrom && actualAmount !== null) {
-        moveBalance(paidFrom.id, -cents(actualAmount));
+        moveBalance(paidFrom.id, -cents(String(actualAmount)));
       }
       return json(route, 200, written);
     }
